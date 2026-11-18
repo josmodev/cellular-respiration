@@ -220,7 +220,21 @@
   function setRepresentation(next: Representation): void {
     if (representation === next) return
     representation = next
-    void redraw((v) => v.setRepresentation(next))
+    // Et nærbilde inne i en overflate viser bare et grått snitt gjennom den. Overflaten er
+    // til for helheten, så visningen zoomer ut igjen.
+    const leaveCloseUp = next === 'surface' && focused !== null
+    if (leaveCloseUp) focused = null
+    void redraw(async (v) => {
+      await v.setRepresentation(next)
+      if (leaveCloseUp) await v.resetView()
+    })
+  }
+
+  /** Nærbilder tegnes alltid som bånd: en ligand eller aminosyre synes ikke inne i en overflate. */
+  async function cartoonForCloseUp(v: ProteinViewerHandle): Promise<void> {
+    if (representation !== 'surface') return
+    representation = 'cartoon'
+    await v.setRepresentation('cartoon')
   }
 
   function setColoring(next: Coloring): void {
@@ -243,12 +257,14 @@
 
   function focusLigand(comp: string): void {
     void redraw(async (v) => {
+      await cartoonForCloseUp(v)
       if (await v.focusLigand(comp)) focused = `ligand:${comp}`
     })
   }
 
   function focusHighlight(id: string): void {
     void redraw(async (v) => {
+      await cartoonForCloseUp(v)
       if (await v.focusHighlight(id)) focused = `highlight:${id}`
     })
   }
@@ -260,15 +276,22 @@
 
   function onKeydown(event: KeyboardEvent): void {
     if (phase !== 'ready' || event.altKey || event.ctrlKey || event.metaKey) return
-    if (event.key === 'Escape' && maximized) {
-      maximized = false
-      return
-    }
     const action = cameraKeyAction(event.key)
     if (!action) return
     event.preventDefault()
     viewer?.moveCamera(action)
     if (action.kind === 'reset') focused = null
+  }
+
+  /**
+   * Escape lukker reservefullskjermen (den som fyller vinduet), uansett hvilken knapp i
+   * visningen som har fokus. Tastetrykket stoppes her, så det ikke også lukker detaljpanelet.
+   */
+  function onFrameKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Escape' || !maximized) return
+    event.preventDefault()
+    event.stopPropagation()
+    maximized = false
   }
 
   async function toggleFullscreen(): Promise<void> {
@@ -399,7 +422,8 @@
       </p>
     </div>
   {:else}
-    <div class="pv-frame" class:pv-max={maximized} bind:this={frame}>
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="pv-frame" class:pv-max={maximized} bind:this={frame} onkeydown={onFrameKeydown}>
       <div class="pv-toolbar">
         <div class="pv-group" role="group" aria-label="Visning">
           {#each REPRESENTATIONS as option (option)}

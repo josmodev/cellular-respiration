@@ -3,14 +3,15 @@
 # Alt er utkast (draft). Komplekset er for stort og bevegelig til at hele finnes som én
 # struktur med atomdetaljer, så det vises del for del: E1, kjernen av E2 og E3.
 #
-# `target.enzyme: pdh-complex` er id-en veien er planlagt med. Finnes ikke enzymet ennå,
-# gir det en advarsel, og strukturene vises bare i forhåndsvisningen.
+# `target.enzyme: pyruvate-dehydrogenase-enzyme` er id-en enzymet har fått på grenen der
+# veien bygges (work/tca). Finnes ikke enzymet ennå, gir det en advarsel, og strukturene
+# vises bare i forhåndsvisningen.
 #
 # Forelesningen om sitronsyresyklusen (moduluke 13, s. 13–16) gjennomgår E1, E2 og E3 med
 # koenzymer. Den er ikke ført opp som kilde her, fordi kilden legges inn sammen med veien.
 
 - id: pdh-e1
-  target: { enzyme: pdh-complex }
+  target: { enzyme: pyruvate-dehydrogenase-enzyme }
   name:
     nb: E1 i PDH-komplekset
     en: pyruvate dehydrogenase E1
@@ -55,7 +56,7 @@
       «PDH (E1)» (s. 16), mens UniProt og mange lærebøker kaller E1 pyruvatdehydrogenase.
 
 - id: pdh-e2-core
-  target: { enzyme: pdh-complex }
+  target: { enzyme: pyruvate-dehydrogenase-enzyme }
   name:
     nb: kjernen av E2 i PDH-komplekset
     en: dihydrolipoyl transacetylase E2, inner core
@@ -95,7 +96,7 @@
       liponsyre som prostetisk gruppe i E2.
 
 - id: pdh-e3
-  target: { enzyme: pdh-complex }
+  target: { enzyme: pyruvate-dehydrogenase-enzyme }
   name:
     nb: E3 i PDH-komplekset
     en: dihydrolipoyl dehydrogenase E3

@@ -343,16 +343,16 @@ describe('proteinstrukturene i repoet', () => {
    * her, gir rød test i stedet for en stille advarsel.
    */
   const MAY_BE_MISSING = new Set([
-    'pdh-complex',
-    'citrate-synthase',
-    'aconitase',
-    'isocitrate-dehydrogenase',
-    'alpha-ketoglutarate-dehydrogenase',
-    'succinyl-coa-synthetase',
-    'succinate-dehydrogenase',
-    'fumarase',
-    'malate-dehydrogenase',
-    'pyruvate-carboxylase',
+    'pyruvate-dehydrogenase-enzyme',
+    'citrate-synthase-enzyme',
+    'aconitase-enzyme',
+    'isocitrate-dehydrogenase-enzyme',
+    'alpha-ketoglutarate-dehydrogenase-enzyme',
+    'succinyl-coa-synthetase-enzyme',
+    'succinate-dehydrogenase-enzyme',
+    'fumarase-enzyme',
+    'malate-dehydrogenase-enzyme',
+    'pyruvate-carboxylase-enzyme',
   ])
 
   test('filene leses uten feil', () => {
@@ -799,6 +799,34 @@ describe('Mol* lastes bare på forespørsel', () => {
       .filter((line) => /^import /.test(line) && !/^import type /.test(line))
       .flatMap((line) => [...line.matchAll(/from '(molstar\/[^']+)'/g)].map((match) => match[1]))
     expect(listed).toEqual([...new Set(imported)].sort())
+  })
+
+  // En gruppe i build.rolldownOptions.output.codeSplitting som fanger alt i node_modules,
+  // fanger også molstar. Da havner Mol* (3 MB) i en fil som lastes ved oppstart, selv om
+  // viewer.ts bare hentes med import(). `tags: ['$initial']` begrenser gruppen til det
+  // appen importerer statisk. Målt med `npm run build`: 3 343 kB i vendor uten, 293 kB med.
+  test('en chunk-gruppe for node_modules i vite.config.ts tar ikke med Mol*', () => {
+    const NODE_MODULES_GROUP = /\{[^{}]*\btest:[^{}]*node_modules[^{}]*\}/g
+    const LIMITED = /tags:\s*\[[^\]]*'\$initial'/
+    const groupsIn = (text: string) => [...text.matchAll(NODE_MODULES_GROUP)].map((m) => m[0])
+
+    // Mønsteret kjenner igjen en slik gruppe, med og uten begrensningen.
+    const open = "groups: [{ name: 'vendor', test: /[\\\\/]node_modules[\\\\/]/ }]"
+    const limited = "groups: [{ name: 'vendor', test: /node_modules/, tags: ['$initial'] }]"
+    expect(groupsIn(open)).toHaveLength(1)
+    expect(groupsIn(open)[0]).not.toMatch(LIMITED)
+    expect(groupsIn(limited)[0]).toMatch(LIMITED)
+
+    const config = import.meta.glob<string>('/vite.config.ts', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    })['/vite.config.ts']
+    for (const group of groupsIn(config)) {
+      expect(group, "gruppen må ha tags: ['$initial'], ellers lastes Mol* ved oppstart").toMatch(
+        LIMITED,
+      )
+    }
   })
 
   // Oppslagene (YAML) og visningskortet hentes når et detaljpanel trenger dem.

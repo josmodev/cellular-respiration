@@ -1,13 +1,14 @@
 # 3D-strukturer for enzymene i sitronsyresyklusen og for pyruvatkarboksylase.
 #
-# Alt er utkast (draft). `target.enzyme` er id-ene veien er planlagt med. Finnes ikke
-# enzymet ennå, gir det en advarsel, og strukturen vises bare i forhåndsvisningen.
+# Alt er utkast (draft). `target.enzyme` er id-ene enzymene har fått på grenen der veien
+# bygges (work/tca). Finnes ikke enzymet ennå, gir det en advarsel, og strukturen vises
+# bare i forhåndsvisningen.
 #
 # Forelesningen om sitronsyresyklusen (moduluke 13) er ikke ført opp som kilde her, fordi
 # kilden legges inn sammen med veien. Sidetallene i notatene gjelder den forelesningen.
 
 - id: citrate-synthase
-  target: { enzyme: citrate-synthase }
+  target: { enzyme: citrate-synthase-enzyme }
   name: { nb: sitratsyntase, en: citrate synthase, abbr: CS }
   components:
     - { label: sitratsyntase, gene: CS, uniprot: O75390, chains: [A, D] }
@@ -43,7 +44,7 @@
       er lest ut av visningen og bør kontrolleres der.
 
 - id: aconitase
-  target: { enzyme: aconitase }
+  target: { enzyme: aconitase-enzyme }
   name: { nb: akonitase, en: aconitase }
   components:
     - { label: akonitase (fra gris), gene: ACO2, uniprot: P16276, chains: [A] }
@@ -90,7 +91,7 @@
       human struktur.
 
 - id: isocitrate-dehydrogenase
-  target: { enzyme: isocitrate-dehydrogenase }
+  target: { enzyme: isocitrate-dehydrogenase-enzyme }
   name:
     nb: isositratdehydrogenase, α- og γ-kjeden
     en: NAD⁺-dependent isocitrate dehydrogenase
@@ -137,7 +138,7 @@
       som hemmer. Rollene «katalytisk» og «regulatorisk» er fra UniProt.
 
 - id: alpha-ketoglutarate-dehydrogenase-e1
-  target: { enzyme: alpha-ketoglutarate-dehydrogenase }
+  target: { enzyme: alpha-ketoglutarate-dehydrogenase-enzyme }
   name:
     nb: E1 i α-ketoglutarat-dehydrogenasekomplekset
     en: α-ketoglutarate dehydrogenase E1
@@ -187,7 +188,7 @@
       slått opp.
 
 - id: alpha-ketoglutarate-dehydrogenase-e2-core
-  target: { enzyme: alpha-ketoglutarate-dehydrogenase }
+  target: { enzyme: alpha-ketoglutarate-dehydrogenase-enzyme }
   name:
     nb: kjernen av E2 i α-ketoglutarat-dehydrogenasekomplekset
     en: dihydrolipoyl succinyltransferase E2, core
@@ -223,7 +224,7 @@
       samme proteinet som i PDH-komplekset (se strukturen der).
 
 - id: succinyl-coa-synthetase
-  target: { enzyme: succinyl-coa-synthetase }
+  target: { enzyme: succinyl-coa-synthetase-enzyme }
   name:
     nb: suksinyl-CoA-syntetase (GTP-dannende)
     en: succinyl-CoA synthetase (GTP-forming)
@@ -263,11 +264,12 @@
       - { source: uniprot, loc: Q96I99 }
     note: >-
       Ikke fra forelesning: selve strukturen og de to formene av β-kjeden. Forelesningen
-      (s. 24) sier at trinnet danner GTP, og derfor vises GTP-formen. Hvilken kjede som
-      binder GDP og GTP, er ikke slått opp.
+      (s. 24) sier at trinnet danner GTP, og derfor vises GTP-formen. UniProt oppgir at
+      β-kjeden bestemmer hvilket nukleotid enzymet bruker, og at setene for koenzym A og
+      fosfat ligger i α-kjeden. GDP eller GTP er ikke med i denne oppføringen.
 
 - id: succinate-dehydrogenase
-  target: { enzyme: succinate-dehydrogenase }
+  target: { enzyme: succinate-dehydrogenase-enzyme }
   name:
     nb: suksinatdehydrogenase (kompleks II)
     en: succinate dehydrogenase (complex II)
@@ -328,7 +330,7 @@
       elektrontransportkjeden (moduluke 14) og bør kontrolleres der.
 
 - id: fumarase
-  target: { enzyme: fumarase }
+  target: { enzyme: fumarase-enzyme }
   name:
     nb: fumarase
     en: fumarase
@@ -364,7 +366,7 @@
       visningen og bør kontrolleres der.
 
 - id: malate-dehydrogenase
-  target: { enzyme: malate-dehydrogenase }
+  target: { enzyme: malate-dehydrogenase-enzyme }
   name:
     nb: malatdehydrogenase (mitokondriell)
     en: malate dehydrogenase (mitochondrial)
@@ -407,7 +409,7 @@
       har lik bygning, er vanlig lærebokstoff og ikke kontrollert mot kilde her.
 
 - id: pyruvate-carboxylase
-  target: { enzyme: pyruvate-carboxylase }
+  target: { enzyme: pyruvate-carboxylase-enzyme }
   name: { nb: pyruvatkarboksylase, en: pyruvate carboxylase, abbr: PC }
   components:
     - { label: pyruvatkarboksylase, gene: PC, uniprot: P11498, chains: [A, B, C, D] }

@@ -72,8 +72,9 @@
     chainCount: 12
     note: >-
       Filen inneholder to insulinmolekyler. Heksameren bygges av tre kopier av paret
-      (krystallsymmetri). RCSB oppgir ikke kildeorganisme for kjedene. Sekvensen er human
-      insulin (RCSB-tittel: «T6 Human Insulin», UniProt P01308).
+      (krystallsymmetri). RCSB fører opp kjedene som syntetisk fremstilt, med merknaden at
+      sekvensen finnes naturlig hos mennesket. Arten kommer fra koblingen til UniProt
+      P01308 (RCSB-tittel: «T6 Human Insulin»).
     verifiedAt: https://www.rcsb.org/structure/1MSO
   ligands:
     - comp: ZN

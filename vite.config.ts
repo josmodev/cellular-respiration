@@ -8,6 +8,10 @@ export default defineConfig({
   // oppdager `npm run dev` pakken først ved første klikk på «Vis 3D-struktur», og laster da
   // hele siden på nytt. Listen skal være de samme stiene som viewer.ts importerer verdier
   // fra (tests/proteins.test.ts kontrollerer det). Den påvirker ikke `npm run build`.
+  //
+  // Legges det til en gruppe for node_modules i build.rolldownOptions.output.codeSplitting,
+  // må den ha `tags: ['$initial']`. Ellers havner Mol* (3 MB) i filen som lastes ved
+  // oppstart (tests/proteins.test.ts kontrollerer også det).
   optimizeDeps: {
     include: [
       'molstar/lib/mol-math/linear-algebra',

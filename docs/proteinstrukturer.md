@@ -12,7 +12,7 @@ Kortet henter ingenting fra nettet av seg selv. Først når du trykker **Vis 3D-
 - bytte mellom **Bånd** (kjeden som bånd, med helikser og β-tråder) og **Overflate**
 - fargelegge etter **Kjede** eller **Sekundærstruktur** (α-heliks, β-flak, annet)
 - slå **Ligander** av og på (substrater, kofaktorer, ioner)
-- trykke på en ligand eller et aktivt sete under «Finn i strukturen» for å zoome inn. For en ligand tegnes aminosyrene rundt og bindingene til dem
+- trykke på en ligand eller et aktivt sete under «Finn i strukturen» for å zoome inn. For en ligand tegnes aminosyrene rundt og bindingene til dem. Nærbilder vises alltid som bånd: velger du **Overflate** mens du er zoomet inn, zoomer visningen ut igjen
 - peke på et atom for å se hvilken aminosyre det hører til
 - åpne **Fullskjerm**, **Nullstill** visningen eller **Lukk 3D**
 
@@ -92,7 +92,14 @@ Oppslagene ble gjort i november 2026:
 4. Aktive seter fra UniProt, kontrollert mot aminosyren som faktisk står på det nummeret i PDB-filen.
 5. Hver struktur åpnet i visningen: antall kjeder stemte med `chainCount`, og alle ligander og uthevinger ble funnet.
 
-Det som ikke er kontrollert, er om teksten i `caption` og `note` stemmer med forelesningen og læreboka. Det er din kontroll.
+Etterpå ble alle 34 oppslagene kontrollert en gang til, uavhengig av den første runden:
+
+- Hver PDB-id ble slått opp på nytt hos RCSB og hvert UniProt-nummer hos UniProt: proteinet, organismen, metoden, oppløsningen, kjedene i den biologiske enheten og ligandene stemte for alle. Ingen oppføring ble byttet ut.
+- Isoformene av pyruvatkinase ble kontrollert mot sekvensen: 3BJF inneholder M2-segmentet og 3SRF M1-segmentet.
+- Hvor ligandene sitter, ble målt på nytt i koordinatfilene. Det førte til én retting: i PFK-1 ligger fruktose-1,6-bisfosfat 37 Å fra fruktose-6-fosfat og ikke i det aktive setet, så det er ikke lenger merket som «produkt».
+- Sidetallene i forelesningene ble sammenlignet med lysbildene.
+
+Det som ikke er kontrollert, er om teksten i `caption` og `note` stemmer med læreboka, og om du er enig i hva som er verdt å se etter. Det er din kontroll.
 
 ## Kontroll: fra utkast til sjekket
 
