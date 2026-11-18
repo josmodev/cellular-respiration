@@ -7,18 +7,23 @@
 //  1. Fasiten (structures/reference-more.yaml) er intern konsistent og leses likt av RDKit.
 //  2. Hver tegning: gyldig kjemi, summeformel og ladning lik den fysiologiske formen, og
 //     InChI lik PubChem. Kontrollen går alltid på hele atomsettet, også for molekylene som
-//     kan tegnes forkortet.
-//  3. Motprøver: speilbilde, feil anomer, cis i stedet for trans osv. skal gi en annen nøkkel.
+//     kan tegnes forkortet. I tillegg kanonisk SMILES lik pH 7-formen i fasiten: InChI ser
+//     ikke tautomerer (laktam/laktim, amid/iminol) eller hvilket atom som bærer ladningen.
+//  3. Motprøver: speilbilde, feil anomer, cis i stedet for trans osv. skal gi en annen nøkkel,
+//     og feil tautomer en annen SMILES.
 //  4. Det InChI ikke ser: karbonnumre, tagger, og at par (NAD⁺/NADH, ATP/ADP/AMP,
 //     CoA/acetyl-CoA, naboer i syklusen) er tegnet i samme stilling.
 //  5. Tegnekoden: forkortingsnivåer (bokser), «COO⁻», dobbeltbindinger i ringer, og at
 //     ingenting overlapper på noe nivå.
+//  6. Plassering på kartet: med `alignAtom` ligger de felles atomene i et par i samme punkt.
 import initRDKitModule from '@rdkit/rdkit'
+import { render } from 'svelte/server'
 import { beforeAll, describe, expect, test } from 'vitest'
 import { parse } from 'yaml'
 import { z } from 'zod'
 import metabolitesRaw from '../content/metabolites.yaml?raw'
 import referenceRaw from '../structures/reference-more.yaml?raw'
+import glycolysisReferenceRaw from '../structures/reference.yaml?raw'
 import {
   checkChemistry,
   elementCounts,
@@ -34,14 +39,17 @@ import {
   type Box,
   layoutStructure,
   type LinePrimitive,
+  structureAtomPoint,
   structureBox,
   structureDetail,
   structureLevels,
+  structureOffset,
   type StructureRenderOptions,
 } from '../src/structure/geometry'
 import { buildStructures, getStructure, loadStructures } from '../src/structure/load'
 import { toMolfile } from '../src/structure/molfile'
 import { Structure } from '../src/structure/schema'
+import StructureG from '../src/structure/StructureG.svelte'
 
 /** Alle stoffene denne filen kontrollerer, gruppert som på forhåndsvisningssiden. */
 const TCA = [
@@ -113,6 +121,8 @@ const ReferenceEntry = z.looseObject({
   physiological: z.looseObject({
     formula: z.string(),
     charge: z.number().int(),
+    /** pH 7-formen som SMILES: PubChems SMILES med protonene flyttet etter regelen. */
+    smiles: z.string().min(1),
     derivation: z.string().min(1),
   }),
 })
@@ -162,6 +172,52 @@ const layer = (inchi: string, name: string) => new RegExp(`/${name}([^/]+)`).exe
 const count = (text: string) => (text === '' ? 0 : text.split(',').length)
 /** Siste tegn i InChIKey: N = nøytral, M = −1, L = −2 … I = −5. */
 const protonationFlag = (protons: number) => 'NMLKJI'[-protons]
+
+/**
+ * Kanonisk SMILES. I motsetning til InChI skiller den tautomerer (laktam/laktim, amid/iminol)
+ * og sier hvilket atom som bærer ladningen. Går to ganger gjennom RDKit, slik at H som er
+ * tegnet som egne atomer ikke gir en annen streng enn H som følger av valensen.
+ */
+function canonicalSmiles(input: string): string {
+  const once = (text: string) => {
+    const mol = rdkit.get_mol(text)
+    if (!mol) throw new Error(`RDKit kunne ikke lese:\n${text}`)
+    try {
+      return mol.get_smiles()
+    } finally {
+      mol.delete()
+    }
+  }
+  // En Haworth-tegning løftes til 3D med fosfatgruppen flat; RDKit leser den da som plankvadratisk
+  // fosfor («[P@SP1]»). Det er en bivirkning av løftet, ikke kjemi, og strykes.
+  return once(once(input).replace(/\[P@(?:SP|TB|OH)\d+\]/g, 'P'))
+}
+
+/** Fullt protonert: O⁻ → OH og –NH₃⁺ → –NH₂. Faste ladninger (N⁺ uten H) blir stående. */
+const reprotonated = (smiles: string) => smiles.replaceAll('[O-]', 'O').replaceAll('[NH3+]', 'N')
+
+/** Samme tegning med andre bindingsordener og ladninger (for å lage en feil tautomer). */
+function retyped(
+  structure: Structure,
+  bonds: Record<string, 1 | 2>,
+  charges: Record<string, number> = {},
+): Structure {
+  const keys = new Set(structure.bonds.map((bond) => [bond.a, bond.b].sort().join('–')))
+  for (const key of Object.keys(bonds)) {
+    if (!keys.has(key)) throw new Error(`${structure.id} har ikke bindingen ${key}`)
+  }
+  for (const atomId of Object.keys(charges)) at(structure, atomId)
+  return {
+    ...structure,
+    atoms: structure.atoms.map((atom) =>
+      atom.id in charges ? { ...atom, charge: charges[atom.id] } : atom,
+    ),
+    bonds: structure.bonds.map((bond) => {
+      const order = bonds[[bond.a, bond.b].sort().join('–')]
+      return order ? { ...bond, order } : bond
+    }),
+  }
+}
 
 function moved(structure: Structure, positions: Record<string, [number, number]>): Structure {
   return {
@@ -234,6 +290,55 @@ describe('fasiten (structures/reference-more.yaml)', () => {
   })
 })
 
+describe('fasiten: pH 7-formen som SMILES', () => {
+  test('er PubChems SMILES med bare protonene flyttet (samme tautomer)', () => {
+    for (const entry of reference.values()) {
+      const { smiles } = entry.physiological
+      // Legg protonene tilbake: da står PubChems egen streng igjen, tegn for tegn.
+      expect(reprotonated(smiles), entry.id).toBe(reprotonated(entry.pubchem.smiles))
+      // Ladningen er summen av ladningene som står i strengen.
+      const charge = (smiles.match(/\+\]/g) ?? []).length - (smiles.match(/-\]/g) ?? []).length
+      expect(charge, entry.id).toBe(entry.physiological.charge)
+      // Og InChI er PubChems, pluss protonlaget.
+      const protons = entry.physiological.charge - entry.pubchem.charge
+      const { inchi } = inchiOf(smiles)
+      expect(withoutProtonLayer(inchi), entry.id).toBe(entry.pubchem.inchi)
+      if (protons !== 0) expect(inchi, entry.id).toMatch(new RegExp(`/p${protons}(/|$)`))
+      else expect(inchi, entry.id).not.toContain('/p')
+    }
+  })
+
+  test('følger regelen: ingen fri syre, og aminosyrene er zwitterioner', () => {
+    const matches = (smiles: string, smarts: string) => {
+      const mol = rdkit.get_mol(smiles)!
+      const query = rdkit.get_qmol(smarts)!
+      try {
+        // RDKit svarer «{}» uten treff, ellers en liste med ett objekt per treff.
+        const found: unknown = JSON.parse(mol.get_substruct_matches(query))
+        return Array.isArray(found) ? found.length : 0
+      } finally {
+        mol.delete()
+        query.delete()
+      }
+    }
+    for (const entry of reference.values()) {
+      const { smiles } = entry.physiological
+      expect(matches(smiles, '[CX3](=O)[OX2H1]'), `${entry.id}: –COOH`).toBe(0)
+      // Bare uorganisk fosfat (HPO₄²⁻) har en P–OH.
+      expect(matches(smiles, 'P[OX2H1]'), `${entry.id}: P–OH`).toBe(entry.id === 'pi' ? 1 : 0)
+      // Et alifatisk amin med to H (aminosyrene) er protonert; amidene og basene er det ikke.
+      expect(matches(smiles, '[NX3;H2][CX4]'), `${entry.id}: –NH₂ på mettet karbon`).toBe(0)
+    }
+    for (const id of ['alanine', 'glutamate', 'aspartate']) {
+      expect(matches(referenceFor(id).physiological.smiles, '[NX4+;H3][CX4]C(=O)[O-]'), id).toBe(1)
+    }
+    // Mønstrene finner det de skal i PubChems egne (fullt protonerte) poster.
+    expect(matches(referenceFor('citrate').pubchem.smiles, '[CX3](=O)[OX2H1]')).toBe(3)
+    expect(matches(referenceFor('atp').pubchem.smiles, 'P[OX2H1]')).toBe(4)
+    expect(matches(referenceFor('alanine').pubchem.smiles, '[NX3;H2][CX4]')).toBe(1)
+  })
+})
+
 /* ---------- tester: filene ---------- */
 
 describe('strukturfilene', () => {
@@ -280,6 +385,42 @@ describe('strukturfilene', () => {
   test('reference-*.yaml leses ikke som tegning', () => {
     const result = buildStructures({ '/structures/reference-more.yaml': '- id: x\n' })
     expect(result).toEqual({ structures: {}, aliases: {}, problems: [] })
+  })
+
+  test('en metylgruppe er alltid skrevet ut («CH₃»), aldri bare en strek-ende', () => {
+    // Gjelder alle tegningene, også glykolysen: samme gruppe skal ikke tegnes på to måter.
+    for (const structure of new Set(Object.values(loadStructures().structures))) {
+      const index = indexStructure(structure)
+      for (const atom of structure.atoms.filter((a) => a.el === 'C')) {
+        const drawnH = index.neighbours.get(atom.id)!.filter((n) => n.atom.el === 'H').length
+        if (implicitHydrogens(index, atom.id) + drawnH !== 3) continue
+        expect(atom.show, `${structure.id}: ${atom.id}`).toBe(true)
+        // Og den blir faktisk tegnet som C, H og ₃.
+        const texts = layoutStructure(structure).texts.filter((text) => text.atom === atom.id)
+        expect(texts.map((text) => text.text).sort(), `${structure.id}: ${atom.id}`).toEqual([
+          '3',
+          'C',
+          'H',
+        ])
+      }
+    }
+  })
+
+  test('notatet handler om stoffet det står ved (ikke kopiert fra tvillingen)', () => {
+    const note = (id: Id) => structureFor(id).note ?? ''
+    for (const id of ['nadp', 'nadph'] as const) {
+      // Det som skiller NADP fra NAD skal stå i teksten studenten ser.
+      expect(note(id), id).toContain('NADP⁺ blir til NADPH')
+      expect(note(id), id).not.toContain('NAD⁺ blir til NADH')
+      expect(note(id), id).toMatch(/fosfatgruppen på 2′/)
+      expect(note(id), id).toContain('ikke står i forelesningen')
+    }
+    for (const id of ['nad', 'nadh'] as const) {
+      expect(note(id), id).toContain('NAD⁺ blir til NADH')
+      expect(note(id), id).not.toContain('NADP')
+    }
+    // Glutamat står opp ned i forhold til α-ketoglutarat; det skal stå der.
+    expect(note('glutamate')).toContain('opp ned')
   })
 })
 
@@ -343,6 +484,12 @@ describe.each(IDS)('%s', (id) => {
     }
   })
 
+  test('tautomeren og ladningenes plass er som i pH 7-formen (kanonisk SMILES)', () => {
+    // InChI slår sammen tautomerer og sier ikke hvor en ladning sitter. SMILES gjør det.
+    const drawn = canonicalSmiles(toMolfile(structureFor(id)))
+    expect(drawn).toBe(canonicalSmiles(referenceFor(id).physiological.smiles))
+  })
+
   test('ingen atomer ligger oppå hverandre, og bindingene har fornuftig lengde', () => {
     const structure = structureFor(id)
     const index = indexStructure(structure)
@@ -391,6 +538,47 @@ describe.each(IDS)('%s', (id) => {
       expect(horizontal.map((n) => Math.sign(n.atom.x - centre.x)).sort()).toEqual([-1, 1])
       expect(vertical.map((n) => Math.sign(n.atom.y - centre.y)).sort()).toEqual([-1, 1])
     }
+  })
+})
+
+describe('glykolysefilene: ladningene sitter der pH 7-formen har dem', () => {
+  // Stereokjemien i glykolysen kontrolleres i tests/structures.test.ts (mot den anomeren som
+  // er tegnet). Her strykes den, og bare hvilke atomer som bærer ladning sammenlignes med
+  // `physiological.smiles` i structures/reference.yaml: InChI skiller ikke en alkoksid fra
+  // et karboksylat eller et fosfat-O⁻.
+  const entries = z
+    .array(z.looseObject({ id: z.string(), physiological: z.looseObject({ smiles: z.string() }) }))
+    .parse(parse(glycolysisReferenceRaw))
+  const flat = (smiles: string) =>
+    canonicalSmiles(smiles.replace(/\[C@+H?\]/g, 'C').replace(/[\\/]/g, ''))
+
+  test('alle tolv er med', () => {
+    expect(entries).toHaveLength(12)
+  })
+
+  test.each(entries.map((entry) => entry.id))('%s', (id) => {
+    const entry = entries.find((candidate) => candidate.id === id)!
+    const drawn = flat(canonicalSmiles(toMolfile(structureFor(id))))
+    expect(drawn).toBe(flat(entry.physiological.smiles))
+    expect(drawn).not.toContain('@')
+  })
+
+  test('motprøve: laktat med ladningen på OH-gruppen i stedet for karboksylgruppen', () => {
+    const lactate = structureFor('lactate')
+    const entry = entries.find((candidate) => candidate.id === 'lactate')!
+    const wrong: Structure = {
+      ...lactate,
+      atoms: lactate.atoms.map((atom) =>
+        atom.id === 'O1b'
+          ? { ...atom, charge: 0 }
+          : atom.id === 'O2'
+            ? { ...atom, charge: -1 }
+            : atom,
+      ),
+    }
+    expect(checkChemistry(wrong)).toEqual([])
+    expect(netCharge(wrong)).toBe(netCharge(lactate))
+    expect(flat(canonicalSmiles(toMolfile(wrong)))).not.toBe(flat(entry.physiological.smiles))
   })
 })
 
@@ -561,6 +749,53 @@ describe('motprøver: en feiltegnet struktur blir oppdaget', () => {
     const beta = inchiOf(toMolfile(f26bp))
     expect(alpha.key.slice(0, 14)).toBe(beta.key.slice(0, 14))
     expect(alpha.key).not.toBe(beta.key)
+  })
+
+  /**
+   * Feil tautomer eller ladning på feil atom: samme atomer, samme summeformel, samme InChI
+   * som PubChem. Bare SMILES-kontrollen ser forskjellen.
+   */
+  const WRONG_FORMS: {
+    id: Id
+    what: string
+    bonds: Record<string, 1 | 2>
+    charges?: Record<string, number>
+  }[] = [
+    { id: 'gtp', what: 'guanin som laktim (C6–OH)', bonds: { 'C6G–O6G': 1, 'C6G–N1G': 2 } },
+    { id: 'gdp', what: 'guanin som laktim (C6–OH)', bonds: { 'C6G–O6G': 1, 'C6G–N1G': 2 } },
+    { id: 'atp', what: 'adenin som imin (N1–H, C6=NH)', bonds: { 'C6A–N1A': 1, 'C6A–N6A': 2 } },
+    { id: 'nad', what: 'amidet som iminol', bonds: { 'C7N–O7N': 1, 'C7N–N7N': 2 } },
+    { id: 'nadh', what: 'amidet som iminol', bonds: { 'C7N–O7N': 1, 'C7N–N7N': 2 } },
+    { id: 'biotin', what: 'ureidogruppen som isourea', bonds: { 'C2B–O2B': 1, 'C2B–N1B': 2 } },
+    {
+      id: 'thiamine-pyrophosphate',
+      what: 'pyrimidinringen som imin (N1–H, C4=NH)',
+      bonds: { 'C4Q–N4Q': 2, 'C4Q–C5Q': 1, 'C5Q–C6Q': 2, 'C6Q–N1Q': 1 },
+    },
+    { id: 'fadh2', what: 'H på O2 i stedet for N1', bonds: { 'C2F–O2F': 1, 'C2F–N1F': 2 } },
+    { id: 'fad', what: 'H på O4 i stedet for N3', bonds: { 'C4F–O4F': 1, 'C4F–N3F': 2 } },
+    {
+      id: 'alanine',
+      what: 'uten zwitterion (–NH₂ og –COOH)',
+      bonds: {},
+      charges: { N2: 0, O1b: 0 },
+    },
+    { id: 'glutamate', what: '–NH₂ og én –COOH', bonds: {}, charges: { N2: 0, O1b: 0 } },
+    { id: 'aspartate', what: '–NH₂ og én –COOH', bonds: {}, charges: { N2: 0, O4b: 0 } },
+  ]
+
+  test.each(WRONG_FORMS)('$id: $what har samme InChI, men en annen SMILES', (wrong) => {
+    const structure = structureFor(wrong.id)
+    const entry = referenceFor(wrong.id)
+    const other = retyped(structure, wrong.bonds, wrong.charges)
+    // Gyldig kjemi, samme summeformel og ladning: de andre kontrollene slipper den gjennom.
+    expect(checkChemistry(other)).toEqual([])
+    expect(molecularFormula(other)).toBe(entry.physiological.formula)
+    expect(netCharge(other)).toBe(entry.physiological.charge)
+    expect(withoutProtonLayer(inchiOf(toMolfile(other)).inchi)).toBe(entry.pubchem.inchi)
+    // SMILES-kontrollen gjør det ikke.
+    expect(canonicalSmiles(toMolfile(other))).not.toBe(canonicalSmiles(entry.physiological.smiles))
+    expect(canonicalSmiles(toMolfile(structure))).toBe(canonicalSmiles(entry.physiological.smiles))
   })
 
   test('sitrat er prokiralt: armen øverst (fra acetyl-CoA) er pro-S', () => {
@@ -764,6 +999,12 @@ describe.each(NUMBERED)('nummerering: %s', (id) => {
 /* ---------- det InChI ikke ser: tagger ---------- */
 
 const bondKey = (a: string, b: string) => [a, b].sort().join('–')
+
+const elementCountsOf = (elements: string[]) => {
+  const counts: Record<string, number> = {}
+  for (const el of elements) counts[el] = (counts[el] ?? 0) + 1
+  return counts
+}
 
 /** Taggene som regnes ut fra strukturen alene (se ordforrådet i src/structure/schema.ts). */
 const GENERIC = new Set([
@@ -1076,6 +1317,68 @@ describe.each(IDS)('tagger: %s', (id) => {
   })
 })
 
+describe('tagger på veien fra pyruvat inn i syklusen', () => {
+  test('de tre karboksylgruppene som går som CO₂ er merket: pyruvat, isositrat, α-ketoglutarat', () => {
+    // C1 i pyruvat forlater molekylet i PDH-komplekset (ikke på veien til laktat, alanin
+    // eller oksaloacetat; kartet uthever taggen bare i PDH-trinnet).
+    const expected: Record<string, { atoms: string[]; bonds: [string, string][] }> = {
+      pyruvate: {
+        atoms: ['C1', 'O1a', 'O1b'],
+        bonds: [
+          ['C1', 'O1a'],
+          ['C1', 'O1b'],
+          ['C1', 'C2'],
+        ],
+      },
+      isocitrate: {
+        atoms: ['C6', 'O6a', 'O6b'],
+        bonds: [
+          ['C6', 'O6a'],
+          ['C6', 'O6b'],
+          ['C3', 'C6'],
+        ],
+      },
+      'alpha-ketoglutarate': {
+        atoms: ['C1', 'O1a', 'O1b'],
+        bonds: [
+          ['C1', 'O1a'],
+          ['C1', 'O1b'],
+          ['C1', 'C2'],
+        ],
+      },
+    }
+    const tag = 'leaves-as-co2'
+    for (const [id, where] of Object.entries(expected)) {
+      const structure = structureFor(id)
+      const atoms = structure.atoms.filter((atom) => atom.tags.includes(tag)).map((atom) => atom.id)
+      expect(atoms.sort(), id).toEqual([...where.atoms].sort())
+      const bonds = structure.bonds
+        .filter((bond) => bond.tags.includes(tag))
+        .map((bond) => bondKey(bond.a, bond.b))
+      expect(bonds.sort(), id).toEqual(where.bonds.map(([a, b]) => bondKey(a, b)).sort())
+      // Det som går er en hel karboksylatgruppe: ett C og to O, altså CO₂.
+      const index = indexStructure(structure)
+      expect(hillFormula(elementCountsOf(atoms.map((atomId) => index.atoms.get(atomId)!.el)))).toBe(
+        'CO2',
+      )
+      for (const atomId of atoms) expect(at(structure, atomId).tags).toContain('carboxylate')
+      // I α-ketosyrene (pyruvat, α-ketoglutarat) sitter gruppen ved siden av ketogruppen.
+      if (id !== 'isocitrate') {
+        const next = index.neighbours.get('C1')!.find((n) => n.atom.el === 'C')!.atom
+        expect(next.tags, id).toContain('carbonyl')
+      }
+    }
+    // Ingen andre tegninger har taggen.
+    for (const structure of new Set(Object.values(loadStructures().structures))) {
+      if (structure.id in expected) continue
+      expect(
+        structure.atoms.some((atom) => atom.tags.includes(tag)),
+        structure.id,
+      ).toBe(false)
+    }
+  })
+})
+
 /* ---------- par og naboer er tegnet i samme stilling ---------- */
 
 interface Difference {
@@ -1313,18 +1616,275 @@ describe('par er tegnet i samme stilling, så bare det som endres er forskjellig
     expect(Math.sign(at(fumarate, 'C1').x)).toBe(-Math.sign(at(fumarate, 'C4').x))
   })
 
-  test('aminosyrene ligger som ketosyrene de lages av, med aminogruppen til venstre (L)', () => {
+  test('alanin og aspartat ligger som ketosyrene de lages av; alle tre har aminogruppen til venstre (L)', () => {
     const three = { C1: 'C1', C2: 'C2', C3: 'C3' }
     expect(sameShape(structureFor('pyruvate'), structureFor('alanine'), three)).toBe(true)
     expect(
       sameShape(structureFor('oxaloacetate'), structureFor('aspartate'), { ...three, C4: 'C4' }),
     ).toBe(true)
+    // Glutamat er med vilje IKKE lagt som α-ketoglutarat: i syklusen står α-ketoglutarat med
+    // C1 nederst, mens en L-aminosyre leses med C1 øverst og aminogruppen til venstre.
+    // Tegningene står derfor opp ned i forhold til hverandre (og notatet sier det).
+    const glutamate = structureFor('glutamate')
+    const ketoglutarate = structureFor('alpha-ketoglutarate')
+    const five = { ...three, C4: 'C4', C5: 'C5' }
+    expect(sameShape(ketoglutarate, glutamate, five)).toBe(false)
+    expect(at(ketoglutarate, 'C1').y).toBeGreaterThan(at(ketoglutarate, 'C5').y)
+    expect(at(glutamate, 'C1').y).toBeLessThan(at(glutamate, 'C5').y)
+    // Snudd 180° i planet (lov i en Fischer-projeksjon) faller karbonkjedene sammen.
+    const turned = moved(
+      glutamate,
+      Object.fromEntries(glutamate.atoms.map((atom) => [atom.id, [-atom.x, -atom.y]])),
+    )
+    expect(sameShape(ketoglutarate, turned, five)).toBe(true)
+    expect(at(turned, 'N2').x).toBeGreaterThan(at(turned, 'C2').x)
     for (const id of ['alanine', 'glutamate', 'aspartate'] as const) {
       const aminoAcid = structureFor(id)
       expect(at(aminoAcid, 'N2').charge).toBe(1)
       expect(at(aminoAcid, 'N2').x, id).toBeLessThan(at(aminoAcid, 'C2').x)
       expect(at(aminoAcid, 'C1').y).toBeLessThan(at(aminoAcid, 'C2').y)
     }
+  })
+})
+
+/* ---------- par lagt oppå hverandre på kartet ---------- */
+
+/**
+ * Atomene som svarer til hverandre i hvert par: legges disse i samme punkt (`alignAtom`),
+ * dekker de felles atomene hverandre. `shared` er atomene som da skal ligge likt
+ * (første → andre). Dette er tabellen kartet trenger for å vise et par som «før og etter».
+ */
+const ALIGN: {
+  first: string
+  second: string
+  atoms: [string, string]
+  shared: Record<string, string>
+}[] = [
+  {
+    first: 'atp',
+    second: 'adp',
+    atoms: ['C1R', 'C1R'],
+    shared: { PA: 'PA', PB: 'PB', N9A: 'N9A', OAB: 'OAB' },
+  },
+  {
+    first: 'adp',
+    second: 'amp',
+    atoms: ['C1R', 'C1R'],
+    shared: { PA: 'PA', O5R: 'O5R', N6A: 'N6A' },
+  },
+  {
+    first: 'gtp',
+    second: 'gdp',
+    atoms: ['C1R', 'C1R'],
+    shared: { PA: 'PA', PB: 'PB', O6G: 'O6G' },
+  },
+  {
+    first: 'nad',
+    second: 'nadh',
+    atoms: ['N1N', 'N1N'],
+    shared: { C4N: 'C4N', N7N: 'N7N', PN: 'PN', N9A: 'N9A' },
+  },
+  {
+    first: 'nadp',
+    second: 'nadph',
+    atoms: ['N1N', 'N1N'],
+    shared: { C4N: 'C4N', P2: 'P2', N9A: 'N9A' },
+  },
+  {
+    first: 'fad',
+    second: 'fadh2',
+    atoms: ['N10F', 'N10F'],
+    shared: { N1F: 'N1F', N5F: 'N5F', N9A: 'N9A' },
+  },
+  {
+    first: 'lipoamide',
+    second: 'dihydrolipoamide',
+    atoms: ['C6', 'C6'],
+    shared: { S6: 'S6', S8: 'S8', N1: 'N1' },
+  },
+  {
+    first: 'coenzyme-a',
+    second: 'acetyl-coa',
+    atoms: ['S1P', 'S1P'],
+    shared: { C2P: 'C2P', PA: 'PA', N9A: 'N9A' },
+  },
+  {
+    first: 'coenzyme-a',
+    second: 'succinyl-coa',
+    atoms: ['S1P', 'S1P'],
+    shared: { C2P: 'C2P', PA: 'PA', N9A: 'N9A' },
+  },
+  // Veien fra pyruvat inn i syklusen og rundt.
+  {
+    first: 'pyruvate',
+    second: 'acetyl-coa',
+    atoms: ['C2', 'C1Y'],
+    shared: { O2: 'O1Y', C3: 'C2Y', C1: 'S1P' },
+  },
+  { first: 'acetyl-coa', second: 'citrate', atoms: ['C1Y', 'C5'], shared: { C2Y: 'C4' } },
+  { first: 'oxaloacetate', second: 'citrate', atoms: ['C2', 'C3'], shared: { C3: 'C2', C4: 'C1' } },
+  {
+    first: 'citrate',
+    second: 'isocitrate',
+    atoms: ['C3', 'C3'],
+    shared: { C1: 'C1', C2: 'C2', C4: 'C4', C5: 'C5', C6: 'C6' },
+  },
+  {
+    first: 'isocitrate',
+    second: 'alpha-ketoglutarate',
+    atoms: ['C3', 'C3'],
+    shared: { C1: 'C1', C2: 'C2', C4: 'C4', C5: 'C5' },
+  },
+  {
+    first: 'alpha-ketoglutarate',
+    second: 'succinyl-coa',
+    atoms: ['C2', 'C4Y'],
+    shared: { C3: 'C3Y', C4: 'C2Y', C5: 'C1Y', O2: 'O4Y', C1: 'S1P' },
+  },
+  {
+    first: 'succinyl-coa',
+    second: 'succinate',
+    atoms: ['C4Y', 'C4'],
+    shared: { C3Y: 'C3', C2Y: 'C2', C1Y: 'C1' },
+  },
+  { first: 'succinate', second: 'fumarate', atoms: ['C2', 'C2'], shared: { C3: 'C3' } },
+  { first: 'fumarate', second: 'malate', atoms: ['C2', 'C2'], shared: { C3: 'C3' } },
+  {
+    first: 'malate',
+    second: 'oxaloacetate',
+    atoms: ['C2', 'C2'],
+    shared: { C1: 'C1', C3: 'C3', C4: 'C4' },
+  },
+  { first: 'pyruvate', second: 'alanine', atoms: ['C2', 'C2'], shared: { C1: 'C1', C3: 'C3' } },
+  {
+    first: 'oxaloacetate',
+    second: 'aspartate',
+    atoms: ['C2', 'C2'],
+    shared: { C1: 'C1', C3: 'C3', C4: 'C4' },
+  },
+]
+
+describe('plassering av par på kartet (alignAtom)', () => {
+  const SCALE = 24
+  const PLACE = { x: 300, y: 200 }
+
+  test('structureAtomPoint gir atomets sted i tegningen, også når det er skjult i en boks', () => {
+    const atp = structureFor('atp')
+    const n9 = at(atp, 'N9A')
+    expect(structureAtomPoint(atp, 'N9A')).toEqual({ x: n9.x, y: n9.y })
+    const scaled = structureAtomPoint(atp, 'N9A', SCALE)!
+    expect(scaled.x).toBeCloseTo(n9.x * SCALE, 6)
+    expect(scaled.y).toBeCloseTo(n9.y * SCALE, 6)
+    expect(structureAtomPoint(atp, 'finnes-ikke')).toBeNull()
+    // Bokstaven til et synlig atom står på punktet, på alle forkortingsnivåer.
+    for (const level of LEVELS) {
+      const geometry = layoutStructure(atp, { scale: SCALE, abbreviation: level })
+      const point = structureAtomPoint(atp, 'PA', SCALE)!
+      const label = geometry.texts.find((text) => text.atom === 'PA' && text.kind === 'element')!
+      expect(point.x).toBeGreaterThan(label.box.x)
+      expect(point.x).toBeLessThan(label.box.x + label.box.width)
+      expect(point.y).toBeGreaterThan(label.box.y)
+      expect(point.y).toBeLessThan(label.box.y + label.box.height)
+    }
+  })
+
+  test('structureOffset: center, origin og alignAtom', () => {
+    const atp = structureFor('atp')
+    const box = structureBox(atp, { scale: SCALE })
+    expect(structureOffset(atp, box, { ...PLACE, anchor: 'origin' })).toEqual(PLACE)
+    const centred = structureOffset(atp, box, PLACE)
+    expect(centred.x + box.x + box.width / 2).toBeCloseTo(PLACE.x, 6)
+    expect(centred.y + box.y + box.height / 2).toBeCloseTo(PLACE.y, 6)
+    const aligned = structureOffset(atp, box, { ...PLACE, alignAtom: 'PA', scale: SCALE })
+    const point = structureAtomPoint(atp, 'PA', SCALE)!
+    expect({ x: aligned.x + point.x, y: aligned.y + point.y }).toEqual(PLACE)
+    // alignAtom går foran anchor; et ukjent atom faller tilbake på anchor.
+    expect(
+      structureOffset(atp, box, { ...PLACE, anchor: 'origin', alignAtom: 'PA', scale: SCALE }),
+    ).toEqual(aligned)
+    expect(structureOffset(atp, box, { ...PLACE, anchor: 'origin', alignAtom: 'nei' })).toEqual(
+      PLACE,
+    )
+  })
+
+  test.each(ALIGN)(
+    '$first → $second: med alignAtom ligger de felles atomene i samme punkt',
+    ({ first, second, atoms, shared }) => {
+      const a = structureFor(first)
+      const b = structureFor(second)
+      for (const level of LEVELS) {
+        for (const compactCarboxylate of [false, true]) {
+          const options = { scale: SCALE, abbreviation: level, compactCarboxylate }
+          const offsetA = structureOffset(a, structureBox(a, options), {
+            ...PLACE,
+            alignAtom: atoms[0],
+            scale: SCALE,
+          })
+          const offsetB = structureOffset(b, structureBox(b, options), {
+            ...PLACE,
+            alignAtom: atoms[1],
+            scale: SCALE,
+          })
+          const placed = (
+            structure: Structure,
+            offset: { x: number; y: number },
+            atomId: string,
+          ) => {
+            const point = structureAtomPoint(structure, atomId, SCALE)!
+            return { x: point.x + offset.x, y: point.y + offset.y }
+          }
+          expect(
+            Math.hypot(
+              placed(a, offsetA, atoms[0]).x - PLACE.x,
+              placed(a, offsetA, atoms[0]).y - PLACE.y,
+            ),
+          ).toBeLessThan(1e-6)
+          expect(
+            Math.hypot(
+              placed(b, offsetB, atoms[1]).x - PLACE.x,
+              placed(b, offsetB, atoms[1]).y - PLACE.y,
+            ),
+          ).toBeLessThan(1e-6)
+          for (const [fromId, toId] of Object.entries(shared)) {
+            const p = placed(a, offsetA, fromId)
+            const q = placed(b, offsetB, toId)
+            // Koordinatene i filene er avrundet til to desimaler: under en halv piksel.
+            expect(Math.abs(p.x - q.x), `${fromId} → ${toId} (x)`).toBeLessThan(0.5)
+            expect(Math.abs(p.y - q.y), `${fromId} → ${toId} (y)`).toBeLessThan(0.5)
+          }
+        }
+      }
+    },
+  )
+
+  test('midtstilt (anchor="center") flytter de felles atomene: derfor trengs alignAtom', () => {
+    const atp = structureFor('atp')
+    const adp = structureFor('adp')
+    const centre = (structure: Structure) => {
+      const offset = structureOffset(structure, structureBox(structure, { scale: SCALE }), PLACE)
+      const point = structureAtomPoint(structure, 'C1R', SCALE)!
+      return point.x + offset.x
+    }
+    // Ribosen havner en halv fosfatgruppe (ca. én bindingslengde) til siden.
+    expect(Math.abs(centre(atp) - centre(adp))).toBeGreaterThan(0.5 * SCALE)
+  })
+
+  test('StructureG flytter tegningen slik structureOffset sier', () => {
+    const adp = structureFor('adp')
+    const transform = (props: Record<string, unknown>) => {
+      const { body } = render(StructureG, { props: { structure: adp, size: SCALE, ...props } })
+      const match = /data-structure="adp" transform="translate\(([-\d.]+) ([-\d.]+)\)"/.exec(body)
+      if (!match) throw new Error(`fant ikke transform i:\n${body.slice(0, 300)}`)
+      return { x: Number(match[1]), y: Number(match[2]) }
+    }
+    const box = structureBox(adp, { scale: SCALE })
+    expect(transform({ ...PLACE, anchor: 'origin' })).toEqual(PLACE)
+    expect(transform({ ...PLACE })).toEqual(structureOffset(adp, box, PLACE))
+    const point = structureAtomPoint(adp, 'PB', SCALE)!
+    expect(transform({ ...PLACE, alignAtom: 'PB' })).toEqual({
+      x: PLACE.x - point.x,
+      y: PLACE.y - point.y,
+    })
   })
 })
 
@@ -1346,7 +1906,8 @@ const BOXES: Partial<Record<Id, [Record<string, string>, Record<string, string>]
   'coenzyme-a': [{ 'adp-3-phosphate': 'O12P' }, { coa: 'S1P' }],
   'acetyl-coa': [{ 'adp-3-phosphate': 'O12P' }, { coa: 'S1P' }],
   'succinyl-coa': [{ 'adp-3-phosphate': 'O12P' }, { coa: 'S1P' }],
-  'thiamine-pyrophosphate': [{ diphosphate: 'O7T' }, { diphosphate: 'O7T', pyrimidine: 'N3T' }],
+  // CH₂-broen (CB) er tegnet også på nivå 2, så ringen ikke ser ut til å sitte rett på N⁺.
+  'thiamine-pyrophosphate': [{ diphosphate: 'O7T' }, { diphosphate: 'O7T', pyrimidine: 'CB' }],
   lipoamide: [{}, { 'amide-arm': 'C5' }],
   dihydrolipoamide: [{}, { 'amide-arm': 'C5' }],
 }
@@ -1542,8 +2103,11 @@ describe.each(IDS)('tegningen av %s', (id) => {
     // På nivå 2 er molekylet lite nok til en stasjon på kartet, og klart mindre enn hele.
     expect(previous.box.width).toBeLessThanOrEqual(11)
     expect(previous.box.height).toBeLessThanOrEqual(7)
+    // Armen i lipoamid er skrevet som formel («(CH₂)₃–CO–NH₂») for å si hva som er skjult;
+    // den boksen er bred, så gevinsten er mindre der.
+    const shrink = id === 'lipoamide' || id === 'dihydrolipoamide' ? 0.85 : 0.75
     expect(previous.box.width * previous.box.height).toBeLessThan(
-      0.75 * full.box.width * full.box.height,
+      shrink * full.box.width * full.box.height,
     )
   })
 })
@@ -1576,6 +2140,41 @@ describe('forkortingsmekanismen', () => {
     expect(geometry.box.x + geometry.box.width).toBeGreaterThanOrEqual(group.x + group.width)
     // Hele molekylet er over fem ganger så bredt.
     expect(structureBox(structure).width).toBeGreaterThan(5 * geometry.box.width)
+  })
+
+  test('navnet i boksen sier hva som er skjult', () => {
+    /** Summeformelen (med H) til atomene en forkortelse skjuler. */
+    const hidden = (id: Id, abbreviationId: string) => {
+      const structure = structureFor(id)
+      const index = indexStructure(structure)
+      const abbreviation = structure.abbreviations.find((a) => a.id === abbreviationId)!
+      const counts: Record<string, number> = {}
+      for (const atomId of abbreviation.atoms) {
+        const atom = index.atoms.get(atomId)!
+        counts[atom.el] = (counts[atom.el] ?? 0) + 1
+        const h = implicitHydrogens(index, atomId)
+        if (h > 0) counts.H = (counts.H ?? 0) + h
+      }
+      return { label: abbreviation.label, formula: hillFormula(counts) }
+    }
+    // Armen i lipoamid: tre CH₂ og amidgruppen, skrevet som formel.
+    for (const id of ['lipoamide', 'dihydrolipoamide'] as const) {
+      expect(hidden(id, 'amide-arm')).toEqual({ label: '(CH₂)₃–CO–NH₂', formula: 'C4H8NO' })
+    }
+    // Pyrimidinboksen i TPP er bare ringen med –NH₂ og –CH₃ (4-amino-2-metylpyrimidin),
+    // ikke CH₂-broen til tiazoliumringen.
+    expect(hidden('thiamine-pyrophosphate', 'pyrimidine')).toEqual({
+      label: 'aminopyrimidin',
+      formula: 'C5H6N3',
+    })
+    expect(hidden('thiamine-pyrophosphate', 'diphosphate')).toEqual({
+      label: 'difosfat',
+      formula: 'O6P2',
+    })
+    // Nukleotidene og CoA: navnene er stoffnavn, og boksen inneholder akkurat det stoffet.
+    expect(hidden('atp', 'adenine')).toEqual({ label: 'adenin', formula: 'C5H4N5' })
+    expect(hidden('atp', 'adenosine')).toEqual({ label: 'adenosin', formula: 'C10H12N5O3' })
+    expect(hidden('gtp', 'guanine')).toEqual({ label: 'guanin', formula: 'C5H4N5O' })
   })
 
   test('indre forkortelser tegnes ikke når en ytre dekker dem', () => {

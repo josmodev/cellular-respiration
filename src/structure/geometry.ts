@@ -391,6 +391,7 @@ function textWidth(text: string): number {
     else if (/[₀-₉⁰¹²³⁴-⁹⁺⁻]/.test(char)) width += 0.38
     else if (char === 'Ⓟ') width += 0.95
     else if (char === '–' || char === '-') width += 0.45
+    else if (char === '(' || char === ')') width += PAREN_WIDTH
     else width += 0.5
   }
   return width
@@ -1112,6 +1113,54 @@ export function layoutStructure(
 /** Bare den omsluttende boksen, f.eks. for å sette av plass i kartet. */
 export function structureBox(structure: Structure, options: StructureRenderOptions = {}): Box {
   return layoutStructure(structure, options).box
+}
+
+/**
+ * Hvor et atom ligger i tegningen: samme koordinater som layoutStructure() gir med samme
+ * `scale`. Stedet avhenger ikke av de andre valgene, og gjelder også når atomet er skjult i
+ * en forkortelsesboks. `null` hvis strukturen ikke har atomet.
+ */
+export function structureAtomPoint(
+  structure: Structure,
+  atomId: string,
+  scale = 1,
+): { x: number; y: number } | null {
+  const atom = structure.atoms.find((candidate) => candidate.id === atomId)
+  return atom ? { x: round(atom.x * scale), y: round(atom.y * scale) } : null
+}
+
+export interface StructurePlacement {
+  /** Punktet i den ytre SVG-en tegningen plasseres etter. Standard (0, 0). */
+  x?: number
+  y?: number
+  /** `center`: midten av tegningens boks i (x, y). `origin`: strukturens eget origo. Standard `center`. */
+  anchor?: 'center' | 'origin'
+  /**
+   * Atom-id som skal ligge nøyaktig i (x, y); går foran `anchor`. Brukes når to tegninger
+   * av et par (ATP/ADP, NAD⁺/NADH, malat/oksaloacetat) skal ligge slik at de felles
+   * atomene dekker hverandre og bare det som endres flytter seg: gi begge samme (x, y) og
+   * hvert sitt atom som svarer til hverandre. Finnes ikke atomet, brukes `anchor`.
+   */
+  alignAtom?: string
+  /** Piksler per bindingslengde, som i tegningen. Standard 1. */
+  scale?: number
+}
+
+/**
+ * Forskyvningen (translate) som legger en tegning der `placement` sier. `box` er tegningens
+ * boks fra layoutStructure() eller structureBox() med samme `scale`. Boksen tegningen
+ * opptar i den ytre SVG-en er `box` flyttet med denne forskyvningen.
+ */
+export function structureOffset(
+  structure: Structure,
+  box: Box,
+  placement: StructurePlacement = {},
+): { x: number; y: number } {
+  const { x = 0, y = 0, anchor = 'center', alignAtom, scale = 1 } = placement
+  const point = alignAtom === undefined ? null : structureAtomPoint(structure, alignAtom, scale)
+  if (point) return { x: x - point.x, y: y - point.y }
+  if (anchor === 'origin') return { x, y }
+  return { x: x - (box.x + box.width / 2), y: y - (box.y + box.height / 2) }
 }
 
 /**

@@ -77,6 +77,9 @@ const AtomId = z
  *   anhydride              oksygenet mellom to P (fosfoanhydridbinding) og de to bindingene
  *   ester                  oksygenet som binder en fosfatgruppe til karbon, som over
  *   leaves-as-co2          karboksylgruppen som forlater molekylet som CO₂ i neste trinn
+ *                          (isositrat, α-ketoglutarat). Også C1 i pyruvat, der det gjelder
+ *                          PDH-komplekset og ikke veiene til laktat, alanin og oksaloacetat:
+ *                          uthev den bare i det trinnet
  *   oxidised               atomene som oksideres i neste trinn (C og O i CHOH, eller de to
  *                          CH₂ i succinat)
  *   trans / cis            dobbeltbindingen i fumarat / cis-akonitat

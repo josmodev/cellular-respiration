@@ -67,8 +67,8 @@ atoms:
   - { id: C3P, el: C, x: -15.91, y: -1.05, tags: [cysteamine] }
   - { id: C2P, el: C, x: -16.78, y: -0.55, tags: [cysteamine] }
   - { id: S1P, el: S, x: -17.83, y: -0.55, tags: [cysteamine, thioester] }
-  - { id: C13P, el: C, x: -9.48, y: -1.92, tags: [pantothenate, methyl] }
-  - { id: C14P, el: C, x: -8.48, y: -1.92, tags: [pantothenate, methyl] }
+  - { id: C13P, el: C, x: -9.48, y: -1.92, show: true, hSide: left, tags: [pantothenate, methyl] }
+  - { id: C14P, el: C, x: -8.48, y: -1.92, show: true, hSide: right, tags: [pantothenate, methyl] }
   - { id: O10P, el: O, x: -9.85, y: 0.45, tags: [pantothenate, hydroxyl] }
   - { id: O9P, el: O, x: -10.71, y: -2.05, tags: [pantothenate] }
   - { id: O5P, el: O, x: -14.18, y: -2.05, tags: [pantothenate] }

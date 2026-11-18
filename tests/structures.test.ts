@@ -457,9 +457,17 @@ function expectedTags(structure: Structure) {
   return { atoms, bonds }
 }
 
+/**
+ * Tagger som hører til ett bestemt reaksjonstrinn utenfor glykolysen (C1 i pyruvat går som
+ * CO₂ i PDH-komplekset). De kan ikke regnes ut fra strukturen og kontrolleres atom for atom
+ * i tests/structures-more.test.ts.
+ */
+const REACTION_TAGS = new Set(['leaves-as-co2'])
+const structural = (tags: readonly string[]) => tags.filter((tag) => !REACTION_TAGS.has(tag)).sort()
+
 const actualTags = (structure: Structure) => ({
-  atoms: new Map(structure.atoms.map((atom) => [atom.id, [...atom.tags].sort()])),
-  bonds: new Map(structure.bonds.map((bond) => [bondKey(bond.a, bond.b), [...bond.tags].sort()])),
+  atoms: new Map(structure.atoms.map((atom) => [atom.id, structural(atom.tags)])),
+  bonds: new Map(structure.bonds.map((bond) => [bondKey(bond.a, bond.b), structural(bond.tags)])),
 })
 
 /**

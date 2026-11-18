@@ -22,7 +22,12 @@
 #   - pyridinium N (NAD+, NADP+) and thiazolium N (TPP) carry a permanent +1
 #   - thiols, amides, hydroxyl groups, the purine and flavin rings: uncharged
 # `formula` is the PubChem formula with the hydrogens adjusted for the difference in charge,
-# and `charge` the net charge. These are simplifications: several of the groups have a pKa
+# and `charge` the net charge. `smiles` is the PubChem SMILES with only the protons moved by
+# the rules above (O -> [O-], N -> [NH3+]); nothing else in the string is changed, so the
+# tautomer is the one in the PubChem record. It was written by a script from the PubChem
+# SMILES, and tests/structures-more.test.ts checks that putting the protons back gives the
+# PubChem string character for character. The drawings are compared with it as canonical
+# SMILES, because InChI cannot tell tautomers apart or say which atom carries a charge. These are simplifications: several of the groups have a pKa
 # near 7 and exist as mixtures, and in the cell the nucleotides are mostly bound to Mg2+.
 #
 # PubChem stores NAD+, NADP+ and thiamine pyrophosphate as inner salts (net charge 0: the
@@ -52,6 +57,7 @@
   physiological:
     formula: 'C23H34N7O17P3S'
     charge: -4
+    smiles: 'CC(=O)SCCNC(=O)CCNC(=O)[C@@H](C(C)(C)COP(=O)([O-])OP(=O)([O-])OC[C@@H]1[C@H]([C@H]([C@@H](O1)N2C=NC3=C(N=CN=C32)N)O)OP(=O)([O-])[O-])O'
     derivation: "two bridging phosphates -1 each, 3'-phosphate monoester -2"
 
 - id: coenzyme-a
@@ -70,6 +76,7 @@
   physiological:
     formula: 'C21H32N7O16P3S'
     charge: -4
+    smiles: 'CC(C)(COP(=O)([O-])OP(=O)([O-])OC[C@@H]1[C@H]([C@H]([C@@H](O1)N2C=NC3=C(N=CN=C32)N)O)OP(=O)([O-])[O-])[C@H](C(=O)NCCC(=O)NCCS)O'
     derivation: "two bridging phosphates -1 each, 3'-phosphate monoester -2; thiol neutral (pKa about 9.6)"
 
 - id: citrate
@@ -88,6 +95,7 @@
   physiological:
     formula: 'C6H5O7'
     charge: -3
+    smiles: 'C(C(=O)[O-])C(CC(=O)[O-])(C(=O)[O-])O'
     derivation: '3 carboxyl groups as carboxylate'
 
 - id: cis-aconitate
@@ -106,6 +114,7 @@
   physiological:
     formula: 'C6H3O6'
     charge: -3
+    smiles: 'C(/C(=C/C(=O)[O-])/C(=O)[O-])C(=O)[O-]'
     derivation: '3 carboxyl groups as carboxylate'
 
 - id: isocitrate
@@ -124,6 +133,7 @@
   physiological:
     formula: 'C6H5O7'
     charge: -3
+    smiles: 'C([C@@H]([C@H](C(=O)[O-])O)C(=O)[O-])C(=O)[O-]'
     derivation: '3 carboxyl groups as carboxylate'
 
 - id: alpha-ketoglutarate
@@ -142,6 +152,7 @@
   physiological:
     formula: 'C5H4O5'
     charge: -2
+    smiles: 'C(CC(=O)[O-])C(=O)C(=O)[O-]'
     derivation: '2 carboxyl groups as carboxylate'
 
 - id: succinyl-coa
@@ -160,6 +171,7 @@
   physiological:
     formula: 'C25H35N7O19P3S'
     charge: -5
+    smiles: 'CC(C)(COP(=O)([O-])OP(=O)([O-])OC[C@@H]1[C@H]([C@H]([C@@H](O1)N2C=NC3=C(N=CN=C32)N)O)OP(=O)([O-])[O-])[C@H](C(=O)NCCC(=O)NCCSC(=O)CCC(=O)[O-])O'
     derivation: "two bridging phosphates -1 each, 3'-phosphate monoester -2, carboxyl group as carboxylate -1"
 
 - id: succinate
@@ -178,6 +190,7 @@
   physiological:
     formula: 'C4H4O4'
     charge: -2
+    smiles: 'C(CC(=O)[O-])C(=O)[O-]'
     derivation: '2 carboxyl groups as carboxylate'
 
 - id: fumarate
@@ -196,6 +209,7 @@
   physiological:
     formula: 'C4H2O4'
     charge: -2
+    smiles: 'C(=C/C(=O)[O-])\C(=O)[O-]'
     derivation: '2 carboxyl groups as carboxylate'
 
 - id: malate
@@ -214,6 +228,7 @@
   physiological:
     formula: 'C4H4O5'
     charge: -2
+    smiles: 'C([C@@H](C(=O)[O-])O)C(=O)[O-]'
     derivation: '2 carboxyl groups as carboxylate'
 
 - id: oxaloacetate
@@ -232,6 +247,7 @@
   physiological:
     formula: 'C4H2O5'
     charge: -2
+    smiles: 'C(C(=O)C(=O)[O-])C(=O)[O-]'
     derivation: '2 carboxyl groups as carboxylate'
 
 - id: carbon-dioxide
@@ -250,6 +266,7 @@
   physiological:
     formula: 'CO2'
     charge: 0
+    smiles: 'C(=O)=O'
     derivation: 'no ionisable group'
 
 - id: water
@@ -268,6 +285,7 @@
   physiological:
     formula: 'H2O'
     charge: 0
+    smiles: 'O'
     derivation: 'no ionisable group at pH 7'
 
 - id: atp
@@ -286,6 +304,7 @@
   physiological:
     formula: 'C10H12N5O13P3'
     charge: -4
+    smiles: 'C1=NC(=C2C(=N1)N(C=N2)[C@H]3[C@@H]([C@@H]([C@H](O3)COP(=O)([O-])OP(=O)([O-])OP(=O)([O-])[O-])O)O)N'
     derivation: 'triphosphate fully deprotonated: alpha -1, beta -1, gamma -2'
 
 - id: adp
@@ -304,6 +323,7 @@
   physiological:
     formula: 'C10H12N5O10P2'
     charge: -3
+    smiles: 'C1=NC(=C2C(=N1)N(C=N2)[C@H]3[C@@H]([C@@H]([C@H](O3)COP(=O)([O-])OP(=O)([O-])[O-])O)O)N'
     derivation: 'diphosphate fully deprotonated: alpha -1, beta -2'
 
 - id: amp
@@ -322,6 +342,7 @@
   physiological:
     formula: 'C10H12N5O7P'
     charge: -2
+    smiles: 'C1=NC(=C2C(=N1)N(C=N2)[C@H]3[C@@H]([C@@H]([C@H](O3)COP(=O)([O-])[O-])O)O)N'
     derivation: 'phosphate monoester as dianion'
 
 - id: pi
@@ -340,6 +361,7 @@
   physiological:
     formula: 'HO4P'
     charge: -2
+    smiles: 'OP(=O)([O-])[O-]'
     derivation: 'hydrogen phosphate HPO4(2-); at pH 7 a mixture with H2PO4(-) (pKa2 about 7.2)'
 
 - id: gtp
@@ -358,6 +380,7 @@
   physiological:
     formula: 'C10H12N5O14P3'
     charge: -4
+    smiles: 'C1=NC2=C(N1[C@H]3[C@@H]([C@@H]([C@H](O3)COP(=O)([O-])OP(=O)([O-])OP(=O)([O-])[O-])O)O)N=C(NC2=O)N'
     derivation: 'triphosphate fully deprotonated: alpha -1, beta -1, gamma -2; guanine neutral (N1-H, pKa about 9.4)'
 
 - id: gdp
@@ -376,6 +399,7 @@
   physiological:
     formula: 'C10H12N5O11P2'
     charge: -3
+    smiles: 'C1=NC2=C(N1[C@H]3[C@@H]([C@@H]([C@H](O3)COP(=O)([O-])OP(=O)([O-])[O-])O)O)N=C(NC2=O)N'
     derivation: 'diphosphate fully deprotonated: alpha -1, beta -2; guanine neutral'
 
 - id: nad
@@ -394,6 +418,7 @@
   physiological:
     formula: 'C21H26N7O14P2'
     charge: -1
+    smiles: 'C1=CC(=C[N+](=C1)[C@H]2[C@@H]([C@@H]([C@H](O2)COP(=O)([O-])OP(=O)([O-])OC[C@@H]3[C@H]([C@H]([C@@H](O3)N4C=NC5=C(N=CN=C54)N)O)O)O)O)C(=O)N'
     derivation: 'pyridinium nitrogen +1 (permanent), two phosphodiester-type phosphates -1 each'
 
 - id: nadh
@@ -412,6 +437,7 @@
   physiological:
     formula: 'C21H27N7O14P2'
     charge: -2
+    smiles: 'C1C=CN(C=C1C(=O)N)[C@H]2[C@@H]([C@@H]([C@H](O2)COP(=O)([O-])OP(=O)([O-])OC[C@@H]3[C@H]([C@H]([C@@H](O3)N4C=NC5=C(N=CN=C54)N)O)O)O)O'
     derivation: 'two phosphates -1 each; the dihydropyridine ring is uncharged'
 
 - id: fad
@@ -430,6 +456,7 @@
   physiological:
     formula: 'C27H31N9O15P2'
     charge: -2
+    smiles: 'CC1=CC2=C(C=C1C)N(C3=NC(=O)NC(=O)C3=N2)C[C@@H]([C@@H]([C@@H](COP(=O)([O-])OP(=O)([O-])OC[C@@H]4[C@H]([C@H]([C@@H](O4)N5C=NC6=C(N=CN=C65)N)O)O)O)O)O'
     derivation: 'two phosphates -1 each; flavin N3-H neutral (pKa about 10)'
 
 - id: fadh2
@@ -448,6 +475,7 @@
   physiological:
     formula: 'C27H33N9O15P2'
     charge: -2
+    smiles: 'CC1=CC2=C(C=C1C)N(C3=C(N2)C(=O)NC(=O)N3)C[C@@H]([C@@H]([C@@H](COP(=O)([O-])OP(=O)([O-])OC[C@@H]4[C@H]([C@H]([C@@H](O4)N5C=NC6=C(N=CN=C65)N)O)O)O)O)O'
     derivation: 'two phosphates -1 each; the reduced flavin drawn neutral (N1-H has pKa about 6.7, so part of it is the anion at pH 7)'
 
 - id: nadp
@@ -466,6 +494,7 @@
   physiological:
     formula: 'C21H25N7O17P3'
     charge: -3
+    smiles: 'C1=CC(=C[N+](=C1)[C@H]2[C@@H]([C@@H]([C@H](O2)COP(=O)([O-])OP(=O)([O-])OC[C@@H]3[C@H]([C@H]([C@@H](O3)N4C=NC5=C(N=CN=C54)N)OP(=O)([O-])[O-])O)O)O)C(=O)N'
     derivation: "pyridinium nitrogen +1, two bridging phosphates -1 each, 2'-phosphate monoester -2"
 
 - id: nadph
@@ -484,6 +513,7 @@
   physiological:
     formula: 'C21H26N7O17P3'
     charge: -4
+    smiles: 'C1C=CN(C=C1C(=O)N)[C@H]2[C@@H]([C@@H]([C@H](O2)COP(=O)([O-])OP(=O)([O-])OC[C@@H]3[C@H]([C@H]([C@@H](O3)N4C=NC5=C(N=CN=C54)N)OP(=O)([O-])[O-])O)O)O'
     derivation: "two bridging phosphates -1 each, 2'-phosphate monoester -2"
 
 - id: thiamine-pyrophosphate
@@ -502,6 +532,7 @@
   physiological:
     formula: 'C12H16N4O7P2S'
     charge: -2
+    smiles: 'CC1=C(SC=[N+]1CC2=CN=C(N=C2N)C)CCOP(=O)([O-])OP(=O)([O-])[O-]'
     derivation: 'thiazolium nitrogen +1 (permanent), diphosphate fully deprotonated -3; aminopyrimidine neutral'
 
 - id: lipoamide
@@ -520,6 +551,7 @@
   physiological:
     formula: 'C8H15NOS2'
     charge: 0
+    smiles: 'C1CSS[C@@H]1CCCCC(=O)N'
     derivation: 'no ionisable group at pH 7'
 
 - id: dihydrolipoamide
@@ -538,6 +570,7 @@
   physiological:
     formula: 'C8H17NOS2'
     charge: 0
+    smiles: 'C(CCC(=O)N)C[C@H](CCS)S'
     derivation: 'thiols neutral at pH 7 (pKa about 10)'
 
 - id: biotin
@@ -556,6 +589,7 @@
   physiological:
     formula: 'C10H15N2O3S'
     charge: -1
+    smiles: 'C1[C@H]2[C@@H]([C@@H](S1)CCCCC(=O)[O-])NC(=O)N2'
     derivation: 'carboxyl group as carboxylate'
 
 - id: fructose-2-6-bisphosphate
@@ -574,6 +608,7 @@
   physiological:
     formula: 'C6H10O12P2'
     charge: -4
+    smiles: 'C([C@@H]1[C@H]([C@@H]([C@](O1)(CO)OP(=O)([O-])[O-])O)O)OP(=O)([O-])[O-]'
     derivation: '2 phosphate monoester groups as dianion'
 
 - id: alanine
@@ -592,6 +627,7 @@
   physiological:
     formula: 'C3H7NO2'
     charge: 0
+    smiles: 'C[C@@H](C(=O)[O-])[NH3+]'
     derivation: 'zwitterion: amino group protonated (+1), carboxyl group as carboxylate (-1)'
 
 - id: glutamate
@@ -610,6 +646,7 @@
   physiological:
     formula: 'C5H8NO4'
     charge: -1
+    smiles: 'C(CC(=O)[O-])[C@@H](C(=O)[O-])[NH3+]'
     derivation: 'amino group protonated (+1), 2 carboxyl groups as carboxylate (-2)'
 
 - id: aspartate
@@ -628,4 +665,5 @@
   physiological:
     formula: 'C4H6NO4'
     charge: -1
+    smiles: 'C([C@@H](C(=O)[O-])[NH3+])C(=O)[O-]'
     derivation: 'amino group protonated (+1), 2 carboxyl groups as carboxylate (-2)'

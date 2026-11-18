@@ -21,7 +21,7 @@ atoms:
   - { id: C5T, el: C, x: 0.5, y: -0.69, tags: [thiazolium] }
   - { id: S1T, el: S, x: 0.81, y: 0.26, tags: [thiazolium] }
   - { id: H2T, el: H, x: 0, y: 1.75, tags: [thiazolium, reactive-carbon] }
-  - { id: CM4, el: C, x: -1.09, y: -1.5, tags: [thiazolium, methyl] }
+  - { id: CM4, el: C, x: -1.09, y: -1.5, show: true, hSide: left, tags: [thiazolium, methyl] }
   - { id: CB, el: C, x: -1.76, y: 0.57, tags: [pyrimidine] }
   - { id: C5Q, el: C, x: -2.63, y: 0.07, tags: [pyrimidine] }
   - { id: C4Q, el: C, x: -3.49, y: 0.57, tags: [pyrimidine] }
@@ -79,8 +79,12 @@ abbreviations:
     level: 1
     tags: [phosphate]
     atoms: [PA, OA1, OA2, OAB, PB, OB1, OB2, OB3]
+  # Ringen med –NH₂ og –CH₃ (4-amino-2-metylpyrimidin). CH₂-broen (CB) er ikke med, så den
+  # tegnes fortsatt mellom boksen og N⁺ i tiazoliumringen.
   - id: pyrimidine
-    label: 'pyrimidin'
+    label: 'aminopyrimidin'
     level: 2
+    # Under CH₂-broen, så tegningen ikke blir bredere enn en stasjon på kartet.
+    at: [-2.75, 1.5]
     tags: [pyrimidine]
-    atoms: [CB, C5Q, C4Q, N3Q, C2Q, N1Q, C6Q, N4Q, CM2]
+    atoms: [C5Q, C4Q, N3Q, C2Q, N1Q, C6Q, N4Q, CM2]

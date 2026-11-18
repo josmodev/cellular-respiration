@@ -6,7 +6,9 @@ projection: fischer
 drawnAs: 'L-glutamat (Fischer-projeksjon)'
 note: >-
   L-aminosyre: aminogruppen til venstre når C1 står øverst. Glutamat er α-ketoglutarat med
-  aminogruppe i stedet for ketogruppe på C2. Tillegg som ikke er hentet fra en bestemt
+  aminogruppe i stedet for ketogruppe på C2. α-Ketoglutarat er i sitronsyresyklusen tegnet
+  med C1 nederst, så glutamat står opp ned i forhold til den tegningen: snu den ene 180° på
+  arket for å sammenligne dem rad for rad. Tillegg som ikke er hentet fra en bestemt
   forelesningsfigur.
 review:
   status: draft

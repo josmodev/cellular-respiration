@@ -10,9 +10,11 @@ note: >-
   Ikke tegnet i forelesningen; oppsettet følger lærebøkenes figur av NAD⁺ (Lehninger):
   nikotinamid-ribosen øverst, de to fosfatgruppene i en søyle til venstre og adenosin
   nederst. Det er bare nikotinamidringen som deltar i reaksjonene: C4 tar opp et hydridion
-  (H⁻, to elektroner og ett proton) og NAD⁺ blir til NADH. Tillegg som ikke står i
-  forelesningen: de to H-ene på C4 i NADH er ikke like for enzymene; hvilken som overføres
-  avhenger av enzymet.
+  (H⁻, to elektroner og ett proton) og NADP⁺ blir til NADPH. Eneste forskjell fra NAD⁺ og
+  NADH er fosfatgruppen på 2′-OH i adenosin-ribosen (nederst i tegningen). Tillegg som ikke
+  står i forelesningen: fosfatgruppen sitter langt fra nikotinamidringen og endrer ikke
+  redokskjemien, men den lar enzymene skille de to koenzymene fra hverandre. De to H-ene
+  på C4 i NADPH er ikke like for enzymene; hvilken som overføres avhenger av enzymet.
 review:
   status: draft
 

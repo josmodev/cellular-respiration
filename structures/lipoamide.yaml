@@ -45,6 +45,7 @@ bonds:
 
 abbreviations:
   - id: amide-arm
-    label: 'arm'
+    # Tre CH₂ og amidgruppen (der lysin i E2 sitter). Navnet er formelen for det som skjules.
+    label: '(CH₂)₃–CO–NH₂'
     level: 2
     atoms: [C4, C3, C2, C1, O1, N1]
