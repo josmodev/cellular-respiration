@@ -1,0 +1,54 @@
+# Biotin, koenzymet som bærer CO₂ i karboksylaser (pyruvatkarboksylase). Tre stereosentre.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 171548.
+
+id: biotin
+projection: skeletal
+drawnAs: 'biotin (vitamin B₇)'
+note: >-
+  Forelesningen nevner biotin (vitamin B₇) som prostetisk gruppe i pyruvatkarboksylase (uke
+  14, glukoneogenese), men tegner det ikke. I enzymet er karboksylgruppen bundet med en
+  amidbinding til en lysin-sidekjede. Tillegg som ikke står i forelesningen: CO₂ bindes til
+  N1, nitrogenet som står lengst unna sidekjeden.
+review:
+  status: draft
+
+atoms:
+  - { id: C6aB, el: C, x: -0.5, y: 0, tags: [ureido, thiophane] }
+  - { id: C3aB, el: C, x: 0.5, y: 0, tags: [ureido, thiophane] }
+  - { id: N1B, el: N, x: -0.81, y: -0.95, hSide: left, tags: [ureido, carboxylation-site] }
+  - { id: C2B, el: C, x: 0, y: -1.54, tags: [ureido] }
+  - { id: N3B, el: N, x: 0.81, y: -0.95, hSide: right, tags: [ureido] }
+  - { id: C6B, el: C, x: -0.81, y: 0.95, tags: [thiophane] }
+  - { id: S5B, el: S, x: 0, y: 1.54, tags: [thiophane] }
+  - { id: C4B, el: C, x: 0.81, y: 0.95, tags: [thiophane] }
+  - { id: O2B, el: O, x: 0, y: -2.54, tags: [ureido] }
+  - { id: H6aB, el: H, x: -1.4, y: 0 }
+  - { id: H3aB, el: H, x: 1.4, y: 0 }
+  - { id: C5V, el: C, x: 1.76, y: 1.26 }
+  - { id: C4V, el: C, x: 2.63, y: 0.76 }
+  - { id: C3V, el: C, x: 3.49, y: 1.26 }
+  - { id: C2V, el: C, x: 4.36, y: 0.76 }
+  - { id: C1V, el: C, x: 5.22, y: 1.26, tags: [carboxylate] }
+  - { id: O1Va, el: O, x: 6.09, y: 0.76, tags: [carboxylate] }
+  - { id: O1Vb, el: O, x: 5.22, y: 2.26, charge: -1, tags: [carboxylate] }
+
+bonds:
+  - { a: C6aB, b: C3aB }
+  - { a: C6aB, b: N1B }
+  - { a: N1B, b: C2B }
+  - { a: C2B, b: N3B }
+  - { a: N3B, b: C3aB }
+  - { a: C6aB, b: C6B }
+  - { a: C6B, b: S5B }
+  - { a: S5B, b: C4B }
+  - { a: C4B, b: C3aB }
+  - { a: C2B, b: O2B, order: 2 }
+  - { a: C6aB, b: H6aB, stereo: wedge }
+  - { a: C3aB, b: H3aB, stereo: wedge }
+  - { a: C4B, b: C5V, stereo: hash }
+  - { a: C5V, b: C4V }
+  - { a: C4V, b: C3V }
+  - { a: C3V, b: C2V }
+  - { a: C1V, b: O1Va, order: 2, tags: [carboxylate] }
+  - { a: C1V, b: O1Vb, tags: [carboxylate] }
+  - { a: C2V, b: C1V }

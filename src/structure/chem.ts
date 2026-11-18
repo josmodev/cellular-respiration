@@ -146,12 +146,46 @@ export function ringAtoms(structure: Structure): string[] {
 }
 
 /**
+ * Den minste ringen bindingen a–b er en del av, som liste av atom-id-er fra a rundt til b.
+ * `null` hvis bindingen ikke ligger i en ring (med høyst `maxSize` atomer). Tåler flere
+ * ringer i samme molekyl, i motsetning til `ringAtoms`.
+ */
+export function smallestRingThrough(
+  index: StructureIndex,
+  a: string,
+  b: string,
+  maxSize = 8,
+): string[] | null {
+  const previous = new Map<string, string | null>([[a, null]])
+  let frontier = [a]
+  for (let depth = 1; depth < maxSize && frontier.length > 0; depth++) {
+    const next: string[] = []
+    for (const id of frontier) {
+      for (const { atom } of index.neighbours.get(id) ?? []) {
+        if (previous.has(atom.id)) continue
+        if (id === a && atom.id === b) continue
+        previous.set(atom.id, id)
+        if (atom.id === b) {
+          const ring: string[] = []
+          for (let at: string | null = b; at; at = previous.get(at) ?? null) ring.unshift(at)
+          return ring
+        }
+        next.push(atom.id)
+      }
+    }
+    frontier = next
+  }
+  return null
+}
+
+/**
  * Kjemisk kontroll. Tom liste = i orden.
  *  - valens: ingen atomer med for mange bindinger; P og eksplisitt H må gå nøyaktig opp
  *  - hele molekylet henger sammen
  *  - hver fosfatgruppe er komplett: P med fire O, ett ester-O (anchor) som også er bundet
  *    til resten, og tre ytre O som bare er bundet til P; nøyaktig én P=O
- *  - hvert P-atom hører til en gruppe
+ *  - hvert P-atom som sitter alene på et karbon hører til en gruppe; P i en fosfatkjede
+ *    (ATP, NAD⁺, CoA) og i fritt fosfat skal ha fire O og nøyaktig én P=O
  */
 export function checkChemistry(structure: Structure): string[] {
   const index = indexStructure(structure)
@@ -227,9 +261,26 @@ export function checkChemistry(structure: Structure): string[] {
     if (doubles !== 1) problems.push(`${where}: skal ha nøyaktig én P=O, har ${doubles}`)
   }
 
+  // En fosfatgruppe som sitter alene på et karbon (monoester, acylfosfat, enolfosfat) skal stå
+  // i `groups`, slik at den kan forkortes. Fosfatene i en kjede (ATP, NAD⁺, CoA) og fritt
+  // fosfat har ikke tre ytre O og et anker mot karbon, og kontrolleres her i stedet.
   for (const atom of structure.atoms) {
-    if (atom.el === 'P' && index.groupOf.get(atom.id)?.atoms[0] !== atom.id) {
+    if (atom.el !== 'P' || index.groupOf.get(atom.id)?.atoms[0] === atom.id) continue
+    const around = index.neighbours.get(atom.id) ?? []
+    const terminal = around.filter((n) => (index.neighbours.get(n.atom.id) ?? []).length === 1)
+    const toCarbon = around.some((n) =>
+      (index.neighbours.get(n.atom.id) ?? []).some((m) => m.atom.el === 'C'),
+    )
+    if (terminal.length === 3 && toCarbon) {
       problems.push(`${atom.id}: P-atom uten fosfatgruppe i groups`)
+      continue
+    }
+    if (around.length !== 4 || around.some((n) => n.atom.el !== 'O')) {
+      problems.push(`${atom.id}: P skal være bundet til nøyaktig fire O`)
+    }
+    const doubles = around.filter((n) => n.bond.order === 2)
+    if (doubles.length !== 1 || doubles[0].atom.charge !== 0) {
+      problems.push(`${atom.id}: P skal ha nøyaktig én P=O uten ladning`)
     }
   }
 

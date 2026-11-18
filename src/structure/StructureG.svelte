@@ -12,6 +12,7 @@
     --structure-o, --structure-p, --structure-n, --structure-s   heteroatomer
     --structure-number                      karbonnumre
     --structure-highlight                   bakgrunnen bak det som er uthevet
+    --structure-group, --structure-group-fill   omriss og fyll i boksen til en forkortet del
     --structure-font, --structure-font-weight
   Uten farger (colorAtoms = false) er tegningen fortsatt entydig: grunnstoffene står
   som bokstaver, og utheving vises også med fetere strek og skrift.
@@ -19,7 +20,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-  import { layoutStructure, type StructureGeometry } from './geometry'
+  import { layoutStructure, type AbbreviationLevel, type StructureGeometry } from './geometry'
   import type { Structure } from './schema'
 
   interface Props {
@@ -36,6 +37,10 @@
     numbering?: 'own' | 'origin'
     compactPhosphate?: boolean
     phosphateStyle?: 'text' | 'symbol'
+    /** Skriv karboksylat som «COO⁻». */
+    compactCarboxylate?: boolean
+    /** Forkortingsnivå for store molekyler: 0 = alt, 1 og 2 = deler slått sammen til bokser. */
+    abbreviation?: AbbreviationLevel
     highlightTags?: readonly string[]
     /** Fargelegg O, P, N og S. */
     colorAtoms?: boolean
@@ -53,6 +58,8 @@
     numbering = 'own',
     compactPhosphate = false,
     phosphateStyle = 'text',
+    compactCarboxylate = false,
+    abbreviation = 0,
     highlightTags = [],
     colorAtoms = true,
     geometry,
@@ -66,6 +73,8 @@
         numbering,
         compactPhosphate,
         phosphateStyle,
+        compactCarboxylate,
+        abbreviation,
         highlightTags,
       }),
   )
@@ -120,6 +129,19 @@
       stroke-width={circle.highlight ? circle.width * 1.35 : circle.width}
     />
   {/each}
+  {#each drawn.boxes as box (box.id)}
+    <rect
+      class="group-box"
+      class:lit={box.highlight}
+      data-group={box.id}
+      x={box.x}
+      y={box.y}
+      width={box.width}
+      height={box.height}
+      rx={box.radius}
+      stroke-width={box.highlight ? box.strokeWidth * 1.35 : box.strokeWidth}
+    />
+  {/each}
   {#each drawn.texts as text, i (i)}
     <text
       class="{text.kind} el-{text.element ?? 'none'}"
@@ -127,6 +149,8 @@
       x={text.x}
       y={text.y}
       font-size={text.size}
+      textLength={text.length}
+      lengthAdjust={text.length ? 'spacingAndGlyphs' : undefined}
     >
       {text.text}
     </text>
@@ -200,6 +224,16 @@
 
   text.lit {
     font-weight: 700;
+  }
+
+  .group-box {
+    fill: var(--structure-group-fill, color-mix(in srgb, currentColor 7%, transparent));
+    stroke: var(--structure-group, currentColor);
+    stroke-opacity: 0.6;
+  }
+
+  text.group {
+    font-weight: 500;
   }
 
   .plain text,

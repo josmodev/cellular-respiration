@@ -11,7 +11,15 @@
 //             H-ene på ringkarbonene legges inn på motsatt side av substituenten.
 //   fischer   Et karbon med fire tegnede naboer, to vannrette og to loddrette, er et
 //             Fischer-kryss: de vannrette bindingene skrives som kiler mot leseren.
-//   skeletal  `stereo: wedge | hash` på bindingen skrives som den står.
+//   skeletal  `stereo: wedge | hash` på bindingen skrives som den står. I de store
+//             molekylene kan en strekformel i tillegg inneholde
+//               - Haworth-ringer (`haworthRings`, ribosen i nukleotidene): tegningen av
+//                 ringen er det samme som ringen sett rett ovenfra, så en substituent som er
+//                 tegnet høyere enn ringatomet skrives som kile (mot leseren) og en som er
+//                 tegnet lavere som stiplet binding. I molfilen flyttes substituenten (med
+//                 alt som henger på den) ut fra ringen, slik at kilen ikke blir liggende
+//                 inni ringen der kjemibibliotekene tolker den ulikt;
+//               - Fischer-kryss (`fischerCentres`, ribitolkjeden i FAD), som over.
 //
 // Reglene er de vanlige lærebokdefinisjonene av projeksjonene. At de er riktig
 // oversatt her, vises av at α-D-glukose, L-laktat osv. får PubChems InChIKey.
@@ -113,28 +121,87 @@ function liftHaworth(structure: Structure, index: StructureIndex) {
 const pad = (value: number | string, width: number) => String(value).padStart(width)
 const coord = (value: number) => pad((Object.is(value, -0) ? 0 : value).toFixed(4), 10)
 
+/**
+ * Haworth-ringene i en strekformel (`haworthRings`): hvilke bindinger som blir kile eller
+ * stiplet, og hvor substituentene flyttes i molfilen. Nøkkelen i `wedges` er
+ * «ringatom|substituent».
+ */
+function embeddedHaworth(structure: Structure, index: StructureIndex) {
+  const wedges = new Map<string, 1 | 6>()
+  const shift = new Map<string, [number, number]>()
+  for (const ring of structure.haworthRings) {
+    const inRing = new Set(ring)
+    const members = ring.map((id) => index.atoms.get(id)!)
+    const centre = {
+      x: members.reduce((sum, atom) => sum + atom.x, 0) / members.length,
+      y: members.reduce((sum, atom) => sum + atom.y, 0) / members.length,
+    }
+    for (const atom of members) {
+      const outside = (index.neighbours.get(atom.id) ?? []).filter((n) => !inRing.has(n.atom.id))
+      const length = Math.hypot(atom.x - centre.x, atom.y - centre.y) || 1
+      const out = { x: (atom.x - centre.x) / length, y: (atom.y - centre.y) / length }
+      outside.forEach((n, i) => {
+        wedges.set(`${atom.id}|${n.atom.id}`, n.atom.y < atom.y ? 1 : 6)
+        // Én substituent rett ut fra ringen, to substituenter 40° til hver side.
+        const angle = outside.length === 1 ? 0 : ((i === 0 ? -40 : 40) * Math.PI) / 180
+        const target = {
+          x: atom.x + out.x * Math.cos(angle) - out.y * Math.sin(angle),
+          y: atom.y + out.x * Math.sin(angle) + out.y * Math.cos(angle),
+        }
+        const dx = target.x - n.atom.x
+        const dy = target.y - n.atom.y
+        // Alt som henger på substituenten flyttes like langt (bindingen til ringen er en bro).
+        const reached = new Set<string>([atom.id, n.atom.id])
+        const queue = [n.atom.id]
+        while (queue.length > 0) {
+          const id = queue.pop()!
+          const [sx, sy] = shift.get(id) ?? [0, 0]
+          shift.set(id, [sx + dx, sy + dy])
+          for (const next of index.neighbours.get(id) ?? []) {
+            if (!reached.has(next.atom.id)) {
+              reached.add(next.atom.id)
+              queue.push(next.atom.id)
+            }
+          }
+        }
+      })
+    }
+  }
+  return { wedges, shift }
+}
+
 export function toMolfile(structure: Structure, options: MolfileOptions = {}): string {
   const index = indexStructure(structure)
   const numberOf = new Map(structure.atoms.map((atom, i) => [atom.id, i + 1]))
   const threeD = structure.projection === 'haworth'
   const lifted = threeD ? liftHaworth(structure, index) : null
+  const embedded = structure.haworthRings.length > 0 ? embeddedHaworth(structure, index) : null
 
   const atoms: MolAtom[] = structure.atoms.map((atom) => {
-    const [x, y, z] = lifted?.position.get(atom.id) ?? [atom.x, -atom.y, 0]
+    const [sx, sy] = embedded?.shift.get(atom.id) ?? [0, 0]
+    const [x, y, z] = lifted?.position.get(atom.id) ?? [atom.x + sx, -(atom.y + sy), 0]
     const charge = options.neutralise && atom.el === 'O' && atom.charge === -1 ? 0 : atom.charge
     return { el: atom.el, x, y, z, charge }
   })
 
   const fischer = new Set(
-    structure.projection === 'fischer' ? fischerCentres(structure, index) : [],
+    structure.projection === 'fischer'
+      ? fischerCentres(structure, index)
+      : structure.fischerCentres,
   )
   const bonds: MolBond[] = structure.bonds.map((bond) => {
     let a = numberOf.get(bond.a)!
     let b = numberOf.get(bond.b)!
     let stereo: MolBond['stereo'] = 0
-    if (structure.projection === 'skeletal' && bond.stereo) {
+    const fromRing =
+      embedded?.wedges.get(`${bond.a}|${bond.b}`) ?? embedded?.wedges.get(`${bond.b}|${bond.a}`)
+    if (fromRing) {
+      // Den smale enden skal ligge ved ringatomet.
+      if (!embedded!.wedges.has(`${bond.a}|${bond.b}`)) [a, b] = [b, a]
+      stereo = fromRing
+    } else if (structure.projection === 'skeletal' && bond.stereo) {
       stereo = bond.stereo === 'wedge' ? 1 : 6
-    } else if (structure.projection === 'fischer') {
+    } else if (fischer.size > 0) {
       const atomA = index.atoms.get(bond.a)!
       const atomB = index.atoms.get(bond.b)!
       if (fischer.has(bond.a) && isHorizontal(atomA, atomB)) {

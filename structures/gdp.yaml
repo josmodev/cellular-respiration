@@ -1,0 +1,102 @@
+# Guanosindifosfat (GDP). Samme tegning som GTP uten γ-fosfatet.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 135398619.
+# Ribosen er en Haworth-ring (haworthRings): basen og C5′ står over ringplanet (β-D-ribofuranose),
+# OH-gruppene på C2′ og C3′ under.
+
+id: gdp
+projection: skeletal
+drawnAs: 'GDP (guanosindifosfat), GDP³⁻'
+note: >-
+  Samme oppsett som ATP; eneste forskjell er basen (guanin i stedet for adenin).
+  Forelesningen (uke 13, sitronsyresyklus) tegner ikke strukturen, men oppgir at
+  succinyl-CoA-syntetase lager GTP fra GDP og Pᵢ. Guanin er tegnet i laktamformen (C6=O og
+  N1–H), som er den som dominerer.
+review:
+  status: draft
+
+atoms:
+  - { id: C1R, el: C, x: 1.3, y: -0.1, label: "1'", tags: [ribose] }
+  - { id: C2R, el: C, x: 0.62, y: 0.85, label: "2'", tags: [ribose] }
+  - { id: C3R, el: C, x: -0.62, y: 0.85, label: "3'", tags: [ribose] }
+  - { id: C4R, el: C, x: -1.3, y: -0.1, label: "4'", tags: [ribose] }
+  - { id: O4R, el: O, x: 0, y: -0.72, tags: [ribose] }
+  - { id: C5R, el: C, x: -2.05, y: -1.05, label: "5'", show: true, tags: [ribose] }
+  - { id: O2R, el: O, x: 0.62, y: 1.8, tags: [ribose, hydroxyl] }
+  - { id: O3R, el: O, x: -0.62, y: 1.8, hSide: left, tags: [ribose, hydroxyl] }
+  - { id: O5R, el: O, x: -3.05, y: -1.05, tags: [ribose, ester] }
+  - { id: PA, el: P, x: -4.1, y: -1.05, tags: [phosphate-alpha, phosphate] }
+  - { id: OA1, el: O, x: -4.1, y: -1.97, charge: -1, tags: [phosphate-alpha, phosphate] }
+  - { id: OA2, el: O, x: -4.1, y: -0.13, tags: [phosphate-alpha, phosphate] }
+  - { id: OAB, el: O, x: -5.15, y: -1.05, tags: [anhydride] }
+  - { id: PB, el: P, x: -6.2, y: -1.05, tags: [phosphate-beta, phosphate] }
+  - { id: OB1, el: O, x: -6.2, y: -1.97, charge: -1, tags: [phosphate-beta, phosphate] }
+  - { id: OB2, el: O, x: -6.2, y: -0.13, tags: [phosphate-beta, phosphate] }
+  - {
+      id: OB3,
+      el: O,
+      x: -7.12,
+      y: -1.05,
+      charge: -1,
+      hSide: left,
+      tags: [phosphate-beta, phosphate],
+    }
+  - { id: N9G, el: N, x: 1.3, y: -1.4, tags: [guanine] }
+  - { id: C8G, el: C, x: 2.11, y: -1.99, tags: [guanine] }
+  - { id: N7G, el: N, x: 1.8, y: -2.94, tags: [guanine] }
+  - { id: C5G, el: C, x: 0.8, y: -2.94, tags: [guanine] }
+  - { id: C6G, el: C, x: 0.13, y: -3.68, tags: [guanine] }
+  - { id: N1G, el: N, x: -0.85, y: -3.47, hSide: left, tags: [guanine] }
+  - { id: C2G, el: C, x: -1.16, y: -2.52, tags: [guanine] }
+  - { id: N3G, el: N, x: -0.49, y: -1.78, tags: [guanine] }
+  - { id: C4G, el: C, x: 0.49, y: -1.99, tags: [guanine] }
+  - { id: O6G, el: O, x: 0.44, y: -4.63, tags: [guanine] }
+  - { id: N2G, el: N, x: -2.13, y: -2.32, hSide: left, tags: [guanine] }
+
+bonds:
+  - { a: C1R, b: C2R, perspective: wedge }
+  - { a: C2R, b: C3R, perspective: bold }
+  - { a: C4R, b: C3R, perspective: wedge }
+  - { a: C4R, b: O4R }
+  - { a: O4R, b: C1R }
+  - { a: C4R, b: C5R }
+  - { a: C2R, b: O2R }
+  - { a: C3R, b: O3R }
+  - { a: C5R, b: O5R }
+  - { a: O5R, b: PA }
+  - { a: PA, b: OA1 }
+  - { a: PA, b: OA2, order: 2 }
+  - { a: PA, b: OAB, tags: [anhydride] }
+  - { a: OAB, b: PB, tags: [anhydride] }
+  - { a: PB, b: OB1 }
+  - { a: PB, b: OB2, order: 2 }
+  - { a: PB, b: OB3 }
+  - { a: N9G, b: C8G }
+  - { a: C8G, b: N7G, order: 2 }
+  - { a: N7G, b: C5G }
+  - { a: C5G, b: C6G }
+  - { a: C6G, b: N1G }
+  - { a: N1G, b: C2G }
+  - { a: C2G, b: N3G, order: 2 }
+  - { a: N3G, b: C4G }
+  - { a: C4G, b: C5G, order: 2 }
+  - { a: C4G, b: N9G }
+  - { a: C6G, b: O6G, order: 2 }
+  - { a: C2G, b: N2G }
+  - { a: C1R, b: N9G }
+
+haworthRings:
+  - [C1R, C2R, C3R, C4R, O4R]
+
+abbreviations:
+  - id: guanine
+    label: 'guanin'
+    level: 1
+    tags: [guanine]
+    atoms: [N9G, C8G, N7G, C5G, C6G, N1G, C2G, N3G, C4G, O6G, N2G]
+  - id: guanosine
+    label: 'guanosin'
+    level: 2
+    tags: [guanine, ribose]
+    # prettier-ignore
+    atoms: [N9G, C8G, N7G, C5G, C6G, N1G, C2G, N3G, C4G, O6G, N2G, C1R, C2R, C3R, C4R, O4R,
+      C5R, O2R, O3R]

@@ -1,0 +1,174 @@
+# Flavin-adenin-dinukleotid, oksidert form (FAD).
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 643975.
+# Samme tegning som FADH₂; eneste forskjell er N1, N5 og dobbeltbindingene i flavinringen.
+# Ribitolkjeden er tegnet som Fischer-kryss (fischerCentres): D-ribitol har alle tre OH til høyre når C1′ står øverst.
+
+id: fad
+projection: skeletal
+drawnAs: 'FAD (oksidert form)'
+note: >-
+  Ikke tegnet i forelesningen; oppsettet følger lærebøkenes figur av FAD (Lehninger):
+  flavinringen (isoalloksazin) øverst, ribitolkjeden rett ned, så de to fosfatgruppene og
+  adenosin nederst. Det er bare flavinringen som deltar i reaksjonene: N1 og N5 tar opp ett
+  hydrogenatom hver (to elektroner og to protoner) og FAD blir til FADH₂. Flavindelen kommer
+  fra riboflavin (vitamin B₂).
+review:
+  status: draft
+
+atoms:
+  - { id: C1R, el: C, x: 1.3, y: -0.1, label: "1'", tags: [ribose] }
+  - { id: C2R, el: C, x: 0.62, y: 0.85, label: "2'", tags: [ribose] }
+  - { id: C3R, el: C, x: -0.62, y: 0.85, label: "3'", tags: [ribose] }
+  - { id: C4R, el: C, x: -1.3, y: -0.1, label: "4'", tags: [ribose] }
+  - { id: O4R, el: O, x: 0, y: -0.72, tags: [ribose] }
+  - { id: C5R, el: C, x: -2.05, y: -1.05, label: "5'", show: true, tags: [ribose] }
+  - { id: O2R, el: O, x: 0.62, y: 1.8, tags: [ribose, hydroxyl] }
+  - { id: O3R, el: O, x: -0.62, y: 1.8, hSide: left, tags: [ribose, hydroxyl] }
+  - { id: O5R, el: O, x: -3.05, y: -1.05, tags: [ribose, ester] }
+  - { id: N9A, el: N, x: 2.27, y: -0.97, tags: [adenine] }
+  - { id: C8A, el: C, x: 2.16, y: -1.96, tags: [adenine] }
+  - { id: N7A, el: N, x: 3.08, y: -2.37, tags: [adenine] }
+  - { id: C5A, el: C, x: 3.74, y: -1.63, tags: [adenine] }
+  - { id: C6A, el: C, x: 4.74, y: -1.63, tags: [adenine] }
+  - { id: N1A, el: N, x: 5.24, y: -0.76, tags: [adenine] }
+  - { id: C2A, el: C, x: 4.74, y: 0.1, tags: [adenine] }
+  - { id: N3A, el: N, x: 3.74, y: 0.1, tags: [adenine] }
+  - { id: C4A, el: C, x: 3.24, y: -0.76, tags: [adenine] }
+  - { id: N6A, el: N, x: 5.24, y: -2.49, tags: [adenine] }
+  - { id: PA, el: P, x: -3.05, y: -2.1, tags: [phosphate-alpha, phosphate] }
+  - {
+      id: OA1,
+      el: O,
+      x: -3.97,
+      y: -2.1,
+      charge: -1,
+      hSide: left,
+      tags: [phosphate-alpha, phosphate],
+    }
+  - { id: OA2, el: O, x: -2.13, y: -2.1, tags: [phosphate-alpha, phosphate] }
+  - { id: OAF, el: O, x: -3.05, y: -3.15, tags: [anhydride] }
+  - { id: PF, el: P, x: -3.05, y: -4.2, tags: [phosphate-beta, phosphate] }
+  - {
+      id: OF1,
+      el: O,
+      x: -3.97,
+      y: -4.2,
+      charge: -1,
+      hSide: left,
+      tags: [phosphate-beta, phosphate],
+    }
+  - { id: OF2, el: O, x: -2.13, y: -4.2, tags: [phosphate-beta, phosphate] }
+  - { id: O5T, el: O, x: -3.05, y: -5.25, tags: [ribitol, ester] }
+  - { id: C5T, el: C, x: -3.05, y: -6.3, label: "5'", show: true, tags: [ribitol] }
+  - { id: C4T, el: C, x: -3.05, y: -7.4, label: "4'", show: true, tags: [ribitol] }
+  - { id: C3T, el: C, x: -3.05, y: -8.5, label: "3'", show: true, tags: [ribitol] }
+  - { id: C2T, el: C, x: -3.05, y: -9.6, label: "2'", show: true, tags: [ribitol] }
+  - { id: C1T, el: C, x: -3.05, y: -10.7, label: "1'", show: true, tags: [ribitol] }
+  - { id: O2T, el: O, x: -2.05, y: -9.6, tags: [ribitol, hydroxyl] }
+  - { id: H2T, el: H, x: -4.05, y: -9.6, tags: [ribitol] }
+  - { id: O3T, el: O, x: -2.05, y: -8.5, tags: [ribitol, hydroxyl] }
+  - { id: H3T, el: H, x: -4.05, y: -8.5, tags: [ribitol] }
+  - { id: O4T, el: O, x: -2.05, y: -7.4, tags: [ribitol, hydroxyl] }
+  - { id: H4T, el: H, x: -4.05, y: -7.4, tags: [ribitol] }
+  - { id: N10F, el: N, x: -3.05, y: -11.9, tags: [isoalloxazine, n10] }
+  - { id: C9aF, el: C, x: -3.92, y: -12.4, tags: [isoalloxazine] }
+  - { id: C5aF, el: C, x: -3.92, y: -13.4, tags: [isoalloxazine] }
+  - { id: N5F, el: N, x: -3.05, y: -13.9, hSide: up, tags: [isoalloxazine, n5] }
+  - { id: C4aF, el: C, x: -2.18, y: -13.4, tags: [isoalloxazine] }
+  - { id: C10aF, el: C, x: -2.18, y: -12.4, tags: [isoalloxazine] }
+  - { id: C6F, el: C, x: -4.78, y: -13.9, tags: [isoalloxazine] }
+  - { id: C7F, el: C, x: -5.65, y: -13.4, tags: [isoalloxazine] }
+  - { id: C8F, el: C, x: -5.65, y: -12.4, tags: [isoalloxazine] }
+  - { id: C9F, el: C, x: -4.78, y: -11.9, tags: [isoalloxazine] }
+  - { id: C4F, el: C, x: -1.32, y: -13.9, tags: [isoalloxazine] }
+  - { id: N3F, el: N, x: -0.45, y: -13.4, hSide: right, tags: [isoalloxazine] }
+  - { id: C2F, el: C, x: -0.45, y: -12.4, tags: [isoalloxazine] }
+  - { id: N1F, el: N, x: -1.32, y: -11.9, hSide: down, tags: [isoalloxazine, n1] }
+  - { id: C7M, el: C, x: -6.51, y: -13.9, show: true, hSide: left, tags: [isoalloxazine, methyl] }
+  - { id: C8M, el: C, x: -6.51, y: -11.9, show: true, hSide: left, tags: [isoalloxazine, methyl] }
+  - { id: O4F, el: O, x: -1.32, y: -14.9, tags: [isoalloxazine] }
+  - { id: O2F, el: O, x: 0.41, y: -11.9, tags: [isoalloxazine] }
+
+bonds:
+  - { a: C1R, b: C2R, perspective: wedge }
+  - { a: C2R, b: C3R, perspective: bold }
+  - { a: C4R, b: C3R, perspective: wedge }
+  - { a: C4R, b: O4R }
+  - { a: O4R, b: C1R }
+  - { a: C4R, b: C5R }
+  - { a: C2R, b: O2R }
+  - { a: C3R, b: O3R }
+  - { a: C5R, b: O5R }
+  - { a: N9A, b: C8A }
+  - { a: C8A, b: N7A, order: 2 }
+  - { a: N7A, b: C5A }
+  - { a: C5A, b: C6A }
+  - { a: C6A, b: N1A, order: 2 }
+  - { a: N1A, b: C2A }
+  - { a: C2A, b: N3A, order: 2 }
+  - { a: N3A, b: C4A }
+  - { a: C4A, b: C5A, order: 2 }
+  - { a: C4A, b: N9A }
+  - { a: C6A, b: N6A }
+  - { a: C1R, b: N9A }
+  - { a: O5R, b: PA }
+  - { a: PA, b: OA1 }
+  - { a: PA, b: OA2, order: 2 }
+  - { a: PA, b: OAF, tags: [anhydride] }
+  - { a: OAF, b: PF, tags: [anhydride] }
+  - { a: PF, b: OF1 }
+  - { a: PF, b: OF2, order: 2 }
+  - { a: PF, b: O5T }
+  - { a: C2T, b: O2T }
+  - { a: C2T, b: H2T }
+  - { a: C3T, b: O3T }
+  - { a: C3T, b: H3T }
+  - { a: C4T, b: O4T }
+  - { a: C4T, b: H4T }
+  - { a: O5T, b: C5T }
+  - { a: C5T, b: C4T }
+  - { a: C4T, b: C3T }
+  - { a: C3T, b: C2T }
+  - { a: C2T, b: C1T }
+  - { a: C1T, b: N10F }
+  - { a: N10F, b: C9aF }
+  - { a: C9aF, b: C5aF }
+  - { a: C5aF, b: N5F }
+  - { a: C4aF, b: C10aF }
+  - { a: C10aF, b: N10F }
+  - { a: C5aF, b: C6F, order: 2 }
+  - { a: C6F, b: C7F }
+  - { a: C7F, b: C8F, order: 2 }
+  - { a: C8F, b: C9F }
+  - { a: C9F, b: C9aF, order: 2 }
+  - { a: C4aF, b: C4F }
+  - { a: C4F, b: N3F }
+  - { a: N3F, b: C2F }
+  - { a: C2F, b: N1F }
+  - { a: N1F, b: C10aF, order: 2 }
+  - { a: N5F, b: C4aF, order: 2 }
+  - { a: C7F, b: C7M }
+  - { a: C8F, b: C8M }
+  - { a: C4F, b: O4F, order: 2 }
+  - { a: C2F, b: O2F, order: 2 }
+
+haworthRings:
+  - [C1R, C2R, C3R, C4R, O4R]
+
+fischerCentres: [C2T, C3T, C4T]
+
+abbreviations:
+  - id: adenosine
+    label: 'adenosin'
+    level: 1
+    tags: [adenine, ribose]
+    # prettier-ignore
+    atoms: [N9A, C8A, N7A, C5A, C6A, N1A, C2A, N3A, C4A, N6A, C1R, C2R, C3R, C4R, O4R, C5R,
+      O2R, O3R]
+  - id: ribitol-adp
+    label: 'ribitol–ADP'
+    level: 2
+    # prettier-ignore
+    atoms: [C1R, C2R, C3R, C4R, O4R, C5R, O2R, O3R, O5R, N9A, C8A, N7A, C5A, C6A, N1A, C2A,
+      N3A, C4A, N6A, PA, OA1, OA2, OAF, PF, OF1, OF2, O5T, C5T, C4T, C3T, C2T, C1T, O2T, H2T,
+      O3T, H3T, O4T, H4T]

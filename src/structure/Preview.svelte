@@ -1,33 +1,137 @@
 <!--
-  Forhåndsvisning av alle strukturformlene i veiens rekkefølge, i tre størrelser, med
-  valg for nummerering, fosfat, utheving og tema. Valgene kan også settes i adressen,
-  f.eks. ?numbers=1&numbering=origin&phosphate=compact&theme=dark&highlight=phosphate-6
+  Forhåndsvisning av alle strukturformlene, gruppert (glykolyse, sitronsyresyklus,
+  energibærere, redoks-koenzymer, PDH-koenzymer, regulatorer og aminosyrer), med valg for
+  nummerering, fosfat, karboksylat, forkortingsnivå, utheving og tema. Tre visninger:
+    størrelser  hvert molekyl i fire størrelser (som kartet zoomer)
+    nivåer      hvert molekyl på hvert forkortingsnivå, ved siden av hverandre
+    galleri     alle molekylene i gruppen i samme målestokk, for å sammenligne par
+  Valgene kan også settes i adressen, f.eks.
+  ?view=levels&group=redox&size=24&theme=dark&highlight=hydride
   ?auto=1 viser hver størrelse med det detaljnivået structureDetail() anbefaler, slik
   kartet bør gjøre.
 -->
 <script lang="ts">
   import { parse } from 'yaml'
   import metabolitesRaw from '../../content/metabolites.yaml?raw'
-  import { structureDetail, structureTags, STRUCTURE_MIN_SIZE } from './geometry'
+  import {
+    structureDetail,
+    structureLevels,
+    structureTags,
+    STRUCTURE_MIN_SIZE,
+    type AbbreviationLevel,
+  } from './geometry'
   import { loadStructures } from './load'
   import Structure from './Structure.svelte'
   import StructureG from './StructureG.svelte'
 
   type PhosphateMode = 'full' | 'compact' | 'symbol'
+  type View = 'sizes' | 'levels' | 'gallery'
 
-  // Navn og rekkefølge hentes fra innholdet, ikke fra koden her.
+  // Navn hentes fra innholdet der metabolitten finnes; ellers brukes filens egen undertittel.
   const metabolites = parse(metabolitesRaw) as { id: string; name: { nb: string; en: string } }[]
   const { structures, problems } = loadStructures()
-  const entries = metabolites
-    .filter((metabolite) => structures[metabolite.id])
-    .map((metabolite) => ({ ...metabolite, structure: structures[metabolite.id] }))
-  const unnamed = Object.keys(structures).filter((id) => !metabolites.some((m) => m.id === id))
+
+  // Bare rekkefølgen på denne siden. Hva som hører til hvilken vei står i content/.
+  const GROUPS: { key: string; title: string; ids: string[] }[] = [
+    {
+      key: 'glycolysis',
+      title: 'Glykolyse',
+      ids: [
+        'glucose',
+        'glucose-6-phosphate',
+        'fructose-6-phosphate',
+        'fructose-1-6-bisphosphate',
+        'dihydroxyacetone-phosphate',
+        'glyceraldehyde-3-phosphate',
+        '1-3-bisphosphoglycerate',
+        '3-phosphoglycerate',
+        '2-phosphoglycerate',
+        'phosphoenolpyruvate',
+        'pyruvate',
+        'lactate',
+      ],
+    },
+    {
+      key: 'tca',
+      title: 'PDH og sitronsyresyklus',
+      ids: [
+        'pyruvate',
+        'acetyl-coa',
+        'oxaloacetate',
+        'citrate',
+        'cis-aconitate',
+        'isocitrate',
+        'alpha-ketoglutarate',
+        'succinyl-coa',
+        'succinate',
+        'fumarate',
+        'malate',
+        'carbon-dioxide',
+        'water',
+      ],
+    },
+    { key: 'energy', title: 'Energibærere', ids: ['atp', 'adp', 'amp', 'pi', 'gtp', 'gdp'] },
+    {
+      key: 'redox',
+      title: 'Redoks-koenzymer',
+      ids: ['nad', 'nadh', 'nadp', 'nadph', 'fad', 'fadh2'],
+    },
+    {
+      key: 'pdh',
+      title: 'Koenzymer i PDH-komplekset',
+      ids: [
+        'thiamine-pyrophosphate',
+        'lipoamide',
+        'dihydrolipoamide',
+        'coenzyme-a',
+        'acetyl-coa',
+        'succinyl-coa',
+        'biotin',
+      ],
+    },
+    {
+      key: 'regulators',
+      title: 'Regulatorer og aminosyrer',
+      ids: ['fructose-2-6-bisphosphate', 'alanine', 'glutamate', 'aspartate'],
+    },
+  ]
+  const grouped = new Set(GROUPS.flatMap((group) => group.ids))
+  // Aliaser (samme tegning under en annen id) vises ikke for seg.
+  const ungrouped = Object.keys(structures).filter(
+    (id) => !grouped.has(id) && structures[id].id === id,
+  )
+  const groups = [
+    ...GROUPS,
+    ...(ungrouped.length > 0 ? [{ key: 'other', title: 'Andre', ids: ungrouped }] : []),
+  ].map((group) => ({
+    ...group,
+    entries: group.ids
+      .filter((id) => structures[id])
+      .map((id) => {
+        const metabolite = metabolites.find((m) => m.id === id)
+        return {
+          id,
+          structure: structures[id],
+          name: metabolite?.name.nb ?? structures[id].drawnAs,
+          en: metabolite?.name.en,
+          levels: structureLevels(structures[id]),
+        }
+      }),
+  }))
   const allTags = [...new Set(Object.values(structures).flatMap(structureTags))].sort()
 
   const SIZES = [16, 22, 28, 36]
+  const LEVELS: AbbreviationLevel[] = [0, 1, 2]
   const params = new URLSearchParams(location.search)
   const phosphateParam = params.get('phosphate')
+  const viewParam = params.get('view')
+  const levelParam = Number(params.get('level') ?? 0)
 
+  let view = $state<View>(viewParam === 'levels' || viewParam === 'gallery' ? viewParam : 'sizes')
+  let only = $state(params.get('group') ?? '')
+  let size = $state(Number(params.get('size') ?? 24) || 24)
+  let level = $state<AbbreviationLevel>(levelParam === 1 || levelParam === 2 ? levelParam : 0)
+  let compactCarboxylate = $state(params.get('carboxylate') === 'compact')
   let showNumbers = $state(params.get('numbers') === '1')
   let numbering = $state<'own' | 'origin'>(params.get('numbering') === 'origin' ? 'origin' : 'own')
   let auto = $state(params.get('auto') === '1')
@@ -41,6 +145,8 @@
   const highlightTags = $derived(highlight ? highlight.split(',') : [])
   const compactPhosphate = $derived(phosphate !== 'full')
   const phosphateStyle = $derived(phosphate === 'symbol' ? 'symbol' : 'text')
+  const shown = $derived(groups.filter((group) => !only || group.key === only))
+  const LEVEL_NAMES = ['hele molekylet', 'nivå 1', 'nivå 2']
 </script>
 
 <main data-theme={theme}>
@@ -48,9 +154,48 @@
     <h1>Strukturformler</h1>
     <p>
       Forhåndsvisning av tegningene i <code>structures/</code>. Alt er utkast til det er
-      kontrollert. Fosfatgrupper er tegnet som dianion og karboksylsyrer som anion (pH ≈ 7).
+      kontrollert. Fosfatgrupper og karboksylsyrer er tegnet deprotonert og aminogrupper protonert
+      (pH ≈ 7).
     </p>
     <form>
+      <label>
+        Visning
+        <select bind:value={view}>
+          <option value="sizes">størrelser</option>
+          <option value="levels">forkortingsnivåer</option>
+          <option value="gallery">galleri (sammenlign)</option>
+        </select>
+      </label>
+      <label>
+        Gruppe
+        <select bind:value={only}>
+          <option value="">alle</option>
+          {#each groups as group (group.key)}
+            <option value={group.key}>{group.title}</option>
+          {/each}
+        </select>
+      </label>
+      {#if view !== 'sizes'}
+        <label>
+          Størrelse
+          <select bind:value={size}>
+            {#each [16, 20, 22, 24, 28, 36] as option (option)}
+              <option value={option}>{option} px</option>
+            {/each}
+          </select>
+        </label>
+      {/if}
+      {#if view !== 'levels'}
+        <label>
+          Forkorting
+          <select bind:value={level}>
+            {#each LEVELS as option (option)}
+              <option value={option}>{LEVEL_NAMES[option]}</option>
+            {/each}
+          </select>
+        </label>
+      {/if}
+      <label><input type="checkbox" bind:checked={compactCarboxylate} /> COO⁻ forkortet</label>
       <label><input type="checkbox" bind:checked={showNumbers} /> Karbonnumre</label>
       <label>
         Nummerering
@@ -59,10 +204,12 @@
           <option value="origin">opphav i heksosen</option>
         </select>
       </label>
-      <label>
-        <input type="checkbox" bind:checked={auto} /> Detaljer etter størrelse
-      </label>
-      <label><input type="checkbox" bind:checked={colorAtoms} /> Farger på O og P</label>
+      {#if view === 'sizes'}
+        <label>
+          <input type="checkbox" bind:checked={auto} /> Detaljer etter størrelse
+        </label>
+      {/if}
+      <label><input type="checkbox" bind:checked={colorAtoms} /> Farger på O, N, P og S</label>
       <label>
         Fosfat
         <select bind:value={phosphate}>
@@ -90,62 +237,109 @@
     </form>
   </header>
 
-  {#if problems.length > 0 || unnamed.length > 0}
+  {#if problems.length > 0}
     <ul class="problems">
       {#each problems as problem, i (i)}
         <li><code>{problem.file}</code>: {problem.message}</li>
       {/each}
-      {#each unnamed as id (id)}
-        <li><code>{id}.yaml</code>: finnes ikke i content/metabolites.yaml</li>
-      {/each}
     </ul>
   {/if}
 
-  {#each entries as entry, i (entry.id)}
-    <section data-id={entry.id}>
-      <h2>
-        <span class="step">{i + 1}</span>
-        {entry.name.nb} <span class="en">({entry.name.en})</span>
-        {#if entry.structure.review.status === 'draft'}<span class="draft">utkast</span>{/if}
-      </h2>
-      <p class="drawn-as">{entry.structure.drawnAs}</p>
-      <div class="sizes">
-        {#each SIZES as size (size)}
-          {@const detail = structureDetail(size)}
+  {#each shown as group (group.key)}
+    <h2 class="group" data-group={group.key}>{group.title}</h2>
+    {#if view === 'gallery'}
+      <section class="gallery" data-id="gallery-{group.key}">
+        {#each group.entries as entry (entry.id)}
           <figure>
-            {#if auto && !detail.draw}
-              <p class="too-small">tegnes ikke under {STRUCTURE_MIN_SIZE} px</p>
-            {:else}
-              <Structure
-                structure={entry.structure}
-                {size}
-                showNumbers={showNumbers && (!auto || detail.showNumbers)}
-                {numbering}
-                compactPhosphate={compactPhosphate || (auto && detail.compactPhosphate)}
-                {phosphateStyle}
-                {highlightTags}
-                {colorAtoms}
-                title="Strukturformel for {entry.name.nb}"
-              />
-            {/if}
-            <figcaption>{size} px per binding</figcaption>
+            <Structure
+              structure={entry.structure}
+              {size}
+              {showNumbers}
+              {numbering}
+              {compactPhosphate}
+              {phosphateStyle}
+              {compactCarboxylate}
+              abbreviation={level}
+              {highlightTags}
+              {colorAtoms}
+              title="Strukturformel for {entry.name}"
+            />
+            <figcaption class="name">{entry.name}</figcaption>
           </figure>
         {/each}
-      </div>
-      {#if entry.structure.note}
-        <p class="note">{entry.structure.note}</p>
-      {/if}
-    </section>
+      </section>
+    {:else}
+      {#each group.entries as entry, i (entry.id)}
+        <section data-id={entry.id}>
+          <h3>
+            <span class="step">{i + 1}</span>
+            {entry.name}
+            {#if entry.en}<span class="en">({entry.en})</span>{/if}
+            {#if entry.structure.review.status === 'draft'}<span class="draft">utkast</span>{/if}
+          </h3>
+          <p class="drawn-as">{entry.structure.drawnAs}</p>
+          <div class="sizes">
+            {#if view === 'sizes'}
+              {#each SIZES as option (option)}
+                {@const detail = structureDetail(option)}
+                <figure>
+                  {#if auto && !detail.draw}
+                    <p class="too-small">tegnes ikke under {STRUCTURE_MIN_SIZE} px</p>
+                  {:else}
+                    <Structure
+                      structure={entry.structure}
+                      size={option}
+                      showNumbers={showNumbers && (!auto || detail.showNumbers)}
+                      {numbering}
+                      compactPhosphate={compactPhosphate || (auto && detail.compactPhosphate)}
+                      {phosphateStyle}
+                      {compactCarboxylate}
+                      abbreviation={level}
+                      {highlightTags}
+                      {colorAtoms}
+                      title="Strukturformel for {entry.name}"
+                    />
+                  {/if}
+                  <figcaption>{option} px per binding</figcaption>
+                </figure>
+              {/each}
+            {:else}
+              {#each LEVELS.filter((option) => option <= entry.levels) as option (option)}
+                <figure>
+                  <Structure
+                    structure={entry.structure}
+                    {size}
+                    {showNumbers}
+                    {numbering}
+                    {compactPhosphate}
+                    {phosphateStyle}
+                    {compactCarboxylate}
+                    abbreviation={option}
+                    {highlightTags}
+                    {colorAtoms}
+                    title="Strukturformel for {entry.name}"
+                  />
+                  <figcaption>{LEVEL_NAMES[option]}</figcaption>
+                </figure>
+              {/each}
+            {/if}
+          </div>
+          {#if entry.structure.note}
+            <p class="note">{entry.structure.note}</p>
+          {/if}
+        </section>
+      {/each}
+    {/if}
   {/each}
 
   <section data-id="embedded">
-    <h2>Inne i en annen SVG</h2>
+    <h3>Inne i en annen SVG</h3>
     <p class="drawn-as">
       Samme tegning som &lt;g&gt; (StructureG), midtstilt på et punkt i en ytre SVG slik kartet vil
       bruke den.
     </p>
     <svg class="embedded" viewBox="0 0 900 220" role="img" aria-label="Eksempel på innbygging">
-      {#each entries.slice(0, 3) as entry, i (entry.id)}
+      {#each (shown[0]?.entries ?? []).slice(0, 3) as entry, i (entry.id)}
         <circle class="station" cx={150 + i * 300} cy={110} r="4" />
         <StructureG
           structure={entry.structure}
@@ -156,6 +350,8 @@
           {numbering}
           {compactPhosphate}
           {phosphateStyle}
+          compactCarboxylate={true}
+          abbreviation={2}
           {highlightTags}
           {colorAtoms}
         />
@@ -178,6 +374,7 @@
     --structure-o: #c92a2a;
     --structure-p: #b85c00;
     --structure-n: #2b59c3;
+    --structure-s: #8a6a00;
     --structure-highlight: #f2a900;
 
     min-height: 100vh;
@@ -201,6 +398,7 @@
     --structure-o: #ff8787;
     --structure-p: #ffa94d;
     --structure-n: #74a7ff;
+    --structure-s: #e0b93a;
     --structure-highlight: #ffd43b;
   }
 
@@ -237,12 +435,30 @@
     background: var(--card-bg);
   }
 
-  h2 {
+  h2.group {
+    margin: 28px 0 10px;
+    font-size: 18px;
+  }
+
+  h3 {
     display: flex;
     gap: 8px;
     align-items: baseline;
     margin: 0;
     font-size: 16px;
+  }
+
+  .gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px 44px;
+    align-items: flex-start;
+  }
+
+  .name {
+    max-width: 30ch;
+    color: var(--page-text);
+    font-size: 13px;
   }
 
   .step {

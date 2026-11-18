@@ -1,0 +1,24 @@
+# Uorganisk fosfat (Pᵢ), tegnet som hydrogenfosfat HPO₄²⁻.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 1004 (fosforsyre) minus to protoner.
+
+id: pi
+projection: skeletal
+drawnAs: 'uorganisk fosfat, hydrogenfosfat (HPO₄²⁻)'
+note: >-
+  Ved pH 7 er uorganisk fosfat en blanding av H₂PO₄⁻ og HPO₄²⁻ (pKa ≈ 7,2). Her er HPO₄²⁻
+  tegnet, slik lærebøkene vanligvis skriver Pᵢ. Tillegg som ikke står i forelesningen.
+review:
+  status: draft
+
+atoms:
+  - { id: P1, el: P, x: 0, y: 0, tags: [phosphate] }
+  - { id: O1, el: O, x: 0, y: -0.92, tags: [phosphate] }
+  - { id: O2, el: O, x: -0.92, y: 0, hSide: left, tags: [phosphate] }
+  - { id: O3, el: O, x: 0.92, y: 0, charge: -1, tags: [phosphate] }
+  - { id: O4, el: O, x: 0, y: 0.92, charge: -1, tags: [phosphate] }
+
+bonds:
+  - { a: P1, b: O1, order: 2 }
+  - { a: P1, b: O2 }
+  - { a: P1, b: O3 }
+  - { a: P1, b: O4 }

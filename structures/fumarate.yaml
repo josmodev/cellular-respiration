@@ -1,0 +1,35 @@
+# Fumarat, (E)-but-2-endioat. Dobbeltbindingen C2=C3 er trans: de to karboksylgruppene står på
+# hver sin side. (cis-formen er maleat, et annet stoff.)
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 444972 (fumarsyre).
+
+id: fumarate
+projection: skeletal
+drawnAs: 'fumarat, med trans-dobbeltbindingen C2=C3 loddrett'
+note: >-
+  Tegnet som i forelesningens figur (uke 13, de siste trinnene i syklusen): C2 og C3 står på
+  samme plass som i succinat og malat, og karboksylgruppene peker ut til hver sin side.
+review:
+  status: draft
+
+atoms:
+  - { id: C2, el: C, x: 0, y: 1.1, label: '2', show: true, tags: [c2, trans] }
+  - { id: C3, el: C, x: 0, y: 2.2, label: '3', show: true, tags: [c3, trans] }
+  - { id: C1, el: C, x: 0.95, y: 0.55, label: '1', show: true, tags: [carboxylate, c1] }
+  - { id: O1a, el: O, x: 0.95, y: -0.45, tags: [carboxylate, o1] }
+  - { id: O1b, el: O, x: 1.82, y: 1.05, charge: -1, tags: [carboxylate, o1] }
+  - { id: H2, el: H, x: -0.78, y: 0.65, tags: [h2] }
+  - { id: C4, el: C, x: -0.95, y: 2.75, label: '4', show: true, tags: [carboxylate, c4] }
+  - { id: O4a, el: O, x: -0.95, y: 3.75, tags: [carboxylate, o4] }
+  - { id: O4b, el: O, x: -1.82, y: 2.25, charge: -1, tags: [carboxylate, o4] }
+  - { id: H3, el: H, x: 0.78, y: 2.65, tags: [h3] }
+
+bonds:
+  - { a: C1, b: O1a, order: 2, tags: [carboxylate] }
+  - { a: C1, b: O1b, tags: [carboxylate] }
+  - { a: C4, b: O4a, order: 2, tags: [carboxylate] }
+  - { a: C4, b: O4b, tags: [carboxylate] }
+  - { a: C2, b: C3, order: 2, tags: [trans] }
+  - { a: C2, b: C1 }
+  - { a: C2, b: H2 }
+  - { a: C3, b: C4 }
+  - { a: C3, b: H3 }

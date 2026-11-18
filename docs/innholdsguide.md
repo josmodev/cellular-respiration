@@ -370,6 +370,35 @@ Slik vises de:
 - **I detaljpanelet for en metabolitt:** stor tegning, `drawnAs`, bryter for karbonnumre og `note`.
 - **Selvtest:** med «Skjul navn → Metabolitter» står tegningene igjen uten navn («hvilket molekyl er dette?»). Knappen «Strukturer» skjuler tegningene i stedet («tegn molekylet selv»). Et klikk avslører ett navn eller én tegning.
 
+### Store molekyler: forkortinger, ringer i strekformler og aliaser
+
+Tegningene som kom etter glykolysen (sitronsyresyklusen, ATP og de andre energibærerne, NAD⁺, FAD, CoA, TPP, lipoamid, biotin, aminosyrene) kontrolleres på samme måte mot PubChem, i `tests/structures-more.test.ts` med fasiten i `structures/reference-more.yaml`. Kontrollen går alltid på hele atomsettet. Noen felt finnes bare i disse filene:
+
+```yaml
+id: acetyl-coa
+aliases: [...] # andre metabolitt-id-er som skal gi samme tegning (coenzyme-a har `coa`)
+projection: skeletal
+haworthRings: # ringer tegnet som Haworth-ringer midt i en strekformel (ribose)
+  - [C1R, C2R, C3R, C4R, O4R] #   høyere enn ringatomet = over ringplanet, lavere = under
+fischerCentres: [C2T, C3T, C4T] # karboner tegnet som Fischer-kryss (ribitolkjeden i FAD)
+abbreviations: # deler som kan slås sammen til en boks med navn
+  - id: adp-3-phosphate
+    label: '3′-fosfo-ADP' # teksten i boksen
+    level: 1 # 1 = slås sammen først, 2 = bare på det mest forkortede nivået
+    atoms: [C1R, C2R, ...] # atomene som skjules; nøyaktig én binding går ut av gruppen
+  - id: coa
+    label: 'CoA'
+    level: 2
+    atoms: [...] # alt bortenfor svovelet
+```
+
+- **Forkortingsnivå.** Tegnekoden har tre nivåer (`abbreviation: 0 | 1 | 2`): hele molekylet, de største tilskuerdelene som bokser, og bare den delen som reagerer (tioesteren i acetyl-CoA, nikotinamidringen i NAD⁺, fosfatkjeden i ATP). `structureDetail(størrelse, { structure, maxWidth, maxHeight })` velger det minst forkortede nivået som får plass. Boksen henger i den ene bindingen som går ut av gruppen; `at: [x, y]` flytter den om nødvendig.
+- **Karboksylat som «COO⁻».** `compactCarboxylate` skriver karboksylatgrupper slik forelesningens figurer gjør. Gruppene finnes automatisk og trenger ingenting i filen.
+- **Par skal ligge likt.** NAD⁺ og NADH, ATP, ADP og AMP, CoA og acetyl-CoA, og naboene i sitronsyresyklusen har samme koordinater for alt som ikke endres. Testene krever det, så flytter du et atom i én fil, må du flytte det i partneren også.
+- **Ladninger.** Fosfat og karboksylsyrer er tegnet deprotonert, aminogrupper protonert (pH ≈ 7). Regelen for hver gruppe står øverst i `structures/reference-more.yaml`.
+- **Tagger.** I tillegg til glykolysens: `thioester`, `thiol`, `disulfide`, `anhydride`, `phosphate-alpha`/`-beta`/`-gamma`, `leaves-as-co2`, `oxidised`, `trans`, `cis`, `hydride`, `n1`, `n5`, `acetyl`, `succinyl`, `reactive-carbon` og navnene på delene (`adenine`, `ribose`, `nicotinamide`, `isoalloxazine` …). Hele listen står i `src/structure/schema.ts`.
+- **Se dem samlet:** `npm run dev` og åpne `/structures-preview.html`. Visningen «forkortingsnivåer» viser hvert nivå ved siden av hverandre, og «galleri» viser en hel gruppe i samme målestokk.
+
 ## Gjennomgått eksempel: PFK-1
 
 Trinn 3 i glykolysen, skrevet ut i alle filene det berører. Eksempelet viser formen. Det som faktisk gjelder, står i filene under `content/`, og alt er utkast til du har kontrollert det.

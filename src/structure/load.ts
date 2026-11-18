@@ -1,6 +1,7 @@
 // Leser strukturformlene i structures/<metabolitt-id>.yaml og validerer dem mot skjemaet.
 // Samme kode kjører i nettleseren og i Vitest: filene hentes med import.meta.glob.
-// structures/reference.yaml (PubChem-fasiten) er ikke en tegning og leses bare av testene.
+// structures/reference.yaml og structures/reference-*.yaml (PubChem-fasiten) er ikke tegninger
+// og leses bare av testene.
 //
 // Lasteren kaster aldri. En fil som ikke er gyldig YAML, ikke følger skjemaet, har feil
 // filnavn eller er kjemisk ugyldig (valens, ufullstendig fosfatgruppe) hoppes over og
@@ -18,8 +19,10 @@ export interface StructureProblem {
 }
 
 export interface StructureLoadResult {
-  /** Metabolitt-id → struktur. */
+  /** Metabolitt-id → struktur. Aliaser står her også, og viser til samme struktur. */
   structures: Record<string, Structure>
+  /** Annen id (`aliases` i filen) → strukturens egen id. */
+  aliases: Record<string, string>
   problems: StructureProblem[]
 }
 
@@ -27,11 +30,12 @@ const fileName = (path: string) => path.slice(path.lastIndexOf('/') + 1)
 
 export function buildStructures(files: RawStructureFiles): StructureLoadResult {
   const structures: Record<string, Structure> = {}
+  const aliases: Record<string, string> = {}
   const problems: StructureProblem[] = []
 
   for (const path of Object.keys(files).sort()) {
     const file = fileName(path)
-    if (file === 'reference.yaml') continue
+    if (/^reference(-[a-z0-9-]+)?\.ya?ml$/.test(file)) continue
 
     let data: unknown
     try {
@@ -62,11 +66,28 @@ export function buildStructures(files: RawStructureFiles): StructureLoadResult {
     structures[structure.id] = structure
   }
 
-  return { structures, problems }
+  // Et alias legges også inn i `structures`, slik at alt som slår opp på metabolitt-id
+  // (kartet, detaljpanelet, kontrollen av `structureChange`) finner tegningen uten å vite
+  // om aliaser. `aliases` sier hvilke nøkler som er aliaser.
+  for (const structure of Object.values(structures)) {
+    for (const alias of structure.aliases) {
+      if (structures[alias]) {
+        problems.push({
+          file: `${structure.id}.yaml`,
+          message: `aliaset «${alias}» er allerede i bruk`,
+        })
+      } else {
+        aliases[alias] = structure.id
+      }
+    }
+  }
+  for (const [alias, id] of Object.entries(aliases)) structures[alias] = structures[id]
+
+  return { structures, aliases, problems }
 }
 
 const structureFiles = import.meta.glob<string>(
-  ['/structures/*.{yaml,yml}', '!/structures/reference.yaml'],
+  ['/structures/*.{yaml,yml}', '!/structures/reference.yaml', '!/structures/reference-*.yaml'],
   { query: '?raw', import: 'default', eager: true },
 )
 
@@ -78,7 +99,10 @@ export function loadStructures(): StructureLoadResult {
   return cached
 }
 
-/** Strukturen for en metabolitt, eller `undefined` hvis den ikke er tegnet (ennå). */
+/**
+ * Strukturen for en metabolitt, eller `undefined` hvis den ikke er tegnet (ennå).
+ * Slår også opp `aliases` i strukturfilene (f.eks. `coa` for `coenzyme-a`).
+ */
 export function getStructure(metaboliteId: string): Structure | undefined {
   return loadStructures().structures[metaboliteId]
 }

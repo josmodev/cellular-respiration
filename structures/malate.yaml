@@ -1,0 +1,34 @@
+# Malat, (S)-2-hydroksybutandioat. L-malat: OH på C2 til venstre når C1 står øverst.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 222656 (L-eplesyre, 2S).
+
+id: malate
+projection: fischer
+drawnAs: 'L-malat (Fischer-projeksjon)'
+note: >-
+  Tegnet som i forelesningens figur (uke 13, de siste trinnene i syklusen). OH-gruppen på C2
+  oksideres til en ketogruppe i malat-dehydrogenase-trinnet.
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: 0, y: 0, label: '1', show: true, tags: [carboxylate, c1] }
+  - { id: O1a, el: O, x: -0.75, y: -0.66, tags: [carboxylate, o1] }
+  - { id: O1b, el: O, x: 0.75, y: -0.66, charge: -1, tags: [carboxylate, o1] }
+  - { id: C2, el: C, x: 0, y: 1.1, label: '2', show: true, tags: [c2, oxidised] }
+  - { id: O2, el: O, x: -1, y: 1.1, tags: [hydroxyl, o2, oxidised] }
+  - { id: H2, el: H, x: 1, y: 1.1, tags: [h2, oxidised] }
+  - { id: C3, el: C, x: 0, y: 2.2, label: '3', show: true, tags: [c3] }
+  - { id: C4, el: C, x: 0, y: 3.3, label: '4', show: true, tags: [carboxylate, c4] }
+  - { id: O4a, el: O, x: -0.75, y: 3.96, tags: [carboxylate, o4] }
+  - { id: O4b, el: O, x: 0.75, y: 3.96, charge: -1, tags: [carboxylate, o4] }
+
+bonds:
+  - { a: C1, b: O1a, order: 2, tags: [carboxylate] }
+  - { a: C1, b: O1b, tags: [carboxylate] }
+  - { a: C4, b: O4a, order: 2, tags: [carboxylate] }
+  - { a: C4, b: O4b, tags: [carboxylate] }
+  - { a: C1, b: C2 }
+  - { a: C2, b: O2 }
+  - { a: C2, b: H2 }
+  - { a: C2, b: C3 }
+  - { a: C3, b: C4 }

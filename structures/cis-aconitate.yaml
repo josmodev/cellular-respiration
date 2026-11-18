@@ -1,0 +1,43 @@
+# cis-Akonitat, (Z)-prop-1-en-1,2,3-trikarboksylat. Mellomprodukt som blir sittende på akonitase
+# mellom sitrat og isositrat. Dobbeltbindingen C2=C3 har de to karboksylgruppene (C1 og C6) på samme side (cis).
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 643757 (cis-akonittsyre).
+
+id: cis-aconitate
+projection: skeletal
+drawnAs: 'cis-akonitat, med dobbeltbindingen C2=C3 loddrett'
+note: >-
+  Forelesningens figur (uke 13, akonitase) viser cis-akonitat i klammer som et mellomprodukt
+  som ikke forlater enzymet. Der står H rett under C2; her er karbonene rundt
+  dobbeltbindingen tegnet med vinkler, slik at det synes at de to karboksylgruppene står på
+  samme side.
+review:
+  status: draft
+
+atoms:
+  - { id: C3, el: C, x: 0, y: 2.2, label: '3', show: true, tags: [c3, cis] }
+  - { id: C2, el: C, x: 0, y: 3.3, label: '2', show: true, tags: [c2, cis] }
+  - { id: C4, el: C, x: -0.95, y: 1.65, label: '4', show: true, hSide: left, tags: [c4] }
+  - { id: C5, el: C, x: -0.95, y: 0.55, label: '5', show: true, tags: [carboxylate, c5] }
+  - { id: O5a, el: O, x: -1.7, y: -0.11, tags: [carboxylate, o5] }
+  - { id: O5b, el: O, x: -0.2, y: -0.11, charge: -1, tags: [carboxylate, o5] }
+  - { id: C6, el: C, x: 0.95, y: 1.65, label: '6', show: true, tags: [carboxylate, c6] }
+  - { id: O6a, el: O, x: 0.95, y: 0.65, tags: [carboxylate, o6] }
+  - { id: O6b, el: O, x: 1.82, y: 2.15, charge: -1, tags: [carboxylate, o6] }
+  - { id: C1, el: C, x: 0.95, y: 3.85, label: '1', show: true, tags: [carboxylate, c1] }
+  - { id: O1a, el: O, x: 1.82, y: 3.35, tags: [carboxylate, o1] }
+  - { id: O1b, el: O, x: 0.95, y: 4.85, charge: -1, tags: [carboxylate, o1] }
+  - { id: H2, el: H, x: -0.78, y: 3.75, tags: [h2] }
+
+bonds:
+  - { a: C5, b: O5a, order: 2, tags: [carboxylate] }
+  - { a: C5, b: O5b, tags: [carboxylate] }
+  - { a: C6, b: O6a, order: 2, tags: [carboxylate] }
+  - { a: C6, b: O6b, tags: [carboxylate] }
+  - { a: C1, b: O1a, order: 2, tags: [carboxylate] }
+  - { a: C1, b: O1b, tags: [carboxylate] }
+  - { a: C5, b: C4 }
+  - { a: C4, b: C3 }
+  - { a: C3, b: C6 }
+  - { a: C2, b: C1 }
+  - { a: C2, b: H2 }
+  - { a: C3, b: C2, order: 2, tags: [cis] }

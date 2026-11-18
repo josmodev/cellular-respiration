@@ -1,0 +1,86 @@
+# Tiaminpyrofosfat (TPP), koenzymet til E1 i PDH-komplekset. Laget av tiamin (vitamin B₁).
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 5431 (tiaminpyrofosfat, indre salt).
+# Ingen stereosentre. Tiazoliumringen har fast positiv ladning på N3.
+
+id: thiamine-pyrophosphate
+projection: skeletal
+drawnAs: 'tiaminpyrofosfat (TPP), også kalt tiamindifosfat'
+note: >-
+  Ikke tegnet i forelesningen, som bare nevner TPP som koenzym for E1 (vitamin B₁).
+  Oppsettet følger lærebøkenes figur: aminopyrimidinringen til venstre, tiazoliumringen i
+  midten og de to fosfatgruppene til høyre. Tillegg som ikke står i forelesningen: det er C2
+  i tiazoliumringen (mellom N og S) som reagerer. Det gir lett fra seg H⁺ og angriper så
+  ketogruppen i pyruvat.
+review:
+  status: draft
+
+atoms:
+  - { id: C2T, el: C, x: 0, y: 0.85, tags: [thiazolium, reactive-carbon] }
+  - { id: N3T, el: N, x: -0.81, y: 0.26, charge: 1, tags: [thiazolium] }
+  - { id: C4T, el: C, x: -0.5, y: -0.69, tags: [thiazolium] }
+  - { id: C5T, el: C, x: 0.5, y: -0.69, tags: [thiazolium] }
+  - { id: S1T, el: S, x: 0.81, y: 0.26, tags: [thiazolium] }
+  - { id: H2T, el: H, x: 0, y: 1.75, tags: [thiazolium, reactive-carbon] }
+  - { id: CM4, el: C, x: -1.09, y: -1.5, tags: [thiazolium, methyl] }
+  - { id: CB, el: C, x: -1.76, y: 0.57, tags: [pyrimidine] }
+  - { id: C5Q, el: C, x: -2.63, y: 0.07, tags: [pyrimidine] }
+  - { id: C4Q, el: C, x: -3.49, y: 0.57, tags: [pyrimidine] }
+  - { id: N3Q, el: N, x: -4.36, y: 0.07, tags: [pyrimidine] }
+  - { id: C2Q, el: C, x: -4.36, y: -0.93, tags: [pyrimidine] }
+  - { id: N1Q, el: N, x: -3.49, y: -1.43, tags: [pyrimidine] }
+  - { id: C6Q, el: C, x: -2.63, y: -0.93, tags: [pyrimidine] }
+  - { id: N4Q, el: N, x: -3.49, y: 1.57, tags: [pyrimidine] }
+  - { id: CM2, el: C, x: -5.22, y: -1.43, show: true, hSide: left, tags: [pyrimidine, methyl] }
+  - { id: C6T, el: C, x: 1.09, y: -1.5, tags: [thiazolium] }
+  - { id: C7T, el: C, x: 1.95, y: -1, tags: [thiazolium] }
+  - { id: O7T, el: O, x: 2.82, y: -1.5, tags: [thiazolium, ester] }
+  - { id: PA, el: P, x: 3.87, y: -1.5, tags: [phosphate-alpha, phosphate] }
+  - { id: OA1, el: O, x: 3.87, y: -2.42, charge: -1, tags: [phosphate-alpha, phosphate] }
+  - { id: OA2, el: O, x: 3.87, y: -0.58, tags: [phosphate-alpha, phosphate] }
+  - { id: OAB, el: O, x: 4.92, y: -1.5, tags: [anhydride] }
+  - { id: PB, el: P, x: 5.97, y: -1.5, tags: [phosphate-beta, phosphate] }
+  - { id: OB1, el: O, x: 5.97, y: -2.42, charge: -1, tags: [phosphate-beta, phosphate] }
+  - { id: OB2, el: O, x: 5.97, y: -0.58, tags: [phosphate-beta, phosphate] }
+  - { id: OB3, el: O, x: 6.89, y: -1.5, charge: -1, tags: [phosphate-beta, phosphate] }
+
+bonds:
+  - { a: S1T, b: C2T }
+  - { a: C2T, b: N3T, order: 2 }
+  - { a: N3T, b: C4T }
+  - { a: C4T, b: C5T, order: 2 }
+  - { a: C5T, b: S1T }
+  - { a: C2T, b: H2T }
+  - { a: C4T, b: CM4 }
+  - { a: N3T, b: CB }
+  - { a: CB, b: C5Q }
+  - { a: C5Q, b: C4Q, order: 2 }
+  - { a: C4Q, b: N3Q }
+  - { a: N3Q, b: C2Q, order: 2 }
+  - { a: C2Q, b: N1Q }
+  - { a: N1Q, b: C6Q, order: 2 }
+  - { a: C6Q, b: C5Q }
+  - { a: C4Q, b: N4Q }
+  - { a: C2Q, b: CM2 }
+  - { a: C5T, b: C6T }
+  - { a: C6T, b: C7T }
+  - { a: C7T, b: O7T }
+  - { a: O7T, b: PA }
+  - { a: PA, b: OA1 }
+  - { a: PA, b: OA2, order: 2 }
+  - { a: PA, b: OAB, tags: [anhydride] }
+  - { a: OAB, b: PB, tags: [anhydride] }
+  - { a: PB, b: OB1 }
+  - { a: PB, b: OB2, order: 2 }
+  - { a: PB, b: OB3 }
+
+abbreviations:
+  - id: diphosphate
+    label: 'difosfat'
+    level: 1
+    tags: [phosphate]
+    atoms: [PA, OA1, OA2, OAB, PB, OB1, OB2, OB3]
+  - id: pyrimidine
+    label: 'pyrimidin'
+    level: 2
+    tags: [pyrimidine]
+    atoms: [CB, C5Q, C4Q, N3Q, C2Q, N1Q, C6Q, N4Q, CM2]

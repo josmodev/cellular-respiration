@@ -571,13 +571,13 @@ describe('strukturfilene', () => {
   })
 
   test('finnes for alle tolv stoffene, og bare for kjente metabolitter', () => {
+    // Tegningene som kom etter glykolysen kontrolleres i tests/structures-more.test.ts.
     const drawn = Object.keys(loadStructures().structures).sort()
-    expect(drawn).toEqual([...IDS].sort())
+    expect(drawn).toEqual(expect.arrayContaining([...IDS]))
     const metabolites = new Set(
       (parse(metabolitesRaw) as { id: string }[]).map((metabolite) => metabolite.id),
     )
-    for (const id of drawn)
-      expect(metabolites.has(id), `${id} i content/metabolites.yaml`).toBe(true)
+    for (const id of IDS) expect(metabolites.has(id), `${id} i content/metabolites.yaml`).toBe(true)
   })
 
   test('lasteren avviser gale filer i stedet for å tegne dem', () => {
