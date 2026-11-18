@@ -1,0 +1,450 @@
+# 3D-strukturer for enzymene i sitronsyresyklusen og for pyruvatkarboksylase.
+#
+# Alt er utkast (draft). `target.enzyme` er id-ene enzymene har fått på grenen der veien
+# bygges (work/tca). Finnes ikke enzymet ennå, gir det en advarsel, og strukturen vises
+# bare i forhåndsvisningen.
+#
+# Forelesningen om sitronsyresyklusen (moduluke 13) er ikke ført opp som kilde her, fordi
+# kilden legges inn sammen med veien. Sidetallene i notatene gjelder den forelesningen.
+
+- id: citrate-synthase
+  target: { enzyme: citrate-synthase-enzyme }
+  name: { nb: sitratsyntase, en: citrate synthase, abbr: CS }
+  components:
+    - { label: sitratsyntase, gene: CS, uniprot: O75390, chains: [A, D] }
+  pdb:
+    id: 8ZVL
+    method: x-ray
+    resolution: 2.05
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 2
+    note: >-
+      Krystallen inneholder to dimerer. Her vises den første (kjede A og D). Oppføringen
+      har ingen publisert artikkel ennå («To be published» i RCSB).
+    verifiedAt: https://www.rcsb.org/structure/8ZVL
+  alphafold:
+    uniprot: O75390
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/O75390
+  ligands:
+    - comp: OAA
+      name: { nb: oksaloacetat, en: oxaloacetate, abbr: OAA }
+      role: substrate
+  caption: >-
+    Dimer av to like kjeder, nesten bare α-helikser. Oksaloacetat ligger i det aktive setet
+    i hver kjede, tett på grenseflaten mot den andre kjeden.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 8ZVL }
+      - { source: uniprot, loc: O75390 }
+    note: >-
+      Ikke fra forelesning: selve strukturen. At enzymet nesten bare består av α-helikser,
+      er lest ut av visningen og bør kontrolleres der.
+
+- id: aconitase
+  target: { enzyme: aconitase-enzyme }
+  name: { nb: akonitase, en: aconitase }
+  components:
+    - { label: akonitase (fra gris), gene: ACO2, uniprot: P16276, chains: [A] }
+  pdb:
+    id: 7ACN
+    method: x-ray
+    resolution: 2.0
+    organism: Sus scrofa
+    assembly: '1'
+    chainCount: 1
+    note: >-
+      Enzymet fra gris (Sus scrofa), ikke fra menneske. UniProt har ingen eksperimentell
+      struktur for det humane enzymet (ACO2, Q99798) per november 2026. AlphaFold-modellen
+      viser den humane sekvensen, men uten jern-svovel-klynge og substrat.
+    verifiedAt: https://www.rcsb.org/structure/7ACN
+  alphafold:
+    uniprot: Q99798
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/Q99798
+  ligands:
+    - comp: SF4
+      name:
+        nb: jern-svovel-klynge
+        en: iron-sulfur cluster
+        abbr: '[4Fe-4S]'
+      role: cofactor
+    - comp: ICT
+      name: { nb: isositrat, en: isocitrate }
+      role: product
+      note: Bundet direkte til jern-svovel-klyngen.
+  caption: >-
+    Én kjede med en jern-svovel-klynge ([4Fe-4S]) i det aktive setet. Isositrat sitter
+    bundet rett på klyngen. Strukturen er fra gris.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 7ACN }
+      - { source: uniprot, loc: P16276 }
+      - { source: uniprot, loc: Q99798 }
+      - { source: alphafold-db, loc: Q99798 }
+    note: >-
+      Ikke fra forelesning: selve strukturen og jern-svovel-klyngen. Forelesningen (s. 21)
+      viser bare reaksjonen. Strukturen er en homolog fra gris fordi det ikke finnes en
+      human struktur.
+
+- id: isocitrate-dehydrogenase
+  target: { enzyme: isocitrate-dehydrogenase-enzyme }
+  name:
+    nb: isositratdehydrogenase, α- og γ-kjeden
+    en: NAD⁺-dependent isocitrate dehydrogenase
+    abbr: IDH3
+  components:
+    - { label: α-kjeden (katalytisk), gene: IDH3A, uniprot: P50213, chains: [A] }
+    - { label: γ-kjeden (regulatorisk), gene: IDH3G, uniprot: P51553, chains: [B] }
+  pdb:
+    id: 5GRE
+    method: x-ray
+    resolution: 2.65
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 2
+    note: >-
+      Bare halve enzymet: én α- og én γ-kjede. Hele enzymet har også β-kjeder (IDH3B).
+      En struktur av hele enzymet uten ligander finnes som PDB 7CE3.
+    verifiedAt: https://www.rcsb.org/structure/5GRE
+  ligands:
+    - comp: ADP
+      name: { nb: ADP, en: ADP }
+      role: allosteric-effector
+      note: Aktivatoren. Sitter på γ-kjeden.
+    - comp: CIT
+      name: { nb: sitrat, en: citrate }
+      role: allosteric-effector
+      note: Sitter på γ-kjeden ved siden av ADP.
+    - comp: MG
+      name: { nb: magnesium, en: magnesium, abbr: Mg²⁺ }
+      role: metal-ion
+  caption: >-
+    Én katalytisk kjede (α) og én regulatorisk kjede (γ). ADP og sitrat sitter på
+    γ-kjeden, ikke i det aktive setet: slik ser allosterisk aktivering ut.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 5GRE }
+      - { source: uniprot, loc: P50213 }
+      - { source: uniprot, loc: P51553 }
+    note: >-
+      Ikke fra forelesning: selve strukturen, de tre kjedetypene og at ADP og sitrat
+      binder γ-kjeden. Forelesningen (s. 22 og 32) sier at trinnet er
+      hastighetsbegrensende, og figuren på s. 32 viser ADP og Ca²⁺ som aktivatorer og ATP
+      som hemmer. Rollene «katalytisk» og «regulatorisk» er fra UniProt.
+
+- id: alpha-ketoglutarate-dehydrogenase-e1
+  target: { enzyme: alpha-ketoglutarate-dehydrogenase-enzyme }
+  name:
+    nb: E1 i α-ketoglutarat-dehydrogenasekomplekset
+    en: α-ketoglutarate dehydrogenase E1
+    abbr: OGDH
+    aliases: [2-oksoglutarat-dehydrogenase, 2-oxoglutarate dehydrogenase]
+  components:
+    - { label: E1, gene: OGDH, uniprot: Q02218, chains: [A, B] }
+  pdb:
+    id: 7WGR
+    method: cryo-em
+    resolution: 2.92
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 2
+    verifiedAt: https://www.rcsb.org/structure/7WGR
+  alphafold:
+    uniprot: Q02218
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/Q02218
+  ligands:
+    - comp: TPP
+      name:
+        nb: tiaminpyrofosfat
+        en: thiamine pyrophosphate
+        abbr: TPP
+        aliases: [tiamindifosfat, thiamine diphosphate]
+      role: cofactor
+      note: Ligger i grenseflaten mellom de to kjedene.
+    - comp: MG
+      name: { nb: magnesium, en: magnesium, abbr: Mg²⁺ }
+      role: metal-ion
+    - comp: CA
+      name: { nb: kalsium, en: calcium, abbr: Ca²⁺ }
+      role: metal-ion
+  caption: >-
+    Dimer av to like kjeder med TPP i spalten mellom dem, på samme måte som i E1 i
+    PDH-komplekset. Sammenlign de to.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 7WGR }
+      - { source: uniprot, loc: Q02218 }
+    note: >-
+      Ikke fra forelesning: selve strukturen. Forelesningen (s. 23 og 36) sier at
+      reaksjonen likner PDH-reaksjonen og at TPP er prostetisk gruppe. Figuren på s. 32
+      viser Ca²⁺ som aktivator. Om kalsiumionet i strukturen er det regulatoriske, er ikke
+      slått opp.
+
+- id: alpha-ketoglutarate-dehydrogenase-e2-core
+  target: { enzyme: alpha-ketoglutarate-dehydrogenase-enzyme }
+  name:
+    nb: kjernen av E2 i α-ketoglutarat-dehydrogenasekomplekset
+    en: dihydrolipoyl succinyltransferase E2, core
+    abbr: DLST
+  components:
+    - { label: E2 (innerste del), gene: DLST, uniprot: P36957, chains: [A] }
+  pdb:
+    id: 6H05
+    method: cryo-em
+    resolution: 2.9
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 24
+    note: >-
+      Filen inneholder én kjede. Kjernen bygges av 24 kopier av den (symmetri). Bare den
+      innerste delen av hver kjede er med i modellen (aminosyre 218–453 ifølge
+      RCSB-tittelen).
+    verifiedAt: https://www.rcsb.org/structure/6H05
+  alphafold:
+    uniprot: P36957
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P36957
+  caption: >-
+    Kjernen i komplekset: 24 E2-kjeder som danner en hul terning. Sammenlign med kjernen i
+    PDH-komplekset, som har 60 kjeder.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 6H05 }
+      - { source: uniprot, loc: P36957 }
+    note: >-
+      Ikke fra forelesning: selve strukturen og antall kjeder. E3 i dette komplekset er det
+      samme proteinet som i PDH-komplekset (se strukturen der).
+
+- id: succinyl-coa-synthetase
+  target: { enzyme: succinyl-coa-synthetase-enzyme }
+  name:
+    nb: suksinyl-CoA-syntetase (GTP-dannende)
+    en: succinyl-CoA synthetase (GTP-forming)
+    abbr: SCS
+    aliases: [succinat-CoA-ligase, succinate-CoA ligase]
+  components:
+    - { label: α-kjeden, gene: SUCLG1, uniprot: P53597, chains: [A] }
+    - { label: β-kjeden (GTP-formen), gene: SUCLG2, uniprot: Q96I99, chains: [B] }
+  pdb:
+    id: 8Z02
+    method: x-ray
+    resolution: 2.32
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 2
+    note: >-
+      Formen som danner GTP. Det finnes også en form med en annen β-kjede (SUCLA2) som
+      danner ATP.
+    verifiedAt: https://www.rcsb.org/structure/8Z02
+  ligands:
+    - comp: COA
+      name: { nb: koenzym A, en: coenzyme A, abbr: CoA }
+      role: product
+      note: Sitter på α-kjeden.
+    - comp: PO4
+      name: { nb: fosfat, en: phosphate, abbr: Pi }
+      role: substrate
+      note: Ligger mellom α- og β-kjeden.
+  caption: >-
+    Én α- og én β-kjede. Koenzym A sitter på α-kjeden, og et fosfation ligger like ved, i
+    grenseflaten mot β-kjeden.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 8Z02 }
+      - { source: uniprot, loc: P53597 }
+      - { source: uniprot, loc: Q96I99 }
+    note: >-
+      Ikke fra forelesning: selve strukturen og de to formene av β-kjeden. Forelesningen
+      (s. 24) sier at trinnet danner GTP, og derfor vises GTP-formen. UniProt oppgir at
+      β-kjeden bestemmer hvilket nukleotid enzymet bruker, og at setene for koenzym A og
+      fosfat ligger i α-kjeden. GDP eller GTP er ikke med i denne oppføringen.
+
+- id: succinate-dehydrogenase
+  target: { enzyme: succinate-dehydrogenase-enzyme }
+  name:
+    nb: suksinatdehydrogenase (kompleks II)
+    en: succinate dehydrogenase (complex II)
+    abbr: SDH
+  components:
+    - { label: SDHA (flavoprotein), gene: SDHA, uniprot: P31040, chains: [A] }
+    - { label: SDHB (jern-svovel-protein), gene: SDHB, uniprot: P21912, chains: [B] }
+    - { label: SDHC (membrananker), gene: SDHC, uniprot: Q99643, chains: [C] }
+    - { label: SDHD (membrananker), gene: SDHD, uniprot: O14521, chains: [D] }
+  pdb:
+    id: 8GS8
+    method: cryo-em
+    resolution: 2.86
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 4
+    verifiedAt: https://www.rcsb.org/structure/8GS8
+  ligands:
+    - comp: FAD
+      name: { nb: FAD, en: FAD }
+      role: cofactor
+      note: Sitter i SDHA.
+    - comp: FES
+      name: { nb: jern-svovel-klynge, en: iron-sulfur cluster, abbr: '[2Fe-2S]' }
+      role: cofactor
+      note: Sitter i SDHB, nærmest FAD-siden.
+    - comp: SF4
+      name: { nb: jern-svovel-klynge, en: iron-sulfur cluster, abbr: '[4Fe-4S]' }
+      role: cofactor
+      note: Sitter i SDHB, mellom de to andre klyngene.
+    - comp: F3S
+      name: { nb: jern-svovel-klynge, en: iron-sulfur cluster, abbr: '[3Fe-4S]' }
+      role: cofactor
+      note: Sitter i SDHB, nærmest membranen.
+    - comp: HEM
+      name: { nb: hem, en: heme }
+      role: cofactor
+      note: Sitter mellom SDHC og SDHD.
+    - comp: UQ1
+      name: { nb: ubikinon-1, en: ubiquinone-1, abbr: Q }
+      role: substrate-analog
+      note: Kortkjedet ubikinon som viser hvor koenzym Q binder.
+  caption: >-
+    Fire ulike kjeder. Følg elektronenes vei: FAD i SDHA, tre jern-svovel-klynger på rad i
+    SDHB, og til slutt ubikinon nede ved de to kjedene som sitter i membranen.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 8GS8 }
+      - { source: uniprot, loc: P31040 }
+      - { source: uniprot, loc: P21912 }
+      - { source: uniprot, loc: Q99643 }
+      - { source: uniprot, loc: O14521 }
+    note: >-
+      Ikke fra forelesning: selve strukturen og rekkefølgen på klyngene, som er lest ut av
+      avstandene i filen. Forelesningen (s. 25) viser at suksinat oksideres med FAD. At
+      enzymet også er kompleks II i elektrontransportkjeden, hører til forelesningen om
+      elektrontransportkjeden (moduluke 14) og bør kontrolleres der.
+
+- id: fumarase
+  target: { enzyme: fumarase-enzyme }
+  name:
+    nb: fumarase
+    en: fumarase
+    abbr: FH
+    aliases: [fumarathydratase, fumarate hydratase]
+  components:
+    - { label: fumarase, gene: FH, uniprot: P07954, chains: [A, B] }
+  pdb:
+    id: 5UPP
+    method: x-ray
+    resolution: 1.8
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 4
+    note: >-
+      Filen inneholder to kjeder. Tetrameren bygges av to kopier av paret
+      (krystallsymmetri). Uten substrat.
+    verifiedAt: https://www.rcsb.org/structure/5UPP
+  alphafold:
+    uniprot: P07954
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P07954
+  caption: >-
+    Tetramer av fire like kjeder. Lange α-helikser fra alle fire kjedene ligger samlet i
+    en bunt midt i enzymet.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 5UPP }
+      - { source: uniprot, loc: P07954 }
+    note: >-
+      Ikke fra forelesning: selve strukturen. Beskrivelsen av heliksbunten er lest ut av
+      visningen og bør kontrolleres der.
+
+- id: malate-dehydrogenase
+  target: { enzyme: malate-dehydrogenase-enzyme }
+  name:
+    nb: malatdehydrogenase (mitokondriell)
+    en: malate dehydrogenase (mitochondrial)
+    abbr: MDH2
+  components:
+    - { label: malatdehydrogenase, gene: MDH2, uniprot: P40926, chains: [A, B] }
+  pdb:
+    id: 2DFD
+    method: x-ray
+    resolution: 1.9
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 2
+    note: >-
+      Krystallen inneholder fire kjeder. Her vises den første dimeren (kjede A og B). RCSB
+      fører opp både dimer og tetramer som mulig biologisk enhet. Oppføringen har ingen
+      publisert artikkel («To be published» i RCSB).
+    verifiedAt: https://www.rcsb.org/structure/2DFD
+  alphafold:
+    uniprot: P40926
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P40926
+  ligands:
+    - comp: NAD
+      name: { nb: NAD⁺, en: NAD⁺ }
+      role: cofactor
+    - comp: LMR
+      name: { nb: L-malat, en: L-malate }
+      role: substrate
+  caption: >-
+    Malat og NAD⁺ ligger side om side i det aktive setet. Sammenlign med
+    laktatdehydrogenase: de to enzymene er bygget påfallende likt.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 2DFD }
+      - { source: uniprot, loc: P40926 }
+    note: >-
+      Ikke fra forelesning: selve strukturen. At malatdehydrogenase og laktatdehydrogenase
+      har lik bygning, er vanlig lærebokstoff og ikke kontrollert mot kilde her.
+
+- id: pyruvate-carboxylase
+  target: { enzyme: pyruvate-carboxylase-enzyme }
+  name: { nb: pyruvatkarboksylase, en: pyruvate carboxylase, abbr: PC }
+  components:
+    - { label: pyruvatkarboksylase, gene: PC, uniprot: P11498, chains: [A, B, C, D] }
+  pdb:
+    id: 7WTE
+    method: cryo-em
+    resolution: 3.3
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 4
+    note: >-
+      Bare to av de fire kjedene (C og D) er synlige i full lengde. I kjede A og B er
+      omtrent halvparten med i modellen. Acetyl-CoA og ATP er bundet til kjede C og D.
+    verifiedAt: https://www.rcsb.org/structure/7WTE
+  alphafold:
+    uniprot: P11498
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P11498
+  ligands:
+    - comp: ACO
+      name: { nb: acetyl-CoA, en: acetyl-CoA }
+      role: allosteric-effector
+      note: Aktivatoren. Ligger mellom to kjeder, langt fra ATP.
+    - comp: ATP
+      name: { nb: ATP, en: ATP }
+      role: substrate
+  caption: >-
+    Stor tetramer. Finn acetyl-CoA, som enzymet må ha bundet for å være aktivt. Det sitter
+    et helt annet sted enn ATP: et allosterisk sete.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 7WTE }
+      - { source: uniprot, loc: P11498 }
+    note: >-
+      Ikke fra forelesning: selve strukturen. Forelesningen (s. 35) sier at
+      pyruvatkarboksylase er aktiv når acetyl-CoA er til stede. Biotin, som bærer CO₂ i
+      enzymet, er ikke synlig som egen ligand i denne oppføringen.

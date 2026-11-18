@@ -1,0 +1,138 @@
+# 3D-strukturer for pyruvatdehydrogenasekomplekset (PDH-komplekset).
+#
+# Alt er utkast (draft). Komplekset er for stort og bevegelig til at hele finnes som én
+# struktur med atomdetaljer, så det vises del for del: E1, kjernen av E2 og E3.
+#
+# `target.enzyme: pyruvate-dehydrogenase-enzyme` er id-en enzymet har fått på grenen der
+# veien bygges (work/tca). Finnes ikke enzymet ennå, gir det en advarsel, og strukturene
+# vises bare i forhåndsvisningen.
+#
+# Forelesningen om sitronsyresyklusen (moduluke 13, s. 13–16) gjennomgår E1, E2 og E3 med
+# koenzymer. Den er ikke ført opp som kilde her, fordi kilden legges inn sammen med veien.
+
+- id: pdh-e1
+  target: { enzyme: pyruvate-dehydrogenase-enzyme }
+  name:
+    nb: E1 i PDH-komplekset
+    en: pyruvate dehydrogenase E1
+    aliases: [pyruvatdehydrogenase, pyruvatdekarboksylase, pyruvate decarboxylase]
+  components:
+    - { label: E1α, gene: PDHA1, uniprot: P08559, chains: [A, C] }
+    - { label: E1β, gene: PDHB, uniprot: P11177, chains: [B, D] }
+  pdb:
+    id: 1NI4
+    method: x-ray
+    resolution: 1.95
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 4
+    note: RCSB fører opp én byttet aminosyre i β-kjeden (V31L).
+    verifiedAt: https://www.rcsb.org/structure/1NI4
+  ligands:
+    - comp: TPP
+      name:
+        nb: tiaminpyrofosfat
+        en: thiamine pyrophosphate
+        abbr: TPP
+        aliases: [tiamindifosfat, thiamine diphosphate]
+      role: cofactor
+      note: Ligger i grenseflaten mellom en α- og en β-kjede. To per tetramer.
+    - comp: MG
+      name: { nb: magnesium, en: magnesium, abbr: Mg²⁺ }
+      role: metal-ion
+  caption: >-
+    Tetramer av to α- og to β-kjeder (α₂β₂). Finn de to TPP-molekylene: hvert ligger i
+    spalten mellom en α- og en β-kjede. Det er her pyruvat mister CO₂.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 1NI4 }
+      - { source: uniprot, loc: P08559 }
+      - { source: uniprot, loc: P11177 }
+    note: >-
+      Ikke fra forelesning: selve strukturen, α- og β-kjedene og hvor TPP sitter.
+      Forelesningen om sitronsyresyklusen (s. 14) fører opp TPP som prostetisk gruppe i E1.
+      Avvik i navn: forelesningen kaller E1 «pyruvate decarboxylase» (s. 14 og 15) og
+      «PDH (E1)» (s. 16), mens UniProt og mange lærebøker kaller E1 pyruvatdehydrogenase.
+
+- id: pdh-e2-core
+  target: { enzyme: pyruvate-dehydrogenase-enzyme }
+  name:
+    nb: kjernen av E2 i PDH-komplekset
+    en: dihydrolipoyl transacetylase E2, inner core
+    aliases: [dihydrolipoyl-transacetylase, dihydrolipoamide acetyltransferase]
+  components:
+    - { label: E2 (innerste del), gene: DLAT, uniprot: P10515, chains: ['0'] }
+  pdb:
+    id: 6CT0
+    method: cryo-em
+    resolution: 3.1
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 60
+    note: >-
+      Filen inneholder én kjede. Kjernen bygges av 60 kopier av den (symmetri). Bare den
+      innerste delen av hver kjede er med i modellen (229 av 647 aminosyrer): armene med
+      liponsyre er for bevegelige til å sees.
+    verifiedAt: https://www.rcsb.org/structure/6CT0
+  alphafold:
+    uniprot: P10515
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P10515
+  caption: >-
+    Kjernen i hele komplekset: 60 E2-kjeder som danner en hul ball. E1 og E3 sitter rundt
+    denne kjernen. AlphaFold-modellen viser én hel E2-kjede med de bevegelige armene som
+    mangler her.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 6CT0 }
+      - { source: uniprot, loc: P10515 }
+      - { source: alphafold-db, loc: P10515 }
+    note: >-
+      Ikke fra forelesning: selve strukturen og at kjernen har 60 kjeder. UniProt oppgir
+      at kjernen i cellen bygges av E2 sammen med et E3-bindende protein (PDHX), som ikke
+      er med i denne strukturen. Forelesningen om sitronsyresyklusen (s. 14) fører opp
+      liponsyre som prostetisk gruppe i E2.
+
+- id: pdh-e3
+  target: { enzyme: pyruvate-dehydrogenase-enzyme }
+  name:
+    nb: E3 i PDH-komplekset
+    en: dihydrolipoyl dehydrogenase E3
+    aliases: [dihydrolipoyl-dehydrogenase, dihydrolipoamide dehydrogenase]
+  components:
+    - { label: E3, gene: DLD, uniprot: P09622, chains: [A, B] }
+  pdb:
+    id: 1ZMD
+    method: x-ray
+    resolution: 2.08
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 2
+    note: Krystallen inneholder fire dimerer. Her vises den første (kjede A og B).
+    verifiedAt: https://www.rcsb.org/structure/1ZMD
+  alphafold:
+    uniprot: P09622
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P09622
+  ligands:
+    - comp: FAD
+      name: { nb: FAD, en: FAD }
+      role: cofactor
+    - comp: NAI
+      name: { nb: NADH, en: NADH }
+      role: product
+  caption: >-
+    Dimer av to like kjeder. I hver kjede ligger FAD og NADH tett inntil hverandre:
+    elektronene går fra liponsyre via FAD til NAD⁺. Samme E3 brukes i
+    α-ketoglutarat-dehydrogenasekomplekset.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 1ZMD }
+      - { source: uniprot, loc: P09622 }
+    note: >-
+      Ikke fra forelesning: selve strukturen. Forelesningen om sitronsyresyklusen (s. 14)
+      fører opp FAD som prostetisk gruppe og NAD⁺ som kosubstrat i E3. At E3 er felles
+      for de to kompleksene, er fra UniProt.

@@ -9,6 +9,7 @@
   import { app } from '../../store/app.svelte'
   import { getStructure } from '../../structure'
   import { METABOLITE_KIND_LABELS, PATHWAY_STATUS_LABELS, UI } from '../nb'
+  import ProteinSection from './ProteinSection.svelte'
   import RegulationItem from './RegulationItem.svelte'
   import ReviewFooter from './ReviewFooter.svelte'
   import { hiddenInReaction, neutralStepName } from './selftest'
@@ -184,6 +185,8 @@
   {:else}
     <p class="dp-muted">{UI.regulatesNothing}</p>
   {/if}
+
+  <ProteinSection {graph} metaboliteId={metabolite.id} />
 
   <ReviewFooter {graph} items={[{ review: metabolite.review }]} />
 </div>

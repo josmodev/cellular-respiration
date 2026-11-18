@@ -1,0 +1,40 @@
+# Kilder for 3D-strukturene i proteins/*.yaml: databasene strukturene er slått opp i, og
+# forelesningen som dekker proteinstruktur. Listen leses sammen med content/sources.yaml.
+
+- id: rcsb-pdb
+  kind: database
+  citation: >-
+    RCSB Protein Data Bank (rcsb.org). Hver struktur har en egen side,
+    https://www.rcsb.org/structure/<PDB-id>. Dataene er gitt ut under CC0 1.0.
+  short: RCSB PDB
+  note: >-
+    `loc` er PDB-id-en. Metode, oppløsning, organisme, kjeder, ligander og biologisk enhet
+    er hentet fra RCSBs data-API (data.rcsb.org) i november 2026.
+
+- id: uniprot
+  kind: database
+  citation: >-
+    UniProt Knowledgebase (uniprot.org). Hvert protein har en egen side,
+    https://www.uniprot.org/uniprotkb/<aksesjonsnummer>/entry. CC BY 4.0.
+  short: UniProt
+  note: >-
+    `loc` er aksesjonsnummeret. Gennavn, lengde, aktive seter og henvisninger til PDB er
+    hentet fra UniProts REST-API (rest.uniprot.org) i november 2026.
+
+- id: alphafold-db
+  kind: database
+  citation: >-
+    AlphaFold Protein Structure Database (alphafold.ebi.ac.uk), EMBL-EBI og Google
+    DeepMind. Forutsagte modeller, gitt ut under CC BY 4.0.
+  short: AlphaFold DB
+  note: >-
+    `loc` er UniProt-aksesjonsnummeret modellen er laget for. Modellene er forutsagt av
+    et dataprogram og er ikke målt.
+
+- id: lecture-proteins
+  kind: lecture
+  citation: >-
+    Forelesning «Protein Structure», Sandip Kanse, moduluke 12
+    (Proteiner, enzymer, enzymkinetikk), høsten 2026.
+  short: Forelesning «Protein Structure», uke 12
+  note: 'Lokal fil: SkoleForelesninger/Uke 12/1.-proteins.pdf (ikke i git).'

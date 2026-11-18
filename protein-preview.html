@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>3D-strukturer – forhåndsvisning</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+    </style>
+    <script>
+      // Samme tema som appen (se index.html og src/store/theme.ts).
+      ;(function () {
+        try {
+          var choice = window.localStorage.getItem('metabolismekart:tema')
+          if (choice === 'light' || choice === 'dark') {
+            document.documentElement.setAttribute('data-theme', choice)
+          }
+        } catch (e) {
+          // Lagring er slått av. Da følger siden systemet.
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <!--
+      Egen side for å se alle 3D-strukturene samlet. Den er ikke lenket fra appen og
+      bygges ikke med `npm run build`; åpne den med `npm run dev` på /protein-preview.html.
+      Ingenting hentes fra RCSB eller AlphaFold DB før du trykker «Vis 3D-struktur».
+    -->
+    <div id="protein-preview"></div>
+    <script type="module" src="/src/protein/preview.ts"></script>
+  </body>
+</html>

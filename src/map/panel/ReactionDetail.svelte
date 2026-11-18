@@ -17,6 +17,7 @@
     tissueLabel,
     UI,
   } from '../nb'
+  import ProteinSection from './ProteinSection.svelte'
   import ReactionStructures from './ReactionStructures.svelte'
   import RegulationItem from './RegulationItem.svelte'
   import ReviewFooter from './ReviewFooter.svelte'
@@ -276,6 +277,8 @@
     {#if enzyme?.note}
       <p class="dp-small">{enzyme.note}</p>
     {/if}
+
+    {#if enzyme}<ProteinSection {graph} enzymeId={enzyme.id} />{/if}
   {:else}
     {#if reaction.regulation.length > 0}
       <h3>{UI.regulators}</h3>
