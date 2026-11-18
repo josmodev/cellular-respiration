@@ -134,7 +134,12 @@ export const Metabolite = z.strictObject({
 export const Cofactor = z.strictObject({
   /** F.eks. tiaminpyrofosfat (thiamine pyrophosphate, TPP). */
   name: Name,
-  role: z.enum(['coenzyme', 'prosthetic-group', 'metal-ion']),
+  /**
+   * prosthetic-group = sitter fast på enzymet (TPP, liponsyre, FAD, biotin).
+   * cosubstrate = løst bundet koenzym som kommer og går som et substrat (CoA, NAD⁺).
+   * coenzyme = koenzym der kilden ikke skiller mellom de to.
+   */
+  role: z.enum(['coenzyme', 'prosthetic-group', 'cosubstrate', 'metal-ion']),
   vitamin: z.enum(['B1', 'B2', 'B3', 'B5', 'B6', 'B7', 'B9', 'B12']).optional(),
   note: Nb.optional(),
 })

@@ -20,7 +20,7 @@ Plasseringen bestemmer hvilken type filen leses som. En fil et annet sted under 
 
 | Plassering                                                    | Innhold                                  | Form       |
 | ------------------------------------------------------------- | ---------------------------------------- | ---------- |
-| `content/sources.yaml`                                        | Kilder (forelesninger, lærebok)          | liste      |
+| `content/sources.yaml` eller `content/sources/*.yaml`         | Kilder (forelesninger, lærebok)          | liste      |
 | `content/compartments.yaml`                                   | Kompartmenter                            | liste      |
 | `content/metabolites.yaml` eller `content/metabolites/*.yaml` | Metabolitter, også ATP, NADH og hormoner | liste      |
 | `content/enzymes.yaml` eller `content/enzymes/*.yaml`         | Enzymer                                  | liste      |
@@ -177,7 +177,7 @@ Andre felt: `enzymeBound` (sitter fast på enzymet, tegnes aldri fritt), `cannot
   genes: []
   cofactors:
     - name: { nb: ..., en: ... }
-      role: metal-ion # coenzyme | prosthetic-group | metal-ion
+      role: metal-ion # coenzyme | prosthetic-group | cosubstrate | metal-ion
       vitamin: B1 # bare for koenzymer som kommer fra et vitamin
   isozymes:
     - id: glucokinase # unik innenfor enzymet

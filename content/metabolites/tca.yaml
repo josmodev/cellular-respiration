@@ -1,0 +1,392 @@
+# Metabolitter for PDH-komplekset, sitronsyresyklusen og anaplerosen.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Sitrat, pyruvat, NAD⁺, NADH, ATP, ADP, Pᵢ, H⁺ og vann står fra før i
+# content/metabolites.yaml.
+#
+# Rekkefølge: stoffene på ringen i den rekkefølgen de dannes, så kofaktorene
+# (sidebuene), og til slutt stoffer som bare er regulatorer.
+#
+# `carbons` på acetyl-CoA og suksinyl-CoA teller bare acylgruppen (2 og 4 karbon), ikke
+# koenzym A-delen. Koenzym A har derfor ikke `carbons`. Slik går karbonregnskapet opp
+# i hver reaksjon: 3 C i pyruvat blir 2 C i acetylgruppen og 1 C i CO₂.
+#
+# Sidetall viser til forelesnings-PDF-ene. Det som ikke står i forelesningene, er
+# merket «Ikke fra forelesning» i review.note.
+
+# ---------- inngangen til syklusen ----------
+
+- id: acetyl-coa
+  name:
+    nb: acetyl-CoA
+    en: acetyl-CoA
+    aliases:
+      - acetyl-koenzym A
+      - acetyl coenzyme A
+      - acetyl CoA
+      - AcCoA
+      - aktivert eddiksyre
+  kind: main
+  carbons: 2
+  hub: true
+  cannotCross: [imm]
+  junctions:
+    - pathway: beta-oxidation
+      note: >-
+        Nedbrytning av fettsyrer (β-oksidasjon) i matriks gir acetyl-CoA, som går inn i
+        sitronsyresyklusen på samme måte som acetyl-CoA fra pyruvat.
+    - pathway: ketogenesis
+      note: >-
+        I leveren kan acetyl-CoA gjøres om til ketonlegemer (via HMG-CoA).
+    - pathway: fatty-acid-synthesis
+      note: >-
+        Acetyl-CoA er byggesteinen for fettsyrer og kolesterol. Syntesen skjer i cytosol,
+        så acetylgruppen fraktes ut av mitokondriet som sitrat.
+    - pathway: amino-acid-metabolism
+      note: >-
+        Karbonskjelettet fra de ketogene aminosyrene ender som acetyl-CoA (eller
+        acetoacetyl-CoA).
+  note: >-
+    Acetylgruppen (2 karbon) er bundet til koenzym A med en energirik tioesterbinding.
+    Det gjør acetyl-CoA til en aktivert bærer av acetylgrupper. Acetyl-CoA er
+    knutepunktet der nedbrytningen av karbohydrater, fettsyrer og aminosyrer møtes.
+    Trinnet fra pyruvat er irreversibelt, så acetyl-CoA kan ikke gjøres om til glukose.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 3, 4, 7, 8, 10, 11, 12, 18, 20 og 30' }
+      - { source: lecture-gluconeogenesis, loc: 's. 7 og 11' }
+      - { source: lecture-metabolism-overview, loc: 's. 15' }
+    note: >-
+      Ikke fra forelesning: at acetyl-CoA ikke kan krysse den indre mitokondriemembranen
+      (cannotCross). Forelesningen sier bare at sitrat fraktes ut til cytosol for
+      fettsyresyntese (s. 20), og at den indre membranen er tett for de fleste polare
+      molekyler (s. 9). `carbons: 2` teller bare acetylgruppen, ikke koenzym A-delen.
+
+- id: oxaloacetate
+  name:
+    nb: oksaloacetat
+    en: oxaloacetate
+    abbr: OAA
+    aliases: [oksaleddiksyre, oxaloacetic acid, OA]
+  kind: main
+  carbons: 4
+  hub: true
+  cannotCross: [imm]
+  junctions:
+    - pathway: gluconeogenesis
+      note: >-
+        Oksaloacetat er utgangsstoff for glukoneogenesen (videre til fosfoenolpyruvat med
+        PEP-karboksykinase). Oksaloacetat kan ikke krysse mitokondriemembranen og må
+        derfor ut til cytosol som malat.
+    - pathway: amino-acid-metabolism
+      note: >-
+        Oksaloacetat og aminosyren aspartat kan gjøres om til hverandre. Aspartat er
+        utgangsstoff for andre aminosyrer og for puriner og pyrimidiner. Motsatt vei
+        kommer karbonskjelettet fra asparagin og aspartat inn i syklusen her.
+  note: >-
+    Mottakeren (4 karbon) som tar imot acetylgruppen i første trinn, og som dannes på
+    nytt i siste trinn. Mengden oksaloacetat bestemmer hvor mye acetyl-CoA syklusen kan
+    ta imot. Tappes mellomprodukter til biosyntese, må oksaloacetat fylles på
+    (anaplerose), først og fremst av pyruvatkarboksylase.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 18, 20, 25, 33 og 35' }
+      - { source: lecture-gluconeogenesis, loc: 's. 7, 9, 11 og 12' }
+
+# ---------- mellomproduktene på ringen (sitrat står i content/metabolites.yaml) ----------
+
+- id: cis-aconitate
+  name:
+    nb: cis-akonitat
+    en: cis-aconitate
+    aliases: [cis-aconitat, akonitat]
+  kind: main
+  carbons: 6
+  enzymeBound: true
+  note: >-
+    Mellomprodukt som sitter bundet til akonitase mens sitrat gjøres om til isositrat:
+    først spaltes vann av, så legges vann til igjen på nabokarbonet. cis-Akonitat er
+    ikke en egen stasjon på kartet, og trinnet regnes som én reaksjon.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 21' }
+    note: >-
+      Forelesningen tegner cis-akonitat i hakeparentes mellom sitrat og isositrat (s. 21).
+      Stoffet er ikke deltaker i noen reaksjon her. Det er lagt inn for å kunne søkes
+      opp og for at strukturformelen kan vises senere.
+
+- id: isocitrate
+  name:
+    nb: isositrat
+    en: isocitrate
+    aliases: [isositronsyre, isocitric acid]
+  kind: main
+  carbons: 6
+  note: >-
+    Isomer av sitrat der OH-gruppen sitter på nabokarbonet. Det gjør molekylet klart for
+    oksidasjonen og dekarboksyleringen i neste trinn.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 21 og 22' }
+
+- id: alpha-ketoglutarate
+  name:
+    nb: α-ketoglutarat
+    en: α-ketoglutarate
+    abbr: α-KG
+    aliases:
+      - alfa-ketoglutarat
+      - alpha-ketoglutarate
+      - a-ketoglutarat
+      - AKG
+      - 2-oksoglutarat
+      - 2-oxoglutarate
+  kind: main
+  carbons: 5
+  hub: true
+  junctions:
+    - pathway: amino-acid-metabolism
+      note: >-
+        α-Ketoglutarat og aminosyren glutamat kan gjøres om til hverandre. Slik forlater
+        karbon syklusen til syntese av aminosyrer og puriner, og slik kommer
+        karbonskjelettet fra glutamat, glutamin, arginin, histidin og prolin inn i
+        syklusen. α-Ketoglutarat er også mottakeren av aminogruppen når aminosyrer
+        transamineres.
+  note: >-
+    Knutepunkt mellom sitronsyresyklusen og aminosyrestoffskiftet. En α-ketosyre med
+    5 karbon.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 3, 22, 23 og 33' }
+      - { source: lecture-gluconeogenesis, loc: 's. 7' }
+
+- id: succinyl-coa
+  name:
+    nb: suksinyl-CoA
+    en: succinyl-CoA
+    aliases: [succinyl-CoA, suksinyl-koenzym A, succinyl coenzyme A, succinyl CoA]
+  kind: main
+  carbons: 4
+  junctions:
+    - pathway: heme-synthesis
+      note: >-
+        Suksinyl-CoA er utgangsstoff for porfyriner og dermed for hem.
+    - pathway: amino-acid-metabolism
+      note: >-
+        Karbonskjelettet fra isoleucin, metionin, treonin og valin kommer inn i syklusen
+        som suksinyl-CoA.
+  note: >-
+    Tioester med koenzym A, som acetyl-CoA. Energien i tioesterbindingen brukes i neste
+    trinn til å danne GTP. Suksinyl-CoA hemmer både sitratsyntase og
+    α-ketoglutaratdehydrogenase.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 23, 24, 32 og 33' }
+      - { source: lecture-gluconeogenesis, loc: 's. 7' }
+    note: >-
+      `carbons: 4` teller bare suksinylgruppen, ikke koenzym A-delen. Ikke fra
+      forelesning: at det er energien i tioesterbindingen som driver dannelsen av GTP.
+      Forelesningen omtaler tioesteren som energirik bare for acetyl-CoA (s. 12).
+
+- id: succinate
+  name:
+    nb: suksinat
+    en: succinate
+    aliases: [succinat, ravsyre, succinic acid]
+  kind: main
+  carbons: 4
+  junctions:
+    - pathway: oxphos
+      note: >-
+        Suksinatdehydrogenase er det samme som kompleks II i elektrontransportkjeden.
+        Elektronene fra suksinat går via FADH₂ på enzymet rett til koenzym Q.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 24 og 25' }
+      - { source: lecture-electron-transport-chain, loc: 's. 15 og 18' }
+
+- id: fumarate
+  name:
+    nb: fumarat
+    en: fumarate
+    aliases: [fumarsyre, fumaric acid]
+  kind: main
+  carbons: 4
+  junctions:
+    - pathway: amino-acid-metabolism
+      note: >-
+        Karbonskjelettet fra fenylalanin og tyrosin kommer inn i syklusen som fumarat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 25' }
+      - { source: lecture-gluconeogenesis, loc: 's. 7' }
+
+- id: malate
+  name:
+    nb: malat
+    en: malate
+    aliases: [eplesyre, malic acid, L-malat]
+  kind: main
+  carbons: 4
+  junctions:
+    - pathway: gluconeogenesis
+      note: >-
+        Oksaloacetat kan ikke krysse mitokondriemembranen. Det reduseres til malat, som
+        fraktes ut til cytosol og oksideres til oksaloacetat igjen. Samtidig flyttes
+        NADH fra matriks til cytosol.
+    - pathway: oxphos
+      note: >-
+        I malat-aspartat-skyttelen frakter malat elektronene fra NADH i cytosol inn i
+        matriks, der de går inn i elektrontransportkjeden som vanlig mitokondrielt NADH.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 25' }
+      - { source: lecture-gluconeogenesis, loc: 's. 12 og 21' }
+      - { source: lecture-electron-transport-chain, loc: 's. 33' }
+
+# ---------- kofaktorer (tegnes som sidebuer) ----------
+
+- id: coa
+  name:
+    nb: koenzym A
+    en: coenzyme A
+    abbr: CoA
+    aliases: [CoA-SH, CoASH, HS-CoA, KoA]
+  kind: currency
+  note: >-
+    Bærer av acylgrupper. Den reaktive delen er SH-gruppen (tiolgruppen) i enden av
+    molekylet, som binder acylgruppen som tioester. Inneholder vitaminet pantotensyre
+    (B5). Fritt koenzym A skrives ofte CoA-SH.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 11 og 14' }
+      - { source: lecture-metabolism-overview, loc: 's. 20' }
+
+- id: co2
+  name:
+    nb: karbondioksid
+    en: carbon dioxide
+    abbr: CO₂
+    aliases: [CO2, kullsyre]
+  kind: currency
+  carbons: 1
+  note: >-
+    Sluttproduktet for karbonet i næringsstoffene. Per pyruvat frigjøres ett CO₂ i
+    PDH-reaksjonen og to i sitronsyresyklusen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 6, 8, 18 og 19' }
+
+- id: bicarbonate
+  name:
+    nb: bikarbonat
+    en: bicarbonate
+    abbr: HCO₃⁻
+    aliases: [HCO3-, hydrogenkarbonat, hydrogen carbonate]
+  kind: currency
+  carbons: 1
+  note: >-
+    Pyruvatkarboksylase bruker bikarbonat som kilde til CO₂-gruppen og fester den til
+    pyruvat ved hjelp av biotin.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 35' }
+      - { source: lecture-gluconeogenesis, loc: 's. 9 og 12' }
+
+- id: gtp
+  name:
+    nb: GTP
+    en: GTP
+    aliases: [guanosintrifosfat, guanosine triphosphate]
+  kind: currency
+  pairedWith: gdp
+  note: >-
+    Energimessig likeverdig med ATP. Foreleseren regner GTP fra sitronsyresyklusen som
+    én ATP-ekvivalent.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 24 og 28' }
+      - { source: lecture-cellular-energy-atp, loc: 's. 18' }
+
+- id: gdp
+  name:
+    nb: GDP
+    en: GDP
+    aliases: [guanosindifosfat, guanosine diphosphate]
+  kind: currency
+  pairedWith: gtp
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 24' }
+
+- id: fad
+  name:
+    nb: FAD
+    en: FAD
+    aliases: [flavin-adenin-dinukleotid, flavin adenine dinucleotide]
+  kind: currency
+  pairedWith: fadh2
+  enzymeBound: true
+  note: >-
+    Oksidert form. Prostetisk gruppe som sitter fast på enzymet, i motsetning til NAD⁺,
+    som er et fritt kosubstrat. Lages fra vitaminet riboflavin (B2).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 14 og 25' }
+      - { source: lecture-electron-transport-chain, loc: 's. 9, 10 og 18' }
+      - { source: lecture-metabolism-overview, loc: 's. 20' }
+
+- id: fadh2
+  name:
+    nb: FADH₂
+    en: FADH₂
+    aliases: [FADH2]
+  kind: currency
+  pairedWith: fad
+  enzymeBound: true
+  junctions:
+    - pathway: oxphos
+      note: >-
+        FADH₂ reoksideres i elektrontransportkjeden. Elektronene går inn ved koenzym Q
+        (kompleks II), forbi kompleks I. Derfor gir FADH₂ mindre ATP enn NADH: kurset
+        regner 1,5 ATP per FADH₂ mot 2,5 per NADH.
+  note: >-
+    Redusert form. Bærer to elektroner og to protoner (to hydrogenatomer). Sitter fast
+    på enzymet og tegnes derfor ikke som et fritt molekyl.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 25 og 28' }
+      - { source: lecture-electron-transport-chain, loc: 's. 10 og 18' }
+
+# ---------- regulatorer ----------
+
+- id: calcium
+  name:
+    nb: kalsiumion
+    en: calcium ion
+    abbr: Ca²⁺
+    aliases: [Ca2+, kalsium, calcium]
+  kind: ion
+  note: >-
+    Aktiverer PDH-komplekset (via PDH-fosfatasen), isositratdehydrogenase og
+    α-ketoglutaratdehydrogenase.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 31 og 32' }

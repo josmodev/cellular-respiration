@@ -58,6 +58,7 @@ export const MECHANISM_LABELS: Record<Regulation['mechanism'], string> = {
 export const COFACTOR_ROLE_LABELS: Record<Cofactor['role'], string> = {
   coenzyme: 'koenzym',
   'prosthetic-group': 'prostetisk gruppe',
+  cosubstrate: 'kosubstrat',
   'metal-ion': 'metallion',
 }
 

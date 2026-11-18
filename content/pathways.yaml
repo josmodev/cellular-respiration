@@ -142,26 +142,7 @@
   status: planned
   review: { status: draft }
 
-- id: pyruvate-oxidation
-  name:
-    nb: oksidativ dekarboksylering av pyruvat
-    en: oxidative decarboxylation of pyruvate
-    aliases:
-      - PDH
-      - PDH-komplekset
-      - pyruvatdehydrogenasekomplekset
-      - pyruvate dehydrogenase complex
-  status: planned
-  review: { status: draft }
-
-- id: tca-cycle
-  name:
-    nb: sitronsyresyklusen
-    en: citric acid cycle
-    abbr: TCA
-    aliases: [Krebs-syklusen, Krebs cycle, TCA cycle, trikarboksylsyresyklusen]
-  status: planned
-  review: { status: draft }
+# pyruvate-oxidation og tca-cycle er bygget og står i content/pathways/tca.yaml.
 
 - id: lipid-synthesis
   name:
