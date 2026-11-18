@@ -333,16 +333,41 @@ export const Step = z.strictObject({
   times: z.number().positive().default(1),
   /** Fasenavn som vises i banearket, f.eks. «Investeringsfasen». */
   phase: z.string().min(1).optional(),
+  /**
+   * Merknad som bare gjelder dette trinnet i denne veien, og som vises i banearket.
+   * Brukes særlig når veien gjenbruker en reaksjon baklengs (`dir: reverse`): tekstene
+   * på reaksjonen (`core`) er skrevet for den retningen reaksjonen står i.
+   */
+  note: Nb.optional(),
 })
+
+/** Statusen til en vei. Se `Pathway.status`. */
+export const PathwayStatus = z.enum(['active', 'drafted', 'planned'])
+
+/** Formen på en vei. Se `Pathway.topology`. */
+export const PathwayTopology = z.enum(['linear', 'cycle', 'branched', 'spiral'])
 
 export const Pathway = z.strictObject({
   id: Id,
   name: Name,
   /**
-   * active = har trinn og vises i kart og baneark.
+   * active = har trinn og vises i kart og baneark. Skal ha en layoutfil.
+   * drafted = innholdet finnes, men veien er ikke tegnet på kartet ennå. Har trinn og får
+   *   all innholdsvalidering (referanser, sammenheng, par, karbon, nettoregnskap), men er
+   *   unntatt fra layoutreglene. Vises i banearket med eget merke. På kartet beholder den
+   *   det reserverte området sitt og ser ut som en planlagt vei.
    * planned = bare navn, slik at stubber og `junctions` kan peke hit. Ingen trinn ennå.
    */
-  status: z.enum(['active', 'planned']),
+  status: PathwayStatus,
+  /**
+   * Formen på veien. Bestemmer hvilken sammenhengssjekk som kjøres. Utelatt = linear.
+   * linear = hvert trinn bruker et hovedprodukt fra trinnet før.
+   * cycle = som linear, og første trinn bruker i tillegg et hovedprodukt fra siste trinn.
+   * branched = flere grener (f.eks. to innganger til samme kjede). Ingen sammenhengssjekk.
+   * spiral = samme runde gjentas på et stadig kortere substrat (β-oksidasjon), med
+   *   `times` på trinnene. Ingen sammenhengssjekk.
+   */
+  topology: PathwayTopology.optional(),
   compartments: z.array(Id).default([]),
   /** Metabolitten ett gjennomløp regnes per (glucose, pyruvate, acetyl-coa). */
   per: Id.optional(),
@@ -913,6 +938,8 @@ export type ReactionFlag = z.infer<typeof ReactionFlag>
 export type StructureChange = z.infer<typeof StructureChange>
 export type Reaction = z.infer<typeof Reaction>
 export type Step = z.infer<typeof Step>
+export type PathwayStatus = z.infer<typeof PathwayStatus>
+export type PathwayTopology = z.infer<typeof PathwayTopology>
 export type Pathway = z.infer<typeof Pathway>
 export type Pt = z.infer<typeof Pt>
 export type Rect = z.infer<typeof Rect>

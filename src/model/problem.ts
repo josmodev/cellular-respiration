@@ -16,6 +16,7 @@ export type ProblemCode =
   | 'reverse-irreversible'
   | 'planned-has-steps'
   | 'active-no-steps'
+  | 'drafted-has-layout'
   | 'no-main-participant'
   | 'continuity'
   | 'conserved-pair'

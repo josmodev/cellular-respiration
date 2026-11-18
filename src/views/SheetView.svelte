@@ -4,8 +4,12 @@
 
   Props
     graph: Graph               hele det lastede innholdet (src/model/graph.ts). Statisk.
-    pathwayId: string | null   veien som skal vises. Alltid en aktiv vei som finnes
-                               i grafen, eller null når det ikke finnes noen aktiv vei.
+    pathwayId: string | null   veien som skal vises. Alltid en vei med innhold (status
+                               active eller drafted) som finnes i grafen, eller null når
+                               det ikke finnes noen slik vei.
+
+  En vei med status drafted har innhold, men er ikke tegnet på kartet ennå. Den får et
+  eget merke i veivelgeren og i hodet, og trinnene har ingen kartlenke.
 
   Radene bygges i src/sheet/rows.ts (rene funksjoner, testet i tests/sheet.test.ts).
   Hva som er skjult for selvtest ligger i `app` (app.hidden og app.isRevealed), slik at
@@ -13,7 +17,7 @@
   med kartet: et navn som er avslørt ett sted, er avslørt begge steder.
 -->
 <script lang="ts">
-  import { activePathways, type Graph } from '../model/graph'
+  import { type Graph, sheetPathways } from '../model/graph'
   import {
     COLUMN_LABELS,
     FLAG_LABELS,
@@ -63,7 +67,7 @@
     regulation: 'regulation',
   }
 
-  const pathways = $derived(activePathways(graph))
+  const pathways = $derived(sheetPathways(graph))
   const sheet = $derived(pathwayId ? buildSheet(graph, pathwayId) : null)
   const groups = $derived(sheet ? groupByPhase(sheet.rows) : [])
 
@@ -124,6 +128,10 @@
   )
 
   const rowKey = (t: Term): BlankKey => ({ column: 'equation', key: t.id })
+
+  // Merket for veier som har innhold, men ikke er tegnet på kartet (status drafted).
+  const OFF_MAP_LABEL = 'ikke på kartet ennå'
+  const OFF_MAP_HINT = 'Innholdet er skrevet, men veien er ikke tegnet på kartet ennå.'
   const noKey = (): null => null
 </script>
 
@@ -150,12 +158,15 @@
         <span aria-hidden="true">?</span>
       </button>{:else if short}<span title={t.full}>{t.short}</span>{:else}<span title={t.full}>
         {t.label}{#if t.abbr}{SPACE}<span class="abbr">({t.abbr})</span>{/if}
+      </span>{/if}{#if t.at}<span class="at" title="Kompartment">
+        {SPACE}i{NBSP}{t.at.label}
       </span>{/if}
   </span>{SPACE}
 {/snippet}
 
 {#snippet termList(list: Term[], short: boolean, keyOf: (t: Term) => BlankKey | null)}
-  {#each list as t, i (t.id)}
+  <!-- Samme stoff kan stå to ganger på én side (H⁺ i to kompartmenter), så plassen er nøkkel. -->
+  {#each list as t, i (i)}
     {@render term(t, short, keyOf(t), i === 0)}
   {:else}
     <span class="none">–</span>
@@ -233,8 +244,17 @@
     {#if pathways.length > 1}
       <nav class="picker no-print" aria-label="Velg vei">
         {#each pathways as p (p.id)}
-          <a href="#/ark/{p.id}" aria-current={p.id === sheet.pathwayId ? 'page' : undefined}>
-            {p.name.nb}
+          <a
+            href="#/ark/{p.id}"
+            class:off-map={p.status === 'drafted'}
+            aria-current={p.id === sheet.pathwayId ? 'page' : undefined}
+            title={p.status === 'drafted' ? OFF_MAP_HINT : undefined}
+          >
+            {p.name.nb}{#if p.status === 'drafted'}<span class="off-map-mark">
+                <span aria-hidden="true">◌</span><span class="sr-only">
+                  ({OFF_MAP_LABEL})
+                </span>
+              </span>{/if}
           </a>
         {/each}
       </nav>
@@ -247,6 +267,12 @@
           <span class="badge badge-checked">✓ sjekket</span>
         {:else}
           <span class="badge badge-draft">utkast</span>
+        {/if}
+        {#if sheet.pathwayStatus === 'drafted'}
+          <span class="badge badge-off-map" title={OFF_MAP_HINT}>
+            <span aria-hidden="true">◌</span>
+            {OFF_MAP_LABEL}
+          </span>
         {/if}
       </div>
 
@@ -290,6 +316,19 @@
               <li class:plus={e.amount > 0} class:minus={e.amount < 0} title={e.full}>
                 <span class="amount">{formatSigned(e.amount)}</span>
                 {e.label}
+              </li>
+            {/each}
+          </ul>
+        {/if}
+        <!-- Navnene her ville røpet det som er skjult, så listen viker under selvtest. -->
+        {#if sheet.crossings.length > 0 && !hidden.equation && !hidden.cofactors}
+          <p class="crossings-label muted">Flyttet mellom kompartmenter (netto):</p>
+          <ul class="ledger" aria-label="Flyttet mellom kompartmenter">
+            {#each sheet.crossings as c (`${c.id}@${c.at.id}`)}
+              <li class:plus={c.amount > 0} class:minus={c.amount < 0} title={c.full}>
+                <span class="amount">{formatSigned(c.amount)}</span>
+                {c.label}
+                <span class="at">i{NBSP}{c.at.label}</span>
               </li>
             {/each}
           </ul>
@@ -450,6 +489,15 @@
                   {#if row.deltaG0 !== undefined}
                     <li class="mark dg">ΔG°′ {formatDeltaG(row.deltaG0)}</li>
                   {/if}
+                  {#if row.reversed}
+                    <li
+                      class="mark mark-reversed"
+                      title="Reaksjonen er skrevet i motsatt retning i innholdet. Ligningen her er snudd, men «Må kunnes» beskriver retningen den er skrevet i."
+                    >
+                      <span aria-hidden="true">↺</span>
+                      går baklengs her
+                    </li>
+                  {/if}
                 </ul>
               </td>
 
@@ -475,14 +523,17 @@
                   >
                     <span aria-hidden="true">Vis hele raden</span>
                   </button>
-                {:else if row.mustKnow.length > 0}
-                  <ul class="must">
-                    {#each row.mustKnow as item, i (i)}
-                      <li>{item}</li>
-                    {/each}
-                  </ul>
                 {:else}
-                  {row.oneLiner}
+                  {#if row.note}<p class="step-note">{row.note}</p>{/if}
+                  {#if row.mustKnow.length > 0}
+                    <ul class="must">
+                      {#each row.mustKnow as item, i (i)}
+                        <li>{item}</li>
+                      {/each}
+                    </ul>
+                  {:else}
+                    {row.oneLiner}
+                  {/if}
                 {/if}
               </td>
 
@@ -503,9 +554,13 @@
                 {:else}
                   <span class="none">ingen kilde</span>
                 {/if}
-                <a class="map-link no-print" href={row.mapHref}>
-                  Vis på kart<span class="sr-only">: trinn {row.number}</span>
-                </a>
+                {#if row.onMap}
+                  <a class="map-link no-print" href={row.mapHref}>
+                    Vis på kart<span class="sr-only">: trinn {row.number}</span>
+                  </a>
+                {:else}
+                  <span class="map-link muted no-print">ikke på kartet ennå</span>
+                {/if}
               </td>
             </tr>
           {/each}
@@ -518,6 +573,12 @@
       <span><span aria-hidden="true">⇌</span> reversibel</span>
       <span><span aria-hidden="true">★</span> hastighetsbegrensende</span>
       <span>×2 = trinnet går to ganger{sheet.per ? ` per ${sheet.per}` : ''}</span>
+      {#if sheet.rows.some((row) => row.reversed)}
+        <span><span aria-hidden="true">↺</span> reaksjonen går baklengs i denne veien</span>
+      {/if}
+      {#if sheet.pathwayStatus === 'drafted'}
+        <span><span aria-hidden="true">◌</span> {OFF_MAP_HINT}</span>
+      {/if}
       <span>Hold pekeren over en regulator eller en kilde for mer.</span>
     </p>
   {/if}
@@ -600,6 +661,22 @@
     background: var(--accent);
     border-color: var(--accent);
     color: var(--accent-contrast);
+  }
+
+  /* Veier som ikke er tegnet på kartet ennå: stiplet kant, som de reserverte områdene der. */
+  .picker a.off-map {
+    border-style: dashed;
+  }
+
+  .off-map-mark {
+    margin-left: 0.35em;
+  }
+
+  .badge-off-map {
+    border-color: var(--border);
+    border-style: dashed;
+    background: var(--surface);
+    color: var(--text-muted);
   }
 
   /* ---------- hode ---------- */
@@ -687,6 +764,15 @@
     color: var(--inhibitor);
   }
 
+  .crossings-label {
+    margin: 0.55rem 0 0;
+    font-size: 0.8rem;
+  }
+
+  .crossings-label + .ledger {
+    margin-top: 0.25rem;
+  }
+
   .derived {
     margin: 0.45rem 0 0;
     font-size: 0.8rem;
@@ -730,6 +816,17 @@
 
   .op {
     color: var(--text-muted);
+  }
+
+  /*
+   * Kompartmentet et stoff står i, ved transport over en membran. Linjen kan brytes foran
+   * «i matriks», også i et ledd som ellers holdes sammen (kofaktorkolonnen er smal).
+   */
+  .at {
+    color: var(--text-muted);
+    font-size: 0.85em;
+    font-style: italic;
+    white-space: normal;
   }
 
   .arrow {
@@ -1020,6 +1117,12 @@
 
   .must li + li {
     margin-top: 0.2rem;
+  }
+
+  /* Merknad som gjelder trinnet i akkurat denne veien, f.eks. at det går baklengs. */
+  .step-note {
+    margin: 0 0 0.35rem;
+    font-style: italic;
   }
 
   .reg + .reg {

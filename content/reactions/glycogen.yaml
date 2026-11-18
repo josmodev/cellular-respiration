@@ -1,0 +1,542 @@
+# Reaksjonene i glykogenmetabolismen: glykogensyntesen (glykogenesen) og glykogenolysen.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Glykogen er en polymer. Hver reaksjon er skrevet for ÉN glukoseenhet: «glykogen» som
+# produkt betyr at glykogenet er blitt én enhet større, og «glykogen» som substrat at
+# det er blitt én enhet mindre. Forelesningen skriver det samme som glykogen (n) →
+# glykogen (n+1) og glykogen (n) → glykogen (n−1).
+#
+# En reaksjon skrives i den retningen den går i nedbrytningen. Fosfoglukomutase står
+# derfor som glukose-1-fosfat → glukose-6-fosfat, og glykogensyntesen bruker den baklengs.
+#
+# Reguleringen av glykogenfosforylase og glykogensyntase er lagt inn med ett punkt per
+# ledd i signalkjeden (hormon, cAMP, proteinkinase A, fosforylasekinase,
+# proteinfosfatase 1), og hele kjeden står i `via`. Leddene mellom hormonet og cAMP
+# (G-proteinkoblet reseptor, Gs, adenylylsyklase) står ikke i glykogenforelesningen og
+# er merket som tillegg.
+#
+# Glukose-6-fosfatase, som leveren bruker for å frigjøre glukose, står sammen med
+# glukoneogenesen (content/reactions/gluconeogenesis.yaml).
+
+# ---------- felles for syntese og nedbrytning ----------
+
+- id: phosphoglucomutase
+  name:
+    nb: omdanning av glukose-1-fosfat til glukose-6-fosfat
+    en: conversion of glucose 1-phosphate to glucose 6-phosphate
+  enzyme: phosphoglucomutase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: glucose-1-phosphate, side: in, role: main }
+    - { m: glucose-6-phosphate, side: out, role: main }
+  reversible: true
+  core:
+    oneLiner: >-
+      Fosfatgruppen flyttes mellom C1 og C6, slik at glukose-1-fosfat fra glykogen blir
+      til glukose-6-fosfat. Reaksjonen er reversibel og brukes i begge retninger.
+    mustKnow:
+      - >-
+        Kobler glykogen til knutepunktet glukose-6-fosfat: forover i glykogenolysen,
+        baklengs i glykogensyntesen.
+      - >-
+        I muskel går glukose-6-fosfat rett inn i glykolysen. I lever fjerner
+        glukose-6-fosfatase fosfatgruppen, og fri glukose går ut i blodet.
+      - >-
+        Reversibel og bruker ikke ATP. Reguleringen ligger på glykogenfosforylase og
+        glykogensyntase, ikke her.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 9, 10, 11, 15 og 17' }
+    note: >-
+      Forelesningen tegner trinnet med dobbeltpil (s. 10 og 15) og nevner ingen
+      regulering av det. Ikke fra forelesning: at fosfatgruppen flyttes mellom C1 og C6
+      er lest ut av navnene på substrat og produkt. Mekanismen er ikke gjennomgått.
+
+# ---------- glykogensyntesen (glykogenesen) ----------
+
+- id: udp-glucose-pyrophosphorylase
+  name:
+    nb: aktivering av glukose-1-fosfat til UDP-glukose
+    en: activation of glucose 1-phosphate to UDP-glucose
+  enzyme: udp-glucose-pyrophosphorylase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: glucose-1-phosphate, side: in, role: main }
+    - { m: utp, side: in, role: co }
+    - { m: udp-glucose, side: out, role: main }
+    - { m: ppi, side: out, role: co }
+  reversible: true
+  core:
+    oneLiner: >-
+      Glukose-1-fosfat kobles til UTP og blir til UDP-glukose, den aktiverte formen av
+      glukose. Samtidig spaltes pyrofosfat (PPᵢ) av.
+    mustKnow:
+      - >-
+        Glukose settes ikke direkte på glykogen. Den må først aktiveres til UDP-glukose.
+      - Koster én UTP per glukoseenhet som lagres.
+      - >-
+        UDP-glukose lages i to trinn fra glukose-6-fosfat: fosfoglukomutase gir
+        glukose-1-fosfat, og UDP-glukose-pyrofosforylase kobler det til UTP.
+      - Pyrofosfatet spaltes videre til to fosfat (Pᵢ) av pyrofosfatase.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 10, 11 og 15' }
+    note: >-
+      Figuren på s. 11 tegner reaksjonen med likevektspil, og den er derfor lagt inn som
+      reversibel. Figurene på s. 10 og 15 tegner den med pil én vei. Figuren på s. 10
+      kaller produktet «Glucose-UDP» og viser pyrofosfatet som allerede spaltet til to
+      fosfat.
+
+# Deles med aktiveringen av fettsyrer (content/pathways/beta-oxidation.yaml bruker den
+# også). Tekstene er derfor skrevet uten å forutsette glykogen.
+- id: pyrophosphatase
+  name:
+    nb: spalting av pyrofosfat
+    en: hydrolysis of pyrophosphate
+  enzyme: pyrophosphatase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: ppi, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: pi, side: out, role: main, n: 2 }
+  reversible: false
+  deltaG0: -19
+  core:
+    oneLiner: >-
+      Pyrofosfat (PPᵢ) spaltes med vann til to uorganiske fosfat (Pᵢ). Det trekker
+      reaksjonen som dannet pyrofosfatet, i retning produkt.
+    mustKnow:
+      - PPᵢ + H₂O gir 2 Pᵢ.
+      - >-
+        Fordi pyrofosfatet fjernes med en gang, går reaksjonen som dannet det, i praksis
+        bare én vei.
+      - >-
+        I glykogensyntesen kommer pyrofosfatet fra dannelsen av UDP-glukose (UTP inn). I
+        aktiveringen av fettsyrer kommer det fra ATP, som spaltes til AMP og PPᵢ.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 10 og 15' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 10' }
+    note: >-
+      Reaksjonen deles av glykogensyntesen og aktiveringen av fettsyrer.
+      Glykogenforelesningen viser den bare i figurene: «Pyrophosphatase» med vann inn og
+      2 Pᵢ ut på s. 15, og to fosfat ut på s. 10. Forelesningen om β-oksidasjon (s. 10)
+      sier at spaltingen av pyrofosfat driver aktiveringen av fettsyrer fremover, tegner
+      reaksjonen med pil én vei og oppgir ΔG′° = −19 kJ/mol. Ikke fra forelesning: at det
+      samme gjelder dannelsen av UDP-glukose. Det står ikke i glykogenforelesningen, men
+      er vanlig lærebokstoff. Reaksjonen er lagt til cytosol. Ingen av forelesningene
+      oppgir kompartment for den.
+
+- id: glycogen-synthase
+  name:
+    nb: forlengelse av glykogenkjeden med én glukoseenhet
+    en: elongation of the glycogen chain by one glucose unit
+  enzyme: glycogen-synthase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: udp-glucose, side: in, role: main }
+    - { m: glycogen, side: out, role: main }
+    - { m: udp, side: out, role: co }
+  reversible: false
+  flags: [rate-limiting]
+  core:
+    oneLiner: >-
+      Glykogensyntase flytter glukoseenheten fra UDP-glukose over på en ikke-reduserende
+      ende av glykogenet og lager en ny α-1,4-binding. UDP frigjøres. Trinnet er
+      irreversibelt og hastighetsbegrensende for glykogensyntesen.
+    mustKnow:
+      - >-
+        UDP-glukose + glykogen (n enheter) gir UDP + glykogen (n+1 enheter). Ny binding:
+        α-1,4, i en ikke-reduserende ende.
+      - Irreversibelt og hastighetsbegrensende. Det regulerte enzymet i syntesen.
+      - >-
+        Aktiv etter et måltid, av under faste. Reguleres motsatt av glykogenfosforylase
+        (resiprok regulering).
+      - >-
+        Fosforylert glykogensyntase (b) er inaktiv. Glukagon og adrenalin gir cAMP, som
+        aktiverer proteinkinase A, og proteinkinase A fosforylerer syntasen.
+      - >-
+        Insulin slår syntasen på: proteinfosfatase 1 fjerner fosfatgruppen (b blir til
+        a), og insulin øker dessuten mengden enzym.
+      - Glukose-6-fosfat aktiverer syntasen allosterisk, i både lever og muskel.
+      - >-
+        Syntasen kan bare forlenge en kjede som finnes fra før. En ny kjede starter på
+        proteinet glykogenin.
+  explanation: >-
+    En helt ny glykogenpartikkel starter på proteinet glykogenin, som fungerer som anker.
+    Glykogenin setter selv den første glukoseenheten fra UDP-glukose på sin egen
+    tyrosin 194 (autokatalytisk tyrosyl-glukosyltransferase) og forlenger så kjeden til
+    omtrent åtte glukoseenheter. Først da tar glykogensyntase over. Når kjeden er blitt
+    lang nok, lager forgreningsenzymet en gren, og syntasen forlenger begge de
+    ikke-reduserende endene videre.
+  regulation:
+    - by: glucose-6-phosphate
+      effect: activates
+      mechanism: allosteric
+      note: >-
+        Mye glukose-6-fosfat betyr at cellen har glukose til overs, som kan lagres.
+        Gjelder både lever og muskel.
+    - by: insulin
+      effect: activates
+      mechanism: covalent
+      via: >-
+        Insulin → proteinfosfatase 1 (PP1) → PP1 fjerner fosfatgruppen fra
+        glykogensyntase b, som blir til den aktive formen a. Insulin senker også
+        cAMP-nivået, slik at proteinkinase A fosforylerer mindre.
+      note: >-
+        Signal om overflod etter et måltid: glukose skal lagres som glykogen.
+    - by: insulin
+      effect: activates
+      mechanism: induction
+      note: >-
+        Insulin øker mengden glykogensyntase: mer transkripsjon av genet og mer stabilt
+        mRNA.
+    - by: protein-phosphatase-1
+      effect: activates
+      mechanism: covalent
+      note: >-
+        Fjerner fosfatgruppen fra glykogensyntase b, som da blir til den aktive formen
+        a.
+    - by: protein-kinase-a
+      effect: inhibits
+      mechanism: covalent
+      note: >-
+        Fosforylerer glykogensyntase a direkte, slik at den blir til den inaktive formen
+        b. Bruker ett ATP per fosforylering.
+    - by: camp
+      effect: inhibits
+      mechanism: covalent
+      via: >-
+        cAMP → aktiverer proteinkinase A (PKA) → PKA fosforylerer glykogensyntase a til
+        den inaktive formen b.
+      note: >-
+        Sekundær budbringer for glukagon og adrenalin. Samme cAMP-signal slår
+        nedbrytningen på og syntesen av.
+    - by: glucagon
+      effect: inhibits
+      mechanism: covalent
+      tissues: [liver]
+      via: >-
+        Glukagon binder en G-proteinkoblet reseptor → Gs-proteinet aktiveres (GDP byttes
+        mot GTP) → adenylylsyklase lager cAMP av ATP → cAMP aktiverer proteinkinase A
+        (PKA) → PKA fosforylerer glykogensyntase a til den inaktive formen b.
+      note: >-
+        Signal om faste: leveren skal ikke lagre glukose, men frigjøre den.
+    - by: adrenaline
+      effect: inhibits
+      mechanism: covalent
+      tissues: [liver, skeletal-muscle]
+      via: >-
+        Adrenalin binder en G-proteinkoblet reseptor → Gs-proteinet aktiveres (GDP byttes
+        mot GTP) → adenylylsyklase lager cAMP av ATP → cAMP aktiverer proteinkinase A
+        (PKA) → PKA fosforylerer glykogensyntase a til den inaktive formen b.
+      note: >-
+        Virker som glukagon, gjennom cAMP og proteinkinase A, men også i muskel.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 12, 13, 14, 15, 19, 20, 21 og 22' }
+    note: >-
+      Ikke fra forelesning: leddene mellom hormonet og cAMP (G-proteinkoblet reseptor,
+      Gs og adenylylsyklase), betegnelsen «sekundær budbringer» om cAMP, og hvilke vev
+      hormonene virker i. Forelesningen (s. 19 og 20) viser bare at glukagon og adrenalin øker cAMP, uten reseptor og uten vev. At
+      glukagon virker på lever og adrenalin på både lever og muskel, er lærebokstoff.
+      Forelesningen viser proteinkinase A som den eneste kinasen som fosforylerer
+      glykogensyntase (s. 20). Lærebøker oppgir flere, blant annet
+      glykogensyntasekinase 3 (GSK3). GSK3 står i figuren av insulinsignalveien på s. 22
+      (insulin → Akt/PKB → GSK3 → glykogensyntese), men er ikke forklart i teksten og er
+      ikke lagt inn. Teksten på s. 22 forklarer insulineffekten med økt enzymmengde,
+      mens figuren på s. 20 viser proteinfosfatase 1. Begge er lagt inn. Glykogenin
+      (s. 12 og 15) er beskrevet i forklaringen og ikke lagt inn som egen reaksjon.
+
+- id: glycogen-branching
+  name:
+    nb: dannelse av en ny gren i glykogen
+    en: formation of a new branch in glycogen
+  enzyme: glycogen-branching-enzyme
+  compartment: cytosol
+  participants:
+    - { m: glycogen, side: in, role: main }
+    - { m: glycogen, side: out, role: main }
+  reversible: false
+  core:
+    oneLiner: >-
+      Forgreningsenzymet klipper av en bit fra enden av en lang α-1,4-kjede og fester
+      den lenger inne med en α-1,6-binding. Det gir en ny gren og en ekstra
+      ikke-reduserende ende.
+    mustKnow:
+      - >-
+        Lager α-1,6-bindingene (forgreningspunktene). Glykogensyntase lager bare
+        α-1,4-bindinger.
+      - >-
+        Virker som en 4:6-transferase: en α-1,4-binding brytes, og kjedebiten festes med
+        en α-1,6-binding.
+      - >-
+        Antall glukoseenheter er uendret. Trinnet flytter bare på enheter som allerede
+        sitter i glykogenet.
+      - >-
+        Flere grener gir flere ikke-reduserende ender. Glykogenet blir mer kompakt, og
+        glukose kan både settes på og spaltes av mange steder samtidig.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 7, 14 og 15' }
+    note: >-
+      Glykogen står på begge sider med samme antall, fordi trinnet bare omorganiserer
+      polymeren. I figuren på s. 14 flyttes en bit på sju glukoseenheter. Forelesningen
+      sier ikke om reaksjonen er reversibel. Den er lagt inn som irreversibel, siden
+      figurene har pil én vei og nedbrytningen bruker et annet enzym. Enzymet kalles
+      også amylo-α(1→4)→α(1→6)-transglukosidase (s. 14).
+
+# ---------- glykogenolysen ----------
+
+- id: glycogen-phosphorylase
+  name:
+    nb: fosforolyse av glykogen til glukose-1-fosfat
+    en: phosphorolysis of glycogen to glucose 1-phosphate
+  enzyme: glycogen-phosphorylase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: glycogen, side: in, role: main }
+    - { m: pi, side: in, role: co }
+    - { m: glucose-1-phosphate, side: out, role: main }
+  reversible: false
+  flags: [rate-limiting]
+  core:
+    oneLiner: >-
+      Glykogenfosforylase spalter av én glukoseenhet fra en ikke-reduserende ende av
+      glykogenet ved hjelp av uorganisk fosfat. Produktet er glukose-1-fosfat. Trinnet
+      er irreversibelt og hastighetsbegrensende for glykogenolysen.
+    mustKnow:
+      - >-
+        Fosforolyse (phosphorolysis), ikke hydrolyse: bindingen spaltes med Pᵢ, ikke med
+        vann. Hydrolyse ville gitt fri glukose.
+      - >-
+        Glykogen (n enheter) + Pᵢ gir glukose-1-fosfat + glykogen (n−1 enheter). Bruker
+        ikke ATP.
+      - >-
+        Irreversibelt og hastighetsbegrensende. Det regulerte enzymet i nedbrytningen.
+      - >-
+        Arbeider bare fra de ikke-reduserende endene og spalter bare α-1,4-bindinger.
+        Forgreningspunktene må fjernes av avgreningsenzymet.
+      - >-
+        Aktiv under faste, av etter et måltid. Reguleres motsatt av glykogensyntase
+        (resiprok regulering).
+      - >-
+        Kaskaden: glukagon eller adrenalin gir cAMP, cAMP aktiverer proteinkinase A,
+        proteinkinase A fosforylerer fosforylasekinase, og fosforylasekinase fosforylerer
+        glykogenfosforylase b til a. Fosforylert fosforylase (a) er aktiv.
+      - >-
+        Insulin slår fosforylasen av: proteinfosfatase 1 fjerner fosfatgruppen (a blir
+        til b).
+      - >-
+        Allosterisk: glukose-6-fosfat og ATP hemmer i både lever og muskel. I lever
+        hemmer også fri glukose. I muskel aktiverer AMP (lav energiladning).
+      - >-
+        Ca²⁺ aktiverer fosforylasekinase og slår dermed også nedbrytningen på.
+        Forelesningen fører opp Ca²⁺ og AMP sammen som aktivatorer.
+  explanation: >-
+    De to siste leddene i kaskaden er fosforyleringer som bruker ATP: proteinkinase A
+    fosforylerer fosforylasekinase, og fosforylasekinase fosforylerer
+    glykogenfosforylase. Ca²⁺ aktiverer også fosforylasekinase. Den samme
+    proteinkinase A fosforylerer glykogensyntase, som da blir inaktiv. Ett signal slår
+    dermed nedbrytningen på og syntesen av samtidig. Proteinfosfatase 1 reverserer begge
+    deler. Fosforylasen kommer ikke helt inn til et forgreningspunkt: i forelesningens
+    figur stopper den når det står igjen fire glukoseenheter på grenen, og
+    avgreningsenzymet må til før nedbrytningen kan fortsette. Tillegg fra lærebok, ikke
+    fra forelesningen: signalet slås også av ved at enzymet fosfodiesterase bryter ned
+    cAMP til AMP, og ved at Gs-proteinet spalter sitt GTP til GDP, slik at
+    adenylylsyklasen stopper.
+  regulation:
+    - by: glucagon
+      effect: activates
+      mechanism: covalent
+      tissues: [liver]
+      via: >-
+        Glukagon binder en G-proteinkoblet reseptor → Gs-proteinet aktiveres (GDP byttes
+        mot GTP) → adenylylsyklase lager cAMP av ATP → cAMP aktiverer proteinkinase A
+        (PKA) → PKA fosforylerer og aktiverer fosforylasekinase → fosforylasekinase
+        fosforylerer glykogenfosforylase b til den aktive formen a.
+      note: >-
+        Signal om faste: leveren bryter ned glykogen og holder blodglukosen oppe.
+    - by: adrenaline
+      effect: activates
+      mechanism: covalent
+      tissues: [liver, skeletal-muscle]
+      via: >-
+        Adrenalin binder en G-proteinkoblet reseptor → Gs-proteinet aktiveres (GDP byttes
+        mot GTP) → adenylylsyklase lager cAMP av ATP → cAMP aktiverer proteinkinase A
+        (PKA) → PKA fosforylerer og aktiverer fosforylasekinase → fosforylasekinase
+        fosforylerer glykogenfosforylase b til den aktive formen a.
+      note: >-
+        Virker som glukagon, gjennom cAMP og proteinkinase A, men også i muskel. Der
+        gir glykogenet brensel til muskelcellen selv.
+    - by: camp
+      effect: activates
+      mechanism: covalent
+      via: >-
+        cAMP → aktiverer proteinkinase A (PKA) → PKA fosforylerer og aktiverer
+        fosforylasekinase → fosforylasekinase fosforylerer glykogenfosforylase b til a.
+      note: >-
+        Sekundær budbringer for glukagon og adrenalin. Insulin senker cAMP-nivået.
+    - by: protein-kinase-a
+      effect: activates
+      mechanism: covalent
+      via: >-
+        Proteinkinase A fosforylerer og aktiverer fosforylasekinase, som så fosforylerer
+        glykogenfosforylase b til a.
+      note: >-
+        Proteinkinase A fosforylerer ikke glykogenfosforylase selv. Den virker ett ledd
+        høyere opp, på fosforylasekinase.
+    - by: phosphorylase-kinase
+      effect: activates
+      mechanism: covalent
+      note: >-
+        Setter en fosfatgruppe på glykogenfosforylase b, som da blir til den aktive
+        formen a. Bruker ett ATP per fosforylering.
+    - by: calcium
+      effect: activates
+      mechanism: covalent
+      via: >-
+        Ca²⁺ aktiverer fosforylasekinase, som fosforylerer glykogenfosforylase b til a.
+      note: >-
+        Forelesningen viser Ca²⁺ som aktivator av nedbrytningen, og i figuren av
+        kaskaden virker det på fosforylasekinase.
+    - by: amp
+      effect: activates
+      mechanism: allosteric
+      tissues: [skeletal-muscle]
+      note: >-
+        Lav energiladning: mye AMP betyr at muskelcellen bruker mer ATP enn den lager,
+        og glykogenet brytes ned for å gi brensel.
+    - by: insulin
+      effect: inhibits
+      mechanism: covalent
+      via: >-
+        Insulin → proteinfosfatase 1 (PP1) → PP1 fjerner fosfatgruppen fra
+        glykogenfosforylase a, som går tilbake til den inaktive formen b. Insulin senker
+        også cAMP-nivået.
+      note: >-
+        Signal om overflod etter et måltid: glykogen skal bygges opp, ikke brytes ned.
+    - by: protein-phosphatase-1
+      effect: inhibits
+      mechanism: covalent
+      note: >-
+        Fjerner fosfatgruppen fra glykogenfosforylase a, som da blir til den inaktive
+        formen b.
+    - by: glucose-6-phosphate
+      effect: inhibits
+      mechanism: allosteric
+      note: >-
+        Mye glukose-6-fosfat betyr at cellen ikke trenger mer glukose fra glykogenet.
+        Gjelder både lever og muskel.
+    - by: atp
+      effect: inhibits
+      mechanism: allosteric
+      note: >-
+        Mye ATP betyr at cellen har nok energi. Gjelder både lever og muskel.
+    - by: glucose
+      effect: inhibits
+      mechanism: allosteric
+      tissues: [liver]
+      note: >-
+        Når det er mye fri glukose, trenger ikke leveren å frigjøre mer fra glykogenet.
+        Forelesningen kaller det «glucose sparing». Gjelder bare lever.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 7, 10, 17, 18, 19, 20 og 21' }
+    note: >-
+      Teksten på s. 17 sier at reaksjonen er irreversibel, og det følges her. Figuren på
+      samme side tegner den med dobbeltpil. Ikke fra forelesning: leddene mellom
+      hormonet og cAMP (G-proteinkoblet reseptor, Gs og adenylylsyklase), betegnelsen
+      «sekundær budbringer» om cAMP, og hvilke vev hormonene virker i. Forelesningen (s. 19 og 20) viser bare at glukagon og
+      adrenalin øker cAMP, uten reseptor og uten vev. At glukagon virker på lever og
+      adrenalin på både lever og muskel, er lærebokstoff. Figuren på s. 19 fører opp
+      «Ca, AMP» samlet som aktivatorer uten å nevne vev. Figuren på s. 21 viser AMP
+      bare i muskel, og Ca²⁺ er ikke med der. Ca²⁺ er derfor lagt inn uten vev. Ikke
+      fra forelesning: lærebøker knytter Ca²⁺ særlig til muskelkontraksjon. Mekanismen
+      for Ca²⁺ er satt til kovalent fordi virkningen går gjennom fosforylasekinase
+      (s. 20). Ikke fra forelesning: at fosforylasen bare spalter α-1,4-bindinger er
+      ikke sagt uttrykkelig, men følger av figuren på s. 18, der forgreningspunktet må
+      fjernes av avgreningsenzymet. Ikke fra forelesning: siste setning i forklaringen,
+      om fosfodiesterase og GTP-spaltingen i Gs. Forelesningen viser bare
+      proteinfosfatase 1 som det som slår signalet av (s. 20).
+
+- id: debranching-transferase
+  name:
+    nb: flytting av en kjedebit bort fra et forgreningspunkt
+    en: transfer of a chain segment away from a branch point
+  enzyme: glycogen-debranching-enzyme
+  compartment: cytosol
+  participants:
+    - { m: glycogen, side: in, role: main }
+    - { m: glycogen, side: out, role: main }
+  reversible: false
+  core:
+    oneLiner: >-
+      Transferaseaktiviteten til avgreningsenzymet flytter den korte kjedebiten som står
+      igjen på en gren, over på enden av en annen kjede. Igjen i forgreningspunktet står
+      én glukoseenhet, bundet med α-1,6-binding.
+    mustKnow:
+      - >-
+        Første av de to aktivitetene til avgreningsenzymet: 4:4-transferase. En
+        α-1,4-binding brytes, og biten festes med en ny α-1,4-binding et annet sted.
+      - >-
+        Trengs fordi glykogenfosforylase stopper før forgreningspunktet og ikke kan
+        spalte α-1,6-bindinger.
+      - >-
+        Antall glukoseenheter er uendret. Den flyttede biten kan glykogenfosforylase
+        bryte ned videre.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 10 og 18' }
+    note: >-
+      Glykogen står på begge sider med samme antall, fordi trinnet bare omorganiserer
+      polymeren. I figuren på s. 18 står fire glukoseenheter igjen på grenen etter
+      glykogenfosforylase, og transferasen flytter tre av dem. Forelesningen sier ikke
+      om reaksjonen er reversibel. Den er lagt inn som irreversibel, siden figuren har
+      pil én vei.
+
+- id: debranching-glucosidase
+  name:
+    nb: spalting av forgreningspunktet til fri glukose
+    en: hydrolysis of the branch point to free glucose
+  enzyme: glycogen-debranching-enzyme
+  compartment: cytosol
+  participants:
+    - { m: glycogen, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: glucose, side: out, role: main }
+  reversible: false
+  core:
+    oneLiner: >-
+      Glukosidaseaktiviteten til avgreningsenzymet spalter α-1,6-bindingen i
+      forgreningspunktet med vann. Den ene glukoseenheten som sto igjen, frigjøres som
+      fri glukose.
+    mustKnow:
+      - >-
+        Andre av de to aktivitetene til avgreningsenzymet: 1:6-glukosidase
+        (α-1,6-glukosidase).
+      - >-
+        Dette er en vanlig hydrolyse. Produktet er derfor fri glukose, ikke
+        glukose-1-fosfat.
+      - >-
+        Etterpå er kjeden rett igjen, og glykogenfosforylase kan fortsette.
+      - >-
+        Glykogenolysen gir altså mest glukose-1-fosfat, og litt fri glukose fra
+        forgreningspunktene.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 17 og 18' }
+    note: >-
+      Forelesningen sier ikke om reaksjonen er reversibel. Den er lagt inn som
+      irreversibel, siden det er en hydrolyse og figuren på s. 18 har pil én vei.
+      Forelesningen oppgir ikke hvor stor andel av glukoseenhetene som sitter i
+      forgreningspunkter. I figuren på s. 18 frigjøres åtte glukose-1-fosfat før ett
+      forgreningspunkt fjernes, men det er bare ett eksempel og ikke et forholdstall.

@@ -1,0 +1,652 @@
+# Glukoneogenesen og veiene som hører til den. Alt er utkast (draft) til du selv har
+# kontrollert det mot kilden.
+#
+# Veiene her er skrevet, men ikke tegnet på kartet ennå (status: drafted). De vises i
+# banearket.
+#
+#   gluconeogenesis                 2 pyruvat til glukose. Foreleserens totalligning.
+#   gluconeogenesis-from-lactate    2 laktat til glukose. Leverens halvdel av Cori-syklusen.
+#   gluconeogenesis-from-alanine    2 alanin til glukose.
+#   gluconeogenesis-from-glycerol   2 glyserol til glukose.
+#   cori-cycle                      glukose til laktat i muskel og tilbake til glukose i lever.
+#   f26bp-regulation                PFK-2 og FBPase-2, som styrer fruktose-2,6-bisfosfat.
+#
+# Veiene deler reaksjoner. De sju reversible trinnene fra glykolysen brukes baklengs
+# (dir: reverse) og står i content/reactions/glycolysis.yaml. Hvert slikt trinn har en
+# `note`, fordi teksten på reaksjonen er skrevet for glykolysens retning.
+#
+# `net` er skrevet for hånd og testes mot summen som regnes ut fra reaksjonene.
+# Tallene «6 ATP-ekvivalenter», «11 ATP totalt» og «6 ~P mot 2 ~P» er foreleserens og
+# står bare i sammendragene.
+#
+# Sidetall uten annen kilde viser til forelesningen om glukoneogenesen (moduluke 14).
+
+# ---------- fra pyruvat (foreleserens totalligning) ----------
+
+- id: gluconeogenesis
+  name:
+    nb: glukoneogenesen
+    en: gluconeogenesis
+    abbr: GNG
+    aliases: [glukoneogenese]
+  status: drafted
+  topology: linear
+  compartments: [matrix, imm, cytosol, er-lumen]
+  per: glucose
+  steps:
+    - reaction: pyruvate-carboxylase
+      times: 2
+      phase: 'Omgåelse 1: pyruvat til fosfoenolpyruvat'
+    - reaction: malate-dehydrogenase
+      dir: reverse
+      times: 2
+      phase: 'Omgåelse 1: pyruvat til fosfoenolpyruvat'
+      note: >-
+        Går fra oksaloacetat til malat her, i mitokondriematriks, og bruker NADH.
+        Oksaloacetat kan ikke krysse mitokondriemembranen. Det kan malat.
+    - reaction: malate-export
+      times: 2
+      phase: 'Omgåelse 1: pyruvat til fosfoenolpyruvat'
+    - reaction: malate-dehydrogenase-cytosolic
+      dir: reverse
+      times: 2
+      phase: 'Omgåelse 1: pyruvat til fosfoenolpyruvat'
+      note: >-
+        Går fra malat til oksaloacetat her, i cytosol, og danner NADH. Dette NADH
+        brukes av glyseraldehyd-3-fosfat-dehydrogenase lenger oppe i veien.
+    - reaction: pep-carboxykinase
+      times: 2
+      phase: 'Omgåelse 1: pyruvat til fosfoenolpyruvat'
+    - reaction: enolase
+      dir: reverse
+      times: 2
+      phase: Reversible trinn felles med glykolysen
+      note: Går fra fosfoenolpyruvat til 2-fosfoglyserat her og bruker ett vannmolekyl.
+    - reaction: phosphoglycerate-mutase
+      dir: reverse
+      times: 2
+      phase: Reversible trinn felles med glykolysen
+      note: Går fra 2-fosfoglyserat til 3-fosfoglyserat her.
+    - reaction: phosphoglycerate-kinase
+      dir: reverse
+      times: 2
+      phase: Reversible trinn felles med glykolysen
+      note: >-
+        Går fra 3-fosfoglyserat til 1,3-bisfosfoglyserat her og bruker ATP i stedet for
+        å danne det. Dette er 2 av de 4 ATP per glukose.
+    - reaction: gapdh
+      dir: reverse
+      times: 2
+      phase: Reversible trinn felles med glykolysen
+      note: >-
+        Går fra 1,3-bisfosfoglyserat til glyseraldehyd-3-fosfat her. Bruker NADH og
+        frigjør Pᵢ. Dette er de 2 NADH i totalligningen.
+    - reaction: triose-phosphate-isomerase
+      dir: reverse
+      phase: Reversible trinn felles med glykolysen
+      note: >-
+        Går fra glyseraldehyd-3-fosfat til dihydroksyacetonfosfat her. Bare ett av de to
+        triosefosfatene gjøres om, slik at aldolase får ett av hvert.
+    - reaction: aldolase
+      dir: reverse
+      phase: Reversible trinn felles med glykolysen
+      note: >-
+        Setter sammen dihydroksyacetonfosfat og glyseraldehyd-3-fosfat til
+        fruktose-1,6-bisfosfat her. Fra dette trinnet går veien én gang per glukose.
+    - reaction: fbpase1
+      phase: 'Omgåelse 2: fruktose-1,6-bisfosfatase'
+    - reaction: phosphoglucose-isomerase
+      dir: reverse
+      phase: Reversible trinn felles med glykolysen
+      note: Går fra fruktose-6-fosfat til glukose-6-fosfat her.
+    - reaction: glucose-6-phosphatase
+      phase: 'Omgåelse 3: glukose-6-fosfatase'
+  net:
+    pyruvate: -2
+    glucose: 1
+    nadh: -2
+    nad: 2
+    proton: -2
+    atp: -4
+    adp: 4
+    gtp: -2
+    gdp: 2
+    water: -4
+    pi: 6
+  summary: >-
+    Glukoneogenesen lager glukose fra forstadier som ikke er karbohydrater: laktat,
+    glyserol og glukogene aminosyrer. Fettsyrer kan ikke bli til glukose. Veien er
+    sentral for å holde blodglukosen oppe og livsviktig for hjernen og de røde
+    blodcellene, som trenger glukose som energikilde. Den går bare i lever og
+    nyrebark, dels i mitokondriet og dels i cytosol, og siste trinn skjer i ER-lumen.
+    Veien er anabol og krever energi. Glukoneogenesen er ikke glykolysen baklengs: de
+    sju reversible trinnene er felles, men de tre irreversible trinnene i glykolysen
+    omgås med egne reaksjoner. Pyruvatkinase omgås av pyruvatkarboksylase og
+    PEP-karboksykinase (via oksaloacetat), PFK-1 av fruktose-1,6-bisfosfatase, og
+    heksokinase og glukokinase av glukose-6-fosfatase. Foreleserens totalligning er
+    2 pyruvat + 2 NADH + 4 ATP + 2 GTP + 4 H₂O → glukose + 2 NAD⁺ + 4 ADP + 2 GDP +
+    6 Pᵢ. Forelesningen oppgir kostnaden som 6 ATP-ekvivalenter + 2 NADH, «11 ATP
+    totalt». Leveren henter ATP og NADH til dette fra β-oksidasjon av fettsyrer. NADH
+    lages i mitokondriet, men trengs i cytosol, og fraktes ut som malat. Glykolysen gir
+    bare 2 ATP den andre veien. Går begge veiene på samme sted til samme tid, er det
+    derfor sløsing med energi, og reguleringen hindrer eller begrenser det.
+  regulationSummary: >-
+    Fruktose-1,6-bisfosfatase (FBPase-1) er det viktigste kontrollenzymet. AMP og
+    fruktose-2,6-bisfosfat hemmer det, og sitrat aktiverer det. De samme stoffene virker
+    motsatt på PFK-1 i glykolysen, så de to veiene reguleres resiprokt. Hormonene virker
+    via fruktose-2,6-bisfosfat: glukagon (lavt blodsukker) senker nivået gjennom
+    proteinkinase A og PFK-2/FBPase-2, og glukoneogenesen øker. Insulin (høyt
+    blodsukker) øker nivået, og glukoneogenesen bremses. Pyruvatkarboksylase aktiveres
+    allosterisk av acetyl-CoA, som samtidig hemmer pyruvatdehydrogenase. Forelesningen
+    oppgir ingen regulering av PEP-karboksykinase og glukose-6-fosfatase.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 2, 3, 6, 7, 8, 9, 11, 12, 19, 20, 21 og 24' }
+      - { source: lecture-metabolism-overview, loc: 's. 13 og 15' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 16' }
+    note: >-
+      Nettoregnskapet som regnes ut fra trinnene, er foreleserens totalligning pluss
+      2 H⁺ på venstre side. De to H⁺ følger med NADH i trinnet til
+      glyseraldehyd-3-fosfat-dehydrogenase. Foreleseren skriver «NADH» uten H⁺ i
+      totalligningen, men «NADH + H⁺» i figurene (s. 6, 12 og 21). Ikke fra forelesning:
+      lærebøker bokfører H⁺ og vann fra spaltingen av ATP og GTP på ulike måter. Noen
+      skriver totalligningen som her, med 2 H⁺ på venstre side og 4 H₂O, andre med
+      6 H₂O på venstre side og 2 H⁺ på høyre side. Foreleseren har 4 H₂O og ingen H⁺.
+      Forelesningen (s. 6) sier at fettsyrer ikke kan bli til glukose, uten forbehold.
+      Unntak: propionyl-CoA fra fettsyrer med odde antall karbon går via suksinyl-CoA inn i
+      sitronsyresyklusen (β-oksidasjonsforelesningen, s. 16) og kan gi glukose.
+      «11 ATP totalt» (s. 24) forutsetter 2,5 ATP per NADH. Omregningen står ikke på
+      lysbildet og regnes ikke ut av appen. Forelesningen kaller veien «anaerobic»
+      (s. 3). Selve veien bruker ikke O₂, men den er avhengig av ATP og NADH fra
+      β-oksidasjonen (s. 20 og 21). Ikke fra forelesning: β-oksidasjonen og ATP-et den
+      gir, krever oksygen, så betegnelsen passer dårlig på veien som helhet.
+      Oversiktsforelesningen (s. 13) gir nyre «++» med merknaden metabolsk acidose.
+      Noen lærebøker nevner i tillegg tynntarmen. Ikke lagt inn: transporten av pyruvat
+      inn i mitokondriet (den hører til veien for oksidasjon av pyruvat og er ikke
+      skrevet i denne filen), og
+      transporten av glukose-6-fosfat inn i ER og glukose ut (ikke i forelesningen).
+      Malatveien ut av mitokondriet følger figurene på s. 12 og 21. Fasenavnene er mine,
+      ikke foreleserens. Forelesningen sier «first», «second» og «third reaction unique
+      to gluconeogenesis» og «bypass reactions».
+
+# ---------- fra laktat ----------
+
+- id: gluconeogenesis-from-lactate
+  name:
+    nb: glukoneogenese fra laktat
+    en: gluconeogenesis from lactate
+    aliases: [laktat til glukose, lactate to glucose]
+  status: drafted
+  topology: linear
+  compartments: [cytosol, matrix, imm, er-lumen]
+  per: glucose
+  steps:
+    - reaction: lactate-dehydrogenase
+      dir: reverse
+      times: 2
+      phase: 'Inngang: laktat til pyruvat'
+      note: >-
+        Går fra laktat til pyruvat her og danner NADH i cytosol. Dette NADH brukes av
+        glyseraldehyd-3-fosfat-dehydrogenase lenger oppe i veien.
+    - reaction: pyruvate-carboxylase
+      times: 2
+      phase: 'Omgåelse 1: pyruvat til fosfoenolpyruvat'
+    - reaction: pep-carboxykinase-mitochondrial
+      times: 2
+      phase: 'Omgåelse 1: pyruvat til fosfoenolpyruvat'
+    - reaction: pep-export
+      times: 2
+      phase: 'Omgåelse 1: pyruvat til fosfoenolpyruvat'
+    - reaction: enolase
+      dir: reverse
+      times: 2
+      phase: Reversible trinn felles med glykolysen
+      note: Går fra fosfoenolpyruvat til 2-fosfoglyserat her og bruker ett vannmolekyl.
+    - reaction: phosphoglycerate-mutase
+      dir: reverse
+      times: 2
+      phase: Reversible trinn felles med glykolysen
+      note: Går fra 2-fosfoglyserat til 3-fosfoglyserat her.
+    - reaction: phosphoglycerate-kinase
+      dir: reverse
+      times: 2
+      phase: Reversible trinn felles med glykolysen
+      note: >-
+        Går fra 3-fosfoglyserat til 1,3-bisfosfoglyserat her og bruker ATP i stedet for
+        å danne det.
+    - reaction: gapdh
+      dir: reverse
+      times: 2
+      phase: Reversible trinn felles med glykolysen
+      note: >-
+        Går fra 1,3-bisfosfoglyserat til glyseraldehyd-3-fosfat her. Bruker NADH fra
+        laktatdehydrogenase og frigjør Pᵢ.
+    - reaction: triose-phosphate-isomerase
+      dir: reverse
+      phase: Reversible trinn felles med glykolysen
+      note: >-
+        Går fra glyseraldehyd-3-fosfat til dihydroksyacetonfosfat her. Bare ett av de to
+        triosefosfatene gjøres om, slik at aldolase får ett av hvert.
+    - reaction: aldolase
+      dir: reverse
+      phase: Reversible trinn felles med glykolysen
+      note: >-
+        Setter sammen dihydroksyacetonfosfat og glyseraldehyd-3-fosfat til
+        fruktose-1,6-bisfosfat her. Fra dette trinnet går veien én gang per glukose.
+    - reaction: fbpase1
+      phase: 'Omgåelse 2: fruktose-1,6-bisfosfatase'
+    - reaction: phosphoglucose-isomerase
+      dir: reverse
+      phase: Reversible trinn felles med glykolysen
+      note: Går fra fruktose-6-fosfat til glukose-6-fosfat her.
+    - reaction: glucose-6-phosphatase
+      phase: 'Omgåelse 3: glukose-6-fosfatase'
+  net:
+    lactate: -2
+    glucose: 1
+    atp: -4
+    adp: 4
+    gtp: -2
+    gdp: 2
+    water: -4
+    pi: 6
+  summary: >-
+    Laktat fra muskelceller fraktes med blodet til leveren og gjøres om til pyruvat av
+    laktatdehydrogenase. Det gir samtidig NADH i cytosol, akkurat det glukoneogenesen
+    trenger der. Derfor trengs ikke malatveien: oksaloacetat gjøres om til
+    fosfoenolpyruvat allerede i mitokondriet, og fosfoenolpyruvat fraktes ut til
+    cytosol. Resten av veien er som fra pyruvat. Regnskapet viser 4 ATP og 2 GTP per
+    glukose, altså de 6 energirike fosfatbindingene forelesningen oppgir for leverens
+    del av Cori-syklusen, og ingen NADH til overs eller i underskudd.
+  regulationSummary: >-
+    Reguleres som glukoneogenesen fra pyruvat. Laktatdehydrogenase er reversibel og er
+    ikke et reguleringspunkt.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 3, 6, 21, 22 og 23' }
+    note: >-
+      Veien følger høyre side av figuren på s. 21 (laktat, PEP-karboksykinase i
+      mitokondriet). Foreleserens egen tekst nevner ikke denne varianten. Forelesningen
+      sier at laktat kommer «from muscle cells» (s. 6). Røde blodceller nevnes ikke som
+      kilde der, selv om glykolyseforelesningen (s. 27) lister dem blant cellene som
+      lager laktat. Ikke fra forelesning: begrunnelsen for at malatveien ikke trengs
+      (laktatdehydrogenase gir NADH i cytosol) er lest ut av figuren på s. 21 og er
+      vanlig lærebokstoff. Ikke lagt inn: transporten av laktat og glukose mellom vev og
+      blod, og transporten av pyruvat inn i mitokondriet.
+
+# ---------- fra alanin ----------
+
+- id: gluconeogenesis-from-alanine
+  name:
+    nb: glukoneogenese fra alanin
+    en: gluconeogenesis from alanine
+    aliases: [alanin til glukose, alanine to glucose]
+  status: drafted
+  topology: linear
+  compartments: [cytosol, matrix, imm, er-lumen]
+  per: glucose
+  steps:
+    - reaction: alanine-aminotransferase
+      times: 2
+      phase: 'Inngang: alanin til pyruvat'
+    - reaction: pyruvate-carboxylase
+      times: 2
+      phase: 'Omgåelse 1: pyruvat til fosfoenolpyruvat'
+    - reaction: malate-dehydrogenase
+      dir: reverse
+      times: 2
+      phase: 'Omgåelse 1: pyruvat til fosfoenolpyruvat'
+      note: >-
+        Går fra oksaloacetat til malat her, i mitokondriematriks, og bruker NADH.
+        Oksaloacetat kan ikke krysse mitokondriemembranen. Det kan malat.
+    - reaction: malate-export
+      times: 2
+      phase: 'Omgåelse 1: pyruvat til fosfoenolpyruvat'
+    - reaction: malate-dehydrogenase-cytosolic
+      dir: reverse
+      times: 2
+      phase: 'Omgåelse 1: pyruvat til fosfoenolpyruvat'
+      note: >-
+        Går fra malat til oksaloacetat her, i cytosol, og danner NADH. Dette NADH
+        brukes av glyseraldehyd-3-fosfat-dehydrogenase lenger oppe i veien.
+    - reaction: pep-carboxykinase
+      times: 2
+      phase: 'Omgåelse 1: pyruvat til fosfoenolpyruvat'
+    - reaction: enolase
+      dir: reverse
+      times: 2
+      phase: Reversible trinn felles med glykolysen
+      note: Går fra fosfoenolpyruvat til 2-fosfoglyserat her og bruker ett vannmolekyl.
+    - reaction: phosphoglycerate-mutase
+      dir: reverse
+      times: 2
+      phase: Reversible trinn felles med glykolysen
+      note: Går fra 2-fosfoglyserat til 3-fosfoglyserat her.
+    - reaction: phosphoglycerate-kinase
+      dir: reverse
+      times: 2
+      phase: Reversible trinn felles med glykolysen
+      note: >-
+        Går fra 3-fosfoglyserat til 1,3-bisfosfoglyserat her og bruker ATP i stedet for
+        å danne det.
+    - reaction: gapdh
+      dir: reverse
+      times: 2
+      phase: Reversible trinn felles med glykolysen
+      note: >-
+        Går fra 1,3-bisfosfoglyserat til glyseraldehyd-3-fosfat her. Bruker NADH og
+        frigjør Pᵢ.
+    - reaction: triose-phosphate-isomerase
+      dir: reverse
+      phase: Reversible trinn felles med glykolysen
+      note: >-
+        Går fra glyseraldehyd-3-fosfat til dihydroksyacetonfosfat her. Bare ett av de to
+        triosefosfatene gjøres om, slik at aldolase får ett av hvert.
+    - reaction: aldolase
+      dir: reverse
+      phase: Reversible trinn felles med glykolysen
+      note: >-
+        Setter sammen dihydroksyacetonfosfat og glyseraldehyd-3-fosfat til
+        fruktose-1,6-bisfosfat her. Fra dette trinnet går veien én gang per glukose.
+    - reaction: fbpase1
+      phase: 'Omgåelse 2: fruktose-1,6-bisfosfatase'
+    - reaction: phosphoglucose-isomerase
+      dir: reverse
+      phase: Reversible trinn felles med glykolysen
+      note: Går fra fruktose-6-fosfat til glukose-6-fosfat her.
+    - reaction: glucose-6-phosphatase
+      phase: 'Omgåelse 3: glukose-6-fosfatase'
+  net:
+    alanine: -2
+    alpha-ketoglutarate: -2
+    glutamate: 2
+    glucose: 1
+    nadh: -2
+    nad: 2
+    proton: -2
+    atp: -4
+    adp: 4
+    gtp: -2
+    gdp: 2
+    water: -4
+    pi: 6
+  summary: >-
+    Alanin er den glukogene aminosyren forelesningen bruker som eksempel. I muskel tar
+    pyruvat imot aminogrupper fra proteinnedbrytning og blir til alanin, som fraktes med
+    blodet til leveren. Der flytter alaninaminotransferase aminogruppen over på
+    α-ketoglutarat, og pyruvatet som blir igjen, går inn i glukoneogenesen. Resten av
+    veien er som fra pyruvat. De andre glukogene aminosyrene mister også nitrogenet, og
+    karbonskjelettene kommer inn i sitronsyresyklusen og ender som oksaloacetat.
+  regulationSummary: >-
+    Reguleres som glukoneogenesen fra pyruvat. Alaninaminotransferase er reversibel, og
+    forelesningen oppgir ingen regulering av den.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 3, 7, 21 og 22' }
+    note: >-
+      Forelesningen viser alaninveien i figuren under overskriften «the Cori cycle»
+      (s. 22) uten å gi den eget navn. Lærebøker kaller den glukose-alanin-syklusen.
+      Ikke fra forelesning: at pyruvat fra alanin følger malatveien (venstre side av
+      figuren på s. 21). Figuren viser den veien for pyruvat uten å nevne alanin. Hva
+      som skjer videre med nitrogenet i glutamat (ureasyklusen), er ikke med her. Ikke
+      lagt inn: transporten av pyruvat inn i mitokondriet, og transporten av
+      glukose-6-fosfat inn i ER og glukose ut.
+
+# ---------- fra glyserol ----------
+
+- id: gluconeogenesis-from-glycerol
+  name:
+    nb: glukoneogenese fra glyserol
+    en: gluconeogenesis from glycerol
+    aliases: [glyserol til glukose, glycerol to glucose]
+  status: drafted
+  topology: linear
+  compartments: [cytosol, er-lumen]
+  per: glucose
+  steps:
+    - reaction: glycerol-kinase
+      times: 2
+      phase: 'Inngang: glyserol til dihydroksyacetonfosfat'
+    - reaction: glycerol-3-phosphate-dehydrogenase-cytosolic
+      dir: reverse
+      times: 2
+      phase: 'Inngang: glyserol til dihydroksyacetonfosfat'
+      note: >-
+        Går fra glyserol-3-fosfat til dihydroksyacetonfosfat her og danner NADH. I
+        glyserol-3-fosfat-skyttelen går samme enzym motsatt vei.
+    - reaction: triose-phosphate-isomerase
+      phase: Reversible trinn felles med glykolysen
+      note: >-
+        Går i samme retning som i glykolysen her: ett av de to dihydroksyacetonfosfat
+        gjøres om til glyseraldehyd-3-fosfat, slik at aldolase får ett av hvert.
+    - reaction: aldolase
+      dir: reverse
+      phase: Reversible trinn felles med glykolysen
+      note: >-
+        Setter sammen dihydroksyacetonfosfat og glyseraldehyd-3-fosfat til
+        fruktose-1,6-bisfosfat her.
+    - reaction: fbpase1
+      phase: 'Omgåelse 2: fruktose-1,6-bisfosfatase'
+    - reaction: phosphoglucose-isomerase
+      dir: reverse
+      phase: Reversible trinn felles med glykolysen
+      note: Går fra fruktose-6-fosfat til glukose-6-fosfat her.
+    - reaction: glucose-6-phosphatase
+      phase: 'Omgåelse 3: glukose-6-fosfatase'
+  net:
+    glycerol: -2
+    glucose: 1
+    atp: -2
+    adp: 2
+    nad: -2
+    nadh: 2
+    proton: 2
+    water: -2
+    pi: 2
+  summary: >-
+    Glyserol frigjøres når triacylglyserol (TAG) spaltes. Glyserolkinase og
+    glyserol-3-fosfat-dehydrogenase gjør glyserol om til dihydroksyacetonfosfat (DHAP),
+    som går rett inn i glukoneogenesen. Glyserol kommer altså inn etter den første
+    omgåelsen og trenger bare FBPase-1 og glukose-6-fosfatase. Det er glyseroldelen av
+    fettet som kan bli til glukose. Fettsyrene kan ikke.
+  regulationSummary: >-
+    Fra dihydroksyacetonfosfat reguleres veien som resten av glukoneogenesen, først og
+    fremst på FBPase-1. Forelesningen oppgir ingen regulering av glyserolkinase.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 3 og 6' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 16' }
+    note: >-
+      Forelesningen viser de to inngangstrinnene (s. 6) og at glyserol kommer inn ved
+      dihydroksyacetonfosfat (s. 3). Den oppgir ikke noe regnskap for veien fra
+      glyserol, og tallene her kommer bare fra støkiometrien. Forelesningen sier ikke
+      hvilket vev eller kompartment de to inngangstrinnene skjer i. Forelesningen (s. 6)
+      sier at fettsyrene ikke kan bli til glukose, uten forbehold.
+      Unntak: propionyl-CoA fra fettsyrer med odde antall karbon går via suksinyl-CoA inn i
+      sitronsyresyklusen (β-oksidasjonsforelesningen, s. 16) og kan gi glukose.
+      Ikke lagt inn:
+      transporten av glukose-6-fosfat inn i ER og glukose ut.
+
+# ---------- Cori-syklusen ----------
+
+- id: cori-cycle
+  name:
+    nb: Cori-syklusen
+    en: Cori cycle
+    aliases: [glukose-laktat-syklusen, glucose-lactate cycle]
+  status: drafted
+  topology: cycle
+  compartments: [cytosol, matrix, imm, er-lumen]
+  per: glucose
+  steps:
+    - { reaction: hexokinase, phase: 'I muskel: glukose til laktat' }
+    - { reaction: phosphoglucose-isomerase, phase: 'I muskel: glukose til laktat' }
+    - { reaction: pfk1, phase: 'I muskel: glukose til laktat' }
+    - { reaction: aldolase, phase: 'I muskel: glukose til laktat' }
+    - { reaction: triose-phosphate-isomerase, phase: 'I muskel: glukose til laktat' }
+    - { reaction: gapdh, times: 2, phase: 'I muskel: glukose til laktat' }
+    - { reaction: phosphoglycerate-kinase, times: 2, phase: 'I muskel: glukose til laktat' }
+    - { reaction: phosphoglycerate-mutase, times: 2, phase: 'I muskel: glukose til laktat' }
+    - { reaction: enolase, times: 2, phase: 'I muskel: glukose til laktat' }
+    - { reaction: pyruvate-kinase, times: 2, phase: 'I muskel: glukose til laktat' }
+    - reaction: lactate-dehydrogenase
+      times: 2
+      phase: 'I muskel: glukose til laktat'
+      note: Laktat forlater muskelen og fraktes med blodet til leveren.
+    - reaction: lactate-dehydrogenase
+      dir: reverse
+      times: 2
+      phase: 'I lever: laktat til glukose'
+      note: >-
+        Går fra laktat til pyruvat her, i leveren, og danner NADH i cytosol.
+    - reaction: pyruvate-carboxylase
+      times: 2
+      phase: 'I lever: laktat til glukose'
+    - reaction: pep-carboxykinase-mitochondrial
+      times: 2
+      phase: 'I lever: laktat til glukose'
+    - reaction: pep-export
+      times: 2
+      phase: 'I lever: laktat til glukose'
+    - reaction: enolase
+      dir: reverse
+      times: 2
+      phase: 'I lever: laktat til glukose'
+      note: Går fra fosfoenolpyruvat til 2-fosfoglyserat her og bruker ett vannmolekyl.
+    - reaction: phosphoglycerate-mutase
+      dir: reverse
+      times: 2
+      phase: 'I lever: laktat til glukose'
+      note: Går fra 2-fosfoglyserat til 3-fosfoglyserat her.
+    - reaction: phosphoglycerate-kinase
+      dir: reverse
+      times: 2
+      phase: 'I lever: laktat til glukose'
+      note: >-
+        Går fra 3-fosfoglyserat til 1,3-bisfosfoglyserat her og bruker ATP i stedet for
+        å danne det.
+    - reaction: gapdh
+      dir: reverse
+      times: 2
+      phase: 'I lever: laktat til glukose'
+      note: >-
+        Går fra 1,3-bisfosfoglyserat til glyseraldehyd-3-fosfat her. Bruker NADH fra
+        laktatdehydrogenase og frigjør Pᵢ.
+    - reaction: triose-phosphate-isomerase
+      dir: reverse
+      phase: 'I lever: laktat til glukose'
+      note: >-
+        Går fra glyseraldehyd-3-fosfat til dihydroksyacetonfosfat her. Bare ett av de to
+        triosefosfatene gjøres om.
+    - reaction: aldolase
+      dir: reverse
+      phase: 'I lever: laktat til glukose'
+      note: >-
+        Setter sammen dihydroksyacetonfosfat og glyseraldehyd-3-fosfat til
+        fruktose-1,6-bisfosfat her.
+    - reaction: fbpase1
+      phase: 'I lever: laktat til glukose'
+    - reaction: phosphoglucose-isomerase
+      dir: reverse
+      phase: 'I lever: laktat til glukose'
+      note: Går fra fruktose-6-fosfat til glukose-6-fosfat her.
+    - reaction: glucose-6-phosphatase
+      phase: 'I lever: laktat til glukose'
+  net:
+    atp: -2
+    adp: 2
+    gtp: -2
+    gdp: 2
+    water: -2
+    pi: 4
+  summary: >-
+    Cori-syklusen kobler to organer. Muskelen bryter glukose ned til laktat i
+    glykolysen og får 2 ATP per glukose. Laktatet fraktes med blodet til leveren, som
+    lager glukose av det i glukoneogenesen og sender glukosen tilbake til muskelen.
+    Forelesningen oppgir at leveren bruker 6 energirike fosfatbindinger (6 ~P) per
+    glukose, mens muskelen bare får 2 (2 ~P). Syklusen er derfor energimessig kostbar:
+    for hver runde går det med flere energirike fosfatbindinger i leveren enn muskelen
+    får igjen. Karbonet går i ring, så ingen glukose eller laktat blir til overs.
+    Gevinsten er at muskelen får ATP uten oksygen, mens leveren betaler regningen med
+    energi fra β-oksidasjon av fettsyrer.
+  regulationSummary: >-
+    De to halvdelene reguleres hver for seg, som glykolysen og glukoneogenesen. De
+    ligger i hvert sitt organ, så dette er ikke en sløsesyklus i én og samme celle.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 3, 6, 20, 21, 22 og 23' }
+    note: >-
+      Skjemaet har ikke felt for organ eller vev på et trinn. Hvilket organ trinnet
+      skjer i, står derfor bare i fasenavnet, og transporten av laktat og glukose med
+      blodet er ikke lagt inn som trinn. Transporten av pyruvat inn i mitokondriet og av
+      glukose-6-fosfat inn i ER er heller ikke lagt inn. Forelesningen oppgir 6 ~P i
+      leveren og 2 ~P i muskelen (s. 23). Differansen, 4 energirike fosfatbindinger per
+      runde (2 ATP og 2 GTP), står ikke på lysbildet og kommer fra støkiometrien.
+      Leverens halvdel følger laktatveien i figuren på s. 21. Figuren på s. 22 viser
+      også alaninveien fra muskel til lever og leverens glykogen. De er ikke med i denne
+      veien. Ikke fra forelesning: at leveren betaler med energi fra β-oksidasjon
+      akkurat i Cori-syklusen. Forelesningen sier det om glukoneogenesen generelt (s.
+      20). Ikke fra forelesning: at gevinsten for muskelen er ATP uten oksygen.
+      Glykolyseforelesningen (s. 27 og 28) sier bare at laktat dannes anaerobt og i
+      muskel.
+
+# ---------- styring av fruktose-2,6-bisfosfat ----------
+
+- id: f26bp-regulation
+  name:
+    nb: regulering av fruktose-2,6-bisfosfat
+    en: regulation of fructose 2,6-bisphosphate
+    aliases: [PFK-2/FBPase-2]
+  status: drafted
+  topology: cycle
+  compartments: [cytosol]
+  per: fructose-6-phosphate
+  steps:
+    - reaction: pfk2
+      phase: 'Høyt blodsukker (insulin): PFK-2-delen er aktiv'
+    - reaction: fbpase2
+      phase: 'Lavt blodsukker (glukagon): FBPase-2-delen er aktiv'
+  net:
+    atp: -1
+    adp: 1
+    water: -1
+    pi: 1
+  summary: >-
+    Fruktose-2,6-bisfosfat er en sentral effektor fordi det styrer glykolysen og
+    glukoneogenesen i hver sin retning med ett og samme signal: det aktiverer PFK-1 og
+    hemmer FBPase-1. Stoffet er ikke et mellomprodukt i noen av veiene. Nivået
+    bestemmes av det bifunksjonelle enzymet PFK-2/FBPase-2. PFK-2-delen lager
+    fruktose-2,6-bisfosfat fra fruktose-6-fosfat, og FBPase-2-delen bryter det ned
+    igjen. Ved høyt blodsukker virker insulin gjennom en proteinfosfatase som
+    defosforylerer enzymet. Da er PFK-2-delen aktiv, nivået stiger, glykolysen går
+    raskere, og glukoneogenesen bremses. Ved lavt blodsukker gir glukagon økt cAMP og
+    aktiv proteinkinase A, som fosforylerer enzymet. Da er FBPase-2-delen aktiv, nivået
+    faller, glukoneogenesen går raskere, og glykolysen bremses. Kort sagt: insulin
+    øker fruktose-2,6-bisfosfat, og glukagon senker det. De to reaksjonene går ikke
+    samtidig. Regnskapet for veien (1 ATP spaltet per runde) er bare summen av de to
+    reaksjonene, ikke en kostnad cellen betaler fortløpende.
+  regulationSummary: >-
+    Kovalent modifisering av PFK-2/FBPase-2. Glukagon (lavt blodsukker) gir
+    fosforylering via cAMP og proteinkinase A: PFK-2 av, FBPase-2 på. Insulin (høyt
+    blodsukker) gir defosforylering via en proteinfosfatase: PFK-2 på, FBPase-2 av.
+    De to delene er derfor ikke aktive samtidig.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 8, 15, 16, 17 og 18' }
+      - { source: lecture-glycolysis, loc: 's. 33' }
+    note: >-
+      Veien er ført som en ring med to trinn, fordi skjemaet ikke kan vise at bare ett
+      av trinnene går om gangen. Nettoregnskapet (1 ATP brukt per runde) er det en
+      runde ville kostet om begge delene var aktive samtidig. Det skjer ikke, og tallet
+      er ikke fra forelesningen. Selve fosforyleringen av enzymet (proteinkinase A
+      bruker ATP, proteinfosfatasen frigjør Pᵢ, s. 17) kan ikke føres som reaksjon,
+      fordi et enzym ikke kan være deltaker. Tidligere eksamensoppgaver har spurt
+      hvorfor fruktose-2,6-bisfosfat er en sentral effektor og hvordan nivået
+      reguleres hormonelt, og har sagt uttrykkelig at mekanismen ikke kreves. Ikke fra
+      forelesning: at reguleringen er satt til lever i de to reaksjonene.

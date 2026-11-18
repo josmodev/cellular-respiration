@@ -35,6 +35,8 @@ Plasseringen bestemmer hvilken type filen leses som. En fil et annet sted under 
 
 En listefil er en YAML-liste der hver innføring starter med `- id: ...`. Bruk én fil per område når listen blir lang, for eksempel `content/reactions/glycolysis.yaml` og `content/enzymes/glycolysis.yaml`. Alle metabolitter kan ligge i `content/metabolites.yaml`, siden de deles mellom veier.
 
+Veiene etter glykolysen har én fil per område i hver mappe: `content/pathways/<område>.yaml`, `content/reactions/<område>.yaml`, `content/enzymes/<område>.yaml` og `content/metabolites/<område>.yaml` for stoffer bare det området bruker. Stoffer flere områder deler, står i `content/metabolites/shared-next.yaml`. En vei som står som `planned` i `content/pathways.yaml`, tas over ved å flytte innføringen til områdets egen fil. Den kan ikke stå begge steder (`duplicate-id`).
+
 ## Id-er og navn
 
 **Id-er** er engelske, små bokstaver, tall og bindestrek (kebab-case ASCII): `fructose-6-phosphate`, `1-3-bisphosphoglycerate`, `pfk1`.
@@ -273,13 +275,16 @@ structureChange:
 ```yaml
 - id: glycolysis # *
   name: { nb: glykolysen, en: glycolysis } # *
-  status: active # * active | planned
+  status: active # * active | drafted | planned
+  topology: linear # linear (standard) | cycle | branched | spiral
   compartments: [cytosol]
   per: glucose # stoffet ett gjennomløp regnes per
   steps: # ordnet
     - { reaction: hexokinase, phase: Investeringsfasen }
     - ...
     - { reaction: gapdh, times: 2, phase: Utbyttefasen }
+    # i en annen vei: samme reaksjon baklengs, med en merknad som bare gjelder der
+    # - { reaction: enolase, dir: reverse, times: 2, note: 'Går fra PEP til 2-fosfoglyserat her.' }
   net: { glucose: -1, pyruvate: 2, atp: 2, ... } # håndskrevet, testes mot utregningen
   summary: ...
   regulationSummary: ...
@@ -290,6 +295,27 @@ structureChange:
 - `dir: reverse` kjører reaksjonen baklengs. Det er bare lov når reaksjonen har `reversible: true`. De irreversible trinnene må omgås med egne reaksjoner.
 - `net` har fortegn: forbruk er negativt. Hvert `main`-stoff som ikke går i null, må stå der. Kofaktorer kan stå der, og da må tallet stemme.
 - `status: planned` brukes for veier som ikke er bygget ennå, slik at stubber og `junctions` har noe å peke på. En planlagt vei har ingen trinn.
+- `status: drafted` brukes når innholdet er skrevet, men veien ikke er tegnet på kartet ennå. Veien har trinn og får alle innholdssjekkene (referanser, sammenheng, par, karbon, nettoregnskap), men trenger verken layoutfil eller reservert område. Den vises i banearket med merket «ikke på kartet ennå», og på kartet ser området dens ut som for en planlagt vei. Når layoutfilen kommer, settes statusen til `active`. En `drafted` vei med layoutfil gir feil (`drafted-has-layout`).
+- `topology` sier hvilken form veien har, og dermed hvilken sammenhengssjekk som kjøres. `linear` (standard): hvert trinn bruker et hovedprodukt fra trinnet før. `cycle`: som `linear`, og første trinn må i tillegg bruke et hovedprodukt fra siste trinn, slik at ringen er lukket. `branched` (flere grener eller innganger) og `spiral` (samme runde gjentas på et stadig kortere substrat, som i β-oksidasjonen): ingen sammenhengssjekk. Nettoregnskapet kontrolleres uansett form.
+- `note` på et trinn er en merknad som bare gjelder i denne veien, og den vises først i «Må kunnes» i banearket. Bruk den på trinn med `dir: reverse`: tekstene på selve reaksjonen (`core`) er skrevet for retningen reaksjonen står i. Banearket snur ligningen og merker raden «går baklengs her», men teksten snur seg ikke.
+- En vei bør ha ett tydelig nettoregnskap. Der to retninger eller to innganger deler enzymer (syntese og nedbrytning, NADH og FADH₂ inn i samme kjede), skrives de som hver sin vei som deler reaksjoner, ikke som én vei der summen ikke betyr noe.
+
+**Transport og reaksjoner i en membran.** Et stoff er samme metabolitt uansett hvor det er. Kompartmentet oppgis på deltakeren med `at`:
+
+```yaml
+- id: mitochondrial-pyruvate-carrier
+  compartment: imm # der transportøren sitter
+  participants:
+    - { m: pyruvate, side: in, role: main, at: cytosol }
+    - { m: pyruvate, side: out, role: main, at: matrix }
+  flags: [transport]
+```
+
+- Uten `at` regnes deltakeren som å være i reaksjonens `compartment`. Når `compartment` er en membran, skal derfor hver deltaker ha `at`.
+- Protonpumping skrives på samme måte, med `flags: [proton-pumping]`: H⁺ inn med `at: matrix` og H⁺ ut med `at: ims`. Samme stoff kan stå flere ganger på samme side, i ulike kompartmenter.
+- Nettoregnskapet (`net`) summerer per metabolitt og ser derfor ikke flyttingen: pyruvat som bare fraktes, går i null. Banearket viser i tillegg «Flyttet mellom kompartmenter (netto)», regnet ut per kompartment. Det er der antall pumpede protoner og nettoen for en skyttel står. Linjen tar bare med stoffer som netto forsvinner i ett kompartment og dukker opp i et annet. Et stoff som bare brukes eller bare dannes flere steder (ATP i både matriks og cytosol), står ikke der.
+- Et enzym som finnes i to kompartmenter (malatdehydrogenase i cytosol og i matriks), er to reaksjoner med hver sin id, fordi en reaksjon har ett `compartment`.
+- Kompartmenter som ikke er tegnet på kartet ennå (ER), ligger i `content/compartments/shared-next.yaml` uten form i `layout/world.yaml`. Det er lov så lenge bare `drafted` veier bruker dem.
 
 ### Layout (`layout/*.yaml`)
 
@@ -562,7 +588,7 @@ Testene fanger feil i struktur og tall: ukjente id-er, baklengs bruk av irrevers
 En vei er ferdig når alt dette er på plass:
 
 - [ ] Alle metabolitter, enzymer og reaksjoner er lagt inn, med `core.oneLiner` og `mustKnow` på hver reaksjon.
-- [ ] Veien har alle trinn i riktig rekkefølge med `times`, og `status: active`.
+- [ ] Veien har alle trinn i riktig rekkefølge med `times`, og `status: active` (eller `drafted` så lenge den ikke er tegnet på kartet).
 - [ ] `net` er skrevet for hånd og stemmer med utregningen.
 - [ ] Det finnes en fasittest for utbyttet i `tests/`, med tall som er skrevet uavhengig av innholdsfilene.
 - [ ] Reguleringen er lagt inn på de regulerte trinnene, med vev eller isoform der det ikke gjelder overalt.
@@ -583,9 +609,10 @@ En vei er ferdig når alt dette er på plass:
 | `unpaired-metabolite`                      | `pairedWith` peker ikke tilbake.                                                          |
 | `reverse-irreversible`                     | Et trinn kjører en irreversibel reaksjon baklengs.                                        |
 | `planned-has-steps`                        | En planlagt vei har trinn.                                                                |
-| `active-no-steps`                          | En aktiv vei har ingen trinn.                                                             |
-| `no-main-participant`                      | En reaksjon i en aktiv vei mangler hovedstoff på den ene siden.                           |
-| `continuity`                               | Et trinn bruker ikke noe hovedprodukt fra trinnet før.                                    |
+| `active-no-steps`                          | En vei med status `active` eller `drafted` har ingen trinn.                               |
+| `drafted-has-layout`                       | En vei med status `drafted` har en layoutfil. Sett `active` når veien skal tegnes.        |
+| `no-main-participant`                      | En reaksjon i en vei med trinn mangler hovedstoff på den ene siden.                       |
+| `continuity`                               | Et trinn bruker ikke noe hovedprodukt fra trinnet før, eller en `cycle` er ikke lukket.   |
 | `conserved-pair`                           | Et par (for eksempel ATP/ADP) går ikke opp i en reaksjon.                                 |
 | `carbon-balance`                           | Antall karbon inn og ut er ulikt.                                                         |
 | `net-mismatch`                             | `net` stemmer ikke med trinnene, eller et hovedstoff mangler i `net`.                     |

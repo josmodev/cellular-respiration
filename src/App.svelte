@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { activePathways, reviewCounts } from './model/graph'
+  import { hasContent, reviewCounts, sheetPathways } from './model/graph'
   import { loadGraph } from './model/load'
   import { errorsOf, formatProblem } from './model/problem'
   import { app } from './store/app.svelte'
@@ -13,13 +13,20 @@
   const { graph, problems } = loadGraph()
   const counts = reviewCounts(graph)
   const errorCount = errorsOf(problems).length
-  const firstPathway = activePathways(graph)[0]?.id ?? null
+  // Aktive veier står først, så veier som er skrevet men ikke tegnet på kartet (drafted).
+  const firstPathway = sheetPathways(graph)[0]?.id ?? null
 
-  // Banearket viser veien i URL-en hvis den finnes og er aktiv, ellers første aktive vei.
+  /** Sant når veien finnes og har innhold (status active eller drafted), altså et baneark. */
+  function hasSheet(id: string | null): id is string {
+    const pathway = id ? graph.pathways.get(id) : undefined
+    return !!pathway && hasContent(pathway)
+  }
+
+  // Banearket viser veien i URL-en hvis den finnes og har innhold, ellers første vei.
   const sheetPathwayId = $derived.by(() => {
     if (app.route.view !== 'sheet') return null
     const wanted = app.route.pathway
-    if (wanted && graph.pathways.get(wanted)?.status === 'active') return wanted
+    if (hasSheet(wanted)) return wanted
     return firstPathway
   })
 
@@ -35,10 +42,7 @@
   const sheetHref = $derived(
     formatRoute({
       view: 'sheet',
-      pathway:
-        app.sheetPathway && graph.pathways.get(app.sheetPathway)?.status === 'active'
-          ? app.sheetPathway
-          : null,
+      pathway: hasSheet(app.sheetPathway) ? app.sheetPathway : null,
     }),
   )
 
@@ -55,7 +59,7 @@
     const id = route.invalid ?? route.pathway
     if (!id) return null
     const pathway = graph.pathways.get(id)
-    if (pathway?.status === 'active') return null
+    if (pathway && hasContent(pathway)) return null
     const shown = sheetPathwayId ? graph.pathways.get(sheetPathwayId)?.name.nb : undefined
     const instead = shown ? ` Viser ${shown} i stedet.` : ''
     return pathway

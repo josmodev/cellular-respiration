@@ -223,7 +223,10 @@ export interface PortView {
 export interface ZoneView {
   pathway: Pathway
   box: Box
-  /** Planlagt vei: stiplet ramme med navnet inni. */
+  /**
+   * Vei som ikke er tegnet: stiplet ramme med navnet inni. Gjelder planlagte veier og
+   * veier som er skrevet men ikke tegnet ennå (status drafted).
+   */
   planned: boolean
   /** Der navnet står (verdenskoordinater). */
   labelAt: { x: number; y: number }
@@ -798,7 +801,7 @@ export function buildZoneViews(graph: Graph, map: MapLayout): ZoneView[] {
   for (const zone of map.zones) {
     const pathway = graph.pathways.get(zone.pathway)
     if (!pathway) continue
-    const planned = pathway.status === 'planned'
+    const planned = pathway.status !== 'active'
     const rotated = zone.box.h > zone.box.w * 2.5
     const fitted = rotated
       ? fitText(pathway.name.nb, zone.box.h, zone.box.w)

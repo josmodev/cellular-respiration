@@ -1,0 +1,347 @@
+# Metabolitter for fettsyrenedbrytningen (aktivering, karnitinskyttelen, β-oksidasjonen)
+# og ketonlegemene (ketogenesen og bruken av ketonlegemer i andre vev).
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Sidetall viser til forelesningen «β-oksidasjon og ketogenese» (moduluke 14) når ikke
+# annet står. Det som ikke står i forelesningene, er merket «Ikke fra forelesning».
+#
+# Fettsyren og mellomproduktene i β-oksidasjonen er skrevet generisk (R–), slik
+# forelesningens figurer gjør. De har derfor ikke `carbons`, og reaksjonene de er
+# hovedstoff i, får ingen karbonsjekk. Der antallet karbon er kjent (ketonlegemene),
+# teller `carbons` for CoA-tioestere bare acylgruppen, som for acetyl-CoA.
+#
+# Felles stoffer som brukes her, men står andre steder: acetyl-coa, coa, fad, fadh2,
+# ppi, carbon-dioxide og succinate (content/metabolites/shared-next.yaml), og atp, amp,
+# pi, nad, nadh, proton og water (content/metabolites.yaml).
+
+# ---------- fettsyren og de aktiverte formene ----------
+
+- id: fatty-acid
+  name:
+    nb: fettsyre
+    en: fatty acid
+    aliases: [FA, fri fettsyre, free fatty acid, FFA, NEFA, langkjedet fettsyre]
+  kind: main
+  junctions:
+    - pathway: lipid-synthesis
+      note: >-
+        Palmitat fra fettsyresyntesen er også en fettsyre. Malonyl-CoA, som dannes når
+        fettsyresyntesen går, hemmer CPT-I og hindrer at nylaget palmitat fraktes inn i
+        mitokondriet og brytes ned igjen.
+  note: >-
+    Generisk fettsyre (R–COO⁻): en hydrokarbonkjede med en karboksylgruppe i enden.
+    Forelesningen deler dem inn etter kjedelengde: kortkjedede (SCFA) under 6 karbon,
+    mellomkjedede (MCFA) 8–12, langkjedede (LCFA) 13–21 og svært langkjedede (VLCFA)
+    over 22. Eksempelet som brukes gjennom hele forelesningen er palmitat, C16:0.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 5, 6, 9 og 10' }
+    note: >-
+      Inndelingen på s. 6 har hull: 6–7 karbon og nøyaktig 22 karbon er ikke plassert i
+      noen gruppe. carbons er utelatt med vilje, fordi stoffet er generisk.
+
+- id: fatty-acyl-coa
+  name:
+    nb: acyl-CoA
+    en: fatty acyl-CoA
+    aliases:
+      - fettsyre-acyl-CoA
+      - fettacyl-CoA
+      - acyl-koenzym A
+      - aktivert fettsyre
+  kind: main
+  note: >-
+    Aktivert fettsyre: fettsyren bundet til koenzym A med en tioesterbinding
+    (R–CO–S–CoA). Kan ikke selv krysse den indre mitokondriemembranen. Langkjedede
+    acyl-CoA fraktes derfor inn som acylkarnitin. I β-oksidasjonen kommer det ut en
+    acyl-CoA som er to karbon kortere for hver runde. I regnskapet for β-oksidasjonen
+    står stoffet for palmitoyl-CoA (C16), som er eksempelet i forelesningen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 10, 12 og 14' }
+    note: >-
+      Generisk stoff uten carbons. Samme id brukes for alle kjedelengder, så skjemaet
+      kan ikke uttrykke at det er nettopp palmitoyl-CoA (C16) som går inn i veien. Det
+      står i teksten til veien og følger av at rundene går sju ganger.
+
+- id: carnitine
+  name:
+    nb: karnitin
+    en: carnitine
+    aliases: [L-karnitin, L-carnitine]
+  kind: currency
+  note: >-
+    Bærermolekyl som frakter langkjedede acylgrupper over mitokondriemembranene. Et
+    kvartært ammoniumion med en alkoholgruppe, og det er alkoholgruppen acylgruppen
+    bindes til. Karnitinet brukes om igjen: det fraktes ut igjen for hver acylgruppe som
+    fraktes inn. Karnitinmangel gir muskelsvakhet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 12' }
+
+- id: fatty-acyl-carnitine
+  name:
+    nb: acylkarnitin
+    en: acylcarnitine
+    aliases:
+      - acyl-karnitin
+      - fettsyre-acylkarnitin
+      - fatty acyl carnitine
+      - acyl-carnitine
+  kind: main
+  note: >-
+    Fettsyrens acylgruppe bundet til karnitin. Dette er formen som fraktes gjennom den
+    indre mitokondriemembranen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 12 og 13' }
+
+# ---------- mellomproduktene i én runde av β-oksidasjonen ----------
+
+- id: enoyl-coa
+  name:
+    nb: trans-Δ²-enoyl-CoA
+    en: trans-Δ²-enoyl-CoA
+    aliases:
+      - enoyl-CoA
+      - Δ²-trans-enoyl-CoA
+      - trans-delta2-enoyl-CoA
+      - trans-2-enoyl-CoA
+  kind: main
+  note: >-
+    Acyl-CoA med en trans-dobbeltbinding mellom α- og β-karbonet (C2 og C3).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9 og 14' }
+
+- id: beta-hydroxyacyl-coa
+  name:
+    nb: L-β-hydroksyacyl-CoA
+    en: L-β-hydroxyacyl-CoA
+    aliases:
+      - β-hydroksyacyl-CoA
+      - 3-hydroksyacyl-CoA
+      - L-3-hydroksyacyl-CoA
+      - L(+)-3-hydroxyacyl-CoA
+      - 3-hydroxyacyl-CoA
+      - beta-hydroksyacyl-CoA
+  kind: main
+  note: >-
+    Acyl-CoA med en OH-gruppe på β-karbonet (C3).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9 og 14' }
+    note: >-
+      Forelesningen bruker to navn: «L-β-Hydroxyacyl-CoA» (s. 14) og
+      «L(+)-3-Hydroxyacyl-CoA» (s. 9).
+
+- id: beta-ketoacyl-coa
+  name:
+    nb: β-ketoacyl-CoA
+    en: β-ketoacyl-CoA
+    aliases:
+      - 3-ketoacyl-CoA
+      - 3-oksoacyl-CoA
+      - 3-oxoacyl-CoA
+      - beta-ketoacyl-CoA
+  kind: main
+  note: >-
+    Acyl-CoA med en ketogruppe på β-karbonet (C3). Bindingen mellom α- og β-karbonet er
+    den som spaltes av tiolase. I den siste runden er β-ketoacyl-CoA det samme som
+    acetoacetyl-CoA (4 karbon).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9 og 14' }
+    note: >-
+      Forelesningen bruker to navn: «β-Ketoacyl-CoA» (s. 14) og «3-Ketoacyl-CoA» (s. 9).
+      Ikke fra forelesning: at mellomproduktet i siste runde er acetoacetyl-CoA. Det
+      følger av at kjeden da er 4 karbon (s. 14), men forelesningen bruker ikke navnet
+      der.
+
+# ---------- regulator og sidegreiner ----------
+
+- id: malonyl-coa
+  name:
+    nb: malonyl-CoA
+    en: malonyl-CoA
+    aliases: [malonylkoenzym A, malonyl-koenzym A, malonyl CoA]
+  kind: regulator-only
+  junctions:
+    - pathway: lipid-synthesis
+      note: >-
+        Dannes fra acetyl-CoA av acetyl-CoA-karboksylase og er byggesteinen
+        fettsyresyntasen bruker til å lage palmitat.
+  note: >-
+    Hemmer CPT-I, og det er det viktigste kontrollpunktet for fettsyreoksidasjonen.
+    Malonyl-CoA dannes når fettsyresyntesen går. Slik hindres det at syntese og
+    nedbrytning av fettsyrer går samtidig.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
+    note: >-
+      Står bare som regulator. Reaksjonen som danner malonyl-CoA
+      (acetyl-CoA-karboksylase) er ikke lagt inn: forelesningen viser den bare som en
+      pil med enzymnavn, uten kofaktorer, og fettsyresyntesen er ikke forelest trinn for
+      trinn.
+
+- id: propionyl-coa
+  name:
+    nb: propionyl-CoA
+    en: propionyl-CoA
+    aliases: [propionylkoenzym A, propionyl CoA]
+  kind: main
+  carbons: 3
+  junctions:
+    - pathway: tca-cycle
+      note: >-
+        Gjøres om til suksinyl-CoA, som går inn i sitronsyresyklusen. Den siste
+        reaksjonen på veien dit trenger vitamin B12 (kobalamin).
+  note: >-
+    Det som står igjen etter siste runde når fettsyren har et odde antall karbon: den
+    siste tiolysen gir én acetyl-CoA og én propionyl-CoA (3 karbon) i stedet for to
+    acetyl-CoA.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 16' }
+    note: >-
+      Brukes ikke i noen reaksjon ennå. Forelesningen nevner veien fra propionyl-CoA til
+      suksinyl-CoA uten enzymnavn og uten mellomprodukter, så den er ikke lagt inn som
+      trinn. carbons teller bare acylgruppen (3 karbon).
+
+- id: succinyl-coa
+  name:
+    nb: suksinyl-CoA
+    en: succinyl-CoA
+    aliases: [succinyl-CoA, suksinylkoenzym A, succinylkoenzym A, succinyl CoA]
+  kind: main
+  carbons: 4
+  junctions:
+    - pathway: tca-cycle
+      note: >-
+        Mellomprodukt i sitronsyresyklusen. Det er derfra vevene utenfor leveren henter
+        suksinyl-CoA når de skal aktivere acetoacetat.
+  note: >-
+    Gir fra seg koenzym A til acetoacetat når ketonlegemer brukes i vev utenfor leveren,
+    og blir da til suksinat. Det er også dit propionyl-CoA fra oddetallsfettsyrer ender.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 16 og 22' }
+    note: >-
+      carbons teller bare acylgruppen (4 karbon), ikke koenzym A. Stoffet hører egentlig
+      hjemme i sitronsyresyklusen og er lagt her fordi den veien ikke er skrevet i denne
+      grenen. Finnes det en innføring med samme id når sitronsyresyklusen kommer inn,
+      skal bare én av dem stå igjen.
+
+# ---------- ketonlegemene og forstadiene ----------
+
+- id: acetoacetyl-coa
+  name:
+    nb: acetoacetyl-CoA
+    en: acetoacetyl-CoA
+    aliases: [acetoacetylkoenzym A, acetoacetyl CoA]
+  kind: main
+  carbons: 4
+  junctions:
+    - pathway: amino-acid-metabolism
+      note: >-
+        Noen ketogene aminosyrer brytes ned til acetoacetyl-CoA og kan derfor gi
+        ketonlegemer.
+  note: >-
+    To acetylgrupper koblet sammen på ett koenzym A. Første mellomprodukt i ketogenesen,
+    og siste mellomprodukt før acetyl-CoA når ketonlegemer brukes.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21 og 22' }
+      - { source: lecture-gluconeogenesis, loc: 's. 7' }
+    note: >-
+      carbons teller bare acylgruppen (4 karbon). At ketogene aminosyrer gir
+      acetoacetyl-CoA står i figuren i forelesningen om glukoneogenese (s. 7).
+
+- id: hmg-coa
+  name:
+    nb: HMG-CoA
+    en: HMG-CoA
+    aliases:
+      - β-hydroksy-β-metylglutaryl-CoA
+      - β-hydroxy-β-methylglutaryl-CoA
+      - 3-hydroksy-3-metylglutaryl-CoA
+      - 3-hydroxy-3-methylglutaryl-CoA
+      - hydroksymetylglutaryl-CoA
+  kind: main
+  carbons: 6
+  note: >-
+    Mellomprodukt i ketogenesen, dannet av acetoacetyl-CoA og enda en acetyl-CoA.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21' }
+    note: >-
+      carbons teller bare acylgruppen (6 karbon). Ikke fra forelesning: HMG-CoA er også
+      forstadium til kolesterol, men den syntesen skjer i cytosol og er ikke forelest.
+
+- id: acetoacetate
+  name:
+    nb: acetoacetat
+    en: acetoacetate
+    aliases: [aceteddiksyre, acetoacetic acid, 3-oksobutanoat]
+  kind: main
+  carbons: 4
+  note: >-
+    Det første ketonlegemet som dannes. Kan reduseres til β-hydroksybutyrat eller miste
+    CO₂ og bli til aceton.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19, 21 og 22' }
+
+- id: beta-hydroxybutyrate
+  name:
+    nb: β-hydroksybutyrat
+    en: β-hydroxybutyrate
+    aliases:
+      - D-β-hydroksybutyrat
+      - D-β-hydroxybutyrate
+      - 3-hydroksybutyrat
+      - 3-hydroxybutyrate
+      - beta-hydroksybutyrat
+      - beta-hydroxybutyrate
+  kind: main
+  carbons: 4
+  note: >-
+    Ketonlegeme dannet ved at acetoacetat reduseres med NADH. Vannløselig, fraktes i
+    blodet og krysser blod-hjerne-barrieren. Strengt tatt ikke et keton, siden det har en
+    OH-gruppe der acetoacetat har ketogruppen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19, 21, 22 og 23' }
+    note: >-
+      Forelesningen bruker tre navn: «Beta-hydroxybutyrate» (s. 19),
+      «D-β-hydroxybutyrate» (s. 21) og «3-Hydroxybutyrate» (s. 23). Ikke fra forelesning:
+      bemerkningen om at stoffet strengt tatt ikke er et keton.
+
+- id: acetone
+  name:
+    nb: aceton
+    en: acetone
+    aliases: [propanon, propanone]
+  kind: main
+  carbons: 3
+  note: >-
+    Ketonlegeme dannet ved at acetoacetat mister CO₂. Forelesningen viser ingen videre
+    bruk av aceton.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19 og 21' }

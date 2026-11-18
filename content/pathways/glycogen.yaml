@@ -1,0 +1,235 @@
+# Veiene i glykogenmetabolismen. Alt er utkast (draft) til du selv har kontrollert det.
+#
+# Veiene er skrevet, men ikke tegnet på kartet ennå (status: drafted). Det reserverte
+# området på kartet tilhører fortsatt «glycogen-metabolism» i content/pathways.yaml,
+# som står som planlagt.
+#
+# Glykogen er en polymer, så alle regnskapene gjelder ÉN glukoseenhet. Syntese og
+# nedbrytning er skrevet som hver sin vei, fordi de bruker hvert sitt sett enzymer og
+# bare deler fosfoglukomutase. Nedbrytningen er delt i tre, slik at hvert regnskap
+# betyr noe:
+#   glycogenolysis        glykogen → glukose-6-fosfat (felles for lever og muskel)
+#   glycogenolysis-liver  glykogen → fri glukose (bare lever, med glukose-6-fosfatase)
+#   glycogen-debranching  ett forgreningspunkt → fri glukose (avgreningsenzymet)
+#
+# Forelesningen gir ikke noe ATP-regnskap for glykogen. Det er derfor ikke skrevet noe
+# utbytte her, bare det som følger av støkiometrien (UTP inn i syntesen, Pᵢ inn i
+# nedbrytningen).
+
+- id: glycogenesis
+  name:
+    nb: glykogensyntesen
+    en: glycogenesis
+    aliases: [glykogenese, glykogensyntese, glycogen synthesis]
+  status: drafted
+  topology: branched
+  compartments: [cytosol]
+  per: glucose-6-phosphate
+  steps:
+    - reaction: phosphoglucomutase
+      dir: reverse
+      phase: Aktivering av glukose
+      note: >-
+        Går fra glukose-6-fosfat til glukose-1-fosfat her, motsatt av i glykogenolysen.
+    - { reaction: udp-glucose-pyrophosphorylase, phase: Aktivering av glukose }
+    - reaction: pyrophosphatase
+      phase: Aktivering av glukose
+      note: >-
+        Sidereaksjon: tar hånd om pyrofosfatet fra trinnet før. Hovedlinjen fortsetter
+        fra UDP-glukose til glykogensyntase.
+    - { reaction: glycogen-synthase, phase: Forlengelse og forgrening }
+    - reaction: glycogen-branching
+      phase: Forlengelse og forgrening
+      note: >-
+        Skjer ikke for hver glukoseenhet, bare når kjeden er blitt lang nok. Trinnet
+        endrer ikke regnskapet.
+  net:
+    glucose-6-phosphate: -1
+    glycogen: 1
+    utp: -1
+    udp: 1
+    pi: 2
+    water: -1
+  summary: >-
+    Glukose-6-fosfat lagres som glykogen i cytosol, først og fremst i lever og
+    skjelettmuskel. Glukose kan ikke settes direkte på glykogenkjeden. Den aktiveres
+    først til UDP-glukose i to trinn: fosfoglukomutase gjør glukose-6-fosfat om til
+    glukose-1-fosfat, og UDP-glukose-pyrofosforylase kobler det til UTP. Pyrofosfatet
+    som spaltes av, blir til to fosfat. Glykogensyntase flytter så glukoseenheten over
+    på en ikke-reduserende ende av en kjede som finnes fra før (α-1,4-binding), og
+    forgreningsenzymet lager nye grener (α-1,6-binding). En helt ny kjede starter på
+    proteinet glykogenin, som selv setter på de første glukoseenhetene, omtrent åtte.
+    Regnskapet gjelder én glukoseenhet lagt til glykogenet. Det koster én UTP.
+    Forelesningen setter ikke opp noe ATP-regnskap for glykogen. Glukose-6-fosfatet
+    kommer fra glukose i trinn 1 i glykolysen, som bruker ett ATP.
+  regulationSummary: >-
+    Glykogensyntase er det regulerte og hastighetsbegrensende enzymet. Syntese og
+    nedbrytning reguleres samordnet og motsatt (resiprokt): etter et måltid er
+    glykogensyntase på og glykogenfosforylase av, under faste er det omvendt. Kovalent:
+    glukagon og adrenalin øker cAMP, cAMP aktiverer proteinkinase A, og proteinkinase A
+    fosforylerer glykogensyntase a til den inaktive formen b. Insulin virker motsatt
+    gjennom proteinfosfatase 1, som fjerner fosfatgruppen. Allosterisk: glukose-6-fosfat
+    aktiverer syntasen i både lever og muskel. Insulin øker i tillegg mengden enzym
+    (mer transkripsjon og mer stabilt mRNA).
+  review:
+    status: draft
+    sources:
+      - {
+          source: lecture-glycogen-metabolism,
+          loc: 's. 2, 3, 8, 10, 11, 12, 13, 14, 15, 19, 20, 21 og 22',
+        }
+    note: >-
+      Veien starter på glukose-6-fosfat, slik oversikten på s. 15 gjør. Figuren på s. 10
+      tar også med glukose → glukose-6-fosfat («Step 1 of glycolysis»). topology er satt
+      til branched fordi pyrofosfatase er en sidereaksjon utenfor hovedlinjen.
+      Sammenhengen i hovedlinjen (glukose-6-fosfat → glukose-1-fosfat → UDP-glukose →
+      glykogen) kontrolleres i stedet i tests/content-glycogen.test.ts. Glykogenin
+      (s. 12 og 15) er ikke lagt inn som eget trinn: det ville talt glukoseenheten to
+      ganger i regnskapet. Det er beskrevet i sammendraget og under glykogensyntase.
+      Pyrofosfatase står bare i figuren på s. 15. Ikke fra forelesning: at
+      glykogensyntesen er lagt til cytosol bygger på oversiktsfiguren på s. 2, som
+      plasserer glykogen i «cytoplasm». Forelesningen sier det ikke i teksten.
+
+- id: glycogenolysis
+  name:
+    nb: glykogenolysen
+    en: glycogenolysis
+    aliases: [glykogenolyse, glykogennedbrytning, nedbrytning av glykogen, glycogen breakdown]
+  status: drafted
+  topology: linear
+  compartments: [cytosol]
+  per: glycogen
+  steps:
+    - { reaction: glycogen-phosphorylase, phase: Spalting fra kjeden }
+    - { reaction: phosphoglucomutase, phase: Til glukose-6-fosfat }
+  net:
+    glycogen: -1
+    pi: -1
+    glucose-6-phosphate: 1
+  summary: >-
+    Glykogen brytes ned til glukose-6-fosfat i cytosol. Glykogenfosforylase spalter av
+    én glukoseenhet om gangen fra de ikke-reduserende endene, med fosfat og ikke med
+    vann (fosforolyse). Produktet er glukose-1-fosfat, som fosfoglukomutase gjør om til
+    glukose-6-fosfat. Det brukes ikke ATP. Hva som skjer videre, avhenger av vevet. I
+    muskel går glukose-6-fosfat rett inn i glykolysen og gir ATP til muskelcellen selv:
+    muskel mangler glukose-6-fosfatase og kan ikke gi glukose til blodet. I lever
+    fjerner glukose-6-fosfatase fosfatgruppen, og fri glukose går ut i blodet (se
+    glykogenolysen i lever). Leverglykogenet holder altså blodglukosen oppe under
+    faste, mens muskelglykogenet er et lokalt brensellager for aktivitet.
+    Glykogenfosforylase stopper før forgreningspunktene. Dem fjerner avgreningsenzymet
+    (se avgrening av glykogen). Regnskapet gjelder én glukoseenhet spaltet fra en kjede.
+  regulationSummary: >-
+    Glykogenfosforylase er det regulerte og hastighetsbegrensende enzymet. Syntese og
+    nedbrytning reguleres samordnet og motsatt (resiprokt): under faste er
+    glykogenfosforylase på og glykogensyntase av, etter et måltid er det omvendt.
+    Kovalent: glukagon (lever) og adrenalin (lever og muskel) øker cAMP, cAMP aktiverer
+    proteinkinase A, proteinkinase A fosforylerer fosforylasekinase, og
+    fosforylasekinase fosforylerer glykogenfosforylase b til den aktive formen a. Ca²⁺
+    aktiverer også fosforylasekinase. Insulin virker motsatt gjennom proteinfosfatase 1,
+    som fjerner fosfatgruppen. Allosterisk: glukose-6-fosfat og ATP hemmer i både lever
+    og muskel. I lever hemmer i tillegg fri glukose. I muskel aktiverer AMP, som er
+    tegn på lav energiladning.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 2, 3, 7, 9, 10, 17, 18, 19, 20 og 21' }
+    note: >-
+      Ikke fra forelesning: at glukagon virker på lever og adrenalin på både lever og
+      muskel. Forelesningen viser de to hormonene samlet, uten vev (s. 19 og 20).
+      Avgreningsenzymet er lagt i en egen vei, fordi forelesningen ikke oppgir hvor mange
+      glukoseenheter som spaltes per forgreningspunkt, og et felles regnskap ville måtte
+      gjette på forholdet. Ikke fra forelesning: at nedbrytningen er lagt til cytosol
+      bygger på oversiktsfiguren på s. 2. Lysosomal nedbrytning av glykogen er ikke
+      omtalt i forelesningen, bortsett fra i tabellen over glykogenoser (s. 24).
+
+- id: glycogenolysis-liver
+  name:
+    nb: glykogenolysen i lever
+    en: glycogenolysis in the liver
+    aliases:
+      - leverens glykogenolyse
+      - hepatisk glykogenolyse
+      - hepatic glycogenolysis
+      - glykogen til blodglukose
+  status: drafted
+  topology: linear
+  compartments: [cytosol, er-lumen]
+  per: glycogen
+  steps:
+    - { reaction: glycogen-phosphorylase, phase: Spalting fra kjeden }
+    - { reaction: phosphoglucomutase, phase: Til glukose-6-fosfat }
+    - reaction: glucose-6-phosphatase
+      phase: Til fri glukose (bare lever)
+      note: >-
+        Samme enzym og samme reaksjon som siste trinn i glukoneogenesen. Finnes i lever
+        (og nyre), ikke i muskel. Uten fosfatgruppen kan glukosen forlate cellen.
+  net:
+    glycogen: -1
+    water: -1
+    glucose: 1
+  summary: >-
+    I leveren brytes glykogen helt ned til fri glukose, som går ut i blodet og holder
+    blodglukosen oppe under faste. De to første trinnene er de samme som i muskel:
+    glykogenfosforylase gir glukose-1-fosfat, og fosfoglukomutase gir glukose-6-fosfat.
+    Det som skiller leveren fra muskelen, er glukose-6-fosfatase, som fjerner
+    fosfatgruppen. Muskel har ikke dette enzymet og må bruke glukose-6-fosfatet selv, i
+    glykolysen. Regnskapet gjelder én glukoseenhet: fosfatet som brukes av
+    glykogenfosforylase, frigjøres igjen av glukose-6-fosfatase, så netto er det bare
+    glykogen og vann som blir til glukose. Det brukes ikke ATP.
+  regulationSummary: >-
+    Reguleres på glykogenfosforylase. I lever slås den på av glukagon og adrenalin
+    gjennom cAMP, proteinkinase A og fosforylasekinase, og av igjen av insulin gjennom
+    proteinfosfatase 1. Allosterisk hemmes leverens fosforylase av glukose-6-fosfat, ATP
+    og fri glukose: når blodglukosen er høy, trenger ikke leveren å frigjøre mer.
+    AMP-aktiveringen gjelder muskel, ikke lever. Forelesningen nevner ingen regulering
+    av glukose-6-fosfatase.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 9, 17, 19, 20 og 21' }
+      - { source: lecture-gluconeogenesis, loc: 's. 19' }
+    note: >-
+      Glukose-6-fosfatase virker i ER-lumen (forelesningen om glukoneogenese, s. 19).
+      Transporten av glukose-6-fosfat inn i ER, og av glukose og fosfat ut igjen, står
+      ikke i forelesningene og er ikke lagt inn. Banearket viser derfor glukose-6-fosfat
+      og fosfat som «flyttet mellom kompartmenter». Ikke fra forelesning: at glukagon
+      virker på lever og adrenalin på både lever og muskel. Glykogenforelesningen sier
+      bare «liver» om glukose-6-fosfatase. Forelesningen om glukoneogenese sier lever
+      og nyre.
+
+- id: glycogen-debranching
+  name:
+    nb: avgrening av glykogen
+    en: debranching of glycogen
+    aliases: [fjerning av forgreningspunkter, removal of branches]
+  status: drafted
+  topology: linear
+  compartments: [cytosol]
+  per: glycogen
+  steps:
+    - { reaction: debranching-transferase, phase: Avgreningsenzymet }
+    - { reaction: debranching-glucosidase, phase: Avgreningsenzymet }
+  net:
+    glycogen: -1
+    water: -1
+    glucose: 1
+  summary: >-
+    Glykogenfosforylase spalter bare α-1,4-bindinger og stopper noen få glukoseenheter
+    før et forgreningspunkt. Avgreningsenzymet, som har to aktiviteter, rydder
+    forgreningspunktet av veien. Først flytter transferaseaktiviteten den korte
+    kjedebiten over på en annen kjede. Så spalter glukosidaseaktiviteten den ene
+    glukoseenheten som står igjen i α-1,6-bindingen, med vann. Den blir til fri glukose,
+    ikke glukose-1-fosfat. Etterpå er kjeden rett, og glykogenfosforylase kan fortsette.
+    Regnskapet gjelder ett forgreningspunkt: én glukoseenhet frigjøres som fri glukose.
+  regulationSummary: >-
+    Forelesningen nevner ingen regulering av avgreningsenzymet. Reguleringen av
+    glykogenolysen ligger på glykogenfosforylase.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 10, 17 og 18' }
+    note: >-
+      Forelesningen sier på s. 10 at det trengs to enzymer for å fjerne
+      forgreningspunktene, mens s. 18 viser ett bifunksjonelt enzym med to aktiviteter.
+      Her følges s. 18. Tallene i figuren på s. 18 (fire glukoseenheter står igjen, tre
+      flyttes, én frigjøres) er ikke lagt inn i regnskapet.

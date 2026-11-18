@@ -1,0 +1,678 @@
+# Reaksjonene i fettsyrenedbrytningen (aktivering, karnitinskyttelen, β-oksidasjonen)
+# og i dannelsen og bruken av ketonlegemer.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Sidetall viser til forelesningen «β-oksidasjon og ketogenese» (moduluke 14) når ikke
+# annet står.
+#
+# Hver reaksjon er skrevet for ETT molekyl gjennom trinnet, i den retningen den går i
+# den nedbrytende veien. Fettsyren og mellomproduktene i β-oksidasjonen er generiske
+# (R–), som i forelesningens figurer. At rundene går sju ganger for palmitoyl-CoA, står
+# som `times` i content/pathways/beta-oxidation.yaml.
+#
+# `reversible` følger forelesningens piler der figuren skiller mellom enkel og dobbel pil
+# (s. 10, 21 og 22). Der en vei bare er tegnet én vei (s. 9, 12 og 14), følger feltet
+# læreboka, og avviket står i review.note.
+#
+# deltaG0 (ΔG°′, kJ/mol) står bare der forelesningen oppgir tallet.
+#
+# Spaltingen av pyrofosfat (reaksjonen `pyrophosphatase`) står sammen med
+# glykogenmetabolismen (content/reactions/glycogen.yaml) og gjenbrukes herfra.
+
+# ---------- trinn 1: aktivering (cytosolsiden av ytre mitokondriemembran) ----------
+
+- id: acyl-coa-synthetase
+  name:
+    nb: aktivering av fettsyren til acyl-CoA
+    en: activation of the fatty acid to acyl-CoA
+  enzyme: acyl-coa-synthetase-enzyme
+  compartment: omm
+  participants:
+    - { m: fatty-acid, side: in, role: main, at: cytosol }
+    - { m: coa, side: in, role: co, at: cytosol }
+    - { m: atp, side: in, role: co, at: cytosol }
+    - { m: fatty-acyl-coa, side: out, role: main, at: cytosol }
+    - { m: amp, side: out, role: co, at: cytosol }
+    - { m: ppi, side: out, role: co, at: cytosol }
+  reversible: true
+  deltaG0: -15
+  core:
+    oneLiner: >-
+      Fettsyren kobles til koenzym A og blir til acyl-CoA. Det koster ett ATP, som
+      spaltes helt ned til AMP og pyrofosfat. Dette er det første av de tre trinnene i
+      nedbrytningen av fettsyrer.
+    mustKnow:
+      - >-
+        De tre trinnene i nedbrytningen av fettsyrer er aktivering, transport
+        (karnitinskyttelen) og β-oksidasjon. Dette er trinn 1.
+      - >-
+        ATP spaltes til AMP + PPᵢ, ikke til ADP. Pyrofosfatet spaltes straks videre til
+        2 Pᵢ, så to energirike bindinger går med. Aktiveringen regnes derfor som 2 ATP,
+        selv om bare ett ATP-molekyl brukes.
+      - >-
+        Skjer på cytosolsiden av den ytre mitokondriemembranen, altså før fettsyren er
+        kommet inn i mitokondriet. Enzymet er acyl-CoA-syntetase.
+      - >-
+        Spaltingen av pyrofosfat driver reaksjonen fremover, slik at aktiveringen i
+        praksis bare går én vei.
+      - >-
+        Produktet acyl-CoA kan ikke selv krysse den indre mitokondriemembranen. Derfor
+        trengs karnitinskyttelen før β-oksidasjonen kan begynne.
+  explanation: >-
+    Reaksjonen går i to delreaksjoner på samme enzym. Først reagerer fettsyren med ATP,
+    slik at det dannes et acyl-adenylat som sitter bundet til enzymet, og pyrofosfat
+    spaltes av. Deretter tar SH-gruppen på koenzym A over acylgruppen, og AMP frigjøres.
+    Forelesningen oppgir ΔG°′ = −15 kJ/mol for de to delreaksjonene til sammen og
+    −19 kJ/mol for spaltingen av pyrofosfat. Det finnes ulike syntetaser for ulike
+    kjedelengder. Karnitinskyttelen trengs bare for langkjedede fettsyrer.
+  skipChecks:
+    which: [pairs]
+    reason: >-
+      ATP spaltes her til AMP og pyrofosfat, ikke til ADP. Paret ATP/ADP går derfor
+      ikke opp i denne reaksjonen, og det er riktig.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 10, 11 og 15' }
+    note: >-
+      Forelesningens tabell (s. 15) skriver at «2 molecules of ATP» brukes, mens
+      mekanismen på s. 10 viser ett ATP som blir til AMP + 2 Pᵢ. Her følger
+      støkiometrien mekanismen (1 ATP inn, AMP og PPᵢ ut), og «2 ATP» står i teksten som
+      forelesningens tellemåte. reversible er satt til true fordi figuren på s. 10
+      tegner begge delreaksjonene med dobbel pil. Oversiktsfiguren på s. 9 og
+      oppsummeringen på s. 10 har enkel pil, og sammen med pyrofosfatasen går
+      aktiveringen bare én vei. Forelesningen er ikke helt entydig om kortkjedede
+      fettsyrer: s. 9 sier at de aktiveres i matriks, s. 10 at de «enter without
+      activation». Kompartmentet er satt til ytre mitokondriemembran med alle stoffene i
+      cytosol (s. 11). At enzymet også finnes i ER (s. 10), er ikke modellert.
+
+# ---------- trinn 2: karnitinskyttelen ----------
+
+- id: cpt1
+  name:
+    nb: overføring av acylgruppen fra koenzym A til karnitin
+    en: transfer of the acyl group from coenzyme A to carnitine
+  enzyme: cpt1-enzyme
+  compartment: omm
+  participants:
+    - { m: fatty-acyl-coa, side: in, role: main, at: cytosol }
+    - { m: carnitine, side: in, role: co, at: ims }
+    - { m: fatty-acyl-carnitine, side: out, role: main, at: ims }
+    - { m: coa, side: out, role: co, at: cytosol }
+  reversible: true
+  flags: [rate-limiting]
+  core:
+    oneLiner: >-
+      CPT-I (også kalt CAT I) i den ytre mitokondriemembranen flytter acylgruppen fra
+      koenzym A over på karnitin, slik at det dannes acylkarnitin. Trinnet hemmes av
+      malonyl-CoA og er det viktigste kontrollpunktet for fettsyreoksidasjonen.
+    mustKnow:
+      - >-
+        Første del av trinn 2, transporten inn i mitokondriet (karnitinskyttelen):
+        acyl-CoA + karnitin gir acylkarnitin + CoA.
+      - >-
+        Det viktigste kontrollpunktet for fettsyreoksidasjonen ligger her: malonyl-CoA
+        hemmer CPT-I.
+      - >-
+        Malonyl-CoA dannes av acetyl-CoA-karboksylase når fettsyresyntesen går. Da
+        slipper ikke nylaget palmitat inn i mitokondriet, og syntese og nedbrytning av
+        fettsyrer går ikke samtidig.
+      - >-
+        Enzymet har to navn som brukes om hverandre: karnitin-palmitoyltransferase I
+        (CPT-I) og karnitin-acyltransferase I (CAT I).
+      - >-
+        Koenzym A blir igjen i cytosol. Cytosol og matriks har hver sin beholdning av
+        koenzym A.
+  explanation: >-
+    Karnitinskyttelen trengs for langkjedede acyl-CoA, fordi den indre
+    mitokondriemembranen er tett for de fleste polare molekyler. Den ytre membranen
+    slipper derimot små molekyler gjennom (porin). Forelesningens figur av
+    malonyl-CoA viser også at AMP-aktivert proteinkinase (AMPK) hemmer
+    acetyl-CoA-karboksylase. Lite energi i
+    cellen gir dermed mindre malonyl-CoA og mer fettsyreoksidasjon.
+  regulation:
+    - by: malonyl-coa
+      effect: inhibits
+      mechanism: allosteric
+      via: >-
+        Acetyl-CoA-karboksylase lager malonyl-CoA av acetyl-CoA når fettsyresyntesen
+        går. Malonyl-CoA hemmer så CPT-I.
+      note: >-
+        Hindrer at nylaget palmitat fraktes inn i mitokondriet og brytes ned igjen.
+        Forelesningen kaller dette «main control step for FA oxidation».
+    - by: amp
+      effect: activates
+      mechanism: indirect
+      via: >-
+        AMP er signal om lite energi og registreres av AMP-aktivert proteinkinase (AMPK,
+        i forelesningen skrevet «AMPKinase»). AMPK hemmer acetyl-CoA-karboksylase, det
+        dannes mindre malonyl-CoA, og hemmingen av CPT-I letter.
+      note: >-
+        Kobler fettsyreoksidasjonen til cellens energinivå: lite energi gir mer
+        nedbrytning av fettsyrer.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 8, 12 og 13' }
+      - { source: lecture-cellular-energy-atp, loc: 's. 22' }
+    note: >-
+      Forelesningens figur (s. 12) tegner reaksjonen på cytosolsiden av den ytre
+      membranen og lar acylkarnitin og karnitin passere den ytre membranen som del av
+      trinn 2 og 4. Her er karnitin og acylkarnitin satt til intermembranrommet, slik at
+      regnskapet per kompartment går opp uten egne trinn for passasjen gjennom den ytre
+      membranen. reversible er satt til true. Ikke fra forelesning: forelesningens figur
+      har enkle piler, som viser hvilken vei reaksjonen går i veien, men lærebøker
+      beskriver reaksjonen som reversibel. Ikke fra forelesning: at trinnet er
+      hastighetsbegrensende. Forelesningen (s. 13) kaller det «main control step for FA
+      oxidation». Lærebøker regner CPT-I som det hastighetsbegrensende trinnet, og
+      flagget følger dem. Ikke fra
+      forelesning: at hemmingen er allosterisk (forelesningen sier bare «inhibits»), og
+      at AMP aktiverer AMP-aktivert proteinkinase (AMPK). AMPK må ikke forveksles med
+      adenylatkinase, som lager AMP (cellulær energi s. 22). Forelesningen om cellulær
+      energi (s. 22) kaller AMPK en «AMP-sensor», og figuren på s. 13 viser bare at «AMPKinase» hemmer
+      acetyl-CoA-karboksylase. Figuren på s. 13 merker hemmingen av CPT-1 med «Muscle»
+      og veien til palmitat med «Liver, fat», mens teksten på samme side er generell.
+      Det er derfor ikke satt vev på reguleringen. Ikke fra forelesning: at cytosol og
+      matriks har atskilte beholdninger av koenzym A. Figuren på s. 12 viser bare at
+      CoA frigjøres i cytosol og at et annet CoA brukes i matriks.
+
+- id: carnitine-acylcarnitine-translocase
+  name:
+    nb: transport av acylkarnitin inn i matriks og karnitin ut
+    en: transport of acylcarnitine into the matrix and carnitine out
+  enzyme: carnitine-acylcarnitine-translocase-enzyme
+  compartment: imm
+  participants:
+    - { m: fatty-acyl-carnitine, side: in, role: main, at: ims }
+    - { m: carnitine, side: in, role: co, at: matrix }
+    - { m: fatty-acyl-carnitine, side: out, role: main, at: matrix }
+    - { m: carnitine, side: out, role: co, at: ims }
+  reversible: true
+  flags: [transport]
+  core:
+    oneLiner: >-
+      En transportør (translokase) i den indre mitokondriemembranen slipper acylkarnitin
+      inn i matriks og fritt karnitin ut igjen.
+    mustKnow:
+      - >-
+        Midtre del av karnitinskyttelen. Den indre mitokondriemembranen er tett for
+        acyl-CoA, men acylkarnitin slipper gjennom translokasen.
+      - >-
+        Karnitin brukes om igjen: for hver acylgruppe som fraktes inn, fraktes ett
+        karnitin ut.
+      - Karnitinmangel gir muskelsvakhet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 8, 9 og 12' }
+    note: >-
+      Forelesningen kaller den «Transporter» (s. 12) og tegner acylkarnitin inn (2) og
+      karnitin ut (4) gjennom samme protein. Ikke fra forelesning: at de to bevegelsene
+      er koblet som en antiport (bytte én mot én). Her står de som én reaksjon.
+      Forelesningens figur nummererer dem som to trinn. Forelesningen kaller yttersiden
+      av den indre membranen «intermembrane space» i figuren på s. 12 og «C side» på
+      s. 9. reversible er satt til true. Ikke fra forelesning: forelesningens figur har
+      enkle piler, som viser hvilken vei transporten går i veien, men lærebøker
+      beskriver byttet som reversibelt.
+
+- id: cpt2
+  name:
+    nb: overføring av acylgruppen fra karnitin tilbake til koenzym A
+    en: transfer of the acyl group from carnitine back to coenzyme A
+  enzyme: cpt2-enzyme
+  compartment: imm
+  participants:
+    - { m: fatty-acyl-carnitine, side: in, role: main, at: matrix }
+    - { m: coa, side: in, role: co, at: matrix }
+    - { m: fatty-acyl-coa, side: out, role: main, at: matrix }
+    - { m: carnitine, side: out, role: co, at: matrix }
+  reversible: true
+  core:
+    oneLiner: >-
+      CPT-II (også kalt CAT II) på matrikssiden av den indre mitokondriemembranen
+      flytter acylgruppen fra karnitin tilbake til koenzym A. Acyl-CoA er dermed inne i
+      matriks, klar for β-oksidasjon.
+    mustKnow:
+      - >-
+        Siste del av karnitinskyttelen: acylkarnitin + CoA gir acyl-CoA + karnitin, nå
+        inne i matriks.
+      - >-
+        Netto har skyttelen flyttet acylgruppen fra cytosol til matriks. Karnitinet går
+        tilbake og brukes på nytt.
+      - CPT-II reguleres ikke av malonyl-CoA. Det er CPT-I som er kontrollpunktet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 12 og 13' }
+    note: >-
+      Kompartmentet er satt til den indre mitokondriemembranen med alle stoffene i
+      matriks, slik figuren på s. 12 tegner enzymet. reversible er satt til true. Ikke
+      fra forelesning: forelesningens figur har enkel pil, som viser hvilken vei
+      reaksjonen går i veien, men lærebøker beskriver reaksjonen som reversibel (den er
+      CPT-I-reaksjonen baklengs). Ikke fra forelesning: at CPT-II ikke hemmes av
+      malonyl-CoA. Forelesningen viser hemmingen bare på CPT-1 (s. 13) og sier
+      ingenting om CPT-2. Lærebøker oppgir at bare CPT-I hemmes.
+
+# ---------- trinn 3: β-oksidasjonen (mitokondriematriks) ----------
+# Fire reaksjoner som gjentas for hver runde: oksidasjon, hydratisering, oksidasjon og
+# tiolyse. Hver runde kutter to karbon av kjeden.
+
+- id: acyl-coa-dehydrogenase
+  name:
+    nb: oksidasjon av acyl-CoA til trans-Δ²-enoyl-CoA
+    en: oxidation of acyl-CoA to trans-Δ²-enoyl-CoA
+  enzyme: acyl-coa-dehydrogenase-enzyme
+  compartment: matrix
+  participants:
+    - { m: fatty-acyl-coa, side: in, role: main }
+    - { m: fad, side: in, role: co }
+    - { m: enoyl-coa, side: out, role: main }
+    - { m: fadh2, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Første reaksjon i hver runde av β-oksidasjonen: acyl-CoA oksideres
+      (dehydrogeneres), og det dannes en dobbeltbinding mellom α- og β-karbonet.
+      Elektronene tas opp av FAD, som blir til FADH₂.
+    mustKnow:
+      - >-
+        De fire reaksjonene som gjentas i hver runde: oksidasjon (dehydrogenering),
+        hydratisering, oksidasjon (dehydrogenering) og tiolyse. Dette er den første.
+      - Gir 1 FADH₂ per runde.
+      - >-
+        Elektronene fra FADH₂ går til koenzym Q i elektrontransportkjeden. Forelesningen
+        regner 1,5 ATP per FADH₂.
+      - >-
+        MCAD-mangel (mangel på mellomkjedet acyl-CoA-dehydrogenase) rammer dette trinnet.
+  explanation: >-
+    Dobbeltbindingen som dannes, har trans-konfigurasjon og ligger mellom C2 (α) og C3
+    (β). Umettede fettsyrer har fra før cis-dobbeltbindinger som ikke passer inn. De
+    trenger to enzymer i tillegg: en isomerase som flytter dobbeltbindingen, og for
+    flerumettede fettsyrer en reduktase som fjerner en dobbeltbinding. Svært
+    langkjedede fettsyrer forkortes først i peroksisomene. Der gjøres det første
+    trinnet av en acyl-CoA-oksidase med FAD, og FADH₂ reagerer med O₂ og gir H₂O₂ i
+    stedet for ATP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 14, 15, 16 og 17' }
+      - { source: lecture-electron-transport-chain, loc: 's. 15' }
+    note: >-
+      reversible er satt til false fordi figurene på s. 9 og 14 har enkle piler.
+      Forelesningen om elektrontransportkjeden (s. 15) viser «fatty-acyl CoA DH» som
+      leverer elektroner til koenzym Q, uten å forklare veien dit. Ikke fra
+      forelesning: at elektronene går fra enzymet til koenzym Q via egne
+      overføringsproteiner. Det er ikke lagt inn. Peroksisomene og tilleggsenzymene for
+      umettede fettsyrer (s. 16) står bare som tekst, fordi forelesningen ikke gir
+      reaksjonene.
+
+- id: enoyl-coa-hydratase
+  name:
+    nb: hydratisering av trans-Δ²-enoyl-CoA
+    en: hydration of trans-Δ²-enoyl-CoA
+  enzyme: enoyl-coa-hydratase-enzyme
+  compartment: matrix
+  participants:
+    - { m: enoyl-coa, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: beta-hydroxyacyl-coa, side: out, role: main }
+  reversible: true
+  core:
+    oneLiner: >-
+      Andre reaksjon i runden: vann legges til dobbeltbindingen (hydratisering), og det
+      dannes L-β-hydroksyacyl-CoA med en OH-gruppe på β-karbonet.
+    mustKnow:
+      - Andre av de fire reaksjonene i hver runde. Bruker 1 H₂O.
+      - Gir ingen reduserte koenzymer og ingen ATP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9 og 14' }
+    note: >-
+      reversible er satt til true. Ikke fra forelesning: forelesningens figur har enkel
+      pil, som viser hvilken vei reaksjonen går i veien, men lærebøker beskriver
+      reaksjonen som reversibel.
+
+- id: beta-hydroxyacyl-coa-dehydrogenase
+  name:
+    nb: oksidasjon av L-β-hydroksyacyl-CoA til β-ketoacyl-CoA
+    en: oxidation of L-β-hydroxyacyl-CoA to β-ketoacyl-CoA
+  enzyme: beta-hydroxyacyl-coa-dehydrogenase-enzyme
+  compartment: matrix
+  participants:
+    - { m: beta-hydroxyacyl-coa, side: in, role: main }
+    - { m: nad, side: in, role: co }
+    - { m: beta-ketoacyl-coa, side: out, role: main }
+    - { m: nadh, side: out, role: co }
+    - { m: proton, side: out, role: co }
+  reversible: true
+  core:
+    oneLiner: >-
+      Tredje reaksjon i runden: OH-gruppen på β-karbonet oksideres til en ketogruppe.
+      Elektronene tas opp av NAD⁺, som blir til NADH.
+    mustKnow:
+      - Tredje av de fire reaksjonene i hver runde. Gir 1 NADH per runde.
+      - >-
+        NADH dannes i matriks og går rett til kompleks I. Forelesningen regner 2,5 ATP
+        per NADH.
+      - >-
+        Den første oksidasjonen i runden bruker FAD, den andre bruker NAD⁺. Hver runde
+        gir derfor 1 FADH₂ og 1 NADH.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 14 og 15' }
+      - { source: lecture-electron-transport-chain, loc: 's. 15' }
+    note: >-
+      reversible er satt til true. Ikke fra forelesning: forelesningens figur har enkel
+      pil, som viser hvilken vei reaksjonen går i veien, men lærebøker beskriver
+      reaksjonen som reversibel. At NADH i matriks leverer elektronene til kompleks I,
+      står i forelesningen om elektrontransportkjeden (s. 15).
+
+- id: thiolase
+  name:
+    nb: tiolyse av β-ketoacyl-CoA til acetyl-CoA og en kortere acyl-CoA
+    en: thiolysis of β-ketoacyl-CoA to acetyl-CoA and a shorter acyl-CoA
+  enzyme: thiolase-enzyme
+  compartment: matrix
+  participants:
+    - { m: beta-ketoacyl-coa, side: in, role: main }
+    - { m: coa, side: in, role: co }
+    - { m: fatty-acyl-coa, side: out, role: main }
+    - { m: acetyl-coa, side: out, role: main }
+  reversible: true
+  core:
+    oneLiner: >-
+      Fjerde reaksjon i runden: et nytt koenzym A spalter bindingen mellom α- og
+      β-karbonet (tiolyse). Ut kommer acetyl-CoA og en acyl-CoA som er to karbon kortere
+      og går inn i neste runde.
+    mustKnow:
+      - >-
+        Fjerde og siste reaksjon i hver runde. Gir 1 acetyl-CoA og en acyl-CoA som er to
+        karbon kortere.
+      - >-
+        Per runde gir β-oksidasjonen altså 1 FADH₂, 1 NADH og 1 acetyl-CoA.
+      - >-
+        Acetyl-CoA går videre til sitronsyresyklusen. I leveren kan det også bli til
+        ketonlegemer.
+      - Bruker 1 koenzym A per runde.
+  explanation: >-
+    Forelesningen kaller rundene «Lynen helix»: C16 blir til C14, C12 og så videre.
+    Palmitoyl-CoA (C16) går sju runder. De seks første ender med denne reaksjonen. I
+    den sjuende er det bare fire karbon igjen, og da gir tiolysen to acetyl-CoA (egen
+    reaksjon). Hos en fettsyre med odde antall karbon gir den siste tiolysen én
+    acetyl-CoA og én propionyl-CoA (3 karbon) i stedet for to acetyl-CoA. Propionyl-CoA
+    gjøres om til suksinyl-CoA og går inn i sitronsyresyklusen. Den siste reaksjonen på den veien trenger vitamin B12 (kobalamin).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 14, 15 og 16' }
+    note: >-
+      Den forkortede acyl-CoA som kommer ut, har samme id som den som gikk inn i runden
+      (fatty-acyl-coa), fordi stoffet er generisk. reversible er satt til true. Ikke fra
+      forelesning: figurene på s. 9 og 14 har enkel pil, som viser hvilken vei
+      reaksjonen går i veien. Tiolasetrinnet i ketogenesen og i bruken av ketonlegemer
+      (s. 21 og 22) er tegnet med dobbel pil og står som egen reaksjon
+      (acetoacetyl-coa-thiolase), og lærebøker beskriver tiolasereaksjonen som
+      reversibel.
+
+- id: thiolase-last-round
+  name:
+    nb: tiolyse i siste runde, der de fire siste karbonene blir til to acetyl-CoA
+    en: thiolysis in the last round, where the final four carbons become two acetyl-CoA
+  enzyme: thiolase-enzyme
+  compartment: matrix
+  participants:
+    - { m: beta-ketoacyl-coa, side: in, role: main }
+    - { m: coa, side: in, role: co }
+    - { m: acetyl-coa, side: out, role: main, n: 2 }
+  reversible: true
+  core:
+    oneLiner: >-
+      I den siste runden er det bare fire karbon igjen. Tiolysen gir da to acetyl-CoA i
+      stedet for én acetyl-CoA og en kortere acyl-CoA.
+    mustKnow:
+      - >-
+        Derfor gir en fettsyre én acetyl-CoA mer enn antall runder: palmitat (C16) går
+        7 runder og gir 8 acetyl-CoA.
+      - >-
+        For palmitoyl-CoA blir summen 8 acetyl-CoA, 7 FADH₂ og 7 NADH.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 14 og 15' }
+    note: >-
+      Samme enzym og samme kjemi som reaksjonen thiolase. Den står som egen reaksjon
+      fordi mellomproduktene er generiske: uten den ville regnskapet for sju runder gitt
+      sju acetyl-CoA og en «kortere acyl-CoA» til overs. Figuren på s. 14 viser at C4
+      ender som to acetyl-CoA. Ikke fra forelesning: at β-ketoacyl-CoA i siste runde er
+      acetoacetyl-CoA, det samme stoffet som i ketogenesen. Reaksjonen er altså kjemisk
+      den samme som acetoacetyl-coa-thiolase, men er skrevet med det generiske stoffet
+      for at regnskapet for β-oksidasjonen skal gå opp. reversible er satt til true, som
+      for acetoacetyl-coa-thiolase: det er samme enzym og samme reaksjon
+      (acetoacetyl-CoA + CoA ⇌ 2 acetyl-CoA), som forelesningen tegner med dobbel pil
+      på s. 21 og 22.
+
+# ---------- ketonlegemer: dannelse i leveren og bruk i andre vev (matriks) ----------
+
+- id: acetoacetyl-coa-thiolase
+  name:
+    nb: tiolyse av acetoacetyl-CoA til to acetyl-CoA
+    en: thiolysis of acetoacetyl-CoA to two acetyl-CoA
+  enzyme: thiolase-enzyme
+  compartment: matrix
+  participants:
+    - { m: acetoacetyl-coa, side: in, role: main }
+    - { m: coa, side: in, role: co }
+    - { m: acetyl-coa, side: out, role: main, n: 2 }
+  reversible: true
+  core:
+    oneLiner: >-
+      Tiolase spalter acetoacetyl-CoA med koenzym A til to acetyl-CoA. Slik ender
+      ketonlegemene som acetyl-CoA i vevene som bruker dem. I leveren går samme
+      reaksjon motsatt vei og er første trinn i ketogenesen.
+    mustKnow:
+      - >-
+        Reversibel. Når ketonlegemer brukes: acetoacetyl-CoA + CoA gir 2 acetyl-CoA, som
+        går inn i sitronsyresyklusen.
+      - >-
+        I ketogenesen i leveren går den baklengs: 2 acetyl-CoA gir acetoacetyl-CoA + CoA.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21 og 22' }
+    note: >-
+      Skrevet i retningen den går når ketonlegemer brukes (s. 22). Ketogenesen (s. 21)
+      bruker den baklengs. Begge figurene tegner trinnet med dobbel pil.
+
+- id: hmg-coa-synthase
+  name:
+    nb: dannelse av HMG-CoA fra acetoacetyl-CoA og acetyl-CoA
+    en: formation of HMG-CoA from acetoacetyl-CoA and acetyl-CoA
+  enzyme: hmg-coa-synthase-enzyme
+  compartment: matrix
+  participants:
+    - { m: acetoacetyl-coa, side: in, role: main }
+    - { m: acetyl-coa, side: in, role: co }
+    - { m: water, side: in, role: co }
+    - { m: hmg-coa, side: out, role: main }
+    - { m: coa, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Andre trinn i ketogenesen: acetoacetyl-CoA får koblet på en tredje acetylgruppe
+      fra acetyl-CoA og blir til HMG-CoA. Ett koenzym A frigjøres.
+    mustKnow:
+      - >-
+        Ketogenesen skjer i matriks i levermitokondriene. Ketonlegemene er en
+        vannløselig transportform for acetyl-CoA, som leveren sender ut til andre vev.
+      - >-
+        Hvorfor dannes ketonlegemer ved faste? Leveren bryter ned mye fettsyrer og får
+        mye acetyl-CoA. Samtidig brukes oksaloacetat til glukoneogenese, så acetyl-CoA
+        slipper ikke inn i sitronsyresyklusen. Overskuddet gjøres om til ketonlegemer.
+      - >-
+        Acetyl-CoA til ketogenesen kommer mest fra β-oksidasjon av fettsyrer, men også
+        fra ketogene aminosyrer.
+      - >-
+        Ketonlegemene stiger i blodet når insulinnivået faller, sammen med frie
+        fettsyrer.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19, 20 og 21' }
+      - { source: lecture-gluconeogenesis, loc: 's. 7, 12 og 20' }
+    note: >-
+      Ikke fra forelesning: forklaringen på hvorfor ketonlegemer dannes ved faste
+      (oksaloacetat går til glukoneogenesen, og acetyl-CoA slipper ikke inn i
+      sitronsyresyklusen). Den står ikke på foilene. Den er fasit i tidligere
+      eksamensoppgaver om leverens rolle ved faste, og er gjengitt her med egne ord.
+      Forelesningene gir brikkene: acetyl-CoA til ketogenesen kommer mest fra
+      β-oksidasjon (β-oksidasjon s. 19), ketonlegemer og frie fettsyrer stiger når
+      insulin faller (s. 20), oksaloacetat er utgangspunktet for glukoneogenesen
+      (glukoneogenese s. 7 og 12), og leveren er avhengig av β-oksidasjon mens
+      glukoneogenesen går (s. 20). Forelesningen oppgir ingen regulering av enzymene i
+      ketogenesen. Ikke fra forelesning: lærebøker regner HMG-CoA-syntase som det
+      hastighetsbegrensende enzymet. Det er ikke flagget her. Forelesningens figur
+      (s. 21) viser ikke H⁺ i trinn 2, og det er derfor ikke tatt med. Ikke fra
+      forelesning: når HMG-CoA dannes, frigjøres ett H⁺ (HMG-CoA har en
+      karboksylatgruppe). Regnskapets «−1 H⁺» for ketogenesen er derfor ikke reelt: frem
+      til β-hydroksybutyrat går H⁺ i null, og dannelsen av acetoacetat fra 2 acetyl-CoA
+      gir ett H⁺. Ketonlegemene er syrer.
+
+- id: hmg-coa-lyase
+  name:
+    nb: spalting av HMG-CoA til acetoacetat og acetyl-CoA
+    en: cleavage of HMG-CoA to acetoacetate and acetyl-CoA
+  enzyme: hmg-coa-lyase-enzyme
+  compartment: matrix
+  participants:
+    - { m: hmg-coa, side: in, role: main }
+    - { m: acetoacetate, side: out, role: main }
+    - { m: acetyl-coa, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Tredje trinn i ketogenesen: HMG-CoA spaltes til acetoacetat, som er det første
+      ketonlegemet, og én acetyl-CoA som kan brukes på nytt.
+    mustKnow:
+      - >-
+        Netto for de tre første trinnene: 2 acetyl-CoA blir til 1 acetoacetat, og begge
+        koenzym A frigjøres.
+      - >-
+        De tre ketonlegemene er acetoacetat, β-hydroksybutyrat og aceton. Acetoacetat
+        dannes først, og de to andre lages av det.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19 og 21' }
+
+- id: acetoacetate-decarboxylase
+  name:
+    nb: dekarboksylering av acetoacetat til aceton
+    en: decarboxylation of acetoacetate to acetone
+  enzyme: acetoacetate-decarboxylase-enzyme
+  compartment: matrix
+  participants:
+    - { m: acetoacetate, side: in, role: main }
+    - { m: acetone, side: out, role: main }
+    - { m: carbon-dioxide, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Acetoacetat mister CO₂ og blir til aceton, det tredje ketonlegemet.
+    mustKnow:
+      - Acetoacetat gir aceton + CO₂.
+      - >-
+        Forelesningens figur setter enzymnavnet acetoacetatdekarboksylase på trinnet.
+        Lærebøker beskriver det vanligvis som en spontan reaksjon uten enzym.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19 og 21' }
+    note: >-
+      Avvik mellom forelesning og lærebok: forelesningen (s. 21) tegner reaksjonen med
+      enzymet «acetoacetate decarboxylase», mens lærebøker oftest beskriver den som
+      spontan hos mennesker. Forelesningen er fulgt. Figuren viser ikke noe H⁺, så det
+      er ikke tatt med, selv om ladningene ellers ikke går opp. Ikke fra forelesning: at
+      reaksjonen skjer i matriks. Forelesningen sier bare at ketogenesen skjer der.
+
+- id: beta-hydroxybutyrate-dehydrogenase
+  name:
+    nb: oksidasjon av β-hydroksybutyrat til acetoacetat
+    en: oxidation of β-hydroxybutyrate to acetoacetate
+  enzyme: beta-hydroxybutyrate-dehydrogenase-enzyme
+  compartment: matrix
+  participants:
+    - { m: beta-hydroxybutyrate, side: in, role: main }
+    - { m: nad, side: in, role: co }
+    - { m: acetoacetate, side: out, role: main }
+    - { m: nadh, side: out, role: co }
+    - { m: proton, side: out, role: co }
+  reversible: true
+  core:
+    oneLiner: >-
+      β-hydroksybutyrat oksideres til acetoacetat mens NAD⁺ blir til NADH. Det er første
+      trinn når et vev bruker ketonlegemer. I leveren går reaksjonen motsatt vei og
+      lager β-hydroksybutyrat av acetoacetat.
+    mustKnow:
+      - >-
+        Reversibel. I vevene som bruker ketonlegemer: β-hydroksybutyrat + NAD⁺ gir
+        acetoacetat + NADH.
+      - >-
+        I leveren (ketogenesen) går den baklengs: acetoacetat + NADH gir
+        β-hydroksybutyrat + NAD⁺.
+      - Skjer i mitokondriene, både i leveren og i vevene som bruker ketonlegemer.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21 og 22' }
+    note: >-
+      Skrevet i retningen den går når ketonlegemer brukes (s. 22). Ketogenesen (s. 21)
+      bruker den baklengs. Begge figurene har dobbel pil. Avvik fra forelesningens
+      figur: på s. 21 står «NADH» inn og «NAD⁺ + H⁺» ut, altså H⁺ på samme side som
+      NAD⁺. På s. 22 står bare «NAD» og «NADH». Her står H⁺ sammen med NADH, som i
+      forelesningens figur av β-oksidasjonen (s. 14) og i glykolysen. Ellers går ikke
+      ladningene opp. Kontroller dette mot læreboka.
+
+- id: beta-ketoacyl-coa-transferase
+  name:
+    nb: aktivering av acetoacetat med koenzym A fra suksinyl-CoA
+    en: activation of acetoacetate with coenzyme A from succinyl-CoA
+  enzyme: beta-ketoacyl-coa-transferase-enzyme
+  compartment: matrix
+  participants:
+    - { m: acetoacetate, side: in, role: main }
+    - { m: succinyl-coa, side: in, role: co }
+    - { m: acetoacetyl-coa, side: out, role: main }
+    - { m: succinate, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Acetoacetat får koenzym A fra suksinyl-CoA og blir til acetoacetyl-CoA. Suksinyl-CoA
+      blir til suksinat. Trinnet skjer i vevene som bruker ketonlegemer, ikke i leveren.
+    mustKnow:
+      - >-
+        Koenzym A kommer fra suksinyl-CoA, et mellomprodukt i sitronsyresyklusen, ikke
+        fra fritt koenzym A og ATP.
+      - >-
+        Ketonlegemer brukes i vev utenfor leveren (ekstrahepatisk), blant annet muskel,
+        hjerte og hjerne. Leveren lager dem, men bruker dem ikke selv.
+      - >-
+        Hjernen bruker ketonlegemer ved faste. Etter noen dager erstatter de mye av
+        glukosen, og det sparer glukose.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 7, 19, 22 og 23' }
+      - { source: lecture-metabolism-overview, loc: 's. 13' }
+    note: >-
+      Forelesningens vevstabell (oversiktsforelesningen s. 13, samme tabell som s. 7 i
+      forelesningen om β-oksidasjon) gir «KB oxidation»: lever –, muskel +++, hjerne +++
+      ved faste, nyre –, fettvev +, erytrocytter –. Hjertet er ikke en kolonne i
+      tabellen, men nevnes på s. 19. Ikke fra forelesning: at leveren ikke bruker
+      ketonlegemer fordi den mangler dette enzymet. Forelesningen gir ingen begrunnelse.
+      reversible er satt til false fordi figuren på s. 22 har enkel pil på dette trinnet
+      og dobbel pil på de to andre trinnene i samme figur. Lærebøker beskriver
+      reaksjonen som reversibel. I den rendrede
+      PDF-en viser s. 7 bare de to første radene i vevstabellen. Resten av radene ligger
+      i tekstlaget.

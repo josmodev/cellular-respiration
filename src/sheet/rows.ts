@@ -1,13 +1,15 @@
 // Banearket som rene data: én rad per trinn, bygget fra innholdsgrafen.
 // Ingenting biokjemisk står her. Alt hentes fra content/ gjennom grafen, og
 // nettoligningen regnes ut fra støkiometrien (src/derive/energy.ts).
-import { ledgerEntries, pathwayLedger } from '../derive/energy'
-import { type Graph, pathwaySteps } from '../model/graph'
+import { ledgerEntries, pathwayCrossings, pathwayLedger } from '../derive/energy'
+import { type Graph, pathwaySteps, reactionOnMap } from '../model/graph'
 import { fullName, shortName } from '../model/names'
 import type {
   Metabolite,
   Participant,
   Pathway,
+  PathwayStatus,
+  PathwayTopology,
   ReactionFlag,
   Regulation,
   Review,
@@ -29,6 +31,11 @@ export interface Term {
   /** «norsk (english, FORK)». */
   full: string
   kind: Metabolite['kind'] | 'unknown'
+  /**
+   * Kompartmentet stoffet står i, når deltakeren oppgir det (`at`). Brukes av transport
+   * og protonpumping, der samme stoff står på begge sider: «pyruvat (cytosol) → pyruvat (matriks)».
+   */
+  at?: { id: string; label: string }
 }
 
 export interface Equation {
@@ -70,6 +77,10 @@ export interface SheetRow {
   /** Hvor mange ganger trinnet går per enhet av veien (2 for trinn 6–10 i glykolysen). */
   times: number
   phase?: string
+  /** Veien kjører reaksjonen baklengs (`dir: reverse`). Ligningen i raden er alt snudd. */
+  reversed: boolean
+  /** Merknad som bare gjelder dette trinnet i denne veien (`steps[].note`). */
+  note?: string
   substrates: Term[]
   products: Term[]
   cofactorsIn: Term[]
@@ -88,6 +99,11 @@ export interface SheetRow {
   status: Review['status']
   /** Lenken «vis på kart». */
   mapHref: string
+  /**
+   * Sant når reaksjonen er et trinn i en aktiv vei og dermed kan stå på kartet. Usant for
+   * trinn som bare finnes i veier som ikke er tegnet ennå; da vises ingen kartlenke.
+   */
+  onMap: boolean
 }
 
 export interface ReviewTally {
@@ -100,6 +116,10 @@ export interface Sheet {
   pathwayId: string
   /** «glykolyse (glycolysis)». */
   title: string
+  /** active = tegnet på kartet. drafted = innholdet finnes, men veien er ikke tegnet ennå. */
+  pathwayStatus: PathwayStatus
+  /** Formen på veien (utelatt i innholdet = linear). */
+  topology: PathwayTopology
   /** Navn på kompartmentene veien går i. */
   compartments: string[]
   /** Stoffet regnskapet er regnet per, hvis veien oppgir det. */
@@ -108,6 +128,19 @@ export interface Sheet {
   net: Equation
   /** Nettoregnskapet for alt som ikke er hovedstoffer (ATP, NADH …), utledet. */
   ledger: { id: string; label: string; full: string; amount: number }[]
+  /**
+   * Det som netto er flyttet mellom kompartmenter (transport, skytler, protonpumping),
+   * utledet. Nettoligningen ser ikke dette, fordi stoffet går i null når kompartmentene
+   * slås sammen. Tom for veier som holder seg i ett kompartment.
+   */
+  crossings: {
+    id: string
+    label: string
+    full: string
+    amount: number
+    kind: Term['kind']
+    at: { id: string; label: string }
+  }[]
   summary?: string
   regulationSummary?: string
   status: Review['status']
@@ -132,7 +165,14 @@ function term(graph: Graph, id: string, n: number): Term {
 }
 
 function terms(graph: Graph, participants: readonly Participant[], times = 1): Term[] {
-  return participants.map((p) => term(graph, p.m, p.n * times))
+  return participants.map((p) => {
+    const t = term(graph, p.m, p.n * times)
+    if (p.at) {
+      const compartment = graph.compartments.get(p.at)
+      t.at = { id: p.at, label: compartment ? shortName(compartment.name) : p.at }
+    }
+    return t
+  })
 }
 
 function regulationItem(graph: Graph, r: Regulation, isozymeNames: Map<string, string>) {
@@ -178,6 +218,7 @@ export function buildRows(graph: Graph, pathwayId: string): SheetRow[] {
       reactionId: reaction.id,
       reactionName: fullName(reaction.name),
       times: step.times,
+      reversed: step.dir === 'reverse',
       substrates: terms(graph, s.substrates),
       products: terms(graph, s.products),
       cofactorsIn: terms(graph, s.coSubstrates),
@@ -202,8 +243,10 @@ export function buildRows(graph: Graph, pathwayId: string): SheetRow[] {
       }),
       status: reaction.review.status,
       mapHref: formatRoute({ view: 'map', reaction: reaction.id }),
+      onMap: reactionOnMap(graph, reaction.id),
     }
     if (step.phase) row.phase = step.phase
+    if (step.note) row.note = step.note
     if (reaction.deltaG0 !== undefined) row.deltaG0 = reaction.deltaG0
     return row
   })
@@ -244,12 +287,29 @@ export function buildSheet(graph: Graph, pathwayId: string): Sheet | null {
   const sheet: Sheet = {
     pathwayId,
     title: fullName(pathway.name),
+    pathwayStatus: pathway.status,
+    topology: pathway.topology ?? 'linear',
     compartments: pathway.compartments.map((id) => {
       const c = graph.compartments.get(id)
       return c ? fullName(c.name) : id
     }),
     net,
     ledger,
+    crossings: pathwayCrossings(graph, pathwayId).map((c) => {
+      const t = term(graph, c.id, Math.abs(c.amount))
+      const compartment = graph.compartments.get(c.compartment)
+      return {
+        id: c.id,
+        label: t.short,
+        full: t.full,
+        amount: c.amount,
+        kind: t.kind,
+        at: {
+          id: c.compartment,
+          label: compartment ? shortName(compartment.name) : c.compartment,
+        },
+      }
+    }),
     status: pathway.review.status,
     review: reviewTally(graph, pathway),
     rows: buildRows(graph, pathwayId),

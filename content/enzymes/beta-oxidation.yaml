@@ -1,0 +1,349 @@
+# Enzymene og transportøren i fettsyrenedbrytningen (aktivering, karnitinskyttelen,
+# β-oksidasjonen) og i dannelsen og bruken av ketonlegemer.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# EC-numre og gennavn er utelatt med vilje: de er ikke slått opp. Kofaktorer og
+# isoformer står bare der en forelesning viser dem.
+#
+# Pyrofosfatase, som spalter pyrofosfatet fra aktiveringen, står sammen med
+# glykogenmetabolismen (content/enzymes/glycogen.yaml).
+#
+# Vevs-id-er som brukes i reguleringen av reaksjonene: liver, skeletal-muscle, heart,
+# brain, kidney, adipose, erythrocyte.
+
+# ---------- trinn 1: aktivering ----------
+
+- id: acyl-coa-synthetase-enzyme
+  name:
+    nb: acyl-CoA-syntetase
+    en: acyl-CoA synthetase
+    aliases:
+      - fettsyre-acyl-CoA-syntetase
+      - fatty acyl-CoA synthetase
+      - langkjedet acyl-CoA-syntetase
+      - long-chain fatty acyl-CoA synthetase
+      - ACSL
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: magnesium
+        en: magnesium
+        abbr: Mg²⁺
+      role: metal-ion
+      note: >-
+        Forelesningens oversiktsfigur (s. 9) viser Mg²⁺ ved enzymet.
+  note: >-
+    Sitter for det meste på cytosolsiden av den ytre mitokondriemembranen, og finnes
+    også i ER. Det finnes ulike enzymer for ulike kjedelengder. Det forelesningen
+    fremhever, er det for langkjedede fettsyrer (ACSL).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 10 og 11' }
+    note: >-
+      Forelesningen sier bare at det finnes ulike enzymer etter kjedelengde (s. 10) og
+      navngir ingen andre enn ACSL. Isoformer er derfor ikke lagt inn.
+
+# ---------- trinn 2: karnitinskyttelen ----------
+
+- id: cpt1-enzyme
+  name:
+    nb: karnitin-palmitoyltransferase I
+    en: carnitine palmitoyltransferase I
+    abbr: CPT-I
+    aliases:
+      - CPT-1
+      - CPT1
+      - CPT I
+      - karnitinpalmitoyltransferase I
+      - karnitin-acyltransferase I
+      - carnitine acyltransferase I
+      - CAT I
+      - CAT-I
+      - CAT1
+  kind: enzyme
+  note: >-
+    Sitter i den ytre mitokondriemembranen. Hemmes av malonyl-CoA, og dette er det
+    viktigste kontrollpunktet for fettsyreoksidasjonen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 12 og 13' }
+    note: >-
+      Forelesningen bruker to navn om samme enzym: «Carnitine acyltransferase I» i
+      figuren på s. 12 og «Carnitine Palmitoyl Transferase I» og «CPT-1» på s. 13.
+      Eksamensoppgavene bruker også begge (CAT I og CPT I).
+
+- id: carnitine-acylcarnitine-translocase-enzyme
+  name:
+    nb: karnitin-acylkarnitin-translokase
+    en: carnitine-acylcarnitine translocase
+    aliases:
+      - translokase
+      - karnitintransportør
+      - karnitintransportøren
+      - carnitine transporter
+      - karnitin-translokase
+      - CACT
+  kind: transporter
+  note: >-
+    Transportør i den indre mitokondriemembranen. Slipper acylkarnitin inn i matriks og
+    karnitin ut igjen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9 og 12' }
+    note: >-
+      Forelesningen kaller den bare «Transporter» (s. 12) og «Carnitine transporter»
+      (s. 9). Ikke fra forelesning: navnet karnitin-acylkarnitin-translokase og
+      forkortelsen CACT, som er lærebøkenes. Eksamensoppgavene sier «translokase».
+
+- id: cpt2-enzyme
+  name:
+    nb: karnitin-palmitoyltransferase II
+    en: carnitine palmitoyltransferase II
+    abbr: CPT-II
+    aliases:
+      - CPT-2
+      - CPT2
+      - CPT II
+      - karnitinpalmitoyltransferase II
+      - karnitin-acyltransferase II
+      - carnitine acyltransferase II
+      - CAT II
+      - CAT-II
+      - CAT2
+  kind: enzyme
+  note: >-
+    Sitter på matrikssiden av den indre mitokondriemembranen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 12 og 13' }
+    note: >-
+      Forelesningen bruker «Carnitine acyltransferase II» (s. 12) og «CPT-2» (s. 13).
+
+# ---------- trinn 3: β-oksidasjonen ----------
+
+- id: acyl-coa-dehydrogenase-enzyme
+  name:
+    nb: acyl-CoA-dehydrogenase
+    en: acyl-CoA dehydrogenase
+    aliases: [fettsyre-acyl-CoA-dehydrogenase, fatty-acyl CoA dehydrogenase, ACAD]
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: FAD
+        en: FAD
+        aliases: [flavin-adenin-dinukleotid, flavin adenine dinucleotide]
+      role: prosthetic-group
+      vitamin: B2
+      note: >-
+        Tar opp to hydrogenatomer fra fettsyrekjeden og blir til FADH₂. FAD lages fra
+        riboflavin (vitamin B2).
+  isozymes:
+    - id: mcad
+      name:
+        nb: mellomkjedet acyl-CoA-dehydrogenase
+        en: medium-chain acyl-CoA dehydrogenase
+        abbr: MCAD
+      tissues: []
+      properties: >-
+        Varianten som tar seg av mellomkjedede acyl-CoA. MCAD-mangel er en av de vanligste
+        medfødte stoffskiftesykdommene. Den arves autosomalt recessivt. Barna virker
+        friske ved fødselen, men kan dø plutselig og uventet, typisk i alderen 3–24
+        måneder. Sykdommen er med i nyfødtscreeningen.
+  note: >-
+    Elektronene fra FADH₂ leveres videre til koenzym Q i elektrontransportkjeden.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 14 og 17' }
+      - { source: lecture-electron-transport-chain, loc: 's. 10 og 15' }
+      - { source: lecture-metabolism-overview, loc: 's. 20' }
+    note: >-
+      Forelesningen navngir bare MCAD (s. 17) og sier ikke hvilke vev den finnes i,
+      derfor er tissues tom. Bærerfrekvensen på s. 17 (1:40 til 1:100 for varianten
+      c.985A>G i Nord-Europa) er ikke tatt med i teksten. Ikke fra forelesning: at det
+      finnes egne dehydrogenaser for korte, lange og svært lange kjeder, og
+      forkortelsen ACAD. At FAD er prostetisk gruppe står i forelesningen om
+      elektrontransportkjeden (s. 10), og vitaminet i oversiktsforelesningen (s. 20).
+
+- id: enoyl-coa-hydratase-enzyme
+  name:
+    nb: enoyl-CoA-hydratase
+    en: enoyl-CoA hydratase
+    aliases: [Δ²-enoyl-CoA-hydratase, Δ²-enoyl-CoA hydratase, hydratase]
+  kind: enzyme
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9 og 14' }
+
+- id: beta-hydroxyacyl-coa-dehydrogenase-enzyme
+  name:
+    nb: β-hydroksyacyl-CoA-dehydrogenase
+    en: β-hydroxyacyl-CoA dehydrogenase
+    aliases:
+      - 3-hydroksyacyl-CoA-dehydrogenase
+      - L-3-hydroksyacyl-CoA-dehydrogenase
+      - L(+)-3-hydroxyacyl-CoA dehydrogenase
+      - 3-hydroxyacyl-CoA dehydrogenase
+      - 3-OH-acyl-CoA-dehydrogenase
+      - beta-hydroksyacyl-CoA-dehydrogenase
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: NAD⁺
+        en: NAD⁺
+      role: coenzyme
+      vitamin: B3
+      note: >-
+        Tar opp elektronene og blir til NADH. NAD⁺ lages fra niacin (vitamin B3).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9 og 14' }
+      - { source: lecture-gluconeogenesis, loc: 's. 20' }
+      - { source: lecture-metabolism-overview, loc: 's. 20' }
+    note: >-
+      Forelesningen bruker «β-hydroxyacyl-CoA dehydrogenase» (s. 14) og
+      «L(+)-3-hydroxyacyl-CoA dehydrogenase» (s. 9). Forelesningen om glukoneogenese
+      (s. 20) skriver «3-OH-Acyl CoA dehydrogenase». Oversiktsforelesningen (s. 20)
+      kobler NAD⁺ til niacin uten å skrive «B3». Betegnelsen B3 er ikke fra forelesning.
+
+- id: thiolase-enzyme
+  name:
+    nb: tiolase
+    en: thiolase
+    aliases:
+      - acyl-CoA-acetyltransferase
+      - acyl-CoA acetyltransferase
+      - β-ketotiolase
+      - 3-ketoacyl-CoA-tiolase
+      - 3-ketoacyl-CoA thiolase
+      - acetoacetyl-CoA-tiolase
+  kind: enzyme
+  note: >-
+    Spalter en β-ketoacyl-CoA med koenzym A (tiolyse). Forelesningen bruker samme
+    enzymnavn tre steder: i siste trinn av hver runde i β-oksidasjonen, i første trinn
+    av ketogenesen (der reaksjonen går motsatt vei og setter sammen to acetyl-CoA) og
+    i siste trinn når ketonlegemer brukes.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 14, 21 og 22' }
+      - { source: lecture-gluconeogenesis, loc: 's. 20' }
+    note: >-
+      Forelesningen kaller enzymet «acyl-CoA acetyltransferase (thiolase)» (s. 14) og
+      «thiolase» (s. 9, 21 og 22). Forelesningen om glukoneogenese (s. 20) skriver
+      «3-ketoacyl CoA thiolase». Ikke fra forelesning: at det i virkeligheten er flere
+      tiolaser med ulik kjedelengdespesifisitet, og aliasene β-ketotiolase og
+      acetoacetyl-CoA-tiolase. Her er de lagt inn som ett enzym, slik forelesningen
+      omtaler dem.
+
+# ---------- ketogenesen ----------
+
+- id: hmg-coa-synthase-enzyme
+  name:
+    nb: HMG-CoA-syntase
+    en: HMG-CoA synthase
+    aliases:
+      - hydroksymetylglutaryl-CoA-syntase
+      - 3-hydroksy-3-metylglutaryl-CoA-syntase
+      - hydroxymethylglutaryl-CoA synthase
+  kind: enzyme
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21' }
+
+- id: hmg-coa-lyase-enzyme
+  name:
+    nb: HMG-CoA-lyase
+    en: HMG-CoA lyase
+    aliases:
+      - hydroksymetylglutaryl-CoA-lyase
+      - 3-hydroksy-3-metylglutaryl-CoA-lyase
+      - hydroxymethylglutaryl-CoA lyase
+  kind: enzyme
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21' }
+
+- id: acetoacetate-decarboxylase-enzyme
+  name:
+    nb: acetoacetatdekarboksylase
+    en: acetoacetate decarboxylase
+  kind: enzyme
+  note: >-
+    Forelesningens figur setter dette enzymnavnet på dannelsen av aceton. Lærebøker
+    beskriver vanligvis reaksjonen som spontan (uten enzym) hos mennesker.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21' }
+    note: >-
+      Avvik mellom forelesning og lærebok: forelesningen (s. 21) viser et enzym,
+      lærebøkene beskriver oftest en spontan dekarboksylering. Forelesningen er fulgt.
+      Ikke fra forelesning: at reaksjonen vanligvis regnes som spontan.
+
+- id: beta-hydroxybutyrate-dehydrogenase-enzyme
+  name:
+    nb: β-hydroksybutyratdehydrogenase
+    en: β-hydroxybutyrate dehydrogenase
+    aliases:
+      - D-β-hydroksybutyratdehydrogenase
+      - D-β-hydroxybutyrate dehydrogenase
+      - 3-hydroksybutyratdehydrogenase
+      - 3-hydroxybutyrate dehydrogenase
+      - beta-hydroksybutyratdehydrogenase
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: NAD⁺
+        en: NAD⁺
+      role: coenzyme
+      vitamin: B3
+      note: >-
+        NAD⁺ tar opp elektronene når β-hydroksybutyrat oksideres. I ketogenesen går
+        reaksjonen motsatt vei og bruker NADH.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21 og 22' }
+      - { source: lecture-metabolism-overview, loc: 's. 20' }
+    note: >-
+      Forelesningen bruker «D-β-hydroxybutyrate dehydrogenase» (s. 21) og
+      «β-Hydroxybutyrate dehydrogenase» (s. 22). Betegnelsen B3 for niacin er ikke fra
+      forelesning.
+
+# ---------- bruk av ketonlegemer ----------
+
+- id: beta-ketoacyl-coa-transferase-enzyme
+  name:
+    nb: β-ketoacyl-CoA-transferase
+    en: β-ketoacyl-CoA transferase
+    aliases:
+      - suksinyl-CoA-acetoacetat-CoA-transferase
+      - succinyl-CoA:3-ketoacid CoA transferase
+      - tioforase
+      - thiophorase
+      - SCOT
+      - beta-ketoacyl-CoA-transferase
+  kind: enzyme
+  note: >-
+    Flytter koenzym A fra suksinyl-CoA til acetoacetat. Det er dette enzymet som gjør at
+    et vev kan bruke ketonlegemer.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 22' }
+      - { source: lecture-metabolism-overview, loc: 's. 13' }
+    note: >-
+      Ikke fra forelesning: aliasene (tioforase, SCOT og de lange navnene) og at leveren
+      mangler dette enzymet. Forelesningen sier ikke hvorfor leveren ikke bruker
+      ketonlegemer. Den viser bare «–» for lever i raden «KB oxidation» i vevstabellen
+      (oversiktsforelesningen s. 13). Setningen om at enzymet avgjør om et vev kan bruke
+      ketonlegemer, er derfor også et tillegg.

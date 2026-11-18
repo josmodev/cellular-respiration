@@ -1,0 +1,103 @@
+# Metabolitter og signaler som bare glykogenmetabolismen bruker.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Stoffer som deles med andre områder (UDP-glukose, UTP, UDP, pyrofosfat, cAMP, Ca²⁺,
+# adrenalin, proteinkinase A), står i content/metabolites/shared-next.yaml. Glukose,
+# glukose-6-fosfat, ATP, AMP, Pᵢ, vann, insulin og glukagon står i content/metabolites.yaml.
+#
+# Sidetall viser til forelesnings-PDF-en om glykogenmetabolisme. Det som ikke står i
+# forelesningen, er merket «Ikke fra forelesning» i review.note.
+
+# ---------- hovedstoffer ----------
+
+- id: glycogen
+  name:
+    nb: glykogen
+    en: glycogen
+    aliases: [glukoseenhet i glykogen, glycogen residue]
+  kind: main
+  carbons: 6
+  note: >-
+    Forgrenet polymer av α-glukose. Kjedene er rette og holdes sammen av
+    α-1,4-glykosidbindinger, og forgreningene er α-1,6-glykosidbindinger. Molekylet har
+    én reduserende ende, som sitter festet til proteinet glykogenin, og mange
+    ikke-reduserende ender. Det er i de ikke-reduserende endene glukose settes på og
+    spaltes av. Forgreningen gjør lageret kompakt og gir mange ender å bryte ned fra
+    samtidig, slik at glukose kan mobiliseres raskt. Leveren har 75–100 g glykogen
+    (3–5 % av vevsvekten, 1,3 MJ) og skjelettmuskulaturen omtrent 250 g (0,5–1 % av
+    vevsvekten, 4,2 MJ). Til sammenligning er det omtrent 10 g glukose i blod og
+    ekstracellulærvæske (0,16 MJ). I reaksjonene og regnskapene står «glykogen» for én
+    glukoseenhet i polymeren: +1 betyr at glykogenet er blitt én glukoseenhet større, og
+    −1 at det er blitt én enhet mindre.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 4, 7, 8, 13 og 17' }
+    note: >-
+      Glykogen er en polymer uten fast størrelse. Forelesningen skriver reaksjonene som
+      glykogen (n enheter) → glykogen (n+1 enheter) (s. 13) og glykogen (n) → glykogen
+      (n−1) (s. 17). Her er det forenklet til én glukoseenhet per «glykogen», slik at
+      regnskapet kan telle enheter. carbons er derfor satt til 6 (én glukoseenhet). Det
+      er en regnekonvensjon for karbonsjekken, ikke antall karbon i molekylet.
+      Tabellen på s. 8 har «Energi (kJ)» som overskrift, men verdiene står i MJ.
+
+- id: glucose-1-phosphate
+  name:
+    nb: glukose-1-fosfat
+    en: glucose 1-phosphate
+    abbr: G1P
+    aliases: [G-1-P, Glc-1P, glukose-1-P, glucose 1-P, α-D-glukose-1-fosfat]
+  kind: main
+  carbons: 6
+  note: >-
+    Det glykogenfosforylase spalter av fra glykogen, og forstadiet til UDP-glukose når
+    glykogen bygges opp. Fosfoglukomutase gjør det om til glukose-6-fosfat og tilbake.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 10, 11 og 17' }
+    note: >-
+      Forkortelsen G1P står ikke i forelesningen, som skriver navnet helt ut eller
+      «Glucose 1-P» (s. 19).
+
+# ---------- ledd i signalkjeden ----------
+
+- id: phosphorylase-kinase
+  name:
+    nb: fosforylasekinase
+    en: phosphorylase kinase
+    aliases: [glykogenfosforylasekinase, glycogen phosphorylase kinase]
+  kind: signal
+  note: >-
+    Enzym i signalkjeden fra glukagon og adrenalin. Det blir aktivt når proteinkinase A
+    fosforylerer det, og Ca²⁺ aktiverer det også. Fosforylasekinase fosforylerer så
+    glykogenfosforylase b, som da blir til den aktive formen a.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 20' }
+    note: >-
+      Fosforylasekinase er et enzym, ikke en metabolitt. Det ligger her som signal fordi
+      regulation.by foreløpig bare kan peke på en metabolitt-id, på samme måte som
+      proteinkinase A. Flyttes til en egen signaltype i en senere milepæl. Id-en
+      beholdes.
+
+- id: protein-phosphatase-1
+  name:
+    nb: proteinfosfatase 1
+    en: protein phosphatase 1
+    abbr: PP1
+    aliases: [fosfoproteinfosfatase 1, proteinfosfatase-1, protein phosphatase-1]
+  kind: signal
+  note: >-
+    Enzym som fjerner fosfatgruppene kinasene i signalkjeden har satt på. Glykogensyntase
+    b blir da til a (aktiv), og glykogenfosforylase a blir til b (inaktiv). Insulin
+    virker gjennom proteinfosfatase 1.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 20' }
+    note: >-
+      Proteinfosfatase 1 er et enzym, ikke en metabolitt, og ligger her som signal av
+      samme grunn som proteinkinase A. Ikke fra forelesning: forkortelsen PP1.
+      Forelesningen skriver «Protein Phosphatase 1».

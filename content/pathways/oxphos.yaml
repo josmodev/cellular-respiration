@@ -1,0 +1,327 @@
+# Veiene i oksidativ fosforylering. Alt er utkast (draft) til du selv har kontrollert det
+# mot kilden.
+#
+# Innholdet er skrevet, men veiene er ikke tegnet på kartet ennå (status: drafted).
+#
+# Elektrontransportkjeden står som to veier som deler kompleks III og IV: én fra NADH
+# (via kompleks I) og én fra suksinat (via kompleks II). Slik får hver vei ett tydelig
+# nettoregnskap, og forskjellen mellom dem viser hvorfor FADH₂ gir mindre ATP enn NADH.
+#
+# Alle veiene er regnet per ett par elektroner (2 e⁻), altså per NADH, per suksinat eller
+# per ATP.
+#
+# Tallene 2,5 og 1,5 ATP per NADH og FADH₂, og ca. 30 ATP per glukose, er forelesningens.
+# De står bare i teksten (summary) og regnes ikke ut av appen. Forelesningen oppgir ikke
+# hvor mange H⁺ som trengs per ATP, så antall ATP kan ikke regnes ut fra protonene.
+
+# ---------- elektrontransportkjeden ----------
+
+- id: oxphos
+  name:
+    nb: oksidativ fosforylering
+    en: oxidative phosphorylation
+    aliases: [elektrontransportkjeden, electron transport chain, ETC, respirasjonskjeden]
+  status: drafted
+  topology: linear
+  compartments: [matrix, imm, ims]
+  per: nadh
+  steps:
+    - reaction: complex-i
+    - reaction: complex-iii
+      note: >-
+        Koenzym Q frakter elektronene hit fra kompleks I, som ubikinol (QH₂). Koenzym Q
+        er den første av de to bevegelige elektronbærerne.
+    - reaction: complex-iv
+      note: >-
+        Cytokrom c frakter elektronene hit fra kompleks III. Cytokrom c er den andre av
+        de to bevegelige elektronbærerne.
+  net:
+    nadh: -1
+    proton: -1
+    oxygen: -0.5
+    nad: 1
+    water: 1
+  summary: >-
+    Oksidativ fosforylering har to deler: elektrontransportkjeden, som står her, og
+    ATP-syntesen, som står i veien ATP-syntese i mitokondriene. Nettoligningen her
+    gjelder bare elektrontransporten og inneholder derfor ikke ATP.
+    Elektronene fra NADH i matriks føres gjennom tre komplekser i den indre
+    mitokondriemembranen til O₂, som blir til vann: NADH → kompleks I → koenzym Q →
+    kompleks III → cytokrom c → kompleks IV → O₂. Koenzym Q og cytokrom c er de to
+    bevegelige bærerne mellom kompleksene. Kompleks I, III og IV flytter samtidig H⁺ fra
+    matriks til intermembranrommet, og protongradienten som oppstår, driver ATP-syntasen
+    (se veien ATP-syntese). Slik reoksideres de reduserte koenzymene fra glykolysen,
+    sitronsyresyklusen og β-oksidasjonen, og O₂ er den siste elektronmottakeren.
+    Forelesningen regner 2,5 ATP per NADH som reoksideres i mitokondriene, og 1,5 ATP
+    per FADH₂. Full oksidasjon av glukose gir da ca. 30 ATP: 2 netto fra glykolysen, 2
+    GTP fra sitronsyresyklusen, 3 fra de to NADH fra glykolysen (2 × 1,5, når
+    glyserol-3-fosfat-skyttelen brukes), 5 fra de to NADH fra oksidativ dekarboksylering
+    av pyruvat (2 × 2,5), 3 fra de to FADH₂ fra sitronsyresyklusen (2 × 1,5) og 15 fra de
+    seks NADH fra sitronsyresyklusen (6 × 2,5).
+  regulationSummary: >-
+    Respirasjonskontroll (respiratory control): farten bestemmes av ADP-nivået, altså
+    forholdet [ADP]/[ATP]. Elektronene går ikke fra næringsstoffene til O₂ uten at det
+    trengs ATP. Når ATP brukes og ADP kommer tilbake til matriks, går ATP-syntasen,
+    protongradienten tappes, og elektrontransporten og O₂-forbruket øker. En frikopler
+    (frikobler) tapper gradienten utenom ATP-syntasen og opphever denne kontrollen.
+  review:
+    status: draft
+    sources:
+      - {
+          source: lecture-electron-transport-chain,
+          loc: 's. 2, 6, 8, 12, 13, 14, 15, 17, 20, 21, 23, 26, 27 og 29',
+        }
+    note: >-
+      Nettoligningen (NADH + H⁺ + ½ O₂ → NAD⁺ + H₂O) er den forelesningen skriver på s. 6
+      og 26. ATP-syntesen er lagt i en egen vei (atp-synthesis), fordi forelesningen ikke
+      oppgir hvor mange H⁺ som trengs per ATP. Tallene i sammendraget er skrevet av fra
+      regnskapet på s. 27 og regnes ikke ut av appen. Forelesningen om sitronsyresyklusen
+      (moduluke 13) oppgir de samme tallene, og 30 ATP per glukose. Tallet 32 (med
+      malat-aspartat-skyttelen) nevnes aldri i forelesningene. Linjen «Flyttet mellom
+      kompartmenter» i banearket regnes ut fra forelesningens tre ligninger. Summen av
+      H⁺ per NADH står ikke i forelesningen. Ikke fra forelesning: forklaringen av
+      respirasjonskontrollen gjennom protongradienten. Forelesningen (s. 29) sier bare at
+      ADP-nivået styrer.
+
+- id: oxphos-succinate
+  name:
+    nb: elektrontransportkjeden fra suksinat
+    en: electron transport chain from succinate
+    aliases:
+      - FADH₂-inngangen til elektrontransportkjeden
+      - elektrontransport fra FADH₂
+      - kompleks II-veien
+      - electron transport from FADH₂
+  status: drafted
+  topology: linear
+  compartments: [matrix, imm, ims]
+  per: succinate
+  steps:
+    - reaction: complex-ii
+    - reaction: complex-iii
+      note: >-
+        Herfra er veien den samme som for NADH. Elektronene kommer som ubikinol (QH₂)
+        uansett hvilken inngang de brukte.
+    - reaction: complex-iv
+  net:
+    succinate: -1
+    fumarate: 1
+    oxygen: -0.5
+    water: 1
+  summary: >-
+    Elektronene fra suksinat går inn i kjeden ved kompleks II, som er
+    suksinatdehydrogenase fra sitronsyresyklusen. FAD i enzymet tar imot elektronene
+    (FADH₂) og gir dem videre til koenzym Q. Derfra er veien den samme som for NADH:
+    kompleks III → cytokrom c → kompleks IV → O₂. Forskjellen er at kompleks I hoppes
+    over, og kompleks II flytter ingen H⁺. Det flyttes derfor færre protoner per par
+    elektroner, og forelesningen regner 1,5 ATP per FADH₂ mot 2,5 per NADH. Det samme
+    gjelder de andre FAD-enzymene som leverer til koenzym Q: acyl-CoA-dehydrogenasen i
+    β-oksidasjonen og den mitokondrielle glyserol-3-fosfat-dehydrogenasen.
+  regulationSummary: >-
+    Respirasjonskontroll, som for kjeden fra NADH: farten følger ADP-nivået.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 10, 12, 15, 18, 20, 21 og 27' }
+    note: >-
+      Forelesningen skriver ingen samlet ligning for kompleks II (se reaksjonen
+      complex-ii). FADH₂ står ikke i regnskapet, fordi det er bundet til enzymet. Summen
+      av H⁺ som flyttes, står ikke i forelesningen. Den regnes ut fra ligningene for
+      kompleks III og IV.
+
+# ---------- ATP-syntese ----------
+
+- id: atp-synthesis
+  name:
+    nb: ATP-syntese i mitokondriene
+    en: mitochondrial ATP synthesis
+    aliases:
+      - ATP-syntase og translokasene
+      - kjemiosmotisk kopling
+      - chemiosmotic coupling
+  status: drafted
+  topology: linear
+  compartments: [ims, imm, matrix]
+  per: atp
+  steps:
+    - reaction: phosphate-translocase
+      phase: Substratene inn i matriks
+    - reaction: atp-synthase
+      phase: ATP dannes
+      note: >-
+        ADP kommer inn i matriks i bytte mot ATP i neste trinn.
+    - reaction: adp-atp-translocase
+      phase: ATP ut av matriks
+  net:
+    adp: -1
+    pi: -1
+    atp: 1
+    water: 1
+  summary: >-
+    ATP-syntasen lager ATP fra ADP og fosfat i matriks, drevet av H⁺ som strømmer
+    tilbake gjennom enzymet fra intermembranrommet (kjemiosmotisk hypotese, Mitchell).
+    To transportører i den indre membranen holder den forsynt: fosfattranslokasen
+    frakter fosfat inn sammen med H⁺, og ADP/ATP-translokasen bytter ATP ut mot ADP inn.
+    Begge koster energi, fordi de tærer på protongradienten: ADP/ATP-translokasen
+    flytter én negativ ladning ut (ATP⁴⁻ mot ADP³⁻), og fosfattranslokasen tar med ett
+    H⁺ inn. Forelesningen sier om begge at de «diminishes the membrane potential»
+    (s. 30). Protonene som driver
+    selve ATP-syntasen, er ikke med i regnskapet, fordi forelesningen ikke oppgir hvor
+    mange som trengs per ATP. Det ene H⁺ som står under «Flyttet mellom kompartmenter»,
+    er det som følger fosfat inn. Det er ikke antall H⁺ per ATP.
+  regulationSummary: >-
+    Respirasjonskontroll: ADP-nivået ([ADP]/[ATP]) bestemmer hvor fort ATP dannes. En
+    frikopler (UCP-1 eller 2,4-dinitrofenol) slipper H⁺ tilbake utenom ATP-syntasen, og
+    da faller ATP-syntesen selv om elektrontransporten går.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 23, 24, 26, 29, 30 og 34' }
+    note: >-
+      Rekkefølgen på trinnene er valgt for at veien skal henge sammen (fosfat inn, ATP
+      dannes, ATP ut). I virkeligheten går de tre samtidig. Protonstrømmen gjennom
+      ATP-syntasen mangler i regnskapet med vilje. Ladningene (ATP⁴⁻, ADP³⁻, H₂PO₄⁻) står
+      bare i teksten, fordi skjemaet ikke har noe felt for ladning.
+
+# ---------- skytlene for cytosolisk NADH ----------
+
+- id: glycerol-3-phosphate-shuttle
+  name:
+    nb: glyserol-3-fosfat-skyttelen
+    en: glycerol 3-phosphate shuttle
+    aliases:
+      - glyserolfosfatskyttelen
+      - glycerol phosphate shuttle
+      - glyserol-3-fosfat-shuttle
+      - α-glyserolfosfat-skyttelen
+  status: drafted
+  topology: cycle
+  compartments: [cytosol, imm]
+  per: nadh
+  steps:
+    - reaction: glycerol-3-phosphate-dehydrogenase-cytosolic
+    - reaction: glycerol-3-phosphate-dehydrogenase-mitochondrial
+  net:
+    nadh: -1
+    proton: -1
+    nad: 1
+    coenzyme-q: -1
+    ubiquinol: 1
+  summary: >-
+    NADH fra glykolysen dannes i cytosol og slipper ikke gjennom den indre
+    mitokondriemembranen. I denne skyttelen er det elektronene som fraktes, ikke NADH
+    selv: dihydroksyacetonfosfat reduseres til glyserol-3-fosfat i cytosol, og et
+    FAD-enzym på utsiden av den indre membranen oksiderer det tilbake og gir elektronene
+    til koenzym Q. Elektronene kommer dermed sent inn i kjeden og hopper over
+    kompleks I. Færre H⁺ flyttes, og forelesningen regner 1,5 ATP per cytosolisk NADH.
+    Skyttelen er svært aktiv i muskelceller. Uten oksygen går ikke
+    elektrontransportkjeden, og NADH i cytosol reoksideres da av laktatdehydrogenase (se
+    anaerob glykolyse).
+  regulationSummary: >-
+    Forelesningen oppgir ingen regulering av skyttelen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 27, 31 og 32' }
+      - { source: lecture-glycolysis, loc: 's. 7 og 27' }
+    note: >-
+      Forelesningen bruker denne skyttelen i regnskapet for glukose (s. 27): 2 NADH fra
+      glykolysen × 1,5 = 3 ATP. Vevet (muskel) står på s. 32. Skjemaet har ikke noe felt
+      for vev på en vei, så det står bare i teksten. Eksamen har en fasit der teksten
+      sier at elektronene går «via kompleks II». Forelesningens figur (s. 32) viser at de
+      går rett til koenzym Q (UQ) og videre til kompleks III.
+
+- id: malate-aspartate-shuttle
+  name:
+    nb: malat-aspartat-skyttelen
+    en: malate-aspartate shuttle
+    aliases: [malat-aspartat-shuttle, malate aspartate shuttle]
+  status: drafted
+  topology: cycle
+  compartments: [cytosol, imm, matrix]
+  per: nadh
+  steps:
+    - reaction: malate-dehydrogenase-cytosolic
+      phase: Cytosol
+    - reaction: malate-alpha-ketoglutarate-antiporter
+      phase: Over den indre membranen
+    - reaction: malate-dehydrogenase
+      phase: Matriks
+    - reaction: aspartate-aminotransferase-mitochondrial
+      phase: Matriks
+    - reaction: glutamate-aspartate-antiporter
+      phase: Over den indre membranen
+    - reaction: aspartate-aminotransferase-cytosolic
+      phase: Cytosol
+  net: {}
+  summary: >-
+    NADH fra glykolysen slipper ikke gjennom den indre mitokondriemembranen. I denne
+    skyttelen bærer malat elektronene over: oksaloacetat reduseres til malat i cytosol,
+    malat fraktes inn i matriks, og der oksideres det til oksaloacetat igjen mens NAD⁺
+    blir til NADH. Resultatet er at ett NADH forsvinner i cytosol og ett NADH oppstår i
+    matriks. Det går inn i kjeden ved kompleks I som vanlig mitokondrielt NADH, og
+    forelesningen regner 2,5 ATP per cytosolisk NADH. Oksaloacetat kan ikke krysse
+    membranen, så det sendes tilbake til cytosol som aspartat etter en transaminering,
+    med glutamat og α-ketoglutarat som partnere. Alle mellomproduktene går i null, så
+    nettoligningen er tom. Det som er flyttet, står under «Flyttet mellom
+    kompartmenter». Skyttelen er reversibel og svært aktiv i hjerte- og leverceller.
+  regulationSummary: >-
+    Forelesningen oppgir ingen regulering av skyttelen, bare at den er reversibel.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 27, 31 og 33' }
+      - { source: lecture-gluconeogenesis, loc: 's. 12' }
+    note: >-
+      Trinnene står i samme rekkefølge som tallene 1–6 i figuren på s. 33. Vevene (hjerte
+      og lever) står på s. 33. Skjemaet har ikke noe felt for vev på en vei, så de står
+      bare i teksten. Forelesningen regner aldri ut totalen for glukose med denne
+      skyttelen. Regnskapet på s. 27 forutsetter glyserol-3-fosfat-skyttelen.
+
+# ---------- frikopling ----------
+
+- id: uncoupling
+  name:
+    nb: frikopling
+    en: uncoupling
+    aliases:
+      - frikobling
+      - utkobling
+      - frikopler
+      - frikobler
+      - uncoupler
+      - frikopling av oksidativ fosforylering
+  status: drafted
+  topology: branched
+  compartments: [ims, imm, matrix]
+  steps:
+    - reaction: ucp1
+      phase: Regulert frikopling (UCP-1)
+    - reaction: dnp-uncoupling
+      phase: Kjemisk frikopler (2,4-dinitrofenol)
+  net: {}
+  summary: >-
+    Elektrontransporten og ATP-syntesen er koplet sammen gjennom protongradienten. En
+    frikopler (frikobler) slipper H⁺ tilbake til matriks utenom ATP-syntasen. Da skjer
+    tre ting. Gradienten forsvinner, så ATP-syntasen mangler drivkraft og ATP-syntesen
+    faller. Elektrontransporten holdes ikke lenger tilbake av gradienten, så elektronene
+    går uhindret til O₂, og respirasjonen (O₂-forbruket) øker. Energien som skulle blitt
+    til ATP, blir til varme. Kroppen gjør dette med vilje gjennom proteinet UCP-1, som
+    aktiveres av fettsyrer (regulert frikopling). Stoffet 2,4-dinitrofenol (DNP) gjør
+    det samme kjemisk. De to trinnene her er to ulike veier for det samme, ikke to
+    trinn etter hverandre.
+  regulationSummary: >-
+    Fettsyrer aktiverer UCP-1-kanalen. 2,4-dinitrofenol er ikke regulert: det virker så
+    lenge stoffet er til stede.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 29, 34 og 35' }
+    note: >-
+      Hver av de to reaksjonene er skrevet med ett H⁺ for å vise retningen. Linjen
+      «Flyttet mellom kompartmenter» viser derfor to H⁺, ett for hver av de to veiene.
+      Det er ikke et tall fra forelesningen. Ikke fra forelesning: at respirasjonen øker.
+      Forelesningen viser at elektrontransporten fortsetter mens ATP-dannelsen stopper
+      (s. 34), og at gradienten forsvinner (s. 35). Økningen følger av
+      respirasjonskontrollen (s. 29) og er svaret eksamen forventer. Eksamen bruker ordet
+      «frikopler».

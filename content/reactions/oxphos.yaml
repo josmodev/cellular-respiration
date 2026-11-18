@@ -1,0 +1,837 @@
+# Reaksjonene i oksidativ fosforylering: elektrontransportkjeden (kompleks I–IV),
+# ATP-syntase, ADP/ATP-translokase og fosfattranslokase, de to skytlene for cytosolisk
+# NADH, og frikopling (UCP-1 og 2,4-dinitrofenol).
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Hver reaksjon er skrevet for ETT par elektroner (2 e⁻), slik forelesningen skriver
+# ligningene for kompleksene. Derfor står O₂ med 0,5.
+#
+# Kompartment. Reaksjoner som sitter i den indre mitokondriemembranen (imm), har `at` på
+# hver deltaker. Tre valg er gjort, og de står også i review.note der de gjelder:
+#   - H⁺ på utsiden av den indre membranen står alltid i intermembranrommet (ims).
+#     Forelesningens ligninger (s. 17, 20 og 21) merker utsiden «cytosol», mens figurene
+#     (s. 4, 17, 23 og 30) skriver «intermembrane space». Figuren på s. 15 skriver
+#     «intramembrane space».
+#   - Andre stoffer på utsiden står der figuren på den aktuelle foilen plasserer dem:
+#     ADP, ATP og fosfat i intermembranrommet (s. 30), malat, aspartat, glutamat og
+#     α-ketoglutarat i cytosol (s. 33). Glyserol-3-fosfat og dihydroksyacetonfosfat står i
+#     cytosol, fordi foilen (s. 32) ikke merker utsiden.
+#   - Koenzym Q og ubikinol står i selve membranen (imm), cytokrom c i intermembranrommet.
+#
+# Protonene som strømmer gjennom ATP-syntasen, står IKKE blant deltakerne, fordi
+# forelesningen ikke oppgir hvor mange H⁺ som trengs per ATP. Tallene 2,5 og 1,5 ATP per
+# NADH og FADH₂ er forelesningens og står bare i tekst.
+#
+# Hemmerne forelesningen nevner (rotenon, amytal, antimycin A, CN⁻, N₃⁻ og CO), står bare
+# i `explanation`. Skjemaet har ingen reguleringsmekanisme som passer for gifter.
+#
+# deltaG0 er utelatt overalt: forelesningen oppgir bare ΔG°′ i kcal/mol for hele
+# elektronoverføringen fra NADH til O₂ og for ATP-syntesen, ikke per kompleks.
+
+# ---------- elektrontransportkjeden ----------
+
+- id: complex-i
+  name:
+    nb: overføring av elektroner fra NADH til koenzym Q
+    en: electron transfer from NADH to coenzyme Q
+  enzyme: complex-i-enzyme
+  compartment: imm
+  participants:
+    - { m: nadh, side: in, role: main, at: matrix }
+    - { m: coenzyme-q, side: in, role: co, at: imm }
+    - { m: proton, side: in, role: co, n: 5, at: matrix }
+    - { m: nad, side: out, role: co, at: matrix }
+    - { m: ubiquinol, side: out, role: main, at: imm }
+    - { m: proton, side: out, role: co, n: 4, at: ims }
+  reversible: false
+  flags: [proton-pumping]
+  core:
+    oneLiner: >-
+      Kompleks I tar imot to elektroner fra NADH i matriks og gir dem til koenzym Q, som
+      blir til ubikinol (QH₂). Samtidig flyttes H⁺ fra matriks til intermembranrommet.
+    mustKnow:
+      - >-
+        Første ledd i kjeden for NADH. Rekkefølgen er NADH → kompleks I → koenzym Q →
+        kompleks III → cytokrom c → kompleks IV → O₂.
+      - >-
+        Ett av de tre kompleksene som flytter protoner over membranen (I, III og IV).
+        Kompleks II gjør det ikke.
+      - >-
+        NADH blir til NAD⁺ igjen. Slik får pyruvatdehydrogenase (PDH),
+        sitronsyresyklusen og β-oksidasjonen tilbake det NAD⁺ de trenger.
+      - >-
+        Elektroner som starter her, går gjennom alle tre protonpumpene. Forelesningen
+        regner 2,5 ATP per NADH, mot 1,5 når elektronene kommer inn ved koenzym Q.
+      - >-
+        Fire H⁺ ender i intermembranrommet. Det femte H⁺ fra matriks i ligningen pumpes
+        ikke, men går med når koenzym Q reduseres til QH₂.
+  explanation: >-
+    Inne i komplekset går elektronene fra NADH til den prostetiske gruppen FMN, videre
+    gjennom jern-svovel-proteiner (Fe-S) og til slutt til koenzym Q. NADH er et løselig
+    koenzym (kosubstrat) som bærer ett proton og to elektroner (et hydridion) fra matriks
+    til den indre membranen. Rotenon og amytal hemmer elektrontransporten her, mellom
+    kompleks I og koenzym Q. Kompleks I har 45 subenheter og en masse på omtrent 1 MDa.
+  regulation:
+    - by: adp
+      effect: activates
+      mechanism: respiratory-control
+      via: >-
+        ADP er substrat for ATP-syntasen. Når ATP-syntasen går, bruker den av
+        protongradienten, og da kan kompleksene pumpe flere H⁺ og føre flere elektroner
+        mot O₂.
+      note: >-
+        Respirasjonskontroll (respiratory control). Elektronene går ikke fra
+        næringsstoffene til O₂ uten at det trengs ATP. Farten følger ADP-nivået, altså
+        forholdet [ADP]/[ATP].
+  review:
+    status: draft
+    sources:
+      - {
+          source: lecture-electron-transport-chain,
+          loc: 's. 2, 8, 9, 12, 15, 17, 27, 29, 36 og 37',
+        }
+    note: >-
+      Forelesningens ligning (s. 17) er NADH + Q + 5 H⁺ (matrix) → NAD⁺ + QH₂ + 4 H⁺
+      (cytosol). Utsiden står her som intermembranrommet, slik figuren på s. 17 merker
+      den (figuren på s. 15 skriver «intramembrane space»). Forklaringen av det femte H⁺ er lest ut av figuren på s. 17, der 2 H⁺
+      tas opp når QH₂ dannes og ett H⁺ frigjøres sammen med NAD⁺. Forelesningen sier ikke
+      uttrykkelig at trinnet er irreversibelt. Det er satt slik fordi elektronene går
+      «nedstrøms» mot O₂ (s. 37). Ikke fra forelesning: forklaringen i `via` på hvordan ADP-nivået virker tilbake på kompleksene gjennom
+      protongradienten. Forelesningen (s. 29) sier bare at ADP-nivået styrer, og viser at
+      O₂-forbruket stiger når ADP tilsettes.
+
+- id: complex-ii
+  name:
+    nb: oksidasjon av suksinat til fumarat med koenzym Q som elektronmottaker
+    en: oxidation of succinate to fumarate with coenzyme Q as electron acceptor
+  enzyme: complex-ii-enzyme
+  compartment: imm
+  participants:
+    - { m: succinate, side: in, role: main, at: matrix }
+    - { m: coenzyme-q, side: in, role: co, at: imm }
+    - { m: fumarate, side: out, role: main, at: matrix }
+    - { m: ubiquinol, side: out, role: main, at: imm }
+  reversible: true
+  core:
+    oneLiner: >-
+      Kompleks II oksiderer suksinat til fumarat og gir de to elektronene til koenzym Q,
+      som blir til ubikinol (QH₂). Ingen protoner flyttes over membranen.
+    mustKnow:
+      - >-
+        Flytter ingen H⁺. Derfor gir FADH₂ mindre ATP enn NADH: forelesningen regner
+        1,5 ATP per FADH₂ mot 2,5 per NADH.
+      - >-
+        Elektronene kommer inn ved koenzym Q og går bare gjennom kompleks III og IV. De
+        hopper over kompleks I.
+      - >-
+        Kompleks II inneholder suksinatdehydrogenase fra sitronsyresyklusen. Det er
+        altså her FADH₂ fra sitronsyresyklusen kommer inn i kjeden.
+      - >-
+        FAD er en prostetisk gruppe som sitter fast i enzymet. Suksinat reduserer FAD til
+        FADH₂, som straks gir elektronene videre til koenzym Q. FADH₂ forlater aldri
+        enzymet, til forskjell fra NADH, som er et løselig kosubstrat.
+  explanation: >-
+    Andre FAD-enzymer leverer også elektronene sine til koenzym Q, uten å gå gjennom
+    kompleks I: acyl-CoA-dehydrogenasen i β-oksidasjonen og den mitokondrielle
+    glyserol-3-fosfat-dehydrogenasen i glyserol-3-fosfat-skyttelen. Det er derfor alle
+    disse regnes som 1,5 ATP. Kompleks II har 4 subenheter og en masse på omtrent
+    140 kDa. Prostetiske grupper er FAD og jern-svovel-proteiner.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 7, 10, 12, 15, 18 og 27' }
+    note: >-
+      Forelesningen skriver ingen samlet ligning for kompleks II. Ligningen her (suksinat
+      + Q → fumarat + QH₂) er satt sammen av figuren på s. 18 (suksinat til fumarat med
+      FAD til FADH₂) og flytskjemaet på s. 12 (suksinat-Q-reduktase leverer til Q). FAD og
+      FADH₂ står ikke som deltakere, fordi de er bundet til enzymet og går i null.
+      Reversibel: tabellen på s. 7 gir E₀′ = 0,031 V for fumarat/suksinat og 0,045 V for
+      ubikinon/ubikinol, altså nesten samme potensial, og forelesningen om
+      sitronsyresyklusen (moduluke 13, s. 26) oppgir ΔG ≈ 0 for suksinatdehydrogenase.
+      Forelesningen sier det ikke med ord. I denne veien går trinnet forover. For de andre
+      FAD-enzymene viser figuren på s. 15 bare en pil til koenzym Q, ikke veien dit. Når
+      sitronsyresyklusen legges inn, kan den ha en
+      egen reaksjon for suksinatdehydrogenase med FAD og FADH₂ som deltakere. Da må de to
+      samordnes.
+
+- id: complex-iii
+  name:
+    nb: overføring av elektroner fra ubikinol til cytokrom c
+    en: electron transfer from ubiquinol to cytochrome c
+  enzyme: complex-iii-enzyme
+  compartment: imm
+  participants:
+    - { m: ubiquinol, side: in, role: main, at: imm }
+    - { m: cytochrome-c-oxidized, side: in, role: co, n: 2, at: ims }
+    - { m: proton, side: in, role: co, n: 2, at: matrix }
+    - { m: coenzyme-q, side: out, role: co, at: imm }
+    - { m: cytochrome-c-reduced, side: out, role: main, n: 2, at: ims }
+    - { m: proton, side: out, role: co, n: 4, at: ims }
+  reversible: false
+  flags: [proton-pumping]
+  core:
+    oneLiner: >-
+      Kompleks III tar elektronene fra ubikinol (QH₂) og gir dem til cytokrom c. Samtidig
+      flyttes H⁺ til intermembranrommet.
+    mustKnow:
+      - >-
+        De to inngangene til kjeden møtes i koenzym Q, rett før kompleks III.
+        Elektronene kommer derfor hit som QH₂ enten de startet på NADH (kompleks I)
+        eller på FADH₂ (kompleks II og de andre FAD-enzymene).
+      - >-
+        Ett av de tre kompleksene som flytter protoner over membranen (I, III og IV).
+      - >-
+        Koenzym Q og cytokrom c er de to bevegelige elektronbærerne. Koenzym Q frakter
+        elektronene hit, og cytokrom c frakter dem videre til kompleks IV.
+      - >-
+        Det går med to cytokrom c per QH₂. QH₂ bærer to elektroner, mens hvert cytokrom c
+        bærer ett.
+      - >-
+        Koenzym Q blir oksidert tilbake til Q og kan hente nye elektroner.
+  explanation: >-
+    Prostetiske grupper er hemgrupper av type b og c og jern-svovel-proteiner.
+    Antimycin A hemmer elektrontransporten her, mellom QH₂ og cytokrom c₁. Kompleks III er
+    en homodimer med 2 × 11 subenheter og en masse på omtrent 250 kDa. Koenzym Q
+    (ubikinon) er fettløselig og beveger seg i membranen. Det reduseres i to trinn, via
+    semikinon, til ubikinol.
+  regulation:
+    - by: adp
+      effect: activates
+      mechanism: respiratory-control
+      via: >-
+        ADP er substrat for ATP-syntasen. Når ATP-syntasen går, bruker den av
+        protongradienten, og da kan kompleksene pumpe flere H⁺ og føre flere elektroner
+        mot O₂.
+      note: >-
+        Respirasjonskontroll (respiratory control). Farten i hele kjeden følger
+        ADP-nivået, altså forholdet [ADP]/[ATP].
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 12, 13, 14, 15, 20, 29 og 36' }
+    note: >-
+      Forelesningens ligning (s. 20) er QH₂ + 2 Cyt c (ox) + 2 H⁺ (matrix) → Q + 2 Cyt c
+      (red) + 4 H⁺ (cytosol). Utsiden står her som intermembranrommet. Cytokrom c er
+      plassert i intermembranrommet etter figuren på s. 15. Forelesningen sier ikke
+      uttrykkelig at trinnet er irreversibelt. Ikke fra forelesning: at hvert cytokrom c
+      bærer ett elektron (forelesningen viser bare 2 Cyt c per QH₂), at koenzym Q er
+      fettløselig, og forklaringen i `via`. Q-syklusen er ikke med i forelesningen og er
+      ikke lagt inn.
+
+- id: complex-iv
+  name:
+    nb: overføring av elektroner fra cytokrom c til oksygen
+    en: electron transfer from cytochrome c to oxygen
+  enzyme: complex-iv-enzyme
+  compartment: imm
+  participants:
+    - { m: cytochrome-c-reduced, side: in, role: main, n: 2, at: ims }
+    - { m: oxygen, side: in, role: main, n: 0.5, at: matrix }
+    - { m: proton, side: in, role: co, n: 4, at: matrix }
+    - { m: cytochrome-c-oxidized, side: out, role: co, n: 2, at: ims }
+    - { m: water, side: out, role: main, at: matrix }
+    - { m: proton, side: out, role: co, n: 2, at: ims }
+  reversible: false
+  flags: [proton-pumping]
+  core:
+    oneLiner: >-
+      Kompleks IV tar elektronene fra cytokrom c og gir dem til O₂, som blir til vann.
+      Samtidig flyttes H⁺ til intermembranrommet.
+    mustKnow:
+      - >-
+        Siste ledd i kjeden. O₂ er den siste elektronmottakeren, og det er her oksygenet
+        vi puster inn, brukes.
+      - >-
+        Ett av de tre kompleksene som flytter protoner over membranen (I, III og IV).
+      - >-
+        Uten O₂ blir ikke elektronene tatt imot, og NADH blir ikke reoksidert i
+        mitokondriene. Cellen må da danne NAD⁺ på nytt med laktatdehydrogenase.
+      - >-
+        Fire elektroner må til for å redusere ett O₂ helt til vann. Ufullstendig
+        reduksjon gir reaktive oksygenforbindelser.
+      - >-
+        To H⁺ ender i intermembranrommet. De to andre H⁺ fra matriks i ligningen pumpes
+        ikke, men går med til å danne vann.
+  explanation: >-
+    Oksygen har høy affinitet for elektroner og er derfor en god elektronmottaker, men
+    delvis reduksjon er farlig: ett elektron gir superoksidanion, to gir peroksid og tre
+    gir hydroksylradikal. Superoksiddismutase (2 O₂⁻ + 2 H⁺ → O₂ + H₂O₂) og katalase
+    (2 H₂O₂ → 2 H₂O + O₂) beskytter mot disse frie radikalene. Cyanid (CN⁻), azid (N₃⁻)
+    og karbonmonoksid (CO) hemmer elektrontransporten her, mellom cytokrom c-oksidase og
+    O₂. Prostetiske grupper er hemgrupper av type a og kobberioner. Kompleks IV har 13
+    subenheter og en masse på omtrent 160 kDa.
+  regulation:
+    - by: adp
+      effect: activates
+      mechanism: respiratory-control
+      via: >-
+        ADP er substrat for ATP-syntasen. Når ATP-syntasen går, bruker den av
+        protongradienten, og da kan kompleksene pumpe flere H⁺ og føre flere elektroner
+        mot O₂.
+      note: >-
+        Respirasjonskontroll (respiratory control). O₂-forbruket stiger når ADP
+        tilsettes, og flater ut når ADP er brukt opp.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 2, 4, 6, 12, 15, 21, 22, 29 og 36' }
+      - { source: lecture-glycolysis, loc: 's. 27' }
+    note: >-
+      Forelesningens ligning (s. 21) er 2 Cyt c (red) + 4 H⁺ (matrix) + ½ O₂ → 2 Cyt c
+      (ox) + 2 H⁺ (cytosol) + H₂O. Utsiden står her som intermembranrommet. O₂ og vann er
+      plassert i matriks etter figurene på s. 4 og 15. At to av de fire H⁺ fra matriks går
+      med til vann, følger av halvreaksjonen på s. 6 (½ O₂ + 2 H⁺ + 2 e⁻ → H₂O).
+      Forelesningen sier ikke
+      uttrykkelig at trinnet er irreversibelt. Ikke fra forelesning: forklaringen i `via`,
+      og setningen om hva som skjer uten O₂. Den er satt sammen av at O₂ er siste
+      elektronmottaker (s. 2) og at laktatdehydrogenase danner NAD⁺ på nytt i anaerobe
+      celler (forelesningen om glykolyse, s. 27). Superoksiddismutase og katalase er ikke
+      lagt inn som egne reaksjoner.
+
+# ---------- ATP-syntese og transport over den indre membranen ----------
+
+- id: atp-synthase
+  name:
+    nb: dannelse av ATP fra ADP og fosfat
+    en: synthesis of ATP from ADP and phosphate
+  enzyme: atp-synthase-enzyme
+  compartment: imm
+  participants:
+    - { m: adp, side: in, role: main, at: matrix }
+    - { m: pi, side: in, role: main, at: matrix }
+    - { m: atp, side: out, role: main, at: matrix }
+    - { m: water, side: out, role: co, at: matrix }
+  reversible: false
+  core:
+    oneLiner: >-
+      ATP-syntasen lager ATP fra ADP og fosfat i matriks. Energien kommer fra H⁺ som
+      strømmer tilbake fra intermembranrommet til matriks gjennom enzymet.
+    mustKnow:
+      - >-
+        Kjemiosmotisk hypotese (Mitchell): elektrontransporten flytter H⁺ over den indre
+        membranen, og forskjellen i H⁺-konsentrasjon og elektrisk potensial er
+        drivkraften for ATP-syntesen.
+      - >-
+        Elektrontransport og ATP-syntese er koplet gjennom protongradienten, ikke
+        direkte. Det er denne koplingen en frikopler bryter.
+      - >-
+        Med en frikopler (for eksempel 2,4-dinitrofenol) går H⁺ tilbake til matriks
+        utenom ATP-syntasen. Gradienten forsvinner og ATP-syntesen faller, mens
+        elektrontransporten og O₂-forbruket fortsetter og øker. Energien blir til varme.
+      - >-
+        Respirasjonskontroll: farten styres av ADP-nivået. Uten ADP står ATP-syntasen,
+        og da stopper også elektrontransporten.
+      - >-
+        Protonene som driver enzymet, står ikke i ligningen. Forelesningen oppgir ikke
+        hvor mange H⁺ som trengs per ATP.
+  explanation: >-
+    F₁-delen har den katalytiske aktiviteten, og F₀-delen er protonkanalen. Enzymet
+    arbeider som en motor: protonstrømmen gjennom F₀ får rotoren (c-ringen og stilken)
+    til å gå rundt, og rotasjonen driver ATP-dannelsen i F₁ (rotasjonskatalyse).
+    Energiregnskapet i forelesningen: overføringen av to elektroner fra NADH til O₂ har
+    ΔG°′ = −52,6 kcal/mol, mens dannelsen av ATP fra ADP og fosfat har ΔG°′ =
+    +7,3 kcal/mol. Elektronoverføringspotensialet i NADH og FADH₂ gjøres slik om til
+    fosforyloverføringspotensial i ATP.
+  regulation:
+    - by: adp
+      effect: activates
+      mechanism: respiratory-control
+      note: >-
+        Respirasjonskontroll (respiratory control). ADP-nivået, altså forholdet
+        [ADP]/[ATP], bestemmer hvor fort ATP dannes. ADP er substratet, så ATP-syntasen
+        går bare når ATP er brukt og ADP er kommet tilbake til matriks.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 23, 24, 26, 29, 34 og 35' }
+    note: >-
+      Ligningen er skrevet som på s. 26 (ADP + Pᵢ → ATP + H₂O). S. 24 skriver
+      F₁-reaksjonen med ladninger og uten vann: ADP³⁻ + HPO₄²⁻ + H⁺ → ATP⁴⁻. Dette H⁺
+      er ikke tatt med, for at det ikke skal forveksles med protonene som strømmer
+      gjennom F₀. Protonstrømmen gjennom F₀ lar seg ikke skrive inn uten et tall, og
+      forelesningen gir ikke noe tall. Forelesningen kaller utsiden «lumen» på s. 24 og
+      34. Forelesningen sier ikke om reaksjonen er reversibel. Ikke fra forelesning:
+      lærebøker oppgir at enzymet kan gå baklengs og spalte ATP. Ikke fra forelesning: at
+      O₂-forbruket øker ved frikopling. S. 34 viser at elektrontransporten fortsetter
+      mens ATP-dannelsen stopper, og økningen følger av respirasjonskontrollen (s. 29).
+      Det er dette svaret eksamen forventer.
+
+- id: adp-atp-translocase
+  name:
+    nb: utveksling av ATP og ADP over den indre mitokondriemembranen
+    en: exchange of ATP and ADP across the inner mitochondrial membrane
+  enzyme: adp-atp-translocase-enzyme
+  compartment: imm
+  participants:
+    - { m: atp, side: in, role: main, at: matrix }
+    - { m: adp, side: in, role: co, at: ims }
+    - { m: atp, side: out, role: main, at: ims }
+    - { m: adp, side: out, role: co, at: matrix }
+  reversible: false
+  flags: [transport]
+  core:
+    oneLiner: >-
+      ADP/ATP-translokasen frakter ATP ut av matriks og ADP inn, ett for ett (antiport).
+    mustKnow:
+      - >-
+        ATP lages i matriks, men brukes mest utenfor mitokondriene. Uten denne
+        transportøren kommer ikke ATP ut, og ADP kommer ikke inn til ATP-syntasen.
+      - >-
+        Transporten koster energi: ATP har fire negative ladninger og ADP tre, så hver
+        utveksling flytter én negativ ladning ut og tærer på membranpotensialet.
+      - >-
+        Henger sammen med respirasjonskontrollen: det er ADP som kommer inn her, som
+        setter fart på ATP-syntasen og dermed på elektrontransporten.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 29 og 30' }
+    note: >-
+      ADP og ATP på utsiden er plassert i intermembranrommet, slik figuren på s. 30
+      merker det. Skjemaet har ikke noe felt for ladning, så ATP⁴⁻ og ADP³⁻ står bare i
+      teksten. Forelesningen sier ikke om transporten er reversibel. Den er satt som
+      irreversibel i den retningen figuren viser. Ikke fra forelesning: at ATP brukes
+      mest utenfor mitokondriene, og at ytre mitokondriemembran slipper ATP og ADP
+      gjennom.
+
+- id: phosphate-translocase
+  name:
+    nb: transport av fosfat inn i matriks sammen med H⁺
+    en: transport of phosphate into the matrix together with H⁺
+  enzyme: phosphate-translocase-enzyme
+  compartment: imm
+  participants:
+    - { m: pi, side: in, role: main, at: ims }
+    - { m: proton, side: in, role: co, at: ims }
+    - { m: pi, side: out, role: main, at: matrix }
+    - { m: proton, side: out, role: co, at: matrix }
+  reversible: false
+  flags: [transport]
+  core:
+    oneLiner: >-
+      Fosfattranslokasen frakter fosfat inn i matriks sammen med ett H⁺ (symport), slik
+      at ATP-syntasen har fosfat å lage ATP av.
+    mustKnow:
+      - >-
+        Symporter: fosfat (H₂PO₄⁻) og H⁺ går samme vei, fra intermembranrommet til
+        matriks.
+      - >-
+        Transporten koster energi: ett H⁺ fra protongradienten går med for hvert fosfat.
+        Forelesningen sier at dette tærer på membranpotensialet.
+      - >-
+        Sammen med ADP/ATP-translokasen sørger den for at ATP-syntasen får substratene
+        sine, ADP og fosfat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 30' }
+    note: >-
+      Fosfat og H⁺ på utsiden er plassert i intermembranrommet, slik figuren på s. 30
+      merker det. Forelesningen sier ikke om transporten er reversibel. Den er satt som
+      irreversibel i den retningen figuren viser. Ikke fra forelesning: lærebøker regner
+      symporten av H₂PO₄⁻ og H⁺ som elektrisk nøytral, slik at den bruker av forskjellen i
+      H⁺-konsentrasjon og ikke av det elektriske potensialet. Forelesningen (s. 30) sier
+      «diminishes the membrane potential», og teksten følger forelesningen.
+
+# ---------- glyserol-3-fosfat-skyttelen ----------
+
+- id: glycerol-3-phosphate-dehydrogenase-cytosolic
+  name:
+    nb: reduksjon av dihydroksyacetonfosfat til glyserol-3-fosfat
+    en: reduction of dihydroxyacetone phosphate to glycerol 3-phosphate
+  enzyme: glycerol-3-phosphate-dehydrogenase-cytosolic-enzyme
+  compartment: cytosol
+  participants:
+    - { m: dihydroxyacetone-phosphate, side: in, role: main }
+    - { m: nadh, side: in, role: co }
+    - { m: proton, side: in, role: co }
+    - { m: glycerol-3-phosphate, side: out, role: main }
+    - { m: nad, side: out, role: co }
+  reversible: true
+  core:
+    oneLiner: >-
+      Dihydroksyacetonfosfat (DHAP) tar imot elektronene fra NADH i cytosol og blir til
+      glyserol-3-fosfat. NADH blir til NAD⁺ igjen.
+    mustKnow:
+      - >-
+        Første trinn i glyserol-3-fosfat-skyttelen. Den indre mitokondriemembranen
+        slipper ikke NADH gjennom, så det er elektronene som fraktes over, ikke NADH
+        selv.
+      - >-
+        Danner NAD⁺ på nytt i cytosol, slik at trinn 6 i glykolysen kan fortsette når
+        det er oksygen til stede.
+      - >-
+        Reversibel. I glukoneogenesen går reaksjonen motsatt vei, når glyserol fra
+        fettnedbrytning gjøres om til DHAP.
+      - >-
+        Ikke forveksle glyserol-3-fosfat med glyseraldehyd-3-fosfat, som forelesningen
+        forkorter G3P.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 31 og 32' }
+      - { source: lecture-gluconeogenesis, loc: 's. 6' }
+    note: >-
+      Skrevet i skyttelens retning. Forelesningen om glukoneogenese (s. 6) tegner samme
+      reaksjon motsatt vei (glyserolfosfat + NAD⁺ → dihydroksyacetonfosfat + NADH + H⁺)
+      og kaller enzymet «Glycerol phosphate dehydrogenase». Forelesningen sier ikke
+      uttrykkelig at reaksjonen er reversibel. Den er satt som reversibel fordi de to
+      forelesningene tegner den i hver sin retning.
+
+- id: glycerol-3-phosphate-dehydrogenase-mitochondrial
+  name:
+    nb: oksidasjon av glyserol-3-fosfat med koenzym Q som elektronmottaker
+    en: oxidation of glycerol 3-phosphate with coenzyme Q as electron acceptor
+  enzyme: glycerol-3-phosphate-dehydrogenase-mitochondrial-enzyme
+  compartment: imm
+  participants:
+    - { m: glycerol-3-phosphate, side: in, role: main, at: cytosol }
+    - { m: coenzyme-q, side: in, role: co, at: imm }
+    - { m: dihydroxyacetone-phosphate, side: out, role: main, at: cytosol }
+    - { m: ubiquinol, side: out, role: main, at: imm }
+  reversible: false
+  core:
+    oneLiner: >-
+      Enzymet sitter på utsiden av den indre mitokondriemembranen. Det oksiderer
+      glyserol-3-fosfat tilbake til dihydroksyacetonfosfat og gir elektronene til
+      koenzym Q.
+    mustKnow:
+      - >-
+        Elektronene fra cytosolisk NADH kommer sent inn i kjeden, ved koenzym Q, og
+        hopper over kompleks I. Færre H⁺ flyttes, og det blir 1,5 ATP per cytosolisk
+        NADH i stedet for 2,5.
+      - >-
+        Enzymet har FAD som prostetisk gruppe. FAD reduseres til FADH₂, som gir
+        elektronene rett til koenzym Q. De går ikke via kompleks II.
+      - >-
+        Dihydroksyacetonfosfat dannes på nytt, så skyttelen går i ring og bruker ikke
+        opp noe karbon.
+      - >-
+        Skyttelen er svært aktiv i muskelceller.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 15, 31 og 32' }
+    note: >-
+      Forelesningen skriver ingen ligning. Ligningen her (glyserol-3-fosfat + Q →
+      dihydroksyacetonfosfat + QH₂) er lest ut av figuren på s. 32 (FAD til FADH₂ til UQ
+      til kompleks III). FAD og FADH₂ står ikke som deltakere, fordi de er bundet til
+      enzymet og går i null. Glyserol-3-fosfat og dihydroksyacetonfosfat står i cytosol,
+      fordi figuren ikke merker utsiden og teksten snakker om cytosolisk NADH. Ikke fra
+      forelesning: at trinnet er irreversibelt. Forelesningen sier bare at
+      malat-aspartat-skyttelen er reversibel (s. 33), og sier ingenting om denne.
+
+# ---------- malat-aspartat-skyttelen ----------
+
+- id: malate-dehydrogenase-cytosolic
+  name:
+    nb: reduksjon av oksaloacetat til malat i cytosol
+    en: reduction of oxaloacetate to malate in the cytosol
+  enzyme: malate-dehydrogenase-cytosolic-enzyme
+  compartment: cytosol
+  participants:
+    - { m: oxaloacetate, side: in, role: main }
+    - { m: nadh, side: in, role: co }
+    - { m: proton, side: in, role: co }
+    - { m: malate, side: out, role: main }
+    - { m: nad, side: out, role: co }
+  reversible: true
+  core:
+    oneLiner: >-
+      Oksaloacetat tar imot elektronene fra NADH i cytosol og blir til malat. NADH blir
+      til NAD⁺ igjen.
+    mustKnow:
+      - >-
+        Trinn 1 i malat-aspartat-skyttelen. Malat bærer elektronene fra cytosolisk NADH
+        inn i matriks, fordi NADH selv ikke slipper gjennom den indre membranen.
+      - >-
+        Danner NAD⁺ på nytt i cytosol, slik at trinn 6 i glykolysen kan fortsette når
+        det er oksygen til stede.
+      - >-
+        Reversibel. I glukoneogenesen går reaksjonen motsatt vei, når malat som er
+        fraktet ut av mitokondriene, gjøres om til oksaloacetat i cytosol.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 31 og 33' }
+      - { source: lecture-gluconeogenesis, loc: 's. 12' }
+    note: >-
+      Figuren på s. 33 viser NADH (cytosol) → NAD⁺ (cytosol) uten H⁺. H⁺ er tatt med her
+      for at ligningen skal være balansert, slik forelesningen om glukoneogenese (s. 12)
+      skriver samme reaksjon. Reversibel fordi forelesningen sier at hele skyttelen er
+      reversibel (s. 33). Skrevet i skyttelens retning. Forelesningen om glukoneogenese
+      (s. 12) tegner den motsatt vei, fra malat til oksaloacetat.
+
+- id: malate-alpha-ketoglutarate-antiporter
+  name:
+    nb: transport av malat inn i matriks i bytte mot α-ketoglutarat
+    en: transport of malate into the matrix in exchange for α-ketoglutarate
+  enzyme: malate-alpha-ketoglutarate-antiporter-enzyme
+  compartment: imm
+  participants:
+    - { m: malate, side: in, role: main, at: cytosol }
+    - { m: alpha-ketoglutarate, side: in, role: co, at: matrix }
+    - { m: malate, side: out, role: main, at: matrix }
+    - { m: alpha-ketoglutarate, side: out, role: co, at: cytosol }
+  reversible: true
+  flags: [transport]
+  core:
+    oneLiner: >-
+      Malat fraktes fra cytosol inn i matriks, og α-ketoglutarat går motsatt vei
+      (antiport).
+    mustKnow:
+      - >-
+        Trinn 2 i malat-aspartat-skyttelen. Det er her elektronene fra cytosolisk NADH
+        krysser den indre membranen, bundet i malat.
+      - >-
+        α-ketoglutarat som fraktes ut, trengs i cytosol for å gjøre aspartat om til
+        oksaloacetat igjen (trinn 6).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 33' }
+    note: >-
+      Forelesningen gir ikke transportøren noe navn (nummer 2 i figuren på s. 33).
+      Utsiden står som cytosol, slik figuren merker den. Reversibel fordi forelesningen
+      sier at hele skyttelen er reversibel.
+
+- id: malate-dehydrogenase
+  name:
+    nb: oksidasjon av malat til oksaloacetat i matriks
+    en: oxidation of malate to oxaloacetate in the matrix
+  enzyme: malate-dehydrogenase-enzyme
+  compartment: matrix
+  participants:
+    - { m: malate, side: in, role: main }
+    - { m: nad, side: in, role: co }
+    - { m: oxaloacetate, side: out, role: main }
+    - { m: nadh, side: out, role: co }
+    - { m: proton, side: out, role: co }
+  reversible: true
+  core:
+    oneLiner: >-
+      Malat oksideres til oksaloacetat i matriks, og NAD⁺ blir til NADH. Dette er også
+      det siste trinnet i sitronsyresyklusen.
+    mustKnow:
+      - >-
+        Trinn 3 i malat-aspartat-skyttelen. Elektronene som kom fra cytosolisk NADH, er
+        nå NADH i matriks og går inn i kjeden ved kompleks I, som vanlig mitokondrielt
+        NADH. Derfor gir denne skyttelen 2,5 ATP per cytosolisk NADH.
+      - >-
+        I sitronsyresyklusen er dette trinnet som danner oksaloacetat på nytt og gir det
+        tredje NADH per runde.
+      - >-
+        Reversibel. I glukoneogenesen går reaksjonen motsatt vei i matriks:
+        oksaloacetat kan ikke krysse den indre membranen og gjøres derfor om til malat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 27 og 33' }
+      - { source: lecture-gluconeogenesis, loc: 's. 12' }
+    note: >-
+      Figuren på s. 33 viser NAD⁺ (matrix) → NADH (matrix) uten H⁺. H⁺ er tatt med her for
+      at ligningen skal være balansert, slik forelesningen om glukoneogenese (s. 12)
+      skriver den. Reversibel fordi forelesningen sier at hele skyttelen er reversibel
+      (s. 33), og fordi forelesningen om glukoneogenese (s. 12) tegner den motsatt vei i
+      mitokondriet. At malat gir NADH i sitronsyresyklusen, står i regnskapet på s. 27.
+      Forelesningen om sitronsyresyklusen (moduluke 13, s. 25) viser selve trinnet, men
+      den forelesningen finnes ikke som kilde i denne grenen ennå. Når sitronsyresyklusen
+      legges inn, kan den ha en egen reaksjon for malatdehydrogenase. Da må de to slås
+      sammen til én.
+
+- id: aspartate-aminotransferase-mitochondrial
+  name:
+    nb: transaminering av oksaloacetat til aspartat i matriks
+    en: transamination of oxaloacetate to aspartate in the matrix
+  enzyme: aspartate-aminotransferase-mitochondrial-enzyme
+  compartment: matrix
+  participants:
+    - { m: oxaloacetate, side: in, role: main }
+    - { m: glutamate, side: in, role: co }
+    - { m: aspartate, side: out, role: main }
+    - { m: alpha-ketoglutarate, side: out, role: co }
+  reversible: true
+  core:
+    oneLiner: >-
+      Oksaloacetat får en aminogruppe fra glutamat og blir til aspartat. Glutamat blir
+      til α-ketoglutarat.
+    mustKnow:
+      - >-
+        Trinn 4 i malat-aspartat-skyttelen. Oksaloacetat kan ikke krysse den indre
+        membranen, så karbonskjelettet sendes tilbake til cytosol som aspartat.
+      - >-
+        En transaminering: aminogruppen flyttes fra en aminosyre (glutamat) til en
+        α-ketosyre (oksaloacetat). Paret glutamat og α-ketoglutarat er den andre
+        halvdelen av reaksjonen.
+      - >-
+        Bruker ikke ATP og ikke NADH.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 33' }
+      - { source: lecture-gluconeogenesis, loc: 's. 12' }
+    note: >-
+      Forelesningen kaller enzymet «Transaminase» (nummer 4 i figuren på s. 33).
+      Reversibel fordi forelesningen sier at hele skyttelen er reversibel. At
+      oksaloacetat ikke kan krysse mitokondriemembranen, står i forelesningen om
+      glukoneogenese (s. 12). Ikke fra forelesning: forklaringen av hva en
+      transaminering er (aminogruppen flyttes fra en aminosyre til en α-ketosyre).
+      Figuren på s. 33 viser bare stoffene og navnet «Transaminase».
+
+- id: glutamate-aspartate-antiporter
+  name:
+    nb: transport av aspartat ut av matriks i bytte mot glutamat
+    en: transport of aspartate out of the matrix in exchange for glutamate
+  enzyme: glutamate-aspartate-antiporter-enzyme
+  compartment: imm
+  participants:
+    - { m: aspartate, side: in, role: main, at: matrix }
+    - { m: glutamate, side: in, role: co, at: cytosol }
+    - { m: aspartate, side: out, role: main, at: cytosol }
+    - { m: glutamate, side: out, role: co, at: matrix }
+  reversible: true
+  flags: [transport]
+  core:
+    oneLiner: >-
+      Aspartat fraktes fra matriks ut i cytosol, og glutamat går motsatt vei (antiport).
+    mustKnow:
+      - >-
+        Trinn 5 i malat-aspartat-skyttelen. Aspartat bringer karbonskjelettet til
+        oksaloacetat tilbake til cytosol.
+      - >-
+        Glutamat som fraktes inn, er aminogruppegiveren i matriks (trinn 4).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 33' }
+    note: >-
+      Forelesningen gir ikke transportøren noe navn (nummer 5 i figuren på s. 33).
+      Utsiden står som cytosol, slik figuren merker den. Reversibel fordi forelesningen
+      sier at hele skyttelen er reversibel.
+
+- id: aspartate-aminotransferase-cytosolic
+  name:
+    nb: transaminering av aspartat til oksaloacetat i cytosol
+    en: transamination of aspartate to oxaloacetate in the cytosol
+  enzyme: aspartate-aminotransferase-cytosolic-enzyme
+  compartment: cytosol
+  participants:
+    - { m: aspartate, side: in, role: main }
+    - { m: alpha-ketoglutarate, side: in, role: co }
+    - { m: oxaloacetate, side: out, role: main }
+    - { m: glutamate, side: out, role: co }
+  reversible: true
+  core:
+    oneLiner: >-
+      Aspartat gir aminogruppen sin til α-ketoglutarat og blir til oksaloacetat.
+      α-ketoglutarat blir til glutamat.
+    mustKnow:
+      - >-
+        Trinn 6 i malat-aspartat-skyttelen. Oksaloacetat er dannet på nytt i cytosol, og
+        skyttelen er klar for et nytt NADH.
+      - >-
+        Samme type reaksjon som trinn 4, men motsatt vei og i cytosol.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 33' }
+    note: >-
+      Forelesningen kaller enzymet «Transaminase» (nummer 6 i figuren på s. 33).
+      Reversibel fordi forelesningen sier at hele skyttelen er reversibel.
+
+# ---------- frikopling ----------
+
+- id: ucp1
+  name:
+    nb: tilbakestrøm av H⁺ gjennom UCP-1 (regulert frikopling)
+    en: return of H⁺ through UCP-1 (regulated uncoupling)
+  enzyme: ucp1-enzyme
+  compartment: imm
+  participants:
+    - { m: proton, side: in, role: main, at: ims }
+    - { m: proton, side: out, role: main, at: matrix }
+  reversible: false
+  flags: [uncoupling, transport]
+  core:
+    oneLiner: >-
+      UCP-1 er en kanal som slipper H⁺ fra intermembranrommet tilbake til matriks utenom
+      ATP-syntasen. Energien i protongradienten blir da til varme i stedet for ATP.
+    mustKnow:
+      - >-
+        Frikopling (uncoupling) betyr at elektrontransporten ikke lenger er koplet til
+        ATP-syntesen. Elektronene går fortsatt til O₂, men det dannes ikke ATP.
+      - >-
+        Regulert frikopling: fettsyrer aktiverer UCP-1-kanalen. Hensikten er å lage
+        varme.
+      - >-
+        Virkningen er den samme som av den kjemiske frikopleren 2,4-dinitrofenol:
+        gradienten tappes, ATP-syntesen faller, og respirasjonen øker.
+  regulation:
+    - by: fatty-acid
+      effect: activates
+      mechanism: allosteric
+      note: >-
+        Fettsyrer åpner UCP-1-kanalen. Da slippes H⁺ tilbake til matriks, og energien i
+        protongradienten blir til varme i stedet for ATP. Forelesningen sier ikke
+        hvordan fettsyrene virker på kanalen. Merkelappen «allosterisk» er ikke fra
+        forelesning.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 34 og 35' }
+    note: >-
+      Forelesningen (s. 34) sier bare at fettsyrer aktiverer UCP-1-kanalen, ikke hvordan.
+      Mekanismen står som allosterisk fordi skjemaet krever en mekanisme. Det er ikke fra
+      forelesning. Metabolitten fatty-acid er definert av området for fettsyrenedbrytning
+      (content/metabolites/beta-oxidation.yaml).
+      Forelesningen kaller utsiden «lumen» på s. 34. Den nevner ikke hvilket vev UCP-1
+      finnes i. Ikke fra forelesning: lærebøker plasserer UCP-1 i brunt fettvev. Ikke fra
+      forelesning: at respirasjonen øker. S. 34 viser bare at elektrontransporten
+      fortsetter, og økningen følger av respirasjonskontrollen (s. 29). Antallet H⁺ er
+      satt til 1 for å vise retningen. Det er ikke et tall fra forelesningen.
+
+- id: dnp-uncoupling
+  name:
+    nb: transport av H⁺ over den indre membranen med 2,4-dinitrofenol (kjemisk frikopling)
+    en: transport of H⁺ across the inner membrane by 2,4-dinitrophenol (chemical uncoupling)
+  enzyme: null
+  compartment: imm
+  participants:
+    - { m: proton, side: in, role: main, at: ims }
+    - { m: 2-4-dinitrophenol, side: in, role: co, at: imm }
+    - { m: proton, side: out, role: main, at: matrix }
+    - { m: 2-4-dinitrophenol, side: out, role: co, at: imm }
+  reversible: false
+  flags: [uncoupling, transport]
+  core:
+    oneLiner: >-
+      2,4-dinitrofenol (DNP) er en frikopler: stoffet bærer H⁺ gjennom den indre
+      mitokondriemembranen utenom ATP-syntasen, slik at protongradienten forsvinner.
+    mustKnow:
+      - >-
+        Hvorfor ATP-syntesen faller: ATP-syntasen drives av protongradienten. Når DNP
+        slipper H⁺ tilbake til matriks, er det ingen gradient igjen til å drive den.
+      - >-
+        Hvorfor respirasjonen øker: gradienten holder vanligvis elektrontransporten
+        tilbake (respirasjonskontroll). Uten gradient går elektronene uhindret til O₂,
+        så O₂-forbruket og forbrenningen av næringsstoffer øker.
+      - >-
+        Energien som skulle blitt til ATP, blir til varme.
+      - >-
+        DNP kan dette fordi det er surt og fettløselig: det tar opp H⁺ i
+        intermembranrommet, går gjennom membranen og slipper H⁺ i matriks.
+      - >-
+        En frikopler er ikke en hemmer av elektrontransporten. En hemmer (for eksempel
+        cyanid) stopper elektronene, og da faller både O₂-forbruket og ATP-syntesen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 29, 35 og 36' }
+    note: >-
+      Ikke en enzymreaksjon, derfor `enzyme: null`. DNP står på begge sider av ligningen
+      fordi det ikke brukes opp. Antallet H⁺ er satt til 1 for å vise retningen. Det er
+      ikke et tall fra forelesningen. Ikke fra forelesning: at respirasjonen øker.
+      Forelesningen (s. 35) sier at gradienten forsvinner, at det ikke dannes ATP, og at
+      energien blir til varme. Økningen følger av respirasjonskontrollen (s. 29) og er
+      svaret eksamen forventer. Ikke fra forelesning: sammenligningen med en hemmer i
+      siste punkt. Forelesningen (s. 36) sier bare hvor hemmerne blokkerer.

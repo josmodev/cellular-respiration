@@ -1,0 +1,132 @@
+# Enzymene i glykogenmetabolismen: glykogensyntesen (glykogenesen) og glykogenolysen.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# EC-numre, gennavn og kofaktorer er utelatt med vilje: forelesningen oppgir dem ikke,
+# og de er ikke slått opp. Glukose-6-fosfatase, som leveren bruker i siste trinn, står
+# sammen med glukoneogenesen (content/enzymes/gluconeogenesis.yaml).
+#
+# Enzymene i signalkjeden (proteinkinase A, fosforylasekinase, proteinfosfatase 1)
+# ligger foreløpig som signaler blant metabolittene, fordi regulation.by bare kan peke
+# på en metabolitt-id.
+
+# ---------- felles for syntese og nedbrytning ----------
+
+- id: phosphoglucomutase-enzyme
+  name:
+    nb: fosfoglukomutase
+    en: phosphoglucomutase
+  kind: enzyme
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 10, 11, 15 og 17' }
+
+# ---------- glykogensyntesen ----------
+
+- id: udp-glucose-pyrophosphorylase-enzyme
+  name:
+    nb: UDP-glukose-pyrofosforylase
+    en: UDP-glucose pyrophosphorylase
+  kind: enzyme
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 11 og 15' }
+
+- id: pyrophosphatase-enzyme
+  name:
+    nb: pyrofosfatase
+    en: pyrophosphatase
+    aliases: [uorganisk pyrofosfatase, inorganic pyrophosphatase]
+  kind: enzyme
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 15' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 10' }
+    note: >-
+      Brukes av både glykogensyntesen og aktiveringen av fettsyrer. Glykogenforelesningen
+      viser enzymet bare i oversiktsfiguren på s. 15, uten omtale i teksten.
+      Forelesningen om β-oksidasjon kaller det «inorganic pyrophosphatase» (s. 10).
+
+- id: glycogen-synthase-enzyme
+  name:
+    nb: glykogensyntase
+    en: glycogen synthase
+  kind: enzyme
+  note: >-
+    Finnes i to former. Glykogensyntase a er uten fosfatgruppe og er den aktive formen.
+    Glykogensyntase b er fosforylert og inaktiv. Det er altså motsatt av
+    glykogenfosforylase, der den fosforylerte formen er den aktive. Enzymet kan bare
+    forlenge en kjede som allerede finnes. De første glukoseenhetene i en ny kjede
+    settes på av proteinet glykogenin.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 12, 13, 19 og 20' }
+
+- id: glycogen-branching-enzyme
+  name:
+    nb: forgreningsenzym
+    en: branching enzyme
+    aliases:
+      - forgreningsenzymet
+      - glykogenforgreningsenzym
+      - glycogen branching enzyme
+      - amylo-α(1→4)→α(1→6)-transglukosidase
+      - amylo-α(1→4)→α(1→6)-transglucosidase
+      - '4:6-transferase'
+  kind: enzyme
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 14 og 15' }
+
+# ---------- glykogenolysen ----------
+
+- id: glycogen-phosphorylase-enzyme
+  name:
+    nb: glykogenfosforylase
+    en: glycogen phosphorylase
+    aliases: [fosforylase, phosphorylase]
+  kind: enzyme
+  note: >-
+    Finnes i to former. Glykogenfosforylase b er uten fosfatgruppe og er den inaktive
+    formen. Glykogenfosforylase a er fosforylert og aktiv. Enzymet arbeider bare fra de
+    ikke-reduserende endene av glykogenet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 7, 17, 19 og 20' }
+    note: >-
+      Forelesningen omtaler ikke egne isoenzymer i lever og muskel, men viser at den
+      allosteriske reguleringen er forskjellig i de to vevene (s. 21), og tabellen over
+      glykogenoser (s. 24) har én fosforylasemangel i muskel og én i lever.
+      Vevsforskjellene er derfor lagt på reguleringen (tissues), ikke som isozymes.
+
+- id: glycogen-debranching-enzyme
+  name:
+    nb: avgreningsenzym
+    en: debranching enzyme
+    aliases:
+      - avgreningsenzymet
+      - avgreiningsenzym
+      - glykogenavgreningsenzym
+      - glycogen debranching enzyme
+      - 'amylo-1,6-glukosidase'
+      - 'amylo-1,6-glucosidase'
+  kind: enzyme
+  note: >-
+    Ett enzym med to aktiviteter (bifunksjonelt). Transferaseaktiviteten (4:4-transferase)
+    flytter en kort kjedebit fra en gren over på en annen kjede. Glukosidaseaktiviteten
+    (1:6-glukosidase, α-1,6-glukosidase) spalter av den ene glukoseenheten som står igjen
+    i forgreningspunktet. De to aktivitetene er lagt inn som hver sin reaksjon.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 10, 18 og 24' }
+    note: >-
+      Forelesningen sier på s. 10 at glykogenolysen trenger glykogenfosforylase «+ 2
+      enzymes to remove branching points», mens s. 18 viser ett bifunksjonelt enzym med
+      to aktiviteter. Her følges s. 18: ett enzym, to reaksjoner. Navnet
+      «amylo-1,6-glucosidase» står i tabellen på s. 24.

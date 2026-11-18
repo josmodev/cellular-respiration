@@ -85,6 +85,7 @@ export const COMPARTMENT_KIND_LABELS: Record<Compartment['kind'], string> = {
 
 export const PATHWAY_STATUS_LABELS: Record<Pathway['status'], string> = {
   active: 'bygget',
+  drafted: 'skrevet, ikke tegnet på kartet ennå',
   planned: 'planlagt',
 }
 
@@ -184,6 +185,8 @@ export const UI = {
   steps: 'Trinn',
   summary: 'Sammendrag',
   planned: 'Veien er planlagt, men ikke bygget ennå. Området på kartet er holdt av.',
+  drafted:
+    'Innholdet er skrevet, men veien er ikke tegnet på kartet ennå. Trinnene står i banearket.',
   connectsAt: 'Kobles til kartet ved',
   noSummary: 'Ingen tekst er lagt inn ennå.',
   layoutMode: 'Layoutmodus',

@@ -295,6 +295,29 @@ export function activePathways(graph: Graph): Pathway[] {
 }
 
 /**
+ * Sant for veier som har innhold: `active` (tegnet på kartet) og `drafted` (innholdet
+ * finnes, men veien er ikke tegnet ennå). Usant for `planned`, som bare er et navn.
+ * Innholdsreglene (sammenheng, hovedstoffer, nettoregnskap) og banearket gjelder disse.
+ */
+export function hasContent(pathway: Pathway): boolean {
+  return pathway.status === 'active' || pathway.status === 'drafted'
+}
+
+/**
+ * Veiene som har et baneark: de aktive først, så de som er skrevet men ikke tegnet
+ * (`drafted`), hver gruppe i den rekkefølgen de står i innholdet.
+ */
+export function sheetPathways(graph: Graph): Pathway[] {
+  const all = [...graph.pathways.values()]
+  return [...all.filter((p) => p.status === 'active'), ...all.filter((p) => p.status === 'drafted')]
+}
+
+/** Sant når reaksjonen er et trinn i minst én aktiv vei, altså kan være tegnet på kartet. */
+export function reactionOnMap(graph: Graph, reactionId: string): boolean {
+  return pathwaysOfReaction(graph, reactionId).some((hit) => hit.pathway.status === 'active')
+}
+
+/**
  * Trinnene i en vei i rekkefølge, med reaksjon og enzym slått opp.
  * Trinn som peker på en reaksjon som ikke finnes hoppes over (valideringen melder dem).
  */
@@ -361,7 +384,10 @@ export interface ReviewCounts {
   byKind: Record<ReviewedKind, { draft: number; checked: number }>
 }
 
-/** Teller utkast og sjekket over alt innhold som har `review`. Planlagte veier telles ikke. */
+/**
+ * Teller utkast og sjekket over alt innhold som har `review`. Planlagte veier telles ikke.
+ * Veier som er skrevet men ikke tegnet (`drafted`) telles, fordi de har innhold å kontrollere.
+ */
 export function reviewCounts(graph: Graph): ReviewCounts {
   const counts: ReviewCounts = {
     draft: 0,
@@ -384,6 +410,6 @@ export function reviewCounts(graph: Graph): ReviewCounts {
   for (const m of graph.metabolites.values()) add('metabolite', m.review)
   for (const e of graph.enzymes.values()) add('enzyme', e.review)
   for (const r of graph.reactions.values()) add('reaction', r.review)
-  for (const p of graph.pathways.values()) if (p.status === 'active') add('pathway', p.review)
+  for (const p of graph.pathways.values()) if (hasContent(p)) add('pathway', p.review)
   return counts
 }
