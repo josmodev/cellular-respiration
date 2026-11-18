@@ -1,0 +1,229 @@
+# Enzymene og transportørene i glukoneogenesen: de fire omgåelsesenzymene, inngangene
+# for alanin og glyserol, og det bifunksjonelle enzymet PFK-2/FBPase-2.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# De sju reversible trinnene glukoneogenesen deler med glykolysen bruker enzymene i
+# content/enzymes/glycolysis.yaml. Malatdehydrogenase (matriks og cytosol) og
+# glyserol-3-fosfat-dehydrogenase står sammen med skytlene (oksidativ fosforylering).
+#
+# EC-numre og gennavn er utelatt med vilje: de er ikke slått opp.
+# Sidetall uten annen kilde viser til forelesningen om glukoneogenesen (moduluke 14).
+
+# ---------- omgåelse 1: pyruvat til fosfoenolpyruvat ----------
+
+- id: pyruvate-carboxylase-enzyme
+  name:
+    nb: pyruvatkarboksylase
+    en: pyruvate carboxylase
+    abbr: PC
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: biotin
+        en: biotin
+        aliases: [vitamin B7, vitamin H]
+      role: prosthetic-group
+      vitamin: B7
+      note: >-
+        Kovalent bundet til en lysinrest i enzymet. Biotin tar imot den aktiverte
+        CO₂-gruppen og gir den videre til pyruvat. Vannløselig vitamin som
+        tarmbakteriene er hovedkilden til. Biotin er også viktig i fettsyresyntesen og
+        i nedbrytningen av forgrenede aminosyrer.
+  note: >-
+    Ligger i mitokondriematriks. Aktiveres allosterisk av acetyl-CoA. Lager oksaloacetat
+    både til glukoneogenesen og til påfylling av sitronsyresyklusen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 9, 10, 11 og 12' }
+      - { source: lecture-glycolysis, loc: 's. 28' }
+    note: >-
+      Forelesningen kaller biotin «coenzyme» (s. 9) og «prosthetic group» (s. 10 og 12).
+      Her er biotin ført som prostetisk gruppe. Forkortelsen PC er ikke fra forelesning.
+      Forelesningen om sitronsyresyklusen (moduluke 13, s. 35) oppgir lever og nyre som
+      vev for enzymet. Den forelesningen er ikke lagt inn som kilde her ennå.
+
+- id: pep-carboxykinase-enzyme
+  name:
+    nb: fosfoenolpyruvat-karboksykinase
+    en: phosphoenolpyruvate carboxykinase
+    abbr: PEPCK
+    aliases:
+      - PEP-karboksykinase
+      - PEP carboxykinase
+      - fosfoenolpyruvatkarboksykinase
+  kind: enzyme
+  note: >-
+    Finnes i to utgaver, én i cytosol og én i mitokondriematriks. Hvilken som brukes,
+    avhenger av utgangsstoffet: fra pyruvat brukes den i cytosol, fra laktat den i
+    mitokondriet. Bruker GTP, ikke ATP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 3, 8, 9, 11, 12 og 21' }
+    note: >-
+      Forkortelsen PEPCK står i figuren på s. 8. De to utgavene («cytosolic» og
+      «mitochondrial PEP carboxykinase») står i figuren på s. 21 og er ikke lagt inn som
+      isoenzymer, fordi isoenzymer i skjemaet skilles på vev og ikke på kompartment.
+
+- id: malate-export-enzyme
+  name:
+    nb: malattransportør i den indre mitokondriemembranen
+    en: malate transporter of the inner mitochondrial membrane
+  kind: transporter
+  note: >-
+    Slipper malat ut av mitokondriematriks. Oksaloacetat har ingen slik transportør.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 12 og 21' }
+      - { source: lecture-electron-transport-chain, loc: 's. 33' }
+    note: >-
+      Forelesningen om glukoneogenesen navngir ikke transportøren. Den sier bare at
+      malat kan krysse membranen, og tegner en pil. Forelesningen om
+      elektrontransportkjeden (s. 33) viser en transportør i den indre membranen som
+      bytter malat mot α-ketoglutarat i malat-aspartat-skyttelen. Om det er den samme
+      som slipper malat ut til glukoneogenesen, sier forelesningene ikke, så byttet er
+      ikke lagt inn her.
+
+- id: pep-export-enzyme
+  name:
+    nb: transportør for fosfoenolpyruvat i den indre mitokondriemembranen
+    en: phosphoenolpyruvate transporter of the inner mitochondrial membrane
+  kind: transporter
+  note: >-
+    Slipper fosfoenolpyruvat (PEP) som er laget i mitokondriematriks, ut til cytosol.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 21' }
+    note: >-
+      Forelesningen navngir ikke transportøren. Figuren på s. 21 viser bare en pil fra
+      PEP i mitokondriet til PEP i cytosol.
+
+# ---------- omgåelse 2 ----------
+
+- id: fbpase1-enzyme
+  name:
+    nb: fruktose-1,6-bisfosfatase
+    en: fructose 1,6-bisphosphatase
+    abbr: FBPase-1
+    aliases:
+      - FBP-1
+      - fruktosebisfosfatase 1
+      - fructose-bisphosphatase 1
+      - Fru 1,6-P2ase
+  kind: enzyme
+  note: >-
+    Glukoneogenesens viktigste kontrollenzym. Reguleres motsatt av PFK-1 i glykolysen
+    av de samme stoffene: AMP, sitrat og fruktose-2,6-bisfosfat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 3, 8, 15, 16 og 18' }
+    note: >-
+      Forelesningen bruker flere navn om hverandre: «Fructose 1,6-bisphosphatase»
+      (s. 3 og 15), «FBPase-1» (s. 15 og 18), «FBP-1» (s. 16), «Fructose-bisphosphatase
+      1» (s. 18) og «Fru 1,6-P₂ase» (s. 8).
+
+# ---------- omgåelse 3 ----------
+
+- id: glucose-6-phosphatase-enzyme
+  name:
+    nb: glukose-6-fosfatase
+    en: glucose 6-phosphatase
+    abbr: G6Pase
+  kind: enzyme
+  note: >-
+    Finnes bare i lever- og nyreceller, og virker i lumen av det endoplasmatiske
+    retikulum (ER). Derfor er det bare lever og nyre som kan slippe fri glukose ut i
+    blodet. Muskel mangler enzymet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 3, 8 og 19' }
+    note: >-
+      Forkortelsen G6Pase står i figuren på s. 8. Forelesningen sier «only present in
+      liver and kidney cells». Ikke fra forelesning: at muskel mangler enzymet er sagt
+      uttrykkelig bare her. Det følger av forelesningens formulering og er vanlig
+      lærebokstoff. Noen lærebøker nevner i tillegg tynntarmen.
+
+# ---------- styring av fruktose-2,6-bisfosfat ----------
+
+- id: pfk2-fbpase2-enzyme
+  name:
+    nb: fosfofruktokinase-2/fruktose-2,6-bisfosfatase
+    en: phosphofructokinase-2/fructose 2,6-bisphosphatase
+    abbr: PFK-2/FBPase-2
+    aliases:
+      - PFK-2
+      - FBPase-2
+      - FBP-2
+      - PFK-2/FBP-2
+      - det bifunksjonelle enzymet
+      - bifunctional enzyme
+      - fosfofruktokinase-2
+      - fruktose-2,6-bisfosfatase
+  kind: enzyme
+  note: >-
+    Bifunksjonelt enzym: ett protein med to deler som gjør motsatte ting. PFK-2-delen
+    lager fruktose-2,6-bisfosfat, og FBPase-2-delen bryter det ned. Bare én del er aktiv
+    om gangen. Defosforylert enzym (insulin, høyt blodsukker): PFK-2-delen er aktiv.
+    Fosforylert enzym (glukagon, lavt blodsukker, proteinkinase A): FBPase-2-delen er
+    aktiv.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 8, 16 og 17' }
+      - { source: lecture-glycolysis, loc: 's. 33' }
+    note: >-
+      De to delene er ikke lagt inn som subenheter: de er domener i samme
+      polypeptidkjede, ikke egne proteiner. Skjemaet har ikke felt for
+      fosforyleringstilstand, så den står bare i teksten og i reguleringen av de to
+      reaksjonene.
+
+# ---------- innganger ----------
+
+- id: alanine-aminotransferase-enzyme
+  name:
+    nb: alaninaminotransferase
+    en: alanine aminotransferase
+    abbr: ALT
+    aliases: [ALAT, alanintransaminase, alanine transaminase]
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: pyridoksalfosfat
+        en: pyridoxal phosphate
+        abbr: PLP
+      role: coenzyme
+      vitamin: B6
+      note: >-
+        Står over reaksjonspilen i forelesningens figur. Ikke fra forelesning: at PLP
+        lages fra vitamin B6.
+  note: >-
+    Flytter aminogruppen fra alanin til α-ketoglutarat. Reaksjonen er reversibel:
+    i muskel lages alanin fra pyruvat, og i lever lages pyruvat fra alanin.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 7 og 22' }
+    note: >-
+      Forelesningen skriver «alanine aminotransferase» uten forkortelse. Forkortelsene
+      ALT og ALAT er ikke fra forelesning. Forelesningen kaller ikke PLP verken koenzym
+      eller prostetisk gruppe. Det er ført som koenzym her.
+
+- id: glycerol-kinase-enzyme
+  name:
+    nb: glyserolkinase
+    en: glycerol kinase
+  kind: enzyme
+  note: >-
+    Fosforylerer glyserol fra spalting av triacylglyserol, slik at glyserolen kan gå
+    inn i glukoneogenesen via dihydroksyacetonfosfat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 6' }
+    note: >-
+      Forelesningen sier ikke hvilket vev eller kompartment enzymet finnes i.

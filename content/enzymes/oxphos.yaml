@@ -1,0 +1,457 @@
+# Enzymer, komplekser og transportører i oksidativ fosforylering: elektrontransportkjeden
+# (kompleks I–IV), ATP-syntase, de to translokasene, de to skytlene for cytosolisk NADH
+# og frikoplingsproteinet UCP-1.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# EC-numre og gennavn er utelatt med vilje: de er ikke slått opp.
+# Antall subenheter og masse står i `note`, slik forelesningen oppgir dem. Subenhetene
+# er ikke lagt inn enkeltvis, fordi forelesningen bare oppgir antallet.
+# Vitaminer er ikke oppgitt på kofaktorene: forelesningen om elektrontransportkjeden
+# sier ikke hvilket vitamin FMN og FAD kommer fra.
+# Vevs-id-er som brukes i teksten: skeletal-muscle, heart, liver.
+
+# ---------- elektrontransportkjeden ----------
+
+- id: complex-i-enzyme
+  name:
+    nb: NADH-Q-oksidoreduktase
+    en: NADH-Q oxidoreductase
+    abbr: kompleks I
+    aliases:
+      - kompleks I
+      - complex I
+      - NADH-dehydrogenase
+      - NADH dehydrogenase
+      - NADH-koenzym Q-oksidoreduktase
+  kind: respiratory-complex
+  cofactors:
+    - name:
+        nb: flavinmononukleotid
+        en: flavin mononucleotide
+        abbr: FMN
+      role: prosthetic-group
+      note: >-
+        Tar imot de to elektronene fra NADH.
+    - name:
+        nb: jern-svovel-proteiner
+        en: iron-sulfur proteins
+        abbr: Fe-S
+        aliases: [jern-svovel-sentre, iron-sulfur clusters]
+      role: prosthetic-group
+      note: >-
+        Fører elektronene videre fra FMN til koenzym Q, ett om gangen.
+  note: >-
+    Det største av kompleksene: 45 subenheter og en masse på omtrent 1 MDa. Ligger i den
+    indre mitokondriemembranen, med en arm som stikker inn i matriks, der NADH binder.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 12, 15, 16 og 17' }
+    note: >-
+      Forelesningen bruker tre navn: «NADH-Q oksidoreduktase» (s. 12 og 17), «NADH
+      dehydrogenase» og «Complex I» (figuren på s. 15). Ikke fra forelesning: at
+      jern-svovel-sentrene fører ett elektron om gangen.
+
+- id: complex-ii-enzyme
+  name:
+    nb: suksinat-Q-reduktase
+    en: succinate-Q reductase
+    abbr: kompleks II
+    aliases:
+      - kompleks II
+      - complex II
+      - suksinatdehydrogenase
+      - succinate dehydrogenase
+      - succinatdehydrogenase
+      - SQR
+      - suksinat-koenzym Q-reduktase
+  kind: respiratory-complex
+  cofactors:
+    - name:
+        nb: FAD
+        en: FAD
+        aliases: [flavin-adenin-dinukleotid, flavin adenine dinucleotide]
+      role: prosthetic-group
+      note: >-
+        Sitter fast i enzymet. Reduseres til FADH₂ når suksinat oksideres, og gir straks
+        elektronene videre.
+    - name:
+        nb: jern-svovel-proteiner
+        en: iron-sulfur proteins
+        abbr: Fe-S
+        aliases: [jern-svovel-sentre, iron-sulfur clusters]
+      role: prosthetic-group
+  note: >-
+    Inneholder suksinatdehydrogenase, som også er et enzym i sitronsyresyklusen. 4
+    subenheter (SdhA–SdhD i forelesningens figur) og en masse på omtrent 140 kDa. Det
+    eneste av de fire kompleksene som ikke flytter protoner over membranen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 10, 12, 15 og 18' }
+    note: >-
+      Forelesningen kaller komplekset «suksinat-Q reduktase» (s. 12 og 18) og «succinate
+      dehydrogenase, Complex II» (figuren på s. 15). Overskriften på s. 10 sier at FAD er
+      «covalently-bound». Ikke fra forelesning: i de fleste flavoproteiner er FAD tett,
+      men ikke kovalent, bundet.
+
+- id: complex-iii-enzyme
+  name:
+    nb: Q-cytokrom c-oksidoreduktase
+    en: Q-cytochrome c oxidoreductase
+    abbr: kompleks III
+    aliases:
+      - kompleks III
+      - complex III
+      - ubikinol-cytokrom c-oksidoreduktase
+      - ubiquinol-cytochrome c oxidoreductase
+      - koenzym Q-cytokrom c-oksidoreduktase
+  kind: respiratory-complex
+  cofactors:
+    - name:
+        nb: hemgrupper av type b og c
+        en: hemes b and c
+        aliases: [hem b, hem c, heme b, heme c]
+      role: prosthetic-group
+      note: >-
+        Figuren på s. 20 viser hem b_L, hem b_H og hem c₁.
+    - name:
+        nb: jern-svovel-proteiner
+        en: iron-sulfur proteins
+        abbr: Fe-S
+        aliases: [jern-svovel-sentre, iron-sulfur clusters]
+      role: prosthetic-group
+      note: >-
+        Figuren på s. 20 kaller det «Rieske iron-sulfur center».
+  note: >-
+    Homodimer med 11 subenheter i hver halvdel (2 × 11) og en masse på omtrent 250 kDa.
+    Tar imot elektronene fra ubikinol (QH₂) og gir dem til cytokrom c.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 12, 15 og 20' }
+    note: >-
+      Forelesningen kaller komplekset «Q-cytokrom c oksidoreduktase» (s. 12 og 20) og
+      «ubiquinol-cyt c oxidoreductase, Complex III» (figuren på s. 15).
+
+- id: complex-iv-enzyme
+  name:
+    nb: cytokrom c-oksidase
+    en: cytochrome c oxidase
+    abbr: kompleks IV
+    aliases: [kompleks IV, complex IV, cytokromoksidase, cytochrome oxidase]
+  kind: respiratory-complex
+  cofactors:
+    - name:
+        nb: hemgrupper av type a
+        en: hemes a
+        aliases: [hem a, heme a, hem a3, heme a3]
+      role: prosthetic-group
+      note: >-
+        Figuren på s. 21 viser hem a og hem a₃.
+    - name:
+        nb: kobberioner
+        en: copper ions
+        abbr: Cu
+        aliases: [kobber, copper]
+      role: prosthetic-group
+      note: >-
+        Forelesningen fører kobberionene opp under prostetiske grupper. Figuren på s. 21
+        viser to kobbersentre, Cu_A og Cu_B.
+  note: >-
+    13 subenheter og en masse på omtrent 160 kDa. Siste kompleks i kjeden: tar imot
+    elektronene fra cytokrom c og gir dem til O₂, som blir til vann.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 12, 15 og 21' }
+    note: >-
+      Overskriften på s. 21 skriver «Komplex IV». Figuren på s. 4 merker komplekset
+      «Protein Complex IIII». Aliasene cytokromoksidase og cytochrome oxidase er ikke fra
+      forelesning.
+
+# ---------- ATP-syntese og transport ut av matriks ----------
+
+- id: atp-synthase-enzyme
+  name:
+    nb: ATP-syntase
+    en: ATP synthase
+    aliases:
+      - ATP syntase
+      - F₁F₀-ATP-syntase
+      - F1F0-ATP-syntase
+      - F1F0 ATP synthase
+      - kompleks V
+      - complex V
+  kind: enzyme
+  subunits:
+    - id: f1
+      name:
+        nb: F₁-delen
+        en: F₁ subunit
+        abbr: F₁
+        aliases: [F1]
+      note: >-
+        Stikker inn i matriks og har den katalytiske aktiviteten: det er her ADP og
+        fosfat settes sammen til ATP.
+    - id: f0
+      name:
+        nb: F₀-delen
+        en: F₀ subunit
+        abbr: F₀
+        aliases: [F0, Fo]
+      note: >-
+        Sitter i membranen og er protonkanalen. H⁺ strømmer gjennom den fra
+        intermembranrommet til matriks.
+  note: >-
+    Bygget som en motor med en del som roterer (rotor: c-ringen og stilken av γ- og
+    ε-subenhetene) og en del som står stille (stator). Protonstrømmen gjennom F₀ får
+    rotoren til å gå rundt, og rotasjonen driver ATP-dannelsen i F₁ (rotasjonskatalyse).
+    Forelesningen kaller den «verdens minste motor».
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 15, 23, 24, 25 og 26' }
+    note: >-
+      Ikke fra forelesning: aliasene kompleks V og F₁F₀-ATP-syntase. Forelesningen regner
+      fire komplekser i elektrontransportkjeden (s. 15) og viser ATP-syntasen ved siden av
+      dem. Forelesningen oppgir ikke antall c-subenheter eller antall H⁺ per ATP.
+      Eksamen har ikke spurt om oppbygningen (F₀/F₁, rotasjon).
+
+- id: adp-atp-translocase-enzyme
+  name:
+    nb: ADP/ATP-translokase
+    en: ADP/ATP translocase
+    abbr: ANT
+    aliases:
+      - adeninnukleotidtranslokase
+      - adenine nucleotide translocase
+      - adenosine nucleotide translocase
+      - ATP/ADP-translokase
+  kind: transporter
+  note: >-
+    Antiporter i den indre mitokondriemembranen: ett ATP ut av matriks for hvert ADP inn.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 30' }
+    note: >-
+      Figuren på s. 30 skriver «Adenosine nucleotide translocase (antiporter)», og
+      teksten skriver «ADP/ATP translocase (ANT)».
+
+- id: phosphate-translocase-enzyme
+  name:
+    nb: fosfattranslokase
+    en: phosphate translocase
+    aliases: [fosfatbæreren, phosphate carrier]
+  kind: transporter
+  note: >-
+    Symporter i den indre mitokondriemembranen: fosfat (H₂PO₄⁻) og H⁺ fraktes sammen inn
+    i matriks.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 30' }
+    note: >-
+      Aliasene fosfatbæreren og phosphate carrier er ikke fra forelesning.
+
+# ---------- glyserol-3-fosfat-skyttelen ----------
+
+- id: glycerol-3-phosphate-dehydrogenase-cytosolic-enzyme
+  name:
+    nb: cytosolisk glyserol-3-fosfat-dehydrogenase
+    en: cytosolic glycerol 3-phosphate dehydrogenase
+    aliases:
+      - glyserol-3-fosfat-dehydrogenase
+      - glycerol-3-phosphate dehydrogenase
+      - glyserolfosfatdehydrogenase
+      - glycerol phosphate dehydrogenase
+  kind: enzyme
+  note: >-
+    Bruker NADH som kosubstrat. Samme enzym går motsatt vei når glyserol skal inn i
+    glukoneogenesen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 32' }
+      - { source: lecture-gluconeogenesis, loc: 's. 6' }
+    note: >-
+      Forelesningen om glukoneogenese (s. 6) kaller enzymet «Glycerol phosphate
+      dehydrogenase» og tegner det i retningen glyserolfosfat til dihydroksyacetonfosfat.
+
+- id: glycerol-3-phosphate-dehydrogenase-mitochondrial-enzyme
+  name:
+    nb: mitokondriell glyserol-3-fosfat-dehydrogenase
+    en: mitochondrial glycerol 3-phosphate dehydrogenase
+    aliases: [GPD2, mitokondriell glyserolfosfatdehydrogenase]
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: FAD
+        en: FAD
+        aliases: [flavin-adenin-dinukleotid, flavin adenine dinucleotide]
+      role: prosthetic-group
+      note: >-
+        Sitter fast i enzymet. Reduseres til FADH₂ av glyserol-3-fosfat og gir elektronene
+        videre til koenzym Q.
+  note: >-
+    Sitter på utsiden av den indre mitokondriemembranen, slik at glyserol-3-fosfat ikke
+    trenger å komme inn i matriks. Et FAD-enzym, i motsetning til det cytosoliske, som
+    bruker NADH.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 15 og 32' }
+    note: >-
+      Figuren på s. 15 kaller enzymet «GPD2». At enzymet sitter på utsiden av den indre
+      membranen, er lest ut av figuren på s. 32 og står ikke i teksten.
+
+# ---------- malat-aspartat-skyttelen ----------
+
+- id: malate-dehydrogenase-cytosolic-enzyme
+  name:
+    nb: cytosolisk malatdehydrogenase
+    en: cytosolic malate dehydrogenase
+    aliases: [malatdehydrogenase, malate dehydrogenase, MDH]
+  kind: enzyme
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 33' }
+    note: >-
+      Forelesningen skriver bare «Malate dehydrogenase» på begge sider av membranen.
+      Forkortelsen MDH er ikke fra forelesning.
+
+- id: malate-dehydrogenase-enzyme
+  name:
+    nb: mitokondriell malatdehydrogenase
+    en: mitochondrial malate dehydrogenase
+    aliases: [malatdehydrogenase, malate dehydrogenase, MDH]
+  kind: enzyme
+  note: >-
+    Enzymet i matriks. Det samme enzymet katalyserer det siste trinnet i
+    sitronsyresyklusen, der malat oksideres til oksaloacetat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 27 og 33' }
+    note: >-
+      Forelesningen skriver bare «Malate dehydrogenase». Forkortelsen MDH er ikke fra
+      forelesning. Forelesningen om sitronsyresyklusen (moduluke 13) viser samme enzym,
+      men den forelesningen finnes ikke som kilde i denne grenen ennå.
+
+- id: malate-alpha-ketoglutarate-antiporter-enzyme
+  name:
+    nb: malat-α-ketoglutarat-transportøren
+    en: malate-α-ketoglutarate transporter
+    aliases:
+      - malat-α-ketoglutarat-antiporteren
+      - malate-α-ketoglutarate antiporter
+      - α-ketoglutarat-malat-bæreren
+  kind: transporter
+  note: >-
+    Antiporter i den indre mitokondriemembranen: malat inn i matriks i bytte mot
+    α-ketoglutarat ut.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 33' }
+    note: >-
+      Forelesningen gir ikke transportøren noe navn. Den er nummer 2 i figuren på s. 33.
+      Navnet her beskriver bare hva den frakter.
+
+- id: glutamate-aspartate-antiporter-enzyme
+  name:
+    nb: glutamat-aspartat-transportøren
+    en: glutamate-aspartate transporter
+    aliases:
+      - glutamat-aspartat-antiporteren
+      - glutamate-aspartate antiporter
+      - aspartat-glutamat-bæreren
+  kind: transporter
+  note: >-
+    Antiporter i den indre mitokondriemembranen: aspartat ut av matriks i bytte mot
+    glutamat inn.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 33' }
+    note: >-
+      Forelesningen gir ikke transportøren noe navn. Den er nummer 5 i figuren på s. 33.
+      Navnet her beskriver bare hva den frakter.
+
+- id: aspartate-aminotransferase-mitochondrial-enzyme
+  name:
+    nb: mitokondriell aspartataminotransferase
+    en: mitochondrial aspartate aminotransferase
+    abbr: AST
+    aliases:
+      - ASAT
+      - transaminase
+      - aspartataminotransferase
+      - aspartate aminotransferase
+      - aspartattransaminase
+      - aspartate transaminase
+  kind: enzyme
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 33' }
+    note: >-
+      Forelesningen (s. 33) kaller enzymet bare «Transaminase». Ikke fra forelesning:
+      navnet aspartataminotransferase og forkortelsene AST og ASAT (ASAT er den vanlige
+      norske skrivemåten). Navnet er tatt med fordi
+      eksamen forventer at man kjenner AST. Kontroller det mot forelesningen om
+      aminosyremetabolismen i moduluke 15.
+
+- id: aspartate-aminotransferase-cytosolic-enzyme
+  name:
+    nb: cytosolisk aspartataminotransferase
+    en: cytosolic aspartate aminotransferase
+    abbr: AST
+    aliases:
+      - ASAT
+      - transaminase
+      - aspartataminotransferase
+      - aspartate aminotransferase
+      - aspartattransaminase
+      - aspartate transaminase
+  kind: enzyme
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 33' }
+    note: >-
+      Forelesningen (s. 33) kaller enzymet bare «Transaminase». Ikke fra forelesning:
+      navnet aspartataminotransferase og forkortelsene AST og ASAT (ASAT er den vanlige
+      norske skrivemåten). Kontroller det mot
+      forelesningen om aminosyremetabolismen i moduluke 15.
+
+# ---------- frikopling ----------
+
+- id: ucp1-enzyme
+  name:
+    nb: frikoplingsprotein 1
+    en: uncoupling protein 1
+    abbr: UCP-1
+    aliases:
+      - UCP1
+      - UCP
+      - frikoblingsprotein
+      - utkoblingsprotein
+      - termogenin
+      - thermogenin
+  kind: uncoupling-protein
+  note: >-
+    Kanal i den indre mitokondriemembranen som slipper H⁺ tilbake til matriks utenom
+    ATP-syntasen. Aktiveres av fettsyrer. Energien i protongradienten blir da til varme i
+    stedet for ATP (regulert frikopling).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 34 og 35' }
+    note: >-
+      Forelesningen skriver «UCP-1» (s. 34) og «UCP» (s. 35) og nevner ikke hvilket vev
+      proteinet finnes i. Ikke fra forelesning: aliasene termogenin og thermogenin, og
+      det norske navnet frikoplingsprotein. Eksamen har spurt om frikopling med DNP som
+      eksempel, ikke om UCP-1 ved navn.

@@ -1,0 +1,667 @@
+# Reaksjonene som er særegne for glukoneogenesen: omgåelsen av de tre irreversible
+# trinnene i glykolysen, inngangene for alanin og glyserol, og de to reaksjonene som
+# styrer nivået av fruktose-2,6-bisfosfat.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# De sju reversible trinnene glukoneogenesen deler med glykolysen står i
+# content/reactions/glycolysis.yaml og brukes baklengs (dir: reverse) i veiene i
+# content/pathways/gluconeogenesis.yaml. Laktatdehydrogenase står også der.
+# Malatdehydrogenase i matriks og i cytosol og glyserol-3-fosfat-dehydrogenase står
+# sammen med skytlene (oksidativ fosforylering) og brukes baklengs her.
+#
+# Hver reaksjon er skrevet for ETT molekyl gjennom trinnet. At trinnene før
+# fruktose-1,6-bisfosfat går to ganger per glukose, står som `times: 2` i veien.
+#
+# CO₂ og HCO₃⁻: foreleserens ligning for pyruvatkarboksylase har HCO₃⁻ (s. 9), mens
+# figurene på s. 12, 21 og 24 skriver CO₂. Her brukes CO₂ i begge reaksjonene i
+# omgåelse 1, slik at det som settes på i den første og spaltes av i den andre, går i
+# null. Da blir summen foreleserens totalligning, som verken har CO₂ eller HCO₃⁻.
+#
+# H⁺ er bare med der forelesningens figur for trinnet viser det.
+#
+# Sidetall uten annen kilde viser til forelesningen om glukoneogenesen (moduluke 14).
+# deltaG0 er utelatt overalt: forelesningen oppgir ingen ΔG-verdier.
+
+# ---------- omgåelse 1: pyruvat til fosfoenolpyruvat (to reaksjoner) ----------
+
+- id: pyruvate-carboxylase
+  name:
+    nb: karboksylering av pyruvat til oksaloacetat
+    en: carboxylation of pyruvate to oxaloacetate
+  enzyme: pyruvate-carboxylase-enzyme
+  compartment: matrix
+  participants:
+    - { m: pyruvate, side: in, role: main }
+    - { m: carbon-dioxide, side: in, role: co }
+    - { m: atp, side: in, role: co }
+    - { m: oxaloacetate, side: out, role: main }
+    - { m: adp, side: out, role: co }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  flags: [anaplerotic]
+  core:
+    oneLiner: >-
+      Pyruvat (3 karbon) får en karboksylgruppe og blir til oksaloacetat (4 karbon).
+      Det er den første av de to reaksjonene som omgår pyruvatkinase, og den bruker ATP
+      og biotin.
+    mustKnow:
+      - >-
+        Første reaksjon som er særegen for glukoneogenesen. Pyruvatkinase kan ikke gå
+        baklengs, så veien fra pyruvat til fosfoenolpyruvat (PEP) går i to reaksjoner
+        via oksaloacetat.
+      - Bruker 1 ATP per pyruvat, altså 2 ATP per glukose.
+      - >-
+        Biotin (vitamin B7) sitter fast på enzymet som prostetisk gruppe og bærer
+        CO₂-gruppen over til pyruvat.
+      - >-
+        Skjer i mitokondriematriks. Pyruvat må derfor inn i mitokondriet før
+        glukoneogenesen kan starte.
+      - >-
+        Aktiveres allosterisk av acetyl-CoA. Acetyl-CoA hemmer samtidig
+        pyruvatdehydrogenase, slik at pyruvat går til oksaloacetat i stedet for til mer
+        acetyl-CoA.
+      - >-
+        Samme reaksjon fyller på mellomprodukter i sitronsyresyklusen (anaplerotisk
+        reaksjon).
+      - >-
+        Foreleserens ligning: pyruvat + HCO₃⁻ + ATP → oksaloacetat + ADP + Pᵢ. CO₂
+        kommer altså inn som bikarbonat.
+      - Irreversibel.
+  explanation: >-
+    Reaksjonen går i to steg på enzymet. Først aktiveres CO₂ med ATP og festes til
+    biotin. Deretter overføres CO₂-gruppen fra biotin til pyruvat, og det dannes
+    oksaloacetat. Acetyl-CoA er signalet som slår enzymet på. Leveren dekker
+    energibehovet til glukoneogenesen med β-oksidasjon av fettsyrer, og β-oksidasjonen
+    gir acetyl-CoA. Mye acetyl-CoA sender derfor pyruvat mot glukose i stedet for mot
+    forbrenning.
+  regulation:
+    - by: acetyl-coa
+      effect: activates
+      mechanism: allosteric
+      note: >-
+        Hoper acetyl-CoA seg opp i matriks, gjøres pyruvat om til oksaloacetat i stedet
+        for til enda mer acetyl-CoA. Pyruvatdehydrogenase hemmes av det samme signalet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 3, 8, 9, 10, 11, 12, 21 og 24' }
+      - { source: lecture-glycolysis, loc: 's. 28' }
+    note: >-
+      Avvik mellom lysbildene: foreleserens ligning (s. 9) og figuren på s. 3 har
+      HCO₃⁻, mens figurene på s. 12, 21 og 24 har CO₂. Her er CO₂ ført som deltaker,
+      slik at CO₂ går i null mot PEP-karboksykinase og summen blir foreleserens
+      totalligning. At reaksjonen er irreversibel og fyller på sitronsyresyklusen, står
+      i figuren i glykolyseforelesningen (s. 28). Hemmingen av pyruvatdehydrogenase
+      (s. 11) hører til den reaksjonen og er ikke lagt inn som regulering her. Ikke fra
+      forelesning: koblingen mellom β-oksidasjon og aktiveringen via acetyl-CoA er satt
+      sammen av to lysbilder (s. 11 og s. 20) og står ikke samlet på ett.
+
+- id: malate-export
+  name:
+    nb: transport av malat ut av mitokondriematriks
+    en: transport of malate out of the mitochondrial matrix
+  enzyme: malate-export-enzyme
+  compartment: imm
+  participants:
+    - { m: malate, side: in, role: main, at: matrix }
+    - { m: malate, side: out, role: main, at: cytosol }
+  reversible: true
+  flags: [transport]
+  core:
+    oneLiner: >-
+      Malat fraktes fra mitokondriematriks til cytosol. Slik kommer karbonskjelettet
+      til oksaloacetat ut av mitokondriet, og elektronene fra NADH følger med.
+    mustKnow:
+      - >-
+        Oksaloacetat kan ikke krysse mitokondriemembranen. Det reduseres derfor til
+        malat i matriks, malat fraktes ut, og i cytosol oksideres malat til oksaloacetat
+        igjen.
+      - >-
+        Omveien flytter også NADH: ett NADH brukes i matriks og ett dannes i cytosol,
+        der glukoneogenesen trenger det (trinnet med
+        glyseraldehyd-3-fosfat-dehydrogenase).
+      - >-
+        NADH lages i mitokondriet av β-oksidasjonen, men trengs i cytosol. Den indre
+        mitokondriemembranen slipper ikke NADH gjennom, så elektronene må fraktes ut
+        som malat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 12 og 21' }
+      - { source: lecture-electron-transport-chain, loc: 's. 31 og 33' }
+    note: >-
+      Forelesningen om glukoneogenesen navngir ikke transportøren. Den sier bare at
+      malat kan krysse «the mitochondrial membrane», og tegner en pil. At det er den
+      indre membranen som er tett for NADH, og at malat krysser den, står i
+      forelesningen om elektrontransportkjeden (s. 31 og 33). Der går malat motsatt
+      vei, inn i matriks, i bytte mot α-ketoglutarat, og skyttelen kalles reversibel.
+      Transporten er derfor ført som reversibel her. Byttet mot et annet stoff er ikke
+      lagt inn, fordi forelesningen ikke sier hva malat byttes mot på vei ut. Malat er
+      satt til cytosol på utsiden. Veien gjennom intermembranrommet og den ytre
+      membranen er ikke lagt inn.
+
+- id: pep-carboxykinase
+  name:
+    nb: dekarboksylering og fosforylering av oksaloacetat til fosfoenolpyruvat
+    en: decarboxylation and phosphorylation of oxaloacetate to phosphoenolpyruvate
+  enzyme: pep-carboxykinase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: oxaloacetate, side: in, role: main }
+    - { m: gtp, side: in, role: co }
+    - { m: phosphoenolpyruvate, side: out, role: main }
+    - { m: carbon-dioxide, side: out, role: co }
+    - { m: gdp, side: out, role: co }
+  reversible: true
+  core:
+    oneLiner: >-
+      Oksaloacetat (4 karbon) mister CO₂ og får en fosfatgruppe fra GTP. Det gir
+      fosfoenolpyruvat (3 karbon), og omgåelsen av pyruvatkinase er fullført.
+    mustKnow:
+      - >-
+        Andre reaksjon i omgåelsen av pyruvatkinase. CO₂-gruppen som pyruvatkarboksylase
+        satte på, spaltes av igjen.
+      - Bruker 1 GTP per fosfoenolpyruvat, altså 2 GTP per glukose. GTP, ikke ATP.
+      - >-
+        Sammen med pyruvatkarboksylase koster veien fra pyruvat til fosfoenolpyruvat to
+        energirike fosfatbindinger (1 ATP + 1 GTP). Pyruvatkinase gir bare 1 ATP den
+        andre veien.
+      - >-
+        Skjer i cytosol i veien fra pyruvat. Oksaloacetat kommer da ut av mitokondriet
+        som malat.
+      - >-
+        I glukoneogenesen går reaksjonen bare mot fosfoenolpyruvat (énveispil i figuren,
+        s. 3). Omgåelsen som helhet er irreversibel fordi pyruvatkarboksylase er det.
+        PEP-karboksykinase selv er reversibel: forelesningen om sitronsyresyklusen
+        (s. 35) viser den motsatt vei, fosfoenolpyruvat + CO₂ + GDP ⇌ oksaloacetat +
+        GTP, som anaplerotisk reaksjon i hjerte og skjelettmuskel.
+  regulation:
+    - by: glucagon
+      effect: activates
+      mechanism: induction
+      tissues: [liver]
+      note: >-
+        Ikke fra forelesning. Forelesningen oppgir ingen regulering av dette enzymet.
+        Lærebøker oppgir at glukagon øker syntesen av enzymet under faste, og tidligere
+        eksamensoppgaver har regnet PEP-karboksykinase blant de regulerte enzymene i
+        glukoneogenesen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 3, 8, 9, 11, 12, 21 og 24' }
+    note: >-
+      Avvik: foreleserens ligning på s. 9 har «+ Pᵢ» på produktsiden (OAA + GTP → PEP +
+      CO₂ + GDP + Pᵢ). Figuren på samme lysbilde og figurene på s. 3, 12 og 24 viser
+      bare GDP og CO₂, og fosfatgruppen fra GTP sitter i fosfoenolpyruvat. Her følges
+      figurene, uten Pᵢ. Figuren på s. 12 kaller reaksjonen en oksidativ
+      dekarboksylering. Det er ordlyden i lærebokfiguren, og reaksjonen har ingen
+      oksidasjon. Forelesningen om sitronsyresyklusen (moduluke 13, s. 35) lister samme
+      enzym som anaplerotisk reaksjon i motsatt retning i hjerte og skjelettmuskel,
+      tegnet med likevektspiler. reversible er derfor satt til true, selv om
+      glukoneogeneseforelesningen tegner trinnet med énveispil i veien (s. 3). Ingen vei
+      i appen bruker reaksjonen baklengs. Ikke fra forelesning: reguleringen med
+      glukagon.
+
+- id: pep-carboxykinase-mitochondrial
+  name:
+    nb: dekarboksylering og fosforylering av oksaloacetat til fosfoenolpyruvat i mitokondriet
+    en: decarboxylation and phosphorylation of oxaloacetate to phosphoenolpyruvate in the mitochondrion
+  enzyme: pep-carboxykinase-enzyme
+  compartment: matrix
+  participants:
+    - { m: oxaloacetate, side: in, role: main }
+    - { m: gtp, side: in, role: co }
+    - { m: phosphoenolpyruvate, side: out, role: main }
+    - { m: carbon-dioxide, side: out, role: co }
+    - { m: gdp, side: out, role: co }
+  reversible: true
+  core:
+    oneLiner: >-
+      Samme reaksjon som i cytosol, men i mitokondriematriks. Den brukes når
+      utgangsstoffet er laktat, og fosfoenolpyruvat fraktes så ut til cytosol.
+    mustKnow:
+      - >-
+        Når laktat er utgangsstoffet, lager laktatdehydrogenase NADH i cytosol. Da
+        trengs ingen malat for å frakte NADH ut, og oksaloacetat kan gjøres om til
+        fosfoenolpyruvat allerede i mitokondriet.
+      - Bruker 1 GTP per fosfoenolpyruvat, som utgaven i cytosol.
+      - >-
+        Hvilken av de to utgavene som brukes, avhenger altså av om cytosol trenger NADH
+        fra mitokondriet eller ikke.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 21' }
+    note: >-
+      Bygger på figuren på s. 21, som viser to veier fra pyruvat til fosfoenolpyruvat.
+      Foreleserens egen tekst nevner ikke utgaven i mitokondriet. Figuren viser bare
+      CO₂ som biprodukt. GTP og GDP er ført som for utgaven i cytosol. reversible er satt
+      til true som for utgaven i cytosol (forelesningen om sitronsyresyklusen, moduluke
+      13, s. 35, tegner PEP-karboksykinase med likevektspiler). Figuren på s. 21 tegner
+      én pil. Ikke fra
+      forelesning: begrunnelsen med NADH-behovet i cytosol er lest ut av figuren og er
+      vanlig lærebokstoff.
+
+- id: pep-export
+  name:
+    nb: transport av fosfoenolpyruvat ut av mitokondriematriks
+    en: transport of phosphoenolpyruvate out of the mitochondrial matrix
+  enzyme: pep-export-enzyme
+  compartment: imm
+  participants:
+    - { m: phosphoenolpyruvate, side: in, role: main, at: matrix }
+    - { m: phosphoenolpyruvate, side: out, role: main, at: cytosol }
+  reversible: false
+  flags: [transport]
+  core:
+    oneLiner: >-
+      Fosfoenolpyruvat som er laget i mitokondriematriks, fraktes ut til cytosol, der
+      resten av glukoneogenesen går.
+    mustKnow:
+      - >-
+        Brukes i veien fra laktat. Fosfoenolpyruvat kan fraktes ut av mitokondriet, i
+        motsetning til oksaloacetat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 21' }
+    note: >-
+      Forelesningen navngir ikke transportøren og sier ikke om transporten er
+      reversibel. Den er ført som énveis her, slik figuren på s. 21 tegner den.
+
+# ---------- omgåelse 2 ----------
+
+- id: fbpase1
+  name:
+    nb: defosforylering av fruktose-1,6-bisfosfat
+    en: dephosphorylation of fructose 1,6-bisphosphate
+  enzyme: fbpase1-enzyme
+  compartment: cytosol
+  participants:
+    - { m: fructose-1-6-bisphosphate, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: fructose-6-phosphate, side: out, role: main }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  flags: [rate-limiting]
+  core:
+    oneLiner: >-
+      Fruktose-1,6-bisfosfat mister fosfatgruppen på karbon 1 ved hydrolyse og blir til
+      fruktose-6-fosfat. Trinnet omgår PFK-1, og FBPase-1 er glukoneogenesens viktigste
+      kontrollenzym.
+    mustKnow:
+      - >-
+        Andre reaksjon som er særegen for glukoneogenesen. Omgår PFK-1, som er
+        irreversibel.
+      - >-
+        Hydrolyse: fosfatgruppen spaltes av med vann og frigjøres som Pᵢ. Det dannes
+        ikke ATP, så dette er ikke PFK-1 baklengs.
+      - >-
+        Glukoneogenesens viktigste kontrollenzym, på samme måte som PFK-1 er det for
+        glykolysen.
+      - >-
+        Allosterisk regulering: AMP og fruktose-2,6-bisfosfat hemmer, sitrat aktiverer.
+        Det er motsatt av virkningen de samme stoffene har på PFK-1 (resiprok
+        regulering).
+      - >-
+        Hormonene virker via nivået av fruktose-2,6-bisfosfat. Glukagon senker nivået,
+        hemmingen av FBPase-1 letter, og glukoneogenesen øker. Insulin øker nivået, og
+        FBPase-1 hemmes.
+      - >-
+        Den resiproke reguleringen hindrer at glykolyse og glukoneogenese går for fullt
+        samtidig. Da ville de to trinnene bare brukt opp ATP.
+      - Irreversibel.
+  explanation: >-
+    PFK-1 og FBPase-1 står på hver sin side av det samme stoffparet, og de styres av de
+    samme signalene med motsatt fortegn. Mye AMP betyr lite energi: glykolysen slås på
+    og glukoneogenesen av. Mye sitrat betyr at sitronsyresyklusen har nok substrat:
+    glykolysen bremses og glukoneogenesen fremmes. Fruktose-2,6-bisfosfat formidler
+    hormonsignalet: det aktiverer PFK-1 og hemmer FBPase-1.
+  regulation:
+    - by: amp
+      effect: inhibits
+      mechanism: allosteric
+      note: >-
+        Mye AMP betyr at cellen har lite energi. Da skal den ikke bruke ATP på å lage
+        glukose. AMP aktiverer samtidig PFK-1.
+    - by: fructose-2-6-bisphosphate
+      effect: inhibits
+      mechanism: allosteric
+      via: >-
+        PFK-2 lager fruktose-2,6-bisfosfat fra fruktose-6-fosfat, og FBPase-2 bryter det
+        ned. De to er deler av ett og samme enzym (PFK-2/FBPase-2). Lavt blodsukker gir
+        glukagon, proteinkinase A fosforylerer enzymet, FBPase-2-delen blir aktiv, og
+        nivået faller. Høyt blodsukker gir insulin, en proteinfosfatase fjerner
+        fosfatgruppen, PFK-2-delen blir aktiv, og nivået stiger.
+      note: >-
+        Formidler hormonstyringen. Samme stoff aktiverer PFK-1, så glykolyse og
+        glukoneogenese reguleres motsatt av ett og samme signal.
+    - by: citrate
+      effect: activates
+      mechanism: allosteric
+      note: >-
+        Mye sitrat betyr at sitronsyresyklusen har nok substrat. Sitrat hemmer samtidig
+        PFK-1.
+    - by: glucagon
+      effect: activates
+      mechanism: indirect
+      tissues: [liver]
+      via: >-
+        Glukagon gir økt cAMP og aktiv proteinkinase A, som fosforylerer
+        PFK-2/FBPase-2. PFK-2-delen blir inaktiv og FBPase-2-delen aktiv, nivået av
+        fruktose-2,6-bisfosfat faller, og FBPase-1 slipper fri fra hemmingen.
+      note: >-
+        Glukagon virker ikke direkte på FBPase-1. Den kovalente endringen skjer på
+        PFK-2/FBPase-2, og det er fallet i fruktose-2,6-bisfosfat som øker
+        glukoneogenesen ved lavt blodsukker.
+    - by: insulin
+      effect: inhibits
+      mechanism: indirect
+      tissues: [liver]
+      via: >-
+        Insulin gir defosforylert PFK-2/FBPase-2 (proteinfosfatase). PFK-2-delen blir
+        aktiv, det dannes mer fruktose-2,6-bisfosfat, og FBPase-1 hemmes allosterisk.
+      note: >-
+        Insulin virker ikke direkte på FBPase-1. Ved høyt blodsukker bremses
+        glukoneogenesen av at nivået av fruktose-2,6-bisfosfat stiger.
+  structureChange:
+    highlight:
+      fructose-1-6-bisphosphate: [o1, phosphate-1]
+      fructose-6-phosphate: [o1]
+    note: >-
+      Fosfatgruppen på C1 spaltes av med vann. Oksygenet blir stående på karbonet som
+      en OH-gruppe. Fosfatgruppen på C6 er uendret.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 3, 8, 15, 16, 17, 18 og 24' }
+    note: >-
+      Forelesningen sier «most important control enzyme» (s. 18) og «major control site
+      for gluconeogenesis». Flagget rate-limiting er satt på samme grunnlag som for
+      PFK-1, men ordet «rate-limiting» står ikke på lysbildet. Sitrat som aktivator
+      står i figuren på s. 15 og 18. Insulin og glukagon står som indirekte
+      regulatorer, fordi de virker gjennom nivået av fruktose-2,6-bisfosfat (s. 16 og
+      17). Ikke fra forelesning: at hormonstyringen er satt til lever (lysbildene
+      nevner ikke vev, men figuren på s. 8 gjelder lever), og begrunnelsene for hvorfor
+      AMP og sitrat virker som de gjør.
+
+# ---------- omgåelse 3 ----------
+
+- id: glucose-6-phosphatase
+  name:
+    nb: defosforylering av glukose-6-fosfat
+    en: dephosphorylation of glucose 6-phosphate
+  enzyme: glucose-6-phosphatase-enzyme
+  compartment: er-lumen
+  participants:
+    - { m: glucose-6-phosphate, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: glucose, side: out, role: main }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Glukose-6-fosfat mister fosfatgruppen ved hydrolyse og blir til fri glukose, som
+      kan slippes ut i blodet. Trinnet omgår heksokinase og glukokinase.
+    mustKnow:
+      - >-
+        Tredje reaksjon som er særegen for glukoneogenesen. Omgår heksokinase og
+        glukokinase, som er irreversible.
+      - >-
+        Finnes bare i lever- og nyreceller. Bare disse vevene kan gi fri glukose til
+        blodet. Muskel mangler enzymet og beholder glukose-6-fosfat selv.
+      - Skjer i lumen av det endoplasmatiske retikulum (ER), ikke i cytosol.
+      - >-
+        Hydrolyse: fosfatgruppen frigjøres som Pᵢ. Det dannes ikke ATP, så dette er
+        ikke heksokinase baklengs.
+      - >-
+        Uten fosfatgruppen kan glukose forlate cellen. Samme enzym gjør derfor også
+        glukose-6-fosfat fra leverens glykogen om til blodglukose.
+      - Irreversibel.
+  structureChange:
+    highlight:
+      glucose-6-phosphate: [o6, phosphate-6]
+      glucose: [o6]
+    note: >-
+      Fosfatgruppen på C6 spaltes av med vann. Oksygenet blir stående på karbonet som
+      en OH-gruppe.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet (s. 19).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 3, 8, 19, 22 og 24' }
+    note: >-
+      Forelesningen oppgir ingen regulering av dette enzymet. Ikke fra forelesning: at
+      enzymet sitter i ER-membranen med det aktive setet mot lumen (forelesningen sier
+      bare «ER lumen»), og at glukose-6-fosfat må fraktes inn i ER og glukose og Pᵢ ut
+      igjen. Disse transporttrinnene er ikke lagt inn. At muskel mangler enzymet, er
+      sagt med forelesningens «only present in liver and kidney cells». Noen lærebøker
+      nevner i tillegg tynntarmen.
+
+# ---------- styring av fruktose-2,6-bisfosfat ----------
+
+- id: pfk2
+  name:
+    nb: fosforylering av fruktose-6-fosfat til fruktose-2,6-bisfosfat
+    en: phosphorylation of fructose 6-phosphate to fructose 2,6-bisphosphate
+  enzyme: pfk2-fbpase2-enzyme
+  compartment: cytosol
+  participants:
+    - { m: fructose-6-phosphate, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: fructose-2-6-bisphosphate, side: out, role: main }
+    - { m: adp, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      PFK-2-delen av det bifunksjonelle enzymet setter en fosfatgruppe på karbon 2 i
+      fruktose-6-fosfat. Produktet fruktose-2,6-bisfosfat er en regulator, ikke et
+      mellomprodukt i glykolysen.
+    mustKnow:
+      - >-
+        Lager fruktose-2,6-bisfosfat, som aktiverer PFK-1 (glykolysen) og hemmer
+        FBPase-1 (glukoneogenesen).
+      - >-
+        Aktiv når enzymet er defosforylert. Det er tilfellet ved høyt blodsukker:
+        insulin virker gjennom en proteinfosfatase som fjerner fosfatgruppen.
+      - >-
+        Inaktiv når enzymet er fosforylert. Ved lavt blodsukker gir glukagon aktiv
+        proteinkinase A, som fosforylerer enzymet.
+      - >-
+        Følgen ved høyt blodsukker: mer fruktose-2,6-bisfosfat, glykolysen går
+        raskere, og glukoneogenesen bremses.
+      - >-
+        Ikke forveksle med PFK-1, som lager fruktose-1,6-bisfosfat. Det er et
+        mellomprodukt i glykolysen.
+  regulation:
+    - by: insulin
+      effect: activates
+      mechanism: covalent
+      tissues: [liver]
+      via: >-
+        Høyt blodsukker gir insulin. En proteinfosfatase fjerner fosfatgruppen fra
+        PFK-2/FBPase-2, og den defosforylerte formen har aktiv PFK-2-del.
+      note: >-
+        Gir mer fruktose-2,6-bisfosfat ved overflod, slik at glukose brytes ned i
+        stedet for å lages.
+    - by: glucagon
+      effect: inhibits
+      mechanism: covalent
+      tissues: [liver]
+      via: >-
+        Lavt blodsukker gir glukagon. Reseptoren aktiverer adenylatsyklase, cAMP stiger
+        og aktiverer proteinkinase A, som fosforylerer PFK-2/FBPase-2. Den fosforylerte
+        formen har inaktiv PFK-2-del.
+      note: >-
+        Stanser dannelsen av fruktose-2,6-bisfosfat under faste, slik at leveren kan
+        lage glukose.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 8, 16 og 17' }
+      - { source: lecture-glycolysis, loc: 's. 33' }
+    note: >-
+      Figuren på s. 17 viser ATP til ADP og ikke H⁺, så H⁺ er ikke tatt med.
+      Forelesningen oppgir ikke om reaksjonen er reversibel. Den er ført som
+      irreversibel, slik figuren tegner den. Ikke fra forelesning: at hormonstyringen
+      er satt til lever. Tidligere eksamensoppgaver har sagt uttrykkelig at mekanismen
+      bak PFK-2/FBPase-2 ikke kreves, bare at insulin øker og glukagon senker nivået
+      av fruktose-2,6-bisfosfat.
+
+- id: fbpase2
+  name:
+    nb: defosforylering av fruktose-2,6-bisfosfat
+    en: dephosphorylation of fructose 2,6-bisphosphate
+  enzyme: pfk2-fbpase2-enzyme
+  compartment: cytosol
+  participants:
+    - { m: fructose-2-6-bisphosphate, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: fructose-6-phosphate, side: out, role: main }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      FBPase-2-delen av det bifunksjonelle enzymet fjerner fosfatgruppen på karbon 2 i
+      fruktose-2,6-bisfosfat ved hydrolyse. Det gir fruktose-6-fosfat, og regulatoren
+      blir borte.
+    mustKnow:
+      - >-
+        Bryter ned fruktose-2,6-bisfosfat. Da mister PFK-1 en aktivator, og FBPase-1
+        slipper fri fra hemmingen.
+      - >-
+        Aktiv når enzymet er fosforylert. Det er tilfellet ved lavt blodsukker:
+        glukagon gir aktiv proteinkinase A, som fosforylerer enzymet.
+      - >-
+        Inaktiv når enzymet er defosforylert, altså ved høyt blodsukker og insulin.
+      - >-
+        Følgen ved lavt blodsukker: mindre fruktose-2,6-bisfosfat, glukoneogenesen går
+        raskere, og glykolysen bremses.
+      - >-
+        Ikke forveksle med FBPase-1, som fjerner fosfatgruppen på karbon 1 i
+        fruktose-1,6-bisfosfat og er et trinn i selve glukoneogenesen.
+  regulation:
+    - by: glucagon
+      effect: activates
+      mechanism: covalent
+      tissues: [liver]
+      via: >-
+        Lavt blodsukker gir glukagon. Reseptoren aktiverer adenylatsyklase, cAMP stiger
+        og aktiverer proteinkinase A, som fosforylerer PFK-2/FBPase-2. Den fosforylerte
+        formen har aktiv FBPase-2-del.
+      note: >-
+        Senker nivået av fruktose-2,6-bisfosfat under faste. Det letter hemmingen av
+        FBPase-1 og øker glukoneogenesen.
+    - by: insulin
+      effect: inhibits
+      mechanism: covalent
+      tissues: [liver]
+      via: >-
+        Høyt blodsukker gir insulin. En proteinfosfatase fjerner fosfatgruppen fra
+        PFK-2/FBPase-2, og den defosforylerte formen har inaktiv FBPase-2-del.
+      note: >-
+        Lar nivået av fruktose-2,6-bisfosfat stige ved overflod.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 8, 16 og 17' }
+      - { source: lecture-glycolysis, loc: 's. 33' }
+    note: >-
+      Forelesningen oppgir ikke om reaksjonen er reversibel. Den er ført som
+      irreversibel, slik figuren på s. 17 tegner den. Ikke fra forelesning: at
+      hormonstyringen er satt til lever.
+
+# ---------- innganger: alanin og glyserol ----------
+
+- id: alanine-aminotransferase
+  name:
+    nb: transaminering av alanin til pyruvat
+    en: transamination of alanine to pyruvate
+  enzyme: alanine-aminotransferase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: alanine, side: in, role: main }
+    - { m: alpha-ketoglutarate, side: in, role: co }
+    - { m: pyruvate, side: out, role: main }
+    - { m: glutamate, side: out, role: co }
+  reversible: true
+  core:
+    oneLiner: >-
+      Aminogruppen flyttes fra alanin til α-ketoglutarat. Alanin blir til pyruvat, som
+      kan brukes til glukoneogenese, og α-ketoglutarat blir til glutamat.
+    mustKnow:
+      - >-
+        Slik kommer alanin inn i glukoneogenesen: nitrogenet fjernes, og
+        karbonskjelettet (pyruvat) blir igjen.
+      - >-
+        Transaminering med α-ketoglutarat og glutamat som partnere. Enzymet er
+        alaninaminotransferase (ALT), og koenzymet er pyridoksalfosfat (PLP).
+      - >-
+        Reversibel. I muskel går reaksjonen motsatt vei: pyruvat tar imot aminogrupper
+        fra proteinnedbrytning og blir til alanin, som fraktes med blodet til leveren.
+      - >-
+        Også de andre glukogene aminosyrene mister nitrogenet. Karbonskjelettene kommer
+        inn som pyruvat eller som mellomprodukter i sitronsyresyklusen og ender som
+        oksaloacetat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 3, 7 og 22' }
+    note: >-
+      Forelesningens figur (s. 7) er tegnet i retningen α-ketoglutarat + alanin til
+      glutamat + pyruvat, med likevektspiler. Figuren på s. 22 viser at muskelen lager
+      alanin fra pyruvat, men navngir ikke enzymet. Ikke fra forelesning: at det er
+      samme enzym som går motsatt vei i muskel, at reaksjonen er satt til cytosol
+      (forelesningen oppgir ikke kompartment), og forkortelsen ALT.
+
+- id: glycerol-kinase
+  name:
+    nb: fosforylering av glyserol
+    en: phosphorylation of glycerol
+  enzyme: glycerol-kinase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: glycerol, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: glycerol-3-phosphate, side: out, role: main }
+    - { m: adp, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Glyserol får en fosfatgruppe fra ATP og blir til glyserol-3-fosfat. Det er første
+      trinn på veien fra glyserol til glukose.
+    mustKnow:
+      - >-
+        Glyserol kommer fra spalting av triacylglyserol (TAG). Glyseroldelen kan bli til
+        glukose. Fettsyrene kan ikke: acetyl-CoA kan ikke gjøres om til pyruvat, fordi
+        pyruvatdehydrogenase er irreversibel.
+      - >-
+        Bruker 1 ATP per glyserol. Neste trinn oksiderer glyserol-3-fosfat til
+        dihydroksyacetonfosfat (DHAP), som går rett inn i glukoneogenesen.
+      - >-
+        Glyserol kommer inn etter den første omgåelsen. Veien fra glyserol trenger
+        derfor verken pyruvatkarboksylase eller PEP-karboksykinase, men den trenger
+        både FBPase-1 og glukose-6-fosfatase.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 3 og 6' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 16' }
+    note: >-
+      Forelesningens figur (s. 6) skriver «glycerol phosphate» og viser ATP til ADP
+      uten H⁺. Forelesningen oppgir ikke om reaksjonen er reversibel. Den er ført som
+      irreversibel, slik figuren tegner den. Ikke fra forelesning: at reaksjonen er
+      satt til cytosol. Forelesningen (s. 6) sier «NOT Fatty acids!» uten begrunnelse.
+      Ikke fra forelesning: begrunnelsen (pyruvatdehydrogenase er irreversibel, og de to
+      karbonene i acetyl-CoA tilsvarer de to CO₂ som forlater sitronsyresyklusen).
+      Unntak: propionyl-CoA fra fettsyrer med odde antall karbon går via suksinyl-CoA inn i
+      sitronsyresyklusen (β-oksidasjonsforelesningen, s. 16) og kan gi glukose.

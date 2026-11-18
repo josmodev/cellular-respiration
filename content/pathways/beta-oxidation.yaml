@@ -1,0 +1,375 @@
+# Veiene i fettsyrenedbrytningen og for ketonlegemene. Alt er utkast (draft) til du selv
+# har kontrollert det mot kilden.
+#
+# Veiene er skrevet, men ikke tegnet på kartet ennå (status: drafted). Det reserverte
+# området på kartet tilhører veien «beta-oxidation», som er tatt over hit fra
+# content/pathways.yaml med samme id, navn og aliaser.
+#
+# Nedbrytningen av fettsyrer er delt i de tre trinnene forelesningen og eksamen bruker,
+# slik at hvert regnskap betyr noe:
+#   fatty-acid-activation   1  aktivering: fettsyre → acyl-CoA (cytosol)
+#   carnitine-shuttle       2  transport: acyl-CoA fra cytosol til matriks
+#   beta-oxidation          3  β-oksidasjon: acyl-CoA → acetyl-CoA (matriks)
+# Ketonlegemene har tre veier:
+#   ketogenesis             acetyl-CoA → β-hydroksybutyrat (lever)
+#   acetone-formation       acetoacetat → aceton (sidegrein fra ketogenesen)
+#   ketone-body-utilization β-hydroksybutyrat → acetyl-CoA (vev utenfor leveren)
+#
+# β-oksidasjonen er regnet for palmitoyl-CoA (C16), som i forelesningens tabell: sju
+# runder. Tallene for ATP (1,5 og 2,5 per FADH₂ og NADH, og ca. 106 ATP per palmitat) er
+# foreleserens og står bare i teksten. De regnes ikke ut av appen.
+
+# ---------- trinn 1: aktivering ----------
+
+- id: fatty-acid-activation
+  name:
+    nb: aktivering av fettsyrer
+    en: fatty acid activation
+    aliases: [fettsyreaktivering, aktivering av fettsyren, FA activation]
+  status: drafted
+  topology: branched
+  compartments: [cytosol, omm]
+  per: fatty-acid
+  steps:
+    - { reaction: acyl-coa-synthetase, phase: 'Trinn 1 av 3: aktivering' }
+    - reaction: pyrophosphatase
+      phase: 'Trinn 1 av 3: aktivering'
+      note: >-
+        Sidereaksjon: her spaltes pyrofosfatet fra aktiveringen av fettsyren. Det er
+        dette som driver aktiveringen fremover. Forelesningen om β-oksidasjon kaller
+        enzymet «inorganic pyrophosphatase» og oppgir ΔG°′ = −19 kJ/mol (s. 10).
+  net:
+    fatty-acid: -1
+    fatty-acyl-coa: 1
+    coa: -1
+    atp: -1
+    amp: 1
+    pi: 2
+    water: -1
+  summary: >-
+    Første av de tre trinnene i nedbrytningen av fettsyrer: aktivering, transport og
+    β-oksidasjon. Fettsyren kobles til koenzym A av acyl-CoA-syntetase på cytosolsiden
+    av den ytre mitokondriemembranen. ATP spaltes til AMP og pyrofosfat, og
+    pyrofosfatet spaltes videre til to fosfat. Det går altså med to energirike
+    bindinger, og forelesningens tabell regner aktiveringen som 2 ATP (s. 15), selv om
+    bare ett ATP-molekyl brukes. Spaltingen av pyrofosfat gjør at aktiveringen i praksis
+    bare går én vei. Det finnes ulike syntetaser for ulike kjedelengder.
+  regulationSummary: >-
+    Forelesningen oppgir ingen regulering av aktiveringen. Kontrollpunktet for
+    fettsyrenedbrytningen ligger i neste trinn, på CPT-I i karnitinskyttelen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 10, 11 og 15' }
+    note: >-
+      Regnskapet viser 1 ATP inn og AMP + 2 Pᵢ ut, slik mekanismen på s. 10 gjør.
+      Forelesningens «2 ATP» (s. 15) er en tellemåte og står bare i teksten. topology er
+      satt til branched fordi pyrofosfatase er en sidereaksjon utenfor hovedlinjen.
+      Reaksjonen pyrophosphatase deles med glykogensyntesen og står i
+      content/reactions/glycogen.yaml. Merknaden på trinnet sier hva den gjør her.
+      Ingen av forelesningene oppgir kompartment for den. Den er lagt til cytosol.
+      Kortkjedede fettsyrer omtales ulikt på s. 9
+      (aktiveres i matriks) og s. 10 («enter without activation») og er ikke modellert.
+
+# ---------- trinn 2: transport inn i mitokondriet ----------
+
+- id: carnitine-shuttle
+  name:
+    nb: karnitinskyttelen
+    en: carnitine shuttle
+    aliases:
+      - karnitinskyttel
+      - karnitintransporten
+      - carnitine transport
+      - FA-carnitine shuttle
+      - transport av fettsyrer inn i mitokondriet
+  status: drafted
+  topology: linear
+  compartments: [cytosol, omm, ims, imm, matrix]
+  per: fatty-acyl-coa
+  steps:
+    - { reaction: cpt1, phase: 'Trinn 2 av 3: transport (karnitinskyttelen)' }
+    - reaction: carnitine-acylcarnitine-translocase
+      phase: 'Trinn 2 av 3: transport (karnitinskyttelen)'
+    - { reaction: cpt2, phase: 'Trinn 2 av 3: transport (karnitinskyttelen)' }
+  net: {}
+  summary: >-
+    Andre av de tre trinnene i nedbrytningen av fettsyrer. Acyl-CoA dannes utenfor
+    mitokondriet, men β-oksidasjonen skjer i matriks, og den indre mitokondriemembranen
+    slipper ikke acyl-CoA gjennom. Langkjedede acylgrupper fraktes derfor over bundet
+    til karnitin. CPT-I (CAT I) i den ytre membranen flytter acylgruppen fra koenzym A
+    til karnitin. En translokase i den indre membranen slipper acylkarnitin inn og
+    karnitin ut. CPT-II (CAT II) på matrikssiden flytter acylgruppen tilbake til
+    koenzym A. Skyttelen bruker ingen energi og endrer ingen stoffer netto, så
+    nettoligningen er tom. Det som er flyttet, står i regnskapet per kompartment:
+    acyl-CoA er gått fra cytosol til matriks. Koenzym A krysser ikke membranen: ett
+    frigjøres i cytosol og ett brukes i matriks. Karnitinmangel gir muskelsvakhet.
+  regulationSummary: >-
+    Her ligger det viktigste kontrollpunktet for hele fettsyrenedbrytningen
+    (forelesningen: «main control step for FA oxidation»). Malonyl-CoA hemmer CPT-I.
+    Malonyl-CoA dannes av acetyl-CoA-karboksylase når fettsyresyntesen går. Da kommer
+    ikke nylaget palmitat inn i mitokondriet, og syntese og nedbrytning av fettsyrer
+    går ikke samtidig. AMP-aktivert proteinkinase (AMPK) hemmer acetyl-CoA-karboksylase,
+    slik at lite energi i
+    cellen gir mindre malonyl-CoA og mer fettsyreoksidasjon.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 8, 9, 11, 12 og 13' }
+    note: >-
+      Forelesningens figur (s. 12) nummererer fire trinn: 1 CPT-I, 2 acylkarnitin inn, 3
+      CPT-II og 4 karnitin ut. Her er 2 og 4 slått sammen til én reaksjon i
+      translokasen. Passasjen gjennom den ytre membranen er ikke et eget trinn: karnitin
+      og acylkarnitin er satt til intermembranrommet allerede i CPT-I-reaksjonen. Ikke
+      fra forelesning: at skyttelen ikke bruker energi er en slutning fra at figuren
+      ikke viser ATP. Karnitinskyttelen gjelder langkjedede acyl-CoA (s. 12). Hvordan
+      kortere fettsyrer kommer inn, er ikke modellert.
+
+# ---------- trinn 3: β-oksidasjonen ----------
+
+- id: beta-oxidation
+  name:
+    nb: β-oksidasjon av fettsyrer
+    en: β-oxidation of fatty acids
+    aliases: [beta-oksidasjon, beta-oxidation, fettsyreoksidasjon]
+  status: drafted
+  topology: spiral
+  compartments: [matrix]
+  per: fatty-acyl-coa
+  steps:
+    - reaction: acyl-coa-dehydrogenase
+      times: 7
+      phase: 'Trinn 3 av 3: én runde av β-oksidasjonen (sju runder for palmitoyl-CoA)'
+    - reaction: enoyl-coa-hydratase
+      times: 7
+      phase: 'Trinn 3 av 3: én runde av β-oksidasjonen (sju runder for palmitoyl-CoA)'
+    - reaction: beta-hydroxyacyl-coa-dehydrogenase
+      times: 7
+      phase: 'Trinn 3 av 3: én runde av β-oksidasjonen (sju runder for palmitoyl-CoA)'
+    - reaction: thiolase
+      times: 6
+      phase: 'Trinn 3 av 3: én runde av β-oksidasjonen (sju runder for palmitoyl-CoA)'
+      note: >-
+        Går seks ganger for palmitoyl-CoA: i de seks første rundene kommer det ut en
+        acyl-CoA som er to karbon kortere, og den går inn i neste runde.
+    - reaction: thiolase-last-round
+      times: 1
+      phase: Siste runde
+      note: >-
+        Den sjuende tiolysen. Nå er bare fire karbon igjen, så begge halvdelene blir
+        acetyl-CoA.
+  net:
+    fatty-acyl-coa: -1
+    acetyl-coa: 8
+    coa: -7
+    fad: -7
+    fadh2: 7
+    nad: -7
+    nadh: 7
+    proton: 7
+    water: -7
+  summary: >-
+    Tredje av de tre trinnene i nedbrytningen av fettsyrer, i mitokondriematriks.
+    Acyl-CoA kortes ned med to karbon om gangen i en runde på fire reaksjoner som
+    gjentas: oksidasjon (dehydrogenering) med FAD, hydratisering, oksidasjon
+    (dehydrogenering) med NAD⁺ og tiolyse med koenzym A. Hver runde gir 1 FADH₂, 1 NADH
+    og 1 acetyl-CoA. Regnskapet her gjelder palmitoyl-CoA (16 karbon): sju runder gir 8
+    acetyl-CoA, 7 FADH₂ og 7 NADH, fordi den siste runden deler de fire siste karbonene
+    i to acetyl-CoA. Acetyl-CoA går videre til sitronsyresyklusen, og FADH₂ og NADH til
+    elektrontransportkjeden. Forelesningens tabell for fullstendig oksidasjon av
+    palmitat gir ca. 106 ATP: −2 for aktiveringen, +8 fra GTP i sitronsyresyklusen,
+    +22,5 fra 15 FADH₂ (1,5 ATP hver) og +77,5 fra 31 NADH (2,5 ATP hver). Av disse
+    kommer 7 FADH₂ og 7 NADH fra β-oksidasjonen, resten fra de 8 acetyl-CoA i
+    sitronsyresyklusen. Fettsyreoksidasjon foregår i vev med mye aerob metabolisme
+    (lever, muskel og nyre, litt i fettvev) og trenger O₂ og elektrontransportkjeden.
+    Hjernen og de røde blodcellene oksiderer ikke fettsyrer. Særtilfeller: fettsyrer med
+    odde antall karbon ender med propionyl-CoA, som gjøres om til suksinyl-CoA (siste
+    reaksjon trenger vitamin B12). Umettede fettsyrer trenger en isomerase og, hvis de
+    er flerumettede, en reduktase i tillegg. Svært langkjedede fettsyrer forkortes
+    først i peroksisomene, der FADH₂ gir H₂O₂ i stedet for ATP.
+  regulationSummary: >-
+    Forelesningen oppgir ingen regulering av de fire enzymene i selve β-oksidasjonen.
+    Farten styres før fettsyren kommer inn i matriks: malonyl-CoA hemmer CPT-I i
+    karnitinskyttelen. Veien er dessuten avhengig av at FADH₂ og NADH reoksideres i
+    elektrontransportkjeden, altså av oksygen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 7, 9, 14, 15, 16 og 17' }
+      - { source: lecture-metabolism-overview, loc: 's. 13' }
+    note: >-
+      Veien er regnet for palmitoyl-CoA (C16), som i forelesningens tabell (s. 15).
+      Mellomproduktene er generiske, så skjemaet kan ikke uttrykke kjedelengden. Den
+      ligger i times: fire reaksjoner i sju runder, der tiolysen er delt i seks vanlige
+      og én siste. Tallene for ATP (1,5 per FADH₂, 2,5 per NADH og ca. 106 per palmitat)
+      er skrevet av fra s. 9 og 15 og regnes ikke ut av appen. Tabellen regner fra
+      palmitat, altså med aktiveringen, mens regnskapet her starter på acyl-CoA i
+      matriks. Vevstabellen på s. 7 gir hjerne «–» for fettsyreoksidasjon.
+      Oversiktsforelesningen (s. 13) gir «+/–». Hjertet står ikke i tabellen.
+      Oddetallsfettsyrer, umettede fettsyrer og peroksisomene (s. 16) er bare beskrevet
+      i tekst: forelesningen gir ikke reaksjonene, og peroksisomet finnes ikke som
+      kompartment ennå. MCAD-mangel (s. 17) står på enzymet acyl-CoA-dehydrogenase.
+
+# ---------- ketonlegemer ----------
+
+- id: ketogenesis
+  name:
+    nb: ketogenesen
+    en: ketogenesis
+    aliases: [ketogenese, dannelse av ketonlegemer, ketone body synthesis]
+  status: drafted
+  topology: linear
+  compartments: [matrix]
+  per: beta-hydroxybutyrate
+  steps:
+    - reaction: acetoacetyl-coa-thiolase
+      dir: reverse
+      phase: Fra acetyl-CoA til acetoacetat
+      note: >-
+        Går baklengs her: to acetyl-CoA settes sammen til acetoacetyl-CoA, og ett
+        koenzym A frigjøres. Teksten på reaksjonen er skrevet for spaltingen.
+    - { reaction: hmg-coa-synthase, phase: Fra acetyl-CoA til acetoacetat }
+    - { reaction: hmg-coa-lyase, phase: Fra acetyl-CoA til acetoacetat }
+    - reaction: beta-hydroxybutyrate-dehydrogenase
+      dir: reverse
+      phase: Fra acetoacetat til β-hydroksybutyrat
+      note: >-
+        Går baklengs her: acetoacetat reduseres til β-hydroksybutyrat, og NADH blir til
+        NAD⁺. Teksten på reaksjonen er skrevet for oksidasjonen.
+  net:
+    acetyl-coa: -2
+    beta-hydroxybutyrate: 1
+    coa: 2
+    nadh: -1
+    proton: -1
+    nad: 1
+    water: -1
+  summary: >-
+    Leveren gjør acetyl-CoA om til ketonlegemer i mitokondriematriks. Ketonlegemene er
+    en vannløselig transportform for acetyl-CoA: de sendes ut i blodet, tas opp av de
+    fleste andre aerobe vev (muskel, hjerte, hjerne) og krysser blod-hjerne-barrieren.
+    Acetyl-CoA kommer mest fra β-oksidasjon av fettsyrer, men også fra ketogene
+    aminosyrer. Tiolase setter sammen to acetyl-CoA til acetoacetyl-CoA, HMG-CoA-syntase
+    legger til en tredje, og HMG-CoA-lyase spalter HMG-CoA til acetoacetat og
+    acetyl-CoA. Acetoacetat er det første ketonlegemet. Det kan reduseres til
+    β-hydroksybutyrat, som regnskapet her går frem til, eller miste CO₂ og bli til
+    aceton (egen vei). Hvorfor dannes ketonlegemer ved faste? Leveren bryter ned mye
+    fettsyrer og får mye acetyl-CoA, samtidig som oksaloacetat brukes til
+    glukoneogenese. Da slipper ikke acetyl-CoA inn i sitronsyresyklusen, og overskuddet
+    blir til ketonlegemer. Ved langvarig faste går hjernen over fra bare glukose til
+    mest ketonlegemer, og det sparer glukose.
+  regulationSummary: >-
+    Forelesningen oppgir ingen regulering av enzymene i ketogenesen. Den viser at
+    ketonlegemene stiger i blodet når insulinnivået faller, sammen med frie fettsyrer.
+    Ketogenesen følger altså tilgangen på fettsyrer og acetyl-CoA i leveren under faste.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19, 20, 21 og 23' }
+      - { source: lecture-gluconeogenesis, loc: 's. 7, 12 og 20' }
+      - { source: lecture-metabolism-overview, loc: 's. 13 og 15' }
+    note: >-
+      Forelesningens figur (s. 21) har fem nummererte trinn, der 4 (aceton) og 5
+      (β-hydroksybutyrat) er to ulike skjebner for acetoacetat. Her går veien frem til
+      β-hydroksybutyrat, og aceton er lagt som egen vei, slik at hvert regnskap betyr
+      noe. Regnskapet bruker NADH + H⁺ i reduksjonen. Forelesningens figur setter H⁺ på
+      motsatt side (se reaksjonen). Ikke fra forelesning: forklaringen på hvorfor
+      ketonlegemer dannes ved faste (oksaloacetat går til glukoneogenesen). Den er
+      fasit i tidligere eksamensoppgaver og er gjengitt med egne ord. Se notatet på
+      reaksjonen hmg-coa-synthase. Forelesningen sier at ketogenesen skjer i leveren
+      (s. 21), men gir også nyre «+» i vevstabellen (oversiktsforelesningen s. 13) og
+      skriver at ketonlegemer eksporteres fra «gluconeogenic organs (liver, kidney)»
+      (s. 19). Lærebøker regner leveren som så godt som eneste sted. Skjemaet har ikke
+      noe felt for vev på en vei, så vevet står bare i teksten. Forelesningens figur
+      (s. 21) viser ikke H⁺ i trinn 2, og det er derfor ikke tatt med. Ikke fra
+      forelesning: når HMG-CoA dannes, frigjøres ett H⁺ (HMG-CoA har en
+      karboksylatgruppe). Regnskapets «−1 H⁺» for ketogenesen er derfor ikke reelt: frem
+      til β-hydroksybutyrat går H⁺ i null, og dannelsen av acetoacetat fra 2 acetyl-CoA
+      gir ett H⁺. Ketonlegemene er syrer.
+
+- id: acetone-formation
+  name:
+    nb: dannelse av aceton
+    en: acetone formation
+    aliases: [acetondannelse, dekarboksylering av acetoacetat]
+  status: drafted
+  topology: linear
+  compartments: [matrix]
+  per: acetoacetate
+  steps:
+    - { reaction: acetoacetate-decarboxylase, phase: Sidegrein fra ketogenesen }
+  net:
+    acetoacetate: -1
+    acetone: 1
+    carbon-dioxide: 1
+  summary: >-
+    Sidegrein fra ketogenesen: noe av acetoacetatet mister CO₂ og blir til aceton, det
+    tredje ketonlegemet. Forelesningens figur setter enzymnavnet
+    acetoacetatdekarboksylase på trinnet. Lærebøker beskriver det vanligvis som en
+    spontan reaksjon. Forelesningen viser ingen videre bruk av aceton.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19 og 21' }
+    note: >-
+      Trinn 4 i forelesningens figur av ketogenesen (s. 21). Lagt som egen vei med ett
+      trinn fordi det er en alternativ skjebne for acetoacetat. I samme vei som
+      reduksjonen til β-hydroksybutyrat ville regnskapet ikke gått opp. Forelesningen
+      sier ikke hvor stor andel av acetoacetatet som blir til aceton. Ordet «noe» i
+      sammendraget er ikke fra forelesning.
+
+- id: ketone-body-utilization
+  name:
+    nb: bruk av ketonlegemer
+    en: ketone body utilization
+    aliases:
+      - oksidasjon av ketonlegemer
+      - ketone body oxidation
+      - KB oxidation
+      - ketolyse
+      - nedbrytning av ketonlegemer
+  status: drafted
+  topology: linear
+  compartments: [matrix]
+  per: beta-hydroxybutyrate
+  steps:
+    - { reaction: beta-hydroxybutyrate-dehydrogenase }
+    - { reaction: beta-ketoacyl-coa-transferase }
+    - { reaction: acetoacetyl-coa-thiolase }
+  net:
+    beta-hydroxybutyrate: -1
+    acetyl-coa: 2
+    nad: -1
+    nadh: 1
+    proton: 1
+    succinyl-coa: -1
+    succinate: 1
+    coa: -1
+  summary: >-
+    Vev utenfor leveren gjør ketonlegemene om til acetyl-CoA igjen, i mitokondriene.
+    β-hydroksybutyrat oksideres til acetoacetat (gir 1 NADH), acetoacetat får koenzym A
+    fra suksinyl-CoA og blir til acetoacetyl-CoA, og tiolase spalter det til to
+    acetyl-CoA som går inn i sitronsyresyklusen. Ketonlegemer brukes av muskel og av
+    hjernen ved faste, og litt av fettvev. Leveren lager ketonlegemer, men bruker dem
+    ikke selv, og de røde blodcellene kan heller ikke bruke dem. Ved langvarig faste
+    (5–6 uker) dekker ketonlegemene det meste av hjernens energibehov, og forbruket av
+    glukose går tilsvarende ned.
+  regulationSummary: >-
+    Forelesningen oppgir ingen regulering av enzymene. Bruken følger tilbudet:
+    ketonlegemene stiger i blodet under faste, og hjernen bruker dem først da.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 7, 19, 20, 22 og 23' }
+      - { source: lecture-metabolism-overview, loc: 's. 13 og 15' }
+    note: >-
+      Forelesningen gir ikke noe ATP-utbytte for ketonlegemer, så det er ikke skrevet
+      noe her. Vevene er hentet fra vevstabellen (oversiktsforelesningen s. 13): lever
+      –, muskel +++, hjerne +++ ved faste, nyre –, fettvev +, erytrocytter –. Hjertet
+      står ikke i tabellen, men nevnes på s. 19. Lærebøker regner nyren som bruker av
+      ketonlegemer, mens tabellen gir «–». Søylediagrammet på s. 23 er lest av omtrentlig:
+      etter 5–6 ukers sult utgjør 3-hydroksybutyrat og acetoacetat til sammen godt over
+      halvparten av hjernens brensel. Forelesningen gir ingen prosenttall. Ikke fra
+      forelesning: hvorfor leveren ikke bruker ketonlegemer, og at «bruken følger
+      tilbudet». Skjemaet har ikke noe felt for vev på en vei, så vevet står bare i
+      teksten.

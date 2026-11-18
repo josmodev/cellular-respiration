@@ -117,15 +117,6 @@
 
 # ---------- planlagte veier (ingen trinn ennå) ----------
 
-- id: gluconeogenesis
-  name:
-    nb: glukoneogenesen
-    en: gluconeogenesis
-    abbr: GNG
-    aliases: [glukoneogenese]
-  status: planned
-  review: { status: draft }
-
 - id: glycogen-metabolism
   name:
     nb: glykogenmetabolismen
@@ -177,14 +168,6 @@
   status: planned
   review: { status: draft }
 
-- id: f26bp-regulation
-  name:
-    nb: regulering av fruktose-2,6-bisfosfat
-    en: regulation of fructose 2,6-bisphosphate
-    aliases: [PFK-2/FBPase-2]
-  status: planned
-  review: { status: draft }
-
 - id: amino-acid-metabolism
   name:
     nb: aminosyremetabolismen
@@ -215,22 +198,6 @@
 
 # Lagt til sammen med kartet (layout/world.yaml), slik at de reserverte områdene i
 # mitokondriet har en vei å peke på. Bare navn, ingen trinn.
-
-- id: oxphos
-  name:
-    nb: oksidativ fosforylering
-    en: oxidative phosphorylation
-    aliases: [elektrontransportkjeden, electron transport chain, ETC, respirasjonskjeden]
-  status: planned
-  review: { status: draft }
-
-- id: beta-oxidation
-  name:
-    nb: β-oksidasjon av fettsyrer
-    en: β-oxidation of fatty acids
-    aliases: [beta-oksidasjon, beta-oxidation, fettsyreoksidasjon]
-  status: planned
-  review: { status: draft }
 
 - id: urea-cycle
   name:

@@ -283,10 +283,13 @@ describe('regulering', () => {
   })
 
   test('insulin fremmer og glukagon bremser de tre irreversible trinnene', () => {
+    // Bare glykolysens egne trinn: andre veier (glukoneogenese, glykogen) har også
+    // hormonregulering, med motsatt fortegn.
     const targets = (hormone: string, effect: 'activates' | 'inhibits') =>
       regulatedBy(graph, hormone)
         .filter((hit) => hit.regulation.effect === effect)
         .map((hit) => hit.reaction.id)
+        .filter((id) => GLYCOLYSIS_STEPS.includes(id))
         .sort()
     const three = ['hexokinase', 'pfk1', 'pyruvate-kinase']
     expect(targets('insulin', 'activates')).toEqual(three)

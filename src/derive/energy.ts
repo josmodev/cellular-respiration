@@ -75,9 +75,11 @@ export interface CompartmentAmount {
  * til matriks går i null, og det samme gjør protonene en pumpe flytter. Her holdes
  * kompartmentene fra hverandre.
  *
- * Returnerer bare metabolittene som står igjen med et beløp i mer enn ett kompartment,
- * altså det som netto er flyttet over en membran. Rekkefølgen er den stoffene først
- * dukker opp i trinnene, med forbruk før tilvekst for hvert stoff.
+ * Returnerer bare metabolittene som netto forsvinner i ett kompartment og dukker opp i et
+ * annet, altså det som er flyttet over en membran. Et stoff som bare brukes (eller bare
+ * dannes) i flere kompartmenter, er ikke flyttet og er ikke med: glukoneogenesen bruker
+ * ATP både i matriks og i cytosol uten at ATP krysser membranen. Rekkefølgen er den
+ * stoffene først dukker opp i trinnene, med forbruk før tilvekst for hvert stoff.
  */
 export function pathwayCrossings(graph: Graph, pathwayId: string): CompartmentAmount[] {
   const pathway = graph.pathways.get(pathwayId)
@@ -99,7 +101,7 @@ export function pathwayCrossings(graph: Graph, pathwayId: string): CompartmentAm
   const out: CompartmentAmount[] = []
   for (const [id, perCompartment] of sums) {
     const left = Object.entries(tidy(perCompartment))
-    if (left.length < 2) continue
+    if (!left.some(([, n]) => n < 0) || !left.some(([, n]) => n > 0)) continue
     left.sort((a, b) => a[1] - b[1])
     for (const [compartment, amount] of left) out.push({ id, compartment, amount })
   }

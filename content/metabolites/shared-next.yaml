@@ -171,11 +171,13 @@
   carbons: 3
   note: >-
     Kommer fra spalting av triacylglyserol (TAG) og kan brukes til glukoneogenese.
-    Fettsyrene fra samme spalting kan ikke bli til glukose.
+    Fettsyrene fra samme spalting kan ikke bli til glukose (unntak: de tre siste
+    karbonene i en fettsyre med odde antall karbon, som blir til propionyl-CoA).
   review:
     status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 6' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 16' }
 
 - id: udp-glucose
   name:
@@ -426,6 +428,10 @@
     status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 19 og 20' }
+    note: >-
+      Ikke fra forelesning: betegnelsen «sekundær budbringer» (second messenger) og at
+      hormonene virker ved å binde en reseptor. Forelesningen (s. 19 og 20) viser bare
+      at glukagon og adrenalin øker cAMP, og at cAMP aktiverer proteinkinase A.
 
 - id: calcium
   name:

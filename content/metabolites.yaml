@@ -400,24 +400,27 @@
     status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 17' }
+      - { source: lecture-gluconeogenesis, loc: 's. 15 og 18' }
     note: >-
-      Brukes foreløpig bare som regulator av PFK-1. Sitrat blir en egen stasjon på
-      kartet når sitronsyresyklusen legges inn.
+      Brukes foreløpig bare som regulator av PFK-1 og FBPase-1. Sitrat blir en egen
+      stasjon på kartet når sitronsyresyklusen legges inn.
 
 - id: alanine
   name:
     nb: alanin
     en: alanine
     abbr: Ala
-  kind: regulator-only
+  kind: main
   carbons: 3
   review:
     status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 34' }
+      - { source: lecture-gluconeogenesis, loc: 's. 7 og 22' }
     note: >-
-      Brukes foreløpig bare som hemmer av pyruvatkinase. Alanin er ikke tegnet som
-      stasjon på kartet ennå.
+      Hemmer pyruvatkinase (glykolyse, s. 34) og er utgangsstoff for glukoneogenese fra
+      alanin (glukoneogenese, s. 7 og 22). Alanin er ikke tegnet som stasjon på kartet
+      ennå.
 
 - id: insulin
   name:

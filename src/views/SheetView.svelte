@@ -158,8 +158,8 @@
         <span aria-hidden="true">?</span>
       </button>{:else if short}<span title={t.full}>{t.short}</span>{:else}<span title={t.full}>
         {t.label}{#if t.abbr}{SPACE}<span class="abbr">({t.abbr})</span>{/if}
-      </span>{/if}{#if t.at}{NBSP}<span class="at" title="Kompartment">
-        i{NBSP}{t.at.label}
+      </span>{/if}{#if t.at}<span class="at" title="Kompartment">
+        {SPACE}i{NBSP}{t.at.label}
       </span>{/if}
   </span>{SPACE}
 {/snippet}
@@ -818,11 +818,15 @@
     color: var(--text-muted);
   }
 
-  /* Kompartmentet et stoff står i, ved transport over en membran. */
+  /*
+   * Kompartmentet et stoff står i, ved transport over en membran. Linjen kan brytes foran
+   * «i matriks», også i et ledd som ellers holdes sammen (kofaktorkolonnen er smal).
+   */
   .at {
     color: var(--text-muted);
     font-size: 0.85em;
     font-style: italic;
+    white-space: normal;
   }
 
   .arrow {
