@@ -4,6 +4,7 @@
 import { ledgerEntries, pathwayLedger } from '../derive/energy'
 import {
   type Box,
+  boxesOverlap,
   cofactorArc,
   type CofactorArc,
   cofactorBoxes,
@@ -29,6 +30,7 @@ import {
   unionBox,
 } from '../derive/layout'
 import { type Graph, pathwaySteps, reactionsOfEnzyme } from '../model/graph'
+import { shortName } from '../model/names'
 import type {
   Compartment,
   Enzyme,
@@ -39,9 +41,11 @@ import type {
 } from '../model/schema'
 import type { EntityRef } from '../store/app.svelte'
 import { type Box as StructureBox, structureBox } from '../structure/geometry'
+import { type ComplexGlyph, complexGlyph } from './complex'
 import { getStructure } from '../structure/load'
 import type { Structure } from '../structure/schema'
 import {
+  blockRing,
   chipLabel,
   chipWidth,
   enzymeLines,
@@ -85,6 +89,8 @@ export interface EdgeView {
   block: EnzymeBlock | null
   chips: ChipView[]
   arc: CofactorArc | null
+  /** Tegnet for et multienzymkompleks (delenzymene på sporet), eller null. */
+  complex: ComplexGlyph | null
   /** Sidestoffene som brukes og dannes, som tekst ved kofaktorbuen. */
   inText: string
   outText: string
@@ -141,6 +147,8 @@ export interface ZoneView {
   rotated: boolean
   /** Aktiv vei: kort med navn og nettoligning for hovedstoffene, i nivået «celle». */
   title: string
+  /** Navnet slik det står på kortet: ett langt navn brytes over to linjer. */
+  titleLines: string[]
   sub: string
   cardWidth: number
 }
@@ -171,7 +179,7 @@ export function buildEdgeViews(graph: Graph, map: MapLayout): EdgeView[] {
     const labels = reaction.regulation.map((r) => chipLabel(graph, r))
     const block =
       lines.length > 0
-        ? enzymeBlock(edge.normal, enzymeLineWidths(lines), labels.map(chipWidth))
+        ? enzymeBlock(edge.normal, enzymeLineWidths(lines), labels.map(chipWidth), blockRing(edge))
         : null
     const chips: ChipView[] = []
     block?.chipRows.forEach((row, r) => {
@@ -207,6 +215,7 @@ export function buildEdgeViews(graph: Graph, map: MapLayout): EdgeView[] {
       block,
       chips,
       arc: inText || outText ? cofactorArc(edge) : null,
+      complex: complexGlyph(edge, enzyme),
       inText,
       outText,
       ariaLabel: `Trinn ${edge.number}: ${reaction.name.nb}`,
@@ -333,12 +342,35 @@ export function selectionDrawings(
   stations: readonly StationView[],
   edgeView: EdgeView | undefined,
   ref: EntityRef,
+  near?: { x: number; y: number },
 ): DrawnStation[] {
   const wanted = (s: StationView) =>
     edgeView
       ? edgeView.edge.nodes.includes(s.node.key)
       : ref.kind === 'metabolite' && s.metabolite.id === ref.id
-  return stations.filter((s): s is DrawnStation => s.structure !== null && wanted(s))
+  const drawn = stations.filter((s): s is DrawnStation => s.structure !== null && wanted(s))
+  if (edgeView || drawn.length <= 1) return drawn
+  // En metabolitt med flere stasjoner (pyruvat i cytosol og i matriks): bare én av dem.
+  const node = nearestNode(
+    drawn.map((s) => s.node),
+    ref.id,
+    near,
+  )
+  return drawn.filter((s) => s.node === node)
+}
+
+/**
+ * Stasjonen som velges når en metabolitt har flere: den som ligger nærmest `near`
+ * (gjerne midten av vinduet), ellers den som har metabolittens id som nøkkel.
+ */
+function nearestNode<T extends Pick<PlacedNode, 'key' | 'x' | 'y'>>(
+  nodes: readonly T[],
+  id: string,
+  near?: { x: number; y: number },
+): T | undefined {
+  if (nodes.length <= 1 || !near) return nodes.find((n) => n.key === id) ?? nodes[0]
+  const distance = (n: T) => Math.hypot(n.x - near.x, n.y - near.y)
+  return nodes.reduce((best, n) => (distance(n) < distance(best) ? n : best))
 }
 
 /**
@@ -379,17 +411,101 @@ export function buildPortViews(graph: Graph, map: MapLayout): PortView[] {
 
 /** «glukose → 2 pyruvat»: hovedstoffene i en veis nettoregnskap, regnet ut fra trinnene. */
 export function mainEquation(graph: Graph, pathwayId: string): string {
-  const entries = ledgerEntries(graph, pathwayLedger(graph, pathwayId)).filter(
-    (e) => e.metabolite?.kind === 'main',
-  )
-  const side = (sign: number) =>
-    entries
-      .filter((e) => Math.sign(e.amount) === sign)
-      .map((e) => `${formatCoefficient(Math.abs(e.amount))}${e.metabolite?.name.nb ?? e.id}`)
+  const all = ledgerEntries(graph, pathwayLedger(graph, pathwayId))
+  const side = (sign: number) => {
+    const here = all.filter((e) => Math.sign(e.amount) === sign)
+    const main = here.filter((e) => e.metabolite?.kind === 'main')
+    // En syklus har ikke noe hovedstoff igjen på produktsiden (ringen går i null). Da
+    // vises stoffene karbonet ender i, så ligningen ikke står med én side tom.
+    const shown =
+      main.length > 0
+        ? main
+        : here.filter((e) => e.metabolite?.kind === 'currency' && (e.metabolite.carbons ?? 0) > 0)
+    return shown
+      .map((e) => {
+        const name = e.metabolite
+          ? e.metabolite.kind === 'main'
+            ? e.metabolite.name.nb
+            : shortName(e.metabolite.name)
+          : e.id
+        return `${formatCoefficient(Math.abs(e.amount))}${name}`
+      })
       .join(' + ')
+  }
   const used = side(-1)
   const made = side(1)
   return used && made ? `${used} → ${made}` : used || made
+}
+
+/** Lengste navn som står på én linje på et veikort. */
+const CARD_TITLE_MAX = 24
+
+/**
+ * Navnet på et veikort. Et langt navn brytes i to ved mellomrommet nærmest midten, så
+ * kortet ikke blir så bredt at det dekker nabokortene når hele cellen vises.
+ */
+export function cardTitleLines(title: string): string[] {
+  if ([...title].length <= CARD_TITLE_MAX) return [title]
+  const middle = title.length / 2
+  let best = -1
+  for (let i = title.indexOf(' '); i >= 0; i = title.indexOf(' ', i + 1)) {
+    if (best < 0 || Math.abs(i - middle) < Math.abs(best - middle)) best = i
+  }
+  return best < 0 ? [title] : [title.slice(0, best), title.slice(best + 1)]
+}
+
+/** Mål på et veikort i piksler: kortets høyde, og y for midten av hver linje. */
+export function cardMetrics(
+  titleLines: number,
+  withSub: boolean,
+): { height: number; titleY: number[]; subY: number } {
+  const line = 17
+  const height = 12 + titleLines * line + (withSub ? line : 1)
+  const top = -height / 2 + 6.5
+  return {
+    height,
+    titleY: Array.from({ length: titleLines }, (_, i) => top + line * (i + 0.5)),
+    subY: top + titleLines * line + 9.5,
+  }
+}
+
+/** Et veikort som vises: plassen i `zones` og boksen i verdenskoordinater. */
+export interface ShownCard {
+  index: number
+  box: Box
+}
+
+/**
+ * Veikortene for de byggede veiene som vises i nivået «celle». `scale` er verdensenheter
+ * per piksel på kortet (farScale i src/map/lod.ts). Ligger to kort oppå hverandre (små
+ * veier tett i tett, eller hele cellen på en liten skjerm), vises bare kortet for veien
+ * med flest trinn. Det andre kommer frem når man zoomer inn.
+ */
+export function shownCards(zones: readonly ZoneView[], scale: number): ShownCard[] {
+  const placed = zones
+    .map((zone, index) => ({ zone, index }))
+    .filter(({ zone }) => !zone.planned)
+    .map(({ zone, index }) => {
+      const { height } = cardMetrics(zone.titleLines.length, true)
+      return {
+        index,
+        steps: zone.pathway.steps.length,
+        box: {
+          x: zone.labelAt.x - (zone.cardWidth / 2) * scale,
+          y: zone.labelAt.y - (height / 2) * scale,
+          w: zone.cardWidth * scale,
+          h: height * scale,
+        },
+      }
+    })
+    .sort((a, b) => b.steps - a.steps || a.index - b.index)
+  const shown: ShownCard[] = []
+  for (const card of placed) {
+    // Fire piksler luft mellom to kort.
+    if (shown.some((other) => boxesOverlap(other.box, card.box, 4 * scale))) continue
+    shown.push({ index: card.index, box: card.box })
+  }
+  return shown
 }
 
 export function buildZoneViews(graph: Graph, map: MapLayout): ZoneView[] {
@@ -403,6 +519,7 @@ export function buildZoneViews(graph: Graph, map: MapLayout): ZoneView[] {
       ? fitText(pathway.name.nb, zone.box.h, zone.box.w)
       : fitText(pathway.name.nb, zone.box.w, zone.box.h)
     const title = pathway.name.nb
+    const titleLines = cardTitleLines(title)
     const sub = planned ? '' : mainEquation(graph, pathway.id)
     const longest = Math.max(...fitted.lines.map((line) => textWidth(line, fitted.fontSize)), 0)
     const tall = fitted.lines.length * fitted.fontSize * 1.2
@@ -423,7 +540,9 @@ export function buildZoneViews(graph: Graph, map: MapLayout): ZoneView[] {
       rotated,
       title,
       sub,
-      cardWidth: Math.max(textWidth(title, 14), textWidth(sub, 11.5)) + 28,
+      titleLines,
+      cardWidth:
+        Math.max(...titleLines.map((line) => textWidth(line, 14)), textWidth(sub, 11.5)) + 28,
     })
   }
   return views
@@ -474,8 +593,16 @@ function areaTarget(box: Box | null): MapTarget | null {
   return box ? { x: box.x + box.w / 2, y: box.y + box.h / 2, box, area: true } : null
 }
 
-/** Finn stedet på kartet for en valgt innføring, eller null når den ikke er tegnet. */
-export function targetOf(graph: Graph, map: MapLayout, ref: EntityRef): MapTarget | null {
+/**
+ * Finn stedet på kartet for en valgt innføring, eller null når den ikke er tegnet. Har en
+ * metabolitt flere stasjoner, velges den som ligger nærmest `near`.
+ */
+export function targetOf(
+  graph: Graph,
+  map: MapLayout,
+  ref: EntityRef,
+  near?: { x: number; y: number },
+): MapTarget | null {
   const edgeTarget = (reactionId: string): MapTarget | null => {
     const edge = map.edges.find((e) => e.reaction === reactionId)
     return edge ? { x: edge.mid.x, y: edge.mid.y, box: edge.box, area: false } : null
@@ -491,8 +618,11 @@ export function targetOf(graph: Graph, map: MapLayout, ref: EntityRef): MapTarge
       return null
     }
     case 'metabolite': {
-      const node =
-        map.nodes.get(ref.id) ?? [...map.nodes.values()].find((n) => n.metabolite === ref.id)
+      const node = nearestNode(
+        [...map.nodes.values()].filter((n) => n.metabolite === ref.id),
+        ref.id,
+        near,
+      )
       return node
         ? { x: node.x, y: node.y, box: { x: node.x, y: node.y, w: 0, h: 0 }, area: false }
         : null

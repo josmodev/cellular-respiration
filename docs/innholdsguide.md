@@ -311,13 +311,26 @@ ghosts: [] # stiplet kopi av en node som er plassert et annet sted
 ```
 
 - `linear`: node nummer i ligger i × `spacing` fra origo langs `angle` (0 = mot høyre, 90 = rett ned).
-- `cycle`: nodene fordeles på en sirkel med `radius` rundt origo, fra `startAngle` (−90 = rett opp), med klokken som standard.
+- `cycle`: nodene fordeles på en sirkel med `radius` rundt origo, fra `startAngle` (−90 = rett opp), med klokken som standard. Mer om ringen under.
 - `free`: hver kjedenode må ha `at: [x, y]`.
 - En node utenfor kjeden må ha `at` eller `beside` (samme sted som en annen node, pluss `offset`).
 - `label` er siden navnet står på: `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW`. Standard er `E`.
 - `structure` bestemmer hvor strukturformelen står på innerste zoomnivå (se under). Feltet kan utelates.
 - Bare hovedstoffene plasseres. Kofaktorbuer, enzymnavn og merker plasseres automatisk langs kanten. `edges.<reaksjon>.side` velger hvilken side enzymnavnet står på.
 - Et stoff plasseres i nøyaktig én layout. En annen vei som bruker samme stoff, tegner kanten sin til den noden, eller legger inn en `ghosts`-kopi.
+- Finnes samme stoff i to kompartmenter, får det én node i hvert: `pyruvate` i cytosol (plassert av glykolysen) og `pyruvate@matrix` i matriks. En reaksjon bruker noden i sitt eget kompartment, eller i det deltakeren har i `at`. Finnes ikke den noden, brukes noden uten kompartment. Slik går transporten inn i mitokondriet som én linje fra pyruvat i cytosol til `pyruvate@matrix`.
+- `edges.<reaksjon>.via` er knekkpunkter i lokale koordinater. Hjørnene avrundes (radius 60).
+
+**Ring (`cycle`).** Sitronsyresyklusen er tegnet slik, se `layout/tca-cycle.yaml`.
+
+- `origin` er sentrum og `radius` radien, begge på rutenettet. Nodene i `chain` plasseres av malen og står derfor på sirkelen, ikke på rutenettet. Gi dem ikke `at` eller `offset`: en node som er flyttet av sirkelen, får rette streker i stedet for buer.
+- Kanten mellom to naboer i kjeden følger sirkelen, også fra siste node tilbake til første. Vil du ha en annen rute for én kant, sett `route` eller `via` på den.
+- Med klokken er `side: right` (standard) innsiden av ringen. Enzymnavn og reguleringsmerker står da inne i ringen, og kofaktorbuene utenfor. Navn (`label`), stubber og strukturformler legges på utsiden.
+- Et hovedstoff utenfor ringen som går inn i et trinn (acetyl-CoA i trinn 1), plasseres under `nodes` med `at`. Det tegnes som en gren som løper inn i produktstasjonen langs ringen.
+- `enzymeAt` flytter trinnummeret langs buen når det står for nær en stasjon, en gren eller en stubb.
+- `tests/layout-ring.test.ts` sjekker at stasjonene står jevnt på sirkelen, at enzymnavnene holder seg inne i ringen og kofaktorene utenfor på alle zoomnivåer, at ingen stubb krysser ringen, og at det er plass til en strukturformel utenfor ringen ved hver stasjon.
+
+**Multienzymkompleks.** Et enzym med `kind: multienzyme-complex` og `subunits` får delenzymene tegnet som en kapsel på sporet (E1, E2, E3 med koenzymene ved siden av), midt mellom substratstasjonen og trinnummeret. Det krever en rett kant som er lang nok. På en ring er det ikke plass, og der står delenzymene bare i detaljpanelet. Navnene i kapselen er forkortelsene (`abbr`) til delenzymene og koenzymene.
 
 **Strukturformler på kartet.** Zoomer man helt inn, tegnes strukturformelen ved hver stasjon som har en fil i `structures/`. Tegningen står i verdensenheter (18 per bindingslengde) og vokser med kartet, og navnet står rett over den. Uten noe i layoutfilen står tegningen på samme side som navnet (`label`), fordi den siden allerede er valgt slik at den er fri:
 
@@ -340,7 +353,7 @@ nodes:
 - Testene i `tests/layout.test.ts` sjekker at ingen tegning eller navn ligger over et spor, en stubb, et enzymnavn, en kofaktorbue eller en annen tegning, og at tegningene holder seg inne i veiens reserverte område. Blir en test rød etter en endring, sier meldingen hva som kolliderer.
 - Blir det for trangt mellom to stasjoner, øk `spacing` i malen heller enn å krympe tegningene. Tegnestørrelsen er felles for hele kartet, slik at alle molekyler har samme målestokk.
 
-`layout/world.yaml` har `size`, `grid`, `compartments` (kompartment-id → `rect: [x, y, bredde, høyde]` med valgfri `radius`, eller `path`) og `zones` (reservert område per vei, med valgfri `labelAt: [x, y]` når navnet ellers ville stått oppå en membran).
+`layout/world.yaml` har `size`, `grid`, `compartments` (kompartment-id → `rect: [x, y, bredde, høyde]` med valgfri `radius`, eller `path`) og `zones` (reservert område per vei, med valgfri `labelAt: [x, y]` når navnet ellers ville stått oppå en membran). For en bygget vei er `labelAt` der kortet med veinavnet står når hele cellen vises. Ligger to kort oppå hverandre, vises bare det for veien med flest trinn, så flytt kortet med `labelAt` om en vei blir borte.
 
 ## Strukturformler (`structures/`)
 

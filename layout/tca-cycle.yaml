@@ -1,0 +1,57 @@
+# Sitronsyresyklusen: en ring i mitokondriematriks, med klokken, sitrat øverst.
+# origin er ringens sentrum. Ringnodene plasseres av malen (cycle) og står derfor ikke på
+# rutenettet. Acetyl-CoA står utenfor ringen, i samme høyde som PDH-trinnet
+# (layout/pyruvate-oxidation.yaml), og løper inn i ringen ved sitrat.
+#
+# Navn, stubber og (senere) strukturformler står på utsiden av ringen. Innsiden er holdt
+# av til enzymnavn og reguleringsmerker, og kofaktorbuene står på utsiden.
+
+pathway: tca-cycle
+origin: [4560, 3320]
+template: { kind: cycle, radius: 380, startAngle: -135 }
+
+chain:
+  - oxaloacetate
+  - citrate
+  - isocitrate
+  - alpha-ketoglutarate
+  - succinyl-coa
+  - succinate
+  - fumarate
+  - malate
+
+nodes:
+  # Verdensposisjon [4280, 2800]: på linjen fra pyruvat gjennom PDH-komplekset.
+  acetyl-coa: { at: [-280, -520], label: NE }
+  # Ringen går gjennom oksaloacetat fra sørvest mot nordøst, og vestfra kommer linjen fra
+  # pyruvatkarboksylase. Navnet står i kilen mellom dem.
+  oxaloacetate: { label: NW }
+  # Tegningen står et stykke opp, så stubben til fettsyresyntesen går fri under den.
+  citrate: { label: N, structure: { offset: [0, -60] } }
+  isocitrate: { label: NE }
+  alpha-ketoglutarate: { label: NE }
+  succinyl-coa: { label: SE }
+  succinate: { label: S }
+  fumarate: { label: SW }
+  # Tegningen står litt ned, klar av kofaktorene til trinn 8.
+  malate: { label: W, structure: { offset: [0, 24] } }
+
+edges:
+  # Trinnummeret står nærmere oksaloacetat, så det går klart av acetyl-CoA som løper inn.
+  citrate-synthase: { enzymeAt: 0.42 }
+  # Litt unna α-ketoglutarat, så kofaktorene ikke kommer i veien for navnet og
+  # strukturformelen der.
+  isocitrate-dehydrogenase: { enzymeAt: 0.4 }
+  # Nærmere malat, så kofaktorene går klar av stubben fra oksaloacetat.
+  malate-dehydrogenase: { enzymeAt: 0.35 }
+
+ports:
+  - { from: acetyl-coa, toPathway: ketogenesis, at: [-280, -700], label: til ketogenese }
+  - { from: acetyl-coa, toPathway: beta-oxidation, at: [-440, -660], label: fra β-oksidasjon }
+  - { from: citrate, toPathway: fatty-acid-synthesis, at: [240, -433], label: til fettsyresyntese }
+  - { from: oxaloacetate, toPathway: gluconeogenesis, at: [-500, -180], label: til glukoneogenesen }
+  - from: alpha-ketoglutarate
+    toPathway: amino-acid-metabolism
+    at: [600, 0]
+    label: til og fra aminosyrer
+  - { from: succinyl-coa, toPathway: heme-synthesis, at: [500, 260], label: til hemsyntese }

@@ -94,6 +94,16 @@ export interface PlacedEdge {
   end: Anchor
   /** Der trinnummeret står (enzymeAt langs sporet). Enzymnavn og kofaktorbue henger her. */
   mid: Anchor
+  /**
+   * Midt mellom substratstasjonen og trinnummeret, målt langs sporet. Her står tegnet for
+   * et multienzymkompleks (src/map/complex.ts) når det er plass til det.
+   */
+  lead: Anchor
+  /**
+   * Satt når sporet er en bue på ringen i en `cycle`-mal: sirkelens sentrum og radius i
+   * verdensenheter. Enzymnavnet plasseres da inn mot (eller ut fra) sentrum.
+   */
+  ring?: Ring
   /** Enhetsvektor fra `mid` mot siden enzymnavnet står på. Kofaktorbuen står på motsatt side. */
   normal: Point
   /** Ekstra hovedstoffer: grener ut fra substratstasjonen (produkt) eller inn til produktstasjonen (substrat). */
@@ -102,6 +112,13 @@ export interface PlacedEdge {
   nodes: string[]
   /** Omsluttende boks rundt nodene kanten berører. */
   box: Box
+}
+
+/** Sirkelen i en `cycle`-mal, i verdenskoordinater. */
+export interface Ring {
+  x: number
+  y: number
+  r: number
 }
 
 export interface PlacedPort {
@@ -380,8 +397,75 @@ function trunkSegments(a: Point, b: Point, edge: EdgeLayout, origin: Point): Seg
   }
   const points = [a, ...edge.via.map(([x, y]) => ({ x: origin.x + x, y: origin.y + y })), b]
   const segments: Segment[] = []
+  // Knekkpunktene (via) avrundes, med samme radius som hjørnet i `ortho`.
+  let at = points[0]
   for (let i = 1; i < points.length; i++) {
-    segments.push({ kind: 'L', p0: points[i - 1], p1: points[i] })
+    const corner = points[i]
+    const next = points[i + 1]
+    if (!next) {
+      segments.push({ kind: 'L', p0: at, p1: corner })
+      break
+    }
+    const before = Math.hypot(corner.x - at.x, corner.y - at.y)
+    const after = Math.hypot(next.x - corner.x, next.y - corner.y)
+    const r = Math.min(VIA_RADIUS, before / 2, after / 2)
+    if (r < 1) {
+      segments.push({ kind: 'L', p0: at, p1: corner })
+      at = corner
+      continue
+    }
+    const enter = {
+      x: corner.x - ((corner.x - at.x) / before) * r,
+      y: corner.y - ((corner.y - at.y) / before) * r,
+    }
+    const leave = {
+      x: corner.x + ((next.x - corner.x) / after) * r,
+      y: corner.y + ((next.y - corner.y) / after) * r,
+    }
+    segments.push({ kind: 'L', p0: at, p1: enter })
+    segments.push({ kind: 'C', p0: enter, c1: corner, c2: corner, p1: leave })
+    at = leave
+  }
+  return segments
+}
+
+/** Hjørneradius i knekkpunktene til en kant med `via`, i verdensenheter. */
+const VIA_RADIUS = 60
+
+/**
+ * Buen langs sirkelen fra a til b, den korteste veien rundt, som kubiske kurver på høyst
+ * 90° hver. Null når et av punktene ikke står på sirkelen (noden er flyttet med `at`,
+ * `offset` eller i layoutmodus): da tegnes kanten som en rett strek.
+ */
+function ringSegments(a: Point, b: Point, ring: Ring): Segment[] | null {
+  const onRing = (p: Point) => Math.abs(Math.hypot(p.x - ring.x, p.y - ring.y) - ring.r) < 0.5
+  if (!onRing(a) || !onRing(b)) return null
+  const from = Math.atan2(a.y - ring.y, a.x - ring.x)
+  let sweep = Math.atan2(b.y - ring.y, b.x - ring.x) - from
+  if (sweep > Math.PI) sweep -= 2 * Math.PI
+  if (sweep <= -Math.PI) sweep += 2 * Math.PI
+  if (Math.abs(sweep) < 1e-6) return null
+  const pieces = Math.max(1, Math.ceil(Math.abs(sweep) / (Math.PI / 2) - 1e-9))
+  const step = sweep / pieces
+  // Avstanden til kontrollpunktene som gir en sirkelbue: 4/3 · tan(vinkel / 4) · radius.
+  const reach = (4 / 3) * Math.tan(step / 4) * ring.r
+  const on = (angle: number): Point => ({
+    x: ring.x + ring.r * Math.cos(angle),
+    y: ring.y + ring.r * Math.sin(angle),
+  })
+  const segments: Segment[] = []
+  for (let i = 0; i < pieces; i++) {
+    const a0 = from + i * step
+    const a1 = a0 + step
+    const p0 = i === 0 ? a : on(a0)
+    const p1 = i === pieces - 1 ? b : on(a1)
+    segments.push({
+      kind: 'C',
+      p0,
+      c1: { x: p0.x - Math.sin(a0) * reach, y: p0.y + Math.cos(a0) * reach },
+      c2: { x: p1.x + Math.sin(a1) * reach, y: p1.y - Math.cos(a1) * reach },
+      p1,
+    })
   }
   return segments
 }
@@ -583,12 +667,27 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
     return undefined
   }
 
+  /** Naboer i en kjede. I en `cycle`-mal er også siste og første node naboer. */
+  const neighbours = (layout: PathwayLayout, a: string, b: string): boolean => {
+    const i = layout.chain.indexOf(a)
+    const j = layout.chain.indexOf(b)
+    if (i < 0 || j < 0 || i === j) return false
+    const gap = Math.abs(i - j)
+    return gap === 1 || (layout.template.kind === 'cycle' && gap === layout.chain.length - 1)
+  }
+
   const adjacentInChain = (a: string, b: string): boolean =>
-    layouts.some((layout) => {
-      const i = layout.chain.indexOf(a)
-      const j = layout.chain.indexOf(b)
-      return i >= 0 && j >= 0 && Math.abs(i - j) === 1
-    })
+    layouts.some((layout) => neighbours(layout, a, b))
+
+  /** Sirkelen to nabonoder i en `cycle`-mal står på, eller undefined. */
+  const ringOf = (a: string, b: string): Ring | undefined => {
+    for (const layout of layouts) {
+      if (layout.template.kind !== 'cycle' || layout.chain.length < 3) continue
+      if (!neighbours(layout, a, b)) continue
+      return { x: layout.origin[0], y: layout.origin[1], r: layout.template.radius }
+    }
+    return undefined
+  }
 
   for (const pathway of activePathways(graph)) {
     const layout = graph.layout.pathways.get(pathway.id)
@@ -633,10 +732,18 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
       }
 
       const edgeLayout = layout.edges[reaction.id] ?? DEFAULT_EDGE
-      const segments = trunkSegments(from, to, edgeLayout, origin)
+      // Mellom to naboer på ringen i en `cycle`-mal følger sporet sirkelen, så sant
+      // layouten ikke ber om en annen rute.
+      const circle =
+        edgeLayout.route === 'straight' && edgeLayout.via.length === 0
+          ? ringOf(from.key, to.key)
+          : undefined
+      const arc = circle ? ringSegments(from, to, circle) : null
+      const segments = arc ?? trunkSegments(from, to, edgeLayout, origin)
       const start = { ...pt(from.x, from.y), angle: pointAlong(segments, 0).angle }
       const end = { ...pt(to.x, to.y), angle: pointAlong(segments, 1).angle }
       const mid = pointAlong(segments, edgeLayout.enzymeAt)
+      const lead = pointAlong(segments, edgeLayout.enzymeAt / 2)
       const tangent = { x: Math.cos(mid.angle * DEG), y: Math.sin(mid.angle * DEG) }
       // «Høyre» sett i reiseretningen. Med y nedover er det (−sin, cos).
       const right = { x: -tangent.y, y: tangent.x }
@@ -675,6 +782,8 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         start,
         end,
         mid,
+        lead,
+        ...(arc && circle ? { ring: circle } : {}),
         normal,
         branches,
         nodes: [...new Set(touched.map((n) => n.key))],
@@ -868,15 +977,28 @@ export interface EnzymeBlock {
   lineY: number[]
 }
 
+/** Ringen en kant ligger på, slik enzymeBlock() trenger den. */
+export interface BlockRing {
+  /** Ringens radius i etikettenheter, på det nivået der etikettene er størst. */
+  radius: number
+  /** Sant når enzymnavnet står på innsiden av ringen. */
+  inside: boolean
+}
+
 /**
  * Plasserer blokken med enzymnavn og reguleringsmerker ved siden av kanten.
  * Står kanten omtrent loddrett, ligger blokken til siden og er midtstilt i høyden.
  * Står den omtrent vannrett, ligger blokken over eller under.
+ *
+ * På en ring (`ring`) står kantene på skrå. Da skyves blokken rett ut langs normalen til
+ * nærmeste hjørne går klar av sporet, og på innsiden så mye lenger at hjørnene også går
+ * klar av buen, som krummer inn mot blokken.
  */
 export function enzymeBlock(
   normal: Point,
   lineWidths: readonly number[],
   chipWidths: readonly number[],
+  ring?: BlockRing,
 ): EnzymeBlock {
   const lineHeights = lineWidths.map((_, i) => (i === 0 ? GLYPH.enzymeLine : GLYPH.enzymeSubLine))
   const textHeight = lineHeights.reduce((sum, h) => sum + h, 0)
@@ -906,7 +1028,18 @@ export function enzymeBlock(
 
   let x: number
   let y: number
-  if (anchor === 'middle') {
+  if (ring) {
+    // Halve utstrekningen til blokken langs normalen og langs sporet.
+    const along = (Math.abs(normal.x) * w) / 2 + (Math.abs(normal.y) * h) / 2
+    const across = (Math.abs(normal.y) * w) / 2 + (Math.abs(normal.x) * h) / 2
+    // Så mye bøyer buen seg inn mot blokken ut til hjørnene (pilhøyden).
+    const sag = ring.inside
+      ? ring.radius - Math.sqrt(Math.max(ring.radius * ring.radius - across * across, 0))
+      : 0
+    const reach = GLYPH.enzymeGap + along + sag
+    x = normal.x * reach - w / 2
+    y = normal.y * reach - h / 2
+  } else if (anchor === 'middle') {
     x = normal.x * GLYPH.enzymeGap - w / 2
     y = normal.y < 0 ? -GLYPH.enzymeGap - h : GLYPH.enzymeGap
   } else {
@@ -971,12 +1104,19 @@ export function cofactorArc(edge: Pick<PlacedEdge, 'mid' | 'normal'>): CofactorA
   const touch = pt(n.x * GLYPH.arcGap, n.y * GLYPH.arcGap)
   const control = pt(n.x * (GLYPH.arcGap - GLYPH.arcRadius), n.y * (GLYPH.arcGap - GLYPH.arcRadius))
   const gap = 5
-  const label = (p: Point): LabelPlacement => {
+  // Går sporet (nesten) vannrett, ender buen i samme høyde på begge sider. To midtstilte
+  // tekster ville da gå i hverandre, så de står ut til hver sin side av buen i stedet.
+  const level = Math.abs(n.x) <= 0.5 && Math.abs(t.y) < 0.2
+  const label = (p: Point, outward: number): LabelPlacement => {
     if (n.x > 0.5) return { dx: p.x + gap, dy: p.y, anchor: 'start' }
     if (n.x < -0.5) return { dx: p.x - gap, dy: p.y, anchor: 'end' }
+    if (level) {
+      const away = Math.sign(t.x || 1) * outward
+      return { dx: p.x + away * gap, dy: p.y, anchor: away > 0 ? 'start' : 'end' }
+    }
     return { dx: p.x, dy: p.y + Math.sign(n.y || 1) * (gap + 6), anchor: 'middle' }
   }
-  return { start, touch, end, control, inLabel: label(start), outLabel: label(end) }
+  return { start, touch, end, control, inLabel: label(start, -1), outLabel: label(end, 1) }
 }
 
 /** Anslåtte bokser rundt kofaktorbuens to tekster, i verdenskoordinater. */

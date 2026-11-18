@@ -1,0 +1,18 @@
+# Pyruvat inn i mitokondriet og gjennom PDH-komplekset: en vannrett linje fra pyruvat i
+# cytosol (plassert av layout/glycolysis.yaml), over den ytre og den indre membranen, til
+# pyruvat i matriks og videre til acetyl-CoA (plassert av layout/tca-cycle.yaml).
+# origin er pyruvat i matriks. layout/anaplerosis.yaml bruker samme origin.
+
+pathway: pyruvate-oxidation
+origin: [3320, 2800]
+template: { kind: free }
+
+nodes:
+  # Navnet står over stasjonen: linjen til oksaloacetat går rett ned herfra.
+  pyruvate@matrix: { at: [0, 0], label: N }
+
+edges:
+  # Trinnummeret står på den indre membranen (x = 3100), der bæreren sitter.
+  pyruvate-carrier: { enzymeAt: 0.855 }
+  # Tegnet for komplekset (E1, E2, E3) står mellom pyruvat og trinnummeret.
+  pyruvate-dehydrogenase: { enzymeAt: 0.55 }

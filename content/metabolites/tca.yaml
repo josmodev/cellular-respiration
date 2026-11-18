@@ -172,6 +172,7 @@
     aliases: [succinyl-CoA, suksinyl-koenzym A, succinyl coenzyme A, succinyl CoA]
   kind: main
   carbons: 4
+  hub: true
   junctions:
     - pathway: heme-synthesis
       note: >-

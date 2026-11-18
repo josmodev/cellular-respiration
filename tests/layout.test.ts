@@ -29,7 +29,9 @@ import { activePathways, pathwayMetabolites, pathwaySteps } from '../src/model/g
 import { buildFromFiles, loadGraph, type RawFiles } from '../src/model/load'
 import { errorsOf, formatProblem } from '../src/model/problem'
 import { layoutFileYaml, layoutYaml } from '../src/map/layoutMode'
+import { complexBox, complexGlyph } from '../src/map/complex'
 import {
+  blockRing,
   chipLabel,
   chipWidth,
   enzymeLines,
@@ -703,23 +705,6 @@ describe('layout/ (det ekte kartet)', () => {
   const map = computeLayout(graph)
   const world = graph.layout.world
 
-  /**
-   * MIDLERTIDIG: veier som har fått innhold (content/pathways/tca.yaml), men ikke layout
-   * ennå. Når layout/<vei-id>.yaml er skrevet, fjernes id-en herfra. Listen skal ende tom.
-   */
-  const AWAITING_LAYOUT = new Set(['pyruvate-oxidation', 'tca-cycle', 'anaplerosis'])
-  /**
-   * MIDLERTIDIG: veier som ikke har fått et reservert område i layout/world.yaml ennå.
-   * Fjernes herfra når området er lagt inn. Listen skal ende tom.
-   */
-  const AWAITING_ZONE = new Set([
-    'anaplerosis',
-    'fatty-acid-synthesis',
-    'ketogenesis',
-    'heme-synthesis',
-  ])
-  const laidOut = () => activePathways(graph).filter((p) => !AWAITING_LAYOUT.has(p.id))
-
   type Level = 'mid' | 'near' | 'atom'
   const LEVEL_SCALE: Record<Level, number> = {
     mid: MID_LABEL_SCALE,
@@ -778,9 +763,12 @@ describe('layout/ (det ekte kartet)', () => {
       if (step.enzyme) {
         const lines = enzymeLines(step.enzyme)
         const chips = step.reaction.regulation.map((r) => chipWidth(chipLabel(graph, r)))
-        const block = enzymeBlock(edge.normal, enzymeLineWidths(lines), chips)
+        const block = enzymeBlock(edge.normal, enzymeLineWidths(lines), chips, blockRing(edge))
         out.push({ what: `enzym ${edge.reaction}`, box: enzymeBlockBox(edge, block, scale) })
       }
+      const glyph = complexGlyph(edge, step.enzyme)
+      if (glyph)
+        out.push({ what: `kompleks ${edge.reaction}`, box: complexBox(edge, glyph, scale) })
       const inText = participantsText(graph, step.coSubstrates)
       const outText = participantsText(graph, step.coProducts)
       cofactorBoxes(edge, inText, outText, scale).forEach((box, i) =>
@@ -896,17 +884,15 @@ describe('layout/ (det ekte kartet)', () => {
     return out
   }
 
+  /** Sant for en node som en `cycle`-mal plasserer på ringen (uten egen `at`). */
+  const onRing = (key: string): boolean =>
+    [...graph.layout.pathways.values()].some(
+      (layout) =>
+        layout.template.kind === 'cycle' && layout.chain.includes(key) && !layout.nodes[key]?.at,
+    )
+
   test('innhold og layout er uten feil og advarsler (ingen vei mangler layout)', () => {
-    const awaiting = (p: (typeof problems)[number]) =>
-      p.code === 'layout-missing' && AWAITING_LAYOUT.has((p.entity ?? '').replace('pathway:', ''))
-    expect(problems.filter((p) => !awaiting(p)).map(formatProblem)).toEqual([])
-    // Hver vei på ventelisten mangler faktisk layout, så listen ikke blir stående når den er lagt.
-    expect(
-      problems
-        .filter(awaiting)
-        .map((p) => p.entity)
-        .sort(),
-    ).toEqual([...AWAITING_LAYOUT].map((id) => `pathway:${id}`).sort())
+    expect(problems.map(formatProblem)).toEqual([])
   })
 
   test('verden finnes, og alle kompartmentene har en form', () => {
@@ -916,9 +902,7 @@ describe('layout/ (det ekte kartet)', () => {
 
   test('hver vei har et reservert område, også de planlagte', () => {
     const zoned = new Set(map.zones.map((z) => z.pathway))
-    expect([...graph.pathways.keys()].filter((id) => !zoned.has(id)).sort()).toEqual(
-      [...AWAITING_ZONE].sort(),
-    )
+    expect([...graph.pathways.keys()].filter((id) => !zoned.has(id))).toEqual([])
   })
 
   test('de reserverte områdene ligger inne i verden og overlapper ikke hverandre', () => {
@@ -941,7 +925,7 @@ describe('layout/ (det ekte kartet)', () => {
   })
 
   test('hvert hovedstoff i hver aktive vei har en posisjon', () => {
-    for (const pathway of laidOut()) {
+    for (const pathway of activePathways(graph)) {
       for (const id of pathwayMetabolites(graph, pathway.id, 'main')) {
         const node = map.nodes.get(id)
         expect(node, `${pathway.id}: ${id}`).toBeDefined()
@@ -952,14 +936,18 @@ describe('layout/ (det ekte kartet)', () => {
 
   test('hver reaksjon i hver aktive vei er tegnet nøyaktig én gang', () => {
     expect(map.skipped).toEqual([])
-    const wanted = new Set(laidOut().flatMap((p) => p.steps.map((s) => s.reaction)))
+    const wanted = new Set(activePathways(graph).flatMap((p) => p.steps.map((s) => s.reaction)))
     expect(map.edges.map((e) => e.reaction).sort()).toEqual([...wanted].sort())
   })
 
   test('stasjonene står på rutenettet og inne i sitt reserverte område', () => {
     for (const node of map.nodes.values()) {
-      expect(node.x % map.grid, `${node.key} x`).toBe(0)
-      expect(node.y % map.grid, `${node.key} y`).toBe(0)
+      // Nodene på en ring plasseres av malen og står på sirkelen, ikke på rutenettet.
+      // De har sine egne tester i tests/layout-ring.test.ts.
+      if (!onRing(node.key)) {
+        expect(node.x % map.grid, `${node.key} x`).toBe(0)
+        expect(node.y % map.grid, `${node.key} y`).toBe(0)
+      }
       const zone = map.zones.find((z) => z.pathway === node.owner)
       expect(zone, node.owner).toBeDefined()
       if (!zone) continue
@@ -970,12 +958,22 @@ describe('layout/ (det ekte kartet)', () => {
 
   test('stasjonene ligger inne i kompartmentet reaksjonene deres går i', () => {
     for (const edge of map.edges) {
-      const compartment = graph.reactions.get(edge.reaction)?.compartment
-      const rect = compartment ? world?.compartments[compartment]?.rect : undefined
-      if (!rect) continue
+      const reaction = graph.reactions.get(edge.reaction)
+      if (!reaction) continue
       for (const key of edge.nodes) {
         const node = map.nodes.get(key)
         if (!node) continue
+        // Et hovedstoff med eget kompartment (`at`, ved transport) sjekkes mot det. Har
+        // noden ikke kompartmentet i nøkkelen, er den lånt fra en annen vei (pyruvat i
+        // cytosol står for pyruvat på vei inn gjennom intermembranrommet) og sjekkes ikke.
+        const { metabolite } = node
+        const own: string | undefined = reaction.participants.find(
+          (p) => p.role === 'main' && p.m === metabolite,
+        )?.at
+        if (own && node.compartment === undefined) continue
+        const compartment = node.compartment ?? own ?? reaction.compartment
+        const rect = world?.compartments[compartment]?.rect
+        if (!rect) continue
         expect(
           node.x > rect[0] && node.x < rect[0] + rect[2] && node.y > rect[1],
           `${key} i ${compartment}`,
@@ -1044,9 +1042,24 @@ describe('layout/ (det ekte kartet)', () => {
       return structure ? [{ node, structure }] : []
     })
 
-    test('hver stasjon i de aktive veiene har en strukturformel', () => {
+    test('hver stasjon har en strukturformel, bortsett fra dem som venter på en', () => {
+      // Strukturformlene for stoffene i sitronsyresyklusen skrives i et eget spor. Til de
+      // finnes, vises stasjonene bare med navn. Listen krymper etter hvert som filene
+      // kommer (en stasjon som har fått tegning, kan bli stående her uten at testen feiler).
+      const awaiting = new Set([
+        'acetyl-coa',
+        'oxaloacetate',
+        'citrate',
+        'isocitrate',
+        'alpha-ketoglutarate',
+        'succinyl-coa',
+        'succinate',
+        'fumarate',
+        'malate',
+      ])
       const drawn = new Set(drawings.map((d) => d.node.key))
-      expect([...map.nodes.keys()].filter((key) => !drawn.has(key))).toEqual([])
+      const missing = [...map.nodes.values()].filter((node) => !drawn.has(node.key))
+      expect(missing.filter((node) => !awaiting.has(node.metabolite)).map((n) => n.key)).toEqual([])
     })
 
     test.each(scales)('%s: tegninger, navn og alt annet overlapper ikke', (_, scale) => {
@@ -1228,7 +1241,8 @@ describe('layout/ (det ekte kartet)', () => {
   test('navn og enzymblokker dekker ikke linjene på nærmeste nivå', () => {
     // Hovedsporene er rette streker mellom to stasjoner. En tekstboks skal ikke ligge
     // over et spor den ikke hører til.
-    const texts = boxes('near').filter((b) => !/^(stasjon|trinnummer)/.test(b.what))
+    // Tegnet for et kompleks (E1, E2, E3) står med vilje på sitt eget spor.
+    const texts = boxes('near').filter((b) => !/^(stasjon|trinnummer|kompleks)/.test(b.what))
     const found: string[] = []
     for (const edge of map.edges) {
       const a = map.nodes.get(edge.from)

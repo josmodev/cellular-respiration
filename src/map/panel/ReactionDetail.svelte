@@ -21,6 +21,7 @@
   import RegulationItem from './RegulationItem.svelte'
   import ReviewFooter from './ReviewFooter.svelte'
   import { metaboliteHidden, stepEyebrow } from './selftest'
+  import SubunitList from './SubunitList.svelte'
   import Tabs from './Tabs.svelte'
 
   interface Props {
@@ -112,6 +113,10 @@
       >
         {formatCoefficient(p.n)}{nameOf(p)}
       </button>
+    {/if}
+    <!-- Ved transport står samme stoff på begge sider. Da sier kompartmentet hvor det er. -->
+    {#if p.at && graph.compartments.get(p.at)}
+      <span class="dp-muted dp-small">({graph.compartments.get(p.at)?.name.nb})</span>
     {/if}
   {/each}
 {/snippet}
@@ -266,6 +271,11 @@
           </li>
         {/each}
       </ul>
+    {/if}
+
+    {#if enzyme && enzyme.subunits.length > 0}
+      <h3>{UI.subunits}</h3>
+      <SubunitList {graph} {enzyme} />
     {/if}
 
     {#if reaction.explanation}

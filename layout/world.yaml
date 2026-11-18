@@ -33,10 +33,21 @@ zones:
   # cytosol, øst for glykolysen
   - { pathway: gluconeogenesis, rect: [2420, 520, 460, 2400] }
   - { pathway: pentose-phosphate-pathway, rect: [2960, 520, 1500, 700] }
+  # Sitrat fra mitokondriet er utgangspunktet, så området ligger rett over det.
+  - { pathway: fatty-acid-synthesis, rect: [4200, 1420, 900, 300] }
   # mitokondriet
   # De to neste går over mitokondriemembranene. Navnet står i matriks, unna membranlinjene.
   - { pathway: oxphos, rect: [3400, 2100, 2600, 340], labelAt: [4700, 2340] }
-  - { pathway: pyruvate-oxidation, rect: [3160, 2640, 760, 320] }
-  - { pathway: tca-cycle, rect: [4000, 2640, 1100, 1200] }
+  # labelAt er der kortet står i nivået «celle»: under navnet på matriks, og så langt fra
+  # hverandre at begge kortene vises når hele cellen er i vinduet (midt i ringen for
+  # sitronsyresyklusen).
+  - { pathway: pyruvate-oxidation, rect: [3160, 2640, 760, 320], labelAt: [3540, 2870] }
+  - { pathway: tca-cycle, rect: [4000, 2640, 1100, 1200], labelAt: [4560, 3340] }
   - { pathway: beta-oxidation, rect: [3160, 3080, 760, 1040] }
+  # Korridoren mellom PDH og β-oksidasjonen: linjen fra pyruvat til oksaloacetat.
+  - { pathway: anaplerosis, rect: [3160, 2970, 830, 100] }
+  # Mellom elektrontransportkjeden og sitronsyresyklusen, øst for navnet på matriks.
+  - { pathway: ketogenesis, rect: [4460, 2470, 520, 150] }
+  # Øst for sitronsyresyklusen. Hemsyntesen starter og slutter i matriks.
+  - { pathway: heme-synthesis, rect: [5200, 2960, 620, 260] }
   - { pathway: urea-cycle, rect: [5250, 3300, 1500, 900], labelAt: [5680, 3750] }

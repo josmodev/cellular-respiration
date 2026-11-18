@@ -44,6 +44,7 @@
     nextStructureLod,
     STRUCTURES_MIN_K,
   } from './lod'
+  import MapComplex from './MapComplex.svelte'
   import MapEdge from './MapEdge.svelte'
   import MapStation from './MapStation.svelte'
   import MapStructure from './MapStructure.svelte'
@@ -54,10 +55,12 @@
     buildPortViews,
     buildStationViews,
     buildZoneViews,
+    cardMetrics,
     drawingBox,
     edgeLabelsBox,
     type EdgeView,
     selectionDrawings,
+    shownCards,
     structureEmphasis,
     targetOf,
   } from './view'
@@ -251,6 +254,17 @@
     return { x: left + (w - left) / 2 - x * k, y: h / 2 - y * k, k }
   }
 
+  /**
+   * Verdenspunktet midt i den frie delen av kartflaten, der kartet står når en eventuell
+   * animasjon er ferdig. En metabolitt med flere stasjoner (pyruvat i cytosol og i
+   * matriks) vises på den som ligger nærmest dette punktet.
+   */
+  function centre(): { x: number; y: number } {
+    const { w, h, left } = viewport()
+    const view = settledView()
+    return { x: (left + (w - left) / 2 - view.x) / view.k, y: (h / 2 - view.y) / view.k }
+  }
+
   /** Høyden knapperaden øverst dekker. Innhold som tilpasses vinduet, starter under den. */
   const TOOLBAR = 60
 
@@ -303,9 +317,18 @@
     return { x: 0, y: 0, w: map.size[0], h: map.size[1] }
   }
 
-  /** Tilpass veiene som er tegnet til vinduet. */
+  /**
+   * Tilpass veiene som er tegnet til vinduet. Får de ikke plass uten å havne i nivået
+   * «celle» (liten skjerm, veier i flere kompartmenter), vises hele cellen med veikortene
+   * i stedet for et utsnitt av den.
+   */
   export function fitContent(animate = true): void {
-    goTo(viewFitting(contentBox() ?? worldBox(), 1.2), animate)
+    const fitted = viewFitting(contentBox() ?? worldBox(), 1.2)
+    if (fitted.k < LOD_LIMITS.farMid[1]) {
+      fitWorld(animate)
+      return
+    }
+    goTo(fitted, animate)
   }
 
   /** Vis hele cellen. Her får kartet gå under tegnforklaringen. */
@@ -351,9 +374,9 @@
    */
   export function zoomToStructures(): void {
     const selected = app.selected
-    const chosen = selected ? targetOf(graph, map, selected) : null
+    const chosen = selected ? targetOf(graph, map, selected, centre()) : null
     const ref = selected && chosen && !chosen.area ? selected : nearestDrawing()
-    const target = ref ? targetOf(graph, map, ref) : null
+    const target = ref ? targetOf(graph, map, ref, centre()) : null
     if (!ref || !target || target.area) {
       zoomTo(MAX_ZOOM)
       return
@@ -428,7 +451,7 @@
   function drawingBoxes(ref: EntityRef, k: number, names = true, only?: readonly string[]): Box[] {
     if (nextLod(lod, k) !== 'atom') return []
     const scale = labelScale(k)
-    return selectionDrawings(stations, edgeViewOf(ref), ref)
+    return selectionDrawings(stations, edgeViewOf(ref), ref, centre())
       .filter((s) => !only || only.includes(s.node.key))
       .map((s) => drawingBox(s, scale, names))
   }
@@ -537,7 +560,7 @@
 
   /** Fly til en innføring. Returnerer false når den ikke er tegnet på kartet. */
   export function focusOn(ref: EntityRef, animate = true): boolean {
-    const target = targetOf(graph, map, ref)
+    const target = targetOf(graph, map, ref, centre())
     if (!target) return false
     if (target.area) {
       const stationsBox = pathwayBox(ref)
@@ -594,7 +617,7 @@
    * slik at flyturen ikke avbrytes av at panelet åpner seg.
    */
   export function keepVisible(ref: EntityRef): void {
-    const target = targetOf(graph, map, ref)
+    const target = targetOf(graph, map, ref, centre())
     if (!target || target.area) return
     const { w, h, left } = viewport()
     const settled = settledView()
@@ -653,22 +676,13 @@
   /** Minste lesbare skriftstørrelse på skjermen. Mindre navn skjules i stedet for å krympes. */
   const ZONE_MIN_FONT = 6.5
 
-  /** Veikortene i nivået «celle», som bokser i verdenskoordinater ved gjeldende zoom. */
-  const cardBoxes = $derived.by(() => {
-    const fs = farScale(transform.k)
-    return zones
-      .filter((zone) => !zone.planned)
-      .map((zone) => {
-        const cx = zone.box.x + zone.box.w / 2
-        const cy = zone.box.y + zone.box.h / 2
-        return {
-          x: cx - (zone.cardWidth / 2) * fs,
-          y: cy - 23 * fs,
-          w: zone.cardWidth * fs,
-          h: 46 * fs,
-        }
-      })
-  })
+  /**
+   * Veikortene som vises i nivået «celle» ved gjeldende zoom, med boksene sine i
+   * verdenskoordinater. Kort som ville ligget oppå hverandre, er silt bort (shownCards).
+   */
+  const cards = $derived(shownCards(zones, farScale(transform.k)))
+  const cardBoxes = $derived(cards.map((card) => card.box))
+  const cardShown = $derived(zones.map((_, index) => cards.some((card) => card.index === index)))
 
   /** Navnet i et planlagt område vises når det er lesbart og ikke ligger under et veikort. */
   const zoneLabelShown = $derived(
@@ -948,6 +962,21 @@
       {/each}
     </g>
 
+    <!-- multienzymkomplekser: delenzymene tegnet på sporet -->
+    <g>
+      {#each edges as view (view.reaction.id)}
+        {#if view.complex && view.enzyme}
+          <MapComplex
+            {view}
+            glyph={view.complex}
+            selected={app.isSelected('reaction', view.reaction.id) ||
+              (selectedEnzymeReactions?.has(view.reaction.id) ?? false)}
+            nameHidden={app.isHidden('enzymes', view.enzyme.id)}
+          />
+        {/if}
+      {/each}
+    </g>
+
     <!-- stasjoner -->
     <g>
       {#each stations as view (view.key)}
@@ -991,14 +1020,14 @@
     <!-- veinavn i nivået «celle» -->
     <g class="lod-far">
       {#each zones as zone, zi (zi)}
-        {#if !zone.planned}
+        {#if !zone.planned && cardShown[zi]}
           <!-- Nettoligningen nevner metabolittene, så den skjules sammen med navnene. -->
           {@const sub = app.hidden.metabolites ? '' : zone.sub}
+          {@const card = cardMetrics(zone.titleLines.length, sub !== '')}
           <g
             class="mk-card"
             class:mk-selected={app.isSelected('pathway', zone.pathway.id)}
-            style:transform="translate({zone.box.x + zone.box.w / 2}px, {zone.box.y +
-              zone.box.h / 2}px) scale(var(--fs))"
+            style:transform="translate({zone.labelAt.x}px, {zone.labelAt.y}px) scale(var(--fs))"
             data-kind="pathway"
             data-id={zone.pathway.id}
             role="button"
@@ -1007,21 +1036,28 @@
           >
             <rect
               x={-zone.cardWidth / 2}
-              y={sub ? -23 : -15}
+              y={-card.height / 2}
               width={zone.cardWidth}
-              height={sub ? 46 : 30}
+              height={card.height}
               rx="9"
             />
-            <text
-              class="mk-card-title"
-              y={sub ? -8 : 0}
-              text-anchor="middle"
-              dominant-baseline="central"
-            >
-              {zone.title}
-            </text>
+            {#each zone.titleLines as line, i (i)}
+              <text
+                class="mk-card-title"
+                y={card.titleY[i]}
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                {line}
+              </text>
+            {/each}
             {#if sub}
-              <text class="mk-card-sub" y="10" text-anchor="middle" dominant-baseline="central">
+              <text
+                class="mk-card-sub"
+                y={card.subY}
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
                 {sub}
               </text>
             {/if}

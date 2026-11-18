@@ -120,6 +120,14 @@
       </li>
       <li>
         <svg viewBox="0 0 44 22" aria-hidden="true">
+          <line class="line irreversible" x1="1" y1="11" x2="43" y2="11" />
+          <rect class="complex" x="5" y="4" width="34" height="14" rx="7" />
+          <path class="complex-divider" d="M 16.5 6.5 V 15.5 M 27.5 6.5 V 15.5" />
+        </svg>
+        Multienzymkompleks: delenzymene
+      </li>
+      <li>
+        <svg viewBox="0 0 44 22" aria-hidden="true">
           <line class="port" x1="3" y1="11" x2="34" y2="11" />
           <circle class="port-end" cx="38" cy="11" r="3" />
         </svg>
@@ -303,6 +311,19 @@
 
   .chip.indirect {
     stroke-dasharray: 3 2.5;
+  }
+
+  .complex {
+    fill: color-mix(in srgb, var(--enzyme) 14%, var(--surface));
+    stroke: var(--enzyme);
+    stroke-width: 1.5;
+  }
+
+  .complex-divider {
+    fill: none;
+    stroke: var(--enzyme);
+    stroke-width: 1;
+    stroke-opacity: 0.55;
   }
 
   .glyph {

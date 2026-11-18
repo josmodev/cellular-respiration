@@ -73,9 +73,4 @@ ports:
       at: [-360, 1440],
       label: til aminosyrer,
     }
-  - {
-      from: pyruvate,
-      toPathway: pyruvate-oxidation,
-      at: [1440, 2160],
-      label: til PDH i mitokondriet,
-    }
+  # Fra pyruvat går en ekte linje inn i mitokondriet: layout/pyruvate-oxidation.yaml.

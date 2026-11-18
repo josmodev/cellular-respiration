@@ -1,0 +1,13 @@
+# Anaplerose: pyruvatkarboksylase fra pyruvat i matriks til oksaloacetat på ringen.
+# Begge stasjonene er plassert av andre layouter (layout/pyruvate-oxidation.yaml og
+# layout/tca-cycle.yaml), så her står bare ruten: rett ned fra pyruvat og så østover i
+# korridoren mellom PDH og β-oksidasjonen, inn til oksaloacetat fra vest.
+# origin er pyruvat i matriks, som i layout/pyruvate-oxidation.yaml.
+
+pathway: anaplerosis
+origin: [3320, 2800]
+template: { kind: free }
+
+edges:
+  # Knekkpunktet ligger i samme høyde som oksaloacetat (3320 − 380 · sin 45° = 3051,3).
+  pyruvate-carboxylase: { via: [[0, 251.3]], enzymeAt: 0.33 }

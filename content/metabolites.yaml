@@ -406,6 +406,7 @@
     aliases: [sitronsyre, citric acid]
   kind: main
   carbons: 6
+  hub: true
   junctions:
     - pathway: fatty-acid-synthesis
       note: >-
