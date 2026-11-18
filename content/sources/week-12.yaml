@@ -1,0 +1,29 @@
+# Kilder for moduluke 12 (proteiner, enzymer, enzymkinetikk), brukt av kinetikkøvelsen
+# og begrepskortene. Forelesningen «Regulation of Enzyme Activity» står i
+# content/sources.yaml (lecture-enzyme-regulation).
+#
+# Sidetall i `loc` er sidene i PDF-en. PDF-ene ligger lokalt og sjekkes aldri inn.
+
+- id: lecture-thermodynamics
+  kind: lecture
+  citation: >-
+    Forelesning «Thermodynamics and Kinetics», Sandip Kanse, moduluke 12
+    (Proteiner, enzymer, enzymkinetikk), høsten 2026.
+  short: Forelesning «Thermodynamics and Kinetics», uke 12
+  note: 'Lokal fil: SkoleForelesninger/Uke 12/2.-thermodynamic.pdf (ikke i git).'
+
+- id: lecture-enzymes
+  kind: lecture
+  citation: >-
+    Forelesning «Enzymes + introduction to LSB problem», Sandip Kanse, moduluke 12
+    (Proteiner, enzymer, enzymkinetikk), høsten 2026.
+  short: Forelesning «Enzymes», uke 12
+  note: 'Lokal fil: SkoleForelesninger/Uke 12/3_enzymes.pdf (ikke i git).'
+
+- id: lecture-enzyme-kinetics
+  kind: lecture
+  citation: >-
+    Forelesning «Enzyme Kinetics», Sandip Kanse, moduluke 12
+    (Proteiner, enzymer, enzymkinetikk), høsten 2026.
+  short: Forelesning «Enzyme Kinetics», uke 12
+  note: 'Lokal fil: SkoleForelesninger/Uke 12/4.-enzyme-kinetik.pdf (ikke i git).'

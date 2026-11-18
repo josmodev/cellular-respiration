@@ -1,0 +1,439 @@
+# Begrepskort for moduluke 12: enzymer, enzymkinetikk, regulering og termodynamikk.
+#
+# Begrepene er dem læringsutbyttet for uken lister opp («definere og forklare begrepene
+# enzym, Km, Vmax, kofaktor, koenzym, isoenzym, sigmoid kinetikk, allosteri, positiv/negativ
+# kooperativitet», samt konkurrerende og ikke-konkurrerende inhibitorer), pluss noen få
+# som eksamen spør etter sammen med dem.
+#
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden. Definisjonene er
+# skrevet med egne ord. `keywords` er stikkord i sensorveiledning-stil: det et kort svar
+# bør inneholde. `lectureNote` sier hvor forelesningen forenkler eller avviker fra
+# læreboka. Det som ikke står i forelesningene, er merket «Ikke fra forelesning».
+
+# ---------- enzymer ----------
+
+- id: concept-enzyme
+  term: { nb: enzym, en: enzyme }
+  group: enzymes
+  week: 12
+  definition: >-
+    En biologisk katalysator, som regel et protein. Enzymet binder substratet i det
+    aktive setet og senker aktiveringsenergien, slik at reaksjonen går raskere. Det
+    brukes ikke opp, og det endrer verken ΔG eller likevekten for reaksjonen.
+  keywords:
+    - katalysator som øker reaksjonshastigheten
+    - binder substratet i det aktive setet (enzym–substrat-kompleks, ES)
+    - senker aktiveringsenergien
+    - endrer ikke ΔG og ikke likevekten
+    - brukes ikke opp i reaksjonen
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzymes, loc: 's. 4' }
+      - { source: lecture-thermodynamics, loc: 's. 15' }
+
+- id: concept-cofactor
+  term: { nb: kofaktor, en: cofactor }
+  group: enzymes
+  week: 12
+  definition: >-
+    Et hjelpestoff som ikke er protein, og som enzymet trenger for å virke.
+    Forelesningen bruker ordet særlig om metallioner, for eksempel Fe²⁺ og Mg²⁺.
+    Enzymet uten kofaktor er inaktivt (apoenzym), og enzymet med kofaktor er aktivt
+    (holoenzym).
+  keywords:
+    - ikke-protein-del som enzymet trenger for å være aktivt
+    - 'metallioner, for eksempel Fe²⁺ og Mg²⁺'
+    - apoenzym (uten kofaktor, inaktivt) og holoenzym (med kofaktor, aktivt)
+  lectureNote: >-
+    Lysbildet er løsere satt opp enn læreboka: vitaminer og hem står som underpunkter
+    under «Metal ions (Cofactors)». Ikke fra forelesning: mange lærebøker bruker
+    kofaktor som samlebegrep, med metallioner og koenzymer som undergrupper.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzymes, loc: 's. 7' }
+      - { source: lecture-enzyme-regulation, loc: 's. 10' }
+
+- id: concept-coenzyme
+  term: { nb: koenzym, en: coenzyme }
+  group: enzymes
+  week: 12
+  definition: >-
+    En organisk kofaktor, ofte laget av et vitamin. Er den løst bundet til enzymet,
+    kalles den koenzym. Er den fast bundet, kalles den prostetisk gruppe. Koenzymer
+    som NADH, NADPH og ATP endres i reaksjonen og er derfor samtidig kosubstrater.
+  keywords:
+    - organisk molekyl (til forskjell fra metallioner)
+    - ofte dannet fra vitaminer
+    - 'løst bundet: koenzym. Fast bundet: prostetisk gruppe'
+    - 'endres i reaksjonen og er kosubstrat (NADH, NADPH, ATP)'
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzymes, loc: 's. 7' }
+      - { source: lecture-enzyme-regulation, loc: 's. 10' }
+
+- id: concept-isoenzyme
+  term: { nb: isoenzym, en: isoenzyme, aliases: [isozym] }
+  group: enzymes
+  week: 12
+  definition: >-
+    Ulike varianter av et enzym som katalyserer samme reaksjon, men har litt ulike
+    egenskaper (for eksempel ulik Km) og finnes i ulike vev. Eksempler er heksokinase
+    og glukokinase, og de fem isoenzymene av laktatdehydrogenase (LDH). Fordi de er
+    vevsspesifikke, brukes de i diagnostikk.
+  keywords:
+    - samme reaksjon, litt ulik aktivitet
+    - ulik Km for samme substrat (heksokinase 0,15 mM mot glukokinase 10 mM for glukose)
+    - vevsspesifikke (organspesifikke)
+    - viktige i diagnostikk (LDH)
+  lectureNote: >-
+    Ikke fra forelesning: lærebøker legger til at isoenzymer har ulik aminosyresekvens
+    og som regel kodes av ulike gener.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzymes, loc: 's. 10' }
+      - { source: lecture-enzyme-kinetics, loc: 's. 13' }
+
+# ---------- kinetikk ----------
+
+- id: concept-michaelis-menten
+  term: { nb: Michaelis–Menten-kinetikk, en: Michaelis–Menten kinetics }
+  group: kinetics
+  week: 12
+  definition: >-
+    Sammenhengen mellom starthastigheten v₀ og substratkonsentrasjonen [S] for et
+    enzym med konstant, lav enzymmengde: v₀ = Vmax · [S] / (Km + [S]). Kurven er en
+    hyperbel som flater ut mot Vmax når enzymet mettes med substrat.
+  keywords:
+    - 'v₀ = Vmax · [S] / (Km + [S])'
+    - hyperbel som flater ut (metning)
+    - konstant enzymmengde, økende substratkonsentrasjon
+    - 'når v₀ = ½ Vmax, er [S] = Km'
+  lectureNote: >-
+    Utledningen av ligningen er uttrykkelig ikke pensum (s. 7). Lysbildet kaller
+    steady state for «likevekt»; det er ES-konsentrasjonen som er konstant, ikke
+    reaksjonen som er i kjemisk likevekt.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-kinetics, loc: 's. 6–8' }
+
+- id: concept-vmax
+  term: { nb: maksimal hastighet, en: maximal velocity, abbr: Vmax }
+  group: kinetics
+  week: 12
+  definition: >-
+    Hastigheten når enzymet er mettet med substrat, slik at mer substrat ikke gir
+    høyere hastighet. Vmax avhenger av hvor mye enzym som er til stede
+    (Vmax = k₂ · [E]tot). Enheten er mengde eller konsentrasjon per tid, for eksempel
+    µmol/min eller µM/min.
+  keywords:
+    - enzymet er mettet med substrat
+    - høyeste hastighet enzymet kan gi
+    - proporsjonal med enzymmengden
+    - 'enhet: konsentrasjon eller mengde per tid'
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-kinetics, loc: 's. 6' }
+      - { source: lecture-enzyme-kinetics, loc: 's. 8' }
+      - { source: lecture-enzyme-kinetics, loc: 's. 17' }
+
+- id: concept-km
+  term: { nb: Michaelis-konstanten, en: Michaelis constant, abbr: Km }
+  group: kinetics
+  week: 12
+  definition: >-
+    Substratkonsentrasjonen som gir halv maksimal hastighet (v₀ = ½ Vmax).
+    Forelesningen bruker Km som mål på affiniteten mellom enzym og substrat: lav Km
+    betyr høy affinitet, høy Km betyr lav affinitet. Enheten er en konsentrasjon, for
+    eksempel mM eller µM.
+  keywords:
+    - '[S] ved ½ Vmax'
+    - mål på affinitet mellom enzym og substrat
+    - 'lav Km: høy affinitet. Høy Km: lav affinitet'
+    - 'enhet: konsentrasjon'
+  lectureNote: >-
+    Forenkling: på s. 7 står Km = (k₋₁ + k₂)/k₁. Ikke fra forelesning: Km er derfor
+    bare et rent mål på affinitet når k₂ er liten sammenlignet med k₋₁. Eksamen og
+    sensorveiledningene bruker Km som affinitetsmål, slik forelesningen gjør.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-kinetics, loc: 's. 7–9' }
+
+- id: concept-lineweaver-burk
+  term: { nb: Lineweaver–Burk-plott, en: Lineweaver–Burk plot, aliases: [dobbelt-resiprokt plott] }
+  group: kinetics
+  week: 12
+  definition: >-
+    Et plott av 1/v₀ mot 1/[S]. Michaelis–Menten-ligningen blir da en rett linje:
+    1/v₀ = (Km/Vmax) · 1/[S] + 1/Vmax. Det gjør Vmax og Km lette å lese av, fordi
+    hyperbelen i et vanlig plott aldri helt når Vmax.
+  keywords:
+    - '1/v₀ mot 1/[S] gir en rett linje'
+    - skjæring med y-aksen = 1/Vmax
+    - skjæring med x-aksen = −1/Km
+    - stigningstall = Km/Vmax
+    - inverter avlesningene, og sett på enhet
+  lectureNote: >-
+    Utledningen er ikke pensum (s. 11). Pass på fortegnet: y-aksen krysses ved
+    +1/Vmax. En studentlaget fasit i eksamenssamlingen oppgir −1/Vmax, og det er feil.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-kinetics, loc: 's. 10–11' }
+
+- id: concept-kcat
+  term: { nb: omsetningstall, en: catalytic turnover number, abbr: kcat }
+  group: kinetics
+  week: 12
+  definition: >-
+    Antall substratmolekyler ett enzymmolekyl omdanner til produkt per tidsenhet når
+    enzymet er mettet: kcat = Vmax / [E]tot. Enheten er per tid, vanligvis s⁻¹. Med
+    kcat kan Vmax sammenlignes mellom enzymer uavhengig av enzymmengden.
+  keywords:
+    - 'kcat = Vmax / [E]tot (samme som k₂)'
+    - substratmolekyler per enzymmolekyl per sekund
+    - 'enhet: s⁻¹'
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-kinetics, loc: 's. 14' }
+
+- id: concept-catalytic-efficiency
+  term: { nb: katalytisk effektivitet, en: catalytic efficiency }
+  group: kinetics
+  week: 12
+  definition: >-
+    Forholdet mellom hvor fort enzymet arbeider og hvor godt det binder substratet:
+    kcat/Km. Brukes for å sammenligne enzymer eller substrater som er forskjellige i
+    både Km og Vmax. Høy verdi betyr at enzymet er effektivt også ved lave
+    substratkonsentrasjoner.
+  keywords:
+    - 'kcat/Km (forelesningen: «kcat/Km eller Vmax/Km»)'
+    - sammenligner enzymer med ulik Km og ulik Vmax
+    - høy Vmax og lav Km gir høy effektivitet
+  lectureNote: >-
+    Forelesningen skriver «kcat/Km or Vmax/Km» som om de var det samme, og regner
+    Vmax/Km for alkoholdehydrogenase med etanol og metanol. Sensorveiledningen til en
+    eksamen i 2026 regner også Vmax/Km (enhet per tid). De to er bare like når
+    enzymmengden er den samme, siden kcat = Vmax / [E]tot. Regn Vmax/Km når oppgaven
+    gir Vmax, og oppgi enheten. Enheten avhenger av hva som oppgis: Vmax/Km blir per tid
+    (min⁻¹, s⁻¹) bare når Vmax står i konsentrasjon per tid med samme
+    konsentrasjonsenhet som Km. kcat/Km har enheten per konsentrasjon per tid (M⁻¹·s⁻¹,
+    forelesningen s. 15). I forelesningens eksempel med alkoholdehydrogenase (Km i g/L og
+    Vmax i g/h) blir enheten L/h. Lysbildet skriver den som «/h/ L».
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-kinetics, loc: 's. 15–16' }
+      - { source: lecture-enzyme-regulation, loc: 's. 14' }
+
+# ---------- hemming ----------
+
+- id: concept-competitive-inhibition
+  term: { nb: kompetitiv hemming, en: competitive inhibition, aliases: [konkurrerende hemming] }
+  group: inhibition
+  week: 12
+  definition: >-
+    Hemmeren konkurrerer med substratet om det aktive setet. Enzym med hemmer bundet
+    er inaktivt. Vmax er uendret, mens Km øker: det trengs mer substrat for å nå
+    ½ Vmax. Hemmingen kan overvinnes med høy substratkonsentrasjon.
+  keywords:
+    - binder det aktive setet, i konkurranse med substratet
+    - Vmax uendret
+    - Km øker (lavere tilsynelatende affinitet)
+    - kan utkonkurreres med mer substrat
+    - 'Lineweaver–Burk: linjene krysser i samme punkt på y-aksen'
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-kinetics, loc: 's. 18–19' }
+
+- id: concept-noncompetitive-inhibition
+  term:
+    nb: ikke-kompetitiv hemming
+    en: non-competitive inhibition
+    aliases: [ikke-konkurrerende hemming]
+  group: inhibition
+  week: 12
+  definition: >-
+    Hemmeren binder et annet sete enn det aktive, og kan binde både fritt enzym (EI)
+    og enzym–substrat-komplekset (ESI). Begge kompleksene er inaktive. Vmax synker,
+    mens Km er uendret. Hemmingen kan ikke overvinnes med mer substrat.
+  keywords:
+    - binder et sete utenom det aktive setet (forelesningen kaller det allosterisk sete)
+    - binder både E og ES (EI og ESI er inaktive)
+    - Vmax synker
+    - Km uendret
+    - kan ikke utkonkurreres med mer substrat
+    - 'Lineweaver–Burk: linjene møtes i samme punkt på x-aksen'
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-kinetics, loc: 's. 20–21' }
+
+# ---------- regulering ----------
+
+- id: concept-allostery
+  term: { nb: allosteri, en: allostery, aliases: [allosterisk regulering, allosterisk enzym] }
+  group: regulation
+  week: 12
+  definition: >-
+    Regulering der noe binder enzymet et annet sted enn i det aktive setet og endrer
+    enzymets form og aktivitet (allos = annen, stereos = romlig). Allosteriske enzymer
+    har flere subenheter som påvirker hverandre. Hemmere binder og holder enzymet i
+    T-formen, mens substrat og aktivatorer binder R-formen.
+  keywords:
+    - binding utenom det aktive setet endrer aktiviteten
+    - 'flere subenheter (kvartærstruktur), T-form og R-form'
+    - 'hemmer binder T-formen, substrat og aktivator binder R-formen'
+    - 'regulatorer endrer Vmax, K₀,₅ eller begge'
+    - 'eksempel: fosfofruktokinase (PFK) med ATP og AMP i det allosteriske setet'
+  lectureNote: >-
+    Forelesningene bruker ordet på to måter, og foreleseren sier det selv. I
+    «Enzyme Kinetics» (s. 20) er et allosterisk sete ethvert sete utenom det aktive,
+    også på et enzym med én subenhet. I «Regulation of Enzyme Activity» (s. 3) betyr
+    allosterisk enzym et enzym med flere subenheter og samvirkende aktive seter.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-kinetics, loc: 's. 20' }
+      - { source: lecture-enzyme-regulation, loc: 's. 3' }
+      - { source: lecture-enzyme-regulation, loc: 's. 5–7' }
+
+- id: concept-sigmoid-kinetics
+  term: { nb: sigmoid kinetikk, en: sigmoid kinetics }
+  group: regulation
+  week: 12
+  definition: >-
+    En S-formet kurve når hastigheten plottes mot substratkonsentrasjonen. Den er
+    typisk for allosteriske enzymer, som ikke følger Michaelis–Menten-kinetikk
+    (hyperbel). Rundt den bratte delen av kurven gir en liten endring i [S] en stor
+    endring i hastighet.
+  keywords:
+    - 'S-formet kurve, ikke hyperbel'
+    - allosteriske enzymer med flere subenheter
+    - følger ikke Michaelis–Menten-kinetikk
+    - 'halv Vmax angis som K₀,₅, ikke Km'
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-regulation, loc: 's. 4' }
+      - { source: lecture-enzyme-regulation, loc: 's. 6' }
+
+- id: concept-k05
+  term: { nb: 'K₀,₅', en: 'K0.5', aliases: ['S0,5'] }
+  group: regulation
+  week: 12
+  definition: >-
+    Substratkonsentrasjonen som gir halv Vmax for et allosterisk enzym. Den brukes i
+    stedet for Km, fordi Km hører til Michaelis–Menten-ligningen, som allosteriske
+    enzymer ikke følger. En aktivator flytter K₀,₅ mot lavere [S], en hemmer mot
+    høyere [S].
+  keywords:
+    - '[S] ved ½ Vmax for et allosterisk enzym'
+    - brukes i stedet for Km
+    - 'positiv effektor: lavere K₀,₅. Negativ effektor: høyere K₀,₅'
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-regulation, loc: 's. 6' }
+
+- id: concept-positive-cooperativity
+  term: { nb: positiv kooperativitet, en: positive cooperativity }
+  group: regulation
+  week: 12
+  definition: >-
+    Når substrat binder til ett aktivt sete i et enzym med flere subenheter, blir det
+    lettere for de neste setene å binde substrat. Substratet regulerer altså selv
+    enzymets aktivitet. Resultatet er en sigmoid kurve.
+  keywords:
+    - binding til én subenhet øker affiniteten i de andre
+    - 'enzymet går trinnvis fra T-form til R-form'
+    - gir sigmoid kurve
+    - substratet selv virker som regulator
+  lectureNote: >-
+    Lysbildene sier at de aktive setene viser «cooperative interactions» og viser
+    overgangen fra T₀ til R₄, uten å bruke ordene positiv og negativ. Begge ordene
+    står i læringsutbyttet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-regulation, loc: 's. 3–5' }
+
+- id: concept-negative-cooperativity
+  term: { nb: negativ kooperativitet, en: negative cooperativity }
+  group: regulation
+  week: 12
+  definition: >-
+    Når substrat binder til ett aktivt sete, blir det vanskeligere for de neste setene
+    å binde substrat. Enzymet blir da mindre følsomt for endringer i
+    substratkonsentrasjonen.
+  keywords:
+    - binding til én subenhet senker affiniteten i de andre
+    - 'mindre følsomt for endringer i [S]'
+  lectureNote: >-
+    Ikke fra forelesning: begrepet står i læringsutbyttet (s. 2), men lysbildene
+    forklarer bare kooperativitet generelt. Definisjonen her er den vanlige i
+    lærebøker.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-kinetics, loc: 's. 2' }
+    note: >-
+      Ikke fra forelesning. Bare selve begrepet er hentet fra læringsutbyttet;
+      forklaringen må kontrolleres mot lærebok.
+
+# ---------- termodynamikk ----------
+
+- id: concept-gibbs-free-energy
+  term: { nb: Gibbs fri energi, en: Gibbs free energy, abbr: ΔG }
+  group: thermodynamics
+  week: 12
+  definition: >-
+    Endringen i fri energi, altså energien som kan utføre arbeid: ΔG = ΔH − TΔS. ΔH er
+    endringen i entalpi (varme), ΔS endringen i entropi (uorden), og T temperaturen i
+    kelvin. Er ΔG negativ, er reaksjonen spontan (eksergon). Er ΔG positiv, må det
+    tilføres energi (endergon).
+  keywords:
+    - 'ΔG = ΔH − TΔS, med T i kelvin'
+    - 'ΔH: entalpi (varme). ΔS: entropi (uorden)'
+    - 'ΔG < 0: spontan, eksergon. ΔG > 0: ikke spontan, endergon'
+    - 'ΔG = 0 ved likevekt'
+    - enzymer endrer ikke ΔG
+  lectureNote: >-
+    Forelesningen oppgir biokjemiske standardbetingelser (ΔG°′) som 25 °C, pH 7 og
+    1 atm. Eksamensoppgavene regner likevel ΔG ved 37 °C og oppgir at
+    T(K) = T(°C) + 273.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-thermodynamics, loc: 's. 5–7' }
+      - { source: lecture-thermodynamics, loc: 's. 15' }
+
+- id: concept-coupled-reactions
+  term: { nb: koblede reaksjoner, en: coupled reactions }
+  group: thermodynamics
+  week: 12
+  definition: >-
+    En reaksjon som ikke er spontan, kan drives av en spontan reaksjon når de to
+    skjer sammen. ΔG-verdiene legges sammen, og totalreaksjonen går hvis summen er
+    negativ. Eksempel: fosforylering av glukose (+15 kJ/mol) koblet til hydrolyse av
+    ATP (−30 kJ/mol) gir −15 kJ/mol.
+  keywords:
+    - ΔG-verdier kan legges sammen
+    - en ugunstig reaksjon drives av en gunstig
+    - 'eksempel: glukose + ATP → glukose-6-fosfat + ADP, ΔG = −15 kJ/mol'
+    - enzymet kobler reaksjonene og senker aktiveringsenergien
+  lectureNote: >-
+    Tallene er foreleserens avrundede verdier. Ikke fra forelesning: lærebøker oppgir
+    ofte −30,5 kJ/mol for ATP-hydrolyse og +13,8 kJ/mol for fosforylering av glukose.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-thermodynamics, loc: 's. 16–18' }

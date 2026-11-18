@@ -1,0 +1,115 @@
+# Hemmere og aktivatorer slik de påvirker Km og Vmax. Brukes av øvelsene (fasit og
+# løsningsstikkord) og av lekeplassen (forklaringen under grafene).
+#
+# `model` velger regnemodellen i src/kinetics/math.ts. `km` og `vmax` sier hva som skjer
+# med de tilsynelatende verdiene, og testes mot regnemodellen, slik at tekst og utregning
+# ikke kan komme i utakt.
+#
+# `origin`:
+#   lecture  forelest i moduluke 12
+#   exam     ikke forelest som egen type, men brukt i en eksamensoppgave
+#   extra    læreboktillegg. Vises bare på lekeplassen, tydelig merket, aldri i øvelsene.
+
+- id: competitive
+  name: { nb: kompetitiv hemmer, en: competitive inhibitor, aliases: [konkurrerende hemmer] }
+  model: competitive
+  role: inhibitor
+  origin: lecture
+  km: increases
+  vmax: unchanged
+  bindingSite: Det aktive setet, i konkurranse med substratet.
+  plotSignature: >-
+    Linjene krysser y-aksen i samme punkt (samme 1/Vmax). Linjen med hemmer er brattere
+    og krysser x-aksen nærmere null.
+  keywords:
+    - 'Samme skjæring med y-aksen: Vmax er uendret.'
+    - 'Skjæringen med x-aksen flytter seg mot null: Km øker, altså lavere tilsynelatende affinitet.'
+    - 'Uendret Vmax og økt Km betyr kompetitiv hemmer.'
+    - Hemmeren binder det aktive setet og konkurrerer med substratet.
+    - Hemmingen kan overvinnes med høy substratkonsentrasjon.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-kinetics, loc: 's. 18–19' }
+
+- id: non-competitive
+  name:
+    nb: ikke-kompetitiv hemmer
+    en: non-competitive inhibitor
+    aliases: [ikke-konkurrerende hemmer]
+  model: non-competitive
+  role: inhibitor
+  origin: lecture
+  km: unchanged
+  vmax: decreases
+  bindingSite: >-
+    Et annet sete enn det aktive (forelesningen kaller det et allosterisk sete). Binder
+    både fritt enzym og enzym–substrat-komplekset.
+  plotSignature: >-
+    Linjene møtes i samme punkt på x-aksen (samme −1/Km). Linjen med hemmer krysser
+    y-aksen høyere opp (større 1/Vmax).
+  keywords:
+    - 'Samme skjæring med x-aksen: Km er uendret.'
+    - 'Skjæringen med y-aksen ligger høyere: 1/Vmax er større, altså er Vmax lavere.'
+    - 'Lavere Vmax og uendret Km betyr ikke-kompetitiv hemmer.'
+    - 'Hemmeren binder et annet sete enn det aktive, på både E og ES. EI og ESI er inaktive.'
+    - Hemmingen kan ikke overvinnes med mer substrat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-kinetics, loc: 's. 20–21' }
+
+- id: affinity-activator
+  name: { nb: aktivator som øker affiniteten, en: activator that increases affinity }
+  model: k-activator
+  role: activator
+  origin: exam
+  km: decreases
+  vmax: unchanged
+  bindingSite: >-
+    Enten et annet sete enn det aktive (endrer enzymets form), eller i det aktive setet,
+    der stoffet deltar i bindingen av substratet (for eksempel et metallion).
+  plotSignature: >-
+    Linjene krysser y-aksen i samme punkt (samme 1/Vmax). Linjen med aktivator er
+    slakere og krysser x-aksen lenger fra null.
+  keywords:
+    - 'Samme skjæring med y-aksen: Vmax er uendret.'
+    - 'Skjæringen med x-aksen flytter seg bort fra null: Km synker.'
+    - 'Lavere Km betyr høyere affinitet for substratet, så stoffet er en aktivator.'
+    - >-
+      Ikke fra forelesning (fra sensorveiledningen til en eksamensoppgave i 2026): to
+      mulige forklaringer er at stoffet endrer enzymets form (konformasjon), eller at det
+      sitter i det aktive setet og deltar direkte i bindingen av substratet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-regulation, loc: 's. 6' }
+      - { source: lecture-enzyme-kinetics, loc: 's. 2' }
+    note: >-
+      Formatet er hentet fra en eksamensoppgave i 2026 (Lineweaver–Burk-plott med og uten
+      et metallion som senker Km uten å endre Vmax). Forelesningen viser det tilsvarende
+      for allosteriske enzymer: en positiv effektor senker K₀,₅ ved uendret Vmax (s. 6),
+      og læringsutbyttet nevner aktivatorer (s. 2). De to forklaringene på bindingsstedet
+      følger sensorveiledningen, ikke forelesningen.
+
+- id: uncompetitive
+  name: { nb: ukompetitiv hemmer, en: uncompetitive inhibitor }
+  model: uncompetitive
+  role: inhibitor
+  origin: extra
+  km: decreases
+  vmax: decreases
+  bindingSite: Bare enzym–substrat-komplekset (ES), ikke fritt enzym.
+  plotSignature: >-
+    Linjene er parallelle: samme stigningstall, men linjen med hemmer ligger høyere.
+  keywords:
+    - 'Både Vmax og Km synker, like mye.'
+    - 'Parallelle linjer i Lineweaver–Burk-plottet.'
+    - Hemmeren binder bare ES-komplekset.
+  review:
+    status: draft
+    sources: []
+    note: >-
+      Ikke fra forelesning. Forelesningen i moduluke 12 tar bare opp kompetitiv og
+      ikke-kompetitiv hemming. Ukompetitiv hemming er læreboktillegg og må kontrolleres
+      mot lærebok før det brukes.

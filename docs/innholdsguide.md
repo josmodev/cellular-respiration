@@ -29,6 +29,9 @@ Plasseringen bestemmer hvilken type filen leses som. En fil et annet sted under 
 | `layout/world.yaml`                                           | Verdens størrelse, kompartmentformer     | ett objekt |
 | `layout/<vei-id>.yaml`                                        | Plassering av én vei                     | ett objekt |
 | `structures/<metabolitt-id>.yaml`                             | Strukturformelen til én metabolitt       | ett objekt |
+| `content/concepts/*.yaml`                                     | Begrepskort (se «Kinetikk» under)        | liste      |
+| `content/kinetics/modifiers.yaml`                             | Hemmere og aktivatorer                   | liste      |
+| `content/kinetics/exercises.yaml`                             | Oppgavemaler til kinetikkøvelsen         | liste      |
 
 En listefil er en YAML-liste der hver innføring starter med `- id: ...`. Bruk én fil per område når listen blir lang, for eksempel `content/reactions/glycolysis.yaml` og `content/enzymes/glycolysis.yaml`. Alle metabolitter kan ligge i `content/metabolites.yaml`, siden de deles mellom veier.
 
@@ -377,6 +380,45 @@ Slik vises de:
 - **På kartet:** zoom helt inn (hjul, klyp, `+` eller knappen «Strukturformler»). Karbonnumrene kommer frem når tegningene er store nok til at de kan leses.
 - **I detaljpanelet for en metabolitt:** stor tegning, `drawnAs`, bryter for karbonnumre og `note`.
 - **Selvtest:** med «Skjul navn → Metabolitter» står tegningene igjen uten navn («hvilket molekyl er dette?»). Knappen «Strukturer» skjuler tegningene i stedet («tegn molekylet selv»). Et klikk avslører ett navn eller én tegning.
+
+## Kinetikk (`content/concepts/` og `content/kinetics/`)
+
+Kinetikkøvelsen (`#/kinetikk`) har eget innhold som ikke er en del av kartet. Skjemaet står i [`src/kinetics/schema.ts`](../src/kinetics/schema.ts), og filene leses i `src/kinetics/load.ts`. De samme grunnreglene gjelder: alt er `draft`, forelesningen er primærkilde, og det som ikke er forelest, merkes «Ikke fra forelesning». Id-er får prefikset `concept-` eller `exercise-`, så de ikke kolliderer med metabolitter og reaksjoner.
+
+### Begrepskort (`content/concepts/*.yaml`)
+
+```yaml
+- id: concept-km # *
+  term: { nb: Michaelis-konstanten, en: Michaelis constant, abbr: Km } # * forkortelsen vises først på kortet
+  group: kinetics # * enzymes | kinetics | inhibition | regulation | thermodynamics
+  week: 12 # * moduluke
+  definition: >- # * kort, med egne ord
+    Substratkonsentrasjonen som gir halv maksimal hastighet ...
+  keywords: # * stikkord i sensorveiledning-stil: det et kort svar bør inneholde
+    - '[S] ved ½ Vmax'
+  lectureNote: >- # hvor forelesningen forenkler eller avviker, og det som ikke er forelest
+    Forenkling: ...
+  review: # *
+    status: draft
+    sources:
+      - { source: lecture-enzyme-kinetics, loc: 's. 7–9' }
+```
+
+### Hemmere og aktivatorer (`content/kinetics/modifiers.yaml`)
+
+Én innføring per type. `model` velger regnemodellen (`competitive`, `non-competitive`, `uncompetitive`, `k-activator`), og `km` og `vmax` (`increases`, `decreases`, `unchanged`) sier hva som skjer med de tilsynelatende verdiene. Lasteren kontrollerer at teksten stemmer med regnemodellen. `origin` er `lecture` (forelest), `exam` (brukt på eksamen) eller `extra` (læreboktillegg). Typer med `extra` vises bare på lekeplassen, merket «Ikke fra forelesning», og brukes aldri i øvelsene. `keywords` legges til i løsningen på oppgaver med den typen.
+
+### Oppgavemaler (`content/kinetics/exercises.yaml`)
+
+Én mal per oppgavetype (`type`). Malen har oppgaveteksten (`prompt`), løsningsstikkordene (`solution`), en eventuell merknad om konvensjoner (`convention`) og dataene typen trenger. Tallene lages av generatorene i `src/kinetics/generate.ts` fra et frø og er øvingstall, ikke måleverdier. Tall som er fakta (Km for heksokinase og glukokinase, ΔG for de koblede reaksjonene i forelesningene) står i malen med kilde.
+
+Tekstene bruker plassholdere i krøllparentes, for eksempel `{km}` og `{concUnit}`. Hvilke som finnes, står i kommentaren over hver mal. En ukjent plassholder gir feil når innholdet lastes.
+
+Andre felt i malene:
+
+- `solutionTable` (bare `mm-read`): løsningsstikkordene for tabellvarianten, som ikke kan vise til en kurve.
+- `hints`: hint til flervalgsdelene, vist når svaret er feil. Nøkkelen er id-en til delen (`affinity`, `spontaneous` …). Hintet skal peke på hva man skal se etter, uten å si hva som er riktig. For `type` i `lb-modifier` er teksten en mal med `{choice}` og `{signature}`, som fylles med navnet og `plotSignature` for alternativet som ble valgt. Et hint til en del som ikke finnes, gir feil når innholdet lastes.
+- `review.note` vises under kildene i løsningen. I oppgaver med hemmer eller aktivator vises også notatet til typen fra `modifiers.yaml`. Stikkord som ikke er fra forelesningen, begynner med «Ikke fra forelesning».
 
 ## Gjennomgått eksempel: PFK-1
 
