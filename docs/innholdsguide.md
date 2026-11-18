@@ -1,0 +1,552 @@
+# Innholdsguide
+
+Hvordan man skriver og kontrollerer innhold til Metabolismekart. Alt biokjemisk ligger i YAML-filer under `content/`, strukturformlene ligger i `structures/`, og plasseringen på kartet ligger i `layout/`. Koden i `src/` inneholder ingen biokjemi.
+
+Skjemaet i [`src/model/schema.ts`](../src/model/schema.ts) er fasiten for hvilke felt som finnes. Denne guiden forklarer hvordan de brukes. Strukturformlene har sitt eget skjema i [`src/structure/schema.ts`](../src/structure/schema.ts).
+
+## Grunnregler
+
+1. **Alt nytt innhold er `draft`.** Bare du (studenten) setter `checked`, etter å ha sammenlignet med kilden. AI-assistenten setter aldri `checked`.
+2. **Aldri gjett.** Sidetall, EC-nummer, ChEBI- og Reactome-id, gennavn og tallverdier (ΔG°′, Km) skrives bare inn når de er hentet fra en kilde. Er du usikker, utelat feltet. Valgfrie felt fylles aldri med plassholdere.
+3. **Egne ord.** Forklaringer skrives med egne ord. Ikke kopier tekst fra forelesningsfoiler eller lærebok. Vis til kilden med id og side.
+4. **Tall for energiutbytte skrives ikke for hånd.** ATP, NADH og resten regnes ut fra `participants` i reaksjonene. Det eneste håndskrevne er `net` på veien, og det testes mot utregningen.
+5. **Forelesningene er primærkilde.** Der lærebok og forelesning er uenige, følges forelesningen, og avviket føres i `review.note`. Stoff som ikke står i forelesningene, merkes som tillegg i `review.note` og ikke med en forelesning som kilde.
+6. **En id endres aldri** etter at den er tatt i bruk. Lenker, layout og senere repetisjonskort henger på id-en. Vil du ha et annet navn, endre `name` eller legg til et alias.
+7. Kjør `npm run check` før du regner deg som ferdig. Feilmeldingene sier hvilken fil, hvilken innføring og hvilket felt som er galt.
+
+## Hvor ting ligger
+
+Plasseringen bestemmer hvilken type filen leses som. En fil et annet sted under `content/` eller `layout/` gir feil.
+
+| Plassering                                                    | Innhold                                  | Form       |
+| ------------------------------------------------------------- | ---------------------------------------- | ---------- |
+| `content/sources.yaml`                                        | Kilder (forelesninger, lærebok)          | liste      |
+| `content/compartments.yaml`                                   | Kompartmenter                            | liste      |
+| `content/metabolites.yaml` eller `content/metabolites/*.yaml` | Metabolitter, også ATP, NADH og hormoner | liste      |
+| `content/enzymes.yaml` eller `content/enzymes/*.yaml`         | Enzymer                                  | liste      |
+| `content/reactions.yaml` eller `content/reactions/*.yaml`     | Reaksjoner                               | liste      |
+| `content/pathways.yaml` eller `content/pathways/*.yaml`       | Veier (ordnede trinn)                    | liste      |
+| `layout/world.yaml`                                           | Verdens størrelse, kompartmentformer     | ett objekt |
+| `layout/<vei-id>.yaml`                                        | Plassering av én vei                     | ett objekt |
+| `structures/<metabolitt-id>.yaml`                             | Strukturformelen til én metabolitt       | ett objekt |
+
+En listefil er en YAML-liste der hver innføring starter med `- id: ...`. Bruk én fil per område når listen blir lang, for eksempel `content/reactions/glycolysis.yaml` og `content/enzymes/glycolysis.yaml`. Alle metabolitter kan ligge i `content/metabolites.yaml`, siden de deles mellom veier.
+
+## Id-er og navn
+
+**Id-er** er engelske, små bokstaver, tall og bindestrek (kebab-case ASCII): `fructose-6-phosphate`, `1-3-bisphosphoglycerate`, `pfk1`.
+
+- En id må være unik i hele innholdet, også på tvers av typer. En reaksjon og et enzym kan ikke ha samme id.
+- Metabolitt: det engelske navnet skrevet ut, med tall og bindestrek i stedet for komma: `fructose-1-6-bisphosphate`, `glyceraldehyde-3-phosphate`. Korte, innarbeidede forkortelser brukes for kofaktorene: `atp`, `adp`, `nad`, `nadh`, `pi`.
+- Reaksjon: kort enzymbasert navn, fordi det er dette som står i lenken (`#/r/pfk1`): `hexokinase`, `pfk1`, `pyruvate-kinase`.
+- Enzym: reaksjonens id pluss `-enzyme`: `pfk1-enzyme`, `hexokinase-enzyme`.
+- Vei: `glycolysis`, `gluconeogenesis`, `tca-cycle`.
+- Kilde: `lecture-glycolysis`, `textbook-...`.
+
+**Navn** har alltid norsk og engelsk, og kan ha forkortelse og aliaser:
+
+```yaml
+name:
+  nb: fosfofruktokinase-1
+  en: phosphofructokinase-1
+  abbr: PFK-1
+  aliases: [fosfofruktokinase, PFK]
+```
+
+Det vises som «fosfofruktokinase-1 (phosphofructokinase-1, PFK-1)». Aliasene brukes til søk og til å godta svar i quiz.
+
+- Norsk navn skrives med liten forbokstav, slik det står midt i en setning.
+- Bruk ett fast norsk hovednavn per stoff, og legg andre skrivemåter i `aliases`.
+- Bruk `-at`-formene (laktat, pyruvat, sitrat) og «bisfosfat», ikke «difosfat», for to fosfatgrupper på ulike karbonatomer.
+- Bruk ekte tegn for hevet og senket skrift: `NAD⁺`, `H⁺`, `CO₂`, `H₂O`, `Mg²⁺`, `ΔG°′`. Ingen Markdown eller HTML i tekstfeltene.
+- Følg foreleserens begreper der de avviker fra læreboka, og legg lærebokas variant som alias.
+
+**Tekstfelt** (`oneLiner`, `mustKnow`, `note`, `explanation` og liknende) er norsk bokmål i ren tekst. Engelske fagtermer settes i parentes første gang de trengs: «substratnivåfosforylering (substrate-level phosphorylation)».
+
+## Anførselstegn i YAML
+
+De fleste tekster kan stå uten anførselstegn. Disse tilfellene må ha det, ellers leses de feil:
+
+| Tilfelle                                                  | Feil                              | Riktig                              |
+| --------------------------------------------------------- | --------------------------------- | ----------------------------------- |
+| Komma inne i `{ ... }` eller `[ ... ]`                    | `{ nb: fruktose-1,6-bisfosfat }`  | `{ nb: 'fruktose-1,6-bisfosfat' }`  |
+| Kolon fulgt av mellomrom                                  | `note: Merk: gjelder lever`       | `note: 'Merk: gjelder lever'`       |
+| Mellomrom fulgt av `#` (resten blir en kommentar)         | `note: trinn #3 er irreversibelt` | `note: 'trinn #3 er irreversibelt'` |
+| Tekst som ser ut som et tall                              | `loc: 16`                         | `loc: 's. 16'`                      |
+| Tekst som starter med `[ { * & ! > \| ' " % @` eller `- ` | `note: [sic]`                     | `note: '[sic]'`                     |
+
+Andre ting å vite:
+
+- EC-nummer, datoer og andre verdier som består av tall og punktum eller bindestrek, skrives alltid i anførselstegn: `checkedOn: '2026-11-20'`.
+- Sant og usant skrives `true` og `false`. `yes` og `no` er vanlig tekst og blir avvist der skjemaet venter sant/usant.
+- «Ingen verdi» skrives `null` (brukes bare for `enzyme: null` på en spontan reaksjon). Valgfrie felt uten verdi utelates helt.
+- En apostrof inne i enkle anførselstegn dobles: `'Lippincott''s'`.
+- Lang tekst skrives med `>-`, som slår linjene sammen til ett avsnitt og gjør anførselstegn unødvendig:
+
+  ```yaml
+  oneLiner: >-
+    Fruktose-6-fosfat får en fosfatgruppe til fra ATP. Merk: trinnet er irreversibelt,
+    og det er her glykolysen først og fremst reguleres.
+  ```
+
+- Den korte formen `{ ... }` passer for små innføringer på én linje. Skriv den lange formen med innrykk når innføringen har tekst med komma.
+- En feilstavet nøkkel gir feil («Ukjent nøkkel»). Det samme gjør et glemt anførselstegn rundt et komma, fordi resten av teksten da blir lest som en ny, ukjent nøkkel.
+
+## Typene
+
+Felt merket med stjerne er påkrevd. Alt annet kan utelates.
+
+### Kilde (`content/sources.yaml`)
+
+```yaml
+- id: lecture-glycolysis # *
+  kind: lecture # * textbook | lecture | article | guideline | database
+  citation: >- # * forelesningstittel + moduluke, eller forfatter, tittel, utgave og år
+    Forelesning «Glykolyse / Glycolysis», ...
+  short: Forelesning «Glykolyse», uke 13 # kort navn til tabellene i banearket
+  note: 'Lokal fil: SkoleForelesninger/Uke 13/glycolysis.pdf (ikke i git).'
+```
+
+Forelesnings-PDF-ene ligger bare lokalt og sjekkes aldri inn. Sidetall i `loc` er sidene i PDF-en.
+
+### Kontrollstatus (`review`, på alle innføringer)
+
+```yaml
+review:
+  status: draft # * draft | checked
+  sources: # hvor påstandene er hentet fra eller kan kontrolleres
+    - { source: lecture-glycolysis, loc: 's. 16' }
+  checkedOn: '2026-11-20' # bare når status er checked
+  note: Usikker på om ADP skal med som aktivator.
+```
+
+`checked` godtas bare med minst én kilde og `checkedOn`. Et utkast kan gjerne ha kilder allerede: det gjør kontrollen raskere. På kompartmenter og metabolitter kan `review` utelates, og de regnes da som utkast. På enzymer, reaksjoner og veier er `review` påkrevd.
+
+### Kompartment (`content/compartments.yaml`)
+
+```yaml
+- id: imm # *
+  name: { nb: indre mitokondriemembran, en: inner mitochondrial membrane, abbr: IMM } # *
+  kind: membrane # * space | membrane
+  separates: [ims, matrix] # bare membraner: [ytre side, indre side]
+  parent: cytosol # bare rom: rommet det ligger inni
+  organelle: mitochondrion
+  review: { status: draft }
+```
+
+### Metabolitt (`content/metabolites.yaml`)
+
+```yaml
+- id: fructose-6-phosphate # *
+  name: { nb: fruktose-6-fosfat, en: fructose 6-phosphate, abbr: F6P } # *
+  kind: main # * se under
+  carbons: 6 # antall karbonatomer; slår på karbonsjekken
+  hub: false # true = tegnes som større knutepunkt
+  junctions: # forgreninger til andre veier, tegnes som grå stubber
+    - { pathway: pentose-phosphate-pathway, note: Kobles til pentosefosfatveien. }
+  review: { status: draft }
+```
+
+`kind` bestemmer hvordan stoffet tegnes:
+
+| `kind`             | Bruk                                                                          |
+| ------------------ | ----------------------------------------------------------------------------- |
+| `main`             | Stasjon på linjen: glukose, pyruvat, mellomproduktene                         |
+| `currency`         | Sidebue på reaksjonen: ATP, ADP, NAD⁺, NADH, Pi, CO₂, H₂O                     |
+| `ion`              | H⁺ og andre ioner                                                             |
+| `electron-carrier` | Koenzym Q, cytokrom c                                                         |
+| `regulator-only`   | Finnes bare som regulator, for eksempel fruktose-2,6-bisfosfat                |
+| `signal`           | Hormoner og andre signaler som bare står i `regulation.by`: insulin, glukagon |
+
+Stoffer som alltid går i par, får `pairedWith` begge veier. Testene krever da at summen av paret er uendret i hver reaksjon, altså at det dannes én ADP for hver ATP som brukes:
+
+```yaml
+- { id: atp, name: { nb: ATP, en: ATP }, kind: currency, pairedWith: adp }
+- { id: adp, name: { nb: ADP, en: ADP }, kind: currency, pairedWith: atp }
+```
+
+Andre felt: `enzymeBound` (sitter fast på enzymet, tegnes aldri fritt), `cannotCross` (membraner stoffet ikke passerer), `chebi`, `note`.
+
+### Enzym (`content/enzymes/*.yaml`)
+
+```yaml
+- id: pfk1-enzyme # *
+  name: { nb: fosfofruktokinase-1, en: phosphofructokinase-1, abbr: PFK-1 } # *
+  kind: enzyme # * enzyme | multienzyme-complex | respiratory-complex | transporter | uncoupling-protein
+  ec: '...' # EC-nummer, bare hvis det er slått opp; alltid i anførselstegn
+  genes: []
+  cofactors:
+    - name: { nb: ..., en: ... }
+      role: metal-ion # coenzyme | prosthetic-group | metal-ion
+      vitamin: B1 # bare for koenzymer som kommer fra et vitamin
+  isozymes:
+    - id: glucokinase # unik innenfor enzymet
+      name: { nb: glukokinase, en: glucokinase, abbr: GK }
+      tissues: [liver] # vevs-id-er: liver, skeletal-muscle, heart, brain, erythrocyte, adipose ...
+      properties: Hva som skiller denne isoformen (Km, Vmax, regulering).
+  subunits: [] # for komplekser: { id, name, cofactors, sharedWith, note }
+  note: ...
+  review: { status: draft } # *
+```
+
+### Reaksjon (`content/reactions/*.yaml`)
+
+En reaksjon eies ikke av en vei. Den skrives én gang, i den retningen den går i den nedbrytende veien, og andre veier kan bruke den baklengs.
+
+```yaml
+- id: pfk1 # *
+  name: { nb: ..., en: ... } # * hva som skjer, ikke enzymnavnet
+  enzyme: pfk1-enzyme # * enzym-id, eller null for en spontan reaksjon
+  compartment: cytosol # * der enzymet sitter
+  participants: # * minst to
+    - { m: fructose-6-phosphate, side: in, role: main }
+    - { m: atp, side: in, role: co, n: 1 }
+    - ...
+  reversible: false # *
+  flags: [rate-limiting] # se under
+  deltaG0: -18.5 # ΔG°′ i kJ/mol, bare når tallet står i en kilde
+  core: # * det som åpnes først i detaljpanelet
+    oneLiner: ... # * én til to setninger
+    mustKnow: [..., ...] # punktene eksamen spør om
+    mnemonic: ... # huskeregel
+  explanation: ... # lengre forklaring
+  regulation: [...] # se under
+  structureChange: { ... } # hva trinnet endrer i strukturformlene, se under
+  skipChecks: { which: [pairs], reason: ... } # slår av en automatisk sjekk, med begrunnelse
+  review: { status: draft } # *
+```
+
+**Deltakere.** `side: in` er substrat og `side: out` er produkt, slik reaksjonen er skrevet. `n` er støkiometrien (standard 1, brøk er lov). `role: main` er stoffene på selve linjen i kartet, og `role: co` er det som tegnes som sidebue (ATP → ADP, NAD⁺ → NADH, Pi, H₂O, H⁺). Det er `main`-stoffene som bestemmer om veien henger sammen fra trinn til trinn.
+
+**Flagg:** `rate-limiting`, `committed`, `substrate-level-phosphorylation`, `oxidative-decarboxylation`, `transport`, `proton-pumping`, `uncoupling`, `anaplerotic`.
+
+**Regulering.** Én innføring per regulator:
+
+```yaml
+regulation:
+  - by: amp # * metabolitt-id (hormoner er metabolitter med kind: signal)
+    effect: activates # * activates | inhibits
+    mechanism: allosteric # * allosteric | covalent | induction | repression | product-inhibition
+    #   | substrate-availability | sequestration | respiratory-control | indirect
+    via: ... # kjeden frem til enzymet, for hormoner
+    tissues: [liver] # utelatt = overalt der enzymet finnes
+    isozyme: glucokinase # gjelder bare én isoform
+    note: Signal om lav energiladning. # * hvorfor, med egne ord
+```
+
+Skriv påstander med vev eller isoform når de ikke gjelder overalt.
+
+Bruk `mechanism: indirect` når regulatoren ikke virker på enzymet selv, men endrer mengden av en annen regulator. Insulin og glukagon binder for eksempel ikke til PFK-1: de styrer nivået av fruktose-2,6-bisfosfat, som er den allosteriske effektoren. Skriv kjeden i `via`.
+
+**Utheving i strukturformlene** (`structureChange`). Sier hvilke atomer og bindinger trinnet endrer. Når trinnet er valgt på kartets innerste zoomnivå, lyser de opp på tegningene av substrat og produkt. Detaljpanelet viser de samme tegningene under «Strukturer», med samme utheving og samme karbonnumre (`numbering`), og `note` står under dem.
+
+```yaml
+structureChange:
+  highlight: # * metabolitt-id → tagger i den metabolittens strukturformel
+    glucose: [o6]
+    glucose-6-phosphate: [o6, phosphate-6]
+  numbering: origin # own (standard) | origin = vis karbonnumrene fra heksosen
+  note: OH-gruppen på C6 får fosfatgruppen. # vises under tegningene i panelet
+  review: # egen kontrollstatus, uavhengig av reaksjonens
+    status: draft
+    note: >- # * så lenge uthevingen ikke har kilder (sources)
+      Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+      og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+```
+
+- Metabolittene må være hovedstoffer (`role: main`) i reaksjonen.
+- Taggene er de som står på atomene og bindingene i `structures/<metabolitt-id>.yaml`: `c1`–`c6`, `o1`–`o6`, `h1`–`h6`, `hydroxyl`, `carbonyl`, `carboxylate`, `phosphate-1`–`phosphate-6`, `ester`, `acyl-phosphate`, `enol-phosphate`, `enol`, `methyl` og noen til. Hele ordforrådet står øverst i `src/structure/schema.ts`. En tagg som ikke finnes i akkurat den strukturen, gir feil, og feilmeldingen lister taggene som finnes.
+- Numrene i taggene er molekylets egne karbonnumre. `c1` i glyseraldehyd-3-fosfat er aldehydkarbonet, selv om det var C4 i fruktosen.
+- `highlight` må nevne minst én metabolitt.
+- `numbering: origin` brukes der poenget er å følge karbonene fra heksosen (aldolase). Tegningene til trinnet viser da heksosens numre, i parentes der de avviker fra molekylets egne. Numrene står alltid fremme mens trinnet er valgt, både på kartet og i panelet. Alle hovedstoffene må ha opphavsnumre (`origin` på atomene) i strukturformelen, ellers gir det feil (`highlight-no-origin`). Stoffene etter glyseraldehyd-3-fosfat har ingen. Opphavsnumrene på glyseraldehyd-3-fosfat gjelder bare molekylet som kommer rett fra aldolase, så ikke bruk `origin` på trinn 5 og utover.
+- Vær heller forsiktig: utelat feltet på en reaksjon der du ikke er sikker på hva som endres. Et trinn uten `structureChange` vises uten utheving.
+- Uthevingen er innhold og har egen `review`. Den er utkast til du har sammenlignet tegningene med forelesningen.
+- En utheving som ikke er hentet fra forelesningen, er et tillegg og skal si det: `review.note` begynner med «Ikke fra forelesning», og vises nederst i panelet under «Utheving i strukturformlene». Testene krever notatet så lenge `review` ikke har kilder. Når du har funnet trinnet i forelesningen, legger du inn kilden og skriver om eller fjerner notatet.
+
+### Vei (`content/pathways.yaml`)
+
+```yaml
+- id: glycolysis # *
+  name: { nb: glykolysen, en: glycolysis } # *
+  status: active # * active | planned
+  compartments: [cytosol]
+  per: glucose # stoffet ett gjennomløp regnes per
+  steps: # ordnet
+    - { reaction: hexokinase, phase: Investeringsfasen }
+    - ...
+    - { reaction: gapdh, times: 2, phase: Utbyttefasen }
+  net: { glucose: -1, pyruvate: 2, atp: 2, ... } # håndskrevet, testes mot utregningen
+  summary: ...
+  regulationSummary: ...
+  review: { status: draft } # *
+```
+
+- `times` er hvor mange ganger trinnet går per enhet av `per`. Etter spaltingen til to trioser i glykolysen er det 2.
+- `dir: reverse` kjører reaksjonen baklengs. Det er bare lov når reaksjonen har `reversible: true`. De irreversible trinnene må omgås med egne reaksjoner.
+- `net` har fortegn: forbruk er negativt. Hvert `main`-stoff som ikke går i null, må stå der. Kofaktorer kan stå der, og da må tallet stemme.
+- `status: planned` brukes for veier som ikke er bygget ennå, slik at stubber og `junctions` har noe å peke på. En planlagt vei har ingen trinn.
+
+### Layout (`layout/*.yaml`)
+
+Layout er bare geometri og deler kun id-er med innholdet. Koordinater er i verdensenheter med y nedover, og bør ligge på rutenettet (20).
+
+```yaml
+# layout/glycolysis.yaml
+pathway: glycolysis # *
+origin: [1200, 400] # * eneste verdenskoordinat; alt annet er lokalt fra dette punktet
+template: { kind: linear, angle: 90, spacing: 160 } # * linear | cycle | membrane-row | free
+chain: [glucose, glucose-6-phosphate, ...] # hovedkjeden, plassert av malen
+nodes: # overstyring per node, og noder utenfor kjeden
+  dihydroxyacetone-phosphate: { beside: glyceraldehyde-3-phosphate, offset: [-240, 0], label: W }
+edges: # overstyring per reaksjon
+  pfk1: { side: left }
+ports: # grå stubb til en annen vei
+  - {
+      from: glucose-6-phosphate,
+      toPathway: glycogen-metabolism,
+      at: [260, 160],
+      label: til glykogen,
+    }
+ghosts: [] # stiplet kopi av en node som er plassert et annet sted
+```
+
+- `linear`: node nummer i ligger i × `spacing` fra origo langs `angle` (0 = mot høyre, 90 = rett ned).
+- `cycle`: nodene fordeles på en sirkel med `radius` rundt origo, fra `startAngle` (−90 = rett opp), med klokken som standard.
+- `free`: hver kjedenode må ha `at: [x, y]`.
+- En node utenfor kjeden må ha `at` eller `beside` (samme sted som en annen node, pluss `offset`).
+- `label` er siden navnet står på: `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW`. Standard er `E`.
+- `structure` bestemmer hvor strukturformelen står på innerste zoomnivå (se under). Feltet kan utelates.
+- Bare hovedstoffene plasseres. Kofaktorbuer, enzymnavn og merker plasseres automatisk langs kanten. `edges.<reaksjon>.side` velger hvilken side enzymnavnet står på.
+- Et stoff plasseres i nøyaktig én layout. En annen vei som bruker samme stoff, tegner kanten sin til den noden, eller legger inn en `ghosts`-kopi.
+
+**Strukturformler på kartet.** Zoomer man helt inn, tegnes strukturformelen ved hver stasjon som har en fil i `structures/`. Tegningen står i verdensenheter (18 per bindingslengde) og vokser med kartet, og navnet står rett over den. Uten noe i layoutfilen står tegningen på samme side som navnet (`label`), fordi den siden allerede er valgt slik at den er fri:
+
+| Side                   | Plassering                                                              |
+| ---------------------- | ----------------------------------------------------------------------- |
+| `E`, `W`               | Ved siden av stasjonen, midtstilt i høyden                              |
+| `N`                    | Over stasjonen, midtstilt i bredden                                     |
+| `S`                    | Under stasjonen, med navnet mellom stasjonen og tegningen               |
+| `NE`, `NW`, `SE`, `SW` | Ved siden av og over eller under, så en stubb rett ut til siden går fri |
+
+Passer ikke standarden, velges side og forskyvning per node:
+
+```yaml
+nodes:
+  glucose-6-phosphate: { label: SE, structure: { side: E, offset: [40, 0] } }
+```
+
+- `side` er siden tegningen står på. Utelatt = samme som `label`.
+- `offset` er `[dx, dy]` i verdensenheter fra standardplassen på den siden. Navnet følger med.
+- Testene i `tests/layout.test.ts` sjekker at ingen tegning eller navn ligger over et spor, en stubb, et enzymnavn, en kofaktorbue eller en annen tegning, og at tegningene holder seg inne i veiens reserverte område. Blir en test rød etter en endring, sier meldingen hva som kolliderer.
+- Blir det for trangt mellom to stasjoner, øk `spacing` i malen heller enn å krympe tegningene. Tegnestørrelsen er felles for hele kartet, slik at alle molekyler har samme målestokk.
+
+`layout/world.yaml` har `size`, `grid`, `compartments` (kompartment-id → `rect: [x, y, bredde, høyde]` med valgfri `radius`, eller `path`) og `zones` (reservert område per vei, med valgfri `labelAt: [x, y]` når navnet ellers ville stått oppå en membran).
+
+## Strukturformler (`structures/`)
+
+Én fil per metabolitt, med samme navn som metabolittens id: `structures/glucose-6-phosphate.yaml`. Filen beskriver tegningen atom for atom. Atomene og bindingene i de tolv filene for glykolysen er kontrollert maskinelt mot PubChem (`tests/structures.test.ts`), så dem endrer du ikke uten grunn. Feltene du leser og eventuelt retter, er disse:
+
+```yaml
+id: glucose-6-phosphate # * metabolittens id
+projection: haworth # * haworth | fischer | skeletal
+drawnAs: 'D-glukopyranose-6-fosfat, tegnet som i forelesningen (α-anomer, Haworth-projeksjon)' # *
+note: >- # vises under tegningen i detaljpanelet
+  Figurene i forelesningen tegner OH-gruppen på C1 ned, altså α-anomeren ...
+review:
+  status: draft # * draft | checked
+atoms: [...] # hvert atom har tagger (tags) som structureChange viser til
+bonds: [...]
+groups: [...]
+```
+
+- `drawnAs` står som undertekst til tegningen i detaljpanelet.
+- `note` er stedet for forbehold om tegnevalget: hvilken anomer som er tegnet, hvordan karbonene er nummerert, og hva som er tillegg til forelesningen. Den vises alltid sammen med tegningen.
+- `review.status` vises som merket «utkast» eller «sjekket» ved tegningen. Sett `checked` når du har sammenlignet tegningen med forelesningens figur.
+- En metabolitt uten fil, eller med en fil som ikke er gyldig, vises bare med navn.
+
+Slik vises de:
+
+- **På kartet:** zoom helt inn (hjul, klyp, `+` eller knappen «Strukturformler»). Karbonnumrene kommer frem når tegningene er store nok til at de kan leses.
+- **I detaljpanelet for en metabolitt:** stor tegning, `drawnAs`, bryter for karbonnumre og `note`.
+- **Selvtest:** med «Skjul navn → Metabolitter» står tegningene igjen uten navn («hvilket molekyl er dette?»). Knappen «Strukturer» skjuler tegningene i stedet («tegn molekylet selv»). Et klikk avslører ett navn eller én tegning.
+
+## Gjennomgått eksempel: PFK-1
+
+Trinn 3 i glykolysen, skrevet ut i alle filene det berører. Eksempelet viser formen. Det som faktisk gjelder, står i filene under `content/`, og alt er utkast til du har kontrollert det.
+
+**1. Metabolittene** (`content/metabolites.yaml`). Substrat og produkt er `main`. ATP og ADP er et par. Regulatorene må også finnes som metabolitter.
+
+```yaml
+- id: fructose-6-phosphate
+  name: { nb: fruktose-6-fosfat, en: fructose 6-phosphate, abbr: F6P }
+  kind: main
+  carbons: 6
+  review: { status: draft }
+
+- id: fructose-1-6-bisphosphate
+  name:
+    nb: fruktose-1,6-bisfosfat
+    en: fructose 1,6-bisphosphate
+    abbr: F1,6BP
+  kind: main
+  carbons: 6
+  review: { status: draft }
+
+- { id: atp, name: { nb: ATP, en: ATP }, kind: currency, pairedWith: adp }
+- { id: adp, name: { nb: ADP, en: ADP }, kind: currency, pairedWith: atp }
+- { id: amp, name: { nb: AMP, en: AMP }, kind: regulator-only }
+- { id: citrate, name: { nb: sitrat, en: citrate }, kind: main, carbons: 6 }
+
+- id: fructose-2-6-bisphosphate
+  name:
+    nb: fruktose-2,6-bisfosfat
+    en: fructose 2,6-bisphosphate
+    abbr: F2,6BP
+  kind: regulator-only
+  review: { status: draft }
+```
+
+Navnene med komma står i lang form, så de trenger ikke anførselstegn. Et hormon som står direkte i `regulation.by`, legges inn på samme måte med `kind: signal`.
+
+**2. Enzymet** (`content/enzymes/glycolysis.yaml`). EC-nummer, gener og isoformer er utelatt fordi de ikke er slått opp.
+
+```yaml
+- id: pfk1-enzyme
+  name: { nb: fosfofruktokinase-1, en: phosphofructokinase-1, abbr: PFK-1 }
+  kind: enzyme
+  review:
+    status: draft
+    sources: [{ source: lecture-glycolysis, loc: 's. 16' }]
+```
+
+**3. Reaksjonen** (`content/reactions/glycolysis.yaml`).
+
+```yaml
+- id: pfk1
+  name:
+    nb: fosforylering av fruktose-6-fosfat
+    en: phosphorylation of fructose 6-phosphate
+  enzyme: pfk1-enzyme
+  compartment: cytosol
+  participants:
+    - { m: fructose-6-phosphate, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: fructose-1-6-bisphosphate, side: out, role: main }
+    - { m: adp, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Fruktose-6-fosfat får en fosfatgruppe til fra ATP. Trinnet er irreversibelt,
+      og PFK-1 er det viktigste kontrollenzymet i glykolysen.
+    mustKnow:
+      - Bruker 1 ATP. Dette er den andre av de to ATP-investeringene.
+      - Irreversibelt, og derfor ett av de tre regulerte trinnene.
+      - >-
+        Ikke forveksle produktet fruktose-1,6-bisfosfat med regulatoren
+        fruktose-2,6-bisfosfat.
+  regulation:
+    - by: amp
+      effect: activates
+      mechanism: allosteric
+      note: Mye AMP betyr at cellen har lite energi.
+    - by: fructose-2-6-bisphosphate
+      effect: activates
+      mechanism: allosteric
+      via: >-
+        Hormonene virker på PFK-1 gjennom nivået av fruktose-2,6-bisfosfat. Insulin gir
+        defosforylert PFK-2/FBPase-2, PFK-2-delen er aktiv, og nivået stiger. Glukagon gir
+        fosforylering via proteinkinase A, FBPase-2-delen er aktiv, og nivået faller.
+      note: Formidler hormonstyringen av glykolysen.
+    - by: atp
+      effect: inhibits
+      mechanism: allosteric
+      note: Mye ATP betyr at cellen har nok energi.
+    - by: citrate
+      effect: inhibits
+      mechanism: allosteric
+      note: Mye sitrat betyr at sitronsyresyklusen har nok substrat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 16, 17, 31, 32 og 33' }
+```
+
+Sjekkene som kjøres på denne reaksjonen:
+
+- Alle id-ene (`pfk1-enzyme`, `cytosol`, metabolittene, regulatorene, kilden) må finnes.
+- ATP inn må motsvares av ADP ut, fordi de to er merket som par.
+- 6 karbon inn og 6 ut, fordi begge hovedstoffene har `carbons`.
+
+**4. Trinnet i veien** (`content/pathways.yaml`). Reaksjonen settes inn på riktig plass. Siden den er irreversibel, kan ingen vei bruke den med `dir: reverse`.
+
+```yaml
+steps:
+  - { reaction: hexokinase, phase: Investeringsfasen }
+  - { reaction: phosphoglucose-isomerase, phase: Investeringsfasen }
+  - { reaction: pfk1, phase: Investeringsfasen }
+  - ...
+```
+
+Sammenhengssjekken krever at hovedproduktet fra trinnet før (fruktose-6-fosfat) er hovedsubstrat her, og at fruktose-1,6-bisfosfat brukes av trinnet etter.
+
+**5. Plasseringen** (`layout/glycolysis.yaml`). Begge stoffene står i `chain`, så reaksjonen trenger ingen egne koordinater. En innføring under `edges` trengs bare for å flytte enzymnavnet:
+
+```yaml
+chain: [glucose, glucose-6-phosphate, fructose-6-phosphate, fructose-1-6-bisphosphate, ...]
+edges:
+  pfk1: { side: left }
+```
+
+## Kontroll: fra utkast til sjekket
+
+1. Åpne banearket for veien (`#/ark/<vei>`). Utkast er merket.
+2. Sammenlign hver rad med forelesningen og læreboka: substrat, produkt, enzym, kofaktorer, reversibilitet, regulering og punktene under «må kunne». Strukturformlene (`structures/*.yaml`) og uthevingen (`structureChange`) kontrolleres for seg mot forelesningens figurer, og har egen status.
+3. Rett det som er feil, i YAML-filen.
+4. Sett `status: checked`, legg inn kilden med `loc`, og sett `checkedOn` til dagens dato.
+5. Kjør `npm run check`.
+
+Testene fanger feil i struktur og tall: ukjente id-er, baklengs bruk av irreversible trinn, veier som ikke henger sammen, par og karbon som ikke går opp, og nettoregnskap som ikke stemmer. De fanger ikke feil i teksten, feil regulator eller feil klinikk. Det er derfor kontrollen er din.
+
+## Ferdig-definisjon for en vei
+
+En vei er ferdig når alt dette er på plass:
+
+- [ ] Alle metabolitter, enzymer og reaksjoner er lagt inn, med `core.oneLiner` og `mustKnow` på hver reaksjon.
+- [ ] Veien har alle trinn i riktig rekkefølge med `times`, og `status: active`.
+- [ ] `net` er skrevet for hånd og stemmer med utregningen.
+- [ ] Det finnes en fasittest for utbyttet i `tests/`, med tall som er skrevet uavhengig av innholdsfilene.
+- [ ] Reguleringen er lagt inn på de regulerte trinnene, med vev eller isoform der det ikke gjelder overalt.
+- [ ] Veien har en layoutfil innenfor sitt reserverte område, og stubber til veiene den grener av til.
+- [ ] `npm run check` er grønn, uten advarsler om manglende layout.
+- [ ] Hver innføring er enten `checked` med kilde og dato, eller står igjen som utkast med en `review.note` om hva som gjenstår.
+
+## Hva feilmeldingene betyr
+
+| Kode                                       | Betydning                                                                                 |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `yaml-syntax`                              | Filen er ikke gyldig YAML. Se linjenummeret.                                              |
+| `unknown-file`                             | Filen ligger et sted lasteren ikke kjenner.                                               |
+| `wrong-root`                               | Innholdsfilen er ikke en liste, eller layoutfilen er ikke ett objekt.                     |
+| `schema`                                   | Et felt mangler, har feil type eller er feilstavet.                                       |
+| `duplicate-id`                             | Samme id er brukt to ganger.                                                              |
+| `unknown-reference`                        | En id som nevnes, finnes ikke.                                                            |
+| `unpaired-metabolite`                      | `pairedWith` peker ikke tilbake.                                                          |
+| `reverse-irreversible`                     | Et trinn kjører en irreversibel reaksjon baklengs.                                        |
+| `planned-has-steps`                        | En planlagt vei har trinn.                                                                |
+| `active-no-steps`                          | En aktiv vei har ingen trinn.                                                             |
+| `no-main-participant`                      | En reaksjon i en aktiv vei mangler hovedstoff på den ene siden.                           |
+| `continuity`                               | Et trinn bruker ikke noe hovedprodukt fra trinnet før.                                    |
+| `conserved-pair`                           | Et par (for eksempel ATP/ADP) går ikke opp i en reaksjon.                                 |
+| `carbon-balance`                           | Antall karbon inn og ut er ulikt.                                                         |
+| `net-mismatch`                             | `net` stemmer ikke med trinnene, eller et hovedstoff mangler i `net`.                     |
+| `highlight-not-participant`                | `structureChange.highlight` nevner et stoff som ikke er hovedstoff i reaksjonen.          |
+| `highlight-no-structure`                   | Stoffet har ingen (gyldig) fil i `structures/`.                                           |
+| `highlight-unknown-tag`                    | Taggen finnes ikke i strukturformelen til det stoffet.                                    |
+| `highlight-no-origin`                      | `numbering: origin` på et trinn der et hovedstoff ikke har opphavsnumre i tegningen.      |
+| `layout-missing` (advarsel)                | En aktiv vei har ingen layoutfil og vises ikke på kartet.                                 |
+| `layout-node-missing`                      | Et hovedstoff i veien har ingen node.                                                     |
+| `layout-node-unused`, `layout-edge-unused` | Layouten har en node eller kant veien ikke bruker.                                        |
+| `layout-node-duplicate`                    | En node er plassert to ganger.                                                            |
+| `layout-node-unplaced`                     | En node kan ikke få en posisjon (mangler `at` eller `beside`, eller `beside` går i ring). |
+| `layout-file-name`                         | Layoutfilen heter noe annet enn veien den inneholder.                                     |
+| `layout-edge-skipped` (advarsel)           | Et trinn tegnes ikke på kartet fordi et hovedstoff mangler node.                          |

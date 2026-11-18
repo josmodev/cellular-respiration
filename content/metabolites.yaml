@@ -1,0 +1,444 @@
+# Metabolitter. Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Rekkefølge: glykolysens hovedstoffer i den rekkefølgen de dannes, så laktat,
+# kofaktorene (sidebuene), og til slutt stoffer som foreløpig bare er regulatorer.
+#
+# Sidetall viser til forelesnings-PDF-ene. Det som ikke står i forelesningene, er
+# merket «ikke fra forelesning» i review.note.
+
+# ---------- glykolysens hovedstoffer ----------
+
+- id: glucose
+  name:
+    nb: glukose
+    en: glucose
+    aliases: [Glc, druesukker]
+  kind: main
+  carbons: 6
+  junctions:
+    - pathway: membrane-transport
+      note: >-
+        Glukose tas opp over plasmamembranen med GLUT (fasilitert diffusjon langs
+        glukosegradienten) eller SGLT (sekundær aktiv transport sammen med Na⁺).
+    - pathway: gluconeogenesis
+      note: >-
+        Glukoneogenesen ender i fri glukose, som lever og nyre kan gi fra seg til blodet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 2, 10 og 12' }
+      - { source: lecture-gluconeogenesis, loc: 's. 19' }
+    note: >-
+      Selve opptaket (GLUT og SGLT) er ikke lagt inn som reaksjon ennå, bare som
+      forgrening til membrantransport.
+
+- id: glucose-6-phosphate
+  name:
+    nb: glukose-6-fosfat
+    en: glucose 6-phosphate
+    abbr: G6P
+    aliases: [G-6-P, G-6P, Glc-6P]
+  kind: main
+  carbons: 6
+  hub: true
+  cannotCross: [plasma-membrane]
+  junctions:
+    - pathway: glycogen-metabolism
+      note: >-
+        Glukose-6-fosfat kan lagres som glykogen, og glykogen brytes ned til
+        glukose-6-fosfat igjen.
+    - pathway: pentose-phosphate-pathway
+      note: >-
+        Pentosefosfatveien starter fra glukose-6-fosfat og gir NADPH og pentosefosfater
+        til nukleotider.
+    - pathway: gluconeogenesis
+      note: >-
+        I lever og nyre kan glukose-6-fosfatase fjerne fosfatgruppen og gi fri glukose.
+        Dette er siste trinn i glukoneogenesen.
+    - pathway: galactose-metabolism
+      note: >-
+        Galaktose kommer inn i glykolysen her, via glukose-1-fosfat.
+  note: >-
+    Fosfatgruppen gjør at molekylet ikke slipper ut gjennom plasmamembranen. Glukosen er
+    dermed fanget i cellen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 4, 11, 12, 30 og 38' }
+      - { source: lecture-gluconeogenesis, loc: 's. 19' }
+
+- id: fructose-6-phosphate
+  name:
+    nb: fruktose-6-fosfat
+    en: fructose 6-phosphate
+    abbr: F6P
+    aliases: [F-6-P, F-6P, Frc-6P]
+  kind: main
+  carbons: 6
+  junctions:
+    - pathway: f26bp-regulation
+      note: >-
+        PFK-2 lager regulatoren fruktose-2,6-bisfosfat fra fruktose-6-fosfat, og FBPase-2
+        gjør den om til fruktose-6-fosfat igjen.
+    - pathway: pentose-phosphate-pathway
+      note: >-
+        Pentosefosfatveien er koblet tilbake til glykolysen her (transketolase og
+        transaldolase).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 4, 15, 16 og 33' }
+
+- id: fructose-1-6-bisphosphate
+  name:
+    nb: fruktose-1,6-bisfosfat
+    en: fructose 1,6-bisphosphate
+    abbr: F1,6BP
+    aliases:
+      - F-1,6-BP
+      - F-1,6BP
+      - FBP
+      - fruktose-1,6-difosfat
+      - fructose 1,6-diphosphate
+  kind: main
+  carbons: 6
+  note: >-
+    Mellomprodukt i glykolysen og aktivator av pyruvatkinase. Må ikke forveksles med
+    regulatoren fruktose-2,6-bisfosfat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 16, 18 og 34' }
+
+- id: dihydroxyacetone-phosphate
+  name:
+    nb: dihydroksyacetonfosfat
+    en: dihydroxyacetone phosphate
+    abbr: DHAP
+  kind: main
+  carbons: 3
+  junctions:
+    - pathway: lipid-synthesis
+      note: >-
+        DHAP kan gjøres om til glyserol-3-fosfat, som er byggestein for lipider.
+    - pathway: fructose-metabolism
+      note: >-
+        Fruktose kommer inn i glykolysen på triosenivå. Aldolase B spalter
+        fruktose-1-fosfat til DHAP og glyseraldehyd.
+    - pathway: gluconeogenesis
+      note: >-
+        Glyserol fra nedbrytning av triacylglyserol går inn i glukoneogenesen via DHAP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 18, 20, 21, 30 og 40' }
+      - { source: lecture-gluconeogenesis, loc: 's. 6' }
+
+- id: glyceraldehyde-3-phosphate
+  name:
+    nb: glyseraldehyd-3-fosfat
+    en: glyceraldehyde 3-phosphate
+    abbr: G3P
+    aliases: [GAP, Gl-3-P, Glyceraldehyde-3-P]
+  kind: main
+  carbons: 3
+  junctions:
+    - pathway: pentose-phosphate-pathway
+      note: >-
+        Pentosefosfatveien er koblet tilbake til glykolysen her (transketolase og
+        transaldolase).
+  note: >-
+    Forelesningen bruker forkortelsen G3P. Den brukes andre steder også om
+    glyserol-3-fosfat, så pass på hvilket stoff som menes.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 4, 18, 20 og 23' }
+
+- id: 1-3-bisphosphoglycerate
+  name:
+    nb: 1,3-bisfosfoglyserat
+    en: 1,3-bisphosphoglycerate
+    abbr: 1,3-BPG
+    aliases:
+      - 1,3BPG
+      - BPG
+      - 1,3-difosfoglyserat
+      - 1,3-diphosphoglycerate
+  kind: main
+  carbons: 3
+  junctions:
+    - pathway: 2-3-bpg-shunt
+      note: >-
+        I erytrocytter kan 1,3-bisfosfoglyserat gjøres om til 2,3-bisfosfoglyserat
+        (2,3-BPG). Forelesningen presiserer at dette bare skjer i erytrocytter.
+  note: >-
+    Energirik forbindelse. Fosfatgruppen på karbon 1 kan overføres til ADP og gi ATP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 23, 24 og 30' }
+      - { source: lecture-cellular-energy-atp, loc: 's. 20' }
+
+- id: 3-phosphoglycerate
+  name:
+    nb: 3-fosfoglyserat
+    en: 3-phosphoglycerate
+    abbr: 3PG
+    aliases: [3-PG]
+  kind: main
+  carbons: 3
+  junctions:
+    - pathway: amino-acid-metabolism
+      note: >-
+        3-fosfoglyserat er utgangsstoff for aminosyren serin.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 24, 25 og 30' }
+
+- id: 2-phosphoglycerate
+  name:
+    nb: 2-fosfoglyserat
+    en: 2-phosphoglycerate
+    abbr: 2PG
+    aliases: [2-PG]
+  kind: main
+  carbons: 3
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 25' }
+
+- id: phosphoenolpyruvate
+  name:
+    nb: fosfoenolpyruvat
+    en: phosphoenolpyruvate
+    abbr: PEP
+  kind: main
+  carbons: 3
+  junctions:
+    - pathway: gluconeogenesis
+      note: >-
+        I glukoneogenesen dannes PEP fra oksaloacetat (PEP-karboksykinase), utenom
+        pyruvatkinase.
+  note: >-
+    Svært energirik forbindelse. Fosfatgruppen kan overføres til ADP og gi ATP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 25, 30 og 34' }
+      - { source: lecture-gluconeogenesis, loc: 's. 9' }
+    note: >-
+      Forelesningen (s. 30) tegner også piler fra PEP til aromatiske aminosyrer og til
+      aspartat. Det er ikke lagt inn som forgreninger her. Lærebøker (ikke fra
+      forelesning): aromatiske aminosyrer lages fra PEP i planter og mikroorganismer,
+      ikke i mennesket, og aspartat dannes via oksaloacetat. Sjekk hva foreleseren
+      forventer.
+
+- id: pyruvate
+  name:
+    nb: pyruvat
+    en: pyruvate
+    aliases: [Pyr, pyrodruesyre, pyruvic acid]
+  kind: main
+  carbons: 3
+  hub: true
+  junctions:
+    - pathway: pyruvate-oxidation
+      note: >-
+        Med oksygen: oksidativ dekarboksylering til acetyl-CoA (PDH-komplekset), som går
+        videre inn i sitronsyresyklusen.
+    - pathway: gluconeogenesis
+      note: >-
+        Karboksylering til oksaloacetat (pyruvatkarboksylase) er første trinn i
+        glukoneogenesen.
+    - pathway: tca-cycle
+      note: >-
+        Oksaloacetat fra pyruvatkarboksylase fyller også på mellomproduktene i
+        sitronsyresyklusen.
+    - pathway: amino-acid-metabolism
+      note: >-
+        Pyruvat og aminosyren alanin kan gjøres om til hverandre. Slik frakter muskelen
+        aminogrupper til leveren.
+  note: >-
+    Sluttproduktet i glykolysen og et knutepunkt. Uten oksygen reduseres pyruvat til
+    laktat. Etanol dannes fra pyruvat bare i mikroorganismer (gjær og bakterier), ikke i
+    menneskeceller.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 3, 25, 27 og 28' }
+      - { source: lecture-gluconeogenesis, loc: 's. 9 og 22' }
+
+- id: lactate
+  name:
+    nb: laktat
+    en: lactate
+    aliases: [melkesyre, lactic acid]
+  kind: main
+  carbons: 3
+  junctions:
+    - pathway: gluconeogenesis
+      note: >-
+        Laktat fra muskel fraktes med blodet til leveren, gjøres om til pyruvat av
+        laktatdehydrogenase og brukes til glukoneogenese (Cori-syklusen).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 27 og 28' }
+      - { source: lecture-gluconeogenesis, loc: 's. 6 og 22' }
+
+# ---------- kofaktorer (tegnes som sidebuer) ----------
+
+- id: atp
+  name:
+    nb: ATP
+    en: ATP
+    aliases: [adenosintrifosfat, adenosine triphosphate]
+  kind: currency
+  pairedWith: adp
+  review: { status: draft }
+
+- id: adp
+  name:
+    nb: ADP
+    en: ADP
+    aliases: [adenosindifosfat, adenosine diphosphate]
+  kind: currency
+  pairedWith: atp
+  review: { status: draft }
+
+- id: pi
+  name:
+    nb: uorganisk fosfat
+    en: inorganic phosphate
+    abbr: Pᵢ
+    aliases: [Pi, fosfat]
+  kind: currency
+  review: { status: draft }
+
+- id: nad
+  name:
+    nb: NAD⁺
+    en: NAD⁺
+    aliases: [NAD+, NAD, nikotinamid-adenin-dinukleotid, nicotinamide adenine dinucleotide]
+  kind: currency
+  pairedWith: nadh
+  note: >-
+    Oksidert form. Tar opp elektroner og blir til NADH.
+  review: { status: draft }
+
+- id: nadh
+  name:
+    nb: NADH
+    en: NADH
+  kind: currency
+  pairedWith: nad
+  note: >-
+    Redusert form. Skrives ofte NADH + H⁺, fordi ett proton frigjøres når NAD⁺ reduseres.
+  review: { status: draft }
+
+- id: proton
+  name:
+    nb: H⁺
+    en: H⁺
+    aliases: [proton, hydrogenion, H+]
+  kind: ion
+  review: { status: draft }
+
+- id: water
+  name:
+    nb: vann
+    en: water
+    abbr: H₂O
+    aliases: [H2O]
+  kind: currency
+  review: { status: draft }
+
+# ---------- regulatorer og signaler ----------
+
+- id: amp
+  name:
+    nb: AMP
+    en: AMP
+    aliases: [adenosinmonofosfat, adenosine monophosphate]
+  kind: regulator-only
+  note: >-
+    Signal om lite energi i cellen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 17' }
+
+- id: fructose-2-6-bisphosphate
+  name:
+    nb: fruktose-2,6-bisfosfat
+    en: fructose 2,6-bisphosphate
+    abbr: F2,6BP
+    aliases:
+      - F26BP
+      - F-2,6-BP
+  kind: regulator-only
+  carbons: 6
+  note: >-
+    Bare regulator, ikke mellomprodukt i glykolysen. Lages fra fruktose-6-fosfat av PFK-2
+    og brytes ned av FBPase-2, som er to deler av ett og samme enzym. Aktiverer PFK-1 og
+    hemmer FBPase-1 i glukoneogenesen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 17, 32 og 33' }
+
+- id: citrate
+  name:
+    nb: sitrat
+    en: citrate
+  kind: main
+  carbons: 6
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 17' }
+    note: >-
+      Brukes foreløpig bare som regulator av PFK-1. Sitrat blir en egen stasjon på
+      kartet når sitronsyresyklusen legges inn.
+
+- id: alanine
+  name:
+    nb: alanin
+    en: alanine
+    abbr: Ala
+  kind: regulator-only
+  carbons: 3
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 34' }
+    note: >-
+      Brukes foreløpig bare som hemmer av pyruvatkinase. Alanin er ikke tegnet som
+      stasjon på kartet ennå.
+
+- id: insulin
+  name:
+    nb: insulin
+    en: insulin
+  kind: signal
+  note: >-
+    Hormon som signaliserer overflod (høyt blodsukker).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 31 og 33' }
+
+- id: glucagon
+  name:
+    nb: glukagon
+    en: glucagon
+  kind: signal
+  note: >-
+    Hormon som signaliserer faste (lavt blodsukker).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 31 og 33' }

@@ -1,0 +1,150 @@
+// Zoomnivåer (semantisk zoom) og skalaen tegn og tekst holdes i.
+// Rene funksjoner, så hysteresen kan enhetstestes.
+import { STRUCTURE } from '../derive/layout'
+import {
+  STRUCTURE_FULL_PHOSPHATE_SIZE,
+  STRUCTURE_MIN_SIZE,
+  structureDetail,
+} from '../structure/geometry'
+
+/** far = hele cellen, mid = én vei, near = enkeltreaksjoner, atom = strukturformler. */
+export type Lod = 'far' | 'mid' | 'near' | 'atom'
+
+/** Nivåene fra grovest til finest. */
+export const LODS: readonly Lod[] = ['far', 'mid', 'near', 'atom']
+
+/**
+ * Grensene i zoomskala k. Hvert par er [gå ned til grovere nivå, gå opp til finere nivå].
+ * Mellom de to tallene beholdes nivået man kom fra, slik at kartet ikke blinker når
+ * man står på en grense.
+ *
+ * Grensen til «atom» følger av tegnestørrelsen: strukturformlene er tegnet i
+ * verdensenheter, og under STRUCTURE_MIN_SIZE piksler per binding er de ikke lesbare.
+ * De kommer frem når alle atomene i en fosfatgruppe kan tegnes.
+ */
+export const LOD_LIMITS = {
+  farMid: [0.19, 0.215],
+  midNear: [0.7, 0.8],
+  nearAtom: [STRUCTURE_MIN_SIZE / STRUCTURE.bond, STRUCTURE_FULL_PHOSPHATE_SIZE / STRUCTURE.bond],
+} as const
+
+/** Grensene i samme rekkefølge som nivåene: LOD_STEPS[i] skiller LODS[i] og LODS[i + 1]. */
+const LOD_STEPS: readonly (readonly [number, number])[] = [
+  LOD_LIMITS.farMid,
+  LOD_LIMITS.midNear,
+  LOD_LIMITS.nearAtom,
+]
+
+export const MIN_ZOOM = 0.04
+
+/** Piksler per binding når man har zoomet helt inn: alt i tegningene er lesbart, også karbonnumrene. */
+export const STRUCTURE_MAX_SIZE = 32
+
+/**
+ * Lenger inn enn dette går det ikke. Helt inne er en binding STRUCTURE_MAX_SIZE piksler,
+ * og to stasjoner med hver sin strukturformel får fortsatt plass i samme vindu, slik at
+ * substrat og produkt kan sammenlignes.
+ */
+export const MAX_ZOOM = STRUCTURE_MAX_SIZE / STRUCTURE.bond
+
+/**
+ * Minste skala «Strukturformler»-knappen zoomer til: så vidt inne på innerste nivå, med
+ * fosfatgruppene tegnet fullt ut. Brukes når tegningene til et trinn ikke får plass i
+ * vinduet lenger inne (spaltingen har tre).
+ */
+export const STRUCTURES_MIN_K = LOD_LIMITS.nearAtom[1] * 1.01
+
+export function nextLod(previous: Lod, k: number): Lod {
+  let level = LODS.indexOf(previous)
+  while (level < LOD_STEPS.length && k > LOD_STEPS[level][1]) level += 1
+  while (level > 0 && k < LOD_STEPS[level - 1][0]) level -= 1
+  return LODS[level]
+}
+
+/** Nivået et kart som åpnes rett på skala k skal starte i. */
+export function initialLod(k: number): Lod {
+  return nextLod('mid', k)
+}
+
+/**
+ * Skalaen der tegn og tekst slutter å følge med ut (de krymper når man zoomer lenger ut).
+ * Ligger like over grensen til nivået «celle», slik at teksten har full størrelse i
+ * hele nivået «vei», også når kartet er tilpasset en liten skjerm.
+ */
+export const LABEL_MIN_K = 0.23
+/** Skalaen der de begynner å vokse igjen når man zoomer langt inn. */
+export const LABEL_MAX_K = 1.4
+
+/** Største etikettskala i nivået «vei». */
+export const MID_LABEL_SCALE = 1 / LABEL_MIN_K
+/** Største etikettskala i nivået «reaksjon» (på hysteresens nedre grense). */
+export const NEAR_LABEL_SCALE = 1 / LOD_LIMITS.midNear[0]
+
+/**
+ * Verdensenheter per etikettenhet ved zoomskala k. Mellom LABEL_MIN_K og LABEL_MAX_K
+ * er tegn og tekst like store på skjermen uansett zoom. Lenger ut krymper de med
+ * kartet, og lenger inn vokser de forsiktig.
+ */
+export function labelScale(k: number): number {
+  if (k <= LABEL_MIN_K) return 1 / LABEL_MIN_K
+  if (k <= LABEL_MAX_K) return 1 / k
+  return Math.sqrt(k / LABEL_MAX_K) / k
+}
+
+/** Skalaen for veinavnene i nivået «celle»: fast skjermstørrelse, til verden blir veldig liten. */
+export function farScale(k: number): number {
+  return 1 / Math.max(k, 0.07)
+}
+
+/**
+ * Skalaen for kompartmentnavnene: fast skjermstørrelse. De krymper når hele verden er
+ * zoomet så langt ut at navnene ellers ville gå i hverandre (smal skjerm), og vokser
+ * litt når man zoomer langt inn.
+ */
+export function compartmentScale(k: number): number {
+  return k <= 1 ? 1 / Math.max(k, 0.09) : Math.sqrt(k) / k
+}
+
+/** Største etikettskala i nivået «atom» (på hysteresens nedre grense). */
+export const ATOM_LABEL_SCALE = labelScale(LOD_LIMITS.nearAtom[0])
+/** Minste etikettskala i nivået «atom» (zoomet helt inn). */
+export const ATOM_MIN_LABEL_SCALE = labelScale(MAX_ZOOM)
+
+/* ---------- detaljer i strukturformlene ---------- */
+
+/** Hvor mye av en strukturformel som tegnes ved gjeldende zoom. */
+export interface StructureLod {
+  /** Fosfatgrupper tegnes forkortet (for smått til å tegne alle atomene). */
+  compactPhosphate: boolean
+  /** Karbonnumrene er store nok til å leses. */
+  showNumbers: boolean
+}
+
+/** Piksler per binding på skjermen ved zoomskala k. */
+export function structurePixels(k: number): number {
+  return k * STRUCTURE.bond
+}
+
+/** Så mye lenger ut holder en detalj seg når man zoomer ut igjen (hysterese). */
+const STRUCTURE_HOLD = 1.05
+
+/**
+ * Detaljnivået i strukturformlene, med grensene fra structureDetail(). På vei inn kommer
+ * en detalj på grensen. På vei ut blir den stående litt lenger, slik at tegningene ikke
+ * blinker mellom to varianter når man står på en grense.
+ */
+export function nextStructureLod(previous: StructureLod, k: number): StructureLod {
+  const px = structurePixels(k)
+  const fresh = structureDetail(px)
+  const held = structureDetail(px * STRUCTURE_HOLD)
+  return {
+    compactPhosphate: previous.compactPhosphate ? fresh.compactPhosphate : held.compactPhosphate,
+    showNumbers: previous.showNumbers ? held.showNumbers : fresh.showNumbers,
+  }
+}
+
+/** Detaljnivået et kart som åpnes rett på skala k skal starte i. */
+export function initialStructureLod(k: number): StructureLod {
+  const { compactPhosphate, showNumbers } = structureDetail(structurePixels(k))
+  return { compactPhosphate, showNumbers }
+}

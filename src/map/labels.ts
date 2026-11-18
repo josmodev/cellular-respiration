@@ -1,0 +1,51 @@
+// Tekstene som står på selve kartet, bygget fra innholdet. Egen modul uten Svelte, slik
+// at layouttesten kan regne på nøyaktig de samme tekstene som kartet tegner.
+import type { Graph } from '../model/graph'
+import { shortName } from '../model/names'
+import type { Enzyme, Metabolite, Participant, Regulation } from '../model/schema'
+import { GLYPH, textWidth } from '../derive/layout'
+import { formatCoefficient } from './nb'
+
+/** Stasjonsnavnet: norsk navn, og forkortelsen som vises i tillegg på nærmeste nivå. */
+export function stationTexts(metabolite: Metabolite): { name: string; abbr: string | null } {
+  const { nb, abbr } = metabolite.name
+  return { name: nb, abbr: abbr && abbr !== nb ? abbr : null }
+}
+
+/** Bredden på stasjonsnavnet i etikettenheter, med eller uten forkortelsen. */
+export function stationTextWidth(metabolite: Metabolite, withAbbr: boolean): number {
+  const { name, abbr } = stationTexts(metabolite)
+  const base = textWidth(name, GLYPH.stationFont)
+  return withAbbr && abbr ? base + 6 + textWidth(abbr, GLYPH.abbrFont) : base
+}
+
+/** Enzymnavnet på kartet: forkortelsen øverst og det norske navnet under, eller bare navnet. */
+export function enzymeLines(enzyme: Enzyme): string[] {
+  const short = shortName(enzyme.name)
+  return short === enzyme.name.nb ? [short] : [short, enzyme.name.nb]
+}
+
+export function enzymeLineWidths(lines: readonly string[]): number[] {
+  return lines.map((line, i) => textWidth(line, i === 0 ? GLYPH.enzymeFont : GLYPH.enzymeSubFont))
+}
+
+/** «NAD⁺ + Pᵢ»: sidestoffene på én side av en reaksjon, med korte navn. */
+export function participantsText(graph: Graph, participants: readonly Participant[]): string {
+  return participants
+    .map((p) => {
+      const metabolite = graph.metabolites.get(p.m)
+      return `${formatCoefficient(p.n)}${metabolite ? shortName(metabolite.name) : p.m}`
+    })
+    .join(' + ')
+}
+
+/** Navnet på regulatoren i et reguleringsmerke. */
+export function chipLabel(graph: Graph, regulation: Regulation): string {
+  const metabolite = graph.metabolites.get(regulation.by)
+  return metabolite ? shortName(metabolite.name) : regulation.by
+}
+
+/** Bredden på et reguleringsmerke: tegnet (+ eller ⊣), teksten og luft. */
+export function chipWidth(label: string): number {
+  return Math.ceil(textWidth(label, GLYPH.chipFont)) + 28
+}

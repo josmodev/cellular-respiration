@@ -1,0 +1,436 @@
+# Reference data for the structural formulas of the glycolysis metabolites.
+#
+# Source: PubChem (https://pubchem.ncbi.nlm.nih.gov), PUG REST API, compound records.
+# Retrieval date: 2026-11-18.
+# Licence: PubChem compound data is public domain (US government work, NCBI/NLM).
+#
+# Everything under `pubchem:` and `alternates:` is copied verbatim from the PubChem
+# record with that CID (property table: Title, IUPACName, MolecularFormula, Charge,
+# InChI, InChIKey, SMILES). Nothing there is typed from memory. This file was written
+# by a script from the API responses; do not edit those values by hand.
+#
+# `physiological:` is NOT from PubChem. It is derived by rule from the neutral record:
+#   - every phosphate group (monoester, acyl phosphate, enol phosphate) is written as
+#     the dianion -OPO3(2-): minus 2 H, minus 2 charge;
+#   - every free carboxylic acid is written as the carboxylate -COO(-): minus 1 H,
+#     minus 1 charge;
+#   - hydroxyl, aldehyde and ketone groups are unchanged.
+# This is the textbook convention for pH ~7. It is a simplification: the second pKa of
+# a phosphate monoester is about 6 to 7, so a real solution at pH 7 holds a mixture of
+# the mono- and dianion. Where PubChem has its own record for the anion (pyruvate,
+# L-lactate) the derived formula and SMILES were checked against it and agree.
+#
+# PubChem lists every neutral record as the fully protonated acid, also when the title
+# is the anion name (e.g. CID 1005 is titled «Phosphoenolpyruvate» but is the acid).
+#
+# The sugars are stored in PubChem as several records: ring forms with the anomeric
+# carbon undefined, alpha or beta, and the open-chain form. The primary record here is
+# the ring form with undefined anomer (the «parent» D-sugar). The alternates are listed
+# so that a drawing can be validated against the form it actually shows.
+#
+# `ringForm` (sugars only) names the alternate that the drawing in structures/<id>.yaml
+# shows as a Haworth projection, and that tests/structures.test.ts therefore validates
+# the drawing against, stereo layer included. The lecture slides (uke 13, «Glycolysis»)
+# draw glucose and glucose 6-phosphate as the alpha-pyranose (OH on C1 pointing down)
+# and fructose 6-phosphate and fructose 1,6-bisphosphate as the alpha-furanose (C1 on
+# C2 pointing up, OH pointing down), so the drawings follow the slides. The beta
+# records are kept so that the tests can prove a flipped anomer is told apart.
+#
+# `sdf` names the raw 2D molfile saved during retrieval (scratch directory, not in the
+# repository): <scratchpad>/pubchem/<sdf>.
+
+- id: glucose
+  stereo: "D-glucose, pyranose ring; PubChem's parent record leaves the anomeric carbon (C1) undefined (alpha/beta mixture)"
+  ringForm: alpha-anomer
+  pubchem:
+    cid: 5793
+    title: 'D-Glucose'
+    iupacName: '(3R,4S,5S,6R)-6-(hydroxymethyl)oxane-2,3,4,5-tetrol'
+    formula: 'C6H12O6'
+    charge: 0
+    protonation: 'neutral, fully protonated'
+    inchi: 'InChI=1S/C6H12O6/c7-1-2-3(8)4(9)5(10)6(11)12-2/h2-11H,1H2/t2-,3-,4+,5-,6?/m1/s1'
+    inchiKey: 'WQZGKKKJIJFFOK-GASJEMHNSA-N'
+    smiles: 'C([C@@H]1[C@H]([C@@H]([C@H](C(O1)O)O)O)O)O'
+    sdf: 'glucose.sdf'
+  physiological:
+    formula: 'C6H12O6'
+    charge: 0
+    smiles: 'C([C@@H]1[C@H]([C@@H]([C@H](C(O1)O)O)O)O)O'
+    derivation: 'no ionisable group at pH 7; identical to the neutral PubChem record'
+  alternates:
+    - form: open-chain
+      note: 'open-chain (Fischer) form of the same compound; a ring-chain tautomer, so its InChIKey differs from the ring record'
+      cid: 107526
+      title: '(2R,3S,4R,5R)-2,3,4,5,6-pentahydroxyhexanal'
+      iupacName: '(2R,3S,4R,5R)-2,3,4,5,6-pentahydroxyhexanal'
+      formula: 'C6H12O6'
+      charge: 0
+      protonation: 'neutral, fully protonated'
+      inchi: 'InChI=1S/C6H12O6/c7-1-3(9)5(11)6(12)4(10)2-8/h1,3-6,8-12H,2H2/t3-,4+,5+,6+/m0/s1'
+      inchiKey: 'GZCGUPFRVQAUEE-SLPGGIOYSA-N'
+      smiles: 'C([C@H]([C@H]([C@@H]([C@H](C=O)O)O)O)O)O'
+      sdf: 'glucose.open-chain.sdf'
+    - form: alpha-anomer
+      note: 'ring form with the anomeric carbon fixed as alpha'
+      cid: 79025
+      title: 'Alpha-D-Glucose'
+      iupacName: '(2S,3R,4S,5S,6R)-6-(hydroxymethyl)oxane-2,3,4,5-tetrol'
+      formula: 'C6H12O6'
+      charge: 0
+      protonation: 'neutral, fully protonated'
+      inchi: 'InChI=1S/C6H12O6/c7-1-2-3(8)4(9)5(10)6(11)12-2/h2-11H,1H2/t2-,3-,4+,5-,6+/m1/s1'
+      inchiKey: 'WQZGKKKJIJFFOK-DVKNGEFBSA-N'
+      smiles: 'C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O)O)O)O)O'
+      sdf: 'glucose.alpha-anomer.sdf'
+    - form: beta-anomer
+      note: 'ring form with the anomeric carbon fixed as beta'
+      cid: 64689
+      title: 'Beta-D-Glucose'
+      iupacName: '(2R,3R,4S,5S,6R)-6-(hydroxymethyl)oxane-2,3,4,5-tetrol'
+      formula: 'C6H12O6'
+      charge: 0
+      protonation: 'neutral, fully protonated'
+      inchi: 'InChI=1S/C6H12O6/c7-1-2-3(8)4(9)5(10)6(11)12-2/h2-11H,1H2/t2-,3-,4+,5-,6-/m1/s1'
+      inchiKey: 'WQZGKKKJIJFFOK-VFUOTHLCSA-N'
+      smiles: 'C([C@@H]1[C@H]([C@@H]([C@H]([C@@H](O1)O)O)O)O)O'
+      sdf: 'glucose.beta-anomer.sdf'
+
+- id: glucose-6-phosphate
+  stereo: 'D-glucose 6-phosphate, pyranose ring; anomeric carbon (C1) undefined in this record'
+  ringForm: alpha-anomer
+  pubchem:
+    cid: 5958
+    title: 'Glucose 6-phosphate'
+    iupacName: '[(2R,3S,4S,5R)-3,4,5,6-tetrahydroxyoxan-2-yl]methyl dihydrogen phosphate'
+    formula: 'C6H13O9P'
+    charge: 0
+    protonation: 'neutral, fully protonated'
+    inchi: 'InChI=1S/C6H13O9P/c7-3-2(1-14-16(11,12)13)15-6(10)5(9)4(3)8/h2-10H,1H2,(H2,11,12,13)/t2-,3-,4+,5-,6?/m1/s1'
+    inchiKey: 'NBSCHQHZLSJFNQ-GASJEMHNSA-N'
+    smiles: 'C([C@@H]1[C@H]([C@@H]([C@H](C(O1)O)O)O)O)OP(=O)(O)O'
+    sdf: 'glucose-6-phosphate.sdf'
+  physiological:
+    formula: 'C6H11O9P'
+    charge: -2
+    smiles: 'C([C@@H]1[C@H]([C@@H]([C@H](C(O1)O)O)O)O)OP(=O)([O-])[O-]'
+    derivation: 'by rule from the neutral PubChem record: 1 phosphate group(s) as dianion, 0 carboxyl group(s) as carboxylate'
+  alternates:
+    - form: open-chain
+      note: 'open-chain (Fischer) form of the same compound; a ring-chain tautomer, so its InChIKey differs from the ring record'
+      cid: 439958
+      title: 'Glucose-6-Phosphate'
+      iupacName: '[(2R,3R,4S,5R)-2,3,4,5-tetrahydroxy-6-oxohexyl] dihydrogen phosphate'
+      formula: 'C6H13O9P'
+      charge: 0
+      protonation: 'neutral, fully protonated'
+      inchi: 'InChI=1S/C6H13O9P/c7-1-3(8)5(10)6(11)4(9)2-15-16(12,13)14/h1,3-6,8-11H,2H2,(H2,12,13,14)/t3-,4+,5+,6+/m0/s1'
+      inchiKey: 'VFRROHXSMXFLSN-SLPGGIOYSA-N'
+      smiles: 'C([C@H]([C@H]([C@@H]([C@H](C=O)O)O)O)O)OP(=O)(O)O'
+      sdf: 'glucose-6-phosphate.open-chain.sdf'
+    - form: alpha-anomer
+      note: 'ring form with the anomeric carbon fixed as alpha'
+      cid: 439284
+      title: 'alpha-D-Glucose 6-phosphate'
+      iupacName: '[(2R,3S,4S,5R,6S)-3,4,5,6-tetrahydroxyoxan-2-yl]methyl dihydrogen phosphate'
+      formula: 'C6H13O9P'
+      charge: 0
+      protonation: 'neutral, fully protonated'
+      inchi: 'InChI=1S/C6H13O9P/c7-3-2(1-14-16(11,12)13)15-6(10)5(9)4(3)8/h2-10H,1H2,(H2,11,12,13)/t2-,3-,4+,5-,6+/m1/s1'
+      inchiKey: 'NBSCHQHZLSJFNQ-DVKNGEFBSA-N'
+      smiles: 'C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O)O)O)O)OP(=O)(O)O'
+      sdf: 'glucose-6-phosphate.alpha-anomer.sdf'
+
+- id: fructose-6-phosphate
+  stereo: 'D-fructose 6-phosphate, furanose ring; anomeric carbon (C2) undefined in this record'
+  ringForm: alpha-anomer
+  pubchem:
+    cid: 439160
+    title: 'D-Fructose 6-phosphate'
+    iupacName: '[(2R,3S,4S)-3,4,5-trihydroxy-5-(hydroxymethyl)oxolan-2-yl]methyl dihydrogen phosphate'
+    formula: 'C6H13O9P'
+    charge: 0
+    protonation: 'neutral, fully protonated'
+    inchi: 'InChI=1S/C6H13O9P/c7-2-6(10)5(9)4(8)3(15-6)1-14-16(11,12)13/h3-5,7-10H,1-2H2,(H2,11,12,13)/t3-,4-,5+,6?/m1/s1'
+    inchiKey: 'BGWGXPAPYGQALX-VRPWFDPXSA-N'
+    smiles: 'C([C@@H]1[C@H]([C@@H](C(O1)(CO)O)O)O)OP(=O)(O)O'
+    sdf: 'fructose-6-phosphate.sdf'
+  physiological:
+    formula: 'C6H11O9P'
+    charge: -2
+    smiles: 'C([C@@H]1[C@H]([C@@H](C(O1)(CO)O)O)O)OP(=O)([O-])[O-]'
+    derivation: 'by rule from the neutral PubChem record: 1 phosphate group(s) as dianion, 0 carboxyl group(s) as carboxylate'
+  alternates:
+    - form: open-chain
+      note: 'open-chain (Fischer) form of the same compound; a ring-chain tautomer, so its InChIKey differs from the ring record'
+      cid: 69507
+      title: 'Fructose 6-phosphate'
+      iupacName: '[(2R,3R,4S)-2,3,4,6-tetrahydroxy-5-oxohexyl] dihydrogen phosphate'
+      formula: 'C6H13O9P'
+      charge: 0
+      protonation: 'neutral, fully protonated'
+      inchi: 'InChI=1S/C6H13O9P/c7-1-3(8)5(10)6(11)4(9)2-15-16(12,13)14/h4-7,9-11H,1-2H2,(H2,12,13,14)/t4-,5-,6-/m1/s1'
+      inchiKey: 'GSXOAOHZAIYLCY-HSUXUTPPSA-N'
+      smiles: 'C([C@H]([C@H]([C@@H](C(=O)CO)O)O)O)OP(=O)(O)O'
+      sdf: 'fructose-6-phosphate.open-chain.sdf'
+    - form: beta-anomer
+      note: 'ring form with the anomeric carbon fixed as beta'
+      cid: 440641
+      title: 'beta-D-fructose 6-phosphate'
+      iupacName: '[(2R,3S,4S,5R)-3,4,5-trihydroxy-5-(hydroxymethyl)oxolan-2-yl]methyl dihydrogen phosphate'
+      formula: 'C6H13O9P'
+      charge: 0
+      protonation: 'neutral, fully protonated'
+      inchi: 'InChI=1S/C6H13O9P/c7-2-6(10)5(9)4(8)3(15-6)1-14-16(11,12)13/h3-5,7-10H,1-2H2,(H2,11,12,13)/t3-,4-,5+,6-/m1/s1'
+      inchiKey: 'BGWGXPAPYGQALX-ARQDHWQXSA-N'
+      smiles: 'C([C@@H]1[C@H]([C@@H]([C@](O1)(CO)O)O)O)OP(=O)(O)O'
+      sdf: 'fructose-6-phosphate.beta-anomer.sdf'
+    - form: alpha-anomer
+      note: 'ring form with the anomeric carbon fixed as alpha'
+      cid: 444848
+      title: 'GlyTouCan:G52688UH'
+      iupacName: '[(2R,3S,4S,5S)-3,4,5-trihydroxy-5-(hydroxymethyl)oxolan-2-yl]methyl dihydrogen phosphate'
+      formula: 'C6H13O9P'
+      charge: 0
+      protonation: 'neutral, fully protonated'
+      inchi: 'InChI=1S/C6H13O9P/c7-2-6(10)5(9)4(8)3(15-6)1-14-16(11,12)13/h3-5,7-10H,1-2H2,(H2,11,12,13)/t3-,4-,5+,6+/m1/s1'
+      inchiKey: 'BGWGXPAPYGQALX-ZXXMMSQZSA-N'
+      smiles: 'C([C@@H]1[C@H]([C@@H]([C@@](O1)(CO)O)O)O)OP(=O)(O)O'
+      sdf: 'fructose-6-phosphate.alpha-anomer.sdf'
+
+- id: fructose-1-6-bisphosphate
+  stereo: 'D-fructose 1,6-bisphosphate, furanose ring; anomeric carbon (C2) undefined in this record'
+  ringForm: alpha-anomer
+  pubchem:
+    cid: 172313
+    title: 'D-fructose 1,6-bisphosphate'
+    iupacName: '[(2R,3S,4S)-3,4,5-trihydroxy-5-(phosphonooxymethyl)oxolan-2-yl]methyl dihydrogen phosphate'
+    formula: 'C6H14O12P2'
+    charge: 0
+    protonation: 'neutral, fully protonated'
+    inchi: 'InChI=1S/C6H14O12P2/c7-4-3(1-16-19(10,11)12)18-6(9,5(4)8)2-17-20(13,14)15/h3-5,7-9H,1-2H2,(H2,10,11,12)(H2,13,14,15)/t3-,4-,5+,6?/m1/s1'
+    inchiKey: 'RNBGYGVWRKECFJ-VRPWFDPXSA-N'
+    smiles: 'C([C@@H]1[C@H]([C@@H](C(O1)(COP(=O)(O)O)O)O)O)OP(=O)(O)O'
+    sdf: 'fructose-1-6-bisphosphate.sdf'
+  physiological:
+    formula: 'C6H10O12P2'
+    charge: -4
+    smiles: 'C([C@@H]1[C@H]([C@@H](C(O1)(COP(=O)([O-])[O-])O)O)O)OP(=O)([O-])[O-]'
+    derivation: 'by rule from the neutral PubChem record: 2 phosphate group(s) as dianion, 0 carboxyl group(s) as carboxylate'
+  alternates:
+    - form: open-chain
+      note: 'open-chain (Fischer) form of the same compound; a ring-chain tautomer, so its InChIKey differs from the ring record'
+      cid: 84951
+      title: 'Fosfructose'
+      iupacName: '[(2R,3R,4S)-2,3,4-trihydroxy-5-oxo-6-phosphonooxyhexyl] dihydrogen phosphate'
+      formula: 'C6H14O12P2'
+      charge: 0
+      protonation: 'neutral, fully protonated'
+      inchi: 'InChI=1S/C6H14O12P2/c7-3(1-17-19(11,12)13)5(9)6(10)4(8)2-18-20(14,15)16/h3,5-7,9-10H,1-2H2,(H2,11,12,13)(H2,14,15,16)/t3-,5-,6-/m1/s1'
+      inchiKey: 'XPYBSIWDXQFNMH-UYFOZJQFSA-N'
+      smiles: 'C([C@H]([C@H]([C@@H](C(=O)COP(=O)(O)O)O)O)O)OP(=O)(O)O'
+      sdf: 'fructose-1-6-bisphosphate.open-chain.sdf'
+    - form: beta-anomer
+      note: 'ring form with the anomeric carbon fixed as beta'
+      cid: 10267
+      title: '1,6-Di-O-phosphono-beta-D-fructofuranose'
+      iupacName: '[(2R,3S,4S,5R)-2,3,4-trihydroxy-5-(phosphonooxymethyl)oxolan-2-yl]methyl dihydrogen phosphate'
+      formula: 'C6H14O12P2'
+      charge: 0
+      protonation: 'neutral, fully protonated'
+      inchi: 'InChI=1S/C6H14O12P2/c7-4-3(1-16-19(10,11)12)18-6(9,5(4)8)2-17-20(13,14)15/h3-5,7-9H,1-2H2,(H2,10,11,12)(H2,13,14,15)/t3-,4-,5+,6-/m1/s1'
+      inchiKey: 'RNBGYGVWRKECFJ-ARQDHWQXSA-N'
+      smiles: 'C([C@@H]1[C@H]([C@@H]([C@](O1)(COP(=O)(O)O)O)O)O)OP(=O)(O)O'
+      sdf: 'fructose-1-6-bisphosphate.beta-anomer.sdf'
+    - form: alpha-anomer
+      note: 'ring form with the anomeric carbon fixed as alpha'
+      cid: 445557
+      title: 'Fructose-1,6-Diphosphate'
+      iupacName: '[(2S,3S,4S,5R)-2,3,4-trihydroxy-5-(phosphonooxymethyl)oxolan-2-yl]methyl dihydrogen phosphate'
+      formula: 'C6H14O12P2'
+      charge: 0
+      protonation: 'neutral, fully protonated'
+      inchi: 'InChI=1S/C6H14O12P2/c7-4-3(1-16-19(10,11)12)18-6(9,5(4)8)2-17-20(13,14)15/h3-5,7-9H,1-2H2,(H2,10,11,12)(H2,13,14,15)/t3-,4-,5+,6+/m1/s1'
+      inchiKey: 'RNBGYGVWRKECFJ-ZXXMMSQZSA-N'
+      smiles: 'C([C@@H]1[C@H]([C@@H]([C@@](O1)(COP(=O)(O)O)O)O)O)OP(=O)(O)O'
+      sdf: 'fructose-1-6-bisphosphate.alpha-anomer.sdf'
+
+- id: dihydroxyacetone-phosphate
+  stereo: 'achiral'
+  pubchem:
+    cid: 668
+    title: 'Dihydroxyacetone Phosphate'
+    iupacName: '(3-hydroxy-2-oxopropyl) dihydrogen phosphate'
+    formula: 'C3H7O6P'
+    charge: 0
+    protonation: 'neutral, fully protonated'
+    inchi: 'InChI=1S/C3H7O6P/c4-1-3(5)2-9-10(6,7)8/h4H,1-2H2,(H2,6,7,8)'
+    inchiKey: 'GNGACRATGGDKBX-UHFFFAOYSA-N'
+    smiles: 'C(C(=O)COP(=O)(O)O)O'
+    sdf: 'dihydroxyacetone-phosphate.sdf'
+  physiological:
+    formula: 'C3H5O6P'
+    charge: -2
+    smiles: 'C(C(=O)COP(=O)([O-])[O-])O'
+    derivation: 'by rule from the neutral PubChem record: 1 phosphate group(s) as dianion, 0 carboxyl group(s) as carboxylate'
+
+- id: glyceraldehyde-3-phosphate
+  stereo: 'D-glyceraldehyde 3-phosphate, (2R)'
+  pubchem:
+    cid: 439168
+    title: 'Triose phosphate'
+    iupacName: '[(2R)-2-hydroxy-3-oxopropyl] dihydrogen phosphate'
+    formula: 'C3H7O6P'
+    charge: 0
+    protonation: 'neutral, fully protonated'
+    inchi: 'InChI=1S/C3H7O6P/c4-1-3(5)2-9-10(6,7)8/h1,3,5H,2H2,(H2,6,7,8)/t3-/m0/s1'
+    inchiKey: 'LXJXRIRHZLFYRP-VKHMYHEASA-N'
+    smiles: 'C([C@H](C=O)O)OP(=O)(O)O'
+    sdf: 'glyceraldehyde-3-phosphate.sdf'
+  physiological:
+    formula: 'C3H5O6P'
+    charge: -2
+    smiles: 'C([C@H](C=O)O)OP(=O)([O-])[O-]'
+    derivation: 'by rule from the neutral PubChem record: 1 phosphate group(s) as dianion, 0 carboxyl group(s) as carboxylate'
+
+- id: '1-3-bisphosphoglycerate'
+  stereo: '1,3-bisphospho-D-glycerate (3-phospho-D-glyceroyl phosphate), (2R)'
+  pubchem:
+    cid: 439191
+    title: '3-phospho-D-glyceroyl dihydrogen phosphate'
+    iupacName: 'phosphono (2R)-2-hydroxy-3-phosphonooxypropanoate'
+    formula: 'C3H8O10P2'
+    charge: 0
+    protonation: 'neutral, fully protonated'
+    inchi: 'InChI=1S/C3H8O10P2/c4-2(1-12-14(6,7)8)3(5)13-15(9,10)11/h2,4H,1H2,(H2,6,7,8)(H2,9,10,11)/t2-/m1/s1'
+    inchiKey: 'LJQLQCAXBUHEAZ-UWTATZPHSA-N'
+    smiles: 'C([C@H](C(=O)OP(=O)(O)O)O)OP(=O)(O)O'
+    sdf: '1-3-bisphosphoglycerate.sdf'
+  physiological:
+    formula: 'C3H4O10P2'
+    charge: -4
+    smiles: 'C([C@H](C(=O)OP(=O)([O-])[O-])O)OP(=O)([O-])[O-]'
+    derivation: 'by rule from the neutral PubChem record: 2 phosphate group(s) as dianion, 0 carboxyl group(s) as carboxylate'
+
+- id: '3-phosphoglycerate'
+  stereo: '3-phospho-D-glycerate, (2R)'
+  pubchem:
+    cid: 439183
+    title: '3-Phospho-D-glyceric acid'
+    iupacName: '(2R)-2-hydroxy-3-phosphonooxypropanoic acid'
+    formula: 'C3H7O7P'
+    charge: 0
+    protonation: 'neutral, fully protonated'
+    inchi: 'InChI=1S/C3H7O7P/c4-2(3(5)6)1-10-11(7,8)9/h2,4H,1H2,(H,5,6)(H2,7,8,9)/t2-/m1/s1'
+    inchiKey: 'OSJPPGNTCRNQQC-UWTATZPHSA-N'
+    smiles: 'C([C@H](C(=O)O)O)OP(=O)(O)O'
+    sdf: '3-phosphoglycerate.sdf'
+  physiological:
+    formula: 'C3H4O7P'
+    charge: -3
+    smiles: 'C([C@H](C(=O)[O-])O)OP(=O)([O-])[O-]'
+    derivation: 'by rule from the neutral PubChem record: 1 phosphate group(s) as dianion, 1 carboxyl group(s) as carboxylate'
+
+- id: '2-phosphoglycerate'
+  stereo: '2-phospho-D-glycerate, (2R)'
+  pubchem:
+    cid: 439278
+    title: '2-Phospho-D-Glyceric Acid'
+    iupacName: '(2R)-3-hydroxy-2-phosphonooxypropanoic acid'
+    formula: 'C3H7O7P'
+    charge: 0
+    protonation: 'neutral, fully protonated'
+    inchi: 'InChI=1S/C3H7O7P/c4-1-2(3(5)6)10-11(7,8)9/h2,4H,1H2,(H,5,6)(H2,7,8,9)/t2-/m1/s1'
+    inchiKey: 'GXIURPTVHJPJLF-UWTATZPHSA-N'
+    smiles: 'C([C@H](C(=O)O)OP(=O)(O)O)O'
+    sdf: '2-phosphoglycerate.sdf'
+  physiological:
+    formula: 'C3H4O7P'
+    charge: -3
+    smiles: 'C([C@H](C(=O)[O-])OP(=O)([O-])[O-])O'
+    derivation: 'by rule from the neutral PubChem record: 1 phosphate group(s) as dianion, 1 carboxyl group(s) as carboxylate'
+
+- id: phosphoenolpyruvate
+  stereo: 'achiral'
+  pubchem:
+    cid: 1005
+    title: 'Phosphoenolpyruvate'
+    iupacName: '2-phosphonooxyprop-2-enoic acid'
+    formula: 'C3H5O6P'
+    charge: 0
+    protonation: 'neutral, fully protonated'
+    inchi: 'InChI=1S/C3H5O6P/c1-2(3(4)5)9-10(6,7)8/h1H2,(H,4,5)(H2,6,7,8)'
+    inchiKey: 'DTBNBXWJWCWCIK-UHFFFAOYSA-N'
+    smiles: 'C=C(C(=O)O)OP(=O)(O)O'
+    sdf: 'phosphoenolpyruvate.sdf'
+  physiological:
+    formula: 'C3H2O6P'
+    charge: -3
+    smiles: 'C=C(C(=O)[O-])OP(=O)([O-])[O-]'
+    derivation: 'by rule from the neutral PubChem record: 1 phosphate group(s) as dianion, 1 carboxyl group(s) as carboxylate'
+
+- id: pyruvate
+  stereo: 'achiral'
+  pubchem:
+    cid: 1060
+    title: 'Pyruvic Acid'
+    iupacName: '2-oxopropanoic acid'
+    formula: 'C3H4O3'
+    charge: 0
+    protonation: 'neutral, fully protonated'
+    inchi: 'InChI=1S/C3H4O3/c1-2(4)3(5)6/h1H3,(H,5,6)'
+    inchiKey: 'LCTONWCANYUPML-UHFFFAOYSA-N'
+    smiles: 'CC(=O)C(=O)O'
+    sdf: 'pyruvate.sdf'
+  physiological:
+    formula: 'C3H3O3'
+    charge: -1
+    smiles: 'CC(=O)C(=O)[O-]'
+    derivation: 'by rule from the neutral PubChem record: 0 phosphate group(s) as dianion, 1 carboxyl group(s) as carboxylate'
+    checkedAgainstCid: 107735
+  alternates:
+    - form: anion
+      note: "PubChem's own record for the carboxylate; used to cross-check the rule-derived physiological form"
+      cid: 107735
+      title: 'Pyruvate'
+      iupacName: '2-oxopropanoate'
+      formula: 'C3H3O3-'
+      charge: -1
+      protonation: 'anion'
+      inchi: 'InChI=1S/C3H4O3/c1-2(4)3(5)6/h1H3,(H,5,6)/p-1'
+      inchiKey: 'LCTONWCANYUPML-UHFFFAOYSA-M'
+      smiles: 'CC(=O)C(=O)[O-]'
+      sdf: 'pyruvate.anion.sdf'
+
+- id: lactate
+  stereo: 'L-lactate, (2S)'
+  pubchem:
+    cid: 107689
+    title: 'L-Lactic Acid'
+    iupacName: '(2S)-2-hydroxypropanoic acid'
+    formula: 'C3H6O3'
+    charge: 0
+    protonation: 'neutral, fully protonated'
+    inchi: 'InChI=1S/C3H6O3/c1-2(4)3(5)6/h2,4H,1H3,(H,5,6)/t2-/m0/s1'
+    inchiKey: 'JVTAAEKCZFNVCJ-REOHCLBHSA-N'
+    smiles: 'C[C@@H](C(=O)O)O'
+    sdf: 'lactate.sdf'
+  physiological:
+    formula: 'C3H5O3'
+    charge: -1
+    smiles: 'C[C@@H](C(=O)[O-])O'
+    derivation: 'by rule from the neutral PubChem record: 0 phosphate group(s) as dianion, 1 carboxyl group(s) as carboxylate'
+    checkedAgainstCid: 5460161
+  alternates:
+    - form: anion
+      note: "PubChem's own record for the carboxylate; used to cross-check the rule-derived physiological form"
+      cid: 5460161
+      title: '(S)-Lactate'
+      iupacName: '(2S)-2-hydroxypropanoate'
+      formula: 'C3H5O3-'
+      charge: -1
+      protonation: 'anion'
+      inchi: 'InChI=1S/C3H6O3/c1-2(4)3(5)6/h2,4H,1H3,(H,5,6)/p-1/t2-/m0/s1'
+      inchiKey: 'JVTAAEKCZFNVCJ-REOHCLBHSA-M'
+      smiles: 'C[C@@H](C(=O)[O-])O'
+      sdf: 'lactate.anion.sdf'

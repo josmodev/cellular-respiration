@@ -1,0 +1,55 @@
+# Fruktose-6-fosfat, tegnet som i forelesningen: femring (furanose) i Haworth-projeksjon.
+# Ringoksygenet bak i midten, C2 til høyre, C5 til venstre. C6 over C5 (D-sukker).
+# OH på C3 opp, C4 ned. α-anomer: C1 opp og OH ned på C2.
+# Kontrollert av tests/structures.test.ts mot PubChem CID 444848 (α-D-fruktofuranose-6-fosfat).
+
+id: fructose-6-phosphate
+projection: haworth
+drawnAs: 'D-fruktofuranose-6-fosfat, tegnet som i forelesningen (α-anomer, Haworth-projeksjon)'
+note: >-
+  Figurene i forelesningen (uke 13, glykolyse) tegner CH₂-gruppen (C1) opp og OH-gruppen
+  ned på C2, altså α-anomeren, så den er tegnet her. I løsning er sukkeret en blanding av
+  α- og β-anomer og litt åpen kjede. Tillegg som ikke står i forelesningen og bør
+  kontrolleres: lærebøker oppgir at det er β-anomeren (OH opp og C1 ned på C2)
+  fosfofruktokinase-1 bruker.
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: 1.3, y: -1.3, label: '1', origin: '1', show: true, tags: [c1] }
+  - { id: C2, el: C, x: 1.3, y: -0.1, label: '2', origin: '2', tags: [c2, anomeric] }
+  - { id: C3, el: C, x: 0.62, y: 0.85, label: '3', origin: '3', tags: [c3] }
+  - { id: C4, el: C, x: -0.62, y: 0.85, label: '4', origin: '4', tags: [c4] }
+  - { id: C5, el: C, x: -1.3, y: -0.1, label: '5', origin: '5', tags: [c5] }
+  - { id: O5, el: O, x: 0, y: -0.72, tags: [o5, ring-oxygen] }
+  - { id: C6, el: C, x: -1.3, y: -1.3, label: '6', origin: '6', show: true, tags: [c6] }
+  - { id: O1, el: O, x: 2.3, y: -1.3, tags: [o1, hydroxyl] }
+  - { id: O2, el: O, x: 1.3, y: 0.9, tags: [o2, hydroxyl, anomeric] }
+  - { id: O3, el: O, x: 0.62, y: 0, hSide: left, tags: [o3, hydroxyl] }
+  - { id: O4, el: O, x: -0.62, y: 1.8, tags: [o4, hydroxyl] }
+  - { id: O6, el: O, x: -2.3, y: -1.3, tags: [o6, ester] }
+  - { id: P6, el: P, x: -3.35, y: -1.3, tags: [phosphate, phosphate-6] }
+  - { id: OP6a, el: O, x: -3.35, y: -2.22, tags: [phosphate, phosphate-6] }
+  - { id: OP6b, el: O, x: -4.27, y: -1.3, charge: -1, tags: [phosphate, phosphate-6] }
+  - { id: OP6c, el: O, x: -3.35, y: -0.38, charge: -1, tags: [phosphate, phosphate-6] }
+
+bonds:
+  - { a: C2, b: C3, perspective: wedge }
+  - { a: C3, b: C4, perspective: bold }
+  - { a: C5, b: C4, perspective: wedge }
+  - { a: C5, b: O5 }
+  - { a: O5, b: C2 }
+  - { a: C2, b: C1 }
+  - { a: C1, b: O1 }
+  - { a: C2, b: O2 }
+  - { a: C3, b: O3 }
+  - { a: C4, b: O4 }
+  - { a: C5, b: C6 }
+  - { a: C6, b: O6 }
+  - { a: O6, b: P6, tags: [phosphate-6] }
+  - { a: P6, b: OP6a, order: 2 }
+  - { a: P6, b: OP6b }
+  - { a: P6, b: OP6c }
+
+groups:
+  - { id: p6, kind: phosphate, anchor: O6, atoms: [P6, OP6a, OP6b, OP6c] }

@@ -1,0 +1,480 @@
+/*
+ * Stil for detaljpanelet. Global (klasser med «dp-»), fordi innholdet er delt på én
+ * komponent per type innføring.
+ */
+
+.dp-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Lukkeknappen ligger utenfor rulleflaten og over fanelinjen, så den alltid kan nås. */
+.dp-close {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.5rem;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 999px;
+  /* Egen bakgrunn, så krysset er lesbart også når tekst ruller forbi under det. */
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dp-close:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.dp-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dp-head {
+  padding: 1rem 3rem 0.75rem 1.1rem;
+}
+
+.dp-over {
+  margin: 0 0 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.dp-head h2 {
+  margin: 0;
+  font-size: 1.12rem;
+  line-height: 1.3;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.dp-sub {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.dp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dp-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.05em 0.55em;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.dp-tag-irreversible {
+  border-color: var(--irreversible);
+  color: var(--irreversible);
+  background: transparent;
+}
+
+.dp-tag-rate {
+  border-color: var(--rate-limiting);
+  color: var(--rate-limiting);
+  background: transparent;
+}
+
+.dp-tag svg {
+  flex: none;
+}
+
+/* faner */
+.dp-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 0.25rem;
+  /* Luft til høyre for lukkeknappen, som ligger over fanelinjen når panelet er rullet. */
+  padding: 0 3rem 0 0.85rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.dp-tab {
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dp-tab:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.dp-tab:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dp-tab[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+
+.dp-count {
+  margin-left: 0.3em;
+  padding: 0 0.45em;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.dp-body {
+  padding: 0.9rem 1.1rem 1.5rem;
+}
+
+.dp-body > :first-child {
+  margin-top: 0;
+}
+
+.dp-lead {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.dp-body h3 {
+  margin: 1.25rem 0 0.4rem;
+  font-size: 0.74rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.dp-body p {
+  margin: 0 0 0.6rem;
+}
+
+.dp-body ul {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.dp-body li {
+  margin: 0.3rem 0;
+}
+
+.dp-muted {
+  color: var(--text-muted);
+}
+
+.dp-small {
+  font-size: 0.86rem;
+}
+
+/* reaksjonsligningen */
+.dp-equation {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.dp-equation-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.4rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+.dp-equation-row + .dp-equation-row {
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--cofactor);
+}
+
+.dp-arrow {
+  font-weight: 700;
+  color: var(--line);
+}
+
+.dp-arrow-irreversible {
+  color: var(--irreversible);
+}
+
+.dp-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.dp-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.dp-link:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+/* blank rute for et navn som er skjult for selvtest */
+.dp-blank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.5em;
+  padding: 0 0.5em;
+  border: 1px dashed var(--text-muted);
+  border-radius: 999px;
+  background: var(--station-hidden-fill);
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.dp-blank:hover {
+  border-style: solid;
+  border-color: var(--selection);
+  color: var(--text);
+}
+
+.dp-button {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dp-button:hover {
+  filter: brightness(1.1);
+}
+
+/* regnskap */
+.dp-ledger {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.dp-ledger dt {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.dp-ledger dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.15rem 0 0;
+}
+
+.dp-amount {
+  padding: 0.05em 0.5em;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dp-amount-made {
+  border-color: var(--activator);
+  color: var(--activator);
+}
+
+.dp-amount-used {
+  color: var(--text-muted);
+}
+
+/* lister med innføringer (regulatorer, isoenzymer, forgreninger) */
+.dp-items {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dp-items > li {
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.dp-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.5rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+.dp-item-head .dp-muted {
+  font-weight: 400;
+  font-size: 0.88rem;
+}
+
+.dp-items p {
+  margin: 0.3rem 0 0;
+  font-size: 0.9rem;
+}
+
+.dp-items > li.dp-reg {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.dp-effect {
+  display: inline-grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin-top: 0.05rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+}
+
+.dp-items p.dp-reg-meta {
+  margin-top: 0.1rem;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.dp-reg-meta strong {
+  font-weight: 600;
+}
+
+.dp-activates {
+  color: var(--activator);
+}
+
+.dp-inhibits {
+  color: var(--inhibitor);
+}
+
+.dp-qualifier {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.dp-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.dp-steps li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  margin: 0;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.dp-steps li:last-child {
+  border-bottom: 0;
+}
+
+.dp-step-number {
+  flex: none;
+  width: 1.6rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.dp-phase {
+  margin: 0.8rem 0 0.2rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* kontrollstatus og kilder */
+.dp-review {
+  margin-top: 1.5rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.dp-review p {
+  margin: 0.35rem 0 0;
+  font-size: inherit;
+}
+
+.dp-review ul {
+  margin: 0.3rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.dp-review li {
+  margin: 0.2rem 0;
+}
+
+.dp-review-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.dp-review-block + .dp-review-block {
+  margin-top: 0.8rem;
+}

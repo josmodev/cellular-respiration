@@ -1,0 +1,53 @@
+# Kilder som innholdet kan vise til med review.sources: [{ source: <id>, loc: "s. 16" }].
+#
+# Forelesninger oppgis med tittel og moduluke. Selve PDF-ene ligger lokalt i
+# SkoleForelesninger/ og sjekkes aldri inn. Sidetall i `loc` er sidene i PDF-en.
+
+- id: lecture-glycolysis
+  kind: lecture
+  citation: >-
+    Forelesning «Glykolyse / Glycolysis», Thomas Küntziger, moduluke 13
+    (Intermediær metabolisme I), høsten 2026.
+  short: Forelesning «Glykolyse», uke 13
+  note: 'Lokal fil: SkoleForelesninger/Uke 13/glycolysis.pdf (ikke i git).'
+
+- id: lecture-metabolism-overview
+  kind: lecture
+  citation: >-
+    Forelesning «Introduksjon til metabolsk biokjemi / Introduction to the
+    Biochemistry of Metabolism», Thomas Küntziger, moduluke 13
+    (Intermediær metabolisme I), høsten 2026.
+  short: Forelesning «Introduksjon til metabolsk biokjemi», uke 13
+  note: 'Lokal fil: SkoleForelesninger/Uke 13/oversiktmetabolisme.pdf (ikke i git).'
+
+- id: lecture-cellular-energy-atp
+  kind: lecture
+  citation: >-
+    Forelesning «Cellulær energi og ATP / Bioenergetics and ATP», Thomas Küntziger,
+    moduluke 13 (Intermediær metabolisme I), høsten 2026.
+  short: Forelesning «Cellulær energi og ATP», uke 13
+  note: 'Lokal fil: SkoleForelesninger/Uke 13/cellularenergyatp.pdf (ikke i git).'
+
+- id: lecture-gluconeogenesis
+  kind: lecture
+  citation: >-
+    Forelesning «Gluconeogenesen / Gluconeogenesis», Thomas Küntziger, moduluke 14
+    (Intermediær metabolisme II), høsten 2026.
+  short: Forelesning «Gluconeogenesen», uke 14
+  note: 'Lokal fil: SkoleForelesninger/Uke 14/gluconeogenesis.pdf (ikke i git).'
+
+- id: lecture-enzyme-regulation
+  kind: lecture
+  citation: >-
+    Forelesning «Regulation of Enzyme Activity», Sandip Kanse, moduluke 12
+    (Proteiner, enzymer, enzymkinetikk), høsten 2026.
+  short: Forelesning «Regulation of Enzyme Activity», uke 12
+  note: 'Lokal fil: SkoleForelesninger/Uke 12/5.-enzyem-regulation.pdf (ikke i git).'
+# Lærebok: fylles inn av deg, med utgaven du faktisk bruker.
+# Forsiden på forelesningene over lister anbefalt litteratur. Sjekk tittel, utgave og
+# kapittel mot din egen bok før du fjerner kommentartegnene.
+#
+# - id: textbook-...
+#   kind: textbook
+#   citation: >-
+#     Forfatter. Tittel. Utgave, år. Forlag.

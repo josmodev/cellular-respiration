@@ -1,0 +1,42 @@
+# Verdenen kartet tegnes i: størrelse, kompartmentformer og et reservert område for
+# hver vei. Tanken bak plasseringene står i docs/masterplan.md.
+#
+# Alt er verdenskoordinater. rect er [x, y, bredde, høyde]. Kompartmentene tegnes i
+# rekkefølgen under (ytterst først). En membran har samme form som rommet den omgir
+# og tegnes som et bånd langs kanten.
+
+size: [7200, 4800]
+grid: 20
+
+compartments:
+  extracellular: { rect: [0, 0, 7200, 4800], labelAt: [320, 150] }
+  cytosol: { rect: [200, 360, 6800, 4240], radius: 240, labelAt: [340, 470] }
+  plasma-membrane: { rect: [200, 360, 6800, 4240], radius: 240, labelAt: [4600, 360] }
+  ims: { rect: [3000, 1900, 3200, 2400], radius: 300, labelAt: [3200, 2000] }
+  omm: { rect: [3000, 1900, 3200, 2400], radius: 300, labelAt: [5200, 1900] }
+  matrix: { rect: [3100, 2220, 3000, 1980], radius: 200, labelAt: [3200, 2540] }
+  imm: { rect: [3100, 2220, 3000, 1980], radius: 200, labelAt: [5200, 4200] }
+
+zones:
+  # cytosol: glykolysen og det som grener av vestover fra den, ovenfra og ned
+  # Går over plasmamembranen. Navnet står på utsiden, så membranen ikke stryker det over.
+  - { pathway: membrane-transport, rect: [1400, 230, 800, 250], labelAt: [1800, 290] }
+  - { pathway: glycolysis, rect: [1300, 520, 1100, 2400] }
+  - { pathway: anaerobic-glycolysis, rect: [1300, 2940, 700, 260] }
+  - { pathway: galactose-metabolism, rect: [320, 540, 900, 170] }
+  - { pathway: glycogen-metabolism, rect: [320, 750, 900, 250] }
+  - { pathway: f26bp-regulation, rect: [320, 1040, 900, 190] }
+  - { pathway: lipid-synthesis, rect: [320, 1460, 900, 220] }
+  - { pathway: fructose-metabolism, rect: [320, 1720, 900, 190] }
+  - { pathway: 2-3-bpg-shunt, rect: [320, 1950, 900, 190] }
+  - { pathway: amino-acid-metabolism, rect: [320, 2180, 900, 380] }
+  # cytosol, øst for glykolysen
+  - { pathway: gluconeogenesis, rect: [2420, 520, 460, 2400] }
+  - { pathway: pentose-phosphate-pathway, rect: [2960, 520, 1500, 700] }
+  # mitokondriet
+  # De to neste går over mitokondriemembranene. Navnet står i matriks, unna membranlinjene.
+  - { pathway: oxphos, rect: [3400, 2100, 2600, 340], labelAt: [4700, 2340] }
+  - { pathway: pyruvate-oxidation, rect: [3160, 2640, 760, 320] }
+  - { pathway: tca-cycle, rect: [4000, 2640, 1100, 1200] }
+  - { pathway: beta-oxidation, rect: [3160, 3080, 760, 1040] }
+  - { pathway: urea-cycle, rect: [5250, 3300, 1500, 900], labelAt: [5680, 3750] }

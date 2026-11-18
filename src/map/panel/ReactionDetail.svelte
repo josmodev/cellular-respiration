@@ -1,0 +1,326 @@
+<!--
+  Detaljer for ett trinn: reaksjonen og enzymet som katalyserer den. Vises både når
+  reaksjonen og når enzymet er valgt. All tekst kommer fra innholdet (content/).
+-->
+<script lang="ts">
+  import { ledgerEntries, reactionLedger } from '../../derive/energy'
+  import { type Graph, pathwaysOfReaction, productsOf, substratesOf } from '../../model/graph'
+  import { fullName, shortName } from '../../model/names'
+  import type { Participant, Reaction, Regulation } from '../../model/schema'
+  import { app } from '../../store/app.svelte'
+  import {
+    COFACTOR_ROLE_LABELS,
+    FLAG_LABELS,
+    formatCoefficient,
+    formatNumber,
+    formatSigned,
+    tissueLabel,
+    UI,
+  } from '../nb'
+  import ReactionStructures from './ReactionStructures.svelte'
+  import RegulationItem from './RegulationItem.svelte'
+  import ReviewFooter from './ReviewFooter.svelte'
+  import { metaboliteHidden, stepEyebrow } from './selftest'
+  import Tabs from './Tabs.svelte'
+
+  interface Props {
+    graph: Graph
+    reaction: Reaction
+  }
+
+  let { graph, reaction }: Props = $props()
+
+  let tab = $state<'core' | 'regulation'>('core')
+
+  const enzyme = $derived(reaction.enzyme ? (graph.enzymes.get(reaction.enzyme) ?? null) : null)
+  const hits = $derived(
+    pathwaysOfReaction(graph, reaction.id).filter((h) => h.pathway.status === 'active'),
+  )
+
+  const sides = $derived({
+    mainIn: substratesOf(reaction, 'forward', 'main'),
+    mainOut: productsOf(reaction, 'forward', 'main'),
+    coIn: substratesOf(reaction, 'forward', 'co'),
+    coOut: productsOf(reaction, 'forward', 'co'),
+  })
+
+  function nameOf(p: Participant): string {
+    const metabolite = graph.metabolites.get(p.m)
+    if (!metabolite) return p.m
+    return p.role === 'main' ? metabolite.name.nb : shortName(metabolite.name)
+  }
+
+  /** Regnskapet uten hovedstoffene: det trinnet koster og gir i kofaktorer. */
+  function coLedger(times: number, dir: 'forward' | 'reverse' = 'forward') {
+    return ledgerEntries(graph, reactionLedger(reaction, dir, times)).filter(
+      (e) => e.metabolite?.kind !== 'main',
+    )
+  }
+
+  const perPass = $derived(coLedger(1))
+  const perPathway = $derived(
+    hits
+      .filter((h) => h.step.times !== 1)
+      .map((h) => {
+        const per = h.pathway.per ? graph.metabolites.get(h.pathway.per)?.name.nb : undefined
+        return {
+          id: `${h.pathway.id}:${h.index}`,
+          label: `${h.pathway.name.nb}: ×${formatNumber(h.step.times)}${per ? ` per ${per}` : ''}`,
+          entries: coLedger(h.step.times, h.step.dir),
+        }
+      }),
+  )
+
+  function isozymeName(regulation: Regulation): string | null {
+    if (!regulation.isozyme) return null
+    const isozyme = enzyme?.isozymes.find((i) => i.id === regulation.isozyme)
+    return isozyme ? isozyme.name.nb : regulation.isozyme
+  }
+
+  function regulatorName(regulation: Regulation): string {
+    const metabolite = graph.metabolites.get(regulation.by)
+    return metabolite ? fullName(metabolite.name) : regulation.by
+  }
+
+  const extraFlags = $derived(reaction.flags.filter((f) => f !== 'rate-limiting'))
+  const eyebrow = $derived(stepEyebrow(graph, reaction))
+  // Fanen «Regulering» har innhold når trinnet har regulatorer eller enzymet har isoenzymer.
+  const hasRegulation = $derived(
+    reaction.regulation.length > 0 || (enzyme?.isozymes.length ?? 0) > 0,
+  )
+</script>
+
+{#snippet participants(list: Participant[])}
+  {#each list as p, i (i)}
+    {#if i > 0}<span aria-hidden="true">+</span>{/if}
+    {#if p.role === 'main' && metaboliteHidden(graph, p.m)}
+      <span>
+        {formatCoefficient(p.n)}<button
+          type="button"
+          class="dp-blank"
+          onclick={() => app.reveal('metabolites', p.m)}
+          aria-label={UI.hiddenName}
+        >
+          ?
+        </button>
+      </span>
+    {:else}
+      <button
+        type="button"
+        class="dp-link"
+        onclick={() => app.select({ kind: 'metabolite', id: p.m })}
+      >
+        {formatCoefficient(p.n)}{nameOf(p)}
+      </button>
+    {/if}
+  {/each}
+{/snippet}
+
+{#snippet arrow()}
+  <span
+    class="dp-arrow"
+    class:dp-arrow-irreversible={!reaction.reversible}
+    title={reaction.reversible ? UI.reversible : UI.irreversible}
+  >
+    {reaction.reversible ? '⇌' : '→'}
+  </span>
+{/snippet}
+
+<header class="dp-head">
+  {#if eyebrow}<p class="dp-over">{eyebrow}</p>{/if}
+  <h2>{enzyme ? fullName(enzyme.name) : fullName(reaction.name)}</h2>
+  {#if enzyme}<p class="dp-sub">{fullName(reaction.name)}</p>{/if}
+  <ul class="dp-tags">
+    <li>
+      {#if reaction.review.status === 'checked'}
+        <span class="badge badge-checked">{UI.checked}</span>
+      {:else}
+        <span class="badge badge-draft">{UI.draft}</span>
+      {/if}
+    </li>
+    <li class="dp-tag" class:dp-tag-irreversible={!reaction.reversible}>
+      <span aria-hidden="true">{reaction.reversible ? '⇌' : '→'}</span>
+      {reaction.reversible ? UI.reversible : UI.irreversible}
+    </li>
+    {#if reaction.flags.includes('rate-limiting')}
+      <li class="dp-tag dp-tag-rate">
+        <svg width="11" height="11" viewBox="-7 -7 14 14" aria-hidden="true">
+          <path d="M 0 -6.5 L 6.5 0 L 0 6.5 L -6.5 0 Z" fill="currentColor" />
+        </svg>
+        {FLAG_LABELS['rate-limiting']}
+      </li>
+    {/if}
+    {#each extraFlags as flag (flag)}
+      <li class="dp-tag">{FLAG_LABELS[flag]}</li>
+    {/each}
+  </ul>
+</header>
+
+{#if hasRegulation}
+  <Tabs
+    bind:active={tab}
+    label={enzyme?.name.nb ?? reaction.name.nb}
+    tabs={[
+      { id: 'core', label: UI.core },
+      { id: 'regulation', label: UI.regulation, count: reaction.regulation.length },
+    ]}
+  />
+{/if}
+
+<div class="dp-body" role="tabpanel">
+  {#if tab === 'core'}
+    <p class="dp-lead">{reaction.core.oneLiner}</p>
+
+    <div class="dp-equation" aria-label={UI.equation}>
+      <p class="dp-equation-row">
+        {@render participants(sides.mainIn)}
+        {@render arrow()}
+        {@render participants(sides.mainOut)}
+      </p>
+      {#if sides.coIn.length + sides.coOut.length > 0}
+        <p class="dp-equation-row">
+          {@render participants(sides.coIn)}
+          {@render arrow()}
+          {@render participants(sides.coOut)}
+        </p>
+      {/if}
+    </div>
+    <p class="dp-facts">
+      {#if reaction.deltaG0 !== undefined}
+        <span>ΔG°′ = {formatSigned(reaction.deltaG0)} kJ/mol</span>
+      {/if}
+      {#if graph.compartments.get(reaction.compartment)}
+        <span>{graph.compartments.get(reaction.compartment)?.name.nb}</span>
+      {/if}
+    </p>
+
+    <ReactionStructures {graph} {reaction} mainIn={sides.mainIn} mainOut={sides.mainOut} />
+
+    {#if reaction.core.mustKnow.length > 0}
+      <h3>{UI.mustKnow}</h3>
+      <ul>
+        {#each reaction.core.mustKnow as point, i (i)}
+          <li>{point}</li>
+        {/each}
+      </ul>
+    {/if}
+
+    {#if reaction.core.mnemonic}
+      <h3>{UI.mnemonic}</h3>
+      <p>{reaction.core.mnemonic}</p>
+    {/if}
+
+    <h3>{UI.ledger}</h3>
+    <dl class="dp-ledger">
+      <div>
+        <dt>{UI.perPass}</dt>
+        <dd>
+          {#each perPass as entry (entry.id)}
+            <span
+              class="dp-amount"
+              class:dp-amount-made={entry.amount > 0}
+              class:dp-amount-used={entry.amount < 0}
+            >
+              {formatSigned(entry.amount)}
+              {entry.metabolite ? shortName(entry.metabolite.name) : entry.id}
+            </span>
+          {:else}
+            <span class="dp-muted">{UI.noCofactors}</span>
+          {/each}
+        </dd>
+      </div>
+      {#each perPathway as row (row.id)}
+        {#if row.entries.length > 0}
+          <div>
+            <dt>{row.label}</dt>
+            <dd>
+              {#each row.entries as entry (entry.id)}
+                <span
+                  class="dp-amount"
+                  class:dp-amount-made={entry.amount > 0}
+                  class:dp-amount-used={entry.amount < 0}
+                >
+                  {formatSigned(entry.amount)}
+                  {entry.metabolite ? shortName(entry.metabolite.name) : entry.id}
+                </span>
+              {/each}
+            </dd>
+          </div>
+        {/if}
+      {/each}
+    </dl>
+    <p class="dp-muted dp-small" style:margin-top="0.4rem">{UI.ledgerHint}</p>
+
+    {#if enzyme && enzyme.cofactors.length > 0}
+      <h3>{UI.cofactors}</h3>
+      <ul>
+        {#each enzyme.cofactors as cofactor, i (i)}
+          <li>
+            <strong>{fullName(cofactor.name)}</strong>
+            <span class="dp-muted">
+              ({COFACTOR_ROLE_LABELS[cofactor.role]}{cofactor.vitamin
+                ? `, vitamin ${cofactor.vitamin}`
+                : ''})
+            </span>
+            {#if cofactor.note}<br /><span class="dp-small">{cofactor.note}</span>{/if}
+          </li>
+        {/each}
+      </ul>
+    {/if}
+
+    {#if reaction.explanation}
+      <h3>{UI.explanation}</h3>
+      <p>{reaction.explanation}</p>
+    {/if}
+
+    {#if enzyme?.note}
+      <p class="dp-small">{enzyme.note}</p>
+    {/if}
+  {:else}
+    {#if reaction.regulation.length > 0}
+      <h3>{UI.regulators}</h3>
+      <ul class="dp-items">
+        {#each reaction.regulation as regulation, i (i)}
+          <RegulationItem
+            {regulation}
+            title={regulatorName(regulation)}
+            isozyme={isozymeName(regulation)}
+            onopen={() => app.select({ kind: 'metabolite', id: regulation.by })}
+            masked={metaboliteHidden(graph, regulation.by)}
+            onreveal={() => app.reveal('metabolites', regulation.by)}
+          />
+        {/each}
+      </ul>
+    {:else}
+      <p class="dp-muted">{UI.noRegulation}</p>
+    {/if}
+
+    {#if enzyme && enzyme.isozymes.length > 0}
+      <h3>{UI.isozymes}</h3>
+      <ul class="dp-items">
+        {#each enzyme.isozymes as isozyme (isozyme.id)}
+          <li>
+            <p class="dp-item-head">
+              {fullName(isozyme.name)}
+              {#if isozyme.tissues.length > 0}
+                <span class="dp-muted">{isozyme.tissues.map(tissueLabel).join(', ')}</span>
+              {/if}
+            </p>
+            <p>{isozyme.properties}</p>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  {/if}
+
+  <ReviewFooter
+    {graph}
+    items={[
+      { label: enzyme ? UI.theReaction : undefined, review: reaction.review },
+      ...(enzyme ? [{ label: UI.theEnzyme, review: enzyme.review }] : []),
+      ...(reaction.structureChange
+        ? [{ label: UI.structureChange, review: reaction.structureChange.review }]
+        : []),
+    ]}
+  />
+</div>

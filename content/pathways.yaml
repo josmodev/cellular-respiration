@@ -1,0 +1,240 @@
+# Veier. Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# En vei er en ordnet liste trinn som peker på reaksjoner. Reaksjonene eies ikke av
+# veien: glykolysen og den anaerobe glykolysen bruker de samme ti reaksjonene.
+#
+# `net` er skrevet for hånd og testes mot summen som regnes ut fra reaksjonene.
+# Veier med status planned har ingen trinn ennå. De finnes for at forgreninger
+# (junctions) og stubber på kartet skal ha noe å peke på.
+
+# ---------- aktive veier ----------
+
+- id: glycolysis
+  name:
+    nb: glykolysen
+    en: glycolysis
+    aliases: [glykolyse, EMP-veien, EMP pathway]
+  status: active
+  compartments: [cytosol]
+  per: glucose
+  steps:
+    - { reaction: hexokinase, phase: 'Forberedelsesfasen (preparatory phase)' }
+    - { reaction: phosphoglucose-isomerase, phase: 'Forberedelsesfasen (preparatory phase)' }
+    - { reaction: pfk1, phase: 'Forberedelsesfasen (preparatory phase)' }
+    - { reaction: aldolase, phase: 'Forberedelsesfasen (preparatory phase)' }
+    - { reaction: triose-phosphate-isomerase, phase: 'Forberedelsesfasen (preparatory phase)' }
+    - { reaction: gapdh, times: 2, phase: 'Utbyttefasen (payoff phase)' }
+    - { reaction: phosphoglycerate-kinase, times: 2, phase: 'Utbyttefasen (payoff phase)' }
+    - { reaction: phosphoglycerate-mutase, times: 2, phase: 'Utbyttefasen (payoff phase)' }
+    - { reaction: enolase, times: 2, phase: 'Utbyttefasen (payoff phase)' }
+    - { reaction: pyruvate-kinase, times: 2, phase: 'Utbyttefasen (payoff phase)' }
+  net:
+    glucose: -1
+    pyruvate: 2
+    atp: 2
+    adp: -2
+    pi: -2
+    nad: -2
+    nadh: 2
+    proton: 2
+    water: 2
+  summary: >-
+    Ett glukosemolekyl (6 karbon) brytes ned til to pyruvat (3 karbon hver) i cytosol.
+    Glykolysen trenger ikke oksygen, frigjør energi og finnes i alle celler. Den er
+    livsviktig for hjernen, nyremargen og de røde blodcellene. I forberedelsesfasen
+    (trinn 1–5) investeres ATP, og sukkeret deles i to triosefosfater. I utbyttefasen
+    (trinn 6–10), som går to ganger per glukose, dannes NADH og ATP. Bare omtrent fem
+    prosent av energien i glukose frigjøres i glykolysen. Med oksygen kan NADH
+    reoksideres ved oksidativ fosforylering. Forelesningen regner da 1,5 eller 2,5 ATP
+    per NADH, altså 3 eller 5 ATP i tillegg. Glykolysen alene gir dermed 5 eller 7 ATP
+    per glukose. Det som dannes når pyruvat oksideres videre i mitokondriene, er ikke
+    regnet med.
+  regulationSummary: >-
+    Reguleringen skjer på de tre irreversible trinnene: heksokinase/glukokinase (trinn
+    1), PFK-1 (trinn 3) og pyruvatkinase (trinn 10). PFK-1 er det viktigste
+    kontrollenzymet. I leveren fremmer insulin (signal om overflod) glykolysen på alle
+    tre trinnene, og glukagon (signal om faste) bremser den.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 2, 3, 7, 8, 9, 22, 29, 31, 32 og 41' }
+    note: >-
+      Forelesningen bruker to sett navn på fasene: «preparatory phase» og «payoff phase»
+      (Lehninger, s. 8 og 9) og «energy investment phase» og «energy generation phase»
+      (Mathews, s. 3). De norske fasenavnene er min oversettelse. Tallene for ATP med
+      oksygen i sammendraget (1,5 eller 2,5 per NADH, 5 eller 7 for glykolysen alene)
+      er skrevet av fra forelesningen s. 7 og regnes ikke ut av appen ennå. Ikke fra
+      forelesning: at hormonstyringen gjelder leveren. Forelesningen (s. 31) viser
+      insulin og glukagon på de tre trinnene uten å nevne vev. Figuren viser
+      glukokinase, som s. 13 plasserer i lever og β-celler, og s. 34 sier at den
+      kovalente reguleringen av pyruvatkinase bare finnes i leveren.
+
+- id: anaerobic-glycolysis
+  name:
+    nb: anaerob glykolyse
+    en: anaerobic glycolysis
+    aliases: [melkesyregjæring, lactic acid fermentation]
+  status: active
+  compartments: [cytosol]
+  per: glucose
+  steps:
+    - { reaction: hexokinase, phase: 'Forberedelsesfasen (preparatory phase)' }
+    - { reaction: phosphoglucose-isomerase, phase: 'Forberedelsesfasen (preparatory phase)' }
+    - { reaction: pfk1, phase: 'Forberedelsesfasen (preparatory phase)' }
+    - { reaction: aldolase, phase: 'Forberedelsesfasen (preparatory phase)' }
+    - { reaction: triose-phosphate-isomerase, phase: 'Forberedelsesfasen (preparatory phase)' }
+    - { reaction: gapdh, times: 2, phase: 'Utbyttefasen (payoff phase)' }
+    - { reaction: phosphoglycerate-kinase, times: 2, phase: 'Utbyttefasen (payoff phase)' }
+    - { reaction: phosphoglycerate-mutase, times: 2, phase: 'Utbyttefasen (payoff phase)' }
+    - { reaction: enolase, times: 2, phase: 'Utbyttefasen (payoff phase)' }
+    - { reaction: pyruvate-kinase, times: 2, phase: 'Utbyttefasen (payoff phase)' }
+    - { reaction: lactate-dehydrogenase, times: 2, phase: 'Regenerering av NAD⁺' }
+  net:
+    glucose: -1
+    lactate: 2
+    atp: 2
+    adp: -2
+    pi: -2
+    water: 2
+  summary: >-
+    Glukose brytes ned til to laktat uten bruk av oksygen. De ti første trinnene er de
+    samme som i glykolysen. Til slutt reduserer laktatdehydrogenase pyruvat til laktat
+    og bruker da opp NADH fra trinn 6, slik at NAD⁺ dannes på nytt og glykolysen kan
+    fortsette. Veien gir derfor ATP, men ingen NADH til overs. Den brukes i celler
+    uten oksygentilgang og i bestemte vev, blant annet røde blodceller, som har rent
+    anaerob metabolisme.
+  regulationSummary: >-
+    Reguleres som glykolysen, på de tre irreversible trinnene. Laktatdehydrogenase er
+    reversibel.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 3, 7, 27, 28 og 35' }
+    note: >-
+      Forelesningen kaller laktatdehydrogenase «glycolysis very last reaction» (s. 27) og
+      veien til laktat «lactic acid fermentation» (s. 3). Navnet «anaerob glykolyse» er
+      ikke foreleserens.
+
+# ---------- planlagte veier (ingen trinn ennå) ----------
+
+- id: gluconeogenesis
+  name:
+    nb: glukoneogenesen
+    en: gluconeogenesis
+    abbr: GNG
+    aliases: [glukoneogenese]
+  status: planned
+  review: { status: draft }
+
+- id: glycogen-metabolism
+  name:
+    nb: glykogenmetabolismen
+    en: glycogen metabolism
+  status: planned
+  review: { status: draft }
+
+- id: pentose-phosphate-pathway
+  name:
+    nb: pentosefosfatveien
+    en: pentose phosphate pathway
+    abbr: PPP
+    aliases: [pentosefosfatshunten, pentose phosphate shunt]
+  status: planned
+  review: { status: draft }
+
+- id: pyruvate-oxidation
+  name:
+    nb: oksidativ dekarboksylering av pyruvat
+    en: oxidative decarboxylation of pyruvate
+    aliases:
+      - PDH
+      - PDH-komplekset
+      - pyruvatdehydrogenasekomplekset
+      - pyruvate dehydrogenase complex
+  status: planned
+  review: { status: draft }
+
+- id: tca-cycle
+  name:
+    nb: sitronsyresyklusen
+    en: citric acid cycle
+    abbr: TCA
+    aliases: [Krebs-syklusen, Krebs cycle, TCA cycle, trikarboksylsyresyklusen]
+  status: planned
+  review: { status: draft }
+
+- id: lipid-synthesis
+  name:
+    nb: lipidsyntese
+    en: lipid synthesis
+  status: planned
+  review: { status: draft }
+
+- id: 2-3-bpg-shunt
+  name:
+    nb: 2,3-BPG-shunten
+    en: 2,3-BPG shunt
+  status: planned
+  review: { status: draft }
+
+- id: f26bp-regulation
+  name:
+    nb: regulering av fruktose-2,6-bisfosfat
+    en: regulation of fructose 2,6-bisphosphate
+    aliases: [PFK-2/FBPase-2]
+  status: planned
+  review: { status: draft }
+
+- id: amino-acid-metabolism
+  name:
+    nb: aminosyremetabolismen
+    en: amino acid metabolism
+  status: planned
+  review: { status: draft }
+
+- id: fructose-metabolism
+  name:
+    nb: fruktosemetabolismen
+    en: fructose metabolism
+  status: planned
+  review: { status: draft }
+
+- id: galactose-metabolism
+  name:
+    nb: galaktosemetabolismen
+    en: galactose metabolism
+  status: planned
+  review: { status: draft }
+
+- id: membrane-transport
+  name:
+    nb: membrantransport
+    en: membrane transport
+  status: planned
+  review: { status: draft }
+
+# Lagt til sammen med kartet (layout/world.yaml), slik at de reserverte områdene i
+# mitokondriet har en vei å peke på. Bare navn, ingen trinn.
+
+- id: oxphos
+  name:
+    nb: oksidativ fosforylering
+    en: oxidative phosphorylation
+    aliases: [elektrontransportkjeden, electron transport chain, ETC, respirasjonskjeden]
+  status: planned
+  review: { status: draft }
+
+- id: beta-oxidation
+  name:
+    nb: β-oksidasjon av fettsyrer
+    en: β-oxidation of fatty acids
+    aliases: [beta-oksidasjon, beta-oxidation, fettsyreoksidasjon]
+  status: planned
+  review: { status: draft }
+
+- id: urea-cycle
+  name:
+    nb: ureasyklusen
+    en: urea cycle
+  status: planned
+  review: { status: draft }

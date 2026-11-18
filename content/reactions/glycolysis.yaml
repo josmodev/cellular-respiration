@@ -1,0 +1,744 @@
+# Reaksjonene i glykolysen (trinn 1–10) og laktatdehydrogenase.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Hver reaksjon er skrevet for ETT molekyl gjennom trinnet, i den retningen den går i
+# glykolysen. At trinn 6–10 går to ganger per glukose, står som `times: 2` i
+# content/pathways.yaml. H⁺ er tatt med der forelesningens figurer viser det, slik at
+# summen blir forelesningens totalligning.
+#
+# deltaG0 (ΔG°′, kJ/mol) står bare der forelesningene oppgir tallet.
+#
+# structureChange sier hvilke atomer trinnet endrer, og utheves på strukturformlene når
+# trinnet er valgt på kartets innerste zoomnivå. Taggene er lest ut av tegningene i
+# structures/ og deltakerne i reaksjonen, ikke hentet fra forelesningen. Hver har egen
+# kontrollstatus (utkast) og må kontrolleres for seg. Fordi dette er et tillegg, har hver
+# av dem en `review.note` som begynner med «Ikke fra forelesning», og den vises i panelet
+# (tests/content.test.ts krever det så lenge uthevingen ikke har kilder).
+
+# ---------- trinn 1 ----------
+
+- id: hexokinase
+  name:
+    nb: fosforylering av glukose
+    en: phosphorylation of glucose
+  enzyme: hexokinase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: glucose, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: glucose-6-phosphate, side: out, role: main }
+    - { m: adp, side: out, role: co }
+    - { m: proton, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Glukose får en fosfatgruppe fra ATP og blir til glukose-6-fosfat. Trinnet er
+      irreversibelt og holder glukosen fanget inne i cellen.
+    mustKnow:
+      - Bruker 1 ATP. Dette er den første av de to ATP-investeringene.
+      - Irreversibelt, og ett av de tre regulerte trinnene i glykolysen.
+      - >-
+        Fosfatgruppen gjør at molekylet ikke slipper ut gjennom plasmamembranen, så
+        glukosen blir værende i cellen.
+      - >-
+        Heksokinase hemmes av produktet glukose-6-fosfat. Glukokinase (heksokinase IV, i
+        lever og β-celler i pankreas) hemmes ikke av glukose-6-fosfat.
+      - >-
+        Heksokinase har lav Km og lav Vmax. Glukokinase har høy Km og høy Vmax og er
+        først aktiv når blodglukosen er høy.
+      - >-
+        I glukoneogenesen omgås trinnet av glukose-6-fosfatase, som bare finnes i lever
+        og nyre.
+  explanation: >-
+    Glukokinase styres av hvor enzymet befinner seg. Når det er lite glukose, sitter
+    glukokinase bundet til glukokinase-regulatorproteinet (GKRP) i cellekjernen og er
+    inaktiv. Glukose som kommer inn i cellen (via GLUT-2) får enzymet frigjort til
+    cytosol, der det er aktivt. Fruktose-6-fosfat virker motsatt og fremmer bindingen
+    til GKRP.
+  regulation:
+    - by: glucose-6-phosphate
+      effect: inhibits
+      mechanism: product-inhibition
+      isozyme: hexokinase-1-3
+      note: >-
+        Produktet bremser sitt eget enzym, så cellen ikke fosforylerer mer glukose enn
+        den bruker. Gjelder heksokinase, ikke glukokinase.
+    - by: fructose-6-phosphate
+      effect: inhibits
+      mechanism: sequestration
+      isozyme: glucokinase
+      tissues: [liver]
+      via: >-
+        Fruktose-6-fosfat fremmer bindingen av glukokinase til GKRP, som holder enzymet
+        inaktivt i cellekjernen.
+      note: >-
+        Forelesningen kaller hemmingen indirekte. Fruktose-6-fosfat står i likevekt med
+        glukose-6-fosfat, så mye fruktose-6-fosfat betyr at cellen allerede har mye
+        fosforylert glukose.
+    - by: glucose
+      effect: activates
+      mechanism: sequestration
+      isozyme: glucokinase
+      tissues: [liver]
+      via: >-
+        Glukose får glukokinase frigjort fra GKRP i cellekjernen, slik at enzymet kommer
+        ut i cytosol og blir aktivt.
+      note: >-
+        Gjør at glukokinase bare er aktiv når blodglukosen er høy.
+    - by: insulin
+      effect: activates
+      mechanism: induction
+      isozyme: glucokinase
+      tissues: [liver]
+      note: >-
+        Forelesningen viser insulin som pluss på glukokinasetrinnet uten å oppgi
+        mekanismen. Lærebøker oppgir at insulin øker syntesen av glukokinase i leveren.
+    - by: glucagon
+      effect: inhibits
+      mechanism: repression
+      isozyme: glucokinase
+      tissues: [liver]
+      note: >-
+        Forelesningen viser glukagon som minus på glukokinasetrinnet uten å oppgi
+        mekanismen. Lærebøker oppgir at syntesen av glukokinase i leveren går ned når
+        glukagon dominerer.
+  # Hva trinnet endrer i strukturformlene (utheves på kartets innerste zoomnivå).
+  structureChange:
+    highlight:
+      glucose: [o6]
+      glucose-6-phosphate: [o6, phosphate-6]
+    note: >-
+      OH-gruppen på C6 i glukose får fosfatgruppen. Oksygenet blir stående og er
+      esteroksygenet i glukose-6-fosfat.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 8, 11, 12, 13, 14 og 31' }
+      - { source: lecture-gluconeogenesis, loc: 's. 8 og 19' }
+    note: >-
+      Ikke fra forelesning: mekanismen for insulin og glukagon (induksjon og represjon
+      av enzymsyntesen), og at GKRP-mekanismen er satt til lever. Forelesningen (s. 14)
+      viser GKRP uten å si hvilket vev det gjelder. Forelesningen oppgir ingen ΔG°′ for
+      dette trinnet.
+
+# ---------- trinn 2 ----------
+
+- id: phosphoglucose-isomerase
+  name:
+    nb: isomerisering av glukose-6-fosfat til fruktose-6-fosfat
+    en: isomerization of glucose 6-phosphate to fructose 6-phosphate
+  enzyme: phosphoglucose-isomerase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: glucose-6-phosphate, side: in, role: main }
+    - { m: fructose-6-phosphate, side: out, role: main }
+  reversible: true
+  deltaG0: 1.7
+  core:
+    oneLiner: >-
+      Glukose-6-fosfat (en aldose) omleires til fruktose-6-fosfat (en ketose).
+      Reaksjonen er reversibel.
+    mustKnow:
+      - Isomerisering fra aldose til ketose. Ingen ATP brukes eller dannes.
+      - Reversibelt, og brukes baklengs i glukoneogenesen.
+      - >-
+        Omleiringen flytter karbonylgruppen til karbon 2. Det er forutsetningen for at
+        aldolase senere kan dele molekylet i to trioser.
+  structureChange:
+    highlight:
+      glucose-6-phosphate: [c1, o1, c2, o2, ring-oxygen]
+      fructose-6-phosphate: [c1, o1, c2, o2, ring-oxygen]
+    note: >-
+      Karbonylgruppen flyttes fra C1 til C2 (aldose til ketose). I ringformene som er
+      tegnet, er C1 det anomere karbonet (bundet til både ringoksygenet og en OH-gruppe)
+      i glukose-6-fosfat. I fruktose-6-fosfat er det C2, ringen har blitt en femring, og
+      C1 er en CH₂OH-gruppe utenfor ringen.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 8, 15 og 21' }
+      - { source: lecture-gluconeogenesis, loc: 's. 8' }
+
+# ---------- trinn 3 ----------
+
+- id: pfk1
+  name:
+    nb: fosforylering av fruktose-6-fosfat
+    en: phosphorylation of fructose 6-phosphate
+  enzyme: pfk1-enzyme
+  compartment: cytosol
+  participants:
+    - { m: fructose-6-phosphate, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: fructose-1-6-bisphosphate, side: out, role: main }
+    - { m: adp, side: out, role: co }
+    - { m: proton, side: out, role: co }
+  reversible: false
+  flags: [rate-limiting, committed]
+  core:
+    oneLiner: >-
+      Fruktose-6-fosfat får en fosfatgruppe til fra ATP og blir til
+      fruktose-1,6-bisfosfat. Trinnet er irreversibelt, og PFK-1 er det viktigste
+      kontrollenzymet i glykolysen.
+    mustKnow:
+      - Bruker 1 ATP. Dette er den andre av de to ATP-investeringene.
+      - >-
+        Irreversibelt. PFK-1 er glykolysens viktigste kontrollenzym, og trinnet regnes
+        som det hastighetsbegrensende.
+      - >-
+        Allosterisk regulering: ATP og sitrat hemmer, AMP og fruktose-2,6-bisfosfat
+        aktiverer.
+      - >-
+        Hormonene virker via nivået av fruktose-2,6-bisfosfat. Insulin øker nivået,
+        glukagon senker det.
+      - >-
+        ATP er både substrat og hemmer. Det binder da til to ulike steder på enzymet:
+        det aktive setet og et allosterisk sete.
+      - >-
+        Ikke forveksle produktet fruktose-1,6-bisfosfat med regulatoren
+        fruktose-2,6-bisfosfat.
+      - I glukoneogenesen omgås trinnet av fruktose-1,6-bisfosfatase (FBPase-1).
+  explanation: >-
+    Reguleringen følger cellens energitilstand. Mye ATP og sitrat betyr at cellen har
+    nok energi og nok substrat, og glykolysen bremses. Mye AMP betyr at cellen mangler
+    energi, og glykolysen settes i gang. Fruktose-2,6-bisfosfat kobler i tillegg trinnet
+    til hormonene: stoffet aktiverer PFK-1 og hemmer samtidig FBPase-1 i glukoneogenesen,
+    slik at de to motsatte veiene ikke går for fullt på samme tid.
+  regulation:
+    - by: atp
+      effect: inhibits
+      mechanism: allosteric
+      note: >-
+        Mye ATP betyr at cellen har nok energi. ATP binder da til et allosterisk sete, i
+        tillegg til det aktive setet der det er substrat.
+    - by: citrate
+      effect: inhibits
+      mechanism: allosteric
+      note: >-
+        Mye sitrat betyr at sitronsyresyklusen har nok substrat.
+    - by: amp
+      effect: activates
+      mechanism: allosteric
+      note: >-
+        Mye AMP betyr at cellen har lite energi.
+    - by: adp
+      effect: activates
+      mechanism: allosteric
+      note: >-
+        Vist som aktivator i lærebokfigurene foreleseren bruker, men står ikke i
+        foreleserens egen punktliste, som bare nevner AMP og fruktose-2,6-bisfosfat.
+    - by: fructose-2-6-bisphosphate
+      effect: activates
+      mechanism: allosteric
+      via: >-
+        PFK-2 lager fruktose-2,6-bisfosfat fra fruktose-6-fosfat, og FBPase-2 bryter det
+        ned. De to er deler av ett og samme enzym (PFK-2/FBPase-2). Høyt blodsukker gir
+        insulin, en proteinfosfatase fjerner fosfatgruppen fra enzymet, PFK-2-delen blir
+        aktiv, og nivået stiger. Lavt blodsukker gir glukagon, proteinkinase A
+        fosforylerer enzymet, FBPase-2-delen blir aktiv, og nivået faller.
+      note: >-
+        Formidler hormonstyringen av glykolysen. Hemmer samtidig FBPase-1 i
+        glukoneogenesen.
+    - by: insulin
+      effect: activates
+      mechanism: indirect
+      tissues: [liver]
+      via: >-
+        Insulin gir defosforylert PFK-2/FBPase-2 (proteinfosfatase). PFK-2-delen blir
+        aktiv, det dannes mer fruktose-2,6-bisfosfat, og PFK-1 aktiveres allosterisk.
+      note: >-
+        Insulin virker ikke direkte på PFK-1. Den kovalente endringen skjer på
+        PFK-2/FBPase-2, og det er fruktose-2,6-bisfosfat som påvirker PFK-1.
+    - by: glucagon
+      effect: inhibits
+      mechanism: indirect
+      tissues: [liver]
+      via: >-
+        Glukagon gir fosforylert PFK-2/FBPase-2 (proteinkinase A). FBPase-2-delen blir
+        aktiv, nivået av fruktose-2,6-bisfosfat faller, og PFK-1 mister en aktivator.
+      note: >-
+        Glukagon virker ikke direkte på PFK-1. Den kovalente endringen skjer på
+        PFK-2/FBPase-2, og det er fallet i fruktose-2,6-bisfosfat som bremser PFK-1.
+  structureChange:
+    highlight:
+      fructose-6-phosphate: [o1]
+      fructose-1-6-bisphosphate: [o1, phosphate-1]
+    note: >-
+      OH-gruppen på C1 i fruktose-6-fosfat får fosfatgruppen. Fosfatgruppen på C6 er
+      uendret.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 8, 16, 17, 31, 32 og 33' }
+      - { source: lecture-enzyme-regulation, loc: 's. 7' }
+      - { source: lecture-gluconeogenesis, loc: 's. 8, 14 og 15' }
+    note: >-
+      Avvik mellom lysbildene: ADP står som aktivator i Lehninger-figurene (glykolyse
+      s. 32, glukoneogenese s. 14 og 15), men ikke i punktlisten på s. 17. Insulin og
+      glukagon står som indirekte regulatorer: forelesningen (s. 17) skiller mellom
+      allosterisk regulering (ATP, sitrat, AMP, fruktose-2,6-bisfosfat) og hormonell
+      styring via nivået av fruktose-2,6-bisfosfat. Ikke fra forelesning: at
+      hormonstyringen er satt til lever, og begrepet «forpliktende trinn (committed
+      step)». Forelesningen sier «most important control enzyme». Forelesningen oppgir
+      ingen ΔG°′ for dette trinnet.
+
+# ---------- trinn 4 ----------
+
+- id: aldolase
+  name:
+    nb: spalting av fruktose-1,6-bisfosfat
+    en: cleavage of fructose 1,6-bisphosphate
+  enzyme: aldolase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: fructose-1-6-bisphosphate, side: in, role: main }
+    - { m: dihydroxyacetone-phosphate, side: out, role: main }
+    - { m: glyceraldehyde-3-phosphate, side: out, role: main }
+  reversible: true
+  deltaG0: 23.8
+  core:
+    oneLiner: >-
+      Fruktose-1,6-bisfosfat (6 karbon) spaltes til to triosefosfater med 3 karbon hver:
+      dihydroksyacetonfosfat og glyseraldehyd-3-fosfat.
+    mustKnow:
+      - Aldolspalting. Ett sukker med seks karbon blir til to triosefosfater.
+      - >-
+        Karbon 1–3 blir dihydroksyacetonfosfat (DHAP), karbon 4–6 blir
+        glyseraldehyd-3-fosfat.
+      - Reversibelt, og brukes baklengs i glukoneogenesen.
+      - Begge produktene har en fosfatgruppe, fordi sukkeret ble fosforylert i begge ender.
+  explanation: >-
+    ΔG°′ er klart positiv, men reaksjonen går likevel fremover i cellen. Produktene
+    brukes fortløpende i de neste trinnene, så konsentrasjonen av dem holdes lav.
+  structureChange:
+    # origin: tegningene viser karbonnumrene fra heksosen, så man ser hvor C1–C6 havner.
+    numbering: origin
+    highlight:
+      fructose-1-6-bisphosphate: [c3, c4]
+      dihydroxyacetone-phosphate: [c3]
+      glyceraldehyde-3-phosphate: [c1]
+    note: >-
+      Bindingen mellom C3 og C4 brytes. C3 blir CH₂OH-karbonet i dihydroksyacetonfosfat,
+      og C4 blir aldehydkarbonet (C1) i glyseraldehyd-3-fosfat.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 8, 18, 19 og 21' }
+      - { source: lecture-gluconeogenesis, loc: 's. 8' }
+    note: >-
+      Ikke fra forelesning: forklaringen på hvorfor reaksjonen går fremover selv om ΔG°′
+      er positiv.
+
+# ---------- trinn 5 ----------
+
+- id: triose-phosphate-isomerase
+  name:
+    nb: isomerisering av dihydroksyacetonfosfat til glyseraldehyd-3-fosfat
+    en: isomerization of dihydroxyacetone phosphate to glyceraldehyde 3-phosphate
+  enzyme: triose-phosphate-isomerase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: dihydroxyacetone-phosphate, side: in, role: main }
+    - { m: glyceraldehyde-3-phosphate, side: out, role: main }
+  reversible: true
+  deltaG0: 7.5
+  core:
+    oneLiner: >-
+      Dihydroksyacetonfosfat omleires til glyseraldehyd-3-fosfat, slik at begge
+      triosefosfatene kan gå videre i glykolysen.
+    mustKnow:
+      - >-
+        Bare glyseraldehyd-3-fosfat går videre. Isomeriseringen gjør at begge
+        halvdelene av glukosen blir brukt.
+      - Fra neste trinn går alle reaksjonene to ganger per glukose.
+      - Reversibelt. Ingen ATP brukes eller dannes.
+      - >-
+        Dihydroksyacetonfosfat er også utgangspunkt for glyserol-3-fosfat og dermed
+        lipider.
+  structureChange:
+    highlight:
+      dihydroxyacetone-phosphate: [carbonyl, c3, o3]
+      glyceraldehyde-3-phosphate: [carbonyl, c2, o2]
+    note: >-
+      Karbonylgruppen flyttes fra midten av kjeden til enden (ketose til aldose).
+      CH₂OH-karbonet i dihydroksyacetonfosfat blir aldehydkarbonet (C1) i
+      glyseraldehyd-3-fosfat, og ketonkarbonet blir C2 med OH-gruppe. Karbonnumrene
+      bytter ende: dihydroksyacetonfosfat er nummerert etter plassen i fruktosen, med
+      fosfatgruppen på C1, så C3 der blir C1 i glyseraldehyd-3-fosfat, og karbonet med
+      fosfatgruppen går fra C1 til C3. Ingen atomer bytter plass i kjeden.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 8, 20, 21 og 30' }
+
+# ---------- trinn 6 ----------
+
+- id: gapdh
+  name:
+    nb: oksidasjon og fosforylering av glyseraldehyd-3-fosfat
+    en: oxidation and phosphorylation of glyceraldehyde 3-phosphate
+  enzyme: gapdh-enzyme
+  compartment: cytosol
+  participants:
+    - { m: glyceraldehyde-3-phosphate, side: in, role: main }
+    - { m: nad, side: in, role: co }
+    - { m: pi, side: in, role: co }
+    - { m: 1-3-bisphosphoglycerate, side: out, role: main }
+    - { m: nadh, side: out, role: co }
+    - { m: proton, side: out, role: co }
+  reversible: true
+  deltaG0: 6.3
+  core:
+    oneLiner: >-
+      Glyseraldehyd-3-fosfat oksideres og får samtidig en fosfatgruppe fra uorganisk
+      fosfat. Det dannes 1,3-bisfosfoglyserat og NADH.
+    mustKnow:
+      - >-
+        Oksidasjon-reduksjon. NAD⁺ reduseres til NADH, og dette er trinnet der
+        glykolysen danner NADH.
+      - Fosfatgruppen kommer fra uorganisk fosfat (Pᵢ), ikke fra ATP.
+      - >-
+        Produktet 1,3-bisfosfoglyserat er en energirik forbindelse som kan gi
+        fosfatgruppen videre til ADP i neste trinn.
+      - >-
+        NAD⁺ må dannes på nytt for at glykolysen skal fortsette. Med oksygen skjer det
+        ved oksidativ fosforylering, uten oksygen ved at pyruvat reduseres til laktat.
+      - Reversibelt.
+  structureChange:
+    highlight:
+      glyceraldehyde-3-phosphate: [carbonyl, h1]
+      1-3-bisphosphoglycerate: [acyl, acyl-phosphate, phosphate-1]
+    note: >-
+      Aldehydgruppen på C1 oksideres: hydrogenet går til NAD⁺, og karbonet får en
+      fosfatgruppe fra Pᵢ. Produktet har et acylfosfat på C1.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 3, 7, 9, 23 og 27' }
+
+# ---------- trinn 7 ----------
+
+- id: phosphoglycerate-kinase
+  name:
+    nb: overføring av fosfat fra 1,3-bisfosfoglyserat til ADP
+    en: phosphoryl transfer from 1,3-bisphosphoglycerate to ADP
+  enzyme: phosphoglycerate-kinase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: 1-3-bisphosphoglycerate, side: in, role: main }
+    - { m: adp, side: in, role: co }
+    - { m: 3-phosphoglycerate, side: out, role: main }
+    - { m: atp, side: out, role: co }
+  reversible: true
+  flags: [substrate-level-phosphorylation]
+  deltaG0: -18.5
+  core:
+    oneLiner: >-
+      1,3-bisfosfoglyserat gir en fosfatgruppe til ADP. Det dannes 3-fosfoglyserat og
+      ATP.
+    mustKnow:
+      - >-
+        Første trinn som danner ATP. Det skjer ved substratnivåfosforylering
+        (substrate-level phosphorylation): fosfatgruppen overføres direkte fra et
+        energirikt substrat til ADP.
+      - >-
+        Går to ganger per glukose. De to ATP-molekylene betaler tilbake investeringen
+        fra trinn 1 og 3.
+      - >-
+        Reversibelt, selv om enzymet er en kinase som danner ATP. Brukes baklengs i
+        glukoneogenesen.
+  structureChange:
+    highlight:
+      # Bare fosfatgruppen som overføres, ikke bindingen mellom C1 og oksygenet: det
+      # oksygenet blir stående på C1.
+      1-3-bisphosphoglycerate: [phosphate-1]
+      3-phosphoglycerate: [carboxylate]
+    note: >-
+      Fosfatgruppen på C1 overføres til ADP. Oksygenet den satt på, blir stående på C1,
+      som da er en karboksylatgruppe.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 9 og 24' }
+      - { source: lecture-cellular-energy-atp, loc: 's. 20' }
+      - { source: lecture-gluconeogenesis, loc: 's. 8' }
+    note: >-
+      Forelesningen om cellulær energi kaller dette «substrate phosphorylation».
+      Glykolyseforelesningen (s. 9) bruker «substrate-level phosphorylation».
+
+# ---------- trinn 8 ----------
+
+- id: phosphoglycerate-mutase
+  name:
+    nb: isomerisering av 3-fosfoglyserat til 2-fosfoglyserat
+    en: isomerization of 3-phosphoglycerate to 2-phosphoglycerate
+  enzyme: phosphoglycerate-mutase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: 3-phosphoglycerate, side: in, role: main }
+    - { m: 2-phosphoglycerate, side: out, role: main }
+  reversible: true
+  core:
+    oneLiner: >-
+      Fosfatgruppen flyttes fra karbon 3 til karbon 2. 3-fosfoglyserat blir til
+      2-fosfoglyserat.
+    mustKnow:
+      - Isomerisering. Fosfatgruppen bytter plass innenfor samme molekyl.
+      - Reversibelt. Ingen ATP brukes eller dannes.
+  structureChange:
+    highlight:
+      3-phosphoglycerate: [o2, o3, phosphate-3]
+      2-phosphoglycerate: [o2, o3, phosphate-2]
+    note: >-
+      Fosfatgruppen står på C3 i substratet og på C2 i produktet. OH-gruppen står
+      motsatt: på C2 i substratet og på C3 i produktet.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 9 og 25' }
+    note: >-
+      Forelesningen oppgir ingen ΔG°′ for dette trinnet.
+
+# ---------- trinn 9 ----------
+
+- id: enolase
+  name:
+    nb: dehydrering av 2-fosfoglyserat
+    en: dehydration of 2-phosphoglycerate
+  enzyme: enolase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: 2-phosphoglycerate, side: in, role: main }
+    - { m: phosphoenolpyruvate, side: out, role: main }
+    - { m: water, side: out, role: co }
+  reversible: true
+  core:
+    oneLiner: >-
+      2-fosfoglyserat mister vann og blir til fosfoenolpyruvat (PEP), en svært energirik
+      forbindelse.
+    mustKnow:
+      - Dehydrering. Det spaltes av ett vannmolekyl.
+      - >-
+        Produktet fosfoenolpyruvat (PEP) er energirikt nok til å gi fosfatgruppen sin
+        til ADP i neste trinn.
+      - Reversibelt.
+  structureChange:
+    highlight:
+      2-phosphoglycerate: [h2, o3]
+      phosphoenolpyruvate: [enol, c2, c3]
+    note: >-
+      Vann spaltes av: H fra C2 og OH fra C3. Det gir dobbeltbindingen mellom C2 og C3 i
+      fosfoenolpyruvat.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 3, 9 og 25' }
+    note: >-
+      Forelesningen oppgir ingen ΔG°′ for dette trinnet.
+
+# ---------- trinn 10 ----------
+
+- id: pyruvate-kinase
+  name:
+    nb: overføring av fosfat fra fosfoenolpyruvat til ADP
+    en: phosphoryl transfer from phosphoenolpyruvate to ADP
+  enzyme: pyruvate-kinase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: phosphoenolpyruvate, side: in, role: main }
+    - { m: adp, side: in, role: co }
+    - { m: proton, side: in, role: co }
+    - { m: pyruvate, side: out, role: main }
+    - { m: atp, side: out, role: co }
+  reversible: false
+  flags: [substrate-level-phosphorylation]
+  deltaG0: -31.4
+  core:
+    oneLiner: >-
+      Fosfoenolpyruvat gir fosfatgruppen sin til ADP. Det dannes pyruvat og ATP, og
+      trinnet er irreversibelt.
+    mustKnow:
+      - >-
+        Andre trinn som danner ATP ved substratnivåfosforylering. Går to ganger per
+        glukose.
+      - Irreversibelt, og det tredje regulerte trinnet i glykolysen.
+      - >-
+        Allosterisk regulering: fruktose-1,6-bisfosfat aktiverer, ATP og alanin hemmer.
+      - >-
+        Kovalent regulering bare i lever. Glukagon gir fosforylering via cAMP og
+        proteinkinase A, og enzymet blir mindre aktivt.
+      - >-
+        I glukoneogenesen omgås trinnet av to reaksjoner via oksaloacetat:
+        pyruvatkarboksylase og PEP-karboksykinase.
+      - >-
+        Pyruvatkinasemangel gir anemi, fordi røde blodceller er helt avhengige av
+        glykolysen for å lage ATP.
+  explanation: >-
+    Aktiveringen fra fruktose-1,6-bisfosfat er en foroverkobling (feed-forward): når
+    PFK-1 slipper mer substrat gjennom lenger oppe, settes også det siste trinnet i
+    gang. I leveren under faste sørger glukagon for at pyruvatkinase er lite aktiv. Da
+    blir fosfoenolpyruvat ikke brutt ned til pyruvat, men kan brukes til å lage glukose i
+    glukoneogenesen.
+  regulation:
+    - by: fructose-1-6-bisphosphate
+      effect: activates
+      mechanism: allosteric
+      note: >-
+        Foroverkobling (feed-forward) fra PFK-1-trinnet.
+    - by: atp
+      effect: inhibits
+      mechanism: allosteric
+      note: >-
+        Mye ATP betyr at cellen har nok energi.
+    - by: alanine
+      effect: inhibits
+      mechanism: allosteric
+      note: >-
+        Alanin lages fra pyruvat. Mye alanin betyr at det er nok av sluttproduktet.
+    - by: glucagon
+      effect: inhibits
+      mechanism: covalent
+      isozyme: pk-l
+      tissues: [liver]
+      via: >-
+        Lavt blodsukker gir glukagon. Reseptoren aktiverer adenylatsyklase, cAMP stiger
+        og aktiverer proteinkinase A, som fosforylerer pyruvatkinase. Den fosforylerte
+        formen er mindre aktiv.
+      note: >-
+        Sparer fosfoenolpyruvat til glukoneogenesen under faste.
+    - by: insulin
+      effect: activates
+      mechanism: covalent
+      isozyme: pk-l
+      tissues: [liver]
+      via: >-
+        Ved høyt blodsukker er pyruvatkinase defosforylert, og den defosforylerte formen
+        er mer aktiv.
+      note: >-
+        Forelesningen viser insulin som pluss på dette trinnet, og defosforylert enzym
+        ved høyt blodsukker. Lærebøker legger til at insulin også øker syntesen av
+        enzymet i leveren.
+  structureChange:
+    highlight:
+      phosphoenolpyruvate: [enol-phosphate, phosphate-2, enol]
+      pyruvate: [carbonyl, methyl]
+    note: >-
+      Fosfatgruppen på C2 overføres til ADP. Enolen som står igjen, går over til
+      ketoformen: C2 blir en karbonylgruppe og C3 en metylgruppe.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 9, 25, 31, 34 og 35' }
+      - { source: lecture-cellular-energy-atp, loc: 's. 20' }
+      - { source: lecture-gluconeogenesis, loc: 's. 8 og 9' }
+    note: >-
+      ΔG°′ er hentet fra forelesningen om cellulær energi (s. 20), ikke fra
+      glykolyseforelesningen. Avvik: forelesningen sier «allosteric in all tissues»,
+      mens lærebøker oppgir at M1-formen i muskel ikke aktiveres av
+      fruktose-1,6-bisfosfat. Ikke fra forelesning: begrunnelsen for alaninhemmingen, at
+      insulin øker enzymsyntesen, og at det er insulin som står bak defosforyleringen
+      (s. 34 sier bare «high blood glucose level»).
+
+# ---------- pyruvat til laktat ----------
+
+- id: lactate-dehydrogenase
+  name:
+    nb: reduksjon av pyruvat til laktat
+    en: reduction of pyruvate to lactate
+  enzyme: lactate-dehydrogenase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: pyruvate, side: in, role: main }
+    - { m: nadh, side: in, role: co }
+    - { m: proton, side: in, role: co }
+    - { m: lactate, side: out, role: main }
+    - { m: nad, side: out, role: co }
+  reversible: true
+  core:
+    oneLiner: >-
+      Pyruvat reduseres til laktat mens NADH oksideres til NAD⁺. Slik får glykolysen
+      tilbake det NAD⁺ den trenger når det ikke er oksygen til stede.
+    mustKnow:
+      - >-
+        Hensikten er å danne NAD⁺ på nytt, slik at trinn 6 i glykolysen kan fortsette
+        uten oksygen.
+      - >-
+        Gir ingen ATP. NADH fra trinn 6 brukes opp her, så anaerob glykolyse gir ingen
+        NADH til overs.
+      - >-
+        Skjer i anaerobe celler og bestemte vev: røde blodceller, leukocytter, øyets
+        linse og hornhinne, nyremargen, testiklene og muskler.
+      - >-
+        Reversibel. I leveren går reaksjonen motsatt vei, fra laktat til pyruvat, når
+        laktat brukes til glukoneogenese (Cori-syklusen).
+  structureChange:
+    highlight:
+      pyruvate: [carbonyl]
+      lactate: [c2, h2, o2]
+    note: >-
+      Karbonylgruppen på C2 i pyruvat reduseres til en OH-gruppe. Hydrogenet på C2 kommer
+      fra NADH.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 27, 28 og 35' }
+      - { source: lecture-gluconeogenesis, loc: 's. 6 og 22' }
+    note: >-
+      Figuren i forelesningen (s. 27) er tegnet i retningen laktat til pyruvat. Her er
+      reaksjonen skrevet i retningen pyruvat til laktat, som er den som danner NAD⁺ på
+      nytt. Forelesningen oppgir ingen ΔG°′.

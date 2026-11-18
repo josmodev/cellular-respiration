@@ -1,0 +1,986 @@
+// Regler på tvers av innføringer. Hver regel er en ren funksjon som returnerer en liste
+// med problemer (tom liste = alt i orden). Kjøres av lasteren, av Vitest og i appen.
+//
+// Reglene kjenner ingen biokjemi: hvilke stoffer som hører sammen i par, hva som er
+// irreversibelt og hva en vei skal gi netto, står i YAML-filene.
+import { compareNet, pathwayLedger, reactionLedger } from '../derive/energy'
+import { computeLayout } from '../derive/layout'
+import {
+  activePathways,
+  type ContentData,
+  type Graph,
+  type Origin,
+  originOf,
+  parseNodeKey,
+  pathwayMetabolites,
+  pathwaySteps,
+  placedNodeKeys,
+  productsOf,
+  substratesOf,
+} from './graph'
+import type { Problem, ProblemCode, Severity } from './problem'
+import { ENTITY_KINDS, type PathwayLayout, type Review } from './schema'
+
+/* ---------- hjelpere ---------- */
+
+function problem(
+  graph: Graph | null,
+  severity: Severity,
+  code: ProblemCode,
+  kind: Origin['kind'],
+  id: string,
+  path: string | undefined,
+  message: string,
+): Problem {
+  const origin = graph ? originOf(graph, kind, id) : undefined
+  const out: Problem = { severity, code, message, entity: `${kind}:${id}` }
+  if (origin) {
+    out.file = origin.file
+    if (origin.line !== undefined) out.line = origin.line
+  }
+  if (path) out.path = path
+  return out
+}
+
+const KIND_NB: Record<Origin['kind'], string> = {
+  source: 'kilde',
+  compartment: 'kompartment',
+  metabolite: 'metabolitt',
+  enzyme: 'enzym',
+  reaction: 'reaksjon',
+  pathway: 'vei',
+  layout: 'layout',
+  world: 'layout',
+}
+
+function formatAmount(n: number): string {
+  // Norsk tallformat: ekte minustegn og desimalkomma.
+  return String(Math.round(n * 1000) / 1000)
+    .replace('-', '−')
+    .replace('.', ',')
+}
+
+/* ---------- unike id-er ---------- */
+
+/**
+ * En id kan bare brukes én gang i hele innholdet, også på tvers av typer
+ * (en reaksjon og et enzym kan ikke begge hete `pfk1`). Det gjør at en id alene
+ * er nok til å finne noe på kartet. Hver vei kan ha høyst én layoutfil.
+ */
+export function checkUniqueIds(data: ContentData): Problem[] {
+  const problems: Problem[] = []
+  const entityKinds: readonly string[] = ENTITY_KINDS
+  const byId = new Map<string, Origin[]>()
+  const layouts = new Map<string, Origin[]>()
+  for (const origin of data.origins) {
+    const target = entityKinds.includes(origin.kind)
+      ? byId
+      : origin.kind === 'layout'
+        ? layouts
+        : null
+    if (!target) continue
+    const list = target.get(origin.id)
+    if (list) list.push(origin)
+    else target.set(origin.id, [origin])
+  }
+  for (const [id, origins] of byId) {
+    if (origins.length < 2) continue
+    const first = origins[0]
+    for (const dup of origins.slice(1)) {
+      const sameKind = dup.kind === first.kind
+      const out: Problem = {
+        severity: 'error',
+        code: 'duplicate-id',
+        entity: `${dup.kind}:${id}`,
+        file: dup.file,
+        path: 'id',
+        message: sameKind
+          ? `id «${id}» er brukt to ganger (første gang i ${first.file})`
+          : `id «${id}» er allerede brukt av ${KIND_NB[first.kind]} i ${first.file}. Id-er må være unike på tvers av typer`,
+      }
+      if (dup.line !== undefined) out.line = dup.line
+      problems.push(out)
+    }
+  }
+  for (const [id, origins] of layouts) {
+    for (const dup of origins.slice(1)) {
+      problems.push({
+        severity: 'error',
+        code: 'duplicate-id',
+        entity: `layout:${id}`,
+        file: dup.file,
+        path: 'pathway',
+        message: `veien «${id}» har allerede en layout i ${origins[0].file}`,
+      })
+    }
+  }
+  return problems
+}
+
+/* ---------- referanser ---------- */
+
+/** Hver id som nevnes må finnes, og konserverte par må peke på hverandre. */
+export function checkReferences(graph: Graph): Problem[] {
+  const problems: Problem[] = []
+
+  const need = (
+    target: ReadonlyMap<string, unknown>,
+    targetKind: Origin['kind'],
+    refId: string,
+    ownerKind: Origin['kind'],
+    ownerId: string,
+    path: string,
+  ) => {
+    if (target.has(refId)) return
+    problems.push(
+      problem(
+        graph,
+        'error',
+        'unknown-reference',
+        ownerKind,
+        ownerId,
+        path,
+        `ukjent ${KIND_NB[targetKind]} «${refId}»`,
+      ),
+    )
+  }
+
+  const reviewRefs = (review: Review, ownerKind: Origin['kind'], ownerId: string) => {
+    review.sources.forEach((ref, i) => {
+      need(graph.sources, 'source', ref.source, ownerKind, ownerId, `review.sources[${i}].source`)
+    })
+  }
+
+  for (const c of graph.compartments.values()) {
+    if (c.parent) need(graph.compartments, 'compartment', c.parent, 'compartment', c.id, 'parent')
+    c.separates?.forEach((id, i) => {
+      need(graph.compartments, 'compartment', id, 'compartment', c.id, `separates[${i}]`)
+    })
+    reviewRefs(c.review, 'compartment', c.id)
+  }
+
+  for (const m of graph.metabolites.values()) {
+    if (m.pairedWith) {
+      const partner = graph.metabolites.get(m.pairedWith)
+      if (!partner) {
+        need(graph.metabolites, 'metabolite', m.pairedWith, 'metabolite', m.id, 'pairedWith')
+      } else if (partner.pairedWith !== m.id || partner.id === m.id) {
+        problems.push(
+          problem(
+            graph,
+            'error',
+            'unpaired-metabolite',
+            'metabolite',
+            m.id,
+            'pairedWith',
+            `paret er ikke gjensidig: «${m.pairedWith}» må ha pairedWith: ${m.id}`,
+          ),
+        )
+      }
+    }
+    m.cannotCross.forEach((id, i) => {
+      need(graph.compartments, 'compartment', id, 'metabolite', m.id, `cannotCross[${i}]`)
+    })
+    m.junctions.forEach((j, i) => {
+      need(graph.pathways, 'pathway', j.pathway, 'metabolite', m.id, `junctions[${i}].pathway`)
+    })
+    reviewRefs(m.review, 'metabolite', m.id)
+  }
+
+  for (const e of graph.enzymes.values()) {
+    e.subunits.forEach((s, i) => {
+      s.sharedWith.forEach((id, j) => {
+        need(graph.enzymes, 'enzyme', id, 'enzyme', e.id, `subunits[${i}].sharedWith[${j}]`)
+      })
+    })
+    reviewRefs(e.review, 'enzyme', e.id)
+  }
+
+  for (const r of graph.reactions.values()) {
+    if (r.enzyme) need(graph.enzymes, 'enzyme', r.enzyme, 'reaction', r.id, 'enzyme')
+    need(graph.compartments, 'compartment', r.compartment, 'reaction', r.id, 'compartment')
+    r.participants.forEach((p, i) => {
+      need(graph.metabolites, 'metabolite', p.m, 'reaction', r.id, `participants[${i}].m`)
+      if (p.at) {
+        need(graph.compartments, 'compartment', p.at, 'reaction', r.id, `participants[${i}].at`)
+      }
+    })
+    const enzyme = r.enzyme ? graph.enzymes.get(r.enzyme) : undefined
+    r.regulation.forEach((reg, i) => {
+      need(graph.metabolites, 'metabolite', reg.by, 'reaction', r.id, `regulation[${i}].by`)
+      if (reg.isozyme && enzyme && !enzyme.isozymes.some((iso) => iso.id === reg.isozyme)) {
+        problems.push(
+          problem(
+            graph,
+            'error',
+            'unknown-reference',
+            'reaction',
+            r.id,
+            `regulation[${i}].isozyme`,
+            `enzymet «${enzyme.id}» har ingen isoform «${reg.isozyme}»`,
+          ),
+        )
+      }
+    })
+    reviewRefs(r.review, 'reaction', r.id)
+    r.structureChange?.review.sources.forEach((ref, i) => {
+      const path = `structureChange.review.sources[${i}].source`
+      need(graph.sources, 'source', ref.source, 'reaction', r.id, path)
+    })
+  }
+
+  for (const p of graph.pathways.values()) {
+    p.compartments.forEach((id, i) => {
+      need(graph.compartments, 'compartment', id, 'pathway', p.id, `compartments[${i}]`)
+    })
+    if (p.per) need(graph.metabolites, 'metabolite', p.per, 'pathway', p.id, 'per')
+    p.steps.forEach((step, i) => {
+      need(graph.reactions, 'reaction', step.reaction, 'pathway', p.id, `steps[${i}].reaction`)
+    })
+    for (const id of Object.keys(p.net)) {
+      need(graph.metabolites, 'metabolite', id, 'pathway', p.id, `net.${id}`)
+    }
+    reviewRefs(p.review, 'pathway', p.id)
+  }
+
+  const world = graph.layout.world
+  if (world) {
+    for (const id of Object.keys(world.compartments)) {
+      need(graph.compartments, 'compartment', id, 'world', 'world', `compartments.${id}`)
+    }
+    world.zones.forEach((zone, i) => {
+      need(graph.pathways, 'pathway', zone.pathway, 'world', 'world', `zones[${i}].pathway`)
+    })
+  }
+
+  for (const layout of graph.layout.pathways.values()) {
+    const id = layout.pathway
+    need(graph.pathways, 'pathway', id, 'layout', id, 'pathway')
+    if (layout.template.kind === 'membrane-row') {
+      const membrane = layout.template.membrane
+      need(graph.compartments, 'compartment', membrane, 'layout', id, 'template.membrane')
+    }
+    layout.ports.forEach((port, i) => {
+      need(graph.pathways, 'pathway', port.toPathway, 'layout', id, `ports[${i}].toPathway`)
+    })
+  }
+
+  return problems
+}
+
+/* ---------- retning ---------- */
+
+/**
+ * Et trinn med `dir: reverse` på en irreversibel reaksjon er en feil: veien må bruke
+ * et eget omgåelsesenzym. En planlagt vei kan ikke ha trinn, og en aktiv vei må ha det.
+ */
+export function checkReverseSteps(graph: Graph): Problem[] {
+  const problems: Problem[] = []
+  for (const pathway of graph.pathways.values()) {
+    if (pathway.status === 'planned' && pathway.steps.length > 0) {
+      problems.push(
+        problem(
+          graph,
+          'error',
+          'planned-has-steps',
+          'pathway',
+          pathway.id,
+          'status',
+          'en vei med status planned kan ikke ha trinn. Sett status: active når trinnene er skrevet',
+        ),
+      )
+    }
+    if (pathway.status === 'active' && pathway.steps.length === 0) {
+      problems.push(
+        problem(
+          graph,
+          'error',
+          'active-no-steps',
+          'pathway',
+          pathway.id,
+          'status',
+          'en vei med status active må ha minst ett trinn. Bruk status: planned til trinnene er skrevet',
+        ),
+      )
+    }
+    pathway.steps.forEach((step, i) => {
+      const reaction = graph.reactions.get(step.reaction)
+      if (!reaction || step.dir !== 'reverse' || reaction.reversible) return
+      problems.push(
+        problem(
+          graph,
+          'error',
+          'reverse-irreversible',
+          'pathway',
+          pathway.id,
+          `steps[${i}].dir`,
+          `reaksjonen «${reaction.id}» er irreversibel og kan ikke kjøres baklengs`,
+        ),
+      )
+    })
+  }
+  return problems
+}
+
+/* ---------- hovedstoffer ---------- */
+
+/**
+ * En reaksjon som brukes i en aktiv vei må ha minst ett hovedstoff (role: main) på hver
+ * side. Uten det har kartet ingen stasjoner å tegne trinnet mellom, og banearket får
+ * en tom side i ligningen.
+ */
+export function checkMainParticipants(graph: Graph): Problem[] {
+  const problems: Problem[] = []
+  const reported = new Set<string>()
+  for (const pathway of activePathways(graph)) {
+    for (const step of pathway.steps) {
+      const reaction = graph.reactions.get(step.reaction)
+      if (!reaction || reported.has(reaction.id)) continue
+      const missing = (['in', 'out'] as const).filter(
+        (side) => !reaction.participants.some((p) => p.side === side && p.role === 'main'),
+      )
+      if (missing.length === 0) continue
+      reported.add(reaction.id)
+      const sides = missing.map((side) => (side === 'in' ? 'substratsiden' : 'produktsiden'))
+      problems.push(
+        problem(
+          graph,
+          'error',
+          'no-main-participant',
+          'reaction',
+          reaction.id,
+          'participants',
+          `reaksjonen brukes i veien «${pathway.id}», men har ikke noe hovedstoff (role: main) på ${sides.join(' og ')}`,
+        ),
+      )
+    }
+  }
+  return problems
+}
+
+/* ---------- sammenheng ---------- */
+
+/**
+ * I en aktiv vei må minst ett hovedprodukt fra trinn n være hovedsubstrat i trinn n+1,
+ * i den retningen hvert trinn kjøres.
+ */
+export function checkContinuity(graph: Graph): Problem[] {
+  const problems: Problem[] = []
+  for (const pathway of graph.pathways.values()) {
+    if (pathway.status !== 'active') continue
+    for (let i = 0; i + 1 < pathway.steps.length; i++) {
+      const a = pathway.steps[i]
+      const b = pathway.steps[i + 1]
+      const ra = graph.reactions.get(a.reaction)
+      const rb = graph.reactions.get(b.reaction)
+      if (!ra || !rb) continue
+      const produced = new Set(productsOf(ra, a.dir, 'main').map((p) => p.m))
+      const consumed = substratesOf(rb, b.dir, 'main').map((p) => p.m)
+      if (consumed.some((m) => produced.has(m))) continue
+      problems.push(
+        problem(
+          graph,
+          'error',
+          'continuity',
+          'pathway',
+          pathway.id,
+          `steps[${i + 1}]`,
+          `trinn ${i + 2} («${rb.id}») bruker ikke noe hovedprodukt fra trinn ${i + 1} («${ra.id}»). ` +
+            `Trinn ${i + 1} gir [${[...produced].join(', ')}], trinn ${i + 2} trenger [${consumed.join(', ')}]`,
+        ),
+      )
+    }
+  }
+  return problems
+}
+
+/* ---------- konserverte par ---------- */
+
+/**
+ * For metabolitter med `pairedWith` må summen av paret være uendret i hver reaksjon:
+ * brukes 1 av den ene, må 1 av den andre dannes. Slås av per reaksjon med
+ * `skipChecks: { which: [pairs], reason: ... }`.
+ */
+export function checkConservedPairs(graph: Graph): Problem[] {
+  const problems: Problem[] = []
+  for (const reaction of graph.reactions.values()) {
+    if (reaction.skipChecks?.which.includes('pairs')) continue
+    const net = reactionLedger(reaction)
+    const reported = new Set<string>()
+    for (const p of reaction.participants) {
+      const partnerId = graph.metabolites.get(p.m)?.pairedWith
+      if (!partnerId || reported.has(p.m) || !graph.metabolites.has(partnerId)) continue
+      reported.add(p.m)
+      reported.add(partnerId)
+      const own = net[p.m] ?? 0
+      const partner = net[partnerId] ?? 0
+      if (Math.abs(own + partner) < 1e-9) continue
+      problems.push(
+        problem(
+          graph,
+          'error',
+          'conserved-pair',
+          'reaction',
+          reaction.id,
+          'participants',
+          `paret ${p.m}/${partnerId} går ikke opp: netto ${formatAmount(own)} ${p.m} og ${formatAmount(partner)} ${partnerId}`,
+        ),
+      )
+    }
+  }
+  return problems
+}
+
+/* ---------- karbon ---------- */
+
+/**
+ * Karbonregnskap per reaksjon, bare når alle hovedstoffene har `carbons`.
+ * Stoffer uten `carbons` og stoffer i et konservert par (ATP/ADP) telles ikke.
+ * Slås av per reaksjon med `skipChecks: { which: [carbon], reason: ... }`.
+ */
+export function checkCarbonBalance(graph: Graph): Problem[] {
+  const problems: Problem[] = []
+  for (const reaction of graph.reactions.values()) {
+    if (reaction.skipChecks?.which.includes('carbon')) continue
+    const mains = reaction.participants.filter((p) => p.role === 'main')
+    if (mains.some((p) => graph.metabolites.get(p.m)?.carbons === undefined)) continue
+    let carbonIn = 0
+    let carbonOut = 0
+    for (const p of reaction.participants) {
+      const metabolite = graph.metabolites.get(p.m)
+      if (!metabolite || metabolite.carbons === undefined || metabolite.pairedWith) continue
+      if (p.side === 'in') carbonIn += p.n * metabolite.carbons
+      else carbonOut += p.n * metabolite.carbons
+    }
+    if (Math.abs(carbonIn - carbonOut) < 1e-9) continue
+    problems.push(
+      problem(
+        graph,
+        'error',
+        'carbon-balance',
+        'reaction',
+        reaction.id,
+        'participants',
+        `karbonregnskapet går ikke opp: ${formatAmount(carbonIn)} C inn, ${formatAmount(carbonOut)} C ut`,
+      ),
+    )
+  }
+  return problems
+}
+
+/* ---------- nettoregnskap ---------- */
+
+/**
+ * Det håndskrevne `net` må stemme med det som regnes ut fra trinnene, og hvert
+ * hovedstoff som ikke går i null må stå i `net`. Et glemt `times: 2` gir da et
+ * mellomprodukt som blir til overs, og testen feiler.
+ */
+export function checkDeclaredNet(graph: Graph): Problem[] {
+  const problems: Problem[] = []
+  for (const pathway of graph.pathways.values()) {
+    if (pathway.status !== 'active' || pathway.steps.length === 0) continue
+    // Mangler en reaksjon, er summen uansett feil. Den feilen meldes av checkReferences.
+    if (pathway.steps.some((s) => !graph.reactions.has(s.reaction))) continue
+    const computed = pathwayLedger(graph, pathway.id)
+    for (const diff of compareNet(pathway.net, computed)) {
+      problems.push(
+        problem(
+          graph,
+          'error',
+          'net-mismatch',
+          'pathway',
+          pathway.id,
+          `net.${diff.id}`,
+          `net sier ${formatAmount(diff.declared)} ${diff.id}, men trinnene gir ${formatAmount(diff.computed)}`,
+        ),
+      )
+    }
+    for (const [id, amount] of Object.entries(computed)) {
+      if (id in pathway.net || graph.metabolites.get(id)?.kind !== 'main') continue
+      problems.push(
+        problem(
+          graph,
+          'error',
+          'net-mismatch',
+          'pathway',
+          pathway.id,
+          'net',
+          `trinnene gir netto ${formatAmount(amount)} ${id}, men stoffet står ikke i net. ` +
+            `Enten mangler det i net, eller så er times feil på et trinn`,
+        ),
+      )
+    }
+  }
+  return problems
+}
+
+/* ---------- layout ---------- */
+
+function layoutProblem(
+  graph: Graph,
+  severity: Severity,
+  code: ProblemCode,
+  layout: PathwayLayout,
+  path: string,
+  message: string,
+): Problem {
+  return problem(graph, severity, code, 'layout', layout.pathway, path, message)
+}
+
+/**
+ * Følger `beside` fra en node utenfor kjeden. Sant når kjeden ender på en node som har
+ * en posisjon (kjedenode eller `at`), usant når den går i ring eller peker ut i løse luften.
+ */
+function besideResolves(layout: PathwayLayout, start: string): boolean {
+  const chain = new Set(layout.chain)
+  const seen = new Set<string>()
+  let key: string | undefined = start
+  while (key !== undefined) {
+    if (seen.has(key)) return false
+    seen.add(key)
+    const node: PathwayLayout['nodes'][string] | undefined = layout.nodes[key]
+    if (chain.has(key) || node?.at) return true
+    key = node?.beside
+  }
+  return false
+}
+
+/**
+ * Hver aktiv vei som har en layoutfil må ha en node for hvert hovedstoff, og layouten
+ * kan ikke inneholde noder eller kanter veien ikke bruker.
+ *
+ * En aktiv vei helt uten layoutfil gir bare en advarsel: den vises da i banearket,
+ * men ikke på kartet.
+ *
+ * En node plasseres (i `chain` eller `nodes`) i nøyaktig én layout. Andre veier som
+ * bruker samme stoff tegner kanten sin til den noden, eller legger inn en `ghosts`-kopi.
+ */
+export function checkLayoutCoverage(graph: Graph): Problem[] {
+  const problems: Problem[] = []
+  const layouts = [...graph.layout.pathways.values()]
+
+  // nodenøkkel → veiene som plasserer den
+  const placedBy = new Map<string, string[]>()
+  for (const layout of layouts) {
+    for (const key of placedNodeKeys(layout)) {
+      const list = placedBy.get(key)
+      if (list) list.push(layout.pathway)
+      else placedBy.set(key, [layout.pathway])
+    }
+  }
+  // metabolitt-id-er som har en plassert node et sted på kartet
+  const placedMetabolites = new Set([...placedBy.keys()].map((key) => parseNodeKey(key).id))
+
+  for (const pathway of graph.pathways.values()) {
+    if (pathway.status !== 'active' || pathway.steps.length === 0) continue
+    if (graph.layout.pathways.has(pathway.id)) continue
+    problems.push(
+      problem(
+        graph,
+        'warning',
+        'layout-missing',
+        'pathway',
+        pathway.id,
+        undefined,
+        `veien har ingen layoutfil (layout/${pathway.id}.yaml) og vises derfor ikke på kartet`,
+      ),
+    )
+  }
+
+  for (const layout of layouts) {
+    const pathway = graph.pathways.get(layout.pathway)
+    if (!pathway) continue // meldt av checkReferences
+    const membraneRow = layout.template.kind === 'membrane-row'
+    const chain = new Set(layout.chain)
+    const placed = new Set(placedNodeKeys(layout))
+    const mains = new Set(pathwayMetabolites(graph, pathway.id, 'main'))
+    const enzymes = new Set(
+      pathwaySteps(graph, pathway.id)
+        .map((s) => s.reaction.enzyme)
+        .filter((id): id is string => !!id),
+    )
+    const stepReactions = new Set(pathway.steps.map((s) => s.reaction))
+    const checkUsage = pathway.status === 'active'
+
+    // samme nøkkel to ganger i kjeden
+    layout.chain.forEach((key, i) => {
+      if (layout.chain.indexOf(key) !== i) {
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'layout-node-duplicate',
+            layout,
+            `chain[${i}]`,
+            `noden «${key}» står to ganger i chain`,
+          ),
+        )
+      }
+    })
+
+    // noden er plassert av flere veier
+    for (const key of placed) {
+      const owners = placedBy.get(key) ?? []
+      if (owners.length > 1 && owners[0] !== layout.pathway) {
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'layout-node-duplicate',
+            layout,
+            chain.has(key) ? 'chain' : `nodes.${key}`,
+            `noden «${key}» er allerede plassert av veien «${owners[0]}». Bruk den noden, eller legg inn en kopi under ghosts`,
+          ),
+        )
+      }
+    }
+
+    // hver plassert node må kunne få en posisjon
+    for (const key of placed) {
+      const node = layout.nodes[key]
+      if (chain.has(key)) {
+        if (node?.beside) {
+          problems.push(
+            layoutProblem(
+              graph,
+              'error',
+              'layout-node-unplaced',
+              layout,
+              `nodes.${key}.beside`,
+              'beside brukes bare for noder utenfor chain. Bruk offset for en kjedenode',
+            ),
+          )
+        }
+        if (layout.template.kind === 'free' && !node?.at) {
+          problems.push(
+            layoutProblem(
+              graph,
+              'error',
+              'layout-node-unplaced',
+              layout,
+              `nodes.${key}`,
+              `malen er free, så kjedenoden «${key}» må ha at: [x, y]`,
+            ),
+          )
+        }
+        continue
+      }
+      if (!node?.at && !node?.beside) {
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'layout-node-unplaced',
+            layout,
+            `nodes.${key}`,
+            `noden «${key}» står ikke i chain og må derfor ha at: [x, y] eller beside: <node>`,
+          ),
+        )
+      } else if (node.beside && (node.beside === key || !placed.has(node.beside))) {
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'unknown-reference',
+            layout,
+            `nodes.${key}.beside`,
+            `beside peker på «${node.beside}», som ikke er en annen node i denne layouten`,
+          ),
+        )
+      } else if (!node.at && node.beside && !besideResolves(layout, key)) {
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'layout-node-unplaced',
+            layout,
+            `nodes.${key}.beside`,
+            `beside-kjeden fra «${key}» går i ring og ender aldri på en node med posisjon (i chain eller med at: [x, y])`,
+          ),
+        )
+      }
+    }
+
+    // layout → vei: ingen noder eller kanter veien ikke bruker
+    const checkNodeKey = (key: string, path: string, isChainKey: boolean) => {
+      if (membraneRow && isChainKey) {
+        if (checkUsage && !enzymes.has(key)) {
+          problems.push(
+            layoutProblem(
+              graph,
+              'error',
+              'layout-node-unused',
+              layout,
+              path,
+              `«${key}» er ikke enzymet til noe trinn i veien «${pathway.id}»`,
+            ),
+          )
+        }
+        return
+      }
+      const { id, compartment } = parseNodeKey(key)
+      if (compartment && !graph.compartments.has(compartment)) {
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'unknown-reference',
+            layout,
+            path,
+            `ukjent kompartment «${compartment}» i nodenøkkelen «${key}»`,
+          ),
+        )
+      }
+      if (!graph.metabolites.has(id)) {
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'unknown-reference',
+            layout,
+            path,
+            `ukjent metabolitt «${id}»`,
+          ),
+        )
+      } else if (checkUsage && !mains.has(id)) {
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'layout-node-unused',
+            layout,
+            path,
+            `«${id}» er ikke hovedstoff (role: main) i noe trinn i veien «${pathway.id}»`,
+          ),
+        )
+      }
+    }
+
+    layout.chain.forEach((key, i) => checkNodeKey(key, `chain[${i}]`, true))
+    for (const key of Object.keys(layout.nodes)) {
+      if (!chain.has(key)) checkNodeKey(key, `nodes.${key}`, false)
+    }
+
+    layout.ghosts.forEach((ghost, i) => {
+      checkNodeKey(ghost.node, `ghosts[${i}].node`, false)
+      if (!placedBy.has(ghost.node)) {
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'unknown-reference',
+            layout,
+            `ghosts[${i}].node`,
+            `en ghost er en kopi av en plassert node, men «${ghost.node}» er ikke plassert i noen layout`,
+          ),
+        )
+      }
+    })
+
+    const ghostKeys = new Set(layout.ghosts.map((g) => g.node))
+    layout.ports.forEach((port, i) => {
+      if (placed.has(port.from) || ghostKeys.has(port.from)) return
+      problems.push(
+        layoutProblem(
+          graph,
+          'error',
+          'unknown-reference',
+          layout,
+          `ports[${i}].from`,
+          `«${port.from}» er ikke en node i denne layouten`,
+        ),
+      )
+    })
+
+    for (const reactionId of Object.keys(layout.edges)) {
+      if (stepReactions.has(reactionId)) continue
+      problems.push(
+        layoutProblem(
+          graph,
+          'error',
+          'layout-edge-unused',
+          layout,
+          `edges.${reactionId}`,
+          `«${reactionId}» er ikke et trinn i veien «${pathway.id}»`,
+        ),
+      )
+    }
+
+    // vei → layout: hvert hovedstoff har en node (her, som ghost, eller plassert av en annen vei)
+    if (!checkUsage || membraneRow) continue
+    const local = new Set([...placed, ...ghostKeys].map((key) => parseNodeKey(key).id))
+    for (const id of mains) {
+      if (local.has(id) || placedMetabolites.has(id)) continue
+      problems.push(
+        layoutProblem(
+          graph,
+          'error',
+          'layout-node-missing',
+          layout,
+          'chain',
+          `hovedstoffet «${id}» har ingen node. Legg det i chain eller under nodes`,
+        ),
+      )
+    }
+  }
+
+  return problems
+}
+
+/* ---------- utheving i strukturformlene ---------- */
+
+/**
+ * Metabolitt-id → taggene som finnes i den metabolittens strukturformel
+ * (structures/<id>.yaml). Bygges av lasteren, slik at reglene her ikke leser filer selv.
+ */
+export type StructureTagIndex = ReadonlyMap<string, ReadonlySet<string>>
+
+/**
+ * Metabolittene der strukturformelen har opphavsnumre (`origin` på minst ett atom), altså
+ * de som kan vises med heksosens karbonnumre. Bygges av lasteren sammen med taggene.
+ */
+export type StructureOriginIndex = ReadonlySet<string>
+
+/**
+ * `structureChange` på en reaksjon: hver metabolitt i `highlight` må være hovedstoff i
+ * reaksjonen, ha en strukturformel, og hver tagg må finnes i den strukturen. Uten
+ * `structures` (oppdiktet innhold i tester) sjekkes bare det første.
+ *
+ * Med `origins` sjekkes også `numbering: origin`: hvert hovedstoff med strukturformel må
+ * ha opphavsnumre. Uten dem ville tegningen stå helt uten karbonnumre mens trinnet er valgt.
+ */
+export function checkStructureChanges(
+  graph: Graph,
+  structures?: StructureTagIndex,
+  origins?: StructureOriginIndex,
+): Problem[] {
+  const problems: Problem[] = []
+  for (const reaction of graph.reactions.values()) {
+    const change = reaction.structureChange
+    if (!change) continue
+    const main = new Set(reaction.participants.filter((p) => p.role === 'main').map((p) => p.m))
+    if (change.numbering === 'origin' && structures && origins) {
+      for (const metaboliteId of main) {
+        if (!structures.has(metaboliteId) || origins.has(metaboliteId)) continue
+        problems.push(
+          problem(
+            graph,
+            'error',
+            'highlight-no-origin',
+            'reaction',
+            reaction.id,
+            'structureChange.numbering',
+            `numbering: origin, men strukturformelen for «${metaboliteId}» har ingen opphavsnumre (origin). Tegningen ville stått uten karbonnumre`,
+          ),
+        )
+      }
+    }
+    for (const [metaboliteId, tags] of Object.entries(change.highlight)) {
+      const path = `structureChange.highlight.${metaboliteId}`
+      if (!main.has(metaboliteId)) {
+        problems.push(
+          problem(
+            graph,
+            'error',
+            'highlight-not-participant',
+            'reaction',
+            reaction.id,
+            path,
+            `«${metaboliteId}» er ikke hovedstoff (role: main) i reaksjonen, så det finnes ingen tegning å utheve på`,
+          ),
+        )
+        continue
+      }
+      if (!structures) continue
+      const known = structures.get(metaboliteId)
+      if (!known) {
+        problems.push(
+          problem(
+            graph,
+            'error',
+            'highlight-no-structure',
+            'reaction',
+            reaction.id,
+            path,
+            `«${metaboliteId}» har ingen gyldig strukturformel (structures/${metaboliteId}.yaml)`,
+          ),
+        )
+        continue
+      }
+      tags.forEach((tag, i) => {
+        if (known.has(tag)) return
+        problems.push(
+          problem(
+            graph,
+            'error',
+            'highlight-unknown-tag',
+            'reaction',
+            reaction.id,
+            `${path}[${i}]`,
+            `taggen «${tag}» finnes ikke i strukturformelen for «${metaboliteId}». Taggene der er: ${[...known].sort().join(', ')}`,
+          ),
+        )
+      })
+    }
+  }
+  return problems
+}
+
+/* ---------- tegnbarhet ---------- */
+
+/**
+ * Reaksjoner i en aktiv vei med layoutfil som kartet likevel ikke får tegnet (et
+ * hovedstoff mangler node). Uten denne advarselen forsvinner trinnet stille fra kartet.
+ */
+export function checkDrawable(graph: Graph): Problem[] {
+  return computeLayout(graph).skipped.map((reactionId) =>
+    problem(
+      graph,
+      'warning',
+      'layout-edge-skipped',
+      'reaction',
+      reactionId,
+      undefined,
+      'reaksjonen tegnes ikke på kartet: minst ett av hovedstoffene har ingen plassert node',
+    ),
+  )
+}
+
+/* ---------- samlet ---------- */
+
+/**
+ * Alle reglene som bare trenger grafen. Med `structures` sjekkes også at taggene i
+ * `structureChange` finnes i strukturformlene, og med `origins` at `numbering: origin`
+ * bare brukes der tegningene har opphavsnumre.
+ */
+export function validateGraph(
+  graph: Graph,
+  structures?: StructureTagIndex,
+  origins?: StructureOriginIndex,
+): Problem[] {
+  const problems = [
+    ...checkReferences(graph),
+    ...checkReverseSteps(graph),
+    ...checkMainParticipants(graph),
+    ...checkContinuity(graph),
+    ...checkConservedPairs(graph),
+    ...checkCarbonBalance(graph),
+    ...checkDeclaredNet(graph),
+    ...checkStructureChanges(graph, structures, origins),
+    ...checkLayoutCoverage(graph),
+  ]
+  // Sikkerhetsnett: finnes det allerede feil, forklarer de som regel hvorfor noe ikke tegnes.
+  // Advarselen er for tilfellet der alt annet er i orden og et trinn likevel mangler på kartet.
+  if (!problems.some((p) => p.severity === 'error')) problems.push(...checkDrawable(graph))
+  return problems
+}
+
+/** Alle reglene. `data` trengs for å se duplikate id-er, som grafen ikke kan holde på. */
+export function validateAll(
+  data: ContentData,
+  graph: Graph,
+  structures?: StructureTagIndex,
+  origins?: StructureOriginIndex,
+): Problem[] {
+  return [...checkUniqueIds(data), ...validateGraph(graph, structures, origins)]
+}

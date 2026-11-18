@@ -1,0 +1,231 @@
+// Appens felles tilstand (Svelte 5 runes). Importer `app` og les feltene direkte i
+// komponenter og $derived/$effect. Endre tilstanden gjennom metodene, ikke ved å
+// skrive til feltene.
+//
+// Ingenting her kjenner innholdet: valgt innføring er bare { kind, id }, og visningene
+// slår den opp i grafen selv.
+import { SvelteSet } from 'svelte/reactivity'
+import { formatRoute, parseHash, type Route, sameRoute } from './route'
+
+export type SelectableKind = 'metabolite' | 'enzyme' | 'reaction' | 'pathway' | 'compartment'
+
+export interface EntityRef {
+  kind: SelectableKind
+  id: string
+}
+
+/**
+ * Det som kan skjules for selvtest. `enzymes` og `metabolites` er navn og gjelder både
+ * på kartet og i banearket. `cofactors` og `regulation` er kolonner i banearket.
+ * `structures` er strukturformlene på kartets innerste zoomnivå og i detaljpanelet.
+ */
+export const HIDE_GROUPS = [
+  'enzymes',
+  'metabolites',
+  'cofactors',
+  'regulation',
+  'structures',
+] as const
+export type HideGroup = (typeof HIDE_GROUPS)[number]
+
+/** Navnegruppene «Skjul navn» på kartet kan skjule. */
+export type NameGroup = Extract<HideGroup, 'enzymes' | 'metabolites'>
+
+/**
+ * Ønske om at kartet skal fly til en innføring. `seq` øker for hvert ønske, slik at
+ * en $effect i kartet også fyrer når samme innføring bes om to ganger.
+ */
+export interface FocusRequest {
+  ref: EntityRef
+  seq: number
+}
+
+const HIDE_STORAGE_KEY = 'metabolismekart:skjult'
+
+function noneHidden(): Record<HideGroup, boolean> {
+  return {
+    enzymes: false,
+    metabolites: false,
+    cofactors: false,
+    regulation: false,
+    structures: false,
+  }
+}
+
+/** Hva som var skjult sist, slik at selvtesten overlever at siden lastes på nytt. */
+function readHidden(): Record<HideGroup, boolean> {
+  const hidden = noneHidden()
+  try {
+    const stored: unknown = JSON.parse(window.localStorage.getItem(HIDE_STORAGE_KEY) ?? '[]')
+    if (Array.isArray(stored)) {
+      for (const group of HIDE_GROUPS) hidden[group] = stored.includes(group)
+    }
+  } catch {
+    // Lagring er slått av eller innholdet er ugyldig. Da starter alt synlig.
+  }
+  return hidden
+}
+
+class AppStore {
+  /** Gjeldende visning, speilet fra URL-hashen. */
+  route = $state<Route>({ view: 'map', reaction: null })
+
+  /** Det som er valgt (detaljpanelet viser dette), eller null. */
+  selected = $state<EntityRef | null>(null)
+
+  /** Hva som er skjult for selvtest. Felles for kartet og banearket. */
+  hidden = $state<Record<HideGroup, boolean>>(noneHidden())
+
+  /** Det som er avslørt mens noe er skjult, som «gruppe:nøkkel». Les med isHidden(). */
+  #revealed = new SvelteSet<string>()
+
+  /** Siste ønske om å fly til noe på kartet. Settes av dyplenker og av flyTo(). */
+  focusRequest = $state<FocusRequest | null>(null)
+
+  /** Veien banearket sist viste, slik at lenken «Baneark» går tilbake dit. */
+  sheetPathway = $state<string | null>(null)
+
+  #seq = 0
+
+  constructor() {
+    if (typeof window === 'undefined') return
+    this.hidden = readHidden()
+    this.#applyHash()
+    window.addEventListener('hashchange', () => this.#applyHash())
+  }
+
+  /* ----- valg ----- */
+
+  /**
+   * Velg en innføring (eller null for å lukke). I kartvisningen følger URL-en med:
+   * en valgt reaksjon gir #/r/<id>, alt annet gir #/kart. Et enzym er valgt gjennom
+   * trinnet det står på, så `reactionId` oppgis da for at lenken skal kunne deles.
+   * Flytter ikke kartet. Bruk flyTo() for det.
+   */
+  select(ref: EntityRef | null, reactionId: string | null = null): void {
+    this.selected = ref
+    if (this.route.view !== 'map') return
+    this.#go({ view: 'map', reaction: ref?.kind === 'reaction' ? ref.id : reactionId })
+  }
+
+  /** Bytt til kartet, velg innføringen og be kartet fly dit. */
+  flyTo(ref: EntityRef): void {
+    this.selected = ref
+    this.#requestFocus(ref)
+    this.#go({ view: 'map', reaction: ref.kind === 'reaction' ? ref.id : null })
+  }
+
+  isSelected(kind: SelectableKind, id: string): boolean {
+    return this.selected?.kind === kind && this.selected.id === id
+  }
+
+  /* ----- navigasjon ----- */
+
+  showMap(): void {
+    this.#go({
+      view: 'map',
+      reaction: this.selected?.kind === 'reaction' ? this.selected.id : null,
+    })
+  }
+
+  /** Åpne banearket. Uten id vises veien som ble vist sist, ellers første aktive vei. */
+  showSheet(pathwayId: string | null = null): void {
+    if (pathwayId) this.sheetPathway = pathwayId
+    this.#go({ view: 'sheet', pathway: pathwayId ?? this.sheetPathway })
+  }
+
+  /* ----- skjul for selvtest ----- */
+
+  /**
+   * Slå skjuling av eller på for én gruppe. Når den slås på, skjules alt i den gruppen
+   * på nytt. Det som er avslørt i de andre gruppene, står urørt.
+   */
+  setHidden(group: HideGroup, hidden: boolean): void {
+    if (hidden && !this.hidden[group]) this.resetRevealed(group)
+    this.hidden[group] = hidden
+    this.#storeHidden()
+  }
+
+  toggleHidden(group: HideGroup): void {
+    this.setHidden(group, !this.hidden[group])
+  }
+
+  /** Avslør én ting i en gruppe (for navn: id-en til metabolitten eller enzymet). */
+  reveal(group: HideGroup, key: string): void {
+    this.#revealed.add(`${group}:${key}`)
+  }
+
+  /** Skjul det som er avslørt igjen: i én gruppe, eller i alle. */
+  resetRevealed(group?: HideGroup): void {
+    if (!group) {
+      this.#revealed.clear()
+      return
+    }
+    for (const entry of [...this.#revealed]) {
+      if (entry.startsWith(`${group}:`)) this.#revealed.delete(entry)
+    }
+  }
+
+  /** Antall ting som er avslørt akkurat nå, på tvers av gruppene. */
+  get revealedCount(): number {
+    return this.#revealed.size
+  }
+
+  isRevealed(group: HideGroup, key: string): boolean {
+    return this.#revealed.has(`${group}:${key}`)
+  }
+
+  /** Skal dette vises som en blank etikett eller rute akkurat nå? */
+  isHidden(group: HideGroup, key: string): boolean {
+    return this.hidden[group] && !this.#revealed.has(`${group}:${key}`)
+  }
+
+  /* ----- internt ----- */
+
+  #storeHidden(): void {
+    try {
+      const groups = HIDE_GROUPS.filter((group) => this.hidden[group])
+      window.localStorage.setItem(HIDE_STORAGE_KEY, JSON.stringify(groups))
+    } catch {
+      // Lagring er slått av. Valget gjelder da bare til siden lastes på nytt.
+    }
+  }
+
+  #requestFocus(ref: EntityRef): void {
+    this.#seq += 1
+    this.focusRequest = { ref, seq: this.#seq }
+  }
+
+  #go(route: Route): void {
+    if (sameRoute(route, this.route)) return
+    this.route = route
+    if (typeof window !== 'undefined') window.location.hash = formatRoute(route)
+  }
+
+  #applyHash(): void {
+    const previous = this.route
+    const route = parseHash(window.location.hash)
+    this.route = route
+    if (route.view === 'sheet') {
+      if (route.pathway) this.sheetPathway = route.pathway
+      return
+    }
+    // Vår egen navigasjon (select, flyTo) har allerede satt ruten. Da er valget gjort,
+    // og kartet står der det skal.
+    if (sameRoute(route, previous)) return
+    // Ellers er det en dyplenke, Tilbake-knappen eller en lenke fra banearket. Kartet
+    // kan ha vært borte i mellomtiden, så det bes alltid om å fly dit.
+    if (route.reaction) {
+      const ref: EntityRef = { kind: 'reaction', id: route.reaction }
+      this.selected = ref
+      this.#requestFocus(ref)
+    } else if (previous.view === 'map' && previous.reaction) {
+      // Tilbake fra #/r/<id> til #/kart: reaksjonen (eller enzymet på den) lukkes.
+      if (this.selected?.kind === 'reaction' || this.selected?.kind === 'enzyme') {
+        this.selected = null
+      }
+    }
+  }
+}
+
+export const app = new AppStore()

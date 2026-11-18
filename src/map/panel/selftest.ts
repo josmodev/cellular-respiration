@@ -1,0 +1,65 @@
+// Selvtest i detaljpanelet: hvilke navn et panel ville røpet mens «Skjul navn» er på.
+// Funksjonene leser `app`, så en $derived som kaller dem, følger med når noe avsløres.
+import { type Graph, pathwaysOfReaction, reactionsOfMetabolite } from '../../model/graph'
+import type { Reaction } from '../../model/schema'
+import { app, type NameGroup } from '../../store/app.svelte'
+import { UI } from '../nb'
+
+export interface HiddenName {
+  group: NameGroup
+  id: string
+}
+
+/**
+ * Sant for metabolitter som er hovedstoff i minst én reaksjon. Det er de som står som
+ * stasjoner på kartet og i kolonnen «Substrat → produkt», og dermed de «Skjul navn»
+ * gjelder. Kofaktorer og rene regulatorer skjules ikke.
+ */
+export function isStationMetabolite(graph: Graph, metaboliteId: string): boolean {
+  return reactionsOfMetabolite(graph, metaboliteId).some((reaction) =>
+    reaction.participants.some((p) => p.m === metaboliteId && p.role === 'main'),
+  )
+}
+
+/** Sant når metabolittens navn skal stå blankt akkurat nå. */
+export function metaboliteHidden(graph: Graph, metaboliteId: string): boolean {
+  return app.isHidden('metabolites', metaboliteId) && isStationMetabolite(graph, metaboliteId)
+}
+
+/** Navnene et trinn viser som er skjult akkurat nå: enzymet og hovedstoffene. */
+export function hiddenInReaction(reaction: Reaction): HiddenName[] {
+  const out: HiddenName[] = []
+  if (reaction.enzyme && app.isHidden('enzymes', reaction.enzyme)) {
+    out.push({ group: 'enzymes', id: reaction.enzyme })
+  }
+  const seen = new Set<string>()
+  for (const p of reaction.participants) {
+    if (p.role !== 'main' || seen.has(p.m) || !app.isHidden('metabolites', p.m)) continue
+    seen.add(p.m)
+    out.push({ group: 'metabolites', id: p.m })
+  }
+  return out
+}
+
+/** «Trinn 3 · glykolysen, anaerob glykolyse»: hvor i de aktive veiene reaksjonen står. */
+export function stepEyebrow(graph: Graph, reaction: Reaction): string {
+  const byNumber = new Map<number, string[]>()
+  for (const hit of pathwaysOfReaction(graph, reaction.id)) {
+    if (hit.pathway.status !== 'active') continue
+    const names = byNumber.get(hit.index + 1)
+    if (names) {
+      if (!names.includes(hit.pathway.name.nb)) names.push(hit.pathway.name.nb)
+    } else {
+      byNumber.set(hit.index + 1, [hit.pathway.name.nb])
+    }
+  }
+  return [...byNumber]
+    .map(([number, names]) => `${UI.stepTitle} ${number} · ${names.join(', ')}`)
+    .join(' · ')
+}
+
+/** «Trinn 3»: nøytralt navn på et trinn når enzymnavnet er skjult. */
+export function neutralStepName(graph: Graph, reaction: Reaction): string {
+  const hit = pathwaysOfReaction(graph, reaction.id).find((h) => h.pathway.status === 'active')
+  return hit ? `${UI.stepTitle} ${hit.index + 1}` : UI.hiddenStep
+}

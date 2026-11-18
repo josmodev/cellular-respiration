@@ -1,0 +1,57 @@
+# Kompartmentene kartet tegnes i. Rekkefølgen er utenfra og inn.
+# kind: space = et rom som fylles, membrane = en membran som tegnes som bånd.
+# Formene (koordinatene) ligger i layout/world.yaml, ikke her.
+
+- id: extracellular
+  name: { nb: ekstracellulærrommet, en: extracellular space }
+  kind: space
+  review: { status: draft }
+
+- id: plasma-membrane
+  name: { nb: plasmamembranen, en: plasma membrane }
+  kind: membrane
+  separates: [extracellular, cytosol]
+  review: { status: draft }
+
+- id: cytosol
+  name: { nb: cytosol, en: cytosol }
+  kind: space
+  parent: extracellular
+  review: { status: draft }
+
+- id: omm
+  name:
+    nb: ytre mitokondriemembran
+    en: outer mitochondrial membrane
+    abbr: OMM
+  kind: membrane
+  separates: [cytosol, ims]
+  organelle: mitochondrion
+  review: { status: draft }
+
+- id: ims
+  name:
+    nb: intermembranrommet
+    en: intermembrane space
+    abbr: IMS
+  kind: space
+  parent: cytosol
+  organelle: mitochondrion
+  review: { status: draft }
+
+- id: imm
+  name:
+    nb: indre mitokondriemembran
+    en: inner mitochondrial membrane
+    abbr: IMM
+  kind: membrane
+  separates: [ims, matrix]
+  organelle: mitochondrion
+  review: { status: draft }
+
+- id: matrix
+  name: { nb: mitokondriematriks, en: mitochondrial matrix }
+  kind: space
+  parent: ims
+  organelle: mitochondrion
+  review: { status: draft }

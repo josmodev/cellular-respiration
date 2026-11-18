@@ -1,0 +1,661 @@
+<!--
+  Kartvisningen: kartet (MapCanvas), knappene over det og detaljpanelet.
+
+  Props
+    graph: Graph   hele det lastede innholdet og layouten (src/model/graph.ts). Statisk.
+
+  Felles tilstand leses fra `app` (src/store/app.svelte.ts): valgt innføring,
+  ønske om å fly til noe, og «Skjul navn» (enzymer, metabolitter og strukturformler).
+
+  Layoutmodus: `npm run dev` og åpne /?layout=1. Da kan stasjonene dras, og en knapp
+  kopierer layout-YAML-en. Finnes bare i utviklingsbygget.
+-->
+<script lang="ts">
+  import { onMount, tick, untrack } from 'svelte'
+  import { computeLayout } from '../derive/layout'
+  import DetailPanel from '../map/DetailPanel.svelte'
+  import { layoutYaml } from '../map/layoutMode'
+  import Legend from '../map/Legend.svelte'
+  import type { Lod } from '../map/lod'
+  import '../map/map.css'
+  import MapCanvas from '../map/MapCanvas.svelte'
+  import { UI } from '../map/nb'
+  import type { Graph } from '../model/graph'
+  import { app } from '../store/app.svelte'
+  import { getStructure } from '../structure'
+
+  interface Props {
+    graph: Graph
+  }
+
+  let { graph }: Props = $props()
+
+  const NARROW = '(max-width: 720px)'
+  const WIDE = '(min-width: 1100px)'
+  const LEGEND_KEY = 'metabolismekart:tegnforklaring'
+
+  // Om tegnforklaringen står åpen huskes i nettleseren. Første gang er den åpen på bred
+  // skjerm. Etter det står den lukket til man åpner den selv, så den ikke dekker kartet.
+  function readLegendOpen(): boolean | null {
+    try {
+      const stored = window.localStorage.getItem(LEGEND_KEY)
+      if (stored === null) window.localStorage.setItem(LEGEND_KEY, '0')
+      return stored === null ? null : stored === '1'
+    } catch {
+      return null
+    }
+  }
+
+  function setLegendOpen(open: boolean): void {
+    legendOpen = open
+    try {
+      window.localStorage.setItem(LEGEND_KEY, open ? '1' : '0')
+    } catch {
+      // Lagring er slått av. Valget gjelder da bare til siden lastes på nytt.
+    }
+  }
+
+  const layoutMode =
+    import.meta.env.DEV &&
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('layout') === '1'
+
+  // Flyttede stasjoner i layoutmodus: nodenøkkel → verdensposisjon.
+  let moved = $state<Record<string, [number, number]>>({})
+  let lastMoved = $state<string | null>(null)
+  let copyState = $state<'idle' | 'copied' | 'failed'>('idle')
+
+  const map = $derived(computeLayout(graph, moved))
+  const empty = $derived(map.nodes.size === 0)
+  // Knappen til strukturformlene vises bare når minst én stasjon har en tegning.
+  const hasStructures = $derived(
+    [...map.nodes.values()].some((node) => getStructure(node.metabolite) !== undefined),
+  )
+  const yamlText = $derived(layoutMode ? layoutYaml(graph, moved) : '')
+
+  const inBrowser = typeof window !== 'undefined'
+
+  let canvas = $state<MapCanvas>()
+  let lod = $state<Lod>('mid')
+  // Settes før kartet tegnes første gang, slik at det tilpasses riktig flate med en gang.
+  let narrow = $state(inBrowser && window.matchMedia(NARROW).matches)
+  let legendOpen = $state(inBrowser ? (readLegendOpen() ?? window.matchMedia(WIDE).matches) : false)
+  let panelHeight = $state(0)
+  let legendWidth = $state(0)
+  let controlsEl = $state<HTMLDivElement>()
+
+  /** Knappene nederst til høyre, slik de står akkurat nå. Skjulte knapper har ingen flate. */
+  function controlRects(): DOMRect[] {
+    return [...(controlsEl?.children ?? [])]
+      .map((child) => child.getBoundingClientRect())
+      .filter((rect) => rect.width > 0 && rect.height > 0)
+  }
+
+  // På innerste nivå står strukturformlene tett, og en åpen tegnforklaring ville dekket
+  // noen av dem. Den slås derfor sammen når man kommer dit, og åpnes igjen når man går ut.
+  // Åpner man den selv der inne, blir den stående. Det lagrede valget endres ikke.
+  let legendYields = $state(false)
+  let wasAtom = false
+  $effect(() => {
+    const atom = lod === 'atom'
+    if (atom === wasAtom) return
+    wasAtom = atom
+    legendYields = atom
+  })
+  const legendShown = $derived(legendOpen && !legendYields)
+
+  function toggleLegend(open: boolean): void {
+    legendYields = false
+    setLegendOpen(open)
+  }
+
+  const panelOpen = $derived(app.selected !== null)
+  // På smal skjerm ligger panelet over nedre del av kartet.
+  const insetBottom = $derived(narrow && panelOpen ? panelHeight : 0)
+  // Den åpne tegnforklaringen dekker venstre kant. Bredden er et anslag til den er målt.
+  const insetLeft = $derived(legendShown && !narrow ? (legendWidth || 250) + 24 : 0)
+  const namesHidden = $derived(app.hidden.enzymes || app.hidden.metabolites)
+  const anyHidden = $derived(namesHidden || app.hidden.structures)
+  // Det som er skjult, må være tegnet på gjeldende nivå for at man skal kunne klikke på det.
+  const hint = $derived.by(() => {
+    if (!namesHidden) return lod === 'atom' ? UI.hiddenStructureHint : UI.structuresNeedZoom
+    if (lod === 'far') return UI.namesNeedZoom
+    if (app.hidden.enzymes && !app.hidden.metabolites && lod === 'mid') return UI.enzymesNeedZoom
+    return UI.hiddenHint
+  })
+
+  onMount(() => {
+    const query = window.matchMedia(NARROW)
+    const onChange = () => (narrow = query.matches)
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  })
+
+  // Når noe velges, eller bunnarket endrer høyde, flyttes kartet akkurat nok til at det
+  // valgte ikke havner under panelet.
+  $effect(() => {
+    const ref = app.selected
+    void insetBottom
+    if (!ref) return
+    untrack(() => {
+      void tick().then(() => canvas?.keepVisible(ref))
+    })
+  })
+
+  function hideAgain(): void {
+    app.resetRevealed('enzymes')
+    app.resetRevealed('metabolites')
+    app.resetRevealed('structures')
+  }
+
+  /** Til strukturformlene, eller ut igjen til nivået «reaksjon» når man allerede er der. */
+  function toggleStructures(): void {
+    if (lod === 'atom') canvas?.zoomTo(1)
+    else canvas?.zoomToStructures()
+  }
+
+  function onkeydown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return
+    const target = event.target as HTMLElement | null
+    if (target?.closest('input, textarea, select, [contenteditable]')) return
+    const inPanel = target?.closest('.dp-panel') !== null && target !== null
+    const step = 90
+    switch (event.key) {
+      case '+':
+      case '=':
+        canvas?.zoomBy(1.4)
+        break
+      case '-':
+      case '_':
+        canvas?.zoomBy(1 / 1.4)
+        break
+      case '0':
+        canvas?.fitContent()
+        break
+      case 'Escape':
+        if (!app.selected) return
+        app.select(null)
+        break
+      case 'ArrowLeft':
+        if (inPanel) return
+        canvas?.panBy(step, 0)
+        break
+      case 'ArrowRight':
+        if (inPanel) return
+        canvas?.panBy(-step, 0)
+        break
+      case 'ArrowUp':
+        if (inPanel) return
+        canvas?.panBy(0, step)
+        break
+      case 'ArrowDown':
+        if (inPanel) return
+        canvas?.panBy(0, -step)
+        break
+      default:
+        return
+    }
+    event.preventDefault()
+  }
+
+  function onmove(key: string, x: number, y: number): void {
+    moved[key] = [x, y]
+    lastMoved = key
+    copyState = 'idle'
+  }
+
+  async function copyYaml(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(yamlText)
+      copyState = 'copied'
+    } catch {
+      copyState = 'failed'
+    }
+  }
+
+  function resetLayout(): void {
+    moved = {}
+    lastMoved = null
+    copyState = 'idle'
+  }
+</script>
+
+<svelte:window {onkeydown} />
+
+<section class="root" class:has-panel={panelOpen} aria-label={UI.map}>
+  <div class="stage">
+    {#if empty}
+      <p class="empty">{UI.emptyMap}</p>
+    {:else}
+      <MapCanvas
+        bind:this={canvas}
+        bind:lod
+        {graph}
+        {map}
+        {layoutMode}
+        {insetBottom}
+        {insetLeft}
+        obstacles={controlRects}
+        {onmove}
+      />
+
+      <div class="toolbar">
+        <div class="group" role="group" aria-label={UI.hideNames}>
+          <span class="group-label">{UI.hideNames}</span>
+          <button
+            type="button"
+            aria-pressed={app.hidden.enzymes}
+            title={UI.hideSharedTitle}
+            onclick={() => app.toggleHidden('enzymes')}
+          >
+            {UI.enzymes}
+          </button>
+          <button
+            type="button"
+            aria-pressed={app.hidden.metabolites}
+            title={UI.hideSharedTitle}
+            onclick={() => app.toggleHidden('metabolites')}
+          >
+            {UI.metabolites}
+          </button>
+          <span class="divider" aria-hidden="true"></span>
+          <button
+            type="button"
+            aria-pressed={app.hidden.structures}
+            title={UI.hideStructuresTitle}
+            onclick={() => app.toggleHidden('structures')}
+          >
+            {UI.structures}
+          </button>
+          {#if anyHidden}
+            <button
+              type="button"
+              class="plain"
+              disabled={app.revealedCount === 0}
+              onclick={hideAgain}
+            >
+              {UI.hideAgain}
+            </button>
+          {/if}
+        </div>
+        {#if anyHidden}
+          <p class="hint" role="status">{hint}</p>
+        {/if}
+      </div>
+
+      {#if layoutMode}
+        <div class="layout-bar">
+          <strong>{UI.layoutMode}</strong>
+          <span>{UI.layoutHint}</span>
+          {#if lastMoved && moved[lastMoved]}
+            <code>{lastMoved}: [{moved[lastMoved][0]}, {moved[lastMoved][1]}]</code>
+          {/if}
+          <span class="layout-actions">
+            <button type="button" disabled={yamlText.length === 0} onclick={() => void copyYaml()}>
+              {copyState === 'copied' ? UI.copied : UI.copyYaml}
+            </button>
+            <button type="button" disabled={yamlText.length === 0} onclick={resetLayout}>
+              {UI.resetLayout}
+            </button>
+          </span>
+          {#if copyState === 'failed'}
+            <span>{UI.copyFailed}</span>
+            <textarea readonly rows="8">{yamlText}</textarea>
+          {/if}
+        </div>
+      {/if}
+
+      <!--
+        På smal skjerm dekker bunnarket nedre halvdel: da skjules hjørneknappene. Bare
+        knappen til strukturformlene blir stående, rett over arket, slik at man kommer til
+        tegningene på kartet uten å lukke arket og miste det som er valgt.
+      -->
+      <div
+        class="corner corner-left"
+        class:covered={insetBottom > 0}
+        bind:clientWidth={legendWidth}
+      >
+        <Legend open={legendShown} ontoggle={toggleLegend} />
+      </div>
+
+      <div
+        class="corner corner-right"
+        class:covered={insetBottom > 0}
+        style:--sheet="{insetBottom}px"
+        bind:this={controlsEl}
+      >
+        <div class="zoom" role="group" aria-label="Zoom">
+          <button
+            type="button"
+            class="square"
+            title={UI.zoomInTitle}
+            aria-label={UI.zoomIn}
+            onclick={() => canvas?.zoomBy(1.4)}
+          >
+            +
+          </button>
+          <button
+            type="button"
+            class="square"
+            title={UI.zoomOut}
+            aria-label={UI.zoomOut}
+            onclick={() => canvas?.zoomBy(1 / 1.4)}
+          >
+            −
+          </button>
+        </div>
+        <button type="button" title={UI.fitTitle} onclick={() => canvas?.fitContent()}>
+          {UI.fit}
+        </button>
+        <button type="button" title={UI.worldTitle} onclick={() => canvas?.fitWorld()}>
+          {UI.world}
+        </button>
+        <!--
+          Den bredeste knappen står nederst, inntil kanten. Strukturformlene står til høyre
+          for linjen, og øverst i raden ville den dekket den nederste av dem.
+        -->
+        {#if hasStructures}
+          <button
+            type="button"
+            class="structures"
+            aria-pressed={lod === 'atom'}
+            title={lod === 'atom' ? UI.structuresButtonBack : UI.structuresButtonTitle}
+            onclick={toggleStructures}
+          >
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path d="M 8 1.6 L 13.6 4.8 V 11.2 L 8 14.4 L 2.4 11.2 V 4.8 Z" />
+            </svg>
+            {UI.structuresButton}
+          </button>
+        {/if}
+      </div>
+    {/if}
+  </div>
+
+  {#if panelOpen}
+    <div class="panel" bind:clientHeight={panelHeight}>
+      <DetailPanel {graph} />
+    </div>
+  {/if}
+</section>
+
+<style>
+  .root {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    /* Aldri bredere enn vinduet, selv om noe annet på siden skulle være det. */
+    max-width: 100vw;
+    height: 100%;
+    overflow: hidden;
+    background: var(--map-bg);
+  }
+
+  .root.has-panel {
+    grid-template-columns: minmax(0, 1fr) clamp(20rem, 30vw, 27rem);
+  }
+
+  .stage {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .panel {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    border-left: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .panel > :global(.dp-panel) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .empty {
+    display: grid;
+    place-content: center;
+    height: 100%;
+    margin: 0;
+    padding: 2rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* ---------- knapper over kartet ---------- */
+
+  button {
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  button:hover:not(:disabled) {
+    background: var(--surface-2);
+  }
+
+  button:disabled {
+    color: var(--text-muted);
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  button[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  button[aria-pressed='true']:hover {
+    background: var(--accent);
+    filter: brightness(1.1);
+  }
+
+  .toolbar {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    max-width: calc(100% - 1.5rem);
+  }
+
+  .group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 3px);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .group-label {
+    padding: 0 0.4rem 0 0.45rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .group button {
+    padding: 0.25rem 0.6rem;
+  }
+
+  .group .plain {
+    border-color: transparent;
+    font-weight: 500;
+  }
+
+  /* Skiller navnene fra strukturformlene, som ikke er et navn. */
+  .divider {
+    align-self: stretch;
+    width: 1px;
+    margin: 0.15rem 0.1rem;
+    background: var(--border);
+  }
+
+  .hint {
+    margin: 0;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .corner {
+    position: absolute;
+    bottom: 0.75rem;
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .corner.covered {
+    display: none;
+  }
+
+  /* Over bunnarket står bare knappen til strukturformlene igjen. */
+  .corner-right.covered {
+    display: flex;
+    bottom: calc(var(--sheet, 0px) + 0.5rem);
+  }
+
+  .corner-right.covered > :not(.structures) {
+    display: none;
+  }
+
+  .corner-left {
+    left: 0.75rem;
+  }
+
+  .corner-right {
+    right: 0.75rem;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .corner-right > button,
+  .zoom {
+    box-shadow: var(--shadow);
+  }
+
+  .structures {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .structures svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .zoom {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius);
+  }
+
+  .square {
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+
+  .zoom .square:first-child {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .zoom .square:last-child {
+    margin-top: -1px;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  /* ---------- layoutmodus ---------- */
+
+  .layout-bar {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    width: min(20rem, calc(100% - 1.5rem));
+    padding: 0.6rem 0.7rem;
+    border: 1px dashed var(--draft-border);
+    border-radius: var(--radius);
+    background: var(--draft-bg);
+    color: var(--draft-text);
+    box-shadow: var(--shadow);
+    font-size: 0.82rem;
+  }
+
+  .layout-bar code {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+  }
+
+  .layout-actions {
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .layout-bar button {
+    color: var(--text);
+  }
+
+  .layout-bar textarea {
+    width: 100%;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  /* ---------- smal skjerm: panelet blir et bunnark ---------- */
+
+  @media (max-width: 720px) {
+    .root,
+    .root.has-panel {
+      position: relative;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .panel {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      max-height: 56%;
+      border-top: 1px solid var(--border);
+      border-left: 0;
+      border-radius: 14px 14px 0 0;
+      box-shadow: 0 -6px 24px rgb(0 0 0 / 18%);
+      overflow: hidden;
+    }
+
+    .group-label {
+      display: none;
+    }
+
+    .corner-right > button {
+      padding: 0.3rem 0.55rem;
+    }
+  }
+</style>

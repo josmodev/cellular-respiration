@@ -1,0 +1,209 @@
+/*
+ * Grunnstil og fargetokens. Alle farger i appen hentes herfra med var(--navn),
+ * slik at lyst og mørkt tema bare defineres ett sted.
+ *
+ * Farge er aldri eneste signal på kartet: irreversible trinn, hastighetsbegrensende
+ * trinn, hemmere og utkast har også egen form eller eget merke.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---------- flater og tekst ---------- */
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --surface-2: #efede7;
+  --text: #1f2328;
+  --text-muted: #5a616a;
+  --border: #d8d4cb;
+  --accent: #23617f;
+  --accent-contrast: #ffffff;
+  --focus-ring: #1a6fd0;
+  --shadow: 0 1px 2px rgb(31 35 40 / 8%), 0 4px 12px rgb(31 35 40 / 8%);
+
+  /* ---------- kart: kompartmenter ---------- */
+  --map-bg: #e9eef2;
+  --compartment-extracellular: #e9eef2;
+  --compartment-cytosol: #fbf8ef;
+  --compartment-ims: #f3e7d6;
+  --compartment-matrix: #f8dfca;
+  --compartment-membrane: #b7a98c;
+  --compartment-stroke: #c7bca4;
+  --compartment-label: #7d745f;
+
+  /* ---------- kart: stasjoner (metabolitter) ---------- */
+  --station-fill: #ffffff;
+  --station-stroke: #2b3a4a;
+  --station-text: #1f2328;
+  --station-hub-fill: #fff6d1;
+  --station-hidden-fill: #d9dde2;
+
+  /* ---------- kart: linjer (reaksjoner) ---------- */
+  --line: #3b5870;
+  --line-muted: #9aa7b3;
+  --irreversible: #b23a26;
+  --rate-limiting: #a8660a;
+  --enzyme: #24594a;
+  --cofactor: #68707a;
+  --cofactor-energy: #a8590a;
+  --cofactor-redox: #5b4a9e;
+  --activator: #1f7a3d;
+  --inhibitor: #b23a26;
+  --port: #9aa1a9;
+  --ghost: #8a929b;
+
+  /* ---------- strukturformler ---------- */
+  --structure-o: #c92a2a;
+  --structure-p: #b85c00;
+  --structure-n: #2b59c3;
+  --structure-s: #8a6a00;
+  --structure-highlight: #f2a900;
+
+  /* ---------- status og valg ---------- */
+  --draft-bg: #fbe7c3;
+  --draft-text: #73480a;
+  --draft-border: #e3bd77;
+  --checked-bg: #d7eeda;
+  --checked-text: #1c5a2b;
+  --checked-border: #9fcfa7;
+  --problem-bg: #fbe3df;
+  --problem-text: #8a2415;
+  --problem-border: #e5a79c;
+  --selection: #1a6fd0;
+  --selection-halo: rgb(26 111 208 / 22%);
+
+  /* ---------- mål ---------- */
+  --topbar-height: 44px;
+  --radius: 6px;
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15181c;
+    --surface: #1d2126;
+    --surface-2: #262b32;
+    --text: #e6e8eb;
+    --text-muted: #a2a9b3;
+    --border: #363c45;
+    --accent: #7fbfdc;
+    --accent-contrast: #10151a;
+    --focus-ring: #6fb1ff;
+    --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 12px rgb(0 0 0 / 35%);
+
+    --map-bg: #14181d;
+    --compartment-extracellular: #14181d;
+    --compartment-cytosol: #1e2227;
+    --compartment-ims: #2b2620;
+    --compartment-matrix: #33281f;
+    --compartment-membrane: #7d7059;
+    --compartment-stroke: #5a5142;
+    --compartment-label: #a79c84;
+
+    --station-fill: #262b32;
+    --station-stroke: #b9c4cf;
+    --station-text: #e6e8eb;
+    --station-hub-fill: #3a3520;
+    --station-hidden-fill: #3a4048;
+
+    --line: #9db4c7;
+    --line-muted: #5b6672;
+    --irreversible: #f08a75;
+    --rate-limiting: #e6b35a;
+    --enzyme: #86cdb6;
+    --cofactor: #a2a9b3;
+    --cofactor-energy: #e8a55c;
+    --cofactor-redox: #b3a6ee;
+    --activator: #6fcf8e;
+    --inhibitor: #f08a75;
+    --port: #6b737d;
+    --ghost: #7d858f;
+
+    --structure-o: #ff8787;
+    --structure-p: #ffa94d;
+    --structure-n: #74a7ff;
+    --structure-s: #e6c35a;
+    --structure-highlight: #ffd43b;
+
+    --draft-bg: #3d3018;
+    --draft-text: #f0cf8e;
+    --draft-border: #6e5522;
+    --checked-bg: #1c3523;
+    --checked-text: #9bdcaa;
+    --checked-border: #2f5c3a;
+    --problem-bg: #3d1f1a;
+    --problem-text: #f5b3a7;
+    --problem-border: #7a3528;
+    --selection: #6fb1ff;
+    --selection-halo: rgb(111 177 255 / 28%);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  height: 100%;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* Felles merker for kontrollstatus. Brukes i topplinjen, banearket og detaljpanelet. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.05em 0.5em;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.badge-draft {
+  background: var(--draft-bg);
+  color: var(--draft-text);
+  border-color: var(--draft-border);
+  border-style: dashed;
+}
+
+.badge-checked {
+  background: var(--checked-bg);
+  color: var(--checked-text);
+  border-color: var(--checked-border);
+}

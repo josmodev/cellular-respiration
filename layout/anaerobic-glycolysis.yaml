@@ -1,0 +1,17 @@
+# Anaerob glykolyse deler de ti første trinnene med glykolysen, så her plasseres bare
+# laktat. origin må være det samme som i layout/glycolysis.yaml: laktat ligger
+# sørvest for pyruvat, som har lokal posisjon [0, 2160].
+
+pathway: anaerobic-glycolysis
+origin: [1800, 640]
+template: { kind: free }
+
+nodes:
+  lactate: { at: [-320, 2400], label: S }
+
+edges:
+  # Myk gren ned fra pyruvat i stedet for rett strek.
+  lactate-dehydrogenase: { route: arc }
+
+ports:
+  - { from: lactate, toPathway: gluconeogenesis, at: [-660, 2400], label: til glukoneogenesen }

@@ -1,0 +1,554 @@
+/*
+ * Stil for selve kartet (SVG-en). Global, fordi tegningen er delt på flere komponenter
+ * og zoomnivået styres med ett attributt på roten. Alle klasser starter med «mk-».
+ *
+ * Tre variabler settes på <svg> av MapCanvas og endres når man zoomer:
+ *   --ls  verdensenheter per etikettenhet (tegn og tekst på kartet)
+ *   --fs  det samme for veinavnene i nivået «celle»
+ *   --cs  det samme for kompartmentnavnene
+ * Tegn tegnes i etikettenheter inne i en gruppe som er skalert med variabelen, og blir
+ * dermed omtrent like store på skjermen uansett zoom.
+ */
+
+.mk-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: var(--font-ui);
+  /* Fargen bak tekst og mellom dobbeltspor. Alt som er tegnet så langt, ligger i cytosol. */
+  --mk-halo: var(--compartment-cytosol);
+}
+
+.mk-svg.mk-grabbing {
+  cursor: grabbing;
+}
+
+.mk-svg [data-kind],
+.mk-svg [data-reveal] {
+  cursor: pointer;
+}
+
+.mk-svg [tabindex]:focus {
+  outline: none;
+}
+
+.mk-svg [tabindex]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---------- zoomnivåer ---------- */
+
+.mk-svg[data-lod='far'] .lod-mid,
+.mk-svg[data-lod='far'] .lod-near,
+.mk-svg[data-lod='mid'] .lod-near,
+.mk-svg[data-lod='mid'] .lod-far,
+.mk-svg[data-lod='near'] .lod-far,
+.mk-svg[data-lod='atom'] .lod-far {
+  display: none;
+}
+
+/*
+ * Nivået «atom» viser alt fra nivået «reaksjon», pluss strukturformlene. De ligger bare i
+ * DOM-en på dette nivået (MapCanvas). Navnet til en stasjon med strukturformel står da
+ * over tegningen, så etiketten ved selve stasjonen skjules.
+ */
+.mk-svg[data-lod='atom'] .mk-station.mk-has-structure .mk-station-label {
+  display: none;
+}
+
+/*
+ * På vei ut av nivået tones tegningene ut (MapCanvas setter mk-structures-leaving så
+ * lenge). Navnet ved stasjonen ville ellers stått tvers over tegningen i mellomtiden, så
+ * det holdes usynlig til tegningen er borte og tones så inn.
+ */
+.mk-station.mk-has-structure .mk-station-label {
+  transition: opacity 160ms ease-out;
+}
+
+.mk-svg.mk-structures-leaving .mk-station.mk-has-structure .mk-station-label {
+  opacity: 0;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-station.mk-has-structure .mk-station-label {
+    transition: none;
+  }
+}
+
+/* ---------- kompartmenter ---------- */
+
+.mk-space {
+  stroke: none;
+}
+
+.mk-membrane-outer {
+  fill: none;
+  stroke: var(--compartment-membrane);
+  stroke-width: 22px;
+  opacity: 0.75;
+}
+
+.mk-membrane-inner {
+  fill: none;
+  stroke: var(--compartment-cytosol);
+  stroke-width: 9px;
+  opacity: 0.7;
+}
+
+.mk-compartment-label text {
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  fill: var(--compartment-label);
+}
+
+.mk-compartment-label.mk-membrane-label text {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  paint-order: stroke fill;
+  stroke: var(--mk-halo);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+/* ---------- reserverte områder (planlagte veier) ---------- */
+
+.mk-zone rect {
+  fill: var(--compartment-label);
+  fill-opacity: 0.045;
+  stroke: var(--compartment-label);
+  stroke-opacity: 0.5;
+  stroke-width: calc(1px * var(--cs));
+  stroke-dasharray: calc(5px * var(--cs)) calc(4px * var(--cs));
+}
+
+.mk-zone text {
+  fill: var(--text-muted);
+  font-weight: 600;
+}
+
+.mk-zone:hover rect,
+.mk-zone.mk-selected rect {
+  fill-opacity: 0.1;
+  stroke-opacity: 0.9;
+}
+
+.mk-zone.mk-selected rect {
+  stroke: var(--selection);
+  stroke-dasharray: none;
+}
+
+/* ---------- veikort i nivået «celle» ---------- */
+
+.mk-card rect {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.4px;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 18%));
+}
+
+.mk-card .mk-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.mk-card .mk-card-sub {
+  font-size: 11.5px;
+  fill: var(--text-muted);
+}
+
+.mk-card.mk-selected rect {
+  stroke: var(--selection);
+  stroke-width: 2.4px;
+}
+
+/* ---------- kanter (reaksjoner) ---------- */
+
+.mk-edge-line {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: calc(3.4px * var(--ls));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mk-irreversible .mk-edge-line {
+  stroke: var(--irreversible);
+}
+
+.mk-double .mk-edge-line {
+  stroke-width: calc(7.6px * var(--ls));
+  stroke-linecap: butt;
+}
+
+.mk-edge-gap {
+  fill: none;
+  stroke: var(--mk-halo);
+  stroke-width: calc(2.6px * var(--ls));
+}
+
+.mk-edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: calc(22px * var(--ls));
+  pointer-events: stroke;
+}
+
+.mk-edge-halo {
+  display: none;
+  fill: none;
+  stroke: var(--selection-halo);
+  stroke-width: calc(20px * var(--ls));
+  stroke-linecap: round;
+}
+
+.mk-edge.mk-selected .mk-edge-halo {
+  display: inline;
+}
+
+.mk-edge:hover .mk-edge-line {
+  stroke: var(--selection);
+}
+
+.mk-svg[data-lod='far'] .mk-edge-line {
+  stroke: var(--line-muted);
+  stroke-width: calc(2.6px * var(--fs));
+  stroke-linecap: round;
+}
+
+.mk-arrow {
+  fill: var(--line);
+  stroke: var(--mk-halo);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+}
+
+.mk-irreversible .mk-arrow {
+  fill: var(--irreversible);
+}
+
+/* trinnummeret */
+.mk-badge circle,
+.mk-badge path {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.6px;
+}
+
+.mk-badge text {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-irreversible .mk-badge circle {
+  stroke: var(--irreversible);
+}
+
+.mk-irreversible .mk-badge text {
+  fill: var(--irreversible);
+}
+
+.mk-badge.mk-rate-limiting path {
+  fill: var(--rate-limiting);
+  stroke: var(--mk-halo);
+  stroke-width: 1.5px;
+}
+
+.mk-badge.mk-rate-limiting text {
+  fill: var(--accent-contrast);
+}
+
+.mk-edge.mk-selected .mk-badge circle,
+.mk-edge.mk-selected .mk-badge path {
+  stroke: var(--selection);
+  stroke-width: 2.4px;
+}
+
+.mk-times rect {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.2px;
+}
+
+.mk-times text {
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--line);
+}
+
+/* enzymnavn */
+.mk-enzyme-hit {
+  fill: transparent;
+}
+
+.mk-enzyme text {
+  fill: var(--enzyme);
+  paint-order: stroke fill;
+  stroke: var(--mk-halo);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+
+.mk-enzyme .mk-enzyme-name {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.mk-enzyme .mk-enzyme-sub {
+  font-size: 11px;
+  font-weight: 450;
+}
+
+.mk-enzyme:hover .mk-enzyme-name,
+.mk-enzyme.mk-selected .mk-enzyme-name {
+  text-decoration: underline;
+}
+
+.mk-hidden-pill {
+  fill: var(--station-hidden-fill);
+  stroke: var(--text-muted);
+  stroke-width: 1px;
+  stroke-dasharray: 3px 2.5px;
+}
+
+.mk-hidden-pill:hover {
+  stroke: var(--selection);
+  stroke-dasharray: none;
+}
+
+/* reguleringsmerker */
+.mk-chip rect {
+  fill: var(--surface);
+  stroke-width: 1.2px;
+}
+
+.mk-chip text {
+  font-size: 10.5px;
+  font-weight: 600;
+  stroke: none;
+}
+
+.mk-chip .mk-chip-glyph {
+  fill: none;
+  stroke-width: 1.8px;
+  stroke-linecap: round;
+}
+
+.mk-chip.mk-activates rect,
+.mk-chip.mk-activates .mk-chip-glyph {
+  stroke: var(--activator);
+}
+
+.mk-chip.mk-activates text {
+  fill: var(--activator);
+}
+
+.mk-chip.mk-inhibits rect,
+.mk-chip.mk-inhibits .mk-chip-glyph {
+  stroke: var(--inhibitor);
+}
+
+/* Indirekte regulering (via en annen regulator): stiplet ramme. */
+.mk-chip.mk-indirect rect {
+  stroke-dasharray: 3px 2.5px;
+}
+
+/* Regulatoren er en stasjon med skjult navn: blankt merke til det avsløres. */
+.mk-chip.mk-chip-hidden rect {
+  fill: var(--station-hidden-fill);
+}
+
+.mk-chip.mk-inhibits text {
+  fill: var(--inhibitor);
+}
+
+.mk-chip:hover rect {
+  fill: var(--surface-2);
+}
+
+/* kofaktorbuer */
+.mk-cofactor path {
+  fill: none;
+  stroke: var(--cofactor);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+}
+
+.mk-cofactor .mk-cofactor-head {
+  fill: var(--cofactor);
+  stroke: none;
+}
+
+.mk-cofactor text {
+  font-size: 11px;
+  font-weight: 550;
+  fill: var(--cofactor);
+  paint-order: stroke fill;
+  stroke: var(--mk-halo);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* ---------- stasjoner (metabolitter) ---------- */
+
+.mk-station-dot {
+  fill: var(--station-fill);
+  stroke: var(--station-stroke);
+  stroke-width: 2.4px;
+}
+
+.mk-station.mk-hub .mk-station-dot {
+  fill: var(--station-hub-fill);
+  stroke-width: 2.8px;
+}
+
+.mk-station-core {
+  fill: var(--station-stroke);
+}
+
+.mk-station-hit {
+  fill: transparent;
+}
+
+.mk-station-halo {
+  display: none;
+  fill: var(--selection-halo);
+}
+
+.mk-station.mk-selected .mk-station-halo {
+  display: inline;
+}
+
+.mk-station.mk-selected .mk-station-dot,
+.mk-station:hover .mk-station-dot {
+  stroke: var(--selection);
+}
+
+.mk-station-name {
+  font-size: 13.5px;
+  font-weight: 620;
+  fill: var(--station-text);
+  paint-order: stroke fill;
+  stroke: var(--mk-halo);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+
+.mk-station-name .mk-abbr {
+  font-size: 11.5px;
+  font-weight: 500;
+  fill: var(--text-muted);
+}
+
+.mk-station.mk-ghost .mk-station-dot {
+  stroke: var(--ghost);
+  stroke-dasharray: 3px 2.5px;
+}
+
+.mk-station.mk-ghost .mk-station-name {
+  fill: var(--ghost);
+}
+
+.mk-svg.mk-layout-mode .mk-station {
+  cursor: move;
+}
+
+/* ---------- stubber til andre veier ---------- */
+
+.mk-port line {
+  stroke: var(--port);
+  stroke-width: calc(1.8px * var(--ls));
+  stroke-dasharray: calc(1px * var(--ls)) calc(5px * var(--ls));
+  stroke-linecap: round;
+}
+
+.mk-port .mk-port-hit {
+  stroke: transparent;
+  stroke-width: calc(16px * var(--ls));
+  stroke-dasharray: none;
+}
+
+.mk-port circle {
+  fill: var(--mk-halo);
+  stroke: var(--port);
+  stroke-width: 1.6px;
+}
+
+.mk-port text {
+  font-size: 11.5px;
+  font-style: italic;
+  fill: var(--text-muted);
+  paint-order: stroke fill;
+  stroke: var(--mk-halo);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.mk-port:hover line:not(.mk-port-hit),
+.mk-port.mk-selected line:not(.mk-port-hit),
+.mk-port:hover circle,
+.mk-port.mk-selected circle {
+  stroke: var(--selection);
+}
+
+.mk-port:hover text,
+.mk-port.mk-selected text {
+  fill: var(--selection);
+}
+
+/* ---------- strukturformler (nivået «atom») ---------- */
+
+/*
+ * Tegningen står i verdensenheter og vokser med kartet. Strek og bokstaver arver fargen
+ * herfra. Fargene på O, P, N og S og uthevingen er tokens i app.css (--structure-*).
+ */
+.mk-structure {
+  color: var(--station-text);
+}
+
+.mk-structure-hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: calc(1.4px * var(--ls));
+}
+
+.mk-structure:hover .mk-structure-hit {
+  fill: var(--surface);
+  fill-opacity: 0.55;
+  stroke: var(--border);
+}
+
+.mk-structure.mk-selected .mk-structure-hit {
+  fill: var(--selection-halo);
+  fill-opacity: 0.35;
+  stroke: var(--selection);
+}
+
+.mk-structure-blank rect {
+  fill: var(--station-hidden-fill);
+  stroke: var(--text-muted);
+  stroke-width: calc(1px * var(--ls));
+  stroke-dasharray: calc(3px * var(--ls)) calc(2.5px * var(--ls));
+}
+
+.mk-structure-blank text {
+  fill: var(--text-muted);
+  font-weight: 700;
+}
+
+.mk-structure-blank:hover rect {
+  stroke: var(--selection);
+  stroke-dasharray: none;
+}

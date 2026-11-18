@@ -1,0 +1,44 @@
+# Glyseraldehyd-3-fosfat (G3P). Fischer-projeksjon: aldehydgruppen (C1) øverst, fosfat på C3.
+# D-form: OH på C2 til høyre.
+# Kontrollert av tests/structures.test.ts mot PubChem CID 439168 (D-glyseraldehyd-3-fosfat, 2R).
+
+id: glyceraldehyde-3-phosphate
+projection: fischer
+drawnAs: 'D-glyseraldehyd-3-fosfat (Fischer-projeksjon)'
+note: >-
+  Opphavsnumrene (4), (5) og (6) gjelder glyseraldehyd-3-fosfat som kommer rett fra
+  aldolase, slik forelesningen (uke 13, glykolyse) nummererer produktene. Tillegg som
+  følger av figurene, men ikke står uttrykkelig i forelesningen: molekylet som dannes fra
+  dihydroksyacetonfosfat har karbon 3, 2 og 1 fra heksosen på plassene C1, C2 og C3.
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: 0, y: 0, label: '1', origin: '4', show: true, tags: [c1, carbonyl] }
+  - { id: O1, el: O, x: -0.75, y: -0.66, tags: [o1, carbonyl] }
+  - { id: H1, el: H, x: 0.75, y: -0.66, tags: [h1] }
+  - { id: C2, el: C, x: 0, y: 1.1, label: '2', origin: '5', show: true, tags: [c2] }
+  - { id: H2, el: H, x: -1, y: 1.1, tags: [h2] }
+  - { id: O2, el: O, x: 1, y: 1.1, tags: [o2, hydroxyl] }
+  - { id: C3, el: C, x: 0, y: 2.2, label: '3', origin: '6', show: true, tags: [c3] }
+  - { id: O3, el: O, x: 1.15, y: 2.2, tags: [o3, ester] }
+  - { id: P3, el: P, x: 2.3, y: 2.2, tags: [phosphate, phosphate-3] }
+  - { id: OP3a, el: O, x: 2.3, y: 1.28, tags: [phosphate, phosphate-3] }
+  - { id: OP3b, el: O, x: 3.22, y: 2.2, charge: -1, tags: [phosphate, phosphate-3] }
+  - { id: OP3c, el: O, x: 2.3, y: 3.12, charge: -1, tags: [phosphate, phosphate-3] }
+
+bonds:
+  - { a: C1, b: O1, order: 2, tags: [carbonyl] }
+  - { a: C1, b: H1 }
+  - { a: C1, b: C2 }
+  - { a: C2, b: H2 }
+  - { a: C2, b: O2 }
+  - { a: C2, b: C3 }
+  - { a: C3, b: O3 }
+  - { a: O3, b: P3, tags: [phosphate-3] }
+  - { a: P3, b: OP3a, order: 2 }
+  - { a: P3, b: OP3b }
+  - { a: P3, b: OP3c }
+
+groups:
+  - { id: p3, kind: phosphate, anchor: O3, atoms: [P3, OP3a, OP3b, OP3c] }

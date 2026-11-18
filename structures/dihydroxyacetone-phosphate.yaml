@@ -1,0 +1,44 @@
+# Dihydroksyacetonfosfat (DHAP). Loddrett kjede tegnet i samme stilling som
+# glyseraldehyd-3-fosfat: CH₂OH øverst, keton på C2, fosfat nederst. Ingen stereosentre.
+# Nummerert som i forelesningens figur av aldolase-trinnet: fosfatgruppen sitter på C1,
+# som er C1 i fruktose-1,6-bisfosfat. Tallene står derfor 3–2–1 ovenfra (se note).
+# Kontrollert av tests/structures.test.ts mot PubChem CID 668.
+
+id: dihydroxyacetone-phosphate
+projection: fischer
+drawnAs: 'dihydroksyacetonfosfat, åpen kjede med fosfatgruppen (C1) nederst'
+note: >-
+  Karbonene er nummerert slik forelesningen (uke 13, glykolyse) gjør i aldolase-trinnet:
+  C1 bærer fosfatgruppen og er C1 i fruktose-1,6-bisfosfat, C3 er CH₂OH-karbonet. Det
+  systematiske navnet i PubChem nummererer på samme måte. Tegningen står likevel som i
+  forelesningens figur av triosefosfat-isomerase, med CH₂OH øverst og fosfatgruppen
+  nederst, slik at den kan sammenlignes direkte med glyseraldehyd-3-fosfat. Tallene leses
+  derfor 3–2–1 ovenfra, og C1 i dihydroksyacetonfosfat blir C3 i glyseraldehyd-3-fosfat.
+review:
+  status: draft
+
+atoms:
+  - { id: C3, el: C, x: 0, y: 0, label: '3', origin: '3', show: true, tags: [c3] }
+  - { id: O3, el: O, x: 1, y: 0, tags: [o3, hydroxyl] }
+  - { id: C2, el: C, x: 0, y: 1.1, label: '2', origin: '2', show: true, tags: [c2, carbonyl] }
+  - { id: O2, el: O, x: 1, y: 1.1, tags: [o2, carbonyl] }
+  - { id: C1, el: C, x: 0, y: 2.2, label: '1', origin: '1', show: true, tags: [c1] }
+  - { id: O1, el: O, x: 1.15, y: 2.2, tags: [o1, ester] }
+  - { id: P1, el: P, x: 2.3, y: 2.2, tags: [phosphate, phosphate-1] }
+  - { id: OP1a, el: O, x: 2.3, y: 1.28, tags: [phosphate, phosphate-1] }
+  - { id: OP1b, el: O, x: 3.22, y: 2.2, charge: -1, tags: [phosphate, phosphate-1] }
+  - { id: OP1c, el: O, x: 2.3, y: 3.12, charge: -1, tags: [phosphate, phosphate-1] }
+
+bonds:
+  - { a: C3, b: O3 }
+  - { a: C3, b: C2 }
+  - { a: C2, b: O2, order: 2, tags: [carbonyl] }
+  - { a: C2, b: C1 }
+  - { a: C1, b: O1 }
+  - { a: O1, b: P1, tags: [phosphate-1] }
+  - { a: P1, b: OP1a, order: 2 }
+  - { a: P1, b: OP1b }
+  - { a: P1, b: OP1c }
+
+groups:
+  - { id: p1, kind: phosphate, anchor: O1, atoms: [P1, OP1a, OP1b, OP1c] }

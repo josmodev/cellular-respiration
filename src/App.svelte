@@ -1,0 +1,233 @@
+<script lang="ts">
+  import { activePathways, reviewCounts } from './model/graph'
+  import { loadGraph } from './model/load'
+  import { errorsOf, formatProblem } from './model/problem'
+  import { app } from './store/app.svelte'
+  import { formatRoute } from './store/route'
+  import MapView from './views/MapView.svelte'
+  import SheetView from './views/SheetView.svelte'
+
+  // Innholdet er statisk: det leses og valideres én gang når appen starter.
+  const { graph, problems } = loadGraph()
+  const counts = reviewCounts(graph)
+  const errorCount = errorsOf(problems).length
+  const firstPathway = activePathways(graph)[0]?.id ?? null
+
+  // Banearket viser veien i URL-en hvis den finnes og er aktiv, ellers første aktive vei.
+  const sheetPathwayId = $derived.by(() => {
+    if (app.route.view !== 'sheet') return null
+    const wanted = app.route.pathway
+    if (wanted && graph.pathways.get(wanted)?.status === 'active') return wanted
+    return firstPathway
+  })
+
+  // Lenken til kartet beholder en valgt reaksjon, så den ikke mistes når man bytter visning.
+  const mapHref = $derived(
+    formatRoute({
+      view: 'map',
+      reaction: app.selected?.kind === 'reaction' ? app.selected.id : null,
+    }),
+  )
+
+  // Lenken til banearket går til veien som ble vist sist.
+  const sheetHref = $derived(
+    formatRoute({
+      view: 'sheet',
+      pathway:
+        app.sheetPathway && graph.pathways.get(app.sheetPathway)?.status === 'active'
+          ? app.sheetPathway
+          : null,
+    }),
+  )
+
+  // Lenker som ikke fører noe sted, skal si fra i stedet for å vise noe annet uten forklaring.
+  const notice = $derived.by(() => {
+    const route = app.route
+    if (route.view === 'map') {
+      const id = route.invalid ?? route.reaction
+      return id && !graph.reactions.has(id) ? `Fant ingen reaksjon med id «${id}».` : null
+    }
+    const id = route.invalid ?? route.pathway
+    if (!id) return null
+    const pathway = graph.pathways.get(id)
+    if (pathway?.status === 'active') return null
+    const shown = sheetPathwayId ? graph.pathways.get(sheetPathwayId)?.name.nb : undefined
+    const instead = shown ? ` Viser ${shown} i stedet.` : ''
+    return pathway
+      ? `Veien «${pathway.name.nb}» er planlagt, men ikke bygget ennå.${instead}`
+      : `Fant ingen vei med id «${id}».${instead}`
+  })
+</script>
+
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="#/kart">Metabolismekart</a>
+
+    <nav aria-label="Visning">
+      <a href={mapHref} aria-current={app.route.view === 'map' ? 'page' : undefined}>Kart</a>
+      <a href={sheetHref} aria-current={app.route.view === 'sheet' ? 'page' : undefined}>Baneark</a>
+    </nav>
+
+    <p
+      class="review"
+      title="Kontrollstatus for innholdet. Utkast er ikke kontrollert mot kilde ennå."
+    >
+      <span class="badge badge-draft">Utkast {counts.draft}</span>
+      <span class="badge badge-checked">Sjekket {counts.checked}</span>
+    </p>
+  </header>
+
+  {#if problems.length > 0}
+    <details class="problems">
+      <summary>
+        {#if errorCount > 0}
+          {errorCount} feil i innholdet
+          {#if problems.length > errorCount}
+            og {problems.length - errorCount} advarsler
+          {/if}
+        {:else}
+          {problems.length} advarsler i innholdet
+        {/if}
+      </summary>
+      <ul>
+        {#each problems as p, i (i)}
+          <li>{formatProblem(p)}</li>
+        {/each}
+      </ul>
+    </details>
+  {/if}
+
+  {#if notice}
+    <p class="notice" role="status">{notice}</p>
+  {/if}
+
+  <main class="view">
+    {#if app.route.view === 'sheet'}
+      <SheetView {graph} pathwayId={sheetPathwayId} />
+    {:else}
+      <MapView {graph} />
+    {/if}
+  </main>
+</div>
+
+<style>
+  .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    height: 100%;
+    /* Sikkerhetsnett: ingenting skal kunne gjøre siden bredere enn vinduet. */
+    overflow-x: hidden;
+  }
+
+  .topbar {
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    min-height: var(--topbar-height);
+    padding: 0 1rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  nav {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  nav a {
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  nav a:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  nav a[aria-current='page'] {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  .review {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.4rem;
+    margin: 0 0 0 auto;
+  }
+
+  /* Telefon: navnet på siden viker for visningsvelgeren og kontrollstatusen. */
+  @media (max-width: 30rem) {
+    .topbar {
+      gap: 0.5rem;
+      padding: 0 0.5rem;
+    }
+
+    .brand {
+      display: none;
+    }
+
+    nav a {
+      padding: 0.3rem 0.55rem;
+    }
+  }
+
+  @media (max-width: 21rem) {
+    .review .badge-checked {
+      display: none;
+    }
+  }
+
+  .problems {
+    grid-row: 2;
+    max-height: 40vh;
+    overflow: auto;
+    padding: 0.4rem 1rem;
+    background: var(--problem-bg);
+    color: var(--problem-text);
+    border-bottom: 1px solid var(--problem-border);
+    font-size: 0.9rem;
+  }
+
+  .problems summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .problems ul {
+    margin: 0.4rem 0 0.2rem;
+    padding-left: 1.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .notice {
+    grid-row: 3;
+    margin: 0;
+    padding: 0.4rem 1rem;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .view {
+    grid-row: 4;
+    position: relative;
+    min-height: 0;
+    overflow: auto;
+  }
+</style>

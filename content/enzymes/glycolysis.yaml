@@ -1,0 +1,367 @@
+# Enzymene i glykolysen (trinn 1–10) og laktatdehydrogenase.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# EC-numre og gennavn er utelatt med vilje: de er ikke slått opp.
+# Vevs-id-er som brukes i isozymes.tissues: liver, skeletal-muscle, heart, brain,
+# erythrocyte, adipose, beta-cell, kidney, small-intestine.
+
+- id: hexokinase-enzyme
+  name:
+    nb: heksokinase
+    en: hexokinase
+    abbr: HK
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: magnesium
+        en: magnesium
+        abbr: Mg²⁺
+      role: metal-ion
+      note: >-
+        Ikke fra forelesning. Lærebøker oppgir at kinaser bruker ATP bundet til Mg²⁺.
+  isozymes:
+    - id: hexokinase-1-3
+      name:
+        nb: heksokinase I–III
+        en: hexokinase I–III
+      tissues: [skeletal-muscle, heart, brain, erythrocyte, adipose]
+      properties: >-
+        Finnes i de fleste vev. Lav Km for glukose (høy affinitet) og lav Vmax, så
+        enzymet er mettet allerede ved fastende blodglukose. Hemmes av produktet
+        glukose-6-fosfat.
+    - id: glucokinase
+      name:
+        nb: glukokinase
+        en: glucokinase
+        abbr: GK
+        aliases: [heksokinase IV, hexokinase IV]
+      tissues: [liver, beta-cell]
+      properties: >-
+        Dominerer i lever og i β-cellene i pankreas. Høy Km for glukose (rundt 10 mmol/L
+        i forelesningens figur) og høy Vmax, med S-formet kurve. Aktiviteten følger
+        derfor blodglukosen, og enzymet er først virkelig aktivt når blodglukosen er høy.
+        Hemmes ikke av glukose-6-fosfat. Hemmes indirekte av fruktose-6-fosfat og
+        stimuleres av glukose, via glukokinase-regulatorproteinet (GKRP) som holder
+        enzymet inaktivt i cellekjernen.
+  note: >-
+    Glukokinase katalyserer samme reaksjon som heksokinase, men har andre kinetiske
+    egenskaper og reguleres annerledes.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 11, 13 og 14' }
+    note: >-
+      Ikke fra forelesning: Mg²⁺ som kofaktor, navnet «heksokinase I–III» og hvilke vev
+      disse finnes i (forelesningen sier bare «hexokinase», til forskjell fra glukokinase
+      i lever og β-celler).
+
+- id: phosphoglucose-isomerase-enzyme
+  name:
+    nb: fosfoglukoseisomerase
+    en: phosphoglucose isomerase
+    abbr: PGI
+    aliases:
+      - fosfoheksoseisomerase
+      - phosphohexose isomerase
+      - fosfoglukoisomerase
+      - glukose-6-fosfat-isomerase
+      - glucose-6-phosphate isomerase
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: magnesium
+        en: magnesium
+        abbr: Mg²⁺
+      role: metal-ion
+      note: >-
+        Vist over reaksjonspilen i figuren på s. 15.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 8 og 15' }
+    note: >-
+      Forelesningen bruker to navn på enzymet: «phosphohexose isomerase» (s. 8 og 22) og
+      «phosphoglucose isomerase» (s. 15). Forkortelsen PGI er ikke fra forelesning.
+
+- id: pfk1-enzyme
+  name:
+    nb: fosfofruktokinase-1
+    en: phosphofructokinase-1
+    abbr: PFK-1
+    aliases: [fosfofruktokinase, phosphofructokinase, PFK]
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: magnesium
+        en: magnesium
+        abbr: Mg²⁺
+      role: metal-ion
+      note: >-
+        Ikke fra forelesning. Lærebøker oppgir at kinaser bruker ATP bundet til Mg²⁺.
+  note: >-
+    Allosterisk enzym. Det aktive setet binder fruktose-6-fosfat og ATP. I tillegg finnes
+    et eget allosterisk sete der ATP hemmer og AMP aktiverer.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 16, 17 og 32' }
+      - { source: lecture-enzyme-regulation, loc: 's. 7' }
+    note: >-
+      Ikke fra forelesning: Mg²⁺ som kofaktor.
+
+- id: aldolase-enzyme
+  name:
+    nb: aldolase
+    en: aldolase
+    aliases:
+      - fruktose-1,6-bisfosfat-aldolase
+      - fructose-bisphosphate aldolase
+  kind: enzyme
+  isozymes:
+    - id: aldolase-a
+      name:
+        nb: aldolase A
+        en: aldolase A
+      tissues: [skeletal-muscle]
+      properties: >-
+        Finnes i muskel og de fleste andre vev. Spalter fruktose-1,6-bisfosfat.
+    - id: aldolase-b
+      name:
+        nb: aldolase B
+        en: aldolase B
+      tissues: [liver, kidney, small-intestine]
+      properties: >-
+        Spalter både fruktose-1,6-bisfosfat og fruktose-1-fosfat (fra fruktose). Mangel
+        på aldolase B gir hereditær fruktoseintoleranse (hereditary fructose intolerance,
+        HFI).
+    - id: aldolase-c
+      name:
+        nb: aldolase C
+        en: aldolase C
+      tissues: [brain]
+      properties: >-
+        Finnes i hjernen. Spalter fruktose-1,6-bisfosfat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 18, 19 og 40' }
+    note: >-
+      Forelesningen (s. 40) sier at fruktose-1,6-bisfosfat spaltes av aldolase A, B og C,
+      og fruktose-1-fosfat av aldolase B. Hvilke vev de tre formene finnes i, er ikke fra
+      forelesning.
+
+- id: triose-phosphate-isomerase-enzyme
+  name:
+    nb: triosefosfatisomerase
+    en: triose phosphate isomerase
+    abbr: TPI
+    aliases: [TIM, triosephosphate isomerase]
+  kind: enzyme
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 8 og 20' }
+    note: >-
+      Forkortelsen TPI er ikke fra forelesning.
+
+- id: gapdh-enzyme
+  name:
+    nb: glyseraldehyd-3-fosfat-dehydrogenase
+    en: glyceraldehyde 3-phosphate dehydrogenase
+    abbr: GAPDH
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: NAD⁺
+        en: NAD⁺
+      role: coenzyme
+      vitamin: B3
+      note: >-
+        NAD⁺ tar opp elektronene og blir til NADH (s. 23). At NAD⁺ lages fra vitamin B3
+        (niacin), er ikke fra denne forelesningen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 9 og 23' }
+    note: >-
+      Forkortelsen GAPDH og koblingen til vitamin B3 er ikke fra forelesning.
+
+- id: phosphoglycerate-kinase-enzyme
+  name:
+    nb: fosfoglyseratkinase
+    en: phosphoglycerate kinase
+    abbr: PGK
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: magnesium
+        en: magnesium
+        abbr: Mg²⁺
+      role: metal-ion
+      note: >-
+        Vist ved reaksjonspilen i figuren på s. 24.
+  note: >-
+    Navnet kommer fra den omvendte reaksjonen (fosforylering av 3-fosfoglyserat). I
+    glykolysen går reaksjonen den veien som danner ATP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 9 og 24' }
+      - { source: lecture-cellular-energy-atp, loc: 's. 20' }
+    note: >-
+      Forkortelsen PGK og forklaringen av navnet er ikke fra forelesning.
+
+- id: phosphoglycerate-mutase-enzyme
+  name:
+    nb: fosfoglyseratmutase
+    en: phosphoglycerate mutase
+    aliases: [PGAM]
+  kind: enzyme
+  note: >-
+    En mutase flytter en gruppe innenfor samme molekyl. Lærebøker oppgir at enzymet
+    trenger små mengder 2,3-bisfosfoglyserat for å virke.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 9 og 25' }
+    note: >-
+      Ikke fra forelesning: behovet for 2,3-bisfosfoglyserat.
+
+- id: enolase-enzyme
+  name:
+    nb: enolase
+    en: enolase
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: magnesium
+        en: magnesium
+        abbr: Mg²⁺
+      role: metal-ion
+      note: >-
+        Ikke fra forelesning.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 9 og 25' }
+    note: >-
+      Ikke fra forelesning: Mg²⁺ som kofaktor.
+
+- id: pyruvate-kinase-enzyme
+  name:
+    nb: pyruvatkinase
+    en: pyruvate kinase
+    abbr: PK
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: magnesium
+        en: magnesium
+        abbr: Mg²⁺
+      role: metal-ion
+      note: >-
+        Vist ved reaksjonspilen i figuren i forelesningen om cellulær energi, s. 20.
+    - name:
+        nb: kalium
+        en: potassium
+        abbr: K⁺
+      role: metal-ion
+      note: >-
+        Vist ved reaksjonspilen i figuren i forelesningen om cellulær energi, s. 20.
+  isozymes:
+    - id: pk-l
+      name:
+        nb: pyruvatkinase L
+        en: pyruvate kinase L
+        abbr: PK-L
+        aliases: [leverformen, liver isozyme]
+      tissues: [liver]
+      properties: >-
+        Leverformen. Den eneste som reguleres kovalent: glukagon gir fosforylering via
+        proteinkinase A, og enzymet blir mindre aktivt. Reguleres også allosterisk
+        (fruktose-1,6-bisfosfat aktiverer, ATP og alanin hemmer).
+    - id: pk-r
+      name:
+        nb: pyruvatkinase R
+        en: pyruvate kinase R
+        abbr: PK-R
+      tissues: [erythrocyte]
+      properties: >-
+        Formen i røde blodceller. Pyruvatkinasemangel rammer erytrocyttene, som er helt
+        avhengige av glykolysen for ATP, og gir anemi.
+    - id: pk-m1
+      name:
+        nb: pyruvatkinase M1
+        en: pyruvate kinase M1
+        abbr: PK-M1
+      tissues: [skeletal-muscle, heart, brain]
+      properties: >-
+        Reguleres ikke ved fosforylering. Lærebøker beskriver den som nesten alltid aktiv
+        og lite påvirket av fruktose-1,6-bisfosfat.
+    - id: pk-m2
+      name:
+        nb: pyruvatkinase M2
+        en: pyruvate kinase M2
+        abbr: PK-M2
+      tissues: []
+      properties: >-
+        Finnes blant annet i fostervev og i celler som deler seg raskt, også kreftceller.
+        Aktiveres av fruktose-1,6-bisfosfat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 9, 25, 34 og 35' }
+      - { source: lecture-cellular-energy-atp, loc: 's. 20' }
+    note: >-
+      Forelesningen (s. 34) sier bare at kovalent regulering gjelder leverens isoenzym, og
+      at allosterisk regulering gjelder alle vev. Navnene L, R, M1 og M2, vevsfordelingen
+      og egenskapene til R, M1 og M2 er ikke fra forelesning. Avvik: lærebøker oppgir at
+      M1-formen i muskel ikke aktiveres av fruktose-1,6-bisfosfat, mens forelesningen sier
+      «allosteric in all tissues».
+
+- id: lactate-dehydrogenase-enzyme
+  name:
+    nb: laktatdehydrogenase
+    en: lactate dehydrogenase
+    abbr: LDH
+    aliases: [LD]
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: NADH
+        en: NADH
+      role: coenzyme
+      vitamin: B3
+      note: >-
+        NADH gir fra seg elektronene og blir til NAD⁺ (s. 27). At NAD⁺ og NADH lages fra
+        vitamin B3 (niacin), er ikke fra denne forelesningen.
+  isozymes:
+    - id: ldh-1
+      name:
+        nb: LDH-1
+        en: LDH-1
+        aliases: [H₄, LD1]
+      tissues: [heart, erythrocyte]
+      properties: >-
+        Fire H-subenheter (H₄). Dominerer i hjerte og røde blodceller.
+    - id: ldh-5
+      name:
+        nb: LDH-5
+        en: LDH-5
+        aliases: [M₄, LD5]
+      tissues: [skeletal-muscle, liver]
+      properties: >-
+        Fire M-subenheter (M₄). Dominerer i skjelettmuskel og lever.
+  note: >-
+    Lærebøker: enzymet er en tetramer av to typer subenheter, H (hjerte) og M (muskel).
+    Det gir fem isoenzymer, fra LDH-1 (H₄) til LDH-5 (M₄). LDH-2 til LDH-4 er blandinger
+    av de to subenhetene.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 27 og 28' }
+      - { source: lecture-gluconeogenesis, loc: 's. 6' }
+    note: >-
+      Ikke fra forelesning: isoenzymene (LDH-1 til LDH-5), subenhetene H og M,
+      vevsfordelingen og koblingen til vitamin B3. Forelesningen nevner ikke isoenzymer
+      av laktatdehydrogenase.

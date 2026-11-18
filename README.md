@@ -4,7 +4,7 @@ Et interaktivt kart over cellerespirasjon og metabolisme i menneskekroppen, lage
 
 Kartet skal kunne zoomes og panoreres som et vanlig kart: fra hele cellen med kompartmenter, ned til én metabolsk vei, og videre ned til én enkelt reaksjon med enzym, kofaktorer, regulering og klinikk.
 
-> **Status:** planlegging. Ingen app-kode er skrevet ennå. Denne planen er versjon 1; avsnittet om pensum oppdateres når alle forelesningene er gjennomgått.
+> **Status:** første utkast er bygget: glykolysen som zoombart kart med detaljpanel, selvtest («Skjul navn») og baneark. Alt innhold er merket «utkast» til det er kontrollert mot kilde. Strukturformler på innerste zoomnivå er under arbeid.
 
 ## Mål
 
@@ -14,39 +14,44 @@ Kartet skal kunne zoomes og panoreres som et vanlig kart: fra hele cellen med ko
 
 ## Avklarte valg
 
-| Tema | Valg |
-| --- | --- |
-| Språk | Norsk bokmål, med engelske/latinske fagtermer og enzymnavn i parentes |
-| Kilde | Forelesningene er primærkilde. Lærebok brukes til kontroll og utfylling |
-| Omfang | Kjernen først (glykolyse, PDH, sitronsyresyklus, elektrontransportkjede), deretter utvidelse i pensumrekkefølge |
-| Repo | Privat på GitHub. Kjøres lokalt inntil videre |
-| Hosting | Avgjøres senere. Siden er rent statisk (ingen server), så den kan legges hvor som helst |
-| Forelesnings-PDF-er | Ligger lokalt i `SkoleForelesninger/` og sjekkes ikke inn (opphavsrett og størrelse) |
+| Tema                | Valg                                                                                                                                         |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Språk               | Norsk bokmål, med engelske/latinske fagtermer og enzymnavn i parentes                                                                        |
+| Kilde               | Forelesningene er primærkilde. Lærebok brukes til kontroll og utfylling                                                                      |
+| Omfang              | Alt som er forelest i moduluke 13–15 og 27. Bygges i rekkefølge: glykolyse, PDH og sitronsyresyklus, elektrontransportkjede, deretter resten |
+| Repo                | Privat på GitHub. Kjøres lokalt inntil videre                                                                                                |
+| Hosting             | Avgjøres senere. Siden er rent statisk (ingen server), så den kan legges hvor som helst                                                      |
+| Forelesnings-PDF-er | Ligger lokalt i `SkoleForelesninger/` og sjekkes ikke inn (opphavsrett og størrelse)                                                         |
 
 ## Funksjoner
 
 **Kartet**
+
 - Tre zoomnivåer: celle → vei → reaksjon. Mer detalj dukker opp jo lenger inn man zoomer.
 - Klikk på en metabolitt, et enzym eller en reaksjon for å åpne et detaljpanel. Panelet åpner på «Kjernen» (det du må kunne), med regulering, klinikk og vev i egne faner.
 - Fast, håndlagt layout i kjente lærebokformer: glykolysen loddrett i cytosol, sitronsyresyklus som ring i matriks, elektrontransportkjeden i den indre mitokondriemembranen. Plasseringene flytter seg aldri, slik at posisjonen i seg selv blir en huskeknagg.
 - Søk med «fly til» og delbare lenker til enkeltreaksjoner.
 
 **Klinikk og hemmere**
+
 - Enzymmangler, sykdommer, gifter og legemidler festet til trinnet de virker på (for eksempel cyanid på kompleks IV, PDH-mangel, tiaminmangel).
 - Hemmere tegnes med egen form (T-strek), aldri bare med farge.
 - Eget felt for usikkerhet der mekanismen er omdiskutert (for eksempel metformin).
 
 **Regulering og tilstander**
+
 - Bryter for mett / faste / arbeid / hypoksi som viser hvilke veier som er aktive, med en kort begrunnelse for hvert byttepunkt.
 - Hormoner (insulin, glukagon, adrenalin) og allosterisk regulering på de regulerte trinnene.
 - «Forutsi»-modus: gjett hva som endrer seg før kartet viser det.
 
 **Quiz og repetisjon**
+
 - «Skjul navn»: kartet uten etiketter, klikk for å avsløre og vurder deg selv.
 - Flashcards som genereres automatisk fra innholdet, med spredt repetisjon (FSRS).
 - Fremdrift lagres i nettleseren, med eksport/import som sikkerhetskopi.
 
 **Energiregnskap og vev**
+
 - Løpende regnskap for ATP, NADH og FADH₂ langs en valgt rute («Følg ett glukosemolekyl»).
 - Tallene regnes ut fra støkiometrien i innholdet, de skrives aldri inn for hånd.
 - Bryter for P/O-forhold (2,5/1,5 mot 3/2) og for malat-aspartat- mot glyserol-3-fosfat-shuttle, slik at forskjellen mellom 30–32 og 36–38 ATP per glukose blir forklart i stedet for skjult.
@@ -54,16 +59,16 @@ Kartet skal kunne zoomes og panoreres som et vanlig kart: fra hele cellen med ko
 
 ## Teknologi
 
-| Behov | Valg |
-| --- | --- |
-| Kjøremiljø | Node 26 (LTS), npm, versjon låst i `.nvmrc` |
-| Bygg og rammeverk | Vite 8 + Svelte 5 + TypeScript (`~6.0.3`), ren enkeltsideapp uten SvelteKit |
-| Kart | Egen SVG-tegning med `d3-zoom` for panorering og zoom. Ingen grafbibliotek og ingen automatisk layout |
-| Innhold | YAML-filer, validert med Zod |
-| Repetisjon | `ts-fsrs` |
-| Lagring | `localStorage` med versjonert format |
-| Test og kvalitet | Vitest (innholdstester), svelte-check, ESLint, Prettier |
-| CI | GitHub Actions: lint, typesjekk, test, bygg |
+| Behov             | Valg                                                                                                  |
+| ----------------- | ----------------------------------------------------------------------------------------------------- |
+| Kjøremiljø        | Node 26 (LTS), npm, versjon låst i `.nvmrc`                                                           |
+| Bygg og rammeverk | Vite 8 + Svelte 5 + TypeScript (`~6.0.3`), ren enkeltsideapp uten SvelteKit                           |
+| Kart              | Egen SVG-tegning med `d3-zoom` for panorering og zoom. Ingen grafbibliotek og ingen automatisk layout |
+| Innhold           | YAML-filer, validert med Zod                                                                          |
+| Repetisjon        | `ts-fsrs`                                                                                             |
+| Lagring           | `localStorage` med versjonert format                                                                  |
+| Test og kvalitet  | Vitest (innholdstester), svelte-check, ESLint, Prettier                                               |
+| CI                | GitHub Actions: lint, typesjekk, test, bygg                                                           |
 
 Begrunnelser for de viktigste valgene:
 
@@ -99,29 +104,30 @@ Feil på et studiekart blir til feil man pugger, så dette er den viktigste dele
 - En egen side i appen viser hvor mye som er utkast og hvor mye som er sjekket.
 - For hver vei genereres en enkel tabell (trinn, enzym, kofaktorer, regulering) som brukes til korrektur mot kilden.
 
-## Mappestruktur (planlagt)
+## Mappestruktur
 
 ```
-content/
-  metabolitter.yaml
-  enzymer.yaml
-  reaksjoner/        én fil per område (glykolyse.yaml, tca.yaml, ...)
-  veier/             ordnede trinn med retning
-  ruter/             gjennomganger for energiregnskap
-  klinikk/
-  aktivitet/         tilstander og vev
-  kilder.yaml
-  layout/            koordinater per vei
+content/             alt biokjemisk innhold (YAML), ingen kode
+  sources.yaml         kilder (forelesninger, lærebøker)
+  compartments.yaml    kompartmenter
+  metabolites.yaml     metabolitter
+  pathways.yaml        veier som ordnede trinn, også planlagte veier
+  enzymes/             enzymer, én fil per område
+  reactions/           reaksjoner, én fil per område
+layout/              koordinater for kartet, adskilt fra biokjemien
+structures/          strukturformler per metabolitt, med PubChem-referanse
 src/
-  lib/innhold/       skjema (Zod), lasting, validering
-  lib/kart/          SVG-tegning, zoom, zoomnivåer
-  lib/laering/       flashcards, repetisjon, fremdrift
-  lib/energi/        energiregnskap
-  komponenter/
-tests/               innholds- og fasittester
+  model/               skjema (Zod), innlasting, validering, graf
+  derive/              utregninger: energiregnskap, layout
+  map/                 kartet: SVG, zoom, detaljpanel, tegnforklaring
+  sheet/               banearket
+  structure/           tegning av strukturformler
+  store/               app-tilstand og ruting
+  views/               sidene «Kart» og «Baneark»
+tests/               modell-, innholds-, layout- og arktester
 docs/
-  masterplan.md      skisse av hele det endelige kartet med reserverte områder
-  innholdsguide.md   hvordan man skriver og kontrollerer innhold
+  masterplan.md        skisse av hele det endelige kartet med reserverte områder
+  innholdsguide.md     hvordan man skriver og kontrollerer innhold
 SkoleForelesninger/  lokalt kildemateriale, ikke i git
 ```
 
@@ -129,48 +135,163 @@ SkoleForelesninger/  lokalt kildemateriale, ikke i git
 
 Rekkefølgen er lagt slik at siden er nyttig å lese til fra første milepæl. Det er bevisst ingen datoer.
 
-| # | Milepæl | Ferdig når |
-| --- | --- | --- |
-| M0 | **Repo og verktøy** | Privat repo på GitHub, Vite/Svelte-skjelett kjører lokalt, CI er grønn, `docs/masterplan.md` skisserer hele kartet med plass reservert til senere veier |
-| M1 | **Glykolysen som kart** | Alle ti trinn pluss laktatdehydrogenase ligger som validerte data; kartet kan zoomes og klikkes; detaljpanel virker; «Skjul navn» virker; korrekturtabell genereres |
-| M2 | **Repetisjon** | Flashcards genereres fra glykolysen; daglig repetisjonsøkt med FSRS; fremdrift overlever omstart og kan eksporteres |
-| M3 | **Hele kjernen** | PDH, sitronsyresyklus og elektrontransportkjeden med ATP-syntase er på kartet; mitokondriets kompartmenter er tegnet; tre zoomnivåer og søk virker |
-| M4 | **Klinikk og hemmere** | Kliniske notater for kjernen, hemmere og avkoblere i elektrontransportkjeden, filter per type |
-| M5 | **Energiregnskap** | Ruter for aerob og anaerob glukose, løpende regnskap trinn for trinn, brytere for P/O-forhold og shuttle, fasittester er grønne |
-| M6 | **Regulering, tilstander og vev** | Tilstandsbryter og vevsvelger endrer kartet, med begrunnelse på hvert byttepunkt; «Forutsi»-modus |
-| M7 | **Utvidelse, én vei om gangen** | Se rekkefølgen under. Hver vei er ferdig når innhold, layout, aktivitet, klinikk, tester og egen gjennomgang er på plass |
-| M8 | **Hosting og finpuss** | Valgt vert, automatisk publisering, mobiltilpasning |
+| #   | Milepæl                           | Ferdig når                                                                                                                                                          |
+| --- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0  | **Repo og verktøy**               | Privat repo på GitHub, Vite/Svelte-skjelett kjører lokalt, CI er grønn, `docs/masterplan.md` skisserer hele kartet med plass reservert til senere veier             |
+| M1  | **Glykolysen som kart**           | Alle ti trinn pluss laktatdehydrogenase ligger som validerte data; kartet kan zoomes og klikkes; detaljpanel virker; «Skjul navn» virker; korrekturtabell genereres |
+| M2  | **Repetisjon**                    | Flashcards genereres fra glykolysen; daglig repetisjonsøkt med FSRS; fremdrift overlever omstart og kan eksporteres                                                 |
+| M3  | **Hele kjernen**                  | PDH, sitronsyresyklus og elektrontransportkjeden med ATP-syntase er på kartet; mitokondriets kompartmenter er tegnet; tre zoomnivåer og søk virker                  |
+| M4  | **Klinikk og hemmere**            | Kliniske notater for kjernen, hemmere og avkoblere i elektrontransportkjeden, filter per type                                                                       |
+| M5  | **Energiregnskap**                | Ruter for aerob og anaerob glukose, løpende regnskap trinn for trinn, brytere for P/O-forhold og shuttle, fasittester er grønne                                     |
+| M6  | **Regulering, tilstander og vev** | Tilstandsbryter og vevsvelger endrer kartet, med begrunnelse på hvert byttepunkt; «Forutsi»-modus                                                                   |
+| M7  | **Utvidelse, én vei om gangen**   | Se rekkefølgen under. Hver vei er ferdig når innhold, layout, aktivitet, klinikk, tester og egen gjennomgang er på plass                                            |
+| M8  | **Hosting og finpuss**            | Valgt vert, automatisk publisering, mobiltilpasning                                                                                                                 |
 
 ### Rekkefølge for utvidelse (M7)
 
-Følger det som allerede er forelest (uke 14), deretter resten:
+Følger det som allerede er forelest (moduluke 14), deretter resten:
 
-1. Glukoneogenese, med Cori-syklus
-2. Glykogenmetabolisme
-3. Pentosefosfatveien
-4. β-oksidasjon og ketogenese
-5. NADH-shuttlene (malat-aspartat, glyserol-3-fosfat)
-6. Senere, når det foreleses: fettsyresyntese, aminosyrekatabolisme, ureasyklus, fruktose/galaktose, etanol
+1. Glukoneogenese og Cori-syklus, tegnet som returspor langs glykolysen med tre omveier
+2. Glykogenmetabolisme, lever mot muskel
+3. β-oksidasjon med karnitinskyttelen og palmitatregnskapet
+4. Ketogenese og bruk av ketonlegemer
+5. Pentosefosfatveien og NADPH
+6. Sideinnganger og kliniske kort: galaktose, fruktose, etanol
+7. Det som foreleses i moduluke 15 (Intermediær metabolisme III), lagt inn i den rekkefølgen foreleseren bruker
+8. Organsamspill og integrert metabolisme fra moduluke 27
 
-## Pensum (forelesninger hittil)
+## Pensum og blokkplan
 
-| Uke | Tema |
-| --- | --- |
-| 11 | Membraner, membrantransport, cellens avgrensning og ekstracellulært miljø, metabolske acidoser |
-| 12 | Proteiner, termodynamikk, enzymer, enzymkinetikk, enzymregulering |
-| 13 | Cellulær energi og ATP, oversikt over metabolismen, glykolyse, sitronsyresyklus |
-| 14 | Elektrontransportkjeden, glukoneogenese, glykogenmetabolisme, pentosefosfatveien, β-oksidasjon og ketogenese, vesikkeltransport |
+Blokken går over moduluke 10–30. **Moduluke** er ukenummeret i blokken; **kalenderuke** er uke i året. Alle ukenummer i dette dokumentet er moduluker hvis ikke annet står. Moduluke 14 er kalenderuke 47 i 2026, så moduluke 15 er kalenderuke 48. Hvordan modulukene faller på kalenderuker etter jul må sjekkes mot timeplanen.
 
-Tabellen er foreløpig laget ut fra filnavnene. Den erstattes av et pensumkart med læringsmål, foreleserens tall og begreper, og eksamensrelevante punkter når alle forelesningene er lest gjennom.
+| Moduluke | Tema                                                | Rolle på kartet                                          |
+| -------- | --------------------------------------------------- | -------------------------------------------------------- |
+| 10       | Introduksjon. Cellen, organeller, kjemi             | Bakgrunn: kompartmentene kartet tegnes i                 |
+| 11       | Membraner, membranfysiologi                         | Støtte: transportører og membraner                       |
+| 12       | Proteiner, enzymer, enzymkinetikk                   | Støtte: regulering, kinetikk, ΔG                         |
+| 13       | Intermediær metabolisme I                           | **Kjerne**                                               |
+| 14       | Intermediær metabolisme II ← _vi er her_            | **Kjerne og utvidelse**                                  |
+| 15       | Intermediær metabolisme III                         | **Utvidelse** (kommer neste uke)                         |
+| 16       | Arvestoffet                                         | Utenfor kartet                                           |
+| 17       | Transkripsjon, genregulering, epigenetikk           | Utenfor kartet                                           |
+| 18       | Proteinsyntese, genteknologi                        | Utenfor kartet                                           |
+| 19       | Proteiners skjebne, sekresjon                       | Utenfor kartet                                           |
+| 20       | Mitose/meiose, genomets anatomi, kromosomavvik      | Utenfor kartet                                           |
+| 21       | Formalgenetikk, mutasjoner, variasjon, genomanalyse | Utenfor kartet                                           |
+| 22       | Genomanalyse, bioinformatikk, populasjonsgenetikk   | Utenfor kartet                                           |
+| 23       | Cytoskjelett, cellebevegelse, muskel                | Støtte: muskel som vev                                   |
+| 24       | Cellens nære forbindelser, binde-/støttevev         | Utenfor kartet                                           |
+| 25       | Nervevev, synapser                                  | Støtte: hjerne som vev                                   |
+| 26       | Cellulære signalsystemer                            | Støtte: hormonsignalering (insulin, glukagon, adrenalin) |
+| 27       | Integrert metabolisme                               | **Tilstander og vev** (mett/faste/arbeid, organsamspill) |
+| 28       | Cellesyklus, celledød, kreftutvikling, virus        | Utenfor kartet                                           |
+| 29       | Stamceller, generell embryologi                     | Utenfor kartet                                           |
+| 30       | Eksamen                                             |                                                          |
 
-Støttetemaene fra uke 11 og 12 (transportører, termodynamikk, kinetikk, regulering) får ikke egne kart, men knyttes til stedene på kartet der de gjelder, for eksempel GLUT-transportører ved glukoseopptak og ΔG ved de irreversible trinnene.
+Hva dette betyr for planen:
+
+- **Kartets pensum er moduluke 13–15 og 27.** Moduluke 11, 12 og 26 er støttestoff som knyttes til kartet der det gjelder.
+- **Etter moduluke 15 er det tolv uker uten ny metabolisme** før «Integrert metabolisme» i moduluke 27. Det er tiden til å bygge ferdig kjernen og utvidelsene (M1–M5 og M7) mens stoffet er ferskt, og til å bruke repetisjonsfunksjonen for å holde det ved like.
+- **Regulering, tilstander og vev (M6) bør være klart til moduluke 27**, og fylles med foreleserens stoff når den uken kommer.
+- **Alt skal være brukbart til eksamenslesing før moduluke 30.**
+
+### Hva forelesningene faktisk dekker (moduluke 11–14)
+
+Alle 22 forelesnings-PDF-ene er lest gjennom. Emnet er MED1100 (UiO).
+
+| Moduluke | Foreleser             | Innhold                                                                                                                                                                                              |
+| -------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 11       | Rinholm, Hovda        | Membraner, ekstracellulært miljø, membrantransport I–III (diffusjon, osmose, kanaler, bærere, Na⁺/K⁺-ATPase, membranpotensial), metabolske acidoser. Ingen metabolske veier                          |
+| 12       | Kanse                 | Aminosyrer og proteiner, termodynamikk, enzymer, Michaelis–Menten-kinetikk og hemming, enzymregulering med etanolmetabolisme som eksempel. LSB-kasus om glukokinase                                  |
+| 13       | Küntziger             | Oversikt over metabolismen, bioenergetikk og ATP, glykolyse (10 trinn, regulering, sukkersykdommer), PDH og sitronsyresyklus                                                                         |
+| 14       | Küntziger, Knævelsrud | Elektrontransportkjede og oksidativ fosforylering, glukoneogenese, glykogenmetabolisme, β-oksidasjon og ketogenese, pentosefosfatveien, vesikkeltransport. LSB-oppgave (skitur-kasus, fire spørsmål) |
+
+**Viktigste funn: «kjernen» og «utvidelsene» er allerede forelest, trinn for trinn.** Glykolyse, PDH, sitronsyresyklus, elektrontransportkjede, glukoneogenese, glykogen, β-oksidasjon, ketogenese og pentosefosfatveien står alle i stikkordene til LSB-oppgaven for moduluke 14 og er dermed eksamensrelevante nå. «Kjerne først» er derfor en byggerekkefølge, ikke en avgrensning av pensum.
+
+Bare nevnt, ikke gjennomgått ennå: fettsyresyntese, kolesterolsyntese, ureasyklus, aminosyrekatabolisme, lipolyse, nukleotidsyntese. De tegnes som grå bokser inntil de foreleses.
+
+### Foreleserens tall og konvensjoner
+
+Siden bruker disse som standard, fordi det er dem eksamen bygger på:
+
+| Størrelse                                    | Kursets verdi                                                      |
+| -------------------------------------------- | ------------------------------------------------------------------ |
+| ATP per NADH / FADH₂                         | 2,5 / 1,5                                                          |
+| ATP per acetyl-CoA                           | 10 (3 NADH + 1 FADH₂ + 1 GTP)                                      |
+| ATP per glukose                              | ca. 30, med glyserol-3-fosfat-shuttle forutsatt                    |
+| ATP per palmitat                             | ca. 106                                                            |
+| Glykolyse                                    | 2 ATP uten oksygen, «5 eller 7» med                                |
+| Substratnivåfosforylering i sitronsyresyklus | GTP                                                                |
+| Viktigste kontrollenzym                      | PFK-1 (glykolyse), FBPase-1 (glukoneogenese), CPT-1 (β-oksidasjon) |
+| Vevstabell                                   | Lever, muskel, hjerne, nyre, fettvev, erytrocytter                 |
+
+Ting siden må håndtere eksplisitt:
+
+- **30 mot 32 mot 36 ATP.** Forelesningene sier 30 og nevner aldri 32, men en gjenbrukt figur (Warburg-effekten) viser ca. 36. Siden viser 30 som kursverdi, 32 med malat-aspartat-shuttle, og forklarer hvor 36–38 i eldre bøker kommer fra.
+- **Avvik og småfeil i lysbildene.** Gjennomgangen fant en del steder der lysbildene avviker fra lærebok eller er innbyrdes uenige (for eksempel ulike ΔG-verdier for samme reaksjon, og LDH-isoenzymtabellen). Der følger siden forelesningen som standard og viser avviket i et notat.
+- **Hva forelesningene ikke dekker.** Hypoksi er knapt nevnt, og arbeid bare delvis. Mett/faste er derimot grundig dekket. Tilstandene «hypoksi» og «arbeid» merkes derfor som læreboktillegg, ikke som forelesningsstoff.
+- **Ingen tall som forelesningene mangler** presenteres som kursets: ikke netto ATP fra glykogen, ikke ATP-utbytte for ketonlegemer, ikke H⁺ per ATP. Slikt vises bare som tydelig merket tillegg.
+- **Språk på lysbildene.** Enzym- og metabolittnavn står på engelsk i metabolismeforelesningene, mens veitittlene er tospråklige. Siden viser «norsk (engelsk, forkortelse)», og begge former er søkbare.
+
+Kursets anbefalte lærebøker, brukt som kontrollkilder: Lippincott Illustrated Reviews: Biochemistry (Ferrier), Tymoczko/Berg/Stryer Biochemistry: A Short Course, og Alberts Essential Cell Biology.
+
+### Støttestoff
+
+Moduluke 11 og 12 inneholder ingen metabolske veier, men er eksamensrelevante. De får ikke egne kart, men dukker opp der de gjelder: GLUT og SGLT ved glukoseopptak, Na⁺/K⁺-ATPasen som ATP-forbruker, ΔG ved de irreversible trinnene, heksokinase mot glukokinase som kinetikkeksempel, og laktat og ketonlegemer koblet til metabolsk acidose.
+
+## Eksamensprofil
+
+Bygger på de fire eksamenssettene fra 2026 (vår, vår-kont, høst, høst-kont) og samlingen «Eksamensoppgaver fordelt på uker». Eksamenssettene oppgir ikke moduluke, så fordelingen på uker er en temaplassering.
+
+**Form:** 6 timer skriftlig i Inspera, 100 vekttall, 29–31 spørsmål à typisk 3–4 vekttall. Det var ingen flervalgsoppgaver i 2026: nesten alt er «forklar kort» og kortsvar, med sensorveiledning i stikkordsform. Tegning kreves sjelden, og ingen oppgave ber om en hel vei fra hukommelsen.
+
+**Vekt:** ren intermediærmetabolisme (det kartet dekker) er ca. 15 % av eksamen. Med enzymkinetikk er det ca. 21 %, og med membraner og enzymer (moduluke 11–12) ca. 26 %. Metabolisme er største eller nest største enkeltoppgave i hvert sett.
+
+**Eksamen tester regulering, sammenheng og navngitte nøkkelenzymer, ikke oppramsing.** Sensorveiledningene sier ofte rett ut at formler, mekanismer og alle reaksjonstrinn ikke forventes.
+
+| Tema                                   | Hvordan det spørres                                                                                          |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Enzymkinetikk (hyppigst, i hvert sett) | Les av Km og Vmax med enheter fra Lineweaver–Burk eller Michaelis–Menten, avgjør hemmertype                  |
+| Fettsyrenedbrytning                    | «De tre trinnene, inkludert regulering»: aktivering, karnitinskyttel, β-oksidasjon, malonyl-CoA              |
+| Glykogen og cAMP/PKA-kaskaden          | Hvordan glukagon/adrenalin slår på fosforylase og av syntase                                                 |
+| Oksidativ fosforylering                | Hvorfor frikoplere (DNP) øker respirasjonen, NADH-skytlene og 2,5 mot 1,5 ATP                                |
+| Sitronsyresyklus og PDH                | De tre regulerte enzymene og effekten av NADH/NAD⁺, ADP/ATP, acetyl-CoA, suksinyl-CoA; anaplerose            |
+| Glykolyse                              | PFK-1 og fruktose-2,6-bisfosfat (insulin opp, glukagon ned), heksokinase mot glukokinase, irreversible trinn |
+| Integrert metabolisme                  | Leverens rolle rett etter måltid, noen timer etter, ved faste og ved langvarig faste                         |
+| Aminosyrer og nitrogen (moduluke 15)   | Transaminering (AST/ALT) og de to reaksjonene som fører nitrogen inn i ureasyklus                            |
+| Knutepunkter                           | Hvilke veier glukose-6-fosfat, pyruvat og α-ketoglutarat kan gå inn i                                        |
+
+Flere av disse er stilt nesten ordrett flere ganger, blant annet fruktose-2,6-bisfosfat, de tre trinnene i fettsyrenedbrytningen, DNP og glykogenreguleringen.
+
+**Sjelden eller aldri spurt**, selv om det er forelest: alle ti glykolysetrinn eller alle åtte trinn i sitronsyresyklus i rekkefølge, samlet ATP per glukose eller palmitat, hemmere av elektrontransportkjeden (rotenon, cyanid, oligomycin), ATP-syntasens mekanikk, den ikke-oksidative delen av pentosefosfatveien, og strukturformler.
+
+Hva dette betyr for siden:
+
+- **Quiz bygges rundt «forklar kort»** med selvretting mot en stikkordsliste i sensorveiledning-stil, ikke rundt flervalg. Deretter «hva skjer med enzymet når …» (gitt hormon eller konsentrasjonsforhold), og «hvilke veier går ut fra dette knutepunktet».
+- **Regulerte enzymer og effektorene deres er det viktigste på kartet.** Mellomtrinnene kan ha lavere detaljnivå.
+- **Rekkefølgen etter glykolysen følger eksamensvekten:** fettsyrenedbrytning, glykogen med hormonkaskaden, oksidativ fosforylering med skytler og frikopling, sitronsyresyklus med PDH.
+- **En egen kinetikkøvelse utenfor kartet** (avlesning av Km og Vmax) gir mest uttelling per arbeidstime, siden den oppgaven kommer i hvert sett.
+- **Lavere prioritet:** hemmeroversikt for elektrontransportkjeden og regnskap for totalt ATP-utbytte. De er forelest, men ikke spurt.
+- **Eksamens ordbruk godtas og vises som synonym:** «frikopler», «succinyl-/suksinyl-», «CAT I/CPT I», «adenylat-/adenylylsyklase».
+- **Oppgavene brukes omskrevet** som øvingsstoff merket med uke, aldri ordrett. Fasiten i den studentlagde samlingen har enkelte feil og kontrolleres før bruk.
+
+Samlingen kaller moduluke 26 «Integrert metabolisme» og 27 «Hormoner og signalsystemer». Blokkplanen over er den som gjelder (26 = cellulære signalsystemer, 27 = integrert metabolisme), så oppgaver fra samlingen merkes etter tema, ikke etter samlingens ukenummer.
 
 ## Åpne spørsmål
 
 - Hosting: hvor skal siden ligge, og skal den være åpen for andre?
 - Skal medstudenter kunne bruke den? Det påvirker om forelesningshenvisninger kan vises.
-- Hvilken lærebok brukes som kontrollkilde ved siden av forelesningene?
+- Hvilken av kursets tre anbefalte lærebøker har du selv, slik at henvisningene kan peke dit?
+- Skal siden på sikt også dekke resten av blokken (genetikk, signalsystemer, cellesyklus), eller holde seg til metabolisme?
 
 ## Komme i gang
 
-Kommer i M0, når app-skjelettet er satt opp.
+Krever Node 26 eller nyere.
+
+```sh
+npm install     # bare første gang
+npm run dev     # starter siden, vanligvis på http://localhost:5173
+npm run check   # lint, typesjekk, tester og bygg
+```
+
+Lenker: `#/kart` er kartet, `#/ark/glycolysis` er banearket, og `#/r/pfk1` går rett til ett trinn.

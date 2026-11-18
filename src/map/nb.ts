@@ -1,0 +1,219 @@
+// Tekstene kartet og detaljpanelet selv skriver: knapper, overskrifter og norske navn
+// på skjemaets faste verdier (enum). Alt biokjemisk innhold kommer fra content/.
+import type {
+  Cofactor,
+  Compartment,
+  Enzyme,
+  Metabolite,
+  Pathway,
+  ReactionFlag,
+  Regulation,
+} from '../model/schema'
+
+const numberFormat = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 3 })
+
+/** 2,5 (desimalkomma). */
+export function formatNumber(value: number): string {
+  return numberFormat.format(value)
+}
+
+/** +2, −1, +0,5 (ekte minustegn). */
+export function formatSigned(value: number): string {
+  return `${value < 0 ? '−' : '+'}${formatNumber(Math.abs(value))}`
+}
+
+/** Støkiometrisk koeffisient foran et navn: utelates når den er 1. */
+export function formatCoefficient(value: number): string {
+  return value === 1 ? '' : `${formatNumber(value)} `
+}
+
+export const FLAG_LABELS: Record<ReactionFlag, string> = {
+  'rate-limiting': 'hastighetsbegrensende (rate-limiting)',
+  committed: 'forpliktende trinn (committed step)',
+  'substrate-level-phosphorylation': 'substratnivåfosforylering',
+  'oxidative-decarboxylation': 'oksidativ dekarboksylering',
+  transport: 'transport',
+  'proton-pumping': 'protonpumping',
+  uncoupling: 'frikopling',
+  anaplerotic: 'anaplerotisk',
+}
+
+export const EFFECT_LABELS: Record<Regulation['effect'], string> = {
+  activates: 'aktiverer',
+  inhibits: 'hemmer',
+}
+
+export const MECHANISM_LABELS: Record<Regulation['mechanism'], string> = {
+  allosteric: 'allosterisk',
+  covalent: 'kovalent modifisering',
+  induction: 'induksjon (mer enzym lages)',
+  repression: 'represjon (mindre enzym lages)',
+  'product-inhibition': 'produkthemming',
+  'substrate-availability': 'substrattilgang',
+  sequestration: 'sekvestrering (enzymet holdes unna)',
+  'respiratory-control': 'respirasjonskontroll',
+  indirect: 'indirekte (via en annen regulator)',
+}
+
+export const COFACTOR_ROLE_LABELS: Record<Cofactor['role'], string> = {
+  coenzyme: 'koenzym',
+  'prosthetic-group': 'prostetisk gruppe',
+  'metal-ion': 'metallion',
+}
+
+export const METABOLITE_KIND_LABELS: Record<Metabolite['kind'], string> = {
+  main: 'hovedstoff',
+  currency: 'kofaktor',
+  ion: 'ion',
+  'electron-carrier': 'elektronbærer',
+  'regulator-only': 'regulator',
+  signal: 'signalstoff',
+}
+
+export const ENZYME_KIND_LABELS: Record<Enzyme['kind'], string> = {
+  enzyme: 'enzym',
+  'multienzyme-complex': 'multienzymkompleks',
+  'respiratory-complex': 'respirasjonskompleks',
+  transporter: 'transportør',
+  'uncoupling-protein': 'frikoplingsprotein',
+}
+
+export const COMPARTMENT_KIND_LABELS: Record<Compartment['kind'], string> = {
+  space: 'rom',
+  membrane: 'membran',
+}
+
+export const PATHWAY_STATUS_LABELS: Record<Pathway['status'], string> = {
+  active: 'bygget',
+  planned: 'planlagt',
+}
+
+/**
+ * Norske navn på vev. Vev er foreløpig frie id-er i innholdet (ingen egen type), så
+ * navnene står her. Et ukjent vev vises med id-en sin.
+ */
+const TISSUE_LABELS: Record<string, string> = {
+  liver: 'lever',
+  'skeletal-muscle': 'skjelettmuskel',
+  heart: 'hjerte',
+  brain: 'hjerne',
+  erythrocyte: 'erytrocytt',
+  adipose: 'fettvev',
+  'beta-cell': 'β-celle',
+  kidney: 'nyre',
+  'small-intestine': 'tynntarm',
+}
+
+export function tissueLabel(id: string): string {
+  return TISSUE_LABELS[id] ?? id
+}
+
+export const UI = {
+  map: 'Kart',
+  emptyMap: 'Det er ikke lagt inn noen layout ennå, så kartet er tomt.',
+  zoomIn: 'Zoom inn',
+  zoomInTitle: 'Zoom inn (+). Helt inne vises strukturformlene.',
+  zoomOut: 'Zoom ut',
+  fit: 'Tilpass',
+  fitTitle: 'Tilpass veiene til vinduet (0)',
+  world: 'Hele cellen',
+  worldTitle: 'Vis hele cellen',
+  hideNames: 'Skjul navn',
+  enzymes: 'Enzymer',
+  metabolites: 'Metabolitter',
+  hideAgain: 'Skjul alle igjen',
+  hiddenHint: 'Klikk på en blank etikett for å se navnet.',
+  enzymesNeedZoom: 'Zoom inn for å se enzymene.',
+  namesNeedZoom: 'Zoom inn for å se navnene.',
+  hideSharedTitle: 'Gjelder også i banearket, og huskes til neste gang.',
+  hiddenName: 'Skjult navn. Klikk for å vise.',
+  guardTitle: 'Skjult for selvtest',
+  guardStep: 'Dette trinnet har navn som er skjult. Gjett først, og se så om du hadde rett.',
+  guardMetabolite:
+    'Navnet på denne metabolitten er skjult. Gjett først, og se så om du hadde rett.',
+  guardReveal: 'Vis navnene',
+  guardRevealOne: 'Vis navnet',
+  guardHidden: 'Skjult her',
+  guardHiddenEnzyme: 'enzymet',
+  guardHiddenMetabolite: 'metabolitt',
+  guardHiddenMetabolites: 'metabolitter',
+  hiddenStep: 'skjult navn',
+  hiddenSummary: 'Teksten nevner navn som er skjult for selvtest.',
+  showAnyway: 'Vis teksten likevel',
+  legend: 'Tegnforklaring',
+  close: 'Lukk',
+  core: 'Kjernen',
+  regulation: 'Regulering',
+  draft: 'utkast',
+  checked: 'sjekket',
+  draftHint: 'Utkast: ikke kontrollert mot kilde ennå.',
+  checkedHint: 'Kontrollert mot kilde',
+  sources: 'Kilder',
+  note: 'Merknad',
+  mustKnow: 'Må kunne',
+  mnemonic: 'Huskeregel',
+  explanation: 'Forklaring',
+  equation: 'Reaksjonen',
+  cofactors: 'Kofaktorer',
+  ledger: 'Regnskap for trinnet',
+  ledgerHint: 'Regnet ut fra støkiometrien.',
+  perPass: 'Per molekyl gjennom trinnet',
+  reversible: 'reversibel',
+  irreversible: 'irreversibel',
+  regulators: 'Regulatorer',
+  isozymes: 'Isoenzymer',
+  noRegulation: 'Ingen regulering er lagt inn for dette trinnet.',
+  regulates: 'Regulerer',
+  regulatesNothing: 'Stoffet er ikke lagt inn som regulator av noe trinn.',
+  producedBy: 'Dannes av',
+  consumedBy: 'Brukes av',
+  junctions: 'Forgreninger',
+  cannotCross: 'Kan ikke krysse',
+  aliases: 'Også kalt',
+  hub: 'knutepunkt',
+  catalyses: 'Katalyserer',
+  showOnMap: 'Vis på kartet',
+  openSheet: 'Åpne banearket',
+  net: 'Netto',
+  netHint: 'Regnet ut fra støkiometrien i trinnene.',
+  steps: 'Trinn',
+  summary: 'Sammendrag',
+  planned: 'Veien er planlagt, men ikke bygget ennå. Området på kartet er holdt av.',
+  connectsAt: 'Kobles til kartet ved',
+  noSummary: 'Ingen tekst er lagt inn ennå.',
+  layoutMode: 'Layoutmodus',
+  layoutHint: 'Dra stasjonene. Posisjoner festes til rutenettet.',
+  copyYaml: 'Kopier layout-YAML',
+  copied: 'Kopiert',
+  copyFailed: 'Kunne ikke kopiere. Marker teksten under og kopier selv.',
+  resetLayout: 'Nullstill',
+  unknown: 'Fant ikke innføringen i innholdet.',
+  appliesTo: 'Gjelder',
+  separates: 'Skiller',
+  pathwaysHere: 'Veier her',
+  noCofactors: 'Ingen kofaktorer brukes eller dannes.',
+  theReaction: 'Reaksjonen',
+  theEnzyme: 'Enzymet',
+  step: 'trinn',
+  stepTitle: 'Trinn',
+  carbons: 'karbon',
+  pathway: 'Vei',
+  details: 'Detaljer',
+  hiddenMetabolite: 'Metabolitt med skjult navn. Klikk for å vise.',
+  structures: 'Strukturer',
+  hideStructuresTitle:
+    'Skjul strukturformlene, og tegn molekylet selv før du ser etter. Huskes til neste gang.',
+  hiddenStructure: 'Skjult strukturformel. Klikk for å vise.',
+  hiddenStructureHint: 'Klikk på en blank rute for å se strukturformelen.',
+  structuresNeedZoom: 'Zoom helt inn for å se strukturformlene.',
+  structuresButton: 'Strukturformler',
+  structuresButtonTitle: 'Zoom helt inn for strukturformler',
+  structuresButtonBack: 'Zoom ut igjen fra strukturformlene',
+  structure: 'Strukturformel',
+  structureOf: 'Strukturformel for',
+  structureAnonymous: 'Strukturformel. Navnet er skjult.',
+  carbonNumbers: 'Vis karbonnumre',
+  structureGuard: 'Strukturformelen er skjult. Tegn molekylet selv, og se så om du hadde rett.',
+  showStructure: 'Vis strukturformelen',
+  structureChange: 'Utheving i strukturformlene',
+} as const
