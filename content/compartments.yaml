@@ -37,7 +37,14 @@
   kind: space
   parent: cytosol
   organelle: mitochondrion
-  review: { status: draft }
+  note: >-
+    Det smale rommet mellom den ytre og den indre mitokondriemembranen. Den ytre
+    membranen slipper de fleste små molekyler og ioner gjennom, så pyruvat kommer hit fra
+    cytosol før pyruvatbæreren frakter det gjennom den indre membranen og inn i matriks.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 8 og 9' }
 
 - id: imm
   name:

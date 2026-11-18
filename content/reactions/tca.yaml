@@ -169,7 +169,9 @@
         Mye fritt CoA betyr at lite er bundet som acetyl-CoA.
     - by: nad
       effect: activates
-      mechanism: allosteric
+      mechanism: covalent
+      via: >-
+        NAD⁺ hemmer PDH-kinasen, slik at mer av komplekset er defosforylert og aktivt.
       note: >-
         Mye NAD⁺ betyr at lite er redusert til NADH.
     - by: calcium
@@ -200,11 +202,11 @@
       ut av to figurer. Figuren på s. 31 (Berg) viser kinasen og fosfatasen med
       stiplede piler som er vanskelige å følge: slik jeg leser den, stimulerer NADH og
       acetyl-CoA kinasen, pyruvat og ADP hemmer den, Ca²⁺ stimulerer fosfatasen, og NADH
-      og acetyl-CoA hemmer også reaksjonen direkte. Det ser i tillegg ut til å gå en
-      hemmende pil fra NAD⁺ til kinasen. Kontroller mot lysbildet. Figuren på s. 32
-      (Lehninger) lister ATP, acetyl-CoA, NADH og fettsyrer som hemmere og AMP, CoA,
-      NAD⁺ og Ca²⁺ som aktivatorer, uten å oppgi mekanisme. Ikke fra forelesning: at
-      AMP, CoA og NAD⁺ virker allosterisk, og forklaringen av hvorfor fettsyrer hemmer.
+      og acetyl-CoA hemmer også reaksjonen direkte. Figuren viser også en hemmende pil
+      fra NAD⁺ til kinasen. Figuren på s. 32 (Lehninger) lister ATP, acetyl-CoA, NADH og
+      fettsyrer som hemmere og AMP, CoA, NAD⁺ og Ca²⁺ som aktivatorer, uten å oppgi
+      mekanisme. Ikke fra forelesning: at AMP og CoA virker allosterisk, og forklaringen
+      av hvorfor fettsyrer hemmer.
       Fettsyrer er ikke lagt inn som egen regulator. Insulin står ikke i forelesningen
       og er ikke lagt inn (lærebøker oppgir at insulin aktiverer PDH via fosfatasen).
       Forelesningen (s. 36) omtaler også beriberi ved tiaminmangel. Det hører til et
@@ -534,7 +536,7 @@
         Kompleks II pumper ikke H⁺. Derfor gir FADH₂ mindre ATP enn NADH: kurset regner
         1,5 mot 2,5.
       - >-
-        Første av tre trinn (oksidasjon, hydrering, oksidasjon) som gjør en CH₂-gruppe
+        Første av tre trinn (oksidasjon, hydratisering, oksidasjon) som gjør en CH₂-gruppe
         om til en karbonylgruppe og gjendanner oksaloacetat.
   review:
     status: draft
@@ -544,15 +546,15 @@
     note: >-
       ΔG°′ (+6 kJ/mol) er tabellens tall (s. 26). Figuren på s. 25 tegner en enveispil,
       men tabellen oppgir ΔG i cellen som omtrent null, så trinnet er ført som
-      reversibelt. `compartment` er den indre mitokondriemembranen fordi enzymet sitter
-      der (elektrontransportkjeden s. 15 og 18). Suksinat og fumarat er satt til matriks
-      med `at`.
+      reversibelt. Reaksjonen er plassert i den indre mitokondriemembranen fordi
+      enzymet sitter der (elektrontransportkjeden s. 15 og 18), mens suksinat og fumarat
+      er plassert i matriks.
 
 # ---------- trinn 7 ----------
 
 - id: fumarase
   name:
-    nb: hydrering av fumarat til malat
+    nb: addisjon av vann til fumarat (hydratisering) som gir malat
     en: hydration of fumarate to malate
   enzyme: fumarase-enzyme
   compartment: matrix
@@ -568,9 +570,10 @@
       OH-gruppe.
     mustKnow:
       - >-
-        Hydrering: bruker ett vannmolekyl. Ingen kofaktorer og ingen energibærere.
+        Hydratisering (addisjon av vann): bruker ett vannmolekyl. Ingen kofaktorer og
+        ingen energibærere.
       - >-
-        Andre av de tre trinnene (oksidasjon, hydrering, oksidasjon) som gjendanner
+        Andre av de tre trinnene (oksidasjon, hydratisering, oksidasjon) som gjendanner
         oksaloacetat.
       - >-
         Reversibelt (ΔG i cellen er omtrent null).
@@ -611,8 +614,11 @@
         ΔG°′ er sterkt positiv (+29,7 kJ/mol), men i cellen er ΔG omtrent null.
         Reaksjonen går fremover fordi oksaloacetat brukes opp av sitratsyntase.
       - >-
-        Reversibel. Den går motsatt vei, fra oksaloacetat til malat, når oksaloacetat
-        skal ut av mitokondriet til glukoneogenesen, og i malat-aspartat-skyttelen.
+        Reversibel. I matriks går den motsatt vei, fra oksaloacetat til malat, når
+        oksaloacetat skal ut av mitokondriet til glukoneogenesen. I
+        malat-aspartat-skyttelen er det formen i cytosol som går fra oksaloacetat til
+        malat, mens formen i matriks går samme vei som i syklusen (malat til
+        oksaloacetat).
       - >-
         Syklusen bruker ikke O₂ selv, men går bare aerobt: NADH og FADH₂ må reoksideres
         til NAD⁺ og FAD i elektrontransportkjeden, der O₂ er siste elektronmottaker.
@@ -692,4 +698,7 @@
       (glukoneogenese s. 12 og 21) og HCO₃⁻ andre steder (s. 9, og sitronsyresyklus
       s. 35). Her brukes HCO₃⁻, som i foreleserens ligning. Ikke fra forelesning: at
       det er ved faste oksaloacetatet går til glukoneogenesen (hentet fra sammenhengen
-      mellom forelesningene, ikke sagt på ett lysbilde).
+      mellom forelesningene, ikke sagt på ett lysbilde). Ikke fra forelesning: at
+      pyruvatkarboksylase er den viktigste anaplerotiske reaksjonen (lærebøker: viktigst
+      i lever og nyre). Forelesningen fremhever den (s. 35), men rangerer ikke
+      reaksjonene.

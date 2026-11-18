@@ -81,8 +81,9 @@
           role: prosthetic-group
           note: >-
             Kovalent bundet til E2. Ikke et B-vitamin. Veksler mellom disulfidform
-            (oksidert) og en form med to SH-grupper (redusert), og bærer acetylgruppen
-            som tioester mellom de tre enzymene.
+            (oksidert) og en form med to SH-grupper (redusert). Armen tar imot
+            acetylgruppen fra E1 og bærer den som tioester, gir den til koenzym A på E2,
+            og leverer deretter elektronene til FAD på E3.
         - name:
             nb: koenzym A
             en: coenzyme A
@@ -142,8 +143,8 @@
       acetaldehyd i etanolgjæringen, så pass på hvilket enzym som menes. Mellomproduktet
       på TPP heter «hydroxyethyl» på s. 15 og «acetyl-TPP» på s. 16. Forelesningen
       skriver «lipoinsyre» (s. 14). Her er hovednavnet «liponsyre», med lipoinsyre som
-      alias. Ikke fra forelesning: at E3 er felles med α-ketoglutaratdehydrogenase
-      (sharedWith). Forkortelsene DLAT og DLD står bare i figuren på s. 16.
+      alias. Ikke fra forelesning: at E3 er felles med α-ketoglutaratdehydrogenase.
+      Forkortelsene DLAT og DLD står bare i figuren på s. 16.
 
 # ---------- sitronsyresyklusen ----------
 
@@ -366,7 +367,8 @@
         Tar opp elektronene og blir til NADH.
   note: >-
     Finnes både i matriks og i cytosol. Formen i matriks går i sitronsyresyklusen.
-    Formen i cytosol brukes i glukoneogenesen og i malat-aspartat-skyttelen.
+    Begge formene brukes i glukoneogenesen og i malat-aspartat-skyttelen, og går da hver
+    sin vei.
   review:
     status: draft
     sources:

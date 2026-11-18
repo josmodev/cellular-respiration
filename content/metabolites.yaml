@@ -422,8 +422,8 @@
       - { source: lecture-glycolysis, loc: 's. 17' }
       - { source: lecture-citric-acid-cycle, loc: 's. 3, 20, 21, 32 og 33' }
     note: >-
-      Står blant regulatorene i denne filen fordi sitrat først ble lagt inn som hemmer
-      av PFK-1. Sitrat er nå hovedstoff i sitronsyresyklusen (content/reactions/tca.yaml).
+      Sitrat ble først lagt inn som hemmer av PFK-1 i glykolysen, og er nå også
+      hovedstoff i sitronsyresyklusen.
 
 - id: alanine
   name:

@@ -320,6 +320,7 @@ ghosts: [] # stiplet kopi av en node som er plassert et annet sted
 - Et stoff plasseres i nøyaktig én layout. En annen vei som bruker samme stoff, tegner kanten sin til den noden, eller legger inn en `ghosts`-kopi.
 - Finnes samme stoff i to kompartmenter, får det én node i hvert: `pyruvate` i cytosol (plassert av glykolysen) og `pyruvate@matrix` i matriks. En reaksjon bruker noden i sitt eget kompartment, eller i det deltakeren har i `at`. Finnes ikke den noden, brukes noden uten kompartment. Slik går transporten inn i mitokondriet som én linje fra pyruvat i cytosol til `pyruvate@matrix`.
 - `edges.<reaksjon>.via` er knekkpunkter i lokale koordinater. Hjørnene avrundes (radius 60).
+- `nameAt: [x, y]` (lokalt) er der veiens navn står på kartet i nivået «vei». Bruk det der flere veier møtes, slik at man ser hvilken vei et trinnummer hører til (PDH-linjen og anaplerosen har det). En ring får navnet midt i ringen uten at noe trengs, sammen med en liten rundpil som viser hvilken vei syklusen går. `tests/layout-ring.test.ts` sjekker at navnet ikke dekker en strek, en stasjon, et trinnummer eller en annen tekst.
 
 **Ring (`cycle`).** Sitronsyresyklusen er tegnet slik, se `layout/tca-cycle.yaml`.
 
@@ -353,7 +354,7 @@ nodes:
 - Testene i `tests/layout.test.ts` sjekker at ingen tegning eller navn ligger over et spor, en stubb, et enzymnavn, en kofaktorbue eller en annen tegning, og at tegningene holder seg inne i veiens reserverte område. Blir en test rød etter en endring, sier meldingen hva som kolliderer.
 - Blir det for trangt mellom to stasjoner, øk `spacing` i malen heller enn å krympe tegningene. Tegnestørrelsen er felles for hele kartet, slik at alle molekyler har samme målestokk.
 
-`layout/world.yaml` har `size`, `grid`, `compartments` (kompartment-id → `rect: [x, y, bredde, høyde]` med valgfri `radius`, eller `path`) og `zones` (reservert område per vei, med valgfri `labelAt: [x, y]` når navnet ellers ville stått oppå en membran). For en bygget vei er `labelAt` der kortet med veinavnet står når hele cellen vises. Ligger to kort oppå hverandre, vises bare det for veien med flest trinn, så flytt kortet med `labelAt` om en vei blir borte.
+`layout/world.yaml` har `size`, `grid`, `compartments` (kompartment-id → `rect: [x, y, bredde, høyde]` med valgfri `radius`, eller `path`) og `zones` (reservert område per vei, med valgfri `labelAt: [x, y]` når navnet ellers ville stått oppå en membran). For en bygget vei er `labelAt` der kortet med veinavnet står når hele cellen vises. Hver bygget vei har alltid et kort. Ville to kort ligget oppå hverandre, står det for veien med flest trinn på plassen sin, og det andre flyttes rett ned (eller opp) til nærmeste ledige plass. Havner et kort langt fra veien sin, flytt det med `labelAt`.
 
 ## Strukturformler (`structures/`)
 

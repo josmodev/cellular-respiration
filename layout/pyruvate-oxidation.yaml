@@ -7,6 +7,9 @@ pathway: pyruvate-oxidation
 origin: [3320, 2800]
 template: { kind: free }
 
+# Navnet på veien står over linjen i cytosol, mellom glykolysen og mitokondriet.
+nameAt: [-880, -76]
+
 nodes:
   # Navnet står over stasjonen: linjen til oksaloacetat går rett ned herfra.
   pyruvate@matrix: { at: [0, 0], label: N }

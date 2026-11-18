@@ -58,10 +58,10 @@
       - { source: lecture-gluconeogenesis, loc: 's. 7 og 11' }
       - { source: lecture-metabolism-overview, loc: 's. 15' }
     note: >-
-      Ikke fra forelesning: at acetyl-CoA ikke kan krysse den indre mitokondriemembranen
-      (cannotCross). Forelesningen sier bare at sitrat fraktes ut til cytosol for
+      Ikke fra forelesning: at acetyl-CoA ikke kan krysse den indre
+      mitokondriemembranen. Forelesningen sier bare at sitrat fraktes ut til cytosol for
       fettsyresyntese (s. 20), og at den indre membranen er tett for de fleste polare
-      molekyler (s. 9). `carbons: 2` teller bare acetylgruppen, ikke koenzym A-delen.
+      molekyler (s. 9). Karbontallet (2) teller bare acetylgruppen, ikke koenzym A-delen.
 
 - id: oxaloacetate
   name:
@@ -94,6 +94,10 @@
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 18, 20, 25, 33 og 35' }
       - { source: lecture-gluconeogenesis, loc: 's. 7, 9, 11 og 12' }
+    note: >-
+      Ikke fra forelesning: at påfyllingen først og fremst skjer med pyruvatkarboksylase.
+      Forelesningen fremhever den (s. 35), men rangerer ikke de anaplerotiske
+      reaksjonene.
 
 # ---------- mellomproduktene på ringen (sitrat står i content/metabolites.yaml) ----------
 
@@ -191,7 +195,7 @@
       - { source: lecture-citric-acid-cycle, loc: 's. 23, 24, 32 og 33' }
       - { source: lecture-gluconeogenesis, loc: 's. 7' }
     note: >-
-      `carbons: 4` teller bare suksinylgruppen, ikke koenzym A-delen. Ikke fra
+      Karbontallet (4) teller bare suksinylgruppen, ikke koenzym A-delen. Ikke fra
       forelesning: at det er energien i tioesterbindingen som driver dannelsen av GTP.
       Forelesningen omtaler tioesteren som energirik bare for acetyl-CoA (s. 12).
 
@@ -278,7 +282,7 @@
     nb: karbondioksid
     en: carbon dioxide
     abbr: CO₂
-    aliases: [CO2, kullsyre]
+    aliases: [CO2, karbondioksyd]
   kind: currency
   carbons: 1
   note: >-

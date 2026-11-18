@@ -52,7 +52,10 @@
         </ul>
       {/if}
       {#if subunit.sharedWith.length > 0}
-        <p class="dp-muted dp-small">{UI.sharedWith}: {sharedNames(subunit.sharedWith)}</p>
+        <p class="dp-muted dp-small">
+          {subunit.name.abbr ?? subunit.name.nb}
+          {UI.sharedWith}: {sharedNames(subunit.sharedWith)}
+        </p>
       {/if}
     </li>
   {/each}

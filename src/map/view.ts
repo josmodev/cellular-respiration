@@ -473,13 +473,17 @@ export function cardMetrics(
 export interface ShownCard {
   index: number
   box: Box
+  /** Så langt kortet er flyttet opp (negativt) eller ned fra plassen sin, i verdensenheter. */
+  dy: number
 }
 
 /**
- * Veikortene for de byggede veiene som vises i nivået «celle». `scale` er verdensenheter
- * per piksel på kortet (farScale i src/map/lod.ts). Ligger to kort oppå hverandre (små
- * veier tett i tett, eller hele cellen på en liten skjerm), vises bare kortet for veien
- * med flest trinn. Det andre kommer frem når man zoomer inn.
+ * Veikortene for de byggede veiene i nivået «celle». `scale` er verdensenheter per piksel
+ * på kortet (farScale i src/map/lod.ts). Hver bygget vei har alltid et kort, for kortet er
+ * inngangen til veien. Ville to kort ligget oppå hverandre (små veier tett i tett, eller
+ * hele cellen på en liten skjerm), står kortet for veien med flest trinn på plassen sin,
+ * og det andre flyttes rett ned til nærmeste ledige plass. Det flyttes bare opp når det
+ * er mindre enn halvparten så langt: over kortene står gjerne navnet på kompartmentet.
  */
 export function shownCards(zones: readonly ZoneView[], scale: number): ShownCard[] {
   const placed = zones
@@ -499,11 +503,28 @@ export function shownCards(zones: readonly ZoneView[], scale: number): ShownCard
       }
     })
     .sort((a, b) => b.steps - a.steps || a.index - b.index)
+  // Fire piksler luft mellom to kort.
+  const gap = 4 * scale
   const shown: ShownCard[] = []
+  /** Nærmeste ledige plass rett opp (−1) eller ned (+1) fra kortets egen plass. */
+  const slide = (box: Box, direction: 1 | -1): Box => {
+    let moved = box
+    for (let round = 0; round <= shown.length; round++) {
+      const hits = shown.filter((other) => boxesOverlap(other.box, moved, gap))
+      if (hits.length === 0) break
+      const y =
+        direction > 0
+          ? Math.max(...hits.map((hit) => hit.box.y + hit.box.h)) + gap + 1
+          : Math.min(...hits.map((hit) => hit.box.y)) - gap - 1 - moved.h
+      moved = { ...moved, y }
+    }
+    return moved
+  }
   for (const card of placed) {
-    // Fire piksler luft mellom to kort.
-    if (shown.some((other) => boxesOverlap(other.box, card.box, 4 * scale))) continue
-    shown.push({ index: card.index, box: card.box })
+    const up = slide(card.box, -1)
+    const down = slide(card.box, 1)
+    const box = Math.abs(up.y - card.box.y) * 2 < Math.abs(down.y - card.box.y) ? up : down
+    shown.push({ index: card.index, box, dy: box.y - card.box.y })
   }
   return shown
 }

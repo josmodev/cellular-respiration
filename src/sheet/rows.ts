@@ -29,6 +29,11 @@ export interface Term {
   /** «norsk (english, FORK)». */
   full: string
   kind: Metabolite['kind'] | 'unknown'
+  /**
+   * Navnet på kompartmentet stoffet er i, når trinnet frakter det mellom to kompartmenter.
+   * Da står samme stoff på begge sider, og kompartmentet er det som skiller dem.
+   */
+  at?: string
 }
 
 export interface Equation {
@@ -104,6 +109,8 @@ export interface Sheet {
   compartments: string[]
   /** Stoffet regnskapet er regnet per, hvis veien oppgir det. */
   per?: string
+  /** Metabolitt-id-en til `per`, så navnet kan holdes tilbake mens det er skjult. */
+  perId?: string
   /** Nettoligningen, utledet fra trinnene. */
   net: Equation
   /** Nettoregnskapet for alt som ikke er hovedstoffer (ATP, NADH …), utledet. */
@@ -132,7 +139,12 @@ function term(graph: Graph, id: string, n: number): Term {
 }
 
 function terms(graph: Graph, participants: readonly Participant[], times = 1): Term[] {
-  return participants.map((p) => term(graph, p.m, p.n * times))
+  return participants.map((p) => {
+    const t = term(graph, p.m, p.n * times)
+    const compartment = p.at ? graph.compartments.get(p.at) : undefined
+    if (compartment) t.at = compartment.name.nb
+    return t
+  })
 }
 
 function regulationItem(graph: Graph, r: Regulation, isozymeNames: Map<string, string>) {
@@ -255,7 +267,10 @@ export function buildSheet(graph: Graph, pathwayId: string): Sheet | null {
     rows: buildRows(graph, pathwayId),
   }
   const per = pathway.per ? graph.metabolites.get(pathway.per) : undefined
-  if (per) sheet.per = per.name.nb
+  if (per) {
+    sheet.per = per.name.nb
+    sheet.perId = per.id
+  }
   if (pathway.summary) sheet.summary = pathway.summary
   if (pathway.regulationSummary) sheet.regulationSummary = pathway.regulationSummary
   return sheet

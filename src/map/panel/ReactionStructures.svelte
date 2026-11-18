@@ -64,10 +64,16 @@
           class="dp-link"
           onclick={() => app.select({ kind: 'metabolite', id: item.p.m })}
         >
+          <!-- Uten tegning er navnet alt som står der: da skrives det fullt ut. -->
           {formatCoefficient(item.p.n)}{item.metabolite
-            ? shortName(item.metabolite.name)
+            ? item.structure
+              ? shortName(item.metabolite.name)
+              : item.metabolite.name.nb
             : item.p.m}
         </button>
+        {#if !item.structure}
+          <span class="rs-missing">{UI.structureMissing}</span>
+        {/if}
       </figcaption>
     </figure>
   {/each}
@@ -136,7 +142,14 @@
   }
 
   figcaption {
+    display: grid;
+    justify-items: center;
     font-size: 0.8rem;
+  }
+
+  .rs-missing {
+    font-size: 0.72rem;
+    color: var(--text-muted);
   }
 
   .rs-sign {

@@ -8,6 +8,10 @@ pathway: anaplerosis
 origin: [3320, 2800]
 template: { kind: free }
 
+# Navnet på veien står i kilen mellom den loddrette og den vannrette delen av linjen.
+# Under linjen står stubben til glukoneogenesen.
+nameAt: [180, 125]
+
 edges:
   # Knekkpunktet ligger i samme høyde som oksaloacetat (3320 − 380 · sin 45° = 3051,3).
   pyruvate-carboxylase: { via: [[0, 251.3]], enzymeAt: 0.33 }

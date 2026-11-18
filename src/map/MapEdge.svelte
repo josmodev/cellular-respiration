@@ -88,6 +88,10 @@
   data-id={view.reaction.id}
 >
   <path class="mk-edge-halo lod-mid" d={edge.d} />
+  <!-- Et trinn med to hovedsubstrater (eller -produkter) er valgt i hele sin lengde. -->
+  {#each edge.branches as branch (branch.node)}
+    <path class="mk-edge-halo lod-mid" d={branch.d} />
+  {/each}
   <path class="mk-edge-line" d={edge.d} />
   {#each edge.branches as branch (branch.node)}
     <path class="mk-edge-line" d={branch.d} />

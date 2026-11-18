@@ -27,7 +27,7 @@ import { pathwaySteps } from '../src/model/graph'
 import { buildFromFiles, loadGraph, type RawFiles } from '../src/model/load'
 import { errorsOf, formatProblem } from '../src/model/problem'
 import { COMPLEX, complexBox, complexGlyph, complexText } from '../src/map/complex'
-import { blockRing, stationTexts } from '../src/map/labels'
+import { blockRing, chipTextWidth, chipWidth, stationTexts } from '../src/map/labels'
 import {
   ATOM_LABEL_SCALE,
   ATOM_MIN_LABEL_SCALE,
@@ -36,6 +36,13 @@ import {
   MID_LABEL_SCALE,
   NEAR_LABEL_SCALE,
 } from '../src/map/lod'
+import {
+  buildPathwayNames,
+  PATHWAY_NAME,
+  pathwayNameBox,
+  spinCentreY,
+  spinPaths,
+} from '../src/map/pathwayNames'
 import {
   buildEdgeViews,
   buildStationViews,
@@ -958,6 +965,122 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
     })
   })
 
+  describe('veinavnene på kartet', () => {
+    const names = buildPathwayNames(graph)
+    const nameOf = (pathway: string) => {
+      const name = names.find((n) => n.pathway === pathway)
+      if (!name) throw new Error(`${pathway} har ikke noe navn på kartet`)
+      return name
+    }
+
+    test('sitronsyresyklusen har navnet midt i ringen, med en rundpil som går med klokken', () => {
+      const name = nameOf('tca-cycle')
+      expect(name).toMatchObject({ x: ring.x, y: ring.y, text: 'sitronsyresyklusen' })
+      expect(name.spin).toEqual({ clockwise: true })
+    })
+
+    test('veiene som møtes ved pyruvat i matriks, har hvert sitt navn', () => {
+      // Tre trinn nummer 1 står tett her (bæreren, pyruvatkarboksylase og sitratsyntase).
+      // Navnene sier hvilken vei hvert av dem hører til.
+      expect(nameOf('pyruvate-oxidation').text).toBe('oksidativ dekarboksylering av pyruvat')
+      expect(nameOf('anaplerosis').text).toBe('anaplerose')
+      expect(nameOf('pyruvate-oxidation').spin).toBeNull()
+    })
+
+    test('rundpilen er en bue med klokken, og snur når syklusen går mot klokken', () => {
+      const r = PATHWAY_NAME.spinRadius
+      expect(spinPaths(true).arc).toMatch(new RegExp(`A ${r} ${r} 0 1 1 `))
+      expect(spinPaths(false).arc).toMatch(new RegExp(`A ${r} ${r} 0 1 0 `))
+      // Rundpilen står over teksten, ikke oppå den.
+      expect(spinCentreY() + r).toBeLessThan(-PATHWAY_NAME.line / 2)
+    })
+
+    test('navnene dekker ingen strek, stasjon, trinnummer eller annen tekst i nivået «vei»', () => {
+      for (const scale of [MID_LABEL_SCALE, 2.5, NEAR_LABEL_SCALE]) {
+        const others: { what: string; box: Box }[] = []
+        for (const station of stationViews) {
+          if (station.ghost) continue
+          others.push({ what: `stasjonen ${station.key}`, box: stationBox(station.node, scale) })
+          others.push({
+            what: `navnet ${station.key}`,
+            box: stationLabelBox(station.node, station.name, scale),
+          })
+        }
+        for (const port of map.ports) {
+          others.push({
+            what: `teksten til stubben ${port.from} → ${port.toPathway}`,
+            box: portLabelBox(port, scale),
+          })
+        }
+        for (const edge of map.edges) {
+          const r = GLYPH.badgeRadius * scale
+          others.push({
+            what: `trinnummeret ${edge.reaction}`,
+            box: { x: edge.mid.x - r, y: edge.mid.y - r, w: 2 * r, h: 2 * r },
+          })
+        }
+        const found: string[] = []
+        for (const name of names) {
+          const box = pathwayNameBox(name, scale)
+          for (const other of others) {
+            if (boxesOverlap(box, other.box)) found.push(`${name.pathway} dekker ${other.what}`)
+          }
+          for (const line of lines()) {
+            const hit = line.points.some(
+              (q) => q.x > box.x && q.x < box.x + box.w && q.y > box.y && q.y < box.y + box.h,
+            )
+            if (hit) found.push(`${name.pathway} ligger over ${line.what}`)
+          }
+          for (let i = names.indexOf(name) + 1; i < names.length; i++) {
+            if (boxesOverlap(box, pathwayNameBox(names[i], scale))) {
+              found.push(`${name.pathway} dekker ${names[i].pathway}`)
+            }
+          }
+        }
+        expect(found, `ved ${scale}`).toEqual([])
+      }
+    })
+
+    test('lenger inne står bare rundpilen igjen, klar av enzymnavnene inne i ringen', () => {
+      const name = nameOf('tca-cycle')
+      for (const scale of SCALES) {
+        const box = pathwayNameBox(name, scale, false)
+        for (const edge of ringEdges) {
+          const view = viewOf(edge.reaction)
+          if (!view.block) continue
+          expect(
+            boxesOverlap(box, enzymeBlockBox(edge, view.block, scale)),
+            `${edge.reaction} ved ${scale}`,
+          ).toBe(false)
+        }
+      }
+    })
+  })
+
+  describe('reguleringsmerkene', () => {
+    test('bredden følger teksten: store bokstaver er bredere enn små', () => {
+      expect(chipTextWidth('NADH')).toBeGreaterThan(chipTextWidth('nadh'))
+      expect(chipTextWidth('sitrat')).toBeLessThan(chipTextWidth('NADH') * 1.1)
+      expect(chipWidth('suksinyl-CoA')).toBeGreaterThan(chipWidth('sitrat') + 25)
+      // Et merke er aldri smalere enn tegnet og luften rundt.
+      expect(chipWidth('')).toBe(28)
+    })
+
+    test('merkene i en rad står med luft mellom seg', () => {
+      for (const view of edgeViews) {
+        const rows = new Map<number, typeof view.chips>()
+        for (const chip of view.chips) rows.set(chip.y, [...(rows.get(chip.y) ?? []), chip])
+        for (const row of rows.values()) {
+          const sorted = [...row].sort((a, b) => a.x - b.x)
+          for (let i = 1; i < sorted.length; i++) {
+            const gap = sorted[i].x - (sorted[i - 1].x + sorted[i - 1].w)
+            expect(gap, view.reaction.id).toBeGreaterThanOrEqual(GLYPH.chipGap - 0.01)
+          }
+        }
+      }
+    })
+  })
+
   describe('pyruvat inn i mitokondriet', () => {
     const outer = world?.compartments.omm?.rect
     const inner = world?.compartments.imm?.rect
@@ -1169,15 +1292,42 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
       }
     })
 
-    test('ligger to kort oppå hverandre, vises det for veien med flest trinn', () => {
+    test('hver bygget vei har alltid et kort, også når kortene må flyttes fra hverandre', () => {
+      const built = zones
+        .filter((zone) => zone.pathway.status === 'active')
+        .map((zone) => zone.pathway.id)
+        .sort()
+      expect(built).toEqual(
+        expect.arrayContaining(['anaplerosis', 'glycolysis', 'pyruvate-oxidation', 'tca-cycle']),
+      )
+      // 1280 × 720 viser hele cellen i skala 0,126, og en telefon i 0,051. Kortet er
+      // inngangen til veien, så ingen av dem får falle bort.
+      for (const k of [0.051, 0.08, 0.126, 0.163, 0.2]) {
+        const cards = shownCards(zones, farScale(k))
+        const shown = cards.map((card) => zones[card.index].pathway.id).sort()
+        expect(shown, `skala ${k}`).toEqual(built)
+        for (let i = 0; i < cards.length; i++) {
+          for (let j = i + 1; j < cards.length; j++) {
+            expect(boxesOverlap(cards[i].box, cards[j].box), `skala ${k}`).toBe(false)
+          }
+        }
+      }
+    })
+
+    test('ligger to kort oppå hverandre, står det for veien med flest trinn på plassen sin', () => {
+      const moved = (k: number) =>
+        new Map(shownCards(zones, farScale(k)).map((c) => [zones[c.index].pathway.id, c.dy]))
       // Anaplerosen har ett trinn og ligger tett inntil PDH og sitronsyresyklusen.
-      const far = shownCards(zones, farScale(0.126)).map((card) => zones[card.index].pathway.id)
-      expect(far).not.toContain('anaplerosis')
-      expect(far).toContain('tca-cycle')
-      // På en smal skjerm er kortene store i forhold til cellen. Da viker også PDH.
-      const phone = shownCards(zones, farScale(0.051)).map((c) => zones[c.index].pathway.id)
-      expect(phone).toContain('tca-cycle')
-      expect(phone).not.toContain('anaplerosis')
+      const laptop = moved(0.126)
+      expect(laptop.get('tca-cycle')).toBe(0)
+      expect(laptop.get('pyruvate-oxidation')).toBe(0)
+      expect(laptop.get('glycolysis')).toBe(0)
+      // Kortet flyttes ned, ikke opp over navnet på matriks.
+      expect(laptop.get('anaplerosis')).toBeGreaterThan(0)
+      // På en smal skjerm er kortene store i forhold til cellen. Da flyttes også PDH.
+      const phone = moved(0.051)
+      expect(phone.get('tca-cycle')).toBe(0)
+      expect(phone.get('pyruvate-oxidation')).toBeGreaterThan(0)
     })
 
     test('kortet til en vei dekker ikke navnet på matriks når hele cellen vises', () => {

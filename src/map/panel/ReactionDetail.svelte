@@ -3,11 +3,13 @@
   reaksjonen og når enzymet er valgt. All tekst kommer fra innholdet (content/).
 -->
 <script lang="ts">
+  import { onMount, tick } from 'svelte'
   import { ledgerEntries, reactionLedger } from '../../derive/energy'
   import { type Graph, pathwaysOfReaction, productsOf, substratesOf } from '../../model/graph'
   import { fullName, shortName } from '../../model/names'
   import type { Participant, Reaction, Regulation } from '../../model/schema'
   import { app } from '../../store/app.svelte'
+  import { SHOW_SUBUNITS_EVENT } from '../complex'
   import {
     COFACTOR_ROLE_LABELS,
     FLAG_LABELS,
@@ -32,6 +34,30 @@
   let { graph, reaction }: Props = $props()
 
   let tab = $state<'core' | 'regulation'>('core')
+
+  // Et klikk på tegnet for komplekset på kartet (E1, E2, E3) ruller hit: delenzymene
+  // står langt nede i panelet, og blinker kort så man ser hvor man havnet.
+  let subunitsEl = $state<HTMLElement>()
+  let subunitsFlash = $state(false)
+  onMount(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const show = () => {
+      tab = 'core'
+      void tick().then(() => {
+        if (!subunitsEl) return
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        subunitsEl.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' })
+        subunitsFlash = true
+        clearTimeout(timer)
+        timer = setTimeout(() => (subunitsFlash = false), 1800)
+      })
+    }
+    window.addEventListener(SHOW_SUBUNITS_EVENT, show)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener(SHOW_SUBUNITS_EVENT, show)
+    }
+  })
 
   const enzyme = $derived(reaction.enzyme ? (graph.enzymes.get(reaction.enzyme) ?? null) : null)
   const hits = $derived(
@@ -274,8 +300,10 @@
     {/if}
 
     {#if enzyme && enzyme.subunits.length > 0}
-      <h3>{UI.subunits}</h3>
-      <SubunitList {graph} {enzyme} />
+      <div class="subunits" class:flash={subunitsFlash} bind:this={subunitsEl}>
+        <h3>{UI.subunits}</h3>
+        <SubunitList {graph} {enzyme} />
+      </div>
     {/if}
 
     {#if reaction.explanation}
@@ -334,3 +362,20 @@
     ]}
   />
 </div>
+
+<style>
+  /* Delenzymene, som et klikk på komplekset på kartet ruller til og lar blinke kort. */
+  .subunits {
+    /* Fanene øverst i panelet står fast: overskriften skal lande under dem. */
+    scroll-margin-top: 3.5rem;
+    border-radius: var(--radius);
+    outline: 2px solid transparent;
+    outline-offset: 6px;
+    transition: outline-color 600ms ease-out;
+  }
+
+  .subunits.flash {
+    outline-color: var(--selection);
+    transition: none;
+  }
+</style>

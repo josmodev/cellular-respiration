@@ -46,9 +46,27 @@ export function chipLabel(graph: Graph, regulation: Regulation): string {
   return metabolite ? shortName(metabolite.name) : regulation.by
 }
 
+/**
+ * Anslått bredde på teksten i et reguleringsmerke. Merkene er korte, og en fast bredde
+ * per tegn (textWidth) bommer da synlig: «NADH» ble for trangt og «sitrat» fikk en tom
+ * hale. Her regnes store bokstaver og tall bredere enn små, og smale tegn smalere.
+ */
+export function chipTextWidth(label: string): number {
+  let units = 0
+  for (const char of label) {
+    if (/[ilj.,:;'’‑-]/.test(char)) units += 0.3
+    else if (/[frt ⁺⁻²³¹⁰₀-₉ᵢ]/.test(char)) units += 0.4
+    else if (/[mwMW]/.test(char)) units += 0.88
+    else if (/[A-ZÆØÅΑ-Ω]/.test(char)) units += 0.74
+    else if (/[0-9α-ω]/.test(char)) units += 0.64
+    else units += 0.58
+  }
+  return units * GLYPH.chipFont
+}
+
 /** Bredden på et reguleringsmerke: tegnet (+ eller ⊣), teksten og luft. */
 export function chipWidth(label: string): number {
-  return Math.ceil(textWidth(label, GLYPH.chipFont)) + 28
+  return Math.ceil(chipTextWidth(label)) + 28
 }
 
 /**

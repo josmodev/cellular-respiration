@@ -197,7 +197,8 @@
   ul {
     display: grid;
     gap: 0.2rem;
-    max-height: min(26rem, 55vh);
+    /* Listen får gå opp til knapperaden øverst på kartet, og ruller først når vinduet er lavere. */
+    max-height: min(30rem, calc(100vh - 12rem));
     margin: 0;
     padding: 0.6rem 0.75rem;
     overflow-y: auto;

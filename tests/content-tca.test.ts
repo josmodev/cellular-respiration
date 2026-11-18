@@ -238,6 +238,15 @@ describe('PDH-komplekset', () => {
     expect(calcium?.mechanism).toBe('covalent')
     expect(calcium?.via).toMatch(/fosfatase/)
   })
+
+  test('pyruvat, ADP og NAD⁺ aktiverer ved å hemme kinasen, slik figuren på s. 31 viser', () => {
+    for (const by of ['pyruvate', 'adp', 'nad']) {
+      const hit = pdh.regulation.find((r) => r.by === by)
+      expect(hit?.effect, by).toBe('activates')
+      expect(hit?.mechanism, by).toBe('covalent')
+      expect(hit?.via, by).toMatch(/hemmer PDH-kinasen/)
+    }
+  })
 })
 
 /* ---------- sitronsyresyklusen: trinn ---------- */
@@ -662,6 +671,57 @@ describe('tekst, kilder og kontrollstatus', () => {
     expect(buildSheet(graph, 'anaplerosis')?.rows).toHaveLength(1)
     const sheet = buildSheet(graph, 'tca-cycle')
     expect(sheet?.per).toBe('acetyl-CoA')
+    expect(sheet?.perId).toBe('acetyl-coa')
     expect(sheet?.net.left[0]?.id).toBe('acetyl-coa')
+  })
+
+  test('transporttrinnet i banearket sier hvilket kompartment pyruvat er i på hver side', () => {
+    const carrier = buildSheet(graph, 'pyruvate-oxidation')?.rows[0]
+    expect(carrier?.reactionId).toBe('pyruvate-carrier')
+    expect(carrier?.substrates.map((t) => [t.id, t.at])).toEqual([
+      ['pyruvate', 'intermembranrommet'],
+    ])
+    expect(carrier?.products.map((t) => [t.id, t.at])).toEqual([['pyruvate', 'mitokondriematriks']])
+    expect(carrier?.cofactorsIn[0]?.at).toBe('intermembranrommet')
+    // Vanlige trinn har ikke noe kompartment på leddene.
+    const pdhRow = buildSheet(graph, 'pyruvate-oxidation')?.rows[1]
+    expect(pdhRow?.substrates[0]?.at).toBeUndefined()
+  })
+})
+
+/* ---------- ordbruk ---------- */
+
+describe('norske fagord', () => {
+  /** All norsk tekst i en innføring, uten id-er og kilder. */
+  const prose = (value: unknown): string => {
+    if (typeof value === 'string') return value
+    if (Array.isArray(value)) return value.map(prose).join(' ')
+    if (value && typeof value === 'object') return Object.values(value).map(prose).join(' ')
+    return ''
+  }
+
+  test('fumarase legger til vann: «hydratisering», ikke «hydrering» (som er hydrogenering)', () => {
+    for (const id of NEW_REACTIONS) {
+      expect(prose(reaction(id)), id).not.toMatch(/\bhydrering/i)
+    }
+    expect(reaction('fumarase').name.nb).toMatch(/addisjon av vann/)
+    expect(prose(reaction('fumarase').core)).toMatch(/hydratisering/i)
+  })
+
+  test('CO₂ kalles ikke kullsyre (som er H₂CO₃)', () => {
+    const co2 = graph.metabolites.get('co2')
+    expect(co2?.name.aliases).toContain('CO2')
+    expect(co2?.name.aliases).not.toContain('kullsyre')
+  })
+
+  test('syklusen er amfibolsk, ikke «amfibol» (som er et mineral)', () => {
+    const summary = graph.pathways.get('tca-cycle')?.summary ?? ''
+    expect(summary).toMatch(/amfibolsk/)
+    expect(summary).not.toMatch(/amfibol\b/)
+  })
+
+  test('intermembranrommet har en beskrivelse, siden pyruvat fraktes derfra', () => {
+    expect(graph.compartments.get('ims')?.note).toMatch(/pyruvat/)
+    expect(graph.compartments.get('ims')?.review.status).toBe('draft')
   })
 })

@@ -7,6 +7,12 @@ import { shortName } from '../model/names'
 import type { Enzyme } from '../model/schema'
 import { NEAR_LABEL_SCALE } from './lod'
 
+/**
+ * Hendelsen kartet sender på `window` når man klikker på tegnet for et kompleks.
+ * Detaljpanelet for trinnet ruller da til delenzymene (ReactionDetail.svelte).
+ */
+export const SHOW_SUBUNITS_EVENT = 'metabolismekart:delenzymer'
+
 /** Mål på tegnet, i etikettenheter. */
 export const COMPLEX = {
   /** Høyden på kapselen. Sporet går midt gjennom den. */

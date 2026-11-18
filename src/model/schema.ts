@@ -493,6 +493,11 @@ export const PathwayLayout = z.strictObject({
     .default([]),
   /** Grå stubb fra en node til en annen (gjerne ubygget) vei. */
   ports: z.array(z.strictObject({ from: NodeKey, toPathway: Id, at: Pt, label: Nb })).default([]),
+  /**
+   * Der veiens navn står på kartet i nivået «vei» (LOKAL posisjon, midten av teksten).
+   * Utelatt = navnet står midt i ringen for en `cycle`-mal, og vises ellers ikke.
+   */
+  nameAt: Pt.optional(),
 })
 
 /* ---------- typer ---------- */
