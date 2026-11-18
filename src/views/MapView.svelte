@@ -151,10 +151,27 @@
     app.resetRevealed('structures')
   }
 
+  // En kort beskjed over kartet, for eksempel når det ikke finnes noen strukturformel å
+  // zoome til. Forsvinner av seg selv.
+  let notice = $state<string | null>(null)
+  let noticeTimer: ReturnType<typeof setTimeout> | undefined
+
+  function showNotice(text: string): void {
+    notice = text
+    clearTimeout(noticeTimer)
+    noticeTimer = setTimeout(() => (notice = null), 6000)
+  }
+
   /** Til strukturformlene, eller ut igjen til nivået «reaksjon» når man allerede er der. */
   function toggleStructures(): void {
-    if (lod === 'atom') canvas?.zoomTo(1)
-    else canvas?.zoomToStructures()
+    if (lod === 'atom') {
+      canvas?.zoomTo(1)
+      return
+    }
+    const result = canvas?.zoomToStructures()
+    if (result === 'undrawn') showNotice(UI.structureUndrawn)
+    else if (result === 'none-here') showNotice(UI.structuresNoneHere)
+    else notice = null
   }
 
   function onkeydown(event: KeyboardEvent): void {
@@ -283,6 +300,9 @@
         </div>
         {#if anyHidden}
           <p class="hint" role="status">{hint}</p>
+        {/if}
+        {#if notice}
+          <p class="hint notice" role="status">{notice}</p>
         {/if}
       </div>
 
@@ -523,6 +543,12 @@
     color: var(--text-muted);
   }
 
+  .notice {
+    border: 1px solid var(--draft-border);
+    background: var(--draft-bg);
+    color: var(--draft-text);
+  }
+
   .corner {
     position: absolute;
     bottom: 0.75rem;
@@ -552,6 +578,12 @@
     right: 0.75rem;
     flex-direction: column;
     align-items: flex-end;
+    /* Bare knappene tar imot klikk. Kartet bak de tomme feltene mellom dem er fritt. */
+    pointer-events: none;
+  }
+
+  .corner-right > :global(*) {
+    pointer-events: auto;
   }
 
   .corner-right > button,

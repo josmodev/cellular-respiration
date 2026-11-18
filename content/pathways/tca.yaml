@@ -1,0 +1,213 @@
+# Veiene fra pyruvat og videre: inn i mitokondriet og PDH-komplekset,
+# sitronsyresyklusen og anaplerosen. De andre veiene står i content/pathways.yaml og i
+# content/pathways/<område>.yaml.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# `net` er skrevet for hånd og testes mot summen som regnes ut fra reaksjonene
+# (tests/content-tca.test.ts har i tillegg en uavhengig fasit).
+
+# ---------- aktive veier ----------
+
+- id: pyruvate-oxidation
+  name:
+    nb: oksidativ dekarboksylering av pyruvat
+    en: oxidative decarboxylation of pyruvate
+    aliases:
+      - PDH
+      - PDH-komplekset
+      - pyruvatdehydrogenasekomplekset
+      - pyruvate dehydrogenase complex
+      - pyruvatoksidasjon
+      - pyruvate oxidation
+  status: active
+  compartments: [imm, matrix]
+  per: pyruvate
+  steps:
+    - { reaction: pyruvate-carrier, phase: Transport inn i mitokondriet }
+    - { reaction: pyruvate-dehydrogenase, phase: PDH-komplekset }
+  net:
+    pyruvate: -1
+    acetyl-coa: 1
+    coa: -1
+    nad: -1
+    nadh: 1
+    proton: 1
+    carbon-dioxide: 1
+  summary: >-
+    Pyruvat fra glykolysen fraktes inn i mitokondriematriks og gjøres der om til
+    acetyl-CoA av PDH-komplekset. Ett karbon forlater molekylet som CO₂, og elektronene
+    fanges opp som NADH. Reaksjonen er irreversibel og knytter glykolysen til
+    sitronsyresyklusen. Foreleseren regner den ikke som en del av sitronsyresyklusen,
+    men som den som forsyner syklusen med acetyl-CoA. Per glukose går veien to ganger,
+    siden glykolysen gir to pyruvat.
+  regulationSummary: >-
+    PDH-komplekset er den regulerte inngangen til sitronsyresyklusen. Det hemmes av
+    produktene acetyl-CoA og NADH og av høy energiladning (ATP), og aktiveres av AMP,
+    CoA, NAD⁺ og Ca²⁺. En del av reguleringen går via fosforylering: en kinase gjør
+    komplekset inaktivt, og en fosfatase gjør det aktivt igjen. Fordi trinnet er
+    irreversibelt, er det her det avgjøres om karbonet fra glukose fortsatt kan bli til
+    glukose (pyruvat kan, via glukoneogenesen) eller ikke (acetyl-CoA kan ikke).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 6, 8, 9, 10, 13, 29, 30, 31 og 32' }
+    note: >-
+      Transporten inn i mitokondriet er lagt som første trinn i veien fordi forelesningen
+      tar den opp på samme lysbilde som PDH-reaksjonen (s. 8). H⁺ som følger med pyruvat
+      over membranen, går i null i regnskapet. H⁺ i nettoregnskapet kommer fra
+      «NADH + H⁺» i PDH-reaksjonen, slik foreleseren skriver den (s. 29).
+
+- id: tca-cycle
+  name:
+    nb: sitronsyresyklusen
+    en: citric acid cycle
+    abbr: TCA
+    aliases:
+      - sitronsyresyklus
+      - Krebs-syklusen
+      - Krebs cycle
+      - TCA cycle
+      - trikarboksylsyresyklusen
+      - tricarboxylic acid cycle
+      - CAC
+      - SSS
+  status: active
+  compartments: [matrix]
+  per: acetyl-coa
+  steps:
+    - { reaction: citrate-synthase, phase: Sitrat dannes og omleires }
+    - { reaction: aconitase, phase: Sitrat dannes og omleires }
+    - { reaction: isocitrate-dehydrogenase, phase: To oksidative dekarboksyleringer }
+    - reaction: alpha-ketoglutarate-dehydrogenase
+      phase: To oksidative dekarboksyleringer
+    - { reaction: succinyl-coa-synthetase, phase: Substratnivåfosforylering }
+    - { reaction: succinate-dehydrogenase, phase: Oksaloacetat gjendannes }
+    - { reaction: fumarase, phase: Oksaloacetat gjendannes }
+    - { reaction: malate-dehydrogenase, phase: Oksaloacetat gjendannes }
+  net:
+    acetyl-coa: -1
+    water: -2
+    gdp: -1
+    pi: -1
+    nad: -3
+    fad: -1
+    carbon-dioxide: 2
+    coa: 1
+    gtp: 1
+    nadh: 3
+    proton: 3
+    fadh2: 1
+  summary: >-
+    Acetylgruppen i acetyl-CoA (2 karbon) oksideres til to CO₂ i mitokondriematriks.
+    Først settes acetylgruppen på oksaloacetat (4 karbon), og det gir sitrat (6 karbon).
+    Deretter fjernes to karbon som CO₂, og til slutt dannes oksaloacetat på nytt, klart
+    for en ny runde. Elektronene som fjernes underveis, fanges opp som 3 NADH og
+    1 FADH₂, og ett trinn gir GTP direkte. Syklusen er felles sluttvei for nedbrytningen
+    av karbohydrater, fettsyrer og aminosyrer. Den bruker ikke O₂ selv, men går bare
+    aerobt, fordi NADH og FADH₂ må reoksideres i elektrontransportkjeden, der O₂ er
+    siste elektronmottaker. Det er der mesteparten av ATP-et dannes. Kurset regner
+    2,5 ATP per NADH og 1,5 per FADH₂, altså 7,5 + 1,5 + 1 = 10 ATP-ekvivalenter per
+    acetyl-CoA. Syklusen er også en kilde til byggesteiner (den er amfibolsk, altså
+    både nedbrytende og oppbyggende): sitrat til fettsyrer, α-ketoglutarat og
+    oksaloacetat til aminosyrer, og suksinyl-CoA til hem.
+    Foreleseren sammenligner den med en rundkjøring heller enn en lukket sirkel.
+  regulationSummary: >-
+    Tre enzymer reguleres: sitratsyntase (trinn 1), isositratdehydrogenase (trinn 3) og
+    α-ketoglutaratdehydrogenase (trinn 4). De to siste er de viktigste kontrollpunktene,
+    og alle tre er irreversible. Regelen er at tegn på høy energitilstand (ATP, NADH,
+    sitrat, acetyl-CoA) bremser syklusen, og tegn på lav energitilstand (AMP, ADP, NAD⁺)
+    skrur den opp. Mye NADH i forhold til NAD⁺ hemmer, mye ADP i forhold til ATP
+    stimulerer, og suksinyl-CoA hemmer både sitratsyntase og sitt eget enzym,
+    α-ketoglutaratdehydrogenase. Ca²⁺ aktiverer isositratdehydrogenase og
+    α-ketoglutaratdehydrogenase. Tilførselen av acetyl-CoA styres ett trinn tidligere,
+    ved PDH-komplekset, som hemmes av acetyl-CoA og NADH.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 2, 6, 17, 18, 19, 26, 27, 28, 32 og 33' }
+      - { source: lecture-electron-transport-chain, loc: 's. 2, 8 og 27' }
+    note: >-
+      H⁺: nettoregnskapet har 3 H⁺, fordi foreleserens totalligning skriver
+      3 (NADH + H⁺) (s. 19, 27 og 28). Ikke fra forelesning: ladningsbalanserte
+      ligninger i lærebøker
+      (Lehninger, Stryer) har 2 H⁺ per runde. Vann: totalligningen har 2 H₂O, mens
+      oppsummeringen på s. 18 skriver bare ett. GTP: foreleserens ligninger har GTP,
+      mens oversiktsfigurene på s. 6 og 19 tegner ATP. ΔG°′: lysbildene for trinn 1, 2
+      og 5 (s. 20, 21 og 24) oppgir andre tall enn samletabellen på s. 26. Begge står i
+      notatet til hvert trinn. Tallene for ATP i sammendraget (2,5 og 1,5, og 10 per
+      acetyl-CoA) er skrevet av fra forelesningen s. 28 og regnes ikke ut av appen ennå.
+      Fasenavnene er mine, ikke foreleserens. Eksamensoppgaver har kalt alle de tre
+      regulerte trinnene hastighetsbestemmende. Foreleseren bruker «rate limiting» bare
+      om isositratdehydrogenase (s. 22), og bare det trinnet har merket her.
+
+- id: anaplerosis
+  name:
+    nb: anaplerose
+    en: anaplerosis
+    aliases:
+      - anaplerotiske reaksjoner
+      - anaplerotic reactions
+      - påfyllingsreaksjoner
+      - replenishment reactions
+  status: active
+  compartments: [matrix]
+  per: pyruvate
+  steps:
+    - { reaction: pyruvate-carboxylase }
+  net:
+    pyruvate: -1
+    carbon-dioxide: -1
+    atp: -1
+    oxaloacetate: 1
+    adp: 1
+    pi: 1
+  summary: >-
+    Mellomproduktene i sitronsyresyklusen brukes også som byggesteiner: sitrat til
+    fettsyrer og steroler, α-ketoglutarat og oksaloacetat til aminosyrer og nukleotider,
+    og suksinyl-CoA til porfyriner og hem. Det som tappes, må fylles på igjen, ellers
+    stopper hele syklusen. Påfyllingsreaksjonene kalles anaplerotiske. Den viktigste er
+    pyruvatkarboksylase, som lager oksaloacetat fra pyruvat. Karbonskjelettene fra
+    mange aminosyrer kommer også inn i syklusen, ved α-ketoglutarat, suksinyl-CoA,
+    fumarat og oksaloacetat.
+  regulationSummary: >-
+    Pyruvatkarboksylase aktiveres allosterisk av acetyl-CoA. Hoper acetyl-CoA seg opp,
+    trengs mer oksaloacetat for å ta imot det i sitronsyresyklusen. Acetyl-CoA hemmer
+    samtidig PDH-komplekset, slik at pyruvat går til oksaloacetat i stedet for til mer
+    acetyl-CoA.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 33, 34 og 35' }
+      - { source: lecture-gluconeogenesis, loc: 's. 7, 9 og 11' }
+      - { source: lecture-glycolysis, loc: 's. 28' }
+    note: >-
+      Bare pyruvatkarboksylase er lagt inn som reaksjon. De andre anaplerotiske
+      reaksjonene i forelesningens tabell (s. 35: PEP-karboksykinase, malatenzym og
+      PEP-karboksylase) er bare nevnt i forklaringen til pyruvatkarboksylase. Veien er
+      lagt som egen vei for at reaksjonen skal få sitt eget baneark. Glukoneogenesen
+      bruker den samme reaksjonen som sitt første trinn. Reaksjonen er ført med CO₂,
+      ikke HCO₃⁻ (se notatet på reaksjonen). Ikke fra
+      forelesning: at pyruvatkarboksylase er den viktigste anaplerotiske reaksjonen
+      (lærebøker: viktigst i lever og nyre). Forelesningen fremhever den (s. 35), men
+      rangerer ikke reaksjonene.
+
+# ---------- planlagte veier (ingen trinn ennå) ----------
+# Finnes for at forgreningene (junctions) fra acetyl-CoA, sitrat og suksinyl-CoA skal
+# ha noe å peke på. Ketogenesen (ketogenesis) er skrevet og står i
+# content/pathways/beta-oxidation.yaml.
+
+- id: fatty-acid-synthesis
+  name:
+    nb: fettsyresyntese
+    en: fatty acid synthesis
+    aliases: [FA synthesis, lipogenese, lipogenesis]
+  status: planned
+  review: { status: draft }
+
+- id: heme-synthesis
+  name:
+    nb: hemsyntese
+    en: heme synthesis
+    aliases: [porfyrinsyntese, porphyrin synthesis, haem synthesis]
+  status: planned
+  review: { status: draft }

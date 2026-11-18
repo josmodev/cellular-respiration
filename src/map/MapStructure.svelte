@@ -94,6 +94,8 @@
         x={structure.origin.x}
         y={structure.origin.y}
         anchor="origin"
+        abbreviation={structure.form.abbreviation}
+        compactCarboxylate={structure.form.compactCarboxylate}
         {compactPhosphate}
         {showNumbers}
         {numbering}

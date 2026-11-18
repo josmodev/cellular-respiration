@@ -18,8 +18,15 @@ import {
   reactionLedger,
   stepsLedger,
 } from '../src/derive/energy'
-import { pathwaySteps, pathwaysOfReaction, reactionById, regulatedBy } from '../src/model/graph'
+import {
+  pathwaySteps,
+  pathwaysOfReaction,
+  reactionById,
+  reactionsOfEnzyme,
+  regulatedBy,
+} from '../src/model/graph'
 import { loadGraph } from '../src/model/load'
+import { shortName } from '../src/model/names'
 import { formatProblem } from '../src/model/problem'
 import type { Enzyme, Pathway, Reaction, Step } from '../src/model/schema'
 import { buildSheet } from '../src/sheet/rows'
@@ -62,6 +69,13 @@ const REACTIONS = [
   'ucp1',
   'dnp-uncoupling',
 ]
+
+/**
+ * Reaksjonen skyttelen deler med sitronsyresyklusen. Den står i content/reactions/tca.yaml
+ * (trinn 8 i syklusen), med forelesningen om sitronsyresyklusen som første kilde og ΔG°′
+ * derfra.
+ */
+const SHARED_WITH_TCA = 'malate-dehydrogenase'
 
 /** Foreleserens tall (s. 27, 32 og 33). Står bare i tekst i innholdet, ikke i `times`. */
 const ATP_PER_NADH = 2.5
@@ -165,7 +179,13 @@ describe('oksidativ fosforylering: innholdet er gyldig', () => {
     for (const { id, review } of own) {
       expect(review.status, id).toBe('draft')
       expect(review.sources.length, id).toBeGreaterThan(0)
-      expect(review.sources[0].source, id).toBe('lecture-electron-transport-chain')
+      if (id === SHARED_WITH_TCA) {
+        expect(review.sources.map((ref) => ref.source)).toContain(
+          'lecture-electron-transport-chain',
+        )
+      } else {
+        expect(review.sources[0].source, id).toBe('lecture-electron-transport-chain')
+      }
       for (const ref of review.sources) {
         expect(graph.sources.get(ref.source)?.kind, id).toBe('lecture')
         expect(ref.loc, id).toMatch(/^s\. \d/)
@@ -176,8 +196,28 @@ describe('oksidativ fosforylering: innholdet er gyldig', () => {
   test('hvert enzym følger navneregelen reaksjons-id + -enzyme', () => {
     for (const id of REACTIONS) {
       const r = reaction(id)
-      if (r.enzyme !== null) expect(r.enzyme, id).toBe(`${id}-enzyme`)
+      // Kompleks II er suksinatdehydrogenase: ett enzym for begge reaksjonene.
+      const expected = id === 'complex-ii' ? 'succinate-dehydrogenase-enzyme' : `${id}-enzyme`
+      if (r.enzyme !== null) expect(r.enzyme, id).toBe(expected)
     }
+  })
+
+  test('kompleks II og trinn 6 i sitronsyresyklusen deler ett enzym', () => {
+    expect(reaction('complex-ii').enzyme).toBe('succinate-dehydrogenase-enzyme')
+    expect(reaction('succinate-dehydrogenase').enzyme).toBe('succinate-dehydrogenase-enzyme')
+    expect(graph.enzymes.has('complex-ii-enzyme')).toBe(false)
+    const enzyme = enzymeOf('complex-ii')
+    expect(enzyme.kind).toBe('respiratory-complex')
+    expect(enzyme.name.nb).toBe('suksinatdehydrogenase')
+    expect(shortName(enzyme.name)).toBe('kompleks II')
+    expect(enzyme.name.aliases).toEqual(
+      expect.arrayContaining(['SDH', 'complex II', 'suksinat-Q-reduktase']),
+    )
+    expect(
+      reactionsOfEnzyme(graph, enzyme.id)
+        .map((r) => r.id)
+        .sort(),
+    ).toEqual(['complex-ii', 'succinate-dehydrogenase'])
   })
 
   test('banearket kan bygges for hver vei', () => {
@@ -750,6 +790,10 @@ describe('hemmere og regulering', () => {
     // s. 7), og sitronsyresyklus-forelesningen (s. 26) gir ΔG ≈ 0 for
     // suksinatdehydrogenase.
     expect(reaction('complex-ii').reversible).toBe(true)
-    for (const id of REACTIONS) expect(reaction(id).deltaG0, id).toBeUndefined()
+    // Malatdehydrogenase deles med sitronsyresyklusen og har ΔG°′ fra den forelesningen.
+    expect(reaction(SHARED_WITH_TCA).deltaG0).toBe(29.7)
+    for (const id of REACTIONS.filter((r) => r !== SHARED_WITH_TCA)) {
+      expect(reaction(id).deltaG0, id).toBeUndefined()
+    }
   })
 })

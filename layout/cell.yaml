@@ -299,14 +299,13 @@ scaleMarks:
 
 # Områder masterplanen har holdt av uten id. Ingen organell får ligge her.
 # in = rommet området ligger i, crosses = membranene det går over.
+# Fettsyresyntesen og ketonlegemene har fått id og står nå som soner i world.yaml.
 reserved:
-  - { name: fettsyresyntese og sitratskyttelen, rect: [4600, 520, 1400, 1000], in: cytosol }
   - {
       name: malat-aspartat- og glyserol-3-fosfat-skyttelen,
       rect: [2560, 2000, 600, 500],
       crosses: [mito-outer, mito-inner],
     }
-  - { name: ketonlegemer, rect: [5200, 2560, 800, 640], in: matrix }
   - { name: etanol, rect: [320, 2600, 900, 300], in: cytosol }
 
 # Ekstra områder som holdes fri for frie ribosomer. Det siste er der organellnavnet

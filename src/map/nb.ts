@@ -58,6 +58,7 @@ export const MECHANISM_LABELS: Record<Regulation['mechanism'], string> = {
 export const COFACTOR_ROLE_LABELS: Record<Cofactor['role'], string> = {
   coenzyme: 'koenzym',
   'prosthetic-group': 'prostetisk gruppe',
+  cosubstrate: 'kosubstrat',
   'metal-ion': 'metallion',
 }
 
@@ -161,6 +162,9 @@ export const UI = {
   explanation: 'Forklaring',
   equation: 'Reaksjonen',
   cofactors: 'Kofaktorer',
+  subunits: 'Delenzymer og koenzymer',
+  vitamin: 'vitamin',
+  sharedWith: 'finnes også i',
   ledger: 'Regnskap for trinnet',
   ledgerHint: 'Regnet ut fra støkiometrien.',
   perPass: 'Per molekyl gjennom trinnet',
@@ -199,6 +203,8 @@ export const UI = {
   appliesTo: 'Gjelder',
   separates: 'Skiller',
   pathwaysHere: 'Veier her',
+  transportHere: 'Transport til og fra',
+  reactionsInMembrane: 'Trinn i membranen',
   noCofactors: 'Ingen kofaktorer brukes eller dannes.',
   theReaction: 'Reaksjonen',
   theEnzyme: 'Enzymet',
@@ -217,6 +223,10 @@ export const UI = {
   structuresButton: 'Strukturformler',
   structuresButtonTitle: 'Zoom helt inn for strukturformler',
   structuresButtonBack: 'Zoom ut igjen fra strukturformlene',
+  structureUndrawn: 'Strukturformelen for det som er valgt, er ikke tegnet ennå.',
+  structuresNoneHere:
+    'Ingen av stoffene i dette utsnittet har strukturformel ennå. Flytt kartet til en vei som har det.',
+  structureMissing: 'ikke tegnet ennå',
   structure: 'Strukturformel',
   structureOf: 'Strukturformel for',
   structureAnonymous: 'Strukturformel. Navnet er skjult.',

@@ -11,67 +11,13 @@
 # Stoffer som allerede finnes i content/metabolites.yaml og IKKE står her: atp, adp, pi,
 # nad, nadh, proton, water, amp, citrate, alanine, insulin, glucagon, og glykolysens
 # hovedstoffer (blant dem pyruvate, lactate og dihydroxyacetone-phosphate).
+#
+# Stoffer som står i content/metabolites/tca.yaml (sitronsyresyklusen) og heller IKKE
+# står her: acetyl-coa, oxaloacetate, malate, alpha-ketoglutarate, succinyl-coa,
+# succinate, fumarate, coa, carbon-dioxide, gtp, gdp, fad, fadh2 og calcium. Det disse
+# veiene sier om dem, er flettet inn i innføringene der.
 
 # ---------- knutepunkter og mellomprodukter ----------
-
-- id: acetyl-coa
-  name:
-    nb: acetyl-CoA
-    en: acetyl-CoA
-    aliases: [acetylkoenzym A, acetyl-koenzym A, acetyl coenzyme A, AcCoA]
-  kind: main
-  carbons: 2
-  hub: true
-  note: >-
-    Acetylgruppe (2 karbon) bundet til koenzym A. Dannes blant annet i hver runde av
-    β-oksidasjonen. Aktiverer pyruvatkarboksylase, første enzym i glukoneogenesen.
-  review:
-    status: draft
-    sources:
-      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 14' }
-      - { source: lecture-gluconeogenesis, loc: 's. 12' }
-    note: >-
-      carbons teller bare acetylgruppen (2 karbon), ikke karbonene i koenzym A. Det er
-      en regnekonvensjon for karbonsjekken, slik at regnskapet går opp når CoA står for
-      seg som kofaktor. Samme konvensjon gjelder alle acyl-CoA-er: bare acylgruppen telles.
-
-- id: oxaloacetate
-  name:
-    nb: oksaloacetat
-    en: oxaloacetate
-    abbr: OAA
-    aliases: [OA, oksaleddiksyre, oxaloacetic acid]
-  kind: main
-  carbons: 4
-  cannotCross: [imm]
-  note: >-
-    Kan ikke krysse den indre mitokondriemembranen. Karbonskjelettet fraktes derfor over
-    som malat (eller aspartat) og gjøres om til oksaloacetat igjen på den andre siden.
-  review:
-    status: draft
-    sources:
-      - { source: lecture-gluconeogenesis, loc: 's. 12' }
-      - { source: lecture-electron-transport-chain, loc: 's. 33' }
-    note: >-
-      Forelesningen (glukoneogenese, s. 12) skriver «cannot cross the mitochondrial
-      membrane» uten å si hvilken membran. Ikke fra forelesning: at det er den indre
-      membranen som er barrieren.
-
-- id: malate
-  name:
-    nb: malat
-    en: malate
-    aliases: [eplesyre, malic acid, L-malat]
-  kind: main
-  carbons: 4
-  note: >-
-    Kan krysse den indre mitokondriemembranen og frakter på den måten både
-    karbonskjelettet til oksaloacetat og elektronene fra NADH mellom cytosol og matriks.
-  review:
-    status: draft
-    sources:
-      - { source: lecture-gluconeogenesis, loc: 's. 12' }
-      - { source: lecture-electron-transport-chain, loc: 's. 33' }
 
 - id: aspartate
   name:
@@ -98,48 +44,6 @@
     status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 33' }
-
-- id: alpha-ketoglutarate
-  name:
-    nb: α-ketoglutarat
-    en: α-ketoglutarate
-    abbr: α-KG
-    aliases:
-      - alfa-ketoglutarat
-      - alpha-ketoglutarate
-      - AKG
-      - 2-oksoglutarat
-      - 2-oxoglutarate
-  kind: main
-  carbons: 5
-  review:
-    status: draft
-    sources:
-      - { source: lecture-electron-transport-chain, loc: 's. 33' }
-
-- id: succinate
-  name:
-    nb: suksinat
-    en: succinate
-    aliases: [succinat, ravsyre, succinic acid]
-  kind: main
-  carbons: 4
-  review:
-    status: draft
-    sources:
-      - { source: lecture-electron-transport-chain, loc: 's. 10' }
-
-- id: fumarate
-  name:
-    nb: fumarat
-    en: fumarate
-    aliases: [fumarsyre, fumaric acid]
-  kind: main
-  carbons: 4
-  review:
-    status: draft
-    sources:
-      - { source: lecture-electron-transport-chain, loc: 's. 10' }
 
 - id: glycerol-3-phosphate
   name:
@@ -199,80 +103,6 @@
 
 # ---------- kofaktorer (tegnes som sidebuer) ----------
 
-- id: coa
-  name:
-    nb: koenzym A
-    en: coenzyme A
-    abbr: CoA
-    aliases: [CoA-SH, CoASH, HS-CoA]
-  kind: currency
-  note: >-
-    Bærer acylgrupper (acetyl-CoA, fettsyre-acyl-CoA) bundet til SH-gruppen sin.
-  review:
-    status: draft
-    sources:
-      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 10 og 14' }
-
-- id: fad
-  name:
-    nb: FAD
-    en: FAD
-    aliases: [flavin-adenin-dinukleotid, flavin adenine dinucleotide]
-  kind: currency
-  pairedWith: fadh2
-  enzymeBound: true
-  note: >-
-    Oksidert form. Tar opp to elektroner og to protoner og blir til FADH₂. Sitter bundet
-    til enzymet som prostetisk gruppe og forlater det ikke.
-  review:
-    status: draft
-    sources:
-      - { source: lecture-electron-transport-chain, loc: 's. 10' }
-
-- id: fadh2
-  name:
-    nb: FADH₂
-    en: FADH₂
-    aliases: [FADH2]
-  kind: currency
-  pairedWith: fad
-  enzymeBound: true
-  note: >-
-    Redusert form. Sitter bundet til enzymet som prostetisk gruppe. Elektronene leveres
-    videre til koenzym Q, ikke som fritt FADH₂.
-  review:
-    status: draft
-    sources:
-      - { source: lecture-electron-transport-chain, loc: 's. 10 og 32' }
-    note: >-
-      Overskriften på s. 10 i forelesningen skriver «FADH» og «covalently-bound
-      coenzyme». Ikke fra forelesning: i de fleste flavoproteiner er FAD tett, men ikke
-      kovalent, bundet. Suksinatdehydrogenase er et av unntakene.
-
-- id: gtp
-  name:
-    nb: GTP
-    en: GTP
-    aliases: [guanosintrifosfat, guanosine triphosphate]
-  kind: currency
-  pairedWith: gdp
-  review:
-    status: draft
-    sources:
-      - { source: lecture-gluconeogenesis, loc: 's. 12' }
-
-- id: gdp
-  name:
-    nb: GDP
-    en: GDP
-    aliases: [guanosindifosfat, guanosine diphosphate]
-  kind: currency
-  pairedWith: gtp
-  review:
-    status: draft
-    sources:
-      - { source: lecture-gluconeogenesis, loc: 's. 12' }
-
 - id: utp
   name:
     nb: UTP
@@ -315,19 +145,6 @@
     status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 10' }
-
-- id: carbon-dioxide
-  name:
-    nb: karbondioksid
-    en: carbon dioxide
-    abbr: CO₂
-    aliases: [CO2]
-  kind: currency
-  carbons: 1
-  review:
-    status: draft
-    sources:
-      - { source: lecture-gluconeogenesis, loc: 's. 12' }
 
 - id: oxygen
   name:
@@ -432,18 +249,6 @@
       Ikke fra forelesning: betegnelsen «sekundær budbringer» (second messenger) og at
       hormonene virker ved å binde en reseptor. Forelesningen (s. 19 og 20) viser bare
       at glukagon og adrenalin øker cAMP, og at cAMP aktiverer proteinkinase A.
-
-- id: calcium
-  name:
-    nb: kalsium
-    en: calcium
-    abbr: Ca²⁺
-    aliases: [Ca2+, Ca, kalsiumioner, calcium ions]
-  kind: ion
-  review:
-    status: draft
-    sources:
-      - { source: lecture-glycogen-metabolism, loc: 's. 19 og 20' }
 
 - id: adrenaline
   name:

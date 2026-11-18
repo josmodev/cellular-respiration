@@ -1,0 +1,15 @@
+# Kilde for PDH-komplekset, sitronsyresyklusen og anaplerosen.
+# De andre forelesningene (også elektrontransportkjeden) står i content/sources.yaml.
+#
+# Selve PDF-ene ligger lokalt i SkoleForelesninger/ og sjekkes aldri inn. Sidetall i
+# `loc` er sidene i PDF-en.
+
+- id: lecture-citric-acid-cycle
+  kind: lecture
+  citation: >-
+    Forelesning «Sitronsyresyklus / Citric acid cycle», Thomas Küntziger, moduluke 13
+    (Intermediær metabolisme I), høsten 2026.
+  short: Forelesning «Sitronsyresyklus», moduluke 13
+  note: >-
+    Lokal fil: SkoleForelesninger/Uke 13/citricacidcycle.pdf (ikke i git). Filen
+    citricacidcycle-2.pdf i samme mappe er en identisk kopi.

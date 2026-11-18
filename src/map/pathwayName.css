@@ -1,0 +1,68 @@
+/*
+ * Veinavnene på selve kartet (MapPathwayName.svelte). Global, som resten av kartets stil
+ * i map.css, og med samme forstavelse («mk-»). Dempet, så navnet leses som en overskrift
+ * bak linjene og ikke som en stasjon.
+ */
+
+.mk-pathway-name-text {
+  font-weight: 650;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  fill: var(--compartment-label);
+  paint-order: stroke fill;
+  stroke: var(--mk-halo);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+
+.mk-pathway-spin-arc {
+  fill: none;
+  stroke: var(--compartment-label);
+  stroke-width: 1.8px;
+  stroke-linecap: round;
+}
+
+.mk-pathway-spin-head {
+  fill: var(--compartment-label);
+  stroke: none;
+}
+
+.mk-pathway-name:hover .mk-pathway-name-text,
+.mk-pathway-name.mk-selected .mk-pathway-name-text {
+  fill: var(--selection);
+}
+
+.mk-pathway-name:hover .mk-pathway-spin-arc,
+.mk-pathway-name.mk-selected .mk-pathway-spin-arc {
+  stroke: var(--selection);
+}
+
+.mk-pathway-name:hover .mk-pathway-spin-head,
+.mk-pathway-name.mk-selected .mk-pathway-spin-head {
+  fill: var(--selection);
+}
+
+/* I nivået «celle» står navnet på veikortet. */
+.mk-svg[data-lod='far'] .mk-pathway-name {
+  display: none;
+}
+
+/*
+ * Lenger inne enn nivået «vei» står enzymnavnene der. Bare rundpilen blir stående, og
+ * den flytter seg ned til midten av ringen, der teksten sto (CSS-transformen overstyrer
+ * attributtet som ellers løfter den opp over teksten).
+ */
+.mk-svg[data-lod='near'] .mk-pathway-name-text,
+.mk-svg[data-lod='atom'] .mk-pathway-name-text {
+  display: none;
+}
+
+.mk-svg[data-lod='near'] .mk-pathway-spin,
+.mk-svg[data-lod='atom'] .mk-pathway-spin {
+  transform: none;
+}
+
+.mk-svg[data-lod='near'] .mk-pathway-name:not(:has(.mk-pathway-spin)),
+.mk-svg[data-lod='atom'] .mk-pathway-name:not(:has(.mk-pathway-spin)) {
+  display: none;
+}

@@ -21,7 +21,6 @@ import { render } from 'svelte/server'
 import { beforeAll, describe, expect, test } from 'vitest'
 import { parse } from 'yaml'
 import { z } from 'zod'
-import metabolitesRaw from '../content/metabolites.yaml?raw'
 import referenceRaw from '../structures/reference-more.yaml?raw'
 import glycolysisReferenceRaw from '../structures/reference.yaml?raw'
 import {
@@ -46,6 +45,7 @@ import {
   structureOffset,
   type StructureRenderOptions,
 } from '../src/structure/geometry'
+import { loadGraph } from '../src/model/load'
 import { buildStructures, getStructure, loadStructures } from '../src/structure/load'
 import { toMolfile } from '../src/structure/molfile'
 import { Structure } from '../src/structure/schema'
@@ -72,34 +72,19 @@ const IDS = [...TCA, ...SMALL, ...NUCLEOTIDES, ...REDOX, ...COA, ...PDH, ...OTHE
 type Id = (typeof IDS)[number]
 
 /**
- * Stoffer som har tegning, men som ennå ikke står i content/metabolites.yaml i denne
- * grenen (sitronsyresyklusen legges inn i kartet i et annet spor). Når de kommer inn i
- * content/, skal de strykes herfra; testen under sier fra.
+ * Stoffer som har tegning, men som ennå ikke er en metabolitt i content/ (i
+ * content/metabolites.yaml eller en av filene i content/metabolites/). NADP⁺ og NADPH
+ * kommer med pentosefosfatveien. De fire siste er koenzymer som bare står som kofaktor
+ * på et enzym (PDH-komplekset og pyruvatkarboksylase). Når et stoff kommer inn i
+ * content/, skal det strykes herfra; testen under sier fra.
  */
 const NOT_YET_IN_CONTENT: readonly string[] = [
-  'cis-aconitate',
-  'isocitrate',
-  'alpha-ketoglutarate',
-  'succinate',
-  'fumarate',
-  'malate',
-  'oxaloacetate',
-  'carbon-dioxide',
-  'gtp',
-  'gdp',
   'nadp',
   'nadph',
-  'fad',
-  'fadh2',
-  'coenzyme-a',
-  'acetyl-coa',
-  'succinyl-coa',
   'thiamine-pyrophosphate',
   'lipoamide',
   'dihydrolipoamide',
   'biotin',
-  'glutamate',
-  'aspartate',
 ]
 
 const MINUS = '−'
@@ -349,7 +334,9 @@ describe('strukturfilene', () => {
   })
 
   test('hver tegning hører til en metabolitt i content/, eller venter på at den legges inn', () => {
-    const metabolites = new Set((parse(metabolitesRaw) as { id: string }[]).map((m) => m.id))
+    // Alle metabolittene i innholdet, fra content/metabolites.yaml og content/metabolites/.
+    const metabolites = new Set(loadGraph().graph.metabolites.keys())
+    expect(metabolites.has('citrate')).toBe(true)
     for (const id of IDS) {
       const pending = NOT_YET_IN_CONTENT.includes(id)
       const aliases = structureFor(id).aliases

@@ -217,30 +217,7 @@
       suksinyl-CoA uten enzymnavn og uten mellomprodukter, så den er ikke lagt inn som
       trinn. carbons teller bare acylgruppen (3 karbon).
 
-- id: succinyl-coa
-  name:
-    nb: suksinyl-CoA
-    en: succinyl-CoA
-    aliases: [succinyl-CoA, suksinylkoenzym A, succinylkoenzym A, succinyl CoA]
-  kind: main
-  carbons: 4
-  junctions:
-    - pathway: tca-cycle
-      note: >-
-        Mellomprodukt i sitronsyresyklusen. Det er derfra vevene utenfor leveren henter
-        suksinyl-CoA når de skal aktivere acetoacetat.
-  note: >-
-    Gir fra seg koenzym A til acetoacetat når ketonlegemer brukes i vev utenfor leveren,
-    og blir da til suksinat. Det er også dit propionyl-CoA fra oddetallsfettsyrer ender.
-  review:
-    status: draft
-    sources:
-      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 16 og 22' }
-    note: >-
-      carbons teller bare acylgruppen (4 karbon), ikke koenzym A. Stoffet hører egentlig
-      hjemme i sitronsyresyklusen og er lagt her fordi den veien ikke er skrevet i denne
-      grenen. Finnes det en innføring med samme id når sitronsyresyklusen kommer inn,
-      skal bare én av dem stå igjen.
+# succinyl-coa står i content/metabolites/tca.yaml (mellomprodukt i sitronsyresyklusen).
 
 # ---------- ketonlegemene og forstadiene ----------
 

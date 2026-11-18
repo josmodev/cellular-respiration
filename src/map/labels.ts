@@ -3,7 +3,8 @@
 import type { Graph } from '../model/graph'
 import { shortName } from '../model/names'
 import type { Enzyme, Metabolite, Participant, Regulation } from '../model/schema'
-import { GLYPH, textWidth } from '../derive/layout'
+import { type BlockRing, GLYPH, type PlacedEdge, textWidth } from '../derive/layout'
+import { NEAR_LABEL_SCALE } from './lod'
 import { formatCoefficient } from './nb'
 
 /** Stasjonsnavnet: norsk navn, og forkortelsen som vises i tillegg på nærmeste nivå. */
@@ -45,7 +46,39 @@ export function chipLabel(graph: Graph, regulation: Regulation): string {
   return metabolite ? shortName(metabolite.name) : regulation.by
 }
 
+/**
+ * Anslått bredde på teksten i et reguleringsmerke. Merkene er korte, og en fast bredde
+ * per tegn (textWidth) bommer da synlig: «NADH» ble for trangt og «sitrat» fikk en tom
+ * hale. Her regnes store bokstaver og tall bredere enn små, og smale tegn smalere.
+ */
+export function chipTextWidth(label: string): number {
+  let units = 0
+  for (const char of label) {
+    if (/[ilj.,:;'’‑-]/.test(char)) units += 0.3
+    else if (/[frt ⁺⁻²³¹⁰₀-₉ᵢ]/.test(char)) units += 0.4
+    else if (/[mwMW]/.test(char)) units += 0.88
+    else if (/[A-ZÆØÅΑ-Ω]/.test(char)) units += 0.74
+    else if (/[0-9α-ω]/.test(char)) units += 0.64
+    else units += 0.58
+  }
+  return units * GLYPH.chipFont
+}
+
 /** Bredden på et reguleringsmerke: skiven med tegnet (+ eller ⊣), teksten og luft. */
 export function chipWidth(label: string): number {
-  return Math.ceil(textWidth(label, GLYPH.chipFont)) + GLYPH.chipTextX + 9
+  return Math.ceil(chipTextWidth(label)) + GLYPH.chipTextX + 9
+}
+
+/**
+ * Ringen en kant ligger på, slik enzymeBlock() vil ha den, eller undefined for en kant
+ * utenfor en ring. Radien regnes om til etikettenheter på nivået «reaksjon» der
+ * etikettene er størst: får blokken plass der, får den plass lenger inne også.
+ */
+export function blockRing(
+  edge: Pick<PlacedEdge, 'ring' | 'mid' | 'normal'>,
+): BlockRing | undefined {
+  if (!edge.ring) return undefined
+  const inward =
+    (edge.ring.x - edge.mid.x) * edge.normal.x + (edge.ring.y - edge.mid.y) * edge.normal.y
+  return { radius: edge.ring.r / NEAR_LABEL_SCALE, inside: inward > 0 }
 }

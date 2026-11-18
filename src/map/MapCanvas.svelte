@@ -14,6 +14,10 @@
   forelderen kaller: fitContent, fitWorld, zoomBy, zoomToStructures, panBy, focusOn og
   keepVisible.
 
+  Alt som tilpasses vinduet (veiene, en vei, et trinn), legges i den frie delen av
+  kartflaten: under knapperaden øverst, til høyre for en åpen tegnforklaring, over
+  bunnarket og klar av knappene nederst til høyre.
+
   Navn som er skjult («Skjul navn») bærer data-reveal: første klikk avslører, neste velger.
 -->
 <script lang="ts">
@@ -41,6 +45,7 @@
     initialArrowStep,
     initialLod,
     initialStructureLod,
+    LABEL_MIN_K,
     labelScale,
     lipidsShown,
     LOD_LIMITS,
@@ -59,10 +64,14 @@
   import CellLabels from './CellLabels.svelte'
   import CellScenery from './CellScenery.svelte'
   import { warmLipids } from './LipidLayer.svelte'
+  import { complexBox, SHOW_SUBUNITS_EVENT } from './complex'
+  import MapComplex from './MapComplex.svelte'
   import MapEdge from './MapEdge.svelte'
+  import MapPathwayName from './MapPathwayName.svelte'
   import MapStation from './MapStation.svelte'
   import MapStructure from './MapStructure.svelte'
   import { PATHWAY_STATUS_LABELS, UI } from './nb'
+  import { buildPathwayNames } from './pathwayNames'
   import {
     buildCellZoneViews,
     buildCompartmentViews,
@@ -71,10 +80,13 @@
     buildStationViews,
     buildZoneViews,
     CELL_ZONE_LINE,
+    cardMetrics,
     drawingBox,
     edgeLabelsBox,
     type EdgeView,
     selectionDrawings,
+    shownCards,
+    type StationView,
     structureEmphasis,
     targetOf,
   } from './view'
@@ -170,6 +182,7 @@
   const ports = $derived(buildPortViews(graph, map))
   const edges = $derived(buildEdgeViews(graph, map))
   const stations = $derived(buildStationViews(graph, map))
+  const pathwayNames = $derived(buildPathwayNames(graph))
 
   const selectedEnzymeReactions = $derived(
     app.selected?.kind === 'enzyme'
@@ -264,10 +277,22 @@
    * bunnarket åpner seg underveis. Med `followPanel: false` står målet fast i forhold til
    * toppen av flaten (brukes når starten av en vei skal stå øverst).
    */
-  function goTo(target: View, animate: boolean, followPanel = true): void {
+  function goTo(
+    target: View,
+    animate: boolean,
+    followPanel = true,
+    settle: 'inside' | 'outside' | null = null,
+  ): void {
     cancelAnimation()
+    // I overgangen mellom to nivåer beholder kartet nivået det kom fra. Med `settle` lander
+    // det i stedet i det innerste av de to (`inside`: veiene er tilpasset vinduet og skal
+    // stå med stasjoner og navn) eller det ytterste (`outside`: hele cellen med veikortene).
+    const land = () => {
+      if (settle) lod = nextLod(settle === 'inside' ? 'mid' : 'far', transform.k)
+    }
     if (!animate || reducedMotion()) {
       apply(target)
+      land()
       return
     }
     const { w, h } = viewport()
@@ -291,6 +316,7 @@
       } else {
         frame = 0
         goal = null
+        land()
       }
     }
     frame = requestAnimationFrame(step)
@@ -312,61 +338,223 @@
     return { x: left + (w - left) / 2 - x * k, y: h / 2 - y * k, k }
   }
 
+  /**
+   * Verdenspunktet midt i den frie delen av kartflaten, der kartet står når en eventuell
+   * animasjon er ferdig. En metabolitt med flere stasjoner (pyruvat i cytosol og i
+   * matriks) vises på den som ligger nærmest dette punktet.
+   */
+  function centre(): { x: number; y: number } {
+    const { w, h, left } = viewport()
+    const view = settledView()
+    return { x: (left + (w - left) / 2 - view.x) / view.k, y: (h / 2 - view.y) / view.k }
+  }
+
   /** Høyden knapperaden øverst dekker. Innhold som tilpasses vinduet, starter under den. */
   const TOOLBAR = 60
 
-  /** Minste skala en bygget vei vises i når man flyr til den: trygt inne i nivået «vei». */
+  /**
+   * Skalaen starten av en bygget vei vises i når hele veien ikke får plass i vinduet:
+   * trygt inne i nivået «vei».
+   */
   const PATHWAY_MIN_K = LOD_LIMITS.farMid[1] + 0.035
 
-  function viewFitting(box: Box, maxK: number, wanted = 40, besideLegend = true): View {
+  /** Et rektangel i kartflatens piksler. */
+  interface Px {
+    x1: number
+    y1: number
+    x2: number
+    y2: number
+  }
+
+  /** Knappene nederst til høyre, i kartflatens piksler og med litt luft rundt. */
+  function controlAreas(air = 8): Px[] {
+    const rects = obstacles?.() ?? []
+    if (rects.length === 0) return []
+    const origin = svgEl.getBoundingClientRect()
+    return rects.map((rect) => ({
+      x1: rect.left - origin.left - air,
+      y1: rect.top - origin.top - air,
+      x2: rect.right - origin.left + air,
+      y2: rect.bottom - origin.top + air,
+    }))
+  }
+
+  function onScreen(box: Box, view: View): Px {
+    return {
+      x1: box.x * view.k + view.x,
+      y1: box.y * view.k + view.y,
+      x2: (box.x + box.w) * view.k + view.x,
+      y2: (box.y + box.h) * view.k + view.y,
+    }
+  }
+
+  function pxOverlap(a: Px, b: Px): boolean {
+    return a.x2 > b.x1 && a.x1 < b.x2 && a.y2 > b.y1 && a.y1 < b.y2
+  }
+
+  /** Så mye `parts` stikker inn under knappene i en visning: [vannrett, loddrett] i piksler. */
+  function coveredBy(view: View, parts: readonly Box[], areas: readonly Px[]): [number, number] {
+    let dx = 0
+    let dy = 0
+    for (const part of parts) {
+      const shown = onScreen(part, view)
+      for (const area of areas) {
+        if (!pxOverlap(shown, area)) continue
+        dx = Math.max(dx, shown.x2 - area.x1)
+        dy = Math.max(dy, shown.y2 - area.y1)
+      }
+    }
+    return [dx, dy]
+  }
+
+  /**
+   * Visningen der `box` fyller den frie delen av kartflaten, med skala høyst `maxK`.
+   * Med `parts` (boksene til det som faktisk er tegnet inni) holdes også knappene nederst
+   * til høyre fri: ville noe havnet under dem, holdes en stripe av langs høyre kant eller
+   * langs bunnen, den av dem som gir størst kart.
+   */
+  function viewFitting(
+    box: Box,
+    maxK: number,
+    wanted = 40,
+    besideLegend = true,
+    parts?: readonly Box[],
+  ): View {
     const { w, h, left: legend } = viewport()
     const left = besideLegend ? legend : 0
     // På smal skjerm trengs hver piksel: da får innholdet gå nesten helt ut til kanten.
     const pad = w < 520 ? Math.min(wanted, 10) : wanted
     const padTop = Math.max(pad + 28, TOOLBAR)
-    const k = clampK(
-      Math.min(
-        (w - left - 2 * pad) / Math.max(box.w, 1),
-        (h - pad - padTop) / Math.max(box.h, 1),
-        maxK,
-      ),
-    )
-    return {
-      x: left + (w - left) / 2 - (box.x + box.w / 2) * k,
-      y: padTop + (h - pad - padTop) / 2 - (box.y + box.h / 2) * k,
-      k,
+    const fit = (right: number, bottom: number): View => {
+      const k = clampK(
+        Math.min(
+          (w - left - right - 2 * pad) / Math.max(box.w, 1),
+          (h - bottom - pad - padTop) / Math.max(box.h, 1),
+          maxK,
+        ),
+      )
+      return {
+        x: left + (w - left - right) / 2 - (box.x + box.w / 2) * k,
+        y: padTop + (h - bottom - pad - padTop) / 2 - (box.y + box.h / 2) * k,
+        k,
+      }
     }
+    const plain = fit(0, 0)
+    if (!parts) return plain
+    const areas = controlAreas()
+    const [dx, dy] = coveredBy(plain, parts, areas)
+    if (dx === 0 && dy === 0) return plain
+    // Stripen økes til ingenting ligger under knappene lenger. Hver runde flytter innholdet
+    // minst halvparten av det som mangler, så noen få runder er nok.
+    const reserve = (side: 0 | 1): View | null => {
+      const limit = (side === 0 ? w - left : h - padTop) * 0.6
+      let inset = 0
+      for (let round = 0; round < 12; round++) {
+        const view = side === 0 ? fit(inset, 0) : fit(0, inset)
+        const over = coveredBy(view, parts, areas)[side]
+        if (over === 0) return view
+        inset += over + 1
+        if (inset > limit) return null
+      }
+      return null
+    }
+    const options = [reserve(0), reserve(1)].filter((view): view is View => view !== null)
+    if (options.length === 0) return plain
+    return options.reduce((best, view) => (view.k > best.k + 1e-9 ? view : best))
   }
 
   /**
-   * Boksen rundt alle stasjonene med navn, slik de står i nivået «vei». Stubber som går
-   * rett opp eller ned fra linjen tas med, så teksten deres ikke havner utenfor vinduet.
-   * Stubber som stikker ut til siden, får ikke gjøre boksen bredere.
+   * Stasjonene med navn og stubbene med tekst, slik de står i nivået «vei». `only`
+   * snevrer inn til noen av stasjonene (én vei). `box` er boksen som tilpasses vinduet:
+   * stubber som går rett opp eller ned fra linjen er med, så teksten deres ikke havner
+   * utenfor vinduet, mens stubber som stikker ut til siden, ikke får gjøre boksen
+   * bredere. `parts` er alt sammen, også sidestubbene, til sjekken mot knappene.
    */
-  function contentBox(): Box | null {
-    const boxes: Box[] = []
+  function drawnBoxes(only?: ReadonlySet<string>): { box: Box; parts: Box[] } | null {
+    const parts: Box[] = []
     for (const s of stations) {
-      boxes.push(stationBox(s.node, MID_LABEL_SCALE))
-      boxes.push(stationLabelBox(s.node, s.name, MID_LABEL_SCALE))
+      if (only && (s.ghost || !only.has(s.node.key))) continue
+      parts.push(stationBox(s.node, MID_LABEL_SCALE))
+      parts.push(stationLabelBox(s.node, s.name, MID_LABEL_SCALE))
     }
-    const core = unionBox(boxes)
+    const core = unionBox(parts)
     if (!core) return null
+    const inside: Box[] = [core]
     for (const p of ports) {
+      if (only && !only.has(p.port.from)) continue
       const label = portLabelBox(p.port, MID_LABEL_SCALE)
       const end = { x: p.port.x2, y: p.port.y2, w: 0, h: 0 }
       const both = unionBox([label, end])
-      if (both && both.x >= core.x && both.x + both.w <= core.x + core.w) boxes.push(both)
+      if (!both) continue
+      parts.push(both)
+      if (!only && both.x >= core.x && both.x + both.w <= core.x + core.w) inside.push(both)
     }
-    return unionBox(boxes)
+    return { box: unionBox(inside) ?? core, parts }
   }
 
   function worldBox(): Box {
     return { x: 0, y: 0, w: map.size[0], h: map.size[1] }
   }
 
-  /** Tilpass veiene som er tegnet til vinduet. */
-  export function fitContent(animate = true): void {
-    goTo(viewFitting(contentBox() ?? worldBox(), 1.2), animate)
+  /**
+   * Minste skala alle veiene vises samlet i. Ligger i overgangen mellom nivåene «celle»
+   * og «vei», der kartet beholder nivået det kom fra. Etter en tilpasning regnes nivået
+   * som om man kom innenfra (se goTo), så veiene står med stasjoner og navn.
+   */
+  const CONTENT_MIN_K = LOD_LIMITS.farMid[0] + 0.005
+
+  /** Den byggede veien som ligger nærmest et punkt, eller den første når punktet mangler. */
+  function pathwayNear(point: { x: number; y: number } | null): string | null {
+    interface Candidate {
+      id: string
+      distance: number
+      steps: number
+    }
+    const { k } = settledView()
+    const candidates: Candidate[] = []
+    for (const id of new Set(map.edges.map((edge) => edge.pathway))) {
+      const box = pathwayBox({ kind: 'pathway', id })
+      if (!box) continue
+      if (!point) return id
+      const dx = Math.max(box.x - point.x, 0, point.x - (box.x + box.w))
+      const dy = Math.max(box.y - point.y, 0, point.y - (box.y + box.h))
+      // Avstanden på skjermen, i grove trinn: veier som ligger omtrent like nær, regnes
+      // som like nær, og da velges den med flest trinn.
+      const distance = Math.round((Math.hypot(dx, dy) * k) / 60)
+      candidates.push({ id, distance, steps: graph.pathways.get(id)?.steps.length ?? 0 })
+    }
+    candidates.sort((a, b) => a.distance - b.distance || b.steps - a.steps)
+    return candidates[0]?.id ?? null
+  }
+
+  /** Veien «Tilpass» viser når alle veiene ikke får plass samtidig. */
+  function pathwayToFit(initial: boolean): string | null {
+    const selected = app.selected
+    if (selected?.kind === 'pathway' && pathwayBox(selected)) return selected.id
+    const edge = selected ? edgeViewOf(selected)?.edge : undefined
+    if (edge) return edge.pathway
+    return pathwayNear(initial ? null : centre())
+  }
+
+  /**
+   * Tilpass veiene som er tegnet til vinduet. Får de ikke plass samlet uten å havne i
+   * nivået «celle» (liten skjerm, veier i flere kompartmenter), vises én vei i stedet:
+   * den som er valgt, ellers den som ligger nærmest midten av vinduet. Når kartet åpnes
+   * (`initial`), er det den første veien. Slik viser knappen alltid lesbare veier, og
+   * aldri det samme som «Hele cellen».
+   */
+  export function fitContent(animate = true, initial = false): void {
+    const drawn = drawnBoxes()
+    if (drawn) {
+      const fitted = viewFitting(drawn.box, 1.2, 40, true, drawn.parts)
+      if (fitted.k >= CONTENT_MIN_K) {
+        goTo(fitted, animate, true, 'inside')
+        return
+      }
+      const pathway = pathwayToFit(initial)
+      if (pathway && focusOn({ kind: 'pathway', id: pathway }, animate)) return
+    }
+    fitWorld(animate)
   }
 
   /**
@@ -377,7 +565,7 @@
   export function fitWorld(animate = true): void {
     const under = viewFitting(worldBox(), 1.2, 12, false)
     const beside = viewFitting(worldBox(), 1.2, 12, true)
-    goTo(beside.k >= under.k * 0.85 ? beside : under, animate)
+    goTo(beside.k >= under.k * 0.85 ? beside : under, animate, true, 'outside')
   }
 
   export function zoomBy(factor: number): void {
@@ -394,7 +582,10 @@
     zoomBy(k / settledView().k)
   }
 
-  /** Stasjonen med strukturformel som står nærmest midten av vinduet akkurat nå. */
+  /**
+   * Stasjonen med strukturformel som står nærmest midten av vinduet akkurat nå, så sant
+   * den står i vinduet. Null når ingen tegnet stasjon er i sikte.
+   */
   function nearestDrawing(): EntityRef | null {
     const { w, h, left } = viewport()
     const from = settledView()
@@ -403,6 +594,9 @@
     let best: { id: string; distance: number } | null = null
     for (const s of stations) {
       if (!s.structure) continue
+      const sx = s.node.x * from.k + from.x
+      const sy = s.node.y * from.k + from.y
+      if (sx < 0 || sx > w || sy < 0 || sy > h) continue
       const distance = Math.hypot(s.node.x - cx, s.node.y - cy)
       if (!best || distance < best.distance) best = { id: s.metabolite.id, distance }
     }
@@ -415,16 +609,21 @@
    * midten av vinduet, slik at man alltid lander på en tegning.
    *
    * Tegnforklaringen slås sammen på innerste nivå (MapView), så her regnes hele bredden.
+   *
+   * Finnes det ingen tegning å lande på, står kartet stille, og svaret sier hvorfor:
+   * `undrawn` når det som er valgt ikke har noen strukturformel ennå, `none-here` når
+   * ingen stasjon i vinduet har det. Slik ender man aldri i et tomt utsnitt.
    */
-  export function zoomToStructures(): void {
+  export function zoomToStructures(): 'ok' | 'undrawn' | 'none-here' {
     const selected = app.selected
-    const chosen = selected ? targetOf(graph, map, selected) : null
-    const ref = selected && chosen && !chosen.area ? selected : nearestDrawing()
-    const target = ref ? targetOf(graph, map, ref) : null
-    if (!ref || !target || target.area) {
-      zoomTo(MAX_ZOOM)
-      return
+    const chosen = selected ? targetOf(graph, map, selected, centre()) : null
+    const own = selected !== null && chosen !== null && !chosen.area
+    if (own && selectionDrawings(stations, edgeViewOf(selected), selected, centre()).length === 0) {
+      return 'undrawn'
     }
+    const ref = own ? selected : nearestDrawing()
+    const target = ref ? targetOf(graph, map, ref, centre()) : null
+    if (!ref || !target || target.area) return 'none-here'
     const { w, h } = viewport(false)
     /**
      * Største skala på innerste nivå der tegningene (alle, eller bare `only`) får plass
@@ -454,10 +653,11 @@
       const k = fitScale(only)
       if (k === null) continue
       goTo(showDrawings(viewCentredOn(target.x, target.y, k, false), ref, only, false), true)
-      return
+      return 'ok'
     }
     const view = viewCentredOn(target.x, target.y, STRUCTURES_MIN_K, false)
     goTo(showDrawings(view, ref, undefined, false), true)
+    return 'ok'
   }
 
   export function panBy(dx: number, dy: number): void {
@@ -465,18 +665,19 @@
     behavior.translateBy(select(svgEl), dx / transform.k, dy / transform.k)
   }
 
-  /** Boksen rundt stasjonene i en bygget vei, med navnene slik de står i nivået «vei». */
-  function pathwayBox(ref: EntityRef): Box | null {
+  /**
+   * Stasjonene i en bygget vei med navnene slik de står i nivået «vei»: boksen rundt dem,
+   * og delene (med stubbene fra veien) til sjekken mot knappene.
+   */
+  function pathwayBoxes(ref: EntityRef): { box: Box; parts: Box[] } | null {
     if (ref.kind !== 'pathway') return null
     const steps = new Set(graph.pathways.get(ref.id)?.steps.map((s) => s.reaction) ?? [])
     const keys = new Set(map.edges.filter((e) => steps.has(e.reaction)).flatMap((e) => e.nodes))
-    const boxes: Box[] = []
-    for (const s of stations) {
-      if (s.ghost || !keys.has(s.node.key)) continue
-      boxes.push(stationBox(s.node, MID_LABEL_SCALE))
-      boxes.push(stationLabelBox(s.node, s.name, MID_LABEL_SCALE))
-    }
-    return unionBox(boxes)
+    return keys.size > 0 ? drawnBoxes(keys) : null
+  }
+
+  function pathwayBox(ref: EntityRef): Box | null {
+    return pathwayBoxes(ref)?.box ?? null
   }
 
   /** Kanten en reaksjon eller et enzym er tegnet som. */
@@ -495,7 +696,7 @@
   function drawingBoxes(ref: EntityRef, k: number, names = true, only?: readonly string[]): Box[] {
     if (nextLod(lod, k) !== 'atom') return []
     const scale = labelScale(k)
-    return selectionDrawings(stations, edgeViewOf(ref), ref)
+    return selectionDrawings(stations, edgeViewOf(ref), ref, centre())
       .filter((s) => !only || only.includes(s.node.key))
       .map((s) => drawingBox(s, scale, names))
   }
@@ -602,69 +803,203 @@
     return view
   }
 
-  /** Fly til en innføring. Returnerer false når den ikke er tegnet på kartet. */
-  export function focusOn(ref: EntityRef, animate = true): boolean {
-    const target = targetOf(graph, map, ref)
-    if (!target) return false
+  /** Minste skala et trinn eller en stasjon vises i på nivået «reaksjon»: trygt inne i nivået. */
+  const STEP_MIN_K = LOD_LIMITS.midNear[1] + 0.02
+
+  /** Stasjonen med navn (og forkortelse, som står der på nivået «reaksjon») ved etikettskala `scale`. */
+  function namedStationBoxes(station: StationView, scale: number): Box[] {
+    const text = station.abbr ? `${station.name}  ${station.abbr}` : station.name
+    return [stationBox(station.node, scale), stationLabelBox(station.node, text, scale)]
+  }
+
+  /**
+   * Det som hører til et trinn, som bokser ved etikettskala `scale`: `core` er trinnummer,
+   * enzymnavn, reguleringsmerker, kofaktorer og tegnet for et kompleks. `near` er stasjonen
+   * nærmest trinnummeret, og `ends` alle stasjonene trinnet går mellom.
+   */
+  function stepBoxes(view: EdgeView, scale: number): { core: Box[]; near: Box[]; ends: Box[] } {
+    const core: Box[] = []
+    const labels = edgeLabelsBox(view, scale)
+    if (labels) core.push(labels)
+    if (view.complex) core.push(complexBox(view.edge, view.complex, scale))
+    const ends = stations.filter((s) => !s.ghost && view.edge.nodes.includes(s.node.key))
+    const distance = (s: StationView) =>
+      Math.hypot(s.node.x - view.edge.mid.x, s.node.y - view.edge.mid.y)
+    const nearest = ends.reduce<StationView | null>(
+      (best, s) => (!best || distance(s) < distance(best) ? s : best),
+      null,
+    )
+    return {
+      core,
+      near: nearest ? namedStationBoxes(nearest, scale) : [],
+      ends: ends.flatMap((s) => namedStationBoxes(s, scale)),
+    }
+  }
+
+  /**
+   * Visningen der boksene fra `boxesAt` får plass i den frie delen av kartflaten, med
+   * skala mellom `minK` og `maxK`, eller null når de ikke får det. Boksene avhenger av
+   * etikettskalaen (navn tar mer plass i verden jo lenger ut man er), så skalaen finnes i
+   * noen runder.
+   */
+  function viewShowing(
+    boxesAt: (scale: number) => Box[],
+    minK: number,
+    maxK: number,
+    pad = 28,
+  ): View | null {
+    let k = maxK
+    for (let round = 0; round < 5; round++) {
+      const parts = boxesAt(labelScale(k))
+      const all = unionBox(parts)
+      if (!all) return null
+      const view = viewFitting(all, k, pad, true, parts)
+      if (view.k >= k - 1e-6) return view
+      if (view.k < minK) return null
+      k = view.k * 0.99
+    }
+    return null
+  }
+
+  /**
+   * Visningen et trinn eller en stasjon flys til, med skala høyst `maxK`:
+   *
+   *   1. hele trinnet på nivået «reaksjon»: stasjonene i begge ender, trinnummer, enzymnavn,
+   *      kofaktorer og tegnet for et kompleks
+   *   2. er trinnet for langt til det: det som står ved trinnummeret, helst sammen med
+   *      nærmeste stasjon
+   *   3. er vinduet for smalt også til det: stasjonene i begge ender på nivået «vei»
+   *
+   * Null når ingenting av dette får plass. Da sentreres det på trinnummeret som før.
+   */
+  function stepView(ref: EntityRef, maxK: number): View | null {
+    const edgeView = edgeViewOf(ref)
+    if (!edgeView) {
+      const station = stationOf(ref)
+      return station
+        ? viewShowing((scale) => namedStationBoxes(station, scale), STEP_MIN_K, maxK, 64)
+        : null
+    }
+    const at = (scale: number) => stepBoxes(edgeView, scale)
+    return (
+      viewShowing((s) => [...at(s).core, ...at(s).ends], STEP_MIN_K, maxK) ??
+      viewShowing((s) => [...at(s).core, ...at(s).near], STEP_MIN_K, maxK) ??
+      viewShowing((s) => at(s).core, STEP_MIN_K, maxK) ??
+      viewShowing((s) => at(s).ends, PATHWAY_MIN_K, STEP_MIN_K)
+    )
+  }
+
+  /** Stasjonen en valgt metabolitt vises på: den nærmeste når metabolitten har flere. */
+  function stationOf(ref: EntityRef): StationView | undefined {
+    if (ref.kind !== 'metabolite') return undefined
+    const target = targetOf(graph, map, ref, centre())
+    return target
+      ? stations.find((s) => !s.ghost && s.node.x === target.x && s.node.y === target.y)
+      : undefined
+  }
+
+  /** Stasjonen en bygget vei starter i: substratet i første trinn. */
+  function firstStation(pathwayId: string): { x: number; y: number } | undefined {
+    const firstStep = graph.pathways.get(pathwayId)?.steps[0]?.reaction
+    const edge = map.edges.find((e) => e.reaction === firstStep)
+    return edge ? map.nodes.get(edge.from) : undefined
+  }
+
+  /** Dit kartet flyr for å vise en innføring, og hvordan (se goTo). */
+  interface Flight {
+    view: View
+    followPanel: boolean
+    settle: 'inside' | null
+  }
+
+  /** Visningen en innføring flys til, eller null når den ikke er tegnet på kartet. */
+  function flightTo(ref: EntityRef): Flight | null {
+    const target = targetOf(graph, map, ref, centre())
+    if (!target) return null
     if (target.area) {
-      const stationsBox = pathwayBox(ref)
-      const fitted = viewFitting(stationsBox ?? target.box, 1.1)
-      if (stationsBox && fitted.k < PATHWAY_MIN_K) {
+      const drawn = pathwayBoxes(ref)
+      const fitted = viewFitting(drawn?.box ?? target.box, 1.1, 40, true, drawn?.parts)
+      // Navnene har full størrelse ned til LABEL_MIN_K. Så langt ut får en hel vei vises.
+      if (drawn && fitted.k < LABEL_MIN_K) {
         // Hele veien får ikke plass uten å havne i nivået «celle» (smal skjerm med
-        // bunnark). Da vises starten av veien i nivået «vei» i stedet.
-        const { w, left } = viewport()
+        // bunnark). Da vises starten av veien i nivået «vei» i stedet: en høy vei fra
+        // toppen, og en bred vei fra stasjonen den starter i.
+        const { w, h, left } = viewport()
         const k = PATHWAY_MIN_K
-        goTo(
-          {
-            x: left + (w - left) / 2 - (stationsBox.x + stationsBox.w / 2) * k,
-            y: TOOLBAR + 12 - stationsBox.y * k,
-            k,
-          },
-          animate,
-          false,
-        )
-        return true
+        const centreX = drawn.box.x + drawn.box.w / 2
+        // Høy er veien når den fyller det meste av høyden. Da trengs plassen under den til
+        // knappene nederst, og veien står fast mot toppen.
+        const tall = drawn.box.h * k > (h - TOOLBAR) * 0.6
+        // Bred er veien først når selve linjen er bredere enn vinduet, ikke bare navnene.
+        const wide = target.box.w * k > w - left - 24
+        const first = wide ? firstStation(ref.id) : undefined
+        const edge = Math.min(72, (w - left) / 4)
+        const view = {
+          x: first
+            ? (first.x <= centreX ? left + edge : w - edge) - first.x * k
+            : left + (w - left) / 2 - centreX * k,
+          y: tall
+            ? TOOLBAR + 12 - drawn.box.y * k
+            : TOOLBAR + (h - TOOLBAR) / 2 - (drawn.box.y + drawn.box.h / 2) * k,
+          k,
+        }
+        // En høy vei står fast mot toppen. En lav vei følger med når bunnarket åpner seg.
+        return { view, followPanel: !tall, settle: null }
       }
-      goTo(fitted, animate)
-      return true
+      return { view: fitted, followPanel: true, settle: drawn ? 'inside' : null }
     }
     // En reaksjon eller stasjon vises på nivået «reaksjon». Er man allerede der, eller
-    // lenger inne ved strukturformlene, beholdes zoomen.
-    const k = transform.k >= 0.85 && transform.k <= MAX_ZOOM ? transform.k : 1
-    const view = viewCentredOn(target.x, target.y, k)
+    // lenger inne ved strukturformlene, beholdes zoomen så sant trinnet får plass.
+    const from = settledView().k
+    const k = from >= 0.85 && from <= MAX_ZOOM ? from : 1
     // Ved strukturformlene skal også tegningene av substrat og produkt være i vinduet.
-    if (drawingsBox(ref, k)) {
-      goTo(showDrawings(view, ref), animate)
-      return true
-    }
-    // Et trinn flyttes sidelengs akkurat nok til at enzymnavn og kofaktorer også synes.
-    // Får de ikke plass i bredden, står trinnummeret i midten som før.
-    const edgeView = edgeViewOf(ref)
-    const labels = edgeView ? edgeLabelsBox(edgeView, labelScale(k)) : null
-    if (labels) {
-      const { w, left } = viewport()
-      const gutter = 12
-      const from = labels.x * k + view.x
-      const to = (labels.x + labels.w) * k + view.x
-      if (to - from <= w - left - 2 * gutter) {
-        if (from < left + gutter) view.x += left + gutter - from
-        else if (to > w - gutter) view.x += w - gutter - to
-      }
-    }
-    goTo(view, animate)
+    const view = drawingsBox(ref, k)
+      ? showDrawings(viewCentredOn(target.x, target.y, k), ref)
+      : (stepView(ref, k) ?? viewCentredOn(target.x, target.y, k))
+    return { view, followPanel: true, settle: null }
+  }
+
+  /** Fly til en innføring. Returnerer false når den ikke er tegnet på kartet. */
+  export function focusOn(ref: EntityRef, animate = true): boolean {
+    const flight = flightTo(ref)
+    if (!flight) return false
+    goTo(flight.view, animate, flight.followPanel, flight.settle)
     return true
   }
 
   /**
-   * Flytt kartet akkurat nok til at innføringen ikke ligger under panelet eller utenfor
-   * kanten. Er kartet på vei et sted (fly til en reaksjon), regnes det fra der det lander,
-   * slik at flyturen ikke avbrytes av at panelet åpner seg.
+   * Det som sist ble valgt ved å klikke på selve kartet. Da vet man hvor det er, og
+   * kartet flyttes bare akkurat nok (keepVisible). Alt annet som velges (lenker i
+   * detaljpanelet, tastaturet) kan ligge hvor som helst, og da flys det dit ved behov.
+   */
+  let pickedOnMap: EntityRef | null = null
+
+  /**
+   * Sørg for at det som er valgt, synes. Er det valgt et annet sted enn på kartet (en
+   * lenke i detaljpanelet), flys det dit som for en dyplenke: trinnet legges i den frie
+   * delen av kartflaten, på nivået «reaksjon». Er det valgt ved å klikke på kartet,
+   * flyttes kartet bare akkurat nok til at det ikke ligger under panelet, utenfor kanten
+   * eller under knappene. Er kartet på vei et sted (fly til en reaksjon), regnes det fra
+   * der det lander, slik at flyturen ikke avbrytes av at panelet åpner seg.
    */
   export function keepVisible(ref: EntityRef): void {
-    const target = targetOf(graph, map, ref)
+    const target = targetOf(graph, map, ref, centre())
     if (!target || target.area) return
     const { w, h, left } = viewport()
     const settled = settledView()
+    const picked = pickedOnMap?.kind === ref.kind && pickedOnMap.id === ref.id
+    if (!picked) {
+      pickedOnMap = null
+      const flight = flightTo(ref)
+      if (!flight) return
+      const { view } = flight
+      const same =
+        Math.abs(view.x - settled.x) < 1 &&
+        Math.abs(view.y - settled.y) < 1 &&
+        Math.abs(view.k - settled.k) < 1e-3
+      if (!same) goTo(view, true, flight.followPanel, flight.settle)
+      return
+    }
     // Ved strukturformlene: en valgt reaksjon skal vise tegningene av både substrat og
     // produkt, så sant de får plass i vinduet samtidig.
     const view = showDrawings(settled, ref)
@@ -675,8 +1010,22 @@
     const drawn = view.k === settled.k && drawingsBox(ref, settled.k) !== null
     const margin = Math.min(drawn ? 20 : 64, (w - left) / 4, h / 4)
     const top = Math.min(margin + 28, h / 2)
-    const dx = sx < left + margin ? left + margin - sx : sx > w - margin ? w - margin - sx : 0
-    const dy = sy < top ? top - sy : sy > h - margin ? h - margin - sy : 0
+    let dx = sx < left + margin ? left + margin - sx : sx > w - margin ? w - margin - sx : 0
+    let dy = sy < top ? top - sy : sy > h - margin ? h - margin - sy : 0
+    // Det valgte punktet skal heller ikke ligge under knappene nederst til høyre: da
+    // flyttes kartet til siden eller opp, den veien som er kortest.
+    if (!drawn) {
+      const dot = { x1: sx + dx - 16, y1: sy + dy - 16, x2: sx + dx + 16, y2: sy + dy + 16 }
+      let aside = 0
+      let up = 0
+      for (const area of controlAreas()) {
+        if (!pxOverlap(dot, area)) continue
+        aside = Math.max(aside, dot.x2 - area.x1)
+        up = Math.max(up, dot.y2 - area.y1)
+      }
+      if (aside > 0 && aside <= up) dx -= aside
+      else if (up > 0) dy -= up
+    }
     if (dx !== 0 || dy !== 0 || view.x !== settled.x || view.y !== settled.y) {
       goTo({ x: view.x + dx, y: view.y + dy, k: view.k }, true)
     }
@@ -704,10 +1053,21 @@
     // valgt da man gikk til banearket. Uten valg vises veiene som er tegnet.
     lastFocusSeq = app.focusRequest?.seq ?? 0
     const initial = app.selected
-    if (!initial || !focusOn(initial, false)) fitContent(false)
-    lod = initialLod(transform.k)
-    step = initialArrowStep(lod, transform.k)
-    ;({ compactPhosphate, showNumbers } = initialStructureLod(transform.k))
+    const place = () => {
+      if (!initial || !focusOn(initial, false)) fitContent(false, true)
+      lod = initialLod(transform.k)
+      step = initialArrowStep(lod, transform.k)
+      ;({ compactPhosphate, showNumbers } = initialStructureLod(transform.k))
+    }
+    place()
+    // Knappene over kartet (obstacles) er først på plass når forelderen er ferdig montert.
+    // Da plasseres kartet på nytt, så sant man ikke har rukket å flytte det selv.
+    const placed = { ...transform }
+    void tick().then(() => {
+      const untouched =
+        transform.x === placed.x && transform.y === placed.y && transform.k === placed.k
+      if (untouched && !goal) place()
+    })
 
     // Lipidene regnes ut i en ledig stund, ikke i bildet der man zoomer helt inn.
     const art = cellArt
@@ -749,22 +1109,16 @@
     return { x: box.x + box.w * 0.05, y: box.y, w: box.w * 0.9, h: box.h }
   }
 
-  /** Veikortene i nivået «celle», som bokser i verdenskoordinater ved gjeldende zoom. */
-  const cardBoxes = $derived.by(() => {
-    const fs = farScale(transform.k)
-    return zones
-      .filter((zone) => !zone.planned)
-      .map((zone) => {
-        const cx = zone.box.x + zone.box.w / 2
-        const cy = zone.box.y + zone.box.h / 2
-        return {
-          x: cx - (zone.cardWidth / 2) * fs,
-          y: cy - 23 * fs,
-          w: zone.cardWidth * fs,
-          h: 46 * fs,
-        }
-      })
-  })
+  /**
+   * Veikortene i nivået «celle» ved gjeldende zoom, med boksene sine i verdenskoordinater.
+   * Kort som ville ligget oppå hverandre, er flyttet fra hverandre (shownCards).
+   */
+  const cards = $derived(shownCards(zones, farScale(transform.k)))
+  const cardBoxes = $derived(cards.map((card) => card.box))
+  /** Så langt kortet til hvert område er flyttet opp eller ned, i verdensenheter. */
+  const cardShift = $derived(
+    zones.map((_, index) => cards.find((card) => card.index === index)?.dy ?? 0),
+  )
 
   /** Navnet i et planlagt område vises når det er lesbart og ikke ligger under et veikort. */
   const zoneLabelShown = $derived(
@@ -835,6 +1189,13 @@
     const kind = el?.getAttribute('data-kind') as SelectableKind | null | undefined
     const id = el?.getAttribute('data-id')
     if (!el || !kind || !id || !KINDS.includes(kind)) return false
+    // Et reguleringsmerke peker på et stoff som står et annet sted på kartet. Det regnes
+    // derfor ikke som valgt på kartet: kartet flyr til stasjonen.
+    pickedOnMap = el.classList.contains('mk-chip') ? null : { kind, id }
+    // Et klikk på tegnet for et kompleks (E1, E2, E3) viser delenzymene i panelet.
+    if (el.classList.contains('mk-complex')) {
+      void tick().then(() => window.dispatchEvent(new CustomEvent(SHOW_SUBUNITS_EVENT)))
+    }
     if (kind === 'pathway' && el.classList.contains('mk-card')) {
       // Et veikort tar deg inn i veien, ikke bare til panelet.
       app.flyTo({ kind, id })
@@ -1152,6 +1513,13 @@
       {/each}
     </g>
 
+    <!-- veinavn i nivået «vei», og rundpilen i en syklus -->
+    <g>
+      {#each pathwayNames as name (name.pathway)}
+        <MapPathwayName {name} selected={app.isSelected('pathway', name.pathway)} />
+      {/each}
+    </g>
+
     <!-- reaksjoner -->
     <g>
       {#each edges as view (view.reaction.id)}
@@ -1166,6 +1534,21 @@
           {step}
           beadScale={picked ? labelNow : 0}
         />
+      {/each}
+    </g>
+
+    <!-- multienzymkomplekser: delenzymene tegnet på sporet -->
+    <g>
+      {#each edges as view (view.reaction.id)}
+        {#if view.complex && view.enzyme}
+          <MapComplex
+            {view}
+            glyph={view.complex}
+            selected={app.isSelected('reaction', view.reaction.id) ||
+              (selectedEnzymeReactions?.has(view.reaction.id) ?? false)}
+            nameHidden={app.isHidden('enzymes', view.enzyme.id)}
+          />
+        {/if}
       {/each}
     </g>
 
@@ -1215,11 +1598,12 @@
         {#if !zone.planned}
           <!-- Nettoligningen nevner metabolittene, så den skjules sammen med navnene. -->
           {@const sub = app.hidden.metabolites ? '' : zone.sub}
+          {@const card = cardMetrics(zone.titleLines.length, sub !== '')}
           <g
             class="mk-card"
             class:mk-selected={app.isSelected('pathway', zone.pathway.id)}
-            style:transform="translate({zone.box.x + zone.box.w / 2}px, {zone.box.y +
-              zone.box.h / 2}px) scale(var(--fs))"
+            style:transform="translate({zone.labelAt.x}px, {zone.labelAt.y + cardShift[zi]}px)
+            scale(var(--fs))"
             data-kind="pathway"
             data-id={zone.pathway.id}
             role="button"
@@ -1228,21 +1612,28 @@
           >
             <rect
               x={-zone.cardWidth / 2}
-              y={sub ? -23 : -15}
+              y={-card.height / 2}
               width={zone.cardWidth}
-              height={sub ? 46 : 30}
+              height={card.height}
               rx="9"
             />
-            <text
-              class="mk-card-title"
-              y={sub ? -8 : 0}
-              text-anchor="middle"
-              dominant-baseline="central"
-            >
-              {zone.title}
-            </text>
+            {#each zone.titleLines as line, i (i)}
+              <text
+                class="mk-card-title"
+                y={card.titleY[i]}
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                {line}
+              </text>
+            {/each}
             {#if sub}
-              <text class="mk-card-sub" y="10" text-anchor="middle" dominant-baseline="central">
+              <text
+                class="mk-card-sub"
+                y={card.subY}
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
                 {sub}
               </text>
             {/if}

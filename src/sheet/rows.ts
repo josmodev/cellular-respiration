@@ -124,6 +124,8 @@ export interface Sheet {
   compartments: string[]
   /** Stoffet regnskapet er regnet per, hvis veien oppgir det. */
   per?: string
+  /** Metabolitt-id-en til `per`, så navnet kan holdes tilbake mens det er skjult. */
+  perId?: string
   /** Nettoligningen, utledet fra trinnene. */
   net: Equation
   /** Nettoregnskapet for alt som ikke er hovedstoffer (ATP, NADH …), utledet. */
@@ -315,7 +317,10 @@ export function buildSheet(graph: Graph, pathwayId: string): Sheet | null {
     rows: buildRows(graph, pathwayId),
   }
   const per = pathway.per ? graph.metabolites.get(pathway.per) : undefined
-  if (per) sheet.per = per.name.nb
+  if (per) {
+    sheet.per = per.name.nb
+    sheet.perId = per.id
+  }
   if (pathway.summary) sheet.summary = pathway.summary
   if (pathway.regulationSummary) sheet.regulationSummary = pathway.regulationSummary
   return sheet

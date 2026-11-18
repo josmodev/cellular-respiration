@@ -133,6 +133,32 @@
   const OFF_MAP_LABEL = 'ikke på kartet ennå'
   const OFF_MAP_HINT = 'Innholdet er skrevet, men veien er ikke tegnet på kartet ennå.'
   const noKey = (): null => null
+
+  /** Navnene på hovedstoffene som står blanke akkurat nå, med små bokstaver. */
+  const blankNames = $derived(
+    sheet
+      ? sheet.rows
+          .flatMap((row) => [...row.substrates, ...row.products])
+          .filter((t) => blank('equation', t.id))
+          .map((t) => t.label.toLowerCase())
+      : [],
+  )
+
+  /**
+   * «per glukose», eller tomt når veien ikke oppgir noe, og mens navnet på stoffet er
+   * skjult i «Substrat og produkt» (ellers ville det stått som fasit over tabellen).
+   */
+  const perText = $derived(
+    sheet?.per && !(sheet.perId && mainIds.has(sheet.perId) && blank('equation', sheet.perId))
+      ? ` per ${sheet.per}`
+      : '',
+  )
+
+  /** Fasenavnet, eller «Fase 2» mens navnet ville røpet et stoff som er skjult. */
+  function phaseLabel(phase: string, index: number): string {
+    const text = phase.toLowerCase()
+    return blankNames.some((name) => text.includes(name)) ? `Fase ${index + 1}` : phase
+  }
 </script>
 
 <!--
@@ -302,7 +328,7 @@
       <div class="net">
         <h2>
           Nettoligning
-          {#if sheet.per}<span class="muted">&nbsp;per {sheet.per}</span>{/if}
+          {#if perText}<span class="muted">&nbsp;{perText.trim()}</span>{/if}
         </h2>
         <p class="equation net-equation">
           {@render termList(sheet.net.left, false, netTermKey)}
@@ -418,7 +444,7 @@
         <tbody>
           {#if group.phase}
             <tr class="phase">
-              <th colspan="8" scope="colgroup">{group.phase}</th>
+              <th colspan="8" scope="colgroup">{phaseLabel(group.phase, gi)}</th>
             </tr>
           {/if}
           {#each group.rows as row (row.number)}
@@ -427,12 +453,7 @@
               <th scope="row" class="col-step" data-label="Trinn">
                 <span class="step-number">{row.number}</span>
                 {#if row.times !== 1}
-                  <span
-                    class="times"
-                    title="Trinnet går {formatCount(row.times)} ganger{sheet.per
-                      ? ` per ${sheet.per}`
-                      : ''}"
-                  >
+                  <span class="times" title="Trinnet går {formatCount(row.times)} ganger{perText}">
                     ×{formatCount(row.times)}
                   </span>
                 {/if}
@@ -572,7 +593,7 @@
       <span><span aria-hidden="true">→</span> irreversibel</span>
       <span><span aria-hidden="true">⇌</span> reversibel</span>
       <span><span aria-hidden="true">★</span> hastighetsbegrensende</span>
-      <span>×2 = trinnet går to ganger{sheet.per ? ` per ${sheet.per}` : ''}</span>
+      <span>×2 = trinnet går to ganger{perText}</span>
       {#if sheet.rows.some((row) => row.reversed)}
         <span><span aria-hidden="true">↺</span> reaksjonen går baklengs i denne veien</span>
       {/if}

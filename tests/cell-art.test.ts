@@ -339,10 +339,14 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     'amino-acid-metabolism': { in: 'cytosol' },
     gluconeogenesis: { in: 'cytosol' },
     'pentose-phosphate-pathway': { in: 'cytosol' },
+    'fatty-acid-synthesis': { in: 'cytosol' },
     oxphos: { crosses: ['mito-inner'] },
     'pyruvate-oxidation': { in: 'matrix' },
     'tca-cycle': { in: 'matrix' },
     'beta-oxidation': { in: 'matrix' },
+    anaplerosis: { in: 'matrix' },
+    ketogenesis: { in: 'matrix' },
+    'heme-synthesis': { in: 'matrix' },
     'urea-cycle': { crosses: ['mito-outer', 'mito-inner'] },
   }
 
@@ -411,6 +415,13 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       'tca-cycle': [4000, 2640, 1100, 1200],
       'beta-oxidation': [3160, 3080, 760, 1040],
       'urea-cycle': [5250, 3300, 1500, 900],
+      // Kom med sitronsyresyklusen. De to første er masterplanens områder, som sto som
+      // `reserved` i cell.yaml til veiene fikk id (ketonlegemene ga fra seg den nederste
+      // delen til hemsyntesen). De to siste er nye.
+      'fatty-acid-synthesis': [4600, 520, 1400, 1000],
+      ketogenesis: [5200, 2560, 800, 380],
+      'heme-synthesis': [5200, 2960, 620, 260],
+      anaplerosis: [3160, 2970, 830, 100],
     })
   })
 

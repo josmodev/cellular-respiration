@@ -11,37 +11,8 @@
 
 # ---------- omgåelse 1: pyruvat til fosfoenolpyruvat ----------
 
-- id: pyruvate-carboxylase-enzyme
-  name:
-    nb: pyruvatkarboksylase
-    en: pyruvate carboxylase
-    abbr: PC
-  kind: enzyme
-  cofactors:
-    - name:
-        nb: biotin
-        en: biotin
-        aliases: [vitamin B7, vitamin H]
-      role: prosthetic-group
-      vitamin: B7
-      note: >-
-        Kovalent bundet til en lysinrest i enzymet. Biotin tar imot den aktiverte
-        CO₂-gruppen og gir den videre til pyruvat. Vannløselig vitamin som
-        tarmbakteriene er hovedkilden til. Biotin er også viktig i fettsyresyntesen og
-        i nedbrytningen av forgrenede aminosyrer.
-  note: >-
-    Ligger i mitokondriematriks. Aktiveres allosterisk av acetyl-CoA. Lager oksaloacetat
-    både til glukoneogenesen og til påfylling av sitronsyresyklusen.
-  review:
-    status: draft
-    sources:
-      - { source: lecture-gluconeogenesis, loc: 's. 9, 10, 11 og 12' }
-      - { source: lecture-glycolysis, loc: 's. 28' }
-    note: >-
-      Forelesningen kaller biotin «coenzyme» (s. 9) og «prosthetic group» (s. 10 og 12).
-      Her er biotin ført som prostetisk gruppe. Forkortelsen PC er ikke fra forelesning.
-      Forelesningen om sitronsyresyklusen (moduluke 13, s. 35) oppgir lever og nyre som
-      vev for enzymet. Den forelesningen er ikke lagt inn som kilde her ennå.
+# pyruvate-carboxylase-enzyme står i content/enzymes/tca.yaml (samme enzym fyller på
+# sitronsyresyklusen).
 
 - id: pep-carboxykinase-enzyme
   name:

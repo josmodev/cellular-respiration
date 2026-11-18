@@ -104,7 +104,7 @@
   name:
     nb: oksidasjon av suksinat til fumarat med koenzym Q som elektronmottaker
     en: oxidation of succinate to fumarate with coenzyme Q as electron acceptor
-  enzyme: complex-ii-enzyme
+  enzyme: succinate-dehydrogenase-enzyme
   compartment: imm
   participants:
     - { m: succinate, side: in, role: main, at: matrix }
@@ -140,6 +140,7 @@
     status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 7, 10, 12, 15, 18 og 27' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 25 og 26' }
     note: >-
       Forelesningen skriver ingen samlet ligning for kompleks II. Ligningen her (suksinat
       + Q → fumarat + QH₂) er satt sammen av figuren på s. 18 (suksinat til fumarat med
@@ -149,10 +150,14 @@
       ubikinon/ubikinol, altså nesten samme potensial, og forelesningen om
       sitronsyresyklusen (moduluke 13, s. 26) oppgir ΔG ≈ 0 for suksinatdehydrogenase.
       Forelesningen sier det ikke med ord. I denne veien går trinnet forover. For de andre
-      FAD-enzymene viser figuren på s. 15 bare en pil til koenzym Q, ikke veien dit. Når
-      sitronsyresyklusen legges inn, kan den ha en
-      egen reaksjon for suksinatdehydrogenase med FAD og FADH₂ som deltakere. Da må de to
-      samordnes.
+      FAD-enzymene viser figuren på s. 15 bare en pil til koenzym Q, ikke veien dit.
+      Sitronsyresyklusen har sin egen reaksjon for samme enzym (succinate-dehydrogenase i
+      content/reactions/tca.yaml): suksinat + FAD → fumarat + FADH₂, slik forelesningen om
+      sitronsyresyklusen skriver trinnet (s. 25). De to reaksjonene deler ett enzym
+      (succinate-dehydrogenase-enzyme). De er ikke to halvreaksjoner: denne er hele
+      reaksjonen fram til koenzym Q, den andre stopper ved FADH₂ på enzymet. Halvdelen
+      FADH₂ + Q → FAD + QH₂ er ikke lagt inn som egen reaksjon, fordi forelesningen ikke
+      skriver den.
 
 - id: complex-iii
   name:
@@ -595,49 +600,8 @@
       Utsiden står som cytosol, slik figuren merker den. Reversibel fordi forelesningen
       sier at hele skyttelen er reversibel.
 
-- id: malate-dehydrogenase
-  name:
-    nb: oksidasjon av malat til oksaloacetat i matriks
-    en: oxidation of malate to oxaloacetate in the matrix
-  enzyme: malate-dehydrogenase-enzyme
-  compartment: matrix
-  participants:
-    - { m: malate, side: in, role: main }
-    - { m: nad, side: in, role: co }
-    - { m: oxaloacetate, side: out, role: main }
-    - { m: nadh, side: out, role: co }
-    - { m: proton, side: out, role: co }
-  reversible: true
-  core:
-    oneLiner: >-
-      Malat oksideres til oksaloacetat i matriks, og NAD⁺ blir til NADH. Dette er også
-      det siste trinnet i sitronsyresyklusen.
-    mustKnow:
-      - >-
-        Trinn 3 i malat-aspartat-skyttelen. Elektronene som kom fra cytosolisk NADH, er
-        nå NADH i matriks og går inn i kjeden ved kompleks I, som vanlig mitokondrielt
-        NADH. Derfor gir denne skyttelen 2,5 ATP per cytosolisk NADH.
-      - >-
-        I sitronsyresyklusen er dette trinnet som danner oksaloacetat på nytt og gir det
-        tredje NADH per runde.
-      - >-
-        Reversibel. I glukoneogenesen går reaksjonen motsatt vei i matriks:
-        oksaloacetat kan ikke krysse den indre membranen og gjøres derfor om til malat.
-  review:
-    status: draft
-    sources:
-      - { source: lecture-electron-transport-chain, loc: 's. 27 og 33' }
-      - { source: lecture-gluconeogenesis, loc: 's. 12' }
-    note: >-
-      Figuren på s. 33 viser NAD⁺ (matrix) → NADH (matrix) uten H⁺. H⁺ er tatt med her for
-      at ligningen skal være balansert, slik forelesningen om glukoneogenese (s. 12)
-      skriver den. Reversibel fordi forelesningen sier at hele skyttelen er reversibel
-      (s. 33), og fordi forelesningen om glukoneogenese (s. 12) tegner den motsatt vei i
-      mitokondriet. At malat gir NADH i sitronsyresyklusen, står i regnskapet på s. 27.
-      Forelesningen om sitronsyresyklusen (moduluke 13, s. 25) viser selve trinnet, men
-      den forelesningen finnes ikke som kilde i denne grenen ennå. Når sitronsyresyklusen
-      legges inn, kan den ha en egen reaksjon for malatdehydrogenase. Da må de to slås
-      sammen til én.
+# malate-dehydrogenase (malat til oksaloacetat i matriks, trinn 3 i skyttelen) står i
+# content/reactions/tca.yaml: det er samme reaksjon som trinn 8 i sitronsyresyklusen.
 
 - id: aspartate-aminotransferase-mitochondrial
   name:

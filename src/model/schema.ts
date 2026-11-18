@@ -140,7 +140,12 @@ export const Metabolite = z.strictObject({
 export const Cofactor = z.strictObject({
   /** F.eks. tiaminpyrofosfat (thiamine pyrophosphate, TPP). */
   name: Name,
-  role: z.enum(['coenzyme', 'prosthetic-group', 'metal-ion']),
+  /**
+   * prosthetic-group = sitter fast på enzymet (TPP, liponsyre, FAD, biotin).
+   * cosubstrate = løst bundet koenzym som kommer og går som et substrat (CoA, NAD⁺).
+   * coenzyme = koenzym der kilden ikke skiller mellom de to.
+   */
+  role: z.enum(['coenzyme', 'prosthetic-group', 'cosubstrate', 'metal-ion']),
   vitamin: z.enum(['B1', 'B2', 'B3', 'B5', 'B6', 'B7', 'B9', 'B12']).optional(),
   note: Nb.optional(),
 })
@@ -492,6 +497,11 @@ export const NodeLayout = z.strictObject({
   offset: Pt.optional(),
   /** Hvilken side navnet står på. Settes for hånd; ingen automatisk kollisjonsløsning. */
   label: Compass.default('E'),
+  /**
+   * Finjustering av navnet: [dx, dy] i etikettenheter fra standardplassen på den siden.
+   * Brukes der et pilhode ellers ville stått helt inntil navnet (stasjoner på en ring).
+   */
+  labelOffset: Pt.optional(),
   /** Plassering av strukturformelen på innerste zoomnivå. */
   structure: StructurePlacement.optional(),
 })
@@ -510,6 +520,13 @@ export const EdgeLayout = z.strictObject({
    * delingen (enzymeAt gjelder ikke da). Kortes automatisk ned på korte kanter.
    */
   forkAt: z.number().positive().default(135),
+  /**
+   * For trinn med grener: hvor langt fra delingen trinnummeret står, inn på den felles
+   * delen, i verdensenheter. Utelatt = 30. Økes der en gren løper inn fra samme side som
+   * kofaktorbuen står på, så buen får plass etter sammenløpet. Merket står aldri lenger
+   * fra delingen enn halvveis på den felles delen.
+   */
+  forkBadge: z.number().positive().optional(),
 })
 
 /** layout/<vei-id>.yaml */
@@ -541,6 +558,11 @@ export const PathwayLayout = z.strictObject({
       }),
     )
     .default([]),
+  /**
+   * Der veiens navn står på kartet i nivået «vei» (LOKAL posisjon, midten av teksten).
+   * Utelatt = navnet står midt i ringen for en `cycle`-mal, og vises ellers ikke.
+   */
+  nameAt: Pt.optional(),
 })
 
 /* ---------- celletegningen (layout/cell.yaml) ---------- */

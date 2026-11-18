@@ -27,6 +27,7 @@ import {
   arcClearance,
   type Box,
   chordAngle,
+  boxesOverlap,
   cofactorArc,
   type CofactorArc,
   cofactorArcBox,
@@ -57,6 +58,7 @@ import {
   unionBox,
 } from '../derive/layout'
 import { type Graph, pathwaySteps, reactionsOfEnzyme } from '../model/graph'
+import { shortName } from '../model/names'
 import type {
   CellLayout,
   Compartment,
@@ -68,10 +70,18 @@ import type {
   Regulation,
 } from '../model/schema'
 import type { EntityRef } from '../store/app.svelte'
-import { type Box as StructureBox, structureBox } from '../structure/geometry'
+import {
+  type AbbreviationLevel,
+  type Box as StructureBox,
+  structureBox,
+  structureDetail,
+  structureLevels,
+} from '../structure/geometry'
+import { type ComplexGlyph, complexGlyph } from './complex'
 import { getStructure } from '../structure/load'
 import type { Structure } from '../structure/schema'
 import {
+  blockRing,
   chipLabel,
   chipWidth,
   enzymeLines,
@@ -170,6 +180,8 @@ export interface EdgeView {
   block: EnzymeBlock | null
   chips: ChipView[]
   arc: CofactorArc | null
+  /** Tegnet for et multienzymkompleks (delenzymene på sporet), eller null. */
+  complex: ComplexGlyph | null
   /** Sidestoffene som brukes og dannes, som tekst ved kofaktorbuen. */
   inText: string
   outText: string
@@ -182,6 +194,8 @@ export interface EdgeView {
 /** Strukturformelen ved en stasjon på innerste zoomnivå. */
 export interface StationStructure {
   data: Structure
+  /** Formen molekylet tegnes i på kartet: helt ut, eller med store deler slått sammen. */
+  form: StructureForm
   /** Plassen som er holdt av (verdenskoordinater), og der navnet står over tegningen. */
   placement: StructurePlacement
   /**
@@ -238,6 +252,8 @@ export interface ZoneView {
   rotated: boolean
   /** Aktiv vei: kort med navn og nettoligning for hovedstoffene, i nivået «celle». */
   title: string
+  /** Navnet slik det står på kortet: ett langt navn brytes over to linjer. */
+  titleLines: string[]
   sub: string
   cardWidth: number
 }
@@ -489,6 +505,23 @@ export function keyArrow(
   }
 }
 
+/**
+ * Rommet et trinn tegnes i: reaksjonens kompartment når det er et rom. For et trinn i en
+ * membran er det rommet alle hovedstoffene står i (`at`), eller null når de står i ulike
+ * rom eller ikke sier hvor: da tegnes trinnet på membranen.
+ */
+function roomOf(
+  graph: Graph,
+  compartment: string,
+  mains: readonly { at?: string }[],
+): string | null {
+  const isMembrane = (id: string) => graph.compartments.get(id)?.kind === 'membrane'
+  if (!isMembrane(compartment)) return compartment
+  const rooms = new Set(mains.map((p) => p.at))
+  const [only] = rooms
+  return rooms.size === 1 && only !== undefined && !isMembrane(only) ? only : null
+}
+
 /** Fargefamilien til buen: redoks går foran energi når begge er med. */
 function arcKindOf(graph: Graph, participants: readonly { m: string }[]): ArcKind {
   const families = new Set(participants.map((p) => graph.metabolites.get(p.m)?.arc))
@@ -530,6 +563,7 @@ export function buildEdgeViews(
             enzymeLineWidths(lines),
             labels.map(chipWidth),
             enzymeGap(rateLimiting),
+            blockRing(edge),
           )
         : null
     const chips: ChipView[] = []
@@ -552,7 +586,11 @@ export function buildEdgeViews(
     })
     const inText = participantsText(graph, step.coSubstrates)
     const outText = participantsText(graph, step.coProducts)
-    const membrane = graph.compartments.get(reaction.compartment)?.kind === 'membrane'
+    // Et trinn i en membran tegnes på membranen når det frakter noe over den. Står alle
+    // hovedstoffene i samme rom (et membranbundet enzym med substrat og produkt i
+    // matriks), tegnes trinnet i det rommet og får fargen derfra bak tekst og buer.
+    const room = roomOf(graph, reaction.compartment, [...step.substrates, ...step.products])
+    const membrane = room === null
     views.push({
       edge,
       reaction,
@@ -570,13 +608,14 @@ export function buildEdgeViews(
       centreBadge: edge.branches.length === 0 && atCentre(edge),
       halo: membrane
         ? 'var(--compartment-membrane)'
-        : `var(--compartment-${reaction.compartment}, var(--compartment-cytosol))`,
+        : `var(--compartment-${room}, var(--compartment-cytosol))`,
       onMembrane: membrane,
       arcKind: arcKindOf(graph, [...step.coSubstrates, ...step.coProducts]),
       lines,
       block,
       chips,
       arc: inText || outText ? cofactorArc(edge, arcClearance(rateLimiting)) : null,
+      complex: complexGlyph(edge, enzyme),
       inText,
       outText,
       ariaLabel: `Trinn ${edge.number}: ${reaction.name.nb}`,
@@ -587,11 +626,48 @@ export function buildEdgeViews(
 }
 
 /**
+ * Hvordan et molekyl tegnes ved en stasjon: hele molekylet, eller med de delene som ikke
+ * deltar i reaksjonen slått sammen til en boks («CoA»).
+ */
+export interface StructureForm {
+  abbreviation: AbbreviationLevel
+  compactCarboxylate: boolean
+}
+
+/** Størst plass en tegning med forkortelser får ved en stasjon på kartet, i bindingslengder. */
+export const MAP_STRUCTURE_MAX = { width: 7.5, height: 6 } as const
+
+const FULL_FORM: StructureForm = { abbreviation: 0, compactCarboxylate: false }
+
+/**
+ * Formen en strukturformel har på kartet. Et molekyl uten forkortelser tegnes alltid
+ * helt ut. Et stort molekyl med forkortelser (acetyl-CoA, suksinyl-CoA) tegnes i det
+ * minst forkortede nivået som får plass ved stasjonen, så det bare er den delen som
+ * reagerer som står tegnet ut. Hele molekylet står i detaljpanelet.
+ */
+export function mapStructureForm(structure: Structure): StructureForm {
+  if (structureLevels(structure) === 0) return FULL_FORM
+  const detail = structureDetail(1, {
+    structure,
+    maxWidth: MAP_STRUCTURE_MAX.width,
+    maxHeight: MAP_STRUCTURE_MAX.height,
+  })
+  return {
+    abbreviation: detail.abbreviation ?? 0,
+    compactCarboxylate: detail.compactCarboxylate ?? false,
+  }
+}
+
+/**
  * Plassen en strukturformel trenger i bindingslengder, uansett detaljnivå: med og uten
  * karbonnumre (egne og heksosens) og med fosfatgruppene fullt ut eller forkortet.
  * Kartet holder av denne boksen, slik at ingenting flytter seg når detaljene skifter.
+ * `form` er formen molekylet tegnes i på kartet (se mapStructureForm).
  */
-export function structureReservedBox(structure: Structure): StructureBox {
+export function structureReservedBox(
+  structure: Structure,
+  form: StructureForm = mapStructureForm(structure),
+): StructureBox {
   let x1 = Infinity
   let y1 = Infinity
   let x2 = -Infinity
@@ -599,7 +675,7 @@ export function structureReservedBox(structure: Structure): StructureBox {
   for (const compactPhosphate of [false, true]) {
     for (const numbering of ['own', 'origin'] as const) {
       for (const showNumbers of [false, true]) {
-        const box = structureBox(structure, { compactPhosphate, numbering, showNumbers })
+        const box = structureBox(structure, { compactPhosphate, numbering, showNumbers, ...form })
         x1 = Math.min(x1, box.x)
         y1 = Math.min(y1, box.y)
         x2 = Math.max(x2, box.x + box.width)
@@ -614,7 +690,8 @@ export function structureReservedBox(structure: Structure): StructureBox {
 export function stationStructure(node: PlacedNode): StationStructure | null {
   const data = getStructure(node.metabolite)
   if (!data) return null
-  const reserved = structureReservedBox(data)
+  const form = mapStructureForm(data)
+  const reserved = structureReservedBox(data, form)
   const placement = structurePlacement(
     node,
     reserved.width * STRUCTURE.bond,
@@ -622,6 +699,7 @@ export function stationStructure(node: PlacedNode): StationStructure | null {
   )
   return {
     data,
+    form,
     placement,
     origin: {
       x: placement.box.x - reserved.x * STRUCTURE.bond,
@@ -703,12 +781,35 @@ export function selectionDrawings(
   stations: readonly StationView[],
   edgeView: EdgeView | undefined,
   ref: EntityRef,
+  near?: { x: number; y: number },
 ): DrawnStation[] {
   const wanted = (s: StationView) =>
     edgeView
       ? edgeView.edge.nodes.includes(s.node.key)
       : ref.kind === 'metabolite' && s.metabolite.id === ref.id
-  return stations.filter((s): s is DrawnStation => s.structure !== null && wanted(s))
+  const drawn = stations.filter((s): s is DrawnStation => s.structure !== null && wanted(s))
+  if (edgeView || drawn.length <= 1) return drawn
+  // En metabolitt med flere stasjoner (pyruvat i cytosol og i matriks): bare én av dem.
+  const node = nearestNode(
+    drawn.map((s) => s.node),
+    ref.id,
+    near,
+  )
+  return drawn.filter((s) => s.node === node)
+}
+
+/**
+ * Stasjonen som velges når en metabolitt har flere: den som ligger nærmest `near`
+ * (gjerne midten av vinduet), ellers den som har metabolittens id som nøkkel.
+ */
+function nearestNode<T extends Pick<PlacedNode, 'key' | 'x' | 'y'>>(
+  nodes: readonly T[],
+  id: string,
+  near?: { x: number; y: number },
+): T | undefined {
+  if (nodes.length <= 1 || !near) return nodes.find((n) => n.key === id) ?? nodes[0]
+  const distance = (n: T) => Math.hypot(n.x - near.x, n.y - near.y)
+  return nodes.reduce((best, n) => (distance(n) < distance(best) ? n : best))
 }
 
 /**
@@ -783,17 +884,122 @@ export function buildPortViews(graph: Graph, map: MapLayout): PortView[] {
 
 /** «glukose → 2 pyruvat»: hovedstoffene i en veis nettoregnskap, regnet ut fra trinnene. */
 export function mainEquation(graph: Graph, pathwayId: string): string {
-  const entries = ledgerEntries(graph, pathwayLedger(graph, pathwayId)).filter(
-    (e) => e.metabolite?.kind === 'main',
-  )
-  const side = (sign: number) =>
-    entries
-      .filter((e) => Math.sign(e.amount) === sign)
-      .map((e) => `${formatCoefficient(Math.abs(e.amount))}${e.metabolite?.name.nb ?? e.id}`)
+  const all = ledgerEntries(graph, pathwayLedger(graph, pathwayId))
+  const side = (sign: number) => {
+    const here = all.filter((e) => Math.sign(e.amount) === sign)
+    const main = here.filter((e) => e.metabolite?.kind === 'main')
+    // En syklus har ikke noe hovedstoff igjen på produktsiden (ringen går i null). Da
+    // vises stoffene karbonet ender i, så ligningen ikke står med én side tom.
+    const shown =
+      main.length > 0
+        ? main
+        : here.filter((e) => e.metabolite?.kind === 'currency' && (e.metabolite.carbons ?? 0) > 0)
+    return shown
+      .map((e) => {
+        const name = e.metabolite
+          ? e.metabolite.kind === 'main'
+            ? e.metabolite.name.nb
+            : shortName(e.metabolite.name)
+          : e.id
+        return `${formatCoefficient(Math.abs(e.amount))}${name}`
+      })
       .join(' + ')
+  }
   const used = side(-1)
   const made = side(1)
   return used && made ? `${used} → ${made}` : used || made
+}
+
+/** Lengste navn som står på én linje på et veikort. */
+const CARD_TITLE_MAX = 24
+
+/**
+ * Navnet på et veikort. Et langt navn brytes i to ved mellomrommet nærmest midten, så
+ * kortet ikke blir så bredt at det dekker nabokortene når hele cellen vises.
+ */
+export function cardTitleLines(title: string): string[] {
+  if ([...title].length <= CARD_TITLE_MAX) return [title]
+  const middle = title.length / 2
+  let best = -1
+  for (let i = title.indexOf(' '); i >= 0; i = title.indexOf(' ', i + 1)) {
+    if (best < 0 || Math.abs(i - middle) < Math.abs(best - middle)) best = i
+  }
+  return best < 0 ? [title] : [title.slice(0, best), title.slice(best + 1)]
+}
+
+/** Mål på et veikort i piksler: kortets høyde, og y for midten av hver linje. */
+export function cardMetrics(
+  titleLines: number,
+  withSub: boolean,
+): { height: number; titleY: number[]; subY: number } {
+  const line = 17
+  const height = 12 + titleLines * line + (withSub ? line : 1)
+  const top = -height / 2 + 6.5
+  return {
+    height,
+    titleY: Array.from({ length: titleLines }, (_, i) => top + line * (i + 0.5)),
+    subY: top + titleLines * line + 9.5,
+  }
+}
+
+/** Et veikort som vises: plassen i `zones` og boksen i verdenskoordinater. */
+export interface ShownCard {
+  index: number
+  box: Box
+  /** Så langt kortet er flyttet opp (negativt) eller ned fra plassen sin, i verdensenheter. */
+  dy: number
+}
+
+/**
+ * Veikortene for de byggede veiene i nivået «celle». `scale` er verdensenheter per piksel
+ * på kortet (farScale i src/map/lod.ts). Hver bygget vei har alltid et kort, for kortet er
+ * inngangen til veien. Ville to kort ligget oppå hverandre (små veier tett i tett, eller
+ * hele cellen på en liten skjerm), står kortet for veien med flest trinn på plassen sin,
+ * og det andre flyttes rett ned til nærmeste ledige plass. Det flyttes bare opp når det
+ * er mindre enn halvparten så langt: over kortene står gjerne navnet på kompartmentet.
+ */
+export function shownCards(zones: readonly ZoneView[], scale: number): ShownCard[] {
+  const placed = zones
+    .map((zone, index) => ({ zone, index }))
+    .filter(({ zone }) => !zone.planned)
+    .map(({ zone, index }) => {
+      const { height } = cardMetrics(zone.titleLines.length, true)
+      return {
+        index,
+        steps: zone.pathway.steps.length,
+        box: {
+          x: zone.labelAt.x - (zone.cardWidth / 2) * scale,
+          y: zone.labelAt.y - (height / 2) * scale,
+          w: zone.cardWidth * scale,
+          h: height * scale,
+        },
+      }
+    })
+    .sort((a, b) => b.steps - a.steps || a.index - b.index)
+  // Fire piksler luft mellom to kort.
+  const gap = 4 * scale
+  const shown: ShownCard[] = []
+  /** Nærmeste ledige plass rett opp (−1) eller ned (+1) fra kortets egen plass. */
+  const slide = (box: Box, direction: 1 | -1): Box => {
+    let moved = box
+    for (let round = 0; round <= shown.length; round++) {
+      const hits = shown.filter((other) => boxesOverlap(other.box, moved, gap))
+      if (hits.length === 0) break
+      const y =
+        direction > 0
+          ? Math.max(...hits.map((hit) => hit.box.y + hit.box.h)) + gap + 1
+          : Math.min(...hits.map((hit) => hit.box.y)) - gap - 1 - moved.h
+      moved = { ...moved, y }
+    }
+    return moved
+  }
+  for (const card of placed) {
+    const up = slide(card.box, -1)
+    const down = slide(card.box, 1)
+    const box = Math.abs(up.y - card.box.y) * 2 < Math.abs(down.y - card.box.y) ? up : down
+    shown.push({ index: card.index, box, dy: box.y - card.box.y })
+  }
+  return shown
 }
 
 export function buildZoneViews(graph: Graph, map: MapLayout): ZoneView[] {
@@ -807,6 +1013,7 @@ export function buildZoneViews(graph: Graph, map: MapLayout): ZoneView[] {
       ? fitText(pathway.name.nb, zone.box.h, zone.box.w)
       : fitText(pathway.name.nb, zone.box.w, zone.box.h)
     const title = pathway.name.nb
+    const titleLines = cardTitleLines(title)
     const sub = planned ? '' : mainEquation(graph, pathway.id)
     const longest = Math.max(...fitted.lines.map((line) => textWidth(line, fitted.fontSize)), 0)
     const tall = fitted.lines.length * fitted.fontSize * 1.2
@@ -827,7 +1034,9 @@ export function buildZoneViews(graph: Graph, map: MapLayout): ZoneView[] {
       rotated,
       title,
       sub,
-      cardWidth: Math.max(textWidth(title, 14), textWidth(sub, 11.5)) + 28,
+      titleLines,
+      cardWidth:
+        Math.max(...titleLines.map((line) => textWidth(line, 14)), textWidth(sub, 11.5)) + 28,
     })
   }
   return views
@@ -882,8 +1091,16 @@ function areaTarget(box: Box | null): MapTarget | null {
   return box ? { x: box.x + box.w / 2, y: box.y + box.h / 2, box, area: true } : null
 }
 
-/** Finn stedet på kartet for en valgt innføring, eller null når den ikke er tegnet. */
-export function targetOf(graph: Graph, map: MapLayout, ref: EntityRef): MapTarget | null {
+/**
+ * Finn stedet på kartet for en valgt innføring, eller null når den ikke er tegnet. Har en
+ * metabolitt flere stasjoner, velges den som ligger nærmest `near`.
+ */
+export function targetOf(
+  graph: Graph,
+  map: MapLayout,
+  ref: EntityRef,
+  near?: { x: number; y: number },
+): MapTarget | null {
   const edgeTarget = (reactionId: string): MapTarget | null => {
     const edge = map.edges.find((e) => e.reaction === reactionId)
     return edge ? { x: edge.mid.x, y: edge.mid.y, box: edge.box, area: false } : null
@@ -899,8 +1116,11 @@ export function targetOf(graph: Graph, map: MapLayout, ref: EntityRef): MapTarge
       return null
     }
     case 'metabolite': {
-      const node =
-        map.nodes.get(ref.id) ?? [...map.nodes.values()].find((n) => n.metabolite === ref.id)
+      const node = nearestNode(
+        [...map.nodes.values()].filter((n) => n.metabolite === ref.id),
+        ref.id,
+        near,
+      )
       return node
         ? { x: node.x, y: node.y, box: { x: node.x, y: node.y, w: 0, h: 0 }, area: false }
         : null

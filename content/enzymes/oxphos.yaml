@@ -52,48 +52,9 @@
       dehydrogenase» og «Complex I» (figuren på s. 15). Ikke fra forelesning: at
       jern-svovel-sentrene fører ett elektron om gangen.
 
-- id: complex-ii-enzyme
-  name:
-    nb: suksinat-Q-reduktase
-    en: succinate-Q reductase
-    abbr: kompleks II
-    aliases:
-      - kompleks II
-      - complex II
-      - suksinatdehydrogenase
-      - succinate dehydrogenase
-      - succinatdehydrogenase
-      - SQR
-      - suksinat-koenzym Q-reduktase
-  kind: respiratory-complex
-  cofactors:
-    - name:
-        nb: FAD
-        en: FAD
-        aliases: [flavin-adenin-dinukleotid, flavin adenine dinucleotide]
-      role: prosthetic-group
-      note: >-
-        Sitter fast i enzymet. Reduseres til FADH₂ når suksinat oksideres, og gir straks
-        elektronene videre.
-    - name:
-        nb: jern-svovel-proteiner
-        en: iron-sulfur proteins
-        abbr: Fe-S
-        aliases: [jern-svovel-sentre, iron-sulfur clusters]
-      role: prosthetic-group
-  note: >-
-    Inneholder suksinatdehydrogenase, som også er et enzym i sitronsyresyklusen. 4
-    subenheter (SdhA–SdhD i forelesningens figur) og en masse på omtrent 140 kDa. Det
-    eneste av de fire kompleksene som ikke flytter protoner over membranen.
-  review:
-    status: draft
-    sources:
-      - { source: lecture-electron-transport-chain, loc: 's. 10, 12, 15 og 18' }
-    note: >-
-      Forelesningen kaller komplekset «suksinat-Q reduktase» (s. 12 og 18) og «succinate
-      dehydrogenase, Complex II» (figuren på s. 15). Overskriften på s. 10 sier at FAD er
-      «covalently-bound». Ikke fra forelesning: i de fleste flavoproteiner er FAD tett,
-      men ikke kovalent, bundet.
+# Kompleks II er suksinatdehydrogenase fra sitronsyresyklusen. Enzymet har én innføring,
+# succinate-dehydrogenase-enzyme i content/enzymes/tca.yaml, og reaksjonen complex-ii
+# peker dit.
 
 - id: complex-iii-enzyme
   name:
@@ -322,23 +283,7 @@
       Forelesningen skriver bare «Malate dehydrogenase» på begge sider av membranen.
       Forkortelsen MDH er ikke fra forelesning.
 
-- id: malate-dehydrogenase-enzyme
-  name:
-    nb: mitokondriell malatdehydrogenase
-    en: mitochondrial malate dehydrogenase
-    aliases: [malatdehydrogenase, malate dehydrogenase, MDH]
-  kind: enzyme
-  note: >-
-    Enzymet i matriks. Det samme enzymet katalyserer det siste trinnet i
-    sitronsyresyklusen, der malat oksideres til oksaloacetat.
-  review:
-    status: draft
-    sources:
-      - { source: lecture-electron-transport-chain, loc: 's. 27 og 33' }
-    note: >-
-      Forelesningen skriver bare «Malate dehydrogenase». Forkortelsen MDH er ikke fra
-      forelesning. Forelesningen om sitronsyresyklusen (moduluke 13) viser samme enzym,
-      men den forelesningen finnes ikke som kilde i denne grenen ennå.
+# malate-dehydrogenase-enzyme (enzymet i matriks) står i content/enzymes/tca.yaml.
 
 - id: malate-alpha-ketoglutarate-antiporter-enzyme
   name:

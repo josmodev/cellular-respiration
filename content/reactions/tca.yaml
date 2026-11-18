@@ -1,0 +1,869 @@
+# Pyruvat inn i mitokondriet, PDH-reaksjonen, de åtte trinnene i sitronsyresyklusen og
+# pyruvatkarboksylase (anaplerose).
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Hver reaksjon er skrevet for ETT molekyl gjennom trinnet, i den retningen den går i
+# den nedbrytende veien.
+#
+# H⁺: foreleseren skriver «NADH + H⁺» for hver NAD⁺ som reduseres, og totalligningen
+# for syklusen har 3 (NADH + H⁺) (s. 19, 27 og 28). H⁺ er derfor tatt med i alle
+# trinnene som danner NADH, også der figuren til trinnet bare skriver NADH. Se notatet
+# på veien `tca-cycle` i content/pathways/tca.yaml.
+#
+# deltaG0 (ΔG°′, kJ/mol) står bare der forelesningen oppgir tallet. Forelesningen har to
+# sett som ikke stemmer helt overens: tall på lysbildet til enkelte trinn (s. 10, 20, 21
+# og 24, fra Lehninger) og en samletabell for alle åtte trinn (s. 26). Her brukes
+# tallet fra trinnets eget lysbilde der det finnes, ellers tabellens. Det andre tallet
+# står i review.note.
+#
+# reversible følger tabellen på s. 26: trinn der ΔG i cellen er «negative», er ført som
+# irreversible, og trinn der ΔG er omtrent null, som reversible.
+#
+# structureChange sier hvilke atomer trinnet endrer, og utheves på strukturformlene når
+# trinnet er valgt på kartets innerste zoomnivå. Taggene er lest ut av tegningene i
+# structures/, ikke hentet fra forelesningen, og hver utheving har en `review.note` som
+# begynner med «Ikke fra forelesning». `leaves-as-co2` på pyruvat utheves bare i
+# PDH-reaksjonen, ikke i pyruvatkarboksylase. Transporten av pyruvat har ingen utheving.
+
+# ---------- pyruvat inn i mitokondriet ----------
+
+- id: pyruvate-carrier
+  name:
+    nb: transport av pyruvat inn i mitokondriematriks
+    en: transport of pyruvate into the mitochondrial matrix
+  enzyme: pyruvate-carrier-enzyme
+  compartment: imm
+  participants:
+    - { m: pyruvate, side: in, role: main, at: ims }
+    - { m: proton, side: in, role: co, at: ims }
+    - { m: pyruvate, side: out, role: main, at: matrix }
+    - { m: proton, side: out, role: co, at: matrix }
+  reversible: false
+  flags: [transport]
+  core:
+    oneLiner: >-
+      Pyruvat fra glykolysen fraktes gjennom den indre mitokondriemembranen og inn i
+      matriks av en egen bærer, sammen med ett H⁺ (symport).
+    mustKnow:
+      - >-
+        Glykolysen skjer i cytosol, mens PDH-komplekset og sitronsyresyklusen ligger i
+        matriks. Pyruvat må derfor inn i mitokondriet før det kan oksideres videre.
+      - >-
+        Den ytre membranen slipper de fleste små molekyler og ioner gjennom (porin). Den
+        indre membranen er tett for de fleste polare molekyler og ioner, så de trenger
+        egne transportører.
+      - >-
+        Pyruvatbæreren er en symporter: pyruvat og H⁺ går samme vei over membranen.
+  explanation: >-
+    Reaksjonen er skrevet fra intermembranrommet til matriks, fordi det er den indre
+    membranen bæreren sitter i. Fra cytosol til intermembranrommet går pyruvat gjennom
+    porer i den ytre membranen. Figuren i forelesningen viser at H⁺ som pumpes ut av
+    respirasjonskjeden, følger med pyruvat inn igjen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 8 og 9' }
+    note: >-
+      Forelesningen sier ikke om transporten er reversibel. Den er ført som énveis her,
+      slik figuren på s. 8 tegner den. Figuren viser også en «alternative pathway» for
+      pyruvat over membranen, som ikke er lagt inn. Ikke fra forelesning: tolkningen at
+      protongradienten driver transporten. Figuren viser bare at H⁺ følger med.
+
+# ---------- PDH-komplekset ----------
+
+- id: pyruvate-dehydrogenase
+  name:
+    nb: oksidativ dekarboksylering av pyruvat til acetyl-CoA
+    en: oxidative decarboxylation of pyruvate to acetyl-CoA
+  enzyme: pyruvate-dehydrogenase-enzyme
+  compartment: matrix
+  participants:
+    - { m: pyruvate, side: in, role: main }
+    - { m: coa, side: in, role: co }
+    - { m: nad, side: in, role: co }
+    - { m: acetyl-coa, side: out, role: main }
+    - { m: carbon-dioxide, side: out, role: co }
+    - { m: nadh, side: out, role: co }
+    - { m: proton, side: out, role: co }
+  reversible: false
+  flags: [oxidative-decarboxylation]
+  deltaG0: -33.4
+  core:
+    oneLiner: >-
+      PDH-komplekset spalter av karboksylgruppen i pyruvat som CO₂, oksiderer resten og
+      fester acetylgruppen til koenzym A. Reaksjonen er irreversibel og knytter
+      glykolysen til sitronsyresyklusen.
+    mustKnow:
+      - >-
+        Per pyruvat dannes 1 acetyl-CoA, 1 CO₂ og 1 NADH. Det dannes ingen ATP direkte.
+      - >-
+        Irreversibel. Acetyl-CoA kan derfor ikke gjøres om til pyruvat eller glukose,
+        mens pyruvat kan (glukoneogenesen).
+      - >-
+        Regnes ikke som en del av sitronsyresyklusen, men er den viktigste kilden til
+        acetyl-CoA for syklusen.
+      - >-
+        Tre enzymer (E1, E2 og E3) og fem koenzymer. TPP, liponsyre og FAD er prostetiske
+        grupper. CoA og NAD⁺ er kosubstrater.
+      - >-
+        Fire B-vitaminer trengs: tiamin (B1) til TPP, riboflavin (B2) til FAD, niacin
+        (B3) til NAD⁺ og pantotensyre (B5) til CoA. Liponsyre er ikke et B-vitamin.
+      - >-
+        Hemmes av produktene acetyl-CoA og NADH. Når energiladningen er høy, er det
+        ingen grunn til å gjøre glukose irreversibelt om til acetyl-CoA.
+      - >-
+        Styres også ved fosforylering: fosforylert PDH er inaktivt (kinase), og
+        defosforylert PDH er aktivt (fosfatase, stimuleres av Ca²⁺).
+      - >-
+        Trenger TPP. Tiaminmangel rammer derfor PDH, og også
+        α-ketoglutaratdehydrogenase.
+  explanation: >-
+    Reaksjonen går i fem deltrinn på de tre enzymene. (1) E1 spalter av CO₂, og resten av
+    pyruvat blir sittende som en hydroksyetylgruppe på TPP. (2) Hydroksyetylgruppen
+    oksideres til en acetylgruppe idet den overføres til liponsyre på E2, som da går fra
+    disulfidform til redusert form. (3) E2 gir acetylgruppen videre til koenzym A, og
+    acetyl-CoA forlater komplekset. (4) E3 oksiderer liponsyre tilbake til
+    disulfidformen, og FAD på E3 blir til FADH₂. (5) FADH₂ gir elektronene videre til
+    NAD⁺, som blir til NADH + H⁺. Figuren om reguleringen (s. 32) viser i tillegg
+    fettsyrer som hemmere av PDH-komplekset. Det passer med at acetyl-CoA fra
+    fettsyreoksidasjon gjør det unødvendig å bruke pyruvat.
+  regulation:
+    - by: acetyl-coa
+      effect: inhibits
+      mechanism: product-inhibition
+      via: >-
+        I tillegg til å hemme reaksjonen direkte stimulerer acetyl-CoA PDH-kinasen, som
+        fosforylerer komplekset og gjør det inaktivt.
+      note: >-
+        Mye acetyl-CoA i forhold til fritt CoA betyr at cellen har nok, for eksempel fra
+        fettsyreoksidasjon. Pyruvat spares da, og acetyl-CoA aktiverer samtidig
+        pyruvatkarboksylase, slik at pyruvat heller blir til oksaloacetat.
+    - by: nadh
+      effect: inhibits
+      mechanism: product-inhibition
+      via: >-
+        I tillegg til å hemme reaksjonen direkte stimulerer NADH PDH-kinasen, som
+        fosforylerer komplekset og gjør det inaktivt.
+      note: >-
+        Mye NADH i forhold til NAD⁺ betyr at elektrontransportkjeden ikke tar unna mer.
+    - by: atp
+      effect: inhibits
+      mechanism: covalent
+      via: >-
+        PDH-kinasen bruker ATP når den fosforylerer og inaktiverer komplekset, og kinasen
+        hemmes av ADP. Mye ATP i forhold til ADP gir derfor mer inaktivt PDH.
+      note: >-
+        Signal om høy energiladning: cellen trenger ikke mer acetyl-CoA til forbrenning.
+    - by: amp
+      effect: activates
+      mechanism: allosteric
+      note: >-
+        Signal om lav energiladning: cellen trenger mer acetyl-CoA til sitronsyresyklusen.
+    - by: adp
+      effect: activates
+      mechanism: covalent
+      via: >-
+        ADP hemmer PDH-kinasen, slik at mer av komplekset er defosforylert og aktivt.
+      note: >-
+        Signal om lav energiladning.
+    - by: coa
+      effect: activates
+      mechanism: allosteric
+      note: >-
+        Mye fritt CoA betyr at lite er bundet som acetyl-CoA.
+    - by: nad
+      effect: activates
+      mechanism: covalent
+      via: >-
+        NAD⁺ hemmer PDH-kinasen, slik at mer av komplekset er defosforylert og aktivt.
+      note: >-
+        Mye NAD⁺ betyr at lite er redusert til NADH.
+    - by: calcium
+      effect: activates
+      mechanism: covalent
+      via: >-
+        Ca²⁺ stimulerer PDH-fosfatasen, som fjerner fosfatgruppen og gjør komplekset
+        aktivt.
+      note: >-
+        Ca²⁺ aktiverer også isositratdehydrogenase og α-ketoglutaratdehydrogenase, så
+        PDH og sitronsyresyklusen skrus opp samtidig.
+    - by: pyruvate
+      effect: activates
+      mechanism: covalent
+      via: >-
+        Pyruvat hemmer PDH-kinasen, slik at mer av komplekset er defosforylert og aktivt.
+      note: >-
+        Mye substrat holder enzymet aktivt.
+  structureChange:
+    highlight:
+      pyruvate: [leaves-as-co2]
+      acetyl-coa: [acetyl, thioester]
+    note: >-
+      Karboksylgruppen i pyruvat (C1) forlater molekylet som CO₂. De to karbonene som
+      står igjen, er acetylgruppen, som bindes til svovelet i koenzym A med en
+      tioesterbinding.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 8, 10, 13, 14, 15, 16, 29, 30, 31, 32 og 36' }
+      - { source: lecture-glycolysis, loc: 's. 28' }
+      - { source: lecture-gluconeogenesis, loc: 's. 11' }
+    note: >-
+      H⁺: figurene på s. 13, 15 og 16 og regnskapet på s. 29 skriver «NADH + H⁺», mens
+      figurene på s. 8 og 10 bare skriver NADH. Her er H⁺ tatt med. Reguleringen er lest
+      ut av to figurer. Figuren på s. 31 (Berg) viser kinasen og fosfatasen med
+      stiplede piler som er vanskelige å følge: slik jeg leser den, stimulerer NADH og
+      acetyl-CoA kinasen, pyruvat og ADP hemmer den, Ca²⁺ stimulerer fosfatasen, og NADH
+      og acetyl-CoA hemmer også reaksjonen direkte. Figuren viser også en hemmende pil
+      fra NAD⁺ til kinasen. Figuren på s. 32 (Lehninger) lister ATP, acetyl-CoA, NADH og
+      fettsyrer som hemmere og AMP, CoA, NAD⁺ og Ca²⁺ som aktivatorer, uten å oppgi
+      mekanisme. Ikke fra forelesning: at AMP og CoA virker allosterisk, og forklaringen
+      av hvorfor fettsyrer hemmer.
+      Fettsyrer er ikke lagt inn som egen regulator. Insulin står ikke i forelesningen
+      og er ikke lagt inn (lærebøker oppgir at insulin aktiverer PDH via fosfatasen).
+      Forelesningen (s. 36) omtaler også beriberi ved tiaminmangel. Det hører til et
+      senere klinikklag.
+
+# ---------- sitronsyresyklusen, trinn 1 ----------
+
+- id: citrate-synthase
+  name:
+    nb: kondensasjon av acetyl-CoA og oksaloacetat til sitrat
+    en: condensation of acetyl-CoA and oxaloacetate to citrate
+  enzyme: citrate-synthase-enzyme
+  compartment: matrix
+  participants:
+    - { m: acetyl-coa, side: in, role: main }
+    - { m: oxaloacetate, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: citrate, side: out, role: main }
+    - { m: coa, side: out, role: co }
+  reversible: false
+  deltaG0: -32.2
+  core:
+    oneLiner: >-
+      Acetylgruppen (2 karbon) fra acetyl-CoA settes på oksaloacetat (4 karbon) og gir
+      sitrat (6 karbon). Koenzym A frigjøres. Trinnet er irreversibelt og regulert.
+    mustKnow:
+      - >-
+        Substrat: acetyl-CoA og oksaloacetat. Produkt: sitrat og fritt CoA. C₂ + C₄ → C₆.
+      - >-
+        Ett av de tre regulerte trinnene i syklusen, sammen med isositratdehydrogenase
+        og α-ketoglutaratdehydrogenase.
+      - >-
+        Hemmes av produktet sitrat og av NADH, suksinyl-CoA og ATP. Aktiveres av ADP.
+      - >-
+        Trinnet trenger oksaloacetat. Tappes mellomprodukter fra syklusen uten at de
+        fylles på, stopper hele syklusen.
+      - >-
+        Sitrat kan også fraktes ut til cytosol, der det brukes til fettsyresyntese og
+        hemmer PFK-1 i glykolysen.
+  explanation: >-
+    Bindingen mellom acetylgruppen og koenzym A er en energirik tioester (hydrolysen har
+    ΔG°′ = −31,4 kJ/mol), og det er den som gjør at trinnet går klart i én retning.
+  regulation:
+    - by: citrate
+      effect: inhibits
+      mechanism: product-inhibition
+      note: >-
+        Produktet bremser sitt eget enzym, så det ikke lages mer sitrat enn syklusen tar
+        unna.
+    - by: nadh
+      effect: inhibits
+      mechanism: allosteric
+      note: >-
+        Mye NADH i forhold til NAD⁺ er tegn på høy energitilstand. Syklusen bremses.
+    - by: succinyl-coa
+      effect: inhibits
+      mechanism: allosteric
+      note: >-
+        Et mellomprodukt lenger ute i syklusen melder tilbake at det hoper seg opp.
+    - by: atp
+      effect: inhibits
+      mechanism: allosteric
+      note: >-
+        Mye ATP betyr at cellen har nok energi.
+    - by: adp
+      effect: activates
+      mechanism: allosteric
+      note: >-
+        Mye ADP i forhold til ATP er tegn på lav energitilstand. Syklusen skrus opp.
+  structureChange:
+    highlight:
+      acetyl-coa: [acetyl]
+      oxaloacetate: [carbonyl]
+      citrate: [pro-s-arm, hydroxyl]
+    note: >-
+      Acetylgruppen fra acetyl-CoA bindes til karbonylkarbonet i oksaloacetat. I sitrat
+      er acetylgruppen blitt den øverste armen (CH₂–COO⁻), og karbonylgruppen er blitt
+      karbonet med OH-gruppen.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 12, 18, 20, 26, 32 og 33' }
+      - { source: lecture-glycolysis, loc: 's. 17' }
+    note: >-
+      ΔG°′: −32,2 kJ/mol på lysbildet for trinnet (s. 20), −31,5 i tabellen (s. 26).
+      Regulatorene er lest ut av figuren på s. 32, som ikke oppgir mekanisme. Ikke fra
+      forelesning: at NADH, suksinyl-CoA, ATP og ADP virker allosterisk, og forklaringen
+      om at det er tioesterbindingen som driver trinnet (forelesningen oppgir
+      hydrolyseenergien på s. 12, men kobler den ikke til dette trinnet).
+
+# ---------- trinn 2 ----------
+
+- id: aconitase
+  name:
+    nb: isomerisering av sitrat til isositrat
+    en: isomerization of citrate to isocitrate
+  enzyme: aconitase-enzyme
+  compartment: matrix
+  participants:
+    - { m: citrate, side: in, role: main }
+    - { m: isocitrate, side: out, role: main }
+  reversible: true
+  deltaG0: 13.3
+  core:
+    oneLiner: >-
+      Sitrat gjøres om til isomeren isositrat: OH-gruppen flyttes til nabokarbonet, slik
+      at molekylet kan oksideres og dekarboksyleres i neste trinn.
+    mustKnow:
+      - >-
+        Skjer i to deltrinn på samme enzym: vann spaltes av, og vann legges til igjen.
+        Mellomproduktet cis-akonitat blir sittende på enzymet.
+      - >-
+        Hensikten er å plassere OH-gruppen riktig for dekarboksyleringen som følger.
+      - >-
+        Reversibelt. ΔG°′ er positiv, men i cellen er ΔG omtrent null.
+  structureChange:
+    highlight:
+      citrate: [hydroxyl]
+      isocitrate: [hydroxyl]
+    note: >-
+      OH-gruppen flyttes fra det midterste karbonet (C3) i sitrat til nabokarbonet (C2)
+      i isositrat.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 21 og 26' }
+    note: >-
+      ΔG°′: 13,3 kJ/mol på lysbildet for trinnet (s. 21), «ca. 5» i tabellen (s. 26).
+      Vannet som spaltes av og legges til igjen, går i null og står derfor ikke blant
+      deltakerne.
+
+# ---------- trinn 3 ----------
+
+- id: isocitrate-dehydrogenase
+  name:
+    nb: oksidativ dekarboksylering av isositrat til α-ketoglutarat
+    en: oxidative decarboxylation of isocitrate to α-ketoglutarate
+  enzyme: isocitrate-dehydrogenase-enzyme
+  compartment: matrix
+  participants:
+    - { m: isocitrate, side: in, role: main }
+    - { m: nad, side: in, role: co }
+    - { m: alpha-ketoglutarate, side: out, role: main }
+    - { m: carbon-dioxide, side: out, role: co }
+    - { m: nadh, side: out, role: co }
+    - { m: proton, side: out, role: co }
+  reversible: false
+  flags: [rate-limiting, oxidative-decarboxylation]
+  deltaG0: -21
+  core:
+    oneLiner: >-
+      Isositrat (6 karbon) oksideres og mister ett karbon som CO₂. Produktet er
+      α-ketoglutarat (5 karbon), og NAD⁺ blir til NADH. Dette er syklusens første
+      redoksreaksjon, og foreleseren kaller trinnet hastighetsbegrensende.
+    mustKnow:
+      - >-
+        Substrat: isositrat. Produkt: α-ketoglutarat. Gir syklusens første CO₂ og første
+        NADH.
+      - >-
+        Hastighetsbegrensende (rate limiting). Sammen med α-ketoglutaratdehydrogenase er
+        dette syklusens viktigste kontrollpunkt.
+      - >-
+        Hemmes av ATP, og av NADH. Aktiveres av ADP og Ca²⁺. Høy energiladning bremser
+        altså syklusen her.
+      - >-
+        Går i praksis bare én vei i cellen (ΔG er negativ).
+  regulation:
+    - by: atp
+      effect: inhibits
+      mechanism: allosteric
+      note: >-
+        Mye ATP betyr at cellen har nok energi.
+    - by: adp
+      effect: activates
+      mechanism: allosteric
+      note: >-
+        Mye ADP i forhold til ATP er tegn på lav energitilstand. Syklusen skrus opp.
+    - by: calcium
+      effect: activates
+      mechanism: allosteric
+      note: >-
+        Ca²⁺ aktiverer også PDH-komplekset og α-ketoglutaratdehydrogenase, så hele
+        forbrenningen skrus opp samtidig.
+    - by: nadh
+      effect: inhibits
+      mechanism: product-inhibition
+      note: >-
+        Ikke fra forelesning: figuren på s. 32 viser bare ATP som hemmer av dette
+        enzymet. Lærebøker oppgir at også produktet NADH hemmer. Forelesningen sier mer
+        generelt at NADH, som tegn på høy energitilstand, bremser syklusen.
+  structureChange:
+    highlight:
+      isocitrate: [oxidised, leaves-as-co2]
+      alpha-ketoglutarate: [carbonyl]
+    note: >-
+      CHOH-gruppen i isositrat oksideres til en ketogruppe, og karboksylgruppen på
+      nabokarbonet forlater molekylet som CO₂. Ketogruppen er α-ketogruppen i
+      α-ketoglutarat.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 19, 22, 26 og 32' }
+    note: >-
+      Figuren på s. 22 skriver NAD(P)⁺ og NAD(P)H og tegner likevektspiler. Her er
+      trinnet ført med NAD⁺ og som irreversibelt, i tråd med totalligningen (s. 19) og
+      tabellen på s. 26, der ΔG i cellen er «negative». ΔG°′ (−21 kJ/mol) er tabellens
+      tall. Lysbildet for trinnet oppgir ingen. Regulatorene er lest ut av figuren på
+      s. 32, som ikke oppgir mekanisme. Ikke fra forelesning: at ATP, ADP og Ca²⁺ virker
+      allosterisk, og NADH som hemmer av akkurat dette enzymet (se notatet på
+      reguleringen). Eksamensoppgaver har kalt alle de tre regulerte trinnene i syklusen
+      hastighetsbestemmende. Her har bare dette trinnet merket, fordi det er det eneste
+      foreleseren kaller «rate limiting» (s. 22).
+
+# ---------- trinn 4 ----------
+
+- id: alpha-ketoglutarate-dehydrogenase
+  name:
+    nb: oksidativ dekarboksylering av α-ketoglutarat til suksinyl-CoA
+    en: oxidative decarboxylation of α-ketoglutarate to succinyl-CoA
+  enzyme: alpha-ketoglutarate-dehydrogenase-enzyme
+  compartment: matrix
+  participants:
+    - { m: alpha-ketoglutarate, side: in, role: main }
+    - { m: coa, side: in, role: co }
+    - { m: nad, side: in, role: co }
+    - { m: succinyl-coa, side: out, role: main }
+    - { m: carbon-dioxide, side: out, role: co }
+    - { m: nadh, side: out, role: co }
+    - { m: proton, side: out, role: co }
+  reversible: false
+  flags: [oxidative-decarboxylation]
+  deltaG0: -33
+  core:
+    oneLiner: >-
+      α-Ketoglutarat (5 karbon) oksideres og mister ett karbon som CO₂. Resten bindes
+      til koenzym A som suksinyl-CoA (4 karbon), og NAD⁺ blir til NADH. Reaksjonen
+      ligner PDH-reaksjonen og er irreversibel.
+    mustKnow:
+      - >-
+        Substrat: α-ketoglutarat og CoA. Produkt: suksinyl-CoA. Gir syklusens andre CO₂
+        og andre NADH.
+      - >-
+        Irreversibelt og et viktig kontrollpunkt, ett av de tre regulerte trinnene.
+      - >-
+        Hemmes av produktene suksinyl-CoA og NADH. Aktiveres av Ca²⁺.
+      - >-
+        Samme type reaksjon som PDH: oksidativ dekarboksylering av en α-ketosyre, der
+        produktet blir en tioester med CoA.
+      - >-
+        TPP er prostetisk gruppe. Enzymet rammes derfor av tiaminmangel, på samme måte
+        som PDH.
+  regulation:
+    - by: succinyl-coa
+      effect: inhibits
+      mechanism: product-inhibition
+      note: >-
+        Produktet bremser sitt eget enzym når det hoper seg opp.
+    - by: nadh
+      effect: inhibits
+      mechanism: product-inhibition
+      note: >-
+        Mye NADH i forhold til NAD⁺ betyr at elektrontransportkjeden ikke tar unna mer.
+    - by: calcium
+      effect: activates
+      mechanism: allosteric
+      note: >-
+        Ca²⁺ aktiverer også PDH-komplekset og isositratdehydrogenase.
+  structureChange:
+    highlight:
+      alpha-ketoglutarate: [leaves-as-co2]
+      succinyl-coa: [succinyl, thioester]
+    note: >-
+      Karboksylgruppen ved siden av ketogruppen (C1) forlater α-ketoglutarat som CO₂. De
+      fire karbonene som står igjen, er suksinylgruppen, som bindes til svovelet i
+      koenzym A med en tioesterbinding.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 19, 23, 26, 32 og 36' }
+    note: >-
+      H⁺: figuren på s. 23 skriver bare NADH, men totalligningen (s. 19) har
+      3 (NADH + H⁺), så H⁺ er tatt med her. ΔG°′ (−33 kJ/mol) er tabellens tall
+      (s. 26). Lysbildet for trinnet oppgir ingen. Regulatorene er lest ut av figuren på
+      s. 32, som ikke oppgir mekanisme. Ikke fra forelesning: at Ca²⁺ virker allosterisk.
+
+# ---------- trinn 5 ----------
+
+- id: succinyl-coa-synthetase
+  name:
+    nb: spalting av suksinyl-CoA til suksinat med dannelse av GTP
+    en: cleavage of succinyl-CoA to succinate with formation of GTP
+  enzyme: succinyl-coa-synthetase-enzyme
+  compartment: matrix
+  participants:
+    - { m: succinyl-coa, side: in, role: main }
+    - { m: gdp, side: in, role: co }
+    - { m: pi, side: in, role: co }
+    - { m: succinate, side: out, role: main }
+    - { m: gtp, side: out, role: co }
+    - { m: coa, side: out, role: co }
+  reversible: true
+  flags: [substrate-level-phosphorylation]
+  deltaG0: -2.9
+  core:
+    oneLiner: >-
+      Tioesterbindingen i suksinyl-CoA spaltes, og energien brukes til å lage GTP fra
+      GDP og Pᵢ. Produktene er suksinat og fritt koenzym A.
+    mustKnow:
+      - >-
+        Eneste trinn i syklusen som gir en ATP-ekvivalent direkte
+        (substratnivåfosforylering). Foreleseren skriver GTP.
+      - >-
+        Noen figurer og lærebøker viser ATP i stedet for GTP. Regnskapet blir det samme:
+        én ATP-ekvivalent per runde.
+      - >-
+        Reversibelt (ΔG i cellen er omtrent null).
+  structureChange:
+    highlight:
+      succinyl-coa: [thioester]
+    note: >-
+      Tioesterbindingen mellom suksinylgruppen og koenzym A spaltes. Karbonet blir en
+      fri karboksylgruppe i suksinat.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 6, 19, 24, 26, 28 og 32' }
+    note: >-
+      ΔG°′: −2,9 kJ/mol på lysbildet for trinnet (s. 24), −2,1 i tabellen (s. 26). GTP
+      eller ATP: foreleserens egne ligninger og s. 24 har GTP fra GDP. Oversiktsfigurene
+      på s. 6 og 19 tegner ATP fra ADP, og figuren på s. 32 skriver «GTP (ATP)». Ikke fra
+      forelesning: lærebøker oppgir at det finnes to former av enzymet, én som bruker
+      GDP og én som bruker ADP, og at det er energien i tioesterbindingen som driver
+      dannelsen av GTP.
+
+# ---------- trinn 6 ----------
+
+- id: succinate-dehydrogenase
+  name:
+    nb: oksidasjon av suksinat til fumarat
+    en: oxidation of succinate to fumarate
+  enzyme: succinate-dehydrogenase-enzyme
+  compartment: imm
+  participants:
+    - { m: succinate, side: in, role: main, at: matrix }
+    - { m: fad, side: in, role: co }
+    - { m: fumarate, side: out, role: main, at: matrix }
+    - { m: fadh2, side: out, role: co }
+  reversible: true
+  deltaG0: 6
+  core:
+    oneLiner: >-
+      Suksinat oksideres til fumarat (en dobbeltbinding dannes), og FAD på enzymet
+      reduseres til FADH₂. Enzymet er det samme som kompleks II i
+      elektrontransportkjeden.
+    mustKnow:
+      - >-
+        Eneste trinn i syklusen som gir FADH₂. De tre andre redoksreaksjonene gir NADH.
+      - >-
+        FAD er prostetisk gruppe og sitter fast på enzymet. FADH₂ forlater derfor ikke
+        enzymet, men gir elektronene videre til koenzym Q.
+      - >-
+        Suksinatdehydrogenase sitter i den indre mitokondriemembranen, som en del av
+        kompleks II. Substratet og produktet er i matriks.
+      - >-
+        Kompleks II pumper ikke H⁺. Derfor gir FADH₂ mindre ATP enn NADH: kurset regner
+        1,5 mot 2,5.
+      - >-
+        Første av tre trinn (oksidasjon, hydratisering, oksidasjon) som gjør en CH₂-gruppe
+        om til en karbonylgruppe og gjendanner oksaloacetat.
+  structureChange:
+    highlight:
+      succinate: [oxidised]
+      fumarate: [trans]
+    note: >-
+      De to CH₂-gruppene midt i suksinat gir fra seg ett hydrogenatom hver, og det
+      dannes en dobbeltbinding mellom dem. Dobbeltbindingen i fumarat er trans.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 25, 26 og 28' }
+      - { source: lecture-electron-transport-chain, loc: 's. 10, 15 og 18' }
+    note: >-
+      ΔG°′ (+6 kJ/mol) er tabellens tall (s. 26). Figuren på s. 25 tegner en enveispil,
+      men tabellen oppgir ΔG i cellen som omtrent null, så trinnet er ført som
+      reversibelt. Reaksjonen er plassert i den indre mitokondriemembranen fordi
+      enzymet sitter der (elektrontransportkjeden s. 15 og 18), mens suksinat og fumarat
+      er plassert i matriks.
+
+# ---------- trinn 7 ----------
+
+- id: fumarase
+  name:
+    nb: addisjon av vann til fumarat (hydratisering) som gir malat
+    en: hydration of fumarate to malate
+  enzyme: fumarase-enzyme
+  compartment: matrix
+  participants:
+    - { m: fumarate, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: malate, side: out, role: main }
+  reversible: true
+  deltaG0: -3.4
+  core:
+    oneLiner: >-
+      Vann legges til dobbeltbindingen i fumarat, og produktet er malat, som har en
+      OH-gruppe.
+    mustKnow:
+      - >-
+        Hydratisering (addisjon av vann): bruker ett vannmolekyl. Ingen kofaktorer og
+        ingen energibærere.
+      - >-
+        Andre av de tre trinnene (oksidasjon, hydratisering, oksidasjon) som gjendanner
+        oksaloacetat.
+      - >-
+        Reversibelt (ΔG i cellen er omtrent null).
+  structureChange:
+    highlight:
+      fumarate: [trans]
+      malate: [hydroxyl]
+    note: >-
+      Vann legges til dobbeltbindingen i fumarat: det ene karbonet får OH-gruppen, det
+      andre et hydrogenatom.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 25 og 26' }
+    note: >-
+      ΔG°′ (−3,4 kJ/mol) er tabellens tall (s. 26). Figuren på s. 25 tegner en
+      enveispil, men tabellen oppgir ΔG i cellen som omtrent null, så trinnet er ført som
+      reversibelt.
+
+# ---------- trinn 8 ----------
+
+- id: malate-dehydrogenase
+  name:
+    nb: oksidasjon av malat til oksaloacetat i matriks
+    en: oxidation of malate to oxaloacetate in the matrix
+  enzyme: malate-dehydrogenase-enzyme
+  compartment: matrix
+  participants:
+    - { m: malate, side: in, role: main }
+    - { m: nad, side: in, role: co }
+    - { m: oxaloacetate, side: out, role: main }
+    - { m: nadh, side: out, role: co }
+    - { m: proton, side: out, role: co }
+  reversible: true
+  deltaG0: 29.7
+  core:
+    oneLiner: >-
+      OH-gruppen i malat oksideres til en karbonylgruppe. Det gir oksaloacetat, som er
+      klart til å ta imot en ny acetylgruppe, og syklusens tredje NADH.
+    mustKnow:
+      - >-
+        Gir den tredje NADH i syklusen, og gjendanner oksaloacetat (4 karbon) slik at en
+        ny runde kan starte.
+      - >-
+        ΔG°′ er sterkt positiv (+29,7 kJ/mol), men i cellen er ΔG omtrent null.
+        Reaksjonen går fremover fordi oksaloacetat brukes opp av sitratsyntase.
+      - >-
+        Reversibel. I matriks går den motsatt vei, fra oksaloacetat til malat, når
+        oksaloacetat skal ut av mitokondriet til glukoneogenesen: oksaloacetat kan ikke
+        krysse den indre membranen. I malat-aspartat-skyttelen er det formen i cytosol
+        som går fra oksaloacetat til malat, mens formen i matriks går samme vei som i
+        syklusen (malat til oksaloacetat).
+      - >-
+        Trinn 3 i malat-aspartat-skyttelen. Elektronene som kom fra cytosolisk NADH, er
+        nå NADH i matriks og går inn i kjeden ved kompleks I, som vanlig mitokondrielt
+        NADH. Derfor gir denne skyttelen 2,5 ATP per cytosolisk NADH.
+      - >-
+        Syklusen bruker ikke O₂ selv, men går bare aerobt: NADH og FADH₂ må reoksideres
+        til NAD⁺ og FAD i elektrontransportkjeden, der O₂ er siste elektronmottaker.
+  structureChange:
+    highlight:
+      malate: [oxidised]
+      oxaloacetate: [carbonyl]
+    note: >-
+      CHOH-gruppen i malat oksideres til ketogruppen i oksaloacetat.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 2, 25, 26 og 28' }
+      - { source: lecture-gluconeogenesis, loc: 's. 12 og 21' }
+      - { source: lecture-electron-transport-chain, loc: 's. 2, 27 og 33' }
+    note: >-
+      Én reaksjon for tre veier: trinn 8 i sitronsyresyklusen, trinn 3 i
+      malat-aspartat-skyttelen og (baklengs) et trinn i glukoneogenesen. ΔG°′
+      (+29,7 kJ/mol) er tabellens tall (sitronsyresyklus s. 26). Figuren på s. 25 tegner
+      en enveispil, men tabellen oppgir ΔG i cellen som omtrent null, så trinnet er ført
+      som reversibelt. Det stemmer med at forelesningen om elektrontransportkjeden sier
+      at hele skyttelen er reversibel (s. 33), og at forelesningen om glukoneogenese
+      (s. 12) tegner reaksjonen motsatt vei i mitokondriet. H⁺: figuren for skyttelen
+      (elektrontransportkjeden s. 33) viser NAD⁺ → NADH uten H⁺. H⁺ er med her, slik
+      foreleseren skriver «NADH + H⁺» i sitronsyresyklusen og i glukoneogenesen (s. 12).
+      At malat gir NADH i sitronsyresyklusen, står også i regnskapet i forelesningen om
+      elektrontransportkjeden (s. 27). Ikke fra forelesning: forklaringen om at
+      reaksjonen går fremover fordi sitratsyntase holder mengden oksaloacetat lav.
+
+# ---------- anaplerose ----------
+
+- id: pyruvate-carboxylase
+  name:
+    nb: karboksylering av pyruvat til oksaloacetat
+    en: carboxylation of pyruvate to oxaloacetate
+  enzyme: pyruvate-carboxylase-enzyme
+  compartment: matrix
+  participants:
+    - { m: pyruvate, side: in, role: main }
+    - { m: carbon-dioxide, side: in, role: co }
+    - { m: atp, side: in, role: co }
+    - { m: oxaloacetate, side: out, role: main }
+    - { m: adp, side: out, role: co }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  flags: [anaplerotic]
+  core:
+    oneLiner: >-
+      Pyruvat (3 karbon) får en karboksylgruppe og blir til oksaloacetat (4 karbon).
+      Reaksjonen bruker ATP og biotin. Den fyller på sitronsyresyklusen, og er den
+      første av de to reaksjonene som omgår pyruvatkinase i glukoneogenesen.
+    mustKnow:
+      - >-
+        Anaplerotisk reaksjon (anaplerotic: å fylle opp). Mellomprodukter i syklusen
+        tappes hele tiden til biosyntese og må fylles på, ellers stopper syklusen.
+      - >-
+        Første reaksjon som er særegen for glukoneogenesen. Pyruvatkinase kan ikke gå
+        baklengs, så veien fra pyruvat til fosfoenolpyruvat (PEP) går i to reaksjoner
+        via oksaloacetat.
+      - >-
+        Foreleserens ligning: pyruvat + HCO₃⁻ + ATP → oksaloacetat + ADP + Pᵢ. CO₂
+        kommer altså inn som bikarbonat.
+      - Bruker 1 ATP per pyruvat, altså 2 ATP per glukose i glukoneogenesen.
+      - >-
+        Biotin (vitamin B7) sitter fast på enzymet som prostetisk gruppe og bærer
+        CO₂-gruppen over til pyruvat.
+      - >-
+        Aktiveres allosterisk av acetyl-CoA. Hoper acetyl-CoA seg opp, trengs mer
+        oksaloacetat for å ta imot det i sitronsyresyklusen.
+      - >-
+        Acetyl-CoA styrer veivalget for pyruvat: det aktiverer pyruvatkarboksylase og
+        hemmer PDH-komplekset, slik at pyruvat går til oksaloacetat i stedet for til mer
+        acetyl-CoA.
+      - >-
+        Skjer i mitokondriematriks. Pyruvat må derfor inn i mitokondriet før
+        glukoneogenesen kan starte.
+      - Irreversibel.
+  explanation: >-
+    Reaksjonen går i to steg på enzymet. Først aktiveres CO₂ med ATP og festes til
+    biotin. Deretter overføres CO₂-gruppen fra biotin til pyruvat, og det dannes
+    oksaloacetat. Acetyl-CoA er signalet som slår enzymet på. Leveren dekker
+    energibehovet til glukoneogenesen med β-oksidasjon av fettsyrer, og β-oksidasjonen
+    gir acetyl-CoA. Mye acetyl-CoA sender derfor pyruvat mot glukose i stedet for mot
+    forbrenning. Tabellen i forelesningen om sitronsyresyklusen oppgir lever og nyre som
+    vev for pyruvatkarboksylase, og lister tre andre anaplerotiske reaksjoner:
+    PEP-karboksykinase (hjerte og skjelettmuskel), malatenzym (malic enzyme, pyruvat til
+    malat) og PEP-karboksylase, som tabellen plasserer i høyere planter, gjær og
+    bakterier.
+  regulation:
+    - by: acetyl-coa
+      effect: activates
+      mechanism: allosteric
+      note: >-
+        Mye acetyl-CoA betyr at syklusen trenger mer oksaloacetat for å ta imot det.
+        Hoper acetyl-CoA seg opp i matriks, gjøres pyruvat om til oksaloacetat i stedet
+        for til enda mer acetyl-CoA. Pyruvatdehydrogenase hemmes av det samme signalet.
+        Ved faste gir fettsyreoksidasjon mye acetyl-CoA, og oksaloacetatet går da til
+        glukoneogenesen.
+  structureChange:
+    highlight:
+      pyruvate: [c3]
+      oxaloacetate: [c4, o4]
+    note: >-
+      CO₂-gruppen festes til metylkarbonet (C3) i pyruvat og blir karboksylgruppen på C4
+      i oksaloacetat.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 33, 34 og 35' }
+      - { source: lecture-gluconeogenesis, loc: 's. 3, 8, 9, 10, 11, 12, 21 og 24' }
+      - { source: lecture-glycolysis, loc: 's. 28' }
+    note: >-
+      Én reaksjon for to veier: anaplerosen og første trinn i glukoneogenesen. CO₂ og
+      HCO₃⁻: lysbildene er innbyrdes uenige. Foreleserens ligning (glukoneogenese s. 9),
+      figuren på s. 3 og tabellen i forelesningen om sitronsyresyklusen (s. 35) har
+      HCO₃⁻, mens figurene i forelesningen om glukoneogenese på s. 12, 21 og 24 har CO₂.
+      Her er CO₂ ført som deltaker, slik at CO₂ går i null mot PEP-karboksykinase og
+      summen for glukoneogenesen blir foreleserens totalligning. Bikarbonat står i «Må
+      kunne» og som egen metabolitt. Reversibilitet: figuren i glykolyseforelesningen
+      (s. 28) kaller reaksjonen irreversibel og sier at den fyller på
+      sitronsyresyklusen, og den er ført slik her. Tabellen i forelesningen om
+      sitronsyresyklusen (s. 35, fra Lehninger) tegner likevektspiler for alle de
+      anaplerotiske reaksjonene. Forelesningen oppgir ingen ΔG°′. Hemmingen av
+      pyruvatdehydrogenase (glukoneogenese s. 11) er lagt inn som regulering på
+      PDH-reaksjonen, ikke her. Ikke fra forelesning: at det er ved faste oksaloacetatet
+      går til glukoneogenesen, og koblingen mellom β-oksidasjon og aktiveringen via
+      acetyl-CoA (satt sammen av glukoneogenese s. 11 og 20, ikke sagt på ett lysbilde).
+      Ikke fra forelesning: at pyruvatkarboksylase er den viktigste anaplerotiske
+      reaksjonen (lærebøker: viktigst i lever og nyre). Forelesningen fremhever den
+      (s. 35), men rangerer ikke reaksjonene.

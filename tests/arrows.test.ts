@@ -385,7 +385,10 @@ describe('pilene på det ekte kartet', () => {
   test('irreversibelt: ett hode ved produktet. Reversibelt: to, det store i veiens retning', () => {
     for (const v of views) {
       if (v.irreversible) {
-        expect(v.heads.length, v.reaction.id).toBe(1 + v.edge.branches.length)
+        // Ett hode ved hvert produkt. En gren som fører et ekstra substrat inn (acetyl-CoA
+        // inn i ringen ved sitrat), har ikke noe hode.
+        const productBranches = v.edge.branches.filter((b) => b.role === 'product').length
+        expect(v.heads.length, v.reaction.id).toBe(1 + productBranches)
         expect(v.shafts[0].start, v.reaction.id).toEqual(NO_TRIM)
       } else {
         expect(v.heads.length, v.reaction.id).toBeGreaterThanOrEqual(2)
@@ -600,27 +603,46 @@ describe('pilene på det ekte kartet', () => {
     const { edge } = first[0]
     expect(edge.timesAt.y).toBeGreaterThan(edge.start.y)
     expect(edge.timesAt.y).toBeLessThan(edge.mid.y - 30)
-    // Alt som er tegnet, ligger i cytosol, og bruker cytosolfargen bak tekst og buer.
+    // Fargen bak tekst og buer følger rommet trinnet er tegnet i: cytosol for glykolysen,
+    // matriks for PDH og ringen. Bare pyruvatbæreren, som frakter pyruvat over den indre
+    // membranen, står på membranen.
     for (const v of views) {
-      expect(v.onMembrane).toBe(false)
-      expect(v.halo).toBe('var(--compartment-cytosol, var(--compartment-cytosol))')
+      const carrier = v.reaction.id === 'pyruvate-carrier'
+      expect(v.onMembrane, v.reaction.id).toBe(carrier)
+      const pathway = graph.pathways.get(v.edge.pathway)
+      const room = pathway?.compartments.includes('cytosol') ? 'cytosol' : 'matrix'
+      expect(v.halo, v.reaction.id).toBe(
+        carrier
+          ? 'var(--compartment-membrane)'
+          : `var(--compartment-${room}, var(--compartment-cytosol))`,
+      )
     }
+    // Suksinatdehydrogenase sitter i den indre membranen, men substrat og produkt er i
+    // matriks, og trinnet er tegnet på ringen der.
+    expect(view('succinate-dehydrogenase').reaction.compartment).toBe('imm')
+    expect(view('succinate-dehydrogenase').onMembrane).toBe(false)
   })
 
   test('stubbene: retning fra layouten, og fargen bak pilspissen følger rommet den står i', () => {
     const ports = buildPortViews(graph, map)
     const inward = ports.filter((p) => p.port.dir === 'in').map((p) => p.port.toPathway)
     expect(inward.sort()).toEqual(['fructose-metabolism', 'membrane-transport'])
-    const pdh = ports.find((p) => p.port.toPathway === 'pyruvate-oxidation')
-    expect(pdh?.port.dir).toBe('out')
-    expect(pdh?.angle).toBe(0)
-    expect(pdh?.halo).toContain('--compartment-matrix')
+    // Stubben fra pyruvat til PDH er borte: der går det nå en ekte linje inn i mitokondriet.
+    expect(ports.some((p) => p.port.toPathway === 'pyruvate-oxidation')).toBe(false)
+    // En stubb som fører ut, østover fra α-ketoglutarat i matriks.
+    const eastward = ports.find(
+      (p) => p.port.toPathway === 'amino-acid-metabolism' && p.port.x1 > 4000,
+    )
+    expect(eastward?.port.from).toBe('alpha-ketoglutarate')
+    expect(eastward?.port.dir).toBe('out')
+    expect(eastward?.angle).toBe(0)
+    expect(eastward?.halo).toContain('--compartment-matrix')
     const glycogen = ports.find((p) => p.port.toPathway === 'glycogen-metabolism')
     expect(glycogen?.angle).toBe(180)
     expect(glycogen?.halo).toContain('--compartment-cytosol')
     // Rammen med teksten står etter pilspissen, på bortsiden av stubben.
     expect(glycogen?.pill.x).toBeLessThan(-(glycogen?.pill.w ?? 0))
-    expect(pdh?.pill.x).toBeGreaterThan(0)
+    expect(eastward?.pill.x).toBeGreaterThan(0)
     // Retningen følger med når layouten skrives ut igjen i layoutmodus.
     const layout = graph.layout.pathways.get('glycolysis')
     if (!layout) throw new Error('glykolysen har ingen layout')
@@ -628,6 +650,200 @@ describe('pilene på det ekte kartet', () => {
     expect(yaml.match(/dir: in/g)).toHaveLength(2)
     expect(yaml).not.toContain('dir: out')
     expect(yaml).not.toContain('forkAt')
+  })
+})
+
+describe('pilene på ringen, over membranene og i anaplerosen', () => {
+  const { graph } = loadGraph()
+  const map = computeLayout(graph)
+  const views = buildEdgeViews(graph, map)
+  const view = (id: string): EdgeView => {
+    const found = views.find((v) => v.reaction.id === id)
+    if (!found) throw new Error(`${id} er ikke tegnet`)
+    return found
+  }
+  const ringViews = views.filter((v) => v.edge.pathway === 'tca-cycle')
+  const ring = ringViews[0]?.edge.ring
+  if (!ring) throw new Error('sitronsyresyklusen er ikke tegnet som ring')
+  const fromCentre = (p: { x: number; y: number }) => Math.hypot(p.x - ring.x, p.y - ring.y)
+  const centreOf = (box: { x: number; y: number; w: number; h: number }) => ({
+    x: box.x + box.w / 2,
+    y: box.y + box.h / 2,
+  })
+  /** Minste forskjell mellom to vinkler i grader. */
+  const turn = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180)
+
+  test('alle åtte trinn er buer, og hvert har pilsystemets hoder: ett eller to', () => {
+    expect(ringViews).toHaveLength(8)
+    for (const v of ringViews) {
+      expect(v.edge.ring, v.reaction.id).toEqual(ring)
+      expect(isStraight(v.edge.d), v.reaction.id).toBe(false)
+      const kinds = v.heads.map((h) => h.kind)
+      // Irreversibelt: ett stort hode ved produktet. Reversibelt: forhode og returhode.
+      expect(kinds, v.reaction.id).toEqual(
+        v.irreversible ? ['irreversible'] : ['forward', 'return'],
+      )
+      expect([v.heads[0].x, v.heads[0].y], v.reaction.id).toEqual([v.edge.end.x, v.edge.end.y])
+      if (!v.irreversible) {
+        expect([v.heads[1].x, v.heads[1].y], v.reaction.id).toEqual([
+          v.edge.start.x,
+          v.edge.start.y,
+        ])
+      }
+      expect(v.multiple, v.reaction.id).toBe(false)
+    }
+    // De tre regulerte trinnene er de irreversible (innholdet), resten er reversible.
+    expect(ringViews.filter((v) => v.irreversible).map((v) => v.edge.number)).toEqual([1, 3, 4])
+  })
+
+  test('hodene følger buen: de peker langs korden over den delen de dekker', () => {
+    for (const v of ringViews) {
+      const [forward, back] = v.heads
+      const tangent = v.edge.end.angle
+      const off = (step: ArrowStep) => turn(forward.angle[step], tangent)
+      // Jo større hodet er i verden, jo mer av buen dekker det, og jo mer dreies det.
+      expect(off('atom'), v.reaction.id).toBeGreaterThan(0)
+      expect(off('atom'), v.reaction.id).toBeLessThan(off('near'))
+      expect(off('near'), v.reaction.id).toBeLessThan(off('mid'))
+      expect(off('mid'), v.reaction.id).toBeLessThan(off('compact'))
+      expect(off('compact'), v.reaction.id).toBeLessThan(30)
+      if (back) {
+        // Returhodet peker motsatt vei av reiseretningen ved substratet.
+        for (const step of ARROW_STEPS) {
+          expect(turn(back.angle[step], v.edge.start.angle + 180), v.reaction.id).toBeLessThan(30)
+        }
+      }
+      // Baksiden av hodet ligger på buen: hodet står ikke ut fra eller inn i ringen.
+      for (const step of ARROW_STEPS) {
+        const ls = STEP_LABEL_SCALE[step]
+        const reach = trimWorld(v.shafts[0].end, step, ls)
+        const neck = pathAnchor(v.edge.d, v.edge.length - reach)
+        expect(Math.abs(fromCentre(neck) - ring.r), `${v.reaction.id} ${step}`).toBeLessThan(0.5)
+      }
+    }
+  })
+
+  test('det står igjen skaft mellom hodene på hvert trinn, også helt ute', () => {
+    for (const v of [...ringViews, view('pyruvate-carrier'), view('pyruvate-dehydrogenase')]) {
+      for (const step of ARROW_STEPS) {
+        const ls = STEP_LABEL_SCALE[step]
+        const trunk = v.shafts[0]
+        const [from, to] = visibleRange(trunk.length, trunk.start, trunk.end, step, ls)
+        expect(to - from, `${v.reaction.id} ${step}`).toBeGreaterThan(20)
+      }
+    }
+  })
+
+  test('sitratsyntase: acetyl-CoA løper inn uten eget hode, og deler hodet ved sitrat', () => {
+    const cs = view('citrate-synthase')
+    const { edge } = cs
+    expect(edge.branches).toHaveLength(1)
+    const [branch] = edge.branches
+    expect(branch).toMatchObject({ node: 'acetyl-coa', role: 'substrate' })
+    // Irreversibelt trinn med to substrater: ett hode, ved produktet.
+    expect(cs.heads.map((h) => h.kind)).toEqual(['irreversible'])
+    expect(cs.shafts).toHaveLength(2)
+    // Grenen ender i samme hode som hovedsporet, og har ikke noe kutt ved acetyl-CoA.
+    expect(cs.shafts[1].end).toEqual(cs.shafts[0].end)
+    expect(cs.shafts[1].start).toEqual(NO_TRIM)
+    expect(cs.shafts[1].own).toEqual([0, branch.length - branch.shared])
+    // Grenen løper inn i sporets retning: like før sammenløpet ligger den tett på ringen.
+    const before = pathAnchor(branch.d, branch.length - branch.shared - 8)
+    expect(fromCentre(before)).toBeGreaterThan(ring.r)
+    expect(fromCentre(before) - ring.r).toBeLessThan(3)
+    // Etter sammenløpet er den oppå hovedsporet.
+    const after = pathAnchor(branch.d, branch.length - branch.shared + 20)
+    expect(Math.abs(fromCentre(after) - ring.r)).toBeLessThan(0.5)
+    // Perlene på grenen går bare på dens egen del, ikke dobbelt på det felles sporet.
+    const [trunkBeads, branchBeads] = beadPaths(cs, 'near', 1)
+    expect(trunkBeads.length).toBeGreaterThan(0)
+    expect(pathLength(branchBeads)).toBeLessThan(branch.length - branch.shared)
+    // Glorien og treffflaten dekker både spor og gren.
+    expect(cs.outline).toBe(`${edge.d} ${branch.d}`)
+    expect(cs.centreBadge).toBe(false)
+  })
+
+  test('kofaktorbuene på ringen står utenfor, med fargefamilie fra innholdet', () => {
+    const kinds = Object.fromEntries(ringViews.map((v) => [v.edge.number, v.arcKind]))
+    // NAD⁺/NADH i trinn 3, 4 og 8 og FAD/FADH₂ i trinn 6 er redoks. GDP/GTP i trinn 5 er energi.
+    expect(kinds).toEqual({
+      1: 'other',
+      2: 'other',
+      3: 'redox',
+      4: 'redox',
+      5: 'energy',
+      6: 'redox',
+      7: 'other',
+      8: 'redox',
+    })
+    for (const v of ringViews) {
+      if (!v.arc) continue
+      const touch = { x: v.edge.mid.x + v.arc.touch.x, y: v.edge.mid.y + v.arc.touch.y }
+      expect(fromCentre(touch), v.reaction.id).toBeGreaterThan(ring.r)
+      // Buen er en kurve med pilspiss, og begge halvdelene finnes.
+      expect(v.arc.d.both, v.reaction.id).toMatch(/^M .* C .* C /)
+    }
+    expect(view('aconitase').arc).toBeNull()
+    // PDH og pyruvatkarboksylase: redoks og energi.
+    expect(view('pyruvate-dehydrogenase').arcKind).toBe('redox')
+    expect(view('pyruvate-carboxylase').arcKind).toBe('energy')
+  })
+
+  test('trinnumrene står ved siden av buen i nivået «vei», på innsiden, og på buen lenger inne', () => {
+    for (const v of ringViews) {
+      for (const step of ['compact', 'mid'] as const) {
+        const at = centreOf(badgeBox(v, step, STEP_LABEL_SCALE[step]))
+        if (v.rateLimiting) {
+          // Romben på det hastighetsbegrensende trinnet står alltid på sporet.
+          expect(Math.abs(fromCentre(at) - ring.r), v.reaction.id).toBeLessThan(1)
+        } else {
+          const side = badgeSide(v.irreversible, v.multiple, step) * STEP_LABEL_SCALE[step]
+          expect(side).toBeGreaterThan(0)
+          expect(fromCentre(at), `${v.reaction.id} ${step}`).toBeLessThan(ring.r - side * 0.9)
+        }
+      }
+      for (const step of ['near', 'atom'] as const) {
+        expect(centreOf(badgeBox(v, step, 1)), v.reaction.id).toEqual({
+          x: v.edge.mid.x,
+          y: v.edge.mid.y,
+        })
+      }
+    }
+    expect(ringViews.filter((v) => v.rateLimiting).map((v) => v.edge.number)).toEqual([3])
+  })
+
+  test('transporten inn i mitokondriet: én rett, irreversibel pil med hodet i matriks', () => {
+    const carrier = view('pyruvate-carrier')
+    expect(isStraight(carrier.edge.d)).toBe(true)
+    expect(carrier.heads.map((h) => h.kind)).toEqual(['irreversible'])
+    expect(carrier.edge.to).toBe('pyruvate@matrix')
+    const [head] = carrier.heads
+    expect([head.x, head.y]).toEqual([carrier.edge.end.x, carrier.edge.end.y])
+    for (const step of ARROW_STEPS) expect(head.angle[step]).toBe(0)
+    expect(carrier.shafts[0].start).toEqual(NO_TRIM)
+    // Trinnet står på membranen, og H⁺ går inn og ut i samme bue.
+    expect(carrier.onMembrane).toBe(true)
+    expect(carrier.halo).toBe('var(--compartment-membrane)')
+    expect(carrier.arc).not.toBeNull()
+    expect([carrier.inText, carrier.outText]).toEqual(['H⁺', 'H⁺'])
+    // I nivået «vei» står trinnummeret ved siden av linjen, i samme x som på membranen.
+    const mid = centreOf(badgeBox(carrier, 'mid', STEP_LABEL_SCALE.mid))
+    expect(mid.x).toBeCloseTo(carrier.edge.mid.x)
+    expect(Math.abs(mid.y - carrier.edge.mid.y)).toBeGreaterThan(10)
+  })
+
+  test('anaplerosen: linjen runder hjørnet og ender i ett hode som peker rett inn i oksaloacetat', () => {
+    const pc = view('pyruvate-carboxylase')
+    expect(pc.edge.d).toMatch(/ L .* C .* L /)
+    expect(pc.heads.map((h) => h.kind)).toEqual(['irreversible'])
+    const [head] = pc.heads
+    expect([head.x, head.y]).toEqual([pc.edge.end.x, pc.edge.end.y])
+    // Siste strekk er rett og vannrett, så hodet peker rett østover på alle trinn.
+    for (const step of ARROW_STEPS) expect(head.angle[step]).toBeCloseTo(0)
+    // Tre hoder møtes ikke i oksaloacetat (trinn 1 har ikke hode ved substratet), så
+    // ingen av dem er forminsket.
+    expect(head.factor).toBe(1)
+    expect(view('malate-dehydrogenase').heads[0].factor).toBe(1)
   })
 })
 

@@ -323,6 +323,17 @@
             </li>
           {/each}
           <li>
+            <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
+              <g class="mk-edge mk-irreversible"><MapArrow {...irreversible} step={STEP} /></g>
+              <rect class="complex" x="14" y={MID - 7} width="42" height="14" rx="7" />
+              <path
+                class="complex-divider"
+                d="M 28 {MID - 4.5} V {MID + 4.5} M 42 {MID - 4.5} V {MID + 4.5}"
+              />
+            </svg>
+            <span>Multienzymkompleks: delenzymene side om side på sporet</span>
+          </li>
+          <li>
             <svg class="mk-key mk-port" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
               <line class="mk-port-dots" x1={W - 8} y1={MID} x2="4" y2={MID} style:--skip="14.2" />
               <path
@@ -729,6 +740,19 @@
 
   .cell-key .grain {
     fill: var(--cell-grain);
+  }
+
+  .complex {
+    fill: color-mix(in srgb, var(--enzyme) 14%, var(--surface));
+    stroke: var(--enzyme);
+    stroke-width: 1.5;
+  }
+
+  .complex-divider {
+    fill: none;
+    stroke: var(--enzyme);
+    stroke-width: 1;
+    stroke-opacity: 0.55;
   }
 
   .notes {

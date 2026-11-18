@@ -71,20 +71,24 @@ Rektangler er `[x, y, bredde, høyde]` i verdenskoordinater, slik de står i `la
 | `amino-acid-metabolism`     | `[320, 2180, 900, 380]`    | Vest for nedre del av glykolysen                               |
 | `pentose-phosphate-pathway` | `[2960, 520, 1500, 700]`   | Øst for glukose-6-fosfat                                       |
 | `oxphos`                    | `[3400, 2100, 2600, 340]`  | Langs oversiden av den indre membranen                         |
-| `pyruvate-oxidation`        | `[3160, 2640, 760, 320]`   | I matriks, rett innenfor der pyruvat kommer inn                |
-| `tca-cycle`                 | `[4000, 2640, 1100, 1200]` | Ring midt i matriks                                            |
+| `pyruvate-oxidation`        | `[3160, 2640, 760, 320]`   | I matriks, rett innenfor der pyruvat kommer inn. Bygget        |
+| `tca-cycle`                 | `[4000, 2640, 1100, 1200]` | Ring midt i matriks. Bygget                                    |
 | `beta-oxidation`            | `[3160, 3080, 760, 1040]`  | I matriks, under PDH                                           |
 | `urea-cycle`                | `[5250, 3300, 1500, 900]`  | På tvers av membranene nede til høyre                          |
+| `anaplerosis`               | `[3160, 2970, 830, 100]`   | Korridoren mellom PDH og β-oksidasjonen. Bygget                |
+| `fatty-acid-synthesis`      | `[4600, 520, 1400, 1000]`  | I cytosol over mitokondriet. Sitratskyttelen skal ligge her    |
+| `ketogenesis`               | `[5200, 2560, 800, 380]`   | Ketonlegemene, i matriks øst for sitronsyresyklusen            |
+| `heme-synthesis`            | `[5200, 2960, 620, 260]`   | I matriks øst for sitronsyresyklusen, under ketonlegemene      |
+
+`pyruvate-oxidation`, `tca-cycle` og `anaplerosis` er bygget. De fire siste radene kom med sitronsyresyklusen. Fettsyresyntesen og ketonlegemene var holdt av uten id (se under) og ble soner da veiene fikk id. Området for ketonlegemene var `[5200, 2560, 800, 640]`. Den nederste delen av det er gitt til hemsyntesen, som ikke var med i den første planen.
 
 Områder som er holdt av, men som ikke har fått id ennå (de står derfor ikke i `world.yaml`):
 
-- **Fettsyresyntese og sitratskyttelen:** `[4600, 520, 1400, 1000]`, i cytosol over mitokondriet.
 - **Malat-aspartat- og glyserol-3-fosfat-skyttelen:** `[2560, 2000, 600, 500]`, i korridoren mellom glykolysen og mitokondriets vestside.
-- **Ketonlegemer:** `[5200, 2560, 800, 640]`, i matriks øst for sitronsyresyklusen.
 - **Etanol:** `[320, 2600, 900, 300]`, nede til venstre i cytosol.
 - **Organsamspill (Cori-syklus, lever mot muskel):** ekstracellulærrommet langs toppen.
 
-De fire første står også som `reserved` i `layout/cell.yaml`, slik at testen holder organellene unna dem. På kartet tegnes de som svakt prikkede rammer med navnet i kursiv, i nivået «celle». De kan ikke velges.
+De to første står også som `reserved` i `layout/cell.yaml`, slik at testen holder organellene unna dem. På kartet tegnes de som svakt prikkede rammer med navnet i kursiv, i nivået «celle». De kan ikke velges.
 
 Forslag til to nye, små områder på organellene. De står som `proposedZones` i `layout/cell.yaml` og flyttes til `zones` i `world.yaml` når veiene får id. På kartet tegnes de som prikkede rammer i aksentfargen, merket «(forslag)»:
 

@@ -33,7 +33,9 @@ import { activePathways, pathwayMetabolites, pathwaySteps } from '../src/model/g
 import { buildFromFiles, loadGraph, type RawFiles } from '../src/model/load'
 import { errorsOf, formatProblem } from '../src/model/problem'
 import { layoutFileYaml, layoutYaml } from '../src/map/layoutMode'
+import { complexBox, complexGlyph } from '../src/map/complex'
 import {
+  blockRing,
   chipLabel,
   chipWidth,
   enzymeLines,
@@ -80,6 +82,8 @@ import {
   selectionDrawings,
   stationStructure,
   structureEmphasis,
+  MAP_STRUCTURE_MAX,
+  mapStructureForm,
   structureReservedBox,
 } from '../src/map/view'
 import {
@@ -727,13 +731,43 @@ describe('plassering av strukturformler', () => {
     expect(dragged.nodes.get('d')?.structureSide).toBe('SW')
   })
 
+  test('molekyler uten forkortelser tegnes helt ut på kartet, store molekyler forkortet', () => {
+    const { structures } = loadStructures()
+    for (const structure of Object.values(structures)) {
+      const form = mapStructureForm(structure)
+      if (structure.abbreviations.length === 0) {
+        expect(form, structure.id).toEqual({ abbreviation: 0, compactCarboxylate: false })
+      }
+    }
+    // Koenzym A-delen er slått sammen til én boks ved stasjonene på kartet.
+    for (const id of ['acetyl-coa', 'succinyl-coa']) {
+      const form = mapStructureForm(structures[id])
+      expect(form.abbreviation, id).toBeGreaterThan(0)
+      const reserved = structureReservedBox(structures[id], form)
+      expect(reserved.width, id).toBeLessThanOrEqual(MAP_STRUCTURE_MAX.width + 1.5)
+      expect(reserved.height, id).toBeLessThanOrEqual(MAP_STRUCTURE_MAX.height + 1.5)
+      const full = structureReservedBox(structures[id], {
+        abbreviation: 0,
+        compactCarboxylate: false,
+      })
+      expect(reserved.width, id).toBeLessThan(full.width)
+    }
+  })
+
   test('boksen som holdes av, rommer tegningen på alle detaljnivåer', () => {
     for (const structure of Object.values(loadStructures().structures)) {
-      const reserved = structureReservedBox(structure)
+      // Kartet tegner store molekyler forkortet (mapStructureForm), og holder av plass til det.
+      const form = mapStructureForm(structure)
+      const reserved = structureReservedBox(structure, form)
       for (const compactPhosphate of [false, true]) {
         for (const showNumbers of [false, true]) {
           for (const numbering of ['own', 'origin'] as const) {
-            const box = structureBox(structure, { compactPhosphate, showNumbers, numbering })
+            const box = structureBox(structure, {
+              compactPhosphate,
+              showNumbers,
+              numbering,
+              ...form,
+            })
             expect(box.x, structure.id).toBeGreaterThanOrEqual(reserved.x - 1e-9)
             expect(box.y, structure.id).toBeGreaterThanOrEqual(reserved.y - 1e-9)
             expect(box.x + box.width, structure.id).toBeLessThanOrEqual(
@@ -831,9 +865,18 @@ describe('layout/ (det ekte kartet)', () => {
       if (pathwayStep.enzyme) {
         const lines = enzymeLines(pathwayStep.enzyme)
         const chips = pathwayStep.reaction.regulation.map((r) => chipWidth(chipLabel(graph, r)))
-        const block = enzymeBlock(edge.normal, enzymeLineWidths(lines), chips, enzymeGap(rate))
+        const block = enzymeBlock(
+          edge.normal,
+          enzymeLineWidths(lines),
+          chips,
+          enzymeGap(rate),
+          blockRing(edge),
+        )
         out.push({ what: `enzym ${edge.reaction}`, box: enzymeBlockBox(edge, block, scale) })
       }
+      const glyph = complexGlyph(edge, pathwayStep.enzyme)
+      if (glyph)
+        out.push({ what: `kompleks ${edge.reaction}`, box: complexBox(edge, glyph, scale) })
       const inText = participantsText(graph, pathwayStep.coSubstrates)
       const outText = participantsText(graph, pathwayStep.coProducts)
       cofactorBoxes(edge, inText, outText, scale, arcClearance(rate)).forEach((box, i) =>
@@ -943,6 +986,13 @@ describe('layout/ (det ekte kartet)', () => {
     return out
   }
 
+  /** Sant for en node som en `cycle`-mal plasserer på ringen (uten egen `at`). */
+  const onRing = (key: string): boolean =>
+    [...graph.layout.pathways.values()].some(
+      (layout) =>
+        layout.template.kind === 'cycle' && layout.chain.includes(key) && !layout.nodes[key]?.at,
+    )
+
   test('innhold og layout er uten feil og advarsler (ingen vei mangler layout)', () => {
     expect(problems.map(formatProblem)).toEqual([])
   })
@@ -1024,8 +1074,12 @@ describe('layout/ (det ekte kartet)', () => {
 
   test('stasjonene står på rutenettet og inne i sitt reserverte område', () => {
     for (const node of map.nodes.values()) {
-      expect(node.x % map.grid, `${node.key} x`).toBe(0)
-      expect(node.y % map.grid, `${node.key} y`).toBe(0)
+      // Nodene på en ring plasseres av malen og står på sirkelen, ikke på rutenettet.
+      // De har sine egne tester i tests/layout-ring.test.ts.
+      if (!onRing(node.key)) {
+        expect(node.x % map.grid, `${node.key} x`).toBe(0)
+        expect(node.y % map.grid, `${node.key} y`).toBe(0)
+      }
       const zone = map.zones.find((z) => z.pathway === node.owner)
       expect(zone, node.owner).toBeDefined()
       if (!zone) continue
@@ -1036,12 +1090,22 @@ describe('layout/ (det ekte kartet)', () => {
 
   test('stasjonene ligger inne i kompartmentet reaksjonene deres går i', () => {
     for (const edge of map.edges) {
-      const compartment = graph.reactions.get(edge.reaction)?.compartment
-      const rect = compartment ? world?.compartments[compartment]?.rect : undefined
-      if (!rect) continue
+      const reaction = graph.reactions.get(edge.reaction)
+      if (!reaction) continue
       for (const key of edge.nodes) {
         const node = map.nodes.get(key)
         if (!node) continue
+        // Et hovedstoff med eget kompartment (`at`, ved transport) sjekkes mot det. Har
+        // noden ikke kompartmentet i nøkkelen, er den lånt fra en annen vei (pyruvat i
+        // cytosol står for pyruvat på vei inn gjennom intermembranrommet) og sjekkes ikke.
+        const { metabolite } = node
+        const own: string | undefined = reaction.participants.find(
+          (p) => p.role === 'main' && p.m === metabolite,
+        )?.at
+        if (own && node.compartment === undefined) continue
+        const compartment = node.compartment ?? own ?? reaction.compartment
+        const rect = world?.compartments[compartment]?.rect
+        if (!rect) continue
         expect(
           node.x > rect[0] && node.x < rect[0] + rect[2] && node.y > rect[1],
           `${key} i ${compartment}`,
@@ -1267,9 +1331,24 @@ describe('layout/ (det ekte kartet)', () => {
       return structure ? [{ node, structure }] : []
     })
 
-    test('hver stasjon i de aktive veiene har en strukturformel', () => {
+    test('hver stasjon har en strukturformel, bortsett fra dem som venter på en', () => {
+      // Strukturformlene for stoffene i sitronsyresyklusen skrives i et eget spor. Til de
+      // finnes, vises stasjonene bare med navn. Listen krymper etter hvert som filene
+      // kommer (en stasjon som har fått tegning, kan bli stående her uten at testen feiler).
+      const awaiting = new Set([
+        'acetyl-coa',
+        'oxaloacetate',
+        'citrate',
+        'isocitrate',
+        'alpha-ketoglutarate',
+        'succinyl-coa',
+        'succinate',
+        'fumarate',
+        'malate',
+      ])
       const drawn = new Set(drawings.map((d) => d.node.key))
-      expect([...map.nodes.keys()].filter((key) => !drawn.has(key))).toEqual([])
+      const missing = [...map.nodes.values()].filter((node) => !drawn.has(node.key))
+      expect(missing.filter((node) => !awaiting.has(node.metabolite)).map((n) => n.key)).toEqual([])
     })
 
     test.each(scales)('%s: tegninger, navn og alt annet overlapper ikke', (_, scale) => {
@@ -1355,8 +1434,10 @@ describe('layout/ (det ekte kartet)', () => {
     })
 
     test('substrat og produkt får plass i samme vindu når man har zoomet helt inn', () => {
-      // 1440 × 900 med topplinje og knapperad: rundt 780 piksler fri høyde i kartet.
+      // 1440 × 900 med topplinje og knapperad: rundt 780 piksler fri høyde i kartet, og
+      // rundt 1400 i bredden.
       const free = 780
+      const wide = 1400
       for (const edge of map.edges) {
         const boxesOf = edge.nodes.flatMap((key) => {
           const found = drawings.find((d) => d.node.key === key)
@@ -1366,7 +1447,20 @@ describe('layout/ (det ekte kartet)', () => {
         })
         const top = Math.min(...boxesOf.map((b) => b.y))
         const bottom = Math.max(...boxesOf.map((b) => b.y + b.h))
-        expect((bottom - top) * MAX_ZOOM, edge.reaction).toBeLessThanOrEqual(free)
+        const left = Math.min(...boxesOf.map((b) => b.x))
+        const right = Math.max(...boxesOf.map((b) => b.x + b.w))
+        if (edge.ring) {
+          // På ringen står tegningene utenfor sirkelen, på hver sin side av buen mellom
+          // stasjonene, og er dermed lenger fra hverandre enn på en rett linje. Der zoomer
+          // knappen «Strukturformler» akkurat så langt ut at begge får plass
+          // (zoomToStructures i MapCanvas). Det må gå uten å forlate innerste nivå, og uten
+          // at tegningene blir mindre enn lesbare.
+          const k = Math.min(free / (bottom - top), wide / (right - left), MAX_ZOOM)
+          expect(k, edge.reaction).toBeGreaterThanOrEqual(STRUCTURES_MIN_K)
+          expect(structurePixels(k), edge.reaction).toBeGreaterThanOrEqual(STRUCTURE_MIN_SIZE)
+        } else {
+          expect((bottom - top) * MAX_ZOOM, edge.reaction).toBeLessThanOrEqual(free)
+        }
       }
     })
 
@@ -1450,7 +1544,8 @@ describe('layout/ (det ekte kartet)', () => {
   test('navn og enzymblokker dekker ikke linjene på nærmeste nivå', () => {
     // Hovedsporene er rette streker mellom to stasjoner. En tekstboks skal ikke ligge
     // over et spor den ikke hører til.
-    const texts = boxes('near').filter((b) => !/^(stasjon|trinnummer)/.test(b.what))
+    // Tegnet for et kompleks (E1, E2, E3) står med vilje på sitt eget spor.
+    const texts = boxes('near').filter((b) => !/^(stasjon|trinnummer|kompleks)/.test(b.what))
     const found: string[] = []
     for (const edge of map.edges) {
       const a = map.nodes.get(edge.from)

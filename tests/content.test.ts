@@ -352,7 +352,7 @@ describe('strukturformler: hva hvert trinn endrer', () => {
   test('aldolase bryter bindingen mellom C3 og C4, og er det eneste trinnet med heksosens numre', () => {
     expect(highlight('aldolase', 'fructose-1-6-bisphosphate').sort()).toEqual(['c3', 'c4'])
     for (const reaction of graph.reactions.values()) {
-      // Reaksjoner uten utheving har ingen tegninger å nummerere.
+      // Reaksjoner uten utheving (stoffene mangler utheving ennå) har ingen tegninger å nummerere.
       if (!reaction.structureChange) continue
       const numbering = reaction.structureChange.numbering
       expect(numbering, reaction.id).toBe(reaction.id === 'aldolase' ? 'origin' : 'own')
@@ -416,7 +416,10 @@ describe('tekst og kontrollstatus', () => {
     expect(checked).toEqual([...CHECKED_BY_STUDENT].sort())
   })
 
-  test('forgreningene fra glukose-6-fosfat og pyruvat peker på veier som ikke er tegnet ennå', () => {
+  test('forgreningene fra glukose-6-fosfat og pyruvat peker på veier som finnes', () => {
+    // PDH og sitronsyresyklusen er bygget (tests/content-tca.test.ts). Resten er enten bare
+    // navn (planned) eller skrevet uten å være tegnet (drafted).
+    const built = ['pyruvate-oxidation', 'tca-cycle']
     const junctions = (id: string) =>
       (graph.metabolites.get(id)?.junctions ?? []).map((j) => j.pathway)
     expect(junctions('glucose-6-phosphate')).toEqual(
@@ -427,8 +430,8 @@ describe('tekst og kontrollstatus', () => {
     )
     for (const id of ['glucose-6-phosphate', 'pyruvate']) {
       for (const pathwayId of junctions(id)) {
-        // planned = bare navn. drafted = innholdet er skrevet, men veien er ikke tegnet.
-        expect(['planned', 'drafted'], pathwayId).toContain(graph.pathways.get(pathwayId)?.status)
+        const expected = built.includes(pathwayId) ? ['active'] : ['planned', 'drafted']
+        expect(expected, pathwayId).toContain(graph.pathways.get(pathwayId)?.status)
       }
     }
   })

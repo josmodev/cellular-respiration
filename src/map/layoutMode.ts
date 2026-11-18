@@ -11,6 +11,7 @@ function cleanNode(node: NodeLayout): Record<string, unknown> {
   if (node.beside) out.beside = node.beside
   if (node.offset) out.offset = [...node.offset]
   if (node.label !== 'E') out.label = node.label
+  if (node.labelOffset) out.labelOffset = [...node.labelOffset]
   const structure = cleanStructure(node)
   if (structure) out.structure = structure
   return out
@@ -31,6 +32,7 @@ function cleanEdge(edge: EdgeLayout): Record<string, unknown> {
   if (edge.enzymeAt !== 0.5) out.enzymeAt = edge.enzymeAt
   if (edge.side !== 'right') out.side = edge.side
   if (edge.forkAt !== 135) out.forkAt = edge.forkAt
+  if (edge.forkBadge !== undefined) out.forkBadge = edge.forkBadge
   return out
 }
 
@@ -46,10 +48,12 @@ export function layoutFileYaml(layout: PathwayLayout, overrides: NodeOverrides):
     const moved = overrides[key]
     if (!moved) continue
     const label = layout.nodes[key]?.label ?? 'E'
+    const labelOffset = layout.nodes[key]?.labelOffset
     const structure = cleanStructure(layout.nodes[key])
     nodes[key] = {
       at: [moved[0] - ox, moved[1] - oy],
       ...(label !== 'E' ? { label } : {}),
+      ...(labelOffset ? { labelOffset: [...labelOffset] } : {}),
       ...(structure ? { structure } : {}),
     }
   }

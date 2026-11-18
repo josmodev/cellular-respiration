@@ -20,7 +20,7 @@ Plasseringen bestemmer hvilken type filen leses som. En fil et annet sted under 
 
 | Plassering                                                    | Innhold                                  | Form       |
 | ------------------------------------------------------------- | ---------------------------------------- | ---------- |
-| `content/sources.yaml`                                        | Kilder (forelesninger, lærebok)          | liste      |
+| `content/sources.yaml` eller `content/sources/*.yaml`         | Kilder (forelesninger, lærebok)          | liste      |
 | `content/compartments.yaml`                                   | Kompartmenter                            | liste      |
 | `content/metabolites.yaml` eller `content/metabolites/*.yaml` | Metabolitter, også ATP, NADH og hormoner | liste      |
 | `content/enzymes.yaml` eller `content/enzymes/*.yaml`         | Enzymer                                  | liste      |
@@ -35,7 +35,7 @@ Plasseringen bestemmer hvilken type filen leses som. En fil et annet sted under 
 
 En listefil er en YAML-liste der hver innføring starter med `- id: ...`. Bruk én fil per område når listen blir lang, for eksempel `content/reactions/glycolysis.yaml` og `content/enzymes/glycolysis.yaml`. Alle metabolitter kan ligge i `content/metabolites.yaml`, siden de deles mellom veier.
 
-Veiene etter glykolysen har én fil per område i hver mappe: `content/pathways/<område>.yaml`, `content/reactions/<område>.yaml`, `content/enzymes/<område>.yaml` og `content/metabolites/<område>.yaml` for stoffer bare det området bruker. Stoffer flere områder deler, står i `content/metabolites/shared-next.yaml`. En vei som står som `planned` i `content/pathways.yaml`, tas over ved å flytte innføringen til områdets egen fil. Den kan ikke stå begge steder (`duplicate-id`).
+Veiene etter glykolysen har én fil per område i hver mappe: `content/pathways/<område>.yaml`, `content/reactions/<område>.yaml`, `content/enzymes/<område>.yaml` og `content/metabolites/<område>.yaml` for stoffer bare det området bruker. Stoffer flere områder deler, står i `content/metabolites/shared-next.yaml`, unntatt dem som er mellomprodukter eller kofaktorer i sitronsyresyklusen: de står i `content/metabolites/tca.yaml` (acetyl-CoA, oksaloacetat, malat, CoA, CO₂, GTP, FAD med flere). Et stoff, et enzym eller en reaksjon har alltid bare én innføring, også når flere veier bruker den: malatdehydrogenase i matriks er én reaksjon for sitronsyresyklusen, malat-aspartat-skyttelen og glukoneogenesen, og suksinatdehydrogenase er ett enzym for trinn 6 i syklusen og kompleks II. En vei som står som `planned` i `content/pathways.yaml`, tas over ved å flytte innføringen til områdets egen fil. Den kan ikke stå begge steder (`duplicate-id`).
 
 ## Id-er og navn
 
@@ -184,7 +184,7 @@ Andre felt: `enzymeBound` (sitter fast på enzymet, tegnes aldri fritt), `cannot
   genes: []
   cofactors:
     - name: { nb: ..., en: ... }
-      role: metal-ion # coenzyme | prosthetic-group | metal-ion
+      role: metal-ion # coenzyme | prosthetic-group | cosubstrate | metal-ion
       vitamin: B1 # bare for koenzymer som kommer fra et vitamin
   isozymes:
     - id: glucokinase # unik innenfor enzymet
@@ -343,18 +343,34 @@ ghosts: [] # stiplet kopi av en node som er plassert et annet sted
 
 En stubb har en åpen pilspiss som viser retningen. Standard er `dir: out` (fører ut fra stasjonen, spissen står i enden). Med `dir: in` fører stubben inn til stasjonen, og spissen står ved stasjonen (`fra blodet`).
 
-Et trinn med to hovedprodukter (spaltingen i glykolysen) tegnes som én linje som deler seg: grenen følger hovedsporet fra substratet og svinger ut etter `forkAt` verdensenheter (standard 135). Trinnummeret står da på den felles delen, like før delingen, og `enzymeAt` gjelder ikke.
+Et trinn med to hovedprodukter (spaltingen i glykolysen) tegnes som én linje som deler seg: grenen følger hovedsporet fra substratet og svinger ut etter `forkAt` verdensenheter (standard 135). Trinnummeret står da på den felles delen, like før delingen, og `enzymeAt` gjelder ikke. Et trinn med to hovedsubstrater (acetyl-CoA og oksaloacetat i sitratsyntase) tegnes speilvendt: grenen svinger inn på hovedsporet `forkAt` før produktet, og trinnummeret står på den felles delen etter sammenløpet. `forkBadge` (standard 30) er avstanden fra delingen til trinnummeret. Øk den der grenen løper inn fra samme side som kofaktorbuen står på, så buen får plass etter sammenløpet.
 
 Trinnummeret står på sporet i nivåene «reaksjon» og «atom», der det bærer enzymnavnet og kofaktorbuen. I nivået «vei» er det for trangt mellom stasjonene til både pilhoder og nummer, så der står nummeret ved siden av sporet, på samme side som enzymnavnet (`side`). Blir to nummer stående tett når kartet er zoomet ut, flyttes det ene langs sporet med `enzymeAt` (0 til 1, standard 0,5). Romben på det hastighetsbegrensende trinnet står alltid på sporet.
 
 - `linear`: node nummer i ligger i × `spacing` fra origo langs `angle` (0 = mot høyre, 90 = rett ned).
-- `cycle`: nodene fordeles på en sirkel med `radius` rundt origo, fra `startAngle` (−90 = rett opp), med klokken som standard.
+- `cycle`: nodene fordeles på en sirkel med `radius` rundt origo, fra `startAngle` (−90 = rett opp), med klokken som standard. Mer om ringen under.
 - `free`: hver kjedenode må ha `at: [x, y]`.
 - En node utenfor kjeden må ha `at` eller `beside` (samme sted som en annen node, pluss `offset`).
-- `label` er siden navnet står på: `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW`. Standard er `E`.
+- `label` er siden navnet står på: `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW`. Standard er `E`. `labelOffset: [dx, dy]` finjusterer navnet fra standardplassen på den siden, i etikettenheter (ikke verdensenheter). Bruk det bare der et pilhode ellers står helt inntil navnet, som ved stasjonene på en ring.
 - `structure` bestemmer hvor strukturformelen står på innerste zoomnivå (se under). Feltet kan utelates.
 - Bare hovedstoffene plasseres. Kofaktorbuer, enzymnavn og merker plasseres automatisk langs kanten. `edges.<reaksjon>.side` velger hvilken side enzymnavnet står på.
 - Et stoff plasseres i nøyaktig én layout. En annen vei som bruker samme stoff, tegner kanten sin til den noden, eller legger inn en `ghosts`-kopi.
+- Finnes samme stoff i to kompartmenter, får det én node i hvert: `pyruvate` i cytosol (plassert av glykolysen) og `pyruvate@matrix` i matriks. En reaksjon bruker noden i sitt eget kompartment, eller i det deltakeren har i `at`. Finnes ikke den noden, brukes noden uten kompartment. Slik går transporten inn i mitokondriet som én linje fra pyruvat i cytosol til `pyruvate@matrix`.
+- `edges.<reaksjon>.via` er knekkpunkter i lokale koordinater. Hjørnene avrundes (radius 60).
+- `nameAt: [x, y]` (lokalt) er der veiens navn står på kartet i nivået «vei». Bruk det der flere veier møtes, slik at man ser hvilken vei et trinnummer hører til (PDH-linjen og anaplerosen har det). En ring får navnet midt i ringen uten at noe trengs, sammen med en liten rundpil som viser hvilken vei syklusen går. `tests/layout-ring.test.ts` sjekker at navnet ikke dekker en strek, en stasjon, et trinnummer eller en annen tekst.
+
+**Ring (`cycle`).** Sitronsyresyklusen er tegnet slik, se `layout/tca-cycle.yaml`.
+
+- `origin` er sentrum og `radius` radien, begge på rutenettet. Nodene i `chain` plasseres av malen og står derfor på sirkelen, ikke på rutenettet. Gi dem ikke `at` eller `offset`: en node som er flyttet av sirkelen, får rette streker i stedet for buer.
+- Kanten mellom to naboer i kjeden følger sirkelen, også fra siste node tilbake til første. Vil du ha en annen rute for én kant, sett `route` eller `via` på den.
+- Med klokken er `side: right` (standard) innsiden av ringen. Enzymnavn og reguleringsmerker står da inne i ringen, og kofaktorbuene utenfor. Navn (`label`), stubber og strukturformler legges på utsiden.
+- Et hovedstoff utenfor ringen som går inn i et trinn (acetyl-CoA i trinn 1), plasseres under `nodes` med `at`. Det tegnes som en gren som svinger inn på buen `forkAt` før produktstasjonen og deler spor med ringen derfra. Stoffet må stå «bak» sammenløpet sett i ringens retning, ellers blir grenen en rett strek i stedet for en myk kurve. Trinnummeret står på den felles delen (`forkBadge`).
+- `enzymeAt` flytter trinnummeret langs buen når det står for nær en stasjon eller en stubb (gjelder ikke trinn med gren).
+- Pilene er de samme som ellers på kartet: pilhodene følger buen, et reversibelt trinn har hode i begge ender, og i nivået «vei» står trinnumrene ved siden av buen, på innsiden.
+- Et enzym som sitter i en membran, men har substrat og produkt i samme rom (suksinatdehydrogenase, med `at: matrix` på begge), tegnes i det rommet. Bare et trinn som frakter noe over membranen, tegnes på membranen.
+- `tests/layout-ring.test.ts` sjekker at stasjonene står jevnt på sirkelen, at enzymnavnene holder seg inne i ringen og kofaktorene utenfor på alle zoomnivåer, at ingen stubb krysser ringen, og at det er plass til en strukturformel utenfor ringen ved hver stasjon.
+
+**Multienzymkompleks.** Et enzym med `kind: multienzyme-complex` og `subunits` får delenzymene tegnet som en kapsel på sporet (E1, E2, E3 med koenzymene ved siden av), midt mellom substratstasjonen og trinnummeret. Det krever en rett kant som er lang nok (plassen mellom substratstasjonen og trinnummeret styres med `enzymeAt`). På en ring er det ikke plass, og der står delenzymene bare i detaljpanelet. Navnene i kapselen er forkortelsene (`abbr`) til delenzymene og koenzymene.
 
 **Strukturformler på kartet.** Zoomer man helt inn, tegnes strukturformelen ved hver stasjon som har en fil i `structures/`. Tegningen står i verdensenheter (18 per bindingslengde) og vokser med kartet, og navnet står rett over den. Uten noe i layoutfilen står tegningen på samme side som navnet (`label`), fordi den siden allerede er valgt slik at den er fri:
 
@@ -377,7 +393,7 @@ nodes:
 - Testene i `tests/layout.test.ts` sjekker at ingen tegning eller navn ligger over et spor, en stubb, et enzymnavn, en kofaktorbue eller en annen tegning, og at tegningene holder seg inne i veiens reserverte område. Blir en test rød etter en endring, sier meldingen hva som kolliderer.
 - Blir det for trangt mellom to stasjoner, øk `spacing` i malen heller enn å krympe tegningene. Tegnestørrelsen er felles for hele kartet, slik at alle molekyler har samme målestokk.
 
-`layout/world.yaml` har `size`, `grid`, `compartments` (kompartment-id → `rect: [x, y, bredde, høyde]` med valgfri `radius`, eller `path`) og `zones` (reservert område per vei, med valgfri `labelAt: [x, y]` når navnet ellers ville stått oppå en membran).
+`layout/world.yaml` har `size`, `grid`, `compartments` (kompartment-id → `rect: [x, y, bredde, høyde]` med valgfri `radius`, eller `path`) og `zones` (reservert område per vei, med valgfri `labelAt: [x, y]` når navnet ellers ville stått oppå en membran). For en bygget vei er `labelAt` der kortet med veinavnet står når hele cellen vises. Hver bygget vei har alltid et kort. Ville to kort ligget oppå hverandre, står det for veien med flest trinn på plassen sin, og det andre flyttes rett ned (eller opp) til nærmeste ledige plass. Havner et kort langt fra veien sin, flytt det med `labelAt`.
 
 ## Strukturformler (`structures/`)
 
@@ -430,6 +446,7 @@ abbreviations: # deler som kan slås sammen til en boks med navn
 ```
 
 - **Forkortingsnivå.** Tegnekoden har tre nivåer (`abbreviation: 0 | 1 | 2`): hele molekylet, de største tilskuerdelene som bokser, og bare den delen som reagerer (tioesteren i acetyl-CoA, nikotinamidringen i NAD⁺, fosfatkjeden i ATP). `structureDetail(størrelse, { structure, maxWidth, maxHeight })` velger det minst forkortede nivået som får plass. Boksen henger i den ene bindingen som går ut av gruppen; `at: [x, y]` flytter den om nødvendig.
+- **På kartet.** Et molekyl uten forkortelser tegnes alltid helt ut ved stasjonen. Et molekyl med forkortelser (acetyl-CoA, suksinyl-CoA) tegnes i det minst forkortede nivået som får plass på 7,5 × 6 bindingslengder (`mapStructureForm` i `src/map/view.ts`), så det bare er den delen som reagerer som står tegnet ut. Hele molekylet står i detaljpanelet.
 - **Karboksylat som «COO⁻».** `compactCarboxylate` skriver karboksylatgrupper slik forelesningens figurer gjør. Gruppene finnes automatisk og trenger ingenting i filen.
 - **Par skal ligge likt.** NAD⁺ og NADH, ATP, ADP og AMP, CoA og acetyl-CoA, og naboene i sitronsyresyklusen har samme koordinater for alt som ikke endres. Testene krever det, så flytter du et atom i én fil, må du flytte det i partneren også.
 - **Par på kartet.** Standardplasseringen (`anchor="center"`) midtstiller hver tegning på sin egen boks, og da havner ikke de felles atomene i et par på samme sted. Skal to tegninger vises som før og etter, gis begge samme `x`, `y` og `alignAtom` (et atom som svarer til hverandre i de to, f.eks. `C1R` i ATP og ADP, `C2` i pyruvat og `C1Y` i acetyl-CoA). Hvilke atomer som hører sammen for hvert par står i tabellen `ALIGN` i `tests/structures-more.test.ts`.

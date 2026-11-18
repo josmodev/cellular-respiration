@@ -6,8 +6,10 @@
 # De sju reversible trinnene glukoneogenesen deler med glykolysen står i
 # content/reactions/glycolysis.yaml og brukes baklengs (dir: reverse) i veiene i
 # content/pathways/gluconeogenesis.yaml. Laktatdehydrogenase står også der.
-# Malatdehydrogenase i matriks og i cytosol og glyserol-3-fosfat-dehydrogenase står
-# sammen med skytlene (oksidativ fosforylering) og brukes baklengs her.
+# Malatdehydrogenase i matriks står sammen med sitronsyresyklusen
+# (content/reactions/tca.yaml). Malatdehydrogenase i cytosol og
+# glyserol-3-fosfat-dehydrogenase står sammen med skytlene (oksidativ fosforylering).
+# Alle tre brukes baklengs her.
 #
 # Hver reaksjon er skrevet for ETT molekyl gjennom trinnet. At trinnene før
 # fruktose-1,6-bisfosfat går to ganger per glukose, står som `times: 2` i veien.
@@ -24,77 +26,9 @@
 
 # ---------- omgåelse 1: pyruvat til fosfoenolpyruvat (to reaksjoner) ----------
 
-- id: pyruvate-carboxylase
-  name:
-    nb: karboksylering av pyruvat til oksaloacetat
-    en: carboxylation of pyruvate to oxaloacetate
-  enzyme: pyruvate-carboxylase-enzyme
-  compartment: matrix
-  participants:
-    - { m: pyruvate, side: in, role: main }
-    - { m: carbon-dioxide, side: in, role: co }
-    - { m: atp, side: in, role: co }
-    - { m: oxaloacetate, side: out, role: main }
-    - { m: adp, side: out, role: co }
-    - { m: pi, side: out, role: co }
-  reversible: false
-  flags: [anaplerotic]
-  core:
-    oneLiner: >-
-      Pyruvat (3 karbon) får en karboksylgruppe og blir til oksaloacetat (4 karbon).
-      Det er den første av de to reaksjonene som omgår pyruvatkinase, og den bruker ATP
-      og biotin.
-    mustKnow:
-      - >-
-        Første reaksjon som er særegen for glukoneogenesen. Pyruvatkinase kan ikke gå
-        baklengs, så veien fra pyruvat til fosfoenolpyruvat (PEP) går i to reaksjoner
-        via oksaloacetat.
-      - Bruker 1 ATP per pyruvat, altså 2 ATP per glukose.
-      - >-
-        Biotin (vitamin B7) sitter fast på enzymet som prostetisk gruppe og bærer
-        CO₂-gruppen over til pyruvat.
-      - >-
-        Skjer i mitokondriematriks. Pyruvat må derfor inn i mitokondriet før
-        glukoneogenesen kan starte.
-      - >-
-        Aktiveres allosterisk av acetyl-CoA. Acetyl-CoA hemmer samtidig
-        pyruvatdehydrogenase, slik at pyruvat går til oksaloacetat i stedet for til mer
-        acetyl-CoA.
-      - >-
-        Samme reaksjon fyller på mellomprodukter i sitronsyresyklusen (anaplerotisk
-        reaksjon).
-      - >-
-        Foreleserens ligning: pyruvat + HCO₃⁻ + ATP → oksaloacetat + ADP + Pᵢ. CO₂
-        kommer altså inn som bikarbonat.
-      - Irreversibel.
-  explanation: >-
-    Reaksjonen går i to steg på enzymet. Først aktiveres CO₂ med ATP og festes til
-    biotin. Deretter overføres CO₂-gruppen fra biotin til pyruvat, og det dannes
-    oksaloacetat. Acetyl-CoA er signalet som slår enzymet på. Leveren dekker
-    energibehovet til glukoneogenesen med β-oksidasjon av fettsyrer, og β-oksidasjonen
-    gir acetyl-CoA. Mye acetyl-CoA sender derfor pyruvat mot glukose i stedet for mot
-    forbrenning.
-  regulation:
-    - by: acetyl-coa
-      effect: activates
-      mechanism: allosteric
-      note: >-
-        Hoper acetyl-CoA seg opp i matriks, gjøres pyruvat om til oksaloacetat i stedet
-        for til enda mer acetyl-CoA. Pyruvatdehydrogenase hemmes av det samme signalet.
-  review:
-    status: draft
-    sources:
-      - { source: lecture-gluconeogenesis, loc: 's. 3, 8, 9, 10, 11, 12, 21 og 24' }
-      - { source: lecture-glycolysis, loc: 's. 28' }
-    note: >-
-      Avvik mellom lysbildene: foreleserens ligning (s. 9) og figuren på s. 3 har
-      HCO₃⁻, mens figurene på s. 12, 21 og 24 har CO₂. Her er CO₂ ført som deltaker,
-      slik at CO₂ går i null mot PEP-karboksykinase og summen blir foreleserens
-      totalligning. At reaksjonen er irreversibel og fyller på sitronsyresyklusen, står
-      i figuren i glykolyseforelesningen (s. 28). Hemmingen av pyruvatdehydrogenase
-      (s. 11) hører til den reaksjonen og er ikke lagt inn som regulering her. Ikke fra
-      forelesning: koblingen mellom β-oksidasjon og aktiveringen via acetyl-CoA er satt
-      sammen av to lysbilder (s. 11 og s. 20) og står ikke samlet på ett.
+# pyruvate-carboxylase (pyruvat til oksaloacetat) står i content/reactions/tca.yaml. Den
+# samme reaksjonen fyller på sitronsyresyklusen (anaplerose) og er tegnet på kartet
+# derfra. Det glukoneogenesen sier om den, er flettet inn der.
 
 - id: malate-export
   name:
@@ -189,6 +123,7 @@
     status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 3, 8, 9, 11, 12, 21 og 24' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 35' }
     note: >-
       Avvik: foreleserens ligning på s. 9 har «+ Pᵢ» på produktsiden (OAA + GTP → PEP +
       CO₂ + GDP + Pᵢ). Figuren på samme lysbilde og figurene på s. 3, 12 og 24 viser
@@ -232,6 +167,7 @@
     status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 21' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 35' }
     note: >-
       Bygger på figuren på s. 21, som viser to veier fra pyruvat til fosfoenolpyruvat.
       Foreleserens egen tekst nevner ikke utgaven i mitokondriet. Figuren viser bare

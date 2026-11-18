@@ -54,6 +54,8 @@ export interface PlacedNode {
   y: number
   /** Siden navnet står på. */
   label: Compass
+  /** Finjustering av navnet fra standardplassen på den siden, i etikettenheter. */
+  labelOffset: readonly [number, number]
   hub: boolean
   /** Siden strukturformelen står på (innerste zoomnivå). Samme som `label` når layouten ikke sier noe. */
   structureSide: Compass
@@ -112,6 +114,16 @@ export interface PlacedEdge {
   mid: Anchor
   /** Der «×n»-merket står når `showTimes` er sann: et stykke inn på sporet, før trinnummeret. */
   timesAt: Anchor
+  /**
+   * Midt mellom substratstasjonen og trinnummeret, målt langs sporet. Her står tegnet for
+   * et multienzymkompleks (src/map/complex.ts) når det er plass til det.
+   */
+  lead: Anchor
+  /**
+   * Satt når sporet er en bue på ringen i en `cycle`-mal: sirkelens sentrum og radius i
+   * verdensenheter. Enzymnavnet plasseres da inn mot (eller ut fra) sentrum.
+   */
+  ring?: Ring
   /** Enhetsvektor fra `mid` mot siden enzymnavnet står på. Kofaktorbuen står på motsatt side. */
   normal: Point
   /** Ekstra hovedstoffer: grener ut fra substratstasjonen (produkt) eller inn til produktstasjonen (substrat). */
@@ -120,6 +132,13 @@ export interface PlacedEdge {
   nodes: string[]
   /** Omsluttende boks rundt nodene kanten berører. */
   box: Box
+}
+
+/** Sirkelen i en `cycle`-mal, i verdenskoordinater. */
+export interface Ring {
+  x: number
+  y: number
+  r: number
 }
 
 export interface PlacedPort {
@@ -513,8 +532,75 @@ function trunkSegments(a: Point, b: Point, edge: EdgeLayout, origin: Point): Seg
   }
   const points = [a, ...edge.via.map(([x, y]) => ({ x: origin.x + x, y: origin.y + y })), b]
   const segments: Segment[] = []
+  // Knekkpunktene (via) avrundes, med samme radius som hjørnet i `ortho`.
+  let at = points[0]
   for (let i = 1; i < points.length; i++) {
-    segments.push({ kind: 'L', p0: points[i - 1], p1: points[i] })
+    const corner = points[i]
+    const next = points[i + 1]
+    if (!next) {
+      segments.push({ kind: 'L', p0: at, p1: corner })
+      break
+    }
+    const before = Math.hypot(corner.x - at.x, corner.y - at.y)
+    const after = Math.hypot(next.x - corner.x, next.y - corner.y)
+    const r = Math.min(VIA_RADIUS, before / 2, after / 2)
+    if (r < 1) {
+      segments.push({ kind: 'L', p0: at, p1: corner })
+      at = corner
+      continue
+    }
+    const enter = {
+      x: corner.x - ((corner.x - at.x) / before) * r,
+      y: corner.y - ((corner.y - at.y) / before) * r,
+    }
+    const leave = {
+      x: corner.x + ((next.x - corner.x) / after) * r,
+      y: corner.y + ((next.y - corner.y) / after) * r,
+    }
+    segments.push({ kind: 'L', p0: at, p1: enter })
+    segments.push({ kind: 'C', p0: enter, c1: corner, c2: corner, p1: leave })
+    at = leave
+  }
+  return segments
+}
+
+/** Hjørneradius i knekkpunktene til en kant med `via`, i verdensenheter. */
+const VIA_RADIUS = 60
+
+/**
+ * Buen langs sirkelen fra a til b, den korteste veien rundt, som kubiske kurver på høyst
+ * 90° hver. Null når et av punktene ikke står på sirkelen (noden er flyttet med `at`,
+ * `offset` eller i layoutmodus): da tegnes kanten som en rett strek.
+ */
+function ringSegments(a: Point, b: Point, ring: Ring): Segment[] | null {
+  const onRing = (p: Point) => Math.abs(Math.hypot(p.x - ring.x, p.y - ring.y) - ring.r) < 0.5
+  if (!onRing(a) || !onRing(b)) return null
+  const from = Math.atan2(a.y - ring.y, a.x - ring.x)
+  let sweep = Math.atan2(b.y - ring.y, b.x - ring.x) - from
+  if (sweep > Math.PI) sweep -= 2 * Math.PI
+  if (sweep <= -Math.PI) sweep += 2 * Math.PI
+  if (Math.abs(sweep) < 1e-6) return null
+  const pieces = Math.max(1, Math.ceil(Math.abs(sweep) / (Math.PI / 2) - 1e-9))
+  const step = sweep / pieces
+  // Avstanden til kontrollpunktene som gir en sirkelbue: 4/3 · tan(vinkel / 4) · radius.
+  const reach = (4 / 3) * Math.tan(step / 4) * ring.r
+  const on = (angle: number): Point => ({
+    x: ring.x + ring.r * Math.cos(angle),
+    y: ring.y + ring.r * Math.sin(angle),
+  })
+  const segments: Segment[] = []
+  for (let i = 0; i < pieces; i++) {
+    const a0 = from + i * step
+    const a1 = a0 + step
+    const p0 = i === 0 ? a : on(a0)
+    const p1 = i === pieces - 1 ? b : on(a1)
+    segments.push({
+      kind: 'C',
+      p0,
+      c1: { x: p0.x - Math.sin(a0) * reach, y: p0.y + Math.cos(a0) * reach },
+      c2: { x: p1.x + Math.sin(a1) * reach, y: p1.y - Math.cos(a1) * reach },
+      p1,
+    })
   }
   return segments
 }
@@ -690,6 +776,15 @@ function isHub(graph: Graph, metaboliteId: string): boolean {
   return graph.metabolites.get(metaboliteId)?.hub ?? false
 }
 
+const NO_OFFSET: readonly [number, number] = [0, 0]
+
+function labelOffsetOf(
+  node: Pick<NodeLayout, 'labelOffset'> | undefined,
+): readonly [number, number] {
+  const offset = node?.labelOffset
+  return offset ? [offset[0], offset[1]] : NO_OFFSET
+}
+
 /**
  * Hvor strukturformelen står når layouten ikke sier noe: på samme side som navnet. Den
  * siden er valgt for hånd fordi den er fri, og navnet flytter seg opp over tegningen.
@@ -717,6 +812,7 @@ const DEFAULT_EDGE: EdgeLayout = {
 /**
  * Der trinnummeret står på et trinn med grener: så langt før delingen (verdensenheter).
  * Nær nok til at merket og delingen leses som ett, langt nok til at man ser linjen dele seg.
+ * Layouten kan sette en annen avstand for ett trinn (`forkBadge`).
  */
 const FORK_BADGE = 30
 /** Minste rette stykke mellom delingen og stasjonen i den andre enden. */
@@ -757,6 +853,7 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
                   key,
                   {
                     label: layout.nodes[key]?.label ?? 'E',
+                    labelOffset: layout.nodes[key]?.labelOffset,
                     structure: layout.nodes[key]?.structure,
                     at: [overrides[key][0] - ox, overrides[key][1] - oy] as [number, number],
                   },
@@ -776,6 +873,7 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         owner: layout.pathway,
         ...pt(ox + p.x, oy + p.y),
         label: layout.nodes[key]?.label ?? 'E',
+        labelOffset: labelOffsetOf(layout.nodes[key]),
         hub: isHub(graph, id),
         ...structureDefaults(layout.nodes[key]),
       })
@@ -790,6 +888,7 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         owner: layout.pathway,
         ...pt(ox + ghost.at[0], oy + ghost.at[1]),
         label: ghost.label,
+        labelOffset: NO_OFFSET,
         hub: isHub(graph, id),
         ...structureDefaults({ label: ghost.label }),
         index,
@@ -842,12 +941,27 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
     return undefined
   }
 
+  /** Naboer i en kjede. I en `cycle`-mal er også siste og første node naboer. */
+  const neighbours = (layout: PathwayLayout, a: string, b: string): boolean => {
+    const i = layout.chain.indexOf(a)
+    const j = layout.chain.indexOf(b)
+    if (i < 0 || j < 0 || i === j) return false
+    const gap = Math.abs(i - j)
+    return gap === 1 || (layout.template.kind === 'cycle' && gap === layout.chain.length - 1)
+  }
+
   const adjacentInChain = (a: string, b: string): boolean =>
-    layouts.some((layout) => {
-      const i = layout.chain.indexOf(a)
-      const j = layout.chain.indexOf(b)
-      return i >= 0 && j >= 0 && Math.abs(i - j) === 1
-    })
+    layouts.some((layout) => neighbours(layout, a, b))
+
+  /** Sirkelen to nabonoder i en `cycle`-mal står på, eller undefined. */
+  const ringOf = (a: string, b: string): Ring | undefined => {
+    for (const layout of layouts) {
+      if (layout.template.kind !== 'cycle' || layout.chain.length < 3) continue
+      if (!neighbours(layout, a, b)) continue
+      return { x: layout.origin[0], y: layout.origin[1], r: layout.template.radius }
+    }
+    return undefined
+  }
 
   for (const pathway of activePathways(graph)) {
     const layout = graph.layout.pathways.get(pathway.id)
@@ -892,7 +1006,14 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
       }
 
       const edgeLayout = layout.edges[reaction.id] ?? DEFAULT_EDGE
-      const segments = trunkSegments(from, to, edgeLayout, origin)
+      // Mellom to naboer på ringen i en `cycle`-mal følger sporet sirkelen, så sant
+      // layouten ikke ber om en annen rute.
+      const circle =
+        edgeLayout.route === 'straight' && edgeLayout.via.length === 0
+          ? ringOf(from.key, to.key)
+          : undefined
+      const arc = circle ? ringSegments(from, to, circle) : null
+      const segments = arc ?? trunkSegments(from, to, edgeLayout, origin)
       const total = segmentsLength(segments)
       const start = { ...pt(from.x, from.y), angle: pointAlong(segments, 0).angle }
       const end = { ...pt(to.x, to.y), angle: pointAlong(segments, 1).angle }
@@ -908,14 +1029,16 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         : Math.min(edgeLayout.forkAt, Math.max(total - FORK_REST, total / 2))
       const forkAt = both ? total - reach : reach
       const joinAt = both ? reach : total - reach
-      const beforeFork = Math.max(reach - FORK_BADGE, reach / 2)
-      const mid = both
-        ? pointAlong(segments, 0.5)
+      const beforeFork = Math.max(reach - (edgeLayout.forkBadge ?? FORK_BADGE), reach / 2)
+      const midAt = both
+        ? 0.5
         : extraProducts.length > 0
-          ? pointAlong(segments, beforeFork / total)
+          ? beforeFork / total
           : extraSubstrates.length > 0
-            ? pointAlong(segments, 1 - beforeFork / total)
-            : pointAlong(segments, edgeLayout.enzymeAt)
+            ? 1 - beforeFork / total
+            : edgeLayout.enzymeAt
+      const mid = pointAlong(segments, midAt)
+      const lead = pointAlong(segments, midAt / 2)
       const tangent = { x: Math.cos(mid.angle * DEG), y: Math.sin(mid.angle * DEG) }
       // «Høyre» sett i reiseretningen. Med y nedover er det (−sin, cos).
       const right = { x: -tangent.y, y: tangent.x }
@@ -970,6 +1093,8 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         end,
         mid,
         timesAt: pointAlong(segments, TIMES_AT),
+        lead,
+        ...(arc && circle ? { ring: circle } : {}),
         normal,
         branches,
         nodes: [...new Set(touched.map((n) => n.key))],
@@ -1013,27 +1138,38 @@ export interface LabelPlacement {
   anchor: TextAnchor
 }
 
-/** Hvor stasjonsnavnet står i forhold til stasjonen. `dy` er midten av tekstlinjen. */
-export function stationLabelPlacement(node: Pick<PlacedNode, 'label' | 'hub'>): LabelPlacement {
+/**
+ * Hvor stasjonsnavnet står i forhold til stasjonen. `dy` er midten av tekstlinjen.
+ * `labelOffset` fra layouten flytter navnet fra standardplassen på den siden.
+ */
+export function stationLabelPlacement(
+  node: Pick<PlacedNode, 'label' | 'hub'> & Partial<Pick<PlacedNode, 'labelOffset'>>,
+): LabelPlacement {
   const reach = (node.hub ? GLYPH.hubRadius : GLYPH.stationRadius) + GLYPH.labelGap
   const lift = reach + 5
+  const [ox, oy] = node.labelOffset ?? NO_OFFSET
+  const at = (dx: number, dy: number, anchor: TextAnchor): LabelPlacement => ({
+    dx: dx + ox,
+    dy: dy + oy,
+    anchor,
+  })
   switch (node.label) {
     case 'E':
-      return { dx: reach, dy: 0, anchor: 'start' }
+      return at(reach, 0, 'start')
     case 'W':
-      return { dx: -reach, dy: 0, anchor: 'end' }
+      return at(-reach, 0, 'end')
     case 'N':
-      return { dx: 0, dy: -lift, anchor: 'middle' }
+      return at(0, -lift, 'middle')
     case 'S':
-      return { dx: 0, dy: lift, anchor: 'middle' }
+      return at(0, lift, 'middle')
     case 'NE':
-      return { dx: reach, dy: -lift, anchor: 'start' }
+      return at(reach, -lift, 'start')
     case 'SE':
-      return { dx: reach, dy: lift, anchor: 'start' }
+      return at(reach, lift, 'start')
     case 'NW':
-      return { dx: -reach, dy: -lift, anchor: 'end' }
+      return at(-reach, -lift, 'end')
     case 'SW':
-      return { dx: -reach, dy: lift, anchor: 'end' }
+      return at(-reach, lift, 'end')
   }
 }
 
@@ -1169,16 +1305,29 @@ export function enzymeGap(rateLimiting: boolean): number {
   return rateLimiting ? GLYPH.enzymeGapRate : GLYPH.enzymeGap
 }
 
+/** Ringen en kant ligger på, slik enzymeBlock() trenger den. */
+export interface BlockRing {
+  /** Ringens radius i etikettenheter, på det nivået der etikettene er størst. */
+  radius: number
+  /** Sant når enzymnavnet står på innsiden av ringen. */
+  inside: boolean
+}
+
 /**
  * Plasserer blokken med enzymnavn og reguleringsmerker ved siden av kanten, `gap`
  * etikettenheter fra sporet. Står kanten omtrent loddrett, ligger blokken til siden og er
  * midtstilt i høyden. Står den omtrent vannrett, ligger blokken over eller under.
+ *
+ * På en ring (`ring`) står kantene på skrå. Da skyves blokken rett ut langs normalen til
+ * nærmeste hjørne går klar av sporet, og på innsiden så mye lenger at hjørnene også går
+ * klar av buen, som krummer inn mot blokken.
  */
 export function enzymeBlock(
   normal: Point,
   lineWidths: readonly number[],
   chipWidths: readonly number[],
   gap: number = GLYPH.enzymeGap,
+  ring?: BlockRing,
 ): EnzymeBlock {
   const lineHeights = lineWidths.map((_, i) => (i === 0 ? GLYPH.enzymeLine : GLYPH.enzymeSubLine))
   const textHeight = lineHeights.reduce((sum, h) => sum + h, 0)
@@ -1208,7 +1357,18 @@ export function enzymeBlock(
 
   let x: number
   let y: number
-  if (anchor === 'middle') {
+  if (ring) {
+    // Halve utstrekningen til blokken langs normalen og langs sporet.
+    const along = (Math.abs(normal.x) * w) / 2 + (Math.abs(normal.y) * h) / 2
+    const across = (Math.abs(normal.y) * w) / 2 + (Math.abs(normal.x) * h) / 2
+    // Så mye bøyer buen seg inn mot blokken ut til hjørnene (pilhøyden).
+    const sag = ring.inside
+      ? ring.radius - Math.sqrt(Math.max(ring.radius * ring.radius - across * across, 0))
+      : 0
+    const reach = gap + along + sag
+    x = normal.x * reach - w / 2
+    y = normal.y * reach - h / 2
+  } else if (anchor === 'middle') {
     x = normal.x * gap - w / 2
     y = normal.y < 0 ? -gap - h : gap
   } else {

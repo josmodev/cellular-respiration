@@ -1,0 +1,441 @@
+# Pyruvatbæreren, PDH-komplekset, de åtte enzymene i sitronsyresyklusen og
+# pyruvatkarboksylase.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# EC-numre og gennavn er utelatt med vilje: de er ikke slått opp.
+#
+# Koenzymer har `role` slik foreleseren deler dem inn (sitronsyresyklus s. 14):
+# prosthetic-group = prostetisk gruppe, sitter fast på enzymet (TPP, liponsyre, FAD,
+# biotin). cosubstrate = kosubstrat, kommer og går som et substrat (CoA, NAD⁺).
+
+# ---------- inn i mitokondriet ----------
+
+- id: pyruvate-carrier-enzyme
+  name:
+    nb: mitokondriell pyruvatbærer
+    en: mitochondrial pyruvate carrier
+    abbr: MPC
+    aliases: [pyruvatbæreren, pyruvattransportøren, pyruvate carrier, Pyr carrier]
+  kind: transporter
+  note: >-
+    Transportprotein i den indre mitokondriemembranen. Frakter pyruvat inn i matriks
+    sammen med H⁺ (symport).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 8 og 9' }
+    note: >-
+      Forkortelsen MPC er ikke fra forelesning. Forelesningen skriver «mitochondrial
+      pyruvate carrier» og «Pyr carrier» (s. 8).
+
+# ---------- PDH-komplekset ----------
+
+- id: pyruvate-dehydrogenase-enzyme
+  name:
+    nb: pyruvatdehydrogenasekomplekset
+    en: pyruvate dehydrogenase complex
+    abbr: PDH
+    aliases:
+      - PDH-komplekset
+      - pyruvatdehydrogenase
+      - pyruvate dehydrogenase
+      - PDH complex
+      - PDC
+  kind: multienzyme-complex
+  subunits:
+    - id: e1
+      name:
+        nb: pyruvatdekarboksylase
+        en: pyruvate decarboxylase
+        abbr: E1
+        aliases:
+          - pyruvat dekarboksylase
+          - pyruvatdehydrogenase (E1)
+          - pyruvate dehydrogenase (E1)
+          - PDH (E1)
+      cofactors:
+        - name:
+            nb: tiaminpyrofosfat
+            en: thiamine pyrophosphate
+            abbr: TPP
+            aliases: [tiamindifosfat, thiamine diphosphate, Thiamine-PP]
+          role: prosthetic-group
+          vitamin: B1
+          note: >-
+            Lages fra tiamin (vitamin B1). Binder hydroksyetylgruppen som blir igjen når
+            CO₂ er spaltet av.
+      note: >-
+        Spalter av karboksylgruppen i pyruvat som CO₂. Resten av molekylet (en
+        hydroksyetylgruppe) blir sittende på TPP.
+    - id: e2
+      name:
+        nb: dihydrolipoyltransacetylase
+        en: dihydrolipoyl transacetylase
+        abbr: E2
+        aliases: [dihydrolipoyl-transacetylase, DLAT]
+      cofactors:
+        - name:
+            nb: liponsyre
+            en: lipoic acid
+            aliases: [lipoinsyre, lipoat, lipoate, lipoamid, lipoamide]
+          role: prosthetic-group
+          note: >-
+            Kovalent bundet til E2. Ikke et B-vitamin. Veksler mellom disulfidform
+            (oksidert) og en form med to SH-grupper (redusert). Armen tar imot
+            acetylgruppen fra E1 og bærer den som tioester, gir den til koenzym A på E2,
+            og leverer deretter elektronene til FAD på E3.
+        - name:
+            nb: koenzym A
+            en: coenzyme A
+            abbr: CoA
+          role: cosubstrate
+          vitamin: B5
+          note: >-
+            Inneholder pantotensyre (vitamin B5). Tar imot acetylgruppen fra liponsyre og
+            forlater komplekset som acetyl-CoA.
+      note: >-
+        Oksiderer hydroksyetylgruppen til en acetylgruppe idet den overtas av liponsyre,
+        og gir acetylgruppen videre til koenzym A.
+    - id: e3
+      name:
+        nb: dihydrolipoyldehydrogenase
+        en: dihydrolipoyl dehydrogenase
+        abbr: E3
+        aliases: [dihydrolipoyl-dehydrogenase, DLD]
+      cofactors:
+        - name:
+            nb: FAD
+            en: FAD
+          role: prosthetic-group
+          vitamin: B2
+          note: >-
+            Lages fra riboflavin (vitamin B2). Tar elektronene fra redusert liponsyre og
+            blir til FADH₂, som blir sittende på E3.
+        - name:
+            nb: NAD⁺
+            en: NAD⁺
+          role: cosubstrate
+          vitamin: B3
+          note: >-
+            Lages fra niacin (vitamin B3). Tar elektronene fra FADH₂ og forlater
+            komplekset som NADH.
+      sharedWith: [alpha-ketoglutarate-dehydrogenase-enzyme]
+      note: >-
+        Gjør liponsyre klar til en ny runde ved å oksidere den tilbake til
+        disulfidformen. Elektronene ender i NADH.
+  note: >-
+    Tre enzymer (E1, E2 og E3) satt sammen til ett kompleks i mitokondriematriks, med fem
+    koenzymer. TPP, liponsyre og FAD er prostetiske grupper og sitter fast på komplekset.
+    CoA og NAD⁺ er kosubstrater som kommer og går. Fire av koenzymene lages fra
+    B-vitaminer (B1, B2, B3 og B5). Aktiviteten styres av fosforylering: en egen kinase
+    fosforylerer komplekset og gjør det inaktivt, og en fosfatase fjerner fosfatgruppen
+    og gjør det aktivt igjen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 8, 10, 13, 14, 15, 16, 31 og 36' }
+      - { source: lecture-metabolism-overview, loc: 's. 20' }
+    note: >-
+      Navn på E1: forelesningen kaller E1 «pyruvat dekarboksylase / pyruvate
+      decarboxylase» (s. 14 og 15, etter Lippincott), mens figuren på s. 16 skriver «PDH
+      (E1)». Mange lærebøker kaller E1 pyruvatdehydrogenase. Ikke fra forelesning: i
+      lærebøker er «pyruvate decarboxylase» også navnet på gjærenzymet som lager
+      acetaldehyd i etanolgjæringen, så pass på hvilket enzym som menes. Mellomproduktet
+      på TPP heter «hydroxyethyl» på s. 15 og «acetyl-TPP» på s. 16. Forelesningen
+      skriver «lipoinsyre» (s. 14). Her er hovednavnet «liponsyre», med lipoinsyre som
+      alias. Ikke fra forelesning: at E3 er felles med α-ketoglutaratdehydrogenase.
+      Forkortelsene DLAT og DLD står bare i figuren på s. 16.
+
+# ---------- sitronsyresyklusen ----------
+
+- id: citrate-synthase-enzyme
+  name:
+    nb: sitratsyntase
+    en: citrate synthase
+    abbr: CS
+  kind: enzyme
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 20, 26 og 32' }
+    note: >-
+      Forkortelsen CS er ikke fra forelesning.
+
+- id: aconitase-enzyme
+  name:
+    nb: akonitase
+    en: aconitase
+    aliases: [aconitase, akonitat-hydratase, aconitate hydratase]
+  kind: enzyme
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 21 og 26' }
+    note: >-
+      Ikke fra forelesning: navnet akonitat-hydratase.
+
+- id: isocitrate-dehydrogenase-enzyme
+  name:
+    nb: isositratdehydrogenase
+    en: isocitrate dehydrogenase
+    abbr: IDH
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: NAD⁺
+        en: NAD⁺
+      role: cosubstrate
+      vitamin: B3
+      note: >-
+        Tar opp elektronene og blir til NADH. Figuren på s. 22 skriver NAD(P)⁺, se
+        notatet under.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 22, 26 og 32' }
+      - { source: lecture-electron-transport-chain, loc: 's. 9' }
+    note: >-
+      Figuren i forelesningen (s. 22) skriver NAD(P)⁺ og NAD(P)H. Totalligningen for
+      syklusen (s. 19) regner med NADH fra dette trinnet, og det er NADH som er lagt inn
+      her. Ikke fra forelesning: det finnes flere isoenzymer. Det som går i
+      sitronsyresyklusen i matriks, bruker NAD⁺, mens andre former (blant annet i
+      cytosol) bruker NADP⁺. Oversiktsfiguren på s. 3 tegner en slik NADP⁺-avhengig
+      «isocitrate dehydrogenase 1» i cytosol.
+
+- id: alpha-ketoglutarate-dehydrogenase-enzyme
+  name:
+    nb: α-ketoglutaratdehydrogenasekomplekset
+    en: α-ketoglutarate dehydrogenase complex
+    abbr: α-KGDH
+    aliases:
+      - alfa-ketoglutaratdehydrogenase
+      - α-ketoglutaratdehydrogenase
+      - alpha-ketoglutarate dehydrogenase
+      - α-ketoglutarate dehydrogenase
+      - AKGDH
+      - KGDH
+      - 2-oksoglutaratdehydrogenase
+      - 2-oxoglutarate dehydrogenase
+  kind: multienzyme-complex
+  cofactors:
+    - name:
+        nb: tiaminpyrofosfat
+        en: thiamine pyrophosphate
+        abbr: TPP
+      role: prosthetic-group
+      vitamin: B1
+      note: >-
+        Forelesningen (s. 36) nevner PDH og α-ketoglutaratdehydrogenase som de to viktige
+        enzymene med TPP som prostetisk gruppe. Begge rammes derfor ved tiaminmangel.
+    - name:
+        nb: koenzym A
+        en: coenzyme A
+        abbr: CoA
+      role: cosubstrate
+      vitamin: B5
+      note: >-
+        Tar imot suksinylgruppen. Produktet er suksinyl-CoA.
+    - name:
+        nb: NAD⁺
+        en: NAD⁺
+      role: cosubstrate
+      vitamin: B3
+      note: >-
+        Tar opp elektronene og blir til NADH.
+    - name:
+        nb: liponsyre
+        en: lipoic acid
+        aliases: [lipoinsyre, lipoat, lipoamid]
+      role: prosthetic-group
+      note: >-
+        Ikke fra forelesning. Lærebøker oppgir at komplekset bruker de samme fem
+        koenzymene som PDH-komplekset.
+    - name:
+        nb: FAD
+        en: FAD
+      role: prosthetic-group
+      vitamin: B2
+      note: >-
+        Ikke fra forelesning. Lærebøker oppgir at komplekset bruker de samme fem
+        koenzymene som PDH-komplekset.
+  note: >-
+    Bygget og virker som PDH-komplekset: en oksidativ dekarboksylering av en α-ketosyre
+    der produktet bindes til koenzym A.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 23, 26, 32 og 36' }
+    note: >-
+      Forelesningen kaller enzymet «α-ketoglutarate dehydrogenase» (s. 23 og 32), og
+      figurene fra Lehninger skriver «complex». Forelesningen sier at reaksjonen ligner
+      PDH-reaksjonen (s. 23) og at TPP er prostetisk gruppe (s. 36), men går ikke
+      gjennom delenzymene. Ikke fra forelesning: liponsyre og FAD som koenzymer, og at
+      E3 (dihydrolipoyldehydrogenase) er den samme som i PDH-komplekset.
+
+- id: succinyl-coa-synthetase-enzyme
+  name:
+    nb: suksinyl-CoA-syntetase
+    en: succinyl-CoA synthetase
+    abbr: SCS
+    aliases:
+      - succinyl-CoA-syntetase
+      - succinyl CoA synthetase
+      - suksinattiokinase
+      - succinate thiokinase
+  kind: enzyme
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 24 og 26' }
+    note: >-
+      Ikke fra forelesning: forkortelsen SCS og navnet suksinattiokinase. Navnet
+      «syntetase» viser til reaksjonen lest motsatt vei (dannelse av suksinyl-CoA).
+
+- id: succinate-dehydrogenase-enzyme
+  name:
+    nb: suksinatdehydrogenase
+    en: succinate dehydrogenase
+    abbr: kompleks II
+    aliases:
+      - SDH
+      - succinatdehydrogenase
+      - suksinat dehydrogenase
+      - complex II
+      - suksinat-Q-reduktase
+      - succinate-Q reductase
+      - suksinat-koenzym Q-reduktase
+      - SQR
+  kind: respiratory-complex
+  cofactors:
+    - name:
+        nb: FAD
+        en: FAD
+        aliases: [flavin-adenin-dinukleotid, flavin adenine dinucleotide]
+      role: prosthetic-group
+      vitamin: B2
+      note: >-
+        Sitter fast på enzymet. Reduseres til FADH₂ når suksinat oksideres. FADH₂
+        forlater ikke enzymet, men gir straks elektronene videre til koenzym Q.
+    - name:
+        nb: jern-svovelsentre
+        en: iron–sulfur clusters
+        abbr: Fe-S
+        aliases:
+          - jern-svovel-proteiner
+          - jern-svovelproteiner
+          - jern-svovelklynger
+          - jern-svovel-sentre
+          - Fe-S-proteiner
+          - iron-sulfur proteins
+          - iron-sulfur clusters
+      role: prosthetic-group
+      note: >-
+        Står som prostetisk gruppe i kompleks II i forelesningen om
+        elektrontransportkjeden (s. 18).
+  note: >-
+    Samme enzym to steder: trinn 6 i sitronsyresyklusen og kompleks II
+    (suksinat-Q-reduktase) i elektrontransportkjeden. Sitter i den indre
+    mitokondriemembranen. 4 subenheter (SdhA–SdhD i forelesningens figur) og en masse på
+    omtrent 140 kDa. Det eneste av de fire kompleksene som ikke flytter protoner over
+    membranen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 25 og 26' }
+      - { source: lecture-electron-transport-chain, loc: 's. 10, 12, 15 og 18' }
+    note: >-
+      Én innføring for suksinatdehydrogenase og kompleks II. Den brukes av to reaksjoner:
+      succinate-dehydrogenase (sitronsyresyklusen, skrevet med FAD og FADH₂) og complex-ii
+      (elektrontransportkjeden, skrevet fram til koenzym Q). Forelesningen om
+      elektrontransportkjeden kaller komplekset «suksinat-Q reduktase» (s. 12 og 18) og
+      «succinate dehydrogenase, Complex II» (figuren på s. 15). Forelesningen om
+      sitronsyresyklusen kaller enzymet succinate dehydrogenase (s. 25). At enzymet
+      sitter i den indre membranen og er kompleks II, er hentet fra forelesningen om
+      elektrontransportkjeden (s. 15 og 18), ikke fra forelesningen om
+      sitronsyresyklusen. Overskriften på s. 10 sier at FAD er «covalently-bound». Ikke
+      fra forelesning: i de fleste flavoproteiner er FAD tett, men ikke kovalent,
+      bundet. Forkortelsen SDH er ikke fra forelesning. Derfor står forelesningens
+      «kompleks II» som kortnavn, og SDH som alias.
+
+- id: fumarase-enzyme
+  name:
+    nb: fumarase
+    en: fumarase
+    aliases: [fumarathydratase, fumarate hydratase]
+  kind: enzyme
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 25 og 26' }
+    note: >-
+      Ikke fra forelesning: navnet fumarathydratase.
+
+- id: malate-dehydrogenase-enzyme
+  name:
+    nb: malatdehydrogenase
+    en: malate dehydrogenase
+    abbr: MDH
+    aliases:
+      - mitokondriell malatdehydrogenase
+      - mitochondrial malate dehydrogenase
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: NAD⁺
+        en: NAD⁺
+      role: cosubstrate
+      vitamin: B3
+      note: >-
+        Tar opp elektronene og blir til NADH.
+  note: >-
+    Enzymet i matriks. Det katalyserer siste trinn i sitronsyresyklusen, der malat
+    oksideres til oksaloacetat, og brukes også i malat-aspartat-skyttelen og (baklengs)
+    i glukoneogenesen. Malatdehydrogenase finnes også i cytosol. Den formen er et eget
+    enzym her (cytosolisk malatdehydrogenase) og går motsatt vei i skyttelen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 25 og 26' }
+      - { source: lecture-gluconeogenesis, loc: 's. 12 og 21' }
+      - { source: lecture-electron-transport-chain, loc: 's. 9, 27 og 33' }
+    note: >-
+      Forelesningene skriver bare «Malate dehydrogenase», også på begge sider av
+      membranen i figuren av skyttelen (elektrontransportkjeden s. 33). Navnet her
+      følger forelesningen. «Mitokondriell malatdehydrogenase» står som alias, og formen
+      i cytosol har egen innføring (malate-dehydrogenase-cytosolic-enzyme), fordi en
+      reaksjon har ett kompartment. Forkortelsen MDH er ikke fra forelesning.
+
+# ---------- anaplerose ----------
+
+- id: pyruvate-carboxylase-enzyme
+  name:
+    nb: pyruvatkarboksylase
+    en: pyruvate carboxylase
+    abbr: PC
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: biotin
+        en: biotin
+        aliases: [vitamin B7, vitamin H]
+      role: prosthetic-group
+      vitamin: B7
+      note: >-
+        Kovalent bundet til en lysinrest i enzymet. Biotin tar imot den aktiverte
+        CO₂-gruppen fra bikarbonat og gir den videre til pyruvat. Vannløselig vitamin
+        som tarmbakteriene er hovedkilden til. Biotin er også viktig i fettsyresyntesen
+        og i nedbrytningen av forgrenede aminosyrer.
+  note: >-
+    Ligger i mitokondriematriks. Aktiveres allosterisk av acetyl-CoA. Lager oksaloacetat
+    både til glukoneogenesen og til påfylling av sitronsyresyklusen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 9, 10, 11 og 12' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 34 og 35' }
+      - { source: lecture-glycolysis, loc: 's. 28' }
+    note: >-
+      Forelesningen kaller biotin «coenzyme» (glukoneogenese s. 9) og «prosthetic group»
+      (s. 10 og 12). Her er biotin ført som prostetisk gruppe. Forelesningen om
+      sitronsyresyklusen (s. 35) oppgir lever og nyre som vev for enzymet. Forkortelsen
+      PC er ikke fra forelesning.

@@ -338,11 +338,14 @@ describe('proteinstrukturene i repoet', () => {
   const byId = new Map(entries.map((e) => [e.id, e]))
 
   /**
-   * Enzymer som er slått opp før veien er lagt inn. Når PDH og sitronsyresyklusen er
-   * bygget, skal disse finnes, og listen kan tømmes. En skrivefeil i en id som ikke står
-   * her, gir rød test i stedet for en stille advarsel.
+   * Enzymer som er slått opp før veien er lagt inn. PDH og sitronsyresyklusen er bygget,
+   * så listen er tom: en skrivefeil i en enzym-id gir rød test i stedet for en stille
+   * advarsel.
    */
-  const MAY_BE_MISSING = new Set([
+  const MAY_BE_MISSING = new Set<string>()
+
+  /** Enzymene i PDH-komplekset, sitronsyresyklusen og anaplerosen. */
+  const PDH_AND_TCA = [
     'pyruvate-dehydrogenase-enzyme',
     'citrate-synthase-enzyme',
     'aconitase-enzyme',
@@ -353,7 +356,7 @@ describe('proteinstrukturene i repoet', () => {
     'fumarase-enzyme',
     'malate-dehydrogenase-enzyme',
     'pyruvate-carboxylase-enzyme',
-  ])
+  ]
 
   test('filene leses uten feil', () => {
     expect(problems.map(formatProteinProblem)).toEqual([])
@@ -427,8 +430,6 @@ describe('proteinstrukturene i repoet', () => {
 
   test('hvert enzym i glykolysen og hvert hormon har minst én struktur', () => {
     const index = indexProteins(entries, graph)
-    const glycolysis = [...graph.enzymes.keys()].filter((id) => !MAY_BE_MISSING.has(id))
-    expect(glycolysis.length).toBeGreaterThanOrEqual(11)
     for (const enzymeId of [
       'hexokinase-enzyme',
       'phosphoglucose-isomerase-enzyme',
@@ -449,9 +450,24 @@ describe('proteinstrukturene i repoet', () => {
     }
   })
 
-  test('PDH-komplekset, sitronsyresyklusen og pyruvatkarboksylase er slått opp', () => {
-    const targets = new Set(entries.map((e) => e.target.enzyme))
-    for (const id of MAY_BE_MISSING) expect(targets.has(id), id).toBe(true)
+  test('PDH-komplekset, sitronsyresyklusen og pyruvatkarboksylase er slått opp, og enzymene finnes', () => {
+    const index = indexProteins(entries, graph)
+    for (const id of PDH_AND_TCA) {
+      expect(graph.enzymes.has(id), id).toBe(true)
+      expect(index.byEnzyme.get(id)?.length ?? 0, id).toBeGreaterThan(0)
+    }
+    // Ingen advarsler igjen: alle enzymene strukturene peker på, finnes i innholdet.
+    expect(validation.filter((p) => p.severity === 'warning')).toEqual([])
+  })
+
+  test('strukturen av suksinatdehydrogenase vises for begge reaksjonene til enzymet', () => {
+    // Trinn 6 i sitronsyresyklusen og kompleks II i elektrontransportkjeden deler ett enzym.
+    const index = indexProteins(entries, graph)
+    for (const reactionId of ['succinate-dehydrogenase', 'complex-ii']) {
+      const enzymeId = graph.reactions.get(reactionId)?.enzyme
+      expect(enzymeId, reactionId).toBe('succinate-dehydrogenase-enzyme')
+      expect(index.byEnzyme.get(enzymeId ?? '')?.length ?? 0, reactionId).toBeGreaterThan(0)
+    }
   })
 })
 

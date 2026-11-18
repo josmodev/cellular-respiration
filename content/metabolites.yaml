@@ -339,9 +339,18 @@
   kind: currency
   arc: redox
   pairedWith: nad
+  junctions:
+    - pathway: oxphos
+      note: >-
+        NADH reoksideres til NAD⁺ i elektrontransportkjeden (kompleks I). Kurset regner
+        2,5 ATP per NADH som dannes i mitokondriet.
   note: >-
     Redusert form. Skrives ofte NADH + H⁺, fordi ett proton frigjøres når NAD⁺ reduseres.
-  review: { status: draft }
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 28' }
+      - { source: lecture-electron-transport-chain, loc: 's. 2 og 17' }
 
 - id: proton
   name:
@@ -398,16 +407,28 @@
   name:
     nb: sitrat
     en: citrate
+    aliases: [sitronsyre, citric acid]
   kind: main
   carbons: 6
+  hub: true
+  junctions:
+    - pathway: fatty-acid-synthesis
+      note: >-
+        Sitrat fraktes ut til cytosol og spaltes der til acetyl-CoA og oksaloacetat
+        (ATP-sitratlyase). Acetyl-CoA brukes til syntese av fettsyrer og steroler.
+  note: >-
+    Første mellomprodukt i sitronsyresyklusen (6 karbon). Sitrat virker også som signal
+    om at cellen har nok: det hemmer PFK-1 i glykolysen og sitt eget enzym,
+    sitratsyntase.
   review:
     status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 17' }
       - { source: lecture-gluconeogenesis, loc: 's. 15 og 18' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 3, 20, 21, 32 og 33' }
     note: >-
-      Brukes foreløpig bare som regulator av PFK-1 og FBPase-1. Sitrat blir en egen
-      stasjon på kartet når sitronsyresyklusen legges inn.
+      Sitrat ble først lagt inn som hemmer av PFK-1 i glykolysen og aktivator av FBPase-1
+      i glukoneogenesen, og er nå også hovedstoff i sitronsyresyklusen.
 
 - id: alanine
   name:
