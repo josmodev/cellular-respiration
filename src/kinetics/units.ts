@@ -46,6 +46,27 @@ const BASE_UNITS: Record<string, BaseUnit> = {
   '%': { factor: 0.01, dims: NONE, prefixable: false },
 }
 
+/**
+ * Enheter skrevet helt ut, slik de står i forelesningene («KJ/ mole») eller i en setning
+ * («per minutt»). Store og små bokstaver spiller ingen rolle for hele ord.
+ */
+const WORD_UNITS: Record<string, BaseUnit> = {
+  mole: BASE_UNITS.mol,
+  molar: BASE_UNITS.M,
+  millimolar: { ...BASE_UNITS.M, factor: 1e-3 },
+  mikromolar: { ...BASE_UNITS.M, factor: 1e-6 },
+  nanomolar: { ...BASE_UNITS.M, factor: 1e-9 },
+  liter: BASE_UNITS.L,
+  litre: BASE_UNITS.L,
+  sekund: BASE_UNITS.s,
+  sekunder: BASE_UNITS.s,
+  minutt: BASE_UNITS.min,
+  minutter: BASE_UNITS.min,
+  timer: BASE_UNITS.h,
+  kelvin: BASE_UNITS.K,
+  prosent: BASE_UNITS['%'],
+}
+
 /** «u» godtas som µ, siden µ er tungvint å skrive. */
 const PREFIXES: Record<string, number> = {
   k: 1e3,
@@ -71,8 +92,11 @@ const SUPERSCRIPTS: Record<string, string> = {
   '⁺': '+',
 }
 
+/** Hevede tegn blir vanlige, og minustegn og tankestreker (vanlige på telefon) blir bindestrek. */
 function plainDigits(text: string): string {
-  return text.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g, (char) => SUPERSCRIPTS[char] ?? char).replace(/−/g, '-')
+  return text
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g, (char) => SUPERSCRIPTS[char] ?? char)
+    .replace(/[−–—]/g, '-')
 }
 
 function multiply(a: Dims, b: Dims, power: number): Dims {
@@ -122,6 +146,8 @@ const CANONICAL_SPELLINGS: readonly string[] = [
 function lookupSymbol(text: string): Symbol | null {
   const exact = exactSymbol(text)
   if (exact) return exact
+  const word = WORD_UNITS[text.toLowerCase()]
+  if (word) return { factor: word.factor, dims: word.dims }
   // «mm», «um» og «kj» er nesten sikkert mM, µM og kJ. Godta, men si fra.
   const wanted = text.toLowerCase().replace(/^u(?=.)/, 'µ')
   const spelling = CANONICAL_SPELLINGS.find((candidate) => candidate.toLowerCase() === wanted)
@@ -134,15 +160,16 @@ function lookupSymbol(text: string): Symbol | null {
  * Tolker en enhet. Tom tekst er «ingen enhet» (dimensjonsløs). Returnerer null når
  * teksten ikke er en kjent enhet.
  *
- * Skrivemåter som godtas: «µM/min», «µM min⁻¹», «µM·min-1», «µM per min», «kJ/mol»,
- * «J/(mol·K)», «/min», «1/s». En skråstrek gjelder resten av uttrykket (eller resten
- * av parentesen), så «J/mol K» leses som J/(mol·K).
+ * Skrivemåter som godtas: «µM/min», «µM min⁻¹», «µM·min-1», «µM per min», «µM pr. minutt»,
+ * «kJ/mol», «J/(mol·K)», «/min», «1/s», «°K». En skråstrek gjelder resten av uttrykket
+ * (eller resten av parentesen), så «J/mol K» leses som J/(mol·K).
  */
 export function parseUnit(input: string): Unit | null {
   let text = plainDigits(input.trim())
     .replace(/μ/g, 'µ')
-    .replace(/\bper\b/gi, '/')
-    .replace(/[·•*×.]/g, ' ')
+    .replace(/\b(?:per|pr)\b\.?/gi, '/')
+    .replace(/[·•*×.°]/g, ' ')
+    .trim()
   // «min -1» og «min^-1» skrives sammen før oppdelingen.
   text = text.replace(/\s*\^\s*/g, '^').replace(/([A-Za-zµ])\s+(-\d)/g, '$1$2')
 
@@ -217,15 +244,22 @@ export interface Quantity {
   unitText: string
 }
 
-const NUMBER = /^(?:ca\.?|omtrent|≈|~|=)?\s*([+-]?\d+(?:[.,]\d+)?)/i
+/** Navnet på størrelsen foran svaret: «Km = 2,5 mM», «ΔG: −15 kJ/mol». */
+const LEADING_NAME = /^[^\d=:]{1,14}[=:]\s*/
+/**
+ * Fortegn (gjerne med mellomrom etter), heltallsdel med eller uten tusenskille
+ * («58 000»), og desimaler. «,97» godtas som 0,97.
+ */
+const NUMBER =
+  /^(?:ca\.?|omtrent|≈|~|=)?\s*([+-]?\s?(?:\d{1,3}(?:[ \u00a0\u2009\u202f]\d{3})+(?!\d)|\d+)?(?:[.,]\d+)?)/i
 const POWER_OF_TEN = /^\s*(?:[x×·*]\s*10\s*\^?\s*([+-]?\d+)|e([+-]?\d+))/i
 
 /** Skiller tallet fra enheten. Godtar desimalkomma og desimalpunktum. Null = ikke et tall. */
 export function parseQuantity(input: string): Quantity | null {
-  const text = plainDigits(input.trim())
+  const text = plainDigits(input.trim()).replace(LEADING_NAME, '')
   const match = NUMBER.exec(text)
-  if (!match) return null
-  let value = Number(match[1].replace(',', '.'))
+  if (!match || !/\d/.test(match[1])) return null
+  let value = Number(match[1].replace(/\s/g, '').replace(',', '.'))
   let rest = text.slice(match[0].length)
   const power = POWER_OF_TEN.exec(rest)
   if (power) {
@@ -251,6 +285,11 @@ export interface Trap {
   value: number
   /** Hva som har gått galt, i klartekst. */
   message: string
+  /**
+   * Fellen slår til uansett fortegn. Brukes for avlesninger fra en akse, der −1/Km gjerne
+   * skrives med minustegnet fra aksen.
+   */
+  anySign?: boolean
 }
 
 export interface ExpectedQuantity {
@@ -259,6 +298,15 @@ export interface ExpectedQuantity {
   unit: string
   tolerance: Tolerance
   traps?: readonly Trap[]
+  /**
+   * Tallet godtas uten enhet. Bare for felt der ledeteksten selv nevner enheten
+   * («Temperaturen i kelvin»).
+   */
+  unitOptional?: boolean
+  /** Meldingen når svaret har den inverse enheten, f.eks. aksens enhet i et Lineweaver–Burk-plott. */
+  inverseMessage?: string
+  /** Høyeste verdi som gir mening, i fasitens enhet. Et svar over grensen er aldri riktig. */
+  max?: { value: number; message: string }
 }
 
 export type QuantityCode =
@@ -276,8 +324,8 @@ export interface QuantityResult {
   /** Riktig skrivemåte når enheten ble godtatt til tross for feil bruk av store og små bokstaver. */
   corrected?: string
   /** Mer presis tilbakemelding når feilen er gjenkjent. */
-  hint?: 'prefix' | 'sign' | 'trap'
-  /** Teksten fra fellen som slo til (hint = 'trap'). */
+  hint?: 'prefix' | 'sign' | 'trap' | 'inverse' | 'celsius' | 'limit'
+  /** Teksten fra fellen eller grensen som slo til (hint = 'trap' eller 'limit'). */
   trapMessage?: string
   /** Hva slags størrelse svaret hadde, når dimensjonen var feil. */
   answeredKind?: string
@@ -319,6 +367,11 @@ export function kindOfDims(dims: Dims): string {
   }
 }
 
+const TEMPERATURE: Dims = [0, 0, 0, 0, 1]
+const CELSIUS = /^(?:°\s?C|C|celsius|grader(?:\s+celsius)?|grader\s+C)$/i
+/** «Vmax» etter en andel: «0,24 Vmax», «24 % av Vmax», «0,24 · Vmax». */
+const VMAX_SUFFIX = /\s*(?:av\s+|[·*x×]\s*)?V\s?max$/i
+
 /** Kontrollerer et svar mot fasit: tall, enhet, dimensjon og verdi innenfor toleransen. */
 export function checkQuantity(input: string, expected: ExpectedQuantity): QuantityResult {
   if (input.trim() === '') return { correct: false, code: 'empty' }
@@ -329,17 +382,40 @@ export function checkQuantity(input: string, expected: ExpectedQuantity): Quanti
   if (!expectedUnit) throw new Error(`fasiten har en ukjent enhet: «${expected.unit}»`)
 
   const needsUnit = !isDimensionless(expectedUnit.dims)
-  if (quantity.unitText === '' && needsUnit) return { correct: false, code: 'missing-unit' }
+  // En andel kan skrives «0,24 Vmax» eller «24 % av Vmax».
+  const unitText = needsUnit ? quantity.unitText : quantity.unitText.replace(VMAX_SUFFIX, '')
+  const bare = unitText === ''
+  if (bare && needsUnit && !expected.unitOptional) return { correct: false, code: 'missing-unit' }
 
-  const unit = parseUnit(quantity.unitText)
+  if (sameDims(expectedUnit.dims, TEMPERATURE) && CELSIUS.test(unitText)) {
+    return {
+      correct: false,
+      code: 'wrong-dimension',
+      hint: 'celsius',
+      answeredKind: 'en temperatur i grader celsius',
+    }
+  }
+
+  const unit = bare ? expectedUnit : parseUnit(unitText)
   if (!unit) return { correct: false, code: 'unknown-unit' }
   if (!sameDims(unit.dims, expectedUnit.dims)) {
-    return { correct: false, code: 'wrong-dimension', answeredKind: kindOfDims(unit.dims) }
+    const result: QuantityResult = {
+      correct: false,
+      code: 'wrong-dimension',
+      answeredKind: kindOfDims(unit.dims),
+    }
+    // Den inverse enheten: svaret er lest rett av en akse som viser 1/størrelsen.
+    const inverse =
+      !isDimensionless(unit.dims) &&
+      unit.dims.every((exponent, index) => exponent === -expectedUnit.dims[index])
+    if (inverse) result.hint = 'inverse'
+    return result
   }
 
   // Sammenlign i fasitens enhet, slik at toleransen betyr det samme uansett prefiks.
   const answer = (quantity.value * unit.factor) / expectedUnit.factor
-  if (within(answer, expected.value, expected.tolerance)) {
+  const aboveMax = expected.max !== undefined && answer > expected.max.value + 1e-9
+  if (!aboveMax && within(answer, expected.value, expected.tolerance)) {
     const result: QuantityResult = { correct: true, code: 'correct' }
     if (unit.corrected) result.corrected = unit.corrected
     return result
@@ -347,11 +423,16 @@ export function checkQuantity(input: string, expected: ExpectedQuantity): Quanti
 
   const result: QuantityResult = { correct: false, code: 'wrong-value' }
   const trap = expected.traps?.find((candidate) =>
-    within(quantity.value, candidate.value, { relative: 0.05 }),
+    candidate.anySign
+      ? within(Math.abs(quantity.value), Math.abs(candidate.value), { relative: 0.05 })
+      : within(quantity.value, candidate.value, { relative: 0.05 }),
   )
   if (trap) {
     result.hint = 'trap'
     result.trapMessage = trap.message
+  } else if (aboveMax && expected.max) {
+    result.hint = 'limit'
+    result.trapMessage = expected.max.message
   } else if (within(-answer, expected.value, expected.tolerance)) {
     result.hint = 'sign'
   } else if (

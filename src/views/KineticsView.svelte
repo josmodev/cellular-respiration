@@ -175,6 +175,15 @@
     font-size: 0.8rem;
   }
 
+  /* Fingervennlige faner på berøringsskjerm og smal skjerm. */
+  @media (max-width: 40rem), (pointer: coarse) {
+    .tabs a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
   @media (max-width: 40rem) {
     .kinetics {
       padding: 0.75rem 0.75rem 2.5rem;

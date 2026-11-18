@@ -222,7 +222,11 @@
     Vmax/Km for alkoholdehydrogenase med etanol og metanol. Sensorveiledningen til en
     eksamen i 2026 regner også Vmax/Km (enhet per tid). De to er bare like når
     enzymmengden er den samme, siden kcat = Vmax / [E]tot. Regn Vmax/Km når oppgaven
-    gir Vmax, og oppgi enheten.
+    gir Vmax, og oppgi enheten. Enheten avhenger av hva som oppgis: Vmax/Km blir per tid
+    (min⁻¹, s⁻¹) bare når Vmax står i konsentrasjon per tid med samme
+    konsentrasjonsenhet som Km. kcat/Km har enheten per konsentrasjon per tid (M⁻¹·s⁻¹,
+    forelesningen s. 15). I forelesningens eksempel med alkoholdehydrogenase (Km i g/L og
+    Vmax i g/h) blir enheten L/h. Lysbildet skriver den som «/h/ L».
   review:
     status: draft
     sources:
@@ -288,7 +292,7 @@
     - binding utenom det aktive setet endrer aktiviteten
     - 'flere subenheter (kvartærstruktur), T-form og R-form'
     - 'hemmer binder T-formen, substrat og aktivator binder R-formen'
-    - 'regulatorer endrer Vmax, K0,5 eller begge'
+    - 'regulatorer endrer Vmax, K₀,₅ eller begge'
     - 'eksempel: fosfofruktokinase (PFK) med ATP og AMP i det allosteriske setet'
   lectureNote: >-
     Forelesningene bruker ordet på to måter, og foreleseren sier det selv. I
@@ -315,7 +319,7 @@
     - 'S-formet kurve, ikke hyperbel'
     - allosteriske enzymer med flere subenheter
     - følger ikke Michaelis–Menten-kinetikk
-    - 'halv Vmax angis som K0,5, ikke Km'
+    - 'halv Vmax angis som K₀,₅, ikke Km'
   review:
     status: draft
     sources:
@@ -323,18 +327,18 @@
       - { source: lecture-enzyme-regulation, loc: 's. 6' }
 
 - id: concept-k05
-  term: { nb: 'K0,5', en: 'K0.5', aliases: ['S0,5'] }
+  term: { nb: 'K₀,₅', en: 'K0.5', aliases: ['S0,5'] }
   group: regulation
   week: 12
   definition: >-
     Substratkonsentrasjonen som gir halv Vmax for et allosterisk enzym. Den brukes i
     stedet for Km, fordi Km hører til Michaelis–Menten-ligningen, som allosteriske
-    enzymer ikke følger. En aktivator flytter K0,5 mot lavere [S], en hemmer mot
+    enzymer ikke følger. En aktivator flytter K₀,₅ mot lavere [S], en hemmer mot
     høyere [S].
   keywords:
     - '[S] ved ½ Vmax for et allosterisk enzym'
     - brukes i stedet for Km
-    - 'positiv effektor: lavere K0,5. Negativ effektor: høyere K0,5'
+    - 'positiv effektor: lavere K₀,₅. Negativ effektor: høyere K₀,₅'
   review:
     status: draft
     sources:

@@ -406,6 +406,12 @@ Kinetikkøvelsen (`#/kinetikk`) har eget innhold som ikke er en del av kartet. S
 
 Tekstene bruker plassholdere i krøllparentes, for eksempel `{km}` og `{concUnit}`. Hvilke som finnes, står i kommentaren over hver mal. En ukjent plassholder gir feil når innholdet lastes.
 
+Andre felt i malene:
+
+- `solutionTable` (bare `mm-read`): løsningsstikkordene for tabellvarianten, som ikke kan vise til en kurve.
+- `hints`: hint til flervalgsdelene, vist når svaret er feil. Nøkkelen er id-en til delen (`affinity`, `spontaneous` …). Hintet skal peke på hva man skal se etter, uten å si hva som er riktig. For `type` i `lb-modifier` er teksten en mal med `{choice}` og `{signature}`, som fylles med navnet og `plotSignature` for alternativet som ble valgt. Et hint til en del som ikke finnes, gir feil når innholdet lastes.
+- `review.note` vises under kildene i løsningen. I oppgaver med hemmer eller aktivator vises også notatet til typen fra `modifiers.yaml`. Stikkord som ikke er fra forelesningen, begynner med «Ikke fra forelesning».
+
 ## Gjennomgått eksempel: PFK-1
 
 Trinn 3 i glykolysen, skrevet ut i alle filene det berører. Eksempelet viser formen. Det som faktisk gjelder, står i filene under `content/`, og alt er utkast til du har kontrollert det.

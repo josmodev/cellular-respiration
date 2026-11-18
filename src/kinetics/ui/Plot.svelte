@@ -8,8 +8,10 @@
   Props
     spec        hva som skal tegnes
     showGuides  vis hjelpelinjene som hører til løsningen
-    readout     vis en avlesningslinje under musepekeren, med verdiene for hver serie
-                (brukes på lekeplassen, aldri i en oppgave)
+    readout     vis en avlesningslinje med verdiene for hver serie der man peker eller
+                trykker (brukes på lekeplassen, aldri i en oppgave). Med tastatur flyttes
+                avlesningen med piltastene når grafen har fokus.
+    compact     lavere graf, for smal skjerm der grafen står fast over svarfeltene
 
   Farge er aldri eneste kjennetegn: seriene har ulik markørform eller strektype, og
   tegnforklaringen står over grafen når det er mer enn én serie.
@@ -22,14 +24,19 @@
     spec: PlotSpec
     showGuides?: boolean
     readout?: boolean
+    compact?: boolean
   }
 
-  let { spec, showGuides = false, readout = false }: Props = $props()
+  let { spec, showGuides = false, readout = false, compact = false }: Props = $props()
 
   let width = $state(0)
   // Før bredden er målt (og i tester uten layout) brukes en vanlig bredde.
   const w = $derived(width > 0 ? width : 560)
-  const h = $derived(Math.round(Math.min(440, Math.max(260, w * 0.68))))
+  const h = $derived(
+    compact
+      ? Math.round(Math.min(300, Math.max(215, w * 0.6)))
+      : Math.round(Math.min(440, Math.max(260, w * 0.68))),
+  )
 
   const margin = { top: 30, right: 16, bottom: 48, left: 50 }
   const sx = $derived(scale(spec.x, margin.left, w - margin.right))
@@ -119,12 +126,15 @@
         }
       }
       if (guide.kind === 'vertical') {
+        // Teksten står øverst: ved x = Km er kurven aldri høyere enn halve Vmax, så der
+        // er det alltid ledig. Nede ved aksen ville den ligget oppå en lav kurve.
+        const fitsRight = px + 6 + textWidth(guide.label) <= right
         return {
           ...base,
           line: { x1: px, x2: px, y1: top, y2: bottom },
-          x: px + 6,
-          y: bottom - 8,
-          anchor: 'start',
+          x: fitsRight ? px + 6 : px - 6,
+          y: top + 14,
+          anchor: fitsRight ? 'start' : 'end',
         }
       }
       const width = textWidth(guide.label)
@@ -166,18 +176,32 @@
     return `M${cx} ${cy - height} L${cx + size} ${cy + height * 0.75} L${cx - size} ${cy + height * 0.75} Z`
   }
 
-  /* ----- avlesning under pekeren ----- */
+  /* ----- avlesning der man peker, trykker eller flytter med piltastene ----- */
 
   let hoverX = $state<number | null>(null)
+  const readFrom = $derived(Math.max(0, spec.x.min))
+  /** Hvor langt en piltast flytter avlesningen: en tidel av en fin rute. */
+  const readStep = $derived(spec.x.major / spec.x.subdivisions / 10)
 
-  function onpointermove(event: PointerEvent): void {
+  function readAt(event: PointerEvent): void {
     if (!readout) return
     const box = (event.currentTarget as SVGSVGElement).getBoundingClientRect()
     const px = event.clientX - box.left
     const value =
       spec.x.min +
       ((px - margin.left) / (w - margin.right - margin.left)) * (spec.x.max - spec.x.min)
-    hoverX = value >= Math.max(0, spec.x.min) && value <= spec.x.max ? value : null
+    // Et trykk litt utenfor aksene leses av ved nærmeste kant.
+    const slack = (spec.x.max - spec.x.min) * 0.04
+    if (value < readFrom - slack || value > spec.x.max + slack) {
+      if (event.pointerType === 'mouse') hoverX = null
+      return
+    }
+    hoverX = Math.min(spec.x.max, Math.max(readFrom, value))
+  }
+
+  /** Musepekeren tar avlesningen med seg ut. Etter et trykk med fingeren blir den stående. */
+  function onpointerleave(event: PointerEvent): void {
+    if (event.pointerType === 'mouse') hoverX = null
   }
 
   function valueAt(points: readonly Point[], x: number): number | null {
@@ -199,6 +223,15 @@
       const y = valueAt(series.path, x)
       return y === null ? [] : [{ id: series.id, label: series.label, color: series.color, y }]
     })
+  })
+
+  /** Avlesningen som én tekst, til skjermlesere. */
+  const readoutText = $derived.by(() => {
+    if (hoverX === null) return ''
+    return [
+      `${spec.x.label} = ${formatNumber(hoverX, 3)} ${spec.x.unit}`,
+      ...hoverValues.map((value) => `${value.label}: ${formatNumber(value.y, 3)} ${spec.y.unit}`),
+    ].join(', ')
   })
 </script>
 
@@ -240,8 +273,10 @@
       height={h}
       role="img"
       aria-label={spec.description}
-      {onpointermove}
-      onpointerleave={() => (hoverX = null)}
+      class:touchable={readout}
+      onpointerdown={readAt}
+      onpointermove={readAt}
+      {onpointerleave}
     >
       <!-- rutenett -->
       <g class="grid">
@@ -378,6 +413,22 @@
   </div>
 
   {#if readout}
+    <!--
+      Avlesning med tastatur: en glidebryter som ikke synes, men som kan få fokus. Da
+      får grafen fokusramme, og piltastene flytter avlesningen langs x-aksen.
+    -->
+    <input
+      class="cursor"
+      type="range"
+      min={readFrom}
+      max={spec.x.max}
+      step={readStep}
+      value={hoverX ?? readFrom}
+      aria-label="Les av grafen: flytt langs x-aksen med piltastene"
+      aria-valuetext={readoutText || undefined}
+      oninput={(event) => (hoverX = Number(event.currentTarget.value))}
+      onfocus={() => (hoverX ??= readFrom)}
+    />
     <p class="readout" aria-live="off">
       {#if hoverX !== null}
         <span class="readout-x">{spec.x.label} = {formatNumber(hoverX, 3)} {spec.x.unit}</span>
@@ -385,7 +436,8 @@
           <span>{value.label}: {formatNumber(value.y, 3)} {spec.y.unit}</span>
         {/each}
       {:else}
-        <span class="readout-hint">Pek på grafen for å lese av verdier.</span>
+        <span class="readout-hint hint-hover">Pek på grafen for å lese av verdier.</span>
+        <span class="readout-hint hint-touch">Trykk på grafen for å lese av verdier.</span>
       {/if}
     </p>
   {/if}
@@ -393,6 +445,7 @@
 
 <style>
   .plot {
+    position: relative;
     margin: 0;
     min-width: 0;
   }
@@ -408,6 +461,29 @@
   svg {
     display: block;
     font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * Med avlesning: en finger som dras bortover grafen flytter avlesningen, mens en finger
+   * som dras opp eller ned ruller siden som vanlig.
+   */
+  svg.touchable {
+    touch-action: pan-y;
+  }
+
+  /* Glidebryteren for avlesning med tastatur synes ikke, men grafen viser fokuset. */
+  .cursor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .plot:has(.cursor:focus-visible) .frame {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
   }
 
   .grid line {
@@ -554,5 +630,20 @@
 
   .readout-hint {
     color: var(--text-muted);
+  }
+
+  .hint-touch {
+    display: none;
+  }
+
+  /* Berøringsskjerm uten musepeker: «trykk», ikke «pek». */
+  @media (hover: none) {
+    .hint-hover {
+      display: none;
+    }
+
+    .hint-touch {
+      display: inline;
+    }
   }
 </style>

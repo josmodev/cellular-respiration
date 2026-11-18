@@ -5,7 +5,8 @@ import {
   parseProgress,
   type Progress,
   PROGRESS_STORAGE_KEY,
-  recordAttempt,
+  recordCheck,
+  recordReveal,
   serializeProgress,
 } from './progress'
 import type { ExerciseType } from './schema'
@@ -40,9 +41,20 @@ class ProgressStore {
     })
   }
 
-  record(type: ExerciseType, correct: boolean): void {
-    this.current = recordAttempt(this.current, type, correct)
-    write(this.current)
+  /** En sjekk der alle delene var besvart. Hver oppgave (type og frø) telles én gang. */
+  check(type: ExerciseType, seed: number, allCorrect: boolean): void {
+    this.#set(recordCheck(this.current, type, seed, allCorrect))
+  }
+
+  /** Løsningen er vist: oppgaven kan ikke lenger telle som riktig. */
+  reveal(type: ExerciseType, seed: number): void {
+    this.#set(recordReveal(this.current, type, seed))
+  }
+
+  #set(next: Progress): void {
+    if (next === this.current) return
+    this.current = next
+    write(next)
   }
 
   reset(): void {

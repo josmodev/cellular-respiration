@@ -4,6 +4,7 @@
 // Fasittallene her er skrevet uavhengig av koden (lærebokformlene og et regneeksempel fra
 // en eksamensoppgave), slik at en feil i en formel blir fanget.
 import { describe, expect, test } from 'vitest'
+import { mergeLocs } from '../src/kinetics/cite'
 import { answerOf, checkPart } from '../src/kinetics/feedback'
 import {
   bindUnits,
@@ -43,14 +44,24 @@ import { axisTicks, axisTitle, clippedLine, type PlotSpec } from '../src/kinetic
 import type { Problem, QuantityPart } from '../src/kinetics/problem'
 import {
   emptyProgress,
+  MAX_SEEN,
+  outcomeOf,
   parseProgress,
   PROGRESS_VERSION,
-  recordAttempt,
+  progressLines,
+  recordCheck,
+  recordReveal,
   serializeProgress,
   totalProgress,
 } from '../src/kinetics/progress'
 import { createRng } from '../src/kinetics/rng'
 import { EXERCISE_TYPES, type ExerciseType } from '../src/kinetics/schema'
+import {
+  addressWins,
+  formatPracticeAddress,
+  freshSeed,
+  parsePracticeAddress,
+} from '../src/kinetics/session'
 import {
   checkQuantity,
   type ExpectedQuantity,
@@ -914,8 +925,9 @@ describe('oppgavegeneratorene', () => {
             expect(other && checkPart(part, other.id).correct, label).toBe(false)
           } else {
             expect(checkPart(part, '').correct, label).toBe(false)
-            // Uten enhet gis det ikke uttelling når fasiten har enhet.
-            if (part.expected.unit !== '') {
+            // Uten enhet gis det ikke uttelling når fasiten har enhet. Unntaket er feltet
+            // der ledeteksten selv sier enheten («Temperaturen i kelvin»).
+            if (part.expected.unit !== '' && !part.expected.unitOptional) {
               const bare = part.answerText.split(' ')[0]
               expect(checkPart(part, bare).message, label).toMatch(/mangler enhet/)
             }
@@ -1097,7 +1109,10 @@ describe('oppgavegeneratorene', () => {
         }
         const atKm = rows.find((row) => Math.abs(row[0] - km) < 1e-9)
         expect(atKm?.[1], label).toBeCloseTo(vmax / 2, 6)
-        expect(rows[rows.length - 1][1] / vmax, label).toBeGreaterThan(0.99)
+        // Siste rad er 100 · Km, altså 99 % av Vmax, og ingen rad viser selve Vmax.
+        expect(rows[rows.length - 1][1] / vmax, label).toBeGreaterThan(0.985)
+        expect(rows[rows.length - 1][1], label).toBeLessThan(vmax)
+        expect(rows[rows.length - 1][0] / km, label).toBeCloseTo(100, 6)
         continue
       }
 
@@ -1110,13 +1125,26 @@ describe('oppgavegeneratorene', () => {
       expect(onGrid(km, plot.x.major, plot.x.subdivisions), label).toBe(true)
       expect(onGrid(vmax, plot.y.major, plot.y.subdivisions), label).toBe(true)
       expect(onGrid(vmax / 2, plot.y.major, plot.y.subdivisions), label).toBe(true)
-      // Kurven går langt nok til at platået synes, og Vmax har luft over seg.
-      expect(plot.x.max / km, label).toBeGreaterThanOrEqual(16)
+      // Kurven går langt nok til at den flater ut (8–10 · Km), men ikke så langt at Km
+      // klemmes inn mot y-aksen. Vmax har luft over seg.
+      expect(plot.x.max / km, label).toBeGreaterThanOrEqual(7.99)
+      expect(plot.x.max / km, label).toBeLessThanOrEqual(10.01)
       expect(plot.y.max, label).toBeGreaterThan(vmax)
       const last = plot.series[0].path[plot.series[0].path.length - 1]
-      expect(last.y / vmax, label).toBeGreaterThan(0.94)
-      expect(plot.series[0].points[0].x, label).toBe(km)
-      expect(plot.series[0].points[0].y, label).toBeCloseTo(vmax / 2, 9)
+      expect(last.y / vmax, label).toBeGreaterThan(0.88)
+      expect(last.y / vmax, label).toBeLessThan(0.92)
+      // Målepunktene ligger på kurven, jevnt fordelt.
+      const measured = plot.series[0].points
+      expect(measured.length, label).toBeGreaterThanOrEqual(6)
+      for (let i = 2; i < measured.length; i++) {
+        expect(measured[i].x - measured[i - 1].x, label).toBeCloseTo(
+          measured[1].x - measured[0].x,
+          6,
+        )
+      }
+      for (const point of measured) {
+        expect(point.y, label).toBeCloseTo(mmRate({ km, vmax }, point.x), 9)
+      }
       for (const point of plot.series[0].path) {
         expect(point.y, label).toBeCloseTo(mmRate({ km, vmax }, point.x), 9)
       }
@@ -1300,27 +1328,84 @@ describe('oppgavegeneratorene', () => {
 describe('fremdrift', () => {
   test('starter på null for alle typer', () => {
     const empty = emptyProgress()
-    expect(Object.keys(empty).sort()).toEqual([...EXERCISE_TYPES].sort())
-    expect(totalProgress(empty)).toEqual({ attempts: 0, correct: 0 })
+    expect(Object.keys(empty.counts).sort()).toEqual([...EXERCISE_TYPES].sort())
+    expect(empty.seen).toEqual({})
+    expect(totalProgress(empty)).toEqual({ attempts: 0, correct: 0, solved: 0 })
   })
 
   test('teller forsøk og riktige per type uten å endre den gamle', () => {
     const start = emptyProgress()
-    const one = recordAttempt(start, 'gibbs', true)
-    const two = recordAttempt(one, 'gibbs', false)
-    const three = recordAttempt(two, 'lb-read', true)
-    expect(start.gibbs).toEqual({ attempts: 0, correct: 0 })
-    expect(three.gibbs).toEqual({ attempts: 2, correct: 1 })
-    expect(three['lb-read']).toEqual({ attempts: 1, correct: 1 })
-    expect(totalProgress(three)).toEqual({ attempts: 3, correct: 2 })
+    const one = recordCheck(start, 'gibbs', 1, true)
+    const two = recordCheck(one, 'gibbs', 2, false)
+    const three = recordCheck(two, 'lb-read', 1, true)
+    expect(start.counts.gibbs).toEqual({ attempts: 0, correct: 0, solved: 0 })
+    expect(three.counts.gibbs).toEqual({ attempts: 2, correct: 1, solved: 0 })
+    expect(three.counts['lb-read']).toEqual({ attempts: 1, correct: 1, solved: 0 })
+    expect(totalProgress(three)).toEqual({ attempts: 3, correct: 2, solved: 0 })
+    expect(outcomeOf(three, 'gibbs', 1)).toBe('first')
+    expect(outcomeOf(three, 'gibbs', 2)).toBe('open')
+    expect(outcomeOf(three, 'gibbs', 3)).toBeUndefined()
+  })
+
+  test('en oppgave som rettes opp, teller som løst etter retting, ikke som første forsøk', () => {
+    let progress = recordCheck(emptyProgress(), 'coupled', 7, false)
+    progress = recordCheck(progress, 'coupled', 7, false)
+    expect(progress.counts.coupled).toEqual({ attempts: 1, correct: 0, solved: 0 })
+    progress = recordCheck(progress, 'coupled', 7, true)
+    expect(progress.counts.coupled).toEqual({ attempts: 1, correct: 0, solved: 1 })
+    expect(outcomeOf(progress, 'coupled', 7)).toBe('later')
+    // Flere sjekker endrer ingenting.
+    expect(recordCheck(progress, 'coupled', 7, true)).toBe(progress)
+    expect(recordCheck(progress, 'coupled', 7, false)).toBe(progress)
+    expect(progressLines(progress.counts.coupled)).toEqual([
+      '0 av 1 riktige på første forsøk',
+      '1 løst etter retting',
+    ])
+    expect(progressLines(emptyProgress().counts.gibbs)).toEqual(['ikke prøvd'])
+  })
+
+  test('samme oppgave telles én gang, også etter ny innlasting', () => {
+    const first = recordCheck(emptyProgress(), 'gibbs', 3, true)
+    const reloaded = parseProgress(serializeProgress(first))
+    const again = recordCheck(reloaded, 'gibbs', 3, true)
+    expect(again.counts.gibbs).toEqual({ attempts: 1, correct: 1, solved: 0 })
+    // Et annet frø, eller samme frø i en annen type, er en annen oppgave.
+    expect(recordCheck(again, 'gibbs', 4, true).counts.gibbs.attempts).toBe(2)
+    expect(recordCheck(again, 'coupled', 3, true).counts.coupled.attempts).toBe(1)
+  })
+
+  test('etter at løsningen er vist, kan oppgaven ikke telle som riktig', () => {
+    // Løsningen først: ingen telling, heller ikke om man svarer riktig etterpå.
+    let progress = recordReveal(emptyProgress(), 'gibbs', 5)
+    expect(totalProgress(progress).attempts).toBe(0)
+    progress = recordCheck(progress, 'gibbs', 5, true)
+    expect(progress.counts.gibbs).toEqual({ attempts: 0, correct: 0, solved: 0 })
+    // Feil først, så løsningen: forsøket står, men oppgaven blir ikke «løst etter retting».
+    progress = recordCheck(progress, 'gibbs', 6, false)
+    progress = recordReveal(progress, 'gibbs', 6)
+    progress = recordCheck(progress, 'gibbs', 6, true)
+    expect(progress.counts.gibbs).toEqual({ attempts: 1, correct: 0, solved: 0 })
+    // En oppgave som alt er løst, endres ikke av at løsningen vises.
+    const solved = recordCheck(emptyProgress(), 'gibbs', 9, true)
+    expect(recordReveal(solved, 'gibbs', 9)).toBe(solved)
+  })
+
+  test('husker bare de siste oppgavene, men beholder tellingen', () => {
+    let progress = emptyProgress()
+    for (let seed = 1; seed <= MAX_SEEN + 20; seed++) {
+      progress = recordCheck(progress, 'gibbs', seed, true)
+    }
+    expect(Object.keys(progress.seen)).toHaveLength(MAX_SEEN)
+    expect(outcomeOf(progress, 'gibbs', 1)).toBeUndefined()
+    expect(outcomeOf(progress, 'gibbs', MAX_SEEN + 20)).toBe('first')
+    expect(progress.counts.gibbs.attempts).toBe(MAX_SEEN + 20)
   })
 
   test('overlever lagring og lesing', () => {
-    const progress = recordAttempt(
-      recordAttempt(emptyProgress(), 'coupled', true),
-      'compare',
-      false,
-    )
+    let progress = recordCheck(emptyProgress(), 'coupled', 1, true)
+    progress = recordCheck(progress, 'compare', 2, false)
+    progress = recordCheck(progress, 'compare', 2, true)
+    progress = recordReveal(progress, 'gibbs', 3)
     const stored = serializeProgress(progress)
     expect(JSON.parse(stored)).toMatchObject({ version: PROGRESS_VERSION })
     expect(parseProgress(stored)).toEqual(progress)
@@ -1335,31 +1420,157 @@ describe('fremdrift', () => {
       '[]',
       '42',
       'null',
-      '{"version":1}',
+      '{"version":2}',
       '{"types":{}}',
     ]) {
       expect(parseProgress(junk), String(junk)).toEqual(empty)
     }
   })
 
+  test('leser versjon 1, som ikke hadde «løst etter retting»', () => {
+    const stored = JSON.stringify({ version: 1, types: { gibbs: { attempts: 3, correct: 2 } } })
+    const parsed = parseProgress(stored)
+    expect(parsed.counts.gibbs).toEqual({ attempts: 3, correct: 2, solved: 0 })
+    expect(parsed.seen).toEqual({})
+  })
+
   test('forkaster en annen versjon og ødelagte innføringer', () => {
-    const valid = { gibbs: { attempts: 3, correct: 2 } }
+    const valid = { gibbs: { attempts: 3, correct: 2, solved: 1 } }
     expect(parseProgress(JSON.stringify({ version: 99, types: valid }))).toEqual(emptyProgress())
     const mixed = {
       version: PROGRESS_VERSION,
       types: {
-        gibbs: { attempts: 3, correct: 2 },
-        coupled: { attempts: 1, correct: 5 },
-        compare: { attempts: -1, correct: 0 },
-        'lb-read': { attempts: 1.5, correct: 1 },
+        gibbs: { attempts: 3, correct: 2, solved: 1 },
+        coupled: { attempts: 1, correct: 5, solved: 0 },
+        compare: { attempts: -1, correct: 0, solved: 0 },
+        isoenzymes: { attempts: 2, correct: 1, solved: 2 },
+        'lb-read': { attempts: 1.5, correct: 1, solved: 0 },
         'mm-read': 'tull',
-        ukjent: { attempts: 9, correct: 9 },
+        ukjent: { attempts: 9, correct: 9, solved: 0 },
+      },
+      seen: {
+        'gibbs:5': 'first',
+        'gibbs:6': 'tull',
+        'ukjent:1': 'open',
+        'ikke en nøkkel': 'open',
+        'coupled:12': 'revealed',
       },
     }
     const parsed = parseProgress(JSON.stringify(mixed))
-    expect(parsed.gibbs).toEqual({ attempts: 3, correct: 2 })
-    expect(totalProgress(parsed)).toEqual({ attempts: 3, correct: 2 })
-    expect(parsed).not.toHaveProperty('ukjent')
+    expect(parsed.counts.gibbs).toEqual({ attempts: 3, correct: 2, solved: 1 })
+    expect(totalProgress(parsed)).toEqual({ attempts: 3, correct: 2, solved: 1 })
+    expect(parsed.counts).not.toHaveProperty('ukjent')
+    expect(parsed.seen).toEqual({ 'gibbs:5': 'first', 'coupled:12': 'revealed' })
+  })
+})
+
+/* ---------- oppgaven på skjermen ---------- */
+
+describe('oppgaven på skjermen', () => {
+  const available = EXERCISE_TYPES
+
+  test('adressen bærer type og frø', () => {
+    expect(parsePracticeAddress('#/kinetikk?type=gibbs&seed=5', available)).toEqual({
+      type: 'gibbs',
+      seed: 5,
+    })
+    expect(parsePracticeAddress('#/kinetikk', available)).toEqual({ type: null, seed: null })
+    expect(parsePracticeAddress('#/kinetikk?type=tull&seed=-3', available)).toEqual({
+      type: null,
+      seed: null,
+    })
+    expect(parsePracticeAddress('#/kinetikk?seed=12345678901', available).seed).toBeNull()
+    expect(formatPracticeAddress('lb-modifier', 42)).toBe('#/kinetikk?type=lb-modifier&seed=42')
+    const address = formatPracticeAddress('coupled', 4294967295)
+    expect(parsePracticeAddress(address, available)).toEqual({ type: 'coupled', seed: 4294967295 })
+    // Ruteren ser fortsatt fanen «Øvelser».
+    expect(parseHash(address)).toEqual({ view: 'kinetics', tab: 'ovelser' })
+  })
+
+  test('adressen vinner bare når den velger en annen oppgave', () => {
+    const current = { type: 'gibbs', seed: 5 } as const
+    expect(addressWins({ type: null, seed: null }, null)).toBe(true)
+    // Tilbake fra en annen fane: #/kinetikk uten valg beholder oppgaven og svarene.
+    expect(addressWins({ type: null, seed: null }, current)).toBe(false)
+    expect(addressWins({ type: 'gibbs', seed: 5 }, current)).toBe(false)
+    expect(addressWins({ type: 'gibbs', seed: null }, current)).toBe(false)
+    expect(addressWins({ type: 'gibbs', seed: 6 }, current)).toBe(true)
+    expect(addressWins({ type: 'coupled', seed: null }, current)).toBe(true)
+    expect(addressWins({ type: null, seed: 9 }, current)).toBe(true)
+  })
+
+  test('neste oppgave er en annen variant enn den forrige', () => {
+    const variants = ['a', 'a', 'a', 'b', 'a']
+    let drawn = 0
+    const draw = (): number => drawn++
+    const variantOf = (seed: number): string => variants[seed] ?? 'a'
+    expect(freshSeed(variantOf, 'a', draw)).toBe(3)
+    // Uten forrige oppgave tas første frø.
+    expect(freshSeed(variantOf, null, () => 0)).toBe(0)
+    // En type med bare én variant gir seg etter et fast antall forsøk.
+    let count = 0
+    freshSeed(
+      () => 'a',
+      'a',
+      () => count++,
+      12,
+    )
+    expect(count).toBe(12)
+  })
+
+  test('hver type har mer enn én variant, og typene til hemmeroppgaven er jevnt fordelt', () => {
+    for (const type of EXERCISE_TYPES) {
+      const seen = new Map<string, number>()
+      for (const seed of SEEDS) {
+        const variant = generate(type, seed).variant
+        seen.set(variant, (seen.get(variant) ?? 0) + 1)
+      }
+      if (type === 'lb-read') {
+        expect([...seen.keys()]).toEqual([''])
+        continue
+      }
+      expect(seen.size, type).toBeGreaterThan(1)
+      if (type === 'lb-modifier') {
+        expect(seen.size).toBe(3)
+        for (const [variant, count] of seen) {
+          expect(count / SEEDS.length, variant).toBeGreaterThan(0.2)
+        }
+      }
+    }
+  })
+})
+
+/* ---------- kildelinjen ---------- */
+
+describe('sidehenvisninger', () => {
+  test('sorteres, og overlappende slås sammen', () => {
+    expect(mergeLocs(['s. 10–11', 's. 8–9'])).toEqual(['s. 8–9', '10–11'])
+    expect(mergeLocs(['s. 10–11', 's. 18–21', 's. 18–19'])).toEqual(['s. 10–11', '18–21'])
+    expect(mergeLocs(['s. 6', 's. 2'])).toEqual(['s. 2', '6'])
+    expect(mergeLocs(['s. 13', 's. 13'])).toEqual(['s. 13'])
+    expect(mergeLocs(['s. 5-6', 's. 6–9'])).toEqual(['s. 5–9'])
+    expect(mergeLocs([])).toEqual([])
+  })
+
+  test('annet enn sider beholdes som det står', () => {
+    expect(mergeLocs(['tabell 2', 's. 4', 'tabell 2'])).toEqual(['s. 4', 'tabell 2'])
+  })
+
+  test('løsningene i øvelsene får ryddige henvisninger', () => {
+    for (const type of EXERCISE_TYPES) {
+      const problem = generate(type, 1)
+      const bySource = new Map<string, string[]>()
+      for (const ref of problem.sources) {
+        bySource.set(ref.source, [...(bySource.get(ref.source) ?? []), ref.loc ?? ''])
+      }
+      for (const locs of bySource.values()) {
+        const pages = mergeLocs(locs).map((loc) => Number(/\d+/.exec(loc)?.[0]))
+        expect(
+          [...pages].sort((a, b) => a - b),
+          type,
+        ).toEqual(pages)
+      }
+    }
   })
 })
 

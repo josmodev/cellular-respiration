@@ -43,12 +43,27 @@ function fillTemplate(template: string, values: Record<string, string>): string 
 
 /** Avlesning fra en rett linje i et rutenett: ±10 %. */
 const READ_TOLERANCE: Tolerance = { relative: 0.1 }
-/** Vmax anslått fra et platå som aldri helt nås. */
+/** Vmax anslått fra en kurve som flater ut, men aldri helt når platået. */
 const PLATEAU_TOLERANCE: Tolerance = { relative: 0.1 }
-/** Km lest av en krum kurve, via et anslag på Vmax. */
-const CURVE_KM_TOLERANCE: Tolerance = { relative: 0.2 }
-/** Utregninger fra oppgitte tall. */
-const CALC_TOLERANCE: Tolerance = { relative: 0.03 }
+/**
+ * Vmax anslått fra en tabell. Tabellen viser platået med tre sifre, så radene ved
+ * 50 · Km og 100 · Km (98 % og 99 % av Vmax) godtas, men ikke raden ved 20 · Km (95 %).
+ */
+const TABLE_VMAX_TOLERANCE: Tolerance = { relative: 0.04 }
+/**
+ * Utregninger fra oppgitte tall. 5 % gir rom for avrunding til to gjeldende sifre
+ * (12,5 → 13), slik forelesningen selv runder av.
+ */
+const CALC_TOLERANCE: Tolerance = { relative: 0.05 }
+
+/**
+ * Km lest av en krum kurve, via et anslag på Vmax. Nøyaktigheten følger rutenettet: tre
+ * firedels fin rute til hver side, og aldri mindre enn ±30 %. Et anslag på Vmax som er
+ * 10 % for lavt, flytter alene Km nesten 20 %.
+ */
+function curveKmTolerance(minorStep: number): Tolerance {
+  return { relative: 0.3, absolute: 0.75 * minorStep }
+}
 
 /** Antall hovedruter fra origo til et skjæringspunkt. Alle ligger på en linje i rutenettet. */
 const INTERCEPT_STEPS = [1, 1.5, 2, 2.5, 3, 4] as const
@@ -63,26 +78,35 @@ const SPONTANEOUS_OPTIONS = [
   { id: 'no', label: 'Nei, ikke spontan (endergon)' },
 ]
 
+interface QuantityOptions {
+  /** Hvor tallet kommer fra. Styrer ordlyden i tilbakemeldingen. */
+  source: QuantityPart['source']
+  traps?: Trap[]
+  /** Gjeldende sifre i fasiten slik den vises. */
+  digits?: number
+  unitOptional?: boolean
+  inverseMessage?: string
+  max?: { value: number; message: string }
+}
+
 function quantityPart(
   id: string,
   label: string,
   value: number,
   unit: string,
   tolerance: Tolerance,
-  traps: Trap[] = [],
-  digits = 3,
+  options: QuantityOptions,
 ): QuantityPart {
+  const digits = options.digits ?? 3
   const answerText = unit ? `${formatNumber(value, digits)} ${unit}` : formatNumber(value, digits)
   // En felle som gir et tall fasiten godtar, er ingen felle.
-  const margin = Math.max(Math.abs(value) * tolerance.relative, tolerance.absolute ?? 0) * 1.1
-  const real = traps.filter((trap) => Math.abs(trap.value - value) > margin)
-  return {
-    kind: 'quantity',
-    id,
-    label,
-    expected: { value, unit, tolerance, traps: real },
-    answerText,
-  }
+  const margin = Math.max(Math.abs(value) * tolerance.relative, tolerance.absolute ?? 0)
+  const traps = (options.traps ?? []).filter((trap) => Math.abs(trap.value - value) > margin)
+  const expected: QuantityPart['expected'] = { value, unit, tolerance, traps }
+  if (options.unitOptional) expected.unitOptional = true
+  if (options.inverseMessage) expected.inverseMessage = options.inverseMessage
+  if (options.max) expected.max = options.max
+  return { kind: 'quantity', id, label, expected, answerText, source: options.source }
 }
 
 function baseProblem(
@@ -99,6 +123,8 @@ function baseProblem(
     table: null,
     list: [],
     convention: exercise.convention ?? null,
+    note: exercise.review.note ?? null,
+    variant: '',
     sources: exercise.review.sources,
     truth: {},
   }
@@ -212,24 +238,40 @@ function mergeGuides(guides: readonly Guide[]): Guide[] {
   return merged
 }
 
-function kmTraps(params: MmParams): Trap[] {
+const KM_FROM_AXIS =
+  'Du har lest av skjæringen med x-aksen (−1/Km) og beholdt aksens enhet. Inverter både tallet og enheten.'
+const VMAX_FROM_AXIS =
+  'Du har lest av skjæringen med y-aksen (1/Vmax) og beholdt aksens enhet. Inverter både tallet og enheten.'
+
+/** Km lest av et Lineweaver–Burk-plott, med tilbakemelding på avlesning som ikke er invertert. */
+function lbKmPart(id: string, label: string, params: MmParams, unit: string): QuantityPart {
   const { xIntercept } = lineweaverBurk(params)
-  return [
-    {
-      value: Math.abs(xIntercept),
-      message:
-        'Dette er avstanden fra origo til skjæringen med x-aksen, altså 1/Km. Km er den inverse verdien.',
-    },
-  ]
+  return quantityPart(id, label, params.km, unit, READ_TOLERANCE, {
+    source: 'figure',
+    inverseMessage: KM_FROM_AXIS,
+    traps: [
+      {
+        // Med eller uten minustegnet fra aksen.
+        value: Math.abs(xIntercept),
+        anySign: true,
+        message:
+          'Dette er avstanden fra origo til skjæringen med x-aksen, altså 1/Km. Km er den inverse verdien.',
+      },
+    ],
+  })
 }
 
-function vmaxTraps(params: MmParams): Trap[] {
-  return [
-    {
-      value: 1 / params.vmax,
-      message: 'Dette er skjæringen med y-aksen, altså 1/Vmax. Vmax er den inverse verdien.',
-    },
-  ]
+function lbVmaxPart(id: string, label: string, params: MmParams, unit: string): QuantityPart {
+  return quantityPart(id, label, params.vmax, unit, READ_TOLERANCE, {
+    source: 'figure',
+    inverseMessage: VMAX_FROM_AXIS,
+    traps: [
+      {
+        value: 1 / params.vmax,
+        message: 'Dette er skjæringen med y-aksen, altså 1/Vmax. Vmax er den inverse verdien.',
+      },
+    ],
+  })
 }
 
 /** Velger rutestørrelser slik at Km og Vmax havner i et realistisk område. */
@@ -303,8 +345,8 @@ function generateLbRead(exercise: ExerciseOf<'lb-read'>, seed: number): Problem 
       references: [],
     },
     parts: [
-      quantityPart('km', 'Km', params.km, context.concentration, READ_TOLERANCE, kmTraps(params)),
-      quantityPart('vmax', 'Vmax', params.vmax, context.rate, READ_TOLERANCE, vmaxTraps(params)),
+      lbKmPart('km', 'Km', params, context.concentration),
+      lbVmaxPart('vmax', 'Vmax', params, context.rate),
     ],
     solution: exercise.solution.map((line) => fillTemplate(line, values)),
     truth: { km: params.km, vmax: params.vmax, xIntercept, yIntercept },
@@ -386,6 +428,22 @@ function generateLbModifier(
     })),
     answer: modifier.id,
   }
+  // Et feil valg får vite hvordan plottet ville sett ut for den typen som ble valgt.
+  const hintTemplate = exercise.hints?.type
+  if (hintTemplate) {
+    typePart.hints = Object.fromEntries(
+      usable
+        .filter((candidate) => candidate.id !== modifier.id)
+        .map((candidate) => [
+          candidate.id,
+          fillTemplate(hintTemplate, {
+            choice: candidate.name.nb,
+            signature: candidate.plotSignature,
+          }),
+        ]),
+    )
+  }
+  const note = [exercise.review.note, modifier.review.note].filter(Boolean).join(' ')
 
   return {
     ...baseProblem(exercise, seed),
@@ -403,44 +461,18 @@ function generateLbModifier(
       references: [],
     },
     parts: [
-      quantityPart(
-        'km0',
-        `Km uten ${context.modifier}`,
-        without.km,
-        context.concentration,
-        READ_TOLERANCE,
-        kmTraps(without),
-      ),
-      quantityPart(
-        'vmax0',
-        `Vmax uten ${context.modifier}`,
-        without.vmax,
-        context.rate,
-        READ_TOLERANCE,
-        vmaxTraps(without),
-      ),
-      quantityPart(
-        'km1',
-        `Km med ${context.modifier}`,
-        withModifier.km,
-        context.concentration,
-        READ_TOLERANCE,
-        kmTraps(withModifier),
-      ),
-      quantityPart(
-        'vmax1',
-        `Vmax med ${context.modifier}`,
-        withModifier.vmax,
-        context.rate,
-        READ_TOLERANCE,
-        vmaxTraps(withModifier),
-      ),
+      lbKmPart('km0', `Km uten ${context.modifier}`, without, context.concentration),
+      lbVmaxPart('vmax0', `Vmax uten ${context.modifier}`, without, context.rate),
+      lbKmPart('km1', `Km med ${context.modifier}`, withModifier, context.concentration),
+      lbVmaxPart('vmax1', `Vmax med ${context.modifier}`, withModifier, context.rate),
       typePart,
     ],
     solution: [
       ...exercise.solution.map((line) => fillTemplate(line, values)),
       ...modifier.keywords.map(bindUnits),
     ],
+    note: note || null,
+    variant: modifier.id,
     sources: [...exercise.review.sources, ...modifier.review.sources],
     truth: {
       km0: without.km,
@@ -453,16 +485,36 @@ function generateLbModifier(
 
 /* ---------- Michaelis–Menten ---------- */
 
-/** Rutenett for kurven: Km ligger alltid én fin rute inn, og aksen går til 20 · Km. */
+/**
+ * Rutenett for kurven. Aksen går til 8–10 · Km: langt nok til at kurven flater ut (89–91 %
+ * av Vmax), og kort nok til at Km ligger minst en tidel inn på aksen. Km ligger alltid på
+ * en linje i rutenettet, to eller tre fine ruter fra origo, og i ett av oppsettene på en
+ * linje med tall.
+ */
 const MM_LAYOUTS = [
-  { majorPerKm: 5, subdivisions: 5, majors: 4, kms: [0.1, 0.2, 1, 2, 4, 10, 20] },
-  { majorPerKm: 2, subdivisions: 2, majors: 10, kms: [0.25, 0.5, 1, 2.5, 5, 10, 25] },
-  { majorPerKm: 4, subdivisions: 4, majors: 5, kms: [0.25, 0.5, 2.5, 5, 25, 50] },
+  { majorPerKm: 1, subdivisions: 2, majors: 8, kms: [0.5, 1, 2, 5, 10, 20, 50] },
+  { majorPerKm: 2, subdivisions: 4, majors: 5, kms: [0.5, 1, 2.5, 5, 10, 25, 50] },
+  { majorPerKm: 2.5, subdivisions: 5, majors: 4, kms: [0.2, 0.4, 2, 4, 8, 20, 40] },
+  { majorPerKm: 5 / 3, subdivisions: 5, majors: 5, kms: [0.3, 0.6, 3, 6, 12, 30] },
 ] as const
 const MM_Y_STEPS = [1, 2, 5, 10, 20, 25, 50] as const
 const MM_Y_MAJORS = [4, 5, 6, 8] as const
+/** Antall målepunkter på kurven. De står jevnt fordelt, og aldri på selve Km. */
+const MM_POINTS = 8
 const TABLE_KMS = [0.2, 0.5, 1, 2, 5, 10, 20, 50] as const
 const TABLE_VMAXES = [10, 20, 25, 40, 50, 60, 80, 100, 120, 150, 200] as const
+/** [S] i tabellen, som multiplum av Km. Siste rad gir 99 % av Vmax. */
+const TABLE_MULTIPLES = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100] as const
+/**
+ * Høyeste substratkonsentrasjon som er troverdig i en oppgave, i mM. Over dette er vi
+ * forbi det som lar seg løse opp. For µM er det ingen slik grense i praksis.
+ */
+const MAX_SUBSTRATE_MM = 200
+
+/** Er høyeste [S] i figuren eller tabellen troverdig i denne enheten? */
+function plausibleSubstrate(highest: number, unit: string): boolean {
+  return unit !== 'mM' || highest <= MAX_SUBSTRATE_MM + 1e-9
+}
 
 function halfVmaxTrap(params: MmParams): Trap[] {
   return [
@@ -481,9 +533,10 @@ function generateMmRead(exercise: ExerciseOf<'mm-read'>, seed: number): Problem 
   const base = baseProblem(exercise, seed)
 
   if (asTable) {
-    const params: MmParams = { km: rng.pick(TABLE_KMS), vmax: rng.pick(TABLE_VMAXES) }
-    const multipliers = [0.1, 0.2, 0.5, 1, 2, 5, 10, 50, 100, 1000]
-    const rows = multipliers.map((multiplier) => {
+    const top = TABLE_MULTIPLES[TABLE_MULTIPLES.length - 1]
+    const kms = TABLE_KMS.filter((km) => plausibleSubstrate(km * top, context.concentration))
+    const params: MmParams = { km: rng.pick(kms), vmax: rng.pick(TABLE_VMAXES) }
+    const rows = TABLE_MULTIPLES.map((multiplier) => {
       const s = roundSig(params.km * multiplier, 3)
       return [formatNumber(s, 3), formatNumber(mmRate(params, s), 3)]
     })
@@ -505,25 +558,30 @@ function generateMmRead(exercise: ExerciseOf<'mm-read'>, seed: number): Problem 
         rows,
       },
       parts: [
-        quantityPart('vmax', 'Vmax', params.vmax, context.rate, PLATEAU_TOLERANCE),
-        quantityPart(
-          'km',
-          'Km',
-          params.km,
-          context.concentration,
-          READ_TOLERANCE,
-          halfVmaxTrap(params),
-        ),
+        quantityPart('vmax', 'Vmax', params.vmax, context.rate, TABLE_VMAX_TOLERANCE, {
+          source: 'table',
+        }),
+        quantityPart('km', 'Km', params.km, context.concentration, READ_TOLERANCE, {
+          source: 'table',
+          traps: halfVmaxTrap(params),
+        }),
       ],
-      solution: exercise.solution.map((line) => fillTemplate(line, values)),
+      solution: exercise.solutionTable.map((line) => fillTemplate(line, values)),
+      variant: 'table',
       truth: { km: params.km, vmax: params.vmax, table: 1 },
     }
   }
 
   const layout = rng.pick(MM_LAYOUTS)
-  const km = rng.pick(layout.kms)
+  const km = rng.pick(
+    layout.kms.filter((candidate) =>
+      plausibleSubstrate(candidate * layout.majorPerKm * layout.majors, context.concentration),
+    ),
+  )
   const yMajors = rng.pick(MM_Y_MAJORS)
   const my = rng.pick(MM_Y_STEPS)
+  // Luften over Vmax varierer, så Vmax ikke alltid er nest øverste linje med tall.
+  const headroom = yMajors <= 5 && rng.chance(0.5) ? 2 : 1
   const params: MmParams = { km, vmax: yMajors * my }
   const x: Axis = {
     label: '[S]',
@@ -537,14 +595,17 @@ function generateMmRead(exercise: ExerciseOf<'mm-read'>, seed: number): Problem 
     label: 'v₀',
     unit: context.rate,
     min: 0,
-    max: (yMajors + 1) * my,
+    max: (yMajors + headroom) * my,
     major: my,
     subdivisions: 2,
   }
-  const measured = [1, 2, 4, 8, 12, 16, 20].map((multiple) => {
-    const s = roundTo(km * multiple, 9)
+  // Jevnt fordelte målepunkter, midt mellom delestrekene: ingen av dem står på Km.
+  const spacing = x.max / MM_POINTS
+  const measured = Array.from({ length: MM_POINTS }, (_, index) => {
+    const s = roundTo((index + 0.5) * spacing, 9)
     return { x: s, y: mmRate(params, s) }
   })
+  const endOfCurve = mmRate(params, x.max)
   const values = {
     enzyme: context.enzyme,
     substrate: context.substrate,
@@ -582,17 +643,27 @@ function generateMmRead(exercise: ExerciseOf<'mm-read'>, seed: number): Problem 
     prompt: fillTemplate(exercise.prompt, values),
     plot,
     parts: [
-      quantityPart('vmax', 'Vmax', params.vmax, context.rate, PLATEAU_TOLERANCE),
+      quantityPart('vmax', 'Vmax', params.vmax, context.rate, PLATEAU_TOLERANCE, {
+        source: 'figure',
+        traps: [
+          {
+            value: endOfCurve,
+            message:
+              'Dette er omtrent der kurven slutter. Kurven stiger fortsatt litt, så Vmax ligger noe høyere.',
+          },
+        ],
+      }),
       quantityPart(
         'km',
         'Km',
         params.km,
         context.concentration,
-        CURVE_KM_TOLERANCE,
-        halfVmaxTrap(params),
+        curveKmTolerance(x.major / x.subdivisions),
+        { source: 'figure', traps: halfVmaxTrap(params) },
       ),
     ],
     solution: exercise.solution.map((line) => fillTemplate(line, values)),
+    variant: 'curve',
     truth: { km: params.km, vmax: params.vmax, table: 0 },
   }
 }
@@ -611,16 +682,26 @@ function generateCompare(exercise: ExerciseOf<'compare'>, seed: number): Problem
   const rng = createRng(seed)
   const context = rng.pick(exercise.contexts)
 
-  let a: MmParams = { km: 1, vmax: 10 }
-  let b: MmParams = { km: 10, vmax: 50 }
-  for (let attempt = 0; attempt < 200; attempt++) {
+  // I halvparten av oppgavene er den med høyest affinitet den minst effektive. Ellers
+  // lærer man bare å krysse av det samme to ganger.
+  const wantDiscordant = rng.chance(0.5)
+  let a: MmParams = wantDiscordant ? { km: 1, vmax: 5 } : { km: 1, vmax: 10 }
+  let b: MmParams = wantDiscordant ? { km: 10, vmax: 200 } : { km: 10, vmax: 50 }
+  for (let attempt = 0; attempt < 400; attempt++) {
     const candidateA: MmParams = { km: rng.pick(COMPARE_KMS), vmax: rng.pick(COMPARE_VMAXES) }
     const candidateB: MmParams = { km: rng.pick(COMPARE_KMS), vmax: rng.pick(COMPARE_VMAXES) }
     const kmRatio = Math.max(candidateA.km, candidateB.km) / Math.min(candidateA.km, candidateB.km)
     const effA = catalyticEfficiency(candidateA)
     const effB = catalyticEfficiency(candidateB)
     const effRatio = Math.max(effA, effB) / Math.min(effA, effB)
-    if (kmRatio >= 2 && effRatio >= 1.5 && effRatio <= 100 && candidateA.vmax !== candidateB.vmax) {
+    const discordant = candidateA.km < candidateB.km !== effA > effB
+    if (
+      kmRatio >= 2 &&
+      effRatio >= 1.5 &&
+      effRatio <= 100 &&
+      candidateA.vmax !== candidateB.vmax &&
+      discordant === wantDiscordant
+    ) {
       a = candidateA
       b = candidateB
       break
@@ -685,22 +766,14 @@ function generateCompare(exercise: ExerciseOf<'compare'>, seed: number): Problem
         options,
         answer: affinityWinner,
       },
-      quantityPart(
-        'effA',
-        `Katalytisk effektivitet for ${context.a}`,
-        effA,
-        unit,
-        CALC_TOLERANCE,
-        inverted(a),
-      ),
-      quantityPart(
-        'effB',
-        `Katalytisk effektivitet for ${context.b}`,
-        effB,
-        unit,
-        CALC_TOLERANCE,
-        inverted(b),
-      ),
+      quantityPart('effA', `Katalytisk effektivitet for ${context.a}`, effA, unit, CALC_TOLERANCE, {
+        source: 'calc',
+        traps: inverted(a),
+      }),
+      quantityPart('effB', `Katalytisk effektivitet for ${context.b}`, effB, unit, CALC_TOLERANCE, {
+        source: 'calc',
+        traps: inverted(b),
+      }),
       {
         kind: 'choice',
         id: 'efficiency',
@@ -710,6 +783,7 @@ function generateCompare(exercise: ExerciseOf<'compare'>, seed: number): Problem
       },
     ],
     solution: exercise.solution.map((line) => fillTemplate(line, values)),
+    variant: affinityWinner === efficiencyWinner ? 'same' : 'different',
     truth: { kmA: a.km, kmB: b.km, vmaxA: a.vmax, vmaxB: b.vmax, effA, effB },
   }
 }
@@ -778,6 +852,10 @@ function generateIsoenzymes(exercise: ExerciseOf<'isoenzymes'>, seed: number): P
     { id: second.id, label: capitalize(second.name.nb) },
   ]
   const fractionTolerance: Tolerance = { relative: 0, absolute: 0.07 }
+  const fractionMax = {
+    value: 1,
+    message: 'En andel av Vmax kan ikke være større enn 1 (100 %).',
+  }
   const percentTrap = (value: number): Trap[] => [
     {
       value: value * 100,
@@ -824,8 +902,12 @@ function generateIsoenzymes(exercise: ExerciseOf<'isoenzymes'>, seed: number): P
         roundTo(at(tight, fasting), 2),
         '',
         fractionTolerance,
-        percentTrap(at(tight, fasting)),
-        2,
+        {
+          source: 'figure',
+          traps: percentTrap(at(tight, fasting)),
+          digits: 2,
+          max: fractionMax,
+        },
       ),
       quantityPart(
         'loose',
@@ -833,8 +915,12 @@ function generateIsoenzymes(exercise: ExerciseOf<'isoenzymes'>, seed: number): P
         roundTo(at(loose, readLooseAt), 2),
         '',
         fractionTolerance,
-        percentTrap(at(loose, readLooseAt)),
-        2,
+        {
+          source: 'figure',
+          traps: percentTrap(at(loose, readLooseAt)),
+          digits: 2,
+          max: fractionMax,
+        },
       ),
       {
         kind: 'choice',
@@ -846,6 +932,7 @@ function generateIsoenzymes(exercise: ExerciseOf<'isoenzymes'>, seed: number): P
       },
     ],
     solution: exercise.solution.map((line) => fillTemplate(line, values)),
+    variant: `${readLooseAt === fed ? 'fed' : 'fasting'}:${fasting}:${fed}`,
     truth: {
       fasting,
       fed,
@@ -862,15 +949,24 @@ function generateGibbs(exercise: ExerciseOf<'gibbs'>, seed: number): Problem {
   const rng = createRng(seed)
   const kelvin = celsiusToKelvin(exercise.temperatureC, exercise.kelvinOffset)
 
-  let deltaH = 148
-  let deltaS = 800
-  for (let attempt = 0; attempt < 200; attempt++) {
+  // I to av tre oppgaver har ΔH og ΔS samme fortegn. Da trekker ΔH og −TΔS hver sin vei,
+  // og fortegnet til ΔG kan ikke ses uten å regne. ΔS holdes innenfor ±300 J/(mol·K).
+  const opposing = rng.chance(0.67)
+  const wantSpontaneous = rng.chance(0.5)
+  // Brukes bare hvis ingen av forsøkene under skulle gi et brukbart tallpar.
+  let deltaH = 40
+  let deltaS = 200
+  for (let attempt = 0; attempt < 400; attempt++) {
     const signH = rng.chance(0.5) ? 1 : -1
-    const signS = rng.chance(0.5) ? 1 : -1
-    const candidateH = signH * rng.int(5, 200)
-    const candidateS = signS * rng.int(5, 80) * 10
+    const signS = opposing ? signH : -signH
+    const candidateH = signH * rng.int(5, opposing ? 120 : 150)
+    const candidateS = signS * rng.int(2, 30) * 10
     const result = gibbsEnergy(candidateH, candidateS, kelvin)
-    if (Math.abs(result) >= 5 && Math.abs(result) <= 400) {
+    if (
+      Math.abs(result) >= 5 &&
+      Math.abs(result) <= 250 &&
+      isSpontaneous(result) === wantSpontaneous
+    ) {
       deltaH = candidateH
       deltaS = candidateS
       break
@@ -889,6 +985,9 @@ function generateGibbs(exercise: ExerciseOf<'gibbs'>, seed: number): Problem {
     offset: formatNumber(exercise.kelvinOffset, 4),
     tds: formatNumber(tds, 5),
     dG: formatNumber(deltaG, 5),
+    // Bare negative ledd settes i parentes: «− 310 · (−0,79)», men «− 310 · 0,79».
+    dSkJTerm: deltaS < 0 ? `(${formatNumber(deltaS / 1000, 4)})` : formatNumber(deltaS / 1000, 4),
+    tdsTerm: tds < 0 ? `(${formatNumber(tds, 5)})` : formatNumber(tds, 5),
   }
   const traps: Trap[] = [
     {
@@ -915,8 +1014,18 @@ function generateGibbs(exercise: ExerciseOf<'gibbs'>, seed: number): Problem {
         kelvin,
         'K',
         { relative: 0, absolute: 0.2 },
-        [],
-        4,
+        {
+          source: 'calc',
+          digits: 4,
+          // Ledeteksten sier kelvin, så tallet alene er nok.
+          unitOptional: true,
+          traps: [
+            {
+              value: exercise.temperatureC,
+              message: `Dette er temperaturen i °C. Bruk T(K) = T(°C) + ${values.offset}.`,
+            },
+          ],
+        },
       ),
       quantityPart(
         'deltaG',
@@ -925,8 +1034,7 @@ function generateGibbs(exercise: ExerciseOf<'gibbs'>, seed: number): Problem {
         'kJ/mol',
         // Rom for 273,15 i stedet for 273, og for avrunding underveis.
         { relative: 0.005, absolute: 0.5 },
-        traps,
-        5,
+        { source: 'calc', traps, digits: 5 },
       ),
       {
         kind: 'choice',
@@ -940,6 +1048,7 @@ function generateGibbs(exercise: ExerciseOf<'gibbs'>, seed: number): Problem {
       ...exercise.solution.map((line) => fillTemplate(line, values)),
       fillTemplate(spontaneous ? exercise.verdicts.negative : exercise.verdicts.positive, values),
     ],
+    variant: `${Math.sign(deltaH)}:${Math.sign(deltaS)}:${spontaneous ? 'yes' : 'no'}`,
     truth: { deltaH, deltaS, kelvin, deltaG },
   }
 }
@@ -953,9 +1062,11 @@ function generateCoupled(exercise: ExerciseOf<'coupled'>, seed: number): Problem
   let net: string
   let sources = exercise.review.sources
   let fromLecture = 0
+  let variant = 'generic'
 
   if (rng.chance(0.3)) {
     const set = rng.pick(exercise.sets)
+    variant = set.id
     steps = set.steps
     unit = set.unit
     net = set.net
@@ -1007,8 +1118,7 @@ function generateCoupled(exercise: ExerciseOf<'coupled'>, seed: number): Problem
         sum,
         unit,
         { relative: 0.002, absolute: 0.06 },
-        traps,
-        4,
+        { source: 'calc', traps, digits: 4 },
       ),
       {
         kind: 'choice',
@@ -1023,11 +1133,35 @@ function generateCoupled(exercise: ExerciseOf<'coupled'>, seed: number): Problem
       fillTemplate(spontaneous ? exercise.verdicts.negative : exercise.verdicts.positive, values),
     ],
     sources,
+    // Et øvingssett kan komme to ganger på rad så lenge konklusjonen er en annen.
+    variant: variant === 'generic' ? `generic:${spontaneous ? 'yes' : 'no'}` : variant,
     truth: { sum, steps: steps.length, fromLecture },
   }
 }
 
 /* ---------- inngang ---------- */
+
+/**
+ * Legger hintene fra malen på flervalgsdelene. Et hint til en del som ikke finnes, er en
+ * skrivefeil i innholdet og gir feil.
+ */
+function withHints(problem: Problem, exercise: Exercise): Problem {
+  const hints = exercise.hints
+  if (!hints) return problem
+  for (const id of Object.keys(hints)) {
+    if (!problem.parts.some((part) => part.kind === 'choice' && part.id === id)) {
+      throw new Error(`hints: malen har ingen flervalgsdel med id «${id}»`)
+    }
+  }
+  return {
+    ...problem,
+    parts: problem.parts.map((part) => {
+      const hint = hints[part.id]
+      if (part.kind !== 'choice' || hint === undefined || part.hints) return part
+      return { ...part, hint: bindUnits(hint) }
+    }),
+  }
+}
 
 /** Lager én oppgave fra en mal og et frø. `modifiers` trengs for oppgaver med hemmer. */
 export function generateProblem(
@@ -1035,6 +1169,10 @@ export function generateProblem(
   seed: number,
   modifiers: readonly Modifier[],
 ): Problem {
+  return withHints(generate(exercise, seed, modifiers), exercise)
+}
+
+function generate(exercise: Exercise, seed: number, modifiers: readonly Modifier[]): Problem {
   switch (exercise.type) {
     case 'lb-read':
       return generateLbRead(exercise, seed)

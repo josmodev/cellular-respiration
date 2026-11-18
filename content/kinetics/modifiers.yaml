@@ -77,8 +77,9 @@
     - 'Skjæringen med x-aksen flytter seg bort fra null: Km synker.'
     - 'Lavere Km betyr høyere affinitet for substratet, så stoffet er en aktivator.'
     - >-
-      To mulige forklaringer: stoffet endrer enzymets form (konformasjon), eller det sitter
-      i det aktive setet og deltar direkte i bindingen av substratet.
+      Ikke fra forelesning (fra sensorveiledningen til en eksamensoppgave i 2026): to
+      mulige forklaringer er at stoffet endrer enzymets form (konformasjon), eller at det
+      sitter i det aktive setet og deltar direkte i bindingen av substratet.
   review:
     status: draft
     sources:
@@ -87,7 +88,7 @@
     note: >-
       Formatet er hentet fra en eksamensoppgave i 2026 (Lineweaver–Burk-plott med og uten
       et metallion som senker Km uten å endre Vmax). Forelesningen viser det tilsvarende
-      for allosteriske enzymer: en positiv effektor senker K0,5 ved uendret Vmax (s. 6),
+      for allosteriske enzymer: en positiv effektor senker K₀,₅ ved uendret Vmax (s. 6),
       og læringsutbyttet nevner aktivatorer (s. 2). De to forklaringene på bindingsstedet
       følger sensorveiledningen, ikke forelesningen.
 

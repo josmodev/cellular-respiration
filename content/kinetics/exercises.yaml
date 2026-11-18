@@ -78,6 +78,11 @@
     - 'Uten {modifier}: y-aksen krysses ved {yInt0}, så Vmax = 1/{yInt0} = {vmax0} {rateUnit}. x-aksen krysses ved {xInt0}, så Km = −1/({xInt0}) = {km0} {concUnit}.'
     - 'Med {modifier}: y-aksen krysses ved {yInt1}, så Vmax = 1/{yInt1} = {vmax1} {rateUnit}. x-aksen krysses ved {xInt1}, så Km = −1/({xInt1}) = {km1} {concUnit}.'
     - 'Konklusjon: {modifier} er en {verdict}.'
+  # {choice} er alternativet som ble valgt, {signature} er `plotSignature` for det.
+  hints:
+    type: >-
+      Med en {choice} ville plottet sett slik ut: {signature} Sammenlign skjæringene med
+      y-aksen og x-aksen for de to linjene i figuren.
   review:
     status: draft
     sources:
@@ -108,6 +113,11 @@
     - 'Halv Vmax er {half} {rateUnit}. Km er substratkonsentrasjonen som gir denne hastigheten: ca. {km} {concUnit}.'
     - 'Enheter: Vmax har samme enhet som hastigheten ({rateUnit}), og Km er en konsentrasjon ({concUnit}).'
     - 'Kurven er en hyperbel og når aldri helt Vmax, så verdiene er anslag. Ingen utregning utover ½ Vmax er nødvendig.'
+  solutionTable:
+    - 'Vmax er hastigheten når enzymet er mettet: mer substrat gir ikke lenger høyere hastighet. Nederst i tabellen øker hastigheten nesten ikke lenger, og den flater ut mot ca. {vmax} {rateUnit}.'
+    - 'Halv Vmax er {half} {rateUnit}. Km er substratkonsentrasjonen som gir denne hastigheten: finn raden med v₀ nærmest {half}. Det gir Km ca. {km} {concUnit}.'
+    - 'Enheter: Vmax har samme enhet som hastigheten ({rateUnit}), og Km er en konsentrasjon ({concUnit}).'
+    - 'Hastigheten nærmer seg Vmax uten å nå den helt, så verdiene er anslag. Ingen utregning utover ½ Vmax er nødvendig.'
   review:
     status: draft
     sources:
@@ -153,7 +163,18 @@
     Forelesningen skriver «kcat/Km eller Vmax/Km», og sensorveiledningen til en eksamen i
     2026 regner Vmax/Km med enhet per tid. Strengt tatt er kcat = Vmax/[E]tot, så
     Vmax/Km kan bare sammenlignes når enzymmengden er den samme. Regn Vmax/Km når
-    oppgaven gir Vmax, og nevn gjerne kcat/Km.
+    oppgaven gir Vmax, og nevn gjerne kcat/Km. Enheten avhenger av hva som oppgis:
+    Vmax/Km blir per tid (min⁻¹, s⁻¹) bare når Vmax står i konsentrasjon per tid med
+    samme konsentrasjonsenhet som Km. kcat/Km har enheten per konsentrasjon per tid
+    (M⁻¹·s⁻¹, forelesningen s. 15). I forelesningens eksempel med alkoholdehydrogenase
+    (Km i g/L og Vmax i g/h) blir enheten L/h. Lysbildet skriver den som «/h/ L».
+  hints:
+    affinity: >-
+      Affinitet leses av Km, ikke av Vmax. Sammenlign de to Km-verdiene i tabellen, og
+      tenk på hva en lav Km betyr.
+    efficiency: >-
+      Sammenlign de to verdiene for Vmax/Km. Den som har høyest affinitet, er ikke
+      nødvendigvis den mest effektive.
   review:
     status: draft
     sources:
@@ -198,6 +219,13 @@
     samme lysbilde, og 10 mM for glukokinase. I LSB-oppgaven for uke 12 er normal Km for
     glukokinase 6 mM. Kurven for glukokinase er tegnet S-formet i forelesningene, men
     kalles likevel Km.
+  hints:
+    affinity: >-
+      Affinitet henger sammen med Km, altså konsentrasjonen som gir halv Vmax. Se hvor
+      langt ut på x-aksen hver kurve når 0,5 på y-aksen.
+    responsive: >-
+      Les av høyden på hver kurve ved de to loddrette linjene (faste og etter måltid).
+      Se hvilken kurve som endrer seg mest mellom dem.
   review:
     status: draft
     sources:
@@ -211,6 +239,7 @@
       lysbildene viser den. Begge må kontrolleres mot lærebok.
 
 # {dH} {dS} {dSkJ} {tC} {tK} {offset} {tds} {dG}
+# {dSkJTerm} {tdsTerm}  som {dSkJ} og {tds}, men i parentes når tallet er negativt
 - id: exercise-gibbs
   type: gibbs
   title: ΔG = ΔH − TΔS
@@ -226,11 +255,15 @@
     - 'ΔG = ΔH − TΔS, der T er temperaturen i kelvin.'
     - 'T = {tC} + {offset} = {tK} K.'
     - 'ΔS må ha samme energienhet som ΔH: {dS} J/(mol·K) = {dSkJ} kJ/(mol·K).'
-    - 'ΔG = {dH} − {tK} · ({dSkJ}) = {dH} − ({tds}) = {dG} kJ/mol.'
+    - 'ΔG = {dH} − {tK} · {dSkJTerm} = {dH} − {tdsTerm} = {dG} kJ/mol.'
     - 'ΔH er endringen i entalpi (varme), ΔS endringen i entropi (uorden) og ΔG endringen i fri energi, altså energien som kan utføre arbeid.'
   verdicts:
     negative: 'ΔG < 0: reaksjonen er spontan (eksergon) ved {tC} °C.'
     positive: 'ΔG > 0: reaksjonen er ikke spontan (endergon) ved {tC} °C. Det må tilføres energi.'
+  hints:
+    spontaneous: >-
+      Se på fortegnet til ΔG-verdien du regnet ut. Tenk på hva en negativ og en positiv ΔG
+      betyr for om reaksjonen går av seg selv.
   review:
     status: draft
     sources:
@@ -269,8 +302,12 @@
     - 'ΔG(total) = {terms} = {sum} {unit}.'
     - 'Totalreaksjonen er {net}.'
   verdicts:
-    negative: 'ΔG < 0: totalreaksjonen er spontan (eksergon). Den gunstige reaksjonen driver den ugunstige.'
-    positive: 'ΔG > 0: totalreaksjonen er ikke spontan (endergon). Den gunstige reaksjonen frigjør for lite energi til å drive den ugunstige.'
+    negative: 'ΔG < 0: totalreaksjonen er spontan (eksergon). Det som er gunstig (negativ ΔG), frigjør mer energi enn det som er ugunstig (positiv ΔG), krever.'
+    positive: 'ΔG > 0: totalreaksjonen er ikke spontan (endergon). Det som er gunstig (negativ ΔG), frigjør for lite energi til å drive det som er ugunstig (positiv ΔG).'
+  hints:
+    spontaneous: >-
+      Se på fortegnet til summen, ikke til hvert enkelt trinn. Tenk på hva en negativ og
+      en positiv ΔG betyr for totalreaksjonen.
   convention: >-
     Forelesningen i moduluke 12 skriver ΔG for disse verdiene og bruker avrundede tall
     (+15 og −30 kJ/mol). Forelesningen i moduluke 13 oppgir ATP-hydrolysen som

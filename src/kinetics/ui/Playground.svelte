@@ -10,6 +10,12 @@
   Michaelis–Menten-grafen har faste akser, slik at kurven flytter seg når en bryter
   flyttes. Lineweaver–Burk-plottet må skalere seg selv, fordi skjæringspunktene ellers
   havner utenfor.
+
+  Tallene for Vmax, Km og skjæringspunktene står på en linje over hver graf og i
+  tabellen under. Inne i grafen står bare navnene, så tekst og kurver ikke kolliderer.
+
+  Smal skjerm: grafene står øverst og blir stående mens man drar i bryterne under. Det
+  vises én graf om gangen, med en velger for Michaelis–Menten eller Lineweaver–Burk.
 -->
 <script lang="ts">
   import { fullName } from '../../model/names'
@@ -52,6 +58,21 @@
   const LB_SAMPLE_S = [2.5, 5, 10, 20, 60]
 
   let mode = $state<'modifier' | 'allosteric'>('modifier')
+  /** Grafen som vises på smal skjerm, der det bare er plass til én om gangen. */
+  let shownPlot = $state<'mm' | 'lb'>('mm')
+  /** Smal skjerm: grafene tegnes lavere. Samme grense som i stilen under. */
+  let narrow = $state(false)
+
+  $effect(() => {
+    if (typeof window.matchMedia !== 'function') return
+    const query = window.matchMedia('(max-width: 47.99rem)')
+    const update = (): void => {
+      narrow = query.matches
+    }
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  })
 
   let vmax = $state(120)
   let km = $state(5)
@@ -152,8 +173,8 @@
   const mmPlot: PlotSpec = $derived.by(() => {
     const shown = active ? apparent : base
     const guides: Guide[] = [
-      { kind: 'horizontal', y: shown.vmax, label: `Vmax = ${formatNumber(shown.vmax)}` },
-      { kind: 'vertical', x: shown.km, label: `Km = ${formatNumber(shown.km)}` },
+      { kind: 'horizontal', y: shown.vmax, label: 'Vmax' },
+      { kind: 'vertical', x: shown.km, label: 'Km' },
     ]
     return {
       kind: 'michaelis-menten',
@@ -185,12 +206,29 @@
           ]
         : [lbSeries('base', 'Uten hemmer eller aktivator', 1, base, axes)],
       guides: [
-        { kind: 'point', x: 0, y: yIntercept, label: `1/Vmax = ${formatNumber(yIntercept)}` },
-        { kind: 'point', x: xIntercept, y: 0, label: `−1/Km = ${formatNumber(xIntercept)}` },
+        { kind: 'point', x: 0, y: yIntercept, label: '1/Vmax' },
+        { kind: 'point', x: xIntercept, y: 0, label: '−1/Km' },
       ],
       references: [],
     }
   })
+
+  /** Tallene som hører til hjelpelinjene i grafene, for kurven som er merket. */
+  const mmValues = $derived.by(() => {
+    const shown = active ? apparent : base
+    return [
+      `Vmax = ${formatNumber(shown.vmax)} ${RATE_UNIT}`,
+      `Km = ${formatNumber(shown.km)} ${CONC_UNIT}`,
+    ]
+  })
+  const lbValues = $derived.by(() => {
+    const { xIntercept, yIntercept } = lineweaverBurk(active ? apparent : base)
+    return [
+      `1/Vmax = ${formatNumber(yIntercept)} min/µM`,
+      `−1/Km = ${formatNumber(xIntercept)} ${CONC_UNIT}⁻¹`,
+    ]
+  })
+  const valuesFor = $derived(active && modifier ? `Med ${modifier.name.nb}: ` : '')
 
   const EFFECT_TEXT: Record<Effect, string> = {
     increases: 'øker',
@@ -298,8 +336,8 @@
         },
       ],
       guides: [
-        { kind: 'horizontal', y: vmax / 2, label: `½ Vmax = ${formatNumber(vmax / 2)}` },
-        { kind: 'vertical', x: k05, label: `K0,5 = ${formatNumber(k05)}` },
+        { kind: 'horizontal', y: vmax / 2, label: '½ Vmax' },
+        { kind: 'vertical', x: k05, label: 'K₀,₅' },
       ],
       references: [],
     }
@@ -393,6 +431,18 @@
   </div>
 {/snippet}
 
+<!-- Smal skjerm viser én graf om gangen. Velgeren står i stedet for overskriftene. -->
+{#snippet plotSwitch(first: string)}
+  <div class="plot-switch" role="group" aria-label="Graf som vises">
+    <button type="button" aria-pressed={shownPlot === 'mm'} onclick={() => (shownPlot = 'mm')}>
+      {first}
+    </button>
+    <button type="button" aria-pressed={shownPlot === 'lb'} onclick={() => (shownPlot = 'lb')}>
+      Lineweaver–Burk
+    </button>
+  </div>
+{/snippet}
+
 <section class="playground" aria-label="Lekeplass">
   <div class="mode" role="radiogroup" aria-label="Hva lekeplassen viser">
     <label class="mode-option">
@@ -470,44 +520,49 @@
         {/if}
       </div>
 
-      <div class="plots">
-        <div class="plot-block">
+      <div class="plots" class:show-lb={shownPlot === 'lb'}>
+        {@render plotSwitch('Michaelis–Menten')}
+        <div class="plot-block mm">
           <h3>Michaelis–Menten</h3>
-          <Plot spec={mmPlot} showGuides readout />
+          <p class="values">{valuesFor}{mmValues.join(' · ')}</p>
+          <Plot spec={mmPlot} showGuides readout compact={narrow} />
         </div>
-        <div class="plot-block">
+        <div class="plot-block lb">
           <h3>Lineweaver–Burk</h3>
-          <Plot spec={lbPlot} showGuides />
+          <p class="values">{valuesFor}{lbValues.join(' · ')}</p>
+          <Plot spec={lbPlot} showGuides compact={narrow} />
         </div>
       </div>
     </div>
 
     <div class="below">
-      <table class="readouts">
-        <caption>Avlesninger</caption>
-        <thead>
-          <tr>
-            <th scope="col">Størrelse</th>
-            <th scope="col">Uten</th>
-            {#if active}
-              <th scope="col">Med</th>
-              <th scope="col">Endring</th>
-            {/if}
-          </tr>
-        </thead>
-        <tbody>
-          {#each rows as row (row.label)}
+      <div class="table-wrap">
+        <table class="readouts">
+          <caption>Avlesninger</caption>
+          <thead>
             <tr>
-              <th scope="row">{row.label}</th>
-              <td>{formatNumber(row.before)} {row.unit}</td>
+              <th scope="col">Størrelse</th>
+              <th scope="col">Uten</th>
               {#if active}
-                <td>{formatNumber(row.after)} {row.unit}</td>
-                <td class="effect effect-{row.effect}">{row.text}</td>
+                <th scope="col">Med</th>
+                <th scope="col">Endring</th>
               {/if}
             </tr>
-          {/each}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {#each rows as row (row.label)}
+              <tr>
+                <th scope="row">{row.label}</th>
+                <td>{formatNumber(row.before)} {row.unit}</td>
+                {#if active}
+                  <td>{formatNumber(row.after)} {row.unit}</td>
+                  <td class="effect effect-{row.effect}">{row.text}</td>
+                {/if}
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
 
       {#if modifier}
         <div class="explain">
@@ -552,7 +607,7 @@
         )}
         {@render slider(
           'pg-k05',
-          'K0,5',
+          'K₀,₅',
           k05,
           1,
           20,
@@ -582,14 +637,20 @@
         </p>
       </div>
 
-      <div class="plots">
-        <div class="plot-block">
+      <div class="plots" class:show-lb={shownPlot === 'lb'}>
+        {@render plotSwitch('Hastighet mot [S]')}
+        <div class="plot-block mm">
           <h3>Hastighet mot substratkonsentrasjon</h3>
-          <Plot spec={sigmoidPlot} showGuides readout />
+          <p class="values">
+            ½ Vmax = {formatNumber(vmax / 2)}
+            {RATE_UNIT} · K₀,₅ = {formatNumber(k05)}
+            {CONC_UNIT}
+          </p>
+          <Plot spec={sigmoidPlot} showGuides readout compact={narrow} />
         </div>
-        <div class="plot-block">
+        <div class="plot-block lb">
           <h3>Lineweaver–Burk</h3>
-          <Plot spec={sigmoidLbPlot} />
+          <Plot spec={sigmoidLbPlot} compact={narrow} />
           <p class="fineprint">
             For et allosterisk enzym blir plottet en krum kurve. Skjæringspunktene kan da ikke
             brukes til å finne en Km.
@@ -655,6 +716,8 @@
     display: grid;
     gap: 1rem;
     align-items: start;
+    /* Grafene måler bredden sin selv. Uten dette kunne de presse siden bredere enn skjermen. */
+    min-width: 0;
   }
 
   @media (min-width: 64rem) {
@@ -748,6 +811,81 @@
     min-width: 0;
   }
 
+  /* Tallene som hører til hjelpelinjene i grafen. */
+  .values {
+    margin: 0 0 0.35rem;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+
+  .plot-switch {
+    display: none;
+  }
+
+  /*
+   * Smal skjerm: grafene først, én om gangen. Uten rutenett, for et element i et
+   * rutenett kan ikke stå fast utenfor sin egen rute.
+   */
+  @media (max-width: 47.99rem) {
+    .panel {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .plots {
+      order: -1;
+      gap: 0.4rem;
+    }
+
+    .plot-switch {
+      display: flex;
+      gap: 0.3rem;
+    }
+
+    .plot-switch button {
+      flex: 1;
+      min-height: 40px;
+      padding: 0.3rem 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .plot-switch button[aria-pressed='true'] {
+      border-color: var(--accent);
+      box-shadow: inset 0 -3px 0 var(--accent);
+    }
+
+    .plot-block h3 {
+      display: none;
+    }
+
+    .plots:not(.show-lb) .plot-block.lb,
+    .plots.show-lb .plot-block.mm {
+      display: none;
+    }
+
+    .values {
+      margin-bottom: 0.25rem;
+    }
+  }
+
+  /* Høy nok til at bryterne får plass under: grafen blir stående mens man drar i dem. */
+  @media (max-width: 47.99rem) and (min-height: 36rem) {
+    .plots {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      padding: 0.4rem 0 0.1rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+  }
+
   /* ---------- avlesninger og forklaring ---------- */
 
   .below {
@@ -760,6 +898,12 @@
     .below {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
+
+  /* Tabellen får aldri gjøre siden bredere enn skjermen. Blir den for bred, ruller den selv. */
+  .table-wrap {
+    min-width: 0;
+    overflow-x: auto;
   }
 
   .readouts {
@@ -786,6 +930,13 @@
 
   .readouts thead th {
     background: var(--surface-2);
+  }
+
+  @media (max-width: 40rem) {
+    .readouts th,
+    .readouts td {
+      padding: 0.3rem 0.4rem;
+    }
   }
 
   .readouts th[scope='row'],

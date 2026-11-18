@@ -105,6 +105,13 @@ const base = {
   solution: z.array(Nb).min(1),
   /** Merknad om konvensjoner og avvik. Vises sammen med løsningen. */
   convention: Nb.optional(),
+  /**
+   * Hint til flervalgsdelene, vist når svaret er feil: id-en til delen → tekst. Hintet
+   * peker på hva man skal se etter, uten å si hva som er riktig. For typevalget i
+   * «lb-modifier» er teksten en mal med {choice} og {signature} for alternativet som
+   * ble valgt.
+   */
+  hints: z.record(z.string(), Nb).optional(),
   review: Review,
 }
 
@@ -144,6 +151,8 @@ export const Exercise = z.discriminatedUnion('type', [
     ...base,
     type: z.literal('mm-read'),
     promptTable: Nb,
+    /** Løsningsstikkord for tabellvarianten, med de samme plassholderne som `solution`. */
+    solutionTable: z.array(Nb).min(1),
     contexts: z.array(Context).min(1),
   }),
   z.strictObject({

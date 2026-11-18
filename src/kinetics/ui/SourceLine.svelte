@@ -5,6 +5,7 @@
 <script lang="ts">
   import type { z } from 'zod'
   import type { Review, Source, SourceRef } from '../../model/schema'
+  import { mergeLocs } from '../cite'
 
   interface Props {
     sources: ReadonlyMap<string, Source>
@@ -20,7 +21,7 @@
     return (source?.short ?? source?.citation ?? id).trim().replace(/[.\s]+$/, '')
   }
 
-  // Én linje per kilde, med alle stedene samlet: «…, uke 12, s. 10–11, 18–21».
+  // Én linje per kilde, med alle stedene samlet og sortert: «…, uke 12, s. 10–11, 18–21».
   const cites = $derived.by(() => {
     const groups: { id: string; locs: string[] }[] = []
     for (const ref of refs) {
@@ -30,13 +31,9 @@
         groups.push(group)
       }
       const loc = ref.loc?.replace(/[.\s]+$/, '')
-      if (loc && !group.locs.includes(loc)) group.locs.push(loc)
+      if (loc) group.locs.push(loc)
     }
-    return groups.map(({ id, locs }) => {
-      if (locs.length === 0) return nameOf(id)
-      const [first, ...rest] = locs
-      return [nameOf(id), first, ...rest.map((loc) => loc.replace(/^s\.\s*/, ''))].join(', ')
-    })
+    return groups.map(({ id, locs }) => [nameOf(id), ...mergeLocs(locs)].join(', '))
   })
 </script>
 
