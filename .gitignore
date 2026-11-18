@@ -1,0 +1,21 @@
+# Forelesningsmateriale fra universitetet: opphavsrettsbeskyttet og tungt (58 MB PDF).
+# Holdes lokalt som kildemateriale, sjekkes ikke inn i git.
+SkoleForelesninger/
+
+# Avhengigheter og byggeresultat
+node_modules/
+dist/
+.vite/
+coverage/
+playwright-report/
+test-results/
+
+# Miljø og lokale innstillinger
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+*.log
