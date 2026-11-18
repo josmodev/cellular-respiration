@@ -167,6 +167,8 @@ Stoffer som alltid går i par, får `pairedWith` begge veier. Testene krever da 
 
 Andre felt: `enzymeBound` (sitter fast på enzymet, tegnes aldri fritt), `cannotCross` (membraner stoffet ikke passerer), `chebi`, `note`.
 
+`arc` gir sidebuen farge på kartet når stoffet er med i den: `arc: energy` (ATP, ADP) gir oransje bue, `arc: redox` (NAD⁺, NADH) gir fiolett. Uten feltet er buen grå. Fargen er bare en hjelp for øyet. Teksten ved buen sier alltid hvilket stoff det er.
+
 ### Enzym (`content/enzymes/*.yaml`)
 
 ```yaml
@@ -300,7 +302,7 @@ nodes: # overstyring per node, og noder utenfor kjeden
   dihydroxyacetone-phosphate: { beside: glyceraldehyde-3-phosphate, offset: [-240, 0], label: W }
 edges: # overstyring per reaksjon
   pfk1: { side: left }
-ports: # grå stubb til en annen vei
+ports: # prikket stubb til en annen vei
   - {
       from: glucose-6-phosphate,
       toPathway: glycogen-metabolism,
@@ -309,6 +311,12 @@ ports: # grå stubb til en annen vei
     }
 ghosts: [] # stiplet kopi av en node som er plassert et annet sted
 ```
+
+En stubb har en åpen pilspiss som viser retningen. Standard er `dir: out` (fører ut fra stasjonen, spissen står i enden). Med `dir: in` fører stubben inn til stasjonen, og spissen står ved stasjonen (`fra blodet`).
+
+Et trinn med to hovedprodukter (spaltingen i glykolysen) tegnes som én linje som deler seg: grenen følger hovedsporet fra substratet og svinger ut etter `forkAt` verdensenheter (standard 135). Trinnummeret står da på den felles delen, like før delingen, og `enzymeAt` gjelder ikke.
+
+Trinnummeret står på sporet i nivåene «reaksjon» og «atom», der det bærer enzymnavnet og kofaktorbuen. I nivået «vei» er det for trangt mellom stasjonene til både pilhoder og nummer, så der står nummeret ved siden av sporet, på samme side som enzymnavnet (`side`). Blir to nummer stående tett når kartet er zoomet ut, flyttes det ene langs sporet med `enzymeAt` (0 til 1, standard 0,5). Romben på det hastighetsbegrensende trinnet står alltid på sporet.
 
 - `linear`: node nummer i ligger i × `spacing` fra origo langs `angle` (0 = mot høyre, 90 = rett ned).
 - `cycle`: nodene fordeles på en sirkel med `radius` rundt origo, fra `startAngle` (−90 = rett opp), med klokken som standard.

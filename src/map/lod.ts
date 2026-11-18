@@ -1,5 +1,6 @@
 // Zoomnivåer (semantisk zoom) og skalaen tegn og tekst holdes i.
 // Rene funksjoner, så hysteresen kan enhetstestes.
+import type { ArrowStep } from '../derive/arrows'
 import { STRUCTURE } from '../derive/layout'
 import {
   STRUCTURE_FULL_PHOSPHATE_SIZE,
@@ -109,6 +110,46 @@ export function compartmentScale(k: number): number {
 export const ATOM_LABEL_SCALE = labelScale(LOD_LIMITS.nearAtom[0])
 /** Minste etikettskala i nivået «atom» (zoomet helt inn). */
 export const ATOM_MIN_LABEL_SCALE = labelScale(MAX_ZOOM)
+
+/* ---------- pilenes størrelsestrinn ---------- */
+
+/**
+ * I den ytterste delen av nivået «vei» står stasjonene tett på skjermen. Under denne
+ * skalaen tegnes pilene på det minste trinnet («compact»): [ned, opp], med samme slags
+ * hysterese som zoomnivåene. Over grensen går trinnummeret ved siden av sporet klar av
+ * mothakene på de større hodene, også på et dobbeltspor.
+ */
+export const COMPACT_LIMIT = [0.34, 0.36] as const
+
+/**
+ * Trinnet pilene tegnes i (src/derive/arrows.ts). Nivåene «reaksjon» og «atom» har hvert
+ * sitt trinn. Nivået «vei» har to, og mellom de to grensene beholdes det man kom fra.
+ * I nivået «celle» tegnes ingen pilhoder, så der spiller trinnet ingen rolle.
+ */
+export function nextArrowStep(previous: ArrowStep, lod: Lod, k: number): ArrowStep {
+  if (lod === 'atom') return 'atom'
+  if (lod === 'near') return 'near'
+  if (k < COMPACT_LIMIT[0]) return 'compact'
+  if (k > COMPACT_LIMIT[1]) return 'mid'
+  return previous === 'compact' ? 'compact' : 'mid'
+}
+
+/** Trinnet et kart som åpnes rett på skala k skal starte i. */
+export function initialArrowStep(lod: Lod, k: number): ArrowStep {
+  return nextArrowStep(k < (COMPACT_LIMIT[0] + COMPACT_LIMIT[1]) / 2 ? 'compact' : 'mid', lod, k)
+}
+
+/**
+ * En typisk etikettskala for hvert trinn (midt mellom ytterpunktene). Brukes til å sikte
+ * pilhoder som står i enden av en buet bane: hodet legges langs korden over den delen av
+ * banen det dekker, og korden regnes ut for denne skalaen.
+ */
+export const STEP_LABEL_SCALE: Record<ArrowStep, number> = {
+  compact: (labelScale(LABEL_MIN_K) + labelScale(COMPACT_LIMIT[1])) / 2,
+  mid: (labelScale(COMPACT_LIMIT[0]) + labelScale(LOD_LIMITS.midNear[1])) / 2,
+  near: (labelScale(LOD_LIMITS.midNear[0]) + labelScale(LOD_LIMITS.nearAtom[1])) / 2,
+  atom: (labelScale(LOD_LIMITS.nearAtom[0]) + labelScale(MAX_ZOOM)) / 2,
+}
 
 /* ---------- detaljer i strukturformlene ---------- */
 

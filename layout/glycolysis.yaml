@@ -31,10 +31,14 @@ nodes:
 edges:
   # Grenen til DHAP ligger på vestsiden, så enzymnavnet står på østsiden.
   aldolase: { side: left }
+  # Litt mot DHAP, så trinnummeret under sporet ikke står inntil nummeret på neste trinn
+  # (som står vest for hovedsporet når kartet er zoomet ut).
+  triose-phosphate-isomerase: { enzymeAt: 0.4 }
 
 ports:
   # Enden står et stykke innenfor plasmamembranen, så teksten ikke havner oppå den.
-  - { from: glucose, toPathway: membrane-transport, at: [0, -170], label: fra blodet }
+  # dir: in = stubben fører inn til stasjonen (pilspissen står ved stasjonen).
+  - { from: glucose, toPathway: membrane-transport, at: [0, -170], label: fra blodet, dir: in }
   - {
       from: glucose-6-phosphate,
       toPathway: glycogen-metabolism,
@@ -57,10 +61,13 @@ ports:
       at: [-640, 960],
       label: til lipidsyntese,
     }
+  # Kommer inn brattere enn stubben til lipidsyntese går ut, så pilspissen ved stasjonen
+  # går klar av prikkene på den.
   - from: dihydroxyacetone-phosphate
     toPathway: fructose-metabolism
-    at: [-580, 1080]
+    at: [-470, 1080]
     label: fra fruktose
+    dir: in
   - {
       from: 1-3-bisphosphoglycerate,
       toPathway: 2-3-bpg-shunt,

@@ -297,6 +297,7 @@
     en: ATP
     aliases: [adenosintrifosfat, adenosine triphosphate]
   kind: currency
+  arc: energy
   pairedWith: adp
   review: { status: draft }
 
@@ -306,6 +307,7 @@
     en: ADP
     aliases: [adenosindifosfat, adenosine diphosphate]
   kind: currency
+  arc: energy
   pairedWith: atp
   review: { status: draft }
 
@@ -324,6 +326,7 @@
     en: NAD⁺
     aliases: [NAD+, NAD, nikotinamid-adenin-dinukleotid, nicotinamide adenine dinucleotide]
   kind: currency
+  arc: redox
   pairedWith: nadh
   note: >-
     Oksidert form. Tar opp elektroner og blir til NADH.
@@ -334,6 +337,7 @@
     nb: NADH
     en: NADH
   kind: currency
+  arc: redox
   pairedWith: nad
   note: >-
     Redusert form. Skrives ofte NADH + H⁺, fordi ett proton frigjøres når NAD⁺ reduseres.

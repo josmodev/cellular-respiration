@@ -1,0 +1,657 @@
+// Tester for pilsystemet: målene og formene i src/derive/arrows.ts, banegeometrien i
+// src/derive/layout.ts som pilene bygger på, størrelsestrinnene i src/map/lod.ts og
+// det kartet faktisk tegner for glykolysen (src/map/view.ts).
+import { describe, expect, test } from 'vitest'
+import {
+  ARROW_STEPS,
+  type ArrowStep,
+  BADGE,
+  badgeSide,
+  CROWDED_FACTOR,
+  CROWDED_GAP,
+  diamondPath,
+  HEAD_GAP,
+  HEAD_KINDS,
+  headKind,
+  headOutline,
+  headPath,
+  headPixels,
+  headReach,
+  headShaftHalf,
+  headSize,
+  headStroke,
+  headTrim,
+  laneOffset,
+  NO_TRIM,
+  SHAFT,
+  shaftWidth,
+  STEP_SCALE,
+  trimHead,
+  trimLabel,
+  trimWorld,
+  visibleRange,
+} from '../src/derive/arrows'
+import {
+  chordAngle,
+  computeLayout,
+  GLYPH,
+  isStraight,
+  lanePath,
+  pathAnchor,
+  pathLength,
+} from '../src/derive/layout'
+import { layoutFileYaml } from '../src/map/layoutMode'
+import {
+  COMPACT_LIMIT,
+  initialArrowStep,
+  labelScale,
+  LOD_LIMITS,
+  MAX_ZOOM,
+  nextArrowStep,
+  STEP_LABEL_SCALE,
+} from '../src/map/lod'
+import {
+  badgeBox,
+  beadPaths,
+  buildEdgeViews,
+  buildPortViews,
+  type EdgeView,
+  keyArrow,
+} from '../src/map/view'
+import { loadGraph } from '../src/model/load'
+
+/** Tallene i en path, i rekkefølge. */
+const numbers = (d: string) => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number)
+/** Punktene i en path som bare har M og L. */
+const points = (d: string) => {
+  const n = numbers(d)
+  return Array.from({ length: n.length / 2 }, (_, i) => ({ x: n[2 * i], y: n[2 * i + 1] }))
+}
+
+describe('størrelsestrinn', () => {
+  test('fire trinn, og tegnene blir større jo lenger inn man zoomer', () => {
+    expect(ARROW_STEPS).toEqual(['compact', 'mid', 'near', 'atom'])
+    for (const key of ['hs', 'ws', 'bs'] as const) {
+      const values = ARROW_STEPS.map((step) => STEP_SCALE[step][key])
+      expect([...values].sort((a, b) => a - b)).toEqual(values)
+    }
+    expect(STEP_SCALE.near).toEqual({ hs: 1, ws: 1, bs: 1 })
+  })
+
+  test('trinnet følger zoomnivået, med to trinn i nivået «vei»', () => {
+    expect(nextArrowStep('mid', 'atom', MAX_ZOOM)).toBe('atom')
+    expect(nextArrowStep('mid', 'near', 1)).toBe('near')
+    expect(nextArrowStep('near', 'mid', 0.5)).toBe('mid')
+    expect(nextArrowStep('near', 'mid', 0.24)).toBe('compact')
+    expect(initialArrowStep('mid', 0.24)).toBe('compact')
+    expect(initialArrowStep('mid', 0.4)).toBe('mid')
+    expect(initialArrowStep('near', 1)).toBe('near')
+  })
+
+  test('hysterese: trinnet skifter ikke mens skalaen svinger mellom grensene', () => {
+    const [down, up] = COMPACT_LIMIT
+    expect(down).toBeLessThan(up)
+    expect(down).toBeGreaterThan(LOD_LIMITS.farMid[1])
+    expect(up).toBeLessThan(LOD_LIMITS.midNear[0])
+    const inside = [down + 0.001, (down + up) / 2, up - 0.001]
+    for (const start of ['compact', 'mid'] as ArrowStep[]) {
+      let step = start
+      for (let i = 0; i < 12; i++) {
+        step = nextArrowStep(step, 'mid', inside[i % inside.length])
+        expect(step).toBe(start)
+      }
+    }
+    expect(nextArrowStep('compact', 'mid', up + 0.005)).toBe('mid')
+    expect(nextArrowStep('mid', 'mid', down - 0.005)).toBe('compact')
+    // Kommer man inn fra et annet nivå midt i båndet, er det vanlige trinnet det trygge.
+    expect(nextArrowStep('near', 'mid', (down + up) / 2)).toBe('mid')
+  })
+
+  test('hvert trinn har en typisk etikettskala innenfor sitt eget område', () => {
+    expect(STEP_LABEL_SCALE.compact).toBeGreaterThan(STEP_LABEL_SCALE.mid)
+    expect(STEP_LABEL_SCALE.mid).toBeGreaterThan(STEP_LABEL_SCALE.near)
+    expect(STEP_LABEL_SCALE.near).toBeGreaterThan(STEP_LABEL_SCALE.atom)
+    expect(STEP_LABEL_SCALE.compact).toBeLessThanOrEqual(labelScale(0.01))
+    expect(STEP_LABEL_SCALE.atom).toBeGreaterThanOrEqual(labelScale(MAX_ZOOM))
+  })
+})
+
+describe('skaft', () => {
+  test('irreversible skaft er tykkere, og dobbeltspor har plass til to spor og en kanal', () => {
+    expect(shaftWidth(true, false)).toBeGreaterThan(shaftWidth(false, false) * 1.25)
+    for (const irreversible of [false, true]) {
+      const total = shaftWidth(irreversible, true)
+      const lane = (total - SHAFT.channel) / 2
+      expect(lane).toBeGreaterThan(SHAFT.channel)
+      // Midten av hvert spor: halve kanalen pluss et halvt spor ut fra midtlinjen.
+      expect(laneOffset(irreversible)).toBeCloseTo(SHAFT.channel / 2 + lane / 2)
+    }
+  })
+})
+
+describe('pilhoder', () => {
+  test('ett slag per ende: irreversibelt har samme hode uansett rolle', () => {
+    expect(headKind(true, false, 'forward')).toBe('irreversible')
+    expect(headKind(true, false, 'return')).toBe('irreversible')
+    expect(headKind(false, false, 'forward')).toBe('forward')
+    expect(headKind(false, false, 'return')).toBe('return')
+    expect(headKind(true, true, 'forward')).toBe('doubleIrreversible')
+    expect(headKind(false, true, 'forward')).toBe('doubleForward')
+    expect(headKind(false, true, 'return')).toBe('doubleReturn')
+  })
+
+  test('omrisset har spissen i origo, er symmetrisk og åpent i skaftenden', () => {
+    const size = headSize('irreversible', 'near')
+    const sh = 2.6
+    const d = headOutline(size, sh)
+    expect(d.endsWith('Z')).toBe(false)
+    expect(d).toContain(' 0 0 ')
+    const n = numbers(d)
+    const pts = Array.from({ length: n.length / 2 }, (_, i) => ({ x: n[2 * i], y: n[2 * i + 1] }))
+    // Første og siste punkt ligger på hver sin kant av skaftet, like langt bak.
+    const first = pts[0]
+    const last = pts[pts.length - 1]
+    expect(first).toEqual({ x: last.x, y: -last.y })
+    expect(first.y).toBe(-sh)
+    // Hodet starter to enheter oppstrøms for svellingen, så hode og skaft overlapper.
+    expect(first.x).toBeCloseTo(-size.L + size.d - size.fl - 2)
+    // Speilsymmetrisk om x-aksen.
+    pts.forEach((p, i) => {
+      const mirror = pts[pts.length - 1 - i]
+      expect(mirror.x).toBeCloseTo(p.x)
+      expect(mirror.y).toBeCloseTo(-p.y)
+    })
+    // Mothakene er det bredeste og bakerste punktet på selve hodet.
+    expect(Math.max(...pts.map((p) => p.y))).toBe(size.H)
+    expect(pts.some((p) => p.x === -size.L && p.y === size.H)).toBe(true)
+    // Ingenting stikker foran spissen.
+    expect(Math.max(...pts.map((p) => p.x))).toBe(0)
+  })
+
+  test('halsen er bredere enn skaftet, og irreversible hoder sveller over en lengre strekning', () => {
+    for (const kind of HEAD_KINDS) {
+      const size = headSize(kind, 'near')
+      expect(size.nx, kind).toBeGreaterThan(0)
+      expect(size.H, kind).toBeGreaterThan(headShaftHalf(kind, 'near') + size.nx)
+      expect(size.d, kind).toBeLessThan(size.L / 3)
+    }
+    expect(headSize('irreversible', 'near').fl).toBeGreaterThan(2 * headSize('forward', 'near').fl)
+    expect(headSize('doubleIrreversible', 'atom').fl).toBeGreaterThan(
+      2 * headSize('doubleForward', 'atom').fl,
+    )
+    // I nivået «vei» er det trangt mellom stasjonene: svellingen kortes ned.
+    for (const step of ['compact', 'mid'] as const) {
+      expect(headSize('irreversible', step).fl).toBeLessThanOrEqual(12)
+      expect(headSize('irreversible', step).nx).toBe(1.5)
+      expect(headSize('irreversible', step).L).toBe(headSize('irreversible', 'near').L)
+    }
+    expect(headSize('forward', 'mid')).toEqual(headSize('forward', 'near'))
+  })
+
+  test('forhodet er større enn returhodet, og det irreversible er størst', () => {
+    for (const step of ARROW_STEPS) {
+      const forward = headPixels('forward', step)
+      const back = headPixels('return', step)
+      const one = headPixels('irreversible', step)
+      expect(forward.length).toBeGreaterThan(back.length * 1.3)
+      expect(forward.width).toBeGreaterThan(back.width * 1.3)
+      expect(one.length).toBeGreaterThan(forward.length)
+      expect(headPixels('doubleForward', step).width).toBeGreaterThan(forward.width)
+    }
+    // Minste irreversible hode er rundt 19 piksler langt. Før var det 13.
+    expect(headPixels('irreversible', 'compact').length).toBeGreaterThan(19)
+    expect(headPixels('irreversible', 'near')).toEqual({ length: 29, width: 28 })
+  })
+
+  test('24 ferdige former: én per slag og trinn, og de regnes ut bare én gang', () => {
+    const all = new Set<string>()
+    for (const kind of HEAD_KINDS) {
+      for (const step of ARROW_STEPS) {
+        const d = headPath(kind, step)
+        expect(d.startsWith('M ')).toBe(true)
+        expect(headPath(kind, step)).toBe(d)
+        all.add(d)
+      }
+    }
+    expect(all.size).toBe(HEAD_KINDS.length * ARROW_STEPS.length)
+    // Et trangt hode er mindre på skjermen, så skaftet er bredere målt i hodets egne enheter.
+    expect(headShaftHalf('forward', 'near', CROWDED_FACTOR)).toBeCloseTo(
+      headShaftHalf('forward', 'near') / CROWDED_FACTOR,
+    )
+    expect(headPath('forward', 'near', CROWDED_FACTOR)).not.toBe(headPath('forward', 'near'))
+  })
+
+  test('skaftet i hodets enheter og konturen holder samme bredde på skjermen på alle trinn', () => {
+    for (const step of ARROW_STEPS) {
+      const { hs, ws } = STEP_SCALE[step]
+      for (const kind of HEAD_KINDS) {
+        const half = headShaftHalf(kind, step)
+        // Tilbake til etikettenheter: halve skaftbredden ganger strekskalaen.
+        const wide = kind.startsWith('double')
+        const irreversible = kind.toLowerCase().includes('irreversible')
+        expect(half * hs).toBeCloseTo((shaftWidth(irreversible, wide) * ws) / 2)
+      }
+      expect(headStroke(step) * hs).toBeCloseTo(SHAFT.casing * ws, 1)
+    }
+  })
+})
+
+describe('kutt ved stasjonen', () => {
+  test('skaftet kuttes ved halsen på hodet, og ikke der det ikke står noe hode', () => {
+    const trim = headTrim('forward', 6.5 + HEAD_GAP)
+    expect(trim).toEqual({ r: 9.5, h: 19, hc: 19 })
+    expect(headReach('forward')).toBe(19)
+    expect(headReach('forward', CROWDED_FACTOR)).toBeCloseTo(19 * CROWDED_FACTOR)
+    expect(trimLabel(trim, 'near')).toBe(9.5 + 19)
+    expect(trimLabel(trim, 'mid')).toBeCloseTo(9.5 + 19 * 0.78)
+    expect(trimWorld(trim, 'near', 2)).toBe(57)
+    expect(trimLabel(NO_TRIM, 'atom')).toBe(0)
+  })
+
+  test('helt ute er hodene på et dobbeltspor kortere, og skaftet kuttes ved den nye halsen', () => {
+    for (const kind of ['doubleIrreversible', 'doubleForward', 'doubleReturn'] as const) {
+      const near = headSize(kind, 'near')
+      const compact = headSize(kind, 'compact')
+      expect(compact.L, kind).toBeLessThan(near.L)
+      expect(compact.H, kind).toBeLessThan(near.H)
+      // Fortsatt bredere enn halsen, så det er et pilhode og ikke en kile.
+      expect(compact.H, kind).toBeGreaterThan(headShaftHalf(kind, 'compact') + compact.nx + 2)
+      expect(headReach(kind, 1, 'compact')).toBe(compact.L - compact.d)
+      expect(headReach(kind, 1, 'compact')).toBeLessThan(headReach(kind))
+      expect(headReach(kind, 1, 'mid')).toBe(headReach(kind))
+    }
+    // Like lange som hodene på et enkelt spor, bare bredere.
+    expect(headSize('doubleForward', 'compact').L).toBe(headSize('forward', 'compact').L)
+    expect(headSize('doubleReturn', 'compact').L).toBe(headSize('return', 'compact').L)
+    // Kuttet følger trinnet.
+    const trim = headTrim('doubleForward', 9.5)
+    expect(trim.hc).toBeLessThan(trim.h)
+    expect(trimHead(trim, 'compact')).toBe(trim.hc)
+    expect(trimHead(trim, 'mid')).toBe(trim.h)
+    expect(trimLabel(trim, 'compact')).toBeCloseTo(9.5 + trim.hc * STEP_SCALE.compact.hs)
+    expect(trimLabel(trim, 'near')).toBe(9.5 + trim.h)
+  })
+
+  test('den synlige delen ligger mellom de to kuttene, og blir aldri negativ', () => {
+    const a = headTrim('return', 9.5)
+    const b = headTrim('forward', 9.5)
+    expect(visibleRange(240, a, b, 'near', 1)).toEqual([9.5 + 12.6, 240 - 28.5])
+    expect(visibleRange(240, NO_TRIM, b, 'near', 1)[0]).toBe(0)
+    // Så langt ute at hodene møtes: ingenting igjen, men heller ikke baklengs.
+    const [from, to] = visibleRange(40, a, b, 'near', 1)
+    expect(to).toBe(from)
+  })
+})
+
+describe('trinnummer', () => {
+  test('romben er større enn sirkelen, med ring utenfor', () => {
+    expect(BADGE.rate).toBeGreaterThan(BADGE.radius)
+    expect(BADGE.rateRing).toBeGreaterThan(BADGE.rate)
+    expect(BADGE.rateCompact).toBeLessThan(BADGE.radius)
+    expect(diamondPath(15.5)).toBe('M 0 -15.5 L 15.5 0 L 0 15.5 L -15.5 0 Z')
+    expect(GLYPH.badgeRadius).toBe(BADGE.radius)
+  })
+})
+
+describe('banegeometri', () => {
+  const straight = 'M 400 200 L 400 400'
+  const curve = 'M 0 0 C 160 0 160 240 320 240'
+  // Vinkel med avrundet hjørne, slik route: ortho lager den.
+  const ortho = 'M 0 0 L 0 140 C 0 200 0 200 60 200 L 300 200'
+
+  test('lengde og punkt langs banen', () => {
+    expect(pathLength(straight)).toBe(200)
+    expect(pathAnchor(straight, 50)).toEqual({ x: 400, y: 250, angle: 90 })
+    expect(pathLength(curve)).toBeGreaterThan(Math.hypot(320, 240))
+    expect(pathLength(curve)).toBeLessThan(320 + 240)
+    const middle = pathAnchor(curve, pathLength(curve) / 2)
+    expect(middle.x).toBeCloseTo(160, 0)
+    expect(middle.y).toBeCloseTo(120, 0)
+    expect(pathLength(ortho)).toBeGreaterThan(140 + 240 + Math.hypot(60, 60))
+    expect(isStraight(straight)).toBe(true)
+    expect(isStraight(curve)).toBe(false)
+    expect(isStraight(ortho)).toBe(false)
+  })
+
+  test('et hode i enden av en rett bane peker langs banen, i begge ender', () => {
+    expect(chordAngle(straight, 'end', 30)).toBe(90)
+    expect(chordAngle(straight, 'start', 30)).toBe(-90)
+    expect(chordAngle('M 0 0 L 300 300', 'end', 40)).toBe(45)
+  })
+
+  test('på en buet bane følger hodet korden over den delen det dekker', () => {
+    // Kurven kommer inn vannrett i (320, 240), ovenfra og fra venstre.
+    const short = chordAngle(curve, 'end', 10)
+    const long = chordAngle(curve, 'end', 120)
+    expect(short).toBeGreaterThan(0)
+    expect(short).toBeLessThan(5)
+    expect(long).toBeGreaterThan(short + 5)
+    expect(long).toBeLessThan(60)
+    // I starten peker hodet tilbake mot startstasjonen: mot vest, og litt oppover.
+    const back = chordAngle(curve, 'start', 120)
+    expect(Math.abs(back)).toBeGreaterThan(120)
+    expect(Math.sin((back * Math.PI) / 180)).toBeLessThan(0)
+    // Korden kan ikke bli lengre enn banen.
+    expect(chordAngle(curve, 'end', 1e6)).toBeCloseTo((Math.atan2(240, 320) * 180) / Math.PI, 1)
+  })
+
+  test('midtlinjen kuttes i begge ender', () => {
+    expect(lanePath(straight, 30, 150)).toBe('M 400 230 L 400 350')
+    expect(lanePath(straight, 150, 150)).toBe('')
+    expect(lanePath(straight, 190, 20)).toBe('')
+  })
+
+  test('de to sporene i et dobbeltspor ligger like langt ut på hver side', () => {
+    // Banen går nedover: høyre for reiseretningen er mot vest.
+    expect(lanePath(straight, 0, 200, 3)).toBe('M 397 200 L 397 400')
+    expect(lanePath(straight, 0, 200, -3)).toBe('M 403 200 L 403 400')
+  })
+
+  test('sporene følger en buet og en vinklet bane i fast avstand', () => {
+    for (const d of [curve, ortho, 'M 0 0 L 300 300']) {
+      const total = pathLength(d)
+      const offset = 3
+      const right = points(lanePath(d, 10, total - 10, offset))
+      const left = points(lanePath(d, 10, total - 10, -offset))
+      expect(right.length).toBe(left.length)
+      expect(right.length).toBeGreaterThanOrEqual(2)
+      right.forEach((p, i) => {
+        // Samme punkt på midtlinjen gir ett punkt på hvert spor, to avstander fra hverandre.
+        expect(Math.hypot(p.x - left[i].x, p.y - left[i].y)).toBeCloseTo(2 * offset, 1)
+      })
+      // Et spor starter og slutter der midtlinjen gjør det, forskjøvet til siden.
+      const centre = points(lanePath(d, 10, total - 10))
+      expect(Math.hypot(right[0].x - centre[0].x, right[0].y - centre[0].y)).toBeCloseTo(offset, 1)
+      const first = pathAnchor(d, 10)
+      expect(centre[0].x).toBeCloseTo(first.x, 1)
+      expect(centre[0].y).toBeCloseTo(first.y, 1)
+      const last = pathAnchor(d, total - 10)
+      expect(centre[centre.length - 1].x).toBeCloseTo(last.x, 1)
+      expect(centre[centre.length - 1].y).toBeCloseTo(last.y, 1)
+    }
+  })
+})
+
+describe('pilene på det ekte kartet', () => {
+  const { graph } = loadGraph()
+  const map = computeLayout(graph)
+  const views = buildEdgeViews(graph, map)
+  const view = (id: string): EdgeView => {
+    const found = views.find((v) => v.reaction.id === id)
+    if (!found) throw new Error(`${id} er ikke tegnet`)
+    return found
+  }
+
+  test('irreversibelt: ett hode ved produktet. Reversibelt: to, det store i veiens retning', () => {
+    for (const v of views) {
+      if (v.irreversible) {
+        expect(v.heads.length, v.reaction.id).toBe(1 + v.edge.branches.length)
+        expect(v.shafts[0].start, v.reaction.id).toEqual(NO_TRIM)
+      } else {
+        expect(v.heads.length, v.reaction.id).toBeGreaterThanOrEqual(2)
+        const [forward, back] = v.heads
+        expect(forward.kind, v.reaction.id).toBe(v.multiple ? 'doubleForward' : 'forward')
+        expect(back.kind, v.reaction.id).toBe(v.multiple ? 'doubleReturn' : 'return')
+        expect([forward.x, forward.y]).toEqual([v.edge.end.x, v.edge.end.y])
+        expect([back.x, back.y]).toEqual([v.edge.start.x, v.edge.start.y])
+      }
+      expect(v.flow, v.reaction.id).toBe('forward')
+      expect(v.dimmed, v.reaction.id).toBe(false)
+    }
+    expect(views.some((v) => v.irreversible)).toBe(true)
+    expect(views.some((v) => !v.irreversible && v.multiple)).toBe(true)
+  })
+
+  test('hodene på en rett kant peker langs kanten, likt på alle trinn', () => {
+    const pgi = view('phosphoglucose-isomerase')
+    const [forward, back] = pgi.heads
+    for (const step of ARROW_STEPS) {
+      expect(forward.angle[step]).toBe(pgi.edge.end.angle)
+      expect(back.angle[step]).toBe(pgi.edge.start.angle - 180)
+    }
+    // Pilspissen står tre enheter utenfor stasjonsringen, også ved et knutepunkt (G6P).
+    expect(forward.offset).toBe(GLYPH.stationRadius + HEAD_GAP)
+    expect(back.offset).toBe(GLYPH.hubRadius + HEAD_GAP)
+    expect(pgi.shafts[0].end).toEqual(headTrim('forward', forward.offset))
+    expect(pgi.shafts[0].start).toEqual(headTrim('return', back.offset))
+  })
+
+  test('på den buede kanten til laktat følger hodene buen, mer jo større de er i verden', () => {
+    const ldh = view('lactate-dehydrogenase')
+    expect(isStraight(ldh.edge.d)).toBe(false)
+    const [forward] = ldh.heads
+    const tangent = ldh.edge.end.angle
+    const off = (step: ArrowStep) => Math.abs(forward.angle[step] - tangent)
+    expect(off('atom')).toBeLessThan(off('near'))
+    expect(off('near')).toBeLessThan(off('mid'))
+    expect(off('mid')).toBeLessThan(off('compact'))
+    expect(off('atom')).toBeGreaterThan(0)
+    expect(off('compact')).toBeLessThan(45)
+  })
+
+  test('spaltingen: ett returhode ved substratet og ett forhode per produkt', () => {
+    const aldolase = view('aldolase')
+    const { edge } = aldolase
+    expect(edge.branches).toHaveLength(1)
+    const [branch] = edge.branches
+    expect(branch.role).toBe('product')
+    expect(aldolase.heads.map((h) => h.kind)).toEqual(['forward', 'return', 'forward'])
+    expect(aldolase.heads.map((h) => [h.x, h.y])).toEqual([
+      [edge.end.x, edge.end.y],
+      [edge.start.x, edge.start.y],
+      [branch.at.x, branch.at.y],
+    ])
+    // Grenen følger hovedsporet fra substratet og kuttes likt som det der.
+    expect(aldolase.shafts).toHaveLength(2)
+    expect(aldolase.shafts[1].start).toEqual(aldolase.shafts[0].start)
+    expect(aldolase.shafts[1].own).toEqual([branch.shared, branch.length])
+    expect(branch.d.startsWith(`M ${edge.start.x} ${edge.start.y} L `)).toBe(true)
+    // Grenen forlater sporet i sporets retning: punktet like etter delingen ligger
+    // fortsatt så godt som på sporet.
+    const after = pathAnchor(branch.d, branch.shared + 8)
+    expect(Math.abs(after.x - edge.start.x)).toBeLessThan(1.5)
+    expect(after.y).toBeGreaterThan(edge.start.y + branch.shared)
+    // Trinnummeret står på den felles delen, før delingen og etter returhodet.
+    const along = edge.mid.y - edge.start.y
+    expect(edge.mid.x).toBe(edge.start.x)
+    expect(along).toBeLessThan(branch.shared)
+    expect(along).toBeGreaterThan(80)
+    expect(aldolase.centreBadge).toBe(false)
+    // Glorien og treffflaten dekker både spor og gren.
+    expect(aldolase.outline).toBe(`${edge.d} ${branch.d}`)
+  })
+
+  test('triosefosfatisomerase er en vanlig reversibel kant med det store hodet ved G3P', () => {
+    const tpi = view('triose-phosphate-isomerase')
+    expect(tpi.edge.to).toBe('glyceraldehyde-3-phosphate')
+    expect(tpi.edge.branches).toEqual([])
+    expect(tpi.heads.map((h) => h.kind)).toEqual(['forward', 'return'])
+  })
+
+  test('der tre hoder møtes i én stasjon, tegnes de mindre og litt lenger ut', () => {
+    const g3p = map.nodes.get('glyceraldehyde-3-phosphate')
+    if (!g3p) throw new Error('G3P er ikke plassert')
+    const meeting = views.flatMap((v) => v.heads.filter((h) => h.x === g3p.x && h.y === g3p.y))
+    expect(meeting).toHaveLength(3)
+    for (const head of meeting) {
+      expect(head.factor).toBe(CROWDED_FACTOR)
+      expect(head.offset).toBe(GLYPH.stationRadius + CROWDED_GAP)
+    }
+    // Skaftene kuttes tilsvarende kortere.
+    const tpi = view('triose-phosphate-isomerase')
+    expect(tpi.shafts[0].end.h).toBeCloseTo(headReach('forward', CROWDED_FACTOR))
+    // Alle andre hoder har full størrelse.
+    const others = views.flatMap((v) => v.heads).filter((h) => !meeting.includes(h))
+    expect(others.every((h) => h.factor === 1)).toBe(true)
+  })
+
+  test('retningen kan snus eller tas bort for et reversibelt trinn, og trinn kan tones ned', () => {
+    const id = 'phosphoglycerate-mutase'
+    const reversed = buildEdgeViews(graph, map, new Map([[id, { flow: 'reverse' }]]))
+    const turned = reversed.find((v) => v.reaction.id === id)
+    expect(turned?.multiple).toBe(true)
+    expect(turned?.flow).toBe('reverse')
+    // Hodet ved produktet er nå det lille, og det store står ved substratet.
+    expect(turned?.heads.map((h) => h.kind)).toEqual(['doubleReturn', 'doubleForward'])
+
+    const still = buildEdgeViews(graph, map, new Map([[id, { flow: 'none', dimmed: true }]]))
+    const flat = still.find((v) => v.reaction.id === id)
+    expect(flat?.dimmed).toBe(true)
+    expect(flat?.heads.map((h) => h.kind)).toEqual(['doubleForward', 'doubleForward'])
+    expect(flat?.heads.map((h) => h.factor)).toEqual([CROWDED_FACTOR, CROWDED_FACTOR])
+    expect(flat?.shafts[0].start).toEqual(flat?.shafts[0].end)
+
+    // Et irreversibelt trinn har én retning, uansett hva tilstanden sier.
+    const forced = buildEdgeViews(graph, map, new Map([['hexokinase', { flow: 'reverse' }]]))
+    const hk = forced.find((v) => v.reaction.id === 'hexokinase')
+    expect(hk?.flow).toBe('forward')
+    expect(hk?.heads).toHaveLength(1)
+  })
+
+  test('perlene på et valgt trinn: midtlinjen, eller ett løp per spor i et dobbeltspor', () => {
+    const pgi = view('phosphoglucose-isomerase')
+    const single = beadPaths(pgi, 'near', 1)
+    expect(single).toHaveLength(1)
+    const [from, to] = visibleRange(240, pgi.shafts[0].start, pgi.shafts[0].end, 'near', 1)
+    const [a, b] = points(single[0])
+    // Perlene holder seg på det synlige skaftet, med litt luft til hodene.
+    expect(a.y - pgi.edge.start.y).toBeGreaterThan(from)
+    expect(b.y - pgi.edge.start.y).toBeLessThan(to)
+    expect(a.x).toBe(pgi.edge.start.x)
+
+    const pgk = view('phosphoglycerate-kinase')
+    expect(pgk.multiple).toBe(true)
+    const lanes = beadPaths(pgk, 'near', 1)
+    expect(lanes).toHaveLength(2)
+    const xs = lanes.map((d) => points(d)[0].x - pgk.edge.start.x)
+    expect(xs[0]).toBeCloseTo(-xs[1])
+    expect(Math.abs(xs[0])).toBeCloseTo(laneOffset(false))
+    // Dobbeltsporet til laktat er buet: sporene følger buen.
+    const curved = beadPaths(view('lactate-dehydrogenase'), 'near', 1)
+    expect(curved).toHaveLength(2)
+    expect(points(curved[0]).length).toBeGreaterThan(10)
+
+    // En gren får bare perler på sin egen del, ikke oppå hovedsporets.
+    const aldolase = view('aldolase')
+    const [trunk, branch] = beadPaths(aldolase, 'near', 1)
+    expect(points(trunk)[0].y).toBeLessThan(points(branch)[0].y)
+    expect(points(branch)[0].y - aldolase.edge.start.y).toBeCloseTo(
+      aldolase.edge.branches[0].shared,
+    )
+  })
+
+  test('trinnummeret: ved siden av sporet i nivået «vei», ellers på sporet i edge.mid', () => {
+    const pgi = view('phosphoglucose-isomerase')
+    const pfk = view('pfk1')
+    expect(pfk.rateLimiting).toBe(true)
+
+    const centreOf = (box: { x: number; y: number; w: number; h: number }) => ({
+      x: box.x + box.w / 2,
+      y: box.y + box.h / 2,
+    })
+    const ls = 3
+    for (const step of ['compact', 'mid'] as const) {
+      const { bs, ws } = STEP_SCALE[step]
+      // Vanlige trinnummer vises på begge trinn, også helt ute.
+      const box = badgeBox(pgi, step, ls)
+      expect(box.w).toBeCloseTo(2 * BADGE.radius * bs * ls)
+      const side = badgeSide(false, false, step)
+      expect(side).toBeCloseTo((SHAFT.reversible * ws) / 2 + BADGE.radius * bs + BADGE.sideGap)
+      // Ved siden av sporet, på enzymnavnets side, klar av skaftet og konturen.
+      expect(centreOf(box).x).toBeCloseTo(pgi.edge.mid.x + pgi.edge.normal.x * side * ls)
+      expect(side - BADGE.radius * bs).toBeGreaterThan(((SHAFT.reversible + SHAFT.casing) * ws) / 2)
+      // Ut for midten av det synlige skaftet. Returhodet er minst, så det er litt mot substratet.
+      const [from, to] = visibleRange(240, pgi.shafts[0].start, pgi.shafts[0].end, step, ls)
+      expect(centreOf(box).y).toBeCloseTo(pgi.edge.start.y + (from + to) / 2)
+      expect(centreOf(box).y).toBeLessThan(pgi.edge.mid.y)
+      // Et bredere spor skyver nummeret lenger ut.
+      expect(badgeSide(false, true, step)).toBeGreaterThan(side)
+      expect(badgeSide(true, true, step)).toBeGreaterThan(badgeSide(false, true, step))
+      // Romben på det hastighetsbegrensende trinnet står på sporet.
+      expect(centreOf(badgeBox(pfk, step, ls)).x).toBe(pfk.edge.mid.x)
+    }
+    expect(badgeBox(pfk, 'compact', 4).w).toBe(2 * BADGE.rateCompact * 4)
+    // Irreversibelt: bare ett hode, så merket flyttes tydelig mot substratet.
+    expect(centreOf(badgeBox(pfk, 'mid', ls)).y).toBeLessThan(
+      centreOf(badgeBox(pgi, 'mid', ls)).y - 20 + 240,
+    )
+    expect(centreOf(badgeBox(pfk, 'mid', ls)).y).toBeLessThan(pfk.edge.mid.y - 10)
+    // Fra nivået «reaksjon» henger enzymnavn og kofaktorbue på edge.mid: ingen flytting.
+    for (const step of ['near', 'atom'] as const) {
+      expect(badgeSide(false, false, step)).toBe(0)
+      expect(centreOf(badgeBox(pgi, step, 1))).toEqual({ x: pgi.edge.mid.x, y: pgi.edge.mid.y })
+      expect(badgeBox(pfk, step, 1).w).toBe(2 * BADGE.rateRing)
+    }
+    // Spaltingen: merket står ut for der layouten har satt det, like før delingen, og på
+    // motsatt side av grenen til DHAP.
+    const aldolase = view('aldolase')
+    const split = centreOf(badgeBox(aldolase, 'mid', ls))
+    expect(split.y).toBeCloseTo(aldolase.edge.mid.y)
+    expect(split.x).toBeGreaterThan(aldolase.edge.mid.x)
+    expect(aldolase.edge.branches[0].at.x).toBeLessThan(aldolase.edge.mid.x)
+  })
+
+  test('kofaktorbuen får fargefamilie fra innholdet, og «×n» står før trinnummeret', () => {
+    expect(view('hexokinase').arcKind).toBe('energy')
+    expect(view('gapdh').arcKind).toBe('redox')
+    expect(view('enolase').arcKind).toBe('other')
+    const first = views.filter((v) => v.edge.showTimes)
+    expect(first).toHaveLength(1)
+    const { edge } = first[0]
+    expect(edge.timesAt.y).toBeGreaterThan(edge.start.y)
+    expect(edge.timesAt.y).toBeLessThan(edge.mid.y - 30)
+    // Alt som er tegnet, ligger i cytosol, og bruker cytosolfargen bak tekst og buer.
+    for (const v of views) {
+      expect(v.onMembrane).toBe(false)
+      expect(v.halo).toBe('var(--compartment-cytosol, var(--compartment-cytosol))')
+    }
+  })
+
+  test('stubbene: retning fra layouten, og fargen bak pilspissen følger rommet den står i', () => {
+    const ports = buildPortViews(graph, map)
+    const inward = ports.filter((p) => p.port.dir === 'in').map((p) => p.port.toPathway)
+    expect(inward.sort()).toEqual(['fructose-metabolism', 'membrane-transport'])
+    const pdh = ports.find((p) => p.port.toPathway === 'pyruvate-oxidation')
+    expect(pdh?.port.dir).toBe('out')
+    expect(pdh?.angle).toBe(0)
+    expect(pdh?.halo).toContain('--compartment-matrix')
+    const glycogen = ports.find((p) => p.port.toPathway === 'glycogen-metabolism')
+    expect(glycogen?.angle).toBe(180)
+    expect(glycogen?.halo).toContain('--compartment-cytosol')
+    // Rammen med teksten står etter pilspissen, på bortsiden av stubben.
+    expect(glycogen?.pill.x).toBeLessThan(-(glycogen?.pill.w ?? 0))
+    expect(pdh?.pill.x).toBeGreaterThan(0)
+    // Retningen følger med når layouten skrives ut igjen i layoutmodus.
+    const layout = graph.layout.pathways.get('glycolysis')
+    if (!layout) throw new Error('glykolysen har ingen layout')
+    const yaml = layoutFileYaml(layout, {})
+    expect(yaml.match(/dir: in/g)).toHaveLength(2)
+    expect(yaml).not.toContain('dir: out')
+    expect(yaml).not.toContain('forkAt')
+  })
+})
+
+describe('tegnforklaringen', () => {
+  test('en nøkkelpil har de samme hodene som kartet, med spissene i endepunktene', () => {
+    const reversible = keyArrow(3, 81, 13)
+    expect(reversible.heads.map((h) => h.kind)).toEqual(['forward', 'return'])
+    expect(reversible.heads.map((h) => [h.x, h.angle.near, h.offset])).toEqual([
+      [81, 0, 0],
+      [3, 180, 0],
+    ])
+    expect(reversible.shafts[0]).toMatchObject({
+      d: 'M 3 13 L 81 13',
+      length: 78,
+      start: headTrim('return', 0),
+      end: headTrim('forward', 0),
+    })
+    const one = keyArrow(3, 81, 13, { irreversible: true, multiple: true })
+    expect(one.heads.map((h) => h.kind)).toEqual(['doubleIrreversible'])
+    expect(one.shafts[0].start).toEqual(NO_TRIM)
+    const none = keyArrow(3, 81, 13, { flow: 'none' })
+    expect(none.heads.map((h) => [h.kind, h.factor])).toEqual([
+      ['forward', CROWDED_FACTOR],
+      ['forward', CROWDED_FACTOR],
+    ])
+  })
+})

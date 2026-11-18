@@ -8,6 +8,12 @@
  *   --cs  det samme for kompartmentnavnene
  * Tegn tegnes i etikettenheter inne i en gruppe som er skalert med variabelen, og blir
  * dermed omtrent like store på skjermen uansett zoom.
+ *
+ * Pilene har i tillegg tre faste tall per størrelsestrinn (data-step på <svg>, se
+ * src/derive/arrows.ts):
+ *   --hs  hodeskala: pilhodene tegnes i etikettenheter × --hs
+ *   --ws  strekskala: alle strekbredder i pilene ganges med --ws
+ *   --bs  merkeskala for trinnummeret
  */
 
 .mk-svg {
@@ -19,7 +25,10 @@
   user-select: none;
   -webkit-user-select: none;
   font-family: var(--font-ui);
-  /* Fargen bak tekst og mellom dobbeltspor. Alt som er tegnet så langt, ligger i cytosol. */
+  /*
+   * Fargen bak tekst og buer. Hvert trinn og hver stubb setter den til fargen på
+   * kompartmentet det ligger i. Dette er verdien for alt annet.
+   */
   --mk-halo: var(--compartment-cytosol);
 }
 
@@ -172,35 +181,104 @@
   stroke-width: 2.4px;
 }
 
-/* ---------- kanter (reaksjoner) ---------- */
+/* ---------- kanter (reaksjoner): pilsystemet ---------- */
 
-.mk-edge-line {
+/*
+ * En pil er en fylt form med en tynn, mørkere kontur, som i en lærebokfigur:
+ *   --c  blekket: skaft, pilhode, ramme og fyll i trinnummeret
+ *   --e  konturen under skaftet og rundt hodet
+ *   --w  skaftbredden i etikettenheter
+ * Klassene på .mk-edge velger verdiene. Formen sier det samme som fargen: irreversibelt
+ * er tykkere, har ett hode og fylt trinnummer. Reversibelt har hode i begge ender og
+ * åpent trinnummer. Tallene står i src/derive/arrows.ts.
+ */
+.mk-edge {
+  --c: var(--line);
+  --e: var(--line-edge);
+  --w: 4;
+}
+
+.mk-edge.mk-irreversible {
+  --c: var(--irreversible);
+  --e: var(--irreversible-edge);
+  --w: 5.2;
+}
+
+.mk-edge.mk-double {
+  --w: 9.4;
+}
+
+.mk-edge.mk-double.mk-irreversible {
+  --w: 10.6;
+}
+
+/* Nedtonet: samme form, men hul. Bare omrisset står igjen, uten at noe blir gjennomsiktig. */
+.mk-edge.mk-dimmed {
+  --c: var(--mk-halo);
+  --e: var(--line-muted);
+}
+
+.mk-edge:hover {
+  --e: var(--selection);
+}
+
+.mk-edge-casing,
+.mk-edge-line,
+.mk-edge-gap {
   fill: none;
-  stroke: var(--line);
-  stroke-width: calc(3.4px * var(--ls));
-  stroke-linecap: round;
+  stroke-linecap: butt;
   stroke-linejoin: round;
 }
 
-.mk-irreversible .mk-edge-line {
-  stroke: var(--irreversible);
+.mk-edge-casing {
+  stroke: var(--e);
+  stroke-width: calc((var(--w) + 2.2) * 1px * var(--ls) * var(--ws));
 }
 
-.mk-double .mk-edge-line {
-  stroke-width: calc(7.6px * var(--ls));
-  stroke-linecap: butt;
+.mk-edge-line {
+  stroke: var(--c);
+  stroke-width: calc(var(--w) * 1px * var(--ls) * var(--ws));
 }
 
+/* Kanalen mellom de to sporene i et dobbeltspor: fast papirtone, ikke kompartmentfargen. */
 .mk-edge-gap {
-  fill: none;
-  stroke: var(--mk-halo);
-  stroke-width: calc(2.6px * var(--ls));
+  stroke: var(--arrow-gap);
+  stroke-width: calc(2.4px * var(--ls) * var(--ws));
+}
+
+.mk-edge.mk-dimmed .mk-edge-gap {
+  stroke: var(--line-muted);
+  stroke-width: calc(1px * var(--ls));
+}
+
+/*
+ * Skaftene har hele banen fra stasjon til stasjon. Her kuttes det som ligger under
+ * stasjonen og pilhodet: --ra/--rb er stasjonens radius pluss luft (etikettenheter),
+ * --ha/--hb hodets rekkevidde (hodeenheter) og --len banens lengde (verdensenheter).
+ * Spissen på hodet står dermed et par piksler utenfor stasjonsringen i alle zoomnivåer,
+ * uten at banen regnes ut på nytt.
+ */
+.mk-trim {
+  --ta: calc((var(--ra) + var(--ha) * var(--hs)) * var(--ls));
+  --tb: calc((var(--rb) + var(--hb) * var(--hs)) * var(--ls));
+  stroke-dasharray: max(0px, calc((var(--len) - var(--ta) - var(--tb)) * 1px))
+    calc((var(--len) + 50) * 1px);
+  stroke-dashoffset: calc(var(--ta) * -1px);
+}
+
+.mk-head {
+  fill: var(--c);
+  stroke: var(--e);
+  stroke-linejoin: round;
+  stroke-linecap: butt;
+  paint-order: stroke fill;
 }
 
 .mk-edge-hit {
   fill: none;
   stroke: transparent;
-  stroke-width: calc(22px * var(--ls));
+  stroke-width: calc(24px * var(--ls));
+  stroke-linejoin: round;
   pointer-events: stroke;
 }
 
@@ -208,87 +286,212 @@
   display: none;
   fill: none;
   stroke: var(--selection-halo);
-  stroke-width: calc(20px * var(--ls));
+  stroke-width: calc(24px * var(--ls));
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.mk-edge.mk-selected .mk-edge-halo {
+.mk-edge.mk-selected .mk-edge-halo,
+.mk-edge:has(.mk-badge:focus-visible) .mk-edge-halo {
   display: inline;
 }
 
-.mk-edge:hover .mk-edge-line {
-  stroke: var(--selection);
+/* Nivået «celle»: bare en tynn, dempet strek. Ingen kontur, ingen hoder, ingenting kuttet. */
+.mk-svg[data-lod='far'] .mk-edge-casing {
+  display: none;
 }
 
 .mk-svg[data-lod='far'] .mk-edge-line {
   stroke: var(--line-muted);
   stroke-width: calc(2.6px * var(--fs));
   stroke-linecap: round;
+  stroke-dasharray: none;
 }
 
-.mk-arrow {
-  fill: var(--line);
-  stroke: var(--mk-halo);
-  stroke-width: 1px;
+/*
+ * Valgt trinn: runde perler som vandrer i veiens retning. Perler og ikke streker, så de
+ * aldri kan forveksles med «stiplet = indirekte». Banen regnes ut i MapEdge.
+ */
+.mk-edge-beads {
+  fill: none;
+  stroke: var(--arrow-flow);
+  stroke-width: calc(2.3px * var(--ls) * var(--ws));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.01px calc(11px * var(--ls) * var(--ws));
+  pointer-events: none;
+  animation: mk-flow 0.9s linear infinite;
+}
+
+.mk-double .mk-edge-beads {
+  stroke-width: calc(1.9px * var(--ls) * var(--ws));
+}
+
+.mk-flow-reverse .mk-edge-beads {
+  animation-direction: reverse;
+}
+
+.mk-flow-none .mk-edge-beads {
+  animation: none;
+}
+
+@keyframes mk-flow {
+  to {
+    stroke-dashoffset: calc(-11px * var(--ls) * var(--ws) - 0.01px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-edge-beads {
+    animation: none;
+  }
+}
+
+/* ---------- trinnummeret ---------- */
+
+.mk-badge {
+  /* Langs sporet (--shift) og ut fra det (--side), i verdensenheter. */
+  --shift: 0;
+  --side: 0;
+  transform: translate(
+      calc((var(--x) + var(--tx, 0) * var(--shift) + var(--nx, 0) * var(--side)) * 1px),
+      calc((var(--y) + var(--ty, 0) * var(--shift) + var(--ny, 0) * var(--side)) * 1px)
+    )
+    scale(calc(var(--ls) * var(--bs)));
+}
+
+/*
+ * I nivået «vei» henger ingenting annet på trinnummeret, og hodene tar en stor del av
+ * kanten. Da flyttes det langs kanten til midten av det synlige skaftet.
+ */
+.mk-svg[data-step='compact'] .mk-badge.mk-badge-centre,
+.mk-svg[data-step='mid'] .mk-badge.mk-badge-centre {
+  --shift: calc(
+    ((var(--ra) + var(--ha) * var(--hs)) - (var(--rb) + var(--hb) * var(--hs))) / 2 * var(--ls)
+  );
+}
+
+/*
+ * I nivået «vei» er det ikke plass til både pilhoder og trinnummer mellom to stasjoner.
+ * Nummeret står da ved siden av sporet, på enzymnavnets side, slik de nummererte trinnene
+ * står i en lærebokfigur: halve skaftet, merkets radius og litt luft (badgeSide i
+ * src/derive/arrows.ts regner ut det samme). Romben på det hastighetsbegrensende trinnet
+ * blir stående på sporet. Fra nivået «reaksjon» står alle merkene på sporet.
+ */
+.mk-svg[data-step='compact'] .mk-badge:not(.mk-rate-limiting),
+.mk-svg[data-step='mid'] .mk-badge:not(.mk-rate-limiting) {
+  --side: calc((var(--w) * var(--ws) / 2 + 11 * var(--bs) + 7) * var(--ls));
+}
+
+.mk-badge-hit {
+  fill: transparent;
+}
+
+.mk-badge-shape {
+  fill: var(--arrow-paper);
+  stroke: var(--c);
+  stroke-width: 2.3px;
   stroke-linejoin: round;
 }
 
-.mk-irreversible .mk-arrow {
-  fill: var(--irreversible);
-}
-
-/* trinnummeret */
-.mk-badge circle,
-.mk-badge path {
-  fill: var(--surface);
-  stroke: var(--line);
-  stroke-width: 1.6px;
-}
-
 .mk-badge text {
-  font-size: 11.5px;
-  font-weight: 700;
-  fill: var(--line);
+  font-size: 12.5px;
+  font-weight: 750;
+  fill: var(--badge-text);
   font-variant-numeric: tabular-nums;
 }
 
-.mk-irreversible .mk-badge circle {
-  stroke: var(--irreversible);
-}
-
-.mk-irreversible .mk-badge text {
-  fill: var(--irreversible);
-}
-
-.mk-badge.mk-rate-limiting path {
-  fill: var(--rate-limiting);
-  stroke: var(--mk-halo);
-  stroke-width: 1.5px;
-}
-
-.mk-badge.mk-rate-limiting text {
-  fill: var(--accent-contrast);
-}
-
-.mk-edge.mk-selected .mk-badge circle,
-.mk-edge.mk-selected .mk-badge path {
-  stroke: var(--selection);
-  stroke-width: 2.4px;
-}
-
-.mk-times rect {
-  fill: var(--surface);
-  stroke: var(--line);
+/* Irreversibelt trinn: fylt merke. */
+.mk-irreversible .mk-badge-shape {
+  fill: var(--c);
+  stroke: var(--e);
   stroke-width: 1.2px;
 }
 
-.mk-times text {
-  font-size: 10px;
-  font-weight: 700;
-  fill: var(--line);
+.mk-irreversible .mk-badge text {
+  fill: var(--arrow-paper);
 }
 
-/* enzymnavn */
+/* Hastighetsbegrensende trinn: rombe med ring. */
+.mk-badge.mk-rate-limiting .mk-badge-shape {
+  fill: var(--rate-fill);
+  stroke: var(--rate-edge);
+  stroke-width: 1.3px;
+}
+
+.mk-badge-ring {
+  fill: none;
+  stroke: var(--rate-fill);
+  stroke-width: 1.6px;
+  stroke-linejoin: round;
+}
+
+.mk-badge.mk-rate-limiting text {
+  fill: var(--rate-text);
+  font-size: 13.5px;
+}
+
+.mk-badge-small {
+  display: none;
+}
+
+/*
+ * I nivået «vei» står romben uten ringen, som ellers ville nå helt bort i stasjonene, og
+ * på det mest utzoomede trinnet er den mindre.
+ */
+.mk-svg[data-step='compact'] .mk-badge-ring,
+.mk-svg[data-step='mid'] .mk-badge-ring,
+.mk-svg[data-step='compact'] .mk-badge-full {
+  display: none;
+}
+
+.mk-svg[data-step='compact'] .mk-badge-small {
+  display: inline;
+}
+
+.mk-edge.mk-dimmed .mk-badge .mk-badge-shape {
+  fill: var(--arrow-paper);
+  stroke: var(--line-muted);
+  stroke-width: 1.6px;
+}
+
+.mk-edge.mk-dimmed .mk-badge-ring {
+  stroke: var(--line-muted);
+}
+
+.mk-edge.mk-dimmed .mk-badge text {
+  fill: var(--text-muted);
+}
+
+.mk-edge.mk-selected .mk-badge .mk-badge-shape,
+.mk-edge .mk-badge:focus-visible .mk-badge-shape {
+  stroke: var(--selection);
+  stroke-width: 2.6px;
+}
+
+/* «×n» der dobbeltsporet begynner: fylt med pilens blekk, tall i papirtonen. */
+.mk-times rect {
+  fill: var(--c);
+  stroke: var(--e);
+  stroke-width: 1px;
+}
+
+.mk-times text {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--arrow-paper);
+}
+
+.mk-edge.mk-dimmed .mk-times rect {
+  fill: var(--arrow-paper);
+}
+
+.mk-edge.mk-dimmed .mk-times text {
+  fill: var(--text-muted);
+}
+
+/* ---------- enzymnavn ---------- */
+
 .mk-enzyme-hit {
   fill: transparent;
 }
@@ -299,6 +502,10 @@
   stroke: var(--mk-halo);
   stroke-width: 3.5px;
   stroke-linejoin: round;
+}
+
+.mk-edge.mk-dimmed .mk-enzyme text {
+  fill: var(--text-muted);
 }
 
 .mk-enzyme .mk-enzyme-name {
@@ -328,41 +535,57 @@
   stroke-dasharray: none;
 }
 
-/* reguleringsmerker */
+/* ---------- reguleringsmerker ---------- */
+
+/*
+ * Tegnet bærer betydningen (+ aktiverer, ⊣ hemmer), fargen gjentar den. Indirekte
+ * regulering (via en annen regulator): stiplet ramme og hul skive.
+ */
+.mk-chip {
+  --k: var(--activator);
+}
+
+.mk-chip.mk-inhibits {
+  --k: var(--inhibitor);
+}
+
 .mk-chip rect {
-  fill: var(--surface);
-  stroke-width: 1.2px;
+  fill: var(--arrow-paper);
+  stroke: var(--k);
+  stroke-width: 1.5px;
 }
 
-.mk-chip text {
-  font-size: 10.5px;
-  font-weight: 600;
-  stroke: none;
+.mk-chip-disc {
+  fill: var(--k);
 }
 
-.mk-chip .mk-chip-glyph {
+.mk-chip-glyph {
   fill: none;
-  stroke-width: 1.8px;
+  stroke: var(--arrow-paper);
+  stroke-width: 2px;
   stroke-linecap: round;
 }
 
-.mk-chip.mk-activates rect,
-.mk-chip.mk-activates .mk-chip-glyph {
-  stroke: var(--activator);
+.mk-chip text {
+  font-size: 11px;
+  font-weight: 650;
+  fill: var(--k);
+  stroke: none;
 }
 
-.mk-chip.mk-activates text {
-  fill: var(--activator);
-}
-
-.mk-chip.mk-inhibits rect,
-.mk-chip.mk-inhibits .mk-chip-glyph {
-  stroke: var(--inhibitor);
-}
-
-/* Indirekte regulering (via en annen regulator): stiplet ramme. */
 .mk-chip.mk-indirect rect {
-  stroke-dasharray: 3px 2.5px;
+  stroke-dasharray: 3.2px 2.6px;
+}
+
+.mk-chip.mk-indirect .mk-chip-disc {
+  fill: var(--arrow-paper);
+  stroke: var(--k);
+  stroke-width: 1.4px;
+}
+
+.mk-chip.mk-indirect .mk-chip-glyph {
+  stroke: var(--k);
+  stroke-width: 1.7px;
 }
 
 /* Regulatoren er en stasjon med skjult navn: blankt merke til det avsløres. */
@@ -370,35 +593,88 @@
   fill: var(--station-hidden-fill);
 }
 
-.mk-chip.mk-inhibits text {
-  fill: var(--inhibitor);
-}
-
 .mk-chip:hover rect {
   fill: var(--surface-2);
 }
 
-/* kofaktorbuer */
-.mk-cofactor path {
+/* ---------- kofaktorbuer ---------- */
+
+/*
+ * En bue ved siden av hovedpilen: det som brukes, kommer inn ved prikken, og det som
+ * dannes, går ut ved pilspissen. Tydelig underordnet hovedpilen. Fargen viser familien
+ * (energi, redoks, annet), og teksten sier alltid hvilket stoff det er.
+ */
+.mk-cofactor {
+  --k: var(--cofactor);
+}
+
+.mk-cofactor-energy {
+  --k: var(--cofactor-energy);
+}
+
+.mk-cofactor-redox {
+  --k: var(--cofactor-redox);
+}
+
+.mk-edge.mk-dimmed .mk-cofactor {
+  --k: var(--text-muted);
+}
+
+/* Underlaget og kanten rundt teksten har kompartmentets farge, så buen ligger rent på bakgrunnen. */
+.mk-cofactor-under {
   fill: none;
-  stroke: var(--cofactor);
-  stroke-width: 1.5px;
+  stroke: var(--mk-halo);
+  stroke-width: 5.6px;
+  stroke-linecap: round;
+  stroke-opacity: 0.85;
+}
+
+.mk-cofactor-arc {
+  fill: none;
+  stroke: var(--k);
+  stroke-width: 2.6px;
   stroke-linecap: round;
 }
 
-.mk-cofactor .mk-cofactor-head {
-  fill: var(--cofactor);
-  stroke: none;
+.mk-cofactor-tail {
+  fill: var(--k);
+}
+
+.mk-cofactor-head {
+  fill: var(--k);
+  stroke: var(--mk-halo);
+  stroke-width: 0.8px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
 }
 
 .mk-cofactor text {
-  font-size: 11px;
-  font-weight: 550;
-  fill: var(--cofactor);
+  font-size: 11.5px;
+  font-weight: 650;
+  fill: var(--k);
   paint-order: stroke fill;
   stroke: var(--mk-halo);
-  stroke-width: 3px;
+  stroke-width: 3.2px;
   stroke-linejoin: round;
+}
+
+/*
+ * På en mettet flate (en membran) ville et lyst underlag bare lage en flekk. Der får buen
+ * en tynn mørk kant i stedet, og teksten skrives i vanlig tekstfarge.
+ */
+.mk-on-membrane .mk-cofactor-under {
+  stroke: var(--arrow-shade);
+  stroke-width: 4.6px;
+  stroke-opacity: 1;
+}
+
+.mk-on-membrane .mk-cofactor-head {
+  stroke: var(--arrow-shade);
+  stroke-width: 2px;
+}
+
+.mk-on-membrane .mk-cofactor text {
+  fill: var(--station-text);
 }
 
 /* ---------- stasjoner (metabolitter) ---------- */
@@ -467,40 +743,65 @@
 
 /* ---------- stubber til andre veier ---------- */
 
-.mk-port line {
+/*
+ * «Fører videre, men er ikke tegnet ennå»: runde prikker og en åpen pilspiss som aldri
+ * er fylt, med teksten i en stiplet ramme. Ingen kontur, så de aldri ligner en reaksjon.
+ */
+.mk-port-dots {
+  fill: none;
   stroke: var(--port);
-  stroke-width: calc(1.8px * var(--ls));
-  stroke-dasharray: calc(1px * var(--ls)) calc(5px * var(--ls));
+  stroke-width: calc(3.3px * var(--ls));
+  stroke-linecap: round;
+  stroke-dasharray: 0 calc(7.6px * var(--ls));
+  stroke-dashoffset: calc(var(--skip) * -1px * var(--ls));
+}
+
+.mk-port-hit {
+  stroke: transparent;
+  stroke-width: calc(16px * var(--ls));
+}
+
+.mk-port-clear {
+  fill: none;
+  stroke: var(--mk-halo);
+  stroke-width: 6px;
   stroke-linecap: round;
 }
 
-.mk-port .mk-port-hit {
-  stroke: transparent;
-  stroke-width: calc(16px * var(--ls));
-  stroke-dasharray: none;
-}
-
-.mk-port circle {
-  fill: var(--mk-halo);
+.mk-port-chevron {
+  fill: none;
   stroke: var(--port);
-  stroke-width: 1.6px;
-}
-
-.mk-port text {
-  font-size: 11.5px;
-  font-style: italic;
-  fill: var(--text-muted);
-  paint-order: stroke fill;
-  stroke: var(--mk-halo);
-  stroke-width: 3px;
+  stroke-width: 2.3px;
+  stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.mk-port:hover line:not(.mk-port-hit),
-.mk-port.mk-selected line:not(.mk-port-hit),
-.mk-port:hover circle,
-.mk-port.mk-selected circle {
+.mk-port-pill {
+  fill: var(--arrow-paper);
+  fill-opacity: 0.92;
+  stroke: var(--port);
+  stroke-width: 1.2px;
+  stroke-dasharray: 3px 3px;
+}
+
+.mk-port text {
+  font-size: 11px;
+  font-style: italic;
+  font-weight: 550;
+  fill: var(--text-muted);
+}
+
+.mk-port:hover .mk-port-dots,
+.mk-port.mk-selected .mk-port-dots,
+.mk-port:hover .mk-port-chevron,
+.mk-port.mk-selected .mk-port-chevron,
+.mk-port:hover .mk-port-pill,
+.mk-port.mk-selected .mk-port-pill {
   stroke: var(--selection);
+}
+
+.mk-port.mk-selected .mk-port-pill {
+  stroke-dasharray: none;
 }
 
 .mk-port:hover text,

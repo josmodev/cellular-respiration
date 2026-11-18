@@ -117,6 +117,12 @@ export const Metabolite = z.strictObject({
   pairedWith: Id.optional(),
   /** Tegnes som større knutepunkt-stasjon. */
   hub: z.boolean().default(false),
+  /**
+   * Fargefamilien sidebuen får på kartet når stoffet er med i den: `energy` for
+   * energibærere (ATP/ADP), `redox` for elektronbærere (NAD⁺/NADH). Utelatt = nøytral bue.
+   * Bare en visningshjelp: teksten ved buen sier alltid hvilket stoff det er.
+   */
+  arc: z.enum(['energy', 'redox']).optional(),
   /** Sitter bundet til enzymet (FADH₂, lipoamid) og tegnes aldri som fritt molekyl. */
   enzymeBound: z.boolean().default(false),
   /** Membraner (kompartment-id) stoffet ikke kan krysse. */
@@ -468,6 +474,12 @@ export const EdgeLayout = z.strictObject({
   enzymeAt: z.number().min(0).max(1).default(0.5),
   /** Siden enzymnavnet står på, sett i reaksjonens retning. Kofaktorbuene går på motsatt side. */
   side: z.enum(['left', 'right']).default('right'),
+  /**
+   * For trinn med to hovedprodukter (eller to hovedsubstrater): hvor langt fra stasjonen
+   * linjen deler seg, i verdensenheter. Trinnummeret står på den felles delen, like før
+   * delingen (enzymeAt gjelder ikke da). Kortes automatisk ned på korte kanter.
+   */
+  forkAt: z.number().positive().default(135),
 })
 
 /** layout/<vei-id>.yaml */
@@ -487,7 +499,18 @@ export const PathwayLayout = z.strictObject({
     .array(z.strictObject({ node: NodeKey, at: Pt, label: Compass.default('E') }))
     .default([]),
   /** Grå stubb fra en node til en annen (gjerne ubygget) vei. */
-  ports: z.array(z.strictObject({ from: NodeKey, toPathway: Id, at: Pt, label: Nb })).default([]),
+  ports: z
+    .array(
+      z.strictObject({
+        from: NodeKey,
+        toPathway: Id,
+        at: Pt,
+        label: Nb,
+        /** Retningen stubben peker: `out` = ut fra noden til den andre veien, `in` = inn til noden. */
+        dir: z.enum(['out', 'in']).default('out'),
+      }),
+    )
+    .default([]),
 })
 
 /* ---------- typer ---------- */

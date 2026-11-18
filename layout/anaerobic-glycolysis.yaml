@@ -7,7 +7,8 @@ origin: [1800, 640]
 template: { kind: free }
 
 nodes:
-  lactate: { at: [-320, 2400], label: S }
+  # Tegningen står litt lavere enn standard, så navnet over den går klar av pilhodet inn mot laktat.
+  lactate: { at: [-320, 2400], label: S, structure: { offset: [0, 8] } }
 
 edges:
   # Myk gren ned fra pyruvat i stedet for rett strek.

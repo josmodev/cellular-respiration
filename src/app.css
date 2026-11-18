@@ -42,18 +42,36 @@
   --station-hub-fill: light-dark(#fff6d1, #3a3520);
   --station-hidden-fill: light-dark(#d9dde2, #3a4048);
 
-  /* ---------- kart: linjer (reaksjoner) ---------- */
-  --line: light-dark(#3b5870, #9db4c7);
-  --line-muted: light-dark(#9aa7b3, #5b6672);
-  --irreversible: light-dark(#b23a26, #f08a75);
+  /* ---------- kart: piler (reaksjoner) ---------- */
+  /*
+   * Pilene er tegnet som i en lærebokfigur: fylte former med en tynn, mørkere kontur
+   * (-edge). I mørkt tema er konturen en mellomtone, for en nesten svart strek ville
+   * forsvunnet mot bakgrunnen.
+   */
+  --line: light-dark(#2e6189, #a9c9e2);
+  --line-edge: light-dark(#14293b, #3d6d92);
+  --line-muted: light-dark(#8f98a1, #66717c);
+  --irreversible: light-dark(#c5432c, #f6927b);
+  --irreversible-edge: light-dark(#66190d, #a2412d);
+  /* Romben på det hastighetsbegrensende trinnet. --rate-limiting er for tekst og kantlinjer. */
+  --rate-fill: light-dark(#e2a021, #ecbb5c);
+  --rate-edge: light-dark(#6b4303, #8a6410);
+  --rate-text: light-dark(#2e1d00, #1c1300);
   --rate-limiting: light-dark(#a8660a, #e6b35a);
+  /* Fast papir- og blekktone: fyll i merker, kanalen i dobbeltspor, perlene på et valgt trinn. */
+  --arrow-paper: light-dark(#fffdf6, #1a1e23);
+  --arrow-gap: light-dark(#fffdf6, #11151a);
+  --arrow-flow: light-dark(#ffffff, #10151a);
+  /* Tallet i et åpent trinnummer, og den mørke kanten buer får på mettede flater (membraner). */
+  --badge-text: light-dark(#14293b, #a9c9e2);
+  --arrow-shade: light-dark(#2b2110, #11151a);
   --enzyme: light-dark(#24594a, #86cdb6);
-  --cofactor: light-dark(#68707a, #a2a9b3);
-  --cofactor-energy: light-dark(#a8590a, #e8a55c);
-  --cofactor-redox: light-dark(#5b4a9e, #b3a6ee);
+  --cofactor: light-dark(#5d656f, #aab1ba);
+  --cofactor-energy: light-dark(#a8590a, #eaa95f);
+  --cofactor-redox: light-dark(#5b4a9e, #b9acf2);
   --activator: light-dark(#1f7a3d, #6fcf8e);
   --inhibitor: light-dark(#b23a26, #f08a75);
-  --port: light-dark(#9aa1a9, #6b737d);
+  --port: light-dark(#7c858f, #808a95);
   --ghost: light-dark(#8a929b, #7d858f);
 
   /* ---------- strukturformler ---------- */

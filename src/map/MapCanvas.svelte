@@ -4,6 +4,9 @@
 
   Zoomnivået settes som data-lod på <svg>, og map.css viser og skjuler lag ut fra det.
   Tegn og tekst holdes omtrent like store på skjermen med variablene --ls, --fs og --cs.
+  Pilene har i tillegg et størrelsestrinn (data-step) med hver sin hode-, strek- og
+  merkeskala (--hs, --ws, --bs). Mens man zoomer, endres bare disse variablene: banene og
+  pilhodene tegnes ikke på nytt før et trinn skifter.
   På innerste nivå («atom») tegnes strukturformlene ved stasjonene. De står i
   verdensenheter og vokser med kartet, og er bare i DOM-en mens nivået er «atom».
 
@@ -18,9 +21,11 @@
   import { type D3ZoomEvent, zoom, zoomIdentity } from 'd3-zoom'
   import { onMount, tick } from 'svelte'
   import { fade } from 'svelte/transition'
+  import { type ArrowStep, PORT_CHEVRON, STEP_SCALE } from '../derive/arrows'
   import {
     type Box,
     boxesOverlap,
+    GLYPH,
     type MapLayout,
     portLabelBox,
     stationBox,
@@ -32,6 +37,7 @@
   import {
     compartmentScale,
     farScale,
+    initialArrowStep,
     initialLod,
     initialStructureLod,
     labelScale,
@@ -40,6 +46,7 @@
     MAX_ZOOM,
     MID_LABEL_SCALE,
     MIN_ZOOM,
+    nextArrowStep,
     nextLod,
     nextStructureLod,
     STRUCTURES_MIN_K,
@@ -97,6 +104,8 @@
   let svgEl: SVGSVGElement
   let transform = $state({ x: 0, y: 0, k: 0.3 })
   let grabbing = $state(false)
+  // Størrelsestrinnet pilene tegnes i. Skifter bare når zoomen krysser en grense.
+  let step = $state<ArrowStep>('mid')
   // Detaljene i strukturformlene. To enkle verdier, slik at tegningene bare regnes ut
   // på nytt når en av dem faktisk skifter, ikke for hvert bilde mens man zoomer.
   let compactPhosphate = $state(false)
@@ -149,6 +158,7 @@
       const t = event.transform
       transform = { x: t.x, y: t.y, k: t.k }
       lod = nextLod(lod, t.k)
+      step = nextArrowStep(step, lod, t.k)
       const detail = nextStructureLod({ compactPhosphate, showNumbers }, t.k)
       compactPhosphate = detail.compactPhosphate
       showNumbers = detail.showNumbers
@@ -632,6 +642,7 @@
     const initial = app.selected
     if (!initial || !focusOn(initial, false)) fitContent(false)
     lod = initialLod(transform.k)
+    step = initialArrowStep(lod, transform.k)
     ;({ compactPhosphate, showNumbers } = initialStructureLod(transform.k))
 
     return () => {
@@ -788,6 +799,12 @@
   }
 
   const fillOf = (id: string) => `var(--compartment-${id}, var(--compartment-cytosol))`
+
+  /** Avstanden fra pilspissen på en stubb til første prikk (etikettenheter). */
+  const PORT_DOT_LEAD = 14.2
+
+  const scales = $derived(STEP_SCALE[step])
+  const labelNow = $derived(labelScale(transform.k))
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -798,11 +815,15 @@
   class:mk-layout-mode={layoutMode}
   class:mk-structures-leaving={structuresLeaving}
   data-lod={lod}
+  data-step={step}
   width="100%"
   height="100%"
   role="group"
   aria-label={UI.map}
-  style:--ls={labelScale(transform.k)}
+  style:--ls={labelNow}
+  style:--hs={scales.hs}
+  style:--ws={scales.ws}
+  style:--bs={scales.bs}
   style:--fs={farScale(transform.k)}
   style:--cs={compartmentScale(transform.k)}
   {onclick}
@@ -907,26 +928,58 @@
       {/each}
     </g>
 
-    <!-- stubber til andre veier -->
+    <!--
+      Stubber til andre veier: prikker og en åpen pilspiss, aldri fylt. Spissen peker i
+      stubbens retning. Fører stubben inn til stasjonen, står spissen ved stasjonen.
+    -->
     <g class="lod-mid">
       {#each ports as p, i (i)}
+        {@const inward = p.port.dir === 'in'}
         <g
           class="mk-port"
           class:mk-selected={app.isSelected('pathway', p.port.toPathway)}
+          style:--mk-halo={p.halo}
           data-kind="pathway"
           data-id={p.port.toPathway}
           role="button"
           tabindex="0"
           aria-label="{p.port.label}: {p.pathway?.name.nb ?? p.port.toPathway}"
         >
-          <line x1={p.port.x1} y1={p.port.y1} x2={p.port.x2} y2={p.port.y2} />
+          <!--
+            Prikkene telles fra pilspissen (--skip etikettenheter fra starten av streken),
+            så de står i takt med den i alle zoomnivåer.
+          -->
+          <line
+            class="mk-port-dots"
+            x1={inward ? p.port.x1 : p.port.x2}
+            y1={inward ? p.port.y1 : p.port.y2}
+            x2={inward ? p.port.x2 : p.port.x1}
+            y2={inward ? p.port.y2 : p.port.y1}
+            style:--skip={PORT_DOT_LEAD + (inward ? p.radius + GLYPH.portHeadGap : 0)}
+          />
           <line class="mk-port-hit" x1={p.port.x1} y1={p.port.y1} x2={p.port.x2} y2={p.port.y2} />
+          <g
+            style:transform={inward
+              ? `translate(${p.port.x1}px, ${p.port.y1}px) rotate(${p.angle + 180}deg) scale(var(--ls)) translate(${-(p.radius + GLYPH.portHeadGap)}px, 0)`
+              : `translate(${p.port.x2}px, ${p.port.y2}px) rotate(${p.angle}deg) scale(var(--ls))`}
+          >
+            <!-- Rydder plass bak spissen, så prikkene stopper et stykke før den. -->
+            <path class="mk-port-clear" d="M -10 0 H 1" />
+            <path class="mk-port-chevron" d={PORT_CHEVRON} />
+          </g>
           <g style:transform="translate({p.port.x2}px, {p.port.y2}px) scale(var(--ls))">
-            <circle r="3.6" />
+            <rect
+              class="mk-port-pill"
+              x={p.pill.x}
+              y={p.pill.y}
+              width={p.pill.w}
+              height={GLYPH.portPillHeight}
+              rx={GLYPH.portPillHeight / 2}
+            />
             <text
-              x={p.placement.dx}
-              y={p.placement.dy}
-              text-anchor={p.placement.anchor}
+              x={p.pill.x + p.pill.w / 2}
+              y={p.placement.dy + 0.5}
+              text-anchor="middle"
               dominant-baseline="central"
             >
               {p.port.label}
@@ -939,11 +992,16 @@
     <!-- reaksjoner -->
     <g>
       {#each edges as view (view.reaction.id)}
+        {@const selected = app.isSelected('reaction', view.reaction.id)}
+        {@const enzymeSelected = selectedEnzymeReactions?.has(view.reaction.id) ?? false}
+        {@const picked = selected || enzymeSelected}
         <MapEdge
           {view}
-          selected={app.isSelected('reaction', view.reaction.id)}
-          enzymeSelected={selectedEnzymeReactions?.has(view.reaction.id) ?? false}
+          {selected}
+          {enzymeSelected}
           nameHidden={view.enzyme ? app.isHidden('enzymes', view.enzyme.id) : false}
+          {step}
+          beadScale={picked ? labelNow : 0}
         />
       {/each}
     </g>

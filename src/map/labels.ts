@@ -45,7 +45,7 @@ export function chipLabel(graph: Graph, regulation: Regulation): string {
   return metabolite ? shortName(metabolite.name) : regulation.by
 }
 
-/** Bredden på et reguleringsmerke: tegnet (+ eller ⊣), teksten og luft. */
+/** Bredden på et reguleringsmerke: skiven med tegnet (+ eller ⊣), teksten og luft. */
 export function chipWidth(label: string): number {
-  return Math.ceil(textWidth(label, GLYPH.chipFont)) + 28
+  return Math.ceil(textWidth(label, GLYPH.chipFont)) + GLYPH.chipTextX + 9
 }

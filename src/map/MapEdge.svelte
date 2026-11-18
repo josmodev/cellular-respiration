@@ -1,6 +1,13 @@
 <!--
-  Én reaksjon på kartet: sporet mellom stasjonene, pilspisser, trinnummer, «×n»-merke,
+  Én reaksjon på kartet: pilen mellom stasjonene (MapArrow), trinnummer, «×n»-merke,
   kofaktorbue og enzymnavn med reguleringsmerker.
+
+  Hva pilen sier, sies aldri med farge alene:
+    irreversibelt   ett stort hode, tykkere skaft som sveller inn i hodet, fylt trinnummer
+    reversibelt     hode i begge ender (det store viser veiens retning), åpent trinnummer
+    flere ganger    dobbeltspor med ett felles hode, og «×n» der det begynner
+    valgt           glorie og perler som vandrer i veiens retning
+    nedtonet        samme form, men hul: bare omrisset står igjen
 
   Klikk fanges av MapCanvas, som leser data-kind/data-id (og data-reveal for en blank
   etikett). Derfor har denne komponenten ingen egne hendelser.
@@ -8,10 +15,22 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
+  import {
+    type ArrowStep,
+    BADGE,
+    CHIP_GLYPH,
+    COFACTOR_HEAD,
+    diamondPath,
+    HEAD_GAP,
+    STEP_SCALE,
+    TIMES_PILL,
+    trimHead,
+  } from '../derive/arrows'
   import { GLYPH } from '../derive/layout'
   import { app } from '../store/app.svelte'
+  import MapArrow from './MapArrow.svelte'
   import { EFFECT_LABELS, UI } from './nb'
-  import type { ChipView, EdgeView } from './view'
+  import { beadPaths, type ChipView, type EdgeView } from './view'
 
   interface Props {
     view: EdgeView
@@ -19,47 +38,56 @@
     enzymeSelected: boolean
     /** Enzymnavnet er skjult («Skjul navn») og ikke avslørt. */
     nameHidden: boolean
+    /** Størrelsestrinnet pilene tegnes i (src/map/lod.ts). */
+    step: ArrowStep
+    /**
+     * Etikettskalaen akkurat nå, eller 0. Settes bare for et valgt trinn: perlene som
+     * vandrer langs det, er det eneste i pilen som regnes ut på nytt mens man zoomer.
+     */
+    beadScale?: number
   }
 
-  let { view, selected, enzymeSelected, nameHidden }: Props = $props()
+  let { view, selected, enzymeSelected, nameHidden, step, beadScale = 0 }: Props = $props()
 
   const edge = $derived(view.edge)
-  const glyph = (x: number, y: number, rotate = 0) =>
-    `translate(${x}px, ${y}px) rotate(${rotate}deg) scale(var(--ls))`
-
-  // Pilspiss som peker mot en stasjon i origo, med spissen like utenfor stasjonen.
-  const head = (radius: number, big: boolean) => {
-    const tip = -(radius + 2.5)
-    const length = big ? 13 : 10
-    const half = big ? 6.6 : 4.9
-    return `M ${tip} 0 L ${tip - length} ${-half} L ${tip - length} ${half} Z`
-  }
+  const glyph = (x: number, y: number) => `translate(${x}px, ${y}px) scale(var(--ls))`
 
   const tangent = $derived({
     x: Math.cos((edge.mid.angle * Math.PI) / 180),
     y: Math.sin((edge.mid.angle * Math.PI) / 180),
   })
 
+  // Alle løpene i én path, så det bare er ett element som beveger seg.
+  const beads = $derived(beadScale > 0 ? [beadPaths(view, step, beadScale).join(' ')] : [])
+
+  // Trinnummeret står i edge.mid. På de to trinnene i nivået «vei» flyttes det i CSS ut for
+  // midten av det synlige skaftet: mellom pilhodene, eller mellom stasjonen og hodet der
+  // det bare er ett hode. Der står det i tillegg ved siden av sporet, på enzymnavnets side
+  // (--nx/--ny), så pilhodene får plassen mellom stasjonene.
+  const badgeStyle = $derived.by(() => {
+    const trunk = view.shafts[0]
+    const clear = (r: number, node: number) => (r > 0 ? r : node + HEAD_GAP)
+    return (
+      `--x:${edge.mid.x};--y:${edge.mid.y};--tx:${tangent.x};--ty:${tangent.y};` +
+      `--nx:${edge.normal.x};--ny:${edge.normal.y};` +
+      `--ra:${clear(trunk.start.r, view.fromRadius)};--ha:${trimHead(trunk.start, step)};` +
+      `--rb:${clear(trunk.end.r, view.toRadius)};--hb:${trimHead(trunk.end, step)}`
+    )
+  })
+
   // Kofaktorbuen: hel bue, eller bare den halvdelen som har tekst.
-  const arcPath = $derived.by(() => {
+  const arcShape = $derived.by(() => {
     const arc = view.arc
     if (!arc) return null
-    const { start, touch, end, control } = arc
-    const c1 = { x: (start.x + control.x) / 2, y: (start.y + control.y) / 2 }
-    const c2 = { x: (control.x + end.x) / 2, y: (control.y + end.y) / 2 }
     const hasIn = view.inText.length > 0
     const hasOut = view.outText.length > 0
-    const d =
-      hasIn && hasOut
-        ? `M ${start.x} ${start.y} Q ${control.x} ${control.y} ${end.x} ${end.y}`
-        : hasOut
-          ? `M ${touch.x} ${touch.y} Q ${c2.x} ${c2.y} ${end.x} ${end.y}`
-          : `M ${start.x} ${start.y} Q ${c1.x} ${c1.y} ${touch.x} ${touch.y}`
-    // Pilspissen står der buen ender, i buens retning.
-    const tip = hasOut ? end : touch
-    const from = hasOut ? c2 : c1
-    const angle = (Math.atan2(tip.y - from.y, tip.x - from.x) * 180) / Math.PI
-    return { d, tip, angle }
+    return {
+      d: hasIn && hasOut ? arc.d.both : hasOut ? arc.d.out : arc.d.in,
+      // Det som dannes, går ut ved pilspissen. Uten noe ut ender buen ved trinnummeret.
+      head: hasOut ? arc.head.out : arc.head.in,
+      headScale: hasOut ? 1 : arc.head.inScale,
+      tail: hasIn ? arc.start : null,
+    }
   })
 
   // Mens navn er skjult, ville reaksjonsnavnet i etiketten røpe dem.
@@ -84,79 +112,58 @@
   class:mk-irreversible={view.irreversible}
   class:mk-double={view.multiple}
   class:mk-selected={selected || enzymeSelected}
+  class:mk-dimmed={view.dimmed}
+  class:mk-flow-reverse={view.flow === 'reverse'}
+  class:mk-flow-none={view.flow === 'none'}
+  class:mk-on-membrane={view.onMembrane}
+  style:--mk-halo={view.halo}
   data-kind="reaction"
   data-id={view.reaction.id}
 >
-  <path class="mk-edge-halo lod-mid" d={edge.d} />
-  <path class="mk-edge-line" d={edge.d} />
-  {#each edge.branches as branch (branch.node)}
-    <path class="mk-edge-line" d={branch.d} />
-  {/each}
-  {#if view.multiple}
-    <path class="mk-edge-gap lod-mid" d={edge.d} />
-    {#each edge.branches as branch (branch.node)}
-      <path class="mk-edge-gap lod-mid" d={branch.d} />
-    {/each}
-  {/if}
-  <path class="mk-edge-hit" d={edge.d} />
-  {#each edge.branches as branch (branch.node)}
-    <path class="mk-edge-hit" d={branch.d} />
-  {/each}
-
-  <!-- pilspisser: én vei for irreversible trinn, begge veier for reversible -->
-  <g class="lod-mid">
-    <path
-      class="mk-arrow"
-      style:transform={glyph(edge.end.x, edge.end.y, edge.end.angle)}
-      d={head(view.toRadius, view.irreversible)}
-    />
-    {#if !view.irreversible}
-      <path
-        class="mk-arrow"
-        style:transform={glyph(edge.start.x, edge.start.y, edge.start.angle + 180)}
-        d={head(view.fromRadius, false)}
-      />
-    {/if}
-    {#each edge.branches as branch, i (branch.node)}
-      {#if branch.role === 'product'}
-        <path
-          class="mk-arrow"
-          style:transform={glyph(branch.at.x, branch.at.y, branch.at.angle)}
-          d={head(view.branchRadius[i], view.irreversible)}
-        />
-      {:else if !view.irreversible}
-        <path
-          class="mk-arrow"
-          style:transform={glyph(branch.at.x, branch.at.y, branch.at.angle + 180)}
-          d={head(view.branchRadius[i], false)}
-        />
-      {/if}
-    {/each}
-  </g>
+  <MapArrow
+    shafts={view.shafts}
+    heads={view.heads}
+    outline={view.outline}
+    {step}
+    multiple={view.multiple}
+    {beads}
+    hit
+  />
 
   <!-- «×n»: her begynner trinnene som går flere ganger -->
   {#if edge.showTimes}
-    <g class="mk-times lod-near" style:transform={glyph(edge.mid.x, edge.mid.y)} aria-hidden="true">
-      <rect x={-tangent.x * 30 - 12} y={-tangent.y * 30 - 8} width="24" height="16" rx="5" />
-      <text
-        x={-tangent.x * 30}
-        y={-tangent.y * 30}
-        text-anchor="middle"
-        dominant-baseline="central"
-      >
-        ×{edge.times}
-      </text>
+    <g
+      class="mk-times lod-near"
+      style:transform={glyph(edge.timesAt.x, edge.timesAt.y)}
+      aria-hidden="true"
+    >
+      <rect
+        x={-TIMES_PILL.width / 2}
+        y={-TIMES_PILL.height / 2}
+        width={TIMES_PILL.width}
+        height={TIMES_PILL.height}
+        rx={TIMES_PILL.height / 2}
+      />
+      <text y="0.5" text-anchor="middle" dominant-baseline="central">×{edge.times}</text>
     </g>
   {/if}
 
-  <!-- kofaktorbue -->
-  {#if view.arc && arcPath}
-    <g class="mk-cofactor lod-near" style:transform={glyph(edge.mid.x, edge.mid.y)}>
-      <path d={arcPath.d} />
+  <!-- kofaktorbue: inn ved prikken, ut ved pilspissen -->
+  {#if view.arc && arcShape}
+    <g
+      class="mk-cofactor mk-cofactor-{view.arcKind} lod-near"
+      style:transform={glyph(edge.mid.x, edge.mid.y)}
+    >
+      <path class="mk-cofactor-under" d={arcShape.d} />
+      <path class="mk-cofactor-arc" d={arcShape.d} />
+      {#if arcShape.tail}
+        <circle class="mk-cofactor-tail" cx={arcShape.tail.x} cy={arcShape.tail.y} r="2.4" />
+      {/if}
       <path
         class="mk-cofactor-head"
-        transform="translate({arcPath.tip.x} {arcPath.tip.y}) rotate({arcPath.angle})"
-        d="M 2.5 0 L -4.5 -3.4 L -4.5 3.4 Z"
+        transform="translate({arcShape.head.x} {arcShape.head.y}) rotate({arcShape.head
+          .angle}) scale({arcShape.headScale})"
+        d={COFACTOR_HEAD}
       />
       {#if view.inText}
         <text
@@ -181,22 +188,33 @@
     </g>
   {/if}
 
-  <!-- trinnummer: sirkel, eller rombe for det hastighetsbegrensende trinnet -->
+  <!--
+    Trinnummer: åpen sirkel på et reversibelt trinn, fylt på et irreversibelt, og rombe med
+    ring på det hastighetsbegrensende. I nivået «vei» står vanlige trinnummer ved siden av
+    sporet (map.css), og romben står uten ring (og er mindre på det mest utzoomede trinnet).
+  -->
   <g
     class="mk-badge lod-mid"
     class:mk-rate-limiting={view.rateLimiting}
-    style:transform={glyph(edge.mid.x, edge.mid.y)}
+    class:mk-badge-centre={view.centreBadge}
+    style={badgeStyle}
     role="button"
     tabindex="0"
     aria-label={badgeLabel}
     aria-pressed={selected}
   >
+    <circle class="mk-badge-hit" r="14" />
     {#if view.rateLimiting}
-      <path d="M 0 -14.5 L 14.5 0 L 0 14.5 L -14.5 0 Z" />
+      <path class="mk-badge-ring" d={diamondPath(BADGE.rateRing)} />
+      <path class="mk-badge-shape mk-badge-full" d={diamondPath(BADGE.rate)} />
+      <path
+        class="mk-badge-shape mk-badge-small"
+        d={diamondPath(BADGE.rateCompact / STEP_SCALE.compact.bs)}
+      />
     {:else}
-      <circle r={GLYPH.badgeRadius} />
+      <circle class="mk-badge-shape" r={BADGE.radius} />
     {/if}
-    <text text-anchor="middle" dominant-baseline="central">{edge.number}</text>
+    <text y="0.5" text-anchor="middle" dominant-baseline="central">{edge.number}</text>
   </g>
 
   <!-- enzymnavn og reguleringsmerker -->
@@ -264,12 +282,9 @@
           aria-label="{EFFECT_LABELS[chip.effect]}: {masked ? UI.hiddenName : chip.full}"
         >
           <rect width={chip.w} height={GLYPH.chipHeight} rx={GLYPH.chipHeight / 2} />
-          {#if chip.effect === 'activates'}
-            <path class="mk-chip-glyph" d="M 6.5 8.5 H 14.5 M 10.5 4.5 V 12.5" />
-          {:else}
-            <path class="mk-chip-glyph" d="M 6 8.5 H 14 M 14 4.2 V 12.8" />
-          {/if}
-          <text x="19" y={GLYPH.chipHeight / 2} dominant-baseline="central">
+          <circle class="mk-chip-disc" cx="9.5" cy="9.5" r="6.6" />
+          <path class="mk-chip-glyph" d={CHIP_GLYPH[chip.effect]} />
+          <text x={GLYPH.chipTextX} y={GLYPH.chipHeight / 2 + 0.5} dominant-baseline="central">
             {masked ? '?' : chip.label}
           </text>
         </g>

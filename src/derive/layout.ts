@@ -11,6 +11,7 @@
 //                    labelScale(k) i src/map/lod.ts. Funksjonene som regner ut bokser
 //                    tar derfor en `scale`: hvor mange verdensenheter én etikettenhet er.
 import { activePathways, type Graph, parseNodeKey, pathwaySteps } from '../model/graph'
+import { BADGE, TIMES_PILL } from './arrows'
 import type {
   Compass,
   CompartmentShape,
@@ -68,9 +69,18 @@ export interface PlacedBranch {
   /** Noden grenen går til (produkt) eller kommer fra (substrat). */
   node: string
   role: 'substrate' | 'product'
+  /**
+   * Hele grenen som SVG-path: en produktgren følger først hovedsporet fra substratstasjonen
+   * og svinger så ut til noden. En substratgren svinger inn på hovedsporet og følger det
+   * til produktstasjonen.
+   */
   d: string
   /** Punktet ved noden, med reiseretning. */
   at: Anchor
+  /** Lengden på `d` i verdensenheter. */
+  length: number
+  /** Hvor mye av `d` som er felles med hovedsporet (verdensenheter). */
+  shared: number
 }
 
 export interface PlacedEdge {
@@ -89,11 +99,18 @@ export interface PlacedEdge {
   to: string
   /** Hovedsporet som SVG-path i verdenskoordinater. */
   d: string
+  /** Lengden på hovedsporet i verdensenheter. */
+  length: number
   /** Ved substratnoden og produktnoden, med reiseretning. */
   start: Anchor
   end: Anchor
-  /** Der trinnummeret står (enzymeAt langs sporet). Enzymnavn og kofaktorbue henger her. */
+  /**
+   * Der trinnummeret står (enzymeAt langs sporet). Enzymnavn og kofaktorbue henger her.
+   * På et trinn med grener står det på den felles delen av sporet, like før delingen.
+   */
   mid: Anchor
+  /** Der «×n»-merket står når `showTimes` er sann: et stykke inn på sporet, før trinnummeret. */
+  timesAt: Anchor
   /** Enhetsvektor fra `mid` mot siden enzymnavnet står på. Kofaktorbuen står på motsatt side. */
   normal: Point
   /** Ekstra hovedstoffer: grener ut fra substratstasjonen (produkt) eller inn til produktstasjonen (substrat). */
@@ -113,6 +130,8 @@ export interface PlacedPort {
   x2: number
   y2: number
   label: string
+  /** `out` = fører ut fra noden til den andre veien, `in` = fører inn til noden. */
+  dir: 'out' | 'in'
 }
 
 export interface PlacedCompartment {
@@ -155,23 +174,39 @@ export const GLYPH = {
   stationFont: 13.5,
   abbrFont: 11.5,
   /** Trinnummeret på kanten. */
-  badgeRadius: 9.5,
-  /** Avstand fra sporet til enzymnavnet. */
-  enzymeGap: 17,
+  badgeRadius: BADGE.radius,
+  /** Plassen romben på det hastighetsbegrensende trinnet tar, med ringen utenfor. */
+  rateRadius: BADGE.rateRing,
+  /** Avstand fra sporet til enzymnavnet, og det samme ved en rombe. */
+  enzymeGap: 20,
+  enzymeGapRate: 26,
   enzymeFont: 12.5,
   enzymeSubFont: 11,
   enzymeLine: 15,
   enzymeSubLine: 13.5,
-  /** Kofaktorbuen: avstand fra sporet og buens radius. */
-  arcGap: 13,
-  arcRadius: 28,
-  cofactorFont: 11,
-  chipHeight: 17,
-  chipFont: 10.5,
+  /**
+   * Kofaktorbuen: luft mellom trinnummeret og buen, hvor langt langs sporet den strekker
+   * seg til hver side (lenger på vannrette kanter), og hvor langt ut fra buens innerste
+   * punkt endene står.
+   */
+  arcGap: 2.6,
+  arcHalf: 29,
+  arcHalfWide: 34,
+  arcOut: 28,
+  cofactorFont: 11.5,
+  chipHeight: 19,
+  chipFont: 11,
+  /** Der teksten i et reguleringsmerke starter, etter skiven med tegnet. */
+  chipTextX: 21,
   chipGap: 4,
   /** Største bredde på en rad med reguleringsmerker. */
-  chipRowWidth: 230,
-  portFont: 11.5,
+  chipRowWidth: 240,
+  portFont: 11,
+  /** Den stiplede rammen rundt teksten på en stubb. */
+  portPillHeight: 18,
+  portPillPad: 9,
+  /** Der pilspissen står på en stubb som fører inn til stasjonen: luft utenfor stasjonsringen. */
+  portHeadGap: 5,
   /** Bredden på en blank etikett når navnene er skjult. */
   hiddenWidth: 104,
   hiddenHeight: 18,
@@ -294,39 +329,110 @@ function segmentLength(s: Segment): number {
   return length
 }
 
+function segmentsLength(segments: readonly Segment[]): number {
+  return segments.reduce((sum, s) => sum + segmentLength(s), 0)
+}
+
+/** Parameteren t der segmentet er `distance` langt, målt fra starten av segmentet. */
+function segmentParameter(s: Segment, distance: number, length: number): number {
+  if (length <= 0) return 0
+  if (distance <= 0) return 0
+  if (distance >= length) return 1
+  if (s.kind === 'L') return distance / length
+  // Finn t for buelengden ved å gå langs de samme prøvepunktene som segmentLength().
+  let walked = 0
+  let prev = s.p0
+  for (let k = 1; k <= SAMPLES; k++) {
+    const p = segmentPoint(s, k / SAMPLES)
+    const step = Math.hypot(p.x - prev.x, p.y - prev.y)
+    if (walked + step >= distance) {
+      return (k - 1 + (step > 0 ? (distance - walked) / step : 0)) / SAMPLES
+    }
+    walked += step
+    prev = p
+  }
+  return 1
+}
+
+/** Segmentet og parameteren som ligger `distance` verdensenheter fra starten av banen. */
+function locate(segments: readonly Segment[], distance: number): { index: number; t: number } {
+  let remaining = Math.max(distance, 0)
+  for (let i = 0; i < segments.length; i++) {
+    const length = segmentLength(segments[i])
+    if (remaining <= length || i === segments.length - 1) {
+      return { index: i, t: segmentParameter(segments[i], remaining, length) }
+    }
+    remaining -= length
+  }
+  return { index: 0, t: 0 }
+}
+
+/** Punktet `distance` verdensenheter fra starten av banen, med retning. Ikke avrundet. */
+function pointAtDistance(segments: readonly Segment[], distance: number): Anchor {
+  if (segments.length === 0) return { x: 0, y: 0, angle: 0 }
+  const { index, t } = locate(segments, distance)
+  const p = segmentPoint(segments[index], t)
+  const tangent = segmentTangent(segments[index], t)
+  return { x: p.x, y: p.y, angle: Math.atan2(tangent.y, tangent.x) / DEG }
+}
+
 /** Punktet en andel `fraction` (0–1) langs banen, målt i lengde, med retning. */
 function pointAlong(segments: readonly Segment[], fraction: number): Anchor {
-  const lengths = segments.map(segmentLength)
-  const total = lengths.reduce((sum, l) => sum + l, 0)
-  let remaining = Math.min(Math.max(fraction, 0), 1) * total
-  for (let i = 0; i < segments.length; i++) {
-    const last = i === segments.length - 1
-    if (remaining <= lengths[i] || last) {
-      const s = segments[i]
-      let t = lengths[i] > 0 ? Math.min(remaining / lengths[i], 1) : 0
-      if (s.kind === 'C' && lengths[i] > 0) {
-        // Finn t for buelengden ved å gå langs de samme prøvepunktene.
-        let walked = 0
-        let prev = s.p0
-        t = 1
-        for (let k = 1; k <= SAMPLES; k++) {
-          const p = segmentPoint(s, k / SAMPLES)
-          const step = Math.hypot(p.x - prev.x, p.y - prev.y)
-          if (walked + step >= remaining) {
-            t = (k - 1 + (step > 0 ? (remaining - walked) / step : 0)) / SAMPLES
-            break
-          }
-          walked += step
-          prev = p
-        }
-      }
-      const p = segmentPoint(s, t)
-      const tangent = segmentTangent(s, t)
-      return { ...pt(p.x, p.y), angle: angleOf(tangent.x, tangent.y) }
-    }
-    remaining -= lengths[i]
+  const at = pointAtDistance(
+    segments,
+    Math.min(Math.max(fraction, 0), 1) * segmentsLength(segments),
+  )
+  return { ...pt(at.x, at.y), angle: round(at.angle) }
+}
+
+function lerp(a: Point, b: Point, t: number): Point {
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }
+}
+
+/** Delen av ett segment mellom parameterne t0 og t1 (de Casteljau for kurver). */
+function segmentPart(s: Segment, t0: number, t1: number): Segment {
+  if (s.kind === 'L') return { kind: 'L', p0: lerp(s.p0, s.p1, t0), p1: lerp(s.p0, s.p1, t1) }
+  // Først delen fram til t1, så delen av den fra t0.
+  const head = (c: Extract<Segment, { kind: 'C' }>, t: number) => {
+    const a = lerp(c.p0, c.c1, t)
+    const b = lerp(c.c1, c.c2, t)
+    const e = lerp(c.c2, c.p1, t)
+    const ab = lerp(a, b, t)
+    const be = lerp(b, e, t)
+    return { kind: 'C' as const, p0: c.p0, c1: a, c2: ab, p1: lerp(ab, be, t) }
   }
-  return { x: 0, y: 0, angle: 0 }
+  const tail = (c: Extract<Segment, { kind: 'C' }>, t: number) => {
+    const a = lerp(c.p0, c.c1, t)
+    const b = lerp(c.c1, c.c2, t)
+    const e = lerp(c.c2, c.p1, t)
+    const ab = lerp(a, b, t)
+    const be = lerp(b, e, t)
+    return { kind: 'C' as const, p0: lerp(ab, be, t), c1: be, c2: e, p1: c.p1 }
+  }
+  const upTo = t1 < 1 ? head(s, t1) : s
+  return t0 > 0 && t1 > 0 ? tail(upTo, t0 / t1) : upTo
+}
+
+/** Delen av banen mellom to avstander fra starten (verdensenheter). */
+function sliceSegments(segments: readonly Segment[], from: number, to: number): Segment[] {
+  const out: Segment[] = []
+  let offset = 0
+  for (const s of segments) {
+    const length = segmentLength(s)
+    const a = Math.max(from - offset, 0)
+    const b = Math.min(to - offset, length)
+    if (b > a && length > 0) {
+      out.push(segmentPart(s, segmentParameter(s, a, length), segmentParameter(s, b, length)))
+    }
+    offset += length
+  }
+  return out
+}
+
+function reverseSegment(s: Segment): Segment {
+  return s.kind === 'L'
+    ? { kind: 'L', p0: s.p1, p1: s.p0 }
+    : { kind: 'C', p0: s.p1, c1: s.c2, c2: s.c1, p1: s.p0 }
 }
 
 function pathData(segments: readonly Segment[]): string {
@@ -339,16 +445,40 @@ function pathData(segments: readonly Segment[]): string {
   return d
 }
 
-/** Myk S-kurve fra a til b som forlater og ankommer langs enhetsvektoren `axis`. */
-function link(a: Point, b: Point, axis: Point): Segment {
+/** Så skrått må noden ligge (vinkel fra aksen) før en gren kommer inn på skrå, og hvor skrått den da kan komme. */
+const SETTLE_FROM = 40 * DEG
+const SETTLE_MAX = 35 * DEG
+
+/**
+ * Myk S-kurve fra a til b som forlater og ankommer langs enhetsvektoren `axis`.
+ *
+ * Med `settle: true` er b en stasjon en gren ender i. Ligger b mye lenger til siden enn
+ * framover, ville en ren S-kurve blitt en flat hylle med en krapp sving helt til slutt.
+ * Da kommer kurven i stedet inn på skrå, med en lang arm, slik at den retter seg ut før
+ * stasjonen og pilhodet der får noe rett å sitte på.
+ */
+function link(a: Point, b: Point, axis: Point, settle = false): Segment {
   const along = (b.x - a.x) * axis.x + (b.y - a.y) * axis.y
   if (along < 1) return { kind: 'L', p0: a, p1: b }
   const reach = along / 2
+  // Positiv når b ligger til høyre for aksen (med y nedover).
+  const across = (b.y - a.y) * axis.x - (b.x - a.x) * axis.y
+  const slant = settle
+    ? Math.min(Math.max(Math.atan2(Math.abs(across), along) - SETTLE_FROM, 0), SETTLE_MAX)
+    : 0
+  const turn = slant * Math.sign(across)
+  const arriveAxis = {
+    x: axis.x * Math.cos(turn) - axis.y * Math.sin(turn),
+    y: axis.x * Math.sin(turn) + axis.y * Math.cos(turn),
+  }
+  const arrive = slant > 0 ? Math.max(reach, 0.38 * Math.hypot(along, across)) : reach
+  // På skrå inn: da kan kurven også gå lenger rett fram før den svinger, så kneet blir rundt.
+  const leave = slant > 0 ? reach * (1 + 0.5 * (slant / SETTLE_MAX)) : reach
   return {
     kind: 'C',
     p0: a,
-    c1: { x: a.x + axis.x * reach, y: a.y + axis.y * reach },
-    c2: { x: b.x - axis.x * reach, y: b.y - axis.y * reach },
+    c1: { x: a.x + axis.x * leave, y: a.y + axis.y * leave },
+    c2: { x: b.x - arriveAxis.x * arrive, y: b.y - arriveAxis.y * arrive },
     p1: b,
   }
 }
@@ -384,6 +514,115 @@ function trunkSegments(a: Point, b: Point, edge: EdgeLayout, origin: Point): Seg
     segments.push({ kind: 'L', p0: points[i - 1], p1: points[i] })
   }
   return segments
+}
+
+/* ---------- baner som tekst ---------- */
+
+/**
+ * Leser en path med M, L og C (det pathData() skriver) tilbake til segmenter. Brukes av
+ * funksjonene under, som regner på ferdig plasserte baner.
+ */
+function parsePath(d: string): Segment[] {
+  const tokens = d.trim().split(/\s+/)
+  const segments: Segment[] = []
+  let at: Point = { x: 0, y: 0 }
+  let i = 0
+  const point = (): Point => ({ x: Number(tokens[i++]), y: Number(tokens[i++]) })
+  while (i < tokens.length) {
+    const command = tokens[i++]
+    if (command === 'M') {
+      at = point()
+    } else if (command === 'L') {
+      const p1 = point()
+      segments.push({ kind: 'L', p0: at, p1 })
+      at = p1
+    } else if (command === 'C') {
+      const c1 = point()
+      const c2 = point()
+      const p1 = point()
+      segments.push({ kind: 'C', p0: at, c1, c2, p1 })
+      at = p1
+    } else {
+      throw new Error(`ukjent kommando «${command}» i path`)
+    }
+  }
+  return segments
+}
+
+/** Lengden på en plassert bane, i verdensenheter. */
+export function pathLength(d: string): number {
+  return segmentsLength(parsePath(d))
+}
+
+/** Punktet `distance` verdensenheter fra starten av en plassert bane, med reiseretning. */
+export function pathAnchor(d: string, distance: number): Anchor {
+  return pointAtDistance(parsePath(d), distance)
+}
+
+/**
+ * Retningen et pilhode i enden av en bane skal peke (grader, reiseretning inn mot
+ * stasjonen i den enden): langs korden fra punktet `reach` verdensenheter inne på banen
+ * til endepunktet. På en rett bane er det banens egen retning. På en buet bane følger
+ * hodet dermed den delen av buen det dekker, i stedet for tangenten i selve stasjonen.
+ */
+export function chordAngle(d: string, end: 'start' | 'end', reach: number): number {
+  const segments = parsePath(d)
+  if (segments.length === 0) return 0
+  const total = segmentsLength(segments)
+  const back = Math.min(Math.max(reach, 0), total)
+  const station = end === 'end' ? segments[segments.length - 1].p1 : segments[0].p0
+  const inside = pointAtDistance(segments, end === 'end' ? total - back : back)
+  const dx = station.x - inside.x
+  const dy = station.y - inside.y
+  if (Math.hypot(dx, dy) < 1e-6) {
+    // Ingen korde å sikte langs: bruk banens retning i enden.
+    const at = pointAtDistance(segments, end === 'end' ? total : 0)
+    return round(end === 'end' ? at.angle : at.angle + 180)
+  }
+  return angleOf(dx, dy)
+}
+
+/** Sant når banen er én rett strek: da peker hodene likt på alle trinn. */
+export function isStraight(d: string): boolean {
+  const segments = parsePath(d)
+  return segments.length === 1 && segments[0].kind === 'L'
+}
+
+/** Prøvepunkter per kurve når en bane gjøres om til en parallell linje. */
+const LANE_SAMPLES = 24
+
+/**
+ * En linje parallelt med banen, `offset` verdensenheter til høyre for reiseretningen
+ * (negativt = til venstre), mellom avstandene `from` og `to` fra starten. Brukes til
+ * perlene som vandrer på et valgt trinn: på midtlinjen (offset 0), eller på hvert av de
+ * to sporene i et dobbeltspor. Tom streng når det ikke er noe igjen å tegne.
+ */
+export function lanePath(d: string, from: number, to: number, offset = 0): string {
+  if (!(to > from)) return ''
+  const points: string[] = []
+  const push = (s: Segment, t: number) => {
+    const p = segmentPoint(s, t)
+    const tangent = segmentTangent(s, t)
+    const size = Math.hypot(tangent.x, tangent.y) || 1
+    const x = Math.round((p.x - (tangent.y / size) * offset) * 100) / 100
+    const y = Math.round((p.y + (tangent.x / size) * offset) * 100) / 100
+    const text = `${x} ${y}`
+    if (points[points.length - 1] !== text) points.push(text)
+  }
+  let walked = 0
+  for (const s of parsePath(d)) {
+    const length = segmentLength(s)
+    const a = Math.max(from - walked, 0)
+    const b = Math.min(to - walked, length)
+    if (b > a && length > 0) {
+      const t0 = segmentParameter(s, a, length)
+      const t1 = segmentParameter(s, b, length)
+      const steps = s.kind === 'L' ? 1 : LANE_SAMPLES
+      for (let k = 0; k <= steps; k++) push(s, t0 + ((t1 - t0) * k) / steps)
+    }
+    walked += length
+  }
+  return points.length > 1 ? `M ${points.join(' L ')}` : ''
 }
 
 /* ---------- noder ---------- */
@@ -464,7 +703,23 @@ function structureDefaults(
 
 /* ---------- hovedfunksjonen ---------- */
 
-const DEFAULT_EDGE: EdgeLayout = { route: 'straight', via: [], enzymeAt: 0.5, side: 'right' }
+const DEFAULT_EDGE: EdgeLayout = {
+  route: 'straight',
+  via: [],
+  enzymeAt: 0.5,
+  side: 'right',
+  forkAt: 135,
+}
+
+/**
+ * Der trinnummeret står på et trinn med grener: så langt før delingen (verdensenheter).
+ * Nær nok til at merket og delingen leses som ett, langt nok til at man ser linjen dele seg.
+ */
+const FORK_BADGE = 30
+/** Minste rette stykke mellom delingen og stasjonen i den andre enden. */
+const FORK_REST = 60
+/** Hvor langt inn på det første dobbeltsporet «×n»-merket står (andel av lengden). */
+const TIMES_AT = 0.22
 
 /**
  * Plasserer alt som skal tegnes. `overrides` brukes av layoutmodus: en node med
@@ -556,6 +811,7 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         x2: round(ox + port.at[0]),
         y2: round(oy + port.at[1]),
         label: port.label,
+        dir: port.dir,
       })
     }
   }
@@ -634,31 +890,65 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
 
       const edgeLayout = layout.edges[reaction.id] ?? DEFAULT_EDGE
       const segments = trunkSegments(from, to, edgeLayout, origin)
+      const total = segmentsLength(segments)
       const start = { ...pt(from.x, from.y), angle: pointAlong(segments, 0).angle }
       const end = { ...pt(to.x, to.y), angle: pointAlong(segments, 1).angle }
-      const mid = pointAlong(segments, edgeLayout.enzymeAt)
+
+      // Ekstra hovedstoffer deler linje med hovedsporet: et ekstra produkt følger sporet
+      // fra substratstasjonen og grener ut etter `forkAt`, et ekstra substrat svinger inn
+      // på sporet like langt før produktstasjonen. Trinnummeret står på den felles delen.
+      const extraSubstrates = subs.filter((s) => s !== from)
+      const extraProducts = prods.filter((p) => p !== to)
+      const both = extraSubstrates.length > 0 && extraProducts.length > 0
+      const reach = both
+        ? Math.min(edgeLayout.forkAt, total / 3)
+        : Math.min(edgeLayout.forkAt, Math.max(total - FORK_REST, total / 2))
+      const forkAt = both ? total - reach : reach
+      const joinAt = both ? reach : total - reach
+      const beforeFork = Math.max(reach - FORK_BADGE, reach / 2)
+      const mid = both
+        ? pointAlong(segments, 0.5)
+        : extraProducts.length > 0
+          ? pointAlong(segments, beforeFork / total)
+          : extraSubstrates.length > 0
+            ? pointAlong(segments, 1 - beforeFork / total)
+            : pointAlong(segments, edgeLayout.enzymeAt)
       const tangent = { x: Math.cos(mid.angle * DEG), y: Math.sin(mid.angle * DEG) }
       // «Høyre» sett i reiseretningen. Med y nedover er det (−sin, cos).
       const right = { x: -tangent.y, y: tangent.x }
       const sign = edgeLayout.side === 'right' ? 1 : -1
       const normal = pt(right.x * sign, right.y * sign)
 
-      // Ekstra hovedstoffer deler stasjon med hovedsporet i den ene enden: et ekstra
-      // produkt grener ut fra substratstasjonen, et ekstra substrat løper inn i
-      // produktstasjonen. Kurven forlater og ankommer langs sporets retning.
+      // Grenene forlater og ankommer langs sporets retning der de deler seg fra det.
       const branches: PlacedBranch[] = []
       const axisAt = (angle: number) => ({ x: Math.cos(angle * DEG), y: Math.sin(angle * DEG) })
-      for (const s of subs) {
-        if (s === from) continue
-        const segment = link(s, to, axisAt(end.angle))
-        const at = pointAlong([segment], 0)
-        branches.push({ node: s.key, role: 'substrate', d: pathData([segment]), at })
+      for (const s of extraSubstrates) {
+        const join = pointAtDistance(segments, joinAt)
+        const axis = axisAt(join.angle)
+        // Regnet fra sporet og ut til noden, og så snudd, så kurven faller til ro i noden.
+        const curve = reverseSegment(link(join, s, { x: -axis.x, y: -axis.y }, true))
+        const path = [curve, ...sliceSegments(segments, joinAt, total)]
+        branches.push({
+          node: s.key,
+          role: 'substrate',
+          d: pathData(path),
+          at: { ...pt(s.x, s.y), angle: pointAlong(path, 0).angle },
+          length: round(segmentsLength(path)),
+          shared: round(total - joinAt),
+        })
       }
-      for (const p of prods) {
-        if (p === to) continue
-        const segment = link(from, p, axisAt(start.angle))
-        const at = pointAlong([segment], 1)
-        branches.push({ node: p.key, role: 'product', d: pathData([segment]), at })
+      for (const p of extraProducts) {
+        const fork = pointAtDistance(segments, forkAt)
+        const curve = link(fork, p, axisAt(fork.angle), true)
+        const path = [...sliceSegments(segments, 0, forkAt), curve]
+        branches.push({
+          node: p.key,
+          role: 'product',
+          d: pathData(path),
+          at: { ...pt(p.x, p.y), angle: pointAlong(path, 1).angle },
+          length: round(segmentsLength(path)),
+          shared: round(forkAt),
+        })
       }
 
       const touched = [...subs, ...prods]
@@ -672,9 +962,11 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         from: from.key,
         to: to.key,
         d: pathData(segments),
+        length: round(total),
         start,
         end,
         mid,
+        timesAt: pointAlong(segments, TIMES_AT),
         normal,
         branches,
         nodes: [...new Set(touched.map((n) => n.key))],
@@ -868,15 +1160,21 @@ export interface EnzymeBlock {
   lineY: number[]
 }
 
+/** Avstanden fra sporet til enzymnavnet: større ved romben på det hastighetsbegrensende trinnet. */
+export function enzymeGap(rateLimiting: boolean): number {
+  return rateLimiting ? GLYPH.enzymeGapRate : GLYPH.enzymeGap
+}
+
 /**
- * Plasserer blokken med enzymnavn og reguleringsmerker ved siden av kanten.
- * Står kanten omtrent loddrett, ligger blokken til siden og er midtstilt i høyden.
- * Står den omtrent vannrett, ligger blokken over eller under.
+ * Plasserer blokken med enzymnavn og reguleringsmerker ved siden av kanten, `gap`
+ * etikettenheter fra sporet. Står kanten omtrent loddrett, ligger blokken til siden og er
+ * midtstilt i høyden. Står den omtrent vannrett, ligger blokken over eller under.
  */
 export function enzymeBlock(
   normal: Point,
   lineWidths: readonly number[],
   chipWidths: readonly number[],
+  gap: number = GLYPH.enzymeGap,
 ): EnzymeBlock {
   const lineHeights = lineWidths.map((_, i) => (i === 0 ? GLYPH.enzymeLine : GLYPH.enzymeSubLine))
   const textHeight = lineHeights.reduce((sum, h) => sum + h, 0)
@@ -907,11 +1205,11 @@ export function enzymeBlock(
   let x: number
   let y: number
   if (anchor === 'middle') {
-    x = normal.x * GLYPH.enzymeGap - w / 2
-    y = normal.y < 0 ? -GLYPH.enzymeGap - h : GLYPH.enzymeGap
+    x = normal.x * gap - w / 2
+    y = normal.y < 0 ? -gap - h : gap
   } else {
-    x = anchor === 'start' ? GLYPH.enzymeGap : -GLYPH.enzymeGap - w
-    y = normal.y * GLYPH.enzymeGap - h / 2
+    x = anchor === 'start' ? gap : -gap - w
+    y = normal.y * gap - h / 2
   }
   const textX = anchor === 'start' ? x : anchor === 'end' ? x + w : x + w / 2
 
@@ -945,38 +1243,86 @@ export function enzymeBlockBox(edge: PlacedEdge, block: EnzymeBlock, scale: numb
   }
 }
 
+/** Kofaktorbuen ved et trinn. Alt er i etikettenheter regnet fra edge.mid. */
 export interface CofactorArc {
-  /** Alt i etikettenheter regnet fra edge.mid. */
+  /** Der buen begynner: det som brukes, kommer inn her. */
   start: Point
+  /** Der buen ligger inntil trinnummeret. */
   touch: Point
+  /** Der pilspissen ender: det som dannes, går ut her. */
   end: Point
-  /** Kontrollpunktet for en kvadratisk kurve start → end som tangerer `touch`. */
-  control: Point
+  /** Buen som path: hele, eller bare halvdelen inn mot eller ut fra trinnummeret. */
+  d: { both: string; in: string; out: string }
+  /**
+   * Pilspissen med retning. `out` står i enden av buen (hel bue og «bare ut»). `in` står
+   * ved trinnummeret, for en bue som bare fører noe inn, og tegnes mindre (`inScale`).
+   */
+  head: { out: Anchor; in: Anchor; inScale: number }
   /** Der tekstene står, og hvordan de forankres. */
   inLabel: LabelPlacement
   outLabel: LabelPlacement
 }
 
+/** Plassen buen holder rundt trinnummeret: større ved romben på det hastighetsbegrensende trinnet. */
+export function arcClearance(rateLimiting: boolean): number {
+  return rateLimiting ? BADGE.rateClearance : BADGE.radius
+}
+
 /**
- * Kofaktorbuen: en bue på motsatt side av enzymnavnet som kommer inn mot sporet ved
- * trinnummeret og går ut igjen. Det som brukes, står der buen starter; det som dannes,
- * står der den ender.
+ * Kofaktorbuen: en bue på motsatt side av enzymnavnet som kommer inn fra siden, legger
+ * seg inntil trinnummeret og svinger ut igjen. Det som brukes, står der buen starter
+ * (oppstrøms). Det som dannes, står ved pilspissen der den ender (nedstrøms).
+ * `clearance` er radien buen går klar av (se arcClearance).
  */
-export function cofactorArc(edge: Pick<PlacedEdge, 'mid' | 'normal'>): CofactorArc {
+export function cofactorArc(
+  edge: Pick<PlacedEdge, 'mid' | 'normal'>,
+  clearance: number = BADGE.radius,
+): CofactorArc {
+  // u langs sporet i reiseretningen, v ut fra sporet på motsatt side av enzymnavnet.
   const t = { x: Math.cos(edge.mid.angle * DEG), y: Math.sin(edge.mid.angle * DEG) }
-  const n = { x: -edge.normal.x, y: -edge.normal.y }
-  const out = GLYPH.arcGap + GLYPH.arcRadius
-  const start = pt(-t.x * GLYPH.arcRadius + n.x * out, -t.y * GLYPH.arcRadius + n.y * out)
-  const end = pt(t.x * GLYPH.arcRadius + n.x * out, t.y * GLYPH.arcRadius + n.y * out)
-  const touch = pt(n.x * GLYPH.arcGap, n.y * GLYPH.arcGap)
-  const control = pt(n.x * (GLYPH.arcGap - GLYPH.arcRadius), n.y * (GLYPH.arcGap - GLYPH.arcRadius))
-  const gap = 5
-  const label = (p: Point): LabelPlacement => {
-    if (n.x > 0.5) return { dx: p.x + gap, dy: p.y, anchor: 'start' }
-    if (n.x < -0.5) return { dx: p.x - gap, dy: p.y, anchor: 'end' }
-    return { dx: p.x, dy: p.y + Math.sign(n.y || 1) * (gap + 6), anchor: 'middle' }
+  const v = { x: -edge.normal.x, y: -edge.normal.y }
+  const at = (a: number, b: number): Point => pt(a * t.x + b * v.x, a * t.y + b * v.y)
+  const text = (a: number, b: number) => {
+    const p = at(a, b)
+    return `${p.x} ${p.y}`
   }
-  return { start, touch, end, control, inLabel: label(start), outLabel: label(end) }
+  // Buen står over eller under sporet (kanten er omtrent vannrett): da er den bredere.
+  const lying = Math.abs(v.y) > 0.5
+  const inner = clearance + GLYPH.arcGap
+  const half = lying ? GLYPH.arcHalfWide : GLYPH.arcHalf
+  const outer = inner + GLYPH.arcOut
+  const lead = `C ${text(-half, inner + 7)} ${text(-14, inner)}`
+  const trail = `C ${text(14, inner)} ${text(half, inner + 7)} ${text(half, outer - 8)}`
+
+  const label = (a: number, b: number): LabelPlacement => {
+    const p = at(a, b)
+    const anchor: TextAnchor =
+      v.x > 0.5 ? 'start' : v.x < -0.5 ? 'end' : a * t.x > 0 ? 'start' : 'end'
+    // Over eller under sporet står teksten under enden av buen, trukket litt inn mot den.
+    // På et skrått spor peker v bare delvis nedover: teksten skyves det som mangler, så
+    // den står like langt fra prikken og pilspissen som ved et vannrett spor.
+    const dx = lying ? (anchor === 'start' ? -7 : 7) : 0
+    const dy = lying ? Math.sign(v.y) * (6 + 7 * (1 - Math.abs(v.y))) : 0
+    return { dx: round(p.x + dx), dy: round(p.y + dy), anchor }
+  }
+
+  return {
+    start: at(-half, outer),
+    touch: at(0, inner),
+    end: at(half, outer + 4),
+    d: {
+      both: `M ${text(-half, outer)} ${lead} ${text(0, inner)} ${trail}`,
+      in: `M ${text(-half, outer)} ${lead} ${text(-2, inner)}`,
+      out: `M ${text(0, inner)} ${trail}`,
+    },
+    head: {
+      out: { ...at(half, outer + 4), angle: angleOf(v.x, v.y) },
+      in: { ...at(3, inner), angle: angleOf(t.x, t.y) },
+      inScale: 0.75,
+    },
+    inLabel: label(-half, outer + 7),
+    outLabel: label(half, outer + 9),
+  }
 }
 
 /** Anslåtte bokser rundt kofaktorbuens to tekster, i verdenskoordinater. */
@@ -985,8 +1331,9 @@ export function cofactorBoxes(
   inText: string,
   outText: string,
   scale: number,
+  clearance: number = BADGE.radius,
 ): Box[] {
-  const arc = cofactorArc(edge)
+  const arc = cofactorArc(edge, clearance)
   const boxes: Box[] = []
   const height = GLYPH.cofactorFont * 1.25
   if (inText) {
@@ -1000,24 +1347,54 @@ export function cofactorBoxes(
   return boxes
 }
 
-/** Hvor stubbens tekst står, sett fra enden av stubben. */
+/** Boksen rundt selve buen med pilspiss, i verdenskoordinater. */
+export function cofactorArcBox(edge: PlacedEdge, scale: number, clearance?: number): Box {
+  const arc = cofactorArc(edge, clearance)
+  const points = [arc.start, arc.touch, arc.end].map((p) => ({
+    x: edge.mid.x + p.x * scale,
+    y: edge.mid.y + p.y * scale,
+  }))
+  return boxOfPoints(points)
+}
+
+/** Boksen rundt «×n»-merket, i verdenskoordinater. */
+export function timesBox(edge: Pick<PlacedEdge, 'timesAt'>, scale: number): Box {
+  const w = TIMES_PILL.width * scale
+  const h = TIMES_PILL.height * scale
+  return { x: edge.timesAt.x - w / 2, y: edge.timesAt.y - h / 2, w, h }
+}
+
+/** Bredden på rammen rundt teksten på en stubb (etikettenheter). */
+export function portPillWidth(label: string): number {
+  // Kursiv tekst er smalere enn anslaget i textWidth().
+  return Math.ceil(textWidth(label, GLYPH.portFont) * 0.93) + 2 * GLYPH.portPillPad
+}
+
+/**
+ * Hvor rammen med stubbens tekst står, sett fra enden av stubben: `dx`/`dy` er midten av
+ * den kanten av rammen som vender mot stubben (eller midten av rammen når den står over
+ * eller under), og `anchor` sier hvilken vei rammen brer seg.
+ */
 export function portLabelPlacement(port: PlacedPort): LabelPlacement {
   const dx = port.x2 - port.x1
   const dy = port.y2 - port.y1
-  const gap = 9
+  // En stubb som fører ut, ender i en pilspiss. Rammen står like etter spissen.
+  const gap = port.dir === 'out' ? 7 : 9
   if (Math.abs(dx) >= Math.abs(dy) * 0.6) {
-    return dx >= 0 ? { dx: gap, dy: 0, anchor: 'start' } : { dx: -gap, dy: 0, anchor: 'end' }
+    // Rammen henger én enhet lavt: kursiv tekst med underlengder ser da midtstilt ut, og
+    // den går klar av et stasjonsnavn som står på skrå over stubben.
+    return dx >= 0 ? { dx: gap, dy: 1, anchor: 'start' } : { dx: -gap, dy: 1, anchor: 'end' }
   }
-  return { dx: 0, dy: dy < 0 ? -gap - 5 : gap + 5, anchor: 'middle' }
+  const lift = gap + GLYPH.portPillHeight / 2
+  return { dx: 0, dy: dy < 0 ? -lift : lift, anchor: 'middle' }
 }
 
 export function portLabelBox(port: PlacedPort, scale: number): Box {
-  const width = textWidth(port.label, GLYPH.portFont)
   return anchoredBox(
     { x: port.x2, y: port.y2 },
     portLabelPlacement(port),
-    width,
-    GLYPH.portFont * 1.25,
+    portPillWidth(port.label),
+    GLYPH.portPillHeight,
     scale,
   )
 }

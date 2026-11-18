@@ -22,6 +22,8 @@ Kartet skal kunne zoomes og panoreres som et vanlig kart: fra hele cellen med ko
 | Repo                | Privat på GitHub. Kjøres lokalt inntil videre                                                                                                |
 | Hosting             | Avgjøres senere. Siden er rent statisk (ingen server), så den kan legges hvor som helst                                                      |
 | Forelesnings-PDF-er | Ligger lokalt i `SkoleForelesninger/` og sjekkes ikke inn (opphavsrett og størrelse)                                                         |
+| Celletype           | Kartet tegnes som en levercelle (mye glatt ER, glukose-6-fosfatase, ureasyklus)                                                              |
+| Utseende            | Illustrert celle i lærebokstil med organeller som kulisse og dobbelt lipidlag på innerste zoomnivå. Skjematisk, ikke i målestokk             |
 
 ## Funksjoner
 

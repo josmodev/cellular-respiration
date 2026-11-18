@@ -1,24 +1,52 @@
 // Gjør det plasserte kartet (src/derive/layout.ts) om til det komponentene tegner:
 // kant for kant og stasjon for stasjon, med tekster og mål regnet ut på forhånd.
 // Ingen Svelte her, og ingen biokjemi: alt slås opp i grafen.
+import {
+  ARROW_STEPS,
+  type ArrowStep,
+  BADGE,
+  badgeSide,
+  BEADS,
+  CROWDED_AT,
+  CROWDED_FACTOR,
+  CROWDED_GAP,
+  type EndTrim,
+  HEAD_GAP,
+  headKind,
+  type HeadKind,
+  headSize,
+  headTrim,
+  laneOffset,
+  NO_TRIM,
+  STEP_SCALE,
+  trimWorld,
+  visibleRange,
+} from '../derive/arrows'
 import { ledgerEntries, pathwayLedger } from '../derive/energy'
 import {
+  arcClearance,
   type Box,
+  chordAngle,
   cofactorArc,
   type CofactorArc,
+  cofactorArcBox,
   cofactorBoxes,
   enzymeBlock,
   type EnzymeBlock,
   enzymeBlockBox,
+  enzymeGap,
   fitText,
   GLYPH,
+  isStraight,
   type LabelPlacement,
+  lanePath,
   type MapLayout,
   type PlacedEdge,
   type PlacedGhost,
   type PlacedNode,
   type PlacedPort,
   portLabelPlacement,
+  portPillWidth,
   stationBox,
   stationLabelPlacement,
   STRUCTURE,
@@ -50,6 +78,7 @@ import {
   stationTexts,
   stationTextWidth,
 } from './labels'
+import { STEP_LABEL_SCALE } from './lod'
 import { formatCoefficient } from './nb'
 
 export interface ChipView {
@@ -68,6 +97,47 @@ export interface ChipView {
   w: number
 }
 
+/**
+ * Veien et reversibelt trinn går slik veien er tegnet: det store pilhodet står i den
+ * enden. `none` = ingen nettoretning, to like store hoder. Irreversible trinn har alltid
+ * ett hode, ved produktet.
+ */
+export type Flow = 'forward' | 'reverse' | 'none'
+
+/** Tilstanden et trinn tegnes i. Brukes senere av bryteren for mett/faste. */
+export interface EdgeState {
+  flow?: Flow
+  /** Nedtonet: ingenting går her i denne tilstanden. */
+  dimmed?: boolean
+}
+
+/** Én strek i pilen: hovedsporet eller en gren, med det som kuttes bort i hver ende. */
+export interface ShaftView {
+  d: string
+  /** Lengden på `d` i verdensenheter. */
+  length: number
+  start: EndTrim
+  end: EndTrim
+  /** Den delen av `d` som er strekens egen, [fra, til]: en gren uten biten den deler med hovedsporet. */
+  own: readonly [number, number]
+}
+
+/** Ett pilhode: stasjonen det peker på, retningen på hvert trinn og hvilket hode det er. */
+export interface HeadView {
+  x: number
+  y: number
+  /** Reiseretningen inn mot stasjonen, i grader. Kan variere med trinnet på buede baner. */
+  angle: Readonly<Record<ArrowStep, number>>
+  kind: HeadKind
+  /** Hoder som står trangt, tegnes mindre. */
+  factor: number
+  /** Fra stasjonens midtpunkt til pilspissen (etikettenheter). */
+  offset: number
+}
+
+/** Fargefamilien til en kofaktorbue. */
+export type ArcKind = 'energy' | 'redox' | 'other'
+
 export interface EdgeView {
   edge: PlacedEdge
   reaction: Reaction
@@ -76,10 +146,23 @@ export interface EdgeView {
   rateLimiting: boolean
   /** Trinnet går flere ganger per enhet: tegnes som dobbeltspor. */
   multiple: boolean
-  /** Radius (etikettenheter) på stasjonene i hver ende, så pilspissene stopper utenfor. */
+  flow: Flow
+  dimmed: boolean
+  /** Radius (etikettenheter) på stasjonene i hver ende av hovedsporet. */
   fromRadius: number
   toRadius: number
-  branchRadius: number[]
+  /** Hovedsporet først, så grenene i samme rekkefølge som edge.branches. */
+  shafts: ShaftView[]
+  heads: HeadView[]
+  /** Alle banene i ett: til glorien bak et valgt trinn og til treffflaten. */
+  outline: string
+  /** Trinnummeret flyttes til midten av det synlige skaftet på de to trinnene i nivået «vei». */
+  centreBadge: boolean
+  /** CSS-fargen bak tekst og buer: fargen på kompartmentet trinnet ligger i. */
+  halo: string
+  /** Trinnet ligger i en membran, som har en mettet farge: buer og tekst får mørk kant. */
+  onMembrane: boolean
+  arcKind: ArcKind
   /** Enzymnavnet, linje for linje. Tom når reaksjonen ikke har enzym. */
   lines: string[]
   block: EnzymeBlock | null
@@ -123,7 +206,16 @@ export interface StationView {
 export interface PortView {
   port: PlacedPort
   pathway: Pathway | undefined
+  /** Der rammen med teksten står, regnet fra enden av stubben (se portLabelPlacement). */
   placement: LabelPlacement
+  /** Rammen rundt teksten: øvre venstre hjørne og bredde, i etikettenheter fra enden av stubben. */
+  pill: { x: number; y: number; w: number }
+  /** Retningen fra stasjonen ut langs stubben, i grader. */
+  angle: number
+  /** Radien på stasjonen stubben går fra (etikettenheter). */
+  radius: number
+  /** CSS-fargen bak pilspissen: fargen på rommet spissen står i. */
+  halo: string
 }
 
 export interface ZoneView {
@@ -160,18 +252,273 @@ function radiusOf(node: PlacedNode | undefined): number {
   return node?.hub ? GLYPH.hubRadius : GLYPH.stationRadius
 }
 
-export function buildEdgeViews(graph: Graph, map: MapLayout): EdgeView[] {
+/* ---------- pilene: skaft og hoder ---------- */
+
+/** En ende av en strek der det står et pilhode. */
+interface HeadEnd {
+  /** Indeks i strekene: 0 = hovedsporet, ellers gren nummer i − 1. */
+  shaft: number
+  end: 'start' | 'end'
+  node: string
+  x: number
+  y: number
+  role: 'forward' | 'return'
+}
+
+/**
+ * Endene som får pilhode på ett trinn. Irreversibelt: ett hode ved hvert produkt.
+ * Reversibelt: hode i begge ender, det store i den enden veien går mot (`flow`).
+ */
+function headEnds(edge: PlacedEdge, irreversible: boolean, flow: Flow): HeadEnd[] {
+  const towardsProduct = irreversible || flow !== 'reverse' ? 'forward' : 'return'
+  const towardsSubstrate = flow === 'forward' ? 'return' : 'forward'
+  const ends: HeadEnd[] = [
+    { shaft: 0, end: 'end', node: edge.to, x: edge.end.x, y: edge.end.y, role: towardsProduct },
+  ]
+  if (!irreversible) {
+    ends.push({
+      shaft: 0,
+      end: 'start',
+      node: edge.from,
+      x: edge.start.x,
+      y: edge.start.y,
+      role: towardsSubstrate,
+    })
+  }
+  edge.branches.forEach((branch, i) => {
+    const at = { shaft: i + 1, node: branch.node, x: branch.at.x, y: branch.at.y }
+    if (branch.role === 'product') ends.push({ ...at, end: 'end', role: towardsProduct })
+    else if (!irreversible) ends.push({ ...at, end: 'start', role: towardsSubstrate })
+  })
+  return ends
+}
+
+const positionKey = (p: { x: number; y: number }) => `${p.x},${p.y}`
+
+/** Sant når trinnummeret står midt mellom de to stasjonene (enzymeAt er ikke flyttet). */
+function atCentre(edge: PlacedEdge): boolean {
+  return (
+    Math.abs(2 * edge.mid.x - edge.start.x - edge.end.x) < 1 &&
+    Math.abs(2 * edge.mid.y - edge.start.y - edge.end.y) < 1
+  )
+}
+
+/**
+ * Skaft og hoder for ett trinn. `crowd` teller hvor mange hoder som møtes i hver stasjon
+ * (nøkkel: posisjonen), over alle trinn: der tre eller flere møtes, tegnes de mindre og
+ * litt lenger ut.
+ */
+function arrowParts(
+  edge: PlacedEdge,
+  ends: readonly HeadEnd[],
+  kinds: { irreversible: boolean; multiple: boolean; flow: Flow },
+  radius: (node: string) => number,
+  crowd: ReadonlyMap<string, number>,
+): { shafts: ShaftView[]; heads: HeadView[] } {
+  const paths = [
+    { d: edge.d, length: edge.length, own: [0, edge.length] as const },
+    ...edge.branches.map((b) => ({
+      d: b.d,
+      length: b.length,
+      own:
+        b.role === 'product'
+          ? ([b.shared, b.length] as const)
+          : ([0, b.length - b.shared] as const),
+    })),
+  ]
+  const trims = paths.map(() => ({ start: NO_TRIM, end: NO_TRIM }))
+  const heads: HeadView[] = []
+  for (const end of ends) {
+    const crowded = (crowd.get(positionKey(end)) ?? 0) >= CROWDED_AT
+    // Uten nettoretning er de to hodene like store, og litt mindre enn et vanlig forhode.
+    const factor = (crowded ? CROWDED_FACTOR : 1) * (kinds.flow === 'none' ? CROWDED_FACTOR : 1)
+    const kind = headKind(kinds.irreversible, kinds.multiple, end.role)
+    const offset = radius(end.node) + (crowded ? CROWDED_GAP : HEAD_GAP)
+    const trim = headTrim(kind, offset, factor)
+    trims[end.shaft][end.end] = trim
+    const { d } = paths[end.shaft]
+    const aim = (step: ArrowStep) =>
+      chordAngle(d, end.end, trimWorld(trim, step, STEP_LABEL_SCALE[step]))
+    const fixed = isStraight(d) ? aim('near') : null
+    const angle = Object.fromEntries(
+      ARROW_STEPS.map((step) => [step, fixed ?? aim(step)]),
+    ) as Record<ArrowStep, number>
+    heads.push({ x: end.x, y: end.y, angle, kind, factor, offset })
+  }
+  // En gren deler den ene enden med hovedsporet og kuttes likt der.
+  edge.branches.forEach((branch, i) => {
+    if (branch.role === 'product') trims[i + 1].start = trims[0].start
+    else trims[i + 1].end = trims[0].end
+  })
+  return { shafts: paths.map((p, i) => ({ ...p, ...trims[i] })), heads }
+}
+
+/**
+ * Banene perlene på et valgt trinn vandrer langs, ved etikettskala `ls`: midtlinjen på
+ * den synlige delen av hvert skaft, eller hvert av de to sporene i et dobbeltspor. En
+ * gren får bare perler på sin egen del, så de ikke ligger dobbelt på det felles sporet.
+ */
+export function beadPaths(
+  view: Pick<EdgeView, 'shafts' | 'irreversible' | 'multiple'>,
+  step: ArrowStep,
+  ls: number,
+): string[] {
+  const lane = laneOffset(view.irreversible) * STEP_SCALE[step].ws * ls
+  const offsets = view.multiple ? [lane, -lane] : [0]
+  const inset = BEADS.inset * ls
+  const paths: string[] = []
+  for (const shaft of view.shafts) {
+    const [from, to] = visibleRange(shaft.length, shaft.start, shaft.end, step, ls)
+    const a = Math.max(from + inset, shaft.own[0])
+    const b = Math.min(to - inset, shaft.own[1])
+    for (const offset of offsets) {
+      const d = lanePath(shaft.d, a, b, offset)
+      if (d) paths.push(d)
+    }
+  }
+  return paths
+}
+
+/**
+ * Boksen rundt trinnummeret slik det tegnes på et gitt trinn ved etikettskala `ls`, i
+ * verdenskoordinater. Følger reglene i map.css: størrelsen ganges med merkeskalaen, og
+ * ringen rundt romben vises bare fra nivået «reaksjon». I nivået «vei» står merket ut for
+ * midten av det synlige skaftet og ved siden av sporet, på enzymnavnets side. Romben står
+ * alltid på sporet.
+ */
+export function badgeBox(view: EdgeView, step: ArrowStep, ls: number): Box {
+  const compact = step === 'compact'
+  const wide = step === 'near' || step === 'atom'
+  const radius = view.rateLimiting
+    ? compact
+      ? BADGE.rateCompact
+      : (wide ? BADGE.rateRing : BADGE.rate) * STEP_SCALE[step].bs
+    : BADGE.radius * STEP_SCALE[step].bs
+  let { x, y } = view.edge.mid
+  if (!wide && view.centreBadge) {
+    const trunk = view.shafts[0]
+    const clear = (trim: EndTrim, node: number) => ({ ...trim, r: trim.r || node + HEAD_GAP })
+    const shift =
+      (trimWorld(clear(trunk.start, view.fromRadius), step, ls) -
+        trimWorld(clear(trunk.end, view.toRadius), step, ls)) /
+      2
+    const angle = (view.edge.mid.angle * Math.PI) / 180
+    x += Math.cos(angle) * shift
+    y += Math.sin(angle) * shift
+  }
+  if (!view.rateLimiting) {
+    const side = badgeSide(view.irreversible, view.multiple, step) * ls
+    x += view.edge.normal.x * side
+    y += view.edge.normal.y * side
+  }
+  const r = radius * ls
+  return { x: x - r, y: y - r, w: 2 * r, h: 2 * r }
+}
+
+/**
+ * Omrisset av et pilhode på et gitt trinn ved etikettskala `ls`, forenklet til en
+ * trekant i verdenskoordinater: spissen og de to mothakene.
+ */
+export function headTriangle(
+  head: HeadView,
+  step: ArrowStep,
+  ls: number,
+): [{ x: number; y: number }, { x: number; y: number }, { x: number; y: number }] {
+  const { L, H } = headSize(head.kind, step)
+  const scale = STEP_SCALE[step].hs * head.factor * ls
+  const angle = (head.angle[step] * Math.PI) / 180
+  const along = { x: Math.cos(angle), y: Math.sin(angle) }
+  const tip = { x: head.x - along.x * head.offset * ls, y: head.y - along.y * head.offset * ls }
+  const back = { x: tip.x - along.x * L * scale, y: tip.y - along.y * L * scale }
+  const side = { x: -along.y * H * scale, y: along.x * H * scale }
+  return [
+    tip,
+    { x: back.x + side.x, y: back.y + side.y },
+    { x: back.x - side.x, y: back.y - side.y },
+  ]
+}
+
+/**
+ * En rett pil fra (x1, y) til (x2, y), til tegnforklaringen: de samme skaftene og hodene
+ * som på kartet, men uten stasjoner i endene, så spissene står helt ute i endepunktene.
+ */
+export function keyArrow(
+  x1: number,
+  x2: number,
+  y: number,
+  kinds: { irreversible?: boolean; multiple?: boolean; flow?: Flow } = {},
+): Pick<EdgeView, 'shafts' | 'heads' | 'outline' | 'irreversible' | 'multiple'> {
+  const irreversible = kinds.irreversible ?? false
+  const multiple = kinds.multiple ?? false
+  const flow: Flow = irreversible ? 'forward' : (kinds.flow ?? 'forward')
+  const d = `M ${x1} ${y} L ${x2} ${y}`
+  const length = Math.abs(x2 - x1)
+  const angle = x2 >= x1 ? 0 : 180
+  const factor = flow === 'none' ? CROWDED_FACTOR : 1
+  const fixed = (value: number) =>
+    Object.fromEntries(ARROW_STEPS.map((step) => [step, value])) as Record<ArrowStep, number>
+  const head = (x: number, turn: number, role: 'forward' | 'return'): HeadView => ({
+    x,
+    y,
+    angle: fixed(angle + turn),
+    kind: headKind(irreversible, multiple, role),
+    factor,
+    offset: 0,
+  })
+  const heads = [head(x2, 0, irreversible || flow !== 'reverse' ? 'forward' : 'return')]
+  if (!irreversible) heads.push(head(x1, 180, flow === 'forward' ? 'return' : 'forward'))
+  const trim = (h: HeadView | undefined): EndTrim => (h ? headTrim(h.kind, 0, h.factor) : NO_TRIM)
+  return {
+    shafts: [{ d, length, start: trim(heads[1]), end: trim(heads[0]), own: [0, length] }],
+    heads,
+    outline: d,
+    irreversible,
+    multiple,
+  }
+}
+
+/** Fargefamilien til buen: redoks går foran energi når begge er med. */
+function arcKindOf(graph: Graph, participants: readonly { m: string }[]): ArcKind {
+  const families = new Set(participants.map((p) => graph.metabolites.get(p.m)?.arc))
+  return families.has('redox') ? 'redox' : families.has('energy') ? 'energy' : 'other'
+}
+
+export function buildEdgeViews(
+  graph: Graph,
+  map: MapLayout,
+  states: ReadonlyMap<string, EdgeState> = new Map(),
+): EdgeView[] {
   const views: EdgeView[] = []
   const stationIds = new Set([...map.nodes.values(), ...map.ghosts].map((n) => n.metabolite))
-  for (const edge of map.edges) {
+  const radius = (key: string) => radiusOf(map.nodes.get(key))
+
+  // Først hvor alle hodene står, så vi vet hvilke stasjoner som er trange.
+  const planned = map.edges.flatMap((edge) => {
     const step = pathwaySteps(graph, edge.pathway).find((s) => s.reaction.id === edge.reaction)
-    if (!step) continue
+    if (!step) return []
+    const irreversible = !step.reaction.reversible
+    const flow: Flow = irreversible ? 'forward' : (states.get(edge.reaction)?.flow ?? 'forward')
+    return [{ edge, step, irreversible, flow, ends: headEnds(edge, irreversible, flow) }]
+  })
+  const crowd = new Map<string, number>()
+  for (const { ends } of planned) {
+    for (const end of ends) crowd.set(positionKey(end), (crowd.get(positionKey(end)) ?? 0) + 1)
+  }
+
+  for (const { edge, step, irreversible, flow, ends } of planned) {
     const { reaction, enzyme } = step
+    const rateLimiting = reaction.flags.includes('rate-limiting')
+    const multiple = edge.times !== 1
     const lines = enzyme ? enzymeLines(enzyme) : []
     const labels = reaction.regulation.map((r) => chipLabel(graph, r))
     const block =
       lines.length > 0
-        ? enzymeBlock(edge.normal, enzymeLineWidths(lines), labels.map(chipWidth))
+        ? enzymeBlock(
+            edge.normal,
+            enzymeLineWidths(lines),
+            labels.map(chipWidth),
+            enzymeGap(rateLimiting),
+          )
         : null
     const chips: ChipView[] = []
     block?.chipRows.forEach((row, r) => {
@@ -193,20 +540,31 @@ export function buildEdgeViews(graph: Graph, map: MapLayout): EdgeView[] {
     })
     const inText = participantsText(graph, step.coSubstrates)
     const outText = participantsText(graph, step.coProducts)
+    const membrane = graph.compartments.get(reaction.compartment)?.kind === 'membrane'
     views.push({
       edge,
       reaction,
       enzyme,
-      irreversible: !reaction.reversible,
-      rateLimiting: reaction.flags.includes('rate-limiting'),
-      multiple: edge.times !== 1,
-      fromRadius: radiusOf(map.nodes.get(edge.from)),
-      toRadius: radiusOf(map.nodes.get(edge.to)),
-      branchRadius: edge.branches.map((b) => radiusOf(map.nodes.get(b.node))),
+      irreversible,
+      rateLimiting,
+      multiple,
+      flow,
+      dimmed: states.get(edge.reaction)?.dimmed ?? false,
+      fromRadius: radius(edge.from),
+      toRadius: radius(edge.to),
+      ...arrowParts(edge, ends, { irreversible, multiple, flow }, radius, crowd),
+      outline: [edge.d, ...edge.branches.map((b) => b.d)].join(' '),
+      // Bare der trinnummeret står midt på et vanlig spor. Ellers er plassen valgt for hånd.
+      centreBadge: edge.branches.length === 0 && atCentre(edge),
+      halo: membrane
+        ? 'var(--compartment-membrane)'
+        : `var(--compartment-${reaction.compartment}, var(--compartment-cytosol))`,
+      onMembrane: membrane,
+      arcKind: arcKindOf(graph, [...step.coSubstrates, ...step.coProducts]),
       lines,
       block,
       chips,
-      arc: inText || outText ? cofactorArc(edge) : null,
+      arc: inText || outText ? cofactorArc(edge, arcClearance(rateLimiting)) : null,
       inText,
       outText,
       ariaLabel: `Trinn ${edge.number}: ${reaction.name.nb}`,
@@ -362,19 +720,53 @@ export function drawingBox(station: DrawnStation, scale: number, names = true): 
 
 /** Boksen rundt trinnummer, enzymnavn, reguleringsmerker og kofaktortekster for et trinn. */
 export function edgeLabelsBox(view: EdgeView, scale: number): Box | null {
-  const r = GLYPH.badgeRadius * scale
+  const r = (view.rateLimiting ? GLYPH.rateRadius : GLYPH.badgeRadius) * scale
   const boxes: Box[] = [{ x: view.edge.mid.x - r, y: view.edge.mid.y - r, w: 2 * r, h: 2 * r }]
   if (view.block) boxes.push(enzymeBlockBox(view.edge, view.block, scale))
-  boxes.push(...cofactorBoxes(view.edge, view.inText, view.outText, scale))
+  const clearance = arcClearance(view.rateLimiting)
+  boxes.push(...cofactorBoxes(view.edge, view.inText, view.outText, scale, clearance))
+  if (view.arc) boxes.push(cofactorArcBox(view.edge, scale, clearance))
   return unionBox(boxes)
 }
 
+/** Fargen på det innerste rommet (ikke membran) som inneholder et punkt på kartet. */
+function spaceColour(graph: Graph, map: MapLayout, x: number, y: number): string {
+  let id = 'cytosol'
+  // Kompartmentene står ytterst først, så det siste som treffer, er det innerste.
+  for (const { id: candidate, shape } of map.compartments) {
+    const rect = shape.rect
+    if (!rect || graph.compartments.get(candidate)?.kind === 'membrane') continue
+    if (x >= rect[0] && x <= rect[0] + rect[2] && y >= rect[1] && y <= rect[1] + rect[3]) {
+      id = candidate
+    }
+  }
+  return `var(--compartment-${id}, var(--compartment-cytosol))`
+}
+
 export function buildPortViews(graph: Graph, map: MapLayout): PortView[] {
-  return map.ports.map((port) => ({
-    port,
-    pathway: graph.pathways.get(port.toPathway),
-    placement: portLabelPlacement(port),
-  }))
+  return map.ports.map((port) => {
+    const placement = portLabelPlacement(port)
+    const w = portPillWidth(port.label)
+    const left =
+      placement.anchor === 'start'
+        ? placement.dx
+        : placement.anchor === 'end'
+          ? placement.dx - w
+          : placement.dx - w / 2
+    return {
+      port,
+      pathway: graph.pathways.get(port.toPathway),
+      placement,
+      pill: { x: left, y: placement.dy - GLYPH.portPillHeight / 2, w },
+      angle: (Math.atan2(port.y2 - port.y1, port.x2 - port.x1) * 180) / Math.PI,
+      radius: radiusOf(map.nodes.get(port.from)),
+      // Pilspissen står ved stasjonen på en stubb som fører inn, ellers i enden.
+      halo:
+        port.dir === 'in'
+          ? spaceColour(graph, map, port.x1, port.y1)
+          : spaceColour(graph, map, port.x2, port.y2),
+    }
+  })
 }
 
 /** «glukose → 2 pyruvat»: hovedstoffene i en veis nettoregnskap, regnet ut fra trinnene. */

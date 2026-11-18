@@ -5,13 +5,16 @@
 // overlapper på nivåene der det vises.
 import { describe, expect, test } from 'vitest'
 import {
+  arcClearance,
   type Box,
   boxesOverlap,
   cofactorArc,
+  cofactorArcBox,
   cofactorBoxes,
   computeLayout,
   enzymeBlock,
   enzymeBlockBox,
+  enzymeGap,
   fitText,
   GLYPH,
   type MapLayout,
@@ -23,6 +26,7 @@ import {
   STRUCTURE,
   structureCaptionBox,
   structurePlacement,
+  timesBox,
   unionBox,
 } from '../src/derive/layout'
 import { activePathways, pathwayMetabolites, pathwaySteps } from '../src/model/graph'
@@ -39,8 +43,16 @@ import {
   stationTextWidth,
 } from '../src/map/labels'
 import {
+  ARROW_STEPS,
+  type ArrowStep,
+  HEAD_KINDS,
+  headPixels,
+  visibleRange,
+} from '../src/derive/arrows'
+import {
   ATOM_LABEL_SCALE,
   ATOM_MIN_LABEL_SCALE,
+  COMPACT_LIMIT,
   initialLod,
   initialStructureLod,
   LABEL_MAX_K,
@@ -59,10 +71,12 @@ import {
   STRUCTURES_MIN_K,
 } from '../src/map/lod'
 import {
+  badgeBox,
   buildEdgeViews,
   buildStationViews,
   drawingBox,
   edgeLabelsBox,
+  headTriangle,
   selectionDrawings,
   stationStructure,
   structureEmphasis,
@@ -259,9 +273,19 @@ describe('kanter', () => {
     expect(edge.branches).toHaveLength(1)
     const [branch] = edge.branches
     expect(branch).toMatchObject({ node: 'd', role: 'product' })
-    // Grenen går ut fra samme stasjon som sporet og ender i noden, i sporets retning.
-    expect(branch.d).toBe('M 400 400 C 400 500 100 500 100 600')
-    expect(branch.at).toEqual({ x: 100, y: 600, angle: 90 })
+    // Grenen følger sporet fra substratstasjonen, deler seg fra det i sporets retning og
+    // ender i noden, 135 enheter inn på sporet (standardverdien for forkAt).
+    expect(branch.shared).toBe(135)
+    expect(branch.d.startsWith('M 400 400 L 400 535 C 400 ')).toBe(true)
+    expect(branch.d.endsWith(' 100 600')).toBe(true)
+    expect(branch.length).toBeGreaterThan(135 + Math.hypot(300, 65))
+    expect(branch.at).toMatchObject({ x: 100, y: 600 })
+    // d ligger langt til siden, så grenen kommer inn på skrå: nedover og mot vest.
+    expect(branch.at.angle).toBeGreaterThan(90)
+    expect(branch.at.angle).toBeLessThanOrEqual(125)
+    // Trinnummeret står på den felles delen, like før delingen.
+    expect(edge.mid).toEqual({ x: 400, y: 505, angle: 90 })
+    expect(edge.length).toBe(200)
     expect(edge.nodes).toEqual(['b', 'c', 'd'])
     expect(edge.box).toEqual({ x: 100, y: 400, w: 300, h: 200 })
   })
@@ -317,6 +341,7 @@ edges:
         x2: 700,
         y2: 600,
         label: 'til et annet sted',
+        dir: 'out',
       },
     ])
     expect(map.zones).toEqual([
@@ -409,15 +434,43 @@ describe('etiketter og tegn', () => {
     expect(block.chipRows.flat().map((c) => c.index)).toEqual([0, 1, 2, 3, 4])
   })
 
-  test('kofaktorbuen står på motsatt side av enzymnavnet og tangerer sporet', () => {
+  test('kofaktorbuen står på motsatt side av enzymnavnet og legger seg inntil trinnummeret', () => {
+    // Kant som går nedover, med enzymnavnet på vestsiden: buen står på østsiden.
     const arc = cofactorArc({ mid: { x: 0, y: 0, angle: 90 }, normal: { x: -1, y: 0 } })
-    expect(arc.touch).toEqual({ x: GLYPH.arcGap, y: 0 })
-    expect(arc.start.y).toBe(-GLYPH.arcRadius) // kommer inn ovenfra
-    expect(arc.end.y).toBe(GLYPH.arcRadius) // går ut nedover
-    expect(arc.start.x).toBeGreaterThan(arc.touch.x)
+    const inner = GLYPH.badgeRadius + GLYPH.arcGap
+    expect(arc.touch).toEqual({ x: inner, y: 0 })
+    expect(arc.start).toEqual({ x: inner + GLYPH.arcOut, y: -GLYPH.arcHalf }) // inn ovenfra
+    expect(arc.end.y).toBe(GLYPH.arcHalf) // ut nedover
+    expect(arc.end.x).toBeGreaterThan(arc.start.x) // pilspissen stikker litt lenger ut
     expect(arc.inLabel.anchor).toBe('start')
-    // Kurvens midtpunkt (t = 0,5) er tangeringspunktet.
-    expect(0.25 * arc.start.x + 0.5 * arc.control.x + 0.25 * arc.end.x).toBeCloseTo(arc.touch.x)
+    expect(arc.outLabel.anchor).toBe('start')
+    expect(arc.inLabel.dx).toBeGreaterThan(arc.start.x)
+    // Hele buen går gjennom tangeringspunktet. Halvdelene starter eller slutter der.
+    expect(arc.d.both).toContain(`${inner} 0`)
+    expect(arc.d.both.startsWith(`M ${arc.start.x} ${arc.start.y} C`)).toBe(true)
+    expect(arc.d.out.startsWith(`M ${inner} 0 C`)).toBe(true)
+    expect(arc.d.in.startsWith(`M ${arc.start.x} ${arc.start.y} C`)).toBe(true)
+    // Pilspissen ut peker bort fra sporet. «Bare inn» ender ved trinnummeret, mindre.
+    expect(arc.head.out).toEqual({ ...arc.end, angle: 0 })
+    expect(arc.head.in.angle).toBe(90)
+    expect(arc.head.inScale).toBeLessThan(1)
+  })
+
+  test('kofaktorbuen gir plass til romben og er bredere over og under en vannrett kant', () => {
+    const edge = { mid: { x: 0, y: 0, angle: 90 }, normal: { x: -1, y: 0 } }
+    const plain = cofactorArc(edge, arcClearance(false))
+    const rate = cofactorArc(edge, arcClearance(true))
+    expect(arcClearance(true)).toBeGreaterThan(arcClearance(false))
+    expect(rate.touch.x - plain.touch.x).toBeCloseTo(arcClearance(true) - arcClearance(false))
+    // Kant mot vest med enzymnavnet over: buen henger under, og tekstene står under endene.
+    const lying = cofactorArc({ mid: { x: 0, y: 0, angle: 180 }, normal: { x: 0, y: -1 } })
+    expect(lying.start.x).toBe(GLYPH.arcHalfWide) // oppstrøms er mot øst
+    expect(lying.end.x).toBe(-GLYPH.arcHalfWide)
+    expect(lying.touch).toEqual({ x: 0, y: GLYPH.badgeRadius + GLYPH.arcGap })
+    expect(lying.head.out.angle).toBe(90)
+    expect(lying.inLabel.anchor).toBe('start')
+    expect(lying.outLabel.anchor).toBe('end')
+    expect(lying.inLabel.dy).toBeGreaterThan(lying.start.y)
   })
 
   test('fitText bryter lange navn og holder seg innenfor boksen', () => {
@@ -703,6 +756,8 @@ describe('layout/ (det ekte kartet)', () => {
   const map = computeLayout(graph)
   const world = graph.layout.world
 
+  const edgeViews = buildEdgeViews(graph, map)
+
   type Level = 'mid' | 'near' | 'atom'
   const LEVEL_SCALE: Record<Level, number> = {
     mid: MID_LABEL_SCALE,
@@ -711,10 +766,23 @@ describe('layout/ (det ekte kartet)', () => {
   }
 
   /**
+   * Størrelsestrinnet pilene tegnes i ved en etikettskala. Helt ute i nivået «vei» er det
+   * det minste trinnet. På hysteresens nedre grense kan det også være det vanlige.
+   */
+  const stepAt = (level: Level, scale: number): ArrowStep =>
+    level !== 'mid' ? level : scale > labelScale(COMPACT_LIMIT[0]) ? 'compact' : 'mid'
+  /** Største etikettskala på det vanlige trinnet i nivået «vei». */
+  const MID_STEP_SCALE = labelScale(COMPACT_LIMIT[0])
+
+  /**
    * Alt som har en tekst eller et tegn på et gitt nivå, som navngitte bokser. `scale` er
    * etikettskalaen (størst i ytterkanten av nivået, om ikke annet er oppgitt).
    */
-  function boxes(level: Level, scale = LEVEL_SCALE[level]): { what: string; box: Box }[] {
+  function boxes(
+    level: Level,
+    scale = LEVEL_SCALE[level],
+    step = stepAt(level, scale),
+  ): { what: string; box: Box }[] {
     const out: { what: string; box: Box }[] = []
     for (const node of map.nodes.values()) {
       const metabolite = graph.metabolites.get(node.metabolite)
@@ -750,23 +818,25 @@ describe('layout/ (det ekte kartet)', () => {
       out.push({ what: `stubb ${port.from} → ${port.toPathway}`, box: portLabelBox(port, scale) })
     }
     for (const edge of map.edges) {
-      const r = GLYPH.badgeRadius * scale
-      out.push({
-        what: `trinnummer ${edge.reaction}`,
-        box: { x: edge.mid.x - r, y: edge.mid.y - r, w: 2 * r, h: 2 * r },
-      })
+      const pathwayStep = pathwaySteps(graph, edge.pathway).find(
+        (s) => s.reaction.id === edge.reaction,
+      )
+      if (!pathwayStep) continue
+      const rate = pathwayStep.reaction.flags.includes('rate-limiting')
+      // Trinnummeret slik det tegnes på dette trinnet: størrelse, plass, eller skjult.
+      const view = edgeViews.find((v) => v.reaction.id === edge.reaction)
+      if (!view) throw new Error(`${edge.reaction} er ikke tegnet`)
+      out.push({ what: `trinnummer ${edge.reaction}`, box: badgeBox(view, step, scale) })
       if (level === 'mid') continue
-      const step = pathwaySteps(graph, edge.pathway).find((s) => s.reaction.id === edge.reaction)
-      if (!step) continue
-      if (step.enzyme) {
-        const lines = enzymeLines(step.enzyme)
-        const chips = step.reaction.regulation.map((r) => chipWidth(chipLabel(graph, r)))
-        const block = enzymeBlock(edge.normal, enzymeLineWidths(lines), chips)
+      if (pathwayStep.enzyme) {
+        const lines = enzymeLines(pathwayStep.enzyme)
+        const chips = pathwayStep.reaction.regulation.map((r) => chipWidth(chipLabel(graph, r)))
+        const block = enzymeBlock(edge.normal, enzymeLineWidths(lines), chips, enzymeGap(rate))
         out.push({ what: `enzym ${edge.reaction}`, box: enzymeBlockBox(edge, block, scale) })
       }
-      const inText = participantsText(graph, step.coSubstrates)
-      const outText = participantsText(graph, step.coProducts)
-      cofactorBoxes(edge, inText, outText, scale).forEach((box, i) =>
+      const inText = participantsText(graph, pathwayStep.coSubstrates)
+      const outText = participantsText(graph, pathwayStep.coProducts)
+      cofactorBoxes(edge, inText, outText, scale, arcClearance(rate)).forEach((box, i) =>
         out.push({ what: `kofaktor ${edge.reaction} ${i}`, box }),
       )
     }
@@ -779,8 +849,12 @@ describe('layout/ (det ekte kartet)', () => {
     /^(navn|blank etikett) /.test(b) &&
     a.replace(/^(navn|blank etikett) /, '') === b.replace(/^(navn|blank etikett) /, '')
 
-  function overlaps(level: Level, scale = LEVEL_SCALE[level]): string[] {
-    const all = boxes(level, scale)
+  function overlaps(
+    level: Level,
+    scale = LEVEL_SCALE[level],
+    step = stepAt(level, scale),
+  ): string[] {
+    const all = boxes(level, scale, step)
     const found: string[] = []
     for (let i = 0; i < all.length; i++) {
       for (let j = i + 1; j < all.length; j++) {
@@ -856,24 +930,14 @@ describe('layout/ (det ekte kartet)', () => {
       const step = pathwaySteps(graph, edge.pathway).find((s) => s.reaction.id === edge.reaction)
       if (!step) continue
       if (step.coSubstrates.length + step.coProducts.length > 0) {
-        const arc = cofactorArc(edge)
-        const xs = [arc.start.x, arc.end.x, arc.touch.x].map((x) => edge.mid.x + x * scale)
-        const ys = [arc.start.y, arc.end.y, arc.touch.y].map((y) => edge.mid.y + y * scale)
-        const x = Math.min(...xs)
-        const y = Math.min(...ys)
+        const rate = step.reaction.flags.includes('rate-limiting')
         out.push({
           what: `kofaktorbue ${edge.reaction}`,
-          box: { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y },
+          box: cofactorArcBox(edge, scale, arcClearance(rate)),
         })
       }
       if (edge.showTimes) {
-        const angle = (edge.mid.angle * Math.PI) / 180
-        const cx = edge.mid.x - Math.cos(angle) * 30 * scale
-        const cy = edge.mid.y - Math.sin(angle) * 30 * scale
-        out.push({
-          what: `×n-merke ${edge.reaction}`,
-          box: { x: cx - 12 * scale, y: cy - 8 * scale, w: 24 * scale, h: 16 * scale },
-        })
+        out.push({ what: `×n-merke ${edge.reaction}`, box: timesBox(edge, scale) })
       }
     }
     return out
@@ -997,7 +1061,164 @@ describe('layout/ (det ekte kartet)', () => {
   })
 
   test('nivået «vei»: stasjoner, navn, trinnummer og stubber overlapper ikke', () => {
+    // Helt ute, på det minste trinnet: trinnumrene står ved siden av sporet.
+    expect(stepAt('mid', MID_LABEL_SCALE)).toBe('compact')
     expect(overlaps('mid')).toEqual([])
+    // Og der det vanlige trinnet er på sitt trangeste, med større merker.
+    expect(overlaps('mid', MID_STEP_SCALE, 'mid')).toEqual([])
+  })
+
+  type Pt = { x: number; y: number }
+
+  /** Sant når en trekant og en boks (utvidet med `margin`) har et felles punkt. */
+  function triangleHitsBox(triangle: readonly Pt[], box: Box, margin: number): boolean {
+    const corners: Pt[] = [
+      { x: box.x - margin, y: box.y - margin },
+      { x: box.x + box.w + margin, y: box.y - margin },
+      { x: box.x + box.w + margin, y: box.y + box.h + margin },
+      { x: box.x - margin, y: box.y + box.h + margin },
+    ]
+    // Skilleakse: de to formene er adskilt hvis de ikke overlapper langs én av aksene.
+    const axes: Pt[] = [
+      { x: 1, y: 0 },
+      { x: 0, y: 1 },
+      ...triangle.map((p, i) => {
+        const q = triangle[(i + 1) % triangle.length]
+        return { x: -(q.y - p.y), y: q.x - p.x }
+      }),
+    ]
+    return axes.every((axis) => {
+      const project = (points: readonly Pt[]) => points.map((p) => p.x * axis.x + p.y * axis.y)
+      const a = project(triangle)
+      const b = project(corners)
+      return Math.max(...a) > Math.min(...b) && Math.max(...b) > Math.min(...a)
+    })
+  }
+
+  /**
+   * Pilhodene mot tekst, merker og tegninger. Et hode peker på en stasjon og møter andre
+   * hoder der, så stasjoner og hoder er ikke med. Hodet regnes som trekanten mellom
+   * spissen og mothakene, med én etikettenhet luft rundt.
+   */
+  function headOverlaps(level: Level, scale: number, step = stepAt(level, scale)): string[] {
+    const others = boxes(level, scale, step).filter((b) => !/^stasjon /.test(b.what))
+    const found: string[] = []
+    for (const view of edgeViews) {
+      view.heads.forEach((head, i) => {
+        const triangle = headTriangle(head, step, scale)
+        for (const other of others) {
+          const badge = /^trinnummer (.+)$/.exec(other.what)
+          let hit: boolean
+          if (level === 'mid' && badge) {
+            // I nivået «vei» står romben tett mot hodet på sporet med vilje. De vanlige
+            // trinnumrene står ved siden av sporet og er runde: de måles som sirkler.
+            const rate = edgeViews.find((v) => v.reaction.id === badge[1])?.rateLimiting
+            const centre = { x: other.box.x + other.box.w / 2, y: other.box.y + other.box.h / 2 }
+            hit = !rate && triangleHitsCircle(triangle, centre, other.box.w / 2 + scale)
+          } else {
+            hit = triangleHitsBox(triangle, other.box, scale)
+          }
+          if (hit) found.push(`pilhode ${view.reaction.id} ${i} × ${other.what}`)
+        }
+      })
+    }
+    return found
+  }
+
+  /** Sant når en trekant og en sirkel har et felles punkt. */
+  function triangleHitsCircle(triangle: readonly Pt[], centre: Pt, radius: number): boolean {
+    let inside = true
+    let orientation = 0
+    for (let i = 0; i < triangle.length; i++) {
+      const p = triangle[i]
+      const q = triangle[(i + 1) % triangle.length]
+      const ex = q.x - p.x
+      const ey = q.y - p.y
+      const cross = ex * (centre.y - p.y) - ey * (centre.x - p.x)
+      if (cross !== 0) {
+        if (orientation === 0) orientation = Math.sign(cross)
+        else if (Math.sign(cross) !== orientation) inside = false
+      }
+      const t = Math.max(
+        0,
+        Math.min(1, ((centre.x - p.x) * ex + (centre.y - p.y) * ey) / (ex * ex + ey * ey)),
+      )
+      if (Math.hypot(centre.x - (p.x + t * ex), centre.y - (p.y + t * ey)) < radius) return true
+    }
+    return inside
+  }
+
+  test('trekant mot sirkel: treffer når sirkelen når en kant eller ligger inni', () => {
+    const triangle = [
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 0, y: 10 },
+    ]
+    expect(triangleHitsCircle(triangle, { x: 2, y: 2 }, 0.5)).toBe(true)
+    expect(triangleHitsCircle(triangle, { x: 5, y: -3 }, 2.9)).toBe(false)
+    expect(triangleHitsCircle(triangle, { x: 5, y: -3 }, 3.1)).toBe(true)
+    // Utenfor den skrå kanten: boksen rundt sirkelen overlapper, sirkelen gjør det ikke.
+    expect(triangleHitsCircle(triangle, { x: 8, y: 8 }, 4)).toBe(false)
+    expect(triangleHitsCircle(triangle, { x: 8, y: 8 }, 4.5)).toBe(true)
+  })
+
+  test('trekant mot boks: treffer bare når de faktisk overlapper', () => {
+    const box = { x: 0, y: 0, w: 10, h: 10 }
+    const far = [
+      { x: 20, y: 0 },
+      { x: 30, y: 0 },
+      { x: 25, y: 10 },
+    ]
+    expect(triangleHitsBox(far, box, 0)).toBe(false)
+    expect(triangleHitsBox(far, box, 11)).toBe(true)
+    // Boksene rundt overlapper, men den skrå kanten går klar av hjørnet.
+    const slanted = [
+      { x: 11, y: 30 },
+      { x: 30, y: 11 },
+      { x: 30, y: 30 },
+    ]
+    expect(triangleHitsBox(slanted, box, 0)).toBe(false)
+    expect(triangleHitsBox(slanted, { x: 0, y: 0, w: 22, h: 22 }, 0)).toBe(true)
+  })
+
+  test.each([
+    ['vei, helt ute', 'mid', MID_LABEL_SCALE, 'compact'],
+    ['vei, vanlig trinn', 'mid', MID_STEP_SCALE, 'mid'],
+    ['reaksjon', 'near', NEAR_LABEL_SCALE, 'near'],
+    ['atom, på vei inn', 'atom', ATOM_LABEL_SCALE, 'atom'],
+    ['atom, zoomet helt inn', 'atom', ATOM_MIN_LABEL_SCALE, 'atom'],
+  ] as const)(
+    'pilhodene dekker ikke navn, merker, stubber eller tegninger (%s)',
+    (_, level, scale, step) => {
+      expect(headOverlaps(level, scale, step)).toEqual([])
+    },
+  )
+
+  test('pilhodene er større enn før på alle trinn, og de får plass mellom stasjonene', () => {
+    // Før var hodene 13 × 13 piksler (irreversibelt) og 10 × 10 (reversibelt).
+    for (const step of ARROW_STEPS) {
+      for (const kind of HEAD_KINDS) {
+        const { length, width } = headPixels(kind, step)
+        const before = kind.toLowerCase().includes('irreversible') ? 13 : 10
+        expect(length, `${kind} ${step}`).toBeGreaterThan(before)
+        expect(width, `${kind} ${step}`).toBeGreaterThan(before)
+      }
+    }
+    // På hvert trinn, der etikettene er størst, er det synlig skaft igjen mellom hodene.
+    const worst: [ArrowStep, number][] = [
+      ['compact', MID_LABEL_SCALE],
+      ['mid', MID_STEP_SCALE],
+      ['near', NEAR_LABEL_SCALE],
+      ['atom', ATOM_LABEL_SCALE],
+    ]
+    for (const [step, scale] of worst) {
+      for (const view of edgeViews) {
+        for (const shaft of view.shafts) {
+          const [from, to] = visibleRange(shaft.length, shaft.start, shaft.end, step, scale)
+          expect((to - from) / scale, `${view.reaction.id} ${step}`).toBeGreaterThan(6)
+        }
+      }
+    }
   })
 
   test('nivået «reaksjon»: heller ikke enzymnavn, reguleringsmerker og kofaktorer', () => {
@@ -1121,7 +1342,6 @@ describe('layout/ (det ekte kartet)', () => {
 
     describe('tegningene til det som er valgt', () => {
       const stations = buildStationViews(graph, map)
-      const edgeViews = buildEdgeViews(graph, map)
       const edgeViewOf = (reactionId: string) => {
         const found = edgeViews.find((e) => e.reaction.id === reactionId)
         if (!found) throw new Error(`${reactionId} er ikke tegnet`)

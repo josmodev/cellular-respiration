@@ -30,6 +30,7 @@ function cleanEdge(edge: EdgeLayout): Record<string, unknown> {
   if (edge.via.length > 0) out.via = edge.via.map((p) => [...p])
   if (edge.enzymeAt !== 0.5) out.enzymeAt = edge.enzymeAt
   if (edge.side !== 'right') out.side = edge.side
+  if (edge.forkAt !== 135) out.forkAt = edge.forkAt
   return out
 }
 
@@ -79,6 +80,7 @@ export function layoutFileYaml(layout: PathwayLayout, overrides: NodeOverrides):
       toPathway: p.toPathway,
       at: [...p.at],
       label: p.label,
+      ...(p.dir !== 'out' ? { dir: p.dir } : {}),
     }))
   }
 
