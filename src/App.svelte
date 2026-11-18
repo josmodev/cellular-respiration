@@ -6,6 +6,7 @@
   import { formatRoute } from './store/route'
   import MapView from './views/MapView.svelte'
   import SheetView from './views/SheetView.svelte'
+  import ThemeSwitch from './views/ThemeSwitch.svelte'
 
   // Innholdet er statisk: det leses og valideres én gang når appen starter.
   const { graph, problems } = loadGraph()
@@ -75,6 +76,8 @@
       <span class="badge badge-draft">Utkast {counts.draft}</span>
       <span class="badge badge-checked">Sjekket {counts.checked}</span>
     </p>
+
+    <ThemeSwitch />
   </header>
 
   {#if problems.length > 0}
@@ -141,6 +144,7 @@
 
   nav {
     display: flex;
+    flex-shrink: 0;
     gap: 0.25rem;
   }
 
@@ -163,32 +167,46 @@
     box-shadow: inset 0 -2px 0 var(--accent);
   }
 
+  /*
+   * Kontrollstatusen viker før noe annet i topplinjen. Et merke som ikke får plass, brytes
+   * ned på en linje som ikke vises, slik at temavelgeren aldri skyves ut av vinduet.
+   */
   .review {
     display: flex;
-    flex-shrink: 0;
-    gap: 0.4rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 1rem 0.4rem;
+    min-width: 0;
+    max-height: 1.5rem;
     margin: 0 0 0 auto;
+    overflow: hidden;
   }
 
-  /* Telefon: navnet på siden viker for visningsvelgeren og kontrollstatusen. */
+  /* Temavelgeren står tett inntil kontrollstatusen, ytterst til høyre. */
+  .review + :global(*) {
+    margin-left: -0.5rem;
+  }
+
+  /* Smalt vindu: navnet på siden viker for visningsvelgeren, kontrollstatusen og temavelgeren. */
+  @media (max-width: 40rem) {
+    .brand {
+      display: none;
+    }
+  }
+
+  /* Telefon: tettere, og temavelgeren blir én knapp (se ThemeSwitch.svelte). */
   @media (max-width: 30rem) {
+    .review + :global(*) {
+      margin-left: 0;
+    }
+
     .topbar {
       gap: 0.5rem;
       padding: 0 0.5rem;
     }
 
-    .brand {
-      display: none;
-    }
-
     nav a {
       padding: 0.3rem 0.55rem;
-    }
-  }
-
-  @media (max-width: 21rem) {
-    .review .badge-checked {
-      display: none;
     }
   }
 

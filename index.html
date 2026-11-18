@@ -3,7 +3,49 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="theme-color"
+      content="#ffffff"
+      data-scheme="light"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#1d2126"
+      data-scheme="dark"
+      media="(prefers-color-scheme: dark)"
+    />
     <title>Metabolismekart</title>
+    <!--
+      Temaet settes før stilark og app lastes, så siden ikke blinker lyst når mørkt tema er
+      valgt. Nøkkelen, verdiene og fargene må stemme med src/store/theme.ts, som har resten
+      av logikken. Uten lagret valg følger siden systemet.
+    -->
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+    </style>
+    <script>
+      ;(function () {
+        try {
+          var choice = window.localStorage.getItem('metabolismekart:tema')
+          if (choice !== 'light' && choice !== 'dark') return
+          document.documentElement.setAttribute('data-theme', choice)
+          var color = choice === 'dark' ? '#1d2126' : '#ffffff'
+          var metas = document.querySelectorAll('meta[name="theme-color"]')
+          for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', color)
+        } catch (e) {
+          // Lagring er slått av. Da følger siden systemet.
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="app"></div>
