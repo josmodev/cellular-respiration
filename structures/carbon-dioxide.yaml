@@ -1,0 +1,17 @@
+# Karbondioksid, CO₂. Lineært molekyl.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 280.
+
+id: carbon-dioxide
+projection: skeletal
+drawnAs: 'karbondioksid'
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: 0, y: 0, show: true }
+  - { id: O1, el: O, x: -1.1, y: 0 }
+  - { id: O2, el: O, x: 1.1, y: 0 }
+
+bonds:
+  - { a: C1, b: O1, order: 2 }
+  - { a: C1, b: O2, order: 2 }

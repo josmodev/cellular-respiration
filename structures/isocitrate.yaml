@@ -1,0 +1,57 @@
+# Isositrat, (2R,3S)-1-hydroksypropan-1,2,3-trikarboksylat. To stereosentre (C2 og C3).
+# Samme rader som sitrat: OH-gruppen har flyttet fra C3 til C2.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 5318532 ((+)-D-threo-isositronsyre, (1R,2S) i PubChems nummerering).
+
+id: isocitrate
+projection: fischer
+drawnAs: 'D-isositrat, (2R,3S)-isositrat (Fischer-projeksjon)'
+note: >-
+  Forelesningen (uke 13, sitronsyresyklus) bruker figurer fra Lehninger og Stryer, der
+  karboksylgruppene er skrevet «COO⁻» og de øverste henger ut til høyre for kjeden. Her står
+  hele karbonkjeden loddrett, med samme rekkefølge ovenfra og ned som i forelesningens
+  figurer, slik at naboene i syklusen kan sammenlignes rad for rad. Karboksylgruppen på C3
+  (C6, til høyre) er den som forlater molekylet som CO₂ i isositrat-dehydrogenase-trinnet,
+  og OH-gruppen på C2 er den som oksideres.
+review:
+  status: draft
+
+atoms:
+  - { id: C5, el: C, x: 0, y: 0, label: '5', show: true, tags: [carboxylate, c5] }
+  - { id: O5a, el: O, x: -0.75, y: -0.66, tags: [carboxylate, o5] }
+  - { id: O5b, el: O, x: 0.75, y: -0.66, charge: -1, tags: [carboxylate, o5] }
+  - { id: C4, el: C, x: 0, y: 1.1, label: '4', show: true, tags: [c4] }
+  - { id: C3, el: C, x: 0, y: 2.2, label: '3', show: true, tags: [c3] }
+  - { id: H3, el: H, x: -1, y: 2.2, tags: [h3] }
+  - {
+      id: C6,
+      el: C,
+      x: 1.1,
+      y: 2.2,
+      label: '6',
+      show: true,
+      tags: [carboxylate, c6, leaves-as-co2],
+    }
+  - { id: O6a, el: O, x: 1.9, y: 1.6, tags: [carboxylate, o6, leaves-as-co2] }
+  - { id: O6b, el: O, x: 1.9, y: 2.8, charge: -1, tags: [carboxylate, o6, leaves-as-co2] }
+  - { id: C2, el: C, x: 0, y: 3.3, label: '2', show: true, tags: [c2, oxidised] }
+  - { id: O2, el: O, x: -1, y: 3.3, tags: [hydroxyl, o2, oxidised] }
+  - { id: H2, el: H, x: 1, y: 3.3, tags: [h2, oxidised] }
+  - { id: C1, el: C, x: 0, y: 4.4, label: '1', show: true, tags: [carboxylate, c1] }
+  - { id: O1a, el: O, x: -0.75, y: 5.06, tags: [carboxylate, o1] }
+  - { id: O1b, el: O, x: 0.75, y: 5.06, charge: -1, tags: [carboxylate, o1] }
+
+bonds:
+  - { a: C5, b: O5a, order: 2, tags: [carboxylate] }
+  - { a: C5, b: O5b, tags: [carboxylate] }
+  - { a: C6, b: O6a, order: 2, tags: [carboxylate, leaves-as-co2] }
+  - { a: C6, b: O6b, tags: [carboxylate, leaves-as-co2] }
+  - { a: C1, b: O1a, order: 2, tags: [carboxylate] }
+  - { a: C1, b: O1b, tags: [carboxylate] }
+  - { a: C5, b: C4 }
+  - { a: C4, b: C3 }
+  - { a: C3, b: H3 }
+  - { a: C3, b: C6, tags: [leaves-as-co2] }
+  - { a: C3, b: C2 }
+  - { a: C2, b: O2 }
+  - { a: C2, b: H2 }
+  - { a: C2, b: C1 }

@@ -8,8 +8,14 @@
 // Bindinger klippes mot etikettene til atomene i hver ende, slik at det ikke trengs
 // noen bakgrunnsfarge bak bokstavene. Tegningen kan derfor ligge på hvilken som helst
 // flate i kartet.
-import { implicitHydrogens, indexStructure, ringAtoms, type StructureIndex } from './chem'
-import type { Atom, Bond, Element, Group, Structure } from './schema'
+import {
+  implicitHydrogens,
+  indexStructure,
+  ringAtoms,
+  smallestRingThrough,
+  type StructureIndex,
+} from './chem'
+import type { Abbreviation, Atom, Bond, Element, Group, Structure } from './schema'
 
 export interface StructureRenderOptions {
   /** Enheter (piksler i en uskalert SVG) per bindingslengde. Standard 1. */
@@ -29,11 +35,26 @@ export interface StructureRenderOptions {
   compactPhosphate?: boolean
   /** Forkortet fosfat som tekst («OPO₃²⁻») eller som O–Ⓟ. Standard `text`. */
   phosphateStyle?: 'text' | 'symbol'
+  /**
+   * Skriv karboksylatgrupper som «COO⁻» i stedet for med begge oksygenene, slik figurene i
+   * forelesningen gjør. Gruppene finnes automatisk (C med ett =O og ett O⁻).
+   */
+  compactCarboxylate?: boolean
+  /**
+   * Forkortingsnivå for store molekyler (`abbreviations` i strukturfilen):
+   *   0  hele molekylet, atom for atom. Standard.
+   *   1  de største delene som ikke deltar i reaksjonen er slått sammen til bokser
+   *   2  bare den delen som reagerer er tegnet; resten er én boks («CoA», «ADP-ribose»)
+   * Molekyler uten forkortelser tegnes likt på alle nivåer.
+   */
+  abbreviation?: AbbreviationLevel
   /** Atomer og bindinger med en av disse taggene utheves. */
   highlightTags?: readonly string[]
   /** Luft rundt tegningen, i bindingslengder. Standard 0,2. */
   padding?: number
 }
+
+export type AbbreviationLevel = 0 | 1 | 2
 
 export interface Box {
   x: number
@@ -58,7 +79,15 @@ export interface PolygonPrimitive {
   highlight: boolean
 }
 
-export type TextKind = 'element' | 'hydrogen' | 'subscript' | 'charge' | 'number' | 'symbol'
+export type TextKind =
+  | 'element'
+  | 'hydrogen'
+  | 'subscript'
+  | 'charge'
+  | 'number'
+  | 'symbol'
+  /** Teksten i boksen til en forkortet del («adenosin»). Hele teksten er én bit. */
+  | 'group'
 
 export interface TextPrimitive {
   /** Midt på teksten (bruk text-anchor: middle). */
@@ -76,6 +105,29 @@ export interface TextPrimitive {
   atom: string
   /** Plassen teksten opptar. */
   box: Box
+  /**
+   * Bare for `kind: 'group'`: bredden teksten skal fylle (SVG `textLength`), slik at den
+   * passer i boksen uansett hvilken skrift nettleseren har.
+   */
+  length?: number
+}
+
+/** Boksen rundt en forkortet del av molekylet. Teksten ligger i `texts` (kind `group`). */
+export interface GroupBoxPrimitive {
+  x: number
+  y: number
+  width: number
+  height: number
+  /** Hjørneradius. */
+  radius: number
+  /** Strektykkelse på omrisset. */
+  strokeWidth: number
+  highlight: boolean
+  /** Forkortelsens id i strukturfilen. */
+  id: string
+  label: string
+  /** Atomet utenfor boksen som boksen henger på. */
+  attach: string
 }
 
 export interface CirclePrimitive {
@@ -105,6 +157,8 @@ export interface StructureGeometry {
   polygons: PolygonPrimitive[]
   circles: CirclePrimitive[]
   texts: TextPrimitive[]
+  /** Boksene til forkortede deler (tom liste når ingenting er forkortet). */
+  boxes: GroupBoxPrimitive[]
 }
 
 /* ---------- mål, i bindingslengder ---------- */
@@ -146,6 +200,16 @@ const DIGIT_WIDTH = 0.556
 const SIGN_WIDTH = 0.584
 const PAREN_WIDTH = 0.333
 const MINUS = '−'
+/** Avstand mellom streken i ringen og den indre streken i en dobbeltbinding i en ring. */
+const RING_DOUBLE_GAP = 0.17
+/** Så mye kortere er den indre streken i hver ende, som andel av bindingen. */
+const RING_DOUBLE_INSET = 0.16
+/** Boksen til en forkortet del: skrift, luft rundt teksten og avstand fra atomet den henger på. */
+const GROUP_FONT = 0.5
+const GROUP_PAD_X = 0.22
+const GROUP_PAD_Y = 0.2
+const GROUP_REACH = 0.7
+const GROUP_RADIUS = 0.16
 
 interface Rect {
   x0: number
@@ -310,6 +374,52 @@ function clipSegment(a: Point, b: Point, rectsA: Rect[], rectsB: Rect[]): [Point
 const hasTag = (tags: readonly string[], wanted: ReadonlySet<string>) =>
   tags.some((tag) => wanted.has(tag))
 
+/**
+ * Bredden av en fri tekst (navnet i en forkortelsesboks) som andel av skriftstørrelsen.
+ * Grovt overslag etter Helvetica; teksten strekkes til nøyaktig denne bredden når den tegnes.
+ */
+function textWidth(text: string): number {
+  let width = 0
+  for (const char of text) {
+    if (/[A-ZÆØÅ]/.test(char)) width += 0.69
+    else if (/[fijlrt]/.test(char)) width += 0.31
+    else if (/[mw]/.test(char)) width += 0.8
+    else if (/[a-zæøå]/.test(char)) width += 0.55
+    else if (/[0-9]/.test(char)) width += DIGIT_WIDTH
+    else if (char === ' ') width += 0.28
+    else if (char === '′' || char === "'") width += 0.22
+    else if (/[₀-₉⁰¹²³⁴-⁹⁺⁻]/.test(char)) width += 0.38
+    else if (char === 'Ⓟ') width += 0.95
+    else if (char === '–' || char === '-') width += 0.45
+    else if (char === '(' || char === ')') width += PAREN_WIDTH
+    else width += 0.5
+  }
+  return width
+}
+
+/**
+ * Karboksylatgruppene: C med nøyaktig tre naboer, der to er O som bare er bundet til dette
+ * karbonet, ett med dobbeltbinding og ett med ladning −1.
+ */
+function carboxylates(structure: Structure, index: StructureIndex) {
+  const found: { carbon: Atom; double: Atom; charged: Atom; rest: Atom }[] = []
+  for (const carbon of structure.atoms) {
+    if (carbon.el !== 'C') continue
+    const around = index.neighbours.get(carbon.id) ?? []
+    if (around.length !== 3) continue
+    const terminalOxygens = around.filter(
+      (n) => n.atom.el === 'O' && (index.neighbours.get(n.atom.id) ?? []).length === 1,
+    )
+    const double = terminalOxygens.find((n) => n.bond.order === 2 && n.atom.charge === 0)
+    const charged = terminalOxygens.find((n) => n.bond.order === 1 && n.atom.charge === -1)
+    const rest = around.find((n) => n !== double && n !== charged)
+    if (double && charged && rest && terminalOxygens.length === 2) {
+      found.push({ carbon, double: double.atom, charged: charged.atom, rest: rest.atom })
+    }
+  }
+  return found
+}
+
 /** Hvilken side H-ene (og ladningen) skrives på når det ikke er oppgitt. */
 function freeSide(atom: Atom, index: StructureIndex): 'left' | 'right' {
   const around = index.neighbours.get(atom.id) ?? []
@@ -325,10 +435,39 @@ function freeSide(atom: Atom, index: StructureIndex): 'left' | 'right' {
 interface Drawing {
   /** Etiketten til hvert synlige atom med bokstav. Atomer uten innslag er hjørner. */
   labels: Map<string, Cell[]>
-  /** Atomer som ikke tegnes (inne i en forkortet fosfatgruppe). */
+  /** Atomer som ikke tegnes (inne i en forkortet fosfatgruppe eller en forkortet del). */
   hidden: Set<string>
   /** P-atomer som tegnes som Ⓟ. */
   symbols: Set<string>
+  /** Forkortede deler som tegnes som boks, med bindingen de henger i. */
+  collapsed: { abbreviation: Abbreviation; attach: Atom; root: Atom; bond: Bond }[]
+}
+
+/** Forkortelsene som er slått sammen på dette nivået, ytterste først fjernet for indre. */
+function collapsedParts(
+  structure: Structure,
+  index: StructureIndex,
+  level: AbbreviationLevel,
+): { hidden: Set<string>; collapsed: Drawing['collapsed'] } {
+  const hidden = new Set<string>()
+  const active = structure.abbreviations.filter((abbreviation) => abbreviation.level <= level)
+  for (const abbreviation of active) for (const id of abbreviation.atoms) hidden.add(id)
+  const collapsed: Drawing['collapsed'] = []
+  for (const abbreviation of active) {
+    const inside = new Set(abbreviation.atoms)
+    const bond = structure.bonds.find((b) => inside.has(b.a) !== inside.has(b.b))
+    if (!bond) continue
+    const [rootId, attachId] = inside.has(bond.a) ? [bond.a, bond.b] : [bond.b, bond.a]
+    // Ligger delen inni en større forkortet del, er det den ytterste som tegnes.
+    if (hidden.has(attachId)) continue
+    collapsed.push({
+      abbreviation,
+      attach: index.atoms.get(attachId)!,
+      root: index.atoms.get(rootId)!,
+      bond,
+    })
+  }
+  return { hidden, collapsed }
 }
 
 function buildLabels(
@@ -337,17 +476,28 @@ function buildLabels(
   options: StructureRenderOptions,
 ): Drawing {
   const labels = new Map<string, Cell[]>()
-  const hidden = new Set<string>()
+  const { hidden, collapsed } = collapsedParts(structure, index, options.abbreviation ?? 0)
   const symbols = new Set<string>()
   const compact = options.compactPhosphate === true
   const asSymbol = compact && options.phosphateStyle === 'symbol'
 
   if (compact) {
     for (const group of structure.groups) {
+      if (hidden.has(group.anchor)) continue
       const [p, ...outer] = group.atoms
       for (const id of outer) hidden.add(id)
       if (asSymbol) symbols.add(p)
       else hidden.add(p)
+    }
+  }
+
+  const carboxylate = new Map<string, ReturnType<typeof carboxylates>[number]>()
+  if (options.compactCarboxylate) {
+    for (const group of carboxylates(structure, index)) {
+      if (hidden.has(group.carbon.id)) continue
+      carboxylate.set(group.carbon.id, group)
+      hidden.add(group.double.id)
+      hidden.add(group.charged.id)
     }
   }
 
@@ -366,6 +516,12 @@ function buildLabels(
       continue
     }
 
+    const acid = carboxylate.get(atom.id)
+    if (acid) {
+      labels.set(atom.id, compactCarboxylateLabel(acid))
+      continue
+    }
+
     if (atom.el === 'C' && !atom.show) continue
 
     const hydrogens = Math.max(implicitHydrogens(index, atom.id), 0)
@@ -375,15 +531,42 @@ function buildLabels(
     if (hydrogens > 1) h.push(subscriptPart(hydrogens, atom.el, atom.id))
     const charge: Part[] = atom.charge !== 0 ? [chargePart(atom.charge, atom.el, atom.id)] : []
 
-    if (side === 'right') {
+    if ((side === 'up' || side === 'down') && hydrogens > 0) {
+      // H over eller under bokstaven, slik N–H tegnes øverst eller nederst i en ring.
+      const rise = (CAP * FONT + 0.1) * (side === 'up' ? -1 : 1)
+      labels.set(atom.id, [
+        ...layoutParts([main, ...charge], 0, atom.x, atom.y),
+        ...layoutParts(h, 0, atom.x, atom.y + rise),
+      ])
+    } else if (side === 'right' || side === 'up' || side === 'down') {
       labels.set(atom.id, layoutParts([main, ...h, ...charge], 0, atom.x, atom.y))
     } else if (hydrogens > 0) {
-      labels.set(atom.id, layoutParts([...h, main, ...charge], h.length, atom.x, atom.y))
+      // «⁺H₃N–»: ladningen ytterst, så den ikke blir stående oppå bindingen.
+      labels.set(
+        atom.id,
+        layoutParts([...charge, ...h, main], charge.length + h.length, atom.x, atom.y),
+      )
     } else {
       labels.set(atom.id, layoutParts([...charge, main], charge.length, atom.x, atom.y))
     }
   }
-  return { labels, hidden, symbols }
+  return { labels, hidden, symbols, collapsed }
+}
+
+/**
+ * «COO⁻» mot høyre, eller «⁻OOC» når resten av molekylet ligger til høyre for gruppen.
+ * Karbonet står på atomets plass, så bindingen inn til gruppen treffer C-en.
+ */
+function compactCarboxylateLabel(group: ReturnType<typeof carboxylates>[number]): Cell[] {
+  const { carbon, double, charged, rest } = group
+  const c = elementPart('C', carbon.id)
+  const first = elementPart('O', double.id)
+  const second = elementPart('O', charged.id)
+  const charge = chargePart(-1, 'O', charged.id)
+  if (rest.x - carbon.x > 0.25) {
+    return layoutParts([charge, second, first, c], 3, carbon.x, carbon.y)
+  }
+  return layoutParts([c, first, second, charge], 0, carbon.x, carbon.y)
 }
 
 /** «OPO₃²⁻» mot høyre eller «²⁻O₃PO» mot venstre, med ester-oksygenet på atomets plass. */
@@ -396,7 +579,19 @@ function compactPhosphateLabel(anchor: Atom, group: Group, index: StructureIndex
   if (outer.length > 1) rest.push(subscriptPart(outer.length, 'O', pId))
   const charge: Part[] = total !== 0 ? [chargePart(total, 'O', pId)] : []
 
-  if (p.x - anchor.x < -0.25) {
+  // Står fosfatgruppen rett over eller under ankeret (3′-fosfatet i CoA), velges den siden
+  // der det ikke står et annet atom i veien for teksten.
+  const blocked = (sign: number) =>
+    [...index.atoms.values()].some(
+      (other) =>
+        other.id !== anchor.id &&
+        !group.atoms.includes(other.id) &&
+        Math.abs(other.y - anchor.y) < 0.45 &&
+        (other.x - anchor.x) * sign > 0.3 &&
+        (other.x - anchor.x) * sign < 2.4,
+    )
+  const upright = Math.abs(p.x - anchor.x) <= 0.25
+  if (p.x - anchor.x < -0.25 || (upright && blocked(1) && !blocked(-1))) {
     // Speilvendt: ladningen først, ester-O sist.
     const [phosphorus, oxygen, ...count] = rest
     const parts = [...charge, oxygen, ...count, phosphorus, first]
@@ -566,7 +761,7 @@ export function layoutStructure(
   const padding = options.padding ?? 0.2
   const wanted = new Set(options.highlightTags ?? [])
   const index = indexStructure(structure)
-  const { labels, hidden, symbols } = buildLabels(structure, index, options)
+  const { labels, hidden, symbols, collapsed } = buildLabels(structure, index, options)
 
   const atomLit = new Map(structure.atoms.map((atom) => [atom.id, hasTag(atom.tags, wanted)]))
   const bondLit = (bond: Bond) =>
@@ -590,6 +785,13 @@ export function layoutStructure(
   const polygons: PolygonPrimitive[] = []
   const circles: CirclePrimitive[] = []
   const halos: HaloPrimitive[] = []
+  const groupBoxes: (Rect & {
+    highlight: boolean
+    id: string
+    label: string
+    attach: string
+    root: string
+  })[] = []
   const cells: (Cell & { highlight: boolean })[] = []
   const extent: Rect = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }
   const grow = (x: number, y: number, reach = 0) => {
@@ -634,6 +836,27 @@ export function layoutStructure(
     // foran i en ring, og bak de to strekene i en dobbeltbinding.
     if (highlight) halo(a, b, bondHaloWidth(bond))
 
+    const ring = bond.order === 2 ? smallestRingThrough(index, bond.a, bond.b) : null
+    if (ring) {
+      // Dobbeltbinding i en ring: én strek i ringen og én kortere strek på innsiden.
+      const centre = {
+        x: ring.reduce((sum, id) => sum + index.atoms.get(id)!.x, 0) / ring.length,
+        y: ring.reduce((sum, id) => sum + index.atoms.get(id)!.y, 0) / ring.length,
+      }
+      const inward = Math.sign((centre.x - a.x) * nx + (centre.y - a.y) * ny) || 1
+      const outer = clipSegment(a, b, rectsA, rectsB)
+      if (outer) line(outer[0], outer[1], STROKE, highlight)
+      const along = (t: number): Point => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
+      const inner = clipSegment(
+        shifted(along(RING_DOUBLE_INSET), inward * RING_DOUBLE_GAP),
+        shifted(along(1 - RING_DOUBLE_INSET), inward * RING_DOUBLE_GAP),
+        rectsA,
+        rectsB,
+      )
+      if (inner) line(inner[0], inner[1], STROKE, highlight)
+      continue
+    }
+
     if (bond.order === 2) {
       for (const side of [-1, 1]) {
         const offset = (side * DOUBLE_GAP) / 2
@@ -669,6 +892,49 @@ export function layoutStructure(
     }
   }
 
+  /* ---------- forkortede deler ---------- */
+
+  for (const { abbreviation, attach, root, bond } of collapsed) {
+    const width = textWidth(abbreviation.label) * GROUP_FONT + 2 * GROUP_PAD_X
+    const height = CAP * GROUP_FONT + 2 * GROUP_PAD_Y
+    const length = Math.hypot(root.x - attach.x, root.y - attach.y) || 1
+    const dx = (root.x - attach.x) / length
+    const dy = (root.y - attach.y) / length
+    // Boksen er bred og lav. Peker bindingen noenlunde sidelengs, henger boksen i midten av
+    // en kortside; peker den opp eller ned, i midten av en langside. Da kommer aldri et
+    // hjørne av boksen nær atomet den henger på.
+    const sideways = Math.abs(dx) > 0.35
+    const centre = abbreviation.at
+      ? { x: abbreviation.at[0], y: abbreviation.at[1] }
+      : {
+          x: attach.x + dx * GROUP_REACH + (sideways ? (Math.sign(dx) * width) / 2 : 0),
+          y: attach.y + dy * GROUP_REACH + (sideways ? 0 : (Math.sign(dy) * height) / 2),
+        }
+    const rect: Rect = {
+      x0: centre.x - width / 2,
+      x1: centre.x + width / 2,
+      y0: centre.y - height / 2,
+      y1: centre.y + height / 2,
+    }
+    const highlight = hasTag(abbreviation.tags, wanted)
+    groupBoxes.push({
+      ...rect,
+      highlight,
+      id: abbreviation.id,
+      label: abbreviation.label,
+      attach: attach.id,
+      root: root.id,
+    })
+    grow(rect.x0, rect.y0, STROKE / 2)
+    grow(rect.x1, rect.y1, STROKE / 2)
+    const clipped = clipSegment(attach, centre, clipRects.get(attach.id) ?? [], [rect])
+    if (clipped) line(clipped[0], clipped[1], STROKE, hasTag(bond.tags, wanted))
+    if (highlight) {
+      const mid = (rect.y0 + rect.y1) / 2
+      halo({ x: rect.x0 + height / 2, y: mid }, { x: rect.x1 - height / 2, y: mid }, height + 0.3)
+    }
+  }
+
   /* ---------- etiketter ---------- */
 
   for (const [id, atomCells] of labels) {
@@ -700,7 +966,7 @@ export function layoutStructure(
   /* ---------- karbonnumre ---------- */
 
   if (options.showNumbers) {
-    const obstacles = cells.map((cell) => cellRect(cell, 0.04))
+    const obstacles = [...cells.map((cell) => cellRect(cell, 0.04)), ...groupBoxes]
     const segments = visibleBonds.map((bond) => ({
       a: index.atoms.get(bond.a)!,
       b: index.atoms.get(bond.b)!,
@@ -798,16 +1064,48 @@ export function layoutStructure(
       width: s(c.width),
       highlight: c.highlight,
     })),
-    texts: cells.map((cell) => ({
-      x: s(cell.cx),
-      y: s(cell.cy + cellHeight(cell) / 2),
-      text: cell.text,
-      size: s(cell.size),
-      kind: cell.kind,
-      element: cell.element,
-      highlight: cell.highlight,
-      atom: cell.owner,
-      box: box(cellRect(cell, 0)),
+    texts: [
+      ...cells.map((cell) => ({
+        x: s(cell.cx),
+        y: s(cell.cy + cellHeight(cell) / 2),
+        text: cell.text,
+        size: s(cell.size),
+        kind: cell.kind,
+        element: cell.element,
+        highlight: cell.highlight,
+        atom: cell.owner,
+        box: box(cellRect(cell, 0)),
+      })),
+      ...groupBoxes.map((group): TextPrimitive => {
+        const cy = (group.y0 + group.y1) / 2
+        const inner: Rect = {
+          x0: group.x0 + GROUP_PAD_X,
+          x1: group.x1 - GROUP_PAD_X,
+          y0: cy - (CAP * GROUP_FONT) / 2,
+          y1: cy + (CAP * GROUP_FONT) / 2,
+        }
+        return {
+          x: s((group.x0 + group.x1) / 2),
+          y: s(inner.y1),
+          text: group.label,
+          size: s(GROUP_FONT),
+          kind: 'group',
+          element: null,
+          highlight: group.highlight,
+          atom: group.root,
+          box: box(inner),
+          length: s(inner.x1 - inner.x0),
+        }
+      }),
+    ],
+    boxes: groupBoxes.map((group) => ({
+      ...box(group),
+      radius: s(GROUP_RADIUS),
+      strokeWidth: s(STROKE * 0.8),
+      highlight: group.highlight,
+      id: group.id,
+      label: group.label,
+      attach: group.attach,
     })),
   }
 }
@@ -815,6 +1113,54 @@ export function layoutStructure(
 /** Bare den omsluttende boksen, f.eks. for å sette av plass i kartet. */
 export function structureBox(structure: Structure, options: StructureRenderOptions = {}): Box {
   return layoutStructure(structure, options).box
+}
+
+/**
+ * Hvor et atom ligger i tegningen: samme koordinater som layoutStructure() gir med samme
+ * `scale`. Stedet avhenger ikke av de andre valgene, og gjelder også når atomet er skjult i
+ * en forkortelsesboks. `null` hvis strukturen ikke har atomet.
+ */
+export function structureAtomPoint(
+  structure: Structure,
+  atomId: string,
+  scale = 1,
+): { x: number; y: number } | null {
+  const atom = structure.atoms.find((candidate) => candidate.id === atomId)
+  return atom ? { x: round(atom.x * scale), y: round(atom.y * scale) } : null
+}
+
+export interface StructurePlacement {
+  /** Punktet i den ytre SVG-en tegningen plasseres etter. Standard (0, 0). */
+  x?: number
+  y?: number
+  /** `center`: midten av tegningens boks i (x, y). `origin`: strukturens eget origo. Standard `center`. */
+  anchor?: 'center' | 'origin'
+  /**
+   * Atom-id som skal ligge nøyaktig i (x, y); går foran `anchor`. Brukes når to tegninger
+   * av et par (ATP/ADP, NAD⁺/NADH, malat/oksaloacetat) skal ligge slik at de felles
+   * atomene dekker hverandre og bare det som endres flytter seg: gi begge samme (x, y) og
+   * hvert sitt atom som svarer til hverandre. Finnes ikke atomet, brukes `anchor`.
+   */
+  alignAtom?: string
+  /** Piksler per bindingslengde, som i tegningen. Standard 1. */
+  scale?: number
+}
+
+/**
+ * Forskyvningen (translate) som legger en tegning der `placement` sier. `box` er tegningens
+ * boks fra layoutStructure() eller structureBox() med samme `scale`. Boksen tegningen
+ * opptar i den ytre SVG-en er `box` flyttet med denne forskyvningen.
+ */
+export function structureOffset(
+  structure: Structure,
+  box: Box,
+  placement: StructurePlacement = {},
+): { x: number; y: number } {
+  const { x = 0, y = 0, anchor = 'center', alignAtom, scale = 1 } = placement
+  const point = alignAtom === undefined ? null : structureAtomPoint(structure, alignAtom, scale)
+  if (point) return { x: x - point.x, y: y - point.y }
+  if (anchor === 'origin') return { x, y }
+  return { x: x - (box.x + box.width / 2), y: y - (box.y + box.height / 2) }
 }
 
 /**
@@ -844,6 +1190,27 @@ export interface StructureDetail {
   compactPhosphate: boolean
   /** Om karbonnumre er lesbare. Kombineres med brukerens eget valg. */
   showNumbers: boolean
+  /** Bare når `fit` er oppgitt: forkortingsnivået som får molekylet til å passe. */
+  abbreviation?: AbbreviationLevel
+  /** Bare når `fit` er oppgitt: skriv karboksylat som «COO⁻» for å spare plass. */
+  compactCarboxylate?: boolean
+  /** Bare når `fit` er oppgitt: `false` hvis tegningen ikke passer selv på det mest forkortede nivået. */
+  fits?: boolean
+}
+
+/** Plassen en tegning har til rådighet, i samme enhet som `pixelsPerBond` (piksler). */
+export interface StructureFit {
+  structure: Structure
+  maxWidth?: number
+  maxHeight?: number
+}
+
+/** Det høyeste forkortingsnivået strukturen har (0 når den ikke har forkortelser). */
+export function structureLevels(structure: Structure): AbbreviationLevel {
+  return structure.abbreviations.reduce<AbbreviationLevel>(
+    (highest, abbreviation) => (abbreviation.level > highest ? abbreviation.level : highest),
+    0,
+  )
 }
 
 /**
@@ -858,11 +1225,40 @@ export interface StructureDetail {
  *   20 til 22  forkortet fosfat, ingen karbonnumre
  *   22 til 28  alle atomer, ingen karbonnumre
  *   fra 28     alle atomer, karbonnumre kan vises
+ *
+ * Med `fit` (strukturen og plassen den har) velges i tillegg hvor mye av et stort molekyl
+ * som skal slås sammen: det minst forkortede nivået som får plass prøves først, i denne
+ * rekkefølgen: alt tegnet; karboksylat som «COO⁻»; forkortingsnivå 1; nivå 2. Får ikke
+ * det mest forkortede plass heller, er `fits` usann, og kartet bør vise navnet i stedet.
+ * Uten `fit` er svaret det samme som før (ingen av de tre siste feltene).
  */
-export function structureDetail(pixelsPerBond: number): StructureDetail {
-  return {
+export function structureDetail(pixelsPerBond: number, fit?: StructureFit): StructureDetail {
+  const detail: StructureDetail = {
     draw: pixelsPerBond >= STRUCTURE_MIN_SIZE,
     compactPhosphate: pixelsPerBond < STRUCTURE_FULL_PHOSPHATE_SIZE,
     showNumbers: pixelsPerBond >= STRUCTURE_NUMBERS_SIZE,
   }
+  if (!fit) return detail
+
+  const highest = structureLevels(fit.structure)
+  const attempts: { abbreviation: AbbreviationLevel; compactCarboxylate: boolean }[] = [
+    { abbreviation: 0, compactCarboxylate: false },
+    { abbreviation: 0, compactCarboxylate: true },
+  ]
+  for (let level = 1; level <= highest; level++) {
+    attempts.push({ abbreviation: level as AbbreviationLevel, compactCarboxylate: true })
+  }
+  const fitsAt = (attempt: (typeof attempts)[number]) => {
+    const box = structureBox(fit.structure, {
+      scale: pixelsPerBond,
+      compactPhosphate: detail.compactPhosphate,
+      ...attempt,
+    })
+    return (
+      box.width <= (fit.maxWidth ?? Infinity) + 1e-6 &&
+      box.height <= (fit.maxHeight ?? Infinity) + 1e-6
+    )
+  }
+  const chosen = attempts.find(fitsAt)
+  return { ...detail, ...(chosen ?? attempts[attempts.length - 1]), fits: chosen !== undefined }
 }

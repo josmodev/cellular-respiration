@@ -63,6 +63,34 @@ const AtomId = z
  *
  * tests/structures.test.ts regner ut taggene fra strukturen og krever at filene har
  * nøyaktig dem, så en ny tagg må inn både her og der.
+ *
+ * Ordforrådet for sitronsyresyklusen, kofaktorene og koenzymene (kontrolleres av
+ * tests/structures-more.test.ts):
+ *
+ *   carboxylate, hydroxyl, carbonyl, methyl   som over (regnes ut fra strukturen)
+ *   thioester              C, O og S i tioesteren (acetyl-CoA, succinyl-CoA), og bindingene
+ *   thiol                  S i en SH-gruppe (CoA-SH, dihydrolipoamid)
+ *   disulfide              de to S i lipoamid, og bindingen S–S
+ *   amino                  N i en aminogruppe (–NH₃⁺ i aminosyrene)
+ *   phosphate              P og de ytre (ikke-brodannende) O, som over
+ *   phosphate-alpha/-beta/-gamma   fosfatgruppene i et nukleotid, regnet fra ribosen
+ *   anhydride              oksygenet mellom to P (fosfoanhydridbinding) og de to bindingene
+ *   ester                  oksygenet som binder en fosfatgruppe til karbon, som over
+ *   leaves-as-co2          karboksylgruppen som forlater molekylet som CO₂ i neste trinn
+ *                          (isositrat, α-ketoglutarat). Også C1 i pyruvat, der det gjelder
+ *                          PDH-komplekset og ikke veiene til laktat, alanin og oksaloacetat:
+ *                          uthev den bare i det trinnet
+ *   oxidised               atomene som oksideres i neste trinn (C og O i CHOH, eller de to
+ *                          CH₂ i succinat)
+ *   trans / cis            dobbeltbindingen i fumarat / cis-akonitat
+ *   pro-s-arm, pro-r-arm   de to CH₂–COO⁻-armene i sitrat (pro-S-armen kommer fra acetyl-CoA)
+ *   acetyl, succinyl       acylgruppen som bæres av CoA
+ *   hydride                C4 i nikotinamidringen (der hydridionet lander), og H-en i NADH
+ *   n1, n5, n10            nitrogenene i flavinringen (N1 og N5 tar opp H i FADH₂)
+ *   reactive-carbon        C2 i tiazoliumringen i TPP; karboksyleringsstedet N1 i biotin
+ *                          heter `carboxylation-site`
+ *   nicotinamide, isoalloxazine, adenine, guanine, ribose, ribitol, thiazolium, pyrimidine,
+ *   pantothenate, cysteamine, dithiolane, ureido, thiophane   delene av de store molekylene
  */
 const Tag = z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/, 'tag må være kebab-case')
 
@@ -101,8 +129,12 @@ export const Atom = z.strictObject({
    * som i en ring. Andre grunnstoffer tegnes alltid med bokstav.
    */
   show: z.boolean().default(false),
-  /** Hvilken side H-ene skrives på («HO» / «OH», «H₂C» / «CH₂»). Utelatt = velges automatisk. */
-  hSide: z.enum(['left', 'right']).optional(),
+  /**
+   * Hvilken side H-ene skrives på («HO» / «OH», «H₂C» / «CH₂»). Utelatt = velges automatisk
+   * (venstre eller høyre). `up` og `down` setter H-en over eller under bokstaven, slik
+   * N–H tegnes øverst eller nederst i en ring.
+   */
+  hSide: z.enum(['left', 'right', 'up', 'down']).optional(),
   tags: z.array(Tag).default([]),
 })
 export type Atom = z.infer<typeof Atom>
@@ -141,6 +173,37 @@ export const Group = z.strictObject({
 })
 export type Group = z.infer<typeof Group>
 
+/**
+ * En del av et stort molekyl som kan slås sammen til en boks med navn («adenosin», «CoA»,
+ * «ADP-ribose»), slik at det som skjer i reaksjonen (tioesteren, nikotinamidringen, de
+ * ytterste fosfatgruppene) kan vises stort på kartet mens hele molekylet vises i panelet.
+ *
+ * Alle atomene finnes fortsatt i `atoms` og `bonds`: formel, ladning og InChI regnes alltid
+ * ut av hele molekylet. Forkortelsen styrer bare tegningen.
+ *
+ * `atoms` er atomene som skjules. Nøyaktig én binding skal gå fra disse til resten av
+ * molekylet; boksen henger i den bindingen. `level` sier når delen slås sammen:
+ *   1  ved første forkortingsnivå (`abbreviation: 1`), og også ved nivå 2
+ *   2  bare ved det mest forkortede nivået (`abbreviation: 2`)
+ * Forkortelser kan ligge inni hverandre (adenin i adenosin i ADP-ribose); da vinner den ytterste.
+ */
+export const Abbreviation = z.strictObject({
+  id: z
+    .string()
+    .regex(
+      /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/,
+      'forkortelsens id skrives i kebab-case, f.eks. "adenosine"',
+    ),
+  /** Teksten i boksen, f.eks. «adenosin» eller «CoA». */
+  label: z.string().min(1).max(28),
+  level: z.union([z.literal(1), z.literal(2)]),
+  atoms: z.array(AtomId).min(1),
+  /** Midten av boksen [x, y]. Utelatt = i forlengelsen av bindingen boksen henger i. */
+  at: z.tuple([z.number(), z.number()]).optional(),
+  tags: z.array(Tag).default([]),
+})
+export type Abbreviation = z.infer<typeof Abbreviation>
+
 export const Projection = z.enum(['haworth', 'fischer', 'skeletal'])
 export type Projection = z.infer<typeof Projection>
 
@@ -166,9 +229,28 @@ export const Structure = z
      */
     note: z.string().min(1).optional(),
     review: Review,
+    /**
+     * Andre id-er som skal gi samme tegning (getStructure), f.eks. `coa` for `coenzyme-a`.
+     * For metabolitter som har fått en annen id i content/ enn filen her.
+     */
+    aliases: z.array(MetaboliteId).default([]),
     atoms: z.array(Atom).min(1),
     bonds: z.array(Bond).default([]),
     groups: z.array(Group).default([]),
+    /**
+     * Bare i `projection: skeletal`: ringer som er tegnet som Haworth-ringer midt i en
+     * strekformel (ribosen i nukleotidene). Ringatomene står i rekkefølge rundt ringen.
+     * Ringen ses skrått ovenfra med nedre kant nærmest, og en substituent som er tegnet
+     * høyere enn ringatomet (mindre y) står over ringplanet, en som er tegnet lavere står
+     * under. Bindingene i ringen kan ha `perspective`.
+     */
+    haworthRings: z.array(z.array(AtomId).min(5).max(6)).default([]),
+    /**
+     * Bare i `projection: skeletal`: karboner som er tegnet som Fischer-kryss midt i en
+     * strekformel (ribitolkjeden i FAD): vannrette bindinger peker mot leseren.
+     */
+    fischerCentres: z.array(AtomId).default([]),
+    abbreviations: z.array(Abbreviation).default([]),
   })
   .superRefine((s, ctx) => {
     const ids = new Set<string>()
@@ -231,11 +313,15 @@ export const Structure = z
           message: `stereo-kiler brukes bare i projection: skeletal (her følger stereo av ${s.projection}-projeksjonen)`,
         })
       }
-      if (bond.perspective && s.projection !== 'haworth') {
+      if (
+        bond.perspective &&
+        s.projection !== 'haworth' &&
+        !s.haworthRings.some((ring) => ring.includes(bond.a) && ring.includes(bond.b))
+      ) {
         ctx.addIssue({
           code: 'custom',
           path: ['bonds', i, 'perspective'],
-          message: 'perspective brukes bare i projection: haworth',
+          message: 'perspective brukes bare i projection: haworth eller i en ring i haworthRings',
         })
       }
     })
@@ -275,6 +361,78 @@ export const Structure = z
           code: 'custom',
           path: ['groups', i, 'anchor'],
           message: 'anchor er ester-oksygenet og skal ikke stå i atoms',
+        })
+      }
+    })
+
+    if (s.projection !== 'skeletal' && (s.haworthRings.length > 0 || s.fischerCentres.length > 0)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [s.haworthRings.length > 0 ? 'haworthRings' : 'fischerCentres'],
+        message: 'haworthRings og fischerCentres brukes bare i projection: skeletal',
+      })
+    }
+    const bonded = (a: string, b: string) => seen.has([a, b].sort().join('|'))
+    s.haworthRings.forEach((ring, i) => {
+      ring.forEach((id, j) => {
+        if (!ids.has(id)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['haworthRings', i, j],
+            message: `ringen viser til ukjent atom «${id}»`,
+          })
+        } else if (!bonded(id, ring[(j + 1) % ring.length])) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['haworthRings', i, j],
+            message: `ringatomene skal stå i rekkefølge: ${id} er ikke bundet til ${ring[(j + 1) % ring.length]}`,
+          })
+        }
+      })
+    })
+    s.fischerCentres.forEach((id, i) => {
+      if (!ids.has(id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['fischerCentres', i],
+          message: `fischerCentres viser til ukjent atom «${id}»`,
+        })
+      }
+    })
+
+    const abbreviationIds = new Set<string>()
+    s.abbreviations.forEach((abbreviation, i) => {
+      if (abbreviationIds.has(abbreviation.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['abbreviations', i, 'id'],
+          message: `forkortelsen «${abbreviation.id}» står to ganger`,
+        })
+      }
+      abbreviationIds.add(abbreviation.id)
+      const inside = new Set(abbreviation.atoms)
+      if (inside.size !== abbreviation.atoms.length) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['abbreviations', i, 'atoms'],
+          message: 'samme atom står to ganger i forkortelsen',
+        })
+      }
+      for (const id of inside) {
+        if (!ids.has(id)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['abbreviations', i, 'atoms'],
+            message: `forkortelsen viser til ukjent atom «${id}»`,
+          })
+        }
+      }
+      const crossing = s.bonds.filter((bond) => inside.has(bond.a) !== inside.has(bond.b))
+      if (crossing.length !== 1) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['abbreviations', i, 'atoms'],
+          message: `nøyaktig én binding skal gå ut av forkortelsen «${abbreviation.id}», fant ${crossing.length}`,
         })
       }
     })

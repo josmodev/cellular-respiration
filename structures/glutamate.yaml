@@ -1,0 +1,39 @@
+# Glutamat (L-glutamat): –NH₃⁺ og to –COO⁻, nettoladning −1.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 33032 (L-glutaminsyre, 2S).
+
+id: glutamate
+projection: fischer
+drawnAs: 'L-glutamat (Fischer-projeksjon)'
+note: >-
+  L-aminosyre: aminogruppen til venstre når C1 står øverst. Glutamat er α-ketoglutarat med
+  aminogruppe i stedet for ketogruppe på C2. α-Ketoglutarat er i sitronsyresyklusen tegnet
+  med C1 nederst, så glutamat står opp ned i forhold til den tegningen: snu den ene 180° på
+  arket for å sammenligne dem rad for rad. Tillegg som ikke er hentet fra en bestemt
+  forelesningsfigur.
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: 0, y: 0, label: '1', show: true, tags: [carboxylate, c1] }
+  - { id: O1a, el: O, x: -0.75, y: -0.66, tags: [carboxylate, o1] }
+  - { id: O1b, el: O, x: 0.75, y: -0.66, charge: -1, tags: [carboxylate, o1] }
+  - { id: C2, el: C, x: 0, y: 1.1, label: '2', show: true, tags: [c2] }
+  - { id: N2, el: N, x: -1, y: 1.1, charge: 1, tags: [amino, n2] }
+  - { id: H2, el: H, x: 1, y: 1.1, tags: [h2] }
+  - { id: C3, el: C, x: 0, y: 2.2, label: '3', show: true, tags: [c3] }
+  - { id: C4, el: C, x: 0, y: 3.3, label: '4', show: true, tags: [c4] }
+  - { id: C5, el: C, x: 0, y: 4.4, label: '5', show: true, tags: [carboxylate, c5] }
+  - { id: O5a, el: O, x: -0.75, y: 5.06, tags: [carboxylate, o5] }
+  - { id: O5b, el: O, x: 0.75, y: 5.06, charge: -1, tags: [carboxylate, o5] }
+
+bonds:
+  - { a: C1, b: O1a, order: 2, tags: [carboxylate] }
+  - { a: C1, b: O1b, tags: [carboxylate] }
+  - { a: C1, b: C2 }
+  - { a: C2, b: N2 }
+  - { a: C2, b: H2 }
+  - { a: C2, b: C3 }
+  - { a: C3, b: C4 }
+  - { a: C5, b: O5a, order: 2, tags: [carboxylate] }
+  - { a: C5, b: O5b, tags: [carboxylate] }
+  - { a: C4, b: C5 }

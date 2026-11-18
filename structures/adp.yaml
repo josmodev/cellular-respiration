@@ -1,0 +1,100 @@
+# Adenosindifosfat (ADP). Samme tegning som ATP uten γ-fosfatet.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 6022.
+# Ribosen er en Haworth-ring (haworthRings): basen og C5′ står over ringplanet (β-D-ribofuranose),
+# OH-gruppene på C2′ og C3′ under.
+
+id: adp
+projection: skeletal
+drawnAs: 'ADP (adenosindifosfat), ADP³⁻'
+note: >-
+  Tegnet som ATP-figuren i forelesningen (uke 13, cellens energi): fosfatgruppene i en
+  vannrett kjede til venstre, ribose som ring og basen øverst til høyre. Fosfatgruppene er
+  tegnet helt deprotonert, slik lærebøkene skriver dem ved pH 7; i cellen er det meste
+  bundet til Mg²⁺.
+review:
+  status: draft
+
+atoms:
+  - { id: C1R, el: C, x: 1.3, y: -0.1, label: "1'", tags: [ribose] }
+  - { id: C2R, el: C, x: 0.62, y: 0.85, label: "2'", tags: [ribose] }
+  - { id: C3R, el: C, x: -0.62, y: 0.85, label: "3'", tags: [ribose] }
+  - { id: C4R, el: C, x: -1.3, y: -0.1, label: "4'", tags: [ribose] }
+  - { id: O4R, el: O, x: 0, y: -0.72, tags: [ribose] }
+  - { id: C5R, el: C, x: -2.05, y: -1.05, label: "5'", show: true, tags: [ribose] }
+  - { id: O2R, el: O, x: 0.62, y: 1.8, tags: [ribose, hydroxyl] }
+  - { id: O3R, el: O, x: -0.62, y: 1.8, hSide: left, tags: [ribose, hydroxyl] }
+  - { id: O5R, el: O, x: -3.05, y: -1.05, tags: [ribose, ester] }
+  - { id: PA, el: P, x: -4.1, y: -1.05, tags: [phosphate-alpha, phosphate] }
+  - { id: OA1, el: O, x: -4.1, y: -1.97, charge: -1, tags: [phosphate-alpha, phosphate] }
+  - { id: OA2, el: O, x: -4.1, y: -0.13, tags: [phosphate-alpha, phosphate] }
+  - { id: OAB, el: O, x: -5.15, y: -1.05, tags: [anhydride] }
+  - { id: PB, el: P, x: -6.2, y: -1.05, tags: [phosphate-beta, phosphate] }
+  - { id: OB1, el: O, x: -6.2, y: -1.97, charge: -1, tags: [phosphate-beta, phosphate] }
+  - { id: OB2, el: O, x: -6.2, y: -0.13, tags: [phosphate-beta, phosphate] }
+  - {
+      id: OB3,
+      el: O,
+      x: -7.12,
+      y: -1.05,
+      charge: -1,
+      hSide: left,
+      tags: [phosphate-beta, phosphate],
+    }
+  - { id: N9A, el: N, x: 1.3, y: -1.4, tags: [adenine] }
+  - { id: C8A, el: C, x: 2.11, y: -1.99, tags: [adenine] }
+  - { id: N7A, el: N, x: 1.8, y: -2.94, tags: [adenine] }
+  - { id: C5A, el: C, x: 0.8, y: -2.94, tags: [adenine] }
+  - { id: C6A, el: C, x: 0.13, y: -3.68, tags: [adenine] }
+  - { id: N1A, el: N, x: -0.85, y: -3.47, tags: [adenine] }
+  - { id: C2A, el: C, x: -1.16, y: -2.52, tags: [adenine] }
+  - { id: N3A, el: N, x: -0.49, y: -1.78, tags: [adenine] }
+  - { id: C4A, el: C, x: 0.49, y: -1.99, tags: [adenine] }
+  - { id: N6A, el: N, x: 0.44, y: -4.63, tags: [adenine] }
+
+bonds:
+  - { a: C1R, b: C2R, perspective: wedge }
+  - { a: C2R, b: C3R, perspective: bold }
+  - { a: C4R, b: C3R, perspective: wedge }
+  - { a: C4R, b: O4R }
+  - { a: O4R, b: C1R }
+  - { a: C4R, b: C5R }
+  - { a: C2R, b: O2R }
+  - { a: C3R, b: O3R }
+  - { a: C5R, b: O5R }
+  - { a: O5R, b: PA }
+  - { a: PA, b: OA1 }
+  - { a: PA, b: OA2, order: 2 }
+  - { a: PA, b: OAB, tags: [anhydride] }
+  - { a: OAB, b: PB, tags: [anhydride] }
+  - { a: PB, b: OB1 }
+  - { a: PB, b: OB2, order: 2 }
+  - { a: PB, b: OB3 }
+  - { a: N9A, b: C8A }
+  - { a: C8A, b: N7A, order: 2 }
+  - { a: N7A, b: C5A }
+  - { a: C5A, b: C6A }
+  - { a: C6A, b: N1A, order: 2 }
+  - { a: N1A, b: C2A }
+  - { a: C2A, b: N3A, order: 2 }
+  - { a: N3A, b: C4A }
+  - { a: C4A, b: C5A, order: 2 }
+  - { a: C4A, b: N9A }
+  - { a: C6A, b: N6A }
+  - { a: C1R, b: N9A }
+
+haworthRings:
+  - [C1R, C2R, C3R, C4R, O4R]
+
+abbreviations:
+  - id: adenine
+    label: 'adenin'
+    level: 1
+    tags: [adenine]
+    atoms: [N9A, C8A, N7A, C5A, C6A, N1A, C2A, N3A, C4A, N6A]
+  - id: adenosine
+    label: 'adenosin'
+    level: 2
+    tags: [adenine, ribose]
+    # prettier-ignore
+    atoms: [N9A, C8A, N7A, C5A, C6A, N1A, C2A, N3A, C4A, N6A, C1R, C2R, C3R, C4R, O4R, C5R,
+      O2R, O3R]

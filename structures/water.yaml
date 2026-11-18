@@ -1,0 +1,13 @@
+# Vann, H₂O. Skrives som formel; H-ene regnes ut fra valensen.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 962.
+
+id: water
+projection: skeletal
+drawnAs: 'vann'
+review:
+  status: draft
+
+atoms:
+  - { id: O1, el: O, x: 0, y: 0, hSide: left }
+
+bonds: []

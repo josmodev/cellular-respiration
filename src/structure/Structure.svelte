@@ -7,7 +7,7 @@
   samme målestokk.
 -->
 <script lang="ts">
-  import { layoutStructure } from './geometry'
+  import { layoutStructure, type AbbreviationLevel } from './geometry'
   import type { Structure } from './schema'
   import StructureG from './StructureG.svelte'
 
@@ -20,6 +20,10 @@
     numbering?: 'own' | 'origin'
     compactPhosphate?: boolean
     phosphateStyle?: 'text' | 'symbol'
+    /** Skriv karboksylat som «COO⁻». */
+    compactCarboxylate?: boolean
+    /** Forkortingsnivå for store molekyler: 0 = alt, 1 og 2 = deler slått sammen til bokser. */
+    abbreviation?: AbbreviationLevel
     highlightTags?: readonly string[]
     /** Fargelegg O, P, N og S. */
     colorAtoms?: boolean
@@ -34,6 +38,8 @@
     numbering = 'own',
     compactPhosphate = false,
     phosphateStyle = 'text',
+    compactCarboxylate = false,
+    abbreviation = 0,
     highlightTags = [],
     colorAtoms = true,
     title,
@@ -46,6 +52,8 @@
       numbering,
       compactPhosphate,
       phosphateStyle,
+      compactCarboxylate,
+      abbreviation,
       highlightTags,
     }),
   )

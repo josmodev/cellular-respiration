@@ -1,0 +1,50 @@
+# Dihydrolipoamid, den reduserte formen av lipoamid: to tiolgrupper (–SH).
+# Samme tegning som lipoamide; eneste forskjell er bindingen mellom de to svovelatomene.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 445160.
+# Ett stereosenter (C6, R).
+
+id: dihydrolipoamide
+projection: skeletal
+drawnAs: '(R)-dihydrolipoamid (redusert form, to tiolgrupper)'
+note: >-
+  Forelesningen kaller koenzymet lipoinsyre (lipoic acid) og tegner det bare skjematisk. I
+  E2 i PDH-komplekset er lipoinsyre bundet med en amidbinding til en lysin-sidekjede; det er
+  denne amidformen (lipoamid) som er tegnet, med –NH₂ der lysinet sitter. Tillegg som ikke
+  står i forelesningen: den lange, bøyelige armen lar svovelatomene svinge mellom de aktive
+  setene i E1, E2 og E3.
+review:
+  status: draft
+
+atoms:
+  - { id: C6, el: C, x: 0.85, y: 0, label: '6', tags: [c6, dithiolane] }
+  - { id: S6, el: S, x: 0.26, y: 0.81, hSide: down, tags: [thiol, s6, dithiolane] }
+  - { id: S8, el: S, x: -0.69, y: 0.5, hSide: left, tags: [thiol, s8, dithiolane] }
+  - { id: C8, el: C, x: -0.69, y: -0.5, label: '8', tags: [c8, dithiolane] }
+  - { id: C7, el: C, x: 0.26, y: -0.81, label: '7', tags: [c7, dithiolane] }
+  - { id: C5, el: C, x: 1.85, y: 0, label: '5', tags: [c5] }
+  - { id: C4, el: C, x: 2.72, y: 0.5, label: '4', tags: [c4] }
+  - { id: C3, el: C, x: 3.58, y: 0, label: '3', tags: [c3] }
+  - { id: C2, el: C, x: 4.45, y: 0.5, label: '2', tags: [c2] }
+  - { id: C1, el: C, x: 5.31, y: 0, label: '1', tags: [c1] }
+  - { id: O1, el: O, x: 5.31, y: -1, tags: [o1] }
+  - { id: N1, el: N, x: 6.18, y: 0.5, tags: [n1] }
+
+bonds:
+  - { a: C6, b: C7 }
+  - { a: C7, b: C8 }
+  - { a: C8, b: S8 }
+  - { a: C6, b: S6 }
+  - { a: C6, b: C5, stereo: wedge }
+  - { a: C5, b: C4 }
+  - { a: C4, b: C3 }
+  - { a: C3, b: C2 }
+  - { a: C2, b: C1 }
+  - { a: C1, b: O1, order: 2 }
+  - { a: C1, b: N1 }
+
+abbreviations:
+  - id: amide-arm
+    # Tre CH₂ og amidgruppen (der lysin i E2 sitter). Navnet er formelen for det som skjules.
+    label: '(CH₂)₃–CO–NH₂'
+    level: 2
+    atoms: [C4, C3, C2, C1, O1, N1]

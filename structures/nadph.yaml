@@ -1,0 +1,174 @@
+# Nikotinamid-adenin-dinukleotidfosfat, redusert form (NADPH).
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 5884.
+# Samme tegning som NADP⁺; eneste forskjell er nikotinamidringen (C4 og dobbeltbindingene).
+# Fosfatgruppen på O2′ i adenosin-ribosen er det eneste som skiller NADP fra NAD.
+
+id: nadph
+projection: skeletal
+drawnAs: 'NADPH (redusert form)'
+note: >-
+  Ikke tegnet i forelesningen; oppsettet følger lærebøkenes figur av NAD⁺ (Lehninger):
+  nikotinamid-ribosen øverst, de to fosfatgruppene i en søyle til venstre og adenosin
+  nederst. Det er bare nikotinamidringen som deltar i reaksjonene: C4 tar opp et hydridion
+  (H⁻, to elektroner og ett proton) og NADP⁺ blir til NADPH. Eneste forskjell fra NAD⁺ og
+  NADH er fosfatgruppen på 2′-OH i adenosin-ribosen (nederst i tegningen). Tillegg som ikke
+  står i forelesningen: fosfatgruppen sitter langt fra nikotinamidringen og endrer ikke
+  redokskjemien, men den lar enzymene skille de to koenzymene fra hverandre. De to H-ene
+  på C4 i NADPH er ikke like for enzymene; hvilken som overføres avhenger av enzymet.
+review:
+  status: draft
+
+atoms:
+  - { id: C1R, el: C, x: 1.3, y: -0.1, label: "1'", tags: [ribose] }
+  - { id: C2R, el: C, x: 0.62, y: 0.85, label: "2'", tags: [ribose] }
+  - { id: C3R, el: C, x: -0.62, y: 0.85, label: "3'", tags: [ribose] }
+  - { id: C4R, el: C, x: -1.3, y: -0.1, label: "4'", tags: [ribose] }
+  - { id: O4R, el: O, x: 0, y: -0.72, tags: [ribose] }
+  - { id: C5R, el: C, x: -2.05, y: -1.05, label: "5'", show: true, tags: [ribose] }
+  - { id: O2R, el: O, x: 0.62, y: 1.8, tags: [ribose, ester] }
+  - { id: O3R, el: O, x: -0.62, y: 1.8, hSide: left, tags: [ribose, hydroxyl] }
+  - { id: O5R, el: O, x: -3.05, y: -1.05, tags: [ribose, ester] }
+  - { id: N9A, el: N, x: 2.27, y: -0.97, tags: [adenine] }
+  - { id: C8A, el: C, x: 2.16, y: -1.96, tags: [adenine] }
+  - { id: N7A, el: N, x: 3.08, y: -2.37, tags: [adenine] }
+  - { id: C5A, el: C, x: 3.74, y: -1.63, tags: [adenine] }
+  - { id: C6A, el: C, x: 4.74, y: -1.63, tags: [adenine] }
+  - { id: N1A, el: N, x: 5.24, y: -0.76, tags: [adenine] }
+  - { id: C2A, el: C, x: 4.74, y: 0.1, tags: [adenine] }
+  - { id: N3A, el: N, x: 3.74, y: 0.1, tags: [adenine] }
+  - { id: C4A, el: C, x: 3.24, y: -0.76, tags: [adenine] }
+  - { id: N6A, el: N, x: 5.24, y: -2.49, tags: [adenine] }
+  - { id: PA, el: P, x: -3.05, y: -2.1, tags: [phosphate-alpha, phosphate] }
+  - {
+      id: OA1,
+      el: O,
+      x: -3.97,
+      y: -2.1,
+      charge: -1,
+      hSide: left,
+      tags: [phosphate-alpha, phosphate],
+    }
+  - { id: OA2, el: O, x: -2.13, y: -2.1, tags: [phosphate-alpha, phosphate] }
+  - { id: OAN, el: O, x: -3.05, y: -3.15, tags: [anhydride] }
+  - { id: PN, el: P, x: -3.05, y: -4.2, tags: [phosphate-beta, phosphate] }
+  - {
+      id: ON1,
+      el: O,
+      x: -3.97,
+      y: -4.2,
+      charge: -1,
+      hSide: left,
+      tags: [phosphate-beta, phosphate],
+    }
+  - { id: ON2, el: O, x: -2.13, y: -4.2, tags: [phosphate-beta, phosphate] }
+  - { id: C1D, el: C, x: 1.3, y: -4.3, label: "1'", tags: [ribose] }
+  - { id: C2D, el: C, x: 0.62, y: -3.35, label: "2'", tags: [ribose] }
+  - { id: C3D, el: C, x: -0.62, y: -3.35, label: "3'", tags: [ribose] }
+  - { id: C4D, el: C, x: -1.3, y: -4.3, label: "4'", tags: [ribose] }
+  - { id: O4D, el: O, x: 0, y: -4.92, tags: [ribose] }
+  - { id: C5D, el: C, x: -2.05, y: -5.25, label: "5'", show: true, tags: [ribose] }
+  - { id: O2D, el: O, x: 0.62, y: -2.4, tags: [ribose, hydroxyl] }
+  - { id: O3D, el: O, x: -0.62, y: -2.4, hSide: left, tags: [ribose, hydroxyl] }
+  - { id: O5D, el: O, x: -3.05, y: -5.25, tags: [ribose, ester] }
+  - { id: N1N, el: N, x: 1.3, y: -5.6, tags: [nicotinamide] }
+  - { id: C2N, el: C, x: 2.17, y: -6.1, label: '2', tags: [nicotinamide] }
+  - { id: C3N, el: C, x: 2.17, y: -7.1, label: '3', tags: [nicotinamide] }
+  - { id: C4N, el: C, x: 1.3, y: -7.6, label: '4', tags: [nicotinamide, hydride] }
+  - { id: C5N, el: C, x: 0.43, y: -7.1, label: '5', tags: [nicotinamide] }
+  - { id: C6N, el: C, x: 0.43, y: -6.1, label: '6', tags: [nicotinamide] }
+  - { id: C7N, el: C, x: 3.03, y: -7.6, tags: [nicotinamide] }
+  - { id: O7N, el: O, x: 3.03, y: -8.6, tags: [nicotinamide] }
+  - { id: N7N, el: N, x: 3.9, y: -7.1, tags: [nicotinamide] }
+  - { id: H4a, el: H, x: 0.8, y: -8.4, tags: [nicotinamide, hydride] }
+  - { id: H4b, el: H, x: 1.8, y: -8.4, tags: [nicotinamide] }
+  - { id: P2, el: P, x: 0.62, y: 2.85, tags: [phosphate-2-prime, phosphate] }
+  - { id: OP2a, el: O, x: 0.62, y: 3.77, tags: [phosphate-2-prime, phosphate] }
+  - {
+      id: OP2b,
+      el: O,
+      x: -0.3,
+      y: 2.85,
+      charge: -1,
+      hSide: left,
+      tags: [phosphate-2-prime, phosphate],
+    }
+  - { id: OP2c, el: O, x: 1.54, y: 2.85, charge: -1, tags: [phosphate-2-prime, phosphate] }
+
+bonds:
+  - { a: C1R, b: C2R, perspective: wedge }
+  - { a: C2R, b: C3R, perspective: bold }
+  - { a: C4R, b: C3R, perspective: wedge }
+  - { a: C4R, b: O4R }
+  - { a: O4R, b: C1R }
+  - { a: C4R, b: C5R }
+  - { a: C2R, b: O2R }
+  - { a: C3R, b: O3R }
+  - { a: C5R, b: O5R }
+  - { a: N9A, b: C8A }
+  - { a: C8A, b: N7A, order: 2 }
+  - { a: N7A, b: C5A }
+  - { a: C5A, b: C6A }
+  - { a: C6A, b: N1A, order: 2 }
+  - { a: N1A, b: C2A }
+  - { a: C2A, b: N3A, order: 2 }
+  - { a: N3A, b: C4A }
+  - { a: C4A, b: C5A, order: 2 }
+  - { a: C4A, b: N9A }
+  - { a: C6A, b: N6A }
+  - { a: C1R, b: N9A }
+  - { a: O5R, b: PA }
+  - { a: PA, b: OA1 }
+  - { a: PA, b: OA2, order: 2 }
+  - { a: PA, b: OAN, tags: [anhydride] }
+  - { a: OAN, b: PN, tags: [anhydride] }
+  - { a: PN, b: ON1 }
+  - { a: PN, b: ON2, order: 2 }
+  - { a: C1D, b: C2D, perspective: wedge }
+  - { a: C2D, b: C3D, perspective: bold }
+  - { a: C4D, b: C3D, perspective: wedge }
+  - { a: C4D, b: O4D }
+  - { a: O4D, b: C1D }
+  - { a: C4D, b: C5D }
+  - { a: C2D, b: O2D }
+  - { a: C3D, b: O3D }
+  - { a: PN, b: O5D }
+  - { a: O5D, b: C5D }
+  - { a: C1D, b: N1N }
+  - { a: N1N, b: C2N }
+  - { a: C2N, b: C3N, order: 2 }
+  - { a: C3N, b: C4N }
+  - { a: C4N, b: C5N }
+  - { a: C5N, b: C6N, order: 2 }
+  - { a: C6N, b: N1N }
+  - { a: C3N, b: C7N }
+  - { a: C7N, b: O7N, order: 2 }
+  - { a: C7N, b: N7N }
+  - { a: C4N, b: H4a }
+  - { a: C4N, b: H4b }
+  - { a: O2R, b: P2, tags: [phosphate-2-prime] }
+  - { a: P2, b: OP2a, order: 2 }
+  - { a: P2, b: OP2b }
+  - { a: P2, b: OP2c }
+
+groups:
+  - { id: p2, kind: phosphate, anchor: O2R, atoms: [P2, OP2a, OP2b, OP2c] }
+
+haworthRings:
+  - [C1R, C2R, C3R, C4R, O4R]
+  - [C1D, C2D, C3D, C4D, O4D]
+
+abbreviations:
+  - id: adenosine
+    label: '2′-P-adenosin'
+    level: 1
+    tags: [adenine, ribose]
+    # prettier-ignore
+    atoms: [N9A, C8A, N7A, C5A, C6A, N1A, C2A, N3A, C4A, N6A, C1R, C2R, C3R, C4R, O4R, C5R,
+      O2R, O3R, P2, OP2a, OP2b, OP2c]
+  - id: adp-ribose
+    label: '2′-P-ADP-ribose'
+    level: 2
+    # prettier-ignore
+    atoms: [C1R, C2R, C3R, C4R, O4R, C5R, O2R, O3R, O5R, N9A, C8A, N7A, C5A, C6A, N1A, C2A,
+      N3A, C4A, N6A, PA, OA1, OA2, OAN, PN, ON1, ON2, C1D, C2D, C3D, C4D, O4D, C5D, O2D, O3D,
+      O5D, P2, OP2a, OP2b, OP2c]
