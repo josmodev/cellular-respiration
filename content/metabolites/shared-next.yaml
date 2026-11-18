@@ -1,0 +1,475 @@
+# Felles metabolitter for de neste veiene: oksidativ fosforylering med skytlene,
+# glukoneogenesen, glykogenmetabolismen og fettsyrenedbrytningen med ketogenesen.
+#
+# Disse stoffene brukes av flere av områdene og står derfor ett sted. Stoffer som bare
+# ett område bruker, ligger i content/metabolites/<område>.yaml. Alt er utkast (draft)
+# til du selv har kontrollert det mot kilden.
+#
+# Sidetall viser til forelesnings-PDF-ene. Det som ikke står i forelesningene, er
+# merket «Ikke fra forelesning» i review.note.
+#
+# Stoffer som allerede finnes i content/metabolites.yaml og IKKE står her: atp, adp, pi,
+# nad, nadh, proton, water, amp, citrate, alanine, insulin, glucagon, og glykolysens
+# hovedstoffer (blant dem pyruvate, lactate og dihydroxyacetone-phosphate).
+
+# ---------- knutepunkter og mellomprodukter ----------
+
+- id: acetyl-coa
+  name:
+    nb: acetyl-CoA
+    en: acetyl-CoA
+    aliases: [acetylkoenzym A, acetyl-koenzym A, acetyl coenzyme A, AcCoA]
+  kind: main
+  carbons: 2
+  hub: true
+  note: >-
+    Acetylgruppe (2 karbon) bundet til koenzym A. Dannes blant annet i hver runde av
+    β-oksidasjonen. Aktiverer pyruvatkarboksylase, første enzym i glukoneogenesen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 14' }
+      - { source: lecture-gluconeogenesis, loc: 's. 12' }
+    note: >-
+      carbons teller bare acetylgruppen (2 karbon), ikke karbonene i koenzym A. Det er
+      en regnekonvensjon for karbonsjekken, slik at regnskapet går opp når CoA står for
+      seg som kofaktor. Samme konvensjon gjelder alle acyl-CoA-er: bare acylgruppen telles.
+
+- id: oxaloacetate
+  name:
+    nb: oksaloacetat
+    en: oxaloacetate
+    abbr: OAA
+    aliases: [OA, oksaleddiksyre, oxaloacetic acid]
+  kind: main
+  carbons: 4
+  cannotCross: [imm]
+  note: >-
+    Kan ikke krysse den indre mitokondriemembranen. Karbonskjelettet fraktes derfor over
+    som malat (eller aspartat) og gjøres om til oksaloacetat igjen på den andre siden.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 12' }
+      - { source: lecture-electron-transport-chain, loc: 's. 33' }
+    note: >-
+      Forelesningen (glukoneogenese, s. 12) skriver «cannot cross the mitochondrial
+      membrane» uten å si hvilken membran. Ikke fra forelesning: at det er den indre
+      membranen som er barrieren.
+
+- id: malate
+  name:
+    nb: malat
+    en: malate
+    aliases: [eplesyre, malic acid, L-malat]
+  kind: main
+  carbons: 4
+  note: >-
+    Kan krysse den indre mitokondriemembranen og frakter på den måten både
+    karbonskjelettet til oksaloacetat og elektronene fra NADH mellom cytosol og matriks.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 12' }
+      - { source: lecture-electron-transport-chain, loc: 's. 33' }
+
+- id: aspartate
+  name:
+    nb: aspartat
+    en: aspartate
+    abbr: Asp
+    aliases: [asparaginsyre, aspartic acid]
+  kind: main
+  carbons: 4
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 33' }
+
+- id: glutamate
+  name:
+    nb: glutamat
+    en: glutamate
+    abbr: Glu
+    aliases: [glutaminsyre, glutamic acid]
+  kind: main
+  carbons: 5
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 33' }
+
+- id: alpha-ketoglutarate
+  name:
+    nb: α-ketoglutarat
+    en: α-ketoglutarate
+    abbr: α-KG
+    aliases:
+      - alfa-ketoglutarat
+      - alpha-ketoglutarate
+      - AKG
+      - 2-oksoglutarat
+      - 2-oxoglutarate
+  kind: main
+  carbons: 5
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 33' }
+
+- id: succinate
+  name:
+    nb: suksinat
+    en: succinate
+    aliases: [succinat, ravsyre, succinic acid]
+  kind: main
+  carbons: 4
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 10' }
+
+- id: fumarate
+  name:
+    nb: fumarat
+    en: fumarate
+    aliases: [fumarsyre, fumaric acid]
+  kind: main
+  carbons: 4
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 10' }
+
+- id: glycerol-3-phosphate
+  name:
+    nb: glyserol-3-fosfat
+    en: glycerol 3-phosphate
+    aliases: [glyserolfosfat, glycerol phosphate, glycerol-3-P, α-glyserolfosfat]
+  kind: main
+  carbons: 3
+  note: >-
+    Ikke det samme som glyseraldehyd-3-fosfat, som forelesningen forkorter G3P. Dannes
+    fra dihydroksyacetonfosfat (DHAP) i glyserol-3-fosfat-skyttelen, og fra glyserol på
+    vei inn i glukoneogenesen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 32' }
+      - { source: lecture-gluconeogenesis, loc: 's. 6' }
+    note: >-
+      Forelesningen om glukoneogenese (s. 6) skriver «glycerol phosphate», mens
+      forelesningen om elektrontransportkjeden (s. 32) skriver «glycerol-3-phosphate».
+      Ingen forkortelse er lagt inn, fordi G3P er opptatt.
+
+- id: glycerol
+  name:
+    nb: glyserol
+    en: glycerol
+    aliases: [glyserin, glycerin]
+  kind: main
+  carbons: 3
+  note: >-
+    Kommer fra spalting av triacylglyserol (TAG) og kan brukes til glukoneogenese.
+    Fettsyrene fra samme spalting kan ikke bli til glukose.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 6' }
+
+- id: udp-glucose
+  name:
+    nb: UDP-glukose
+    en: UDP-glucose
+    aliases: [uridindifosfat-glukose, uridine diphosphate glucose, UDP-Glc, glukose-UDP]
+  kind: main
+  note: >-
+    Formen glukose har når den settes på glykogenkjeden. Dannes fra glukose-1-fosfat og
+    UTP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 10' }
+    note: >-
+      Forelesningens figur (s. 10) skriver «Glucose-UDP». carbons er utelatt med vilje:
+      molekylet har også karbon i UDP-delen, og en reaksjon der UDP-glukose er hovedstoff
+      får derfor ingen karbonsjekk.
+
+# ---------- kofaktorer (tegnes som sidebuer) ----------
+
+- id: coa
+  name:
+    nb: koenzym A
+    en: coenzyme A
+    abbr: CoA
+    aliases: [CoA-SH, CoASH, HS-CoA]
+  kind: currency
+  note: >-
+    Bærer acylgrupper (acetyl-CoA, fettsyre-acyl-CoA) bundet til SH-gruppen sin.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 10 og 14' }
+
+- id: fad
+  name:
+    nb: FAD
+    en: FAD
+    aliases: [flavin-adenin-dinukleotid, flavin adenine dinucleotide]
+  kind: currency
+  pairedWith: fadh2
+  enzymeBound: true
+  note: >-
+    Oksidert form. Tar opp to elektroner og to protoner og blir til FADH₂. Sitter bundet
+    til enzymet som prostetisk gruppe og forlater det ikke.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 10' }
+
+- id: fadh2
+  name:
+    nb: FADH₂
+    en: FADH₂
+    aliases: [FADH2]
+  kind: currency
+  pairedWith: fad
+  enzymeBound: true
+  note: >-
+    Redusert form. Sitter bundet til enzymet som prostetisk gruppe. Elektronene leveres
+    videre til koenzym Q, ikke som fritt FADH₂.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 10 og 32' }
+    note: >-
+      Overskriften på s. 10 i forelesningen skriver «FADH» og «covalently-bound
+      coenzyme». Ikke fra forelesning: i de fleste flavoproteiner er FAD tett, men ikke
+      kovalent, bundet. Suksinatdehydrogenase er et av unntakene.
+
+- id: gtp
+  name:
+    nb: GTP
+    en: GTP
+    aliases: [guanosintrifosfat, guanosine triphosphate]
+  kind: currency
+  pairedWith: gdp
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 12' }
+
+- id: gdp
+  name:
+    nb: GDP
+    en: GDP
+    aliases: [guanosindifosfat, guanosine diphosphate]
+  kind: currency
+  pairedWith: gtp
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 12' }
+
+- id: utp
+  name:
+    nb: UTP
+    en: UTP
+    aliases: [uridintrifosfat, uridine triphosphate]
+  kind: currency
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 10' }
+    note: >-
+      Ikke satt opp som par med UDP (pairedWith). I glykogensyntesen brukes UTP i ett
+      trinn (UDP-glukose dannes) og UDP frigjøres i et annet (glykogensyntase), så paret
+      går ikke opp innenfor én reaksjon.
+
+- id: udp
+  name:
+    nb: UDP
+    en: UDP
+    aliases: [uridindifosfat, uridine diphosphate]
+  kind: currency
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 10' }
+    note: >-
+      Ikke satt opp som par med UTP. Se notatet på UTP.
+
+- id: ppi
+  name:
+    nb: pyrofosfat
+    en: pyrophosphate
+    abbr: PPᵢ
+    aliases: [PPi, uorganisk pyrofosfat, inorganic pyrophosphate]
+  kind: currency
+  note: >-
+    Spaltes raskt til to uorganiske fosfat av pyrofosfatase. Det trekker reaksjonen som
+    dannet pyrofosfatet i retning produkt.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 10' }
+
+- id: carbon-dioxide
+  name:
+    nb: karbondioksid
+    en: carbon dioxide
+    abbr: CO₂
+    aliases: [CO2]
+  kind: currency
+  carbons: 1
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 12' }
+
+- id: oxygen
+  name:
+    nb: oksygen
+    en: oxygen
+    abbr: O₂
+    aliases: [O2, dioksygen, molecular oxygen]
+  kind: currency
+  note: >-
+    Siste elektronmottaker i elektrontransportkjeden. Reduseres til vann i kompleks IV.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 12 og 21' }
+
+# ---------- elektronbærere i elektrontransportkjeden ----------
+
+- id: coenzyme-q
+  name:
+    nb: koenzym Q
+    en: coenzyme Q
+    abbr: Q
+    aliases: [ubikinon, ubiquinone, CoQ, UQ]
+  kind: electron-carrier
+  pairedWith: ubiquinol
+  note: >-
+    Oksidert form. Den første av de to bevegelige elektronbærerne. Tar opp to elektroner
+    og to protoner og blir til ubikinol (QH₂).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 12 og 13' }
+    note: >-
+      Mellomformen semikinon (s. 13) er ikke lagt inn som egen metabolitt.
+
+- id: ubiquinol
+  name:
+    nb: ubikinol
+    en: ubiquinol
+    abbr: QH₂
+    aliases: [QH2, redusert koenzym Q, reduced coenzyme Q]
+  kind: electron-carrier
+  pairedWith: coenzyme-q
+  note: >-
+    Redusert form av koenzym Q. Leverer elektronene videre til kompleks III.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 13 og 20' }
+
+- id: cytochrome-c-oxidized
+  name:
+    nb: cytokrom c (oksidert)
+    en: cytochrome c (oxidized)
+    abbr: Cyt c (ox)
+    aliases: [cytokrom c, cytochrome c, Cyt c, oksidert cytokrom c]
+  kind: electron-carrier
+  pairedWith: cytochrome-c-reduced
+  note: >-
+    Den andre av de to bevegelige elektronbærerne. Hvert cytokrom c tar opp ett elektron
+    om gangen, så det trengs to per par elektroner.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 12, 14, 20 og 21' }
+    note: >-
+      Ikke fra forelesning: at cytokrom c bærer ett elektron om gangen er lærebokstoff.
+      Forelesningen viser det bare indirekte, gjennom 2 Cyt c per QH₂ (s. 20).
+
+- id: cytochrome-c-reduced
+  name:
+    nb: cytokrom c (redusert)
+    en: cytochrome c (reduced)
+    abbr: Cyt c (red)
+    aliases: [redusert cytokrom c]
+  kind: electron-carrier
+  pairedWith: cytochrome-c-oxidized
+  note: >-
+    Leverer elektronene videre til kompleks IV.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 20 og 21' }
+
+# ---------- regulatorer og signaler ----------
+
+- id: camp
+  name:
+    nb: syklisk AMP
+    en: cyclic AMP
+    abbr: cAMP
+    aliases: [syklisk adenosinmonofosfat, cyclic adenosine monophosphate]
+  kind: regulator-only
+  note: >-
+    Sekundær budbringer (second messenger). Nivået stiger når glukagon eller adrenalin
+    binder til reseptoren sin, og cAMP aktiverer proteinkinase A.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 19 og 20' }
+
+- id: calcium
+  name:
+    nb: kalsium
+    en: calcium
+    abbr: Ca²⁺
+    aliases: [Ca2+, Ca, kalsiumioner, calcium ions]
+  kind: ion
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 19 og 20' }
+
+- id: adrenaline
+  name:
+    nb: adrenalin
+    en: epinephrine
+    aliases: [adrenaline, epinefrin]
+  kind: signal
+  note: >-
+    Hormon som, i likhet med glukagon, øker nivået av cAMP og dermed setter i gang
+    nedbrytning av glykogen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 19 og 20' }
+    note: >-
+      Forelesningen bruker det amerikanske navnet «epinephrine».
+
+- id: protein-kinase-a
+  name:
+    nb: proteinkinase A
+    en: protein kinase A
+    abbr: PKA
+    aliases: [cAMP-avhengig proteinkinase, cAMP-dependent protein kinase]
+  kind: signal
+  note: >-
+    Enzym i signalkjeden fra glukagon og adrenalin. Aktiveres av cAMP og fosforylerer
+    andre enzymer, som dermed slås av eller på.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 20' }
+    note: >-
+      Proteinkinase A er et enzym, ikke en metabolitt. Den ligger her som signal fordi
+      regulation.by foreløpig bare kan peke på en metabolitt-id. Flyttes til en egen
+      signaltype i en senere milepæl. Id-en beholdes.

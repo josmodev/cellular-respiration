@@ -47,7 +47,7 @@
   import MapEdge from './MapEdge.svelte'
   import MapStation from './MapStation.svelte'
   import MapStructure from './MapStructure.svelte'
-  import { UI } from './nb'
+  import { PATHWAY_STATUS_LABELS, UI } from './nb'
   import {
     buildCompartmentViews,
     buildEdgeViews,
@@ -859,7 +859,7 @@
             data-id={zone.pathway.id}
             role="button"
             tabindex="0"
-            aria-label="{zone.pathway.name.nb} (planlagt)"
+            aria-label="{zone.pathway.name.nb} ({PATHWAY_STATUS_LABELS[zone.pathway.status]})"
           >
             <rect x={zone.box.x} y={zone.box.y} width={zone.box.w} height={zone.box.h} rx="36" />
             {#if zoneLabelShown[zi]}

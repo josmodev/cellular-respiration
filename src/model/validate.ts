@@ -6,9 +6,9 @@
 import { compareNet, pathwayLedger, reactionLedger } from '../derive/energy'
 import { computeLayout } from '../derive/layout'
 import {
-  activePathways,
   type ContentData,
   type Graph,
+  hasContent,
   type Origin,
   originOf,
   parseNodeKey,
@@ -272,7 +272,8 @@ export function checkReferences(graph: Graph): Problem[] {
 
 /**
  * Et trinn med `dir: reverse` på en irreversibel reaksjon er en feil: veien må bruke
- * et eget omgåelsesenzym. En planlagt vei kan ikke ha trinn, og en aktiv vei må ha det.
+ * et eget omgåelsesenzym. En planlagt vei kan ikke ha trinn, og en vei med innhold
+ * (`active` eller `drafted`) må ha det.
  */
 export function checkReverseSteps(graph: Graph): Problem[] {
   const problems: Problem[] = []
@@ -286,11 +287,11 @@ export function checkReverseSteps(graph: Graph): Problem[] {
           'pathway',
           pathway.id,
           'status',
-          'en vei med status planned kan ikke ha trinn. Sett status: active når trinnene er skrevet',
+          'en vei med status planned kan ikke ha trinn. Sett status: drafted når trinnene er skrevet, og active når veien også har en layoutfil',
         ),
       )
     }
-    if (pathway.status === 'active' && pathway.steps.length === 0) {
+    if (hasContent(pathway) && pathway.steps.length === 0) {
       problems.push(
         problem(
           graph,
@@ -299,7 +300,7 @@ export function checkReverseSteps(graph: Graph): Problem[] {
           'pathway',
           pathway.id,
           'status',
-          'en vei med status active må ha minst ett trinn. Bruk status: planned til trinnene er skrevet',
+          `en vei med status ${pathway.status} må ha minst ett trinn. Bruk status: planned til trinnene er skrevet`,
         ),
       )
     }
@@ -325,14 +326,15 @@ export function checkReverseSteps(graph: Graph): Problem[] {
 /* ---------- hovedstoffer ---------- */
 
 /**
- * En reaksjon som brukes i en aktiv vei må ha minst ett hovedstoff (role: main) på hver
- * side. Uten det har kartet ingen stasjoner å tegne trinnet mellom, og banearket får
- * en tom side i ligningen.
+ * En reaksjon som brukes i en vei med innhold (`active` eller `drafted`) må ha minst ett
+ * hovedstoff (role: main) på hver side. Uten det har kartet ingen stasjoner å tegne
+ * trinnet mellom, og banearket får en tom side i ligningen.
  */
 export function checkMainParticipants(graph: Graph): Problem[] {
   const problems: Problem[] = []
   const reported = new Set<string>()
-  for (const pathway of activePathways(graph)) {
+  for (const pathway of graph.pathways.values()) {
+    if (!hasContent(pathway)) continue
     for (const step of pathway.steps) {
       const reaction = graph.reactions.get(step.reaction)
       if (!reaction || reported.has(reaction.id)) continue
@@ -361,22 +363,36 @@ export function checkMainParticipants(graph: Graph): Problem[] {
 /* ---------- sammenheng ---------- */
 
 /**
- * I en aktiv vei må minst ett hovedprodukt fra trinn n være hovedsubstrat i trinn n+1,
- * i den retningen hvert trinn kjøres.
+ * I en vei med innhold (`active` eller `drafted`) må minst ett hovedprodukt fra trinn n
+ * være hovedsubstrat i trinn n+1, i den retningen hvert trinn kjøres.
+ *
+ * Sjekken følger veiens `topology` (utelatt = linear):
+ *   linear    trinn for trinn, som over.
+ *   cycle     som linear, og i tillegg må første trinn bruke et hovedprodukt fra siste
+ *             trinn, slik at ringen er lukket.
+ *   branched  ingen sjekk: rekkefølgen i listen er ikke én sammenhengende kjede.
+ *   spiral    ingen sjekk: runden gjentas på et kortere substrat for hver gang.
  */
 export function checkContinuity(graph: Graph): Problem[] {
   const problems: Problem[] = []
   for (const pathway of graph.pathways.values()) {
-    if (pathway.status !== 'active') continue
-    for (let i = 0; i + 1 < pathway.steps.length; i++) {
+    if (!hasContent(pathway)) continue
+    const topology = pathway.topology ?? 'linear'
+    if (topology !== 'linear' && topology !== 'cycle') continue
+    const count = pathway.steps.length
+    // I en ring sammenlignes også siste trinn med første (i + 1 går rundt til 0).
+    const pairs = topology === 'cycle' && count > 1 ? count : count - 1
+    for (let i = 0; i < pairs; i++) {
+      const next = (i + 1) % count
       const a = pathway.steps[i]
-      const b = pathway.steps[i + 1]
+      const b = pathway.steps[next]
       const ra = graph.reactions.get(a.reaction)
       const rb = graph.reactions.get(b.reaction)
       if (!ra || !rb) continue
       const produced = new Set(productsOf(ra, a.dir, 'main').map((p) => p.m))
       const consumed = substratesOf(rb, b.dir, 'main').map((p) => p.m)
       if (consumed.some((m) => produced.has(m))) continue
+      const closing = next === 0
       problems.push(
         problem(
           graph,
@@ -384,9 +400,11 @@ export function checkContinuity(graph: Graph): Problem[] {
           'continuity',
           'pathway',
           pathway.id,
-          `steps[${i + 1}]`,
-          `trinn ${i + 2} («${rb.id}») bruker ikke noe hovedprodukt fra trinn ${i + 1} («${ra.id}»). ` +
-            `Trinn ${i + 1} gir [${[...produced].join(', ')}], trinn ${i + 2} trenger [${consumed.join(', ')}]`,
+          `steps[${next}]`,
+          (closing
+            ? `ringen er ikke lukket: trinn 1 («${rb.id}») bruker ikke noe hovedprodukt fra siste trinn («${ra.id}»). `
+            : `trinn ${next + 1} («${rb.id}») bruker ikke noe hovedprodukt fra trinn ${i + 1} («${ra.id}»). `) +
+            `Trinn ${i + 1} gir [${[...produced].join(', ')}], trinn ${next + 1} trenger [${consumed.join(', ')}]`,
         ),
       )
     }
@@ -478,7 +496,7 @@ export function checkCarbonBalance(graph: Graph): Problem[] {
 export function checkDeclaredNet(graph: Graph): Problem[] {
   const problems: Problem[] = []
   for (const pathway of graph.pathways.values()) {
-    if (pathway.status !== 'active' || pathway.steps.length === 0) continue
+    if (!hasContent(pathway) || pathway.steps.length === 0) continue
     // Mangler en reaksjon, er summen uansett feil. Den feilen meldes av checkReferences.
     if (pathway.steps.some((s) => !graph.reactions.has(s.reaction))) continue
     const computed = pathwayLedger(graph, pathway.id)
@@ -552,6 +570,11 @@ function besideResolves(layout: PathwayLayout, start: string): boolean {
  * En aktiv vei helt uten layoutfil gir bare en advarsel: den vises da i banearket,
  * men ikke på kartet.
  *
+ * En vei med status `drafted` er unntatt fra dekningsreglene: den skal ikke ha layout
+ * ennå, gir ingen advarsel om manglende layoutfil og tegnes ikke på kartet. Har den
+ * likevel en layoutfil, er statusen feil (`drafted-has-layout`): veien skal da være
+ * `active`, og får alle reglene her.
+ *
  * En node plasseres (i `chain` eller `nodes`) i nøyaktig én layout. Andre veier som
  * bruker samme stoff tegner kanten sin til den noden, eller legger inn en `ghosts`-kopi.
  */
@@ -590,6 +613,18 @@ export function checkLayoutCoverage(graph: Graph): Problem[] {
   for (const layout of layouts) {
     const pathway = graph.pathways.get(layout.pathway)
     if (!pathway) continue // meldt av checkReferences
+    if (pathway.status === 'drafted') {
+      problems.push(
+        layoutProblem(
+          graph,
+          'error',
+          'drafted-has-layout',
+          layout,
+          'pathway',
+          `veien «${pathway.id}» har status drafted (ikke tegnet på kartet ennå), men har en layoutfil. Sett status: active på veien når den skal tegnes`,
+        ),
+      )
+    }
     const membraneRow = layout.template.kind === 'membrane-row'
     const chain = new Set(layout.chain)
     const placed = new Set(placedNodeKeys(layout))

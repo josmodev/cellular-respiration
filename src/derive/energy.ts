@@ -60,6 +60,52 @@ export function pathwayLedger(graph: Graph, pathwayId: string): Ledger {
   return pathway ? stepsLedger(graph, pathway.steps) : {}
 }
 
+export interface CompartmentAmount {
+  /** Metabolitt-id. */
+  id: string
+  /** Kompartment-id: deltakerens `at`, ellers reaksjonens `compartment`. */
+  compartment: string
+  /** Positivt = dannet eller kommet inn der, negativt = brukt eller gått ut derfra. */
+  amount: number
+}
+
+/**
+ * Regnskapet for en vei delt på kompartment. Det vanlige regnskapet (`pathwayLedger`)
+ * summerer per metabolitt og ser derfor ikke transport: pyruvat som flyttes fra cytosol
+ * til matriks går i null, og det samme gjør protonene en pumpe flytter. Her holdes
+ * kompartmentene fra hverandre.
+ *
+ * Returnerer bare metabolittene som står igjen med et beløp i mer enn ett kompartment,
+ * altså det som netto er flyttet over en membran. Rekkefølgen er den stoffene først
+ * dukker opp i trinnene, med forbruk før tilvekst for hvert stoff.
+ */
+export function pathwayCrossings(graph: Graph, pathwayId: string): CompartmentAmount[] {
+  const pathway = graph.pathways.get(pathwayId)
+  if (!pathway) return []
+  // metabolitt-id → kompartment-id → beløp (Map beholder rekkefølgen stoffene dukker opp i)
+  const sums = new Map<string, Map<string, number>>()
+  for (const step of pathway.steps) {
+    const reaction = graph.reactions.get(step.reaction)
+    if (!reaction) continue
+    const sign = step.dir === 'forward' ? 1 : -1
+    for (const p of reaction.participants) {
+      const compartment = p.at ?? reaction.compartment
+      const delta = (p.side === 'out' ? p.n : -p.n) * sign * step.times
+      let perCompartment = sums.get(p.m)
+      if (!perCompartment) sums.set(p.m, (perCompartment = new Map()))
+      perCompartment.set(compartment, (perCompartment.get(compartment) ?? 0) + delta)
+    }
+  }
+  const out: CompartmentAmount[] = []
+  for (const [id, perCompartment] of sums) {
+    const left = Object.entries(tidy(perCompartment))
+    if (left.length < 2) continue
+    left.sort((a, b) => a[1] - b[1])
+    for (const [compartment, amount] of left) out.push({ id, compartment, amount })
+  }
+  return out
+}
+
 /** Løpende sum etter hvert trinn: element i er regnskapet etter trinn 0..i. */
 export function runningLedger(graph: Graph, steps: readonly Step[]): Ledger[] {
   const out: Ledger[] = []

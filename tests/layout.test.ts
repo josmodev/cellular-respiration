@@ -883,14 +883,44 @@ describe('layout/ (det ekte kartet)', () => {
     expect(problems.map(formatProblem)).toEqual([])
   })
 
-  test('verden finnes, og alle kompartmentene har en form', () => {
+  test('verden finnes, og hvert kompartment en aktiv vei bruker, har en form', () => {
     expect(world).not.toBeNull()
-    expect(map.compartments.map((c) => c.id).sort()).toEqual([...graph.compartments.keys()].sort())
+    const shaped = new Set(map.compartments.map((c) => c.id))
+    // Formene hører til kompartmenter som finnes.
+    expect([...shaped].filter((id) => !graph.compartments.has(id))).toEqual([])
+    // Kompartmenter uten form (ER) er lov så lenge bare veier som ikke er tegnet ennå
+    // (status drafted) bruker dem. Alt en aktiv vei bruker, må kunne tegnes.
+    const needed = new Set<string>()
+    for (const pathway of activePathways(graph)) {
+      for (const id of pathway.compartments) needed.add(id)
+      for (const { reaction } of pathwaySteps(graph, pathway.id)) {
+        needed.add(reaction.compartment)
+        for (const p of reaction.participants) if (p.at) needed.add(p.at)
+      }
+    }
+    expect([...needed].filter((id) => !shaped.has(id))).toEqual([])
+    // De sju opprinnelige kompartmentene er alle tegnet.
+    expect([...shaped]).toEqual(
+      expect.arrayContaining([
+        'cytosol',
+        'extracellular',
+        'imm',
+        'ims',
+        'matrix',
+        'omm',
+        'plasma-membrane',
+      ]),
+    )
   })
 
   test('hver vei har et reservert område, også de planlagte', () => {
+    // Unntak: veier som er skrevet men ikke tegnet ennå (status drafted) trenger ikke et
+    // reservert område. Har de ett (fordi de tok over en planlagt vei), beholder de det.
     const zoned = new Set(map.zones.map((z) => z.pathway))
-    expect([...graph.pathways.keys()].filter((id) => !zoned.has(id))).toEqual([])
+    const missing = [...graph.pathways.values()]
+      .filter((p) => p.status !== 'drafted' && !zoned.has(p.id))
+      .map((p) => p.id)
+    expect(missing).toEqual([])
   })
 
   test('de reserverte områdene ligger inne i verden og overlapper ikke hverandre', () => {

@@ -36,6 +36,31 @@
   short: Forelesning «Gluconeogenesen», uke 14
   note: 'Lokal fil: SkoleForelesninger/Uke 14/gluconeogenesis.pdf (ikke i git).'
 
+- id: lecture-electron-transport-chain
+  kind: lecture
+  citation: >-
+    Forelesning «Elektrontransportkjeden / Oksydativ fosforylering / Electron Transport
+    Chain / Oxidative Phosphorylation», Thomas Küntziger, moduluke 14 (Intermediær
+    metabolisme II), høsten 2026.
+  short: Forelesning «Elektrontransportkjeden», uke 14
+  note: 'Lokal fil: SkoleForelesninger/Uke 14/elektrontransportkjeden.pdf (ikke i git).'
+
+- id: lecture-glycogen-metabolism
+  kind: lecture
+  citation: >-
+    Forelesning «Glykogenmetabolisme / Glycogen Metabolism», Thomas Küntziger, moduluke
+    14 (Intermediær metabolisme II), høsten 2026.
+  short: Forelesning «Glykogenmetabolisme», uke 14
+  note: 'Lokal fil: SkoleForelesninger/Uke 14/glycogenmetabolism.pdf (ikke i git).'
+
+- id: lecture-beta-oxidation-ketogenesis
+  kind: lecture
+  citation: >-
+    Forelesning «β-oksidasjon og ketogenese / β-Oxidation and Ketogenesis», Thomas
+    Küntziger, moduluke 14 (Intermediær metabolisme II), høsten 2026.
+  short: Forelesning «β-oksidasjon og ketogenese», uke 14
+  note: 'Lokal fil: SkoleForelesninger/Uke 14/betaoxidationketogenesis.pdf (ikke i git).'
+
 - id: lecture-enzyme-regulation
   kind: lecture
   citation: >-

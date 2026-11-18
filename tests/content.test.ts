@@ -253,8 +253,9 @@ describe('anaerob glykolyse: glukose til 2 laktat', () => {
 
   test('de to veiene deler de samme reaksjonene', () => {
     for (const id of GLYCOLYSIS_STEPS) {
+      // Andre veier kan også bruke trinnene (glukoneogenesen kjører de reversible baklengs).
       const used = pathwaysOfReaction(graph, id).map((hit) => hit.pathway.id)
-      expect(used, id).toEqual(['glycolysis', 'anaerobic-glycolysis'])
+      expect(used, id).toEqual(expect.arrayContaining(['glycolysis', 'anaerobic-glycolysis']))
     }
   })
 })
@@ -348,7 +349,9 @@ describe('strukturformler: hva hvert trinn endrer', () => {
   test('aldolase bryter bindingen mellom C3 og C4, og er det eneste trinnet med heksosens numre', () => {
     expect(highlight('aldolase', 'fructose-1-6-bisphosphate').sort()).toEqual(['c3', 'c4'])
     for (const reaction of graph.reactions.values()) {
-      const numbering = reaction.structureChange?.numbering
+      // Reaksjoner uten utheving har ingen tegninger å nummerere.
+      if (!reaction.structureChange) continue
+      const numbering = reaction.structureChange.numbering
       expect(numbering, reaction.id).toBe(reaction.id === 'aldolase' ? 'origin' : 'own')
     }
   })
@@ -410,7 +413,7 @@ describe('tekst og kontrollstatus', () => {
     expect(checked).toEqual([...CHECKED_BY_STUDENT].sort())
   })
 
-  test('forgreningene fra glukose-6-fosfat og pyruvat peker på planlagte veier', () => {
+  test('forgreningene fra glukose-6-fosfat og pyruvat peker på veier som ikke er tegnet ennå', () => {
     const junctions = (id: string) =>
       (graph.metabolites.get(id)?.junctions ?? []).map((j) => j.pathway)
     expect(junctions('glucose-6-phosphate')).toEqual(
@@ -421,7 +424,8 @@ describe('tekst og kontrollstatus', () => {
     )
     for (const id of ['glucose-6-phosphate', 'pyruvate']) {
       for (const pathwayId of junctions(id)) {
-        expect(graph.pathways.get(pathwayId)?.status, pathwayId).toBe('planned')
+        // planned = bare navn. drafted = innholdet er skrevet, men veien er ikke tegnet.
+        expect(['planned', 'drafted'], pathwayId).toContain(graph.pathways.get(pathwayId)?.status)
       }
     }
   })

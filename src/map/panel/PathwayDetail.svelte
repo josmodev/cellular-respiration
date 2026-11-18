@@ -1,6 +1,8 @@
 <!--
   Detaljer for én vei. En bygget vei viser sammendrag, nettoregnskap (regnet ut fra
-  trinnene) og trinnlisten. En planlagt vei viser hvor den kobles til kartet.
+  trinnene) og trinnlisten. En planlagt vei viser hvor den kobles til kartet. En vei som
+  er skrevet men ikke tegnet ennå (status drafted), vises som en bygget vei, med et notat
+  om at trinnene foreløpig bare står i banearket.
 -->
 <script lang="ts">
   import { ledgerEntries, pathwayLedger } from '../../derive/energy'
@@ -151,6 +153,9 @@
       </p>
     {/if}
     {#if tab === 'core'}
+      {#if pathway.status === 'drafted'}
+        <p class="dp-muted">{UI.drafted}</p>
+      {/if}
       {#if pathway.summary && !textHidden}<p class="dp-lead">{pathway.summary}</p>{/if}
 
       {#if net.length > 0}

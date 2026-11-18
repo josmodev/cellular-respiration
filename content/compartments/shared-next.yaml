@@ -1,0 +1,35 @@
+# Kompartmenter som de neste veiene trenger, men som ikke er tegnet på kartet ennå.
+# De har derfor ingen form i layout/world.yaml. Det er lov så lenge ingen aktiv vei
+# (status: active) bruker dem. De opprinnelige kompartmentene står i
+# content/compartments.yaml.
+
+- id: er-membrane
+  name:
+    nb: ER-membranen
+    en: ER membrane
+    aliases: [membranen i endoplasmatisk retikulum, endoplasmic reticulum membrane]
+  kind: membrane
+  separates: [cytosol, er-lumen]
+  organelle: er
+  review:
+    status: draft
+    note: >-
+      Ikke fra forelesning: forelesningen om glukoneogenese (s. 19) nevner bare «ER
+      lumen». Membranen er lagt inn fordi et rom må ha en membran som skiller det fra
+      cytosol.
+
+- id: er-lumen
+  name:
+    nb: ER-lumen
+    en: ER lumen
+    aliases: [lumen i endoplasmatisk retikulum, endoplasmic reticulum lumen]
+  kind: space
+  parent: cytosol
+  organelle: er
+  note: >-
+    Rommet inne i det endoplasmatiske retikulum. Det er her glukose-6-fosfatase fjerner
+    fosfatgruppen fra glukose-6-fosfat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 19' }
