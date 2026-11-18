@@ -1,0 +1,124 @@
+# 3D-strukturer for hormonene insulin og glukagon.
+#
+# Alt er utkast (draft). Hormonene ligger som metabolitter med `kind: signal` i
+# content/metabolites.yaml, så `target` peker på en metabolitt.
+#
+# AlphaFold-modeller er utelatt med vilje: AlphaFold DB har bare forstadiene (preproinsulin
+# og proglukagon), ikke de ferdige hormonene.
+
+- id: insulin
+  target: { metabolite: insulin }
+  name: { nb: insulin, en: insulin }
+  components:
+    - { label: A-kjeden, gene: INS, uniprot: P01308, chains: [A] }
+    - { label: B-kjeden, gene: INS, uniprot: P01308, chains: [B] }
+  pdb:
+    id: 3I40
+    method: x-ray
+    resolution: 1.85
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 2
+    note: 'Ett insulinmolekyl: én A-kjede og én B-kjede.'
+    verifiedAt: https://www.rcsb.org/structure/3I40
+  highlights:
+    - id: a-chain
+      label: A-kjeden (21 aminosyrer)
+      ranges:
+        - { chain: A, from: 1, to: 21 }
+    - id: b-chain
+      label: B-kjeden (30 aminosyrer)
+      ranges:
+        - { chain: B, from: 1, to: 30 }
+    - id: disulfides
+      label: Cysteinene i de tre disulfidbroene
+      ranges:
+        - { chain: A, from: 6, to: 7 }
+        - { chain: A, from: 11, to: 11 }
+        - { chain: A, from: 20, to: 20 }
+        - { chain: B, from: 7, to: 7 }
+        - { chain: B, from: 19, to: 19 }
+      note: >-
+        Broene går A6–A11 (innenfor A-kjeden), A7–B7 og A20–B19 (mellom kjedene), regnet
+        om fra UniProts numre for forstadiet (95–100, 31–96 og 43–109).
+  caption: >-
+    To korte kjeder, A og B, som holdes sammen av to disulfidbroer. En tredje bro ligger
+    inne i A-kjeden. Begge kjedene klippes ut av samme forstadium (proinsulin).
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 3I40 }
+      - { source: uniprot, loc: P01308 }
+      - { source: lecture-proteins, loc: 's. 18' }
+    note: >-
+      Ikke fra forelesning: selve strukturen, de to kjedene og hvor disulfidbroene går
+      (UniProt). Forelesningen om proteinstruktur (s. 18) forklarer disulfidbindinger
+      generelt.
+
+- id: insulin-hexamer
+  target: { metabolite: insulin }
+  name:
+    nb: insulin, heksamer med sink
+    en: insulin, zinc hexamer
+  components:
+    - { label: A-kjeden, gene: INS, uniprot: P01308, chains: [A, C] }
+    - { label: B-kjeden, gene: INS, uniprot: P01308, chains: [B, D] }
+  pdb:
+    id: 1MSO
+    method: x-ray
+    resolution: 1.0
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 12
+    note: >-
+      Filen inneholder to insulinmolekyler. Heksameren bygges av tre kopier av paret
+      (krystallsymmetri). RCSB oppgir ikke kildeorganisme for kjedene. Sekvensen er human
+      insulin (RCSB-tittel: «T6 Human Insulin», UniProt P01308).
+    verifiedAt: https://www.rcsb.org/structure/1MSO
+  ligands:
+    - comp: ZN
+      name: { nb: sink, en: zinc, abbr: Zn²⁺ }
+      role: metal-ion
+      note: To sinkioner midt i heksameren.
+  caption: >-
+    Seks insulinmolekyler samlet rundt to sinkioner. Slik pakkes insulin når det lagres.
+    Sammenlign med det enkle molekylet.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 1MSO }
+      - { source: uniprot, loc: P01308 }
+    note: >-
+      Ikke fra forelesning: selve strukturen og heksameren. At heksameren er lagringsformen
+      i β-cellene og i insulinpreparater, er vanlig lærebokstoff og ikke kontrollert mot
+      kilde her.
+
+- id: glucagon
+  target: { metabolite: glucagon }
+  name: { nb: glukagon, en: glucagon }
+  components:
+    - { label: glukagon, gene: GCG, uniprot: P01275, chains: [A] }
+  pdb:
+    id: 6PHI
+    method: x-ray
+    resolution: 1.1
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 1
+    note: >-
+      Syntetisk fremstilt peptid med human sekvens. 28 av de 29 aminosyrene er synlige i
+      modellen.
+    verifiedAt: https://www.rcsb.org/structure/6PHI
+  caption: >-
+    Ett kort peptid på 29 aminosyrer, her som én sammenhengende α-heliks. Mye mindre enn
+    enzymene det styrer. Klippes ut av forstadiet proglukagon.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 6PHI }
+      - { source: uniprot, loc: P01275 }
+      - { source: lecture-proteins, loc: 's. 19' }
+    note: >-
+      Ikke fra forelesning: selve strukturen. Formen i krystallen trenger ikke være formen
+      hormonet har fritt i blodet. Forelesningen om proteinstruktur (s. 19) forklarer
+      α-heliks generelt.

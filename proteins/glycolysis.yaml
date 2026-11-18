@@ -1,0 +1,784 @@
+# 3D-strukturer for enzymene i glykolysen og laktatdehydrogenase.
+#
+# Alt er utkast (draft) til du selv har kontrollert det. Hver innføring peker på en
+# oppføring i Protein Data Bank (PDB). Koordinatene ligger ikke i repoet: de hentes fra
+# RCSB først når noen trykker «Vis 3D-struktur».
+#
+# Hvordan tallene er funnet: UniProt-nummer og gennavn fra UniProts REST-API, og metode,
+# oppløsning, organisme, kjeder, ligander og biologisk enhet fra RCSBs data-API
+# (november 2026). Feltene er forklart i docs/proteinstrukturer.md.
+#
+# Selve strukturene er ikke forelesningsstoff. Det står i review.note på hver innføring.
+
+- id: hexokinase-1
+  target: { enzyme: hexokinase-enzyme, isozymes: [hexokinase-1-3] }
+  name: { nb: heksokinase I, en: hexokinase 1, abbr: HK1 }
+  components:
+    - { label: heksokinase I, gene: HK1, uniprot: P19367, chains: [N] }
+  pdb:
+    id: 1CZA
+    method: x-ray
+    resolution: 1.9
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 1
+    note: >-
+      Varianten i krystallen har tre byttede aminosyrer (E280A, R283A, G284Y) som gjør at
+      enzymet ikke danner dimer. Oppføringen er valgt fordi den har best oppløsning og
+      viser glukose, glukose-6-fosfat og ADP samtidig.
+    verifiedAt: https://www.rcsb.org/structure/1CZA
+  alphafold:
+    uniprot: P19367
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P19367
+  ligands:
+    - comp: GLC
+      name: { nb: glukose, en: glucose }
+      role: substrate
+      note: Ligger to steder i kjeden, ett i hver halvdel.
+    - comp: G6P
+      name: { nb: glukose-6-fosfat, en: glucose 6-phosphate, abbr: G6P }
+      role: product
+      note: >-
+        Produktet, som også hemmer heksokinase I–III. Ligger to steder i kjeden, ett i
+        hver halvdel.
+    - comp: ADP
+      name: { nb: ADP, en: ADP }
+      role: product
+      note: Ligger ett sted, i den første (N-terminale) halvdelen.
+  caption: >-
+    Én lang kjede med to halvdeler som likner hverandre (UniProt fører dem opp som to
+    heksokinasedomener). Finn glukose og glukose-6-fosfat i begge halvdelene, og sammenlign
+    størrelsen med glukokinase, som er omtrent halvparten så lang.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 1CZA }
+      - { source: uniprot, loc: P19367 }
+    note: >-
+      Ikke fra forelesning: selve strukturen, de to halvdelene og hvor ligandene sitter.
+      Forelesningen (glykolyse, s. 13 og 14) sammenligner heksokinase og glukokinase
+      kinetisk, ikke strukturelt. Hvilken av de to halvdelene som er katalytisk, står ikke
+      her fordi det ikke er slått opp.
+
+- id: glucokinase
+  target: { enzyme: hexokinase-enzyme, isozymes: [glucokinase] }
+  name:
+    nb: glukokinase
+    en: glucokinase
+    abbr: GK
+    aliases: [heksokinase IV, hexokinase 4]
+  components:
+    - { label: glukokinase, gene: GCK, uniprot: P35557, chains: [A] }
+  pdb:
+    id: 3IDH
+    method: x-ray
+    resolution: 2.14
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 1
+    note: >-
+      RCSB-tittelen sier at dette er formen fra pankreas («Human pancreatic glucokinase in
+      complex with glucose»).
+    verifiedAt: https://www.rcsb.org/structure/3IDH
+  alphafold:
+    uniprot: P35557
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P35557
+  ligands:
+    - comp: GLC
+      name: { nb: glukose, en: glucose }
+      role: substrate
+  caption: >-
+    Én kjede på 465 aminosyrer, omtrent halvparten av heksokinase I (917). Finn glukose,
+    som ligger bundet i enzymet.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 3IDH }
+      - { source: uniprot, loc: P35557 }
+    note: >-
+      Ikke fra forelesning: selve strukturen. Lengdene er UniProts tall for hele kjeden.
+      Forelesningen (glykolyse, s. 13 og 14) forklarer forskjellen på glukokinase og
+      heksokinase med Km og regulering.
+
+- id: phosphoglucose-isomerase
+  target: { enzyme: phosphoglucose-isomerase-enzyme }
+  name: { nb: fosfoglukoseisomerase, en: glucose-6-phosphate isomerase, abbr: PGI }
+  components:
+    - { label: fosfoglukoseisomerase, gene: GPI, uniprot: P06744, chains: [A, D] }
+  pdb:
+    id: 6XUI
+    method: x-ray
+    resolution: 1.95
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 2
+    note: >-
+      Krystallen inneholder to dimerer. Her vises den første (kjede A og D).
+    verifiedAt: https://www.rcsb.org/structure/6XUI
+  alphafold:
+    uniprot: P06744
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P06744
+  ligands:
+    - comp: PA5
+      name: { nb: 5-fosfoarabinonat, en: 5-phosphoarabinonate }
+      role: inhibitor
+      note: Hemmer som er brukt for å vise hvor substratet binder (RCSB-tittel).
+  caption: >-
+    Dimer av to like kjeder. Hemmeren 5-fosfoarabinonat viser hvor sukkerfosfatet binder,
+    ett sted per kjede.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 6XUI }
+      - { source: uniprot, loc: P06744 }
+    note: >-
+      Ikke fra forelesning: selve strukturen og hemmeren. At hemmeren ligger i det aktive
+      setet, er lest ut av oppføringens tittel og er ikke kontrollert mot artikkelen.
+
+- id: pfk1-liver-r-state
+  target: { enzyme: pfk1-enzyme }
+  name:
+    nb: fosfofruktokinase-1 i R-tilstand
+    en: phosphofructokinase-1, R state
+    abbr: PFK-1
+  components:
+    - { label: PFK-1 (leverformen), gene: PFKL, uniprot: P17858, chains: [A, B, C, D] }
+  pdb:
+    id: 8W2G
+    method: cryo-em
+    resolution: 3.0
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 4
+    verifiedAt: https://www.rcsb.org/structure/8W2G
+  alphafold:
+    uniprot: P17858
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P17858
+  ligands:
+    - comp: F6P
+      name: { nb: fruktose-6-fosfat, en: fructose 6-phosphate, abbr: F6P }
+      role: substrate
+    - comp: ADP
+      name: { nb: ADP, en: ADP }
+      role: other
+      note: >-
+        Sitter tre steder på hver kjede. Hvilke av dem som er aktivt sete og hvilke som
+        er allosteriske seter, er ikke slått opp.
+    - comp: FBP
+      name:
+        nb: fruktose-1,6-bisfosfat
+        en: fructose 1,6-bisphosphate
+        abbr: F1,6BP
+      role: product
+  caption: >-
+    Tetramer av fire like kjeder i den aktive formen (R-tilstand, relaxed).
+    Fruktose-6-fosfat er bundet. Sammenlign med T-tilstanden, der ATP sitter på enzymet og
+    fruktose-6-fosfat mangler.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 8W2G }
+      - { source: uniprot, loc: P17858 }
+      - { source: lecture-enzyme-regulation, loc: 's. 5 og 7' }
+    note: >-
+      Ikke fra forelesning: selve strukturen og at den viser leverformen (PFKL).
+      Forelesningen tegner PFK skjematisk med to subenheter, et aktivt sete (F6P + ATP) og
+      et allosterisk sete (ATP hemmer, AMP aktiverer), og viser T- og R-tilstand som en
+      modell. At enzymet er en tetramer, er lest ut av strukturen.
+
+- id: pfk1-liver-t-state
+  target: { enzyme: pfk1-enzyme }
+  name:
+    nb: fosfofruktokinase-1 i T-tilstand
+    en: phosphofructokinase-1, T state
+    abbr: PFK-1
+  components:
+    - { label: PFK-1 (leverformen), gene: PFKL, uniprot: P17858, chains: [A, B, C, D] }
+  pdb:
+    id: 8W2H
+    method: cryo-em
+    resolution: 2.6
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 4
+    verifiedAt: https://www.rcsb.org/structure/8W2H
+  ligands:
+    - comp: ATP
+      name: { nb: ATP, en: ATP }
+      role: other
+      note: >-
+        Sitter tre steder på hver kjede. ATP er både substrat og allosterisk hemmer.
+        Hvilket sete som er hvilket, er ikke slått opp.
+    - comp: FBP
+      name:
+        nb: fruktose-1,6-bisfosfat
+        en: fructose 1,6-bisphosphate
+        abbr: F1,6BP
+      role: other
+    - comp: MG
+      name: { nb: magnesium, en: magnesium, abbr: Mg²⁺ }
+      role: metal-ion
+  caption: >-
+    Samme enzym i den lite aktive formen (T-tilstand, tense), med ATP bundet tre steder på
+    hver kjede. Åpne R-tilstanden ved siden av og se hvordan kjedene ligger annerledes.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 8W2H }
+      - { source: uniprot, loc: P17858 }
+      - { source: lecture-enzyme-regulation, loc: 's. 5 og 7' }
+    note: >-
+      Ikke fra forelesning: selve strukturen. Forelesningen viser T- og R-tilstand som en
+      modell og sier at ATP hemmer i det allosteriske setet.
+
+- id: aldolase-a
+  target: { enzyme: aldolase-enzyme, isozymes: [aldolase-a] }
+  name: { nb: aldolase A, en: aldolase A }
+  components:
+    - { label: aldolase A, gene: ALDOA, uniprot: P04075, chains: [A] }
+  pdb:
+    id: 4ALD
+    method: x-ray
+    resolution: 2.8
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 4
+    note: >-
+      Filen inneholder én kjede. Tetrameren bygges av fire kopier av den (krystallsymmetri).
+    verifiedAt: https://www.rcsb.org/structure/4ALD
+  alphafold:
+    uniprot: P04075
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P04075
+  ligands:
+    - comp: 2FP
+      name:
+        nb: fruktose-1,6-bisfosfat (åpen kjede)
+        en: fructose 1,6-bisphosphate (linear form)
+        abbr: F1,6BP
+      role: substrate
+  caption: >-
+    Tetramer av fire like kjeder, hver formet som en tønne. Substratet
+    fruktose-1,6-bisfosfat ligger i åpen kjedeform inne i hver tønne.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 4ALD }
+      - { source: uniprot, loc: P04075 }
+    note: >-
+      Ikke fra forelesning: selve strukturen. Oppføringen er valgt fordi den har
+      substratet bundet, selv om oppløsningen er moderat. «Tønne» er en beskrivelse av
+      det man ser, ikke et begrep fra forelesningen.
+
+- id: aldolase-b
+  target: { enzyme: aldolase-enzyme, isozymes: [aldolase-b] }
+  name: { nb: aldolase B, en: aldolase B }
+  components:
+    - { label: aldolase B, gene: ALDOB, uniprot: P05062, chains: [A, B, C, D] }
+  pdb:
+    id: 8D44
+    method: cryo-em
+    resolution: 2.8
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 4
+    note: Uten ligand.
+    verifiedAt: https://www.rcsb.org/structure/8D44
+  alphafold:
+    uniprot: P05062
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P05062
+  caption: >-
+    Formen i lever, nyre og tynntarm, som også spalter fruktose-1-fosfat. Tetramer som
+    likner aldolase A.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 8D44 }
+      - { source: uniprot, loc: P05062 }
+    note: >-
+      Ikke fra forelesning: selve strukturen. At aldolase B spalter fruktose-1-fosfat,
+      står i forelesningen om glykolyse (s. 40).
+
+- id: aldolase-c
+  target: { enzyme: aldolase-enzyme, isozymes: [aldolase-c] }
+  name: { nb: aldolase C, en: aldolase C }
+  components:
+    - { label: aldolase C, gene: ALDOC, uniprot: P09972, chains: [A, B, C, D] }
+  pdb:
+    id: 1XFB
+    method: x-ray
+    resolution: 3.0
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 4
+    note: >-
+      Krystallen inneholder tre tetramerer. Her vises den første (kjede A–D). Uten ligand.
+    verifiedAt: https://www.rcsb.org/structure/1XFB
+  alphafold:
+    uniprot: P09972
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P09972
+  caption: >-
+    Formen i hjernen. Tetramer som likner aldolase A og B.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 1XFB }
+      - { source: uniprot, loc: P09972 }
+    note: >-
+      Ikke fra forelesning: selve strukturen og at denne formen finnes i hjernen
+      (RCSB-tittel: «Human Brain ... Aldolase (C isozyme)»).
+
+- id: triose-phosphate-isomerase
+  target: { enzyme: triose-phosphate-isomerase-enzyme }
+  name: { nb: triosefosfatisomerase, en: triosephosphate isomerase, abbr: TPI }
+  components:
+    - { label: triosefosfatisomerase, gene: TPI1, uniprot: P60174, chains: [A, B] }
+  pdb:
+    id: 4POC
+    method: x-ray
+    resolution: 1.6
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 2
+    note: Villtype-enzymet, uten substrat.
+    verifiedAt: https://www.rcsb.org/structure/4POC
+  alphafold:
+    uniprot: P60174
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P60174
+  highlights:
+    - id: active-site
+      label: Aktivt sete (His95 og Glu165, kjede A)
+      ranges:
+        - { chain: A, from: 95, to: 95 }
+        - { chain: A, from: 165, to: 165 }
+      note: >-
+        UniProt fører dem opp som nummer 96 og 166. PDB-filen teller ikke med den første
+        aminosyren, så numrene er én lavere.
+  caption: >-
+    Dimer av to like kjeder. Hver kjede er en tønne av β-tråder omgitt av α-helikser. Slå
+    på farge etter sekundærstruktur for å se mønsteret.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 4POC }
+      - { source: uniprot, loc: P60174 }
+      - { source: lecture-proteins, loc: 's. 19 og 20' }
+    note: >-
+      Ikke fra forelesning: selve strukturen og hvilke aminosyrer som er katalytiske
+      (UniProt: aktive seter). Forelesningen om proteinstruktur forklarer α-heliks og
+      β-flak generelt, ikke for dette enzymet.
+
+- id: gapdh
+  target: { enzyme: gapdh-enzyme }
+  name:
+    nb: glyseraldehyd-3-fosfat-dehydrogenase
+    en: glyceraldehyde-3-phosphate dehydrogenase
+    abbr: GAPDH
+  components:
+    - label: glyseraldehyd-3-fosfat-dehydrogenase
+      gene: GAPDH
+      uniprot: P04406
+      chains: [O, P, Q, R]
+  pdb:
+    id: 1U8F
+    method: x-ray
+    resolution: 1.75
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 4
+    note: NAD⁺ er bundet i tre av de fire kjedene (P, Q og R).
+    verifiedAt: https://www.rcsb.org/structure/1U8F
+  alphafold:
+    uniprot: P04406
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P04406
+  ligands:
+    - comp: NAD
+      name: { nb: NAD⁺, en: NAD⁺ }
+      role: cofactor
+  highlights:
+    - id: active-site
+      label: Aktivt sete (Cys152, kjede P)
+      ranges:
+        - { chain: P, from: 152, to: 152 }
+      note: UniProt fører opp Cys152 som nukleofilen i det aktive setet.
+  caption: >-
+    Tetramer av fire like kjeder. Finn NAD⁺, og se at cysteinet i det aktive setet (Cys152)
+    ligger like ved.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 1U8F }
+      - { source: uniprot, loc: P04406 }
+    note: >-
+      Ikke fra forelesning: selve strukturen og cysteinet i det aktive setet.
+      Forelesningen (glykolyse, s. 23) viser at NAD⁺ blir til NADH i trinnet.
+
+- id: phosphoglycerate-kinase
+  target: { enzyme: phosphoglycerate-kinase-enzyme }
+  name: { nb: fosfoglyseratkinase, en: phosphoglycerate kinase, abbr: PGK }
+  components:
+    - { label: fosfoglyseratkinase 1, gene: PGK1, uniprot: P00558, chains: [A] }
+  pdb:
+    id: 2WZB
+    method: x-ray
+    resolution: 1.47
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 1
+    note: >-
+      Enzymet er fanget i lukket form med ADP, 3-fosfoglyserat og MgF₃⁻
+      (trifluormagnesat), som står i stedet for fosfatgruppen som flyttes.
+    verifiedAt: https://www.rcsb.org/structure/2WZB
+  alphafold:
+    uniprot: P00558
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P00558
+  ligands:
+    - comp: 3PG
+      name: { nb: 3-fosfoglyserat, en: 3-phosphoglycerate, abbr: 3PG }
+      role: product
+    - comp: ADP
+      name: { nb: ADP, en: ADP }
+      role: substrate
+    - comp: MGF
+      name: { nb: trifluormagnesat, en: trifluoromagnesate, abbr: MgF₃⁻ }
+      role: substrate-analog
+      note: Etterligner fosfatgruppen mens den er på vei mellom 3-fosfoglyserat og ADP.
+    - comp: MG
+      name: { nb: magnesium, en: magnesium, abbr: Mg²⁺ }
+      role: metal-ion
+  caption: >-
+    Én kjede med to lober som har lukket seg om substratene. 3-fosfoglyserat sitter på den
+    ene loben og ADP på den andre, med MgF₃⁻ mellom dem der fosfatgruppen flyttes.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 2WZB }
+      - { source: uniprot, loc: P00558 }
+    note: >-
+      Ikke fra forelesning: selve strukturen og MgF₃⁻ som etterligning av fosfatgruppen
+      (fra oppføringens tittel og tittelen på artikkelen). Hvilken lobe som binder hva,
+      er lest ut av det man ser, og bør kontrolleres i visningen.
+
+- id: phosphoglycerate-mutase
+  target: { enzyme: phosphoglycerate-mutase-enzyme }
+  name: { nb: fosfoglyseratmutase, en: phosphoglycerate mutase, abbr: PGAM1 }
+  components:
+    - { label: fosfoglyseratmutase 1, gene: PGAM1, uniprot: P18669, chains: [A, B] }
+  pdb:
+    id: 4GPZ
+    method: x-ray
+    resolution: 1.65
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 2
+    note: >-
+      Formen der histidin nummer 11 bærer en fosfatgruppe (RCSB-tittel: «H11
+      phosphorylated form»).
+    verifiedAt: https://www.rcsb.org/structure/4GPZ
+  alphafold:
+    uniprot: P18669
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P18669
+  highlights:
+    - id: phosphohistidine
+      label: Fosforylert histidin (His11, kjede A)
+      ranges:
+        - { chain: A, from: 11, to: 11 }
+      note: >-
+        UniProt fører opp His11 som fosfohistidin-mellomprodukt. I filen heter
+        aminosyren NEP (fosfohistidin).
+  caption: >-
+    Dimer av to like kjeder. Histidin nummer 11 i det aktive setet bærer en fosfatgruppe:
+    enzymet flytter fosfat via sin egen histidin.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 4GPZ }
+      - { source: uniprot, loc: P18669 }
+    note: >-
+      Ikke fra forelesning: selve strukturen og fosfohistidinet. Forelesningen (glykolyse,
+      s. 25) viser bare at fosfatgruppen flyttes fra C3 til C2.
+
+- id: enolase
+  target: { enzyme: enolase-enzyme }
+  name: { nb: enolase, en: enolase, abbr: ENO1 }
+  components:
+    - { label: α-enolase, gene: ENO1, uniprot: P06733, chains: [A, B] }
+  pdb:
+    id: 3B97
+    method: x-ray
+    resolution: 2.2
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 2
+    note: >-
+      Krystallen inneholder to dimerer. Her vises den første (kjede A og B). Uten substrat.
+    verifiedAt: https://www.rcsb.org/structure/3B97
+  alphafold:
+    uniprot: P06733
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P06733
+  ligands:
+    - comp: MG
+      name: { nb: magnesium, en: magnesium, abbr: Mg²⁺ }
+      role: metal-ion
+      note: To magnesiumioner per kjede.
+  caption: >-
+    Dimer av to like kjeder. Finn de to magnesiumionene i hver kjede: de viser hvor det
+    aktive setet ligger.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 3B97 }
+      - { source: uniprot, loc: P06733 }
+    note: >-
+      Ikke fra forelesning: selve strukturen og magnesiumionene. At ionene ligger i det
+      aktive setet, er vanlig lærebokstoff og ikke kontrollert mot artikkelen.
+
+- id: pyruvate-kinase-lr
+  target: { enzyme: pyruvate-kinase-enzyme, isozymes: [pk-l, pk-r] }
+  name:
+    nb: pyruvatkinase L/R
+    en: pyruvate kinase L/R
+    abbr: PKLR
+  components:
+    - { label: pyruvatkinase (R-formen), gene: PKLR, uniprot: P30613, chains: [A, B, C, D] }
+  pdb:
+    id: 2VGB
+    method: x-ray
+    resolution: 2.73
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 4
+    note: >-
+      Oppføringen er formen fra røde blodceller (R). Leverformen (L) og R-formen kommer
+      fra samme gen, PKLR (UniProt fører dem opp som to isoformer av samme protein).
+    verifiedAt: https://www.rcsb.org/structure/2VGB
+  alphafold:
+    uniprot: P30613
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P30613
+  ligands:
+    - comp: FBP
+      name:
+        nb: fruktose-1,6-bisfosfat
+        en: fructose 1,6-bisphosphate
+        abbr: F1,6BP
+      role: allosteric-effector
+      note: Aktivatoren. Ligger et annet sted på kjeden enn det aktive setet.
+    - comp: PGA
+      name: { nb: 2-fosfoglykolat, en: 2-phosphoglycolate }
+      role: substrate-analog
+      note: Likner fosfoenolpyruvat og ligger i det aktive setet.
+    - comp: MN
+      name: { nb: mangan, en: manganese, abbr: Mn²⁺ }
+      role: metal-ion
+    - comp: K
+      name: { nb: kalium, en: potassium, abbr: K⁺ }
+      role: metal-ion
+  caption: >-
+    Tetramer av fire like kjeder. Finn først substratanalogen i det aktive setet, og
+    deretter aktivatoren fruktose-1,6-bisfosfat et helt annet sted på samme kjede: et
+    allosterisk sete.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 2VGB }
+      - { source: uniprot, loc: P30613 }
+    note: >-
+      Ikke fra forelesning: selve strukturen, navnene L og R og at de kommer fra samme
+      gen. Forelesningen (glykolyse, s. 34) sier at fruktose-1,6-bisfosfat aktiverer
+      pyruvatkinase allosterisk. At 2-fosfoglykolat likner fosfoenolpyruvat, er vanlig
+      lærebokstoff og ikke kontrollert mot artikkelen.
+
+- id: pyruvate-kinase-m2
+  target: { enzyme: pyruvate-kinase-enzyme, isozymes: [pk-m2] }
+  name: { nb: pyruvatkinase M2, en: pyruvate kinase M2, abbr: PKM2 }
+  components:
+    - { label: pyruvatkinase M2, gene: PKM, uniprot: P14618, chains: [A, B, C, D] }
+  pdb:
+    id: 3BJF
+    method: x-ray
+    resolution: 2.03
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 4
+    verifiedAt: https://www.rcsb.org/structure/3BJF
+  alphafold:
+    uniprot: P14618
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P14618
+  ligands:
+    - comp: FBP
+      name:
+        nb: fruktose-1,6-bisfosfat
+        en: fructose 1,6-bisphosphate
+        abbr: F1,6BP
+      role: allosteric-effector
+    - comp: OXL
+      name: { nb: oksalat, en: oxalate }
+      role: other
+    - comp: MG
+      name: { nb: magnesium, en: magnesium, abbr: Mg²⁺ }
+      role: metal-ion
+    - comp: K
+      name: { nb: kalium, en: potassium, abbr: K⁺ }
+      role: metal-ion
+  caption: >-
+    Tetramer med aktivatoren fruktose-1,6-bisfosfat bundet på hver kjede. UniProt oppgir at
+    M2-formen trenger fruktose-1,6-bisfosfat for å være aktiv.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 3BJF }
+      - { source: uniprot, loc: P14618 }
+    note: >-
+      Ikke fra forelesning: selve strukturen og M2-formen. M1 og M2 er to isoformer fra
+      samme gen (PKM).
+
+- id: pyruvate-kinase-m1
+  target: { enzyme: pyruvate-kinase-enzyme, isozymes: [pk-m1] }
+  name: { nb: pyruvatkinase M1, en: pyruvate kinase M1, abbr: PKM1 }
+  components:
+    - { label: pyruvatkinase M1, gene: PKM, uniprot: P14618, chains: [C, D, G, H] }
+  pdb:
+    id: 3SRF
+    method: x-ray
+    resolution: 2.845
+    organism: Homo sapiens
+    assembly: '2'
+    chainCount: 4
+    note: >-
+      Krystallen inneholder flere tetramerer. Her vises den som ligger samlet i filen
+      (biologisk enhet 2, kjede C, D, G og H).
+    verifiedAt: https://www.rcsb.org/structure/3SRF
+  ligands:
+    - comp: PYR
+      name: { nb: pyruvat, en: pyruvate }
+      role: product
+    - comp: MG
+      name: { nb: magnesium, en: magnesium, abbr: Mg²⁺ }
+      role: metal-ion
+    - comp: K
+      name: { nb: kalium, en: potassium, abbr: K⁺ }
+      role: metal-ion
+  caption: >-
+    Formen i muskel, hjerte og hjerne, med produktet pyruvat i det aktive setet. Ingen
+    fruktose-1,6-bisfosfat er bundet: UniProt oppgir at M1-formen er aktiv uten.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 3SRF }
+      - { source: uniprot, loc: P14618 }
+    note: >-
+      Ikke fra forelesning: selve strukturen og M1-formen. Avvik: forelesningen
+      (glykolyse, s. 34) sier at allosterisk regulering gjelder alle vev.
+
+- id: lactate-dehydrogenase-m
+  target: { enzyme: lactate-dehydrogenase-enzyme, isozymes: [ldh-5] }
+  name:
+    nb: laktatdehydrogenase M₄ (LDH-5)
+    en: lactate dehydrogenase M₄ (LDH-5)
+    abbr: LDHA
+  components:
+    - { label: M-kjeden, gene: LDHA, uniprot: P00338, chains: [A, B, C, D] }
+  pdb:
+    id: 1I10
+    method: x-ray
+    resolution: 2.3
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 4
+    note: Krystallen inneholder to tetramerer. Her vises den første (kjede A–D).
+    verifiedAt: https://www.rcsb.org/structure/1I10
+  alphafold:
+    uniprot: P00338
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P00338
+  ligands:
+    - comp: NAI
+      name: { nb: NADH, en: NADH }
+      role: cofactor
+    - comp: OXM
+      name: { nb: oksamat, en: oxamate }
+      role: substrate-analog
+      note: Likner pyruvat og ligger der pyruvat ville ligget.
+  highlights:
+    - id: active-site
+      label: Aktivt sete (His192, kjede A)
+      ranges:
+        - { chain: A, from: 192, to: 192 }
+      note: >-
+        UniProt fører opp histidinet som nummer 193 (protonakseptor). PDB-filen teller
+        ikke med den første aminosyren.
+  caption: >-
+    Tetramer av fire M-kjeder. I hver kjede ligger NADH og oksamat (som likner pyruvat)
+    side om side i det aktive setet.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 1I10 }
+      - { source: uniprot, loc: P00338 }
+    note: >-
+      Ikke fra forelesning: selve strukturen, oksamat som pyruvat-analog og histidinet i
+      det aktive setet. At M-kjeden kodes av genet LDHA, er fra UniProt.
+
+- id: lactate-dehydrogenase-h
+  target: { enzyme: lactate-dehydrogenase-enzyme, isozymes: [ldh-1] }
+  name:
+    nb: laktatdehydrogenase H₄ (LDH-1)
+    en: lactate dehydrogenase H₄ (LDH-1)
+    abbr: LDHB
+  components:
+    - { label: H-kjeden, gene: LDHB, uniprot: P07195, chains: [A, B] }
+  pdb:
+    id: 1I0Z
+    method: x-ray
+    resolution: 2.1
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 4
+    note: >-
+      Filen inneholder to kjeder. Tetrameren bygges av to kopier av paret
+      (krystallsymmetri).
+    verifiedAt: https://www.rcsb.org/structure/1I0Z
+  alphafold:
+    uniprot: P07195
+    organism: Homo sapiens
+    verifiedAt: https://alphafold.ebi.ac.uk/entry/P07195
+  ligands:
+    - comp: NAI
+      name: { nb: NADH, en: NADH }
+      role: cofactor
+    - comp: OXM
+      name: { nb: oksamat, en: oxamate }
+      role: substrate-analog
+      note: Likner pyruvat og ligger der pyruvat ville ligget.
+  highlights:
+    - id: active-site
+      label: Aktivt sete (His193, kjede A)
+      ranges:
+        - { chain: A, from: 193, to: 193 }
+      note: >-
+        UniProt fører opp histidinet som nummer 194 (protonakseptor). PDB-filen teller
+        ikke med den første aminosyren.
+  caption: >-
+    Tetramer av fire H-kjeder, formen som dominerer i hjertet. Bygget som M₄: sammenlign de
+    to ved å åpne begge.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 1I0Z }
+      - { source: uniprot, loc: P07195 }
+    note: >-
+      Ikke fra forelesning: selve strukturen. At H-kjeden kodes av genet LDHB, er fra
+      UniProt.
