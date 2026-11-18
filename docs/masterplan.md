@@ -1,10 +1,10 @@
 # Masterplan for kartet
 
-Skisse av hele det ferdige kartet, med et reservert område for hver vei. Poenget er at ingenting skal måtte flyttes når nye veier bygges: plasseringen er en huskeknagg. Koordinatene står i `layout/world.yaml`. Denne filen forklarer tanken bak.
+Skisse av hele det ferdige kartet, med et reservert område for hver vei. Poenget er at ingenting skal måtte flyttes når nye veier bygges: plasseringen er en huskeknagg. Koordinatene står i `layout/world.yaml`, og selve celletegningen (cellens form, mitokondriet og organellene) i `layout/cell.yaml`. Denne filen forklarer tanken bak.
 
 ## Skisse
 
-Verden er 7200 × 4800 enheter. Rutenettet er 20. Nord er opp, og y øker nedover.
+Verden er 7200 × 5700 enheter. Rutenettet er 20. Nord er opp, og y øker nedover.
 
 ```
  EKSTRACELLULÆRROMMET                [membrantransport: GLUT, MCT]
@@ -32,12 +32,15 @@ Verden er 7200 × 4800 enheter. Rutenettet er 20. Nord er opp, og y øker nedove
 ║                                        │        ║ ║ │ β-oksi- │   ╰──────────╯ │ ureasyklus  │
 ║                                     pyruvat ┄┄┄┄╫┄╫►│ dasjon  │                └────╫─╫──────┘
 ║                                      ╱          ║ ║ └─────────┘                     ║ ║
-║ (etanol)                        laktat          ║ ╚═════════════════════════════════╝ ║
-║                                                 ╚═════════════════════════════════════╝
+║ (etanol)                        laktat          ║ ║   cristae (folder fra bunnen)   ║ ║
+║                          (peroksisom)           ║ ╚═════════════════════════════════╝ ║
+║  ╭───────────────╮                              ╚═════════════════════════════════════╝
+║  │  CELLEKJERNE  │ ru ER      sentrosom     Golgi-apparatet     lysosomer             ║
+║  ╰───────────────╯ glatt ER                 vesikler            små mitokondrier      ║
 ╚══════════════════════════════════════════════════════════════════════════════════════╝
 ```
 
-Skissen er ikke i målestokk. Glykolysen står lenger til venstre og mitokondriet lenger ned enn tegnet her.
+Skissen er ikke i målestokk. Glykolysen står lenger til venstre og mitokondriet lenger ned enn tegnet her. Det glatte ER-et med plass til glukose-6-fosfatase ligger i korridoren mellom pentosefosfatveien og mitokondriet (ikke tegnet i skissen).
 
 ## Faste valg
 
@@ -81,6 +84,27 @@ Områder som er holdt av, men som ikke har fått id ennå (de står derfor ikke 
 - **Etanol:** `[320, 2600, 900, 300]`, nede til venstre i cytosol.
 - **Organsamspill (Cori-syklus, lever mot muskel):** ekstracellulærrommet langs toppen.
 
+De fire første står også som `reserved` i `layout/cell.yaml`, slik at testen holder organellene unna dem. På kartet tegnes de som svakt prikkede rammer med navnet i kursiv, i nivået «celle». De kan ikke velges.
+
+Forslag til to nye, små områder på organellene. De står som `proposedZones` i `layout/cell.yaml` og flyttes til `zones` i `world.yaml` når veiene får id. På kartet tegnes de som prikkede rammer i aksentfargen, merket «(forslag)»:
+
+- **Glukose-6-fosfatase (`er-g6pase`):** `[3040, 1300, 520, 330]`, på tvers av en rett, utvidet cisterne i det glatte ER-et, øst for toppen av glukoneogenesen og under pentosefosfatveien.
+- **Peroksisomal β-oksidasjon (`peroxisomal-oxidation`):** `[2270, 3140, 480, 290]`, inne i det store peroksisomet, rett vest for β-oksidasjonen i mitokondriet.
+
+## Celletegningen
+
+Cellen er en levercelle (hepatocytt), tegnet som bakgrunn bak veiene. Organellene er kulisser: de kan ikke velges, og de er skjult for skjermlesere. Alt er tall og navn i `layout/cell.yaml`. Formene regnes ut av `src/cell/`.
+
+- **Verden vokste bare nedover** (fra 4800 til 5700). Ingen koordinat og ingen sone flyttet seg. Den nye stripen nederst har cellekjernen med ru og glatt ER, sentrosomet, Golgi-apparatet, lysosomer og små mitokondrier, og gir plass til cristae nederst i det store mitokondriet.
+- **Kompartmentene i `world.yaml` beholder `rect`**, men det er nå den logiske boksen (det man flyr til). Formen som tegnes, kommer fra `cell.yaml`.
+- **Det store mitokondriet og det store peroksisomet er forstørret** for å gi plass til veiene. De små mitokondriene viser omtrent riktig størrelse.
+- **Indre mitokondriemembran er rett på y = 2220** fra x 3560 til 5840, der elektrontransportkjeden skal stå. Cristae kommer nedenfra og når ikke inn i noen sone.
+- **Plassholdere som skal bort:** GLUT i plasmamembranen over glukose (med navnet «GLUT (glukosetransportør)») fjernes fra `cell.yaml` når `membrane-transport` bygges. Kompleks I–IV og ATP-syntase på den rette strekningen fjernes når `oxphos` bygges. De er stiplet på kartet og merket `placeholder: true`. Kompleksene vises fra nivået «vei». GLUT vises først fra «reaksjon» (`lod: near`), fordi merket «fra blodet» står oppå den lenger ute.
+- **Navn på proteiner** i tegningen (GLUT, porin, kompleks I–IV, ATP-syntase, V-ATPase, og forslaget «glukose-6-fosfatase») er merket `hide: enzymes` og tas bort mens enzymnavnene er skjult med «Skjul navn».
+- **Trange steder:** to Golgi-render ligger 0,8 enheter fra hverandre, og sonen for oksidativ fosforylering har 37 enheter til ytre membran. `tests/cell-art.test.ts` sjekker at hver sone og hvert reserverte område ligger i riktig rom, at ingen organell eller ribosom ligger i dem, at membraner ikke overlapper, og at ingen sving er skarpere enn lipidene kan følge. Kjør testen etter enhver endring i `cell.yaml`.
+- **Fagstoffet som følger tegningen** står i `content/facts.yaml`, ikke i grensesnittet: linjen om at hele celletegningen er et tillegg, forklaringene i tegnforklaringen (enkel og dobbel membran, ribosomene på ru ER, kjerneporen, at tegningen er et snitt) og tallene under «Virkelige størrelser». Alt er utkast med `lecture: false` og vises merket «Ikke fra forelesning». Hvilke fakta som vises hvor, står under `facts` i `layout/cell.yaml`, og kontrollen melder fra hvis en id ikke finnes.
+- **Lar tegningen seg ikke bygge** av tallene i `cell.yaml`, tegner kartet kompartmentene som rektangler, og feilen står i listen over problemer (`npm run check` stopper på den).
+
 ## Regler for layouten
 
 - Hver vei har én fil, `layout/<vei-id>.yaml`, med lokale koordinater og ett `origin`. Å flytte en vei er å endre ett tallpar.
@@ -99,5 +123,8 @@ Områder som er holdt av, men som ikke har fått id ennå (de står derfor ikke 
 | Celle (`far`)     | under ca. 0,2 | Kompartmenter, veienes navn og nettoligning, planlagte områder       |
 | Vei (`mid`)       | 0,2 til 0,8   | Stasjoner med navn, linjer med pilretning og trinnummer, stubber     |
 | Reaksjon (`near`) | over ca. 0,8  | Enzymnavn, kofaktorbuer, reguleringsmerker, forkortelser, «×2»-merke |
+| Atom (`atom`)     | over ca. 1,2  | Strukturformler ved stasjonene, og fosfolipidene i hver membran      |
+
+Membranene følger de samme nivåene: én strek i «celle», et bånd som blir tykkere i «vei», to mørke hodelag med lyst indre i «reaksjon», og hvert fosfolipid i «atom». Tykkelsen er en jevn funksjon av zoomen (`membraneWidth` i `src/map/lod.ts`), så ingenting hopper når nivået skifter. De enkelte fosfolipidene tegnes bare når utsnittet er lite nok (`LIPID_MAX_AREA`): i et vindu på 1440 × 900 er det hele nivået «atom», i et større vindu står det tofargede båndet til man har zoomet litt lenger inn.
 
 Overgangene har hysterese, slik at kartet ikke blinker når man står på en grense.

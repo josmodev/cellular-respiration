@@ -21,6 +21,7 @@
   import { type D3ZoomEvent, zoom, zoomIdentity } from 'd3-zoom'
   import { onMount, tick } from 'svelte'
   import { fade } from 'svelte/transition'
+  import { cellArtFor, membraneLabelPlace } from '../cell/build'
   import { type ArrowStep, PORT_CHEVRON, STEP_SCALE } from '../derive/arrows'
   import {
     type Box,
@@ -41,26 +42,35 @@
     initialLod,
     initialStructureLod,
     labelScale,
+    lipidsShown,
     LOD_LIMITS,
     type Lod,
     MAX_ZOOM,
+    membraneCore,
+    membraneWidth,
     MID_LABEL_SCALE,
     MIN_ZOOM,
     nextArrowStep,
     nextLod,
     nextStructureLod,
     STRUCTURES_MIN_K,
+    TINY_K,
   } from './lod'
+  import CellLabels from './CellLabels.svelte'
+  import CellScenery from './CellScenery.svelte'
+  import { warmLipids } from './LipidLayer.svelte'
   import MapEdge from './MapEdge.svelte'
   import MapStation from './MapStation.svelte'
   import MapStructure from './MapStructure.svelte'
   import { UI } from './nb'
   import {
+    buildCellZoneViews,
     buildCompartmentViews,
     buildEdgeViews,
     buildPortViews,
     buildStationViews,
     buildZoneViews,
+    CELL_ZONE_LINE,
     drawingBox,
     edgeLabelsBox,
     type EdgeView,
@@ -115,7 +125,48 @@
   let structuresLeaving = $state(false)
 
   const compartments = $derived(buildCompartmentViews(graph, map))
+
+  /* ---------- celletegningen ---------- */
+
+  // Tegningen regnes ut én gang per lastet innhold og huskes (cellArtFor): den avhenger
+  // bare av layoutfilene, ikke av stasjoner som dras i layoutmodus. Lar den seg ikke bygge,
+  // er den null. Da tegnes rektanglene under, og feilen står i listen over problemer.
+  const cellLayout = $derived(map.cell)
+  const cellArt = $derived(cellLayout ? (cellArtFor(graph)?.art ?? null) : null)
+
+  /** Kartflatens størrelse i piksler (til synsfeltet lipidlaget tegnes for). */
+  let surface = $state({ w: 0, h: 0 })
+
+  // Lipidene tegnes på innerste nivå når utsnittet er lite nok (se lipidsShown i lod.ts).
+  // Forrige svar huskes utenfor, så grensen har litt slakk og laget ikke blinker.
+  let lipidsWere = false
+  const lipids = $derived.by(() => {
+    lipidsWere = cellArt !== null && lipidsShown(lipidsWere, lod, transform.k, surface.w, surface.h)
+    return lipidsWere
+  })
+
+  /** Synsfeltet i verdensenheter mens lipidlaget vises, ellers null. */
+  const lipidView = $derived.by((): [number, number, number, number] | null => {
+    if (!lipids) return null
+    const { x, y, k } = transform
+    return [-x / k, -y / k, (surface.w - x) / k, (surface.h - y) / k]
+  })
+
+  /** Der navnet på hver membran i celletegningen står: langs membranen, på riktig side. */
+  const membranePlaces = $derived.by(() => {
+    const places: Record<string, NonNullable<ReturnType<typeof membraneLabelPlace>>> = {}
+    if (!cellArt || !cellLayout) return places
+    for (const c of compartments) {
+      const group = cellLayout.compartments[c.id]
+      if (!group || !c.labelSide) continue
+      const place = membraneLabelPlace(cellArt, group, c.labelAt, c.labelSide)
+      if (place) places[c.id] = place
+    }
+    return places
+  })
   const zones = $derived(buildZoneViews(graph, map))
+  /** Områder uten egen vei ennå: masterplanens reservasjoner og forslagene på organellene. */
+  const cellZones = $derived(cellArt ? buildCellZoneViews(cellLayout) : [])
   const ports = $derived(buildPortViews(graph, map))
   const edges = $derived(buildEdgeViews(graph, map))
   const stations = $derived(buildStationViews(graph, map))
@@ -318,9 +369,15 @@
     goTo(viewFitting(contentBox() ?? worldBox(), 1.2), animate)
   }
 
-  /** Vis hele cellen. Her får kartet gå under tegnforklaringen. */
+  /**
+   * Vis hele cellen. Står tegnforklaringen åpen, legges cellen ved siden av den, så den
+   * ikke dekker cellekjernen og veiene til venstre. Bare når det ville gjort cellen
+   * merkbart mindre (smalt vindu), får kartet gå under tegnforklaringen i stedet.
+   */
   export function fitWorld(animate = true): void {
-    goTo(viewFitting(worldBox(), 1.2, 12, false), animate)
+    const under = viewFitting(worldBox(), 1.2, 12, false)
+    const beside = viewFitting(worldBox(), 1.2, 12, true)
+    goTo(beside.k >= under.k * 0.85 ? beside : under, animate)
   }
 
   export function zoomBy(factor: number): void {
@@ -630,6 +687,13 @@
   onMount(() => {
     const selection = select(svgEl)
     selection.call(behavior)
+    const measure = () => {
+      const rect = svgEl.getBoundingClientRect()
+      surface = { w: rect.width, h: rect.height }
+    }
+    measure()
+    const resized = new ResizeObserver(measure)
+    resized.observe(svgEl)
     const [w, h] = map.size
     behavior.translateExtent([
       [-w * 0.25, -h * 0.25],
@@ -645,7 +709,20 @@
     step = initialArrowStep(lod, transform.k)
     ;({ compactPhosphate, showNumbers } = initialStructureLod(transform.k))
 
+    // Lipidene regnes ut i en ledig stund, ikke i bildet der man zoomer helt inn.
+    const art = cellArt
+    const spec = cellLayout?.membrane
+    const warm = () => {
+      if (art && spec) warmLipids(art.membranes, spec)
+    }
+    const idle =
+      typeof requestIdleCallback === 'function'
+        ? { id: requestIdleCallback(warm, { timeout: 4000 }), cancel: cancelIdleCallback }
+        : { id: window.setTimeout(warm, 1500), cancel: window.clearTimeout }
+
     return () => {
+      idle.cancel(idle.id)
+      resized.disconnect()
       cancelAnimation()
       selection.on('.zoom', null)
     }
@@ -662,7 +739,15 @@
   /* ---------- navn i de reserverte områdene ---------- */
 
   /** Minste lesbare skriftstørrelse på skjermen. Mindre navn skjules i stedet for å krympes. */
-  const ZONE_MIN_FONT = 6.5
+  const ZONE_MIN_FONT = 6
+
+  /**
+   * Bredden på et navn er et romslig anslag (textWidth). Mot veikortene regnes navnet litt
+   * smalere, ellers skjules navn som i virkeligheten går klar av kortet.
+   */
+  function tighter(box: Box): Box {
+    return { x: box.x + box.w * 0.05, y: box.y, w: box.w * 0.9, h: box.h }
+  }
 
   /** Veikortene i nivået «celle», som bokser i verdenskoordinater ved gjeldende zoom. */
   const cardBoxes = $derived.by(() => {
@@ -686,9 +771,29 @@
     zones.map(
       (zone) =>
         zone.fontSize * transform.k >= ZONE_MIN_FONT &&
-        !cardBoxes.some((card) => boxesOverlap(card, zone.labelBox)),
+        !cardBoxes.some((card) => boxesOverlap(card, tighter(zone.labelBox))),
     ),
   )
+
+  /**
+   * Navnet i et reservert eller foreslått område har fast størrelse på skjermen. Det vises
+   * når det ikke er mye bredere enn området, ikke ligger under et veikort, og ikke er et
+   * enzymnavn mens de er skjult.
+   */
+  const cellZoneLabelShown = $derived.by(() => {
+    const fs = farScale(transform.k)
+    return cellZones.map((zone) => {
+      if (zone.hide === 'enzymes' && app.hidden.enzymes) return false
+      // hele cellen på en smal skjerm: der er heller ikke navnene på de planlagte veiene med
+      if (transform.k < TINY_K) return false
+      const w = zone.labelWidth * fs
+      const h = zone.labelHeight * fs
+      // textWidth er romslig: navnet får stikke litt ut av en smal ramme, som i skissen
+      if (w > zone.box.w * 1.5) return false
+      const box = { x: zone.labelAt.x - w / 2, y: zone.labelAt.y - h / 2, w, h }
+      return !cardBoxes.some((card) => boxesOverlap(card, tighter(box)))
+    })
+  })
 
   /* ---------- klikk og tastatur ---------- */
 
@@ -814,6 +919,8 @@
   class:mk-grabbing={grabbing}
   class:mk-layout-mode={layoutMode}
   class:mk-structures-leaving={structuresLeaving}
+  class:mk-tiny={transform.k < TINY_K}
+  class:mk-lipids-on={lipidView !== null}
   data-lod={lod}
   data-step={step}
   width="100%"
@@ -826,6 +933,11 @@
   style:--bs={scales.bs}
   style:--fs={farScale(transform.k)}
   style:--cs={compartmentScale(transform.k)}
+  style:--mw="{membraneWidth(transform.k, cellLayout?.membrane).toFixed(2)}px"
+  style:--mc="{membraneCore(transform.k, cellLayout?.membrane).toFixed(2)}px"
+  style:--mt={cellLayout ? `${cellLayout.membrane.thickness}px` : null}
+  style:--lh={cellLayout ? `${2 * cellLayout.membrane.head}px` : null}
+  style:--rr={cellLayout?.ribosomes ? `${2 * cellLayout.ribosomes.r}px` : null}
   {onclick}
   {onkeydown}
   {onpointerdown}
@@ -834,38 +946,74 @@
   onpointercancel={onpointerup}
 >
   <g transform="translate({transform.x} {transform.y}) scale({transform.k})">
-    <!-- kompartmenter: rom fylles, membraner tegnes som bånd langs kanten -->
-    <g class="mk-compartments">
-      {#each compartments as c (c.id)}
-        {#if c.membrane}
-          {#if c.rect}
-            {#each ['mk-membrane-outer', 'mk-membrane-inner'] as cls (cls)}
-              <rect
-                class={cls}
-                x={c.rect[0]}
-                y={c.rect[1]}
-                width={c.rect[2]}
-                height={c.rect[3]}
-                rx={c.radius}
-              />
-            {/each}
+    <!--
+      Bakgrunnen. Med layout/cell.yaml tegnes cellen og organellene (CellScenery). Uten
+      den: rom fylles og membraner tegnes som bånd langs kanten av rektanglene.
+    -->
+    {#if cellArt && cellLayout}
+      <CellScenery art={cellArt} spec={cellLayout.membrane} size={map.size} view={lipidView} />
+    {:else}
+      <g class="mk-compartments">
+        {#each compartments as c (c.id)}
+          {#if c.membrane}
+            {#if c.rect}
+              {#each ['mk-membrane-outer', 'mk-membrane-inner'] as cls (cls)}
+                <rect
+                  class={cls}
+                  x={c.rect[0]}
+                  y={c.rect[1]}
+                  width={c.rect[2]}
+                  height={c.rect[3]}
+                  rx={c.radius}
+                />
+              {/each}
+            {:else if c.path}
+              <path class="mk-membrane-outer" d={c.path} />
+              <path class="mk-membrane-inner" d={c.path} />
+            {/if}
+          {:else if c.rect}
+            <rect
+              class="mk-space"
+              x={c.rect[0]}
+              y={c.rect[1]}
+              width={c.rect[2]}
+              height={c.rect[3]}
+              rx={c.radius}
+              style:fill={fillOf(c.id)}
+            />
           {:else if c.path}
-            <path class="mk-membrane-outer" d={c.path} />
-            <path class="mk-membrane-inner" d={c.path} />
+            <path class="mk-space" d={c.path} style:fill={fillOf(c.id)} />
           {/if}
-        {:else if c.rect}
-          <rect
-            class="mk-space"
-            x={c.rect[0]}
-            y={c.rect[1]}
-            width={c.rect[2]}
-            height={c.rect[3]}
-            rx={c.radius}
-            style:fill={fillOf(c.id)}
-          />
-        {:else if c.path}
-          <path class="mk-space" d={c.path} style:fill={fillOf(c.id)} />
-        {/if}
+        {/each}
+      </g>
+    {/if}
+
+    <!--
+      Områder uten egen vei ennå (layout/cell.yaml): holdt av i masterplanen, eller foreslått
+      på en organell. Pynt som viser hvor noe skal komme. De kan ikke velges.
+    -->
+    <g class="lod-far" aria-hidden="true">
+      {#each cellZones as zone, zi (zone.key)}
+        <g
+          class="mk-zone-extra"
+          class:mk-zone-proposed={zone.kind === 'proposed'}
+          style:--mk-halo={zone.halo}
+        >
+          <rect x={zone.box.x} y={zone.box.y} width={zone.box.w} height={zone.box.h} rx="36" />
+          {#if cellZoneLabelShown[zi]}
+            <g style:transform="translate({zone.labelAt.x}px, {zone.labelAt.y}px) scale(var(--fs))">
+              {#each zone.lines as line, i (i)}
+                <text
+                  y={(i - (zone.lines.length - 1) / 2) * CELL_ZONE_LINE}
+                  text-anchor="middle"
+                  dominant-baseline="central"
+                >
+                  {line}
+                </text>
+              {/each}
+            </g>
+          {/if}
+        </g>
       {/each}
     </g>
 
@@ -909,11 +1057,16 @@
     <!-- kompartmentnavn -->
     <g>
       {#each compartments as c (c.id)}
+        {@const along = membranePlaces[c.id]}
         <g
           class="mk-compartment-label"
           class:mk-membrane-label={c.membrane}
+          class:mk-along={along !== undefined}
           class:lod-mid={c.membrane}
-          style:transform="translate({c.labelAt[0]}px, {c.labelAt[1]}px) scale(var(--cs))"
+          style:--mk-halo={along && c.labelRoom ? `var(--compartment-${c.labelRoom})` : null}
+          style:transform={along
+            ? `translate(${along.x.toFixed(1)}px, ${along.y.toFixed(1)}px) rotate(${along.rotate.toFixed(1)}deg) scale(var(--cs))`
+            : `translate(${c.labelAt[0]}px, ${c.labelAt[1]}px) scale(var(--cs))`}
           data-kind="compartment"
           data-id={c.id}
           role="button"
@@ -921,12 +1074,22 @@
           aria-label="{c.membrane ? 'Membran' : 'Kompartment'}: {c.name}"
           aria-pressed={app.isSelected('compartment', c.id)}
         >
-          <text text-anchor={c.membrane ? 'middle' : 'start'} dominant-baseline="central">
-            {c.name}
-          </text>
+          {#if along}
+            <!-- Navnet følger membranen og står like utenfor eller innenfor den. -->
+            <text text-anchor="middle" y={along.baseline}>{c.name}</text>
+          {:else}
+            <text text-anchor={c.membrane ? 'middle' : 'start'} dominant-baseline="central">
+              {c.name}
+            </text>
+          {/if}
         </g>
       {/each}
     </g>
+
+    <!-- navn på organeller og deler av dem: pynt, kan ikke velges -->
+    {#if cellArt}
+      <CellLabels labels={cellArt.labels} enzymesHidden={app.hidden.enzymes} />
+    {/if}
 
     <!--
       Stubber til andre veier: prikker og en åpen pilspiss, aldri fylt. Spissen peker i

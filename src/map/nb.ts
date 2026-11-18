@@ -145,6 +145,11 @@ export const UI = {
   core: 'Kjernen',
   regulation: 'Regulering',
   draft: 'utkast',
+  notFromLecture: 'Ikke fra forelesning',
+  /** Kort merke for det samme, der flere fakta står i en liste. */
+  addition: 'tillegg',
+  /** Står etter navnet i en foreslått sone på kartet. */
+  proposed: 'forslag',
   checked: 'sjekket',
   draftHint: 'Utkast: ikke kontrollert mot kilde ennå.',
   checkedHint: 'Kontrollert mot kilde',

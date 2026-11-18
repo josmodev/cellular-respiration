@@ -387,6 +387,11 @@ export const CompartmentShape = z
     path: z.string().min(1).optional(),
     /** Plassering av kompartmentnavnet. Utelatt = øvre venstre hjørne av formen. */
     labelAt: Pt.optional(),
+    /**
+     * Bare for membraner som tegnes av layout/cell.yaml: navnet festes til nærmeste punkt
+     * på den tegnede membranen, legges langs den og står like utenfor (1) eller innenfor (-1).
+     */
+    labelSide: z.union([z.literal(1), z.literal(-1)]).optional(),
   })
   .refine((s) => (s.rect === undefined) !== (s.path === undefined), {
     message: 'oppgi enten rect eller path (ikke begge)',
@@ -513,6 +518,382 @@ export const PathwayLayout = z.strictObject({
     .default([]),
 })
 
+/* ---------- celletegningen (layout/cell.yaml) ---------- */
+
+/** Membrangruppene i celletegningen. Én gruppe tegnes med ett felles omriss. */
+export const MembraneGroup = z.enum([
+  'plasma',
+  'mito-outer',
+  'mito-inner',
+  'envelope',
+  'er',
+  'golgi',
+  'vesicle',
+  'lysosome',
+  'peroxisome',
+])
+
+/** Zoomnivåene, grovest først. Samme navn som i src/map/lod.ts. */
+const CellLod = z.enum(['far', 'mid', 'near', 'atom'])
+
+/** Skjematiske membranproteiner. Formene står i src/cell/build.ts (GLYPHS). */
+export const MembraneProteinKind = z.enum([
+  'channel',
+  'porin',
+  'carrier',
+  'receptor',
+  'glut',
+  'vatpase',
+  'c1',
+  'c2',
+  'c3',
+  'c4',
+  'atp',
+])
+
+/** Rommet et område skal ligge i (kontrolleres av tests/cell-art.test.ts). */
+const CellRegion = z.enum(['cytosol', 'matrix', 'peroxisome'])
+
+const CellArea = {
+  rect: Rect,
+  /** Rommet området ligger helt inne i. */
+  in: CellRegion.optional(),
+  /** Membrangruppene området går over. Alle andre membraner skal holde seg unna. */
+  crosses: z.array(MembraneGroup).optional(),
+}
+
+/** Gruppen i «Skjul navn» et navn i tegningen skjules sammen med. */
+const HideWith = z.enum(['enzymes'])
+
+export const CellLabel = z
+  .strictObject({
+    text: Nb,
+    /** Der navnet står. Utelatt bare med `snap: polysome`. */
+    at: Pt.optional(),
+    /** Omtrentlig sted for `snap: polysome`. */
+    near: Pt.optional(),
+    /** Pekestrek fra navnet til dette punktet. */
+    to: Pt.optional(),
+    /** organelle = organellnavn (fra «celle»), part = del av en organell, callout = forklaring. */
+    kind: z.enum(['organelle', 'part', 'callout']),
+    /** Groveste zoomnivå navnet vises på. */
+    lod: CellLod,
+    anchor: z.enum(['start', 'middle', 'end']).default('middle'),
+    /** Skjules når hele cellen er svært liten (smal skjerm). */
+    minor: z.boolean().default(false),
+    /** Rommet navnet står i (fargen bak teksten). Utelatt = cytosol. */
+    halo: z.enum(['extracellular', 'ims', 'matrix', 'nucleus']).optional(),
+    /** Fest pekestreken til nærmeste pore/ribosom, eller navnet til nærmeste polysom. */
+    snap: z.enum(['pore', 'ribosome', 'polysome']).optional(),
+    /** Grader. */
+    rotate: z.number().optional(),
+    /** Navnet står på en mørk flate (nukleolus). */
+    onDark: z.boolean().default(false),
+    /**
+     * Navnet er navnet på et enzym eller transportprotein. Det skjules sammen med
+     * enzymnavnene («Skjul navn»), så tegningen ikke røper svaret.
+     */
+    hide: HideWith.optional(),
+  })
+  .refine((l) => l.at !== undefined || (l.snap === 'polysome' && l.near !== undefined), {
+    message: 'oppgi at, eller near sammen med snap: polysome',
+  })
+
+/**
+ * layout/cell.yaml: celletegningen som tall og navn. Formene regnes ut av src/cell/.
+ * Alt er verdenskoordinater. Vinkler er grader med klokka fra øst.
+ */
+export const CellLayout = z.strictObject({
+  /** Én membran = ett dobbelt lipidlag. */
+  membrane: z.strictObject({
+    /** Tykkelsen geometrien er lagt opp for (tegnes slik fra nivået «reaksjon»). */
+    thickness: z.number().positive(),
+    /** Tykkelsen lenger ute, i verdensenheter ... */
+    thin: z.number().positive(),
+    /** ... men aldri under så mange piksler. */
+    minPx: z.number().positive(),
+    /** Hoderadius. */
+    head: z.number().positive(),
+    /** Avstand mellom lipidene i ett blad. */
+    spacing: z.number().positive(),
+    /** Flisstørrelse for lipidlaget. */
+    tile: z.number().positive(),
+    /** Hvor mange ferdige fliser som holdes i minnet. */
+    maxTiles: z.number().int().positive(),
+  }),
+  /** Kompartment-id (membran i content/compartments.yaml) → membrangruppen som tegner den. */
+  compartments: z.record(Id, MembraneGroup).default({}),
+  cell: z.strictObject({
+    /** Plasmamembranen: lukket Catmull-Rom-kurve gjennom punktene. */
+    outline: z.array(Pt).min(4),
+    /** Omega-figurer: en vesikkel som har smeltet sammen med membranen. */
+    exocytosis: z
+      .array(
+        z.strictObject({
+          at: Pt,
+          depth: z.number().positive(),
+          neck: z.number().positive(),
+          r: z.number().positive(),
+        }),
+      )
+      .default([]),
+  }),
+  mitochondrion: z.strictObject({
+    outer: z.array(Pt).min(4),
+    inner: z.array(Pt).min(4),
+    cristaHalfWidth: z.number().positive(),
+    cristaNeck: z.number().positive(),
+    cristae: z
+      .array(
+        z.strictObject({
+          at: Pt,
+          len: z.number().positive(),
+          /** Grader fra rett opp (90 = mot øst). */
+          tilt: z.number(),
+          bend: z.number().default(0),
+          sway: z.number().default(0),
+          /** Halv bredde. Utelatt = cristaHalfWidth. */
+          w: z.number().positive().optional(),
+        }),
+      )
+      .default([]),
+    mtDNA: z
+      .strictObject({
+        c: Pt,
+        rx: z.number().positive(),
+        ry: z.number().positive(),
+        seed: z.number(),
+      })
+      .optional(),
+  }),
+  miniMitochondria: z
+    .array(
+      z.strictObject({
+        c: Pt,
+        rot: z.number().default(0),
+        length: z.number().positive(),
+        width: z.number().positive(),
+        bend: z.number().default(0),
+        cristae: z.number().int().nonnegative().default(4),
+        /** Avstand mellom ytre og indre membran (senterlinjer). */
+        gap: z.number().positive().default(40),
+      }),
+    )
+    .default([]),
+  nucleus: z.strictObject({
+    c: Pt,
+    rx: z.number().positive(),
+    ry: z.number().positive(),
+    rot: z.number().default(0),
+    wobble: z.number().nonnegative().default(0),
+    seed: z.number(),
+    /** Halv avstand mellom de to kjernemembranene. */
+    envelopeHalfWidth: z.number().positive(),
+    pores: z.number().int().min(2),
+    /** Åpningen i en pore, fra membran til membran. */
+    poreGap: z.number().positive(),
+    /** `at` er relativt til c. */
+    nucleolus: z.strictObject({
+      at: Pt,
+      rx: z.number().positive(),
+      ry: z.number().positive(),
+      seed: z.number(),
+    }),
+  }),
+  er: z.strictObject({
+    halfWidth: z.number().positive(),
+    /** Ru ER som buer rundt kjernen. */
+    sheets: z
+      .array(
+        z.strictObject({
+          /** Avstand ut fra midten av kjernehylsteret. */
+          offset: z.number(),
+          from: z.number(),
+          to: z.number(),
+          /** Vinkelen der flaket er skjøtet til den ytre kjernemembranen. */
+          attach: z.number().optional(),
+          /** Punkter flaket fortsetter gjennom som glatt ER (uten ribosomer). */
+          tail: z.array(Pt).optional(),
+        }),
+      )
+      .default([]),
+    smooth: z
+      .strictObject({
+        /** Greiner skjøtet inn i flak nummer `host`. */
+        branches: z
+          .array(
+            z.strictObject({
+              host: z.number().int().nonnegative(),
+              pts: z.array(Pt).min(2),
+              halfWidth: z.number().positive(),
+            }),
+          )
+          .default([]),
+        /** Tverrsnitt (ovaler). */
+        profiles: z
+          .array(z.strictObject({ c: Pt, rx: z.number().positive(), ry: z.number().positive() }))
+          .default([]),
+        /** Nettverk av rør: senterlinjer med halv bredde hw. */
+        network: z
+          .strictObject({
+            blend: z.number().positive(),
+            lines: z
+              .array(z.strictObject({ hw: z.number().positive(), pts: z.array(Pt).min(2) }))
+              .min(1),
+          })
+          .optional(),
+      })
+      .default({ branches: [], profiles: [] }),
+  }),
+  golgi: z
+    .strictObject({
+      c: Pt,
+      /** Retning fra cis til trans. */
+      axis: z.number(),
+      curvature: z.number().positive(),
+      pitch: z.number().positive(),
+      halfWidth: z.number().positive(),
+      rim: z.number().nonnegative(),
+      cisternae: z.array(
+        z.strictObject({
+          halfLength: z.number().positive(),
+          /** Åpning i cisternen, som andel av lengden. */
+          gap: z.tuple([z.number(), z.number()]).optional(),
+        }),
+      ),
+      /** [langs aksen fra midten, på tvers, radius] */
+      vesicles: z.array(z.tuple([z.number(), z.number(), z.number().positive()])).default([]),
+    })
+    .optional(),
+  /** Sekretoriske vesikler: [x, y, radius]. */
+  vesicles: z.array(z.tuple([z.number(), z.number(), z.number().positive()])).default([]),
+  lysosomes: z
+    .array(z.strictObject({ c: Pt, r: z.number().positive(), seed: z.number() }))
+    .default([]),
+  peroxisomes: z
+    .array(
+      z.strictObject({
+        c: Pt,
+        rx: z.number().positive(),
+        ry: z.number().positive(),
+        seed: z.number(),
+        wobble: z.number().nonnegative().default(0),
+      }),
+    )
+    .default([]),
+  centrosome: z
+    .strictObject({ c: Pt, halo: z.number().positive(), microtubules: z.array(Pt).default([]) })
+    .optional(),
+  ribosomes: z
+    .strictObject({
+      free: z.number().int().nonnegative(),
+      polysomes: z.number().int().nonnegative(),
+      r: z.number().positive(),
+      seed: z.number(),
+      /** Luft rundt soner og reserverte områder. */
+      clearance: z.number().nonnegative(),
+    })
+    .optional(),
+  /** Membranproteiner. `near` festes til nærmeste punkt på membranen. */
+  proteins: z
+    .array(
+      z.strictObject({
+        membrane: MembraneGroup,
+        near: Pt,
+        kind: MembraneProteinKind,
+        /** Stiplet plassholder som fjernes når veien som eier proteinet, er bygget. */
+        placeholder: z.boolean().default(false),
+        /** Navnet skjules sammen med enzymnavnene («Skjul navn»). */
+        label: Nb.optional(),
+        /** Groveste zoomnivå proteinet tegnes på. Utelatt: «vei» for plassholdere, ellers «reaksjon». */
+        lod: z.enum(['mid', 'near']).optional(),
+      }),
+    )
+    .default([]),
+  /** Målestreker tvers over en membran (bare på innerste nivå). */
+  scaleMarks: z.array(z.strictObject({ membrane: MembraneGroup, near: Pt })).default([]),
+  /**
+   * Områder masterplanen har holdt av uten id. Ingen organell får ligge her. Tegnes som
+   * svakt stiplede rammer med navnet i, i nivået «celle».
+   */
+  reserved: z.array(z.strictObject({ name: Nb, ...CellArea })).default([]),
+  /** Ekstra områder som holdes fri for frie ribosomer. */
+  quiet: z.array(Rect).default([]),
+  /**
+   * Forslag til nye soner på organellene (flyttes til world.yaml når veiene får id).
+   * Med `name` tegnes forslaget som en prikket ramme merket «(forslag)» i nivået «celle».
+   */
+  proposedZones: z
+    .array(
+      z.strictObject({
+        id: Id,
+        name: Nb.optional(),
+        /** Der navnet står. Utelatt = midt i området. */
+        labelAt: Pt.optional(),
+        /** Navnet er et enzymnavn og skjules sammen med enzymnavnene. */
+        hide: HideWith.optional(),
+        ...CellArea,
+      }),
+    )
+    .default([]),
+  labels: z.array(CellLabel).default([]),
+  /**
+   * Tilleggsfakta (id-er i content/facts.yaml) som vises sammen med tegningen. Selve
+   * teksten og tallene ligger i innholdet, med status, og ikke i layouten eller grensesnittet.
+   */
+  facts: z
+    .strictObject({
+      /** Linjen øverst i tegnforklaringens del om cellen: hele tegningen er et tillegg. */
+      intro: Id.optional(),
+      /** Tallet ved målestrekene på lipidlaget. */
+      scale: Id.optional(),
+      /** Forklaringen til membranen på nivåene «reaksjon» og «atom». */
+      levels: z.strictObject({ near: Id.optional(), atom: Id.optional() }).default({}),
+      /** Forklaringen ved tegnene for ribosom og kjernepore. */
+      keys: z.strictObject({ ribosome: Id.optional(), pore: Id.optional() }).default({}),
+      /** Avsnittene under tegnene. */
+      notes: z.array(Id).default([]),
+      /** Listen «Virkelige størrelser». */
+      sizes: z.array(Id).default([]),
+    })
+    .default({ levels: {}, keys: {}, notes: [], sizes: [] }),
+})
+
+/* ---------- tilleggsfakta (content/facts.yaml) ---------- */
+
+/**
+ * Et enkelt tall eller en opplysning som grensesnittet viser (tegnforklaringen, målestreken
+ * på kartet). `lecture: false` betyr at opplysningen ikke står i forelesningene, og vises
+ * da merket «Ikke fra forelesning».
+ */
+export const Fact = z
+  .strictObject({
+    id: Id,
+    /** Hva opplysningen gjelder, f.eks. «tykkelsen på et dobbelt lipidlag». Vises som ledetekst. */
+    about: Nb,
+    /** Et tall: verdien slik den vises, med enhet («ca. 5 nm»). */
+    value: Nb.optional(),
+    /** En opplysning som ikke er et tall: én eller flere hele setninger. */
+    text: Nb.optional(),
+    /** Står opplysningen i forelesningene? */
+    lecture: z.boolean(),
+    note: Nb.optional(),
+    review: ReviewOrDraft,
+  })
+  .refine((f) => (f.value === undefined) !== (f.text === undefined), {
+    message: 'oppgi enten value (et tall med enhet) eller text (en setning), ikke begge',
+    path: ['value'],
+  })
+  .refine((f) => !f.lecture || f.review.sources.length > 0, {
+    message: 'lecture: true krever minst én forelesning som kilde (review.sources)',
+    path: ['review', 'sources'],
+  })
+  .refine((f) => f.lecture || f.note !== undefined || f.review.note !== undefined, {
+    message:
+      'lecture: false krever et notat (note eller review.note) som sier hvor opplysningen kommer fra',
+    path: ['note'],
+  })
+
 /* ---------- typer ---------- */
 
 export type Id = z.infer<typeof Id>
@@ -544,6 +925,11 @@ export type StructurePlacement = z.infer<typeof StructurePlacement>
 export type NodeLayout = z.infer<typeof NodeLayout>
 export type EdgeLayout = z.infer<typeof EdgeLayout>
 export type PathwayLayout = z.infer<typeof PathwayLayout>
+export type MembraneGroup = z.infer<typeof MembraneGroup>
+export type MembraneProteinKind = z.infer<typeof MembraneProteinKind>
+export type CellLabel = z.infer<typeof CellLabel>
+export type CellLayout = z.infer<typeof CellLayout>
+export type Fact = z.infer<typeof Fact>
 
 export type Direction = Step['dir']
 

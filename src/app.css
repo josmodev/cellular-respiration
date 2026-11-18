@@ -29,11 +29,42 @@
   --map-bg: light-dark(#e9eef2, #14181d);
   --compartment-extracellular: light-dark(#e9eef2, #14181d);
   --compartment-cytosol: light-dark(#fbf8ef, #1e2227);
-  --compartment-ims: light-dark(#f3e7d6, #2b2620);
-  --compartment-matrix: light-dark(#f8dfca, #33281f);
+  --compartment-ims: light-dark(#f3e7d6, #2a2826);
+  --compartment-matrix: light-dark(#f8dfca, #3b2a1f);
   --compartment-membrane: light-dark(#b7a98c, #7d7059);
   --compartment-stroke: light-dark(#c7bca4, #5a5142);
   --compartment-label: light-dark(#7d745f, #a79c84);
+
+  /* ---------- kart: celletegningen ---------- */
+  /* rom inne i organellene */
+  --compartment-nucleus: light-dark(#d9d5ec, #2b2a41);
+  --compartment-nucleus-glow: light-dark(#eeebf8, #36344f);
+  /* lumen i ER og det perinukleære rommet */
+  --compartment-er: light-dark(#cde2ea, #20353f);
+  --compartment-golgi: light-dark(#f1dc9c, #453b1c);
+  --compartment-vesicle: light-dark(#f6e9bd, #4c4324);
+  --compartment-lysosome: light-dark(#e6b7c0, #4b2b33);
+  --compartment-peroxisome: light-dark(#c9dfb9, #2a3e2b);
+  /* innhold uten egen membran */
+  --cell-chromatin: light-dark(#8478b4, #8177b3);
+  --cell-nucleolus: light-dark(#8272ae, #5a4e90);
+  --cell-nucleolus-spot: light-dark(#a79bcb, #7166a6);
+  --cell-pore: light-dark(#6a5f93, #a79ddb);
+  --cell-ribosome: light-dark(#86735f, #b3a08b);
+  --cell-ribosome-small: light-dark(#b09b86, #84766a);
+  /* tette inneslutninger i lysosomet, fint korn i peroksisomet */
+  --cell-inclusion: light-dark(#a05567, #c58793);
+  --cell-grain: light-dark(#6f9360, #86ad7c);
+  --cell-centriole: light-dark(#8b7a62, #a89a84);
+  --cell-cytoskeleton: light-dark(#a3a890, #59624f);
+  --cell-mtdna: light-dark(#b0714f, #c98f6e);
+  /* membranen helt inne: det hydrofobe indre, lipidhoder og haler, membranproteiner */
+  --membrane-core: light-dark(#f7eed8, #2c271c);
+  --lipid-head: light-dark(#e6b450, #dba941);
+  --lipid-head-edge: light-dark(#a3741a, #7c5a12);
+  --lipid-tail: light-dark(#8a7f6b, #a39a86);
+  --membrane-protein: light-dark(#93b7bd, #3f6b73);
+  --membrane-protein-stroke: light-dark(#4f7d86, #9bd0d7);
 
   /* ---------- kart: stasjoner (metabolitter) ---------- */
   --station-fill: light-dark(#ffffff, #262b32);
@@ -182,6 +213,13 @@ select {
   color: var(--draft-text);
   border-color: var(--draft-border);
   border-style: dashed;
+}
+
+/* Tillegg som ikke står i forelesningene. */
+.badge-addition {
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border-color: var(--border);
 }
 
 .badge-checked {

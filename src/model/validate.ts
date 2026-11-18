@@ -3,6 +3,7 @@
 //
 // Reglene kjenner ingen biokjemi: hvilke stoffer som hører sammen i par, hva som er
 // irreversibelt og hva en vei skal gi netto, står i YAML-filene.
+import { cellArtFor } from '../cell/build'
 import { compareNet, pathwayLedger, reactionLedger } from '../derive/energy'
 import { computeLayout } from '../derive/layout'
 import {
@@ -49,8 +50,10 @@ const KIND_NB: Record<Origin['kind'], string> = {
   enzyme: 'enzym',
   reaction: 'reaksjon',
   pathway: 'vei',
+  fact: 'tilleggsfakta',
   layout: 'layout',
   world: 'layout',
+  cell: 'layout',
 }
 
 function formatAmount(n: number): string {
@@ -73,11 +76,12 @@ export function checkUniqueIds(data: ContentData): Problem[] {
   const byId = new Map<string, Origin[]>()
   const layouts = new Map<string, Origin[]>()
   for (const origin of data.origins) {
-    const target = entityKinds.includes(origin.kind)
-      ? byId
-      : origin.kind === 'layout'
-        ? layouts
-        : null
+    const target =
+      entityKinds.includes(origin.kind) || origin.kind === 'fact'
+        ? byId
+        : origin.kind === 'layout'
+          ? layouts
+          : null
     if (!target) continue
     const list = target.get(origin.id)
     if (list) list.push(origin)
@@ -251,6 +255,47 @@ export function checkReferences(graph: Graph): Problem[] {
     world.zones.forEach((zone, i) => {
       need(graph.pathways, 'pathway', zone.pathway, 'world', 'world', `zones[${i}].pathway`)
     })
+  }
+
+  for (const id of Object.keys(graph.layout.cell?.compartments ?? {})) {
+    need(graph.compartments, 'compartment', id, 'cell', 'cell', `compartments.${id}`)
+  }
+  // Faktaene celletegningen viser (tegnforklaringen og målestreken) må finnes i innholdet.
+  // Uten denne kontrollen ville en omdøpt id bare gitt en tekst som stille ble borte.
+  const shown = graph.layout.cell?.facts
+  if (shown) {
+    const refs: [string, string | undefined][] = [
+      ['facts.intro', shown.intro],
+      ['facts.scale', shown.scale],
+      ['facts.levels.near', shown.levels.near],
+      ['facts.levels.atom', shown.levels.atom],
+      ['facts.keys.ribosome', shown.keys.ribosome],
+      ['facts.keys.pore', shown.keys.pore],
+      ...shown.notes.map((id, i): [string, string] => [`facts.notes[${i}]`, id]),
+      ...shown.sizes.map((id, i): [string, string] => [`facts.sizes[${i}]`, id]),
+    ]
+    for (const [path, id] of refs) {
+      if (id !== undefined) need(graph.facts, 'fact', id, 'cell', 'cell', path)
+    }
+  }
+
+  for (const fact of graph.facts.values()) {
+    reviewRefs(fact.review, 'fact', fact.id)
+    // «Fra forelesning» må kunne etterprøves: minst én av kildene skal være en forelesning.
+    const kinds = fact.review.sources.map((ref) => graph.sources.get(ref.source)?.kind)
+    if (fact.lecture && kinds.length > 0 && !kinds.includes('lecture')) {
+      problems.push(
+        problem(
+          graph,
+          'error',
+          'fact-source',
+          'fact',
+          fact.id,
+          'review.sources',
+          'lecture: true, men ingen av kildene er en forelesning (kind: lecture)',
+        ),
+      )
+    }
   }
 
   for (const layout of graph.layout.pathways.values()) {
@@ -946,6 +991,28 @@ export function checkDrawable(graph: Graph): Problem[] {
   )
 }
 
+/* ---------- celletegningen ---------- */
+
+/**
+ * layout/cell.yaml kan være gyldig etter skjemaet og likevel gi tall tegningen ikke kan
+ * bygges av. Da tegner kartet rektangler i stedet, og feilen meldes her.
+ */
+export function checkCellArt(graph: Graph): Problem[] {
+  const error = cellArtFor(graph)?.error
+  if (!error) return []
+  return [
+    problem(
+      graph,
+      'error',
+      'cell-art',
+      'cell',
+      'cell',
+      undefined,
+      `tegningen kunne ikke bygges, så kartet viser rektangler i stedet: ${error}`,
+    ),
+  ]
+}
+
 /* ---------- samlet ---------- */
 
 /**
@@ -968,6 +1035,7 @@ export function validateGraph(
     ...checkDeclaredNet(graph),
     ...checkStructureChanges(graph, structures, origins),
     ...checkLayoutCoverage(graph),
+    ...checkCellArt(graph),
   ]
   // Sikkerhetsnett: finnes det allerede feil, forklarer de som regel hvorfor noe ikke tegnes.
   // Advarselen er for tilfellet der alt annet er i orden og et trinn likevel mangler på kartet.

@@ -1,0 +1,139 @@
+# Tilleggsfakta som grensesnittet viser sammen med celletegningen: forklaringene og tallene i
+# tegnforklaringen, og tallet ved målestreken på lipidlaget. Hvilke som vises hvor, står under
+# `facts` i layout/cell.yaml.
+#
+# Ingen av disse står i forelesningene (lecture: false). De er vanlig lærebokstoff i
+# cellebiologi som ikke er kontrollert mot kilde, og vises merket «Ikke fra forelesning» og
+# «utkast».
+#
+# about = hva opplysningen gjelder (ledetekst). Deretter enten value = et tall slik det
+# vises (med enhet), eller text = én eller flere hele setninger.
+# lecture: true krever en forelesning som kilde. lecture: false krever et notat.
+
+# ---------- hele tegningen ----------
+
+- id: cell-drawing-is-addition
+  about: Celletegningen er et tillegg
+  text: >-
+    Cellen, organellene og navnene på dem er tegnet som bakgrunn for veiene. Tegningen og
+    forklaringene i denne delen er ikke hentet fra forelesningene og er ikke kontrollert mot dem.
+  lecture: false
+  review:
+    status: draft
+    note: 'Ikke fra forelesning: gjelder hele celletegningen (layout/cell.yaml) og navnene i den.'
+
+# ---------- forklaringer i tegnforklaringen ----------
+
+- id: membrane-as-bilayer
+  about: membranen slik den tegnes på nivået «reaksjon»
+  text: 'Ett dobbeltlag: to mørke hodelag med et lyst, hydrofobt indre.'
+  lecture: false
+  review:
+    status: draft
+    note: 'Ikke fra forelesning: vanlig lærebokstoff, ikke kontrollert mot kilde.'
+
+- id: membrane-as-phospholipids
+  about: membranen slik den tegnes på nivået «atom»
+  text: 'Fosfolipider: hydrofilt hode (rundt) og to hydrofobe haler som peker inn.'
+  lecture: false
+  review:
+    status: draft
+    note: 'Ikke fra forelesning: vanlig lærebokstoff, ikke kontrollert mot kilde.'
+
+- id: ribosome-on-rough-er
+  about: ribosomene på ru ER
+  text: 'Ribosom på cytosolsiden av ru ER: stor subenhet mot membranen, liten ytterst.'
+  lecture: false
+  review:
+    status: draft
+    note: 'Ikke fra forelesning: vanlig lærebokstoff, ikke kontrollert mot kilde.'
+
+- id: nuclear-pore-membranes-join
+  about: kjerneporen og de to kjernemembranene
+  text: 'Kjernepore: her går ytre og indre kjernemembran over i hverandre.'
+  lecture: false
+  review:
+    status: draft
+    note: 'Ikke fra forelesning: vanlig lærebokstoff, ikke kontrollert mot kilde.'
+
+- id: single-and-double-membranes
+  about: Enkel og dobbel membran
+  text: >-
+    Enkel membran (ett dobbeltlag): plasmamembran, ER, Golgi, vesikler, lysosom og peroksisom.
+    Dobbel membran (to dobbeltlag med et rom mellom): mitokondrie og cellekjerne.
+  lecture: false
+  review:
+    status: draft
+    note: 'Ikke fra forelesning: vanlig lærebokstoff, ikke kontrollert mot kilde.'
+
+- id: cell-drawing-is-section
+  about: Tegningen er et snitt
+  text: >-
+    ER er ett sammenhengende nettverk, selv om det ser ut som atskilte biter. Kompleksene i
+    elektrontransportkjeden sitter i virkeligheten mest i cristae.
+  lecture: false
+  review:
+    status: draft
+    note: 'Ikke fra forelesning: vanlig lærebokstoff, ikke kontrollert mot kilde.'
+
+- id: enlarged-organelles
+  about: Forstørret for å gi plass
+  text: >-
+    Det store mitokondriet og det store peroksisomet er forstørret for å gi plass til veiene.
+    De små mitokondriene viser omtrent riktig størrelse.
+  lecture: false
+  review:
+    status: draft
+    note: 'Ikke fra forelesning: et valg i tegningen, ikke kontrollert mot kilde.'
+
+- id: cell-drawing-not-to-scale
+  about: Skjematisk, ikke i målestokk
+  text: >-
+    Membranene er tegnet mye for tykke i forhold til cellen. Derfor ser ribosomer og kjerneporer
+    altfor små ut ved siden av membranen, og halsen på en crista er egentlig trang.
+  lecture: false
+  review:
+    status: draft
+    note: 'Ikke fra forelesning: følger av tallene under, ikke kontrollert mot kilde.'
+
+# ---------- virkelige størrelser ----------
+
+- id: lipid-bilayer-thickness
+  about: tykkelsen på et dobbelt lipidlag (én membran)
+  value: ca. 5 nm
+  lecture: false
+  review:
+    status: draft
+    note: 'Ikke fra forelesning: vanlig læreboktall, ikke kontrollert mot kilde.'
+
+- id: hepatocyte-diameter
+  about: diameteren på en levercelle (hepatocytt)
+  value: 20–30 µm
+  lecture: false
+  review:
+    status: draft
+    note: 'Ikke fra forelesning: vanlig læreboktall, ikke kontrollert mot kilde.'
+
+- id: ribosome-diameter
+  about: diameteren på et ribosom
+  value: ca. 25 nm
+  lecture: false
+  review:
+    status: draft
+    note: 'Ikke fra forelesning: vanlig læreboktall, ikke kontrollert mot kilde.'
+
+- id: nuclear-pore-diameter
+  about: ytre diameter på et kjerneporekompleks (hele proteinringen, ikke selve kanalen)
+  value: ca. 120 nm
+  lecture: false
+  review:
+    status: draft
+    note: 'Ikke fra forelesning: vanlig læreboktall, ikke kontrollert mot kilde.'
+
+- id: crista-junction-width
+  about: bredden på halsen der en crista går ut fra den indre membranen
+  value: ca. 25 nm
+  lecture: false
+  review:
+    status: draft
+    note: 'Ikke fra forelesning: vanlig læreboktall, ikke kontrollert mot kilde.'

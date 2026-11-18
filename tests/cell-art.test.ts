@@ -1,0 +1,1212 @@
+// Celletegningen (layout/cell.yaml): geometrien, og kontrollen av at organellene ikke
+// kommer i veien for veiene. Alt regnes ut fra de ekte layoutfilene.
+import { describe, expect, test } from 'vitest'
+import { indexBilayer, TileCache, tilePaths, tileRange, tilesIn } from '../src/cell/bilayer'
+import {
+  buildCellArt,
+  type CellArt,
+  cellArtFor,
+  GLYPH_THICKNESS,
+  GLYPHS,
+  MEMBRANE_GROUPS,
+  membraneLabelPlace,
+  nearestOn,
+  type Rect,
+} from '../src/cell/build'
+import * as G from '../src/cell/geom'
+import { computeLayout } from '../src/derive/layout'
+import {
+  LIPID_MAX_AREA,
+  lipidsShown,
+  LOD_LIMITS,
+  MAX_ZOOM,
+  membraneCore,
+  membraneWidth,
+  MIN_ZOOM,
+} from '../src/map/lod'
+import {
+  buildCellZoneViews,
+  buildCompartmentViews,
+  buildLegendFacts,
+  targetOf,
+  wrapName,
+} from '../src/map/view'
+import { buildFromFiles, loadGraph } from '../src/model/load'
+import { formatProblem } from '../src/model/problem'
+import { CellLayout, type MembraneGroup } from '../src/model/schema'
+import { checkCellArt } from '../src/model/validate'
+
+/* ---------- geom.ts ---------- */
+
+describe('geometri', () => {
+  const square: G.Point[] = [
+    [0, 0],
+    [100, 0],
+    [100, 100],
+    [0, 100],
+  ]
+
+  test('rng er deterministisk og gir tall i [0, 1)', () => {
+    const a = G.rng(42)
+    const b = G.rng(42)
+    const values = Array.from({ length: 50 }, () => a())
+    expect(values).toEqual(Array.from({ length: 50 }, () => b()))
+    expect(values.every((v) => v >= 0 && v < 1)).toBe(true)
+    expect(G.rng(43)()).not.toBe(values[0])
+  })
+
+  test('spline går gjennom kontrollpunktene', () => {
+    const pts: G.Point[] = [
+      [0, 0],
+      [100, 20],
+      [200, -10],
+      [300, 40],
+    ]
+    const curve = G.spline(pts, false, 5)
+    for (const p of pts) {
+      expect(Math.min(...curve.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1])))).toBeLessThan(1e-9)
+    }
+    // tre punkter på linje gir en rett strek
+    const line = G.spline(
+      [
+        [0, 5],
+        [0, 5],
+        [50, 5],
+        [100, 5],
+        [100, 5],
+      ],
+      false,
+      5,
+    )
+    expect(Math.max(...line.map((p) => Math.abs(p[1] - 5)))).toBeLessThan(1e-9)
+  })
+
+  test('resample gir lik avstand, og lengden bevares', () => {
+    const pts = G.resample(square, true, 10)
+    expect(pts).toHaveLength(40)
+    expect(G.length(pts, true)).toBeCloseTo(400, 6)
+    const open = G.resample(
+      [
+        [0, 0],
+        [90, 0],
+      ],
+      false,
+      10,
+    )
+    expect(open[0]).toEqual([0, 0])
+    expect(open[open.length - 1][0]).toBeCloseTo(90)
+  })
+
+  test('orient: lukkede former går med klokka på skjermen, og normalen peker ut', () => {
+    const reversed = square.slice().reverse()
+    expect(G.area(reversed)).toBeLessThan(0)
+    const fixed = G.orient(reversed)
+    expect(G.area(fixed)).toBeGreaterThan(0)
+    const dense = G.resample(fixed, true, 5)
+    const nn = G.normals(dense, true)
+    dense.forEach((p, i) => {
+      expect(G.inside([p[0] + nn[i][0] * 3, p[1] + nn[i][1] * 3], dense)).toBe(false)
+      expect(G.inside([p[0] - nn[i][0] * 3, p[1] - nn[i][1] * 3], dense)).toBe(true)
+    })
+    expect(G.area(G.offset(dense, true, 5))).toBeGreaterThan(G.area(dense))
+  })
+
+  test('inside, nearestIndex, bbox og segDist', () => {
+    expect(G.inside([50, 50], square)).toBe(true)
+    expect(G.inside([150, 50], square)).toBe(false)
+    expect(G.nearestIndex(square, [95, 90])).toBe(2)
+    expect(G.bbox(square)).toEqual([0, 0, 100, 100])
+    expect(G.segDist([50, 30], [0, 0], [100, 0])).toBeCloseTo(30)
+    expect(G.segDist([130, 40], [0, 0], [100, 0])).toBeCloseTo(50)
+  })
+
+  test('blob: punkt i ligger i vinkelen i / n · 360°, og formen er den samme hver gang', () => {
+    const o = { c: [500, 300] as const, rx: 200, ry: 100, wobble: 0.05, seed: 7, n: 360 }
+    const b = G.blob(o)
+    expect(b).toEqual(G.blob(o))
+    expect(b).toHaveLength(360)
+    for (const i of [0, 90, 180, 270]) {
+      const angle = (Math.atan2(b[i][1] - 300, b[i][0] - 500) * 180) / Math.PI
+      expect((((angle - i) % 360) + 540) % 360).toBeCloseTo(180, 6)
+    }
+    expect(G.area(b)).toBeGreaterThan(0)
+    const [x0, , x1] = G.bbox(G.blob({ c: [0, 0], rx: 50, ry: 50, n: 90 }))
+    expect(x1 - x0).toBeCloseTo(100, 0)
+  })
+
+  test('ribbon: båndet har bredden 2 · hw og runde ender', () => {
+    const center: G.Point[] = [
+      [0, 0],
+      [200, 0],
+    ]
+    const { pts, us } = G.ribbon(center, 20)
+    expect(us).toHaveLength(pts.length)
+    const [x0, y0, x1, y1] = G.bbox(pts)
+    expect(y1 - y0).toBeCloseTo(40, 6)
+    expect(x0).toBeCloseTo(-20, 0)
+    expect(x1).toBeCloseTo(220, 0)
+    expect(G.minRadius(G.resample(pts, true, 3), 3).r).toBeGreaterThan(18)
+    // halv bredde som funksjon av u
+    const tapered = G.ribbon(center, (u) => 10 + 20 * u).pts
+    expect(G.bbox(tapered)[3]).toBeCloseTo(30, 0)
+    // åpen finger: ingen runding i starten
+    expect(G.bbox(G.ribbon(center, 20, true).pts)[0]).toBeCloseTo(0, 6)
+  })
+
+  test('splice: et hakk tar areal fra verten, en knopp legger til, og ingen knekk blir igjen', () => {
+    const host = G.orient(
+      G.resample(
+        [
+          [0, 0],
+          [600, 0],
+          [600, 400],
+          [0, 400],
+        ],
+        true,
+        6,
+      ),
+    )
+    // oversiden ligger på y = 0, fingeren går rett ned (inn) eller rett opp (ut)
+    const down: G.Point[] = [
+      [300, -50],
+      [300, 200],
+    ]
+    const up: G.Point[] = [
+      [300, 50],
+      [300, -200],
+    ]
+    const notch = G.splice(host, down, 25, 'notch', 30)
+    const bud = G.splice(host, up, 25, 'bud', 30)
+    expect(G.area(notch)).toBeLessThan(G.area(host) - 150 * 50)
+    expect(G.area(bud)).toBeGreaterThan(G.area(host) + 150 * 50)
+    expect(G.inside([300, 150], notch)).toBe(false)
+    expect(G.inside([300, -150], bud)).toBe(true)
+    // skjøtene er avrundet (hjørnene i selve firkanten er det ikke, så mål bare ved fingeren)
+    for (const shape of [notch, bud]) {
+      const dense = G.resample(shape, true, 3)
+      const nearFinger = dense.filter((p) => Math.abs(p[0] - 300) < 120 && Math.abs(p[1]) < 260)
+      expect(nearFinger.length).toBeGreaterThan(50)
+      const nn = G.normals(dense, true)
+      let sharpest = 0
+      dense.forEach((p, i) => {
+        if (Math.abs(p[0] - 300) > 120 || Math.abs(p[1]) > 260) return
+        const a = nn[i]
+        const b = nn[(i + 1) % dense.length]
+        sharpest = Math.max(sharpest, Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1])))
+      })
+      expect(sharpest).toBeLessThan(0.35)
+    }
+  })
+
+  test('network: to rør som krysser gir én ytterkant, og en maske gir et omriss til', () => {
+    const cross = G.network(
+      [
+        {
+          hw: 20,
+          pts: [
+            [0, 0],
+            [300, 0],
+          ],
+        },
+        {
+          hw: 20,
+          pts: [
+            [150, -150],
+            [150, 150],
+          ],
+        },
+      ],
+      { blend: 30 },
+    )
+    expect(cross).toHaveLength(1)
+    const [x0, y0, x1, y1] = G.bbox(cross[0])
+    expect(x1 - x0).toBeGreaterThan(330)
+    expect(x1 - x0).toBeLessThan(345)
+    expect(y1 - y0).toBeGreaterThan(330)
+    const ring = G.network(
+      [
+        {
+          hw: 15,
+          pts: [
+            [0, 0],
+            [300, 0],
+            [300, 300],
+            [0, 300],
+            [0, 0],
+          ],
+        },
+      ],
+      { blend: 20 },
+    )
+    expect(ring).toHaveLength(2)
+    // uten linjer finnes det ikke noe nettverk (og ingen uendelig stor boks å lete i)
+    expect(G.network([], { blend: 20 })).toEqual([])
+  })
+
+  test('simplify fjerner punkter på rette strekk, men flytter ikke formen', () => {
+    const dense = G.resample(square, true, 2)
+    const thin = G.simplify(dense, 0.3)
+    expect(thin.length).toBeLessThan(dense.length / 10)
+    expect(Math.abs(G.area(thin) - G.area(dense))).toBeLessThan(100)
+    expect(G.simplify(square, 0.3)).toBe(square)
+  })
+
+  test('minRadius finner krumningsradien i en sirkel', () => {
+    const circle = G.blob({ c: [0, 0], rx: 80, ry: 80, n: 200 })
+    expect(G.minRadius(circle, 3).r).toBeCloseTo(80, 0)
+  })
+
+  test('path skriver én desimal og lukker formen', () => {
+    expect(
+      G.path(
+        [
+          [1.26, 2],
+          [3, 4.04],
+        ],
+        true,
+      ),
+    ).toBe('M1.3 2.0 3.0 4.0Z')
+    expect(G.path([[0, 0]], false)).toBe('M0.0 0.0')
+  })
+})
+
+/* ---------- membranbåndet etter zoom ---------- */
+
+describe('membranbåndets tykkelse', () => {
+  test('tynt bånd langt ute, aldri under 1,7 px, og full tykkelse i hele nivået «reaksjon»', () => {
+    expect(membraneWidth(0.054)).toBeCloseTo(28)
+    expect(membraneWidth(0.146)).toBeCloseTo(12, 0)
+    expect(membraneWidth(0.215)).toBe(12)
+    expect(membraneWidth(0.3)).toBe(12)
+    expect(membraneWidth(0.5)).toBeCloseTo(20)
+    for (const k of [LOD_LIMITS.midNear[0], LOD_LIMITS.midNear[1], 1, MAX_ZOOM]) {
+      expect(membraneWidth(k)).toBe(28)
+    }
+    for (let k = MIN_ZOOM; k <= MAX_ZOOM; k += 0.01) {
+      expect(membraneWidth(k) * k).toBeGreaterThanOrEqual(Math.min(1.7, 28 * k) - 1e-9)
+      expect(membraneWidth(k)).toBeLessThanOrEqual(28)
+    }
+  })
+
+  test('tykkelsen vokser jevnt fra 0,3, og kjernen kommer først frem fra 0,4', () => {
+    let previous = membraneWidth(0.3)
+    let previousCore = 0
+    for (let k = 0.3; k <= MAX_ZOOM; k += 0.005) {
+      expect(membraneWidth(k)).toBeGreaterThanOrEqual(previous)
+      expect(membraneWidth(k) - previous).toBeLessThan(0.5)
+      expect(membraneCore(k)).toBeGreaterThanOrEqual(previousCore)
+      previous = membraneWidth(k)
+      previousCore = membraneCore(k)
+    }
+    for (const k of [MIN_ZOOM, 0.15, 0.3, 0.4]) expect(membraneCore(k)).toBe(0)
+    expect(membraneCore(0.7)).toBeCloseTo(28 * 0.66)
+    expect(membraneCore(MAX_ZOOM)).toBeCloseTo(28 * 0.66)
+  })
+
+  test('tallene fra layout/cell.yaml kan sendes inn', () => {
+    const band = { thickness: 20, thin: 8, minPx: 2 }
+    expect(membraneWidth(0.25, band)).toBe(8)
+    expect(membraneWidth(0.1, band)).toBe(20)
+    expect(membraneWidth(1, band)).toBe(20)
+  })
+})
+
+/* ---------- den ekte tegningen ---------- */
+
+describe('layout/cell.yaml (den ekte celletegningen)', () => {
+  const { graph, problems } = loadGraph()
+  const map = computeLayout(graph)
+  const cell = graph.layout.cell
+  if (!cell) throw new Error('layout/cell.yaml mangler')
+  const zoneRects: Rect[] = map.zones.map((z) => [z.box.x, z.box.y, z.box.w, z.box.h])
+  const art: CellArt = buildCellArt(cell, { size: map.size, zones: zoneRects, scaleText: 'ca.' })
+  const T = cell.membrane.thickness
+
+  /**
+   * Hvor hver vei ligger i cellen: rommet den ligger helt inne i, eller membranene den
+   * går over. Sonene selv står i layout/world.yaml.
+   */
+  const ZONES: Record<string, { in?: 'cytosol' | 'matrix'; crosses?: MembraneGroup[] }> = {
+    'membrane-transport': { crosses: ['plasma'] },
+    glycolysis: { in: 'cytosol' },
+    'anaerobic-glycolysis': { in: 'cytosol' },
+    'galactose-metabolism': { in: 'cytosol' },
+    'glycogen-metabolism': { in: 'cytosol' },
+    'f26bp-regulation': { in: 'cytosol' },
+    'lipid-synthesis': { in: 'cytosol' },
+    'fructose-metabolism': { in: 'cytosol' },
+    '2-3-bpg-shunt': { in: 'cytosol' },
+    'amino-acid-metabolism': { in: 'cytosol' },
+    gluconeogenesis: { in: 'cytosol' },
+    'pentose-phosphate-pathway': { in: 'cytosol' },
+    oxphos: { crosses: ['mito-inner'] },
+    'pyruvate-oxidation': { in: 'matrix' },
+    'tca-cycle': { in: 'matrix' },
+    'beta-oxidation': { in: 'matrix' },
+    'urea-cycle': { crosses: ['mito-outer', 'mito-inner'] },
+  }
+
+  interface Area {
+    label: string
+    rect: Rect
+    in?: 'cytosol' | 'matrix' | 'peroxisome'
+    crosses?: readonly MembraneGroup[]
+  }
+  const areas: Area[] = [
+    ...map.zones.map((z, i) => ({ label: z.pathway, rect: zoneRects[i], ...ZONES[z.pathway] })),
+    ...cell.proposedZones.map((z) => ({ label: `forslag: ${z.id}`, ...z })),
+    ...cell.reserved.map((z) => ({ label: `reservert: ${z.name}`, ...z })),
+  ]
+
+  const bigInner = art.groups['mito-inner'].find((m) => !m.mini)
+  if (!bigInner) throw new Error('det store mitokondriet mangler')
+  const region = {
+    cytosol: (p: G.Point) =>
+      G.inside(p, art.groups.plasma[0].pts) &&
+      !art.groups['mito-outer'].some((m) => G.inside(p, m.pts)) &&
+      !G.inside(p, art.nucleusMid),
+    matrix: (p: G.Point) => G.inside(p, bigInner.pts),
+    peroxisome: (p: G.Point) => art.groups.peroxisome.some((m) => G.inside(p, m.pts)),
+  }
+  const corners = ([x, y, w, h]: Rect): G.Point[] => [
+    [x, y],
+    [x + w, y],
+    [x + w, y + h],
+    [x, y + h],
+    [x + w / 2, y + h / 2],
+  ]
+  const within = (p: readonly [number, number], [x, y, w, h]: Rect) =>
+    p[0] > x && p[0] < x + w && p[1] > y && p[1] < y + h
+  /** Avstanden fra et punkt til et rektangel (0 inne i det). */
+  const rectDistance = (p: G.Point, [x, y, w, h]: Rect) =>
+    Math.hypot(Math.max(x - p[0], 0, p[0] - (x + w)), Math.max(y - p[1], 0, p[1] - (y + h)))
+
+  test('innholdet og layouten er uten feil, og cell.yaml leses som celletegning', () => {
+    expect(problems.map(formatProblem)).toEqual([])
+    expect(map.cell).toBe(cell)
+  })
+
+  test('hver vei i world.yaml har en plass i tabellen over rom og membraner', () => {
+    expect(map.zones.map((z) => z.pathway).sort()).toEqual(Object.keys(ZONES).sort())
+  })
+
+  test('verden har vokst nedover, og ingen sone har flyttet seg', () => {
+    expect(map.size).toEqual([7200, 5700])
+    const rects = Object.fromEntries(map.zones.map((z, i) => [z.pathway, zoneRects[i]]))
+    expect(rects).toEqual({
+      'membrane-transport': [1400, 230, 800, 250],
+      glycolysis: [1300, 520, 1100, 2400],
+      'anaerobic-glycolysis': [1300, 2940, 700, 260],
+      'galactose-metabolism': [320, 540, 900, 170],
+      'glycogen-metabolism': [320, 750, 900, 250],
+      'f26bp-regulation': [320, 1040, 900, 190],
+      'lipid-synthesis': [320, 1460, 900, 220],
+      'fructose-metabolism': [320, 1720, 900, 190],
+      '2-3-bpg-shunt': [320, 1950, 900, 190],
+      'amino-acid-metabolism': [320, 2180, 900, 380],
+      gluconeogenesis: [2420, 520, 460, 2400],
+      'pentose-phosphate-pathway': [2960, 520, 1500, 700],
+      oxphos: [3400, 2100, 2600, 340],
+      'pyruvate-oxidation': [3160, 2640, 760, 320],
+      'tca-cycle': [4000, 2640, 1100, 1200],
+      'beta-oxidation': [3160, 3080, 760, 1040],
+      'urea-cycle': [5250, 3300, 1500, 900],
+    })
+  })
+
+  test('glykolysen står der den sto før verden ble høyere', () => {
+    const at = (key: string) => {
+      const node = map.nodes.get(key)
+      return node ? [node.x, node.y] : null
+    }
+    expect(at('glucose')).toEqual([1800, 640])
+    expect(at('pyruvate')).toEqual([1800, 640 + 9 * 240])
+  })
+
+  test('tegningen ligger inne i verden', () => {
+    const [x0, y0, x1, y1] = G.bbox(art.membranes.flatMap((m) => m.pts))
+    expect(x0 - T / 2).toBeGreaterThan(0)
+    expect(y0 - T / 2).toBeGreaterThan(0)
+    expect(x1 + T / 2).toBeLessThan(map.size[0])
+    expect(y1 + T / 2).toBeLessThan(map.size[1])
+  })
+
+  test('alle organellene er tegnet, og hver kjernepore har sin sekk i kjernehylsteret', () => {
+    for (const group of MEMBRANE_GROUPS) expect(art.groups[group].length, group).toBeGreaterThan(0)
+    expect(art.membranes).toHaveLength(
+      MEMBRANE_GROUPS.reduce((sum, g) => sum + art.groups[g].length, 0),
+    )
+    expect(art.groups.plasma).toHaveLength(1)
+    // ett stort mitokondrie pluss de små, hvert med ytre og indre membran
+    expect(art.groups['mito-outer']).toHaveLength(1 + cell.miniMitochondria.length)
+    expect(art.groups['mito-inner']).toHaveLength(1 + cell.miniMitochondria.length)
+    expect(art.groups.envelope).toHaveLength(cell.nucleus.pores)
+    expect(art.pores).toHaveLength(cell.nucleus.pores)
+    expect(art.groups.lysosome).toHaveLength(cell.lysosomes.length)
+    expect(art.groups.peroxisome).toHaveLength(cell.peroxisomes.length)
+    expect(art.points.bound.big.length).toBeGreaterThan(0)
+    expect(art.points.bound.small).toHaveLength(art.points.bound.big.length)
+    // alle de frie ribosomene og polysomene fikk plass
+    expect(art.points.free.mrna).toHaveLength(cell.ribosomes?.polysomes ?? 0)
+    expect(art.points.free.big.length).toBeGreaterThanOrEqual(
+      (cell.ribosomes?.free ?? 0) + 5 * (cell.ribosomes?.polysomes ?? 0),
+    )
+  })
+
+  test('tegningen er den samme hver gang den regnes ut', () => {
+    const again = buildCellArt(cell, { size: map.size, zones: zoneRects, scaleText: 'ca.' })
+    expect(again.groupPath).toEqual(art.groupPath)
+    expect(again.free).toEqual(art.free)
+    expect(again.nucleus).toEqual(art.nucleus)
+  })
+
+  test('alle membraner går med klokka, så normalen peker ut av formen', () => {
+    for (const m of art.membranes) expect(G.area(m.pts)).toBeGreaterThan(0)
+  })
+
+  test.each(areas)('$label ligger i riktig rom', (area) => {
+    if (!area.in) return
+    expect(corners(area.rect).every(region[area.in])).toBe(true)
+  })
+
+  test.each(areas)('$label: bare membranene den skal krysse, går gjennom den', (area) => {
+    const allowed = area.crosses ?? []
+    let clearance = Infinity
+    for (const m of art.membranes) {
+      if (allowed.includes(m.group)) continue
+      for (const p of m.pts) clearance = Math.min(clearance, rectDistance(p, area.rect) - T / 2)
+    }
+    expect(clearance).toBeGreaterThanOrEqual(0)
+    for (const group of allowed) {
+      expect(art.groups[group].some((m) => m.pts.some((p) => within(p, area.rect)))).toBe(true)
+    }
+  })
+
+  test('ingen ribosomer, sentrosom eller faste membranproteiner i en sone', () => {
+    const points: (readonly [number, number])[] = [
+      ...art.points.free.big,
+      ...art.points.bound.big,
+      ...(cell.centrosome ? [cell.centrosome.c] : []),
+    ]
+    for (const area of areas) {
+      expect(
+        points.filter((p) => within(p, area.rect)),
+        area.label,
+      ).toEqual([])
+      expect(
+        art.proteins.filter((P) => !P.placeholder && within(P.p, area.rect)).map((P) => P.kind),
+        area.label,
+      ).toEqual([])
+    }
+  })
+
+  test('frie ribosomer ligger i cytosol, unna alt som er holdt av', () => {
+    const pad = cell.ribosomes?.clearance ?? 0
+    const quiet: Rect[] = [...areas.map((a) => a.rect), ...cell.quiet]
+    for (const p of art.points.free.big) {
+      expect(region.cytosol(p)).toBe(true)
+      for (const r of quiet) expect(rectDistance(p, r)).toBeGreaterThanOrEqual(pad)
+    }
+  })
+
+  test('bundne ribosomer sitter bare på cytosolsiden av ru ER og ytre kjernemembran', () => {
+    const hosts = [...art.groups.er, ...art.groups.envelope]
+    for (const p of art.points.bound.big) {
+      expect(hosts.some((m) => G.inside(p, m.pts))).toBe(false)
+      expect(G.inside(p, art.nucleusMid)).toBe(false)
+      // stor subenhet inntil membranen: avstanden til nærmeste senterlinje er omtrent T/2 + r
+      const d = Math.min(
+        ...hosts.map((m) => {
+          const q = m.pts[G.nearestIndex(m.pts, p)]
+          return Math.hypot(q[0] - p[0], q[1] - p[1])
+        }),
+      )
+      expect(d).toBeGreaterThan(T / 2 + 6)
+      expect(d).toBeLessThan(T / 2 + 16)
+    }
+  })
+
+  test('indre membran er rett på y = 2220 der elektrontransportkjeden skal stå', () => {
+    const top = bigInner.pts.filter((p) => p[0] > 3560 && p[0] < 5840 && p[1] < 2400)
+    expect(top.length).toBeGreaterThan(200)
+    expect(Math.max(...top.map((p) => Math.abs(p[1] - 2220)))).toBeLessThan(1)
+  })
+
+  test('plasmamembranen er så godt som flat over membrantransporten', () => {
+    // Kurven går gjennom tre punkter på y = 358, men svinger et par enheter mellom dem.
+    const flat = art.groups.plasma[0].pts.filter((p) => p[0] > 1400 && p[0] < 2200 && p[1] < 1000)
+    expect(flat.length).toBeGreaterThan(90)
+    expect(Math.max(...flat.map((p) => Math.abs(p[1] - 358)))).toBeLessThan(3)
+  })
+
+  test('ingen to membraner overlapper, heller ikke motsatte vegger i samme fold', () => {
+    const size = 64
+    const grid = new Map<string, [number, number, number, number][]>()
+    art.membranes.forEach((m, mi) =>
+      m.pts.forEach((p, pi) => {
+        const key = Math.floor(p[0] / size) + ',' + Math.floor(p[1] / size)
+        const list = grid.get(key)
+        if (list) list.push([p[0], p[1], mi, pi])
+        else grid.set(key, [[p[0], p[1], mi, pi]])
+      }),
+    )
+    let minGap = Infinity
+    let at = ''
+    art.membranes.forEach((m, mi) =>
+      m.pts.forEach((p, pi) => {
+        const cx = Math.floor(p[0] / size)
+        const cy = Math.floor(p[1] / size)
+        for (let x = cx - 1; x <= cx + 1; x++) {
+          for (let y = cy - 1; y <= cy + 1; y++) {
+            for (const q of grid.get(x + ',' + y) ?? []) {
+              if (q[2] === mi) {
+                // samme membran: bare punkter som ligger langt unna langs kurven
+                const d = Math.abs(q[3] - pi)
+                if (Math.min(d, m.pts.length - d) < 14) continue
+              } else if (q[2] < mi) continue
+              const gap = Math.hypot(q[0] - p[0], q[1] - p[1]) - T
+              if (gap < minGap) {
+                minGap = gap
+                at = `${m.group} mot ${art.membranes[q[2]].group} ved ${Math.round(p[0])}, ${Math.round(p[1])}`
+              }
+            }
+          }
+        }
+      }),
+    )
+    // Det trangeste stedet i dag er mellom to Golgi-render (se øyeblikksbildet nederst).
+    expect(minGap, at).toBeGreaterThanOrEqual(0)
+  })
+
+  test('ingen sving er skarpere enn lipidhodene kan følge', () => {
+    let min = Infinity
+    let where = ''
+    for (const m of art.membranes) {
+      const r = G.minRadius(G.resample(m.pts, true, 3), 3)
+      if (r.r < min) {
+        min = r.r
+        where = `${m.group} ved ${Math.round(r.at[0])}, ${Math.round(r.at[1])}`
+      }
+    }
+    // Under T/2 ville den innerste hoderaden brettet seg over seg selv.
+    expect(min, where).toBeGreaterThanOrEqual(T / 2)
+  })
+
+  test('membranproteinene sitter på membranen sin, og plassholderne er de cell.yaml sier', () => {
+    expect(art.proteins).toHaveLength(cell.proteins.length)
+    for (const P of art.proteins) {
+      expect(Math.hypot(P.n[0], P.n[1])).toBeCloseTo(1)
+      expect(P.half).toBe((GLYPHS[P.kind].half * T) / GLYPH_THICKNESS)
+      const hit = nearestOn(art, P.membrane, P.p)
+      expect(hit?.p).toEqual(P.p)
+    }
+    // Plassholderne fjernes fra cell.yaml når veien som eier dem bygges. Listen følger filen.
+    const kinds = (list: readonly { kind: string; placeholder: boolean }[]) =>
+      list
+        .filter((P) => P.placeholder)
+        .map((P) => P.kind)
+        .sort()
+    expect(kinds(art.proteins)).toEqual(kinds(cell.proteins))
+    // kompleksene står på den rette strekningen, med matriks på −y (normalen peker opp, ut av matriks)
+    for (const P of art.proteins.filter((p) => p.membrane === 'mito-inner' && p.placeholder)) {
+      expect(P.p[1]).toBeCloseTo(2220, 0)
+      expect(P.n[1]).toBeLessThan(-0.99)
+    }
+    // GLUT (så lenge den er en plassholder her) står i plasmamembranen over glukose, med
+    // åpningen ut av cellen
+    const glut = art.proteins.find((P) => P.kind === 'glut')
+    if (glut) {
+      expect(glut.p[1]).toBeCloseTo(358, 0)
+      expect(glut.n[1]).toBeLessThan(-0.99)
+      expect(Math.abs(glut.p[0] - 1800)).toBeLessThan(8)
+    }
+  })
+
+  test('nivået et protein tegnes fra: plassholdere fra «vei», faste fra «reaksjon», GLUT fra «reaksjon»', () => {
+    for (const P of art.proteins) {
+      if (P.kind === 'glut') continue
+      expect(P.lod, P.kind).toBe(P.placeholder ? 'mid' : 'near')
+    }
+    // Lenger ute enn «reaksjon» står merket «fra blodet» oppå GLUT-plassholderen.
+    for (const P of art.proteins.filter((p) => p.kind === 'glut')) expect(P.lod).toBe('near')
+  })
+
+  test('proteinformene følger membrantykkelsen i cell.yaml', () => {
+    // I dag er de like: formene er tegnet for den tykkelsen filen oppgir.
+    expect(T).toBe(GLYPH_THICKNESS)
+    const thick = buildCellArt(
+      { ...cell, membrane: { ...cell.membrane, thickness: 2 * T } },
+      { size: map.size, zones: zoneRects },
+    )
+    const scaleOf = (transform: string) => {
+      const [a, b] = transform.slice(7).split(' ').map(Number)
+      return Math.hypot(a, b)
+    }
+    for (const P of thick.proteins) {
+      expect(scaleOf(P.transform)).toBeCloseTo(2, 3)
+      expect(P.half).toBe(GLYPHS[P.kind].half * 2)
+    }
+    for (const P of art.proteins) expect(scaleOf(P.transform)).toBeCloseTo(1, 3)
+  })
+
+  test('navn på proteiner skjules sammen med enzymnavnene, organellnavn gjør det ikke', () => {
+    const hidden = art.labels.filter((l) => l.hide === 'enzymes').map((l) => l.text)
+    // hvert navn som står ved et protein i cell.yaml
+    for (const P of cell.proteins) if (P.label) expect(hidden).toContain(P.label)
+    expect(art.labels.filter((l) => l.kind === 'protein').every((l) => l.hide === 'enzymes')).toBe(
+      true,
+    )
+    // og navnet ved GLUT-plassholderen, som står som en egen forklaring
+    for (const l of art.labels.filter((l) => l.text.includes('GLUT'))) {
+      expect(l.hide).toBe('enzymes')
+    }
+    for (const l of art.labels.filter((l) => l.kind === 'organelle' || l.kind === 'part')) {
+      expect(l.hide, l.text).toBeUndefined()
+    }
+  })
+
+  test('navnene: organeller fra «celle», alle plassert, pekestreker ender i tegningen', () => {
+    const organelles = art.labels.filter((l) => l.kind === 'organelle')
+    expect(organelles.map((l) => l.text).sort()).toEqual(
+      [
+        'Golgi-apparatet',
+        'cellekjerne',
+        'glatt ER',
+        'lysosom',
+        'mitokondrie',
+        'peroksisom',
+        'ru ER',
+      ].sort(),
+    )
+    expect(organelles.every((l) => l.lod === 'far')).toBe(true)
+    for (const l of art.labels) {
+      expect(Number.isFinite(l.x) && Number.isFinite(l.y), l.text).toBe(true)
+      expect(l.x).toBeGreaterThan(0)
+      expect(l.x).toBeLessThan(map.size[0])
+      expect(l.y).toBeGreaterThan(0)
+      expect(l.y).toBeLessThan(map.size[1])
+    }
+    const pore = art.labels.find((l) => l.text === 'kjernepore')?.leader
+    expect(art.pores.some((p) => p.p[0] === pore?.x2 && p.p[1] === pore?.y2)).toBe(true)
+    const polysome = art.labels.find((l) => l.text.startsWith('frie ribosomer'))
+    expect(polysome).toBeDefined()
+    // målestrekene har teksten som ble sendt inn (kommer fra content/facts.yaml i appen)
+    const scale = art.labels.filter((l) => l.kind === 'scale')
+    expect(scale).toHaveLength(art.scaleMarks.length)
+    expect(scale.every((l) => l.text === 'ca.' && l.lod === 'atom')).toBe(true)
+    expect(
+      buildCellArt(cell, { size: map.size, zones: zoneRects }).labels.filter(
+        (l) => l.kind === 'scale',
+      ),
+    ).toEqual([])
+  })
+
+  test('membrannavnene i world.yaml festes til den tegnede membranen, på riktig side', () => {
+    const views = buildCompartmentViews(graph, map).filter((c) => c.labelSide)
+    expect(views.map((c) => c.id).sort()).toEqual(['imm', 'omm', 'plasma-membrane'])
+    expect(Object.fromEntries(views.map((c) => [c.id, c.labelRoom]))).toEqual({
+      'plasma-membrane': 'extracellular',
+      omm: 'cytosol',
+      imm: 'matrix',
+    })
+    for (const c of views) {
+      const group = cell.compartments[c.id]
+      const side = c.labelSide
+      expect(group).toBeDefined()
+      if (!side) continue
+      const place = membraneLabelPlace(art, group, c.labelAt, side)
+      const hit = nearestOn(art, group, c.labelAt)
+      if (!place || !hit) throw new Error(c.id)
+      expect(place.rotate).toBeGreaterThan(-90.1)
+      expect(place.rotate).toBeLessThanOrEqual(90)
+      // navnet står T/2 + 5 fra senterlinjen, utenfor (1) eller innenfor (-1) formen
+      expect(Math.hypot(place.x - hit.p[0], place.y - hit.p[1])).toBeCloseTo(T / 2 + 5)
+      expect(G.inside([place.x, place.y], hit.membrane.pts)).toBe(side === -1)
+      // og festepunktet ligger nær det layouten ba om
+      expect(Math.hypot(hit.p[0] - c.labelAt[0], hit.p[1] - c.labelAt[1])).toBeLessThan(40)
+    }
+  })
+
+  test('kompartmentene kan fortsatt velges: boksene dekker de tegnede formene', () => {
+    const boxOf = (id: string) => targetOf(graph, map, { kind: 'compartment', id })?.box
+    const covers = (id: string, pts: G.Point[], slack: number) => {
+      const box = boxOf(id)
+      if (!box) throw new Error(id)
+      const [x0, y0, x1, y1] = G.bbox(pts)
+      expect(x0).toBeGreaterThan(box.x - slack)
+      expect(y0).toBeGreaterThan(box.y - slack)
+      expect(x1).toBeLessThan(box.x + box.w + slack)
+      expect(y1).toBeLessThan(box.y + box.h + slack)
+    }
+    covers('cytosol', art.groups.plasma[0].pts, 140)
+    covers('omm', art.groups['mito-outer'][0].pts, 70)
+    covers('matrix', bigInner.pts, 70)
+    expect(boxOf('extracellular')).toEqual({ x: 0, y: 0, w: 7200, h: 5700 })
+  })
+
+  /* ---------- lipidlaget ---------- */
+
+  describe('det dobbelte lipidlaget', () => {
+    const index = indexBilayer(art.membranes, cell.membrane)
+
+    test('hvert blad har et helt antall lipider med jevn avstand (ingen skjøt)', () => {
+      expect(index.leaflets).toHaveLength(2 * art.membranes.length)
+      for (const leaf of index.leaflets) {
+        expect(Number.isInteger(leaf.count)).toBe(true)
+        expect(leaf.count).toBeGreaterThan(8)
+        expect(Math.abs(leaf.spacing - cell.membrane.spacing)).toBeLessThan(0.2)
+      }
+    })
+
+    test('antallet lipider og fliser er innenfor budsjettet', () => {
+      expect(index.lipids).toBeGreaterThan(0)
+      expect(index.lipids).toBeLessThan(45000)
+      expect(index.tiles.size).toBeLessThan(300)
+      const largest = Math.max(...[...index.tiles.values()].map((t) => t.length / 5))
+      expect(largest).toBeLessThan(700)
+      expect([...index.tiles.values()].reduce((sum, t) => sum + t.length / 5, 0)).toBe(index.lipids)
+    })
+
+    test('hodene står i hver sin rad, og halene peker inn mot midten av membranen', () => {
+      const off = T / 2 - cell.membrane.head
+      const plasma = art.groups.plasma[0]
+      const dense = G.resample(plasma.pts, true, 3)
+      let checked = 0
+      for (const [key, arr] of index.tiles) {
+        const [cx, cy] = key.split(',').map(Number)
+        // en flis på den flate strekningen over membrantransporten: bare plasmamembranen der
+        if (cy !== 1 || cx < 5 || cx > 5) continue
+        for (let i = 0; i < arr.length; i += 5) {
+          const p: G.Point = [arr[i], arr[i + 1]]
+          expect(Math.hypot(arr[i + 2], arr[i + 3])).toBeCloseTo(1)
+          const q = dense[G.nearestIndex(dense, p)]
+          expect(Math.hypot(q[0] - p[0], q[1] - p[1])).toBeCloseTo(off, 0)
+          // halespissen ligger nærmere senterlinjen enn hodet
+          const tip: G.Point = [
+            p[0] + arr[i + 2] * (cell.membrane.head + index.tailLength),
+            p[1] + arr[i + 3] * (cell.membrane.head + index.tailLength),
+          ]
+          expect(Math.abs(tip[1] - 358)).toBeLessThan(3.5)
+          expect(arr[i + 4]).toBeCloseTo(1, 1)
+          checked++
+        }
+      }
+      expect(checked).toBeGreaterThan(50)
+    })
+
+    test('lipidene utelates under membranproteinene', () => {
+      const r = cell.membrane.head
+      for (const m of art.membranes) {
+        for (const P of m.proteins) {
+          for (const arr of index.tiles.values()) {
+            for (let i = 0; i < arr.length; i += 5) {
+              const dx = arr[i] - P.p[0]
+              const dy = arr[i + 1] - P.p[1]
+              if (Math.abs(dx) > 60 || Math.abs(dy) > 60) continue
+              const along = Math.abs(dx * -P.n[1] + dy * P.n[0])
+              const across = Math.abs(dx * P.n[0] + dy * P.n[1])
+              expect(along >= P.half + r || across >= T).toBe(true)
+            }
+          }
+        }
+      }
+    })
+
+    test('en flis blir til prikker (hoder) og to haler per lipid', () => {
+      const key = '5,1'
+      const paths = tilePaths(index, key)
+      expect(paths.lipids).toBe((index.tiles.get(key)?.length ?? 0) / 5)
+      expect(paths.heads.match(/h\.01/g)).toHaveLength(paths.lipids)
+      // rett hale: M…L…, hale med knekk: M…L…L…
+      expect(paths.tails.match(/M/g)).toHaveLength(2 * paths.lipids)
+      expect(paths.tails.match(/L/g)).toHaveLength(3 * paths.lipids)
+      expect(tilePaths(index, 'finnes,ikke')).toEqual({ heads: '', tails: '', lipids: 0 })
+    })
+
+    /** Flest fliser og lipider i et vindu på w × h piksler ved skala k, over de tetteste stedene. */
+    const busiest = (w: number, h: number, k: number) => {
+      let tiles = 0
+      let lipids = 0
+      // cristae (to steder), kjernehylster med ru ER, og nettverket av glatt ER
+      for (const [cx, cy] of [
+        [3600, 4450],
+        [4400, 4400],
+        [1900, 4300],
+        [3300, 1500],
+      ]) {
+        const view: [number, number, number, number] = [
+          cx - w / 2 / k,
+          cy - h / 2 / k,
+          cx + w / 2 / k,
+          cy + h / 2 / k,
+        ]
+        const keys = tilesIn(index, tileRange(cell.membrane, view))
+        tiles = Math.max(tiles, keys.length)
+        lipids = Math.max(
+          lipids,
+          keys.reduce((sum, key) => sum + (index.tiles.get(key)?.length ?? 0) / 5, 0),
+        )
+      }
+      return { tiles, lipids }
+    }
+
+    /** Minste skala der lipidene tegnes i et vindu på w × h (uten slakken i grensen). */
+    const firstShownAt = (w: number, h: number) =>
+      Math.max(LOD_LIMITS.nearAtom[0], Math.sqrt((w * h) / LIPID_MAX_AREA))
+
+    test('lipidene tegnes bare på innerste nivå, og bare når utsnittet er lite nok', () => {
+      const [down, up] = LOD_LIMITS.nearAtom
+      expect(lipidsShown(false, 'near', 1.1, 1440, 900)).toBe(false)
+      expect(lipidsShown(false, 'atom', 1.5, 0, 0)).toBe(false)
+      // 1440 × 900: i hele nivået, også nederst i hysteresen
+      expect(lipidsShown(false, 'atom', up, 1440, 900)).toBe(true)
+      expect(lipidsShown(false, 'atom', down, 1440, 900)).toBe(true)
+      // 2560 × 1440: det tofargede båndet står til man er nesten helt inne
+      expect(lipidsShown(false, 'atom', up, 2560, 1440)).toBe(false)
+      expect(lipidsShown(false, 'atom', MAX_ZOOM, 2560, 1440)).toBe(true)
+      // litt slakk når de allerede vises, så laget ikke blinker på grensen
+      const edge = Math.sqrt((2560 * 1440) / LIPID_MAX_AREA)
+      expect(lipidsShown(false, 'atom', edge * 0.99, 2560, 1440)).toBe(false)
+      expect(lipidsShown(true, 'atom', edge * 0.99, 2560, 1440)).toBe(true)
+      expect(lipidsShown(true, 'atom', edge * 0.9, 2560, 1440)).toBe(false)
+    })
+
+    test('bare flisene i synsfeltet vises, og det tetteste stedet holder budsjettet', () => {
+      // Budsjettet gjelder det som er på skjermen, uansett vindu: høyst 90 path (tre per
+      // flis) og 9000 lipider, målt på det tetteste stedet ved skalaen der lipidene kommer.
+      // 1440 × 900 er referansen: der kommer de ved nedre grense for nivået «atom».
+      for (const [w, h] of [
+        [1440, 900],
+        [1920, 1080],
+        [2560, 1440],
+        [3840, 2160],
+      ]) {
+        const k = firstShownAt(w, h)
+        if (k > MAX_ZOOM) {
+          // så stort vindu at lipidene aldri tegnes: da står det tofargede båndet
+          expect(lipidsShown(false, 'atom', MAX_ZOOM, w, h), `${w} × ${h}`).toBe(false)
+          continue
+        }
+        expect(lipidsShown(false, 'atom', k * 1.001, w, h), `${w} × ${h}`).toBe(true)
+        const most = busiest(w, h, k)
+        expect(most.tiles * 3, `${w} × ${h}`).toBeLessThanOrEqual(90)
+        expect(most.lipids, `${w} × ${h}`).toBeLessThanOrEqual(9000)
+      }
+      // referansevinduet, der nivået «atom» begynner og nederst i hysteresen
+      const reference = busiest(1440, 900, LOD_LIMITS.nearAtom[1])
+      expect(reference.tiles * 3).toBeLessThanOrEqual(60)
+      expect(reference.lipids).toBeLessThanOrEqual(6000)
+      expect(reference.tiles).toBeGreaterThan(8)
+      expect(busiest(1440, 900, LOD_LIMITS.nearAtom[0]).lipids).toBeLessThanOrEqual(7000)
+      // helt inne, over plasmamembranen: en håndfull fliser
+      const close = tilesIn(index, tileRange(cell.membrane, [1400, 150, 2210, 656]))
+      expect(close.length).toBeLessThanOrEqual(4)
+      expect(tilesIn(index, tileRange(cell.membrane, [-900, -900, -500, -500]))).toEqual([])
+    })
+
+    test('hurtiglageret holder de sist brukte flisene og kaster de eldste', () => {
+      const cache = new TileCache(index)
+      const all = [...index.tiles.keys()]
+      const first = cache.show(all.slice(0, 5))
+      expect(first.map((t) => t.key)).toEqual(all.slice(0, 5))
+      // samme flis gir samme objekt igjen (ikke regnet ut på nytt)
+      expect(cache.show(all.slice(0, 1))[0].tails).toBe(first[0].tails)
+      for (let i = 0; i < all.length; i += 5) cache.show(all.slice(i, i + 5))
+      expect(cache.size).toBeLessThanOrEqual(cell.membrane.maxTiles)
+      // flere synlige enn taket: alle beholdes så lenge de vises
+      expect(cache.show(all.slice(0, 60))).toHaveLength(60)
+      expect(cache.size).toBe(60)
+    })
+  })
+
+  /* ---------- reserverte og foreslåtte områder ---------- */
+
+  test('masterplanens reservasjoner og forslagene tegnes som rammer med navn', () => {
+    const views = buildCellZoneViews(cell)
+    expect(views.filter((v) => v.kind === 'reserved')).toHaveLength(cell.reserved.length)
+    expect(views.filter((v) => v.kind === 'proposed')).toHaveLength(
+      cell.proposedZones.filter((z) => z.name).length,
+    )
+    for (const view of views) {
+      expect(view.lines.length).toBeGreaterThan(0)
+      expect(view.lines.length).toBeLessThanOrEqual(4)
+      // navnet står inne i området sitt
+      expect(
+        within([view.labelAt.x, view.labelAt.y], [view.box.x, view.box.y, view.box.w, view.box.h]),
+      ).toBe(true)
+      if (view.kind === 'proposed') expect(view.lines.join(' ')).toContain('(forslag)')
+    }
+    // et forslag som heter det samme som et enzym, skjules sammen med enzymnavnene
+    expect(views.find((v) => v.key === 'proposed-er-g6pase')?.hide).toBe('enzymes')
+    expect(buildCellZoneViews(null)).toEqual([])
+  })
+
+  test('wrapName bryter ved mellomrom, og lange ord etter bindestrek', () => {
+    expect(wrapName('ketonlegemer', 22)).toEqual(['ketonlegemer'])
+    expect(wrapName('fettsyresyntese og sitratskyttelen', 38)).toEqual([
+      'fettsyresyntese og sitratskyttelen',
+    ])
+    expect(wrapName('malat-aspartat- og glyserol-3-fosfat-skyttelen', 16)).toEqual([
+      'malat-aspartat-',
+      'og glyserol-3-',
+      'fosfat-skyttelen',
+    ])
+    // et ord som bare er litt for langt, deles ikke
+    expect(wrapName('glukose-6-fosfatase (forslag)', 14)).toEqual([
+      'glukose-6-fosfatase',
+      '(forslag)',
+    ])
+    expect(wrapName('peroksisomal β-oksidasjon (forslag)', 13)).toEqual([
+      'peroksisomal',
+      'β-oksidasjon',
+      '(forslag)',
+    ])
+  })
+
+  /* ---------- fagstoffet som følger tegningen ---------- */
+
+  test('alt fagstoff tegnforklaringen viser om cellen, ligger i content/facts.yaml', () => {
+    const facts = buildLegendFacts(graph, cell)
+    const all = [
+      facts.intro,
+      facts.levels.near,
+      facts.levels.atom,
+      facts.keys.ribosome,
+      facts.keys.pore,
+      ...facts.notes,
+      ...facts.sizes,
+    ]
+    // hver plass i cell.yaml peker på et faktum som finnes (ellers ville teksten stille blitt borte)
+    expect(all.every((fact) => fact !== undefined)).toBe(true)
+    expect(facts.notes).toHaveLength(cell.facts.notes.length)
+    expect(facts.sizes).toHaveLength(cell.facts.sizes.length)
+    expect(facts.notes.length).toBeGreaterThan(0)
+    expect(facts.sizes.length).toBeGreaterThan(0)
+    for (const fact of all) {
+      // tillegg, ikke forelesningsstoff, og aldri merket som kontrollert av andre enn studenten
+      expect(fact?.lecture, fact?.id).toBe(false)
+      expect(fact?.review.status, fact?.id).toBe('draft')
+    }
+    // størrelsene er tall, resten er setninger
+    expect(facts.sizes.every((fact) => fact.value !== undefined)).toBe(true)
+    expect(facts.notes.every((fact) => fact.text !== undefined)).toBe(true)
+    expect(facts.intro?.text).toContain('ikke hentet fra forelesningene')
+    // tallet ved målestrekene er det samme faktumet, hentet gjennom cell.yaml
+    const fromGraph = cellArtFor(graph)
+    expect(fromGraph?.error).toBeNull()
+    const scale = fromGraph?.art?.labels.filter((l) => l.kind === 'scale') ?? []
+    expect(scale).toHaveLength(cell.scaleMarks.length)
+    expect(cell.facts.scale).toBeDefined()
+    expect(scale.every((l) => l.text === graph.facts.get(cell.facts.scale ?? '')?.value)).toBe(true)
+    // og tegningen regnes bare ut én gang per lastet innhold
+    expect(cellArtFor(graph)).toBe(fromGraph)
+  })
+
+  /* ---------- øyeblikksbilde ---------- */
+
+  test('øyeblikksbilde av den godkjente tegningen', () => {
+    // Tallene under er ikke krav. De er avlest fra tegningen slik den ble godkjent, og står
+    // her for at en utilsiktet endring i geometrien skal bli oppdaget. Kravene (ingen
+    // overlapp, ingen for skarpe svinger, budsjettet for lipidlaget, hva som ligger i hvilket
+    // rom) står i testene over, som ulikheter.
+    //
+    // Slår denne testen feil etter en bevisst endring i layout/cell.yaml (for eksempel når
+    // GLUT-plassholderen fjernes fordi membrantransporten er bygget): se over tegningen i
+    // nettleseren, og skriv så inn de nye tallene her.
+    const clearance = (label: string) => {
+      const area = areas.find((a) => a.label === label)
+      if (!area) throw new Error(label)
+      let min = Infinity
+      for (const m of art.membranes) {
+        if (area.crosses?.includes(m.group)) continue
+        for (const p of m.pts) min = Math.min(min, rectDistance(p, area.rect) - T / 2)
+      }
+      return Math.round(min)
+    }
+    let minRadius = Infinity
+    for (const m of art.membranes) {
+      minRadius = Math.min(minRadius, G.minRadius(G.resample(m.pts, true, 3), 3).r)
+    }
+    const index = indexBilayer(art.membranes, cell.membrane)
+    expect({
+      membranes: art.membranes.length,
+      groups: Object.fromEntries(MEMBRANE_GROUPS.map((g) => [g, art.groups[g].length])),
+      totalLength: Math.round(art.membranes.reduce((sum, m) => sum + G.length(m.pts, true), 0)),
+      plasma: G.bbox(art.groups.plasma[0].pts).map(Math.round),
+      mitoOuter: G.bbox(art.groups['mito-outer'][0].pts).map(Math.round),
+      mitoInner: G.bbox(bigInner.pts).map(Math.round),
+      boundRibosomes: art.points.bound.big.length,
+      freeRibosomes: art.points.free.big.length,
+      clearance: {
+        oxphos: clearance('oxphos'),
+        'beta-oxidation': clearance('beta-oxidation'),
+        'pyruvate-oxidation': clearance('pyruvate-oxidation'),
+        gluconeogenesis: clearance('gluconeogenesis'),
+        glycolysis: clearance('glycolysis'),
+        'peroxisomal-oxidation': clearance('forslag: peroxisomal-oxidation'),
+      },
+      // skarpeste sving, avrundet til én desimal
+      minRadius: Math.round(minRadius * 10) / 10,
+      lipids: index.lipids,
+      tiles: index.tiles.size,
+      largestTile: Math.max(...[...index.tiles.values()].map((t) => t.length / 5)),
+    }).toEqual({
+      membranes: 67,
+      groups: {
+        plasma: 1,
+        'mito-outer': 5,
+        'mito-inner': 5,
+        envelope: 14,
+        er: 13,
+        golgi: 6,
+        vesicle: 14,
+        lysosome: 5,
+        peroxisome: 4,
+      },
+      totalLength: 114848,
+      plasma: [76, 312, 7129, 5543],
+      mitoOuter: [2949, 1880, 6256, 4770],
+      mitoInner: [3061, 2215, 6143, 4658],
+      boundRibosomes: 358,
+      freeRibosomes: 117,
+      clearance: {
+        oxphos: 37,
+        'beta-oxidation': 51,
+        'pyruvate-oxidation': 53,
+        gluconeogenesis: 67,
+        glycolysis: 92,
+        'peroxisomal-oxidation': 21,
+      },
+      minRadius: 15.1,
+      lipids: 39946,
+      tiles: 243,
+      largestTile: 622,
+    })
+  })
+})
+
+/* ---------- skjema og lasting ---------- */
+
+describe('layout/cell.yaml: skjema', () => {
+  const minimal = `
+membrane: { thickness: 28, thin: 12, minPx: 1.7, head: 2.5, spacing: 5.7, tile: 320, maxTiles: 48 }
+cell: { outline: [[100, 100], [900, 100], [900, 900], [100, 900]] }
+mitochondrion:
+  outer: [[300, 300], [700, 300], [700, 700], [300, 700]]
+  inner: [[350, 350], [650, 350], [650, 650], [350, 650]]
+  cristaHalfWidth: 30
+  cristaNeck: 20
+nucleus:
+  { c: [200, 800], rx: 60, ry: 50, seed: 1, envelopeHalfWidth: 10, pores: 4, poreGap: 30,
+    nucleolus: { at: [0, 0], rx: 10, ry: 10, seed: 2 } }
+er: { halfWidth: 10 }
+`
+
+  test('leses som celletegning, ikke som veilayout', () => {
+    const { graph, problems } = buildFromFiles({ 'layout/cell.yaml': minimal })
+    expect(problems.map(formatProblem)).toEqual([])
+    expect(graph.layout.cell?.membrane.thickness).toBe(28)
+    expect(graph.layout.pathways.size).toBe(0)
+    // uten world.yaml tegnes ingen celle
+    expect(computeLayout(graph).cell).toBeNull()
+  })
+
+  test('en minimal tegning uten ribosomer, Golgi og sentrosom kan bygges', () => {
+    const art = buildCellArt(
+      CellLayout.parse(buildFromFiles({ 'layout/cell.yaml': minimal }).data.cell),
+      {
+        size: [1000, 1000],
+        zones: [],
+      },
+    )
+    expect(art.groups.plasma).toHaveLength(1)
+    expect(art.groups.envelope).toHaveLength(4)
+    expect(art.centrosome).toBeNull()
+    expect(art.ribosomes.big).toBe('')
+    expect(art.labels).toEqual([])
+  })
+
+  test('skrivefeil i en nøkkel og ukjent membrangruppe er skjemafeil', () => {
+    const typo = buildFromFiles({ 'layout/cell.yaml': minimal + 'lysosmes: []\n' })
+    expect(typo.problems).toHaveLength(1)
+    expect(typo.problems[0]).toMatchObject({ code: 'schema', file: 'layout/cell.yaml' })
+    expect(typo.graph.layout.cell).toBeNull()
+    const group = buildFromFiles({
+      'layout/cell.yaml':
+        minimal + 'proteins:\n  - { membrane: kjerne, near: [1, 1], kind: porin }\n',
+    })
+    expect(group.problems[0]).toMatchObject({ code: 'schema', path: 'proteins[0].membrane' })
+  })
+
+  test('et navn må ha en plass', () => {
+    const { problems } = buildFromFiles({
+      'layout/cell.yaml': minimal + 'labels:\n  - { text: lysosom, kind: part, lod: mid }\n',
+    })
+    expect(problems).toHaveLength(1)
+    expect(problems[0].code).toBe('schema')
+  })
+
+  test('et nettverk av glatt ER må ha minst én linje', () => {
+    const { problems, graph } = buildFromFiles({
+      'layout/cell.yaml': minimal.replace(
+        'er: { halfWidth: 10 }',
+        'er: { halfWidth: 10, smooth: { network: { blend: 54, lines: [] } } }',
+      ),
+    })
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toMatchObject({ code: 'schema', path: 'er.smooth.network.lines' })
+    expect(graph.layout.cell).toBeNull()
+  })
+
+  test('tall som ikke gir en tegning, blir et problem og ikke et krasj', () => {
+    const world = 'size: [1000, 1000]\n'
+    const ok = buildFromFiles({ 'layout/world.yaml': world, 'layout/cell.yaml': minimal })
+    expect(ok.problems.map(formatProblem)).toEqual([])
+    expect(cellArtFor(ok.graph)?.art?.groups.plasma).toHaveLength(1)
+    // uten world.yaml tegnes ingen celle, og da er det heller ingenting å melde
+    expect(cellArtFor(buildFromFiles({ 'layout/cell.yaml': minimal }).graph)).toBeNull()
+    // Skjemaet stopper de tallene vi vet at geometrien ikke tåler. Sikkerhetsnettet under
+    // prøves derfor ved å tvinge frem en feil: en tegning uten omriss av cellen.
+    const cell = ok.graph.layout.cell
+    if (!cell) throw new Error('cell.yaml ble ikke lest')
+    const broken = {
+      ...ok.graph,
+      layout: { ...ok.graph.layout, cell: { ...cell, cell: undefined as never } },
+    }
+    const result = cellArtFor(broken)
+    expect(result?.art).toBeNull()
+    expect(result?.error).toBeTruthy()
+    const found = checkCellArt(broken)
+    expect(found).toHaveLength(1)
+    expect(found[0]).toMatchObject({
+      severity: 'error',
+      code: 'cell-art',
+      file: 'layout/cell.yaml',
+      entity: 'cell:cell',
+    })
+    expect(found[0].message).toContain('tegningen kunne ikke bygges')
+    expect(checkCellArt(ok.graph)).toEqual([])
+  })
+
+  test('facts i cell.yaml må peke på tilleggsfakta som finnes', () => {
+    const facts = `
+- { id: wall, about: tykkelsen på en vegg, value: ca. 5 nm, lecture: false, note: læreboktall }
+`
+    const { problems } = buildFromFiles({
+      'content/facts.yaml': facts,
+      'layout/cell.yaml':
+        minimal + 'facts: { scale: wall, intro: finnes-ikke, sizes: [wall, borte] }\n',
+    })
+    expect(problems.map((p) => `${p.code} ${p.path}`)).toEqual([
+      'unknown-reference facts.intro',
+      'unknown-reference facts.sizes[1]',
+    ])
+  })
+
+  test('compartments må peke på kompartmenter som finnes', () => {
+    const { problems } = buildFromFiles({
+      'layout/cell.yaml': minimal + 'compartments: { finnes-ikke: plasma }\n',
+    })
+    expect(problems.map((p) => p.code)).toEqual(['unknown-reference'])
+  })
+})

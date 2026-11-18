@@ -4,7 +4,7 @@ Et interaktivt kart over cellerespirasjon og metabolisme i menneskekroppen, lage
 
 Kartet skal kunne zoomes og panoreres som et vanlig kart: fra hele cellen med kompartmenter, ned til én metabolsk vei, og videre ned til én enkelt reaksjon med enzym, kofaktorer, regulering og klinikk.
 
-> **Status:** første utkast er bygget: glykolysen som zoombart kart med detaljpanel, selvtest («Skjul navn») og baneark. Alt innhold er merket «utkast» til det er kontrollert mot kilde. Strukturformler på innerste zoomnivå er under arbeid.
+> **Status:** glykolysen er tegnet som zoombart kart i en illustrert levercelle, med strukturformler og dobbelt lipidlag på innerste zoomnivå, detaljpanel, selvtest («Skjul navn») og baneark. Alt innhold er merket «utkast» til det er kontrollert mot kilde. PDH og sitronsyresyklus, flere strukturformler, 3D-proteiner, kinetikkøvelse og innhold for de neste veiene er under arbeid.
 
 ## Mål
 

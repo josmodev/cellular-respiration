@@ -1,10 +1,12 @@
 // Den ferdige, typede grafen og spørringene mot den. Alt her er rene funksjoner uten
 // avhengighet til nettleser eller Vite, så det kan brukes likt i appen og i testene.
 import type {
+  CellLayout,
   Compartment,
   Direction,
   EntityKind,
   Enzyme,
+  Fact,
   Metabolite,
   Participant,
   Pathway,
@@ -19,9 +21,9 @@ import type {
 
 /* ---------- data fra lasteren ---------- */
 
-/** Hvor en innføring kommer fra. `layout` og `world` er layoutfilene. */
+/** Hvor en innføring kommer fra. `layout`, `world` og `cell` er layoutfilene. */
 export interface Origin {
-  kind: EntityKind | 'layout' | 'world'
+  kind: EntityKind | 'fact' | 'layout' | 'world' | 'cell'
   id: string
   file: string
   /** 1-basert linje der innføringen starter. */
@@ -39,7 +41,11 @@ export interface ContentData {
   enzymes: Enzyme[]
   reactions: Reaction[]
   pathways: Pathway[]
+  /** Tilleggsfakta (content/facts.yaml). */
+  facts: Fact[]
   world: WorldLayout | null
+  /** Celletegningen (layout/cell.yaml), eller null når filen ikke finnes. */
+  cell: CellLayout | null
   pathwayLayouts: PathwayLayout[]
   /** Én per innføring over, i samme rekkefølge de ble lest. */
   origins: Origin[]
@@ -53,7 +59,9 @@ export function emptyData(): ContentData {
     enzymes: [],
     reactions: [],
     pathways: [],
+    facts: [],
     world: null,
+    cell: null,
     pathwayLayouts: [],
     origins: [],
   }
@@ -68,9 +76,13 @@ export interface Graph {
   enzymes: ReadonlyMap<string, Enzyme>
   reactions: ReadonlyMap<string, Reaction>
   pathways: ReadonlyMap<string, Pathway>
+  /** Tilleggsfakta som grensesnittet viser (tegnforklaringen). Ikke en del av selve grafen. */
+  facts: ReadonlyMap<string, Fact>
   layout: {
     /** null til layout/world.yaml finnes. */
     world: WorldLayout | null
+    /** Celletegningen. null = kompartmentene tegnes som enkle rektangler. */
+    cell: CellLayout | null
     /** vei-id → layout */
     pathways: ReadonlyMap<string, PathwayLayout>
   }
@@ -102,7 +114,8 @@ export function buildGraph(data: ContentData): Graph {
     enzymes: indexById(data.enzymes),
     reactions: indexById(data.reactions),
     pathways: indexById(data.pathways),
-    layout: { world: data.world, pathways: layouts },
+    facts: indexById(data.facts),
+    layout: { world: data.world, cell: data.cell, pathways: layouts },
     origins,
   }
 }

@@ -2,20 +2,24 @@
 # hver vei. Tanken bak plasseringene står i docs/masterplan.md.
 #
 # Alt er verdenskoordinater. rect er [x, y, bredde, høyde]. Kompartmentene tegnes i
-# rekkefølgen under (ytterst først). En membran har samme form som rommet den omgir
-# og tegnes som et bånd langs kanten.
+# rekkefølgen under (ytterst først).
+#
+# Selve formene (cellen, mitokondriet, organellene) tegnes av layout/cell.yaml. rect her er
+# den logiske boksen: det man flyr til når kompartmentet velges, og det som tegnes hvis
+# cell.yaml mangler. labelSide (bare membraner): navnet festes til nærmeste punkt på den
+# tegnede membranen og står like utenfor (1) eller innenfor (-1).
 
-size: [7200, 4800]
+size: [7200, 5700]
 grid: 20
 
 compartments:
-  extracellular: { rect: [0, 0, 7200, 4800], labelAt: [320, 150] }
-  cytosol: { rect: [200, 360, 6800, 4240], radius: 240, labelAt: [340, 470] }
-  plasma-membrane: { rect: [200, 360, 6800, 4240], radius: 240, labelAt: [4600, 360] }
-  ims: { rect: [3000, 1900, 3200, 2400], radius: 300, labelAt: [3200, 2000] }
-  omm: { rect: [3000, 1900, 3200, 2400], radius: 300, labelAt: [5200, 1900] }
-  matrix: { rect: [3100, 2220, 3000, 1980], radius: 200, labelAt: [3200, 2540] }
-  imm: { rect: [3100, 2220, 3000, 1980], radius: 200, labelAt: [5200, 4200] }
+  extracellular: { rect: [0, 0, 7200, 5700], labelAt: [320, 150] }
+  cytosol: { rect: [200, 360, 6800, 5120], labelAt: [340, 470] }
+  plasma-membrane: { rect: [200, 360, 6800, 5120], labelAt: [4600, 330], labelSide: 1 }
+  ims: { rect: [3000, 1900, 3200, 2860], labelAt: [3470, 2052] }
+  omm: { rect: [3000, 1900, 3200, 2860], labelAt: [5000, 1890], labelSide: 1 }
+  matrix: { rect: [3100, 2220, 3000, 2420], labelAt: [3200, 2540] }
+  imm: { rect: [3100, 2220, 3000, 2420], labelAt: [6140, 2760], labelSide: -1 }
 
 zones:
   # cytosol: glykolysen og det som grener av vestover fra den, ovenfra og ned

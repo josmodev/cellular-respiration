@@ -20,6 +20,7 @@
   import '../map/map.css'
   import MapCanvas from '../map/MapCanvas.svelte'
   import { UI } from '../map/nb'
+  import { buildLegendFacts } from '../map/view'
   import type { Graph } from '../model/graph'
   import { app } from '../store/app.svelte'
   import { getStructure } from '../structure'
@@ -66,6 +67,8 @@
   let copyState = $state<'idle' | 'copied' | 'failed'>('idle')
 
   const map = $derived(computeLayout(graph, moved))
+  /** Fagstoffet tegnforklaringen viser i delen om cellen. Kommer fra content/facts.yaml. */
+  const cellFacts = $derived(buildLegendFacts(graph, graph.layout.cell))
   const empty = $derived(map.nodes.size === 0)
   // Knappen til strukturformlene vises bare når minst én stasjon har en tegning.
   const hasStructures = $derived(
@@ -315,7 +318,13 @@
         class:covered={insetBottom > 0}
         bind:clientWidth={legendWidth}
       >
-        <Legend open={legendShown} ontoggle={toggleLegend} />
+        <Legend
+          open={legendShown}
+          ontoggle={toggleLegend}
+          {lod}
+          cell={map.cell !== null}
+          facts={cellFacts}
+        />
       </div>
 
       <div

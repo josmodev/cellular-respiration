@@ -1,6 +1,14 @@
 <!--
-  Tegnforklaring: de samme tegnene som på kartet, tegnet i liten målestokk. Forklarer
-  bare tegnspråket, ingen biokjemi.
+  Tegnforklaring: de samme tegnene som på kartet, tegnet i liten målestokk.
+
+  Teksten som står i denne filen, forklarer bare tegnspråket (hva en strek, en farge eller
+  en stiplet ramme betyr). Alt som er fagstoff i delen om cellen, kommer fra
+  content/facts.yaml gjennom `facts` (hvilke fakta som vises hvor, står i layout/cell.yaml):
+  linjen om at celletegningen er et tillegg, forklaringene ved membranen, ribosomet og
+  kjerneporen, avsnittene under tegnene og listen «Virkelige størrelser». De vises med
+  merkene «Ikke fra forelesning» og «utkast» fra innholdet.
+
+  Ved hele cellen (nivået «celle») står delen om cellen øverst. Ellers står pilene øverst.
 -->
 <script lang="ts">
   import {
@@ -12,16 +20,72 @@
     TIMES_PILL,
   } from '../derive/arrows'
   import { cofactorArc } from '../derive/layout'
+  import type { Fact } from '../model/schema'
+  import type { Lod } from './lod'
   import MapArrow from './MapArrow.svelte'
   import { UI } from './nb'
-  import { beadPaths, keyArrow } from './view'
+  import { beadPaths, keyArrow, type LegendFacts } from './view'
 
   interface Props {
     open: boolean
     ontoggle: (open: boolean) => void
+    /** Gjeldende zoomnivå: raden for det merkes i delen om cellen. */
+    lod?: Lod
+    /** Vis delen om celletegningen (kartet har layout/cell.yaml). */
+    cell?: boolean
+    /** Tilleggsfakta fra content/facts.yaml som delen om cellen viser. */
+    facts?: LegendFacts
   }
 
-  let { open, ontoggle }: Props = $props()
+  const NO_FACTS: LegendFacts = {
+    intro: undefined,
+    levels: { near: undefined, atom: undefined },
+    keys: { ribosome: undefined, pore: undefined },
+    notes: [],
+    sizes: [],
+  }
+
+  let { open, ontoggle, lod = 'mid', cell = false, facts = NO_FACTS }: Props = $props()
+
+  /**
+   * Slik tegnes en membran på hvert zoomnivå. Navnene er de samme som i zoomknappene.
+   * De to ytterste er rent tegnspråk. De to innerste sier noe om hva en membran er, og
+   * kommer derfor fra innholdet (facts.levels).
+   */
+  const membraneSteps = $derived<{ lod: Lod; name: string; text?: string; fact?: Fact }[]>([
+    { lod: 'far', name: 'celle', text: 'Én strek.' },
+    { lod: 'mid', name: 'vei', text: 'Et bånd som blir tykkere jo lenger inn du zoomer.' },
+    { lod: 'near', name: 'reaksjon', fact: facts.levels.near },
+    { lod: 'atom', name: 'atom', fact: facts.levels.atom },
+  ])
+
+  // Ved hele cellen står delen om cellen øverst. Når rekkefølgen snur, rulles listen til
+  // toppen: ellers ville man blitt stående midt i en annen del enn den man leste.
+  const cellFirst = $derived(cell && lod === 'far')
+  let sheet = $state<HTMLDivElement>()
+  let wasCellFirst: boolean | null = null
+  $effect(() => {
+    const first = cellFirst
+    if (wasCellFirst !== null && first !== wasCellFirst && sheet) sheet.scrollTop = 0
+    wasCellFirst = first
+  })
+
+  /**
+   * Merkene til et faktum: «f» = ikke fra forelesning, «u» = utkast, «s» = sjekket.
+   * Linjen øverst (facts.intro) bærer merkene for hele delen. Et faktum lenger ned får
+   * egne merker bare når det avviker fra den, så delen ikke blir full av like merker.
+   */
+  const marksOf = (fact: Fact) =>
+    (fact.lecture ? '' : 'f') + (fact.review.status === 'draft' ? 'u' : 's')
+  const sectionMarks = $derived(facts.intro ? marksOf(facts.intro) : null)
+  const ownMarks = (fact: Fact) => marksOf(fact) !== sectionMarks
+  /** Har alle størrelsene samme merker, står de én gang i overskriften over listen. */
+  const sizesAlike = $derived(
+    facts.sizes.every((fact) => marksOf(fact) === marksOf(facts.sizes[0])),
+  )
+
+  /** Fosfolipidene i nøkkelen for innerste nivå: x-posisjoner for fem lipider i hvert blad. */
+  const LIPID_X = [9.5, 18.5, 27.5, 36.5, 45.5]
 
   /**
    * Tegnene i forklaringen er de samme som på kartet (MapArrow og tallene i
@@ -71,6 +135,25 @@
   ] as const
 </script>
 
+<!--
+  Merkene til et faktum fra innholdet. Uten `always` vises de bare når faktumet avviker fra
+  linjen øverst i delen (se ownMarks).
+-->
+{#snippet marks(fact: Fact, always = false)}
+  {#if always || ownMarks(fact)}
+    {#if !fact.lecture}
+      <span class="badge badge-addition" title={UI.notFromLecture}>
+        {always ? UI.notFromLecture : UI.addition}
+      </span>
+    {/if}
+    {#if fact.review.status === 'draft'}
+      <span class="badge badge-draft" title={UI.draftHint}>{UI.draft}</span>
+    {:else}
+      <span class="badge badge-checked" title={UI.checkedHint}>{UI.checked}</span>
+    {/if}
+  {/if}
+{/snippet}
+
 <div class="legend" class:open>
   <button
     type="button"
@@ -88,232 +171,391 @@
   </button>
 
   {#if open}
-    <ul id="mk-legend-list">
-      <li>
-        <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
-          <g class="mk-edge"><MapArrow {...stationLine} step={STEP} /></g>
-          <circle class="dot" cx={W / 2} cy={MID} r="5.5" />
-        </svg>
-        <span>Metabolitt</span>
-      </li>
-      <li>
-        <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
-          <g class="mk-edge"><MapArrow {...stationLine} step={STEP} /></g>
-          <circle class="dot hub" cx={W / 2} cy={MID} r="7.5" />
-          <circle class="core" cx={W / 2} cy={MID} r="3" />
-        </svg>
-        <span>Knutepunkt mellom veier</span>
-      </li>
-      <li>
-        <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
-          <g class="mk-edge mk-irreversible"><MapArrow {...irreversible} step={STEP} /></g>
-        </svg>
-        <span>Irreversibelt: én stor pilspiss og tykkere strek</span>
-      </li>
-      <li>
-        <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
-          <g class="mk-edge"><MapArrow {...reversible} step={STEP} /></g>
-        </svg>
-        <span>
-          <span class="sign" aria-hidden="true">⇌</span>
-          Reversibelt: pil begge veier. Det store hodet viser veiens retning, ikke likevektens posisjon.
-        </span>
-      </li>
-      <li>
-        <svg
-          class="mk-key"
-          viewBox="0 0 {W} 26"
-          style:--ls={KEY}
-          style:--bs="0.82"
-          aria-hidden="true"
-        >
-          <g class="mk-edge mk-irreversible">
-            <MapArrow {...irreversible} step={STEP} />
-            <g class="mk-badge mk-rate-limiting" style="--x:{W / 2 - 8};--y:{MID}">
-              <path class="mk-badge-ring" d={diamondPath(BADGE.rateRing)} />
-              <path class="mk-badge-shape" d={diamondPath(BADGE.rate)} />
-              <text y="0.5" text-anchor="middle" dominant-baseline="central">3</text>
-            </g>
-          </g>
-        </svg>
-        <span>Hastighetsbegrensende trinn: rombe med ring</span>
-      </li>
-      <li>
-        <svg
-          class="mk-key"
-          viewBox="0 0 {W} 26"
-          style:--ls={KEY}
-          style:--hs="0.7"
-          aria-hidden="true"
-        >
-          <g class="mk-edge">
-            <MapArrow {...stepOpen} step={STEP} />
-            <g class="mk-badge" style="--x:19;--y:{MID}">
-              <circle class="mk-badge-shape" r={BADGE.radius} />
-              <text y="0.5" text-anchor="middle" dominant-baseline="central">2</text>
-            </g>
-          </g>
-          <g class="mk-edge mk-irreversible">
-            <MapArrow {...stepFilled} step={STEP} />
-            <g class="mk-badge" style="--x:60;--y:{MID}">
-              <circle class="mk-badge-shape" r={BADGE.radius} />
-              <text y="0.5" text-anchor="middle" dominant-baseline="central">1</text>
-            </g>
-          </g>
-        </svg>
-        <span>
-          Trinn i veien. Åpent merke: reversibelt. Fylt: irreversibelt. Zoomet ut står nummeret ved
-          siden av pilen.
-        </span>
-      </li>
-      <li>
-        <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
-          <g class="mk-edge mk-double">
-            <MapArrow {...double} multiple step={STEP} />
-            <g class="mk-times" style:transform="translate(30px, {MID}px) scale({KEY})">
-              <rect
-                x={-TIMES_PILL.width / 2}
-                y={-TIMES_PILL.height / 2}
-                width={TIMES_PILL.width}
-                height={TIMES_PILL.height}
-                rx={TIMES_PILL.height / 2}
-              />
-              <text y="0.5" text-anchor="middle" dominant-baseline="central">×2</text>
-            </g>
-          </g>
-        </svg>
-        <span>Dobbeltspor: trinnet går to ganger</span>
-      </li>
-      <li>
-        <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
-          <g class="mk-edge mk-double mk-irreversible">
-            <MapArrow {...doubleIrreversible} multiple step={STEP} />
-          </g>
-        </svg>
-        <span>Dobbeltspor, irreversibelt</span>
-      </li>
-      <li>
-        <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={ARC} aria-hidden="true">
-          <g class="mk-edge">
-            <path class="mk-edge-casing" d="M 1 3 H {W - 1}" />
-            <path class="mk-edge-line" d="M 1 3 H {W - 1}" />
-            {#each [{ x: 21, kind: 'energy' }, { x: 63, kind: 'redox' }] as key (key.kind)}
-              <g
-                class="mk-cofactor mk-cofactor-{key.kind}"
-                style:transform="translate({key.x}px, 3px) scale({ARC})"
-              >
-                <path class="mk-cofactor-under" d={arc.d.both} />
-                <path class="mk-cofactor-arc" d={arc.d.both} />
-                <circle class="mk-cofactor-tail" cx={arc.start.x} cy={arc.start.y} r="2.4" />
-                <path
-                  class="mk-cofactor-head"
-                  transform="translate({arc.head.out.x} {arc.head.out.y}) rotate({arc.head.out
-                    .angle})"
-                  d={COFACTOR_HEAD}
-                />
-              </g>
-            {/each}
-          </g>
-        </svg>
-        <span>
-          Kofaktor: brukes ved prikken, dannes ved pilspissen. Oransje: energi. Fiolett: redoks.
-        </span>
-      </li>
-      {#each CHIPS as chip (chip.text)}
-        <li>
-          <svg class="mk-key" viewBox="0 0 {W} 26" aria-hidden="true">
-            <g
-              class="mk-chip mk-{chip.effect}"
-              class:mk-indirect={chip.indirect}
-              transform="translate(14 3.5)"
-            >
-              <rect width="56" height="19" rx="9.5" />
-              <circle class="mk-chip-disc" cx="9.5" cy="9.5" r="6.6" />
-              <path class="mk-chip-glyph" d={CHIP_GLYPH[chip.effect]} />
-              <path class="name" d="M 21 9.5 H 46" />
-            </g>
-          </svg>
-          <span>{chip.text}</span>
-        </li>
-      {/each}
-      <li>
-        <svg class="mk-key mk-port" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
-          <line class="mk-port-dots" x1={W - 8} y1={MID} x2="4" y2={MID} style:--skip="14.2" />
-          <path
-            class="mk-port-chevron"
-            style:transform="translate({W - 8}px, {MID}px) scale({KEY})"
-            d={PORT_CHEVRON}
-          />
-        </svg>
-        <span>Fører videre til en vei som ikke er bygget</span>
-      </li>
-      <li>
-        <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
-          <g class="mk-edge mk-selected">
-            <MapArrow {...reversible} beads={selectedBeads} step={STEP} />
-          </g>
-        </svg>
-        <span>Valgt trinn: glorie, og perler som vandrer i veiens retning</span>
-      </li>
-      <li>
-        <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
-          <g class="mk-edge mk-dimmed"><MapArrow {...reversible} step={STEP} /></g>
-        </svg>
-        <span>Inaktivt trinn: bare omrisset står igjen</span>
-      </li>
-      <li>
-        <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
-          <rect class="zone" x="5" y="3" width="34" height="16" rx="4" />
-        </svg>
-        Planlagt vei
-      </li>
-      <li>
-        <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
-          <path class="bond" d="M 14 4 H 26 L 31 11 L 26 18 H 14 L 9 11 Z" />
-          <path class="bond" d="M 31 11 H 36" />
-          <text class="atom" x="40" y="11.5" text-anchor="middle" dominant-baseline="central">
-            O
-          </text>
-        </svg>
-        Strukturformel: zoom helt inn
-      </li>
-      <li>
-        <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
-          <circle class="lit" cx="30" cy="11" r="8" />
-          <path class="bond" d="M 6 11 H 21" />
-          <text class="atom" x="30" y="11.5" text-anchor="middle" dominant-baseline="central">
-            OH
-          </text>
-        </svg>
-        Uthevet: det valgte trinnet endrer dette
-      </li>
-      <li>
-        <span class="badge badge-draft">{UI.draft}</span>
-        Ikke kontrollert mot kilde
-      </li>
-      <li class="strip">
-        <div class="swatches" aria-hidden="true">
-          {#each SWATCHES as swatch (swatch.token)}
+    <div id="mk-legend-list" class="sheet" class:cell-first={cellFirst} bind:this={sheet}>
+      <div class="part">
+        {#if cell}<h3>Tegn på kartet</h3>{/if}
+        <ul>
+          <li>
+            <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
+              <g class="mk-edge"><MapArrow {...stationLine} step={STEP} /></g>
+              <circle class="dot" cx={W / 2} cy={MID} r="5.5" />
+            </svg>
+            <span>Metabolitt</span>
+          </li>
+          <li>
+            <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
+              <g class="mk-edge"><MapArrow {...stationLine} step={STEP} /></g>
+              <circle class="dot hub" cx={W / 2} cy={MID} r="7.5" />
+              <circle class="core" cx={W / 2} cy={MID} r="3" />
+            </svg>
+            <span>Knutepunkt mellom veier</span>
+          </li>
+          <li>
+            <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
+              <g class="mk-edge mk-irreversible"><MapArrow {...irreversible} step={STEP} /></g>
+            </svg>
+            <span>Irreversibelt: én stor pilspiss og tykkere strek</span>
+          </li>
+          <li>
+            <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
+              <g class="mk-edge"><MapArrow {...reversible} step={STEP} /></g>
+            </svg>
+            <span>
+              <span class="sign" aria-hidden="true">⇌</span>
+              Reversibelt: pil begge veier. Det store hodet viser veiens retning, ikke likevektens posisjon.
+            </span>
+          </li>
+          <li>
             <svg
               class="mk-key"
-              class:mk-on-membrane={swatch.token === 'membrane'}
-              viewBox="0 0 48 50"
-              style:--ls={STRIP}
-              style:--mk-halo="var(--compartment-{swatch.token})"
-              style:background="var(--compartment-{swatch.token})"
+              viewBox="0 0 {W} 26"
+              style:--ls={KEY}
+              style:--bs="0.82"
+              aria-hidden="true"
             >
-              <title>{swatch.name}</title>
               <g class="mk-edge mk-irreversible">
-                <MapArrow {...stripIrreversible} step={STEP} />
+                <MapArrow {...irreversible} step={STEP} />
+                <g class="mk-badge mk-rate-limiting" style="--x:{W / 2 - 8};--y:{MID}">
+                  <path class="mk-badge-ring" d={diamondPath(BADGE.rateRing)} />
+                  <path class="mk-badge-shape" d={diamondPath(BADGE.rate)} />
+                  <text y="0.5" text-anchor="middle" dominant-baseline="central">3</text>
+                </g>
               </g>
-              <g class="mk-edge"><MapArrow {...stripReversible} step={STEP} /></g>
-              <g class="mk-edge mk-double"><MapArrow {...stripDouble} multiple step={STEP} /></g>
             </svg>
+            <span>Hastighetsbegrensende trinn: rombe med ring</span>
+          </li>
+          <li>
+            <svg
+              class="mk-key"
+              viewBox="0 0 {W} 26"
+              style:--ls={KEY}
+              style:--hs="0.7"
+              aria-hidden="true"
+            >
+              <g class="mk-edge">
+                <MapArrow {...stepOpen} step={STEP} />
+                <g class="mk-badge" style="--x:19;--y:{MID}">
+                  <circle class="mk-badge-shape" r={BADGE.radius} />
+                  <text y="0.5" text-anchor="middle" dominant-baseline="central">2</text>
+                </g>
+              </g>
+              <g class="mk-edge mk-irreversible">
+                <MapArrow {...stepFilled} step={STEP} />
+                <g class="mk-badge" style="--x:60;--y:{MID}">
+                  <circle class="mk-badge-shape" r={BADGE.radius} />
+                  <text y="0.5" text-anchor="middle" dominant-baseline="central">1</text>
+                </g>
+              </g>
+            </svg>
+            <span>
+              Trinn i veien. Åpent merke: reversibelt. Fylt: irreversibelt. Zoomet ut står nummeret
+              ved siden av pilen.
+            </span>
+          </li>
+          <li>
+            <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
+              <g class="mk-edge mk-double">
+                <MapArrow {...double} multiple step={STEP} />
+                <g class="mk-times" style:transform="translate(30px, {MID}px) scale({KEY})">
+                  <rect
+                    x={-TIMES_PILL.width / 2}
+                    y={-TIMES_PILL.height / 2}
+                    width={TIMES_PILL.width}
+                    height={TIMES_PILL.height}
+                    rx={TIMES_PILL.height / 2}
+                  />
+                  <text y="0.5" text-anchor="middle" dominant-baseline="central">×2</text>
+                </g>
+              </g>
+            </svg>
+            <span>Dobbeltspor: trinnet går to ganger</span>
+          </li>
+          <li>
+            <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
+              <g class="mk-edge mk-double mk-irreversible">
+                <MapArrow {...doubleIrreversible} multiple step={STEP} />
+              </g>
+            </svg>
+            <span>Dobbeltspor, irreversibelt</span>
+          </li>
+          <li>
+            <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={ARC} aria-hidden="true">
+              <g class="mk-edge">
+                <path class="mk-edge-casing" d="M 1 3 H {W - 1}" />
+                <path class="mk-edge-line" d="M 1 3 H {W - 1}" />
+                {#each [{ x: 21, kind: 'energy' }, { x: 63, kind: 'redox' }] as key (key.kind)}
+                  <g
+                    class="mk-cofactor mk-cofactor-{key.kind}"
+                    style:transform="translate({key.x}px, 3px) scale({ARC})"
+                  >
+                    <path class="mk-cofactor-under" d={arc.d.both} />
+                    <path class="mk-cofactor-arc" d={arc.d.both} />
+                    <circle class="mk-cofactor-tail" cx={arc.start.x} cy={arc.start.y} r="2.4" />
+                    <path
+                      class="mk-cofactor-head"
+                      transform="translate({arc.head.out.x} {arc.head.out.y}) rotate({arc.head.out
+                        .angle})"
+                      d={COFACTOR_HEAD}
+                    />
+                  </g>
+                {/each}
+              </g>
+            </svg>
+            <span>
+              Kofaktor: brukes ved prikken, dannes ved pilspissen. Oransje: energi. Fiolett: redoks.
+            </span>
+          </li>
+          {#each CHIPS as chip (chip.text)}
+            <li>
+              <svg class="mk-key" viewBox="0 0 {W} 26" aria-hidden="true">
+                <g
+                  class="mk-chip mk-{chip.effect}"
+                  class:mk-indirect={chip.indirect}
+                  transform="translate(14 3.5)"
+                >
+                  <rect width="56" height="19" rx="9.5" />
+                  <circle class="mk-chip-disc" cx="9.5" cy="9.5" r="6.6" />
+                  <path class="mk-chip-glyph" d={CHIP_GLYPH[chip.effect]} />
+                  <path class="name" d="M 21 9.5 H 46" />
+                </g>
+              </svg>
+              <span>{chip.text}</span>
+            </li>
           {/each}
+          <li>
+            <svg class="mk-key mk-port" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
+              <line class="mk-port-dots" x1={W - 8} y1={MID} x2="4" y2={MID} style:--skip="14.2" />
+              <path
+                class="mk-port-chevron"
+                style:transform="translate({W - 8}px, {MID}px) scale({KEY})"
+                d={PORT_CHEVRON}
+              />
+            </svg>
+            <span>Fører videre til en vei som ikke er bygget</span>
+          </li>
+          <li>
+            <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
+              <g class="mk-edge mk-selected">
+                <MapArrow {...reversible} beads={selectedBeads} step={STEP} />
+              </g>
+            </svg>
+            <span>Valgt trinn: glorie, og perler som vandrer i veiens retning</span>
+          </li>
+          <li>
+            <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
+              <g class="mk-edge mk-dimmed"><MapArrow {...reversible} step={STEP} /></g>
+            </svg>
+            <span>Inaktivt trinn: bare omrisset står igjen</span>
+          </li>
+          <li>
+            <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
+              <rect class="zone" x="5" y="3" width="34" height="16" rx="4" />
+            </svg>
+            Planlagt vei
+          </li>
+          <li>
+            <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
+              <path class="bond" d="M 14 4 H 26 L 31 11 L 26 18 H 14 L 9 11 Z" />
+              <path class="bond" d="M 31 11 H 36" />
+              <text class="atom" x="40" y="11.5" text-anchor="middle" dominant-baseline="central">
+                O
+              </text>
+            </svg>
+            Strukturformel: zoom helt inn
+          </li>
+          <li>
+            <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
+              <circle class="lit" cx="30" cy="11" r="8" />
+              <path class="bond" d="M 6 11 H 21" />
+              <text class="atom" x="30" y="11.5" text-anchor="middle" dominant-baseline="central">
+                OH
+              </text>
+            </svg>
+            Uthevet: det valgte trinnet endrer dette
+          </li>
+          <li>
+            <span class="badge badge-draft">{UI.draft}</span>
+            Ikke kontrollert mot kilde
+          </li>
+          <li class="strip">
+            <div class="swatches" aria-hidden="true">
+              {#each SWATCHES as swatch (swatch.token)}
+                <svg
+                  class="mk-key"
+                  class:mk-on-membrane={swatch.token === 'membrane'}
+                  viewBox="0 0 48 50"
+                  style:--ls={STRIP}
+                  style:--mk-halo="var(--compartment-{swatch.token})"
+                  style:background="var(--compartment-{swatch.token})"
+                >
+                  <title>{swatch.name}</title>
+                  <g class="mk-edge mk-irreversible">
+                    <MapArrow {...stripIrreversible} step={STEP} />
+                  </g>
+                  <g class="mk-edge"><MapArrow {...stripReversible} step={STEP} /></g>
+                  <g class="mk-edge mk-double">
+                    <MapArrow {...stripDouble} multiple step={STEP} />
+                  </g>
+                </svg>
+              {/each}
+            </div>
+            <span>Kontrollstripe: de samme pilene på hver bakgrunnsfarge i cellen</span>
+          </li>
+        </ul>
+      </div>
+      {#if cell}
+        <div class="part cell-part">
+          <h3>Cellen: membranen på hvert zoomnivå</h3>
+          {#if facts.intro}
+            <p class="intro">
+              <b>{facts.intro.about}.</b>
+              {facts.intro.text ?? facts.intro.value}
+              {@render marks(facts.intro, true)}
+            </p>
+          {/if}
+          <ul class="cell">
+            {#each membraneSteps as step (step.lod)}
+              <li
+                class:here={step.lod === lod}
+                aria-current={step.lod === lod ? 'true' : undefined}
+              >
+                <svg class="cell-key" viewBox="0 0 54 22" aria-hidden="true">
+                  {#if step.lod === 'far'}
+                    <path class="band" d="M2 11H52" stroke-width="2.4" />
+                  {:else if step.lod === 'mid'}
+                    <path class="band" d="M2 11H52" stroke-width="5" />
+                  {:else if step.lod === 'near'}
+                    <path class="band" d="M2 11H52" stroke-width="11" />
+                    <path class="core" d="M2 11H52" stroke-width="7.2" />
+                  {:else}
+                    <path class="core" d="M2 11H52" stroke-width="18" />
+                    {#each LIPID_X as x (x)}
+                      <path
+                        class="tail"
+                        d="M{x - 1.5} 5V10M{x + 1.5} 5L{x + 2.5} 8L{x + 1.5} 10M{x - 1.5} 17V12M{x +
+                          1.5} 17L{x + 2.5} 14L{x + 1.5} 12"
+                      />
+                      <circle class="head" cx={x} cy="4" r="2.6" />
+                      <circle class="head" cx={x} cy="18" r="2.6" />
+                    {/each}
+                  {/if}
+                </svg>
+                <span>
+                  <b>{step.name}</b>
+                  {#if step.lod === lod}<span class="here-mark">· du er her</span>{/if}
+                  {#if step.fact}
+                    <br />
+                    {step.fact.text ?? step.fact.value}
+                    {@render marks(step.fact)}
+                  {:else if step.text}
+                    <br />
+                    {step.text}
+                  {/if}
+                </span>
+              </li>
+            {/each}
+          </ul>
+          <h3>Cellen: les av</h3>
+          <ul class="cell">
+            <li>
+              <svg class="cell-key" viewBox="0 0 54 22" aria-hidden="true">
+                <path class="core" d="M2 11H52" stroke-width="12" />
+                <rect class="protein" x="8" y="2" width="6" height="18" rx="3" />
+                <rect class="protein" x="16" y="2" width="6" height="18" rx="3" />
+                <rect class="protein placeholder" x="33" y="2.5" width="13" height="17" rx="5" />
+              </svg>
+              <span>
+                Membranprotein, skjematisk. Stiplet: plassholder for noe en vei skal tegne selv.
+              </span>
+            </li>
+            {#if facts.keys.ribosome}
+              <li>
+                <svg class="cell-key" viewBox="0 0 54 22" aria-hidden="true">
+                  <path class="band" d="M4 18H50" stroke-width="4" />
+                  {#each [16, 38] as x (x)}
+                    <circle class="ribo-big" cx={x} cy="11.5" r="4.6" />
+                    <circle class="ribo-small" cx={x} cy="5.4" r="3" />
+                  {/each}
+                </svg>
+                <span>
+                  {facts.keys.ribosome.text ?? facts.keys.ribosome.value}
+                  {@render marks(facts.keys.ribosome)}
+                </span>
+              </li>
+            {/if}
+            {#if facts.keys.pore}
+              <li>
+                <svg class="cell-key" viewBox="0 0 54 22" aria-hidden="true">
+                  <path class="band" d="M2 7H17M37 7H52M2 15H17M37 15H52" stroke-width="3" />
+                  <path
+                    class="band"
+                    d="M17 7A4 4 0 0 1 17 15M37 7A4 4 0 0 0 37 15"
+                    stroke-width="3"
+                  />
+                  <rect class="pore" x="19.5" y="3.5" width="4" height="15" rx="2" />
+                  <rect class="pore" x="30.5" y="3.5" width="4" height="15" rx="2" />
+                </svg>
+                <span>
+                  {facts.keys.pore.text ?? facts.keys.pore.value}
+                  {@render marks(facts.keys.pore)}
+                </span>
+              </li>
+            {/if}
+            <li>
+              <svg class="cell-key" viewBox="0 0 54 22" aria-hidden="true">
+                <circle class="lysosome" cx="14" cy="11" r="8.5" />
+                <ellipse class="inclusion" cx="11" cy="9" rx="3" ry="2" />
+                <ellipse class="inclusion" cx="16.5" cy="13" rx="2.4" ry="1.7" />
+                <ellipse class="inclusion" cx="13" cy="15" rx="1.4" ry="1" />
+                <circle class="peroxisome" cx="40" cy="11" r="8.5" />
+                {#each [[36, 9], [40, 7], [44, 10], [38, 13], [42, 14], [40.5, 10.5], [35.5, 12.5], [44, 13.5]] as [x, y] (`${x} ${y}`)}
+                  <circle class="grain" cx={x} cy={y} r="0.8" />
+                {/each}
+              </svg>
+              <span>
+                Lysosom: tegnet med grove, tette klumper. Peroksisom: tegnet med fint, jevnt korn.
+                Begge har navn på kartet.
+              </span>
+            </li>
+            <li>
+              <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
+                <rect class="zone reserved" x="5" y="3" width="34" height="16" rx="4" />
+              </svg>
+              Svakt prikket ramme: plass holdt av til stoff som ikke har egen vei ennå. Merket «({UI.proposed})»:
+              foreslått ny sone.
+            </li>
+          </ul>
+          {#if facts.notes.length > 0 || facts.sizes.length > 0}
+            <div class="notes">
+              {#each facts.notes as fact (fact.id)}
+                <p>
+                  <b>{fact.about}.</b>
+                  {fact.text ?? fact.value}
+                  {@render marks(fact)}
+                </p>
+              {/each}
+              {#if facts.sizes.length > 0}
+                <div class="facts">
+                  <p>
+                    Virkelige størrelser
+                    {#if sizesAlike}{@render marks(facts.sizes[0], true)}{/if}
+                  </p>
+                  <dl>
+                    {#each facts.sizes as fact (fact.id)}
+                      <dt>
+                        {fact.about}
+                        {#if !sizesAlike}{@render marks(fact, true)}{/if}
+                      </dt>
+                      <dd>{fact.value ?? fact.text}</dd>
+                    {/each}
+                  </dl>
+                </div>
+              {/if}
+            </div>
+          {/if}
         </div>
-        <span>Kontrollstripe: de samme pilene på hver bakgrunnsfarge i cellen</span>
-      </li>
-    </ul>
+      {/if}
+    </div>
   {/if}
 </div>
 
@@ -344,20 +586,200 @@
     background: var(--surface-2);
   }
 
-  ul {
-    display: grid;
-    gap: 0.25rem;
+  .sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
     max-height: min(30rem, 62vh);
-    margin: 0;
     padding: 0.6rem 0.75rem;
     overflow-y: auto;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
     box-shadow: var(--shadow);
-    list-style: none;
     font-size: 0.78rem;
     line-height: 1.25;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  h3 {
+    margin: 0.7rem 0 0.35rem;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .part > h3:first-child {
+    margin-top: 0;
+  }
+
+  /* Ved hele cellen er det cellen man ser på: da står den delen øverst. */
+  .sheet.cell-first .cell-part {
+    order: -1;
+  }
+
+  .intro {
+    margin: 0 0 0.45rem;
+    color: var(--text-muted);
+  }
+
+  .intro b {
+    color: var(--text);
+    font-weight: 650;
+  }
+
+  .sheet .badge {
+    font-size: 0.66rem;
+    padding: 0 0.4em;
+    vertical-align: 0.05em;
+  }
+
+  /* ---------- delen om celletegningen ---------- */
+
+  .sheet ul.cell > li {
+    grid-template-columns: 54px 1fr;
+    padding: 0.15rem 0.25rem;
+    border-radius: 4px;
+  }
+
+  .sheet ul.cell > li.here {
+    background: var(--surface-2);
+  }
+
+  .here-mark {
+    color: var(--accent);
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  svg.cell-key {
+    display: block;
+    width: 54px;
+    height: 22px;
+  }
+
+  .cell-key .band {
+    fill: none;
+    stroke: var(--compartment-membrane);
+  }
+
+  .cell-key .core {
+    fill: none;
+    stroke: var(--membrane-core);
+  }
+
+  .cell-key .tail {
+    fill: none;
+    stroke: var(--lipid-tail);
+    stroke-width: 0.7;
+  }
+
+  .cell-key .head {
+    fill: var(--lipid-head);
+    stroke: var(--lipid-head-edge);
+    stroke-width: 0.8;
+  }
+
+  .cell-key .protein {
+    fill: var(--membrane-protein);
+    stroke: var(--membrane-protein-stroke);
+  }
+
+  .cell-key .protein.placeholder {
+    fill-opacity: 0.45;
+    stroke-dasharray: 3 2;
+  }
+
+  .cell-key .ribo-big {
+    fill: var(--cell-ribosome);
+  }
+
+  .cell-key .ribo-small {
+    fill: var(--cell-ribosome-small);
+  }
+
+  .cell-key .pore {
+    fill: var(--cell-pore);
+  }
+
+  .cell-key .lysosome {
+    fill: var(--compartment-lysosome);
+    stroke: var(--compartment-membrane);
+    stroke-width: 1.6;
+  }
+
+  .cell-key .peroxisome {
+    fill: var(--compartment-peroxisome);
+    stroke: var(--compartment-membrane);
+    stroke-width: 1.6;
+  }
+
+  .cell-key .inclusion {
+    fill: var(--cell-inclusion);
+  }
+
+  .cell-key .grain {
+    fill: var(--cell-grain);
+  }
+
+  .notes {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  .notes p {
+    margin: 0 0 0.4rem;
+  }
+
+  .notes > p:last-child {
+    margin: 0;
+  }
+
+  .notes b {
+    color: var(--text);
+    font-weight: 650;
+  }
+
+  .facts {
+    margin: 0 0 0.4rem;
+    padding: 0.35rem 0.45rem;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+  }
+
+  .facts p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0 0 0.25rem;
+    color: var(--text);
+    font-weight: 650;
+  }
+
+  .facts dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.1rem 0.6rem;
+    margin: 0;
+  }
+
+  .facts dd {
+    margin: 0;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   li {
@@ -479,5 +901,11 @@
     stroke: var(--compartment-label);
     stroke-opacity: 0.6;
     stroke-dasharray: 3 2.5;
+  }
+
+  .zone.reserved {
+    fill-opacity: 0.02;
+    stroke-opacity: 0.8;
+    stroke-dasharray: 1 2.5;
   }
 </style>

@@ -33,6 +33,8 @@ export type ProblemCode =
   | 'layout-edge-unused'
   | 'layout-edge-skipped'
   | 'layout-file-name'
+  | 'fact-source'
+  | 'cell-art'
 
 export interface Problem {
   severity: Severity

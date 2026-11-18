@@ -10,7 +10,9 @@
 //   content/enzymes.yaml       eller content/enzymes/**/*.yaml       liste av Enzyme
 //   content/reactions.yaml     eller content/reactions/**/*.yaml     liste av Reaction
 //   content/pathways.yaml      eller content/pathways/**/*.yaml      liste av Pathway
+//   content/facts.yaml                                               liste av Fact (tilleggsfakta)
 //   layout/world.yaml                                                ett WorldLayout-objekt
+//   layout/cell.yaml                                                 ett CellLayout-objekt (celletegningen)
 //   layout/<vei-id>.yaml                                             ett PathwayLayout-objekt
 //
 // Alt annet under content/ og layout/ er en feil, slik at en feilstavet mappe ikke
@@ -22,9 +24,11 @@ import no from 'zod/v4/locales/no.js'
 import { buildGraph, type ContentData, emptyData, type Graph, type Origin } from './graph'
 import { formatPath, type Problem } from './problem'
 import {
+  CellLayout,
   Compartment,
   type EntityKind,
   Enzyme,
+  Fact,
   Metabolite,
   Pathway,
   PathwayLayout,
@@ -47,7 +51,12 @@ export interface LoadResult {
   problems: Problem[]
 }
 
-type FileKind = { type: 'list'; kind: EntityKind } | { type: 'world' } | { type: 'layout' }
+type FileKind =
+  | { type: 'list'; kind: EntityKind }
+  | { type: 'facts' }
+  | { type: 'world' }
+  | { type: 'cell' }
+  | { type: 'layout' }
 
 const CONTENT_GROUPS: Record<string, EntityKind> = {
   sources: 'source',
@@ -69,11 +78,15 @@ export function classifyFile(path: string): FileKind | null {
   if (parts.length < 2 || !YAML_EXT.test(parts[parts.length - 1])) return null
   if (parts[0] === 'content') {
     const group = parts.length === 2 ? parts[1].replace(YAML_EXT, '') : parts[1]
+    if (parts.length === 2 && group === 'facts') return { type: 'facts' }
     const kind = CONTENT_GROUPS[group]
     return kind ? { type: 'list', kind } : null
   }
   if (parts[0] === 'layout') {
-    if (parts.length === 2 && parts[1].replace(YAML_EXT, '') === 'world') return { type: 'world' }
+    const name = parts.length === 2 ? parts[1].replace(YAML_EXT, '') : ''
+    if (name === 'world') return { type: 'world' }
+    // Celletegningen er ikke en vei: uten dette ville den blitt lest som en veilayout.
+    if (name === 'cell') return { type: 'cell' }
     return { type: 'layout' }
   }
   return null
@@ -112,7 +125,7 @@ export function parseContent(files: RawFiles): { data: ContentData; problems: Pr
 
   const addList = <T extends { id: string }>(
     schema: z.ZodType<T>,
-    kind: EntityKind,
+    kind: EntityKind | 'fact',
     target: T[],
     file: string,
     items: readonly unknown[],
@@ -145,7 +158,7 @@ export function parseContent(files: RawFiles): { data: ContentData; problems: Pr
         code: 'unknown-file',
         file,
         message:
-          'filen hører ikke til noen kjent type. Gyldige plasseringer: content/{sources,compartments,metabolites,enzymes,reactions,pathways}(.yaml eller mappe), layout/world.yaml og layout/<vei-id>.yaml',
+          'filen hører ikke til noen kjent type. Gyldige plasseringer: content/{sources,compartments,metabolites,enzymes,reactions,pathways}(.yaml eller mappe), content/facts.yaml, layout/world.yaml, layout/cell.yaml og layout/<vei-id>.yaml',
       })
       continue
     }
@@ -171,7 +184,7 @@ export function parseContent(files: RawFiles): { data: ContentData; problems: Pr
     const lineAt = (offset: number | undefined) =>
       offset === undefined ? undefined : lineCounter.linePos(offset).line
 
-    if (fileKind.type === 'list') {
+    if (fileKind.type === 'list' || fileKind.type === 'facts') {
       if (root === null) continue // tom fil eller bare kommentarer
       if (!isSeq(root)) {
         problems.push({
@@ -186,6 +199,10 @@ export function parseContent(files: RawFiles): { data: ContentData; problems: Pr
       const lineOf = (index: number) => {
         const node = root.items[index] as { range?: [number, number, number] | null } | null
         return lineAt(node?.range?.[0])
+      }
+      if (fileKind.type === 'facts') {
+        addList(Fact, 'fact', data.facts, file, items, lineOf)
+        continue
       }
       switch (fileKind.kind) {
         case 'source':
@@ -230,6 +247,14 @@ export function parseContent(files: RawFiles): { data: ContentData; problems: Pr
       }
       data.world = parsed.data
       data.origins.push({ kind: 'world', id: 'world', file })
+    } else if (fileKind.type === 'cell') {
+      const parsed = CellLayout.safeParse(raw, { error: localeError })
+      if (!parsed.success) {
+        problems.push(...schemaProblems(parsed.error, file, undefined, 'cell:cell'))
+        continue
+      }
+      data.cell = parsed.data
+      data.origins.push({ kind: 'cell', id: 'cell', file })
     } else {
       const parsed = PathwayLayout.safeParse(raw, { error: localeError })
       if (!parsed.success) {

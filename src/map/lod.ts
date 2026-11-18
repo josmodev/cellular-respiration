@@ -111,6 +111,76 @@ export const ATOM_LABEL_SCALE = labelScale(LOD_LIMITS.nearAtom[0])
 /** Minste etikettskala i nivået «atom» (zoomet helt inn). */
 export const ATOM_MIN_LABEL_SCALE = labelScale(MAX_ZOOM)
 
+/* ---------- membranene i celletegningen ---------- */
+
+/** Tallene fra `membrane` i layout/cell.yaml som bestemmer båndets tykkelse. */
+export interface MembraneBand {
+  thickness: number
+  thin: number
+  minPx: number
+}
+
+const DEFAULT_BAND: MembraneBand = { thickness: 28, thin: 12, minPx: 1.7 }
+
+/** Glatt overgang fra 0 til 1 mens x går fra 0 til 1. */
+function smoothstep(x: number): number {
+  const t = Math.min(1, Math.max(0, x))
+  return t * t * (3 - 2 * t)
+}
+
+/**
+ * Skalaen der membranbåndet begynner å vokse, og skalaen der kjernen begynner å komme
+ * frem. Begge er ferdige ved LOD_LIMITS.midNear[0], slik at båndet har full tykkelse i
+ * hele nivået «reaksjon», også i hysteresen, og ingenting hopper når nivået skifter.
+ */
+const BAND_GROWS_FROM = 0.3
+const CORE_GROWS_FROM = 0.4
+
+/**
+ * Membranbåndets tykkelse i verdensenheter ved zoomskala k. Langt ute er båndet tynt
+ * (thin), men aldri under minPx piksler på skjermen. Så vokser det jevnt til full tykkelse.
+ */
+export function membraneWidth(k: number, m: MembraneBand = DEFAULT_BAND): number {
+  const thin = Math.min(m.thickness, Math.max(m.thin, m.minPx / k))
+  const full = LOD_LIMITS.midNear[0]
+  const t = smoothstep((k - BAND_GROWS_FROM) / (full - BAND_GROWS_FROM))
+  return thin + (m.thickness - thin) * t
+}
+
+/**
+ * Bredden på den lyse (hydrofobe) kjernen i båndet. Null til k = 0,4, slik at alle
+ * membraner er én hel strek mens man sammenligner organeller. Deretter vokser den frem,
+ * og fra k = 0,7 er membranen to tynne, mørke hodelag med lyst mellom.
+ */
+export function membraneCore(k: number, m: MembraneBand = DEFAULT_BAND): number {
+  const full = LOD_LIMITS.midNear[0]
+  return membraneWidth(k, m) * 0.66 * smoothstep((k - CORE_GROWS_FROM) / (full - CORE_GROWS_FROM))
+}
+
+/** Under denne skalaen (hele cellen på en smal skjerm) skjules de minst viktige organellnavnene. */
+export const TINY_K = 0.1
+
+/**
+ * Største synsfelt, i kvadrat-verdensenheter, lipidlaget tegnes for. Antall lipider på
+ * skjermen følger arealet som vises, ikke zoomskalaen: på det tetteste stedet (cristae)
+ * ligger det rundt 6500 lipider per million kvadratenheter. Et vindu på 1440 × 900 er
+ * under grensen i hele nivået «atom». I et større vindu vises det tofargede båndet litt
+ * lenger inn, og lipidene kommer når utsnittet er lite nok til å tegnes uten hakking.
+ */
+export const LIPID_MAX_AREA = 1.3e6
+
+/** Slakk i grensen når lipidene allerede vises, så laget ikke blinker på grensen. */
+const LIPID_HYSTERESIS = 1.1
+
+/**
+ * Skal de enkelte lipidene tegnes? Bare på innerste nivå, og bare når utsnittet
+ * (w × h piksler ved skala k) er lite nok. `previous` er svaret fra forrige bilde.
+ */
+export function lipidsShown(previous: boolean, lod: Lod, k: number, w: number, h: number): boolean {
+  if (lod !== 'atom' || w <= 0 || h <= 0) return false
+  return (w / k) * (h / k) <= LIPID_MAX_AREA * (previous ? LIPID_HYSTERESIS : 1)
+}
+
 /* ---------- pilenes størrelsestrinn ---------- */
 
 /**

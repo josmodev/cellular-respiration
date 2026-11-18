@@ -58,8 +58,10 @@ import {
 } from '../derive/layout'
 import { type Graph, pathwaySteps, reactionsOfEnzyme } from '../model/graph'
 import type {
+  CellLayout,
   Compartment,
   Enzyme,
+  Fact,
   Metabolite,
   Pathway,
   Reaction,
@@ -79,7 +81,7 @@ import {
   stationTextWidth,
 } from './labels'
 import { STEP_LABEL_SCALE } from './lod'
-import { formatCoefficient } from './nb'
+import { formatCoefficient, UI } from './nb'
 
 export interface ChipView {
   /** Regulatoren (metabolitt-id). */
@@ -245,6 +247,13 @@ export interface CompartmentView {
   radius: number
   path: string | undefined
   labelAt: readonly [number, number]
+  /**
+   * Bare for membraner i celletegningen: navnet følger den tegnede membranen og står like
+   * utenfor (1) eller innenfor (-1).
+   */
+  labelSide: 1 | -1 | undefined
+  /** Rommet på den siden av membranen navnet står (fargen bak teksten). */
+  labelRoom: string | undefined
   name: string
 }
 
@@ -836,6 +845,10 @@ export function buildCompartmentViews(graph: Graph, map: MapLayout): Compartment
       radius: shape.radius ?? 0,
       path: shape.path,
       labelAt: shape.labelAt ?? fallback,
+      labelSide: shape.labelSide,
+      labelRoom: shape.labelSide
+        ? compartment?.separates?.[shape.labelSide === 1 ? 0 : 1]
+        : undefined,
       name: compartment?.name.nb ?? id,
     }
   })
@@ -900,5 +913,115 @@ export function targetOf(graph: Graph, map: MapLayout, ref: EntityRef): MapTarge
       const rect = map.compartments.find((c) => c.id === ref.id)?.shape.rect
       return areaTarget(rect ? { x: rect[0], y: rect[1], w: rect[2], h: rect[3] } : null)
     }
+  }
+}
+
+/* ---------- områder og fakta fra celletegningen (layout/cell.yaml) ---------- */
+
+/** Et område uten egen vei ennå: holdt av i masterplanen, eller foreslått på en organell. */
+export interface CellZoneView {
+  key: string
+  kind: 'reserved' | 'proposed'
+  box: Box
+  /** Der navnet står (verdenskoordinater). */
+  labelAt: { x: number; y: number }
+  lines: string[]
+  /** Navnets bredde og høyde i etikettenheter (til kollisjonssjekk og for å skjule det når det ikke får plass). */
+  labelWidth: number
+  labelHeight: number
+  /** Rommet navnet står i (fargen bak teksten). */
+  halo: string
+  /** Navnet er et enzymnavn og skjules sammen med dem. */
+  hide: 'enzymes' | undefined
+}
+
+/** Skriftstørrelse og linjeavstand for navnene i disse områdene (etikettenheter). */
+export const CELL_ZONE_FONT = 9.5
+export const CELL_ZONE_LINE = 11
+
+/**
+ * Bryter et navn i linjer på høyst `max` tegn. Det brytes ved mellomrom, og et ord som er
+ * mye lengre enn linjen, også etter bindestrek («glyserol-3-fosfat-skyttelen»).
+ */
+export function wrapName(name: string, max: number): string[] {
+  const pieces: { text: string; space: boolean }[] = []
+  for (const word of name.split(/\s+/).filter((w) => w.length > 0)) {
+    const parts = word.length > max * 1.5 ? word.split(/(?<=-)/) : [word]
+    // Korte biter («3-») følger biten foran, så et tall ikke blir stående alene.
+    const merged: string[] = []
+    for (const part of parts) {
+      if (merged.length > 0 && part.length < 4) merged[merged.length - 1] += part
+      else merged.push(part)
+    }
+    merged.forEach((text, i) => pieces.push({ text, space: i === 0 }))
+  }
+  const lines: string[] = []
+  for (const piece of pieces) {
+    const current = lines[lines.length - 1]
+    const joined =
+      current === undefined ? piece.text : current + (piece.space ? ' ' : '') + piece.text
+    if (current !== undefined && [...joined].length <= max) lines[lines.length - 1] = joined
+    else lines.push(piece.text)
+  }
+  return lines
+}
+
+export function buildCellZoneViews(cell: CellLayout | null): CellZoneView[] {
+  if (!cell) return []
+  const views: CellZoneView[] = []
+  const add = (
+    key: string,
+    kind: CellZoneView['kind'],
+    name: string,
+    zone: {
+      rect: readonly [number, number, number, number]
+      labelAt?: readonly [number, number] | undefined
+      in?: string | undefined
+      hide?: 'enzymes' | undefined
+    },
+  ) => {
+    const [x, y, w, h] = zone.rect
+    const lines = wrapName(name, Math.max(10, Math.floor(w / 36)))
+    views.push({
+      key,
+      kind,
+      box: { x, y, w, h },
+      labelAt: zone.labelAt
+        ? { x: zone.labelAt[0], y: zone.labelAt[1] }
+        : { x: x + w / 2, y: y + h / 2 },
+      lines,
+      labelWidth: Math.max(...lines.map((line) => textWidth(line, CELL_ZONE_FONT))),
+      labelHeight: lines.length * CELL_ZONE_LINE,
+      halo: `var(--compartment-${zone.in ?? 'cytosol'})`,
+      hide: zone.hide,
+    })
+  }
+  cell.reserved.forEach((zone, i) => add(`reserved-${i}`, 'reserved', zone.name, zone))
+  for (const zone of cell.proposedZones) {
+    if (zone.name) add(`proposed-${zone.id}`, 'proposed', `${zone.name} (${UI.proposed})`, zone)
+  }
+  return views
+}
+
+/** Tilleggsfaktaene tegnforklaringen viser i delen om cellen, slått opp i innholdet. */
+export interface LegendFacts {
+  intro: Fact | undefined
+  levels: { near: Fact | undefined; atom: Fact | undefined }
+  keys: { ribosome: Fact | undefined; pore: Fact | undefined }
+  notes: Fact[]
+  sizes: Fact[]
+}
+
+export function buildLegendFacts(graph: Graph, cell: CellLayout | null): LegendFacts {
+  const get = (id: string | undefined) => (id === undefined ? undefined : graph.facts.get(id))
+  const list = (ids: readonly string[]) =>
+    ids.map(get).filter((fact): fact is Fact => fact !== undefined)
+  const shown = cell?.facts
+  return {
+    intro: get(shown?.intro),
+    levels: { near: get(shown?.levels.near), atom: get(shown?.levels.atom) },
+    keys: { ribosome: get(shown?.keys.ribosome), pore: get(shown?.keys.pore) },
+    notes: list(shown?.notes ?? []),
+    sizes: list(shown?.sizes ?? []),
   }
 }

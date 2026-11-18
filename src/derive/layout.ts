@@ -13,6 +13,7 @@
 import { activePathways, type Graph, parseNodeKey, pathwaySteps } from '../model/graph'
 import { BADGE, TIMES_PILL } from './arrows'
 import type {
+  CellLayout,
   Compass,
   CompartmentShape,
   Direction,
@@ -155,6 +156,8 @@ export interface MapLayout {
   ports: PlacedPort[]
   compartments: PlacedCompartment[]
   zones: PlacedZone[]
+  /** Celletegningen (layout/cell.yaml). null = kompartmentene tegnes som rektangler. */
+  cell: CellLayout | null
   /** Omsluttende boks rundt alle stasjonene, eller null når ingenting er plassert. */
   box: Box | null
   /** Reaksjoner i aktive veier som ikke kunne tegnes fordi et hovedstoff mangler node. */
@@ -995,6 +998,7 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
             : { x: z.rect[0] + z.rect[2] / 2, y: z.rect[1] + z.rect[3] / 2 },
         }))
       : [],
+    cell: world ? graph.layout.cell : null,
     box: nodes.size > 0 ? boxOfPoints([...nodes.values()]) : null,
     skipped,
   }

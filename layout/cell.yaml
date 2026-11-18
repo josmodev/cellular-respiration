@@ -1,0 +1,482 @@
+# Celletegningen: organellene som kulisser bak veiene. Bare tall og navn, ingen stier.
+# Alt er verdenskoordinater (samme som layout/world.yaml), y øker nedover. Vinkler er grader
+# med klokka fra øst. Formene regnes ut av src/cell/geom.ts og src/cell/build.ts.
+
+# Én membran = ett dobbelt lipidlag. thickness er tykkelsen geometrien er lagt opp for (tegnes slik
+# fra nivået «reaksjon»). Lenger ute tegnes båndet thin enheter tykt, men aldri under minPx piksler.
+# head = hoderadius, spacing = avstand mellom lipidene i ett blad, tile = flisstørrelse for lipidlaget,
+# maxTiles = hvor mange ferdige fliser som holdes i minnet.
+membrane: { thickness: 28, thin: 12, minPx: 1.7, head: 2.5, spacing: 5.7, tile: 320, maxTiles: 48 }
+
+# Membranene som også er kompartmenter i content/compartments.yaml: kompartment-id -> membrangruppe.
+# Navnet på en slik membran (labelAt og labelSide i world.yaml) festes til den tegnede membranen.
+compartments: { plasma-membrane: plasma, omm: mito-outer, imm: mito-inner }
+
+# Plasmamembranen: lukket Catmull-Rom-kurve gjennom punktene. Flat på y = 358 over membrantransport
+# (x 1400-2200). exocytosis = omega-figur: en vesikkel som har smeltet sammen med membranen.
+cell:
+  outline:
+    [
+      [170, 520],
+      [330, 380],
+      [860, 338],
+      [1400, 358],
+      [1800, 358],
+      [2200, 358],
+      [3100, 322],
+      [4300, 340],
+      [5500, 312],
+      [6330, 352],
+      [6800, 520],
+      [7040, 960],
+      [7120, 1750],
+      [7060, 2650],
+      [7128, 3550],
+      [7090, 4450],
+      [6960, 5080],
+      [6560, 5430],
+      [5850, 5540],
+      [4850, 5512],
+      [3850, 5536],
+      [2850, 5490],
+      [1850, 5540],
+      [1010, 5500],
+      [420, 5300],
+      [128, 4800],
+      [78, 3950],
+      [150, 3050],
+      [92, 2150],
+      [140, 1250],
+      [112, 800],
+    ]
+  exocytosis:
+    - { at: [4470, 5524], depth: 96, neck: 19, r: 40 }
+
+# Det store mitokondriet. outer/inner = lukkede kurver. Oversiden av inner er rett på y = 2220 fra
+# x 3560 til 5840 (elektrontransportkjeden). cristae = folder av indre membran: at = omtrent der folden
+# starter, len = lengde, tilt = grader fra rett opp (90 = mot øst), bend = sidebue, sway = S-sving,
+# w = halv bredde (standard cristaHalfWidth). cristaNeck = halv bredde i halsen.
+mitochondrion:
+  outer:
+    [
+      [3640, 1922],
+      [4600, 1880],
+      [5560, 1918],
+      [5990, 2030],
+      [6190, 2330],
+      [6250, 2900],
+      [6252, 3500],
+      [6226, 4080],
+      [6110, 4450],
+      [5800, 4660],
+      [5300, 4748],
+      [4650, 4770],
+      [4000, 4756],
+      [3480, 4690],
+      [3120, 4480],
+      [2976, 4100],
+      [2950, 3500],
+      [2962, 2900],
+      [3020, 2330],
+      [3220, 2030],
+    ]
+  inner:
+    [
+      [3500, 2220],
+      [3560, 2220],
+      [4100, 2220],
+      [4700, 2220],
+      [5300, 2220],
+      [5840, 2220],
+      [5900, 2220],
+      [6070, 2300],
+      [6124, 2520],
+      [6140, 3000],
+      [6140, 3560],
+      [6116, 4080],
+      [6020, 4370],
+      [5760, 4552],
+      [5300, 4636],
+      [4650, 4658],
+      [4000, 4644],
+      [3500, 4580],
+      [3214, 4400],
+      [3090, 4100],
+      [3062, 3500],
+      [3074, 2900],
+      [3112, 2520],
+      [3200, 2300],
+    ]
+  cristaHalfWidth: 32
+  cristaNeck: 21
+  cristae:
+    - { at: [3185, 4330], len: 215, tilt: 70, bend: 14, sway: 6 }
+    - { at: [3530, 4600], len: 300, tilt: -5, bend: -10, sway: 10, w: 30 }
+    - { at: [3770, 4630], len: 395, tilt: 4, bend: 12, sway: -12 }
+    - { at: [4050, 4645], len: 520, tilt: 2, bend: -14, sway: 16, w: 34 }
+    - { at: [4275, 4650], len: 705, tilt: -2, bend: 14, sway: -18 }
+    - { at: [4500, 4655], len: 600, tilt: 3, bend: -12, sway: 18, w: 30 }
+    - { at: [4735, 4655], len: 680, tilt: -3, bend: 16, sway: -16, w: 34 }
+    - { at: [4965, 4650], len: 455, tilt: -4, bend: -10, sway: 12 }
+    - { at: [5190, 4640], len: 350, tilt: 5, bend: 8, sway: -10, w: 30 }
+    - { at: [5425, 4625], len: 285, tilt: -3, bend: -8, sway: 8 }
+    - { at: [5655, 4585], len: 235, tilt: 7, bend: 8, sway: 0, w: 30 }
+    - { at: [6027, 4350], len: 205, tilt: -74, bend: -12, sway: 6 }
+  mtDNA: { c: [5640, 2500], rx: 74, ry: 30, seed: 6 }
+
+# Små mitokondrier i omtrent riktig størrelse. c = senter, rot = grader, bend = bønnekrumning,
+# cristae = antall folder (vekselvis fra hver side).
+miniMitochondria:
+  - { c: [6500, 800], rot: -24, length: 680, width: 270, bend: 26, cristae: 4 }
+  - { c: [6710, 4660], rot: -72, length: 640, width: 262, bend: -22, cristae: 4 }
+  - { c: [5700, 5180], rot: 7, length: 700, width: 270, bend: 24, cristae: 4 }
+  - { c: [690, 3270], rot: -13, length: 660, width: 266, bend: -24, cristae: 4 }
+
+# Cellekjernen. Kjernehylsteret blir en ring av flate sekker (envelopeHalfWidth = halv avstand mellom
+# de to membranene) med en kjernepore i hvert mellomrom (poreGap = åpning fra membran til membran).
+# nucleolus.at er relativt til c.
+nucleus:
+  c: [1230, 4380]
+  rx: 880
+  ry: 780
+  rot: -6
+  wobble: 0.022
+  seed: 11
+  envelopeHalfWidth: 30
+  pores: 14
+  poreGap: 116
+  nucleolus: { at: [-170, 30], rx: 200, ry: 175, seed: 5 }
+
+# ER. sheets = ru ER som buer rundt kjernen: offset = avstand ut fra midten av kjernehylsteret,
+# from/to = vinkler, attach = vinkelen der flaket er skjøtet til den ytre kjernemembranen,
+# tail = punkter flaket fortsetter gjennom som glatt ER (uten ribosomer).
+# smooth.branches = greiner skjøtet inn i flak nummer host. smooth.profiles = tverrsnitt (ovaler).
+# smooth.network = nettverket av glatt ER ved toppen av glukoneogenesen: senterlinjer med halv bredde hw.
+# Den første linjen er en utvidet cisterne med rett membran, holdt av til glukose-6-fosfatase.
+er:
+  halfWidth: 28
+  sheets:
+    - { offset: 148, from: -6, to: 62, attach: -13 }
+    - { offset: 148, from: -50, to: -24 }
+    - { offset: 300, from: -44, to: 47 }
+    - {
+        offset: 452,
+        from: -34,
+        to: 22,
+        tail: [[2475, 5010], [2560, 5150], [2700, 5250], [2850, 5300], [2930, 5385]],
+      }
+    - { offset: 604, from: -26, to: 12 }
+  smooth:
+    branches:
+      - { host: 3, pts: [[2560, 5150], [2520, 5260], [2410, 5330], [2290, 5325]], halfWidth: 28 }
+    profiles:
+      - { c: [2700, 5420], rx: 52, ry: 36 }
+      - { c: [2180, 5430], rx: 46, ry: 36 }
+      - { c: [3170, 1730], rx: 52, ry: 40 }
+      - { c: [3420, 1760], rx: 44, ry: 36 }
+      - { c: [4570, 1740], rx: 48, ry: 40 }
+    network:
+      blend: 54
+      lines:
+        - { hw: 76, pts: [[3080, 1470], [3300, 1470], [3520, 1470]] }
+        - {
+            hw: 28,
+            pts:
+              [[3520, 1470], [3700, 1395], [3900, 1378], [4120, 1420], [4330, 1376], [4490, 1418]],
+          }
+        - {
+            hw: 28,
+            pts:
+              [[3520, 1470], [3680, 1560], [3860, 1622], [4080, 1600], [4300, 1652], [4470, 1618]],
+          }
+        - { hw: 28, pts: [[3900, 1378], [3875, 1500], [3860, 1622]] }
+        - { hw: 28, pts: [[4120, 1420], [4095, 1510], [4080, 1600]] }
+        - { hw: 28, pts: [[4330, 1376], [4322, 1520], [4300, 1652]] }
+        - { hw: 28, pts: [[3860, 1622], [3780, 1725], [3640, 1778]] }
+        - { hw: 28, pts: [[4080, 1600], [4120, 1712], [4250, 1782]] }
+
+# Golgi-apparatet: skålformet stabel. axis = retning fra cis til trans, curvature = krumningsradius,
+# pitch = avstand mellom cisternene, rim = ekstra bredde i de utvidede endene, gap = åpning i en
+# cisterne (andel av lengden). vesicles = [langs aksen fra midten, på tvers, radius].
+golgi:
+  c: [3670, 5140]
+  axis: 5
+  curvature: 640
+  pitch: 104
+  halfWidth: 24
+  rim: 11
+  cisternae:
+    - { halfLength: 170 }
+    - { halfLength: 214 }
+    - { halfLength: 230 }
+    - { halfLength: 217 }
+    - { halfLength: 184, gap: [0.33, 0.67] }
+  vesicles:
+    [
+      [-330, -120, 30],
+      [-360, 40, 28],
+      [-300, 190, 30],
+      [-420, -30, 27],
+      [-165, -305, 28],
+      [250, -292, 28],
+      [350, -165, 36],
+      [335, 25, 40],
+      [350, 215, 36],
+      [455, -70, 40],
+      [470, 125, 42],
+      [575, 20, 36],
+    ]
+
+# Sekretoriske vesikler mellom trans-Golgi og plasmamembranen: [x, y, radius].
+vesicles: [[4332, 5302, 36], [4362, 5400, 36]]
+
+# Lysosomer: én membran, grove og tette inneslutninger.
+lysosomes:
+  - { c: [6640, 2340], r: 160, seed: 3 }
+  - { c: [6500, 2830], r: 104, seed: 8 }
+  - { c: [4760, 5040], r: 118, seed: 14 }
+  - { c: [5010, 5300], r: 92, seed: 17 }
+  - { c: [6500, 5130], r: 124, seed: 21 }
+
+# Peroksisomer: én membran, fint korn, ingen krystallkjerne (menneske). Det første er forstørret og
+# ligger ved β-oksidasjonen, med plass til en liten vei inni.
+peroxisomes:
+  - { c: [2510, 3285], rx: 360, ry: 268, seed: 4, wobble: 0.02 }
+  - { c: [6690, 1520], rx: 96, ry: 90, seed: 9, wobble: 0.04 }
+  - { c: [6290, 1330], rx: 80, ry: 76, seed: 12, wobble: 0.04 }
+  - { c: [1090, 3440], rx: 84, ry: 80, seed: 15, wobble: 0.04 }
+
+# Sentrosom: to vinkelrette sentrioler uten membran. microtubules = endepunkter.
+centrosome: { c: [2985, 4850], halo: 125, microtubules: [[2856, 3640], [3085, 5455], [2770, 5040]] }
+
+# Frie ribosomer og polysomer: antall, radius og frø. clearance = luft rundt soner og reserverte områder.
+ribosomes: { free: 64, polysomes: 9, r: 10.5, seed: 42, clearance: 40 }
+
+# Membranproteiner. near = omtrentlig sted (festes til nærmeste punkt på membranen).
+# placeholder = stiplet plassholder som fjernes når veien som eier proteinet, er bygget:
+#   GLUT (og navnet «GLUT (glukosetransportør)» under labels) når membrane-transport bygges,
+#   kompleks I-IV og ATP-syntase når oxphos bygges.
+# lod = groveste nivå proteinet tegnes på (standard: mid for plassholdere, near for resten).
+#   GLUT tegnes først fra near: lenger ute står merket «fra blodet» oppå den.
+# label = navn ved proteinet. Det skjules sammen med enzymnavnene («Skjul navn»).
+# Formene (GLYPHS i src/cell/build.ts) er tegnet for thickness 28 og skaleres med thickness.
+proteins:
+  - { membrane: plasma, near: [1800, 358], kind: glut, placeholder: true, lod: near }
+  - { membrane: plasma, near: [760, 340], kind: channel }
+  - { membrane: plasma, near: [2700, 335], kind: carrier }
+  - { membrane: plasma, near: [3260, 322], kind: receptor }
+  - { membrane: plasma, near: [3700, 330], kind: channel }
+  - { membrane: plasma, near: [4650, 335], kind: carrier }
+  - { membrane: plasma, near: [5400, 315], kind: receptor }
+  - { membrane: plasma, near: [7100, 1400], kind: channel }
+  - { membrane: plasma, near: [7090, 3100], kind: carrier }
+  - { membrane: plasma, near: [100, 1700], kind: receptor }
+  - { membrane: plasma, near: [110, 2700], kind: channel }
+  - { membrane: plasma, near: [5000, 5512], kind: channel }
+  - { membrane: plasma, near: [2300, 5510], kind: carrier }
+  - { membrane: mito-outer, near: [3900, 1892], kind: porin, label: 'porin (VDAC)' }
+  - { membrane: mito-outer, near: [4380, 1888], kind: porin }
+  - { membrane: mito-outer, near: [5050, 1890], kind: porin }
+  - { membrane: mito-outer, near: [2986, 3700], kind: porin }
+  - { membrane: mito-outer, near: [6230, 2700], kind: porin }
+  - { membrane: mito-outer, near: [4300, 4765], kind: porin }
+  - { membrane: mito-inner, near: [3064, 3700], kind: carrier }
+  - { membrane: mito-inner, near: [6134, 2860], kind: carrier }
+  - { membrane: mito-inner, near: [3800, 2220], kind: c1, placeholder: true, label: I }
+  - { membrane: mito-inner, near: [4250, 2220], kind: c2, placeholder: true, label: II }
+  - { membrane: mito-inner, near: [4700, 2220], kind: c3, placeholder: true, label: III }
+  - { membrane: mito-inner, near: [5150, 2220], kind: c4, placeholder: true, label: IV }
+  - { membrane: mito-inner, near: [5620, 2220], kind: atp, placeholder: true, label: ATP-syntase }
+  - { membrane: lysosome, near: [6640, 2180], kind: vatpase, label: 'V-ATPase (H⁺-pumpe)' }
+  - { membrane: peroxisome, near: [2510, 3020], kind: carrier }
+
+# Målestreker tvers over en membran (bare der lipidene tegnes). Tallet ved streken er
+# faktumet facts.scale nederst i filen.
+scaleMarks:
+  - { membrane: plasma, near: [2140, 358] }
+  - { membrane: mito-outer, near: [4560, 4772] }
+  - { membrane: mito-inner, near: [4380, 4330] }
+
+# Områder masterplanen har holdt av uten id. Ingen organell får ligge her.
+# in = rommet området ligger i, crosses = membranene det går over.
+reserved:
+  - { name: fettsyresyntese og sitratskyttelen, rect: [4600, 520, 1400, 1000], in: cytosol }
+  - {
+      name: malat-aspartat- og glyserol-3-fosfat-skyttelen,
+      rect: [2560, 2000, 600, 500],
+      crosses: [mito-outer, mito-inner],
+    }
+  - { name: ketonlegemer, rect: [5200, 2560, 800, 640], in: matrix }
+  - { name: etanol, rect: [320, 2600, 900, 300], in: cytosol }
+
+# Ekstra områder som holdes fri for frie ribosomer. Det siste er der organellnavnet
+# «mitokondrie» sto i den godkjente tegningen: det holdes fritt, så ribosomene ligger som før.
+quiet:
+  [
+    [1700, 2700, 1560, 200],
+    [280, 480, 2660, 2760],
+    [2900, 480, 1620, 800],
+    [2900, 1220, 3200, 700],
+    [6110, 1940, 620, 100],
+  ]
+
+# Forslag til nye soner på organellene (flyttes til zones i world.yaml når veiene får id).
+# name = navnet i rammen (kartet legger til «(forslag)»), labelAt = der navnet står,
+# hide: enzymes = navnet er et enzymnavn og skjules sammen med dem.
+proposedZones:
+  - {
+      id: er-g6pase,
+      name: glukose-6-fosfatase,
+      rect: [3040, 1300, 520, 330],
+      labelAt: [3300, 1332],
+      crosses: [er],
+      hide: enzymes,
+    }
+  - {
+      id: peroxisomal-oxidation,
+      name: peroksisomal β-oksidasjon,
+      rect: [2270, 3140, 480, 290],
+      in: peroxisome,
+    }
+
+# Navn. kind: organelle | part | callout. lod = groveste nivå navnet vises på.
+# minor = skjules når hele cellen er svært liten. halo = rommet navnet står i (fargen bak teksten).
+# to = pekestrek. snap = fest pekestreken til nærmeste pore/ribosom, eller navnet til nærmeste polysom.
+# hide: enzymes = navnet er navnet på et protein og skjules sammen med enzymnavnene («Skjul navn»).
+# Navnene på kompartmentene og på de tre membranene som er kompartmenter (plasmamembranen og de to
+# mitokondriemembranene) står i world.yaml og content/compartments.yaml og er ikke med her.
+labels:
+  # Står rett over det store mitokondriet (ikke over lysosomene, der det leste som deres overskrift).
+  - { text: mitokondrie, at: [5700, 1800], kind: organelle, lod: far }
+  - { text: cellekjerne, at: [1230, 3900], kind: organelle, lod: far, halo: nucleus }
+  - { text: ru ER, at: [2660, 3800], kind: organelle, lod: far, anchor: start, minor: true }
+  - { text: glatt ER, at: [4010, 1282], kind: organelle, lod: far, minor: true }
+  - { text: Golgi-apparatet, at: [3690, 5478], kind: organelle, lod: far, minor: true }
+  - { text: lysosom, at: [6640, 2570], kind: organelle, lod: far, minor: true }
+  - { text: peroksisom, at: [2165, 3480], kind: organelle, lod: far, anchor: end, minor: true }
+  - { text: 'mitokondrie (omtrent riktig størrelse)', at: [6500, 1050], kind: part, lod: mid }
+  - { text: mitokondrie, at: [5700, 5375], kind: part, lod: mid }
+  - { text: mitokondrie, at: [6900, 4700], kind: part, lod: mid, rotate: -72 }
+  - { text: mitokondrie, at: [690, 3460], kind: part, lod: mid }
+  - { text: lysosom, at: [6500, 2985], kind: part, lod: mid }
+  - { text: lysosom, at: [4760, 5210], kind: part, lod: mid }
+  - { text: lysosom, at: [5010, 5440], kind: part, lod: mid }
+  - { text: lysosom, at: [6500, 5305], kind: part, lod: mid }
+  - { text: peroksisom, at: [6690, 1660], kind: part, lod: mid }
+  - { text: peroksisom, at: [6290, 1455], kind: part, lod: mid }
+  - { text: peroksisom, at: [1195, 3444], kind: part, lod: mid, anchor: start }
+  - { text: glatt ER, at: [2440, 5440], kind: part, lod: mid }
+  - { text: nukleolus, at: [1060, 4410], kind: part, lod: mid, onDark: true }
+  - { text: kromatin, at: [1620, 4660], kind: part, lod: mid, halo: nucleus }
+  - { text: kjernehylster, at: [330, 3640], to: [640, 3830], kind: part, lod: mid, anchor: start }
+  - {
+      text: kjernepore,
+      at: [1500, 3500],
+      to: [1418, 3618],
+      kind: part,
+      lod: mid,
+      anchor: start,
+      snap: pore,
+    }
+  - {
+      text: ribosomer,
+      at: [2800, 4130],
+      to: [2640, 4050],
+      kind: part,
+      lod: mid,
+      anchor: start,
+      snap: ribosome,
+    }
+  - { text: 'frie ribosomer (polysom)', near: [6300, 3000], kind: part, lod: mid, snap: polysome }
+  - { text: sentrosom, at: [2985, 4700], kind: part, lod: mid }
+  - { text: mikrotubulus, at: [2760, 3720], to: [2852, 3800], kind: part, lod: near, anchor: end }
+  - {
+      text: cristae,
+      at: [4618, 4360],
+      to: [4508, 4300],
+      kind: part,
+      lod: mid,
+      anchor: start,
+      halo: matrix,
+    }
+  - { text: mtDNA, at: [5640, 2572], kind: part, lod: mid, halo: matrix }
+  - { text: vesikler, at: [4215, 4930], kind: part, lod: mid }
+  - { text: eksocytose, at: [4610, 5450], to: [4490, 5470], kind: part, lod: mid, anchor: start }
+  - { text: cis-siden, at: [3380, 4900], kind: part, lod: near }
+  - { text: trans-siden, at: [3960, 4900], kind: part, lod: near }
+  - {
+      text: perinukleært rom,
+      at: [1930, 4610],
+      to: [2099, 4516],
+      kind: part,
+      lod: near,
+      anchor: end,
+      halo: nucleus,
+    }
+  - {
+      text: 'ytre blad (mot utsiden)',
+      at: [1530, 300],
+      to: [1600, 346],
+      kind: callout,
+      lod: atom,
+      anchor: end,
+      halo: extracellular,
+    }
+  - {
+      text: 'indre blad (mot cytosol)',
+      at: [1530, 420],
+      to: [1600, 370],
+      kind: callout,
+      lod: atom,
+      anchor: end,
+    }
+  - {
+      text: hydrofilt hode,
+      at: [2000, 300],
+      to: [1962, 346.5],
+      kind: callout,
+      lod: atom,
+      anchor: start,
+      halo: extracellular,
+    }
+  - {
+      text: to hydrofobe haler,
+      at: [2000, 420],
+      to: [1962, 363],
+      kind: callout,
+      lod: atom,
+      anchor: start,
+    }
+  - {
+      text: 'GLUT (glukosetransportør)',
+      at: [1836, 322],
+      kind: callout,
+      lod: near,
+      anchor: start,
+      halo: extracellular,
+      hide: enzymes,
+    }
+
+# Tilleggsfakta som vises sammen med tegningen: id-er i content/facts.yaml. Teksten og tallene
+# ligger der, med «lecture: false» og status, og vises merket «Ikke fra forelesning» og «utkast».
+#   intro  = linjen øverst i tegnforklaringens del om cellen (hele tegningen er et tillegg)
+#   scale  = tallet ved målestrekene på lipidlaget
+#   levels = forklaringen til membranen på nivåene «reaksjon» og «atom»
+#   keys   = forklaringen ved tegnene for ribosom og kjernepore
+#   notes  = avsnittene under tegnene, sizes = listen «Virkelige størrelser»
+facts:
+  intro: cell-drawing-is-addition
+  scale: lipid-bilayer-thickness
+  levels: { near: membrane-as-bilayer, atom: membrane-as-phospholipids }
+  keys: { ribosome: ribosome-on-rough-er, pore: nuclear-pore-membranes-join }
+  notes:
+    - single-and-double-membranes
+    - cell-drawing-is-section
+    - enlarged-organelles
+    - cell-drawing-not-to-scale
+  sizes:
+    - lipid-bilayer-thickness
+    - hepatocyte-diameter
+    - ribosome-diameter
+    - nuclear-pore-diameter
+    - crista-junction-width

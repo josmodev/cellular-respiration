@@ -392,6 +392,12 @@ describe('laster', () => {
     expect(classifyFile('/content/metabolites.yaml')).toEqual({ type: 'list', kind: 'metabolite' })
     expect(classifyFile('layout/world.yaml')).toEqual({ type: 'world' })
     expect(classifyFile('layout/glycolysis.yaml')).toEqual({ type: 'layout' })
+    // Celletegningen og tilleggsfakta har egne skjemaer.
+    expect(classifyFile('layout/cell.yaml')).toEqual({ type: 'cell' })
+    expect(classifyFile('layout/cell.yml')).toEqual({ type: 'cell' })
+    expect(classifyFile('layout/cell/x.yaml')).toEqual({ type: 'layout' })
+    expect(classifyFile('content/facts.yaml')).toEqual({ type: 'facts' })
+    expect(classifyFile('content/facts/x.yaml')).toBeNull()
     expect(classifyFile('content/reaksjoner/glykolyse.yaml')).toBeNull()
   })
 
@@ -460,6 +466,73 @@ describe('laster', () => {
     expect(problems).toHaveLength(1)
     expect(problems[0]).toMatchObject({ entity: 'metabolite:knob', path: 'kind' })
     expect(data.metabolites.map((m) => m.id)).toEqual(['a', 'b', 'c', 'd', 'charged', 'spent'])
+  })
+
+  test('tilleggsfakta: leses fra content/facts.yaml, er utkast og deler id-rom med resten', () => {
+    const facts = `
+- { id: wall-width, about: tykkelsen på en vegg, value: ca. 5 nm, lecture: false, note: læreboktall }
+- { id: wall-note, about: veggen, text: Veggen er tykk., lecture: false, review: { status: draft, note: læreboktall } }
+- { id: a, about: krasj med metabolitten a, value: '1', lecture: false, note: læreboktall }
+- { id: bad, about: mangler verdi, lecture: false, note: læreboktall }
+- { id: both, about: både tall og setning, value: '1', text: Én., lecture: false, note: læreboktall }
+`
+    const { graph, problems } = buildFromFiles(fixture({ 'content/facts.yaml': facts }))
+    expect(graph.facts.get('wall-width')).toMatchObject({
+      value: 'ca. 5 nm',
+      lecture: false,
+      review: { status: 'draft' },
+    })
+    expect(graph.facts.get('wall-note')?.text).toBe('Veggen er tykk.')
+    expect(codes(problems).sort()).toEqual(['duplicate-id', 'schema', 'schema'])
+    expect(problems.filter((p) => p.code === 'schema').map((p) => `${p.entity} ${p.path}`)).toEqual(
+      ['fact:bad value', 'fact:both value'],
+    )
+  })
+
+  test('tilleggsfakta: «fra forelesning» krever en forelesning som kilde, et tillegg krever et notat', () => {
+    const sources = `
+- { id: lecture-one, kind: lecture, citation: Forelesning én }
+- { id: book, kind: textbook, citation: En lærebok }
+`
+    const fact = (rest: string) =>
+      `- { id: wall-width, about: en vegg, value: ca. 5 nm, ${rest} }\n`
+    const check = (rest: string) =>
+      buildFromFiles({
+        'content/sources.yaml': sources,
+        'content/facts.yaml': fact(rest),
+      }).problems.map((p) => `${p.code} ${p.path}`)
+    // et tillegg uten notat sier ikke hvor det kommer fra
+    expect(check('lecture: false')).toEqual(['schema note'])
+    expect(check('lecture: false, note: læreboktall')).toEqual([])
+    expect(check('lecture: false, review: { status: draft, note: læreboktall }')).toEqual([])
+    // «fra forelesning» uten kilde ville fjernet merket «Ikke fra forelesning» uten dekning
+    expect(check('lecture: true')).toEqual(['schema review.sources'])
+    expect(check('lecture: true, review: { status: draft, sources: [{ source: book }] }')).toEqual([
+      'fact-source review.sources',
+    ])
+    expect(
+      check('lecture: true, review: { status: draft, sources: [{ source: lecture-one }] }'),
+    ).toEqual([])
+  })
+
+  test('fagstoffet om celletegningen ligger i innholdet, som utkast og ikke fra forelesning', () => {
+    const { graph } = loadGraph()
+    // tallene i listen «Virkelige størrelser»
+    for (const id of [
+      'crista-junction-width',
+      'hepatocyte-diameter',
+      'lipid-bilayer-thickness',
+      'nuclear-pore-diameter',
+      'ribosome-diameter',
+    ]) {
+      expect(graph.facts.get(id)?.value, id).toBeDefined()
+    }
+    expect(graph.facts.size).toBeGreaterThan(5)
+    for (const fact of graph.facts.values()) {
+      expect(fact.lecture, fact.id).toBe(false)
+      expect(fact.review.status, fact.id).toBe('draft')
+      expect(fact.note ?? fact.review.note, fact.id).toBeTruthy()
+    }
   })
 
   test('det ekte innholdet i repoet lastes uten feil', () => {
