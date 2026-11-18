@@ -63,6 +63,14 @@
   --structure-s: light-dark(#8a6a00, #e6c35a);
   --structure-highlight: light-dark(#f2a900, #ffd43b);
 
+  /* ---------- grafer (kinetikk) ---------- */
+  /* Seriefargene er kontrollert for fargeblindhet mot begge flatene. */
+  --plot-1: light-dark(#2a78d6, #3987e5);
+  --plot-2: light-dark(#eb6834, #d95926);
+  --plot-3: light-dark(#1baf7a, #199e70);
+  --plot-grid: light-dark(#cfd4da, #3a414a);
+  --plot-grid-minor: light-dark(#e6e9ed, #2a3038);
+
   /* ---------- status og valg ---------- */
   --draft-bg: light-dark(#fbe7c3, #3d3018);
   --draft-text: light-dark(#73480a, #f0cf8e);

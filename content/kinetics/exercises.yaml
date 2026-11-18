@@ -1,0 +1,282 @@
+# Øvelsestypene i «Kinetikk». Hver innføring er én oppgavemal i eksamensformat.
+#
+# Tekstene her er det faglige innholdet: oppgavetekst, løsningsstikkord i
+# sensorveiledning-stil og merknader om konvensjoner. Tallene lages av generatorene i
+# src/kinetics/generate.ts ut fra et frø, slik at samme frø alltid gir samme oppgave.
+# Tallene er øvingstall, ikke måleverdier for virkelige enzymer, bortsett fra der det
+# står en kilde (heksokinase og glukokinase, og de koblede reaksjonene fra forelesningene).
+#
+# Plassholdere i krøllparentes fylles inn av generatoren. Hvilke som finnes, står i
+# kommentaren over hver mal. En ukjent plassholder gir feil i testene.
+#
+# Formatene er hentet fra eksamenssettene 2026 og eksamenssamlingen, men oppgavene er
+# skrevet om og har nye tall. Alt er utkast (draft) til du selv har kontrollert det.
+
+# {enzyme} {substrate} {concUnit} {rateUnit} {xUnit} {yUnit} {xInt} {yInt} {km} {vmax}
+- id: exercise-lb-read
+  type: lb-read
+  title: Lineweaver–Burk
+  summary: Les av Km og Vmax med enheter fra én linje.
+  week: 12
+  prompt: >-
+    Figuren viser et Lineweaver–Burk-plott for {enzyme}. Substratet er {substrate}.
+    Les av grafen, og oppgi Km og Vmax med riktige enheter.
+  contexts:
+    - { enzyme: et enzym, substrate: S, concentration: µM, rate: µM/min }
+    - { enzyme: en dehydrogenase, substrate: en alkohol, concentration: mM, rate: µM/min }
+    - { enzyme: en kinase, substrate: et sukker, concentration: mM, rate: µmol/min }
+    - { enzyme: en fosfatase, substrate: S, concentration: µM, rate: nmol/min }
+    - { enzyme: et leverenzym, substrate: S, concentration: µM, rate: µM/s }
+  solution:
+    - 'I et Lineweaver–Burk-plott er skjæringen med y-aksen lik 1/Vmax og skjæringen med x-aksen lik −1/Km.'
+    - 'Linjen krysser y-aksen ved {yInt} {yUnit}. Vmax = 1/{yInt} = {vmax} {rateUnit}.'
+    - 'Linjen krysser x-aksen ved {xInt} {xUnit}. Km = −1/({xInt}) = {km} {concUnit}.'
+    - 'Enheter: Km er en konsentrasjon ({concUnit}), og Vmax er en hastighet ({rateUnit}). Aksene viser de inverse størrelsene, så enhetene må også inverteres.'
+    - 'Km er substratkonsentrasjonen som gir ½ Vmax og brukes som mål på affinitet: lav Km betyr høy affinitet.'
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-kinetics, loc: 's. 10–11' }
+      - { source: lecture-enzyme-kinetics, loc: 's. 8–9' }
+
+# {enzyme} {substrate} {modifier} {concUnit} {rateUnit} {xUnit} {yUnit}
+# {xInt0} {yInt0} {km0} {vmax0}  uten stoffet
+# {xInt1} {yInt1} {km1} {vmax1}  med stoffet
+# {verdict}  navnet på typen, fra content/kinetics/modifiers.yaml
+# Etter stikkordene her legger generatoren til `keywords` fra den aktuelle typen.
+- id: exercise-lb-modifier
+  type: lb-modifier
+  title: Hemmer eller aktivator
+  summary: To linjer i Lineweaver–Burk. Les av begge, og avgjør typen.
+  week: 12
+  prompt: >-
+    Figuren viser et Lineweaver–Burk-plott for {enzyme}, målt uten og med {modifier}.
+    Substratet er {substrate}. Les av Km og Vmax med riktige enheter for begge linjene,
+    og avgjør hvordan {modifier} virker på enzymet.
+  contexts:
+    - { enzyme: et enzym, substrate: S, modifier: stoffet X, concentration: µM, rate: µM/min }
+    - enzyme: en dehydrogenase
+      substrate: en alkohol
+      modifier: legemiddelet
+      concentration: mM
+      rate: µM/min
+    - { enzyme: et enzym, substrate: S, modifier: metallionet, concentration: mM, rate: µM/min }
+    - enzyme: en kinase
+      substrate: et sukker
+      modifier: metabolitten Y
+      concentration: mM
+      rate: µmol/min
+    - {
+        enzyme: en protease,
+        substrate: et peptid,
+        modifier: stoffet X,
+        concentration: µM,
+        rate: nmol/min,
+      }
+  solution:
+    - 'Skjæringen med y-aksen er 1/Vmax, og skjæringen med x-aksen er −1/Km. Inverter avlesningene, og sett på enhet.'
+    - 'Uten {modifier}: y-aksen krysses ved {yInt0}, så Vmax = 1/{yInt0} = {vmax0} {rateUnit}. x-aksen krysses ved {xInt0}, så Km = −1/({xInt0}) = {km0} {concUnit}.'
+    - 'Med {modifier}: y-aksen krysses ved {yInt1}, så Vmax = 1/{yInt1} = {vmax1} {rateUnit}. x-aksen krysses ved {xInt1}, så Km = −1/({xInt1}) = {km1} {concUnit}.'
+    - 'Konklusjon: {modifier} er en {verdict}.'
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-kinetics, loc: 's. 10–11' }
+      - { source: lecture-enzyme-kinetics, loc: 's. 18–21' }
+
+# {enzyme} {substrate} {concUnit} {rateUnit} {vmax} {half} {km}
+- id: exercise-mm-read
+  type: mm-read
+  title: Michaelis–Menten
+  summary: Anslå Vmax og Km fra en kurve eller en tabell.
+  week: 12
+  prompt: >-
+    Figuren viser starthastigheten v₀ for {enzyme} ved økende konsentrasjon av substratet
+    ({substrate}). Anslå Vmax og Km, og oppgi riktige enheter.
+  promptTable: >-
+    Tabellen viser starthastigheten v₀ for {enzyme} ved økende konsentrasjon av substratet
+    ({substrate}). Enzymmengden er den samme i alle målingene. Anslå Vmax og Km, og oppgi
+    riktige enheter.
+  contexts:
+    - { enzyme: et enzym, substrate: S, concentration: µM, rate: µM/min }
+    - { enzyme: en dehydrogenase, substrate: en alkohol, concentration: mM, rate: µM/s }
+    - { enzyme: en dehydrogenase, substrate: et aldehyd, concentration: µM, rate: µM/s }
+    - { enzyme: en kinase, substrate: et sukker, concentration: mM, rate: µmol/min }
+    - { enzyme: et muskelenzym, substrate: S, concentration: mM, rate: µmol/min }
+  solution:
+    - 'Vmax er hastigheten når enzymet er mettet: mer substrat gir ikke lenger høyere hastighet. Her flater hastigheten ut mot ca. {vmax} {rateUnit}.'
+    - 'Halv Vmax er {half} {rateUnit}. Km er substratkonsentrasjonen som gir denne hastigheten: ca. {km} {concUnit}.'
+    - 'Enheter: Vmax har samme enhet som hastigheten ({rateUnit}), og Km er en konsentrasjon ({concUnit}).'
+    - 'Kurven er en hyperbel og når aldri helt Vmax, så verdiene er anslag. Ingen utregning utover ½ Vmax er nødvendig.'
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-kinetics, loc: 's. 6' }
+      - { source: lecture-enzyme-kinetics, loc: 's. 8–9' }
+
+# {intro} {a} {b} {concUnit} {rateUnit} {effUnit}
+# {kmA} {kmB} {vmaxA} {vmaxB} {effA} {effB}
+# {affinityWinner} {affinityLoser} {kmWinner} {kmLoser}
+# {efficiencyWinner} {efficiencyLoser} {ratio}
+- id: exercise-compare
+  type: compare
+  title: Affinitet og effektivitet
+  summary: Sammenlign to substrater eller enzymvarianter ut fra Km og Vmax.
+  week: 12
+  prompt: >-
+    {intro} Tabellen viser Km og Vmax, målt med samme enzymmengde. Avgjør hvilken som
+    har høyest affinitet, og regn ut katalytisk effektivitet (Vmax/Km) med enhet for
+    begge.
+  contexts:
+    - intro: Et enzym kan omsette to ulike substrater, A og B.
+      a: substrat A
+      b: substrat B
+      concentration: mM
+      rate: mM/min
+    - intro: To isoenzymer, I og II, katalyserer den samme reaksjonen i hvert sitt vev.
+      a: isoenzym I
+      b: isoenzym II
+      concentration: µM
+      rate: µM/min
+    - intro: Et enzym finnes i en vanlig variant og i en genetisk variant der én aminosyre er byttet ut.
+      a: vanlig variant
+      b: genetisk variant
+      concentration: µM
+      rate: µM/s
+  solution:
+    - 'Affinitet leses av Km: lavest Km gir høyest affinitet. {affinityWinner} har lavest Km ({kmWinner} {concUnit} mot {kmLoser} {concUnit} for {affinityLoser}).'
+    - 'Katalytisk effektivitet = Vmax/Km. For {a}: {vmaxA}/{kmA} = {effA} {effUnit}. For {b}: {vmaxB}/{kmB} = {effB} {effUnit}.'
+    - 'Enheten blir ({rateUnit})/({concUnit}) = {effUnit}, fordi konsentrasjonsenhetene strykes mot hverandre.'
+    - '{efficiencyWinner} er mest effektiv, ca. {ratio} ganger mer enn {efficiencyLoser}.'
+    - 'Katalytisk effektivitet trengs når både Km og Vmax er forskjellige. Den med høyest affinitet er ikke nødvendigvis den mest effektive.'
+  convention: >-
+    Forelesningen skriver «kcat/Km eller Vmax/Km», og sensorveiledningen til en eksamen i
+    2026 regner Vmax/Km med enhet per tid. Strengt tatt er kcat = Vmax/[E]tot, så
+    Vmax/Km kan bare sammenlignes når enzymmengden er den samme. Regn Vmax/Km når
+    oppgaven gir Vmax, og nevn gjerne kcat/Km.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-kinetics, loc: 's. 9' }
+      - { source: lecture-enzyme-kinetics, loc: 's. 15–16' }
+      - { source: lecture-enzyme-regulation, loc: 's. 14' }
+
+# {unit} {fasting} {fed} {kmHexokinase} {kmGlucokinase}
+# {hexFasting} {hexFed} {glucoFasting} {glucoFed}  andel av Vmax, lest av kurvene
+- id: exercise-isoenzymes
+  type: isoenzymes
+  title: Heksokinase og glukokinase
+  summary: Tolk to kurver ved fastende blodglukose og etter et måltid.
+  week: 12
+  prompt: >-
+    Figuren viser hastigheten (som andel av Vmax) for heksokinase og glukokinase ved
+    økende glukosekonsentrasjon. Anta at blodglukosen er {fasting} {unit} ved faste og
+    {fed} {unit} etter et måltid. Bruk kurvene til å svare.
+  unit: mM
+  enzymes:
+    - id: hexokinase
+      name: { nb: heksokinase, en: hexokinase }
+      km: 0.15
+      curve: hyperbolic
+      tissues: de fleste vev
+    - id: glucokinase
+      name: { nb: glukokinase, en: glucokinase }
+      km: 10
+      curve: sigmoid
+      hill: 1.7
+      tissues: lever, hypothalamus og β-cellene i pankreas
+  fasting: [4, 4.5, 5, 5.5]
+  fed: [8, 10, 12]
+  solution:
+    - 'Heksokinase har lavest Km ({kmHexokinase} {unit} mot {kmGlucokinase} {unit}) og dermed høyest affinitet for glukose.'
+    - 'Heksokinase er mettet allerede ved faste: ca. {hexFasting} av Vmax ved {fasting} {unit} og ca. {hexFed} ved {fed} {unit}. Hastigheten endrer seg nesten ikke når blodglukosen stiger.'
+    - 'Glukokinase arbeider langt under Vmax ved faste (ca. {glucoFasting}) og øker til ca. {glucoFed} av Vmax ved {fed} {unit}. Hastigheten følger blodglukosen.'
+    - 'Betydning: vev med heksokinase (de fleste vev) tar opp glukose også når blodglukosen er lav. Lever og β-celler, som har glukokinase, øker glukoseomsetningen først når det er mye glukose, altså etter et måltid.'
+    - 'De to er isoenzymer: samme reaksjon (glukose + ATP → glukose-6-fosfat + ADP), men ulik Km og ulik vevsfordeling.'
+  convention: >-
+    Forelesningen oppgir Km 0,15 mM for heksokinase i tabellen og 0,1 mM i figuren på
+    samme lysbilde, og 10 mM for glukokinase. I LSB-oppgaven for uke 12 er normal Km for
+    glukokinase 6 mM. Kurven for glukokinase er tegnet S-formet i forelesningene, men
+    kalles likevel Km.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-enzyme-kinetics, loc: 's. 13' }
+      - { source: lecture-enzymes, loc: 's. 10' }
+      - { source: lecture-glycolysis, loc: 's. 13' }
+    note: >-
+      Fastende blodglukose 4–5,5 mmol/L er lest av figuren i glykolyseforelesningen
+      (s. 13). Ikke fra forelesning: verdiene etter et måltid (8–12 mM) og
+      Hill-koeffisienten 1,7, som bare brukes til å tegne glukokinasekurven S-formet slik
+      lysbildene viser den. Begge må kontrolleres mot lærebok.
+
+# {dH} {dS} {dSkJ} {tC} {tK} {offset} {tds} {dG}
+- id: exercise-gibbs
+  type: gibbs
+  title: ΔG = ΔH − TΔS
+  summary: Regn ut ΔG ved 37 °C, og avgjør om reaksjonen er spontan.
+  week: 12
+  prompt: >-
+    For en reaksjon er ΔH = {dH} kJ/mol og ΔS = {dS} J/(mol·K). Regn ut ΔG ved
+    {tC} °C, og avgjør om reaksjonen er spontan ved denne temperaturen. Bruk at
+    T(K) = T(°C) + {offset}.
+  temperatureC: 37
+  kelvinOffset: 273
+  solution:
+    - 'ΔG = ΔH − TΔS, der T er temperaturen i kelvin.'
+    - 'T = {tC} + {offset} = {tK} K.'
+    - 'ΔS må ha samme energienhet som ΔH: {dS} J/(mol·K) = {dSkJ} kJ/(mol·K).'
+    - 'ΔG = {dH} − {tK} · ({dSkJ}) = {dH} − ({tds}) = {dG} kJ/mol.'
+    - 'ΔH er endringen i entalpi (varme), ΔS endringen i entropi (uorden) og ΔG endringen i fri energi, altså energien som kan utføre arbeid.'
+  verdicts:
+    negative: 'ΔG < 0: reaksjonen er spontan (eksergon) ved {tC} °C.'
+    positive: 'ΔG > 0: reaksjonen er ikke spontan (endergon) ved {tC} °C. Det må tilføres energi.'
+  review:
+    status: draft
+    sources:
+      - { source: lecture-thermodynamics, loc: 's. 5–6' }
+
+# {terms} {sum} {unit} {net}
+- id: exercise-coupled
+  type: coupled
+  title: Koblede reaksjoner
+  summary: Legg sammen ΔG-verdier, og avgjør om totalreaksjonen går.
+  week: 12
+  prompt: >-
+    Reaksjonene nedenfor er koblet, slik at de skjer samtidig. Regn ut ΔG for
+    totalreaksjonen, og avgjør om den er spontan.
+  sets:
+    - id: glucose-phosphorylation
+      unit: kJ/mol
+      steps:
+        - { equation: 'glukose + Pᵢ → glukose-6-fosfat', deltaG: 15 }
+        - { equation: 'ATP → ADP + Pᵢ', deltaG: -30 }
+      net: 'glukose + ATP → glukose-6-fosfat + ADP'
+      source: { source: lecture-thermodynamics, loc: 's. 16–17' }
+    - id: glutamine-synthesis
+      unit: kcal/mol
+      steps:
+        - { equation: 'glutamat + NH₄⁺ → glutamin', deltaG: 3.4 }
+        - { equation: 'ATP + H₂O → ADP + Pᵢ', deltaG: -7.3 }
+      net: 'glutamat + NH₄⁺ + ATP → glutamin + ADP + Pᵢ'
+      source: { source: lecture-cellular-energy-atp, loc: 's. 16' }
+  generic:
+    unit: kJ/mol
+    steps: ['A → B', 'C → D', 'E → F']
+    nets: ['A + C → B + D', 'A + C + E → B + D + F']
+  solution:
+    - 'ΔG-verdiene for koblede reaksjoner kan legges sammen.'
+    - 'ΔG(total) = {terms} = {sum} {unit}.'
+    - 'Totalreaksjonen er {net}.'
+  verdicts:
+    negative: 'ΔG < 0: totalreaksjonen er spontan (eksergon). Den gunstige reaksjonen driver den ugunstige.'
+    positive: 'ΔG > 0: totalreaksjonen er ikke spontan (endergon). Den gunstige reaksjonen frigjør for lite energi til å drive den ugunstige.'
+  convention: >-
+    Forelesningen i moduluke 12 skriver ΔG for disse verdiene og bruker avrundede tall
+    (+15 og −30 kJ/mol). Forelesningen i moduluke 13 oppgir ATP-hydrolysen som
+    −7,3 kcal/mol (−31 kJ/mol). Sjekk alltid hvilken enhet oppgaven bruker.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-thermodynamics, loc: 's. 16–17' }
+      - { source: lecture-cellular-energy-atp, loc: 's. 15–16' }

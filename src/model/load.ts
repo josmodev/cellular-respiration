@@ -47,7 +47,12 @@ export interface LoadResult {
   problems: Problem[]
 }
 
-type FileKind = { type: 'list'; kind: EntityKind } | { type: 'world' } | { type: 'layout' }
+type FileKind =
+  | { type: 'list'; kind: EntityKind }
+  | { type: 'world' }
+  | { type: 'layout' }
+  // Innhold som ikke er en del av grafen og leses et annet sted (se SEPARATE_GROUPS).
+  | { type: 'separate' }
 
 const CONTENT_GROUPS: Record<string, EntityKind> = {
   sources: 'source',
@@ -57,6 +62,12 @@ const CONTENT_GROUPS: Record<string, EntityKind> = {
   reactions: 'reaction',
   pathways: 'pathway',
 }
+
+/**
+ * Mapper under content/ som har sin egen laster og sitt eget skjema: begrepskort og
+ * kinetikkøvelser leses i src/kinetics/load.ts. Her hoppes de bare over.
+ */
+const SEPARATE_GROUPS: ReadonlySet<string> = new Set(['concepts', 'kinetics'])
 
 const YAML_EXT = /\.ya?ml$/
 
@@ -69,6 +80,7 @@ export function classifyFile(path: string): FileKind | null {
   if (parts.length < 2 || !YAML_EXT.test(parts[parts.length - 1])) return null
   if (parts[0] === 'content') {
     const group = parts.length === 2 ? parts[1].replace(YAML_EXT, '') : parts[1]
+    if (parts.length > 2 && SEPARATE_GROUPS.has(group)) return { type: 'separate' }
     const kind = CONTENT_GROUPS[group]
     return kind ? { type: 'list', kind } : null
   }
@@ -139,6 +151,7 @@ export function parseContent(files: RawFiles): { data: ContentData; problems: Pr
   for (const rawPath of Object.keys(files).sort()) {
     const file = normalizePath(rawPath)
     const fileKind = classifyFile(file)
+    if (fileKind?.type === 'separate') continue
     if (!fileKind) {
       problems.push({
         severity: 'error',

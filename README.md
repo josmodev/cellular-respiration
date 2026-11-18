@@ -50,6 +50,12 @@ Kartet skal kunne zoomes og panoreres som et vanlig kart: fra hele cellen med ko
 - Flashcards som genereres automatisk fra innholdet, med spredt repetisjon (FSRS).
 - Fremdrift lagres i nettleseren, med eksport/import som sikkerhetskopi.
 
+**Kinetikk (utenfor kartet)**
+
+- Øvelser i eksamensformat med nye tall hver gang: les av Km og Vmax med enheter fra Lineweaver–Burk-plott og Michaelis–Menten-kurver, avgjør hemmertype, regn ut katalytisk effektivitet, ΔG = ΔH − TΔS og ΔG for koblede reaksjoner.
+- Svarene rettes med toleranse og enhetskontroll, og løsningen vises i stikkordsform.
+- Lekeplass med glidebrytere for Vmax, Km og hemmer, og begrepskort for selvtest.
+
 **Energiregnskap og vev**
 
 - Løpende regnskap for ATP, NADH og FADH₂ langs en valgt rute («Følg ett glukosemolekyl»).
@@ -114,6 +120,8 @@ content/             alt biokjemisk innhold (YAML), ingen kode
   pathways.yaml        veier som ordnede trinn, også planlagte veier
   enzymes/             enzymer, én fil per område
   reactions/           reaksjoner, én fil per område
+  concepts/            begrepskort til «Kinetikk»
+  kinetics/            hemmertyper og oppgavemaler til «Kinetikk»
 layout/              koordinater for kartet, adskilt fra biokjemien
 structures/          strukturformler per metabolitt, med PubChem-referanse
 src/
@@ -121,9 +129,10 @@ src/
   derive/              utregninger: energiregnskap, layout
   map/                 kartet: SVG, zoom, detaljpanel, tegnforklaring
   sheet/               banearket
+  kinetics/            kinetikkøvelsen: regning, enheter, oppgavegeneratorer, grafer
   structure/           tegning av strukturformler
   store/               app-tilstand og ruting
-  views/               sidene «Kart» og «Baneark»
+  views/               sidene «Kart», «Baneark» og «Kinetikk»
 tests/               modell-, innholds-, layout- og arktester
 docs/
   masterplan.md        skisse av hele det endelige kartet med reserverte områder
@@ -294,4 +303,4 @@ npm run dev     # starter siden, vanligvis på http://localhost:5173
 npm run check   # lint, typesjekk, tester og bygg
 ```
 
-Lenker: `#/kart` er kartet, `#/ark/glycolysis` er banearket, og `#/r/pfk1` går rett til ett trinn.
+Lenker: `#/kart` er kartet, `#/ark/glycolysis` er banearket, og `#/r/pfk1` går rett til ett trinn. `#/kinetikk` er kinetikkøvelsen, med fanene `#/kinetikk/lekeplass` og `#/kinetikk/begreper`.

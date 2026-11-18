@@ -4,6 +4,7 @@
   import { errorsOf, formatProblem } from './model/problem'
   import { app } from './store/app.svelte'
   import { formatRoute } from './store/route'
+  import KineticsView from './views/KineticsView.svelte'
   import MapView from './views/MapView.svelte'
   import SheetView from './views/SheetView.svelte'
   import ThemeSwitch from './views/ThemeSwitch.svelte'
@@ -48,6 +49,9 @@
       const id = route.invalid ?? route.reaction
       return id && !graph.reactions.has(id) ? `Fant ingen reaksjon med id «${id}».` : null
     }
+    if (route.view === 'kinetics') {
+      return route.invalid ? `Fant ingen fane «${route.invalid}» i Kinetikk. Viser øvelsene.` : null
+    }
     const id = route.invalid ?? route.pathway
     if (!id) return null
     const pathway = graph.pathways.get(id)
@@ -67,6 +71,9 @@
     <nav aria-label="Visning">
       <a href={mapHref} aria-current={app.route.view === 'map' ? 'page' : undefined}>Kart</a>
       <a href={sheetHref} aria-current={app.route.view === 'sheet' ? 'page' : undefined}>Baneark</a>
+      <a href="#/kinetikk" aria-current={app.route.view === 'kinetics' ? 'page' : undefined}>
+        Kinetikk
+      </a>
     </nav>
 
     <p
@@ -107,6 +114,8 @@
   <main class="view">
     {#if app.route.view === 'sheet'}
       <SheetView {graph} pathwayId={sheetPathwayId} />
+    {:else if app.route.view === 'kinetics'}
+      <KineticsView {graph} tab={app.route.tab} />
     {:else}
       <MapView {graph} />
     {/if}
