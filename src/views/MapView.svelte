@@ -569,6 +569,12 @@
     right: 0.75rem;
     flex-direction: column;
     align-items: flex-end;
+    /* Bare knappene tar imot klikk. Kartet bak de tomme feltene mellom dem er fritt. */
+    pointer-events: none;
+  }
+
+  .corner-right > :global(*) {
+    pointer-events: auto;
   }
 
   .corner-right > button,

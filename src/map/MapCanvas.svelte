@@ -216,16 +216,22 @@
    * bunnarket åpner seg underveis. Med `followPanel: false` står målet fast i forhold til
    * toppen av flaten (brukes når starten av en vei skal stå øverst).
    */
-  function goTo(target: View, animate: boolean, followPanel = true, settleInside = false): void {
+  function goTo(
+    target: View,
+    animate: boolean,
+    followPanel = true,
+    settle: 'inside' | 'outside' | null = null,
+  ): void {
     cancelAnimation()
-    // I overgangen mellom to nivåer beholder kartet nivået det kom fra. Med `settleInside`
-    // lander det i stedet i det innerste av de to, som om man kom innenfra.
-    const settle = () => {
-      if (settleInside) lod = nextLod('mid', transform.k)
+    // I overgangen mellom to nivåer beholder kartet nivået det kom fra. Med `settle` lander
+    // det i stedet i det innerste av de to (`inside`: veiene er tilpasset vinduet og skal
+    // stå med stasjoner og navn) eller det ytterste (`outside`: hele cellen med veikortene).
+    const land = () => {
+      if (settle) lod = nextLod(settle === 'inside' ? 'mid' : 'far', transform.k)
     }
     if (!animate || reducedMotion()) {
       apply(target)
-      settle()
+      land()
       return
     }
     const { w, h } = viewport()
@@ -249,7 +255,7 @@
       } else {
         frame = 0
         goal = null
-        settle()
+        land()
       }
     }
     frame = requestAnimationFrame(step)
@@ -481,7 +487,7 @@
     if (drawn) {
       const fitted = viewFitting(drawn.box, 1.2, 40, true, drawn.parts)
       if (fitted.k >= CONTENT_MIN_K) {
-        goTo(fitted, animate, true, true)
+        goTo(fitted, animate, true, 'inside')
         return
       }
       const pathway = pathwayToFit(initial)
@@ -492,7 +498,7 @@
 
   /** Vis hele cellen. Her får kartet gå under tegnforklaringen. */
   export function fitWorld(animate = true): void {
-    goTo(viewFitting(worldBox(), 1.2, 12, false), animate)
+    goTo(viewFitting(worldBox(), 1.2, 12, false), animate, true, 'outside')
   }
 
   export function zoomBy(factor: number): void {
@@ -825,11 +831,18 @@
       : undefined
   }
 
+  /** Stasjonen en bygget vei starter i: substratet i første trinn. */
+  function firstStation(pathwayId: string): { x: number; y: number } | undefined {
+    const firstStep = graph.pathways.get(pathwayId)?.steps[0]?.reaction
+    const edge = map.edges.find((e) => e.reaction === firstStep)
+    return edge ? map.nodes.get(edge.from) : undefined
+  }
+
   /** Dit kartet flyr for å vise en innføring, og hvordan (se goTo). */
   interface Flight {
     view: View
     followPanel: boolean
-    settleInside: boolean
+    settle: 'inside' | null
   }
 
   /** Visningen en innføring flys til, eller null når den ikke er tegnet på kartet. */
@@ -842,17 +855,31 @@
       // Navnene har full størrelse ned til LABEL_MIN_K. Så langt ut får en hel vei vises.
       if (drawn && fitted.k < LABEL_MIN_K) {
         // Hele veien får ikke plass uten å havne i nivået «celle» (smal skjerm med
-        // bunnark). Da vises starten av veien i nivået «vei» i stedet.
-        const { w, left } = viewport()
+        // bunnark). Da vises starten av veien i nivået «vei» i stedet: en høy vei fra
+        // toppen, og en bred vei fra stasjonen den starter i.
+        const { w, h, left } = viewport()
         const k = PATHWAY_MIN_K
+        const centreX = drawn.box.x + drawn.box.w / 2
+        // Høy er veien når den fyller det meste av høyden. Da trengs plassen under den til
+        // knappene nederst, og veien står fast mot toppen.
+        const tall = drawn.box.h * k > (h - TOOLBAR) * 0.6
+        // Bred er veien først når selve linjen er bredere enn vinduet, ikke bare navnene.
+        const wide = target.box.w * k > w - left - 24
+        const first = wide ? firstStation(ref.id) : undefined
+        const edge = Math.min(72, (w - left) / 4)
         const view = {
-          x: left + (w - left) / 2 - (drawn.box.x + drawn.box.w / 2) * k,
-          y: TOOLBAR + 12 - drawn.box.y * k,
+          x: first
+            ? (first.x <= centreX ? left + edge : w - edge) - first.x * k
+            : left + (w - left) / 2 - centreX * k,
+          y: tall
+            ? TOOLBAR + 12 - drawn.box.y * k
+            : TOOLBAR + (h - TOOLBAR) / 2 - (drawn.box.y + drawn.box.h / 2) * k,
           k,
         }
-        return { view, followPanel: false, settleInside: false }
+        // En høy vei står fast mot toppen. En lav vei følger med når bunnarket åpner seg.
+        return { view, followPanel: !tall, settle: null }
       }
-      return { view: fitted, followPanel: true, settleInside: drawn !== null }
+      return { view: fitted, followPanel: true, settle: drawn ? 'inside' : null }
     }
     // En reaksjon eller stasjon vises på nivået «reaksjon». Er man allerede der, eller
     // lenger inne ved strukturformlene, beholdes zoomen så sant trinnet får plass.
@@ -862,14 +889,14 @@
     const view = drawingsBox(ref, k)
       ? showDrawings(viewCentredOn(target.x, target.y, k), ref)
       : (stepView(ref, k) ?? viewCentredOn(target.x, target.y, k))
-    return { view, followPanel: true, settleInside: false }
+    return { view, followPanel: true, settle: null }
   }
 
   /** Fly til en innføring. Returnerer false når den ikke er tegnet på kartet. */
   export function focusOn(ref: EntityRef, animate = true): boolean {
     const flight = flightTo(ref)
     if (!flight) return false
-    goTo(flight.view, animate, flight.followPanel, flight.settleInside)
+    goTo(flight.view, animate, flight.followPanel, flight.settle)
     return true
   }
 
@@ -903,7 +930,7 @@
         Math.abs(view.x - settled.x) < 1 &&
         Math.abs(view.y - settled.y) < 1 &&
         Math.abs(view.k - settled.k) < 1e-3
-      if (!same) goTo(view, true, flight.followPanel, flight.settleInside)
+      if (!same) goTo(view, true, flight.followPanel, flight.settle)
       return
     }
     // Ved strukturformlene: en valgt reaksjon skal vise tegningene av både substrat og
