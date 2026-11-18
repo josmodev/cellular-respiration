@@ -71,7 +71,7 @@ export const Source = z.strictObject({
   kind: z.enum(['textbook', 'lecture', 'article', 'guideline', 'database']),
   /** Utgave + kapittel, eller forelesningstittel + moduluke. Aldri selve PDF-en. */
   citation: z.string().min(1),
-  /** Kort navn til tabeller, f.eks. «Forelesning «Glykolyse», uke 13». Utelatt = hele `citation`. */
+  /** Kort navn til tabeller, f.eks. «Forelesning «Glykolyse», moduluke 13». Utelatt = hele `citation`. */
   short: z.string().min(1).optional(),
   note: Nb.optional(),
 })

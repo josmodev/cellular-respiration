@@ -837,7 +837,7 @@ describe('content/: fellesfilene for de neste veiene', () => {
       const source = graph.sources.get(id)
       expect(source?.kind, id).toBe('lecture')
       expect(source?.citation, id).toContain('moduluke 14')
-      expect(source?.short, id).toMatch(/, uke 14$/)
+      expect(source?.short, id).toMatch(/, moduluke 14$/)
     }
   })
 
