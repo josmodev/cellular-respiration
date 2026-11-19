@@ -98,7 +98,35 @@ ghosts:
     label: S
     short: true
     steps: [transketolase-1, transaldolase]
-  - { node: fructose-6-phosphate, at: [740, 240], label: E, short: true, steps: [transaldolase] }
+  - { node: fructose-6-phosphate, at: [740, 240], label: S, short: true, steps: [transaldolase] }
+
+# Produktene går tilbake til glykolysen, som står over 1000 enheter unna. En stubb fra hver
+# kopi som er et produkt av fasen sier det, så det synes uten å klikke på kopien. Kopien av
+# glyseraldehyd-3-fosfat som transaldolase bruker, er et mellomprodukt og får ingen stubb.
+# Stubben går fra kopien `copy` peker på (den første er 0), ellers fra den nærmeste. De to kopiene av
+# fruktose-6-fosfat har stubber som ender i samme punkt med samme tekst: de leses som én,
+# øst for nettverket (navnet til den nederste kopien står derfor under den).
+ports:
+  - {
+      from: glyceraldehyde-3-phosphate,
+      toPathway: glycolysis,
+      at: [940, -420],
+      label: til glykolysen,
+    }
+  - {
+      from: fructose-6-phosphate,
+      copy: 0,
+      toPathway: glycolysis,
+      at: [1080, 220],
+      label: til glykolysen,
+    }
+  - {
+      from: fructose-6-phosphate,
+      copy: 1,
+      toPathway: glycolysis,
+      at: [1080, 220],
+      label: til glykolysen,
+    }
 
 edges:
   # Trinnummeret litt mot ribose-5-fosfat, klar av trinnummeret til epimerasen.

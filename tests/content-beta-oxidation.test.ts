@@ -257,7 +257,7 @@ describe('fettsyrer og ketonlegemer: reversibilitet og regulering', () => {
       'thiolase',
       'thiolase-last-round',
     ]) {
-      expect(reaction(id).review.note ?? '', id).toMatch(/reversible er satt til true/)
+      expect(reaction(id).review.note ?? '', id).toMatch(/ført\s+som\s+reversibel/)
       expect(reaction(id).review.note ?? '', id).toMatch(/Ikke\s+fra\s+forelesning/)
     }
     // Samme enzym og samme reaksjon skal ha samme verdi.

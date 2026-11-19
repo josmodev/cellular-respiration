@@ -97,7 +97,7 @@
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 10' }
     note: >-
-      Forelesningens figur (s. 10) skriver «Glucose-UDP». carbons er utelatt med vilje:
+      Forelesningens figur (s. 10) skriver «Glucose-UDP». Antall karbon er ikke oppgitt, med vilje:
       molekylet har også karbon i UDP-delen, og en reaksjon der UDP-glukose er hovedstoff
       får derfor ingen karbonsjekk.
 
@@ -281,6 +281,4 @@
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 20' }
     note: >-
-      Proteinkinase A er et enzym, ikke en metabolitt. Den ligger her som signal fordi
-      regulation.by foreløpig bare kan peke på en metabolitt-id. Flyttes til en egen
-      signaltype i en senere milepæl. Id-en beholdes.
+      Proteinkinase A er et enzym, ikke en metabolitt. Den ligger her som signal fordi en regulator foreløpig må være en metabolitt i modellen. Flyttes til en egen signaltype senere.

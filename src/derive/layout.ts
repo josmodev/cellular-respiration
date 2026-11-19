@@ -1333,9 +1333,16 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
   for (const layout of layouts) {
     const [ox, oy] = layout.origin
     for (const port of layout.ports) {
-      const from =
-        ghosts.find((g) => g.owner === layout.pathway && g.key === port.from) ??
-        nodes.get(port.from)
+      // En stubb fra en av veiens egne kopier går fra kopien. Har veien flere kopier av
+      // stoffet (fruktose-6-fosfat i pentosefosfatveien), er det den layouten peker på
+      // (`copy`), ellers den nærmeste enden av stubben.
+      const end = { x: ox + port.at[0], y: oy + port.at[1] }
+      const copies = ghosts.filter((g) => g.owner === layout.pathway && g.key === port.from)
+      const nearest = [...copies].sort(
+        (a, b) => Math.hypot(a.x - end.x, a.y - end.y) - Math.hypot(b.x - end.x, b.y - end.y),
+      )
+      const own = port.copy !== undefined ? copies[port.copy] : nearest[0]
+      const from = own ?? nodes.get(port.from)
       if (!from) continue
       ports.push({
         owner: layout.pathway,

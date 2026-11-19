@@ -98,10 +98,8 @@
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 3, 4, 7, 8, 12 og 22' }
     note: >-
-      Forgreningen til nukleotidsyntesen (s. 2, 7 og 12) står bare i teksten her. Den
-      er ikke lagt inn som `junctions`, fordi det ikke finnes noen vei for
-      nukleotidsyntese å peke på ennå. En planlagt vei må ha et reservert område på
-      kartet (layout/world.yaml), og det er ikke lagt inn i denne runden. Ikke fra
+      Forgreningen til nukleotidsyntesen (s. 2, 7 og 12) står bare i teksten her. Den er ikke lagt inn som forgrening, fordi det ikke finnes noen vei for
+      nukleotidsyntese å peke på ennå. En planlagt vei må ha et reservert område på kartet, og det er ikke lagt inn i denne runden. Ikke fra
       forelesning: forkortelsen R5P, og at pentosen i DNA er deoksyribose. Forelesningen
       (s. 7) skriver «Pentose in the backbone of RNA (and DNA)».
 
@@ -236,9 +234,7 @@
         source: lecture-pentose-phosphate-pathway
       - { source: lecture-cholesterol-metabolism, loc: 's. 8, 11, 13, 14 og 18' }
     note: >-
-      Fettsyresyntesen og kolesterolsyntesen er lagt inn som forgreninger (`junctions`),
-      fordi de er forbrukerne som finnes som veier. Forgreningen pekte først på
-      `lipid-synthesis`, men den veien er syntesen av triacylglyserol og bruker ikke
+      Fettsyresyntesen og kolesterolsyntesen er lagt inn som forgreninger, fordi de er forbrukerne som finnes som veier. Forgreningen går ikke til lipidsyntesen, fordi den veien er syntesen av triacylglyserol og bruker ikke
       NADPH. Kolesterolforelesningen (moduluke 15) sier ikke hvor NADPH kommer fra. At
       det lages i pentosefosfatveien, er forelest i moduluke 14. Fettsyresyntesen er
       ikke forelest trinn for trinn, se veien. Glutationsystemet (s. 14–16), cytokrom

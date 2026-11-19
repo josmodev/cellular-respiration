@@ -1375,6 +1375,9 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
 
     test('ingen stubb står igjen der veien den peker på, nå er tegnet fra samme stasjon', () => {
       for (const port of map.ports) {
+        // En stubb fra veiens egen stiplede kopi står med vilje: kopien er langt fra
+        // stasjonen (fruktose-6-fosfat fra pentosefosfatveien «til glykolysen»).
+        if (map.ghosts.some((g) => g.owner === port.owner && g.key === port.from)) continue
         const drawn = map.edges.some(
           (e) => e.pathway === port.toPathway && e.nodes.includes(port.from),
         )

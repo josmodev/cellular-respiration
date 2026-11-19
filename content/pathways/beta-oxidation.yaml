@@ -75,8 +75,7 @@
       Regnskapet viser 1 ATP inn og AMP + 2 Pᵢ ut, slik mekanismen på s. 10 gjør.
       Forelesningens «2 ATP» (s. 15) er en tellemåte og står bare i teksten. topology er
       satt til branched fordi pyrofosfatase er en sidereaksjon utenfor hovedlinjen.
-      Reaksjonen pyrophosphatase deles med glykogensyntesen og står i
-      content/reactions/glycogen.yaml. Merknaden på trinnet sier hva den gjør her.
+      Pyrofosfatasen er det samme trinnet som i glykogensyntesen. Merknaden på trinnet sier hva den gjør her.
       Ingen av forelesningene oppgir kompartment for den. Den er lagt til cytosol.
       Kortkjedede fettsyrer omtales ulikt på s. 9
       (aktiveres i matriks) og s. 10 («enter without activation») og er ikke modellert.
@@ -306,8 +305,7 @@
       noe. Regnskapet bruker NADH + H⁺ i reduksjonen. Forelesningens figur setter H⁺ på
       motsatt side (se reaksjonen). Ikke fra forelesning: forklaringen på hvorfor
       ketonlegemer dannes ved faste (oksaloacetat går til glukoneogenesen). Den er
-      fasit i tidligere eksamensoppgaver og er gjengitt med egne ord. Se notatet på
-      reaksjonen hmg-coa-synthase. Forelesningen sier at ketogenesen skjer i leveren
+      fasit i tidligere eksamensoppgaver og er gjengitt med egne ord. Se notatet på trinnet med HMG-CoA-syntase. Forelesningen sier at ketogenesen skjer i leveren
       (s. 21), men gir også nyre «+» i vevstabellen (oversiktsforelesningen s. 13) og
       skriver at ketonlegemer eksporteres fra «gluconeogenic organs (liver, kidney)»
       (s. 19). Lærebøker regner leveren som så godt som eneste sted. Skjemaet har ikke

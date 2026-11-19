@@ -396,6 +396,20 @@ export function checkReferences(graph: Graph): Problem[] {
     }
     layout.ports.forEach((port, i) => {
       need(graph.pathways, 'pathway', port.toPathway, 'layout', id, `ports[${i}].toPathway`)
+      const copies = layout.ghosts.filter((g) => g.node === port.from).length
+      if (port.copy !== undefined && port.copy >= copies) {
+        problems.push(
+          problem(
+            graph,
+            'error',
+            'layout-node-missing',
+            'layout',
+            id,
+            `ports[${i}].copy`,
+            `stubben fra «${port.from}» peker på kopi ${port.copy}, men veien har ${copies} kopier av stoffet`,
+          ),
+        )
+      }
     })
   }
 

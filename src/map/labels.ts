@@ -119,23 +119,26 @@ export function carbonLine(
 }
 
 /**
- * Linjene i enzymblokken ved et trinn: enzymets navn (enzymeText), og karbonregnskapet som
- * en linje til under når layouten ber om det (`carbons`). `name` er antall navnelinjer.
+ * Linjene i enzymblokken ved et trinn: enzymets navn (enzymeText), aktiviteten når
+ * reaksjonen oppgir den (`activity`: avgreningsenzymet gjør to trinn), og karbonregnskapet
+ * som en linje til under når layouten ber om det (`carbons`). `name` er antall navnelinjer.
  */
 export function blockLines(
   graph: Graph,
   edge: Pick<PlacedEdge, 'carbons'>,
   step: {
     enzyme: Enzyme | null
-    reaction: { reversible: boolean }
+    reaction: { reversible: boolean; activity?: string }
     substrates: Participant[]
     products: Participant[]
   },
 ): { lines: string[]; name: number } {
   if (!step.enzyme) return { lines: [], name: 0 }
   const text = enzymeText(step.enzyme)
+  const activity = step.reaction.activity ? [step.reaction.activity] : []
   const carbons = edge.carbons ? carbonLine(graph, step) : null
-  return carbons ? { lines: [...text.lines, carbons], name: text.name } : text
+  const extra = [...activity, ...(carbons ? [carbons] : [])]
+  return extra.length > 0 ? { lines: [...text.lines, ...extra], name: text.name } : text
 }
 
 /**

@@ -62,6 +62,14 @@ export interface CascadeNodeView {
    * det er ikke plass mellom leddene.
    */
   tissues: string | null
+  /**
+   * Gruppen i «Skjul navn» leddet følger, eller null når navnet alltid står. Regnes ut av
+   * kaskaden selv (se hideGroupOf): et ledd som endrer enzymet kovalent, er en kinase
+   * eller en fosfatase og følger «Enzymer». Et ledd midt i kjeden (cAMP) følger
+   * «Metabolitter». Signalene kjeden starter i (hormonene, Ca²⁺), står synlig: de er
+   * utgangspunktet for spørsmålet, ikke svaret.
+   */
+  hide: 'enzymes' | 'metabolites' | null
 }
 
 /** En pil: enden ved det første leddet, enden ved målet, og skiven med fortegnet. */
@@ -102,6 +110,12 @@ export interface CascadeView {
   nodes: CascadeNodeView[]
   links: CascadeArrowView[]
   targets: CascadeTargetView[]
+  /**
+   * Det et ledd setter i gang videre ned i kaskaden: leddene, pilene («fra>til») og
+   * pilene inn til trinnene («fra>reaksjon») det når. Kartet lyser dem opp når man peker på
+   * eller velger leddet, så man ser hvilke former enzymene ender i når signalet er på.
+   */
+  reach: Map<string, Set<string>>
   /** Boksen rundt det hele. */
   box: Box
 }
@@ -157,6 +171,14 @@ export function cascadeTextWidth(label: string): number {
   return chipTextWidth(label) * (CASCADE.font / 11)
 }
 
+/** Gruppen i «Skjul navn» et ledd følger (se CascadeNodeView.hide). */
+export function hideGroupOf(model: CascadeModel, id: string): 'enzymes' | 'metabolites' | null {
+  // Kovalent endring av et enzym (fosforylering, defosforylering) gjøres av et enzym.
+  if (model.targets.some((t) => t.from === id && t.mechanism === 'covalent')) return 'enzymes'
+  if (model.links.some((l) => l.to === id)) return 'metabolites'
+  return null
+}
+
 function nodeView(graph: Graph, model: CascadeModel, id: string, at: Point): CascadeNodeView {
   const metabolite = graph.metabolites.get(id)
   const label = metabolite ? shortName(metabolite.name) : id
@@ -178,6 +200,7 @@ function nodeView(graph: Graph, model: CascadeModel, id: string, at: Point): Cas
     w: Math.ceil(cascadeTextWidth(label) + 2 * CASCADE.padX),
     h: CASCADE.height,
     tissues: caption,
+    hide: hideGroupOf(model, id),
   }
 }
 
@@ -296,6 +319,28 @@ export function buildCascadeView(
     ...[...links, ...targets].flatMap((arrow) => (arrow.disc ? [discBox(arrow.disc)] : [])),
     ...targets.flatMap((t) => (t.token ? [tokenBox(t.token)] : [])),
   ]
+  // Alt nedstrøms for hvert ledd, regnet ut én gang.
+  const downstream = new Map<string, Set<string>>()
+  for (const node of nodes) {
+    const found = new Set<string>([node.id])
+    const queue = [node.id]
+    while (queue.length > 0) {
+      const at = queue.shift() as string
+      for (const link of links) {
+        if (link.from !== at) continue
+        found.add(`${link.from}>${link.to}`)
+        if (!found.has(link.to)) {
+          found.add(link.to)
+          queue.push(link.to)
+        }
+      }
+      for (const target of targets) {
+        if (target.from === at) found.add(`${target.from}>${target.reaction}`)
+      }
+    }
+    downstream.set(node.id, found)
+  }
+
   const x0 = Math.min(...boxes.map((b) => b.x))
   const y0 = Math.min(...boxes.map((b) => b.y))
   const x1 = Math.max(...boxes.map((b) => b.x + b.w))
@@ -306,6 +351,7 @@ export function buildCascadeView(
     nodes,
     links,
     targets,
+    reach: downstream,
     box: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 },
   }
 }

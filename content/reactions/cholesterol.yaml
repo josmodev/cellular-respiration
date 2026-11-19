@@ -98,7 +98,7 @@
       - { source: lecture-cholesterol-metabolism, loc: 's. 9 og 10' }
     note: >-
       Figuren på s. 9 viser ikke vann i dette trinnet. Figurene på s. 10 gjør det, og
-      vannet er derfor tatt med, som i mitokondrienes utgave (hmg-coa-synthase).
+      vannet er derfor tatt med, som i mitokondrienes utgave (HMG-CoA-syntase i ketogenesen).
       Forelesningen oppgir ingen regulering av dette enzymet.
 
 - id: hmg-coa-reductase
@@ -246,8 +246,7 @@
     note: >-
       To enzymtrinn som forelesningens figur tegner som ett trinn («Kinases», trinn
       [1]). Mellomproduktet med én fosfatgruppe er ikke vist og ikke lagt inn.
-      Forelesningen sier ikke om trinnet er reversibelt. Figuren har enkle piler, og
-      feltet er satt til false. Ikke fra forelesning: at trinnet går i cytosol.
+      Forelesningen sier ikke om trinnet er reversibelt. Figuren har enkle piler, og trinnet er ført som énveis. Ikke fra forelesning: at trinnet går i cytosol.
       Forelesningen sier bare «cytosol + smooth ER» om hele veien (s. 8).
 
 - id: pyrophosphomevalonate-decarboxylase
@@ -280,8 +279,7 @@
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 13 og 14' }
     note: >-
-      Forelesningen sier ikke om trinnet er reversibelt. Figuren har enkel pil, og
-      feltet er satt til false. Ikke fra forelesning: at trinnet går i cytosol.
+      Forelesningen sier ikke om trinnet er reversibelt. Figuren har enkel pil, og trinnet er ført som énveis. Ikke fra forelesning: at trinnet går i cytosol.
       Forelesningen sier bare «cytosol + smooth ER» om hele veien (s. 8).
 
 - id: isopentenyl-pyrophosphate-isomerase
@@ -534,8 +532,7 @@
       legemiddel, så ezetimib står bare i teksten og ikke som regulator. Figuren på
       s. 7 viser også ABCG5/ABCG8, som frakter kolesterol tilbake til tarmlumen.
       Forelesningen omtaler det ikke i teksten, og det er ikke lagt inn. Forelesningen
-      oppgir ikke hva som driver transporten. reversible er satt til false fordi
-      forelesningen bare omtaler opptak.
+      oppgir ikke hva som driver transporten. Trinnet er ført som énveis fordi forelesningen bare omtaler opptak.
 
 - id: acat
   name:
@@ -570,10 +567,9 @@
       - { source: lecture-cholesterol-metabolism, loc: 's. 6 og 7' }
     note: >-
       Figuren på s. 7 tegner ACAT2 ved ER i tarmcellen. Ikke fra forelesning: at ACAT
-      sitter i ER-membranen. Forelesningen sier ikke om trinnet er reversibelt. Figuren
-      på s. 6 har enkel pil, og feltet er satt til false. Forelesningen oppgir ingen
+      sitter i ER-membranen. Forelesningen sier ikke om trinnet er reversibelt. Figuren på s. 6 har enkel pil, og trinnet er ført som énveis. Forelesningen oppgir ingen
       regulering av enzymet. Karbonsjekken kjøres ikke, fordi fettsyren er generisk
-      (acyl-CoA og kolesterolester har ikke carbons).
+      (antall karbonatomer er ikke oppgitt for acyl-CoA og kolesterolester).
 
 # ---------- nedbrytning: første trinn på veien til gallesyrer ----------
 

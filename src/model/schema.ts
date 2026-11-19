@@ -385,6 +385,12 @@ export const Reaction = z.strictObject({
   name: Name,
   /** Enzym-id, eller null for en spontan reaksjon. */
   enzyme: Id.nullable(),
+  /**
+   * Aktiviteten i enzymet som gjør akkurat denne reaksjonen, når samme enzym gjør flere
+   * trinn i en vei (avgreningsenzymet: «transferase» og «glukosidase»). Står under
+   * enzymnavnet på kartet, så trinnene kan skilles.
+   */
+  activity: Nb.optional(),
   /** Der enzymet sitter. Kan være en membran. */
   compartment: Id,
   participants: z.array(Participant).min(2),
@@ -964,6 +970,11 @@ export const PathwayLayout = z.strictObject({
         label: Nb,
         /** Retningen stubben peker: `out` = ut fra noden til den andre veien, `in` = inn til noden. */
         dir: z.enum(['out', 'in']).default('out'),
+        /**
+         * Hvilken av veiens stiplede kopier av stoffet stubben går fra (0 = den første i
+         * `ghosts`), når veien har flere. Utelatt = kopien nærmest enden av stubben.
+         */
+        copy: z.number().int().nonnegative().optional(),
       }),
     )
     .default([]),

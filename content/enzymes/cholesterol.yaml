@@ -43,7 +43,7 @@
   kind: enzyme
   note: >-
     Leverceller har to HMG-CoA-syntaser. Den i cytosol lager HMG-CoA til
-    kolesterolsyntesen. Den i mitokondriene (hmg-coa-synthase-enzyme) lager HMG-CoA til
+    kolesterolsyntesen. Den i mitokondriene (mitokondriell HMG-CoA-syntase) lager HMG-CoA til
     ketonlegemer.
   review:
     status: draft

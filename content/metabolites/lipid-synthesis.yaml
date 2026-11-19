@@ -224,8 +224,7 @@
         Malonyl-CoA hemmer CPT-I mens fettsyresyntesen går. Derfor fraktes ikke nylaget
         palmitat inn i mitokondriet for å brytes ned igjen.
   note: >-
-    Mettet fettsyre med 16 karbon. Sluttproduktet fra fettsyresyntasen. Palmitat er en
-    fettsyre (fatty-acid) som alle andre når det skal aktiveres, lagres eller brytes
+    Mettet fettsyre med 16 karbon. Sluttproduktet fra fettsyresyntasen. Palmitat er en fettsyre som alle andre når det skal aktiveres, lagres eller brytes
     ned.
   review:
     status: draft
@@ -257,7 +256,7 @@
     note: >-
       Ikke fra forelesning: forelesningene viser bare «Fatty acid synthase» som én boks
       mellom malonyl-CoA og palmitat. Stoffet er lagt inn for at rundene i
-      fettsyresyntasen skal kunne regnes ut. Samme id står for kjeden uansett lengde.
+      fettsyresyntasen skal kunne regnes ut. Samme stoff står for kjeden uansett lengde.
 
 # ---------- signaler som bare står som regulatorer ----------
 
@@ -283,4 +282,4 @@
       fører AMPK opp som «AMP-sensor». Ikke fra forelesning: at hemmingen skjer ved
       fosforylering. To skrivemåter er i bruk for samme signal: her er kinasen selv
       regulatoren (acetyl-CoA-karboksylase), mens CPT-I og HMG-CoA-reduktase har AMP
-      som regulator med AMPK i forklaringen (`via`).
+      som regulator med AMPK i forklaringen.

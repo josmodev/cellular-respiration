@@ -36,3 +36,7 @@ cascade:
   nodes:
     malonyl-coa: [-125, -235]
     amp: [-125, -285]
+  # Hemmingen ender på sporet rett under malonyl-CoA, vest for transportøren: ved
+  # trinnummeret ville tverrstreken lagt seg oppå romben.
+  targets:
+    cpt1: 0.27

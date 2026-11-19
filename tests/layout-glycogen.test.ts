@@ -45,6 +45,7 @@ import {
 } from '../src/map/labels'
 import { labelScale, NEAR_LABEL_SCALE } from '../src/map/lod'
 import MapCascade from '../src/map/MapCascade.svelte'
+import { app } from '../src/store/app.svelte'
 import { pathwayEdgeStates } from '../src/map/week'
 import {
   arcClearanceOf,
@@ -270,7 +271,7 @@ describe('glykogenmetabolismen på kartet', () => {
     const host = view('udp-glucose-pyrophosphorylase')
     expect(host.outText).toBe('PPᵢ')
     expect(host.pendants.map((p) => [p.pendant.number, p.text, p.name?.text])).toEqual([
-      [3, '+ H₂O → 2 Pᵢ', 'pyrofosfatase'],
+      [3, 'PPᵢ + H₂O → 2 Pᵢ', 'pyrofosfatase'],
     ])
     // Et valg av trinnet viser trinnet det henger på.
     // Henger trinnet flere steder, flyr kartet til vedhenget nærmest der man står.
@@ -498,6 +499,48 @@ describe('signalkaskaden', () => {
     expect(body).toContain('aria-label="glykogensyntase b (inaktiv, fosforylert)"')
     // Vevet står i navnet til skjermlesere: adrenalin virker også i muskel.
     expect(body).toContain('adrenalin (også skjelettmuskel)')
+  })
+
+  test('«Skjul navn»: kinasene og fosfatasen følger Enzymer, cAMP Metabolitter, signalene står', () => {
+    const cascade = buildCascadeViews(graph, map).find((c) => c.owner === 'glycogenolysis')!
+    const group = Object.fromEntries(cascade.nodes.map((n) => [n.id, n.hide]))
+    expect(group).toEqual({
+      'protein-phosphatase-1': 'enzymes',
+      'protein-kinase-a': 'enzymes',
+      'phosphorylase-kinase': 'enzymes',
+      camp: 'metabolites',
+      glucagon: null,
+      adrenaline: null,
+      insulin: null,
+      calcium: null,
+    })
+    const hiddenLabels = (hide: 'enzymes' | 'metabolites') => {
+      app.setHidden(hide, true)
+      try {
+        const { body } = render(MapCascade, { props: { view: cascade } })
+        return (body.match(/data-reveal="[^"]+"/g) ?? []).sort()
+      } finally {
+        app.setHidden(hide, false)
+      }
+    }
+    expect(hiddenLabels('enzymes')).toEqual([
+      'data-reveal="phosphorylase-kinase"',
+      'data-reveal="protein-kinase-a"',
+      'data-reveal="protein-phosphatase-1"',
+    ])
+    expect(hiddenLabels('metabolites')).toEqual(['data-reveal="camp"'])
+  })
+
+  test('et ledd lyser opp det det setter i gang: glukagon gir fosforylase a og syntase b', () => {
+    const cascade = buildCascadeViews(graph, map).find((c) => c.owner === 'glycogenolysis')!
+    const formsFrom = (id: string) =>
+      cascade.targets
+        .filter((t) => cascade.reach.get(id)?.has(`${t.from}>${t.reaction}`) && t.token)
+        .map((t) => `${t.reaction} ${t.token?.label}`)
+        .sort()
+    expect(formsFrom('glucagon')).toEqual(['glycogen-phosphorylase a', 'glycogen-synthase b'])
+    expect(formsFrom('insulin')).toEqual(['glycogen-phosphorylase b', 'glycogen-synthase a'])
+    expect(formsFrom('calcium')).toEqual(['glycogen-phosphorylase a'])
   })
 })
 

@@ -346,3 +346,25 @@ describe('navn og strukturformler', () => {
     }
   })
 })
+
+describe('produktene tilbake til glykolysen', () => {
+  test('en stubb «til glykolysen» fra hver kopi som er et produkt, og ingen fra mellomproduktet', () => {
+    const { graph } = loadGraph()
+    const map = computeLayout(graph)
+    const own = map.ghosts.filter((g) => g.owner === 'pentose-phosphate-pathway')
+    const starts = map.ports
+      .filter((p) => p.owner === 'pentose-phosphate-pathway')
+      .map((p) => {
+        expect(p.toPathway).toBe('glycolysis')
+        const ghost = own.find((g) => g.x === p.x1 && g.y === p.y1)
+        expect(ghost, `${p.from}`).toBeDefined()
+        return `${ghost?.key} ${ghost?.index}`
+      })
+      .sort()
+    expect(starts).toEqual([
+      'fructose-6-phosphate 1',
+      'fructose-6-phosphate 4',
+      'glyceraldehyde-3-phosphate 0',
+    ])
+  })
+})

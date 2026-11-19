@@ -151,6 +151,7 @@ export function layoutFileYaml(layout: PathwayLayout, overrides: NodeOverrides):
       at: [...p.at],
       label: p.label,
       ...(p.dir !== 'out' ? { dir: p.dir } : {}),
+      ...(p.copy !== undefined ? { copy: p.copy } : {}),
     }))
   }
 

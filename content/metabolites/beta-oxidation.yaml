@@ -43,7 +43,7 @@
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 5, 6, 9 og 10' }
     note: >-
       Inndelingen på s. 6 har hull: 6–7 karbon og nøyaktig 22 karbon er ikke plassert i
-      noen gruppe. carbons er utelatt med vilje, fordi stoffet er generisk.
+      noen gruppe. Antall karbon er ikke oppgitt, fordi stoffet er generisk.
 
 - id: fatty-acyl-coa
   name:
@@ -66,8 +66,7 @@
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 10, 12 og 14' }
     note: >-
-      Generisk stoff uten carbons. Samme id brukes for alle kjedelengder, så skjemaet
-      kan ikke uttrykke at det er nettopp palmitoyl-CoA (C16) som går inn i veien. Det
+      Generisk stoff uten oppgitt antall karbon. Samme stoff brukes for alle kjedelengder, så modellen kan ikke uttrykke at det er nettopp palmitoyl-CoA (C16) som går inn i veien. Det
       står i teksten til veien og følger av at rundene går sju ganger.
 
 - id: carnitine
@@ -192,10 +191,9 @@
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
     note: >-
-      Reaksjonen som danner malonyl-CoA (acetyl-CoA-karboksylase) og fettsyresyntasen
-      står i content/reactions/lipid-synthesis.yaml. Forelesningen viser dem bare som
+      Reaksjonen som danner malonyl-CoA (acetyl-CoA-karboksylase) og fettsyresyntasen står som trinn i fettsyresyntesen. Forelesningen viser dem bare som
       piler med enzymnavn (s. 13), uten kofaktorer. Støkiometrien der er læreboktillegg.
-      carbons teller bare acylgruppen (3 karbon), som for de andre CoA-esterne.
+      Karbontallet teller bare acylgruppen (3 karbon), som for de andre CoA-esterne.
 
 - id: propionyl-coa
   name:
@@ -220,7 +218,7 @@
     note: >-
       Brukes ikke i noen reaksjon ennå. Forelesningen nevner veien fra propionyl-CoA til
       suksinyl-CoA uten enzymnavn og uten mellomprodukter, så den er ikke lagt inn som
-      trinn. carbons teller bare acylgruppen (3 karbon).
+      trinn. Karbontallet teller bare acylgruppen (3 karbon).
 
 # succinyl-coa står i content/metabolites/tca.yaml (mellomprodukt i sitronsyresyklusen).
 
@@ -247,7 +245,7 @@
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21 og 22' }
       - { source: lecture-gluconeogenesis, loc: 's. 7' }
     note: >-
-      carbons teller bare acylgruppen (4 karbon). At ketogene aminosyrer gir
+      Karbontallet teller bare acylgruppen (4 karbon). At ketogene aminosyrer gir
       acetoacetyl-CoA står i figuren i forelesningen om glukoneogenese (s. 7).
 
 - id: hmg-coa
@@ -275,7 +273,7 @@
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21' }
       - { source: lecture-cholesterol-metabolism, loc: 's. 9' }
     note: >-
-      carbons teller bare acylgruppen (6 karbon). HMG-CoA er også forstadium til
+      Karbontallet teller bare acylgruppen (6 karbon). HMG-CoA er også forstadium til
       kolesterol. Den syntesen skjer i cytosol og er forelest i moduluke 15
       (kolesterolforelesningen, s. 9).
 

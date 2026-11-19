@@ -362,8 +362,7 @@
       - { source: lecture-electron-transport-chain, loc: 's. 10, 12, 15 og 18' }
     note: >-
       Én innføring for suksinatdehydrogenase og kompleks II. Den brukes av to reaksjoner:
-      succinate-dehydrogenase (sitronsyresyklusen, skrevet med FAD og FADH₂) og complex-ii
-      (elektrontransportkjeden, skrevet fram til koenzym Q). Forelesningen om
+      oksidasjonen av suksinat i sitronsyresyklusen (skrevet med FAD og FADH₂) og kompleks II i elektrontransportkjeden (skrevet fram til koenzym Q). Forelesningen om
       elektrontransportkjeden kaller komplekset «suksinat-Q reduktase» (s. 12 og 18) og
       «succinate dehydrogenase, Complex II» (figuren på s. 15). Forelesningen om
       sitronsyresyklusen kaller enzymet succinate dehydrogenase (s. 25). At enzymet
@@ -421,7 +420,7 @@
       (sitronsyresyklus s. 25, elektrontransportkjeden s. 33). Figuren i forelesningen om
       glukoneogenese (s. 21) skriver «cytosolic malate dehydrogenase» om formen i cytosol
       og lar enzymet i matriks stå uten navn. Navnet her følger forelesningen. «Mitokondriell malatdehydrogenase» står som alias, og formen
-      i cytosol har egen innføring (malate-dehydrogenase-cytosolic-enzyme), fordi en
+      i cytosol har egen innføring (cytosolisk malatdehydrogenase), fordi en
       reaksjon har ett kompartment. Forkortelsen MDH er ikke fra forelesning.
 
 # ---------- anaplerose ----------

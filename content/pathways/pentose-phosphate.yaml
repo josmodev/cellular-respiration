@@ -143,8 +143,7 @@
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 4, 8, 9 og 12' }
     note: >-
       Nettoregnskapet som regnes ut fra trinnene, er foreleserens ligning for fase 2
-      (s. 9). Veien har ikke `per`, fordi regnskapet gjelder tre ribulose-5-fosfat og
-      ikke ett. Formen er `branched`: ribulose-5-fosfat deler seg i to grener som møtes
+      (s. 9). Regnskapet gjelder tre ribulose-5-fosfat og ikke ett. Veien er forgrenet: ribulose-5-fosfat deler seg i to grener som møtes
       igjen i den første transketolasereaksjonen. Skjemaet kan ikke vise de to
       skjebnene som alternativer. Den første skjebnen, ribose-5-fosfat til nukleotider,
       er derfor bare ett trinn her (isomeriseringen), og produktet brukes videre i
@@ -243,8 +242,7 @@
         loc: 's. 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 18, 19, 20 og 22'
     note: >-
       Nettoregnskapet som regnes ut fra trinnene, er nøyaktig foreleserens
-      totalligning (s. 9). Veien har ikke `per`, fordi regnskapet gjelder tre
-      glukose-6-fosfat og ikke ett. Trinnene i fase 1 har derfor `times: 3`. Avvik i
+      totalligning (s. 9). Regnskapet gjelder tre glukose-6-fosfat og ikke ett. Trinnene i fase 1 regnes derfor tre ganger. Avvik i
       forelesningen: veien kalles «anaerobic» (s. 4). Det er riktig i den forstand at
       ingen av reaksjonene bruker O₂, og slik står det i sammendraget her. Lysbildet
       etter (s. 5) har likevel overskriften «An alternate course for glucose oxidation

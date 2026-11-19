@@ -150,7 +150,7 @@
       dekarboksylering. Det er ordlyden i lærebokfiguren, og reaksjonen har ingen
       oksidasjon. Forelesningen om sitronsyresyklusen (moduluke 13, s. 35) lister samme
       enzym som anaplerotisk reaksjon i motsatt retning i hjerte og skjelettmuskel,
-      tegnet med likevektspiler. reversible er derfor satt til true, selv om
+      tegnet med likevektspiler. Trinnet er derfor ført som reversibelt, selv om
       glukoneogeneseforelesningen tegner trinnet med énveispil i veien (s. 3). Ingen vei
       i appen bruker reaksjonen baklengs. Ikke fra forelesning: reguleringen med
       glukagon.
@@ -204,8 +204,7 @@
     note: >-
       Bygger på figuren på s. 21, som viser to veier fra pyruvat til fosfoenolpyruvat.
       Foreleserens egen tekst nevner ikke utgaven i mitokondriet. Figuren viser bare
-      CO₂ som biprodukt. GTP og GDP er ført som for utgaven i cytosol. reversible er satt
-      til true som for utgaven i cytosol (forelesningen om sitronsyresyklusen, moduluke
+      CO₂ som biprodukt. GTP og GDP er ført som for utgaven i cytosol. Trinnet er ført som reversibelt, som utgaven i cytosol (forelesningen om sitronsyresyklusen, moduluke
       13, s. 35, tegner PEP-karboksykinase med likevektspiler). Figuren på s. 21 tegner
       én pil. Ikke fra
       forelesning: begrunnelsen med NADH-behovet i cytosol er lest ut av figuren og er

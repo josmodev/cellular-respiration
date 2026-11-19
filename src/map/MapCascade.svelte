@@ -35,10 +35,25 @@
   const discScale = CASCADE.disc / 6.6
   const disc = (at: { x: number; y: number }) =>
     `translate(${at.x - 9.5 * discScale}px, ${at.y - 9.5 * discScale}px) scale(${discScale})`
+
+  // Leddet man peker på, eller som er valgt: det og alt det setter i gang lyser, resten
+  // tones ned. Da ser man hvilken form hvert enzym ender i når akkurat det signalet er på
+  // (glukagon: fosforylase a og syntase b; insulin: det motsatte).
+  let hovered = $state<string | null>(null)
+  const focus = $derived.by(() => {
+    if (hovered) return hovered
+    const selected = app.selected
+    return selected?.kind === 'metabolite' && view.reach.has(selected.id) ? selected.id : null
+  })
+  const lit = $derived(focus ? (view.reach.get(focus) ?? null) : null)
 </script>
 
 {#snippet arrow(a: CascadeArrowView)}
-  <g class="mk-cascade-arrow mk-{a.effect}" aria-hidden="true">
+  <g
+    class="mk-cascade-arrow mk-{a.effect}"
+    class:mk-lit={lit?.has(`${a.from}>${a.to}`)}
+    aria-hidden="true"
+  >
     <polyline class="mk-cascade-under" points={line(a)} />
     <polyline class="mk-cascade-line" points={line(a)} />
     {#if a.effect === 'activates'}
@@ -66,6 +81,7 @@
 <g
   class="mk-cascade lod-near"
   class:mk-week-dim={dimmed}
+  class:mk-focused={lit !== null}
   role="group"
   aria-label={UI.cascade}
   style:--mk-halo="var(--compartment-cytosol)"
@@ -83,6 +99,7 @@
       <g
         class="mk-cascade-token"
         class:mk-active={t.active}
+        class:mk-lit={lit?.has(`${target.from}>${target.reaction}`)}
         role="img"
         aria-label={t.full}
         style:transform="translate({t.x}px, {t.y}px)"
@@ -103,20 +120,35 @@
   {/each}
   {#each view.nodes as node (node.id)}
     {@const selected = app.isSelected('metabolite', node.id)}
+    <!-- Med navnet skjult («Skjul navn») står leddet blankt, som et reguleringsmerke for en
+         skjult stasjon: første klikk viser navnet, neste velger leddet. -->
+    {@const masked = node.hide !== null && app.isHidden(node.hide, node.id)}
     <g
       class="mk-cascade-node"
       class:mk-selected={selected}
+      class:mk-cascade-hidden={masked}
+      class:mk-lit={lit?.has(node.id)}
       style:transform="translate({node.x}px, {node.y}px)"
       data-kind="metabolite"
       data-id={node.id}
+      data-reveal={masked ? node.id : undefined}
+      data-reveal-group={masked ? node.hide : undefined}
       role="button"
       tabindex="0"
-      aria-label="{node.full}{node.tissues ? ` (${node.tissues})` : ''}"
+      aria-label={masked
+        ? UI.hiddenName
+        : `${node.full}${node.tissues ? ` (${node.tissues})` : ''}`}
       aria-pressed={selected}
+      onpointerenter={() => (hovered = node.id)}
+      onpointerleave={() => {
+        if (hovered === node.id) hovered = null
+      }}
     >
       <rect x={-node.w / 2} y={-node.h / 2} width={node.w} height={node.h} rx={node.h / 2} />
-      <text y="0.5" text-anchor="middle" dominant-baseline="central">{node.label}</text>
-      {#if node.tissues}<title>{node.full} ({node.tissues})</title>{/if}
+      <text y="0.5" text-anchor="middle" dominant-baseline="central">
+        {masked ? '?' : node.label}
+      </text>
+      {#if node.tissues && !masked}<title>{node.full} ({node.tissues})</title>{/if}
     </g>
   {/each}
 </g>

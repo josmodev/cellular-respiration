@@ -486,6 +486,7 @@
     nb: flytting av en kjedebit bort fra et forgreningspunkt
     en: transfer of a chain segment away from a branch point
   enzyme: glycogen-debranching-enzyme
+  activity: transferase
   compartment: cytosol
   participants:
     - { m: glycogen, side: in, role: main }
@@ -522,6 +523,7 @@
     nb: spalting av forgreningspunktet til fri glukose
     en: hydrolysis of the branch point to free glucose
   enzyme: glycogen-debranching-enzyme
+  activity: glukosidase
   compartment: cytosol
   participants:
     - { m: glycogen, side: in, role: main }

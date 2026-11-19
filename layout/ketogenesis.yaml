@@ -35,8 +35,14 @@ edges:
   hmg-coa-lyase: { side: left, badgeAside: false, enzymeAt: 0.34 }
   beta-hydroxybutyrate-dehydrogenase: { side: left, enzymeAt: 0.34 }
 
+# Begge ketonlegemene går ut av leveren. De to stubbene ender i samme punkt med samme
+# tekst, så de leses som én: fra β-hydroksybutyrat og fra acetoacetat til vevene.
 ports:
   - from: beta-hydroxybutyrate
+    toPathway: ketone-body-utilization
+    at: [740, 260]
+    label: til muskel, hjerte og hjerne
+  - from: acetoacetate
     toPathway: ketone-body-utilization
     at: [740, 260]
     label: til muskel, hjerte og hjerne

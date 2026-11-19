@@ -226,14 +226,14 @@ export interface ProteinView {
 
 /**
  * Et trinn som henger på kofaktorbuen til dette trinnet (se PlacedPendant): på linjen under
- * teksten for det som dannes («PPᵢ») står trinnummeret, resten av reaksjonen («+ H₂O →
+ * teksten for det som dannes («PPᵢ») står trinnummeret, hele reaksjonen («PPᵢ + H₂O →
  * 2 Pᵢ») og enzymnavnet. Alt i etikettenheter fra buens anker.
  */
 export interface PendantView {
   pendant: PlacedPendant
   reaction: Reaction
   enzyme: Enzyme | null
-  /** «+ H₂O → 2 Pᵢ». */
+  /** «PPᵢ + H₂O → 2 Pᵢ». */
   text: string
   anchor: TextAnchor
   /** Der teksten forankres, og midten av linjen. */
@@ -864,9 +864,11 @@ function pendantViews(
       (s) => s.reaction.id === pendant.reaction,
     )
     if (!step) continue
-    const used = participantsText(graph, step.coSubstrates)
+    // Hele reaksjonen, også stoffet fra buen («PPᵢ + H₂O → 2 Pᵢ»): linjen står ikke alltid
+    // rett under det stoffet, og skal kunne leses for seg.
+    const used = participantsText(graph, [...step.substrates, ...step.coSubstrates])
     const made = participantsText(graph, [...step.products, ...step.coProducts])
-    const text = `${used ? `+ ${used} ` : ''}→ ${made}`
+    const text = `${used} → ${made}`
     const enzyme = step.enzyme
     const nameText = enzyme ? enzymeText(enzyme).lines.join(' ') : null
     const width = textWidth(text, PENDANT.font)

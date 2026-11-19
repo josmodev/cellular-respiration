@@ -859,7 +859,13 @@ describe('layout/ (det ekte kartet)', () => {
         out.push({ what: `navn ${node.key}`, box: stationLabelBox(node, text, scale) })
       }
     }
-    for (const port of map.ports) {
+    for (const [i, port] of map.ports.entries()) {
+      // To stubber som ender i samme punkt med samme tekst, er tegnet som én (begge
+      // ketonlegemene ut av leveren): teksten står bare én gang.
+      const merged = map.ports
+        .slice(0, i)
+        .some((p) => p.x2 === port.x2 && p.y2 === port.y2 && p.label === port.label)
+      if (merged) continue
       out.push({ what: `stubb ${port.from} → ${port.toPathway}`, box: portLabelBox(port, scale) })
     }
     for (const edge of map.edges) {
@@ -1260,10 +1266,10 @@ describe('layout/ (det ekte kartet)', () => {
     expect(map.ports.length).toBeGreaterThan(0)
     for (const port of map.ports) {
       expect(graph.pathways.has(port.toPathway), port.toPathway).toBe(true)
-      const node =
-        map.ghosts.find((g) => g.owner === port.owner && g.key === port.from) ??
-        map.nodes.get(port.from)
-      expect([port.x1, port.y1]).toEqual([node?.x, node?.y])
+      // En stubb fra en av veiens egne kopier går fra en av dem.
+      const own = map.ghosts.filter((g) => g.owner === port.owner && g.key === port.from)
+      const starts = own.length > 0 ? own : [map.nodes.get(port.from)]
+      expect(starts.map((n) => [n?.x, n?.y])).toContainEqual([port.x1, port.y1])
       expect(Math.hypot(port.x2 - port.x1, port.y2 - port.y1)).toBeGreaterThan(150)
     }
   })

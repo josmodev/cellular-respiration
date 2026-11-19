@@ -112,11 +112,9 @@
       fra støkiometrien: 1 NADH for glyserol-3-fosfat, og 3 ATP → 3 AMP + 6 Pᵢ for de
       tre fettsyrene (seks energirike bindinger), pluss 1 Pᵢ fra fosfatasen. topology er
       satt til branched fordi fettsyrene aktiveres i en sidegrein som møter
-      hovedlinjen i acyltransferasene. Veien er tatt over fra den planlagte veien med
-      samme id. Forelesningen bruker «lipid synthesis» som samlenavn for
+      hovedlinjen i acyltransferasene. Veien erstatter en tidligere planlagt vei. Forelesningen bruker «lipid synthesis» som samlenavn for
       triacylglyserol, glyserofosfolipider, sfingolipider og kolesterol (s. 4), og
-      «lipogenesis» om lagringen i fettcellen (s. 12 og 15). Her står id-en for
-      syntesen av triacylglyserol. Glyserofosfolipidene har egen vei, kolesterol
+      «lipogenesis» om lagringen i fettcellen (s. 12 og 15). Her står navnet for syntesen av triacylglyserol. Glyserofosfolipidene har egen vei, kolesterol
       foreleses for seg, og sfingolipidene er bare nevnt. Ikke fra forelesning: at
       VLDL-fettet tas opp via lipoproteinlipase. Forelesningen viser lipoproteinlipase
       og apoC-II bare for kylomikroner (s. 5) og sier at fettsyrene til fettvevet
@@ -186,7 +184,7 @@
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 8, 9 og 11' }
     note: >-
-      Samme vei som lipid-synthesis med ett trinn byttet: glyserolkinase i stedet for
+      Samme vei som lipidsyntesen med ett trinn byttet: glyserolkinase i stedet for
       glyserol-3-fosfatdehydrogenase. Regnskapet er regnet ut fra støkiometrien.
       Forelesningen oppgir ikke noe regnskap. At glyserolen kan bli til nytt
       triacylglyserol i leveren, følger av figurene på s. 8 og 11. At den kan bli til
@@ -427,6 +425,5 @@
       til malat, som går tilbake eller blir til pyruvat i malatenzymet (som gir NADPH).
       Malatenzymet og pentosefosfatveien er derfor bare nevnt som kilder til NADPH.
       topology er satt til branched fordi acetyl-CoA går to veier, én som startmolekyl
-      og sju via malonyl-CoA. Veien er tatt over fra den planlagte veien med samme id
-      i content/pathways/tca.yaml. Eksamen spør om sted, betingelser, forløper og
+      og sju via malonyl-CoA. Veien erstatter en tidligere planlagt vei. Eksamen spør om sted, betingelser, forløper og
       sluttprodukt og om malonyl-CoA, ikke om trinnene i fettsyresyntasen.

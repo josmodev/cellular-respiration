@@ -37,7 +37,7 @@
       Glykogen er en polymer uten fast størrelse. Forelesningen skriver reaksjonene som
       glykogen (n enheter) → glykogen (n+1 enheter) (s. 13) og glykogen (n) → glykogen
       (n−1) (s. 17). Her er det forenklet til én glukoseenhet per «glykogen», slik at
-      regnskapet kan telle enheter. carbons er derfor satt til 6 (én glukoseenhet). Det
+      regnskapet kan telle enheter. Karbontallet er derfor satt til 6 (én glukoseenhet). Det
       er en regnekonvensjon for karbonsjekken, ikke antall karbon i molekylet.
       Tabellen på s. 8 har «Energi (kJ)» som overskrift, men verdiene står i MJ.
 
@@ -77,10 +77,7 @@
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 20' }
     note: >-
-      Fosforylasekinase er et enzym, ikke en metabolitt. Det ligger her som signal fordi
-      regulation.by foreløpig bare kan peke på en metabolitt-id, på samme måte som
-      proteinkinase A. Flyttes til en egen signaltype i en senere milepæl. Id-en
-      beholdes.
+      Fosforylasekinase er et enzym, ikke en metabolitt. Det ligger her som signal fordi en regulator foreløpig må være en metabolitt i modellen, på samme måte som proteinkinase A. Flyttes til en egen signaltype senere.
 
 - id: protein-phosphatase-1
   name:

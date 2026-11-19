@@ -21,6 +21,8 @@
   } from '../derive/arrows'
   import { cofactorArc, FLOW } from '../derive/layout'
   import type { Fact } from '../model/schema'
+  import { CASCADE } from './cascade'
+  import { granuleArt } from './granule'
   import type { Lod } from './lod'
   import MapArrow from './MapArrow.svelte'
   import { UI } from './nb'
@@ -126,6 +128,14 @@
 
   // Sporet bak et stasjonsmerke: bare skaftet, uten hoder.
   const stationLine = { ...keyArrow(2, W - 2, MID), heads: [] }
+
+  // Signalkaskaden: et ledd med en pil som slår på, og formmerkene på sporet.
+  const CASCADE_HEAD = `M 0 0 L ${-CASCADE.head} ${CASCADE.headHalf} L ${-CASCADE.head} ${-CASCADE.headHalf} Z`
+  const CASCADE_BAR = `M 0 ${-CASCADE.bar} V ${CASCADE.bar}`
+  const TOKEN = 0.8
+
+  // Kornet i liten målestokk: samme figur som på kartet.
+  const GRANULE_KEY = granuleArt(11)
 
   const CHIPS = [
     { effect: 'activates', indirect: false, text: 'Aktivator (+)' },
@@ -271,7 +281,7 @@
                 </g>
               </g>
             </svg>
-            <span>Dobbeltspor: trinnet går to ganger</span>
+            <span>Dobbeltspor: trinnet går flere ganger. Merket sier hvor mange (×2, ×7).</span>
           </li>
           <li>
             <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
@@ -326,6 +336,56 @@
             </li>
           {/each}
           <li>
+            <svg class="mk-key" viewBox="0 0 {W} 26" aria-hidden="true">
+              <g class="mk-cascade-node"><rect x="2" y="4" width="26" height="18" rx="9" /></g>
+              <path class="name" d="M 8 13 H 22" />
+              <g class="mk-cascade-arrow mk-activates">
+                <path class="mk-cascade-line" d="M 30 9 H 49" />
+                <path class="mk-cascade-head" d={CASCADE_HEAD} transform="translate(56 9)" />
+              </g>
+              <g class="mk-cascade-arrow mk-inhibits">
+                <path class="mk-cascade-line" d="M 30 18 H 54" />
+                <path
+                  class="mk-cascade-bar"
+                  d={CASCADE_BAR}
+                  transform="translate(55 18) scale(0.7)"
+                />
+              </g>
+              <g class="mk-cascade-node"><rect x="60" y="4" width="22" height="18" rx="9" /></g>
+            </svg>
+            <span>
+              Signalkaskade: hvert ledd slår det neste på (pilspiss og +) eller av (tverrstrek og ⊣)
+            </span>
+          </li>
+          <li>
+            <svg class="mk-key" viewBox="0 0 {W} 26" aria-hidden="true">
+              <path class="mk-key-track" d="M 2 {MID} H {W - 2}" />
+              {#each [{ x: 24, label: 'a', active: true, p: true }, { x: 60, label: 'b', active: false, p: false }] as t (t.label)}
+                <g
+                  class="mk-cascade-token"
+                  class:mk-active={t.active}
+                  transform="translate({t.x} {MID}) scale({TOKEN})"
+                >
+                  <circle r={CASCADE.token} />
+                  <text y="0.5" text-anchor="middle" dominant-baseline="central">{t.label}</text>
+                  {#if t.p}
+                    <g
+                      class="mk-cascade-phospho"
+                      transform="translate({CASCADE.token * 0.82} {-CASCADE.token * 0.82})"
+                    >
+                      <circle r={CASCADE.phospho} />
+                      <text y="0.4" text-anchor="middle" dominant-baseline="central">P</text>
+                    </g>
+                  {/if}
+                </g>
+              {/each}
+            </svg>
+            <span>
+              Formen enzymet får fra kaskaden (a eller b). Hel ring: aktiv. Stiplet: inaktiv. Lite
+              P: fosforylert.
+            </span>
+          </li>
+          <li>
             <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
               <g class="mk-edge mk-irreversible"><MapArrow {...irreversible} step={STEP} /></g>
               <rect class="complex" x="14" y={MID - 7} width="42" height="14" rx="7" />
@@ -348,6 +408,31 @@
             <span>
               Fører videre til en annen vei. Mellom to stiplede stasjoner: trinnet er tegnet i en
               annen vei. Med et stoffnavn på: dit går stoffet videre.
+            </span>
+          </li>
+          <li>
+            <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
+              <g class="mk-edge"><MapArrow {...stationLine} step={STEP} /></g>
+              <circle class="dot ghost" cx={W / 2} cy={MID} r="5.5" />
+            </svg>
+            <span>
+              Stiplet stasjon: kopi av en stasjon som står et annet sted. Klikk for å gå dit.
+            </span>
+          </li>
+          <li>
+            <svg class="mk-key" viewBox="0 0 {W} 26" aria-hidden="true">
+              <g class="mk-station mk-granule" transform="translate({W / 2} {MID})">
+                <circle class="mk-station-dot" r="11" />
+                <g class="mk-granule-art">
+                  <path class="mk-granule-bonds" d={GRANULE_KEY.bonds} />
+                  <path class="mk-granule-ends" d={GRANULE_KEY.ends} />
+                  <circle class="mk-granule-core" r={GRANULE_KEY.core} />
+                </g>
+              </g>
+            </svg>
+            <span>
+              Glykogenkorn: forgrenede kjeder av glukoseenheter. Sekskantene er endene, der enzymene
+              setter på og spalter av.
             </span>
           </li>
           <li>
@@ -955,6 +1040,19 @@
 
   .dot.hub {
     fill: var(--station-hub-fill);
+  }
+
+  .dot.ghost {
+    fill: var(--surface);
+    stroke: var(--ghost);
+    stroke-dasharray: 3 2.5;
+  }
+
+  .mk-key-track {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 3;
+    opacity: 0.35;
   }
 
   .core {

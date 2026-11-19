@@ -279,10 +279,11 @@
     {/each}
   {/if}
 
-  <!-- «×n»: her begynner trinnene som går flere ganger -->
+  <!-- «×n»: her begynner trinnene som går flere ganger. Fra tre ganger (rundene i
+       β-oksidasjonen) står merket også i nivået «vei»: dobbeltsporet sier bare «flere». -->
   {#if edge.showTimes}
     <g
-      class="mk-times lod-near"
+      class="mk-times {edge.times >= 3 ? 'lod-mid' : 'lod-near'}"
       style:transform={glyph(edge.timesAt.x, edge.timesAt.y)}
       aria-hidden="true"
     >

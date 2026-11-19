@@ -382,7 +382,7 @@
       kan krysse membranen, at
       sitrat sendes ut ved energioverskudd, og at transportøren bytter sitrat mot
       malat. Byttet mot malat er ikke lagt inn i støkiometrien. Passasjen gjennom den
-      ytre membranen er ikke et eget trinn. reversible er satt til true fordi pilen i
+      ytre membranen er ikke et eget trinn. Trinnet er ført som reversibelt fordi pilen i
       figuren ser ut til å ha to hoder. Det er usikkert lest.
 
 - id: atp-citrate-lyase

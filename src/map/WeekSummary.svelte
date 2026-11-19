@@ -80,13 +80,18 @@
   const zonesOnly = $derived(summary.drawn.length === 0 && summary.steps.length === 0)
 </script>
 
-{#snippet pathways(list: readonly WeekSummaryPathway[])}
+<!-- En tegnet vei flys til, som trinnene. En vei som ikke er tegnet, velges bare: området
+     dens vises med «vis området». -->
+{#snippet pathways(list: readonly WeekSummaryPathway[], fly: boolean)}
   {#each list as hit, i (hit.pathway.id)}
     {#if i > 0}<span aria-hidden="true">,{SPACE}</span>{/if}<button
       type="button"
       class="name"
       class:selected={app.isSelected('pathway', hit.pathway.id)}
-      onclick={() => app.select({ kind: 'pathway', id: hit.pathway.id })}
+      onclick={() =>
+        fly
+          ? app.flyTo({ kind: 'pathway', id: hit.pathway.id })
+          : app.select({ kind: 'pathway', id: hit.pathway.id })}
     >
       {hit.pathway.name.nb}
     </button>{#if home(hit)}<span class="muted">{SPACE}({home(hit)})</span>{/if}
@@ -108,13 +113,13 @@
         {#if summary.drawn.length > 0}
           <span class="group">
             <span class="key">{WEEK_UI.drawn}:</span>
-            {@render pathways(summary.drawn)}
+            {@render pathways(summary.drawn, true)}
           </span>
         {/if}
         {#if summary.undrawn.length > 0}
           <span class="group">
             <span class="key undrawn"><span aria-hidden="true">◌</span> {WEEK_UI.undrawn}:</span>
-            {@render pathways(undrawnShown)}{#if undrawnRest > 0}{SPACE}<button
+            {@render pathways(undrawnShown, false)}{#if undrawnRest > 0}{SPACE}<button
                 type="button"
                 class="more"
                 aria-expanded="false"

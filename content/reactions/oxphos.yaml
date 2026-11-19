@@ -151,10 +151,8 @@
       sitronsyresyklusen (moduluke 13, s. 26) oppgir ΔG ≈ 0 for suksinatdehydrogenase.
       Forelesningen sier det ikke med ord. I denne veien går trinnet forover. For de andre
       FAD-enzymene viser figuren på s. 15 bare en pil til koenzym Q, ikke veien dit.
-      Sitronsyresyklusen har sin egen reaksjon for samme enzym (succinate-dehydrogenase i
-      content/reactions/tca.yaml): suksinat + FAD → fumarat + FADH₂, slik forelesningen om
-      sitronsyresyklusen skriver trinnet (s. 25). De to reaksjonene deler ett enzym
-      (succinate-dehydrogenase-enzyme). De er ikke to halvreaksjoner: denne er hele
+      Sitronsyresyklusen har sin egen reaksjon for samme enzym (oksidasjon av suksinat til fumarat): suksinat + FAD → fumarat + FADH₂, slik forelesningen om
+      sitronsyresyklusen skriver trinnet (s. 25). De to reaksjonene deler ett enzym (suksinatdehydrogenase). De er ikke to halvreaksjoner: denne er hele
       reaksjonen fram til koenzym Q, den andre stopper ved FADH₂ på enzymet. Halvdelen
       FADH₂ + Q → FAD + QH₂ er ikke lagt inn som egen reaksjon, fordi forelesningen ikke
       skriver den.
@@ -770,8 +768,7 @@
     note: >-
       Forelesningen (s. 34) sier bare at fettsyrer aktiverer UCP-1-kanalen, ikke hvordan.
       Mekanismen står som allosterisk fordi skjemaet krever en mekanisme. Det er ikke fra
-      forelesning. Metabolitten fatty-acid er definert av området for fettsyrenedbrytning
-      (content/metabolites/beta-oxidation.yaml).
+      forelesning. Fettsyren er det samme stoffet som i fettsyrenedbrytningen.
       Forelesningen kaller utsiden «lumen» på s. 34. Den nevner ikke hvilket vev UCP-1
       finnes i. Ikke fra forelesning: lærebøker plasserer UCP-1 i brunt fettvev. Ikke fra
       forelesning: at respirasjonen øker. S. 34 viser bare at elektrontransporten

@@ -74,7 +74,7 @@
         }
     note: >-
       Nettoligningen (NADH + H⁺ + ½ O₂ → NAD⁺ + H₂O) er den forelesningen skriver på s. 6
-      og 26. ATP-syntesen er lagt i en egen vei (atp-synthesis), fordi forelesningen ikke
+      og 26. ATP-syntesen er lagt i en egen vei (ATP-syntese i mitokondriene), fordi forelesningen ikke
       oppgir hvor mange H⁺ som trengs per ATP. Tallene i sammendraget er skrevet av fra
       regnskapet på s. 27 og regnes ikke ut av appen. Forelesningen om sitronsyresyklusen
       (moduluke 13) oppgir de samme tallene, og 30 ATP per glukose. Tallet 32 (med
@@ -125,8 +125,7 @@
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 10, 12, 15, 18, 20, 21 og 27' }
     note: >-
-      Forelesningen skriver ingen samlet ligning for kompleks II (se reaksjonen
-      complex-ii). FADH₂ står ikke i regnskapet, fordi det er bundet til enzymet. Summen
+      Forelesningen skriver ingen samlet ligning for kompleks II (se trinnet for kompleks II). FADH₂ står ikke i regnskapet, fordi det er bundet til enzymet. Summen
       av H⁺ som flyttes, står ikke i forelesningen. Den regnes ut fra ligningene for
       kompleks III og IV.
 
