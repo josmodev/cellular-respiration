@@ -688,10 +688,20 @@ describe('gjennomgangen av Ø0', () => {
         const inPensumPaths = stair.area.pathways.filter((id) =>
           inPensum(catalog.index.weekOfPathway.get(id) ?? stair.area.moduleWeek, week),
         )
+        // Tegnet på en vei i pensum, eller hovedstoff/enzym i et trinn på en slik vei (en
+        // delt stasjon tegnet på en annen vei, se «runde B går hele veien»).
+        const onSteps = new Set<string>()
+        for (const id of inPensumPaths) {
+          for (const s of pathwaySteps(graph, id)) {
+            for (const p of [...s.substrates, ...s.products]) onSteps.add(`metabolite:${p.m}`)
+            if (s.enzyme) onSteps.add(`enzyme:${s.enzyme.id}`)
+          }
+        }
         for (const round of ['A', 'B'] as const) {
           for (const t of step2.rounds[round] ?? []) {
             expect(
-              t.pathwayIds.some((id) => inPensumPaths.includes(id)),
+              t.pathwayIds.some((id) => inPensumPaths.includes(id)) ||
+                onSteps.has(t.key.replace(/^map:(name|find):/, '')),
               `${stair.area.id} ${round} ${t.key} i ${week}`,
             ).toBe(true)
           }
@@ -858,6 +868,59 @@ describe('gjennomgangen av Ø0', () => {
             }
           }
         }
+      }
+    }
+  })
+})
+
+describe('gjennomgangen av kjerne.md', () => {
+  const stairOf = (id: string) => {
+    const stair = all.areas.find((candidate) => candidate.area.id === id)
+    if (!stair) throw new Error(id)
+    return stair
+  }
+
+  // Funn 1: eksamenssvaret nevner acetoacetat og β-hydroksybutyrat.
+  test('ketonlegemene acetoacetat og β-hydroksybutyrat er kjerne i fett', () => {
+    const fat = stairOf('area-fat')
+    expect(fat.core.metaboliteIds.has('acetoacetate')).toBe(true)
+    expect(fat.core.metaboliteIds.has('beta-hydroxybutyrate')).toBe(true)
+  })
+
+  // Funn 4: runde A og B går hele veien, også stasjonene veien deler med et annet tema.
+  test('runde B går hele veien, også delte stasjoner', () => {
+    const roundB = (id: string) => new Set((stairOf(id).steps[1].rounds.B ?? []).map((t) => t.key))
+    const fat = roundB('area-fat')
+    expect(fat.has('map:name:metabolite:acetyl-coa')).toBe(true)
+    const ppp = roundB('area-pentose-phosphate')
+    for (const id of [
+      'glucose-6-phosphate',
+      'fructose-6-phosphate',
+      'glyceraldehyde-3-phosphate',
+    ]) {
+      expect(ppp.has(`map:name:metabolite:${id}`), id).toBe(true)
+    }
+    // Delte stasjoner teller hos eieren, ikke her.
+    for (const task of stairOf('area-pentose-phosphate').steps[1].rounds.B ?? []) {
+      if (task.areaId !== 'area-pentose-phosphate') {
+        expect(stairOf('area-pentose-phosphate').steps[1].counting).not.toContain(task)
+      }
+    }
+  })
+
+  test('runde B tar bare med stoffer og enzymer som står på en vei i pensum', () => {
+    for (const stair of all.areas) {
+      const onPath = new Set<string>()
+      for (const id of stair.area.pathways) {
+        for (const step of pathwaySteps(graph, id)) {
+          for (const p of [...step.substrates, ...step.products]) onPath.add(`metabolite:${p.m}`)
+          if (step.enzyme) onPath.add(`enzyme:${step.enzyme.id}`)
+        }
+      }
+      for (const task of stair.steps[1].rounds.B ?? []) {
+        const target = task.key.replace(/^map:name:/, '')
+        const drawnHere = task.pathwayIds.some((id) => stair.area.pathways.includes(id))
+        expect(drawnHere || onPath.has(target), `${task.key} i ${stair.area.id}`).toBe(true)
       }
     }
   })

@@ -19,12 +19,12 @@ import {
   PROGRESS_STORAGE_KEY,
   type Settings,
 } from './progress'
-import { ProgressSession, type ImportOutcome } from './progressSession'
-import { type Blocked, browserStorage } from './progressStorage'
+import { ProgressSession, type ImportOutcome, type ResetOutcome } from './progressSession'
+import { type Blocked, browserStorage, type KeyValueStorage } from './progressStorage'
 import type { Grade, SrsState } from './scheduler'
 import { GRADE_SCORES } from './scheduler'
 
-export type { ImportOutcome } from './progressSession'
+export type { ImportOutcome, ResetOutcome } from './progressSession'
 
 const inBrowser = typeof window !== 'undefined'
 
@@ -52,9 +52,19 @@ function stamp(stored: Progress, view: Progress, now: Date): Progress {
   return { ...stored, milestones }
 }
 
+export interface StoreOptions {
+  /** Lytt etter endringer fra andre faner (bare i nettleseren). */
+  listen?: boolean
+}
+
 class QuizProgressStore {
   /** Det dagens Øv-side viser (siste forsøk samme dag står; se progressSession.ts). */
   current = $state<Progress>(emptyProgress())
+  /**
+   * Innstillingene. Egen tilstand som bare byttes når innholdet endres: fanene bygger køen
+   * på nytt når `settings` får ny identitet, og et svar skal ikke gjøre det.
+   */
+  settings = $state<Settings>(emptyProgress().settings)
   /** Hvordan det gikk å lese det som var lagret. */
   status = $state<ParseStatus>('empty')
   /** Sant når lagring feilet sist. Fremdriften gjelder da bare til siden lukkes. */
@@ -62,12 +72,17 @@ class QuizProgressStore {
   /** Satt når det lagrede ikke skal skrives over (se `Blocked`). */
   blocked = $state<Blocked | null>(null)
 
-  #session = new ProgressSession(inBrowser ? browserStorage() : null, { parseOptions, stamp })
+  #session: ProgressSession
 
-  constructor() {
-    if (!inBrowser) return
+  constructor(
+    storage: KeyValueStorage | null = inBrowser ? browserStorage() : null,
+    { listen = inBrowser }: StoreOptions = {},
+  ) {
+    this.#session = new ProgressSession(storage, { parseOptions, stamp })
+    if (!storage && !inBrowser) return
     this.#session.load()
     this.#sync()
+    if (!listen) return
     // Fremdriften kan endres i en annen fane. En fane som har sovet, kan ha gått glipp av
     // hendelsen; derfor leses det også på nytt når fanen blir synlig, og før hver skriving.
     try {
@@ -89,10 +104,6 @@ class QuizProgressStore {
     return this.blocked !== null
   }
 
-  get settings(): Settings {
-    return this.current.settings
-  }
-
   /** Én besvarelse: oppgavenøkkel → andel riktig. */
   answer(
     scores: Readonly<Record<string, number>>,
@@ -103,10 +114,19 @@ class QuizProgressStore {
     this.#sync()
   }
 
-  /** Et kort er vurdert. */
-  card(cardId: string, state: SrsState, grade: Grade, wasNew: boolean, now = new Date()): void {
-    this.#session.card(cardId, state, GRADE_SCORES[grade], now, wasNew)
+  /**
+   * Et kort er vurdert. `regrade` gir ny tilstand ut fra den lagrede (som kan være endret i
+   * en annen fane). Gir den nye tilstanden.
+   */
+  card(
+    cardId: string,
+    regrade: (previous: SrsState | undefined) => SrsState,
+    grade: Grade,
+    now = new Date(),
+  ): SrsState {
+    const state = this.#session.card(cardId, regrade, GRADE_SCORES[grade], now)
     this.#sync()
+    return state
   }
 
   setSettings(patch: Partial<Settings>): void {
@@ -115,13 +135,21 @@ class QuizProgressStore {
   }
 
   /** Sletter all fremdrift og alle innstillinger. Kopiene i nettleseren står. */
-  reset(): void {
-    this.#session.reset()
+  reset(): ResetOutcome {
+    const outcome = this.#session.reset()
     this.#sync()
+    return outcome
   }
 
   exportText(now = new Date()): string {
     return this.#session.exportText(now)
+  }
+
+  /** Eksport som sikkerhetskopi: «sist eksportert» settes før filen lages. */
+  backupText(now = new Date()): string {
+    const text = this.#session.backupText(now)
+    this.#sync()
+    return text
   }
 
   /** Kvitteringen før import (SPEC 5.6), eller hvorfor filen ikke kan leses. */
@@ -142,11 +170,26 @@ class QuizProgressStore {
   }
 
   #sync(): void {
-    this.current = this.#session.view
+    const view = this.#session.view
+    this.current = view
+    if (JSON.stringify(view.settings) !== JSON.stringify(this.settings)) {
+      this.settings = view.settings
+    }
     this.status = this.#session.status
     this.blocked = this.#session.blocked
     this.storageFailed = this.#session.storageFailed
   }
+}
+
+/** Typen til `quizProgress`. */
+export type QuizProgress = QuizProgressStore
+
+/** En egen tilstand over en gitt lagring, til tester. Appen bruker `quizProgress`. */
+export function createQuizProgressStore(
+  storage: KeyValueStorage | null,
+  options: StoreOptions = {},
+): QuizProgress {
+  return new QuizProgressStore(storage, options)
 }
 
 export const quizProgress = new QuizProgressStore()

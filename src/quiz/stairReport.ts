@@ -3,6 +3,7 @@
 // av tests/stair-print.test.ts (`npm run stair:print`), ikke av appen.
 import type { Graph } from '../model/graph'
 import { fullName } from '../model/names'
+import { inPensum } from './areas'
 import type { Catalog } from './catalog'
 import {
   type AreaStair,
@@ -60,14 +61,19 @@ function stepSummary(step: StairStep): string {
 
 const EFFECT_LABELS = { activates: 'aktiverer', inhibits: 'hemmer' } as const
 
-/** Regulatorene til en reaksjon, med virkning, slik innholdet fører dem. */
+/**
+ * Regulatorene til en reaksjon, med virkning, slik innholdet fører dem. En regulator som
+ * virker gjennom et annet ledd (`mechanism: indirect`, `through`), står som indirekte.
+ */
 function regulationLabel(graph: Graph, reactionId: string): string {
   const reaction = graph.reactions.get(reactionId)
   if (!reaction) return ''
-  const parts = reaction.regulation.map(
-    (entry) =>
-      `${graph.metabolites.get(entry.by)?.name.nb ?? entry.by} ${EFFECT_LABELS[entry.effect]}`,
-  )
+  const nameOf = (id: string): string => graph.metabolites.get(id)?.name.nb ?? id
+  const parts = reaction.regulation.map((entry) => {
+    const base = `${nameOf(entry.by)} ${EFFECT_LABELS[entry.effect]}`
+    if (entry.mechanism !== 'indirect') return base
+    return entry.through ? `${base} indirekte (via ${nameOf(entry.through)})` : `${base} indirekte`
+  })
   return [...new Set(parts)].join(', ')
 }
 
@@ -103,7 +109,28 @@ export function formatStairReport(
     const question = questionsById.get(id)
     if (!question) return `\`${id}\``
     const where = question.area === areaId ? '' : `, ${areaName(question.area)}`
-    return `\`${id}\` («${question.topic}»${where}, moduluke ${question.moduleWeek})`
+    // Grunnen i ord først, id-en sist.
+    return `«${question.topic}» (moduluke ${question.moduleWeek}${where}; \`${id}\`)`
+  }
+  // Hvilket tema som har et stoff i kjernen, for stoffer som teller et annet sted.
+  const coreOwnerOfMetabolite = (id: string): string | undefined =>
+    stairs.areas.find((candidate) => candidate.core.metaboliteIds.has(id))?.area.name.nb
+  /** Kjernetrinn som bare er kjerne fordi innholdet fører dem som énveis. */
+  const onlyIrreversible = (stair: AreaStair) =>
+    stair.core.reactions.filter(
+      (entry) => entry.reasons.length === 1 && entry.reasons[0] === 'irreversible',
+    )
+  /** Stoffer temaets spørsmål i pensum lenker til, som ikke er kjerne (ikke stasjon på veien). */
+  const linkedOffPath = (stair: AreaStair): string[] => {
+    const out: string[] = []
+    for (const question of catalog.questions) {
+      if (question.area !== stair.area.id) continue
+      if (!inPensum(question.moduleWeek, stairs.uptoWeek)) continue
+      for (const id of question.links.metabolites) {
+        if (!stair.core.metaboliteIds.has(id) && !out.includes(id)) out.push(id)
+      }
+    }
+    return out
   }
   const weekCell = (week: number | null): string => (week === null ? '–' : String(week))
   const scope =
@@ -115,6 +142,44 @@ export function formatStairReport(
     `Laget av \`npm run stair:print\` fra innholdet (\`content/\`). Pensum: ${scope}. Alt er utkast: kjernen regnes ut av innholdet, og du godkjenner listen før den tas i bruk.`,
   )
   out.push('')
+  out.push('## Kort fortalt')
+  out.push('')
+  out.push(
+    '- Kjernen er det eksamen spør om i hvert tema. Bare kjernen teller for bestått i trinn 1 (kort) og trinn 2 (kartet).',
+  )
+  out.push(
+    '- Et reaksjonstrinn er kjerne når det er regulert, hastighetsbegrensende, forpliktende, ført som énveis, eller et eksamensspørsmål lenker til det. Stoffene inn og ut av disse trinnene er også kjerne.',
+  )
+  out.push(
+    '- Alt annet i veien står under «Hele veien (valgfritt)». Det kan øves, men teller ikke.',
+  )
+  out.push(
+    '- Regulering, kofaktorer og stoffer som ikke er stasjoner på veien, øves i trinn 3 (Forstå) og trinn 4 (Eksamen), ikke på kartet.',
+  )
+  out.push('- Les «Dette må du ta stilling til» nedenfor før du godkjenner listen.')
+  out.push('')
+
+  const decisions: string[] = []
+  for (const stair of stairs.areas) {
+    const irreversibleOnly = onlyIrreversible(stair)
+    if (irreversibleOnly.length > 0) {
+      decisions.push(
+        `- **${stair.area.name.nb}:** kjerne bare fordi trinnet er ført som énveis: ${irreversibleOnly.map((entry) => reactionLabel(graph, entry.id)).join('; ')}. Skal de telle, eller strykes?`,
+      )
+    }
+  }
+  out.push('## Dette må du ta stilling til')
+  out.push('')
+  if (decisions.length === 0) out.push('Ingenting.')
+  else {
+    out.push(
+      'Regelen kan også endres for alle temaer på én gang: «ført som énveis» teller da bare sammen med en annen grunn. Si fra om du vil det.',
+    )
+    out.push('')
+    out.push(...decisions)
+  }
+  out.push('')
+
   out.push('## Slik regnes det')
   out.push('')
   out.push(
@@ -242,7 +307,11 @@ export function formatStairReport(
       out.push(`Nøkkelspørsmål med pensum til og med moduluke ${weeks.join(' og ')}: ${names}.`, '')
     }
     if (keys.length > 0) {
-      out.push('**Nøkkelspørsmål (trinn 4):**')
+      out.push(
+        stairs.uptoWeek === null
+          ? '**Nøkkelspørsmål med alt pensum (trinn 4):**'
+          : `**Nøkkelspørsmål med pensum til og med moduluke ${stairs.uptoWeek} (trinn 4):**`,
+      )
       out.push('')
       for (const key of keys) {
         const question = questionsById.get(key.replace(/^q:/, ''))
@@ -318,6 +387,32 @@ export function formatStairReport(
       out.push('')
     }
 
+    const irreversibleOnly = onlyIrreversible(stair)
+    if (irreversibleOnly.length > 0) {
+      out.push(
+        `Kjerne bare fordi trinnet er ført som énveis (${irreversibleOnly.length}): ${irreversibleOnly.map((entry) => reactionLabel(graph, entry.id)).join('; ')}. Ingen regulering, flagg eller spørsmål gjør dem til kjerne. Stryk dem hvis eksamen ikke spør om dem.`,
+      )
+      out.push('')
+    }
+
+    // Kjerneenzymer i et tegnet tema som ikke har noen kartoppgave (veien er ikke tegnet).
+    if (stair.drawn) {
+      const enzymesWithoutTask = core.enzymes.filter(
+        (id) => !stairs.tasks.has(`map:name:enzyme:${id}`),
+      )
+      if (enzymesWithoutTask.length > 0) {
+        out.push(
+          `Kjerneenzymer uten kartoppgave i pensum (${enzymesWithoutTask.length}): ${enzymesWithoutTask
+            .map((id) => {
+              const enzyme = graph.enzymes.get(id)
+              return enzyme ? fullName(enzyme.name) : id
+            })
+            .join('; ')}. De øves i trinn 1, men ikke på kartet.`,
+        )
+        out.push('')
+      }
+    }
+
     out.push(`### Kjernen: stoffer (${core.metabolites.length})`)
     out.push('')
     if (core.metabolites.length === 0) out.push('Ingen.')
@@ -365,19 +460,33 @@ export function formatStairReport(
       }
     }
 
+    const offPath = linkedOffPath(stair)
+    if (offPath.length > 0) {
+      out.push(
+        `Stoffer spørsmålene lenker til som ikke er stasjon på veien (øves i trinn 3 og 4, ikke i trinn 2) (${offPath.length}): ${offPath.map((id) => metaboliteLabel(graph, id)).join('; ')}.`,
+      )
+      out.push('')
+    }
+
     const restReactions = stair.reactionIds.filter((id) => !core.reactionIds.has(id))
     const restMetabolites = stair.metaboliteIds.filter((id) => !core.metaboliteIds.has(id))
+    const restMetaboliteLabel = (id: string): string => {
+      const owner = coreOwnerOfMetabolite(id)
+      return owner
+        ? `${metaboliteLabel(graph, id)} (kjerne i ${owner}, teller der)`
+        : metaboliteLabel(graph, id)
+    }
     out.push('### Hele veien (valgfritt)')
     out.push('')
     out.push(
-      'Kan øves, og runde B i trinn 2 går alltid hele veien, men teller ikke for bestått og tar ikke plass i dagens repetisjon.',
+      'Kan øves, og runde B i trinn 2 går alltid hele veien, men teller ikke for bestått her og tar ikke plass i dagens repetisjon. Et stoff som er kjerne i et annet tema, teller der (det står i parentes).',
     )
     out.push('')
     out.push(
       `- Reaksjonstrinn (${restReactions.length}): ${restReactions.length === 0 ? 'ingen' : restReactions.map((id) => reactionLabel(graph, id)).join('; ')}`,
     )
     out.push(
-      `- Stoffer (${restMetabolites.length}): ${restMetabolites.length === 0 ? 'ingen' : restMetabolites.map((id) => metaboliteLabel(graph, id)).join('; ')}`,
+      `- Stoffer (${restMetabolites.length}): ${restMetabolites.length === 0 ? 'ingen' : restMetabolites.map(restMetaboliteLabel).join('; ')}`,
     )
     out.push('')
   }

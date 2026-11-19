@@ -235,7 +235,8 @@
   }
 
   function exportFile(): void {
-    const text = quizProgress.exportText()
+    // «Sist eksportert» settes før filen lages, så en importert fil ikke flytter datoen bakover.
+    const text = quizProgress.backupText()
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
     const link = document.createElement('a')
     link.href = url
@@ -244,7 +245,6 @@
     link.click()
     link.remove()
     URL.revokeObjectURL(url)
-    quizProgress.setSettings({ lastBackup: dayKey(new Date()) })
     message = 'Fremdriften er lagret som en fil. Ta vare på den som sikkerhetskopi.'
   }
 
@@ -272,9 +272,8 @@
   }
 
   function reset(): void {
-    quizProgress.reset()
     confirmReset = false
-    message = 'All fremdrift i Øv er slettet.'
+    message = quizProgress.reset().message
   }
 
   const tried = $derived(Object.keys(results).length)

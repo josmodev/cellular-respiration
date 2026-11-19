@@ -193,6 +193,7 @@
   links:
     pathways: [ketogenesis, ketone-body-utilization]
     reactions: [hmg-coa-synthase]
+    metabolites: [acetoacetate, beta-hydroxybutyrate]
   review:
     status: draft
     sources:

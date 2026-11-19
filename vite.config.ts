@@ -41,6 +41,26 @@ export default defineConfig({
     ],
   },
   test: {
-    include: ['tests/**/*.test.ts', 'src/**/*.test.ts'],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'node',
+          include: ['tests/**/*.test.ts', 'src/**/*.test.ts'],
+          exclude: ['tests/**/*.svelte.test.ts'],
+        },
+      },
+      {
+        // Tester av tilstanden i .svelte.ts med Sveltes kjøretid for nettleseren, der
+        // $state lager proxyer og $effect kjører. Uten dette kjøres tjenerversjonen.
+        extends: true,
+        resolve: { conditions: ['browser'] },
+        test: {
+          name: 'client',
+          include: ['tests/**/*.svelte.test.ts'],
+          environment: './tests/env/client.ts',
+        },
+      },
+    ],
   },
 })

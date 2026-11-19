@@ -609,9 +609,17 @@ export function buildStairs(graph: Graph, catalog: Catalog, uptoWeek: number | n
     const pathwaysInPensum = pathwayIds.filter((id) =>
       inPensum(index.weekOfPathway.get(id) ?? area.moduleWeek, uptoWeek),
     )
+    // Hele veien er stasjonene som er tegnet på veien, og hovedstoffene og enzymene i veiens
+    // trinn. De siste kan være tegnet på en annen vei (acetyl-CoA i sitronsyresyklusen), og
+    // teller da hos eieren.
+    const pensumOrder = pathOrder(graph, pathwaysInPensum)
     const onPath = byPosition(
-      mapPrompts.filter(({ prompt }) =>
-        prompt.pathwayIds.some((id) => pathwaysInPensum.includes(id)),
+      mapPrompts.filter(
+        ({ prompt }) =>
+          prompt.pathwayIds.some((id) => pathwaysInPensum.includes(id)) ||
+          (prompt.target === 'enzyme' ? pensumOrder.enzymes : pensumOrder.metabolites).has(
+            prompt.id,
+          ),
       ),
       promptPosition,
     )

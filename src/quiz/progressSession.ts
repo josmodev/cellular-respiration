@@ -13,6 +13,7 @@
 import {
   type AnswerDetail,
   checkImport,
+  dayKey,
   emptyProgress,
   exportProgress,
   type ParseOptions,
@@ -60,6 +61,20 @@ export const IMPORT_REFUSED_BACKUP =
   'Fremdriften som ligger i nettleseren, kunne ikke tas vare på først. Ingenting er endret.'
 export const IMPORT_NOT_SAVED =
   'Filen er lest inn, men nettleseren tok ikke imot den. Fremdriften gjelder bare til siden lukkes. Ta vare på filen.'
+
+/** Meldingene etter «Nullstill». Bare `done` betyr at fremdriften faktisk er slettet. */
+export const RESET_MESSAGES = {
+  done: 'All fremdrift i Øv er slettet.',
+  refused:
+    'Fremdriften som ligger i nettleseren, kunne ikke tas vare på først. Ingenting er slettet.',
+  notSaved:
+    'Fremdriften er tømt på siden, men nettleseren tok ikke imot slettingen. Den lagrede fremdriften kommer tilbake neste gang siden åpnes.',
+} as const
+
+export interface ResetOutcome {
+  ok: boolean
+  message: string
+}
 
 export class ProgressSession {
   #storage: KeyValueStorage | null
@@ -133,11 +148,27 @@ export class ProgressSession {
     })
   }
 
-  card(cardId: string, state: SrsState, score: number, now: Date, wasNew: boolean): void {
-    this.#commit(now, (progress, sameDay) => ({
-      next: recordCard(progress, cardId, state, score, now, wasNew),
-      sameDay: rememberSameDay(sameDay, { [cardId]: score }, now),
-    }))
+  /**
+   * Et kort er vurdert. Den nye tilstanden regnes ut fra det som er lagret (`regrade`), etter
+   * at det er lest på nytt, så en fane med gammel tilstand ikke vurderer fra den. Gir den
+   * nye tilstanden.
+   */
+  card(
+    cardId: string,
+    regrade: (previous: SrsState | undefined) => SrsState,
+    score: number,
+    now: Date,
+  ): SrsState {
+    let state: SrsState | undefined
+    this.#commit(now, (progress, sameDay) => {
+      const previous = Object.hasOwn(progress.cards, cardId) ? progress.cards[cardId] : undefined
+      state = regrade(previous)
+      return {
+        next: recordCard(progress, cardId, state, score, now, previous === undefined),
+        sameDay: rememberSameDay(sameDay, { [cardId]: score }, now),
+      }
+    })
+    return state as SrsState
   }
 
   setSettings(patch: Partial<Settings>, now: Date): void {
@@ -145,10 +176,10 @@ export class ProgressSession {
   }
 
   /** Sletter all fremdrift og alle innstillinger. Kopiene i nettleseren står. */
-  reset(): boolean {
+  reset(): ResetOutcome {
     if (!unblockForImport(this.#storage, this.#blocked)) {
       this.#storageFailed = true
-      return false
+      return { ok: false, message: RESET_MESSAGES.refused }
     }
     this.#progress = emptyProgress()
     this.#status = 'empty'
@@ -158,10 +189,18 @@ export class ProgressSession {
     if (cleared) this.#lastRaw = null
     this.#storageFailed = !cleared
     return cleared
+      ? { ok: true, message: RESET_MESSAGES.done }
+      : { ok: false, message: RESET_MESSAGES.notSaved }
   }
 
   exportText(now: Date): string {
     return exportProgress(this.#progress, now)
+  }
+
+  /** Eksport som sikkerhetskopi: «sist eksportert» settes først, så filen har datoen selv. */
+  backupText(now: Date): string {
+    this.setSettings({ lastBackup: dayKey(now) }, now)
+    return this.exportText(now)
   }
 
   /** Kvitteringen før import (SPEC 5.6), eller hvorfor filen ikke kan leses. */

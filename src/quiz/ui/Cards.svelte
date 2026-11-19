@@ -113,9 +113,13 @@
   async function grade(value: Grade): Promise<void> {
     if (!card) return
     const moment = new Date()
-    const wasNew = srs === undefined
-    const next = scheduler.grade(srs, value, moment)
-    quizProgress.card(card.id, next, value, wasNew, moment)
+    // Tilstanden regnes ut fra det som er lagret, som kan være endret i en annen fane.
+    const next = quizProgress.card(
+      card.id,
+      (previous) => scheduler.grade(previous, value, moment),
+      value,
+      moment,
+    )
     reviewed += 1
     seen.add(card.id)
     if (repeatsThisSession(value, next, moment)) queue.push(card)
