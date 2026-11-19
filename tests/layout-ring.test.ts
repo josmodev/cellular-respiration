@@ -24,6 +24,7 @@ import {
   structurePlacement,
 } from '../src/derive/layout'
 import { cellArtFor } from '../src/cell/build'
+import { layoutStructure, structureAtomPoint } from '../src/structure'
 import { pathwaySteps } from '../src/model/graph'
 import { buildFromFiles, loadGraph, type RawFiles } from '../src/model/load'
 import { errorsOf, formatProblem } from '../src/model/problem'
@@ -431,15 +432,19 @@ describe('tegnet for et multienzymkompleks', () => {
         id: 'e1',
         name: name('E1'),
         sharedWith: [],
-        cofactors: [{ name: name('TPP'), role: 'prosthetic-group' as const }],
+        cofactors: [{ name: name('TPP'), role: 'prosthetic-group' as const, structures: [] }],
       },
       {
         id: 'e2',
         name: name('E2'),
         sharedWith: [],
         cofactors: [
-          { name: { nb: 'liponsyre', en: 'lipoic acid', aliases: [] }, role: 'coenzyme' as const },
-          { name: name('CoA'), role: 'cosubstrate' as const },
+          {
+            name: { nb: 'liponsyre', en: 'lipoic acid', aliases: [] },
+            role: 'coenzyme' as const,
+            structures: [],
+          },
+          { name: name('CoA'), role: 'cosubstrate' as const, structures: [] },
         ],
       },
     ],
@@ -805,7 +810,11 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
       const found: string[] = []
       const placed: { key: string; box: Box }[] = []
       for (const node of [...ringNodes, nodeOf(map, 'acetyl-coa')]) {
-        const { box } = structurePlacement(node, width, height)
+        // En tegning som er plassert etter ett atom (structure.atom), står der molekylet
+        // selv bestemmer. Da regnes det med plassen den ekte tegningen fyller.
+        const real = stationViews.find((s) => s.key === node.key)?.structure?.placement.box
+        const { box } =
+          node.structureAtom && real ? { box: real } : structurePlacement(node, width, height)
         const full = { ...box, y: box.y - STRUCTURE.captionBand, h: box.h + STRUCTURE.captionBand }
         placed.push({ key: node.key, box: full })
         if (
@@ -856,6 +865,135 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         }
       }
       expect([...new Set(found)]).toEqual([])
+    })
+  })
+
+  describe('strukturformlene ved stasjonene', () => {
+    /** Stasjonene fra pyruvat i matriks og rundt ringen, med tegningen slik kartet plasserer den. */
+    const drawn = stationViews.filter(
+      (s): s is typeof s & { structure: NonNullable<typeof s.structure> } =>
+        s.structure !== null &&
+        (s.key === 'pyruvate@matrix' || s.key === 'acetyl-coa' || tca.chain.includes(s.key)),
+    )
+    /** Tegningen med båndet til navnet over. */
+    const fullBox = (s: (typeof drawn)[number]): Box => {
+      const { box } = s.structure.placement
+      return { ...box, y: box.y - STRUCTURE.captionBand, h: box.h + STRUCTURE.captionBand }
+    }
+    /** Der et atom står på kartet (verdenskoordinater). */
+    const atomAt = (key: string, atomId: string) => {
+      const station = drawn.find((s) => s.key === key)
+      if (!station) throw new Error(`${key} har ingen tegning på kartet`)
+      const point = structureAtomPoint(station.structure.data, atomId, STRUCTURE.bond)
+      if (!point) throw new Error(`${key} har ikke atomet ${atomId}`)
+      return { x: station.structure.origin.x + point.x, y: station.structure.origin.y + point.y }
+    }
+
+    test('hver stasjon fra pyruvat i matriks og rundt ringen har en tegning', () => {
+      expect(drawn.map((s) => s.key).sort()).toEqual(
+        ['pyruvate@matrix', 'acetyl-coa', ...tca.chain].sort(),
+      )
+    })
+
+    test('acetyl-CoA og suksinyl-CoA tegnes forkortet til «CoA», resten helt ut', () => {
+      for (const station of drawn) {
+        const large = station.key === 'acetyl-coa' || station.key === 'succinyl-coa'
+        expect(station.structure.form.abbreviation, station.key).toBe(large ? 2 : 0)
+        if (!large) continue
+        const geometry = layoutStructure(station.structure.data, {
+          scale: STRUCTURE.bond,
+          ...station.structure.form,
+        })
+        expect(geometry.boxes.map((box) => box.label)).toEqual(['CoA'])
+        // Tioesteren står tegnet atom for atom ved siden av boksen.
+        const elements = geometry.texts.filter((t) => t.kind === 'element').map((t) => t.text)
+        expect(elements).toContain('S')
+      }
+    })
+
+    test('tegningene står utenfor ringen, inne i veiens område', () => {
+      const zones = [zoneOf('tca-cycle'), zoneOf('pyruvate-oxidation')]
+      for (const station of drawn) {
+        const box = fullBox(station)
+        expect(
+          Math.min(...corners(box).map(fromCentre)),
+          `${station.key} går inn i ringen`,
+        ).toBeGreaterThan(ring.r + 4)
+        const inside = zones.some(
+          (zone) =>
+            box.x >= zone.x &&
+            box.y >= zone.y &&
+            box.x + box.w <= zone.x + zone.w &&
+            box.y + box.h <= zone.y + zone.h,
+        )
+        expect(inside, `${station.key} står utenfor området`).toBe(true)
+      }
+    })
+
+    test('ingen tegning ligger over en membran eller en crista', () => {
+      const art = cellArtFor(graph)?.art
+      if (!art) throw new Error('celletegningen lar seg ikke bygge')
+      // Midtlinjene til membranene i det store mitokondriet, cristae medregnet. Båndet er
+      // art.thickness bredt, så tegningen skal ha minst det halve i klaring, pluss litt luft.
+      const pad = art.thickness / 2 + 6
+      const found: string[] = []
+      for (const group of ['mito-inner', 'mito-outer'] as const) {
+        for (const membrane of art.groups[group]) {
+          if (membrane.mini) continue
+          for (const station of drawn) {
+            const box = fullBox(station)
+            const hit = membrane.pts.some(
+              ([x, y]) =>
+                x > box.x - pad &&
+                x < box.x + box.w + pad &&
+                y > box.y - pad &&
+                y < box.y + box.h + pad,
+            )
+            if (hit) found.push(`${station.key} × ${group}`)
+          }
+        }
+      }
+      expect(found).toEqual([])
+    })
+
+    test('pyruvat, acetyl-CoA og sitrat står på rad: atomene som er de samme, ligger i samme høyde', () => {
+      // Atomparene kommer fra structureChange.align på reaksjonene, ikke fra layouten.
+      const pdh = graph.reactions.get('pyruvate-dehydrogenase')?.structureChange?.align
+      if (!pdh) throw new Error('PDH-trinnet mangler align')
+      const carbonyl = atomAt('pyruvate@matrix', pdh.pyruvate)
+      const acetyl = atomAt('acetyl-coa', pdh['acetyl-coa'])
+      expect(pdh).toEqual({ pyruvate: 'C2', 'acetyl-coa': 'C1Y' })
+      expect(acetyl.y).toBeCloseTo(carbonyl.y, 1)
+      // Metylgruppen følger med: C3 i pyruvat og C2Y i acetyl-CoA.
+      expect(atomAt('acetyl-coa', 'C2Y').y).toBeCloseTo(atomAt('pyruvate@matrix', 'C3').y, 1)
+      // Karbonylkarbonet i acetyl-CoA blir C5 i sitrat, og metylkarbonet C4 (linjen i align
+      // går gjennom C4).
+      const synthase = graph.reactions.get('citrate-synthase')?.structureChange?.align
+      expect(synthase).toMatchObject({ 'acetyl-coa': 'C2Y', citrate: 'C4' })
+      expect(atomAt('citrate', 'C4').y).toBeCloseTo(atomAt('acetyl-coa', 'C2Y').y, 1)
+      expect(atomAt('citrate', 'C5').y).toBeCloseTo(acetyl.y, 1)
+      // Layouten plasserer de tre etter hvert sitt atom, og de står over linjen fra pyruvat.
+      for (const key of ['pyruvate@matrix', 'acetyl-coa', 'citrate']) {
+        expect(nodeOf(map, key).structureAtom, key).toBeDefined()
+      }
+      expect(carbonyl.y).toBeLessThan(nodeOf(map, 'pyruvate@matrix').y - 2 * STRUCTURE.bond)
+    })
+
+    test('en tegning plassert etter et atom har atomet nøyaktig der layouten sier', () => {
+      for (const station of drawn) {
+        const anchor = station.node.structureAtom
+        if (!anchor) continue
+        const at = atomAt(station.key, anchor.id)
+        expect(at.x).toBeCloseTo(station.node.x + anchor.dx, 6)
+        expect(at.y).toBeCloseTo(station.node.y + anchor.dy, 6)
+        // Boksen som er holdt av, rommer atomet, og navnet står rett over boksen.
+        const { box, caption } = station.structure.placement
+        expect(at.x).toBeGreaterThan(box.x)
+        expect(at.x).toBeLessThan(box.x + box.w)
+        expect(at.y).toBeGreaterThan(box.y)
+        expect(at.y).toBeLessThan(box.y + box.h)
+        expect(caption.y).toBeLessThan(box.y)
+      }
     })
   })
 

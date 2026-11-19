@@ -108,7 +108,7 @@ Felt merket med stjerne er påkrevd. Alt annet kan utelates.
   kind: lecture # * textbook | lecture | article | guideline | database
   citation: >- # * forelesningstittel + moduluke, eller forfatter, tittel, utgave og år
     Forelesning «Glykolyse / Glycolysis», ...
-  short: Forelesning «Glykolyse», uke 13 # kort navn til tabellene i banearket
+  short: Forelesning «Glykolyse», moduluke 13 # kort navn til tabellene i banearket
   note: 'Lokal fil: SkoleForelesninger/Uke 13/glycolysis.pdf (ikke i git).'
 ```
 
@@ -186,6 +186,7 @@ Andre felt: `enzymeBound` (sitter fast på enzymet, tegnes aldri fritt), `cannot
     - name: { nb: ..., en: ... }
       role: metal-ion # coenzyme | prosthetic-group | cosubstrate | metal-ion
       vitamin: B1 # bare for koenzymer som kommer fra et vitamin
+      structures: [thiamine-pyrophosphate] # strukturformlene som tegnes ved koenzymet, se under
   isozymes:
     - id: glucokinase # unik innenfor enzymet
       name: { nb: glukokinase, en: glucokinase, abbr: GK }
@@ -195,6 +196,13 @@ Andre felt: `enzymeBound` (sitter fast på enzymet, tegnes aldri fritt), `cannot
   note: ...
   review: { status: draft } # *
 ```
+
+**Strukturformel ved et koenzym** (`structures` på en kofaktor, også under `subunits`). Id-ene er strukturfiler (`structures/<id>.yaml`, eller et alias i en av dem), og tegningene står ved koenzymet i detaljpanelet: TPP ved E1, lipoamid og CoA ved E2, FAD og NAD⁺ ved E3 i PDH-komplekset.
+
+- Én id gir én tegning, forkortet så mye som trengs for å få plass i panelet (se «Forkortingsnivå» under).
+- To id-er er de to formene koenzymet veksler mellom (`[lipoamide, dihydrolipoamide]`, `[fad, fadh2]`, `[nad, nadh]`). Peker de to strukturfilene på hverandre med `pair`, tegnes de side om side med forskjellen uthevet.
+- Er strukturen også en metabolitt (FAD, NAD⁺, CoA), blir navnet under tegningen en lenke dit, og hele molekylet står der. Ellers (TPP, lipoamid, biotin) kan hele molekylet brettes ut på stedet, med merknaden fra strukturfilen.
+- Tegningene har strukturfilens egen kontrollstatus og vises med merket «utkast» til du har sjekket dem. En id uten gyldig strukturfil gir feil (`cofactor-no-structure`). Utelat feltet for koenzymer som ikke er tegnet (jern-svovelsentre, metallioner).
 
 ### Reaksjon (`content/reactions/*.yaml`)
 
@@ -253,6 +261,7 @@ structureChange:
     glucose: [o6]
     glucose-6-phosphate: [o6, phosphate-6]
   numbering: origin # own (standard) | origin = vis karbonnumrene fra heksosen
+  align: { glucose: C6, glucose-6-phosphate: C6 } # metabolitt-id → atom-id, se under
   note: OH-gruppen på C6 får fosfatgruppen. # vises under tegningene i panelet
   review: # egen kontrollstatus, uavhengig av reaksjonens
     status: draft
@@ -266,6 +275,9 @@ structureChange:
 - Numrene i taggene er molekylets egne karbonnumre. `c1` i glyseraldehyd-3-fosfat er aldehydkarbonet, selv om det var C4 i fruktosen.
 - `highlight` må nevne minst én metabolitt.
 - `numbering: origin` brukes der poenget er å følge karbonene fra heksosen (aldolase). Tegningene til trinnet viser da heksosens numre, i parentes der de avviker fra molekylets egne. Numrene står alltid fremme mens trinnet er valgt, både på kartet og i panelet. Alle hovedstoffene må ha opphavsnumre (`origin` på atomene) i strukturformelen, ellers gir det feil (`highlight-no-origin`). Stoffene etter glyseraldehyd-3-fosfat har ingen. Opphavsnumrene på glyseraldehyd-3-fosfat gjelder bare molekylet som kommer rett fra aldolase, så ikke bruk `origin` på trinn 5 og utover.
+- `align` stiller tegningene opp som «før og etter» i detaljpanelet: atomene du nevner, havner på samme vannrette linje, så det som er felles for substrat og produkt, står i samme høyde og bare det som endres, flytter seg. Velg atomer som svarer til hverandre (`pyruvate: C2` og `acetyl-coa: C1Y` er det samme karbonet). Tabellen `ALIGN` i `tests/structures-more.test.ts` sier hvilke atomer som hører sammen i hvert par, og testen der krever at alt paret har felles, faktisk havner på linje. Et hovedstoff du ikke nevner, midtstilles. Atom-id-ene (`C2`, `C1Y`) står i strukturfilen. En id som ikke finnes der, gir feil (`align-unknown-atom`). Feltet er valgfritt: glykolysens tegninger ligger allerede likt og trenger det ikke.
+- Store molekyler (acetyl-CoA, suksinyl-CoA) tegnes forkortet under «Strukturer», som på kartet. Bryteren «Tegn hele molekylene» viser dem helt ut. Pass derfor på at taggene du uthever, sitter på atomer som ikke forsvinner inn i en boks: uthev `thioester`, ikke noe inne i CoA-delen.
+- Uthev det som endres, ikke hele molekylet. I PDH-trinnet er det karboksylgruppen som går (`leaves-as-co2` på pyruvat) og den nye tioesteren i acetyl-CoA.
 - Vær heller forsiktig: utelat feltet på en reaksjon der du ikke er sikker på hva som endres. Et trinn uten `structureChange` vises uten utheving.
 - Uthevingen er innhold og har egen `review`. Den er utkast til du har sammenlignet tegningene med forelesningen.
 - En utheving som ikke er hentet fra forelesningen, er et tillegg og skal si det: `review.note` begynner med «Ikke fra forelesning», og vises nederst i panelet under «Utheving i strukturformlene». Testene krever notatet så lenge `review` ikke har kilder. Når du har funnet trinnet i forelesningen, legger du inn kilden og skriver om eller fjerner notatet.
@@ -390,6 +402,8 @@ nodes:
 
 - `side` er siden tegningen står på. Utelatt = samme som `label`.
 - `offset` er `[dx, dy]` i verdensenheter fra standardplassen på den siden. Navnet følger med.
+- `atom` og `atomAt` plasserer tegningen etter ett atom i stedet for etter boksen: `structure: { atom: C2, atomAt: [-2, -47] }` setter atomet `C2` 2 enheter til venstre for og 47 over stasjonen. Bruk det der to nabostasjoner skal stå på rad som «før og etter»: gi dem samme `dy` og atomene som svarer til hverandre (pyruvat i matriks `C2`, acetyl-CoA `C1Y` og sitrat `C5` står slik). De to feltene hører sammen, og `offset` brukes ikke samtidig. `side` bestemmer da bare hvilken vei navnet over tegningen er stilt. Et atom som ikke finnes i strukturfilen, gir feil (`layout-structure-atom`).
+- Rundt en ring (`template: { kind: cycle }`) står tegningene utenfor ringen, på siden `label` peker. Blir det for trangt, øk `radius` eller flytt tegningen med `offset`. `tests/layout-ring.test.ts` sjekker at ingen tegning går inn i ringen, ut av veiens område eller over en membran eller crista.
 - Testene i `tests/layout.test.ts` sjekker at ingen tegning eller navn ligger over et spor, en stubb, et enzymnavn, en kofaktorbue eller en annen tegning, og at tegningene holder seg inne i veiens reserverte område. Blir en test rød etter en endring, sier meldingen hva som kolliderer.
 - Blir det for trangt mellom to stasjoner, øk `spacing` i malen heller enn å krympe tegningene. Tegnestørrelsen er felles for hele kartet, slik at alle molekyler har samme målestokk.
 
@@ -407,6 +421,7 @@ note: >- # vises under tegningen i detaljpanelet
   Figurene i forelesningen tegner OH-gruppen på C1 ned, altså α-anomeren ...
 review:
   status: draft # * draft | checked
+pair: { with: ..., atom: ..., highlight: [...] } # den andre formen av molekylet, se «To former» under
 atoms: [...] # hvert atom har tagger (tags) som structureChange viser til
 bonds: [...]
 groups: [...]
@@ -420,8 +435,27 @@ groups: [...]
 Slik vises de:
 
 - **På kartet:** zoom helt inn (hjul, klyp, `+` eller knappen «Strukturformler»). Karbonnumrene kommer frem når tegningene er store nok til at de kan leses.
-- **I detaljpanelet for en metabolitt:** stor tegning, `drawnAs`, bryter for karbonnumre og `note`.
-- **Selvtest:** med «Skjul navn → Metabolitter» står tegningene igjen uten navn («hvilket molekyl er dette?»). Knappen «Strukturer» skjuler tegningene i stedet («tegn molekylet selv»). Et klikk avslører ett navn eller én tegning.
+- **I detaljpanelet for en metabolitt:** stor tegning, `drawnAs`, bryter for karbonnumre og `note`. Har molekylet en annen form (`pair`), står de to side om side under «De to formene».
+- **Fra en kofaktorbue eller et reguleringsmerke:** hvert navn ved buen (ATP, NAD⁺, CoA, CO₂, Pᵢ, H₂O …) og hvert reguleringsmerke kan velges med klikk eller med Tab og Enter, og åpner stoffet i detaljpanelet med strukturformelen. Det gjelder alle veier på kartet og krever ingenting i innholdet utover at stoffet har en strukturfil. Stoffer uten fil (H⁺, Ca²⁺, hormonene) åpnes uten tegning.
+- **I detaljpanelet for et trinn:** substrat og produkt under «Strukturer» (`structureChange`), og koenzymenes tegninger under «Kofaktorer» eller «Delenzymer og koenzymer» (`structures` på kofaktoren).
+- **Selvtest:** med «Skjul navn → Metabolitter» står tegningene igjen uten navn («hvilket molekyl er dette?»). Knappen «Strukturer» skjuler tegningene i stedet («tegn molekylet selv»). Et klikk avslører ett navn eller én tegning. Navnene ved kofaktorbuene følger samme regel som reguleringsmerkene: bare et stoff som også er en stasjon på kartet, blir «?». Med «Strukturer» skjult holdes også parene og koenzymtegningene i panelet tilbake.
+
+### To former av samme molekyl (`pair`)
+
+NAD⁺ og NADH, FAD og FADH₂, ATP og ADP, GTP og GDP, NADP⁺ og NADPH, lipoamid og dihydrolipoamid er samme molekyl i to former. `pair` i strukturfilen kobler dem sammen, og detaljpanelet tegner dem side om side med forskjellen uthevet:
+
+```yaml
+# structures/nad.yaml
+pair: { with: nadh, atom: N1N, highlight: [hydride] }
+# structures/nadh.yaml
+pair: { with: nad, atom: N1N, highlight: [hydride] }
+```
+
+- `with` er den andre formens struktur-id. Paret må gå begge veier, ellers meldes det og tegnes ikke.
+- `atom` er et atom som står i samme punkt i begge tegningene (samme som i tabellen `ALIGN`). Tegningene stilles opp etter det.
+- `highlight` er taggene i denne filen som merker det som skiller formen fra partneren: `hydride` (C4 i nikotinamidringen, og H-en som er kommet til i NADH), `n1` og `n5` (flavinringen), `phosphate-gamma` (ATP og GTP), `disulfide` og `thiol` (lipoamid). Listen er tom der forskjellen er at noe mangler (ADP har ikke γ-fosfatet). Taggene må sitte på atomer som fortsatt er tegnet på det mest forkortede nivået, for det er det nivået paret tegnes i.
+- Begge tegnes forkortet til delen som er forskjellig. Hele molekylet står rett over, i den vanlige tegningen. Får de ikke plass ved siden av hverandre i panelet, krympes de litt, og hjelper ikke det, står de under hverandre med `atom` i samme kolonne.
+- Paret skal være det samme som `pairedWith` på metabolittene. Testene krever det.
 
 ### Store molekyler: forkortinger, ringer i strekformler og aliaser
 
@@ -449,7 +483,7 @@ abbreviations: # deler som kan slås sammen til en boks med navn
 - **På kartet.** Et molekyl uten forkortelser tegnes alltid helt ut ved stasjonen. Et molekyl med forkortelser (acetyl-CoA, suksinyl-CoA) tegnes i det minst forkortede nivået som får plass på 7,5 × 6 bindingslengder (`mapStructureForm` i `src/map/view.ts`), så det bare er den delen som reagerer som står tegnet ut. Hele molekylet står i detaljpanelet.
 - **Karboksylat som «COO⁻».** `compactCarboxylate` skriver karboksylatgrupper slik forelesningens figurer gjør. Gruppene finnes automatisk og trenger ingenting i filen.
 - **Par skal ligge likt.** NAD⁺ og NADH, ATP, ADP og AMP, CoA og acetyl-CoA, og naboene i sitronsyresyklusen har samme koordinater for alt som ikke endres. Testene krever det, så flytter du et atom i én fil, må du flytte det i partneren også.
-- **Par på kartet.** Standardplasseringen (`anchor="center"`) midtstiller hver tegning på sin egen boks, og da havner ikke de felles atomene i et par på samme sted. Skal to tegninger vises som før og etter, gis begge samme `x`, `y` og `alignAtom` (et atom som svarer til hverandre i de to, f.eks. `C1R` i ATP og ADP, `C2` i pyruvat og `C1Y` i acetyl-CoA). Hvilke atomer som hører sammen for hvert par står i tabellen `ALIGN` i `tests/structures-more.test.ts`.
+- **Par på kartet.** Standardplasseringen (`anchor="center"`) midtstiller hver tegning på sin egen boks, og da havner ikke de felles atomene i et par på samme sted. Skal to tegninger vises som før og etter, gis begge samme `x`, `y` og `alignAtom` (et atom som svarer til hverandre i de to, f.eks. `C1R` i ATP og ADP, `C2` i pyruvat og `C1Y` i acetyl-CoA). Hvilke atomer som hører sammen for hvert par står i tabellen `ALIGN` i `tests/structures-more.test.ts`. I innholdet brukes tabellen tre steder: `structure.atom` på en node i layouten (stasjoner på rad), `structureChange.align` på en reaksjon (substrat og produkt i panelet) og `pair.atom` i strukturfilen (to former av samme molekyl).
 - **Ladninger og tautomerer.** Fosfat og karboksylsyrer er tegnet deprotonert, aminogrupper protonert (pH ≈ 7). Regelen for hver gruppe står øverst i `structures/reference-more.yaml`, og pH 7-formen står der som SMILES (`physiological.smiles`). InChI skiller ikke tautomerer (laktam/laktim i guanin, amid/iminol) og sier ikke hvilket atom som bærer ladningen; derfor sammenlignes tegningen også med denne SMILES-strengen.
 - **Metylgrupper** skrives alltid ut (`show: true`, «CH₃» eller «H₃C»), også i strekformler. En bar strek-ende brukes ikke.
 - **Tagger.** I tillegg til glykolysens: `thioester`, `thiol`, `disulfide`, `anhydride`, `phosphate-alpha`/`-beta`/`-gamma`, `leaves-as-co2`, `oxidised`, `trans`, `cis`, `hydride`, `n1`, `n5`, `acetyl`, `succinyl`, `reactive-carbon` og navnene på delene (`adenine`, `ribose`, `nicotinamide`, `isoalloxazine` …). Hele listen står i `src/structure/schema.ts`. `leaves-as-co2` står også på C1 i pyruvat, men gjelder der bare PDH-komplekset: uthev den i det trinnet, ikke på veien til laktat, alanin eller oksaloacetat.
@@ -668,6 +702,10 @@ En vei er ferdig når alt dette er på plass:
 | `highlight-no-structure`                   | Stoffet har ingen (gyldig) fil i `structures/`.                                           |
 | `highlight-unknown-tag`                    | Taggen finnes ikke i strukturformelen til det stoffet.                                    |
 | `highlight-no-origin`                      | `numbering: origin` på et trinn der et hovedstoff ikke har opphavsnumre i tegningen.      |
+| `align-not-participant`                    | `structureChange.align` nevner et stoff som ikke er hovedstoff i reaksjonen.              |
+| `align-unknown-atom`                       | Atomet i `align` finnes ikke i strukturformelen, eller stoffet har ingen gyldig fil.      |
+| `cofactor-no-structure`                    | `structures` på en kofaktor nevner en id uten gyldig fil i `structures/`.                 |
+| `layout-structure-atom`                    | `structure.atom` på en node finnes ikke i strukturformelen til stoffet.                   |
 | `layout-missing` (advarsel)                | En aktiv vei har ingen layoutfil og vises ikke på kartet.                                 |
 | `layout-node-missing`                      | Et hovedstoff i veien har ingen node.                                                     |
 | `layout-node-unused`, `layout-edge-unused` | Layouten har en node eller kant veien ikke bruker.                                        |

@@ -38,7 +38,12 @@ import {
 } from './schema'
 import { structureTags } from '../structure/geometry'
 import { loadStructures } from '../structure/load'
-import { type StructureOriginIndex, type StructureTagIndex, validateAll } from './validate'
+import {
+  type StructureAtomIndex,
+  type StructureOriginIndex,
+  type StructureTagIndex,
+  validateAll,
+} from './validate'
 
 /** Sti fra repo-roten (`content/reactions/glycolysis.yaml`) → filens tekst. */
 export type RawFiles = Record<string, string>
@@ -302,19 +307,31 @@ export function parseContent(files: RawFiles): { data: ContentData; problems: Pr
  * `structures` (metabolitt-id → tagger i strukturformelen) trengs for å kontrollere
  * taggene i `structureChange`. Uten den sjekkes bare at metabolittene er hovedstoffer.
  * `origins` (metabolittene med opphavsnumre i tegningen) trengs for `numbering: origin`.
+ * `atoms` (atom-id-ene i hver strukturformel) trengs for `structureChange.align`,
+ * `structure.atom` i layoutene og `structures` på koenzymene.
  */
 export function buildFromFiles(
   files: RawFiles,
   structures?: StructureTagIndex,
   origins?: StructureOriginIndex,
+  atoms?: StructureAtomIndex,
 ): LoadResult {
   const { data, problems } = parseContent(files)
   const graph = buildGraph(data)
   return {
     graph,
     data,
-    problems: [...problems, ...validateAll(data, graph, structures, origins)],
+    problems: [...problems, ...validateAll(data, graph, structures, origins, atoms)],
   }
+}
+
+/** Atom-id-ene i hver gyldige strukturformel under structures/ (aliaser medregnet). */
+export function structureAtomIndex(): StructureAtomIndex {
+  const index = new Map<string, ReadonlySet<string>>()
+  for (const [id, structure] of Object.entries(loadStructures().structures)) {
+    index.set(id, new Set(structure.atoms.map((atom) => atom.id)))
+  }
+  return index
 }
 
 /** Taggene i hver gyldige strukturformel under structures/. */
@@ -354,6 +371,7 @@ export function loadGraph(): LoadResult {
     { ...contentFiles, ...layoutFiles },
     structureTagIndex(),
     structureOriginIndex(),
+    structureAtomIndex(),
   )
   return cached
 }

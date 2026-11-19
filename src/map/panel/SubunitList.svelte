@@ -1,13 +1,15 @@
 <!--
   Delenzymene i et multienzymkompleks (PDH-komplekset: E1, E2 og E3), hvert med
-  koenzymene sine, rollen (prostetisk gruppe eller kosubstrat) og vitaminet koenzymet
-  lages fra. Alt kommer fra enzymets `subunits` i innholdet.
+  koenzymene sine, rollen (prostetisk gruppe eller kosubstrat), vitaminet koenzymet
+  lages fra og strukturformelen (CofactorStructures). Alt kommer fra enzymets `subunits`
+  i innholdet.
 -->
 <script lang="ts">
   import type { Graph } from '../../model/graph'
   import { fullName } from '../../model/names'
   import type { Enzyme } from '../../model/schema'
   import { COFACTOR_ROLE_LABELS, UI } from '../nb'
+  import CofactorStructures from './CofactorStructures.svelte'
 
   interface Props {
     graph: Graph
@@ -47,6 +49,7 @@
                 {/if}
               </span>
               {#if cofactor.note}<span class="dp-small dp-muted">{cofactor.note}</span>{/if}
+              <CofactorStructures {graph} {cofactor} />
             </li>
           {/each}
         </ul>

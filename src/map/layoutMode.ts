@@ -22,6 +22,8 @@ function cleanStructure(node: NodeLayout | undefined): Record<string, unknown> |
   const out: Record<string, unknown> = {}
   if (node?.structure?.side) out.side = node.structure.side
   if (node?.structure?.offset) out.offset = [...node.structure.offset]
+  if (node?.structure?.atom) out.atom = node.structure.atom
+  if (node?.structure?.atomAt) out.atomAt = [...node.structure.atomAt]
   return Object.keys(out).length > 0 ? out : null
 }
 

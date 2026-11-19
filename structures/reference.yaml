@@ -30,7 +30,7 @@
 #
 # `ringForm` (sugars only) names the alternate that the drawing in structures/<id>.yaml
 # shows as a Haworth projection, and that tests/structures.test.ts therefore validates
-# the drawing against, stereo layer included. The lecture slides (uke 13, «Glycolysis»)
+# the drawing against, stereo layer included. The lecture slides (moduluke 13, «Glycolysis»)
 # draw glucose and glucose 6-phosphate as the alpha-pyranose (OH on C1 pointing down)
 # and fructose 6-phosphate and fructose 1,6-bisphosphate as the alpha-furanose (C1 on
 # C2 pointing up, OH pointing down), so the drawings follow the slides. The beta

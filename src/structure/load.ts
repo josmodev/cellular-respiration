@@ -66,6 +66,24 @@ export function buildStructures(files: RawStructureFiles): StructureLoadResult {
     structures[structure.id] = structure
   }
 
+  // Et par må gå begge veier: NAD⁺ peker på NADH, og NADH tilbake på NAD⁺. Et par som
+  // ikke gjør det, meldes, og tegnes da uten partneren (se pairOf).
+  for (const structure of Object.values(structures)) {
+    if (!structure.pair) continue
+    const partner = structures[structure.pair.with]
+    if (!partner) {
+      problems.push({
+        file: `${structure.id}.yaml`,
+        message: `pair.with: «${structure.pair.with}» har ingen gyldig strukturformel`,
+      })
+    } else if (partner.pair?.with !== structure.id) {
+      problems.push({
+        file: `${structure.id}.yaml`,
+        message: `pair.with: «${partner.id}» peker ikke tilbake hit (pair.with der skal være ${structure.id})`,
+      })
+    }
+  }
+
   // Et alias legges også inn i `structures`, slik at alt som slår opp på metabolitt-id
   // (kartet, detaljpanelet, kontrollen av `structureChange`) finner tegningen uten å vite
   // om aliaser. `aliases` sier hvilke nøkler som er aliaser.
@@ -105,4 +123,18 @@ export function loadStructures(): StructureLoadResult {
  */
 export function getStructure(metaboliteId: string): Structure | undefined {
   return loadStructures().structures[metaboliteId]
+}
+
+/**
+ * Den andre formen i et par (`pair` i strukturfilen), eller `undefined` når strukturen
+ * ikke har noen, eller når paret ikke går begge veier. `all` er strukturene det slås opp i
+ * (standard: repoets).
+ */
+export function pairOf(
+  structure: Structure,
+  all: Readonly<Record<string, Structure>> = loadStructures().structures,
+): Structure | undefined {
+  if (!structure.pair) return undefined
+  const partner = all[structure.pair.with]
+  return partner?.pair?.with === structure.id ? partner : undefined
 }

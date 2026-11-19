@@ -24,13 +24,18 @@ chain:
 nodes:
   # Verdensposisjon [4240, 2800]: på linjen fra pyruvat gjennom PDH-komplekset, og så langt
   # vest at linjen videre kan svinge mykt inn på ringen et godt stykke før sitrat.
-  acetyl-coa: { at: [-320, -520], label: NE }
+  # Tegningene av pyruvat i matriks, acetyl-CoA og sitrat står på rad: karbonylkarbonet i
+  # pyruvat (C2), det samme karbonet i acetyl-CoA (C1Y) og karbonet det blir til i sitrat
+  # (C5) ligger i samme høyde, 47 over linjen fra pyruvat. Atomparene står i
+  # structureChange.align på reaksjonene (content/reactions/tca.yaml).
+  acetyl-coa: { at: [-320, -520], label: NE, structure: { atom: C1Y, atomAt: [25, -47] } }
   # Ringen går gjennom oksaloacetat fra sørvest mot nordøst, og vestfra kommer linjen fra
   # pyruvatkarboksylase. Navnet står i kilen mellom dem, løftet litt så det går klar av
   # pilhodet fra vest. Tegningen er løftet av samme grunn.
   oxaloacetate: { label: NW, labelOffset: [0, -4], structure: { offset: [0, -16] } }
-  # Tegningen står et stykke opp, så stubben til fettsyresyntesen går fri under den.
-  citrate: { label: N, structure: { offset: [0, -60] } }
+  # Tegningen står et stykke opp, så stubben til fettsyresyntesen går fri under den, og
+  # C5 står i samme høyde som karbonylkarbonet i acetyl-CoA (sitrat ligger 140 lavere).
+  citrate: { label: N, structure: { atom: C5, atomAt: [-6, -187] } }
   isocitrate: { label: NE }
   alpha-ketoglutarate: { label: NE }
   succinyl-coa: { label: SE }

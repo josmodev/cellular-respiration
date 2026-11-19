@@ -147,6 +147,13 @@ export const Cofactor = z.strictObject({
    */
   role: z.enum(['coenzyme', 'prosthetic-group', 'cosubstrate', 'metal-ion']),
   vitamin: z.enum(['B1', 'B2', 'B3', 'B5', 'B6', 'B7', 'B9', 'B12']).optional(),
+  /**
+   * Strukturformlene som viser koenzymet (id-er i structures/), tegnet ved siden av
+   * koenzymet i detaljpanelet. To id-er når koenzymet veksler mellom to former (lipoamid
+   * og dihydrolipoamid): da tegnes begge, med forskjellen uthevet (`pair` i strukturfilen).
+   * En id som også er en metabolitt (eller et alias for en), lenker til den.
+   */
+  structures: z.array(Id).max(2).default([]),
   note: Nb.optional(),
 })
 
@@ -271,6 +278,11 @@ const StructureTag = z
   .string()
   .regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/, 'tagg må være kebab-case, f.eks. "phosphate-6"')
 
+/** Atom-id i en strukturformel, f.eks. `C2` eller `C1Y`. */
+const StructureAtomId = z
+  .string()
+  .regex(/^[A-Z][A-Za-z0-9]*$/, 'atom-id må begynne med stor bokstav, f.eks. "C2"')
+
 /**
  * Hva reaksjonen endrer i strukturformlene. Når reaksjonen er valgt på kartets innerste
  * zoomnivå, utheves disse atomene og bindingene på tegningene av substrat og produkt.
@@ -293,6 +305,15 @@ export const StructureChange = z.strictObject({
    * (`origin`) i strukturformelen sin (valideres).
    */
   numbering: z.enum(['own', 'origin']).default('own'),
+  /**
+   * Metabolitt-id → atom-id i den metabolittens strukturformel. I detaljpanelet tegnes
+   * substrat og produkt ved siden av hverandre slik at atomene som nevnes her, ligger på
+   * samme linje. Velg atomer som gjør at det som er felles før og etter, står i samme
+   * høyde: som regel samme atom i begge (karbonylkarbonet i pyruvat og i acetyl-CoA).
+   * Et stoff som ikke nevnes, midtstilles på linjen. Metabolittene må være hovedstoffer,
+   * og atomene må finnes i strukturformlene (valideres).
+   */
+  align: z.record(Id, StructureAtomId).default({}),
   note: Nb.optional(),
   review: ReviewOrDraft,
 })
@@ -481,12 +502,38 @@ export const LayoutTemplate = z.discriminatedUnion('kind', [
  * Hvor strukturformelen står på innerste zoomnivå. Navnet står da rett over tegningen.
  * Utelatt = samme side som navnet (`label`), uten forskyvning.
  */
-export const StructurePlacement = z.strictObject({
-  /** Siden av stasjonen tegningen står på. Utelatt = samme side som `label`. */
-  side: Compass.optional(),
-  /** Forskyvning [dx, dy] i verdensenheter fra standardplassen på den siden. */
-  offset: Pt.optional(),
-})
+export const StructurePlacement = z
+  .strictObject({
+    /** Siden av stasjonen tegningen står på. Utelatt = samme side som `label`. */
+    side: Compass.optional(),
+    /** Forskyvning [dx, dy] i verdensenheter fra standardplassen på den siden. */
+    offset: Pt.optional(),
+    /**
+     * Plasser tegningen etter ett atom i stedet for etter boksen: atomet `atom` (atom-id i
+     * strukturfilen) står i `atomAt`, [dx, dy] i verdensenheter fra stasjonen. Brukes der
+     * to nabostasjoner skal ha tegningene på linje som «før og etter» (pyruvat, acetyl-CoA
+     * og sitrat): gi dem samme dy og atomene som svarer til hverandre. `side` bestemmer da
+     * bare hvilken vei navnet over tegningen er stilt, og `offset` brukes ikke.
+     */
+    atom: StructureAtomId.optional(),
+    atomAt: Pt.optional(),
+  })
+  .superRefine((placement, ctx) => {
+    if ((placement.atom === undefined) !== (placement.atomAt === undefined)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [placement.atom === undefined ? 'atom' : 'atomAt'],
+        message: 'atom og atomAt hører sammen: oppgi begge eller ingen',
+      })
+    }
+    if (placement.atom !== undefined && placement.offset !== undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['offset'],
+        message: 'offset brukes ikke sammen med atom og atomAt: flytt atomAt i stedet',
+      })
+    }
+  })
 
 export const NodeLayout = z.strictObject({
   /** Eksplisitt LOKAL posisjon. Erstatter malens plassering. */

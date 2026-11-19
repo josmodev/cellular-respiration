@@ -19,6 +19,7 @@
     tissueLabel,
     UI,
   } from '../nb'
+  import CofactorStructures from './CofactorStructures.svelte'
   import ProteinSection from './ProteinSection.svelte'
   import ReactionStructures from './ReactionStructures.svelte'
   import RegulationItem from './RegulationItem.svelte'
@@ -295,6 +296,7 @@
                 : ''})
             </span>
             {#if cofactor.note}<br /><span class="dp-small">{cofactor.note}</span>{/if}
+            <CofactorStructures {graph} {cofactor} />
           </li>
         {/each}
       </ul>

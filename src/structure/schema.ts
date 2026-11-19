@@ -251,6 +251,20 @@ export const Structure = z
      */
     fischerCentres: z.array(AtomId).default([]),
     abbreviations: z.array(Abbreviation).default([]),
+    /**
+     * Den andre formen i et par som veksler frem og tilbake (NAD⁺ og NADH, ATP og ADP,
+     * lipoamid og dihydrolipoamid). Detaljpanelet tegner da de to ved siden av hverandre:
+     * `atom` er atomet som står i samme punkt i begge tegningene, og `highlight` er taggene
+     * i denne filen som merker det som skiller formen fra partneren (tom liste når
+     * forskjellen er at noe mangler her, som γ-fosfatet i ADP). Partneren må peke tilbake.
+     */
+    pair: z
+      .strictObject({
+        with: MetaboliteId,
+        atom: AtomId,
+        highlight: z.array(Tag).default([]),
+      })
+      .optional(),
   })
   .superRefine((s, ctx) => {
     const ids = new Set<string>()
@@ -399,6 +413,32 @@ export const Structure = z
         })
       }
     })
+
+    if (s.pair) {
+      if (s.pair.with === s.id) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['pair', 'with'],
+          message: 'pair.with skal være den andre formen, ikke molekylet selv',
+        })
+      }
+      if (!ids.has(s.pair.atom)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['pair', 'atom'],
+          message: `pair.atom viser til ukjent atom «${s.pair.atom}»`,
+        })
+      }
+      const tags = new Set([...s.atoms.flatMap((a) => a.tags), ...s.bonds.flatMap((b) => b.tags)])
+      s.pair.highlight.forEach((tag, i) => {
+        if (tags.has(tag)) return
+        ctx.addIssue({
+          code: 'custom',
+          path: ['pair', 'highlight', i],
+          message: `taggen «${tag}» finnes ikke på noe atom eller noen binding i denne filen`,
+        })
+      })
+    }
 
     const abbreviationIds = new Set<string>()
     s.abbreviations.forEach((abbreviation, i) => {

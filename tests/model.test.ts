@@ -11,6 +11,7 @@ import {
   runningLedger,
   scaleLedger,
 } from '../src/derive/energy'
+import { computeLayout } from '../src/derive/layout'
 import {
   activePathways,
   consumersOf,
@@ -36,6 +37,7 @@ import {
   loadGraph,
   parseContent,
   type RawFiles,
+  structureAtomIndex,
   structureOriginIndex,
   structureTagIndex,
 } from '../src/model/load'
@@ -54,7 +56,11 @@ import {
   WorldLayout,
 } from '../src/model/schema'
 import {
+  checkCofactorStructures,
+  checkLayoutStructureAtoms,
+  checkStructureAlign,
   checkStructureChanges,
+  type StructureAtomIndex,
   type StructureOriginIndex,
   type StructureTagIndex,
   validateGraph,
@@ -1246,6 +1252,167 @@ describe('structureChange: utheving i strukturformlene', () => {
     // Samme innhold mot et register uten tagger gir feil for hver utheving.
     const empty: StructureTagIndex = new Map([...index.keys()].map((id) => [id, new Set()]))
     expect(checkStructureChanges(graph, empty).length).toBeGreaterThan(10)
+  })
+})
+
+/* ---------- atomer i strukturformlene: align, koenzymer og layout ---------- */
+
+describe('atom-id-er i innholdet: align, structures på koenzymer og structure.atom', () => {
+  /** Oppdiktede strukturer: a og b har atomene C1 og C2, «ring» er et frittstående koenzym. */
+  const ATOMS: StructureAtomIndex = new Map([
+    ['a', new Set(['C1', 'C2', 'O1'])],
+    ['b', new Set(['C1', 'C2', 'P1'])],
+    ['ring', new Set(['N1'])],
+  ])
+  const TAGS: StructureTagIndex = new Map([
+    ['a', new Set(['o1'])],
+    ['b', new Set(['o1'])],
+  ])
+  const withChange = (change: string) =>
+    REACTIONS.replace(
+      'note: Oppdiktet. }\n  review: { status: draft }',
+      `note: Oppdiktet. }\n  structureChange:\n${change}\n  review: { status: draft }`,
+    )
+  const reactions = (change: string) =>
+    fixture({ 'content/reactions/test.yaml': withChange(change) })
+  const HIGHLIGHT = '    highlight:\n      a: [o1]'
+
+  test('align: standard er tom, og atomene leses som de står', () => {
+    const plain = buildFromFiles(reactions(HIGHLIGHT), TAGS, undefined, ATOMS)
+    expect(plain.problems.map(formatProblem)).toEqual([])
+    expect(plain.graph.reactions.get('ab')?.structureChange?.align).toEqual({})
+    const aligned = buildFromFiles(
+      reactions(`${HIGHLIGHT}\n    align: { a: C2, b: C1 }`),
+      TAGS,
+      undefined,
+      ATOMS,
+    )
+    expect(aligned.problems.map(formatProblem)).toEqual([])
+    expect(aligned.graph.reactions.get('ab')?.structureChange?.align).toEqual({ a: 'C2', b: 'C1' })
+  })
+
+  test('align: skjemaet avviser noe som ikke kan være en atom-id', () => {
+    const { problems } = buildFromFiles(reactions(`${HIGHLIGHT}\n    align: { a: c2 }`))
+    expect(codes(problems)).toContain('schema')
+  })
+
+  test('align: metabolitten må være hovedstoff, og atomet må finnes i tegningen', () => {
+    // c er ikke med i reaksjonen, charged er kofaktor, og b har ikke noe atom som heter O9.
+    const bad = `${HIGHLIGHT}\n    align: { a: C1, b: O9, c: C1, charged: C1 }`
+    const { problems } = buildFromFiles(reactions(bad), TAGS, undefined, ATOMS)
+    expect(
+      problems
+        .filter((p) => p.code.startsWith('align-'))
+        .map((p) => `${p.code} ${p.entity} ${p.path}`),
+    ).toEqual([
+      'align-unknown-atom reaction:ab structureChange.align.b',
+      'align-not-participant reaction:ab structureChange.align.c',
+      'align-not-participant reaction:ab structureChange.align.charged',
+    ])
+    expect(problems.find((p) => p.code === 'align-unknown-atom')?.message).toContain('«O9»')
+    // Uten registeret over atomer sjekkes bare at stoffet er hovedstoff.
+    expect(
+      codes(buildFromFiles(reactions(bad)).problems).filter((code) => code.startsWith('align-')),
+    ).toEqual(['align-not-participant', 'align-not-participant'])
+    // Et hovedstoff uten tegning kan ikke stilles opp etter et atom.
+    const noB: StructureAtomIndex = new Map([['a', new Set(['C1'])]])
+    const missing = buildFromFiles(
+      reactions(`${HIGHLIGHT}\n    align: { a: C1, b: C1 }`),
+      TAGS,
+      undefined,
+      noB,
+    )
+    const hit = missing.problems.find((p) => p.code === 'align-unknown-atom')
+    expect(hit?.message).toContain('structures/b.yaml')
+  })
+
+  test('structures på et koenzym må være tegninger som finnes', () => {
+    const enzymes = (ids: string) =>
+      fixture({
+        'content/enzymes/test.yaml': ENZYMES.replace(
+          '- id: bc-enzyme\n  name: { nb: bc-ase, en: bc-ase }\n  kind: enzyme',
+          `- id: bc-enzyme\n  name: { nb: bc-ase, en: bc-ase }\n  kind: enzyme\n  cofactors:\n    - { name: { nb: ring, en: ring }, role: coenzyme, structures: ${ids} }\n  subunits:\n    - id: e1\n      name: { nb: del, en: part }\n      cofactors:\n        - { name: { nb: ring, en: ring }, role: coenzyme, structures: [ghost] }`,
+        ),
+      })
+    const ok = buildFromFiles(enzymes('[ring, a]'), TAGS, undefined, ATOMS)
+    expect(ok.graph.enzymes.get('bc-enzyme')?.cofactors[0].structures).toEqual(['ring', 'a'])
+    expect(
+      ok.problems
+        .filter((p) => p.code === 'cofactor-no-structure')
+        .map((p) => `${p.entity} ${p.path}`),
+    ).toEqual(['enzyme:bc-enzyme subunits[0].cofactors[0].structures[0]'])
+    const bad = buildFromFiles(enzymes('[nothing]'), TAGS, undefined, ATOMS)
+    expect(
+      bad.problems.filter((p) => p.code === 'cofactor-no-structure').map((p) => p.path),
+    ).toEqual(['cofactors[0].structures[0]', 'subunits[0].cofactors[0].structures[0]'])
+    expect(bad.problems.find((p) => p.code === 'cofactor-no-structure')?.message).toContain(
+      'structures/nothing.yaml',
+    )
+    // Høyst to former per koenzym, og uten registeret sjekkes ingenting.
+    expect(codes(buildFromFiles(enzymes('[ring, a, b]')).problems)).toContain('schema')
+    expect(checkCofactorStructures(bad.graph)).toEqual([])
+    // Et koenzym uten feltet har ingen tegninger.
+    expect(
+      base.graph.enzymes.get('ab-enzyme')?.cofactors.every((c) => c.structures.length === 0),
+    ).toBe(true)
+  })
+
+  test('structure.atom i en layout: atom og atomAt hører sammen, og atomet må finnes', () => {
+    const layout = (structure: string) =>
+      fixture({ 'layout/down.yaml': LAYOUT_DOWN.replace('b: { label: W }', `b: ${structure}`) })
+    const placed = buildFromFiles(
+      layout('{ label: W, structure: { atom: C2, atomAt: [-40, 10] } }'),
+      TAGS,
+      undefined,
+      ATOMS,
+    )
+    expect(placed.problems.map(formatProblem)).toEqual([])
+    expect(computeLayout(placed.graph).nodes.get('b')?.structureAtom).toEqual({
+      id: 'C2',
+      dx: -40,
+      dy: 10,
+    })
+    // Uten feltet har noden ingen atomplassering.
+    expect(computeLayout(base.graph).nodes.get('b')?.structureAtom).toBeUndefined()
+    for (const half of [
+      '{ label: W, structure: { atom: C2 } }',
+      '{ label: W, structure: { atomAt: [0, 0] } }',
+      '{ label: W, structure: { atom: C2, atomAt: [0, 0], offset: [5, 5] } }',
+      '{ label: W, structure: { atom: c2, atomAt: [0, 0] } }',
+    ]) {
+      expect(codes(buildFromFiles(layout(half)).problems), half).toContain('schema')
+    }
+    const unknown = buildFromFiles(
+      layout('{ label: W, structure: { atom: P9, atomAt: [0, 0] } }'),
+      TAGS,
+      undefined,
+      ATOMS,
+    )
+    const hits = unknown.problems.filter((p) => p.code === 'layout-structure-atom')
+    expect(hits.map((p) => `${p.entity} ${p.path}`)).toEqual(['layout:down nodes.b.structure.atom'])
+    expect(hits[0].message).toContain('«P9»')
+    // En node for et stoff uten tegning kan ikke plasseres etter et atom.
+    const noB: StructureAtomIndex = new Map([['a', new Set(['C1'])]])
+    expect(checkLayoutStructureAtoms(placed.graph, noB).map((p) => p.code)).toEqual([
+      'layout-structure-atom',
+    ])
+    expect(checkLayoutStructureAtoms(unknown.graph)).toEqual([])
+  })
+
+  test('det ekte innholdet: alle atom-id-ene finnes i de ekte strukturformlene', () => {
+    const atoms = structureAtomIndex()
+    // Aliaset til koenzym A står i registeret, så `coa` kan brukes der metabolitten heter det.
+    expect(atoms.get('coa')).toEqual(atoms.get('coenzyme-a'))
+    expect(atoms.get('pyruvate')?.has('C2')).toBe(true)
+    const { graph } = loadGraph()
+    expect(checkStructureAlign(graph, atoms)).toEqual([])
+    expect(checkCofactorStructures(graph, atoms)).toEqual([])
+    expect(checkLayoutStructureAtoms(graph, atoms)).toEqual([])
+    // Mot et tomt register feiler alt som viser til et atom eller en tegning.
+    const empty: StructureAtomIndex = new Map()
+    expect(checkStructureAlign(graph, empty).length).toBeGreaterThanOrEqual(10)
+    expect(checkCofactorStructures(graph, empty).length).toBeGreaterThanOrEqual(5)
+    expect(checkLayoutStructureAtoms(graph, empty).length).toBeGreaterThanOrEqual(3)
   })
 })
 

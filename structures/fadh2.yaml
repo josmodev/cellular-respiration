@@ -15,6 +15,10 @@ note: >-
 review:
   status: draft
 
+# Den andre formen i paret, tegnet ved siden av i detaljpanelet: `atom` står i samme punkt
+# i begge tegningene, og `highlight` er det som skiller denne formen fra den andre.
+pair: { with: fad, atom: N10F, highlight: [n1, n5] }
+
 atoms:
   - { id: C1R, el: C, x: 1.3, y: -0.1, label: "1'", tags: [ribose] }
   - { id: C2R, el: C, x: 0.62, y: 0.85, label: "2'", tags: [ribose] }

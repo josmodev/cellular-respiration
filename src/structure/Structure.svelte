@@ -7,7 +7,7 @@
   samme målestokk.
 -->
 <script lang="ts">
-  import { layoutStructure, type AbbreviationLevel } from './geometry'
+  import { layoutStructure, type AbbreviationLevel, type Box } from './geometry'
   import type { Structure } from './schema'
   import StructureG from './StructureG.svelte'
 
@@ -29,6 +29,11 @@
     colorAtoms?: boolean
     /** Navn for skjermlesere, f.eks. «Strukturformel for glukose». */
     title?: string
+    /**
+     * Utsnittet tegningen vises i, i tegningens egne koordinater. Utelatt = tegningens egen
+     * boks. Brukes når flere tegninger skal stå på linje (alignFigures i figure.ts).
+     */
+    frame?: Box
   }
 
   let {
@@ -43,6 +48,7 @@
     highlightTags = [],
     colorAtoms = true,
     title,
+    frame,
   }: Props = $props()
 
   const geometry = $derived(
@@ -57,7 +63,7 @@
       highlightTags,
     }),
   )
-  const box = $derived(geometry.box)
+  const box = $derived(frame ?? geometry.box)
 </script>
 
 <svg

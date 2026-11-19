@@ -52,6 +52,7 @@ import {
   stationLabelPlacement,
   STRUCTURE,
   structureCaptionBox,
+  structureBoxPlacement,
   type StructurePlacement,
   structurePlacement,
   textWidth,
@@ -73,6 +74,7 @@ import type { EntityRef } from '../store/app.svelte'
 import {
   type AbbreviationLevel,
   type Box as StructureBox,
+  structureAtomPoint,
   structureBox,
   structureDetail,
   structureLevels,
@@ -82,10 +84,12 @@ import { getStructure } from '../structure/load'
 import type { Structure } from '../structure/schema'
 import {
   blockRing,
+  type CofactorPart,
   chipLabel,
   chipWidth,
   enzymeLines,
   enzymeLineWidths,
+  participantParts,
   participantsText,
   stationTexts,
   stationTextWidth,
@@ -107,6 +111,12 @@ export interface ChipView {
   x: number
   y: number
   w: number
+}
+
+/** Ett sidestoff ved en kofaktorbue. */
+export interface CofactorPartView extends CofactorPart {
+  /** Stoffet er også en stasjon på kartet, og skjules sammen med stasjonsnavnene. */
+  station: boolean
 }
 
 /**
@@ -185,6 +195,9 @@ export interface EdgeView {
   /** Sidestoffene som brukes og dannes, som tekst ved kofaktorbuen. */
   inText: string
   outText: string
+  /** De samme sidestoffene ett for ett: hvert navn kan velges og åpner stoffet i panelet. */
+  inParts: CofactorPartView[]
+  outParts: CofactorPartView[]
   /** «Trinn 3: fosforylering av …» */
   ariaLabel: string
   /** «Trinn 3», for når navn er skjult og reaksjonsnavnet ville røpe dem. */
@@ -586,6 +599,8 @@ export function buildEdgeViews(
     })
     const inText = participantsText(graph, step.coSubstrates)
     const outText = participantsText(graph, step.coProducts)
+    const parts = (list: typeof step.coSubstrates): CofactorPartView[] =>
+      participantParts(graph, list).map((part) => ({ ...part, station: stationIds.has(part.id) }))
     // Et trinn i en membran tegnes på membranen når det frakter noe over den. Står alle
     // hovedstoffene i samme rom (et membranbundet enzym med substrat og produkt i
     // matriks), tegnes trinnet i det rommet og får fargen derfra bak tekst og buer.
@@ -618,6 +633,8 @@ export function buildEdgeViews(
       complex: complexGlyph(edge, enzyme),
       inText,
       outText,
+      inParts: parts(step.coSubstrates),
+      outParts: parts(step.coProducts),
       ariaLabel: `Trinn ${edge.number}: ${reaction.name.nb}`,
       stepLabel: `Trinn ${edge.number}`,
     })
@@ -692,11 +709,24 @@ export function stationStructure(node: PlacedNode): StationStructure | null {
   if (!data) return null
   const form = mapStructureForm(data)
   const reserved = structureReservedBox(data, form)
-  const placement = structurePlacement(
-    node,
-    reserved.width * STRUCTURE.bond,
-    reserved.height * STRUCTURE.bond,
-  )
+  const width = reserved.width * STRUCTURE.bond
+  const height = reserved.height * STRUCTURE.bond
+  // Plassert etter ett atom (`structure.atom` i layouten): atomet står i et fast punkt ved
+  // stasjonen, så to nabotegninger kan stå på linje som «før og etter». Et atom som ikke
+  // finnes i tegningen, meldes av valideringen, og tegningen står da på standardplassen.
+  const anchor = node.structureAtom
+  const atom = anchor ? structureAtomPoint(data, anchor.id, STRUCTURE.bond) : null
+  if (anchor && atom) {
+    const origin = { x: node.x + anchor.dx - atom.x, y: node.y + anchor.dy - atom.y }
+    const box = {
+      x: origin.x + reserved.x * STRUCTURE.bond,
+      y: origin.y + reserved.y * STRUCTURE.bond,
+      w: width,
+      h: height,
+    }
+    return { data, form, placement: structureBoxPlacement(box, node.structureSide), origin }
+  }
+  const placement = structurePlacement(node, width, height)
   return {
     data,
     form,

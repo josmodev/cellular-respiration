@@ -1006,6 +1006,129 @@ export function checkStructureChanges(
   return problems
 }
 
+/**
+ * Metabolitt-id (eller struktur-id) → atom-id-ene i strukturformelen. Bygges av lasteren
+ * sammen med taggene. Brukes der innholdet viser til enkeltatomer: `structureChange.align`,
+ * `structure.atom` i en layout og `structures` på et koenzym.
+ */
+export type StructureAtomIndex = ReadonlyMap<string, ReadonlySet<string>>
+
+/**
+ * `structureChange.align` på en reaksjon: hver metabolitt må være hovedstoff i reaksjonen,
+ * og atomet må finnes i strukturformelen. Uten `atoms` sjekkes bare det første.
+ */
+export function checkStructureAlign(graph: Graph, atoms?: StructureAtomIndex): Problem[] {
+  const problems: Problem[] = []
+  for (const reaction of graph.reactions.values()) {
+    const align = reaction.structureChange?.align
+    if (!align) continue
+    const main = new Set(reaction.participants.filter((p) => p.role === 'main').map((p) => p.m))
+    for (const [metaboliteId, atomId] of Object.entries(align)) {
+      const path = `structureChange.align.${metaboliteId}`
+      if (!main.has(metaboliteId)) {
+        problems.push(
+          problem(
+            graph,
+            'error',
+            'align-not-participant',
+            'reaction',
+            reaction.id,
+            path,
+            `«${metaboliteId}» er ikke hovedstoff (role: main) i reaksjonen, så det finnes ingen tegning å stille opp`,
+          ),
+        )
+        continue
+      }
+      if (!atoms) continue
+      const known = atoms.get(metaboliteId)
+      if (!known?.has(atomId)) {
+        problems.push(
+          problem(
+            graph,
+            'error',
+            'align-unknown-atom',
+            'reaction',
+            reaction.id,
+            path,
+            known
+              ? `atomet «${atomId}» finnes ikke i strukturformelen for «${metaboliteId}»`
+              : `«${metaboliteId}» har ingen gyldig strukturformel (structures/${metaboliteId}.yaml)`,
+          ),
+        )
+      }
+    }
+  }
+  return problems
+}
+
+/**
+ * `structures` på koenzymene til et enzym eller et delenzym: hver id må være en gyldig
+ * strukturformel (structures/<id>.yaml, eller et alias i en av filene).
+ */
+export function checkCofactorStructures(graph: Graph, atoms?: StructureAtomIndex): Problem[] {
+  if (!atoms) return []
+  const problems: Problem[] = []
+  for (const enzyme of graph.enzymes.values()) {
+    const lists = [
+      { path: 'cofactors', cofactors: enzyme.cofactors },
+      ...enzyme.subunits.map((subunit, i) => ({
+        path: `subunits[${i}].cofactors`,
+        cofactors: subunit.cofactors,
+      })),
+    ]
+    for (const { path, cofactors } of lists) {
+      cofactors.forEach((cofactor, c) => {
+        cofactor.structures.forEach((id, s) => {
+          if (atoms.has(id)) return
+          problems.push(
+            problem(
+              graph,
+              'error',
+              'cofactor-no-structure',
+              'enzyme',
+              enzyme.id,
+              `${path}[${c}].structures[${s}]`,
+              `«${id}» har ingen gyldig strukturformel (structures/${id}.yaml)`,
+            ),
+          )
+        })
+      })
+    }
+  }
+  return problems
+}
+
+/**
+ * `structure.atom` på en node i en layout: atomet må finnes i strukturformelen til
+ * metabolitten noden står for.
+ */
+export function checkLayoutStructureAtoms(graph: Graph, atoms?: StructureAtomIndex): Problem[] {
+  if (!atoms) return []
+  const problems: Problem[] = []
+  for (const layout of graph.layout.pathways.values()) {
+    for (const [key, node] of Object.entries(layout.nodes)) {
+      const atomId = node.structure?.atom
+      if (atomId === undefined) continue
+      const metaboliteId = parseNodeKey(key).id
+      const known = atoms.get(metaboliteId)
+      if (known?.has(atomId)) continue
+      problems.push(
+        layoutProblem(
+          graph,
+          'error',
+          'layout-structure-atom',
+          layout,
+          `nodes.${key}.structure.atom`,
+          known
+            ? `atomet «${atomId}» finnes ikke i strukturformelen for «${metaboliteId}»`
+            : `«${metaboliteId}» har ingen gyldig strukturformel, så tegningen kan ikke plasseres etter et atom`,
+        ),
+      )
+    }
+  }
+  return problems
+}
+
 /* ---------- tegnbarhet ---------- */
 
 /**
@@ -1053,12 +1176,14 @@ export function checkCellArt(graph: Graph): Problem[] {
 /**
  * Alle reglene som bare trenger grafen. Med `structures` sjekkes også at taggene i
  * `structureChange` finnes i strukturformlene, og med `origins` at `numbering: origin`
- * bare brukes der tegningene har opphavsnumre.
+ * bare brukes der tegningene har opphavsnumre. Med `atoms` sjekkes atom-id-ene i
+ * `structureChange.align` og i layoutene, og `structures` på koenzymene.
  */
 export function validateGraph(
   graph: Graph,
   structures?: StructureTagIndex,
   origins?: StructureOriginIndex,
+  atoms?: StructureAtomIndex,
 ): Problem[] {
   const problems = [
     ...checkReferences(graph),
@@ -1069,6 +1194,9 @@ export function validateGraph(
     ...checkCarbonBalance(graph),
     ...checkDeclaredNet(graph),
     ...checkStructureChanges(graph, structures, origins),
+    ...checkStructureAlign(graph, atoms),
+    ...checkCofactorStructures(graph, atoms),
+    ...checkLayoutStructureAtoms(graph, atoms),
     ...checkLayoutCoverage(graph),
     ...checkCellArt(graph),
   ]
@@ -1084,6 +1212,7 @@ export function validateAll(
   graph: Graph,
   structures?: StructureTagIndex,
   origins?: StructureOriginIndex,
+  atoms?: StructureAtomIndex,
 ): Problem[] {
-  return [...checkUniqueIds(data), ...validateGraph(graph, structures, origins)]
+  return [...checkUniqueIds(data), ...validateGraph(graph, structures, origins, atoms)]
 }

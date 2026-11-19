@@ -216,7 +216,7 @@
     - 'De to er isoenzymer: samme reaksjon (glukose + ATP → glukose-6-fosfat + ADP), men ulik Km og ulik vevsfordeling.'
   convention: >-
     Forelesningen oppgir Km 0,15 mM for heksokinase i tabellen og 0,1 mM i figuren på
-    samme lysbilde, og 10 mM for glukokinase. I LSB-oppgaven for uke 12 er normal Km for
+    samme lysbilde, og 10 mM for glukokinase. I LSB-oppgaven for moduluke 12 er normal Km for
     glukokinase 6 mM. Kurven for glukokinase er tegnet S-formet i forelesningene, men
     kalles likevel Km.
   hints:

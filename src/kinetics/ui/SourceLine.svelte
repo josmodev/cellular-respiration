@@ -21,7 +21,7 @@
     return (source?.short ?? source?.citation ?? id).trim().replace(/[.\s]+$/, '')
   }
 
-  // Én linje per kilde, med alle stedene samlet og sortert: «…, uke 12, s. 10–11, 18–21».
+  // Én linje per kilde, med alle stedene samlet og sortert: «…, moduluke 12, s. 10–11, 18–21».
   const cites = $derived.by(() => {
     const groups: { id: string; locs: string[] }[] = []
     for (const ref of refs) {

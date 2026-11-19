@@ -12,7 +12,10 @@ nameAt: [-880, -76]
 
 nodes:
   # Navnet står over stasjonen: linjen til oksaloacetat går rett ned herfra.
-  pyruvate@matrix: { at: [0, 0], label: N }
+  # Tegningen er plassert etter karbonylkarbonet (C2), i samme høyde over linjen som
+  # karbonylkarbonet i acetyl-CoA (layout/tca-cycle.yaml): de to står på rad som «før og
+  # etter» PDH-trinnet.
+  pyruvate@matrix: { at: [0, 0], label: N, structure: { atom: C2, atomAt: [-2, -47] } }
 
 edges:
   # Trinnummeret står på den indre membranen, der bæreren sitter. Den tegnede membranen

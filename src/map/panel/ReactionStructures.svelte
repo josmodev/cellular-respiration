@@ -4,6 +4,11 @@
   karbonnumre (numbering) som på kartets innerste zoomnivå, men lesbar også når kartet er
   dekket av panelet på smal skjerm.
 
+  Tegningene står på linje som «før og etter»: atomene som er de samme før og etter
+  trinnet (structureChange.align), ligger i samme høyde, så det som er felles står stille
+  og bare det som endres flytter seg. Store molekyler (acetyl-CoA) tegnes som på kartet,
+  forkortet til den delen som reagerer. En bryter tegner dem helt ut.
+
   Vises bare når minst ett av hovedstoffene har en tegning. Panelet er allerede låst når
   navn er skjult, så tegningene røper ingenting. Er «Strukturer» skjult, holdes de tilbake.
 -->
@@ -12,8 +17,16 @@
   import { shortName } from '../../model/names'
   import type { Participant, Reaction } from '../../model/schema'
   import { app } from '../../store/app.svelte'
-  import { getStructure, Structure } from '../../structure'
+  import {
+    alignFigures,
+    getStructure,
+    Structure,
+    type StructureData,
+    structureLevels,
+    type StructureRenderOptions,
+  } from '../../structure'
   import { formatCoefficient, UI } from '../nb'
+  import { mapStructureForm } from '../view'
 
   interface Props {
     graph: Graph
@@ -28,14 +41,59 @@
   // Med numbering: origin er heksosens karbonnumre poenget med trinnet, og forklaringen
   // under viser til dem. Da står numrene på tegningene her også, litt større så de kan leses.
   const originNumbers = $derived(change?.numbering === 'origin')
+  const size = $derived(originNumbers ? 24 : 22)
+
+  // Store molekyler tegnes forkortet til bryteren slås på. Den vises bare når noe er forkortet.
+  let whole = $state(false)
+  const abbreviated = $derived(
+    [...mainIn, ...mainOut].some((p) => {
+      const structure = getStructure(p.m)
+      return structure !== undefined && structureLevels(structure) > 0
+    }),
+  )
+
+  function optionsFor(structure: StructureData, metaboliteId: string): StructureRenderOptions {
+    return {
+      scale: size,
+      showNumbers: originNumbers,
+      numbering: originNumbers ? 'origin' : 'own',
+      highlightTags: change?.highlight[metaboliteId] ?? [],
+      ...(whole ? {} : mapStructureForm(structure)),
+    }
+  }
+
+  // Alle tegningene i trinnet får utsnitt med samme høyde, med atomene fra `align` på
+  // samme linje (alignFigures). Uten `align` midtstilles tegningen. Tegnes molekylene helt
+  // ut, får de ikke plass på én rad, og da har linjen ingen mening: hver tegning står i
+  // sin egen boks (ingen `frame`), midtstilt.
+  const figures = $derived.by(() => {
+    const all = [...mainIn, ...mainOut].flatMap((p) => {
+      const structure = getStructure(p.m)
+      return structure ? [{ p, structure, options: optionsFor(structure, p.m) }] : []
+    })
+    const aligned = whole
+      ? null
+      : alignFigures(
+          all.map(({ p, structure, options }) => ({
+            structure,
+            options,
+            alignAtom: change?.align[p.m],
+          })),
+        )
+    return {
+      extent: aligned?.extent ?? null,
+      of: new Map(all.map((item, i) => [item.p, { ...item, frame: aligned?.frames[i] }])),
+    }
+  })
+
   const drawn = (list: readonly Participant[]) =>
-    list.map((p) => ({ p, structure: getStructure(p.m), metabolite: graph.metabolites.get(p.m) }))
+    list.map((p) => ({ p, figure: figures.of.get(p), metabolite: graph.metabolites.get(p.m) }))
   const substrates = $derived(drawn(mainIn))
   const products = $derived(drawn(mainOut))
-  const any = $derived([...substrates, ...products].some((item) => item.structure))
+  const any = $derived(figures.of.size > 0)
   const hidden = $derived(
     [...substrates, ...products].some(
-      (item) => item.structure && app.isHidden('structures', item.p.m),
+      (item) => item.figure && app.isHidden('structures', item.p.m),
     ),
   )
 
@@ -44,17 +102,31 @@
   }
 </script>
 
+{#snippet sign(text: string, arrow = false)}
+  <span
+    class="rs-sign"
+    class:rs-arrow={arrow}
+    style:height={figures.extent === null ? undefined : `${figures.extent}px`}
+    aria-hidden="true"
+  >
+    {text}
+  </span>
+{/snippet}
+
 {#snippet molecules(list: typeof substrates)}
   {#each list as item, i (i)}
-    {#if i > 0}<span class="rs-sign" aria-hidden="true">+</span>{/if}
+    {#if i > 0}{@render sign('+')}{/if}
     <figure>
-      {#if item.structure}
+      {#if item.figure}
         <Structure
-          structure={item.structure}
-          size={originNumbers ? 24 : 22}
-          showNumbers={originNumbers}
-          numbering={originNumbers ? 'origin' : 'own'}
-          highlightTags={change?.highlight[item.p.m] ?? []}
+          structure={item.figure.structure}
+          {size}
+          showNumbers={item.figure.options.showNumbers}
+          numbering={item.figure.options.numbering}
+          abbreviation={item.figure.options.abbreviation}
+          compactCarboxylate={item.figure.options.compactCarboxylate}
+          highlightTags={item.figure.options.highlightTags}
+          frame={item.figure.frame}
           title="{UI.structureOf} {item.metabolite?.name.nb ?? item.p.m}"
         />
       {/if}
@@ -66,12 +138,12 @@
         >
           <!-- Uten tegning er navnet alt som står der: da skrives det fullt ut. -->
           {formatCoefficient(item.p.n)}{item.metabolite
-            ? item.structure
+            ? item.figure
               ? shortName(item.metabolite.name)
               : item.metabolite.name.nb
             : item.p.m}
         </button>
-        {#if !item.structure}
+        {#if !item.figure}
           <span class="rs-missing">{UI.structureMissing}</span>
         {/if}
       </figcaption>
@@ -96,11 +168,17 @@
       <button type="button" class="dp-button" onclick={reveal}>{UI.showStructure}</button>
     </p>
   {:else}
-    <div class="rs">
+    <div class="rs" class:rs-whole={whole}>
       {@render molecules(substrates)}
-      <span class="rs-sign rs-arrow" aria-hidden="true">{reaction.reversible ? '⇌' : '→'}</span>
+      {@render sign(reaction.reversible ? '⇌' : '→', true)}
       {@render molecules(products)}
     </div>
+    {#if abbreviated}
+      <label class="rs-toggle" title={UI.abbreviatedHint}>
+        <input type="checkbox" bind:checked={whole} />
+        {UI.wholeMolecules}
+      </label>
+    {/if}
     {#if change?.note}
       <p class="rs-note"><span class="rs-swatch" aria-hidden="true"></span>{change.note}</p>
     {/if}
@@ -123,7 +201,8 @@
   .rs {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    /* Utsnittene er like høye og står på linje i toppen: da ligger atomene på linje. */
+    align-items: flex-start;
     justify-content: center;
     gap: 0.6rem 0.7rem;
     padding: 0.8rem 0.6rem 0.6rem;
@@ -152,9 +231,26 @@
     color: var(--text-muted);
   }
 
+  /* Hele molekyler brytes over flere rader: da midtstilles hver rad i stedet. */
+  .rs-whole {
+    align-items: center;
+  }
+
+  /* Tegnene mellom molekylene står midt i høyden på tegningene. */
   .rs-sign {
+    display: grid;
+    place-items: center;
     font-size: 1.1rem;
     color: var(--text-muted);
+  }
+
+  .rs-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.45rem;
+    font-size: 0.86rem;
+    cursor: pointer;
   }
 
   .rs-arrow {

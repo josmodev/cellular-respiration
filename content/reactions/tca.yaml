@@ -24,6 +24,12 @@
 # structures/, ikke hentet fra forelesningen, og hver utheving har en `review.note` som
 # begynner med «Ikke fra forelesning». `leaves-as-co2` på pyruvat utheves bare i
 # PDH-reaksjonen, ikke i pyruvatkarboksylase. Transporten av pyruvat har ingen utheving.
+#
+# `align` under structureChange er atomene som står på samme linje når substrat og produkt
+# tegnes ved siden av hverandre i detaljpanelet, slik at det som er felles før og etter,
+# står i samme høyde. I sitratsyntase er det tre tegninger: der er linjen lagt gjennom C4
+# i sitrat, som er metylkarbonet fra acetyl-CoA og ligger én rad over karbonylkarbonet fra
+# oksaloacetat. tests/structures-more.test.ts kontrollerer atomene mot tabellen ALIGN.
 
 # ---------- pyruvat inn i mitokondriet ----------
 
@@ -197,11 +203,12 @@
   structureChange:
     highlight:
       pyruvate: [leaves-as-co2]
-      acetyl-coa: [acetyl, thioester]
+      acetyl-coa: [thioester]
+    align: { pyruvate: C2, acetyl-coa: C1Y }
     note: >-
       Karboksylgruppen i pyruvat (C1) forlater molekylet som CO₂. De to karbonene som
-      står igjen, er acetylgruppen, som bindes til svovelet i koenzym A med en
-      tioesterbinding.
+      står igjen, er acetylgruppen. Karbonylkarbonet bindes til svovelet i koenzym A:
+      tioesterbindingen er ny.
     review:
       status: draft
       note: >-
@@ -298,6 +305,7 @@
       acetyl-coa: [acetyl]
       oxaloacetate: [carbonyl]
       citrate: [pro-s-arm, hydroxyl]
+    align: { acetyl-coa: C2Y, oxaloacetate: C1, citrate: C4 }
     note: >-
       Acetylgruppen fra acetyl-CoA bindes til karbonylkarbonet i oksaloacetat. I sitrat
       er acetylgruppen blitt den øverste armen (CH₂–COO⁻), og karbonylgruppen er blitt
@@ -348,6 +356,7 @@
     highlight:
       citrate: [hydroxyl]
       isocitrate: [hydroxyl]
+    align: { citrate: C3, isocitrate: C3 }
     note: >-
       OH-gruppen flyttes fra det midterste karbonet (C3) i sitrat til nabokarbonet (C2)
       i isositrat.
@@ -428,6 +437,7 @@
     highlight:
       isocitrate: [oxidised, leaves-as-co2]
       alpha-ketoglutarate: [carbonyl]
+    align: { isocitrate: C3, alpha-ketoglutarate: C3 }
     note: >-
       CHOH-gruppen i isositrat oksideres til en ketogruppe, og karboksylgruppen på
       nabokarbonet forlater molekylet som CO₂. Ketogruppen er α-ketogruppen i
@@ -509,11 +519,12 @@
   structureChange:
     highlight:
       alpha-ketoglutarate: [leaves-as-co2]
-      succinyl-coa: [succinyl, thioester]
+      succinyl-coa: [thioester]
+    align: { alpha-ketoglutarate: C2, succinyl-coa: C4Y }
     note: >-
       Karboksylgruppen ved siden av ketogruppen (C1) forlater α-ketoglutarat som CO₂. De
-      fire karbonene som står igjen, er suksinylgruppen, som bindes til svovelet i
-      koenzym A med en tioesterbinding.
+      fire karbonene som står igjen, er suksinylgruppen. Ketokarbonet bindes til svovelet
+      i koenzym A: tioesterbindingen er ny.
     review:
       status: draft
       note: >-
@@ -563,6 +574,8 @@
   structureChange:
     highlight:
       succinyl-coa: [thioester]
+      succinate: [c4, o4]
+    align: { succinyl-coa: C4Y, succinate: C4 }
     note: >-
       Tioesterbindingen mellom suksinylgruppen og koenzym A spaltes. Karbonet blir en
       fri karboksylgruppe i suksinat.
@@ -622,6 +635,7 @@
     highlight:
       succinate: [oxidised]
       fumarate: [trans]
+    align: { succinate: C2, fumarate: C2 }
     note: >-
       De to CH₂-gruppene midt i suksinat gir fra seg ett hydrogenatom hver, og det
       dannes en dobbeltbinding mellom dem. Dobbeltbindingen i fumarat er trans.
@@ -673,6 +687,7 @@
     highlight:
       fumarate: [trans]
       malate: [hydroxyl]
+    align: { fumarate: C2, malate: C2 }
     note: >-
       Vann legges til dobbeltbindingen i fumarat: det ene karbonet får OH-gruppen, det
       andre et hydrogenatom.
@@ -734,6 +749,7 @@
     highlight:
       malate: [oxidised]
       oxaloacetate: [carbonyl]
+    align: { malate: C2, oxaloacetate: C2 }
     note: >-
       CHOH-gruppen i malat oksideres til ketogruppen i oksaloacetat.
     review:
@@ -834,6 +850,7 @@
     highlight:
       pyruvate: [c3]
       oxaloacetate: [c4, o4]
+    align: { pyruvate: C2, oxaloacetate: C2 }
     note: >-
       CO₂-gruppen festes til metylkarbonet (C3) i pyruvat og blir karboksylgruppen på C4
       i oksaloacetat.

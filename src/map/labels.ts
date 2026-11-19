@@ -40,6 +40,34 @@ export function participantsText(graph: Graph, participants: readonly Participan
     .join(' + ')
 }
 
+/** Ett sidestoff i teksten ved en kofaktorbue: «2 ATP» med metabolitten det står for. */
+export interface CofactorPart {
+  /** Metabolitt-id. Et klikk på navnet åpner den i detaljpanelet. */
+  id: string
+  /** Teksten på kartet: koeffisient og kort navn. */
+  text: string
+  /** Fullt navn, til skjermlesere. */
+  full: string
+}
+
+/**
+ * Sidestoffene på én side av en reaksjon, ett for ett. Satt sammen med « + » gir tekstene
+ * det samme som participantsText(), så boksene layouttestene regner med, stemmer.
+ */
+export function participantParts(
+  graph: Graph,
+  participants: readonly Participant[],
+): CofactorPart[] {
+  return participants.map((p) => {
+    const metabolite = graph.metabolites.get(p.m)
+    return {
+      id: p.m,
+      text: `${formatCoefficient(p.n)}${metabolite ? shortName(metabolite.name) : p.m}`,
+      full: metabolite ? metabolite.name.nb : p.m,
+    }
+  })
+}
+
 /** Navnet på regulatoren i et reguleringsmerke. */
 export function chipLabel(graph: Graph, regulation: Regulation): string {
   const metabolite = graph.metabolites.get(regulation.by)

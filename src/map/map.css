@@ -1023,6 +1023,22 @@
 }
 
 /*
+ * Hvert stoff ved buen kan velges og åpner stoffet i detaljpanelet. Understreken viser
+ * hva pekeren eller tastaturfokuset står på, og hvilket stoff panelet viser.
+ */
+.mk-cofactor-plus {
+  pointer-events: none;
+}
+
+.mk-cofactor-name:hover,
+.mk-cofactor-name.mk-selected,
+.mk-svg .mk-cofactor-name:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 2.5px;
+}
+
+/*
  * På en mettet flate (en membran) ville et lyst underlag bare lage en flekk. Der får buen
  * en tynn mørk kant i stedet, og teksten skrives i vanlig tekstfarge.
  */

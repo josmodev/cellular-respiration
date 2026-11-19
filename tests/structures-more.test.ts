@@ -46,7 +46,7 @@ import {
   type StructureRenderOptions,
 } from '../src/structure/geometry'
 import { loadGraph } from '../src/model/load'
-import { buildStructures, getStructure, loadStructures } from '../src/structure/load'
+import { buildStructures, getStructure, loadStructures, pairOf } from '../src/structure/load'
 import { toMolfile } from '../src/structure/molfile'
 import { Structure } from '../src/structure/schema'
 import StructureG from '../src/structure/StructureG.svelte'
@@ -1743,6 +1743,13 @@ const ALIGN: {
     shared: { C1: 'C1', C3: 'C3', C4: 'C4' },
   },
   { first: 'pyruvate', second: 'alanine', atoms: ['C2', 'C2'], shared: { C1: 'C1', C3: 'C3' } },
+  // Pyruvatkarboksylase: de tre karbonene i pyruvat er C1 til C3 i oksaloacetat.
+  {
+    first: 'pyruvate',
+    second: 'oxaloacetate',
+    atoms: ['C2', 'C2'],
+    shared: { C1: 'C1', C3: 'C3' },
+  },
   {
     first: 'oxaloacetate',
     second: 'aspartate',
@@ -2096,6 +2103,240 @@ describe.each(IDS)('tegningen av %s', (id) => {
     expect(previous.box.width * previous.box.height).toBeLessThan(
       shrink * full.box.width * full.box.height,
     )
+  })
+})
+
+/* ---------- innholdet bruker de samme atomparene ---------- */
+
+describe('structureChange.align: substrat og produkt på linje i detaljpanelet', () => {
+  const { graph } = loadGraph()
+  /** Loddrett avstand (bindingslengder) fra atomet tegningen stilles opp etter. */
+  const row = (structure: Structure, atomId: string, anchorId: string) =>
+    at(structure, atomId).y - at(structure, anchorId).y
+
+  test('med atomene fra align ligger alt som er felles før og etter, i samme høyde', () => {
+    const checked: string[] = []
+    for (const reaction of graph.reactions.values()) {
+      const align = reaction.structureChange?.align ?? {}
+      if (Object.keys(align).length === 0) continue
+      const mains = (side: 'in' | 'out') =>
+        reaction.participants.filter((p) => p.role === 'main' && p.side === side).map((p) => p.m)
+      // Hvert hovedstoff med tegning er med, så ingen tegning står midtstilt ved en feil.
+      for (const id of [...mains('in'), ...mains('out')]) {
+        if (getStructure(id)) expect(align[id], `${reaction.id}: ${id}`).toBeDefined()
+      }
+      let pairs = 0
+      for (const { first, second, atoms, shared } of ALIGN) {
+        if (!mains('in').includes(first) || !mains('out').includes(second)) continue
+        const a = structureFor(first)
+        const b = structureFor(second)
+        const where = `${reaction.id}: ${first} → ${second}`
+        expect(row(a, atoms[0], align[first]), where).toBeCloseTo(
+          row(b, atoms[1], align[second]),
+          2,
+        )
+        for (const [fromId, toId] of Object.entries(shared)) {
+          expect(row(a, fromId, align[first]), `${where} (${fromId} → ${toId})`).toBeCloseTo(
+            row(b, toId, align[second]),
+            2,
+          )
+        }
+        pairs += 1
+      }
+      // Hver reaksjon med align er dekket av minst ett par i tabellen.
+      expect(pairs, reaction.id).toBeGreaterThanOrEqual(1)
+      checked.push(reaction.id)
+    }
+    expect(checked.sort()).toEqual([
+      'aconitase',
+      'alpha-ketoglutarate-dehydrogenase',
+      'citrate-synthase',
+      'fumarase',
+      'isocitrate-dehydrogenase',
+      'malate-dehydrogenase',
+      'pyruvate-carboxylase',
+      'pyruvate-dehydrogenase',
+      'succinate-dehydrogenase',
+      'succinyl-coa-synthetase',
+    ])
+  })
+
+  test('sitratsyntase: acetylgruppen havner øverst i sitrat og oksaloacetat nederst', () => {
+    const align = graph.reactions.get('citrate-synthase')?.structureChange?.align
+    if (!align) throw new Error('citrate-synthase mangler align')
+    const acetyl = structureFor('acetyl-coa')
+    const oxaloacetate = structureFor('oxaloacetate')
+    const citrate = structureFor('citrate')
+    // Karbonylkarbonet i acetyl-CoA står i høyde med C5 i sitrat, metylkarbonet med C4.
+    expect(row(acetyl, 'C1Y', align['acetyl-coa'])).toBeCloseTo(
+      row(citrate, 'C5', align.citrate),
+      2,
+    )
+    // Ketokarbonet i oksaloacetat står i høyde med C3 i sitrat (karbonet med OH-gruppen).
+    expect(row(oxaloacetate, 'C2', align.oxaloacetate)).toBeCloseTo(
+      row(citrate, 'C3', align.citrate),
+      2,
+    )
+    expect(row(oxaloacetate, 'C4', align.oxaloacetate)).toBeCloseTo(
+      row(citrate, 'C1', align.citrate),
+      2,
+    )
+  })
+})
+
+describe('pair: to former av samme molekyl', () => {
+  const paired = Object.values(loadStructures().structures).filter(
+    (structure, i, all) => structure.pair && all.indexOf(structure) === i,
+  )
+
+  test('parene som er lagt inn', () => {
+    expect(paired.map((s) => `${s.id} ⇌ ${s.pair?.with}`).sort()).toEqual([
+      'adp ⇌ atp',
+      'atp ⇌ adp',
+      'dihydrolipoamide ⇌ lipoamide',
+      'fad ⇌ fadh2',
+      'fadh2 ⇌ fad',
+      'gdp ⇌ gtp',
+      'gtp ⇌ gdp',
+      'lipoamide ⇌ dihydrolipoamide',
+      'nad ⇌ nadh',
+      'nadh ⇌ nad',
+      'nadp ⇌ nadph',
+      'nadph ⇌ nadp',
+    ])
+    expect(loadStructures().problems).toEqual([])
+  })
+
+  test('partneren peker tilbake, og atomet er det samme som i ALIGN', () => {
+    for (const structure of paired) {
+      const partner = pairOf(structure)
+      if (!partner) throw new Error(`${structure.id}: paret går ikke begge veier`)
+      expect(pairOf(partner)).toBe(structure)
+      const entry = ALIGN.find(
+        (a) =>
+          (a.first === structure.id && a.second === partner.id) ||
+          (a.first === partner.id && a.second === structure.id),
+      )
+      if (!entry) throw new Error(`${structure.id} ⇌ ${partner.id} står ikke i ALIGN`)
+      const own = entry.first === structure.id ? entry.atoms[0] : entry.atoms[1]
+      expect(structure.pair?.atom, structure.id).toBe(own)
+    }
+  })
+
+  test('paret er det samme som pairedWith på metabolittene', () => {
+    const { graph } = loadGraph()
+    let checked = 0
+    for (const structure of paired) {
+      const metabolite = graph.metabolites.get(structure.id)
+      if (!metabolite) continue
+      expect(metabolite.pairedWith, structure.id).toBe(structure.pair?.with)
+      checked += 1
+    }
+    // NAD⁺/NADH, FAD/FADH₂, ATP/ADP og GTP/GDP er metabolitter. NADP og lipoamid er det ikke ennå.
+    expect(checked).toBe(8)
+  })
+
+  test('uthevingen merker det som skiller formene, og ikke noe annet', () => {
+    const highlighted = (id: string) => {
+      const structure = structureFor(id)
+      const tags = new Set(structure.pair?.highlight ?? [])
+      return structure.atoms
+        .filter((atom) => atom.tags.some((tag) => tags.has(tag)))
+        .map((atom) => atom.id)
+        .sort()
+    }
+    // Hydridet: C4 i nikotinamidringen, og H-en som er kommet til i den reduserte formen.
+    expect(highlighted('nad')).toEqual(['C4N'])
+    expect(highlighted('nadh')).toEqual(['C4N', 'H4a'])
+    expect(highlighted('nadp')).toEqual(['C4N'])
+    expect(highlighted('nadph')).toEqual(['C4N', 'H4a'])
+    // De to nitrogenene i flavinringen som tar opp hvert sitt hydrogenatom.
+    expect(highlighted('fad')).toEqual(['N1F', 'N5F'])
+    expect(highlighted('fadh2')).toEqual(['N1F', 'N5F'])
+    for (const id of ['fad', 'fadh2'] as const) {
+      const h = (atomId: string) => implicitHydrogens(indexStructure(structureFor(id)), atomId)
+      expect(h('N1F') + h('N5F'), id).toBe(id === 'fad' ? 0 : 2)
+    }
+    // γ-fosfatet finnes bare i trifosfatet. Difosfatet har ingenting å utheve.
+    for (const [tri, di] of [
+      ['atp', 'adp'],
+      ['gtp', 'gdp'],
+    ] as const) {
+      expect(highlighted(tri)).toEqual(['OG1', 'OG2', 'OG3', 'PG'])
+      expect(highlighted(di)).toEqual([])
+      const inDi = new Set(structureFor(di).atoms.map((atom) => atom.id))
+      expect(highlighted(tri).filter((atomId) => inDi.has(atomId))).toEqual([])
+    }
+    // Svovelatomene: disulfid i den oksiderte formen, to tiolgrupper i den reduserte.
+    expect(highlighted('lipoamide')).toEqual(['S6', 'S8'])
+    expect(highlighted('dihydrolipoamide')).toEqual(['S6', 'S8'])
+  })
+
+  test('uthevingen synes på det mest forkortede nivået, som er det panelet tegner', () => {
+    for (const structure of paired) {
+      const tags = structure.pair?.highlight ?? []
+      if (tags.length === 0) continue
+      const geometry = layoutStructure(structure, {
+        scale: 22,
+        abbreviation: structureLevels(structure),
+        compactCarboxylate: true,
+        highlightTags: tags,
+      })
+      const lit =
+        geometry.halos.length +
+        geometry.texts.filter((text) => text.highlight).length +
+        geometry.lines.filter((line) => line.highlight).length
+      expect(lit, structure.id).toBeGreaterThan(0)
+      // Ingen av de uthevede atomene er skjult i en boks.
+      const hidden = new Set(structure.abbreviations.flatMap((a) => a.atoms))
+      const marked = structure.atoms.filter((atom) => atom.tags.some((tag) => tags.includes(tag)))
+      expect(
+        marked.filter((atom) => hidden.has(atom.id)).map((atom) => atom.id),
+        structure.id,
+      ).toEqual([])
+    }
+  })
+
+  test('skjemaet og lasteren avviser et par som ikke henger sammen', () => {
+    const file = (id: string, pair: string) =>
+      `id: ${id}\nprojection: skeletal\ndrawnAs: test\n${pair}atoms:\n  - { id: C1, el: C, x: 0, y: 0, tags: [c1] }\n`
+    const ok = buildStructures({
+      '/structures/x.yaml': file('x', 'pair: { with: y, atom: C1, highlight: [c1] }\n'),
+      '/structures/y.yaml': file('y', 'pair: { with: x, atom: C1 }\n'),
+    })
+    expect(ok.problems).toEqual([])
+    expect(pairOf(ok.structures.x, ok.structures)).toBe(ok.structures.y)
+    expect(ok.structures.y.pair?.highlight).toEqual([])
+    // Ukjent atom, ukjent tagg, og et par med seg selv: filen leses ikke.
+    for (const bad of [
+      'pair: { with: y, atom: C9 }\n',
+      'pair: { with: y, atom: C1, highlight: [nope] }\n',
+      'pair: { with: x, atom: C1 }\n',
+      'pair: { with: y }\n',
+    ]) {
+      const result = buildStructures({
+        '/structures/x.yaml': file('x', bad),
+        '/structures/y.yaml': file('y', 'pair: { with: x, atom: C1 }\n'),
+      })
+      expect(result.structures.x, bad).toBeUndefined()
+      expect(result.problems.length, bad).toBeGreaterThan(0)
+    }
+    // Partneren finnes ikke, eller peker ikke tilbake: meldes, og paret tegnes ikke.
+    const lonely = buildStructures({
+      '/structures/x.yaml': file('x', 'pair: { with: z, atom: C1 }\n'),
+    })
+    expect(lonely.problems.map((p) => p.message)).toEqual([
+      'pair.with: «z» har ingen gyldig strukturformel',
+    ])
+    expect(pairOf(lonely.structures.x, lonely.structures)).toBeUndefined()
+    const oneWay = buildStructures({
+      '/structures/x.yaml': file('x', 'pair: { with: y, atom: C1 }\n'),
+      '/structures/y.yaml': file('y', ''),
+    })
+    expect(oneWay.problems).toHaveLength(1)
+    expect(oneWay.problems[0].message).toContain('peker ikke tilbake')
+    expect(pairOf(oneWay.structures.x, oneWay.structures)).toBeUndefined()
+    expect(pairOf(oneWay.structures.y, oneWay.structures)).toBeUndefined()
   })
 })
 

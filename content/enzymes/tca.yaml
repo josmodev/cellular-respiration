@@ -7,6 +7,11 @@
 # Koenzymer har `role` slik foreleseren deler dem inn (sitronsyresyklus s. 14):
 # prosthetic-group = prostetisk gruppe, sitter fast på enzymet (TPP, liponsyre, FAD,
 # biotin). cosubstrate = kosubstrat, kommer og går som et substrat (CoA, NAD⁺).
+#
+# `structures` på et koenzym er strukturformlene (structures/<id>.yaml) som tegnes ved
+# siden av koenzymet i detaljpanelet. To id-er = de to formene koenzymet veksler mellom
+# (liponsyre er tegnet som lipoamid, slik det sitter på E2). Tegningene er utkast med egen
+# kontrollstatus i strukturfilene, og merknaden der sier hva som ikke er fra forelesning.
 
 # ---------- inn i mitokondriet ----------
 
@@ -60,6 +65,7 @@
             abbr: TPP
             aliases: [tiamindifosfat, thiamine diphosphate, Thiamine-PP]
           role: prosthetic-group
+          structures: [thiamine-pyrophosphate]
           vitamin: B1
           note: >-
             Lages fra tiamin (vitamin B1). Binder hydroksyetylgruppen som blir igjen når
@@ -79,6 +85,7 @@
             en: lipoic acid
             aliases: [lipoinsyre, lipoat, lipoate, lipoamid, lipoamide]
           role: prosthetic-group
+          structures: [lipoamide, dihydrolipoamide]
           note: >-
             Kovalent bundet til E2. Ikke et B-vitamin. Veksler mellom disulfidform
             (oksidert) og en form med to SH-grupper (redusert). Armen tar imot
@@ -89,6 +96,7 @@
             en: coenzyme A
             abbr: CoA
           role: cosubstrate
+          structures: [coenzyme-a]
           vitamin: B5
           note: >-
             Inneholder pantotensyre (vitamin B5). Tar imot acetylgruppen fra liponsyre og
@@ -107,6 +115,7 @@
             nb: FAD
             en: FAD
           role: prosthetic-group
+          structures: [fad, fadh2]
           vitamin: B2
           note: >-
             Lages fra riboflavin (vitamin B2). Tar elektronene fra redusert liponsyre og
@@ -115,6 +124,7 @@
             nb: NAD⁺
             en: NAD⁺
           role: cosubstrate
+          structures: [nad, nadh]
           vitamin: B3
           note: >-
             Lages fra niacin (vitamin B3). Tar elektronene fra FADH₂ og forlater
@@ -185,6 +195,7 @@
         nb: NAD⁺
         en: NAD⁺
       role: cosubstrate
+      structures: [nad, nadh]
       vitamin: B3
       note: >-
         Tar opp elektronene og blir til NADH. Figuren på s. 22 skriver NAD(P)⁺, se
@@ -223,6 +234,7 @@
         en: thiamine pyrophosphate
         abbr: TPP
       role: prosthetic-group
+      structures: [thiamine-pyrophosphate]
       vitamin: B1
       note: >-
         Forelesningen (s. 36) nevner PDH og α-ketoglutaratdehydrogenase som de to viktige
@@ -232,6 +244,7 @@
         en: coenzyme A
         abbr: CoA
       role: cosubstrate
+      structures: [coenzyme-a]
       vitamin: B5
       note: >-
         Tar imot suksinylgruppen. Produktet er suksinyl-CoA.
@@ -239,6 +252,7 @@
         nb: NAD⁺
         en: NAD⁺
       role: cosubstrate
+      structures: [nad, nadh]
       vitamin: B3
       note: >-
         Tar opp elektronene og blir til NADH.
@@ -247,6 +261,7 @@
         en: lipoic acid
         aliases: [lipoinsyre, lipoat, lipoamid]
       role: prosthetic-group
+      structures: [lipoamide, dihydrolipoamide]
       note: >-
         Ikke fra forelesning. Lærebøker oppgir at komplekset bruker de samme fem
         koenzymene som PDH-komplekset.
@@ -254,6 +269,7 @@
         nb: FAD
         en: FAD
       role: prosthetic-group
+      structures: [fad, fadh2]
       vitamin: B2
       note: >-
         Ikke fra forelesning. Lærebøker oppgir at komplekset bruker de samme fem
@@ -312,6 +328,7 @@
         en: FAD
         aliases: [flavin-adenin-dinukleotid, flavin adenine dinucleotide]
       role: prosthetic-group
+      structures: [fad, fadh2]
       vitamin: B2
       note: >-
         Sitter fast på enzymet. Reduseres til FADH₂ når suksinat oksideres. FADH₂
@@ -384,6 +401,7 @@
         nb: NAD⁺
         en: NAD⁺
       role: cosubstrate
+      structures: [nad, nadh]
       vitamin: B3
       note: >-
         Tar opp elektronene og blir til NADH.
@@ -419,6 +437,7 @@
         en: biotin
         aliases: [vitamin B7, vitamin H]
       role: prosthetic-group
+      structures: [biotin]
       vitamin: B7
       note: >-
         Kovalent bundet til en lysinrest i enzymet. Biotin tar imot den aktiverte

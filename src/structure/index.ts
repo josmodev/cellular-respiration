@@ -21,9 +21,11 @@ export {
   type StructurePlacement,
   type StructureRenderOptions,
 } from './geometry'
+export { alignFigures, type AlignedFigures, type FigureItem } from './figure'
 export {
   getStructure,
   loadStructures,
+  pairOf,
   type StructureLoadResult,
   type StructureProblem,
 } from './load'

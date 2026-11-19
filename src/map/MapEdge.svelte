@@ -30,7 +30,7 @@
   import { app } from '../store/app.svelte'
   import MapArrow from './MapArrow.svelte'
   import { EFFECT_LABELS, UI } from './nb'
-  import { beadPaths, type ChipView, type EdgeView } from './view'
+  import { beadPaths, type ChipView, type CofactorPartView, type EdgeView } from './view'
 
   interface Props {
     view: EdgeView
@@ -98,6 +98,13 @@
   /** Et reguleringsmerke for et stoff som også er en stasjon, skjules sammen med stasjonsnavnet. */
   const chipHidden = (chip: ChipView) => chip.station && app.isHidden('metabolites', chip.by)
 
+  /** Det samme gjelder et sidestoff ved kofaktorbuen. */
+  const partHidden = (part: CofactorPartView) =>
+    part.station && app.isHidden('metabolites', part.id)
+
+  /** Tegnet mellom to sidestoffer. Mellomrommene hører med, så det står som en konstant. */
+  const PLUS = ' + '
+
   const hiddenX = $derived.by(() => {
     const block = view.block
     if (!block) return 0
@@ -106,6 +113,37 @@
     return block.x + (block.w - GLYPH.hiddenWidth) / 2
   })
 </script>
+
+<!--
+  Teksten ved kofaktorbuen: hvert stoff er sitt eget navn som kan velges (klikk eller
+  Enter), og åpner stoffet med strukturformelen i detaljpanelet. Et stoff som også er en
+  stasjon med skjult navn, står som «?» til det avsløres, som reguleringsmerkene.
+-->
+{#snippet cofactors(
+  parts: readonly CofactorPartView[],
+  place: { dx: number; dy: number; anchor: string },
+  role: string,
+)}
+  <text x={place.dx} y={place.dy} text-anchor={place.anchor} dominant-baseline="central">
+    {#each parts as part, i (i)}
+      {@const masked = partHidden(part)}
+      {#if i > 0}<tspan class="mk-cofactor-plus" aria-hidden="true">{PLUS}</tspan>{/if}
+      <tspan
+        class="mk-cofactor-name"
+        class:mk-selected={app.isSelected('metabolite', part.id)}
+        data-kind="metabolite"
+        data-id={part.id}
+        data-reveal={masked ? part.id : undefined}
+        data-reveal-group="metabolites"
+        role="button"
+        tabindex="0"
+        aria-label="{role}: {masked ? UI.hiddenName : part.full}"
+      >
+        {masked ? '?' : part.text}
+      </tspan>
+    {/each}
+  </text>
+{/snippet}
 
 <g
   class="mk-edge"
@@ -165,25 +203,11 @@
           .angle}) scale({arcShape.headScale})"
         d={COFACTOR_HEAD}
       />
-      {#if view.inText}
-        <text
-          x={view.arc.inLabel.dx}
-          y={view.arc.inLabel.dy}
-          text-anchor={view.arc.inLabel.anchor}
-          dominant-baseline="central"
-        >
-          {view.inText}
-        </text>
+      {#if view.inParts.length > 0}
+        {@render cofactors(view.inParts, view.arc.inLabel, UI.cofactorUsed)}
       {/if}
-      {#if view.outText}
-        <text
-          x={view.arc.outLabel.dx}
-          y={view.arc.outLabel.dy}
-          text-anchor={view.arc.outLabel.anchor}
-          dominant-baseline="central"
-        >
-          {view.outText}
-        </text>
+      {#if view.outParts.length > 0}
+        {@render cofactors(view.outParts, view.arc.outLabel, UI.cofactorMade)}
       {/if}
     </g>
   {/if}

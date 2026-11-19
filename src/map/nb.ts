@@ -234,4 +234,16 @@ export const UI = {
   structureGuard: 'Strukturformelen er skjult. Tegn molekylet selv, og se så om du hadde rett.',
   showStructure: 'Vis strukturformelen',
   structureChange: 'Utheving i strukturformlene',
+  /** Skjermlesertekst foran navnet på et sidestoff ved en kofaktorbue. */
+  cofactorUsed: 'Brukes',
+  cofactorMade: 'Dannes',
+  /** Detaljpanelet for en metabolitt som har en annen form (NAD⁺ og NADH). */
+  pair: 'De to formene',
+  pairHint: 'Det som skiller de to formene, er uthevet.',
+  pairOpen: 'Åpne',
+  /** Bryter i panelet for et trinn: tegn store molekyler helt ut i stedet for forkortet. */
+  wholeMolecules: 'Tegn hele molekylene',
+  abbreviatedHint: 'Store molekyler er forkortet til den delen som reagerer.',
+  /** Koenzymene til et enzym eller delenzym, i detaljpanelet. */
+  coenzymeWhole: 'Hele molekylet',
 } as const

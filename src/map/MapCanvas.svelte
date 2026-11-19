@@ -1189,9 +1189,15 @@
     const kind = el?.getAttribute('data-kind') as SelectableKind | null | undefined
     const id = el?.getAttribute('data-id')
     if (!el || !kind || !id || !KINDS.includes(kind)) return false
-    // Et reguleringsmerke peker på et stoff som står et annet sted på kartet. Det regnes
-    // derfor ikke som valgt på kartet: kartet flyr til stasjonen.
-    pickedOnMap = el.classList.contains('mk-chip') ? null : { kind, id }
+    // Et reguleringsmerke eller et sidestoff ved en kofaktorbue peker på et stoff som
+    // står et annet sted på kartet (eller ikke på kartet i det hele tatt). Det regnes
+    // derfor ikke som valgt på kartet: kartet flyr til stasjonen når stoffet har en.
+    const pointer = el.classList.contains('mk-chip') || el.classList.contains('mk-cofactor-name')
+    pickedOnMap = pointer ? null : { kind, id }
+    // Navnet sto synlig på merket, så panelet skal ikke holde det tilbake som skjult
+    // («Skjul navn» gjelder stasjonene; et merke for en skjult stasjon er blankt og
+    // avsløres over, med data-reveal).
+    if (pointer && kind === 'metabolite') app.reveal('metabolites', id)
     // Et klikk på tegnet for et kompleks (E1, E2, E3) viser delenzymene i panelet.
     if (el.classList.contains('mk-complex')) {
       void tick().then(() => window.dispatchEvent(new CustomEvent(SHOW_SUBUNITS_EVENT)))

@@ -61,6 +61,11 @@ export interface PlacedNode {
   structureSide: Compass
   /** Forskyvning av strukturformelen fra standardplassen, i verdensenheter. */
   structureOffset: readonly [number, number]
+  /**
+   * Tegningen er plassert etter ett atom: atomet `id` står `dx`, `dy` verdensenheter fra
+   * stasjonen. Da gjelder ikke `structureOffset`, og siden bestemmer bare navnets stilling.
+   */
+  structureAtom?: { id: string; dx: number; dy: number }
 }
 
 export interface PlacedGhost extends PlacedNode {
@@ -791,11 +796,16 @@ function labelOffsetOf(
  */
 function structureDefaults(
   node: Pick<NodeLayout, 'label' | 'structure'> | undefined,
-): Pick<PlacedNode, 'structureSide' | 'structureOffset'> {
+): Pick<PlacedNode, 'structureSide' | 'structureOffset' | 'structureAtom'> {
   const offset = node?.structure?.offset
+  const atom = node?.structure?.atom
+  const atomAt = node?.structure?.atomAt
   return {
     structureSide: node?.structure?.side ?? node?.label ?? 'E',
     structureOffset: offset ? [offset[0], offset[1]] : [0, 0],
+    ...(atom !== undefined && atomAt
+      ? { structureAtom: { id: atom, dx: atomAt[0], dy: atomAt[1] } }
+      : {}),
   }
 }
 
@@ -1248,12 +1258,24 @@ export function structurePlacement(
   if (north) y = node.y - (diagonal ? STRUCTURE.rise : STRUCTURE.gap) - height
   else if (south) y = node.y + STRUCTURE.rise + STRUCTURE.captionBand
 
-  const box: Box = {
-    x: round(x + node.structureOffset[0]),
-    y: round(y + node.structureOffset[1]),
-    w: width,
-    h: height,
-  }
+  return structureBoxPlacement(
+    {
+      x: round(x + node.structureOffset[0]),
+      y: round(y + node.structureOffset[1]),
+      w: width,
+      h: height,
+    },
+    side,
+  )
+}
+
+/**
+ * Plasseringen for en tegning som allerede har fått boksen sin (plassert etter et atom,
+ * se `structure.atom` i layouten): navnet står rett over, stilt etter siden som ellers.
+ */
+export function structureBoxPlacement(box: Box, side: Compass): StructurePlacement {
+  const east = side.includes('E')
+  const west = side.includes('W')
   return {
     box,
     caption: {

@@ -7,8 +7,9 @@
   import { fullName, shortName } from '../../model/names'
   import type { Metabolite, Reaction } from '../../model/schema'
   import { app } from '../../store/app.svelte'
-  import { getStructure } from '../../structure'
+  import { getStructure, pairOf } from '../../structure'
   import { METABOLITE_KIND_LABELS, PATHWAY_STATUS_LABELS, UI } from '../nb'
+  import PairFigure from './PairFigure.svelte'
   import ProteinSection from './ProteinSection.svelte'
   import RegulationItem from './RegulationItem.svelte'
   import ReviewFooter from './ReviewFooter.svelte'
@@ -27,6 +28,9 @@
   const consumers = $derived(consumersOf(graph, metabolite.id))
   const targets = $derived(regulatedBy(graph, metabolite.id))
   const structure = $derived(getStructure(metabolite.id))
+  // Den andre formen av et par (NAD⁺ og NADH, ATP og ADP): tegnes ved siden av, med
+  // forskjellen uthevet.
+  const partner = $derived(structure ? pairOf(structure) : undefined)
 
   // «Kjernen» er tom for stoffer som bare er regulatorer. Da åpnes panelet på «Regulering»,
   // og fanelinjen vises bare når begge fanene har noe å vise.
@@ -122,6 +126,20 @@
     {#if !hasCore}<p class="dp-muted">{UI.noSummary}</p>{/if}
     {#if structure}
       <StructureFigure {structure} name={metabolite.name.nb} />
+      {#if partner && !app.isHidden('structures', structure.id)}
+        <section class="md-pair" aria-label={UI.pair}>
+          <h3>
+            {UI.pair}
+            {#if structure.review.status === 'checked' && partner.review.status === 'checked'}
+              <span class="badge badge-checked">{UI.checked}</span>
+            {:else}
+              <span class="badge badge-draft" title={UI.draftHint}>{UI.draft}</span>
+            {/if}
+          </h3>
+          <PairFigure {graph} first={structure} second={partner} current={metabolite.id} />
+          <p class="dp-muted dp-small md-pair-hint">{UI.pairHint}</p>
+        </section>
+      {/if}
     {/if}
     {#if metabolite.note}<p class="dp-lead">{metabolite.note}</p>{/if}
 
@@ -190,3 +208,26 @@
 
   <ReviewFooter {graph} items={[{ review: metabolite.review }]} />
 </div>
+
+<style>
+  .md-pair {
+    margin-bottom: 1.1rem;
+  }
+
+  .md-pair h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0;
+  }
+
+  .md-pair h3 .badge {
+    font-size: 0.72rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .md-pair-hint {
+    margin: 0.4rem 0 0;
+  }
+</style>
