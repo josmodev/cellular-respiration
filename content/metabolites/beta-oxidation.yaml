@@ -25,6 +25,10 @@
   junctions:
     - pathway: lipid-synthesis
       note: >-
+        Fettsyrer aktiveres til acyl-CoA og bygges inn i triacylglyserol i lever og
+        fettvev.
+    - pathway: fatty-acid-synthesis
+      note: >-
         Palmitat fra fettsyresyntesen er også en fettsyre. Malonyl-CoA, som dannes når
         fettsyresyntesen går, hemmer CPT-I og hindrer at nylaget palmitat fraktes inn i
         mitokondriet og brytes ned igjen.
@@ -172,9 +176,10 @@
     nb: malonyl-CoA
     en: malonyl-CoA
     aliases: [malonylkoenzym A, malonyl-koenzym A, malonyl CoA]
-  kind: regulator-only
+  kind: main
+  carbons: 3
   junctions:
-    - pathway: lipid-synthesis
+    - pathway: fatty-acid-synthesis
       note: >-
         Dannes fra acetyl-CoA av acetyl-CoA-karboksylase og er byggesteinen
         fettsyresyntasen bruker til å lage palmitat.
@@ -187,10 +192,10 @@
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
     note: >-
-      Står bare som regulator. Reaksjonen som danner malonyl-CoA
-      (acetyl-CoA-karboksylase) er ikke lagt inn: forelesningen viser den bare som en
-      pil med enzymnavn, uten kofaktorer, og fettsyresyntesen er ikke forelest trinn for
-      trinn.
+      Reaksjonen som danner malonyl-CoA (acetyl-CoA-karboksylase) og fettsyresyntasen
+      står i content/reactions/lipid-synthesis.yaml. Forelesningen viser dem bare som
+      piler med enzymnavn (s. 13), uten kofaktorer. Støkiometrien der er læreboktillegg.
+      carbons teller bare acylgruppen (3 karbon), som for de andre CoA-esterne.
 
 - id: propionyl-coa
   name:
@@ -257,15 +262,22 @@
       - hydroksymetylglutaryl-CoA
   kind: main
   carbons: 6
+  junctions:
+    - pathway: cholesterol-synthesis
+      note: >-
+        I cytosol er HMG-CoA forstadium til kolesterol: HMG-CoA-reduktase reduserer det
+        til mevalonat. HMG-CoA i mitokondriene går til ketonlegemer.
   note: >-
     Mellomprodukt i ketogenesen, dannet av acetoacetyl-CoA og enda en acetyl-CoA.
   review:
     status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21' }
+      - { source: lecture-cholesterol-metabolism, loc: 's. 9' }
     note: >-
-      carbons teller bare acylgruppen (6 karbon). Ikke fra forelesning: HMG-CoA er også
-      forstadium til kolesterol, men den syntesen skjer i cytosol og er ikke forelest.
+      carbons teller bare acylgruppen (6 karbon). HMG-CoA er også forstadium til
+      kolesterol. Den syntesen skjer i cytosol og er forelest i moduluke 15
+      (kolesterolforelesningen, s. 9).
 
 - id: acetoacetate
   name:

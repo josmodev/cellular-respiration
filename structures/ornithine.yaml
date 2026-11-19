@@ -1,0 +1,40 @@
+# Ornitin (L-ornitin): α-aminogruppe og δ-aminogruppe, begge protonert, og –COO⁻. Nettoladning +1.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 6262 (L-ornitin, 2S).
+# Samme rader som citrullin, argininosuccinat og arginin: bare gruppen på N5 skiller dem.
+
+id: ornithine
+projection: fischer
+drawnAs: 'L-ornitin (Fischer-projeksjon)'
+note: >-
+  Ornitin er bæreren i ureasyklusen: aminogruppen ytterst i sidekjeden (på C5, δ-aminogruppen)
+  tar imot karbamylgruppen fra karbamylfosfat og blir til citrullin, og ornitin dannes igjen
+  når arginase spalter av urea fra arginin. Ornitin er en aminosyre, men bygges ikke inn i
+  proteiner. Forelesningens figur av ureasyklusen (moduluke 15, aminosyremetabolisme) står opp
+  ned i forhold til denne tegningen, med α-enden (–COO⁻ og –NH₃⁺) nederst. Her står
+  karboksylgruppen øverst og α-aminogruppen til venstre, som i en vanlig Fischer-projeksjon av
+  en L-aminosyre, slik at alle aminosyrene på kartet leses likt.
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: 0, y: 0, label: '1', show: true, tags: [carboxylate, c1] }
+  - { id: O1a, el: O, x: -0.75, y: -0.66, tags: [carboxylate, o1] }
+  - { id: O1b, el: O, x: 0.75, y: -0.66, charge: -1, tags: [carboxylate, o1] }
+  - { id: C2, el: C, x: 0, y: 1.1, label: '2', show: true, tags: [c2, alpha-carbon] }
+  - { id: N2, el: N, x: -1, y: 1.1, charge: 1, tags: [amino, n2, alpha-amino] }
+  - { id: H2, el: H, x: 1, y: 1.1, tags: [h2] }
+  - { id: C3, el: C, x: 0, y: 2.2, label: '3', show: true, tags: [c3] }
+  - { id: C4, el: C, x: 0, y: 3.3, label: '4', show: true, tags: [c4] }
+  - { id: C5, el: C, x: 0, y: 4.4, label: '5', show: true, tags: [c5] }
+  - { id: N5, el: N, x: 0, y: 5.5, charge: 1, tags: [amino, n5, side-chain-amino] }
+
+bonds:
+  - { a: C1, b: O1a, order: 2, tags: [carboxylate] }
+  - { a: C1, b: O1b, tags: [carboxylate] }
+  - { a: C1, b: C2 }
+  - { a: C2, b: N2 }
+  - { a: C2, b: H2 }
+  - { a: C2, b: C3 }
+  - { a: C3, b: C4 }
+  - { a: C4, b: C5 }
+  - { a: C5, b: N5 }

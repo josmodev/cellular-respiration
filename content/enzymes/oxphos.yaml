@@ -338,16 +338,26 @@
       - aspartattransaminase
       - aspartate transaminase
   kind: enzyme
+  cofactors:
+    - name:
+        nb: pyridoksalfosfat
+        en: pyridoxal phosphate
+        abbr: PLP
+      role: coenzyme
+      vitamin: B6
+      note: >-
+        Forelesningen om aminosyremetabolismen (moduluke 15, s. 7) oppgir
+        pyridoksalfosfat (vitamin B6) som koenzym for aminotransferasene.
   review:
     status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 33' }
+      - { source: lecture-amino-acid-metabolism, loc: 's. 7 og 8' }
     note: >-
-      Forelesningen (s. 33) kaller enzymet bare «Transaminase». Ikke fra forelesning:
-      navnet aspartataminotransferase og forkortelsene AST og ASAT (ASAT er den vanlige
-      norske skrivemåten). Navnet er tatt med fordi
-      eksamen forventer at man kjenner AST. Kontroller det mot forelesningen om
-      aminosyremetabolismen i moduluke 15.
+      Forelesningen om elektrontransportkjeden (s. 33) kaller enzymet «Transaminase».
+      Navnet aspartataminotransferase og forkortelsen AST står i forelesningen om
+      aminosyremetabolismen (moduluke 15, s. 8), som også kaller AST mitokondriell.
+      ASAT er den vanlige norske forkortelsen og er ikke fra forelesning.
 
 - id: aspartate-aminotransferase-cytosolic-enzyme
   name:
@@ -362,15 +372,27 @@
       - aspartattransaminase
       - aspartate transaminase
   kind: enzyme
+  cofactors:
+    - name:
+        nb: pyridoksalfosfat
+        en: pyridoxal phosphate
+        abbr: PLP
+      role: coenzyme
+      vitamin: B6
+      note: >-
+        Forelesningen om aminosyremetabolismen (moduluke 15, s. 7) oppgir
+        pyridoksalfosfat (vitamin B6) som koenzym for aminotransferasene.
   review:
     status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 33' }
+      - { source: lecture-amino-acid-metabolism, loc: 's. 7 og 8' }
     note: >-
-      Forelesningen (s. 33) kaller enzymet bare «Transaminase». Ikke fra forelesning:
-      navnet aspartataminotransferase og forkortelsene AST og ASAT (ASAT er den vanlige
-      norske skrivemåten). Kontroller det mot
-      forelesningen om aminosyremetabolismen i moduluke 15.
+      Forelesningen om elektrontransportkjeden (s. 33) kaller enzymet «Transaminase».
+      Navnet aspartataminotransferase og forkortelsen AST står i forelesningen om
+      aminosyremetabolismen (moduluke 15, s. 8). Den kaller AST mitokondriell og nevner
+      ikke en egen utgave i cytosol. ASAT er den vanlige norske forkortelsen og er ikke
+      fra forelesning.
 
 # ---------- frikopling ----------
 

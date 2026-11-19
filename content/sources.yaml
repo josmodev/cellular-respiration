@@ -68,6 +68,44 @@
     (Proteiner, enzymer, enzymkinetikk), høsten 2026.
   short: Forelesning «Regulation of Enzyme Activity», moduluke 12
   note: 'Lokal fil: SkoleForelesninger/Uke 12/5.-enzyem-regulation.pdf (ikke i git).'
+
+- id: lecture-amino-acid-metabolism
+  kind: lecture
+  citation: >-
+    Forelesning «Aminosyremetabolismen / Amino Acid Metabolism», Thomas Küntziger,
+    moduluke 15 (Intermediær metabolisme III), høsten 2026.
+  short: Forelesning «Aminosyremetabolismen», moduluke 15
+  note: >-
+    Lokal fil: SkoleForelesninger/Uke 15 (ukomplett)/aminoacidmetabolism.pdf (ikke i
+    git), 40 sider. Lysbildene oppgir tittel og foreleser, men ikke moduluke eller
+    semester. Moduluken følger mappen filen ligger i. Mappen er merket «ukomplett», så
+    flere forelesninger kan komme.
+
+- id: lecture-cholesterol-metabolism
+  kind: lecture
+  citation: >-
+    Forelesning «Kolesterolmetabolisme / Cholesterol Metabolism», Thomas Küntziger,
+    moduluke 15, høsten 2026.
+  short: Forelesning «Kolesterolmetabolisme», moduluke 15
+  note: >-
+    Lokal fil: SkoleForelesninger/Uke 15 (ukomplett)/cholesterolmetabolism.pdf (ikke i
+    git), 22 sider. Lysbildene oppgir tittel og foreleser, men ikke moduluke eller
+    semester. Moduluken følger mappen filen ligger i. Mappen er merket «ukomplett», så
+    flere forelesninger kan komme.
+
+- id: lecture-lipid-metabolism
+  kind: lecture
+  citation: >-
+    Forelesning «Fett metabolisme / Lipid Metabolism», Thomas Küntziger, moduluke 15
+    (Intermediær metabolisme III), høsten 2026.
+  short: Forelesning «Fettmetabolisme», moduluke 15
+  note: >-
+    Lokal fil: SkoleForelesninger/Uke 15 (ukomplett)/lipidmetabolism.pdf (ikke i git),
+    22 sider. Lysbildene oppgir tittel og foreleser, men ikke moduluke eller semester.
+    Moduluken følger mappen filen ligger i. Mappen er merket «ukomplett», så flere
+    forelesninger kan komme. Forelesningen dekker syntese av triacylglyserol, fettvev
+    og lipolyse, og glyserofosfolipider. Fettsyresyntesen er ikke gjennomgått.
+
 # Lærebok: fylles inn av deg, med utgaven du faktisk bruker.
 # Forsiden på forelesningene over lister anbefalt litteratur. Sjekk tittel, utgave og
 # kapittel mot din egen bok før du fjerner kommentartegnene.

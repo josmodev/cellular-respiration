@@ -1,0 +1,48 @@
+# Arginin (L-arginin): guanidinogruppe på N5, protonert (+1). α-aminogruppe +1 og –COO⁻: nettoladning +1.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 6322 (L-arginin, 2S).
+# Samme rader som ornitin, citrullin og argininosuccinat.
+
+id: arginine
+projection: fischer
+drawnAs: 'L-arginin (Fischer-projeksjon)'
+note: >-
+  Guanidinogruppen nederst har tre nitrogener rundt ett karbon. Arginase spalter bindingen
+  mellom N5 og dette karbonet med vann: karbonet og de to ytterste nitrogenene går ut som
+  urea, og ornitin står igjen. Det ene av de to nitrogenene kom fra fritt NH₄⁺ (via
+  karbamylfosfat), det andre fra aspartat. I arginin er de to likeverdige, så hvilket som er
+  tegnet med =NH₂⁺ er et valg; de er merket hver for seg for å kunne følges fra citrullin og
+  argininosuccinat. Forelesningens figur av ureasyklusen (moduluke 15, aminosyremetabolisme)
+  står opp ned i forhold til denne tegningen, med α-enden (–COO⁻ og –NH₃⁺) nederst. Her står
+  karboksylgruppen øverst og α-aminogruppen til venstre, som i en vanlig Fischer-projeksjon av
+  en L-aminosyre, slik at alle aminosyrene på kartet leses likt.
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: 0, y: 0, label: '1', show: true, tags: [carboxylate, c1] }
+  - { id: O1a, el: O, x: -0.75, y: -0.66, tags: [carboxylate, o1] }
+  - { id: O1b, el: O, x: 0.75, y: -0.66, charge: -1, tags: [carboxylate, o1] }
+  - { id: C2, el: C, x: 0, y: 1.1, label: '2', show: true, tags: [c2, alpha-carbon] }
+  - { id: N2, el: N, x: -1, y: 1.1, charge: 1, tags: [amino, n2, alpha-amino] }
+  - { id: H2, el: H, x: 1, y: 1.1, tags: [h2] }
+  - { id: C3, el: C, x: 0, y: 2.2, label: '3', show: true, tags: [c3] }
+  - { id: C4, el: C, x: 0, y: 3.3, label: '4', show: true, tags: [c4] }
+  - { id: C5, el: C, x: 0, y: 4.4, label: '5', show: true, tags: [c5] }
+  - { id: N5, el: N, x: 0, y: 5.5, tags: [n5, guanidino] }
+  - { id: CZ, el: C, x: 0, y: 6.6, show: true, tags: [guanidino, urea-carbon, becomes-urea] }
+  - { id: NZa, el: N, x: 0, y: 7.7, charge: 1, tags: [guanidino, urea-n-ammonia, becomes-urea] }
+  - { id: NZb, el: N, x: 1.15, y: 6.6, tags: [guanidino, urea-n-aspartate, becomes-urea] }
+
+bonds:
+  - { a: C1, b: O1a, order: 2, tags: [carboxylate] }
+  - { a: C1, b: O1b, tags: [carboxylate] }
+  - { a: C1, b: C2 }
+  - { a: C2, b: N2 }
+  - { a: C2, b: H2 }
+  - { a: C2, b: C3 }
+  - { a: C3, b: C4 }
+  - { a: C4, b: C5 }
+  - { a: C5, b: N5 }
+  - { a: N5, b: CZ, tags: [guanidino, becomes-urea] }
+  - { a: CZ, b: NZa, order: 2, tags: [guanidino, becomes-urea] }
+  - { a: CZ, b: NZb, tags: [guanidino, becomes-urea] }

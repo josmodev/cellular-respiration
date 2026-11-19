@@ -1,0 +1,637 @@
+# Reaksjonene i kolesterolmetabolismen (moduluke 15): kolesterolsyntesen fra acetyl-CoA,
+# opptaket av kolesterol i tarmcellen, forestringen av kolesterol og første trinn på
+# veien til gallesyrer.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Sidetall viser til forelesningen «Kolesterolmetabolisme» (moduluke 15) når ikke annet
+# står. Det som ikke står i forelesningene, er merket «Ikke fra forelesning».
+#
+# Hver reaksjon er skrevet for ETT molekyl gjennom trinnet. Hvor mange ganger trinnet går
+# per kolesterol, står som `times` i content/pathways/cholesterol.yaml.
+#
+# Trinnene er gruppert slik forelesningens figur gjør det (s. 13, trinn [1] til [8]):
+# de to kinasene er ett trinn, epoksidering og ringslutning er ett trinn, og alt fra
+# lanosterol til kolesterol er ett trinn.
+#
+# `reversible` følger forelesningen: der den skriver «irreversible» (s. 9, 11 og 13), og
+# ellers pilene i figurene (enkel eller dobbel pil, s. 9 og 13).
+#
+# Kompartment: forelesningen sier «cytosol + smooth ER» om hele veien (s. 8), at
+# HMG-CoA-syntasen til kolesterol er den cytosoliske (s. 9), og at HMG-CoA-reduktase er
+# et membranprotein i ER med den katalytiske delen ut i cytosol (s. 11). Et enzym som
+# sitter i ER-membranen og arbeider på cytosolsiden, står med `compartment: er-membrane`
+# og `at: cytosol` på alle deltakerne. Hvilke av de andre trinnene som sitter i
+# ER-membranen, sier forelesningen ikke. Det står i review.note på hvert trinn.
+#
+# Mitokondrienes utgaver av de to første trinnene (acetoacetyl-coa-thiolase og
+# hmg-coa-synthase) hører til ketogenesen og står i content/reactions/beta-oxidation.yaml.
+
+# ---------- fra acetyl-CoA til mevalonat ----------
+
+- id: acetoacetyl-coa-thiolase-cytosolic
+  name:
+    nb: sammenkobling av to acetyl-CoA til acetoacetyl-CoA i cytosol
+    en: condensation of two acetyl-CoA to acetoacetyl-CoA in the cytosol
+  enzyme: acetoacetyl-coa-thiolase-cytosolic-enzyme
+  compartment: cytosol
+  participants:
+    - { m: acetyl-coa, side: in, role: main, n: 2 }
+    - { m: acetoacetyl-coa, side: out, role: main }
+    - { m: coa, side: out, role: co }
+  reversible: true
+  core:
+    oneLiner: >-
+      Første trinn i kolesterolsyntesen: tiolase kobler to acetyl-CoA til
+      acetoacetyl-CoA og frigjør ett koenzym A. Kjemien er den samme som i første trinn
+      i ketogenesen, men her skjer den i cytosol.
+    mustKnow:
+      - >-
+        Acetyl-CoA er den eneste kilden til karbonatomene i kolesterol.
+      - >-
+        De to første trinnene (frem til HMG-CoA) er felles kjemi for kolesterolsyntesen
+        og ketogenesen. Forskjellen er stedet: cytosol gir kolesterol, mitokondriematriks
+        gir ketonlegemer.
+      - Reversibel (dobbel pil i forelesningens figur).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 8, 9 og 10' }
+    note: >-
+      Skrevet i synteseretningen, fordi cytosolutgaven bare brukes der. Forelesningen
+      skriver bare «Thiolase» og sier ikke uttrykkelig at dette trinnet går i cytosol.
+      Det følger av at veien går i cytosol og glatt ER (s. 8) og at HMG-CoA-syntasen til
+      kolesterol er den cytosoliske (s. 9). Ikke fra forelesning: hvordan acetyl-CoA
+      kommer ut av mitokondriet til cytosol (som sitrat). Det står ikke i denne
+      forelesningen.
+
+- id: hmg-coa-synthase-cytosolic
+  name:
+    nb: dannelse av HMG-CoA i cytosol
+    en: formation of HMG-CoA in the cytosol
+  enzyme: hmg-coa-synthase-cytosolic-enzyme
+  compartment: cytosol
+  participants:
+    - { m: acetoacetyl-coa, side: in, role: main }
+    - { m: acetyl-coa, side: in, role: co }
+    - { m: water, side: in, role: co }
+    - { m: hmg-coa, side: out, role: main }
+    - { m: coa, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Acetoacetyl-CoA får koblet på en tredje acetylgruppe og blir til HMG-CoA
+      (3-hydroksy-3-metylglutaryl-CoA, 6 karbon). I cytosol er dette HMG-CoA til
+      kolesterol, ikke til ketonlegemer.
+    mustKnow:
+      - >-
+        Leverceller har to HMG-CoA-syntaser. Den i mitokondriene lager HMG-CoA til
+        ketonlegemer. Den i cytosol lager HMG-CoA til kolesterol.
+      - >-
+        Tre acetyl-CoA går med til ett HMG-CoA: to i tiolasetrinnet og ett her.
+      - Irreversibel.
+      - >-
+        Dette er ikke det hastighetsbegrensende trinnet. Det er neste trinn,
+        HMG-CoA-reduktase.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 9 og 10' }
+    note: >-
+      Figuren på s. 9 viser ikke vann i dette trinnet. Figurene på s. 10 gjør det, og
+      vannet er derfor tatt med, som i mitokondrienes utgave (hmg-coa-synthase).
+      Forelesningen oppgir ingen regulering av dette enzymet.
+
+- id: hmg-coa-reductase
+  name:
+    nb: reduksjon av HMG-CoA til mevalonat
+    en: reduction of HMG-CoA to mevalonate
+  enzyme: hmg-coa-reductase-enzyme
+  compartment: er-membrane
+  participants:
+    - { m: hmg-coa, side: in, role: main, at: cytosol }
+    - { m: nadph, side: in, role: co, n: 2, at: cytosol }
+    - { m: proton, side: in, role: co, n: 2, at: cytosol }
+    - { m: mevalonate, side: out, role: main, at: cytosol }
+    - { m: nadp, side: out, role: co, n: 2, at: cytosol }
+    - { m: coa, side: out, role: co, at: cytosol }
+  reversible: false
+  flags: [rate-limiting]
+  core:
+    oneLiner: >-
+      HMG-CoA-reduktase reduserer HMG-CoA til mevalonat med 2 NADPH og spalter av
+      koenzym A. Dette er det hastighetsbegrensende trinnet i kolesterolsyntesen, og
+      det er her veien reguleres.
+    mustKnow:
+      - >-
+        Hastighetsbegrensende og irreversibelt. HMG-CoA-reduktase er nøkkelenzymet for
+        reguleringen av kolesterolsyntesen.
+      - >-
+        Bruker 2 NADPH per HMG-CoA. NADPH, ikke NADH, er elektrongiveren i hele veien.
+      - >-
+        Enzymet er et membranprotein i ER. Den katalytiske delen stikker ut i cytosol,
+        og membrandelen registrerer sterolnivået.
+      - >-
+        Statiner er kompetitive hemmere av HMG-CoA-reduktase: en del av molekylet ligner
+        på HMG-CoA og binder i det aktive setet.
+      - >-
+        Fire måter enzymet reguleres på: genuttrykk styrt av sterolnivået (SREBP),
+        fosforylering ved AMP-aktivert proteinkinase (AMPK), raskere nedbrytning av
+        enzymet ved mye sterol, og hormoner.
+      - >-
+        Lite sterol: SREBP (bundet til SCAP) flyttes fra ER til Golgi, spaltes, og
+        fragmentet virker som transkripsjonsfaktor. Da lages mer enzym.
+      - >-
+        Insulin og tyroksin øker genuttrykket. Glukagon og glukokortikoider senker det.
+      - >-
+        Lite ATP gir mye AMP, AMPK fosforylerer enzymet, og det blir inaktivt. Cellen
+        lager ikke kolesterol når den har lite energi.
+  explanation: >-
+    Tioesteren i HMG-CoA reduseres helt ned til en alkoholgruppe, og derfor trengs to
+    NADPH. Enzymet finnes i to former: defosforylert er aktiv, fosforylert er inaktiv.
+    AMPK setter fosfatgruppen på, og en fosfoproteinfosfatase fjerner den. Reguleringen
+    av mengden enzym går på to måter. Når det er lite sterol i cellen, slipper komplekset
+    av SREBP og SCAP ut av ER og går til Golgi. Der spaltes SREBP, og det løselige
+    fragmentet går inn i kjernen, binder til SRE (sterol regulatory element) i DNA og
+    øker transkripsjonen av genet for HMG-CoA-reduktase. Når det er mye kolesterol,
+    holdes komplekset tilbake i ER, og i tillegg brytes selve enzymet raskere ned.
+    Statinene utnytter at enzymet er flaskehalsen: de konkurrerer med HMG-CoA om det
+    aktive setet.
+  regulation:
+    - by: cholesterol
+      effect: inhibits
+      mechanism: repression
+      via: >-
+        Mye sterol holder komplekset av SREBP og SCAP tilbake i ER. Uten transport til
+        Golgi blir SREBP ikke spaltet, ingen transkripsjonsfaktor når kjernen, og genet
+        for HMG-CoA-reduktase uttrykkes mindre.
+      note: >-
+        Sluttproduktet bremser sin egen syntese. Mye sterol gjør i tillegg at enzymet
+        brytes raskere ned, fordi membrandelen av enzymet registrerer sterolnivået.
+    - by: amp
+      effect: inhibits
+      mechanism: covalent
+      via: >-
+        AMP aktiverer AMP-aktivert proteinkinase (AMPK), som fosforylerer
+        HMG-CoA-reduktase. Den fosforylerte formen er inaktiv. En fosfoproteinfosfatase
+        fjerner fosfatgruppen og gjør enzymet aktivt igjen.
+      note: >-
+        Mye AMP betyr lite ATP. Kolesterolsyntesen koster mye ATP og skrus ned når
+        cellen har lite energi. Denne reguleringen er uavhengig av sterolnivået.
+    - by: insulin
+      effect: activates
+      mechanism: induction
+      via: >-
+        Insulin hindrer at komplekset av SREBP og SCAP holdes tilbake i ER, slik at
+        genet for HMG-CoA-reduktase uttrykkes mer.
+      note: Signal om overflod. Cellen har råd til å bygge kolesterol.
+    - by: thyroxine
+      effect: activates
+      mechanism: induction
+      via: >-
+        Som insulin: hindrer at komplekset av SREBP og SCAP holdes tilbake i ER, slik at
+        genet for HMG-CoA-reduktase uttrykkes mer.
+      note: Øker genuttrykket av enzymet, slik insulin gjør.
+    - by: glucagon
+      effect: inhibits
+      mechanism: repression
+      note: >-
+        Signal om faste. Senker genuttrykket av HMG-CoA-reduktase, altså motsatt av
+        insulin.
+    - by: glucocorticoids
+      effect: inhibits
+      mechanism: repression
+      note: Senker genuttrykket av HMG-CoA-reduktase, slik glukagon gjør.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 8, 11, 12, 19, 20 og 21' }
+    note: >-
+      Forelesningen skriver «sterol levels» om det som registreres, og figuren (s. 19)
+      tegner hemmingen fra kolesterol. Regulatoren er derfor lagt inn som kolesterol.
+      Skjemaet har ingen mekanisme for raskere nedbrytning av enzymet («sterol-accelerated
+      enzyme degradation», s. 21), så den står bare i notatet til kolesterol. Skjemaet
+      har heller ingen mekanisme for kompetitiv hemming, så statinene (s. 12) står bare
+      i teksten og ikke som regulator. Forelesningen oppgir ikke vev for reguleringen.
+      Forelesningen sier ikke hvordan glukagon og glukokortikoider senker genuttrykket,
+      bare at de gjør det (s. 21). Ikke fra forelesning: forklaringen av hvorfor det
+      trengs to NADPH, og at SRE står for sterol regulatory element (figuren skriver
+      bare «SRE»).
+
+# ---------- fra mevalonat til de aktiverte enhetene på fem karbon ----------
+
+- id: mevalonate-kinases
+  name:
+    nb: fosforylering av mevalonat til 5-pyrofosfomevalonat
+    en: phosphorylation of mevalonate to 5-pyrophosphomevalonate
+  enzyme: mevalonate-kinases-enzyme
+  compartment: cytosol
+  participants:
+    - { m: mevalonate, side: in, role: main }
+    - { m: atp, side: in, role: co, n: 2 }
+    - { m: 5-pyrophosphomevalonate, side: out, role: main }
+    - { m: adp, side: out, role: co, n: 2 }
+  reversible: false
+  core:
+    oneLiner: >-
+      To kinaser etter hverandre setter hver sin fosfatgruppe fra ATP på mevalonat.
+      Produktet, 5-pyrofosfomevalonat, har en pyrofosfatgruppe på C5.
+    mustKnow:
+      - Bruker 2 ATP per mevalonat.
+      - >-
+        Fosfatgruppene holder de vannuløselige mellomproduktene i løsning i cytosol.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 13 og 14' }
+    note: >-
+      To enzymtrinn som forelesningens figur tegner som ett trinn («Kinases», trinn
+      [1]). Mellomproduktet med én fosfatgruppe er ikke vist og ikke lagt inn.
+      Forelesningen sier ikke om trinnet er reversibelt. Figuren har enkle piler, og
+      feltet er satt til false. Ikke fra forelesning: at trinnet går i cytosol.
+      Forelesningen sier bare «cytosol + smooth ER» om hele veien (s. 8).
+
+- id: pyrophosphomevalonate-decarboxylase
+  name:
+    nb: dekarboksylering av 5-pyrofosfomevalonat til isopentenylpyrofosfat
+    en: decarboxylation of 5-pyrophosphomevalonate to isopentenyl pyrophosphate
+  enzyme: pyrophosphomevalonate-decarboxylase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: 5-pyrophosphomevalonate, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: isopentenyl-pyrophosphate, side: out, role: main }
+    - { m: carbon-dioxide, side: out, role: co }
+    - { m: adp, side: out, role: co }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      5-pyrofosfomevalonat (6 karbon) mister ett karbon som CO₂ og blir til
+      isopentenylpyrofosfat (IPP, 5 karbon). Trinnet bruker ett ATP.
+    mustKnow:
+      - >-
+        IPP er byggesteinen på fem karbon. Seks IPP går med til ett kolesterol.
+      - >-
+        Hver IPP koster 3 ATP (2 i kinasetrinnene og 1 her) og 2 NADPH (i
+        HMG-CoA-reduktase).
+      - Her forlater ett karbon veien som CO₂. Fra 6 karbon til 5.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 13 og 14' }
+    note: >-
+      Forelesningen sier ikke om trinnet er reversibelt. Figuren har enkel pil, og
+      feltet er satt til false. Ikke fra forelesning: at trinnet går i cytosol.
+      Forelesningen sier bare «cytosol + smooth ER» om hele veien (s. 8).
+
+- id: isopentenyl-pyrophosphate-isomerase
+  name:
+    nb: isomerisering av isopentenylpyrofosfat til dimetylallylpyrofosfat
+    en: isomerization of isopentenyl pyrophosphate to dimethylallyl pyrophosphate
+  enzyme: isopentenyl-pyrophosphate-isomerase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: isopentenyl-pyrophosphate, side: in, role: main }
+    - { m: dimethylallyl-pyrophosphate, side: out, role: main }
+  reversible: true
+  core:
+    oneLiner: >-
+      En isomerase flytter dobbeltbindingen i isopentenylpyrofosfat (IPP), slik at det
+      blir til dimetylallylpyrofosfat (DMAPP). Begge har fem karbon.
+    mustKnow:
+      - >-
+        Av de seks IPP-enhetene per kolesterol gjøres to om til DMAPP. De starter hver
+        sin kjede, og de fire andre kobles på.
+      - Reversibel (dobbel pil i forelesningens figur).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 8 og 13' }
+    note: >-
+      Ikke fra forelesning: at trinnet går i cytosol. Forelesningen sier bare «cytosol +
+      smooth ER» om hele veien (s. 8). At to av seks IPP isomeriseres, står ikke på
+      lysbildene. Det følger av støkiometrien i figuren på s. 13.
+
+# ---------- kjeden bygges: 5 + 5 = 10, 10 + 5 = 15, 15 + 15 = 30 ----------
+
+- id: prenyltransferase-geranyl
+  name:
+    nb: dannelse av geranylpyrofosfat fra dimetylallylpyrofosfat og isopentenylpyrofosfat
+    en: formation of geranyl pyrophosphate from dimethylallyl pyrophosphate and isopentenyl pyrophosphate
+  enzyme: prenyltransferase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: dimethylallyl-pyrophosphate, side: in, role: main }
+    - { m: isopentenyl-pyrophosphate, side: in, role: co }
+    - { m: geranyl-pyrophosphate, side: out, role: main }
+    - { m: ppi, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      En transferase kobler dimetylallylpyrofosfat (5 karbon) og isopentenylpyrofosfat
+      (5 karbon) til geranylpyrofosfat (10 karbon). Pyrofosfat spaltes av.
+    mustKnow:
+      - '5 karbon + 5 karbon = 10 karbon.'
+      - >-
+        Pyrofosfat spaltes av, og det gjør trinnet irreversibelt.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 13' }
+    note: >-
+      Forelesningens figur kaller enzymet «Transferase» (trinn [4]). Ikke fra
+      forelesning: at trinnet går i cytosol. Forelesningen sier bare «cytosol + smooth
+      ER» om hele veien (s. 8). Forelesningen viser ikke at pyrofosfatet spaltes videre
+      til to fosfat, og det trinnet (pyrophosphatase) er ikke lagt inn i veien.
+
+- id: prenyltransferase-farnesyl
+  name:
+    nb: dannelse av farnesylpyrofosfat fra geranylpyrofosfat og isopentenylpyrofosfat
+    en: formation of farnesyl pyrophosphate from geranyl pyrophosphate and isopentenyl pyrophosphate
+  enzyme: prenyltransferase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: geranyl-pyrophosphate, side: in, role: main }
+    - { m: isopentenyl-pyrophosphate, side: in, role: co }
+    - { m: farnesyl-pyrophosphate, side: out, role: main }
+    - { m: ppi, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Samme type transferase kobler enda en isopentenylpyrofosfat på geranylpyrofosfat
+      (10 karbon), og det blir farnesylpyrofosfat (15 karbon).
+    mustKnow:
+      - '10 karbon + 5 karbon = 15 karbon.'
+      - >-
+        Pyrofosfat spaltes av, og det gjør trinnet irreversibelt.
+      - >-
+        Farnesylpyrofosfat er et forgreningspunkt. Det brukes også til ubikinon
+        (koenzym Q), hem A i kompleks IV, dolikol (til N-glykosylering av
+        glykoproteiner) og prenylerte proteiner (lipidankere).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 8, 13 og 16' }
+    note: >-
+      Forelesningens figur kaller enzymet «Transferase» (trinn [5]). Ikke fra
+      forelesning: at trinnet går i cytosol. Forelesningen sier bare «cytosol + smooth
+      ER» om hele veien (s. 8). De andre veiene fra farnesylpyrofosfat (s. 16) er ikke
+      lagt inn som reaksjoner.
+
+- id: squalene-synthase
+  name:
+    nb: sammenkobling av to farnesylpyrofosfat til skvalen
+    en: condensation of two farnesyl pyrophosphate to squalene
+  enzyme: squalene-synthase-enzyme
+  compartment: er-membrane
+  participants:
+    - { m: farnesyl-pyrophosphate, side: in, role: main, n: 2, at: cytosol }
+    - { m: nadph, side: in, role: co, at: cytosol }
+    - { m: proton, side: in, role: co, at: cytosol }
+    - { m: squalene, side: out, role: main, at: cytosol }
+    - { m: ppi, side: out, role: co, n: 2, at: cytosol }
+    - { m: nadp, side: out, role: co, at: cytosol }
+  reversible: false
+  core:
+    oneLiner: >-
+      Skvalensyntase kobler to farnesylpyrofosfat (15 karbon hver) til skvalen (30
+      karbon). Begge pyrofosfatgruppene spaltes av, og trinnet bruker ett NADPH.
+    mustKnow:
+      - '15 karbon + 15 karbon = 30 karbon.'
+      - >-
+        Skvalen har ingen fosfatgrupper. Fra og med skvalen er mellomproduktene så
+        hydrofobe at de må bindes til et bæreprotein (sterol carrier protein) for å
+        holde seg løst.
+      - Bruker 1 NADPH. Irreversibelt fordi pyrofosfat spaltes av.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 13 og 14' }
+    note: >-
+      Ikke fra forelesning: at skvalensyntase sitter i ER-membranen. Forelesningen sier
+      bare «cytosol + smooth ER» om hele veien (s. 8). Plasseringen er vanlig
+      lærebokstoff, men er ikke slått opp i en kilde her og må kontrolleres. Forelesningens «four condensation steps» (s. 13) er de fire
+      stedene pyrofosfat spaltes av: ett i hvert av trinnene [4] og [5] og to her.
+
+# ---------- fra skvalen til kolesterol ----------
+
+- id: squalene-monooxygenase
+  name:
+    nb: oksygenering og ringslutning av skvalen til lanosterol
+    en: oxygenation and cyclization of squalene to lanosterol
+  enzyme: squalene-monooxygenase-enzyme
+  compartment: er-membrane
+  participants:
+    - { m: squalene, side: in, role: main, at: cytosol }
+    - { m: oxygen, side: in, role: co, at: cytosol }
+    - { m: nadph, side: in, role: co, at: cytosol }
+    - { m: proton, side: in, role: co, at: cytosol }
+    - { m: lanosterol, side: out, role: main, at: cytosol }
+    - { m: water, side: out, role: co, at: cytosol }
+    - { m: nadp, side: out, role: co, at: cytosol }
+  reversible: false
+  core:
+    oneLiner: >-
+      Skvalenmonooksygenase setter inn ett oksygenatom fra O₂ med NADPH som
+      elektrongiver, og den åpne kjeden lukkes til lanosterol, det første sterolet i
+      veien. Lanosterol har fortsatt 30 karbon.
+    mustKnow:
+      - >-
+        Bruker 1 O₂ og 1 NADPH. Det ene oksygenatomet settes inn i molekylet, det
+        andre ender i vann. Kolesterolsyntesen krever altså oksygen.
+      - >-
+        Lanosterol er det første sterolet: de fire ringene i steroidkjernen er på plass.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 13 og 14' }
+    note: >-
+      Forelesningens figur tegner trinn [7] med to piler, men navngir bare «Squalene
+      monooxygenase». De to pilene er lagt inn som én reaksjon. Ikke fra forelesning: at
+      mellomproduktet er et epoksid og at ringslutningen gjøres av et eget enzym (en
+      syklase), at enzymet sitter i ER-membranen, og forklaringen av hvor de to
+      oksygenatomene ender (figuren viser bare O₂ inn og H₂O ut). Forelesningen sier
+      bare «cytosol + smooth ER» om hele veien (s. 8).
+
+- id: lanosterol-to-cholesterol
+  name:
+    nb: omdanning av lanosterol til kolesterol
+    en: conversion of lanosterol to cholesterol
+  enzyme: lanosterol-to-cholesterol-enzyme
+  compartment: er-membrane
+  participants:
+    - { m: lanosterol, side: in, role: main, at: cytosol }
+    - { m: nadph, side: in, role: co, n: 2, at: cytosol }
+    - { m: proton, side: in, role: co, n: 2, at: cytosol }
+    - { m: cholesterol, side: out, role: main, at: cytosol }
+    - { m: nadp, side: out, role: co, n: 2, at: cytosol }
+  reversible: false
+  skipChecks:
+    which: [carbon]
+    reason: >-
+      Lanosterol har 30 karbon og kolesterol 27. Forelesningen viser ikke hvordan de tre
+      karbonatomene forlater molekylet, så de er ikke lagt inn som produkter.
+  core:
+    oneLiner: >-
+      Flere trinn etter hverandre gjør lanosterol (30 karbon) om til kolesterol (27
+      karbon). Forelesningen viser dem som én gruppe uten kofaktorer. De 2 NADPH som
+      regnskapet på s. 14 kaller «not shown», er ført her.
+    mustKnow:
+      - >-
+        Tre karbonatomer fjernes: fra 30 karbon i lanosterol til 27 i kolesterol.
+      - >-
+        Forelesningen viser ikke enkelttrinnene, bare at dette er flere trinn (tre piler
+        i figuren).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 13 og 14' }
+    note: >-
+      Samlereaksjon for trinn [8] i forelesningens figur (tre piler, ingen enzymnavn og
+      ingen kofaktorer). Støkiometrien er foreleserens regnskap og ikke en balansert
+      ligning: lysbildet om energikostnaden (s. 14) regner 2 NADPH som «not shown», og
+      de er lagt hit fordi dette er de eneste trinnene figuren ikke viser kofaktorer
+      for. Forelesningen sier ikke hvilke trinn de 2 NADPH hører til. H⁺ er ført sammen
+      med NADPH (2 H⁺), slik forelesningen ellers alltid skriver «NADPH + H⁺» (s. 11, 13
+      og 18). Ikke fra forelesning: lærebøker oppgir langt flere trinn her, med mer
+      NADPH og med O₂, og de tre karbonatomene er tre metylgrupper (to på C4 og én på
+      C14) som oksideres bort og forlater molekylet som CO₂ og maursyre (formiat). Det
+      er ikke lagt inn. Ikke fra
+      forelesning: at enzymene sitter i ER-membranen. Forelesningen sier bare «cytosol
+      + smooth ER» om hele veien (s. 8).
+
+# ---------- opptak fra kosten og forestring ----------
+
+- id: npc1l1
+  name:
+    nb: opptak av kolesterol fra tarmen inn i tarmcellen
+    en: uptake of cholesterol from the gut into the enterocyte
+  enzyme: npc1l1-enzyme
+  compartment: plasma-membrane
+  participants:
+    - { m: cholesterol, side: in, role: main, at: extracellular }
+    - { m: cholesterol, side: out, role: main, at: cytosol }
+  reversible: false
+  flags: [transport]
+  core:
+    oneLiner: >-
+      Transportproteinet NPC1L1 tar opp kolesterol fra tarminnholdet gjennom
+      børstesømmen (brush border) og inn i tarmcellen (enterocytten).
+    mustKnow:
+      - >-
+        NPC1L1 står for Niemann–Pick C1-like 1. Det sitter i membranen mot tarmlumen.
+      - >-
+        Legemiddelet ezetimib hemmer NPC1L1 og dermed opptaket av kolesterol fra tarmen.
+      - >-
+        Gallesyrer må til for at kolesterol fra kosten skal løses opp og kunne tas opp.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 7' }
+    note: >-
+      Dette skjer i tarmcellen, ikke i levercellen som kartet viser. Tarmlumen er lagt
+      inn som ekstracellulærrommet. Skjemaet har ingen mekanisme for hemming med
+      legemiddel, så ezetimib står bare i teksten og ikke som regulator. Figuren på
+      s. 7 viser også ABCG5/ABCG8, som frakter kolesterol tilbake til tarmlumen.
+      Forelesningen omtaler det ikke i teksten, og det er ikke lagt inn. Forelesningen
+      oppgir ikke hva som driver transporten. reversible er satt til false fordi
+      forelesningen bare omtaler opptak.
+
+- id: acat
+  name:
+    nb: forestring av kolesterol til kolesterolester
+    en: esterification of cholesterol to cholesteryl ester
+  enzyme: acat-enzyme
+  compartment: er-membrane
+  participants:
+    - { m: cholesterol, side: in, role: main, at: cytosol }
+    - { m: fatty-acyl-coa, side: in, role: co, at: cytosol }
+    - { m: cholesteryl-ester, side: out, role: main, at: cytosol }
+    - { m: coa, side: out, role: co, at: cytosol }
+  reversible: false
+  core:
+    oneLiner: >-
+      ACAT (acyl-CoA-kolesterol-acyltransferase) flytter en fettsyre fra acyl-CoA til
+      OH-gruppen på C3 i kolesterol. Produktet er en kolesterolester, som er enda mer
+      hydrofob enn kolesterol.
+    mustKnow:
+      - >-
+        Kolesterolester er transport- og lagringsformen. Det meste av kolesterolet i
+        blodet er forestret.
+      - >-
+        Kolesterolestere finnes aldri i biologiske membraner: uten den frie OH-gruppen
+        er molekylet ikke lenger amfipatisk.
+      - >-
+        I tarmcellen forestrer ACAT2 kolesterolet fra kosten. Kolesterolesterne pakkes
+        sammen med triacylglyserol inn i kylomikroner.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 6 og 7' }
+    note: >-
+      Figuren på s. 7 tegner ACAT2 ved ER i tarmcellen. Ikke fra forelesning: at ACAT
+      sitter i ER-membranen. Forelesningen sier ikke om trinnet er reversibelt. Figuren
+      på s. 6 har enkel pil, og feltet er satt til false. Forelesningen oppgir ingen
+      regulering av enzymet. Karbonsjekken kjøres ikke, fordi fettsyren er generisk
+      (acyl-CoA og kolesterolester har ikke carbons).
+
+# ---------- nedbrytning: første trinn på veien til gallesyrer ----------
+
+- id: cholesterol-7-alpha-hydroxylase
+  name:
+    nb: hydroksylering av kolesterol til 7α-hydroksykolesterol
+    en: hydroxylation of cholesterol to 7α-hydroxycholesterol
+  enzyme: cholesterol-7-alpha-hydroxylase-enzyme
+  compartment: er-membrane
+  participants:
+    - { m: cholesterol, side: in, role: main, at: cytosol }
+    - { m: oxygen, side: in, role: co, at: cytosol }
+    - { m: nadph, side: in, role: co, at: cytosol }
+    - { m: proton, side: in, role: co, at: cytosol }
+    - { m: 7-alpha-hydroxycholesterol, side: out, role: main, at: cytosol }
+    - { m: water, side: out, role: co, at: cytosol }
+    - { m: nadp, side: out, role: co, at: cytosol }
+  reversible: false
+  core:
+    oneLiner: >-
+      Første trinn på veien fra kolesterol til gallesyrer: kolesterol-7α-hydroksylase
+      setter en OH-gruppe på C7 med O₂ og NADPH. Enzymet er en cytokrom
+      P450-monooksygenase og hemmes av gallesyrene.
+    mustKnow:
+      - >-
+        Kolesterol brytes bare ned i leveren, og bare delvis: steroidkjernen oksideres
+        ikke. I stedet hydroksyleres kjernen og sidekjeden oksideres, slik at
+        molekylet blir mer vannløselig. Produktet er gallesyrer (gallesalter).
+      - >-
+        Gallesyrene hemmer kolesterol-7α-hydroksylase: sluttproduktet bremser sin egen
+        syntese.
+      - >-
+        7α-hydroksykolesterol blir videre til kolsyre (en triol) og kenodeoksykolsyre
+        (en diol).
+      - >-
+        Gallesyrene lagres i galleblæren, slippes ut i tarmen og løser opp fettet fra
+        maten. Den delen som ikke tas opp igjen, skilles ut med avføringen.
+  regulation:
+    - by: bile-acids
+      effect: inhibits
+      mechanism: repression
+      tissues: [liver]
+      note: >-
+        Negativ tilbakekobling: mye gallesyrer bremser det første trinnet i syntesen av
+        dem.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 17 og 18' }
+    note: >-
+      Forelesningens figur (s. 18) viser bare et hemmetegn fra «Bile acids» og sier
+      ikke hvordan hemmingen skjer. Ikke fra forelesning: at hemmingen går på
+      genuttrykket (mechanism: repression). Det er vanlig lærebokstoff, men er ikke slått
+      opp i en kilde her og må kontrolleres.
+      Ikke fra forelesning: at enzymet sitter i ER-membranen, og at lærebøker regner
+      dette som det hastighetsbegrensende trinnet i gallesyresyntesen. Det er ikke
+      flagget her. Trinnene fra 7α-hydroksykolesterol til kolsyre og kenodeoksykolsyre
+      er ikke vist i forelesningen og er ikke lagt inn. Ikke fra forelesning: det meste
+      av gallesyrene tas opp igjen i tarmen og går tilbake til leveren (enterohepatisk
+      kretsløp). Bare en liten del tapes med avføringen. Forelesningen skriver bare
+      «Excretion in feces» (s. 18).

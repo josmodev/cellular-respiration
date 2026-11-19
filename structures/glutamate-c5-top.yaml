@@ -1,0 +1,42 @@
+# Glutamat tegnet en gang til, snudd 180° i planet: C5 øverst og C1 nederst, slik at det ligger
+# rad for rad som α-ketoglutarat i sitronsyresyklusen (structures/alpha-ketoglutarate.yaml).
+# Samme stoff som structures/glutamate.yaml (PubChem CID 33032); filen er en ekstra tegning og
+# ikke en egen metabolitt. Kontrollert av tests/structures-more.test.ts.
+
+id: glutamate-c5-top
+projection: fischer
+drawnAs: 'L-glutamat, Fischer-projeksjonen snudd 180° (C5 øverst)'
+note: >-
+  Samme molekyl som den vanlige tegningen av glutamat, snudd 180° på arket. Det er lov i en
+  Fischer-projeksjon og endrer ikke konfigurasjonen, men aminogruppen havner til høyre og C1
+  nederst. Slik ligger glutamat rad for rad som α-ketoglutarat i sitronsyresyklusen: det
+  eneste som skiller dem er –NH₃⁺ og H på C2 i stedet for =O. Husk at regelen «aminogruppen
+  til venstre = L» bare gjelder når C1 står øverst. Tillegg som ikke er hentet fra en
+  forelesningsfigur.
+review:
+  status: draft
+
+atoms:
+  - { id: C5, el: C, x: 0, y: 0, label: '5', show: true, tags: [carboxylate, c5] }
+  - { id: O5a, el: O, x: -0.75, y: -0.66, tags: [carboxylate, o5] }
+  - { id: O5b, el: O, x: 0.75, y: -0.66, charge: -1, tags: [carboxylate, o5] }
+  - { id: C4, el: C, x: 0, y: 1.1, label: '4', show: true, tags: [c4] }
+  - { id: C3, el: C, x: 0, y: 2.2, label: '3', show: true, tags: [c3] }
+  - { id: C2, el: C, x: 0, y: 3.3, label: '2', show: true, tags: [c2, alpha-carbon] }
+  - { id: N2, el: N, x: 1, y: 3.3, charge: 1, tags: [amino, n2, alpha-amino] }
+  - { id: H2, el: H, x: -1, y: 3.3, tags: [h2] }
+  - { id: C1, el: C, x: 0, y: 4.4, label: '1', show: true, tags: [carboxylate, c1] }
+  - { id: O1a, el: O, x: -0.75, y: 5.06, tags: [carboxylate, o1] }
+  - { id: O1b, el: O, x: 0.75, y: 5.06, charge: -1, tags: [carboxylate, o1] }
+
+bonds:
+  - { a: C5, b: O5a, order: 2, tags: [carboxylate] }
+  - { a: C5, b: O5b, tags: [carboxylate] }
+  - { a: C1, b: O1a, order: 2, tags: [carboxylate] }
+  - { a: C1, b: O1b, tags: [carboxylate] }
+  - { a: C5, b: C4 }
+  - { a: C4, b: C3 }
+  - { a: C3, b: C2 }
+  - { a: C2, b: C1 }
+  - { a: C2, b: N2 }
+  - { a: C2, b: H2 }

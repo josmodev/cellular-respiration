@@ -135,12 +135,7 @@
 
 # pyruvate-oxidation og tca-cycle er bygget og står i content/pathways/tca.yaml.
 
-- id: lipid-synthesis
-  name:
-    nb: lipidsyntese
-    en: lipid synthesis
-  status: planned
-  review: { status: draft }
+# lipid-synthesis er skrevet (drafted) og står i content/pathways/lipid-synthesis.yaml.
 
 - id: 2-3-bpg-shunt
   name:
@@ -149,12 +144,8 @@
   status: planned
   review: { status: draft }
 
-- id: amino-acid-metabolism
-  name:
-    nb: aminosyremetabolismen
-    en: amino acid metabolism
-  status: planned
-  review: { status: draft }
+# amino-acid-metabolism og urea-cycle er skrevet (drafted) og står i
+# content/pathways/amino-acids.yaml.
 
 - id: fructose-metabolism
   name:
@@ -174,15 +165,5 @@
   name:
     nb: membrantransport
     en: membrane transport
-  status: planned
-  review: { status: draft }
-
-# Lagt til sammen med kartet (layout/world.yaml), slik at de reserverte områdene i
-# mitokondriet har en vei å peke på. Bare navn, ingen trinn.
-
-- id: urea-cycle
-  name:
-    nb: ureasyklusen
-    en: urea cycle
   status: planned
   review: { status: draft }

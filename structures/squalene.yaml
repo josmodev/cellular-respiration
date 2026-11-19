@@ -1,0 +1,131 @@
+# Skvalen (C₃₀H₅₀): seks isoprenenheter, to farnesylenheter koblet i enden der
+# pyrofosfatgruppen satt (C12–C13). Taggen `tail-to-tail` er navnet på den bindingen.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 638072 (fire E-dobbeltbindinger:
+# 6, 10, 14 og 18; dobbeltbindingene ytterst har to like metylgrupper og ingen geometri).
+# Tegnet som utstrakt sikksakk-kjede, symmetrisk om bindingen C12–C13.
+
+id: squalene
+projection: skeletal
+drawnAs: 'skvalen, utstrakt strekformel'
+note: >-
+  Skvalen er et rent hydrokarbon med 30 karbon: 24 i kjeden og seks metylgrupper, én for hver
+  isoprenenhet. Skvalensyntase kobler to farnesylpyrofosfat (15 karbon hver) sammen i enden
+  der pyrofosfatgruppen satt (C1 mot C1), så molekylet er symmetrisk om bindingen midt i
+  kjeden (C12–C13). Noen lærebøker kaller dette «hale mot hale», andre «hode mot hode», etter
+  hvilken ende de kaller hode; betegnelsen står ikke i forelesningen. Forelesningens figur (moduluke
+  15, kolesterolmetabolisme) tegner skvalen foldet slik kjeden ligger rett før ringslutningen
+  til lanosterol; her er kjeden strukket ut, slik at de seks isoprenenhetene og de to like
+  halvdelene er lette å telle. Forkortet er den ene halvdelen slått sammen til en boks merket
+  «farnesyl». Karbonnumrene følger det systematiske navnet
+  (2,6,10,15,19,23-heksametyltetrakosa-heksaen).
+review:
+  status: draft
+
+atoms:
+  - {
+      id: C1,
+      el: C,
+      x: 0,
+      y: 0.5,
+      label: '1',
+      show: true,
+      hSide: left,
+      tags: [c1, isoprene-1, methyl],
+    }
+  - { id: C2, el: C, x: 0.87, y: 0, label: '2', labelOffset: [0, 0.45], tags: [c2, isoprene-1] }
+  - { id: C3, el: C, x: 1.74, y: 0.5, label: '3', tags: [c3, isoprene-1] }
+  - { id: C4, el: C, x: 2.61, y: 0, label: '4', tags: [c4, isoprene-1] }
+  - { id: C5, el: C, x: 3.48, y: 0.5, label: '5', tags: [c5, isoprene-2] }
+  - { id: C6, el: C, x: 4.35, y: 0, label: '6', labelOffset: [0, 0.45], tags: [c6, isoprene-2] }
+  - { id: C7, el: C, x: 5.22, y: 0.5, label: '7', tags: [c7, isoprene-2] }
+  - { id: C8, el: C, x: 6.09, y: 0, label: '8', tags: [c8, isoprene-2] }
+  - { id: C9, el: C, x: 6.96, y: 0.5, label: '9', tags: [c9, isoprene-3] }
+  - { id: C10, el: C, x: 7.83, y: 0, label: '10', labelOffset: [0, 0.45], tags: [c10, isoprene-3] }
+  - { id: C11, el: C, x: 8.7, y: 0.5, label: '11', tags: [c11, isoprene-3] }
+  - { id: C12, el: C, x: 9.57, y: 0, label: '12', tags: [c12, isoprene-3, tail-to-tail] }
+  - { id: C13, el: C, x: 10.44, y: 0.5, label: '13', tags: [c13, isoprene-4, tail-to-tail] }
+  - { id: C14, el: C, x: 11.31, y: 0, label: '14', tags: [c14, isoprene-4] }
+  - {
+      id: C15,
+      el: C,
+      x: 12.18,
+      y: 0.5,
+      label: '15',
+      labelOffset: [0, -0.45],
+      tags: [c15, isoprene-4],
+    }
+  - { id: C16, el: C, x: 13.05, y: 0, label: '16', tags: [c16, isoprene-4] }
+  - { id: C17, el: C, x: 13.92, y: 0.5, label: '17', tags: [c17, isoprene-5] }
+  - { id: C18, el: C, x: 14.79, y: 0, label: '18', tags: [c18, isoprene-5] }
+  - {
+      id: C19,
+      el: C,
+      x: 15.66,
+      y: 0.5,
+      label: '19',
+      labelOffset: [0, -0.45],
+      tags: [c19, isoprene-5],
+    }
+  - { id: C20, el: C, x: 16.53, y: 0, label: '20', tags: [c20, isoprene-5] }
+  - { id: C21, el: C, x: 17.4, y: 0.5, label: '21', tags: [c21, isoprene-6] }
+  - { id: C22, el: C, x: 18.27, y: 0, label: '22', tags: [c22, isoprene-6] }
+  - {
+      id: C23,
+      el: C,
+      x: 19.14,
+      y: 0.5,
+      label: '23',
+      labelOffset: [0, -0.45],
+      tags: [c23, isoprene-6],
+    }
+  - { id: C24, el: C, x: 20.01, y: 0, label: '24', show: true, tags: [c24, isoprene-6, methyl] }
+  - { id: CM2, el: C, x: 0.87, y: -1, show: true, tags: [methyl, isoprene-1] }
+  - { id: CM6, el: C, x: 4.35, y: -1, show: true, tags: [methyl, isoprene-2] }
+  - { id: CM10, el: C, x: 7.83, y: -1, show: true, tags: [methyl, isoprene-3] }
+  - { id: CM15, el: C, x: 12.18, y: 1.5, show: true, tags: [methyl, isoprene-4] }
+  - { id: CM19, el: C, x: 15.66, y: 1.5, show: true, tags: [methyl, isoprene-5] }
+  - { id: CM23, el: C, x: 19.14, y: 1.5, show: true, tags: [methyl, isoprene-6] }
+
+bonds:
+  - { a: C1, b: C2 }
+  - { a: C2, b: C3, order: 2 }
+  - { a: C3, b: C4 }
+  - { a: C4, b: C5 }
+  - { a: C5, b: C6 }
+  - { a: C6, b: C7, order: 2 }
+  - { a: C7, b: C8 }
+  - { a: C8, b: C9 }
+  - { a: C9, b: C10 }
+  - { a: C10, b: C11, order: 2 }
+  - { a: C11, b: C12 }
+  - { a: C12, b: C13, tags: [tail-to-tail] }
+  - { a: C13, b: C14 }
+  - { a: C14, b: C15, order: 2 }
+  - { a: C15, b: C16 }
+  - { a: C16, b: C17 }
+  - { a: C17, b: C18 }
+  - { a: C18, b: C19, order: 2 }
+  - { a: C19, b: C20 }
+  - { a: C20, b: C21 }
+  - { a: C21, b: C22 }
+  - { a: C22, b: C23, order: 2 }
+  - { a: C23, b: C24 }
+  - { a: C2, b: CM2 }
+  - { a: C6, b: CM6 }
+  - { a: C10, b: CM10 }
+  - { a: C15, b: CM15 }
+  - { a: C19, b: CM19 }
+  - { a: C23, b: CM23 }
+
+abbreviations:
+  # Den andre farnesylenheten (C13–C24 med tre metylgrupper, C₁₅H₂₅). Boksen står i
+  # forlengelsen av kjeden, der C13 ville stått, så den leses som resten av kjeden og ikke
+  # som en gren på C11. Tegningen blir da bredere enn de andre forkortede tegningene
+  # (tests/structures-more.test.ts har et eget breddetak for skvalen).
+  - id: farnesyl
+    label: 'farnesyl'
+    level: 2
+    tags: [isoprene-4, isoprene-5, isoprene-6]
+    # prettier-ignore
+    atoms: [C13, C14, C15, C16, C17, C18, C19, C20, C21, C22, C23, C24,
+      CM15, CM19, CM23]

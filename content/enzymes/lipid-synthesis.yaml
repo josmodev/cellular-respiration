@@ -1,0 +1,324 @@
+# Enzymer i lipidmetabolismen (moduluke 15): syntese av triacylglyserol, lipolyse,
+# glyserofosfolipider og fettsyresyntesen.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Sidetall viser til forelesningen «Fettmetabolisme / Lipid Metabolism» (moduluke 15) når
+# ikke annet står. EC-numre og gennavn er utelatt fordi de ikke er slått opp.
+#
+# Enzymer som brukes av veiene her, men står andre steder:
+#   acyl-coa-synthetase-enzyme                             content/enzymes/beta-oxidation.yaml
+#   glycerol-kinase-enzyme                                 content/enzymes/gluconeogenesis.yaml
+#   glycerol-3-phosphate-dehydrogenase-cytosolic-enzyme    content/enzymes/oxphos.yaml
+#   pyrophosphatase-enzyme                                 content/enzymes/glycogen.yaml
+
+# ---------- syntese av triacylglyserol (glatt ER) ----------
+
+- id: glycerol-3-phosphate-acyltransferase-enzyme
+  name:
+    nb: glyserol-3-fosfat-acyltransferase
+    en: glycerol-3-phosphate acyltransferase
+    abbr: GPAT
+    aliases: [acyltransferase, glyserolfosfat-acyltransferase]
+  kind: enzyme
+  note: >-
+    Setter den første fettsyren på glyserol-3-fosfat. Forelesningen bruker fellesnavnet
+    acyltransferase om alle de tre enzymene som overfører en fettsyre fra acyl-CoA.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 9 og 11' }
+    note: >-
+      Ikke fra forelesning: det spesifikke navnet og forkortelsen GPAT. Lysbildene
+      skriver bare «Acyltransferase» ved trinnet.
+
+- id: lysophosphatidic-acid-acyltransferase-enzyme
+  name:
+    nb: lysofosfatidat-acyltransferase
+    en: lysophosphatidic acid acyltransferase
+    abbr: LPAAT
+    aliases: [acyltransferase, AGPAT, 1-acylglyserol-3-fosfat-acyltransferase]
+  kind: enzyme
+  note: >-
+    Setter den andre fettsyren på, slik at det dannes fosfatidat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 9 og 11' }
+    note: >-
+      Ikke fra forelesning: det spesifikke navnet og forkortelsene LPAAT og AGPAT.
+      Lysbildene skriver bare «Acyltransferase» ved trinnet.
+
+- id: phosphatidic-acid-phosphatase-enzyme
+  name:
+    nb: fosfatidatfosfatase
+    en: phosphatidic acid phosphatase
+    abbr: PAP
+    aliases: [fosfatidsyrefosfatase, phosphatidate phosphatase, fosfatase, lipin]
+  kind: enzyme
+  note: >-
+    Fjerner fosfatgruppen fra fosfatidat, slik at det dannes diacylglyserol. Dette
+    trinnet sender fosfatidat mot lagerfett i stedet for mot fosfolipider.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 9 og 18' }
+    note: >-
+      Lysbildet på s. 9 skriver «Phosphatase», figuren på s. 18 «phosphatidic acid
+      phosphatase». Ikke fra forelesning: forkortelsen PAP og synonymet lipin.
+      Veiskillet mellom lagerfett og fosfolipider følger forelesningens figur (s. 18).
+      Ikke fra forelesning: lærebøker beskriver at fosfatidylkolin og
+      fosfatidyletanolamin hos mennesker hovedsakelig lages av diacylglyserol og
+      CDP-kolin eller CDP-etanolamin, altså etter at fosfatgruppen er fjernet, mens
+      veien over CDP-diacylglyserol gir fosfatidylinositol, fosfatidylglyserol og
+      kardiolipin. Diacylglyserol er dermed forløper for både lagerfett og de vanligste
+      fosfolipidene. Kontroller mot boka.
+
+- id: diacylglycerol-acyltransferase-enzyme
+  name:
+    nb: diacylglyserol-acyltransferase
+    en: diacylglycerol acyltransferase
+    abbr: DGAT
+    aliases: [acyltransferase]
+  kind: enzyme
+  note: >-
+    Setter den tredje fettsyren på diacylglyserol. Siste trinn i syntesen av
+    triacylglyserol.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 9, 11 og 18' }
+    note: >-
+      Ikke fra forelesning: det spesifikke navnet og forkortelsen DGAT. Lysbildene
+      skriver bare «Acyltransferase» ved trinnet.
+
+# ---------- lipolyse (fettvev) ----------
+
+- id: adipose-triglyceride-lipase-enzyme
+  name:
+    nb: fettvevs-triacylglyserollipase
+    en: adipose triglyceride lipase
+    abbr: ATGL
+    aliases:
+      - adipose tissue triacylglycerol lipase
+      - fettvevstriglyseridlipase
+      - triacylglyserollipase
+  kind: enzyme
+  note: >-
+    Spalter den første fettsyren fra triacylglyserol i fettcellene. Forelesningen
+    nevner den som ett av to enzymer som bidrar ved siden av hormonsensitiv lipase.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 13 og 14' }
+    note: >-
+      Figuren på s. 14 viser også hjelpeproteinet CGI-58 ved ATGL. Det er ikke forklart
+      i teksten og er ikke lagt inn.
+
+- id: hormone-sensitive-lipase-enzyme
+  name:
+    nb: hormonsensitiv lipase
+    en: hormone-sensitive lipase
+    abbr: HSL
+    aliases: [hormonfølsom lipase]
+  kind: enzyme
+  note: >-
+    Lipasen i fettcellene som styres av hormoner. Proteinkinase A fosforylerer og
+    aktiverer den. Enzymet har bred substratspesifisitet: det kan spalte
+    triacylglyserol, diacylglyserol, monoacylglyserol og kolesterolestere.
+    Forelesningen sier at fosforyleringen bare påvirker aktiviteten mot
+    triacylglyserol.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 13, 14 og 15' }
+
+- id: monoacylglycerol-lipase-enzyme
+  name:
+    nb: monoacylglyserollipase
+    en: monoacylglycerol lipase
+    abbr: MGL
+    aliases: [MAGL, monoglyseridlipase, MAG-lipase]
+  kind: enzyme
+  note: >-
+    Spalter den siste fettsyren fra glyserol.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 13 og 14' }
+    note: >-
+      Lysbildene bruker tre skrivemåter: «MGL» (figur s. 13), «MAGL» (figur s. 14) og
+      «Monacylglycerol Lipase (MAG)» (tekst s. 14).
+
+# ---------- acetylgrupper ut av mitokondriet ----------
+
+- id: citrate-export-enzyme
+  name:
+    nb: sitrattransportør
+    en: citrate transporter
+    aliases: [sitratbærer, citrate carrier, trikarboksylattransportør, tricarboxylate carrier]
+  kind: transporter
+  note: >-
+    Transportør i den indre mitokondriemembranen som slipper sitrat ut i cytosol.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 3' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 20' }
+    note: >-
+      Ikke fra forelesning: transportøren har ikke noe navn i forelesningene.
+      Forelesningen om sitronsyresyklusen (moduluke 13, s. 20) sier at sitrat fraktes ut
+      til cytoplasma for syntese av fettsyrer, og oversiktsfiguren viser en pil for
+      sitrat mellom matriks og cytoplasma.
+
+- id: atp-citrate-lyase-enzyme
+  name:
+    nb: ATP-sitratlyase
+    en: ATP-citrate lyase
+    abbr: ACL
+    aliases: [sitratlyase, ATP citrate lyase, ACLY, ATP-citrase lyase]
+  kind: enzyme
+  note: >-
+    Spalter sitrat i cytosol til acetyl-CoA og oksaloacetat. Slik kommer acetylgruppene
+    som skal bli til fettsyrer og kolesterol, ut av mitokondriet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 3' }
+      - { source: lecture-metabolism-overview, loc: 's. 4' }
+    note: >-
+      Enzymet står bare som navn i oversiktsfiguren som går igjen i forelesningene.
+      Figuren skriver «ATP-citrase lyase». Ikke fra forelesning: at reaksjonen bruker
+      ATP og koenzym A, og forkortelsen.
+
+# ---------- fettsyresyntesen (cytosol) ----------
+
+- id: acetyl-coa-carboxylase-enzyme
+  name:
+    nb: acetyl-CoA-karboksylase
+    en: acetyl-CoA carboxylase
+    abbr: ACC
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: biotin
+        en: biotin
+        aliases: [vitamin B7, vitamin H]
+      role: prosthetic-group
+      vitamin: B7
+      note: >-
+        Bærer CO₂-gruppen som settes på acetyl-CoA. Forelesningens tabell over
+        koenzymer (moduluke 13, s. 20) oppgir biotin som koenzym for karboksyleringer.
+        Ikke fra forelesning: at akkurat dette enzymet bruker biotin.
+  note: >-
+    Lager malonyl-CoA av acetyl-CoA. Malonyl-CoA er byggesteinen i fettsyresyntesen og
+    hemmer samtidig CPT-I. Enzymet hemmes av AMP-aktivert proteinkinase.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
+      - { source: lecture-metabolism-overview, loc: 's. 20' }
+    note: >-
+      Forelesningen viser enzymet bare i figuren «Metabolic Roles of Malonyl CoA»
+      (moduluke 14, s. 13). Reaksjonen og reguleringen ellers er ikke gjennomgått.
+
+- id: fatty-acid-synthase-enzyme
+  name:
+    nb: fettsyresyntase
+    en: fatty acid synthase
+    abbr: FAS
+    aliases: [fettsyresyntasekomplekset, fatty acid synthase complex, FASN]
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: NADPH
+        en: NADPH
+      role: cosubstrate
+      vitamin: B3
+      note: >-
+        Gir elektronene til de to reduksjonene i hver runde. Forelesningen om
+        pentosefosfatveien (moduluke 14) oppgir fettsyresyntese som en av
+        forbrukerne av NADPH.
+    - name:
+        nb: fosfopantetein
+        en: phosphopantetheine
+      role: prosthetic-group
+      vitamin: B5
+      note: >-
+        Ikke fra forelesning: armen på acylbærerproteinet (ACP) som holder den
+        voksende kjeden. Den er laget av pantotensyre, som også inngår i koenzym A.
+  note: >-
+    Stort enzym i cytosol som bygger palmitat av én acetyl-CoA og sju malonyl-CoA.
+    Finnes først og fremst i lever og fettvev.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
+      - { source: lecture-metabolism-overview, loc: 's. 13, 14 og 15' }
+    note: >-
+      Forelesningene viser enzymet som én boks mellom malonyl-CoA og palmitat, merket
+      «Liver, fat» (moduluke 14, s. 13). Ikke fra forelesning: at det er ett
+      multifunksjonelt enzym med flere delaktiviteter, og kofaktoren fosfopantetein.
+
+# ---------- syntese av glyserofosfolipider (glatt ER) ----------
+
+- id: cdp-diacylglycerol-synthase-enzyme
+  name:
+    nb: CDP-diacylglyserolsyntase
+    en: CDP-diacylglycerol synthase
+    aliases: [fosfatidat-cytidylyltransferase, phosphatidate cytidylyltransferase]
+  kind: enzyme
+  note: >-
+    Aktiverer fosfatidat med CTP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 19' }
+    note: >-
+      Ikke fra forelesning: enzymnavnet. Lysbildet viser bare reaksjonen
+      («Diacylglycerol activation»).
+
+- id: phosphatidylserine-synthase-enzyme
+  name:
+    nb: fosfatidylserinsyntase
+    en: phosphatidylserine synthase
+  kind: enzyme
+  note: >-
+    Binder serin til det aktiverte fosfatidatet med en fosfodiesterbinding.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 19' }
+    note: >-
+      Ikke fra forelesning: enzymnavnet. Lysbildet viser bare reaksjonen
+      («Phosphodiester linkage»).
+
+- id: phosphatidylserine-decarboxylase-enzyme
+  name:
+    nb: fosfatidylserindekarboksylase
+    en: phosphatidylserine decarboxylase
+  kind: enzyme
+  note: >-
+    Fjerner karboksylgruppen på serin som CO₂, slik at hodegruppen blir etanolamin.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 20' }
+    note: >-
+      Ikke fra forelesning: enzymnavnet. Lysbildet viser bare reaksjonen.
+
+- id: phosphatidylethanolamine-n-methyltransferase-enzyme
+  name:
+    nb: fosfatidyletanolamin-N-metyltransferase
+    en: phosphatidylethanolamine N-methyltransferase
+    abbr: PEMT
+  kind: enzyme
+  note: >-
+    Setter tre metylgrupper på aminogruppen i etanolamin, slik at hodegruppen blir
+    kolin. Forelesningen sier at omdanningen er spesifikk for leveren.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 20' }
+    note: >-
+      Ikke fra forelesning: enzymnavnet, og at metylgruppene kommer fra
+      S-adenosylmetionin (SAM). Lysbildet viser bare «3 ~CH₃» inn og «3 H⁺» ut.

@@ -170,8 +170,9 @@
       role: coenzyme
       vitamin: B6
       note: >-
-        Står over reaksjonspilen i forelesningens figur. Ikke fra forelesning: at PLP
-        lages fra vitamin B6.
+        Står over reaksjonspilen i figuren i forelesningen om glukoneogenese.
+        Forelesningen om aminosyremetabolismen (moduluke 15, s. 7) kaller
+        pyridoksalfosfat koenzym og knytter det til vitamin B6.
   note: >-
     Flytter aminogruppen fra alanin til α-ketoglutarat. Reaksjonen er reversibel:
     i muskel lages alanin fra pyruvat, og i lever lages pyruvat fra alanin.
@@ -179,10 +180,12 @@
     status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 7 og 22' }
+      - { source: lecture-amino-acid-metabolism, loc: 's. 7 og 8' }
     note: >-
-      Forelesningen skriver «alanine aminotransferase» uten forkortelse. Forkortelsene
-      ALT og ALAT er ikke fra forelesning. Forelesningen kaller ikke PLP verken koenzym
-      eller prostetisk gruppe. Det er ført som koenzym her.
+      Forelesningen om glukoneogenese skriver «alanine aminotransferase» uten
+      forkortelse. Forkortelsen ALT, koenzymet PLP og vitamin B6 står i forelesningen om
+      aminosyremetabolismen (moduluke 15, s. 7 og 8). ALAT er den vanlige norske
+      forkortelsen og er ikke fra forelesning.
 
 - id: glycerol-kinase-enzyme
   name:

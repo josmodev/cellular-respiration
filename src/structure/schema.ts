@@ -91,6 +91,49 @@ const AtomId = z
  *                          heter `carboxylation-site`
  *   nicotinamide, isoalloxazine, adenine, guanine, ribose, ribitol, thiazolium, pyrimidine,
  *   pantothenate, cysteamine, dithiolane, ureido, thiophane   delene av de store molekylene
+ *
+ * Ordforrådet for moduluke 15 (aminosyrer og ureasyklus, lipidsyntese, kolesterol; også
+ * kontrollert av tests/structures-more.test.ts). carboxylate, amino, hydroxyl, carbonyl,
+ * methyl, thioester, ester, anhydride, phosphate, phosphate-alpha/-beta, c1 …, o1 …, n2, n5
+ * og h2 brukes som over, og i tillegg:
+ *
+ *   alpha-amino            N i α-aminogruppen (på C2) i en aminosyre: gruppen som flyttes i
+ *                          en transaminering. `amino` alene treffer også sidekjeden i ornitin
+ *   alpha-carbon           C2 i en aminosyre. I α-ketosyren den dannes av heter C2 `carbonyl`
+ *   side-chain-amino       N i aminogruppen ytterst i sidekjeden i ornitin (på C5)
+ *   amide, amide-nitrogen  C, O og N i amidet i sidekjeden i glutamin (med bindingene); N alene
+ *   carbamoyl              H₂N–C(=O)– i karbamylfosfat og citrullin: C, O, N og bindingene
+ *   guanidino              karbonet og de tre nitrogenene i arginin og argininosuccinat
+ *   urea-carbon            karbonet som blir karbonet i urea, fra HCO₃⁻ og karbamylfosfat
+ *                          til urea
+ *   urea-n-ammonia         nitrogenet i urea som kommer fra fritt NH₄⁺, fra ammonium og
+ *                          karbamylfosfat til urea
+ *   urea-n-aspartate       nitrogenet i urea som kommer fra aminogruppen i aspartat: på
+ *                          aspartat, og fra argininosuccinat og utover
+ *                          De tre står også på kildene (ammonium, aspartat, bikarbonat) og
+ *                          gjelder der bare ureasyklusen, slik `leaves-as-co2` på pyruvat
+ *                          bare gjelder PDH-komplekset
+ *   becomes-urea           i arginin: karbonet og de to ytterste nitrogenene, og bindingen til
+ *                          N5 som arginase spalter
+ *   fumarate-skeleton      i argininosuccinat: de fire karbonene fra aspartat (med O og H),
+ *                          som argininosuccinat-lyase spalter av som fumarat
+ *   acyl-phosphate         som i glykolysen: oksygenet mellom karbonylkarbonet og fosfor i
+ *                          karbamylfosfat, og bindingen C–O (oksygenet har ikke `ester`)
+ *   pyridine, aldehyde     ringen i pyridoksalfosfat, og aldehydgruppen (C, O, H) som binder
+ *                          aminogruppen; phosphate-5 er fosfatgruppen på C5′
+ *   malonyl, hmg           acylgruppen som bæres av CoA (som acetyl og succinyl)
+ *   added-carboxyl         karboksylgruppen acetyl-CoA-karboksylase setter på i malonyl-CoA
+ *                          (og som går som CO₂ igjen i fettsyresyntasen), med bindingen
+ *   reduced-carbon         karbonet HMG-CoA-reduktase reduserer, med sitt O: tioester-karbonet
+ *                          i HMG-CoA og CH₂OH (C5) i mevalonat
+ *   isoprene-unit          de fem karbonene i isopentenylpyrofosfat
+ *   isoprene-1 … -6        de seks isoprenenhetene i skvalen; tail-to-tail er bindingen
+ *                          C12–C13 mellom de to farnesylhalvdelene (lærebøkene kaller
+ *                          koblingen «hale mot hale» eller «hode mot hode»)
+ *   ring-a … ring-d        de fire ringene i kolesterol (atomene på en sammenføyning hører
+ *                          til begge ringene); steroid-nucleus er C1–C17, side-chain C20–C27
+ *   delta-5                dobbeltbindingen C5=C6 i kolesterol
+ * 3-OH i kolesterol utheves med `o3` (eller `hydroxyl`, som bare finnes der).
  */
 const Tag = z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/, 'tag må være kebab-case')
 

@@ -1,0 +1,170 @@
+# Malonyl-CoA: acetyl-CoA med en karboksylgruppe på C2 (lagt på av acetyl-CoA-karboksylase).
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 644066.
+# CoA-delen og de tre atomene fra acetylgruppen har nøyaktig samme koordinater som i acetyl-coa.
+# Acylgruppen er nummerert som i acetyl-CoA (C1 i tioesteren), ikke som i det systematiske navnet.
+
+id: malonyl-coa
+projection: skeletal
+drawnAs: 'malonyl-CoA'
+note: >-
+  Acetyl-CoA-karboksylase (med biotin) setter en karboksylgruppe fra HCO₃⁻ på metylkarbonet i
+  acetyl-CoA. Det er det forpliktende og regulerte trinnet i fettsyresyntesen. Den samme
+  karboksylgruppen forsvinner igjen som CO₂ når fettsyresyntasen kobler malonylgruppen til den
+  voksende kjeden, og det er det som driver kondensasjonen. Malonyl-CoA hemmer også
+  karnitin-acyltransferase I, slik at nylagde fettsyrer ikke brytes ned igjen. Ikke tegnet i
+  forelesningene som foreligger for moduluke 15. Forelesningen skriver bare «CoA» eller
+  «S-CoA». Hele molekylet er tegnet som i acetyl-CoA (etter lærebøkenes figur), med nøyaktig
+  samme koordinater for CoA-delen; det er bare acylgruppen på svovelet som er forskjellig.
+review:
+  status: draft
+
+atoms:
+  - { id: C1R, el: C, x: 1.3, y: -0.1, label: "1'", tags: [ribose] }
+  - { id: C2R, el: C, x: 0.62, y: 0.85, label: "2'", tags: [ribose] }
+  - { id: C3R, el: C, x: -0.62, y: 0.85, label: "3'", tags: [ribose] }
+  - { id: C4R, el: C, x: -1.3, y: -0.1, label: "4'", tags: [ribose] }
+  - { id: O4R, el: O, x: 0, y: -0.72, tags: [ribose] }
+  - { id: C5R, el: C, x: -2.05, y: -1.05, label: "5'", show: true, tags: [ribose] }
+  - { id: O2R, el: O, x: 0.62, y: 1.8, tags: [ribose, hydroxyl] }
+  - { id: O3R, el: O, x: -0.62, y: 1.8, tags: [ribose, ester] }
+  - { id: O5R, el: O, x: -3.05, y: -1.05, tags: [ribose, ester] }
+  - { id: PA, el: P, x: -4.1, y: -1.05, tags: [phosphate-alpha, phosphate] }
+  - { id: OA1, el: O, x: -4.1, y: -1.97, charge: -1, tags: [phosphate-alpha, phosphate] }
+  - { id: OA2, el: O, x: -4.1, y: -0.13, tags: [phosphate-alpha, phosphate] }
+  - { id: OAB, el: O, x: -5.15, y: -1.05, tags: [anhydride] }
+  - { id: PB, el: P, x: -6.2, y: -1.05, tags: [phosphate-beta, phosphate] }
+  - { id: OB1, el: O, x: -6.2, y: -1.97, charge: -1, tags: [phosphate-beta, phosphate] }
+  - { id: OB2, el: O, x: -6.2, y: -0.13, tags: [phosphate-beta, phosphate] }
+  - { id: N9A, el: N, x: 1.3, y: -1.4, tags: [adenine] }
+  - { id: C8A, el: C, x: 2.11, y: -1.99, tags: [adenine] }
+  - { id: N7A, el: N, x: 1.8, y: -2.94, tags: [adenine] }
+  - { id: C5A, el: C, x: 0.8, y: -2.94, tags: [adenine] }
+  - { id: C6A, el: C, x: 0.13, y: -3.68, tags: [adenine] }
+  - { id: N1A, el: N, x: -0.85, y: -3.47, tags: [adenine] }
+  - { id: C2A, el: C, x: -1.16, y: -2.52, tags: [adenine] }
+  - { id: N3A, el: N, x: -0.49, y: -1.78, tags: [adenine] }
+  - { id: C4A, el: C, x: 0.49, y: -1.99, tags: [adenine] }
+  - { id: N6A, el: N, x: 0.44, y: -4.63, tags: [adenine] }
+  - { id: P3, el: P, x: -0.62, y: 2.85, tags: [phosphate-3-prime, phosphate] }
+  - { id: OP3a, el: O, x: -0.62, y: 3.77, tags: [phosphate-3-prime, phosphate] }
+  - {
+      id: OP3b,
+      el: O,
+      x: -1.54,
+      y: 2.85,
+      charge: -1,
+      hSide: left,
+      tags: [phosphate-3-prime, phosphate],
+    }
+  - { id: OP3c, el: O, x: 0.3, y: 2.85, charge: -1, tags: [phosphate-3-prime, phosphate] }
+  - { id: O12P, el: O, x: -7.25, y: -1.05, tags: [pantothenate, ester] }
+  - { id: C12P, el: C, x: -8.12, y: -0.55, tags: [pantothenate] }
+  - { id: C11P, el: C, x: -8.98, y: -1.05, tags: [pantothenate] }
+  - { id: C10P, el: C, x: -9.85, y: -0.55, tags: [pantothenate] }
+  - { id: C9P, el: C, x: -10.71, y: -1.05, tags: [pantothenate] }
+  - { id: N8P, el: N, x: -11.58, y: -0.55, hSide: down, tags: [pantothenate] }
+  - { id: C7P, el: C, x: -12.45, y: -1.05, tags: [pantothenate] }
+  - { id: C6P, el: C, x: -13.31, y: -0.55, tags: [pantothenate] }
+  - { id: C5P, el: C, x: -14.18, y: -1.05, tags: [pantothenate] }
+  - { id: N4P, el: N, x: -15.04, y: -0.55, hSide: down, tags: [cysteamine] }
+  - { id: C3P, el: C, x: -15.91, y: -1.05, tags: [cysteamine] }
+  - { id: C2P, el: C, x: -16.78, y: -0.55, tags: [cysteamine] }
+  - { id: S1P, el: S, x: -17.83, y: -0.55, tags: [cysteamine, thioester] }
+  - { id: C13P, el: C, x: -9.48, y: -1.92, show: true, hSide: left, tags: [pantothenate, methyl] }
+  - { id: C14P, el: C, x: -8.48, y: -1.92, show: true, hSide: right, tags: [pantothenate, methyl] }
+  - { id: O10P, el: O, x: -9.85, y: 0.45, tags: [pantothenate, hydroxyl] }
+  - { id: O9P, el: O, x: -10.71, y: -2.05, tags: [pantothenate] }
+  - { id: O5P, el: O, x: -14.18, y: -2.05, tags: [pantothenate] }
+  - { id: C1Y, el: C, x: -17.83, y: 0.55, show: true, tags: [malonyl, thioester] }
+  - { id: O1Y, el: O, x: -16.83, y: 0.55, tags: [malonyl, thioester] }
+  - { id: C2Y, el: C, x: -17.83, y: 1.65, show: true, tags: [malonyl] }
+  - { id: C3Y, el: C, x: -17.83, y: 2.75, show: true, tags: [malonyl, carboxylate, added-carboxyl] }
+  - { id: O3Ya, el: O, x: -18.58, y: 3.41, tags: [malonyl, carboxylate, added-carboxyl] }
+  - {
+      id: O3Yb,
+      el: O,
+      x: -17.08,
+      y: 3.41,
+      charge: -1,
+      tags: [malonyl, carboxylate, added-carboxyl],
+    }
+
+bonds:
+  - { a: C1R, b: C2R, perspective: wedge }
+  - { a: C2R, b: C3R, perspective: bold }
+  - { a: C4R, b: C3R, perspective: wedge }
+  - { a: C4R, b: O4R }
+  - { a: O4R, b: C1R }
+  - { a: C4R, b: C5R }
+  - { a: C2R, b: O2R }
+  - { a: C3R, b: O3R }
+  - { a: C5R, b: O5R }
+  - { a: O5R, b: PA }
+  - { a: PA, b: OA1 }
+  - { a: PA, b: OA2, order: 2 }
+  - { a: PA, b: OAB, tags: [anhydride] }
+  - { a: OAB, b: PB, tags: [anhydride] }
+  - { a: PB, b: OB1 }
+  - { a: PB, b: OB2, order: 2 }
+  - { a: N9A, b: C8A }
+  - { a: C8A, b: N7A, order: 2 }
+  - { a: N7A, b: C5A }
+  - { a: C5A, b: C6A }
+  - { a: C6A, b: N1A, order: 2 }
+  - { a: N1A, b: C2A }
+  - { a: C2A, b: N3A, order: 2 }
+  - { a: N3A, b: C4A }
+  - { a: C4A, b: C5A, order: 2 }
+  - { a: C4A, b: N9A }
+  - { a: C6A, b: N6A }
+  - { a: C1R, b: N9A }
+  - { a: O3R, b: P3, tags: [phosphate-3-prime] }
+  - { a: P3, b: OP3a, order: 2 }
+  - { a: P3, b: OP3b }
+  - { a: P3, b: OP3c }
+  - { a: PB, b: O12P }
+  - { a: O12P, b: C12P }
+  - { a: C12P, b: C11P }
+  - { a: C11P, b: C10P }
+  - { a: C10P, b: C9P }
+  - { a: C9P, b: N8P }
+  - { a: N8P, b: C7P }
+  - { a: C7P, b: C6P }
+  - { a: C6P, b: C5P }
+  - { a: C5P, b: N4P }
+  - { a: N4P, b: C3P }
+  - { a: C3P, b: C2P }
+  - { a: C2P, b: S1P }
+  - { a: C11P, b: C13P }
+  - { a: C11P, b: C14P }
+  - { a: C10P, b: O10P, stereo: wedge }
+  - { a: C9P, b: O9P, order: 2 }
+  - { a: C5P, b: O5P, order: 2 }
+  - { a: S1P, b: C1Y, tags: [thioester] }
+  - { a: C1Y, b: O1Y, order: 2, tags: [thioester] }
+  - { a: C1Y, b: C2Y }
+  - { a: C2Y, b: C3Y, tags: [added-carboxyl] }
+  - { a: C3Y, b: O3Ya, order: 2, tags: [carboxylate, added-carboxyl] }
+  - { a: C3Y, b: O3Yb, tags: [carboxylate, added-carboxyl] }
+
+groups:
+  - { id: p3, kind: phosphate, anchor: O3R, atoms: [P3, OP3a, OP3b, OP3c] }
+
+haworthRings:
+  - [C1R, C2R, C3R, C4R, O4R]
+
+abbreviations:
+  - id: adp-3-phosphate
+    label: '3′-fosfo-ADP'
+    level: 1
+    tags: [adenine, ribose]
+    # prettier-ignore
+    atoms: [C1R, C2R, C3R, C4R, O4R, C5R, O2R, O3R, O5R, PA, OA1, OA2, OAB, PB, OB1, OB2, N9A,
+      C8A, N7A, C5A, C6A, N1A, C2A, N3A, C4A, N6A, P3, OP3a, OP3b, OP3c]
+  - id: coa
+    label: 'CoA'
+    level: 2
+    # prettier-ignore
+    atoms: [C1R, C2R, C3R, C4R, O4R, C5R, O2R, O3R, O5R, PA, OA1, OA2, OAB, PB, OB1, OB2, N9A,
+      C8A, N7A, C5A, C6A, N1A, C2A, N3A, C4A, N6A, P3, OP3a, OP3b, OP3c, O12P, C12P, C11P,
+      C10P, C9P, N8P, C7P, C6P, C5P, N4P, C3P, C2P, C13P, C14P, O10P, O9P, O5P]

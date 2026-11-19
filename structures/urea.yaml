@@ -1,0 +1,28 @@
+# Urea (karbamid): to aminogrupper på ett karbonylkarbon. Uladet.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 1176.
+
+id: urea
+projection: fischer
+drawnAs: 'urea'
+note: >-
+  Tegnet loddrett som i forelesningens figur av ureasyklusen (moduluke 15,
+  aminosyremetabolisme). De to nitrogenene er like i selve molekylet, men har ulikt opphav:
+  ett fra fritt NH₄⁺ (via karbamylfosfat) og ett fra aminogruppen i aspartat. Karbonet kommer
+  fra HCO₃⁻. De er merket hver for seg slik at de kan følges gjennom syklusen; hvilket som
+  står øverst er et valg. Sammenlignet med arginin er molekylet dreid: nitrogenet fra aspartat
+  står øverst her, men til høyre i arginin. Oksygenet kommer fra vannet arginase bruker, og
+  sitter på karbonet der N5 i ornitin var bundet. Det er ikke aspartat-nitrogenet som er blitt
+  til oksygen.
+review:
+  status: draft
+
+atoms:
+  - { id: NZb, el: N, x: 0, y: -1.1, hSide: left, tags: [urea-n-aspartate] }
+  - { id: CZ, el: C, x: 0, y: 0, show: true, tags: [urea-carbon] }
+  - { id: OZ, el: O, x: 1, y: 0 }
+  - { id: NZa, el: N, x: 0, y: 1.1, hSide: left, tags: [urea-n-ammonia] }
+
+bonds:
+  - { a: CZ, b: NZb }
+  - { a: CZ, b: OZ, order: 2 }
+  - { a: CZ, b: NZa }

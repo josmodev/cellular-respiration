@@ -1,0 +1,59 @@
+# Pyridoksalfosfat (PLP), koenzymet til aminotransferasene. Laget av vitamin B₆.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 1051. Ingen stereosentre.
+# Pyridinringen med N nederst, som i forelesningens figur; aldehydgruppen (C4′) øverst.
+
+id: pyridoxal-phosphate
+projection: skeletal
+drawnAs: 'pyridoksal-5′-fosfat (PLP)'
+note: >-
+  Tegnet som i forelesningens figur (moduluke 15, aminosyremetabolisme): pyridinringen med
+  nitrogenet nederst, metylgruppen og OH-gruppen til venstre, aldehydgruppen øverst og
+  fosfatgruppen til høyre. Aldehydgruppen er den som reagerer: den binder aminogruppen fra
+  aminosyren (som en Schiff-base), og koenzymet blir til pyridoksaminfosfat, som så gir
+  aminogruppen videre til α-ketosyren. Forenkling: ved pH 7 er ringen i virkeligheten for det
+  meste en zwitterion (fenolat O⁻ og N⁺–H); her er OH-gruppen og ring-nitrogenet tegnet uladet
+  som i forelesningen og i PubChem, og bare fosfatgruppen har ladning. Schiff-basen og
+  zwitterionet er tillegg som ikke står i forelesningen.
+review:
+  status: draft
+
+atoms:
+  - { id: N1, el: N, x: 0, y: 1, tags: [pyridine] }
+  - { id: C2, el: C, x: -0.87, y: 0.5, label: '2', tags: [pyridine] }
+  - { id: C3, el: C, x: -0.87, y: -0.5, label: '3', tags: [pyridine] }
+  - { id: C4, el: C, x: 0, y: -1, label: '4', tags: [pyridine] }
+  - { id: C5, el: C, x: 0.87, y: -0.5, label: '5', tags: [pyridine] }
+  - { id: C6, el: C, x: 0.87, y: 0.5, label: '6', tags: [pyridine] }
+  - { id: C2A, el: C, x: -1.74, y: 1, label: "2'", show: true, hSide: left, tags: [methyl] }
+  - { id: O3, el: O, x: -1.74, y: -1, tags: [hydroxyl] }
+  - { id: C4A, el: C, x: 0, y: -2, label: "4'", show: true, tags: [carbonyl, aldehyde] }
+  - { id: O4A, el: O, x: -0.87, y: -2.5, tags: [carbonyl, aldehyde] }
+  - { id: H4A, el: H, x: 0.87, y: -2.5, tags: [aldehyde] }
+  - { id: C5A, el: C, x: 1.74, y: -1, label: "5'" }
+  - { id: O5A, el: O, x: 2.61, y: -0.5, tags: [ester] }
+  - { id: P5, el: P, x: 3.66, y: -0.5, tags: [phosphate, phosphate-5] }
+  - { id: OP5a, el: O, x: 3.66, y: -1.42, tags: [phosphate, phosphate-5] }
+  - { id: OP5b, el: O, x: 4.58, y: -0.5, charge: -1, tags: [phosphate, phosphate-5] }
+  - { id: OP5c, el: O, x: 3.66, y: 0.42, charge: -1, tags: [phosphate, phosphate-5] }
+
+bonds:
+  - { a: N1, b: C2, order: 2 }
+  - { a: C2, b: C3 }
+  - { a: C3, b: C4, order: 2 }
+  - { a: C4, b: C5 }
+  - { a: C5, b: C6, order: 2 }
+  - { a: C6, b: N1 }
+  - { a: C2, b: C2A }
+  - { a: C3, b: O3 }
+  - { a: C4, b: C4A }
+  - { a: C4A, b: O4A, order: 2, tags: [carbonyl, aldehyde] }
+  - { a: C4A, b: H4A }
+  - { a: C5, b: C5A }
+  - { a: C5A, b: O5A }
+  - { a: O5A, b: P5, tags: [phosphate-5] }
+  - { a: P5, b: OP5a, order: 2 }
+  - { a: P5, b: OP5b }
+  - { a: P5, b: OP5c }
+
+groups:
+  - { id: p5, kind: phosphate, anchor: O5A, atoms: [P5, OP5a, OP5b, OP5c] }

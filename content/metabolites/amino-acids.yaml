@@ -1,0 +1,279 @@
+# Metabolitter for aminosyre- og nitrogenmetabolismen (moduluke 15): transaminering,
+# oksidativ deaminering, transport av ammonium og ureasyklusen.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Stoffer som finnes fra før og IKKE står her: glutamate og aspartate
+# (content/metabolites/shared-next.yaml), alanine, pyruvate, amp, atp, adp, pi, nad, nadh,
+# proton og water (content/metabolites.yaml), ppi (shared-next.yaml), oxaloacetate,
+# alpha-ketoglutarate, fumarate, malate, carbon-dioxide, gtp og gdp
+# (content/metabolites/tca.yaml).
+#
+# `carbons` på ammonium er 0. Det slår på karbonsjekken for reaksjonene der ammonium er
+# hovedstoff, slik at karbonskjelettet må gå opp (glutamat 5 C → α-ketoglutarat 5 C).
+#
+# Sidetall viser til forelesningen «Aminosyremetabolismen» (moduluke 15). Det som ikke
+# står i forelesningen, er merket «Ikke fra forelesning» i review.note.
+
+# ---------- nitrogenet ----------
+
+- id: ammonium
+  name:
+    nb: ammonium
+    en: ammonium
+    abbr: NH₄⁺
+    aliases: [NH4+, ammoniumion, ammoniakk, ammonia, NH₃, NH3]
+  kind: main
+  carbons: 0
+  hub: true
+  junctions:
+    - pathway: urea-cycle
+      note: >-
+        Fritt ammonium er det ene av de to nitrogenatomene i urea. Det kommer inn i
+        ureasyklusen når karbamylfosfatsyntetase I lager karbamylfosfat i
+        mitokondriematriks i leveren.
+    - pathway: glutamine-nitrogen-transport
+      note: >-
+        Utenfor leveren bindes ammonium til glutamat og fraktes med blodet som
+        glutamin, som ikke er giftig.
+  note: >-
+    Ammoniakk (NH₃) er giftig for cellene, og hjernen er det vevet som rammes mest. I
+    løsning foreligger ammoniakk som ammonium (NH₄⁺). Mennesket skiller ut nitrogenet
+    som urea (ureotelisk), og leveren er hovedstedet for avgiftningen. Kildene til
+    ammonium er aminosyrer (blant annet glutamin fra muskel), ureaspaltende bakterier
+    i tarmen, biogene aminer og nedbrytning av puriner og pyrimidiner.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 6, 9, 12, 13, 14 og 21' }
+    note: >-
+      Forelesningen veksler mellom NH₃ (s. 9, 10, 18 og 19) og NH₄⁺ (s. 12, 14, 17 og
+      21) for samme stoff. Her er det én metabolitt, skrevet som NH₄⁺ slik foreleserens
+      totalligning for ureasyklusen gjør (s. 21). Forelesningen oppgir at ammoniakk er
+      giftig over 0,5 mmol/L (s. 12) og at det molekylære grunnlaget for giftigheten
+      ikke er godt forstått. Karbontallet 0 er en regnekonvensjon for karbonsjekken.
+
+- id: glutamine
+  name:
+    nb: glutamin
+    en: glutamine
+    abbr: Gln
+  kind: main
+  carbons: 5
+  junctions:
+    - pathway: amino-acid-metabolism
+      note: >-
+        Karbonskjelettet til glutamin kommer inn i sitronsyresyklusen som
+        α-ketoglutarat: glutaminase gir glutamat, og glutamatdehydrogenase gir
+        α-ketoglutarat.
+  note: >-
+    Den ugiftige transport- og lagringsformen for ammoniakk. Lages fra glutamat og
+    ammonium av glutaminsyntetase i de fleste vev, fraktes med blodet og spaltes i
+    leveren av glutaminase til glutamat og ammonium, som går til urea.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 2, 13, 14 og 29' }
+
+# ---------- ureasyklusen ----------
+
+- id: carbamoyl-phosphate
+  name:
+    nb: karbamylfosfat
+    en: carbamoyl phosphate
+    aliases: [karbamoylfosfat, carbamyl phosphate]
+  kind: main
+  carbons: 1
+  note: >-
+    Dannes i mitokondriematriks fra ammonium, CO₂ og 2 ATP. Bindingen mellom
+    karbamylgruppen og fosfat er energirik, og den energien driver overføringen av
+    karbamylgruppen til ornitin i neste trinn.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 17, 18, 19 og 23' }
+    note: >-
+      Forelesningen kaller bindingen «high-energy phosphoanhydride bond» (s. 18 og 23).
+      Ikke fra forelesning: lærebøker kaller den en blandet anhydridbinding (mellom
+      karbaminsyre og fosforsyre), ikke en fosfoanhydridbinding som i ATP. Ikke
+      fra forelesning: at det er denne bindingen som driver overføringen til ornitin.
+      Skrivemåten karbamyl- følger Store norske leksikon. Forelesningen skriver
+      «carbamoyl», og karbamoylfosfat står som alias.
+
+- id: ornithine
+  name:
+    nb: ornitin
+    en: ornithine
+    aliases: [L-ornitin, L-ornithine]
+  kind: main
+  carbons: 5
+  note: >-
+    Bæreren i ureasyklusen. Tar imot karbamylgruppen i matriks, og dannes på nytt i
+    cytosol når arginase spalter av urea. Ornitin må derfor fraktes inn i mitokondriet
+    igjen før neste runde.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 17 og 19' }
+
+- id: citrulline
+  name:
+    nb: citrullin
+    en: citrulline
+    aliases: [L-citrullin, L-citrulline, sitrullin]
+  kind: main
+  carbons: 6
+  note: >-
+    Ornitin med en karbamylgruppe. Dannes i mitokondriematriks og fraktes ut til
+    cytosol, der resten av ureasyklusen går.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 17 og 19' }
+
+- id: argininosuccinate
+  name:
+    nb: argininosuksinat
+    en: argininosuccinate
+    aliases: [argininosuccinat, arginosuccinate, arginosuksinat]
+  kind: main
+  carbons: 10
+  note: >-
+    Citrullin koblet sammen med aspartat. Her er begge nitrogenatomene som ender i urea,
+    kommet på plass. I neste trinn spaltes karbonskjelettet fra aspartat av som fumarat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 17, 19 og 20' }
+    note: >-
+      Lysbildet på s. 21 skriver «Arginosuccinate». Figurene (s. 17, 19 og 20) skriver
+      «Argininosuccinate», som er det vanlige navnet.
+
+- id: arginine
+  name:
+    nb: arginin
+    en: arginine
+    abbr: Arg
+    aliases: [L-arginin, L-arginine]
+  kind: main
+  carbons: 6
+  junctions:
+    - pathway: amino-acid-metabolism
+      note: >-
+        Arginin er også en vanlig aminosyre. Karbonskjelettet brytes ned via glutamat
+        til α-ketoglutarat, og arginin er utgangsstoff for signalmolekylet NO.
+  note: >-
+    Siste mellomprodukt i ureasyklusen: arginase spalter arginin til urea og ornitin.
+    Arginin stimulerer også dannelsen av N-acetylglutamat, som aktiverer
+    karbamylfosfatsyntetase I.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 17, 19, 23, 29 og 37' }
+
+- id: urea
+  name:
+    nb: urea
+    en: urea
+    aliases: [urinstoff, karbamid, carbamide]
+  kind: main
+  carbons: 1
+  note: >-
+    Formen nitrogen skilles ut i hos mennesket. Urea lages i leveren, sendes ut i
+    blodet og skilles ut av nyrene. Molekylet har ett karbonatom, som kommer fra CO₂,
+    og to nitrogenatomer: ett fra fritt ammonium og ett fra aspartat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 6, 12, 13, 17, 19 og 21' }
+
+- id: n-acetylglutamate
+  name:
+    nb: N-acetylglutamat
+    en: N-acetylglutamate
+    abbr: NAG
+    aliases: [N-acetyl-glutamat, N-acetylglutaminsyre]
+  kind: regulator-only
+  note: >-
+    Allosterisk aktivator av karbamylfosfatsyntetase I, som ikke virker uten. Lages
+    fra glutamat og acetyl-CoA, og arginin stimulerer syntesen. Både byggesteinen
+    (glutamat) og aktivatoren (arginin) er aminosyrer, så nivået av N-acetylglutamat
+    følger proteininntaket.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 19 og 23' }
+    note: >-
+      Forkortelsen NAG er ikke fra forelesningen. Figuren på s. 23 viser «Synthase»
+      (glutamat + acetyl-CoA gir N-acetylglutamat + CoA, aktivert av arginin) og
+      «Hydrolase» (N-acetylglutamat gir glutamat + acetat). De to reaksjonene er ikke
+      lagt inn som egne reaksjoner.
+
+# ---------- aminosyrer som deamineres direkte ----------
+
+- id: serine
+  name:
+    nb: serin
+    en: serine
+    abbr: Ser
+  kind: main
+  carbons: 3
+  junctions:
+    - pathway: amino-acid-metabolism
+      note: >-
+        Serin er en av aminosyrene som brytes ned til pyruvat. Glysin kommer inn samme
+        vei, via serin.
+  note: >-
+    Kan deamineres direkte, uten transaminering: serindehydratase gir pyruvat og
+    ammonium. Serin brukes også til å lage sfingosin.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 10, 25, 27 og 37' }
+
+- id: threonine
+  name:
+    nb: treonin
+    en: threonine
+    abbr: Thr
+  kind: main
+  carbons: 4
+  junctions:
+    - pathway: amino-acid-metabolism
+      note: >-
+        Treonin kan brytes ned flere veier: via α-ketobutyrat og propionyl-CoA til
+        suksinyl-CoA, og via glysin og serin til pyruvat.
+  note: >-
+    Essensiell aminosyre. Kan deamineres direkte, uten transaminering:
+    treonindehydratase gir α-ketobutyrat og ammonium.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 10, 25, 27, 30 og 40' }
+    note: >-
+      Forelesningen (s. 27) skriver at treonin kommer inn ved pyruvat «via Aminocetone»,
+      mens figuren på samme side tegner veien via 2-amino-3-ketobutyrat til glysin.
+
+- id: alpha-ketobutyrate
+  name:
+    nb: α-ketobutyrat
+    en: α-ketobutyrate
+    aliases:
+      - alfa-ketobutyrat
+      - alpha-ketobutyrate
+      - a-ketobutyrat
+      - 2-oksobutanoat
+      - 2-oxobutanoate
+  kind: main
+  carbons: 4
+  junctions:
+    - pathway: amino-acid-metabolism
+      note: >-
+        α-Ketobutyrat fra treonin og metionin gjøres om til propionyl-CoA, som går
+        videre via metylmalonyl-CoA til suksinyl-CoA og inn i sitronsyresyklusen.
+  note: >-
+    α-Ketosyren som blir igjen når treonin deamineres. Dannes også når metionin brytes
+    ned.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 10, 30 og 31' }

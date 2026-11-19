@@ -1,0 +1,250 @@
+# Enzymene og transportøren i aminosyre- og nitrogenmetabolismen (moduluke 15):
+# oksidativ deaminering, direkte deaminering, glutamin som transportform og
+# ureasyklusen.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Enzymer som finnes fra før og IKKE står her:
+#   alanine-aminotransferase-enzyme (ALT)            content/enzymes/gluconeogenesis.yaml
+#   aspartate-aminotransferase-mitochondrial-enzyme  content/enzymes/oxphos.yaml
+#   aspartate-aminotransferase-cytosolic-enzyme      content/enzymes/oxphos.yaml
+#   fumarase-enzyme, malate-dehydrogenase-enzyme     content/enzymes/tca.yaml
+#
+# EC-numre og gennavn er utelatt med vilje: de er ikke slått opp.
+# Sidetall viser til forelesningen «Aminosyremetabolismen» (moduluke 15).
+
+# ---------- fjerning av aminogruppen ----------
+
+- id: glutamate-dehydrogenase-enzyme
+  name:
+    nb: glutamatdehydrogenase
+    en: glutamate dehydrogenase
+    abbr: GDH
+    aliases: [GLDH, glutamat-dehydrogenase]
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: NAD⁺
+        en: NAD⁺
+      role: coenzyme
+      vitamin: B3
+      note: >-
+        Tar opp elektronene når glutamat oksideres, og blir til NADH. Forelesningen
+        kaller NAD⁺ koenzym. Figuren viser NADPH i motsatt retning, når glutamat lages
+        fra α-ketoglutarat og ammoniakk. Ikke fra denne forelesningen: at NAD⁺ lages
+        fra niacin (vitamin B3).
+  note: >-
+    Ligger i mitokondriematriks, i lever og nyre. Frigjør aminogruppen i glutamat som
+    fritt ammonium og gir α-ketoglutarat tilbake. Sammen med aminotransferasene gjør
+    enzymet at aminogruppene fra de fleste aminosyrer kan ende som ammonium. Aktiveres
+    når energiladningen i cellen er lav.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 6, 9, 14, 21, 22 og 29' }
+    note: >-
+      Forkortelsen GDH er ikke fra forelesningen. Forelesningen oppgir ikke hvilke
+      nukleotider som binder enzymet, bare at lav energiladning (forholdene GTP/GDP og
+      ATP/ADP) aktiverer det (s. 9).
+
+- id: serine-dehydratase-enzyme
+  name:
+    nb: serindehydratase
+    en: serine dehydratase
+    aliases: [serinhydratase, serine hydratase]
+  kind: enzyme
+  note: >-
+    Fjerner aminogruppen fra serin uten transaminering. Enzymet spalter først av vann,
+    og deretter frigjøres ammoniakk, slik at pyruvat blir igjen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 10 og 27' }
+    note: >-
+      Forelesningen skriver «Serine dehydratase» på s. 10 og «Serine hydratase» på
+      s. 27. Det er samme enzym, og dehydratase er det vanlige navnet. Ikke lagt inn:
+      koenzym. Forelesningen oppgir ikke noe koenzym for dette enzymet.
+
+- id: threonine-dehydratase-enzyme
+  name:
+    nb: treonindehydratase
+    en: threonine dehydratase
+    aliases: [treonindeaminase, threonine deaminase, treoninhydratase, threonine hydratase]
+  kind: enzyme
+  note: >-
+    Fjerner aminogruppen fra treonin uten transaminering, på samme måte som
+    serindehydratase gjør med serin. α-Ketobutyrat blir igjen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 10 og 30' }
+    note: >-
+      Forelesningen bruker tre navn: «Threonine dehydratase» i teksten og «Threonine
+      deaminase» i figuren på s. 10, og «Threonine hydratase» på s. 30.
+
+# ---------- glutamin som transportform for ammoniakk ----------
+
+- id: glutamine-synthetase-enzyme
+  name:
+    nb: glutaminsyntetase
+    en: glutamine synthetase
+    abbr: GS
+  kind: enzyme
+  note: >-
+    Finnes i de fleste vev. Binder fritt ammonium til glutamat med energi fra ATP, slik
+    at nitrogenet kan fraktes trygt med blodet som glutamin.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 14' }
+    note: >-
+      Forkortelsen GS er ikke fra forelesningen.
+
+- id: glutaminase-enzyme
+  name:
+    nb: glutaminase
+    en: glutaminase
+  kind: enzyme
+  note: >-
+    Spalter amidgruppen av glutamin med vann. Forelesningen fremhever glutaminasen i
+    leveren, der ammonium frigjøres og går til urea.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 2, 14 og 29' }
+
+# ---------- ureasyklusen ----------
+
+- id: carbamoyl-phosphate-synthetase-1-enzyme
+  name:
+    nb: karbamylfosfatsyntetase I
+    en: carbamoyl phosphate synthetase I
+    abbr: CPS I
+    aliases:
+      - karbamylfosfatsyntetase
+      - karbamylfosfatsyntetase 1
+      - karbamoylfosfatsyntetase I
+      - karbamoylfosfatsyntetase
+      - karbamoylfosfatsyntetase 1
+      - carbamoyl phosphate synthetase
+      - carbamoyl phosphate synthetase-I
+      - CPS1
+      - CPS-I
+  kind: enzyme
+  note: >-
+    Ligger i mitokondriematriks i leveren og starter ureasyklusen. Enzymet er det
+    hastighetsbegrensende trinnet, og det virker ikke uten den allosteriske aktivatoren
+    N-acetylglutamat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 18, 19, 21 og 23' }
+    note: >-
+      Teksten på lysbildene skriver «Carbamoyl phosphate synthetase». Figurene skriver
+      «carbamoyl phosphate synthetase-I» (s. 18 og 23) og «Carbamoyl phosphate
+      synthetase I» (s. 19). Forkortelsen CPS I er ikke fra forelesningen. Ikke fra
+      forelesning: romertallet skiller enzymet fra karbamylfosfatsyntetase II i
+      cytosol, som hører til pyrimidinsyntesen. Skrivemåten karbamyl- følger Store
+      norske leksikon (karbamylfosfat). Forelesningen skriver «carbamoyl».
+
+- id: ornithine-transcarbamoylase-enzyme
+  name:
+    nb: ornitintranskarbamylase
+    en: ornithine transcarbamoylase
+    abbr: OTC
+    aliases:
+      - ornitintranskarbamoylase
+      - ornitinkarbamyltransferase
+      - ornitinkarbamoyltransferase
+      - ornithine carbamoyltransferase
+      - OCT
+  kind: enzyme
+  note: >-
+    Ligger i mitokondriematriks. Flytter karbamylgruppen fra karbamylfosfat over på
+    ornitin.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 19' }
+    note: >-
+      Enzymet er bare navngitt i figuren på s. 19. Forkortelsen OTC og navnet
+      ornitinkarbamyltransferase er ikke fra forelesningen. Skrivemåten karbamyl-
+      følger Store norske leksikon (karbamylfosfat). Forelesningen skriver
+      «carbamoyl».
+
+- id: ornithine-citrulline-transporter-enzyme
+  name:
+    nb: transportør for ornitin og citrullin i den indre mitokondriemembranen
+    en: ornithine and citrulline transporter of the inner mitochondrial membrane
+    aliases: [ornitintranslokase, ornithine translocase]
+  kind: transporter
+  note: >-
+    Slipper citrullin ut av mitokondriematriks og ornitin inn igjen, slik at
+    ureasyklusen kan gå på tvers av den indre mitokondriemembranen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 19' }
+    note: >-
+      Forelesningen navngir ingen transportør. Figuren på s. 19 tegner to piler gjennom
+      membranen og sier at citrullin fraktes ut og ornitin inn. Ikke fra forelesning:
+      at det er én og samme transportør (ornitintranslokase) som bytter ornitin mot
+      citrullin. Derfor er de to transportene lagt inn som to reaksjoner, slik figuren
+      viser dem, men med én felles innføring for transportøren.
+
+- id: argininosuccinate-synthetase-enzyme
+  name:
+    nb: argininosuksinatsyntetase
+    en: argininosuccinate synthetase
+    abbr: ASS
+    aliases:
+      - arginosuksinatsyntetase
+      - arginosuccinate synthetase
+      - argininosuccinatsyntetase
+      - argininosuksinatsyntase
+  kind: enzyme
+  note: >-
+    Ligger i cytosol. Kobler citrullin sammen med aspartat, og fører dermed det andre
+    nitrogenatomet inn i ureasyklusen. Bruker ATP, som spaltes til AMP og pyrofosfat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 19 og 21' }
+    note: >-
+      Lysbildet på s. 21 skriver «Arginosuccinate synthetase». Figuren på s. 19 skriver
+      «Argininosuccinate synthetase», som er det vanlige navnet. Forkortelsen ASS er
+      ikke fra forelesningen.
+
+- id: argininosuccinate-lyase-enzyme
+  name:
+    nb: argininosuksinatlyase
+    en: argininosuccinate lyase
+    abbr: ASL
+    aliases: [argininosuksinase, argininosuccinase, arginosuksinatlyase]
+  kind: enzyme
+  note: >-
+    Ligger i cytosol. Spalter argininosuksinat til arginin og fumarat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 19' }
+    note: >-
+      Enzymet er bare navngitt i figuren på s. 19. Forkortelsen ASL og navnet
+      argininosuksinase er ikke fra forelesningen.
+
+- id: arginase-enzyme
+  name:
+    nb: arginase
+    en: arginase
+  kind: enzyme
+  note: >-
+    Ligger i cytosol i leveren. Spalter arginin med vann til urea og ornitin. Andre vev
+    bruker enzymene i ureasyklusen til å lage arginin, men urea lages i leveren.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 17 og 19' }
+    note: >-
+      Figuren på s. 19 sier at andre vev enn leveren bruker enzymene i denne veien til
+      å lage arginin, og teksten på s. 17 at urea lages i leveren. Ikke fra forelesning:
+      at det er arginase som nesten bare finnes i leveren, og at det er grunnen til at
+      bare leveren lager urea. Det er vanlig lærebokstoff.

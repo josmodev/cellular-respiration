@@ -1,0 +1,758 @@
+# Reaksjonene i lipidmetabolismen (moduluke 15): syntese av triacylglyserol, lipolyse,
+# glyserofosfolipider og fettsyresyntesen.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Sidetall viser til forelesningen «Fettmetabolisme / Lipid Metabolism» (moduluke 15) når
+# ikke annet står.
+#
+# Hva forelesningen dekker: syntese av triacylglyserol (s. 6–9 og 11), fettvev og
+# lipolyse med hormonsensitiv lipase (s. 10–15) og glyserofosfolipider (s. 16–22).
+# Fettsyresyntesen (acetyl-CoA → malonyl-CoA → palmitat) er IKKE gjennomgått i denne
+# forelesningen. Den står på stikkordlisten til LSB-oppgaven for moduluke 15, og bitene
+# som er forelest, er spredt: oversiktsfiguren med sitrat og ATP-sitratlyase (s. 3),
+# setningen om sitrateksport i forelesningen om sitronsyresyklusen (moduluke 13, s. 20),
+# figuren «Metabolic Roles of Malonyl CoA» i forelesningen om β-oksidasjon (moduluke 14,
+# s. 13) og tabellene over vev og kompartment (moduluke 13). Resten av fettsyresyntesen
+# er læreboktillegg, og hver innføring sier hva som er «Ikke fra forelesning».
+#
+# Reaksjoner som veiene her gjenbruker, men som står andre steder:
+#   acyl-coa-synthetase                             content/reactions/beta-oxidation.yaml
+#   pyrophosphatase                                 content/reactions/glycogen.yaml
+#   glycerol-kinase                                 content/reactions/gluconeogenesis.yaml
+#   glycerol-3-phosphate-dehydrogenase-cytosolic    content/reactions/oxphos.yaml
+#
+# Lipidene er generiske (R–), som i forelesningens figurer. `reversible` følger pilene i
+# figurene. Enzymene i glatt ER har `compartment: er-membrane`: lipidene står i membranen
+# og de vannløselige stoffene i cytosol.
+
+# ---------- syntese av triacylglyserol: de fire reaksjonene (glatt ER) ----------
+
+- id: glycerol-3-phosphate-acyltransferase
+  name:
+    nb: første fettsyre settes på glyserol-3-fosfat
+    en: acylation of glycerol 3-phosphate
+  enzyme: glycerol-3-phosphate-acyltransferase-enzyme
+  compartment: er-membrane
+  participants:
+    - { m: glycerol-3-phosphate, side: in, role: main, at: cytosol }
+    - { m: fatty-acyl-coa, side: in, role: co, at: cytosol }
+    - { m: lysophosphatidic-acid, side: out, role: main, at: er-membrane }
+    - { m: coa, side: out, role: co, at: cytosol }
+  reversible: false
+  core:
+    oneLiner: >-
+      En acyltransferase flytter en fettsyre fra acyl-CoA over på glyserol-3-fosfat, og
+      det dannes lysofosfatidat. Dette er den første av de fire reaksjonene som bygger
+      triacylglyserol.
+    mustKnow:
+      - >-
+        Triacylglyserol bygges av glyserol-3-fosfat og tre aktiverte fettsyrer
+        (acyl-CoA). Fri glyserol og frie fettsyrer kan ikke brukes direkte.
+      - >-
+        Glyserol-3-fosfat kommer fra dihydroksyacetonfosfat i glykolysen
+        (glyserol-3-fosfatdehydrogenase) i lever og fettvev. Bare leveren kan i tillegg
+        lage det fra glyserol med glyserolkinase.
+      - >-
+        Fettvevet mangler glyserolkinase og trenger derfor glukose for å lagre fett.
+        Glukoseopptaket i fettcellene går gjennom GLUT4 og er avhengig av insulin.
+      - Skjer i glatt ER, som resten av lipidsyntesen.
+  explanation: >-
+    Fettsyren bindes med en esterbinding til den første OH-gruppen i glyserol-3-fosfat,
+    og koenzym A frigjøres. Forelesningen kaller alle de tre enzymene som overfører en
+    fettsyre, bare acyltransferaser.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 4, 8, 9 og 11' }
+    note: >-
+      Ikke fra forelesning: at lipidene står i ER-membranen og de vannløselige stoffene
+      i cytosol. Forelesningen sier bare at lipidsyntesen skjer i glatt ER (s. 4).
+      Hvilken OH-gruppe som får den første fettsyren, er lest ut av figuren på s. 9.
+
+- id: lysophosphatidic-acid-acyltransferase
+  name:
+    nb: andre fettsyre settes på, og det dannes fosfatidat
+    en: acylation of lysophosphatidic acid to phosphatidic acid
+  enzyme: lysophosphatidic-acid-acyltransferase-enzyme
+  compartment: er-membrane
+  participants:
+    - { m: lysophosphatidic-acid, side: in, role: main, at: er-membrane }
+    - { m: fatty-acyl-coa, side: in, role: co, at: cytosol }
+    - { m: phosphatidic-acid, side: out, role: main, at: er-membrane }
+    - { m: coa, side: out, role: co, at: cytosol }
+  reversible: false
+  core:
+    oneLiner: >-
+      En ny acyltransferase setter fettsyre nummer to på lysofosfatidat. Produktet er
+      fosfatidat, som er felles forløper for triacylglyserol og glyserofosfolipider.
+    mustKnow:
+      - >-
+        Fosfatidat (fosfatidsyre) er glyserol-3-fosfat med to fettsyrer, og det enkleste
+        glyserofosfolipidet.
+      - >-
+        Her deler veien seg: fjernes fosfatgruppen, går det mot triacylglyserol
+        (lagerfett). Beholdes den og får en polar hodegruppe, blir det et fosfolipid
+        (membranlipid).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 9, 17 og 18' }
+    note: >-
+      Veiskillet følger forelesningens figur (s. 18). Ikke fra forelesning: lærebøker
+      beskriver at fosfatidylkolin og fosfatidyletanolamin hos mennesker hovedsakelig
+      lages av diacylglyserol og CDP-kolin eller CDP-etanolamin, altså etter at
+      fosfatgruppen er fjernet, mens veien over CDP-diacylglyserol gir
+      fosfatidylinositol, fosfatidylglyserol og kardiolipin. Diacylglyserol er dermed
+      forløper for både lagerfett og de vanligste fosfolipidene. Kontroller mot boka.
+
+- id: phosphatidic-acid-phosphatase
+  name:
+    nb: fosfatgruppen fjernes fra fosfatidat
+    en: dephosphorylation of phosphatidic acid
+  enzyme: phosphatidic-acid-phosphatase-enzyme
+  compartment: er-membrane
+  participants:
+    - { m: phosphatidic-acid, side: in, role: main, at: er-membrane }
+    - { m: water, side: in, role: co, at: cytosol }
+    - { m: diacylglycerol, side: out, role: main, at: er-membrane }
+    - { m: pi, side: out, role: co, at: cytosol }
+  reversible: false
+  core:
+    oneLiner: >-
+      En fosfatase spalter fosfatgruppen av fosfatidat med vann, og det dannes
+      diacylglyserol. Da er den tredje OH-gruppen på glyserol fri til å ta imot den
+      siste fettsyren.
+    mustKnow:
+      - >-
+        Tredje av de fire reaksjonene: fosfatidat + H₂O gir diacylglyserol + Pᵢ.
+      - >-
+        Fosfatgruppen kom med glyserol-3-fosfat. Den må bort før den tredje fettsyren
+        kan settes på.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 9 og 18' }
+
+- id: diacylglycerol-acyltransferase
+  name:
+    nb: tredje fettsyre settes på, og det dannes triacylglyserol
+    en: acylation of diacylglycerol to triacylglycerol
+  enzyme: diacylglycerol-acyltransferase-enzyme
+  compartment: er-membrane
+  participants:
+    - { m: diacylglycerol, side: in, role: main, at: er-membrane }
+    - { m: fatty-acyl-coa, side: in, role: co, at: cytosol }
+    - { m: triacylglycerol, side: out, role: main, at: er-membrane }
+    - { m: coa, side: out, role: co, at: cytosol }
+  reversible: false
+  core:
+    oneLiner: >-
+      Den siste acyltransferasen setter fettsyre nummer tre på diacylglyserol. Produktet
+      er triacylglyserol, kroppens lagerfett.
+    mustKnow:
+      - >-
+        Triacylglyserol er tre fettsyrer bundet med esterbindinger til glyserol. De tre
+        fettsyrene kan være forskjellige.
+      - >-
+        Molekylet er svært hydrofobt og ikke amfipatisk. Det finnes derfor aldri i
+        biologiske membraner, men lagres som fettdråper.
+      - >-
+        Lages først og fremst i lever og fettvev. Leveren sender det ut i VLDL, og
+        fettvevet lagrer det.
+      - >-
+        Effektiv lagerform: mye energi per masse. Fettcellene lagrer det i cytoplasma
+        over lang tid.
+  explanation: >-
+    Forelesningen nevner også melkekjertelen under amming og tarmslimhinnen som steder
+    der triacylglyserol lages. I tarmslimhinnen settes fettet fra kosten sammen igjen
+    og pakkes i kylomikroner.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 5, 6, 9, 11 og 18' }
+
+# ---------- lipolyse (fettvev) ----------
+
+- id: adipose-triglyceride-lipase
+  name:
+    nb: første fettsyre spaltes fra triacylglyserol
+    en: hydrolysis of triacylglycerol to diacylglycerol
+  enzyme: adipose-triglyceride-lipase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: triacylglycerol, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: diacylglycerol, side: out, role: main }
+    - { m: fatty-acid, side: out, role: main }
+  reversible: false
+  core:
+    oneLiner: >-
+      ATGL spalter den første fettsyren fra lagret triacylglyserol i fettcellen, og det
+      blir igjen diacylglyserol.
+    mustKnow:
+      - >-
+        Lipolyse er hydrolyse av triacylglyserol til glyserol og tre frie fettsyrer.
+        Den går i tre trinn med hver sin lipase: ATGL, hormonsensitiv lipase og
+        monoacylglyserollipase.
+      - >-
+        Skjer i hvitt fettvev ved faste og sult, når insulin er lavt og adrenalin og
+        glukagon er høye.
+  explanation: >-
+    Forelesningens figur viser at proteinkinase A også fosforylerer perilipin, et
+    protein som dekker fettdråpen. Ufosforylert perilipin skjermer fettet mot
+    lipasene. Når perilipin er fosforylert, hindrer det ikke lenger lipolysen. Den
+    samme figuren viser hjelpeproteinet CGI-58 ved ATGL.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 10, 12, 13 og 14' }
+    note: >-
+      Forelesningen oppgir ikke kompartment. Reaksjonen er lagt til cytosol fordi
+      fettdråpene ligger i cytoplasma (s. 6). Perilipin og CGI-58 står bare i figurene
+      på s. 14 og er ikke lagt inn som regulering. Forelesningen sier at hormonsensitiv
+      lipase også kan spalte triacylglyserol (s. 14), og figuren på s. 15 tegner bare
+      HSL. Her følger trinnet figuren på s. 13, der ATGL tar det første trinnet.
+
+- id: hormone-sensitive-lipase
+  name:
+    nb: andre fettsyre spaltes fra diacylglyserol
+    en: hydrolysis of diacylglycerol to monoacylglycerol
+  enzyme: hormone-sensitive-lipase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: diacylglycerol, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: monoacylglycerol, side: out, role: main }
+    - { m: fatty-acid, side: out, role: main }
+  reversible: false
+  flags: [rate-limiting]
+  core:
+    oneLiner: >-
+      Hormonsensitiv lipase (HSL) spalter en fettsyre fra diacylglyserol. Enzymet slås
+      på når proteinkinase A fosforylerer det, og forelesningen kaller det det
+      hastighetsbegrensende trinnet i lipolysen.
+    mustKnow:
+      - >-
+        Adrenalin og glukagon aktiverer lipolysen: reseptor → Gs-protein →
+        adenylylsyklase → cAMP → proteinkinase A, som fosforylerer og aktiverer
+        hormonsensitiv lipase.
+      - >-
+        Insulin hemmer lipolysen. Insulin virker ikke gjennom cAMP, men senker
+        cAMP-nivået, slik at lipasen ikke lenger holdes fosforylert.
+      - >-
+        Forelesningen kaller HSL det hastighetsbegrensende trinnet i lipolysen.
+      - >-
+        De frie fettsyrene går ut i blodet og fraktes bundet til albumin. De er en
+        viktig energikilde for lever, hjerte og muskler.
+      - >-
+        Glyserolen går også ut i blodet og tas opp av leveren, der den er substrat for
+        glukoneogenesen. Glyserol kan altså bli til glukose, mens fettsyrene ikke kan
+        det.
+      - >-
+        Fettvevet styres dermed av blodglukosen gjennom hormonene: høy glukose gir
+        insulin og lagring av fett, lav glukose gir glukagon og adrenalin og frigjøring
+        av fettsyrer.
+  explanation: >-
+    Enzymet har bred substratspesifisitet og kan spalte triacylglyserol,
+    diacylglyserol, monoacylglyserol og kolesterolestere. Forelesningen sier at
+    fosforyleringen bare påvirker aktiviteten mot triacylglyserol. I cellen bidrar to
+    andre lipaser: ATGL tar trinnet fra triacylglyserol til diacylglyserol, og
+    monoacylglyserollipase tar det siste trinnet. Insulins virkning går ifølge
+    forelesningens figur gjennom proteinkinase B, som aktiverer fosfodiesterase 3B.
+    Fosfodiesterasen bryter cAMP ned til AMP.
+  regulation:
+    - by: adrenaline
+      effect: activates
+      mechanism: covalent
+      tissues: [adipose]
+      via: >-
+        Adrenalin binder en β-adrenerg reseptor → Gs-proteinet aktiveres →
+        adenylylsyklase lager cAMP av ATP → cAMP aktiverer proteinkinase A (PKA) → PKA
+        fosforylerer hormonsensitiv lipase, som blir aktiv.
+      note: >-
+        Signal om at kroppen trenger brensel: fettlageret tømmes, og fettsyrer sendes
+        ut i blodet.
+    - by: glucagon
+      effect: activates
+      mechanism: covalent
+      tissues: [adipose]
+      via: >-
+        Glukagon binder en G-proteinkoblet reseptor → Gs-proteinet aktiveres →
+        adenylylsyklase lager cAMP av ATP → cAMP aktiverer proteinkinase A (PKA) → PKA
+        fosforylerer hormonsensitiv lipase, som blir aktiv.
+      note: >-
+        Signal om faste: lavt blodsukker gjør at fettsyrer frigjøres som brensel for
+        lever, hjerte og muskler.
+    - by: protein-kinase-a
+      effect: activates
+      mechanism: covalent
+      tissues: [adipose]
+      note: >-
+        Fosforylerer hormonsensitiv lipase direkte. Den fosforylerte formen er den
+        aktive. Dette er motsatt av glykogensyntase, som slås av når den fosforyleres.
+    - by: insulin
+      effect: inhibits
+      mechanism: covalent
+      tissues: [adipose]
+      via: >-
+        Insulin binder insulinreseptoren → IRS → proteinkinase B (PKB) aktiverer
+        fosfodiesterase 3B (PDE3B) → cAMP brytes ned til AMP → proteinkinase A blir
+        mindre aktiv → hormonsensitiv lipase går tilbake til den ufosforylerte,
+        mindre aktive formen.
+      note: >-
+        Signal om overflod etter et måltid: fett skal lagres, ikke frigjøres.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 12, 13, 14 og 15' }
+    note: >-
+      Merket hastighetsbegrensende følger forelesningen (s. 14). Ikke fra forelesning:
+      nyere lærebøker legger ofte det hastighetsbegrensende trinnet til ATGL, som tar
+      første trinn, og lar HSL først og fremst spalte diacylglyserol. Kontroller mot
+      din utgave. Trinnet er skrevet som diacylglyserol → monoacylglyserol etter
+      figuren på s. 13. At HSL også spalter triacylglyserol, og at fosforyleringen bare
+      påvirker den aktiviteten (s. 14), står i teksten og er ikke en egen reaksjon.
+      Insulinkjeden over PKB og PDE3B står bare i figuren på s. 14. Sammenligningen med
+      glykogensyntase og setningen om at fettvevet styres av blodglukosen, er egne
+      formuleringer av s. 15 og spørsmål 4 i LSB-oppgaven for moduluke 15.
+
+- id: monoacylglycerol-lipase
+  name:
+    nb: siste fettsyre spaltes fra monoacylglyserol
+    en: hydrolysis of monoacylglycerol to glycerol
+  enzyme: monoacylglycerol-lipase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: monoacylglycerol, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: glycerol, side: out, role: main }
+    - { m: fatty-acid, side: out, role: main }
+  reversible: false
+  core:
+    oneLiner: >-
+      Monoacylglyserollipase spalter den siste fettsyren fra glyserol. Da er
+      triacylglyserolet helt brutt ned til glyserol og tre frie fettsyrer.
+    mustKnow:
+      - >-
+        Glyserolen kan ikke brukes på nytt i fettcellen, fordi fettvevet mangler
+        glyserolkinase. Den går med blodet til leveren og inn i glukoneogenesen.
+      - >-
+        Fettsyrene går ut i blodet bundet til albumin (NEFA, uforestrede fettsyrer).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 8, 12, 13 og 14' }
+    note: >-
+      At fettvevet mangler glyserolkinase, følger av at forelesningen kaller
+      glyserolkinase en ekstra vei som bare leveren har (s. 8 og 11).
+
+# ---------- acetylgrupper ut av mitokondriet ----------
+
+- id: citrate-export
+  name:
+    nb: sitrat fraktes ut av mitokondriet
+    en: export of citrate from the mitochondrion
+  enzyme: citrate-export-enzyme
+  compartment: imm
+  participants:
+    - { m: citrate, side: in, role: main, at: matrix }
+    - { m: citrate, side: out, role: main, at: cytosol }
+  reversible: true
+  flags: [transport]
+  core:
+    oneLiner: >-
+      Acetyl-CoA dannes i matriks og kan ikke krysse den indre mitokondriemembranen.
+      Acetylgruppen fraktes derfor ut til cytosol som sitrat.
+    mustKnow:
+      - >-
+        Fettsyresyntesen skjer i cytosol, men acetyl-CoA lages i matriks (fra pyruvat
+        via PDH). Sitrat er transportformen ut.
+      - >-
+        Sitrat hoper seg opp og sendes ut når cellen har overskudd av energi, altså i
+        mett tilstand.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 3' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 20' }
+    note: >-
+      Forelesningen om sitronsyresyklusen (moduluke 13, s. 20) sier at sitrat også
+      fraktes ut til cytoplasma for syntese av fettsyrer. Oversiktsfiguren (s. 3, samme
+      figur i flere forelesninger) viser pilen. Ikke fra forelesning: at acetyl-CoA ikke
+      kan krysse membranen, at
+      sitrat sendes ut ved energioverskudd, og at transportøren bytter sitrat mot
+      malat. Byttet mot malat er ikke lagt inn i støkiometrien. Passasjen gjennom den
+      ytre membranen er ikke et eget trinn. reversible er satt til true fordi pilen i
+      figuren ser ut til å ha to hoder. Det er usikkert lest.
+
+- id: atp-citrate-lyase
+  name:
+    nb: sitrat spaltes til acetyl-CoA og oksaloacetat
+    en: cleavage of citrate to acetyl-CoA and oxaloacetate
+  enzyme: atp-citrate-lyase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: citrate, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: coa, side: in, role: co }
+    - { m: acetyl-coa, side: out, role: main }
+    - { m: oxaloacetate, side: out, role: main }
+    - { m: adp, side: out, role: co }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      ATP-sitratlyase spalter sitrat i cytosol til acetyl-CoA og oksaloacetat. Slik får
+      cytosol den acetyl-CoA som fettsyresyntesen og kolesterolsyntesen trenger.
+    mustKnow:
+      - >-
+        Forløperen for fettsyrer er acetyl-CoA i cytosol. Den kommer fra sitrat som er
+        fraktet ut av mitokondriet.
+      - >-
+        Reaksjonen er den motsatte av sitratsyntasen i matriks, men koster ett ATP.
+  explanation: >-
+    Oksaloacetatet som blir igjen i cytosol, kan ikke gå rett tilbake til matriks. Det
+    reduseres til malat. Malat kan gå tilbake til mitokondriet, eller gjøres om til
+    pyruvat av malatenzymet (malic enzyme), som samtidig lager NADPH.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 3' }
+      - { source: lecture-metabolism-overview, loc: 's. 4' }
+    note: >-
+      Oversiktsfiguren viser sitrat → oksaloacetat + acetyl-CoA med enzymnavnet, og
+      malatenzymet (malat → pyruvat, NADP⁺ → NADPH). Ikke fra forelesning:
+      støkiometrien med ATP og koenzym A, og hvordan oksaloacetatet kommer tilbake til
+      mitokondriet. Malatenzymet er forelest sammen med pentosefosfatveien (moduluke
+      14) og er ikke lagt inn som reaksjon her.
+
+# ---------- fettsyresyntesen (cytosol) ----------
+
+- id: acetyl-coa-carboxylase
+  name:
+    nb: karboksylering av acetyl-CoA til malonyl-CoA
+    en: carboxylation of acetyl-CoA to malonyl-CoA
+  enzyme: acetyl-coa-carboxylase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: acetyl-coa, side: in, role: main }
+    - { m: carbon-dioxide, side: in, role: co }
+    - { m: atp, side: in, role: co }
+    - { m: malonyl-coa, side: out, role: main }
+    - { m: adp, side: out, role: co }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  flags: [rate-limiting, committed]
+  core:
+    oneLiner: >-
+      Acetyl-CoA-karboksylase setter CO₂ på acetyl-CoA og lager malonyl-CoA. Det koster
+      ett ATP. Malonyl-CoA er byggesteinen i fettsyresyntesen og hemmer samtidig CPT-I,
+      slik at syntese og nedbrytning av fettsyrer ikke går samtidig.
+    mustKnow:
+      - >-
+        Forløper og sluttprodukt i fettsyresyntesen: acetyl-CoA → malonyl-CoA →
+        palmitat (16 karbon).
+      - >-
+        Malonyl-CoA hemmer CPT-I i karnitinskyttelen. Når fettsyresyntesen går, slipper
+        derfor ikke fettsyrene inn i mitokondriet, og β-oksidasjonen stopper. Det
+        hindrer at nylaget palmitat brytes ned igjen.
+      - >-
+        Fettsyresyntesen skjer i cytosol, først og fremst i leveren (og noe i fettvev),
+        i mett tilstand når det er overskudd av glukose og insulin er høyt.
+      - >-
+        AMP-aktivert proteinkinase (AMPK) hemmer acetyl-CoA-karboksylase. Lite energi i
+        cellen gir mindre malonyl-CoA, CPT-I slipper opp, og fettsyrer brytes ned.
+      - >-
+        Enzymet bruker biotin (vitamin B7), som de andre karboksylasene, og er det
+        regulerte trinnet i fettsyresyntesen.
+  explanation: >-
+    Reaksjonen ligner den pyruvatkarboksylase gjør: CO₂ (fra bikarbonat) bindes først
+    til biotin med energi fra ATP og flyttes så over på substratet. CO₂-gruppen
+    spaltes av igjen i fettsyresyntasen. Den er altså ikke med i den ferdige
+    fettsyren, men gjør kondenseringen energetisk gunstig.
+  regulation:
+    - by: amp-activated-protein-kinase
+      effect: inhibits
+      mechanism: covalent
+      note: >-
+        Slås på når cellen har lite energi. Da skal fettsyrer brytes ned, ikke bygges
+        opp. Forelesningens figur viser hemmingen, men ikke mekanismen. Ikke fra
+        forelesning: at den skjer ved fosforylering.
+    - by: citrate
+      effect: activates
+      mechanism: allosteric
+      note: >-
+        Ikke fra forelesning: mye sitrat i cytosol betyr overskudd av acetyl-CoA og
+        energi, og fettsyresyntesen skrus opp.
+    - by: fatty-acyl-coa
+      effect: inhibits
+      mechanism: allosteric
+      note: >-
+        Ikke fra forelesning: langkjedet acyl-CoA (som palmitoyl-CoA) er sluttproduktet
+        i aktivert form og hemmer det første trinnet (endeprodukthemming).
+    - by: insulin
+      effect: activates
+      mechanism: covalent
+      via: >-
+        Insulin fører til at fosfatgruppen fjernes fra acetyl-CoA-karboksylase, og den
+        ufosforylerte formen er den aktive.
+      note: >-
+        Ikke fra forelesning: signal om mett tilstand. Overskudd av glukose gjøres om
+        til fett.
+    - by: glucagon
+      effect: inhibits
+      mechanism: covalent
+      via: >-
+        Glukagon (og adrenalin) fører gjennom cAMP og proteinkinaser til at
+        acetyl-CoA-karboksylase fosforyleres og blir inaktiv.
+      note: >-
+        Ikke fra forelesning: signal om faste. Fettsyrer skal brytes ned, ikke lages.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
+      - { source: lecture-metabolism-overview, loc: 's. 13, 14, 15 og 20' }
+    note: >-
+      Fra forelesningene: acetyl-CoA → malonyl-CoA med acetyl-CoA-karboksylase, AMPK
+      hemmer enzymet, malonyl-CoA går til fettsyresyntasen og hemmer CPT-I (moduluke
+      14, s. 13). Fettsyresyntese skjer i cytosol og mest i lever (moduluke 13, s. 13
+      til 15: vevstabellen gir lever +++ og hjerne og fettvev +. Den samme tabellen i
+      forelesningen om sitronsyresyklusen, s. 7, gir hjerne −). Biotin er koenzym for karboksyleringer (moduluke
+      13, s. 20). Ikke fra forelesning: støkiometrien med CO₂ og ATP, at dette er det
+      hastighetsbegrensende og forpliktende trinnet (flaggene), at syntesen går i mett
+      tilstand med høyt insulin, og reguleringen med sitrat, acyl-CoA, insulin og
+      glukagon. Dette er lærebokstoff og må kontrolleres mot boka. LSB-oppgaven for
+      moduluke 15 anbefaler kapittel 16 i Lippincott til temaet. CO₂ er skrevet
+      som karbondioksid, på samme måte som for pyruvatkarboksylase. Substratet er
+      egentlig bikarbonat.
+
+- id: fatty-acid-synthase-priming
+  name:
+    nb: første acetylgruppe lastes på fettsyresyntasen
+    en: loading of the acetyl primer onto fatty acid synthase
+  enzyme: fatty-acid-synthase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: acetyl-coa, side: in, role: main }
+    - { m: acyl-acp, side: out, role: main }
+    - { m: coa, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Én acetyl-CoA gir de to første karbonene i fettsyren. Acetylgruppen flyttes fra
+      koenzym A over på fettsyresyntasen, og alle de andre karbonene kommer siden fra
+      malonyl-CoA.
+    mustKnow:
+      - >-
+        Palmitat bygges av 1 acetyl-CoA (startmolekyl) og 7 malonyl-CoA. Alle åtte
+        kommer opprinnelig fra acetyl-CoA.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
+    note: >-
+      Ikke fra forelesning: forelesningen viser fettsyresyntasen bare som én boks
+      mellom malonyl-CoA og palmitat. Delingen i start, runder og avspalting er
+      læreboktillegg, lagt inn så regnskapet for palmitat kan regnes ut. Eksamen spør
+      ikke om trinnene i fettsyresyntasen.
+
+- id: fatty-acid-synthase-elongation
+  name:
+    nb: kjeden forlenges med to karbon fra malonyl-CoA
+    en: elongation of the chain by two carbons from malonyl-CoA
+  enzyme: fatty-acid-synthase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: acyl-acp, side: in, role: main }
+    - { m: malonyl-coa, side: in, role: main }
+    - { m: nadph, side: in, role: co, n: 2 }
+    - { m: proton, side: in, role: co, n: 2 }
+    - { m: acyl-acp, side: out, role: main }
+    - { m: carbon-dioxide, side: out, role: co }
+    - { m: coa, side: out, role: co }
+    - { m: nadp, side: out, role: co, n: 2 }
+    - { m: water, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Én runde i fettsyresyntasen: malonyl-CoA gir to karbon til kjeden, CO₂ spaltes av,
+      og to NADPH reduserer den nye biten. Sju runder gir palmitat.
+    mustKnow:
+      - >-
+        Fettsyresyntesen bruker NADPH, ikke NADH. Hver runde koster 2 NADPH, altså 14
+        NADPH per palmitat.
+      - >-
+        NADPH kommer først og fremst fra pentosefosfatveien, og fra malatenzymet.
+      - >-
+        Rundene er β-oksidasjonen baklengs i kjemi (kondensering, reduksjon,
+        dehydrering, reduksjon), men med andre enzymer, i cytosol og med NADPH.
+  explanation: >-
+    I hver runde kondenseres malonylgruppen med kjeden, og CO₂-gruppen som
+    acetyl-CoA-karboksylase satte på, spaltes av. Ketogruppen reduseres med NADPH til en
+    OH-gruppe, vann spaltes av så det blir en dobbeltbinding, og dobbeltbindingen
+    reduseres med en ny NADPH. Kjeden er da to karbon lengre og mettet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
+    note: >-
+      Ikke fra forelesning: støkiometrien per runde og de fire delreaksjonene.
+      Forelesningen viser bare malonyl-CoA → fettsyresyntase → palmitat. Protonene er
+      ført som «NADPH + H⁺» (2 H⁺ per runde, 14 per palmitat), med CO₂ og ikke bikarbonat
+      i acetyl-CoA-karboksylase. Lærebøker som skriver bikarbonat, får et annet antall
+      H⁺ i totalligningen. At
+      fettsyresyntesen bruker NADPH, og at NADPH lages i pentosefosfatveien og av
+      malatenzymet, er forelest i moduluke 14 (pentosefosfatveien), men den
+      forelesningen er ikke lagt inn som kilde ennå. Samme stoff (acyl-ACP) står på
+      begge sider fordi kjeden er generisk.
+
+- id: fatty-acid-synthase-release
+  name:
+    nb: ferdig palmitat spaltes av fettsyresyntasen
+    en: release of palmitate from fatty acid synthase
+  enzyme: fatty-acid-synthase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: acyl-acp, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: palmitate, side: out, role: main }
+  reversible: false
+  core:
+    oneLiner: >-
+      Når kjeden har 16 karbon, spaltes den av enzymet med vann. Sluttproduktet fra
+      fettsyresyntesen er palmitat.
+    mustKnow:
+      - Sluttproduktet fra fettsyresyntasen er palmitat, en mettet fettsyre med 16 karbon.
+      - >-
+        Palmitat aktiveres til acyl-CoA og bygges inn i triacylglyserol. Malonyl-CoA
+        hindrer at det i stedet fraktes inn i mitokondriet og brytes ned.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
+    note: >-
+      Ikke fra forelesning: at palmitat spaltes av med vann (tioesterase).
+      Forelesningen viser bare at palmitat er produktet av fettsyresyntasen.
+
+# ---------- syntese av glyserofosfolipider (glatt ER) ----------
+
+- id: cdp-diacylglycerol-synthase
+  name:
+    nb: fosfatidat aktiveres med CTP
+    en: activation of phosphatidic acid with CTP
+  enzyme: cdp-diacylglycerol-synthase-enzyme
+  compartment: er-membrane
+  participants:
+    - { m: phosphatidic-acid, side: in, role: main, at: er-membrane }
+    - { m: ctp, side: in, role: co, at: cytosol }
+    - { m: cdp-diacylglycerol, side: out, role: main, at: er-membrane }
+    - { m: ppi, side: out, role: co, at: cytosol }
+  reversible: false
+  core:
+    oneLiner: >-
+      Fosfatidat aktiveres ved at CMP fra CTP kobles til fosfatgruppen. Det dannes
+      CDP-diacylglyserol, og pyrofosfat spaltes av.
+    mustKnow:
+      - >-
+        Glyserofosfolipidene lages fra fosfatidat, den samme forløperen som
+        triacylglyserol, i glatt ER.
+      - >-
+        Fosfolipider er amfipatiske: et hydrofilt hode (fosfat + alkohol) og hydrofobe
+        haler (fettsyrer). De er hovedklassen av membranlipider.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 16, 17, 18 og 19' }
+
+- id: phosphatidylserine-synthase
+  name:
+    nb: serin bindes til det aktiverte fosfatidatet
+    en: attachment of serine to the activated phosphatidic acid
+  enzyme: phosphatidylserine-synthase-enzyme
+  compartment: er-membrane
+  participants:
+    - { m: cdp-diacylglycerol, side: in, role: main, at: er-membrane }
+    - { m: serine, side: in, role: co, at: cytosol }
+    - { m: phosphatidylserine, side: out, role: main, at: er-membrane }
+    - { m: cmp, side: out, role: co, at: cytosol }
+  reversible: false
+  core:
+    oneLiner: >-
+      OH-gruppen i serin angriper det aktiverte fosfatidatet. Det dannes en
+      fosfodiesterbinding, CMP frigjøres, og produktet er fosfatidylserin.
+    mustKnow:
+      - >-
+        Et glyserofosfolipid er fosfatidat pluss en alkohol (serin, etanolamin, kolin
+        eller inositol) bundet med fosfodiesterbinding.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 17, 18 og 19' }
+    note: >-
+      Reaksjonen følger forelesningens figur (s. 19). Ikke fra forelesning: lærebøker
+      beskriver at fosfatidylserin hos pattedyr lages ved at serin byttes inn for
+      hodegruppen i et ferdig fosfolipid. Kontroller mot boka.
+
+- id: phosphatidylserine-decarboxylase
+  name:
+    nb: fosfatidylserin dekarboksyleres til fosfatidyletanolamin
+    en: decarboxylation of phosphatidylserine to phosphatidylethanolamine
+  enzyme: phosphatidylserine-decarboxylase-enzyme
+  compartment: er-membrane
+  participants:
+    - { m: phosphatidylserine, side: in, role: main, at: er-membrane }
+    - { m: proton, side: in, role: co, at: cytosol }
+    - { m: phosphatidylethanolamine, side: out, role: main, at: er-membrane }
+    - { m: carbon-dioxide, side: out, role: co, at: cytosol }
+  reversible: false
+  core:
+    oneLiner: >-
+      Karboksylgruppen på serin spaltes av som CO₂. Hodegruppen blir da etanolamin, og
+      lipidet er fosfatidyletanolamin.
+    mustKnow:
+      - >-
+        Glyserofosfolipidene kan gjøres om til hverandre: fosfatidylserin →
+        fosfatidyletanolamin → fosfatidylkolin.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 20' }
+    note: >-
+      Forelesningen oppgir ikke kompartment for omdanningen. Reaksjonen er lagt til
+      ER-membranen sammen med resten av fosfolipidsyntesen (s. 18). Ikke fra
+      forelesning: lærebøker legger dette enzymet til mitokondriet. Kontroller mot
+      boka.
+
+- id: phosphatidylethanolamine-n-methyltransferase
+  name:
+    nb: fosfatidyletanolamin metyleres til fosfatidylkolin
+    en: methylation of phosphatidylethanolamine to phosphatidylcholine
+  enzyme: phosphatidylethanolamine-n-methyltransferase-enzyme
+  compartment: er-membrane
+  participants:
+    - { m: phosphatidylethanolamine, side: in, role: main, at: er-membrane }
+    - { m: phosphatidylcholine, side: out, role: main, at: er-membrane }
+    - { m: proton, side: out, role: co, n: 3, at: cytosol }
+  reversible: false
+  core:
+    oneLiner: >-
+      Tre metylgrupper settes på aminogruppen i etanolamin, og hodegruppen blir kolin.
+      Denne veien til fosfatidylkolin finnes bare i leveren.
+    mustKnow:
+      - >-
+        Leveren kan lage fosfatidylkolin fra fosfatidylserin (via
+        fosfatidyletanolamin), men syntesen er lav. Kolin er derfor et essensielt
+        næringsstoff.
+      - >-
+        Reaksjonen er en metylering. Metylgruppene kommer fra metionin (som
+        S-adenosylmetionin).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 20' }
+    note: >-
+      Forelesningens figur viser «3 ~CH₃» inn og «3 H⁺» ut uten å si hvor metylgruppene
+      kommer fra. Ikke fra forelesning: at giveren er S-adenosylmetionin (SAM).
+      Giveren er ikke lagt inn som deltaker, fordi SAM ikke finnes som metabolitt i
+      dette området. Spørsmål 2 i LSB-oppgaven for moduluke 15 handler om
+      metyleringsreaksjoner, metionin og B-vitaminer.

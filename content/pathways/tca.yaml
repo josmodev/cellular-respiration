@@ -196,13 +196,7 @@
 # ha noe å peke på. Ketogenesen (ketogenesis) er skrevet og står i
 # content/pathways/beta-oxidation.yaml.
 
-- id: fatty-acid-synthesis
-  name:
-    nb: fettsyresyntese
-    en: fatty acid synthesis
-    aliases: [FA synthesis, lipogenese, lipogenesis]
-  status: planned
-  review: { status: draft }
+# fatty-acid-synthesis er skrevet (drafted) og står i content/pathways/lipid-synthesis.yaml.
 
 - id: heme-synthesis
   name:

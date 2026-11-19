@@ -1,0 +1,282 @@
+# Veiene i kolesterolmetabolismen (moduluke 15). Alt er utkast (draft) til du selv har
+# kontrollert det mot kilden.
+#
+# Veiene er skrevet, men ikke tegnet på kartet ennå (status: drafted). De vises i
+# banearket.
+#
+#   cholesterol-synthesis        18 acetyl-CoA til 1 kolesterol (cytosol og glatt ER).
+#   dietary-cholesterol-uptake   kolesterol fra kosten: opptak og forestring i tarmcellen.
+#   cholesterol-esterification   kolesterol til kolesterolester (ACAT).
+#   bile-acid-synthesis          første trinn på veien fra kolesterol til gallesyrer (lever).
+#
+# Syntesen av steroidhormoner er ikke lagt inn som vei. Forelesningen viser ingen trinn
+# med støkiometri (s. 15), og en planlagt vei (planned) må ha et reservert område i
+# layout/world.yaml. Det som forelesningen sier om steroidhormonene, står i notatet på
+# kolesterol (content/metabolites/cholesterol.yaml).
+#
+# `net` er skrevet for hånd og testes mot summen som regnes ut fra reaksjonene.
+# Foreleserens tall for energikostnaden (18 ATP og 16 NADPH per kolesterol, s. 14) står
+# også i sammendraget. Regnskapet som regnes ut fra trinnene, gir de samme tallene.
+#
+# Lipoproteinene (kylomikroner, VLDL, LDL og HDL) er bare nevnt ved navn i denne
+# forelesningen og står i sammendragene, ikke som trinn.
+#
+# Sidetall uten annen kilde viser til forelesningen «Kolesterolmetabolisme» (moduluke 15).
+
+# ---------- syntesen ----------
+
+- id: cholesterol-synthesis
+  name:
+    nb: kolesterolsyntesen
+    en: cholesterol synthesis
+    aliases:
+      - kolesterolsyntese
+      - kolesterolbiosyntese
+      - cholesterol biosynthesis
+      - mevalonatveien
+      - mevalonate pathway
+  status: drafted
+  topology: linear
+  compartments: [cytosol, er-membrane]
+  per: cholesterol
+  steps:
+    - reaction: acetoacetyl-coa-thiolase-cytosolic
+      times: 6
+      phase: Fra acetyl-CoA til mevalonat
+    - reaction: hmg-coa-synthase-cytosolic
+      times: 6
+      phase: Fra acetyl-CoA til mevalonat
+    - reaction: hmg-coa-reductase
+      times: 6
+      phase: Fra acetyl-CoA til mevalonat
+    - reaction: mevalonate-kinases
+      times: 6
+      phase: Fra mevalonat til enheter på fem karbon
+    - reaction: pyrophosphomevalonate-decarboxylase
+      times: 6
+      phase: Fra mevalonat til enheter på fem karbon
+    - reaction: isopentenyl-pyrophosphate-isomerase
+      times: 2
+      phase: Fra mevalonat til enheter på fem karbon
+      note: >-
+        Bare to av de seks isopentenylpyrofosfat per kolesterol isomeriseres. De fire
+        andre brukes som de er i de to neste trinnene.
+    - reaction: prenyltransferase-geranyl
+      times: 2
+      phase: Kjeden bygges til skvalen
+    - reaction: prenyltransferase-farnesyl
+      times: 2
+      phase: Kjeden bygges til skvalen
+    - reaction: squalene-synthase
+      phase: Kjeden bygges til skvalen
+    - reaction: squalene-monooxygenase
+      phase: Fra skvalen til kolesterol
+    - reaction: lanosterol-to-cholesterol
+      phase: Fra skvalen til kolesterol
+  net:
+    acetyl-coa: -18
+    cholesterol: 1
+    coa: 18
+    atp: -18
+    adp: 18
+    pi: 6
+    ppi: 6
+    nadph: -16
+    nadp: 16
+    proton: -16
+    oxygen: -1
+    water: -5
+    carbon-dioxide: 6
+  summary: >-
+    Kolesterol bygges fra acetyl-CoA, som er den eneste kilden til karbonatomene.
+    NADPH er den eneste elektrongiveren. Veien er endergon, og energien kommer fra
+    tioesterbindingen i acetyl-CoA og fra ATP. Alle vev kan lage kolesterol.
+    Forelesningen trekker frem lever, tarm, binyrebark og reproduktive vev. Veien går
+    i cytosol og glatt ER.
+    Tre acetyl-CoA blir til HMG-CoA (tiolase og cytosolisk HMG-CoA-syntase).
+    HMG-CoA-reduktase reduserer HMG-CoA til mevalonat. Det er det
+    hastighetsbegrensende trinnet, og enzymet sitter i ER-membranen. Mevalonat
+    fosforyleres to ganger og dekarboksyleres til isopentenylpyrofosfat (IPP), den
+    aktiverte enheten på fem karbon. Enhetene kobles sammen: 5 + 5 gir
+    geranylpyrofosfat (10 karbon), 10 + 5 gir farnesylpyrofosfat (15 karbon), og to
+    farnesylpyrofosfat gir skvalen (30 karbon). Skvalen lukkes til lanosterol, det
+    første sterolet, som i flere trinn blir til kolesterol (27 karbon). Foreleserens
+    regnskap: seks IPP per kolesterol, og hver IPP koster 3 ATP og 2 NADPH. Det gir
+    6 × 3 = 18 ATP og (6 × 2) + 2 + 2 = 16 NADPH per kolesterol. Farnesylpyrofosfat er
+    også et forgreningspunkt: det brukes til ubikinon, hem A (i kompleks IV), dolikol
+    (til N-glykosylering av glykoproteiner) og prenylerte proteiner (lipidankere).
+    Leveren styrer kroppens kolesterolbalanse. Kolesterolet der kommer fra kosten (via
+    kylomikronrester), fra andre vev (via HDL) og fra leverens egen syntese. Det
+    forlater leveren i VLDL, som fritt kolesterol i gallen og som gallesyrer. I blodet
+    fraktes kolesterol blant annet i LDL-partikler. Feil i denne transporten, arvelige
+    eller fra miljøet, kan gi høyt kolesterol i blodet (hyperkolesterolemi).
+    Makrofager er med på at kolesterol avleires i åreveggen, og plakkene gjør arteriene
+    trangere (aterosklerose).
+  regulationSummary: >-
+    HMG-CoA-reduktase er nøkkelenzymet, og forelesningen viser fire måter det
+    reguleres på. 1) Genuttrykk styrt av sterolnivået: ved lite sterol flyttes SREBP
+    (bundet til SCAP) fra ER til Golgi og spaltes, og fragmentet virker som
+    transkripsjonsfaktor for genet til enzymet. Mye kolesterol holder komplekset
+    tilbake i ER. 2) Kovalent modifisering uavhengig av sterol: AMP-aktivert
+    proteinkinase (AMPK) fosforylerer enzymet og gjør det inaktivt, slik at syntesen
+    går ned når cellen har lite ATP. En fosfoproteinfosfatase aktiverer det igjen.
+    3) Nedbrytning: membrandelen av enzymet registrerer sterolnivået, og mye sterol
+    gjør at enzymet brytes raskere ned. 4) Hormoner: insulin og tyroksin øker
+    genuttrykket (ved å hindre at SREBP og SCAP holdes tilbake i ER), og glukagon og
+    glukokortikoider senker det. Statiner er legemidler som hemmer enzymet
+    kompetitivt.
+  review:
+    status: draft
+    sources:
+      - {
+          source: lecture-cholesterol-metabolism,
+          loc: 's. 2, 5, 8, 9, 11, 12, 13, 14, 16, 19, 20, 21 og 22',
+        }
+      - { source: lecture-metabolism-overview, loc: 's. 8 og 15' }
+    note: >-
+      Regnskapet er regnet per kolesterol. Tallet 18 acetyl-CoA står ikke på
+      lysbildene. Det følger av støkiometrien: tre acetyl-CoA per HMG-CoA (s. 9) og
+      seks IPP per kolesterol (s. 14). Lysbildet om energikostnaden (s. 14) skriver
+      «CT (30C)». Det er skvalen og lanosterol som har 30 karbon, og figuren på s. 13
+      gir kolesterol 27. Forelesningens «2 (shown)» NADPH er skvalensyntase og
+      skvalenmonooksygenase. «2 (not shown)» er lagt til trinnene fra lanosterol til
+      kolesterol, som er de eneste figuren ikke viser kofaktorer for. De to siste
+      NADPH er ført med H⁺, slik forelesningen ellers skriver «NADPH + H⁺».
+      Ikke fra forelesning: lærebøker oppgir mer NADPH og O₂ for trinnene fra
+      lanosterol til kolesterol enn foreleserens regnskap, og de tre karbonatomene
+      som fjernes der, er ikke med i regnskapet. Pyrofosfatet (6 PPᵢ) står igjen i
+      regnskapet, fordi forelesningen ikke viser at det spaltes videre. Ikke fra
+      forelesning: hvordan acetyl-CoA kommer fra mitokondriet til cytosol, og hvor
+      NADPH kommer fra. Oversiktsforelesningen (moduluke 13) kaller
+      kolesterolsyntesen anabol (s. 8) og plasserer den i glatt ER alene (s. 15).
+      Denne forelesningen sier cytosol og glatt ER (s. 8). Hvilke trinn som sitter i
+      ER-membranen utover HMG-CoA-reduktase, står ikke i forelesningen, se notatene på
+      reaksjonene. Vevene (lever, tarm, binyrebark, reproduktive vev) står bare i
+      teksten, fordi skjemaet ikke har noe felt for vev på en vei. LDL-reseptoren
+      nevnes ikke i denne forelesningen. Fasenavnene er mine, ikke foreleserens.
+
+# ---------- kolesterol fra kosten ----------
+
+- id: dietary-cholesterol-uptake
+  name:
+    nb: opptak av kolesterol fra kosten
+    en: dietary cholesterol uptake
+    aliases: [kolesterolopptak i tarmen, intestinal cholesterol absorption]
+  status: drafted
+  topology: linear
+  compartments: [extracellular, plasma-membrane, cytosol, er-membrane]
+  per: cholesterol
+  steps:
+    - { reaction: npc1l1, phase: Opptak i tarmcellen }
+    - { reaction: acat, phase: Forestring og pakking i kylomikroner }
+  net:
+    cholesterol: -1
+    fatty-acyl-coa: -1
+    cholesteryl-ester: 1
+    coa: 1
+  summary: >-
+    Kolesterol fra kosten tas opp i tarmcellene (enterocyttene). Gallesyrer må til for
+    å løse det opp i tarmen. Transportproteinet NPC1L1 (Niemann–Pick C1-like 1) i
+    børstesømmen frakter kolesterolet inn i cellen. Legemiddelet ezetimib hemmer
+    NPC1L1. Inne i cellen forestrer ACAT2 kolesterolet. Proteinet MTP setter
+    kolesterolesterne sammen med triacylglyserol (fra glatt ER) til kylomikroner, som
+    forlater cellen og går til lymfen. Restene av kylomikronene (chylomicron remnants)
+    bringer kolesterolet fra kosten til leveren.
+  regulationSummary: >-
+    Forelesningen oppgir ingen fysiologisk regulering av opptaket. Den nevner
+    legemiddelet ezetimib, som hemmer NPC1L1.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 5, 6 og 7' }
+    note: >-
+      Dette skjer i tarmcellen, ikke i levercellen som kartet viser. Tarmlumen er lagt
+      inn som ekstracellulærrommet. Pakkingen i kylomikroner (MTP, apoB-48), veien
+      gjennom Golgi og ut til lymfen står bare i teksten. Forelesningen skriver «MTP»
+      uten å forklare forkortelsen. Figuren på s. 7 viser også APOB48, Golgi og
+      COPII-vesikler uten at teksten omtaler dem. Skjemaet har ikke noe felt for vev
+      på en vei, og ingen måte å legge inn et legemiddel som hemmer på.
+
+# ---------- forestring ----------
+
+- id: cholesterol-esterification
+  name:
+    nb: forestring av kolesterol
+    en: cholesterol esterification
+    aliases: [dannelse av kolesterolester, cholesteryl ester formation]
+  status: drafted
+  topology: linear
+  compartments: [er-membrane, cytosol]
+  per: cholesterol
+  steps:
+    - { reaction: acat }
+  net:
+    cholesterol: -1
+    fatty-acyl-coa: -1
+    cholesteryl-ester: 1
+    coa: 1
+  summary: >-
+    ACAT (acyl-CoA-kolesterol-acyltransferase) fester en fettsyre fra acyl-CoA på
+    OH-gruppen på C3 i kolesterol. Kolesterolesteren er enda mer hydrofob enn
+    kolesterol og er ikke amfipatisk. Den finnes derfor aldri i biologiske membraner.
+    Kolesterolester er transport- og lagringsformen (lagring i lever), og det meste
+    av kolesterolet i blodet er forestret.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 6' }
+    note: >-
+      Ett trinn. Forelesningen oppgir ingen regulering. Ikke fra forelesning: at ACAT
+      sitter i ER-membranen (figuren på s. 7 tegner ACAT2 ved ER i tarmcellen).
+
+# ---------- nedbrytning til gallesyrer ----------
+
+- id: bile-acid-synthesis
+  name:
+    nb: gallesyresyntesen
+    en: bile acid synthesis
+    aliases:
+      - gallesyresyntese
+      - nedbrytning av kolesterol
+      - cholesterol degradation
+      - syntese av gallesalter
+      - bile salt synthesis
+  status: drafted
+  topology: linear
+  compartments: [er-membrane, cytosol]
+  per: cholesterol
+  steps:
+    - { reaction: cholesterol-7-alpha-hydroxylase }
+  net:
+    cholesterol: -1
+    7-alpha-hydroxycholesterol: 1
+    oxygen: -1
+    nadph: -1
+    proton: -1
+    nadp: 1
+    water: 1
+  summary: >-
+    Kolesterol brytes bare ned i leveren, og bare delvis: steroidkjernen oksideres
+    ikke. I stedet får kjernen flere OH-grupper og sidekjeden oksideres. Det gjør
+    molekylet mer vannløselig, og produktet er gallesyrer (gallesalter). Første trinn
+    er kolesterol-7α-hydroksylase, en cytokrom P450-monooksygenase som bruker O₂ og
+    NADPH. Regnskapet her går bare frem til 7α-hydroksykolesterol, fordi forelesningen
+    ikke viser trinnene videre. 7α-hydroksykolesterol blir til kolsyre (en triol) og
+    kenodeoksykolsyre (en diol). Gallesyrene lagres i galleblæren, slippes ut i
+    tarmen og løser opp fettet fra maten. Den delen som ikke tas opp igjen, skilles ut
+    med avføringen.
+  regulationSummary: >-
+    Gallesyrene hemmer kolesterol-7α-hydroksylase, det første enzymet i syntesen av
+    dem (negativ tilbakekobling).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 2, 5, 17 og 18' }
+    note: >-
+      Bare første trinn er lagt inn. Veien er derfor ikke hele gallesyresyntesen, og
+      regnskapet gjelder bare dette trinnet. Forelesningen bruker «bile acids», «bile
+      acids/salts» og «biliary salts» om hverandre. Ikke fra forelesning: at enzymet
+      sitter i ER-membranen, og hvordan gallesyrene hemmer det (se reaksjonen). Ikke
+      fra forelesning: at det meste av gallesyrene tas opp igjen i tarmen
+      (enterohepatisk kretsløp). Forelesningen skriver bare «Excretion in feces»
+      (s. 18).

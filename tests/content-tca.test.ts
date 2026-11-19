@@ -693,9 +693,10 @@ describe('tekst, kilder og kontrollstatus', () => {
     for (const p of graph.pathways.values()) {
       if (fromTcaFile('pathway', p.id)) reviews.push({ id: p.id, review: p.review })
     }
-    // 17 metabolitter, 11 enzymer, 11 reaksjoner og 5 veier (3 aktive og 2 planlagte).
-    // Ketogenesen er skrevet og står i content/pathways/beta-oxidation.yaml.
-    expect(reviews).toHaveLength(17 + 11 + 11 + 5)
+    // 17 metabolitter, 11 enzymer, 11 reaksjoner og 4 veier (3 aktive og 1 planlagt).
+    // Ketogenesen er skrevet og står i content/pathways/beta-oxidation.yaml, og
+    // fettsyresyntesen i content/pathways/lipid-synthesis.yaml.
+    expect(reviews).toHaveLength(17 + 11 + 11 + 4)
     for (const entry of reviews) expect(entry.review.status, entry.id).toBe('draft')
     // Sitrat og NADH ble endret i den felles filen og er fortsatt utkast.
     expect(graph.metabolites.get('citrate')?.review.status).toBe('draft')
