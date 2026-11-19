@@ -9,6 +9,7 @@ import type { FocusFilter } from '../derive/focus'
 import type { WeekFilter } from '../derive/moduleWeeks'
 import {
   formatRoute,
+  focusQueryFor,
   hasFocusQuery,
   hasWeekQuery,
   parseFocusQuery,
@@ -18,7 +19,6 @@ import {
   sameRoute,
   usesFocusQuery,
   usesWeekQuery,
-  withFocusQuery,
   withWeekQuery,
 } from './route'
 
@@ -273,7 +273,7 @@ class AppStore {
   #hashFor(route: Route): string {
     const hash = formatRoute(route)
     const week = usesWeekQuery(route) ? withWeekQuery(hash, this.week) : hash
-    return usesFocusQuery(route) ? withFocusQuery(week, this.focus) : week
+    return focusQueryFor(week, route, this.focus)
   }
 
   /**
@@ -284,7 +284,7 @@ class AppStore {
     if (typeof window === 'undefined') return
     let hash = window.location.hash
     if (usesWeekQuery(this.route)) hash = withWeekQuery(hash, this.week)
-    if (usesFocusQuery(this.route)) hash = withFocusQuery(hash, this.focus)
+    hash = focusQueryFor(hash, this.route, this.focus)
     if (hash === window.location.hash) return
     try {
       window.history.replaceState(window.history.state, '', hash)
@@ -305,7 +305,15 @@ class AppStore {
     const focusStated = hasFocusQuery(window.location.hash)
     if (focusStated && usesFocusQuery(route)) this.focus = parseFocusQuery(window.location.hash)
     this.route = route
-    if ((!stated && this.week) || (!focusStated && this.focus && usesFocusQuery(route))) {
+    // En adresse med fokus som ikke gjelder der (banearket) eller er skrevet annerledes enn
+    // appen skriver den (ugyldig `utvid`), rettes.
+    const hash = window.location.hash
+    const focusStale = focusStated && focusQueryFor(hash, route, this.focus) !== hash
+    if (
+      (!stated && this.week) ||
+      (!focusStated && this.focus && usesFocusQuery(route)) ||
+      focusStale
+    ) {
       this.#syncQuery()
     }
     if (route.view === 'sheet') {

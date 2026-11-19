@@ -172,6 +172,17 @@ export function usesFocusQuery(route: Route): boolean {
   return route.view === 'map'
 }
 
+/**
+ * Adressen slik den skal stå for en rute med et fokusvalg: med fokus på kartet, og uten
+ * `fokus` og `utvid` ellers (banearket, «Øv»), der fokus ikke gjelder. Et ugyldig
+ * `utvid` skrives bort.
+ */
+export function focusQueryFor(hash: string, route: Route, filter: FocusFilter | null): string {
+  if (usesFocusQuery(route)) return withFocusQuery(hash, filter)
+  const query = queryOf(hash)
+  return query.has(FOCUS_PARAM) || query.has(WIDEN_PARAM) ? withFocusQuery(hash, null) : hash
+}
+
 /** Sant når adressen sier noe om fokus, også når det som står der er ugyldig. */
 export function hasFocusQuery(hash: string): boolean {
   return queryOf(hash).has(FOCUS_PARAM)

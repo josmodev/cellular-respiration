@@ -342,6 +342,8 @@ export const FOCUS_UI = {
   tagTo: (name: string) => `til ${name}`,
   tagBoth: (name: string) => `til og fra ${name}`,
   tagTitle: (name: string) => `Flytt fokus til ${name}`,
+  /** Et veinavn i et merke, når navnet selv har «fra» eller «til» i seg. */
+  quoted: (name: string) => `«${name}»`,
   /** Detaljpanelet. */
   focusOn: 'Fokuser på veien',
   focusOnTitle: 'Ton ned alt som ikke hører til veien, og merk hvor andre veier kommer inn',

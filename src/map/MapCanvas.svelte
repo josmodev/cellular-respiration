@@ -103,6 +103,9 @@
     focusTagText,
     type FocusObstacles,
     type FocusTagInput,
+    focusExtent,
+    linkInFocus,
+    ownedInFocus,
     pathwayInFocus,
     placeFocusTags,
     stationOutOfFocus,
@@ -315,6 +318,8 @@
   const focusable = $derived(focusablePathways(graph, map))
   /** Sant når en tegnet vei, et veikort eller et område tones ned av fokus. */
   const outOfFocus = (pathway: string) => !pathwayInFocus(inFocus, map, pathway)
+  /** Flaten stasjonene i fokus dekker: navnene i celletegningen her tones ikke ned. */
+  const focusArea = $derived(focusExtent(map, inFocus))
 
   /** Den valgte veien når den er tegnet på kartet, ellers null. */
   const selectedPathway = $derived(
@@ -1820,6 +1825,12 @@
     const next = tag?.getAttribute('data-focus-to')
     if (tag && next) {
       app.setFocus({ pathway: next, area: false })
+      // Kartet følger med til veien som nå er i fokus. Med tastaturet går fokus til merket
+      // i statuslinjen, siden merket man trykket på, forsvinner.
+      void tick().then(() => {
+        fitContent(true)
+        if (keyboard) document.querySelector<HTMLElement>('[data-chip="focus"]')?.focus()
+      })
       return true
     }
     const el = target.closest('[data-kind]')
@@ -1841,14 +1852,17 @@
     if (el.classList.contains('mk-complex')) {
       void tick().then(() => window.dispatchEvent(new CustomEvent(SHOW_SUBUNITS_EVENT)))
     }
-    // Et klikk på navnet til en tegnet vei slår fokus på veien, i tillegg til å velge den.
+    // Et klikk på navnet til en tegnet vei, på kartet eller på veikortet i nivået «celle»,
+    // slår fokus på veien, i tillegg til å velge den. Er fokus utvidet til et område veien
+    // står i, forblir det utvidet.
     if (
       kind === 'pathway' &&
       focusEnabled &&
-      el.classList.contains('mk-pathway-name') &&
+      (el.classList.contains('mk-pathway-name') || el.classList.contains('mk-card')) &&
       focusable.has(id)
     ) {
-      app.setFocus({ pathway: id, area: false })
+      const wide = focus?.wide === true && (focus.area?.pathways.includes(id) ?? false)
+      app.setFocus({ pathway: id, area: wide })
     }
     if (
       (kind === 'pathway' && el.classList.contains('mk-card')) ||
@@ -1935,7 +1949,7 @@
   /** Merkene som skal plasseres, med teksten og stasjonen de står ved. */
   const focusTagInputs = $derived.by((): FocusTagInput[] => {
     if (!inFocus) return []
-    return focusTags(map, focusMeetings(map, inFocus)).flatMap((tag) => {
+    return focusTags(map, focusMeetings(graph, map, inFocus)).flatMap((tag) => {
       const name = graph.pathways.get(tag.pathway)?.name.nb
       if (!name) return []
       const station = stations.find((s) => !s.ghost && s.node.key === tag.node)
@@ -1990,7 +2004,8 @@
     }
     for (const p of ports) {
       if (!near(p.port.x2, p.port.y2)) continue
-      ;(inFocus?.pathways.has(p.port.owner) ? hard : soft).push(portLabelBox(p.port, scale))
+      const lit = ownedInFocus(inFocus, map, p.port.owner, p.port.from)
+      ;(lit ? hard : soft).push(portLabelBox(p.port, scale))
     }
     for (const name of pathwayNames) {
       if (near(name.x, name.y)) hard.push(pathwayNameBox(name, scale, lod === 'mid'))
@@ -2199,11 +2214,7 @@
 
     <!-- navn på organeller og deler av dem: pynt, kan ikke velges -->
     {#if cellArt}
-      <CellLabels
-        labels={cellArt.labels}
-        enzymesHidden={app.hidden.enzymes}
-        dimmed={inFocus !== null}
-      />
+      <CellLabels labels={cellArt.labels} enzymesHidden={app.hidden.enzymes} lit={focusArea} />
     {/if}
 
     <!--
@@ -2217,7 +2228,7 @@
           class="mk-port"
           class:mk-selected={app.isSelected('pathway', p.port.toPathway)}
           class:mk-week-dim={(marks !== null && !marks.pathways.has(p.port.toPathway)) ||
-            (inFocus !== null && !inFocus.pathways.has(p.port.owner))}
+            !ownedInFocus(inFocus, map, p.port.owner, p.port.from)}
           style:--mk-halo={p.halo}
           data-kind="pathway"
           data-id={p.port.toPathway}
@@ -2280,7 +2291,7 @@
           class="mk-link"
           class:mk-selected={app.isSelected('reaction', link.reaction)}
           class:mk-week-dim={(marks !== null && !marks.pathways.has(link.owner)) ||
-            (inFocus !== null && !inFocus.pathways.has(link.owner))}
+            !linkInFocus(inFocus, map, link)}
           style:--mk-halo={spaceColour(graph, map, link.x2, link.y2)}
           data-kind="reaction"
           data-id={link.reaction}
@@ -2328,7 +2339,7 @@
         <g
           class="mk-lead"
           class:mk-week-dim={(marks !== null && !marks.pathways.has(lead.owner)) ||
-            (inFocus !== null && !inFocus.pathways.has(lead.owner))}
+            !ownedInFocus(inFocus, map, lead.owner, lead.to)}
           style:--mk-halo={spaceColour(
             graph,
             map,
@@ -2513,10 +2524,10 @@
             {/if}
             <rect
               class="mk-focus-tag-hit"
-              x={-placed.w / 2 - 4}
-              y={-FOCUS_TAG.height / 2 - 5}
-              width={placed.w + 8}
-              height={FOCUS_TAG.height + 10}
+              x={-placed.w / 2 - 6}
+              y={-FOCUS_TAG.height / 2 - 8}
+              width={placed.w + 12}
+              height={FOCUS_TAG.height + 16}
             />
             <rect
               class="mk-focus-tag-pill"
@@ -2543,6 +2554,7 @@
           <g
             class="mk-card"
             class:mk-selected={app.isSelected('pathway', zone.pathway.id)}
+            class:mk-focus-lit={inFocus !== null && !outOfFocus(zone.pathway.id)}
             class:mk-week-lit={tag !== null}
             class:mk-week-dim={(marks !== null && tag === null) || outOfFocus(zone.pathway.id)}
             style:transform="translate({zone.labelAt.x}px, {zone.labelAt.y + cardShift[zi]}px)

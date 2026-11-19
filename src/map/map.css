@@ -596,8 +596,11 @@
   opacity: 0.6;
 }
 
-/* Navnene i celletegningen hører ikke til noen vei: med fokus på tones de ned. */
-.mk-cell-labels.mk-week-dim {
+/*
+ * Navnene i celletegningen hører ikke til noen vei: med fokus på tones de ned, utenom der
+ * stasjonene i fokus står (CellLabels).
+ */
+.mk-cell-labels .mk-week-dim {
   opacity: 0.45;
 }
 
@@ -714,6 +717,28 @@
 .mk-card.mk-week-dim.mk-selected > rect,
 .mk-card.mk-week-dim:focus-visible > rect {
   stroke: var(--selection);
+}
+
+/*
+ * Med fokus på en vei: kortene utenfor fokus trer lenger tilbake enn under et ukevalg, og
+ * kortet for veien i fokus får en tykk ramme i blekket, så man ser i nivået «celle» hvilket
+ * kort fokus gjelder.
+ */
+.mk-svg.mk-focus-on .mk-card.mk-week-dim:not(:hover, .mk-selected, :focus-visible) .mk-card-title {
+  fill: var(--line-muted);
+}
+
+.mk-svg.mk-focus-on .mk-card.mk-week-dim:not(:hover, .mk-selected, :focus-visible) .mk-card-sub {
+  fill-opacity: 0.6;
+}
+
+.mk-svg.mk-focus-on .mk-card.mk-week-dim:not(:hover, .mk-selected, :focus-visible) > rect {
+  stroke-opacity: 0.55;
+}
+
+.mk-card.mk-focus-lit:not(.mk-selected) > rect {
+  stroke: var(--ink);
+  stroke-width: 2.6px;
 }
 
 /* Veikort i uken: tykk ramme i ukefargen. */

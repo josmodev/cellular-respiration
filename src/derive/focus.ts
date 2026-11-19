@@ -17,10 +17,10 @@
 //   stasjon i fokus  en stasjon et trinn i fokus går til eller fra. Delte stasjoner (NADH,
 //                    malat) tones derfor ikke ned når de hører til veien i fokus.
 //   merke            der et trinn, en ledestrek eller en stubb fra en vei utenfor fokus
-//                    møter en stasjon i fokus. Flere fra samme vei ved samme stasjon blir
-//                    ett merke, med retningen fra dataene (inn til stasjonen: «fra», ut fra
-//                    den: «til»).
-import type { MapLayout } from './layout'
+//                    møter en stasjon i fokus (focusMeetings). Flere fra samme vei ved samme
+//                    stasjon blir ett merke, med retningen fra dataene (inn til stasjonen:
+//                    «fra», ut fra den: «til»).
+import { ghostViewKey, type MapLayout } from './layout'
 import type { Graph } from '../model/graph'
 
 /** Fokusvalget slik det står i adressen: veien, og om det er utvidet til området. */
@@ -173,6 +173,18 @@ export function focusMarks(
     for (const key of edge.nodes) nodes.add(key)
     for (const key of edge.ghostEnds) ghosts.add(key)
   }
+  // Et delt trinn tegnet som stiplet strek mellom en annen veis kopier (PlacedLink): kopiene
+  // i endene hører til trinnet.
+  for (const link of map.links) {
+    if (!reactions.has(link.reaction)) continue
+    for (const ghost of map.ghosts) {
+      if (ghost.owner !== link.owner) continue
+      const atEnd =
+        Math.hypot(ghost.x - link.x1, ghost.y - link.y1) < 1 ||
+        Math.hypot(ghost.x - link.x2, ghost.y - link.y2) < 1
+      if (atEnd) ghosts.add(ghostViewKey(ghost))
+    }
+  }
   return { pathways, reactions, nodes, ghosts, flows }
 }
 
@@ -182,55 +194,111 @@ function degrees(dx: number, dy: number): number {
 }
 
 /**
+ * Veiene i fokus og forelderen deres i layouten (`within` og `partOf` i layout/world.yaml):
+ * glukoneogenesen for glukoneogenese fra laktat. Ledestreker og stubber forelderen har ved
+ * en stasjon i fokus, hører til det man ser på, og får ikke merke.
+ */
+export function focusFamily(map: MapLayout, pathways: ReadonlySet<string>): Set<string> {
+  const out = new Set(pathways)
+  for (const zone of map.zones) {
+    if (!pathways.has(zone.pathway)) continue
+    if (zone.within) out.add(zone.within)
+    if (zone.partOf) out.add(zone.partOf)
+  }
+  return out
+}
+
+/** Én ende av en tegnet pil: stasjonen, og retningen fra den og ut langs pilen. */
+interface EdgeEnd {
+  node: string
+  angle: number
+  /** Sant når pilen slik den er tegnet går inn til stasjonen. */
+  drawnIn: boolean
+}
+
+/** Endene av en pil som står ved selve stasjonen (ikke ved en stiplet kopi). */
+function edgeEnds(edge: MapLayout['edges'][number]): EdgeEnd[] {
+  const own = new Set(edge.nodes)
+  const ends: EdgeEnd[] = []
+  if (own.has(edge.from)) ends.push({ node: edge.from, angle: edge.start.angle, drawnIn: false })
+  if (own.has(edge.to)) ends.push({ node: edge.to, angle: edge.end.angle + 180, drawnIn: true })
+  for (const branch of edge.branches) {
+    if (!own.has(branch.node)) continue
+    const inward = branch.role === 'product'
+    ends.push({
+      node: branch.node,
+      angle: inward ? branch.at.angle + 180 : branch.at.angle,
+      drawnIn: inward,
+    })
+  }
+  return ends
+}
+
+/**
+ * Veiene utenfor fokus som kjører et trinn, én per retning: forlengs (slik pilen er
+ * tegnet) og baklengs. Veien pilen er tegnet for, går foran; ellers den første i
+ * innholdet. Slik får fosfoglukomutase både «til glykogensyntesen» og «fra
+ * glykogenolysen» ved G6P, men ikke et merke for hver av de fire glykogenveiene.
+ */
+function stepRunners(
+  graph: Graph,
+  edge: MapLayout['edges'][number],
+  outside: (id: string) => boolean,
+): { pathway: string; reverse: boolean }[] {
+  const found: Record<'forward' | 'reverse', string | null> = { forward: null, reverse: null }
+  for (const pathway of graph.pathways.values()) {
+    if (!outside(pathway.id)) continue
+    const step = pathway.steps.find((s) => s.reaction === edge.reaction)
+    if (!step) continue
+    const way = step.dir === edge.dir ? 'forward' : 'reverse'
+    if (found[way] === null || pathway.id === edge.pathway) found[way] = pathway.id
+  }
+  const out: { pathway: string; reverse: boolean }[] = []
+  if (found.forward) out.push({ pathway: found.forward, reverse: false })
+  if (found.reverse) out.push({ pathway: found.reverse, reverse: true })
+  return out
+}
+
+/**
  * Alle pilene fra veier utenfor fokus som møter en stasjon i fokus:
  *
  *   trinn       et trinn utenfor fokus som går til (inn) eller fra (ut) stasjonen, også
- *               gjennom en gren. Veien er den trinnet er tegnet for.
+ *               gjennom en gren. Kjører andre veier trinnet hver sin vei, får hver retning
+ *               sin vei (stepRunners). Står begge ender i fokus (PFK-1 under
+ *               glukoneogenesen), blir det ett merke: der pilen går ut fra fokus.
  *   ledestrek   en ledestrek fra en annen vei som ender i stasjonen (inn).
- *   stubb       en stubb fra en annen vei som går fra stasjonen, i stubbens retning
- *               (snudd når stubben fører til en vei i fokus). En stubb som starter ved en
- *               stiplet kopi av stasjonen, er ikke med.
+ *   stubb       en stubb fra en annen vei som fører til en vei i fokus, sett fra fokus
+ *               (snudd). En stubb til en tredje vei har sin egen tekst og får ikke merke.
+ *               En stubb som starter ved en stiplet kopi av stasjonen, er ikke med.
  *
- * En ende som er en stiplet kopi, står et annet sted enn stasjonen og er ikke med.
+ * Forelderen til en vei i fokus (focusFamily) gir ikke merker. En ende som er en stiplet
+ * kopi, står et annet sted enn stasjonen og er ikke med. Bare veier som kan ha fokus, får
+ * merke, så et klikk på merket alltid flytter fokus.
  */
-export function focusMeetings(map: MapLayout, marks: FocusMarks): FocusMeeting[] {
+export function focusMeetings(graph: Graph, map: MapLayout, marks: FocusMarks): FocusMeeting[] {
   const out: FocusMeeting[] = []
   const meets = (key: string) => marks.nodes.has(key)
+  const focusable = focusablePathways(graph, map)
+  const family = focusFamily(map, marks.pathways)
+  const outside = (id: string) => focusable.has(id) && !family.has(id)
   for (const edge of map.edges) {
     if (marks.reactions.has(edge.reaction)) continue
-    const own = new Set(edge.nodes)
-    if (own.has(edge.to) && meets(edge.to)) {
-      out.push({
-        node: edge.to,
-        pathway: edge.pathway,
-        dir: 'in',
-        angle: edge.end.angle + 180,
-        kind: 'step',
-      })
-    }
-    if (own.has(edge.from) && meets(edge.from)) {
-      out.push({
-        node: edge.from,
-        pathway: edge.pathway,
-        dir: 'out',
-        angle: edge.start.angle,
-        kind: 'step',
-      })
-    }
-    for (const branch of edge.branches) {
-      if (!own.has(branch.node) || !meets(branch.node)) continue
-      const inward = branch.role === 'product'
-      out.push({
-        node: branch.node,
-        pathway: edge.pathway,
-        dir: inward ? 'in' : 'out',
-        angle: inward ? branch.at.angle + 180 : branch.at.angle,
-        kind: 'step',
-      })
+    const ends = edgeEnds(edge).filter((end) => meets(end.node))
+    if (ends.length === 0) continue
+    for (const runner of stepRunners(graph, edge, outside)) {
+      const found = ends.map((end) => ({
+        node: end.node,
+        pathway: runner.pathway,
+        dir: end.drawnIn !== runner.reverse ? ('in' as const) : ('out' as const),
+        angle: end.angle,
+        kind: 'step' as const,
+      }))
+      const leaving = found.filter((m) => m.dir === 'out')
+      out.push(...(leaving.length > 0 ? leaving : found))
     }
   }
   for (const lead of map.leads) {
-    if (marks.pathways.has(lead.owner) || !meets(lead.to)) continue
+    if (!outside(lead.owner) || !meets(lead.to)) continue
     out.push({
       node: lead.to,
       pathway: lead.owner,
@@ -240,18 +308,18 @@ export function focusMeetings(map: MapLayout, marks: FocusMarks): FocusMeeting[]
     })
   }
   for (const port of map.ports) {
-    if (marks.pathways.has(port.owner) || !meets(port.from)) continue
+    if (!outside(port.owner) || !meets(port.from)) continue
+    if (!marks.pathways.has(port.toPathway)) continue
     // En stubb som starter ved en stiplet kopi av stasjonen, står et annet sted.
     const node = map.nodes.get(port.from)
     if (!node || Math.hypot(port.x1 - node.x, port.y1 - node.y) > 1) continue
-    // Stubbens retning gjelder veien den fører til. Fører den til en vei i fokus, går
-    // stoffet motsatt vei sett fra fokus: «til glykolysen» fra pentosefosfatveien er
-    // «fra pentosefosfatveien» for glykolysen.
-    const flipped = marks.pathways.has(port.toPathway)
+    // Stubbens retning gjelder veien den fører til, altså veien i fokus. Sett fra fokus
+    // går stoffet motsatt vei: «til glykolysen» fra pentosefosfatveien er «fra
+    // pentosefosfatveien» for glykolysen.
     out.push({
       node: port.from,
       pathway: port.owner,
-      dir: flipped ? (port.dir === 'out' ? 'in' : 'out') : port.dir,
+      dir: port.dir === 'out' ? 'in' : 'out',
       angle: degrees(port.x2 - port.x1, port.y2 - port.y1),
       kind: 'port',
     })

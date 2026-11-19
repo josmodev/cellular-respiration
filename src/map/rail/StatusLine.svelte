@@ -58,6 +58,7 @@
           <button
             type="button"
             class="chip {chip.tone ?? 'plain'}"
+            data-chip={chip.id}
             aria-label={RAIL_UI.remove(chip.label)}
             title={chip.title ?? RAIL_UI.remove(chip.label)}
             onclick={chip.onremove}

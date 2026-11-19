@@ -7,6 +7,7 @@ import {
   type FocusMarks,
   focusablePathways,
   focusChoices,
+  focusFamily,
   focusMarks,
   focusMeetings,
   focusScope,
@@ -14,10 +15,19 @@ import {
   focusTags,
   meanAngle,
 } from '../src/derive/focus'
-import { type Box, boxesOverlap, computeLayout, type MapLayout } from '../src/derive/layout'
+import {
+  type Box,
+  boxesOverlap,
+  computeLayout,
+  ghostViewKey,
+  type MapLayout,
+} from '../src/derive/layout'
 import {
   combinedEdgeStates,
+  focusExtent,
   focusTagText,
+  insideExtent,
+  linkInFocus,
   pathwayInFocus,
   placeFocusTags,
   stationOutOfFocus,
@@ -26,6 +36,7 @@ import { weekEdgeStates, weekMarks } from '../src/map/week'
 import { loadGraph } from '../src/model/load'
 import { loadQuiz } from '../src/quiz/load'
 import {
+  focusQueryFor,
   hasFocusQuery,
   parseFocusQuery,
   usesFocusQuery,
@@ -42,7 +53,7 @@ function marksFor(...ids: string[]): FocusMarks {
 }
 
 function tagsFor(...ids: string[]): FocusTag[] {
-  return focusTags(map, focusMeetings(map, marksFor(...ids)))
+  return focusTags(map, focusMeetings(graph, map, marksFor(...ids)))
 }
 
 /** «vei@node:retning», sortert, for lesbare forventninger. */
@@ -95,6 +106,22 @@ describe('fokus i adressen', () => {
     ]) {
       expect(parseFocusQuery(withFocusQuery('#/kart?moduluke=14', filter))).toEqual(filter)
     }
+  })
+
+  test('fokus som ikke gjelder der adressen peker, skrives bort', () => {
+    const map = { view: 'map', reaction: null } as const
+    const sheet = { view: 'sheet', pathway: null } as const
+    // Banearket har ikke fokus: parameteren fjernes, ukevalget står.
+    expect(focusQueryFor('#/ark?moduluke=14&fokus=oxphos&utvid=omrade', sheet, null)).toBe(
+      '#/ark?moduluke=14',
+    )
+    expect(focusQueryFor('#/ark?moduluke=14', sheet, { pathway: 'oxphos', area: false })).toBe(
+      '#/ark?moduluke=14',
+    )
+    // På kartet skrives valget slik appen skriver det: et ugyldig `utvid` forsvinner.
+    expect(
+      focusQueryFor('#/kart?fokus=oxphos&utvid=tull', map, { pathway: 'oxphos', area: false }),
+    ).toBe('#/kart?fokus=oxphos')
   })
 
   test('bare kartet har fokus i adressen', () => {
@@ -215,6 +242,43 @@ describe('hva som er i fokus', () => {
     expect(stationOutOfFocus(marksFor('oxphos', 'oxphos-succinate'), station)).toBe(false)
   })
 
+  test('et delt trinn tegnet som stiplet strek er i fokus når trinnet er det', () => {
+    // Aldolase i glukoneogenesen fra laktat er tegnet som strek mellom glukoneogenesens
+    // kopier: trinnet hører til veien i fokus, så streken og kopiene i endene står.
+    const marks = marksFor('gluconeogenesis-from-lactate')
+    const link = map.links.find((l) => l.reaction === 'aldolase')
+    expect(link).toBeDefined()
+    if (!link) return
+    expect(marks.reactions.has('aldolase')).toBe(true)
+    expect(linkInFocus(marks, map, link)).toBe(true)
+    const ends = map.ghosts.filter(
+      (g) =>
+        g.owner === link.owner &&
+        [
+          [link.x1, link.y1],
+          [link.x2, link.y2],
+        ].some(([x, y]) => Math.hypot(g.x - x, g.y - y) < 1),
+    )
+    expect(ends.length).toBeGreaterThan(0)
+    for (const ghost of ends) {
+      const station = { key: ghostViewKey(ghost), ghost: true, node: ghost }
+      expect(stationOutOfFocus(marks, station)).toBe(false)
+    }
+    expect(linkInFocus(marksFor('oxphos'), map, link)).toBe(false)
+    expect(linkInFocus(null, map, link)).toBe(true)
+  })
+
+  test('navnene i celletegningen tones ned bare utenfor det som er i fokus', () => {
+    const marks = marksFor('oxphos')
+    const extent = focusExtent(map, marks)
+    expect(extent).not.toBeNull()
+    if (!extent) return
+    const nadh = map.nodes.get('nadh@matrix')
+    if (nadh) expect(insideExtent(extent, nadh.x, nadh.y)).toBe(true)
+    const glucose = map.nodes.get('glucose')
+    if (glucose) expect(insideExtent(extent, glucose.x, glucose.y)).toBe(false)
+  })
+
   test('veikortet til en større vei står med full styrke når et delområde er i fokus', () => {
     const zone = map.zones.find((z) => z.within !== undefined && z.within !== z.pathway)
     expect(zone).toBeDefined()
@@ -240,7 +304,7 @@ describe('merkene der andre veier møter veien i fokus', () => {
 
   test('ingen merker fra veier i fokus, og ingen ved stasjoner utenfor fokus', () => {
     const marks = marksFor('oxphos')
-    for (const meeting of focusMeetings(map, marks)) {
+    for (const meeting of focusMeetings(graph, map, marks)) {
       expect(marks.pathways.has(meeting.pathway)).toBe(false)
       expect(marks.nodes.has(meeting.node)).toBe(true)
     }
@@ -249,7 +313,7 @@ describe('merkene der andre veier møter veien i fokus', () => {
   test('utvidet til området: skytlene er i fokus og får ikke merker', () => {
     const scope = focusScope(graph, map, { pathway: 'oxphos', area: true }, areas)
     if (!scope) throw new Error('fokus mangler')
-    const tags = focusTags(map, focusMeetings(map, focusMarks(graph, map, scope.pathways)))
+    const tags = focusTags(map, focusMeetings(graph, map, focusMarks(graph, map, scope.pathways)))
     for (const tag of tags) expect(scope.pathways.has(tag.pathway)).toBe(false)
   })
 
@@ -282,18 +346,18 @@ describe('merkene der andre veier møter veien i fokus', () => {
   })
 
   test('en stubb mot veien i fokus snus: «til glykolysen» blir «fra …»', () => {
-    // Et lite, oppdiktet kart: stubben fra veien «side» står ved stasjonen «a» i veien i
-    // fokus, og fører til veien i fokus.
+    // Et lite, oppdiktet kart: stubben fra sitronsyresyklusen står ved stasjonen «a» i
+    // glykolysen (i fokus), og fører til glykolysen. Trinnene er med i fokus, så bare
+    // stubbene kan gi merker.
     const fake = {
       ...map,
       nodes: new Map([['a', { ...map.nodes.values().next().value!, key: 'a', x: 0, y: 0 }]]),
-      edges: [],
       leads: [],
       ports: [
         {
-          owner: 'side',
+          owner: 'tca-cycle',
           from: 'a',
-          toPathway: 'main',
+          toPathway: 'glycolysis',
           x1: 0,
           y1: 0,
           x2: 0,
@@ -302,9 +366,11 @@ describe('merkene der andre veier møter veien i fokus', () => {
           dir: 'out' as const,
         },
         {
-          owner: 'other',
+          // Fører til en vei utenfor fokus: stubben har sin egen tekst («til lipidsyntese»),
+          // og et merke med eierens navn ville pekt på feil vei.
+          owner: 'ketogenesis',
           from: 'a',
-          toPathway: 'elsewhere',
+          toPathway: 'lipid-synthesis',
           x1: 0,
           y1: 0,
           x2: 100,
@@ -313,9 +379,10 @@ describe('merkene der andre veier møter veien i fokus', () => {
           dir: 'out' as const,
         },
         {
-          owner: 'ghosted',
+          // Starter ved en stiplet kopi et annet sted.
+          owner: 'beta-oxidation',
           from: 'a',
-          toPathway: 'main',
+          toPathway: 'glycolysis',
           x1: 500,
           y1: 0,
           x2: 500,
@@ -326,17 +393,57 @@ describe('merkene der andre veier møter veien i fokus', () => {
       ],
     } satisfies MapLayout
     const marks: FocusMarks = {
-      pathways: new Set(['main']),
-      reactions: new Set(),
+      pathways: new Set(['glycolysis']),
+      reactions: new Set(map.edges.map((edge) => edge.reaction)),
       nodes: new Set(['a']),
       ghosts: new Set(),
       flows: new Map(),
     }
-    const meetings = focusMeetings(fake, marks)
+    const meetings = focusMeetings(graph, fake, marks)
     expect(meetings.map((m) => `${m.pathway}:${m.dir}:${Math.round(m.angle)}`)).toEqual([
-      'side:in:-90',
-      'other:out:0',
+      'tca-cycle:in:-90',
     ])
+  })
+
+  test('en stubb til en tredje vei gir ikke merke med eierens navn', () => {
+    // Anaerob glykolyse: stubbene fra glykolysen («fra blodet», «til lipidsyntese») fører
+    // til andre veier, ikke til glykolysen.
+    const meetings = focusMeetings(graph, map, marksFor('anaerobic-glycolysis'))
+    expect(meetings.filter((m) => m.kind === 'port')).toEqual([])
+    const tags = summary(tagsFor('anaerobic-glycolysis'))
+    for (const node of ['glucose', 'dihydroxyacetone-phosphate', '3-phosphoglycerate']) {
+      expect(tags.filter((t) => t.startsWith(`glycolysis@${node}:`))).toEqual([])
+    }
+  })
+
+  test('forelderen til veien i fokus (within/partOf) gir ikke merker', () => {
+    for (const id of ['gluconeogenesis-from-lactate', 'gluconeogenesis-from-alanine']) {
+      const tags = summary(tagsFor(id))
+      expect(tags.filter((t) => t.startsWith('gluconeogenesis@'))).toEqual([])
+    }
+    const family = focusFamily(map, new Set(['gluconeogenesis-from-lactate']))
+    expect(family.has('gluconeogenesis')).toBe(true)
+    expect(family.has('glycolysis')).toBe(false)
+  })
+
+  test('et delt trinn får merke for hver retning andre veier kjører det', () => {
+    // Fosfoglukomutase er tegnet for glykogensyntesen (ut fra G6P), og glykogenolysen kjører
+    // det andre veien (inn til G6P).
+    const tags = summary(tagsFor('glycolysis'))
+    expect(tags).toContain('glycogenesis@glucose-6-phosphate:out')
+    expect(tags).toContain('glycogenolysis@glucose-6-phosphate:in')
+    // Bare én vei per retning: glykogenolysen i lever kjører det samme som glykogenolysen.
+    expect(tags.some((t) => t.startsWith('glycogenolysis-liver@glucose-6-phosphate'))).toBe(false)
+  })
+
+  test('en pil med begge ender i fokus gir ett merke, ikke to', () => {
+    // PFK-1 går fra F6P til F1,6BP, og begge står i glukoneogenesen.
+    const meetings = focusMeetings(graph, map, marksFor('gluconeogenesis')).filter(
+      (m) => m.pathway === 'glycolysis' && m.kind === 'step',
+    )
+    const atF6p = meetings.filter((m) => m.node === 'fructose-6-phosphate')
+    const atF16bp = meetings.filter((m) => m.node === 'fructose-1-6-bisphosphate')
+    expect(atF6p.length + atF16bp.length).toBe(1)
   })
 
   test('retningen er snittet av pilene, på sirkelen', () => {
@@ -349,6 +456,12 @@ describe('merkene der andre veier møter veien i fokus', () => {
     expect(focusTagText('in', 'β-oksidasjon')).toBe('fra β-oksidasjon')
     expect(focusTagText('out', 'glykolysen')).toBe('til glykolysen')
     expect(focusTagText('both', 'glykolysen')).toBe('til og fra glykolysen')
+    // Et navn som selv har «fra» eller «til», settes i anførselstegn.
+    expect(focusTagText('in', 'elektrontransportkjeden fra suksinat')).toBe(
+      'fra «elektrontransportkjeden fra suksinat»',
+    )
+    expect(focusTagText('out', 'glukoneogenese fra laktat')).toBe('til «glukoneogenese fra laktat»')
+    expect(focusTagText('in', 'Fra-veien')).toBe('fra Fra-veien')
   })
 })
 

@@ -4,8 +4,14 @@
 //
 // Fokus og ukevalget virker sammen: noe står med full styrke bare når det er med i begge.
 // Uten fokus er reglene akkurat ukevisningens (src/map/week.ts).
-import type { FocusDirection, FocusMarks, FocusTag } from '../derive/focus'
-import { type Box, boxesOverlap, textWidth, type MapLayout } from '../derive/layout'
+import { type FocusDirection, focusFamily, type FocusMarks, type FocusTag } from '../derive/focus'
+import {
+  type Box,
+  boxesOverlap,
+  type MapLayout,
+  type PlacedLink,
+  textWidth,
+} from '../derive/layout'
 import { FOCUS_UI } from './nb'
 import type { EdgeState, Flow } from './view'
 import type { WeekMarks } from './week'
@@ -65,10 +71,72 @@ export function stationOutOfFocus(focus: FocusMarks | null, station: FocusStatio
  */
 export function pathwayInFocus(focus: FocusMarks | null, map: MapLayout, id: string): boolean {
   if (!focus) return true
-  if (focus.pathways.has(id)) return true
-  return map.zones.some(
-    (zone) => focus.pathways.has(zone.pathway) && (zone.within === id || zone.partOf === id),
-  )
+  return focusFamily(map, focus.pathways).has(id)
+}
+
+/**
+ * Sant når en ledestrek eller stubb står med full styrke under fokus: veien som har den, er
+ * i fokus, eller den er forelderen til en vei i fokus og streken står ved en stasjon i fokus
+ * (ledestreken fra glukoneogenesen til G6P i ER-lumen under glukoneogenese fra laktat).
+ */
+export function ownedInFocus(
+  focus: FocusMarks | null,
+  map: MapLayout,
+  owner: string,
+  node: string,
+): boolean {
+  if (!focus) return true
+  if (focus.pathways.has(owner)) return true
+  return focusFamily(map, focus.pathways).has(owner) && focus.nodes.has(node)
+}
+
+/**
+ * Sant når en stiplet strek for et delt trinn (PlacedLink) står med full styrke under
+ * fokus: trinnet er i fokus, eller veien som har streken er det.
+ */
+export function linkInFocus(
+  focus: FocusMarks | null,
+  _map: MapLayout,
+  link: Pick<PlacedLink, 'reaction' | 'owner'>,
+): boolean {
+  if (!focus) return true
+  return focus.reactions.has(link.reaction) || focus.pathways.has(link.owner)
+}
+
+/** Luft rundt stasjonene i fokus for navnene i celletegningen (verdensenheter). */
+const EXTENT_PAD = 160
+
+/**
+ * Flaten stasjonene i fokus dekker, med litt luft, eller null uten fokus. Navnene i
+ * celletegningen («MITOKONDRIEMATRIKS») som står her, hører til det man ser på og tones
+ * ikke ned.
+ */
+export function focusExtent(map: MapLayout, focus: FocusMarks | null): Box | null {
+  if (!focus) return null
+  let x0 = Infinity
+  let y0 = Infinity
+  let x1 = -Infinity
+  let y1 = -Infinity
+  for (const key of focus.nodes) {
+    const node = map.nodes.get(key)
+    if (!node) continue
+    x0 = Math.min(x0, node.x)
+    y0 = Math.min(y0, node.y)
+    x1 = Math.max(x1, node.x)
+    y1 = Math.max(y1, node.y)
+  }
+  if (x0 > x1) return null
+  return {
+    x: x0 - EXTENT_PAD,
+    y: y0 - EXTENT_PAD,
+    w: x1 - x0 + 2 * EXTENT_PAD,
+    h: y1 - y0 + 2 * EXTENT_PAD,
+  }
+}
+
+/** Sant når punktet ligger i flaten. */
+export function insideExtent(box: Box, x: number, y: number): boolean {
+  return x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h
 }
 
 /* ---------- merkene ---------- */
@@ -85,9 +153,12 @@ export const FOCUS_TAG = {
 
 /** Teksten på merket: «fra β-oksidasjon», «til glykolysen», «til og fra …». */
 export function focusTagText(dir: FocusDirection, name: string): string {
-  if (dir === 'in') return FOCUS_UI.tagFrom(name)
-  if (dir === 'out') return FOCUS_UI.tagTo(name)
-  return FOCUS_UI.tagBoth(name)
+  // «fra elektrontransportkjeden fra suksinat» leses som en feil: et navn som selv har
+  // «fra» eller «til» i seg, settes i anførselstegn.
+  const shown = /(^|\s)(fra|til)(\s|$)/.test(name) ? FOCUS_UI.quoted(name) : name
+  if (dir === 'in') return FOCUS_UI.tagFrom(shown)
+  if (dir === 'out') return FOCUS_UI.tagTo(shown)
+  return FOCUS_UI.tagBoth(shown)
 }
 
 /** Bredden på merket (etikettenheter). */

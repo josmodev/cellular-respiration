@@ -9,19 +9,25 @@
 -->
 <script lang="ts">
   import type { PlacedCellLabel } from '../cell/build'
+  import type { Box } from '../derive/layout'
+  import { insideExtent } from './focus'
 
   interface Props {
     labels: readonly PlacedCellLabel[]
     /** Enzymnavnene er skjult («Skjul navn»): da vises heller ikke proteinnavnene i tegningen. */
     enzymesHidden?: boolean
     /**
-     * Fokus på en vei er slått på: navnene i tegningen hører ikke til noen vei, og tones
-     * ned som alt annet utenfor fokus.
+     * Med fokus på en vei: flaten stasjonene i fokus dekker (focusExtent i src/map/focus.ts).
+     * Navnene i tegningen hører ikke til noen vei. De som står her, hører til det man ser
+     * på («MITOKONDRIEMATRIKS» under elektrontransportkjeden); resten tones ned. Null uten
+     * fokus.
      */
-    dimmed?: boolean
+    lit?: Box | null
   }
 
-  let { labels, enzymesHidden = false, dimmed = false }: Props = $props()
+  let { labels, enzymesHidden = false, lit = null }: Props = $props()
+
+  const dimmed = (x: number, y: number) => lit !== null && !insideExtent(lit, x, y)
 
   const shown = $derived(
     enzymesHidden ? labels.filter((label) => label.hide !== 'enzymes') : labels,
@@ -30,12 +36,13 @@
   const LOD_CLASS = { far: '', mid: 'lod-mid', near: 'lod-near', atom: 'lod-atom' } as const
 </script>
 
-<g class="mk-cell-labels" class:mk-week-dim={dimmed} aria-hidden="true">
+<g class="mk-cell-labels" aria-hidden="true">
   {#each shown as label, i (i)}
     {@const lod = LOD_CLASS[label.lod]}
     {#if label.leader}
       <line
         class="mk-cell-leader {lod}"
+        class:mk-week-dim={dimmed(label.x, label.y)}
         x1={label.leader.x1}
         y1={label.leader.y1}
         x2={label.leader.x2.toFixed(1)}
@@ -43,6 +50,7 @@
       />
       <g
         class={lod}
+        class:mk-week-dim={dimmed(label.x, label.y)}
         style:transform="translate({label.leader.x2.toFixed(1)}px, {label.leader.y2.toFixed(1)}px)
         scale(var(--cs))"
       >
@@ -53,6 +61,7 @@
       class="mk-cell-label mk-cell-label-{label.kind} {lod}"
       class:mk-minor={label.minor}
       class:mk-on-dark={label.onDark}
+      class:mk-week-dim={dimmed(label.x, label.y)}
       style:--mk-halo={label.halo ? `var(--compartment-${label.halo})` : null}
       style:transform="translate({label.x.toFixed(1)}px, {label.y.toFixed(1)}px) rotate({label.rotate}deg)
       scale(var(--cs))"
