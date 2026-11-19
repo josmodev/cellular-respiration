@@ -1,0 +1,54 @@
+# Malat-aspartat-skyttelen: en sløyfe rundt det nordvestre hjørnet av mitokondriet, med
+# klokken, som i forelesningens figur. Øverst i cytosol går aspartat → oksaloacetat, og
+# oksaloacetat → malat videre vestover og ned langs mitokondriet. Malat går inn gjennom
+# begge membranene i vest (trinn 2). I matriks blir malat til oksaloacetat og videre til
+# aspartat, som går rett opp og ut gjennom skulderen på mitokondriet (trinn 5).
+#
+# Trinn 3 (malat → oksaloacetat i matriks) er trinn 8 i sitronsyresyklusen og tegnes bare
+# der (`shared`). Malat og oksaloacetat i matriks står her som stiplede kopier (ghosts) av
+# stasjonene på ringen, med en prikket strek og trinnummeret mellom seg. Fra trinnummeret
+# går en prikket ledestrek (leads) med NADH til stasjonen for NADH under kompleks I: det
+# er poenget med skyttelen, at NADH kommer inn i matriks og går inn i kjeden ved kompleks I.
+#
+# origin er oksaloacetat i cytosol.
+
+pathway: malate-aspartate-shuttle
+origin: [3140, 1860]
+template: { kind: free }
+
+nodes:
+  # Forkortelsen står på skrå under stasjonen: over raden står enzymnavnet til trinn 6.
+  # Tegningen står rett under.
+  oxaloacetate@cytosol:
+    { at: [0, 0], label: SE, short: true, structure: { side: S, offset: [0, 8] } }
+  # Tegningen står litt lavere enn navnet, klar av ER over.
+  aspartate@cytosol: { at: [260, 0], label: E, structure: { offset: [0, 20] } }
+  # Tegningen står på skrå over stasjonen, i stripen mellom sporet og mitokondriet.
+  malate@cytosol: { at: [-260, 700], label: W, structure: { side: NE, offset: [10, 0] } }
+  aspartate@matrix: { at: [260, 560], label: E }
+
+ghosts:
+  - { node: malate, at: [140, 700], label: E }
+  - { node: oxaloacetate, at: [40, 560], label: W, short: true }
+
+shared: [malate-dehydrogenase]
+
+leads:
+  - { from: malate-dehydrogenase, to: nadh@matrix, label: true, labelAt: 0.62 }
+
+edges:
+  # Trinn 6 øverst: navnet står over raden, kofaktorene under. Trinnummeret står litt mot
+  # aspartat, så kofaktorene går klar av enzymnavnet til glyserol-3-fosfat-skyttelen.
+  aspartate-aminotransferase-cytosolic: { enzymeAt: 0.45 }
+  # Trinn 1 fortsetter vestover fra oksaloacetat og ned langs mitokondriet til malat.
+  # Trinnummeret står på den loddrette delen, med navnet mot vest.
+  malate-dehydrogenase-cytosolic: { via: [[-260, 0]], enzymeAt: 0.8 }
+  # Rett østover gjennom begge membranene, som pyruvat lenger nede. Malat går gjennom den
+  # søndre banen i transportøren (16 sør for midten), α-ketoglutarat ut gjennom den nordre.
+  # Navnet står i matriks, under sporet.
+  malate-alpha-ketoglutarate-antiporter:
+    protein: { glyph: carrier, at: [-34, 684], label: E, labelOffset: [8, 62] }
+  # Rett opp gjennom skulderen. Aspartat går gjennom den vestre banen, glutamat inn
+  # gjennom den østre. Navnet står i matriks, øst for sporet.
+  glutamate-aspartate-antiporter:
+    protein: { glyph: carrier, at: [276, 380], label: E, labelOffset: [0, 60] }

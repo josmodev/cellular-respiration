@@ -163,6 +163,10 @@ export const UI = {
   mnemonic: 'Huskeregel',
   explanation: 'Forklaring',
   equation: 'Reaksjonen',
+  /** Det som driver en reaksjon uten å stå i ligningen (drivenBy i innholdet). */
+  drivenBy: 'Drives av',
+  drivenByFlow: (from: string, to: string) => `som strømmer fra ${from} til ${to}.`,
+  drivenByNoCount: 'Kilden oppgir ikke hvor mange.',
   cofactors: 'Kofaktorer',
   subunits: 'Delenzymer og koenzymer',
   vitamin: 'vitamin',

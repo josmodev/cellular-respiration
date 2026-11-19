@@ -12,6 +12,7 @@ import type { Graph } from '../model/graph'
 import type { CellLabel, CellLayout, MembraneGroup, MembraneProteinKind } from '../model/schema'
 import * as G from './geom'
 import type { Bounds, Point } from './geom'
+import { PROTEIN_GLYPHS } from './proteins'
 
 export type Rect = readonly [number, number, number, number]
 
@@ -28,14 +29,18 @@ export const MEMBRANE_GROUPS: readonly MembraneGroup[] = [
   'peroxisome',
 ]
 
-export interface PlacedProtein {
+/** Et stykke av en membran der lipidene utelates, fordi et protein står der. */
+export interface Cutout {
   /** Punktet på membranens senterlinje. */
   p: Point
   /** Utovernormalen der. */
   n: Point
-  kind: MembraneProteinKind
   /** Halv bredde i membranen, der lipidene utelates. */
   half: number
+}
+
+export interface PlacedProtein extends Cutout {
+  kind: MembraneProteinKind
   placeholder: boolean
   /** Groveste zoomnivå proteinet tegnes på. */
   lod: 'mid' | 'near'
@@ -50,8 +55,11 @@ export interface Membrane {
   /** Lukket senterlinje, med klokka, jevnt fordelt med 8 enheters avstand. */
   pts: Point[]
   bbox: Bounds
-  /** Lipidene utelates under disse. */
-  proteins: PlacedProtein[]
+  /**
+   * Lipidene utelates under disse: proteinene i celletegningen, og proteinene veiene
+   * tegner selv i membranen (respirasjonskompleksene, transportørene).
+   */
+  proteins: Cutout[]
   /** Hører til et lite mitokondrie. */
   mini: boolean
 }
@@ -202,22 +210,6 @@ export const GLYPHS: Record<MembraneProteinKind, { half: number; shapes: GlyphSh
       { d: ellipse(0, 47, 18) },
     ],
   },
-  // kompleks I: L-form med arm inn i matriks
-  c1: { half: 31, shapes: [{ d: 'M-30 17H30V-72Q30 -80 22 -80H14Q6 -80 6 -72V-17H-30Z' }] },
-  // kompleks II: sitter på matrikssiden, forankret i membranen
-  c2: { half: 13, shapes: [{ d: rrect(-12, -16, 24, 26, 6) }, { d: ellipse(0, -33, 18, 16) }] },
-  c3: { half: 23, shapes: [{ d: rrect(-22, -40, 44, 66, 11) }] },
-  c4: { half: 20, shapes: [{ d: rrect(-19, -25, 38, 47, 10) }] },
-  // ATP-syntase: F0 i membranen, F1 (hodet) inne i matriks
-  atp: {
-    half: 18,
-    shapes: [
-      { d: rrect(-17, -15, 34, 30, 6) },
-      { d: rrect(-3.5, -37, 7, 22) },
-      { d: ellipse(0, -57, 21) },
-      { d: 'M17 -4H27V-57H21', cls: 'arm' },
-    ],
-  },
 }
 
 /**
@@ -264,6 +256,43 @@ export function nearestOn(
 }
 
 /**
+ * Punktet på en membrangruppe som ligger nærmest `at`, med utovernormalen der. I motsetning
+ * til nearestOn() er punktet ikke festet til et av prøvepunktene på senterlinjen (som står
+ * med 8 enheters avstand), men ligger nøyaktig på streken mellom to av dem. Brukes for
+ * proteinene veiene tegner i membranen, der sporet skal treffe tegnet på rutenettet.
+ */
+export function projectOn(
+  art: Pick<CellArt, 'groups'>,
+  group: MembraneGroup,
+  at: readonly [number, number],
+): { membrane: Membrane; p: Point; n: Point } | null {
+  const hit = nearestOn(art, group, at)
+  if (!hit) return null
+  const pts = hit.membrane.pts
+  const normals = G.normals(pts, true)
+  const i = G.nearestIndex(pts, [at[0], at[1]])
+  let best = { p: hit.p, n: hit.n, d: Math.hypot(hit.p[0] - at[0], hit.p[1] - at[1]) }
+  for (const j of [(i + pts.length - 1) % pts.length, i]) {
+    const a = pts[j]
+    const k = (j + 1) % pts.length
+    const b = pts[k]
+    const dx = b[0] - a[0]
+    const dy = b[1] - a[1]
+    const size = dx * dx + dy * dy
+    if (size <= 0) continue
+    const t = Math.min(1, Math.max(0, ((at[0] - a[0]) * dx + (at[1] - a[1]) * dy) / size))
+    const p: Point = [a[0] + dx * t, a[1] + dy * t]
+    const d = Math.hypot(p[0] - at[0], p[1] - at[1])
+    if (d >= best.d) continue
+    const nx = normals[j][0] + (normals[k][0] - normals[j][0]) * t
+    const ny = normals[j][1] + (normals[k][1] - normals[j][1]) * t
+    const length = Math.hypot(nx, ny) || 1
+    best = { p, n: [nx / length, ny / length], d }
+  }
+  return { membrane: hit.membrane, p: best.p, n: best.n }
+}
+
+/**
  * Plassen til et membrannavn: festet til nærmeste punkt på membranen, lagt langs den og
  * satt like utenfor (side = 1) eller innenfor (side = −1). `baseline` er tekstens y i
  * etikettenheter, slik at navnet alltid står på den siden av membranen det skal.
@@ -298,6 +327,11 @@ export interface BuildOptions {
   zones: readonly Rect[]
   /** Teksten ved målestrekene («ca. 5 nm»). Uten den tegnes bare strekene. */
   scaleText?: string
+  /**
+   * Proteiner veiene tegner selv i en membran: lipidene utelates under dem. `near` festes
+   * til nærmeste punkt på membranen, som for proteinene i cell.yaml.
+   */
+  cutouts?: readonly { membrane: MembraneGroup; near: readonly [number, number]; half: number }[]
 }
 
 export function buildCellArt(C: CellLayout, options: BuildOptions): CellArt {
@@ -700,6 +734,10 @@ export function buildCellArt(C: CellLayout, options: BuildOptions): CellArt {
     }
     hit.membrane.proteins.push(P)
     proteins.push(P)
+  }
+  for (const cut of options.cutouts ?? []) {
+    const hit = projectOn({ groups }, cut.membrane, cut.near)
+    if (hit) hit.membrane.proteins.push({ p: hit.p, n: hit.n, half: cut.half * glyphScale })
   }
 
   /* ---------- frie ribosomer og polysomer ---------- */
@@ -1141,7 +1179,9 @@ const builtFor = new WeakMap<Graph['layout'], CellArtResult>()
  * (validate.ts) og kartet deler samme tegning. Kaster aldri: tall i cell.yaml som ikke gir
  * en tegning, blir til en feilmelding, og kartet tegner da kompartmentene som rektangler.
  */
-export function cellArtFor(graph: Pick<Graph, 'layout' | 'facts'>): CellArtResult | null {
+export function cellArtFor(
+  graph: Pick<Graph, 'layout' | 'facts'> & Partial<Pick<Graph, 'reactions'>>,
+): CellArtResult | null {
   const { world, cell } = graph.layout
   if (!world || !cell) return null
   let result = builtFor.get(graph.layout)
@@ -1149,10 +1189,26 @@ export function cellArtFor(graph: Pick<Graph, 'layout' | 'facts'>): CellArtResul
     try {
       // Tallet ved målestrekene kommer fra innholdet (content/facts.yaml), ikke herfra.
       const scale = cell.facts.scale ? graph.facts.get(cell.facts.scale) : undefined
+      // Proteinene veiene tegner i en membran (layout/<vei>.yaml): lipidene utelates der.
+      const cutouts: NonNullable<BuildOptions['cutouts']>[number][] = []
+      for (const layout of graph.layout.pathways.values()) {
+        for (const [reactionId, edge] of Object.entries(layout.edges)) {
+          const compartment = graph.reactions?.get(reactionId)?.compartment
+          const membrane = compartment ? cell.compartments[compartment] : undefined
+          const half = edge.protein ? PROTEIN_GLYPHS[edge.protein.glyph].half : 0
+          if (!edge.protein || !membrane || half <= 0) continue
+          cutouts.push({
+            membrane,
+            near: [layout.origin[0] + edge.protein.at[0], layout.origin[1] + edge.protein.at[1]],
+            half,
+          })
+        }
+      }
       const art = buildCellArt(cell, {
         size: world.size,
         zones: world.zones.map((zone) => zone.rect),
         scaleText: scale?.value,
+        cutouts,
       })
       result = { art, error: null }
     } catch (error) {

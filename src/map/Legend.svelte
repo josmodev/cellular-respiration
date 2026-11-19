@@ -19,7 +19,7 @@
     PORT_CHEVRON,
     TIMES_PILL,
   } from '../derive/arrows'
-  import { cofactorArc } from '../derive/layout'
+  import { cofactorArc, FLOW } from '../derive/layout'
   import type { Fact } from '../model/schema'
   import type { Lod } from './lod'
   import MapArrow from './MapArrow.svelte'
@@ -103,6 +103,9 @@
   const stepOpen = keyArrow(2, 40, MID)
   const stepFilled = keyArrow(44, W - 2, MID, { irreversible: true })
   const selectedBeads = beadPaths(reversible, STEP, KEY)
+  // Et enzym i en membran: sporet går inn i tegnet og ut igjen, og en pil går tvers gjennom.
+  const throughProtein = keyArrow(3, W - 3, MID, { irreversible: true })
+  const FLOW_HEAD = `M0 0L${-FLOW.headLength} ${FLOW.headHalf}L${-FLOW.headLength} ${-FLOW.headHalf}Z`
 
   // Kofaktorbuen henger under et kort stykke skaft. To buer: energi og redoks.
   const ARC = 0.52
@@ -342,7 +345,40 @@
                 d={PORT_CHEVRON}
               />
             </svg>
-            <span>Fører videre til en vei som ikke er bygget</span>
+            <span>
+              Fører videre til en annen vei. Mellom to stiplede stasjoner: trinnet er tegnet i en
+              annen vei. Med et stoffnavn på: dit går stoffet videre.
+            </span>
+          </li>
+          <li>
+            <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
+              <path class="membrane-key" d="M 2 {MID} H {W - 2}" />
+              <g class="mk-edge mk-irreversible"><MapArrow {...throughProtein} step={STEP} /></g>
+              <g class="mk-edge">
+                <g class="mk-mprotein">
+                  <rect x="28" y={MID - 10} width="28" height="20" rx="6" />
+                </g>
+                <g class="mk-flow">
+                  <line
+                    class="mk-flow-line"
+                    x1="42"
+                    y1={MID + 12}
+                    x2="42"
+                    y2={MID - 12}
+                    style="--len:24"
+                  />
+                  <path
+                    class="mk-flow-head"
+                    d={FLOW_HEAD}
+                    style:transform="translate(42px, {MID - 12}px) rotate(-90deg) scale({KEY})"
+                  />
+                </g>
+              </g>
+            </svg>
+            <span>
+              Enzym i en membran: sporet går gjennom det. Fiolett pil: det som fraktes tvers gjennom
+              (H⁺ i en protonpumpe), med antall fra nivået «reaksjon».
+            </span>
           </li>
           <li>
             <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
@@ -758,6 +794,13 @@
 
   .cell-key .grain {
     fill: var(--cell-grain);
+  }
+
+  .membrane-key {
+    fill: none;
+    stroke: var(--compartment-membrane);
+    stroke-width: 7;
+    stroke-linecap: round;
   }
 
   .complex {

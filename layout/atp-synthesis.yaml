@@ -1,0 +1,42 @@
+# ATP-syntese i mitokondriene: fosfattranslokasen, ATP-syntasen og ADP/ATP-translokasen
+# på den rette strekningen av den indre membranen, øst for kompleks IV.
+#
+# Fosfat kommer inn gjennom fosfattranslokasen (sammen med H⁺) og løper inn på sporet fra
+# ADP. Sporet går opp gjennom hodet på ATP-syntasen (F1) og ned igjen til ATP, som går ut
+# gjennom ADP/ATP-translokasen i bytte mot ADP. Pilene tvers gjennom tegnene (H⁺, ADP)
+# tegnes ut fra innholdet.
+#
+# origin er det samme som i layout/oxphos.yaml (membranen er y = 0).
+
+pathway: atp-synthesis
+origin: [3600, 2220]
+template: { kind: free }
+
+nodes:
+  pi@ims: { at: [1420, -160], label: E, short: true }
+  pi@matrix: { at: [1420, 260], label: S, short: true }
+  adp@matrix: { at: [1660, 320], label: W }
+  # Tegningen står under stasjonen, litt mot vest, klar av mtDNA.
+  atp@matrix: { at: [1920, 320], label: S, structure: { offset: [-30, 0] } }
+  # Tegningen er senket litt, så navnet over den holder seg inne i intermembranrommet.
+  atp@ims: { at: [1920, -180], label: W, structure: { offset: [0, 14] } }
+
+edges:
+  # Fosfat går gjennom den vestre banen i transportøren (16 vest for midten), H⁺ gjennom
+  # den østre.
+  phosphate-translocase:
+    protein: { glyph: carrier, at: [1436, 0], label: E, labelOffset: [0, 56] }
+  # Sporet går gjennom hodet (F1), der ATP dannes. Fosfat løper inn et stykke etter ADP.
+  # Tegnet står i stedet for trinnummeret, som ellers ville dekket hodet.
+  atp-synthase:
+    via: [[1790, 136]]
+    corner: 36
+    forkAt: 330
+    # Vannet som dannes, står ved sporet på vei ned fra hodet til ATP, på vestsiden
+    # (side: left), klar av sporet til ADP/ATP-translokasen.
+    arcAt: 0.8
+    side: left
+    protein: { glyph: atp-synthase, at: [1790, 0], badge: false, label: N, labelOffset: [-112, -6] }
+  # Speilvendt: ATP går ut gjennom den østre banen, ADP inn gjennom den vestre.
+  adp-atp-translocase:
+    protein: { glyph: carrier, at: [1904, 0], flip: true, label: E, labelOffset: [0, 66] }

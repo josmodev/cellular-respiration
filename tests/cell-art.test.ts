@@ -340,7 +340,15 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     gluconeogenesis: { in: 'cytosol' },
     'pentose-phosphate-pathway': { in: 'cytosol' },
     'fatty-acid-synthesis': { in: 'cytosol' },
+    // Skytlene går rundt hjørnet nordvest for mitokondriet og over begge membranene.
+    'malate-aspartate-shuttle': { crosses: ['mito-outer', 'mito-inner'] },
+    'glycerol-3-phosphate-shuttle': { crosses: ['mito-outer', 'mito-inner'] },
     oxphos: { crosses: ['mito-inner'] },
+    // Delområdene i oksidativ fosforylering: kompleks II henger på matrikssiden, de to
+    // andre går over membranen.
+    'oxphos-succinate': { in: 'matrix' },
+    'atp-synthesis': { crosses: ['mito-inner'] },
+    uncoupling: { crosses: ['mito-inner'] },
     'pyruvate-oxidation': { in: 'matrix' },
     'tca-cycle': { in: 'matrix' },
     'beta-oxidation': { in: 'matrix' },
@@ -410,7 +418,15 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       'amino-acid-metabolism': [320, 2180, 900, 380],
       gluconeogenesis: [2420, 520, 460, 2400],
       'pentose-phosphate-pathway': [2960, 520, 1500, 700],
-      oxphos: [3400, 2100, 2600, 340],
+      // Tegnet med oksidativ fosforylering: området nådde før bare så vidt over membranen
+      // og er utvidet til hele intermembranrommet over den rette strekningen og øverste
+      // del av matriks. Delområdene (within) og de to skytlene er nye.
+      oxphos: [3580, 1980, 2260, 660],
+      'oxphos-succinate': [3760, 2240, 300, 300],
+      'atp-synthesis': [4960, 1980, 640, 660],
+      uncoupling: [5620, 1980, 220, 660],
+      'malate-aspartate-shuttle': [2880, 1810, 690, 810],
+      'glycerol-3-phosphate-shuttle': [2900, 1920, 480, 400],
       'pyruvate-oxidation': [3160, 2640, 760, 320],
       'tca-cycle': [4000, 2640, 1100, 1200],
       'beta-oxidation': [3160, 3080, 760, 1040],
@@ -419,7 +435,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       // `reserved` i cell.yaml til veiene fikk id (ketonlegemene ga fra seg den nederste
       // delen til hemsyntesen). De to siste er nye.
       'fatty-acid-synthesis': [4600, 520, 1400, 1000],
-      ketogenesis: [5200, 2560, 800, 380],
+      // De øverste 120 enhetene er gitt til oksidativ fosforylering (strukturformlene til
+      // ADP og ATP, og navnet på matriks under raden med stasjoner).
+      ketogenesis: [5200, 2680, 800, 260],
       'heme-synthesis': [5200, 2960, 620, 260],
       anaplerosis: [3160, 2970, 830, 100],
     })
@@ -1081,7 +1099,7 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       boundRibosomes: 358,
       freeRibosomes: 117,
       clearance: {
-        oxphos: 37,
+        oxphos: 4,
         'beta-oxidation': 51,
         'pyruvate-oxidation': 53,
         gluconeogenesis: 67,
@@ -1089,7 +1107,7 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
         'peroxisomal-oxidation': 21,
       },
       minRadius: 15.1,
-      lipids: 39946,
+      lipids: 40030,
       tiles: 243,
       largestTile: 622,
     })

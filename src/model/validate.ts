@@ -211,6 +211,24 @@ export function checkReferences(graph: Graph): Problem[] {
         need(graph.compartments, 'compartment', p.at, 'reaction', r.id, `participants[${i}].at`)
       }
     })
+    r.drivenBy.forEach((flow, i) => {
+      need(graph.metabolites, 'metabolite', flow.m, 'reaction', r.id, `drivenBy[${i}].m`)
+      need(graph.compartments, 'compartment', flow.from, 'reaction', r.id, `drivenBy[${i}].from`)
+      need(graph.compartments, 'compartment', flow.to, 'reaction', r.id, `drivenBy[${i}].to`)
+      // Det som driver reaksjonen, strømmer fra ett rom til et annet og står ikke i
+      // ligningen. Står stoffet der allerede, skal tallet stå på deltakeren i stedet.
+      const reason =
+        flow.from === flow.to
+          ? 'from og to er samme kompartment: det som driver reaksjonen, strømmer fra ett rom til et annet'
+          : r.participants.some((p) => p.m === flow.m)
+            ? `«${flow.m}» står allerede som deltaker i reaksjonen. drivenBy er for det som strømmer gjennom enzymet uten å stå i ligningen`
+            : null
+      if (reason) {
+        problems.push(
+          problem(graph, 'error', 'driven-by', 'reaction', r.id, `drivenBy[${i}]`, reason),
+        )
+      }
+    })
     const enzyme = r.enzyme ? graph.enzymes.get(r.enzyme) : undefined
     r.regulation.forEach((reg, i) => {
       need(graph.metabolites, 'metabolite', reg.by, 'reaction', r.id, `regulation[${i}].by`)
@@ -256,6 +274,32 @@ export function checkReferences(graph: Graph): Problem[] {
     }
     world.zones.forEach((zone, i) => {
       need(graph.pathways, 'pathway', zone.pathway, 'world', 'world', `zones[${i}].pathway`)
+      if (zone.within === undefined) return
+      // Et delområde ligger helt inne i området til veien det er en del av.
+      const outer = world.zones.find((other) => other.pathway === zone.within)
+      const [x, y, w, h] = zone.rect
+      const inside =
+        outer !== undefined &&
+        outer !== zone &&
+        x >= outer.rect[0] &&
+        y >= outer.rect[1] &&
+        x + w <= outer.rect[0] + outer.rect[2] &&
+        y + h <= outer.rect[1] + outer.rect[3]
+      if (!inside) {
+        problems.push(
+          problem(
+            graph,
+            'error',
+            'zone-within',
+            'world',
+            'world',
+            `zones[${i}].within`,
+            outer === undefined || outer === zone
+              ? `within peker på «${zone.within}», som ikke har et eget område`
+              : `området til «${zone.pathway}» ligger ikke helt inne i området til «${zone.within}»`,
+          ),
+        )
+      }
     })
   }
 
@@ -887,6 +931,88 @@ export function checkLayoutCoverage(graph: Graph): Problem[] {
         ),
       )
     }
+
+    // Et enzym tegnes i en membran bare når reaksjonen sitter i en (compartment er en
+    // membran). arcAt flytter kofaktorbuen bort fra tegnet og gjelder bare da, eller på et
+    // trinn uten enzym, der ingenting annet enn buen henger på trinnummeret.
+    for (const [reactionId, edge] of Object.entries(layout.edges)) {
+      const reaction = graph.reactions.get(reactionId)
+      if (!reaction) continue
+      const membrane = graph.compartments.get(reaction.compartment)?.kind === 'membrane'
+      if (edge.protein && !membrane) {
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'layout-protein',
+            layout,
+            `edges.${reactionId}.protein`,
+            `«${reactionId}» sitter i «${reaction.compartment}», som ikke er en membran. protein er for enzymer som tegnes i en membran`,
+          ),
+        )
+      }
+      if (edge.arcAt !== undefined && !edge.protein && reaction.enzyme !== null) {
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'layout-protein',
+            layout,
+            `edges.${reactionId}.arcAt`,
+            'arcAt brukes bare sammen med protein, eller på et trinn uten enzym. Flytt trinnummeret (og buen med det) med enzymeAt',
+          ),
+        )
+      }
+    }
+
+    // Et delt trinn (shared) er et trinn i veien som en annen vei tegner.
+    layout.shared.forEach((reactionId, i) => {
+      const drawnElsewhere = [...graph.pathways.values()].some(
+        (other) =>
+          other.id !== pathway.id &&
+          other.status === 'active' &&
+          other.steps.some((step) => step.reaction === reactionId) &&
+          !(graph.layout.pathways.get(other.id)?.shared.includes(reactionId) ?? true),
+      )
+      const reason = !stepReactions.has(reactionId)
+        ? `«${reactionId}» er ikke et trinn i veien «${pathway.id}»`
+        : layout.edges[reactionId]
+          ? `«${reactionId}» står både under shared og under edges. Et delt trinn tegnes av den andre veien`
+          : !drawnElsewhere
+            ? `«${reactionId}» er ikke et trinn i noen annen tegnet vei, så ingen tegner det`
+            : null
+      if (reason) {
+        problems.push(
+          layoutProblem(graph, 'error', 'layout-shared', layout, `shared[${i}]`, reason),
+        )
+      }
+    })
+
+    // En ledestrek (leads) fører til en plassert stasjon for et stoff veien danner.
+    layout.leads.forEach((lead, i) => {
+      const target = parseNodeKey(lead.to).id
+      const placedSomewhere = placedBy.has(lead.to)
+      const made = pathway.steps.some((step) => {
+        const reaction = graph.reactions.get(step.reaction)
+        const side = step.dir === 'reverse' ? 'in' : 'out'
+        return reaction?.participants.some((p) => p.m === target && p.side === side) ?? false
+      })
+      const start = lead.from
+      const startKnown =
+        typeof start !== 'string' ||
+        layout.shared.includes(start) ||
+        layout.ghosts.some((ghost) => ghost.node === start)
+      const reason = !startKnown
+        ? `from: «${String(start)}» er verken en av veiens stiplede kopier (ghosts) eller et delt trinn (shared)`
+        : !placedSomewhere
+          ? `«${lead.to}» er ikke en plassert stasjon`
+          : !made
+            ? `«${target}» dannes ikke i noe trinn i veien «${pathway.id}». En ledestrek viser hvor et produkt går videre`
+            : null
+      if (reason) {
+        problems.push(layoutProblem(graph, 'error', 'layout-lead', layout, `leads[${i}]`, reason))
+      }
+    })
 
     // vei → layout: hvert hovedstoff har en node (her, som ghost, eller plassert av en annen vei)
     if (!checkUsage || membraneRow) continue

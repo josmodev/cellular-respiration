@@ -4,6 +4,7 @@
 // ekte layouten under layout/ og sjekker at alt har en posisjon og at ingenting
 // overlapper på nivåene der det vises.
 import { describe, expect, test } from 'vitest'
+import { cellArtFor, nearestOn } from '../src/cell/build'
 import {
   arcClearance,
   type Box,
@@ -17,6 +18,7 @@ import {
   enzymeGap,
   fitText,
   GLYPH,
+  isStraight,
   type MapLayout,
   type PlacedEdge,
   portLabelBox,
@@ -38,8 +40,8 @@ import {
   blockRing,
   chipLabel,
   chipWidth,
-  enzymeLines,
   enzymeLineWidths,
+  enzymeText,
   participantsText,
   stationTexts,
   stationTextWidth,
@@ -73,11 +75,14 @@ import {
   STRUCTURES_MIN_K,
 } from '../src/map/lod'
 import {
+  arcClearanceOf,
+  arcParticipants,
   badgeBox,
   buildEdgeViews,
   buildStationViews,
   drawingBox,
   edgeLabelsBox,
+  proteinBoxes,
   headTriangle,
   selectionDrawings,
   stationStructure,
@@ -353,6 +358,7 @@ edges:
         pathway: 'elsewhere',
         labelAt: { x: 1250, y: 250 },
         box: { x: 1000, y: 0, w: 500, h: 500 },
+        card: true,
       },
     ])
     expect(map.compartments.map((c) => c.id)).toEqual(['room'])
@@ -791,6 +797,8 @@ describe('layout/ (det ekte kartet)', () => {
   const world = graph.layout.world
 
   const edgeViews = buildEdgeViews(graph, map)
+  const cell = graph.layout.cell
+  const art = cellArtFor(graph)?.art ?? null
 
   type Level = 'mid' | 'near' | 'atom'
   const LEVEL_SCALE: Record<Level, number> = {
@@ -821,14 +829,14 @@ describe('layout/ (det ekte kartet)', () => {
     for (const node of map.nodes.values()) {
       const metabolite = graph.metabolites.get(node.metabolite)
       if (!metabolite) continue
-      const { name, abbr } = stationTexts(metabolite)
+      const { name, abbr } = stationTexts(metabolite, node.short)
       // Forkortelsen vises ikke på nivået «vei».
       const text = level !== 'mid' && abbr ? `${name} ${abbr}` : name
       out.push({ what: `stasjon ${node.key}`, box: stationBox(node, scale) })
       // På innerste nivå står navnet over strukturformelen, for stasjoner som har en.
       const structure = level === 'atom' ? stationStructure(node) : null
       if (structure) {
-        const width = stationTextWidth(metabolite, true)
+        const width = stationTextWidth(metabolite, true, node.short)
         out.push({ what: `strukturformel ${node.key}`, box: structure.placement.box })
         out.push({
           what: `navn ${node.key}`,
@@ -860,30 +868,68 @@ describe('layout/ (det ekte kartet)', () => {
       // Trinnummeret slik det tegnes på dette trinnet: størrelse, plass, eller skjult.
       const view = edgeViews.find((v) => v.reaction.id === edge.reaction)
       if (!view) throw new Error(`${edge.reaction} er ikke tegnet`)
-      out.push({ what: `trinnummer ${edge.reaction}`, box: badgeBox(view, step, scale) })
+      // Et enzym i en membran: tegnet på membranen og pilene tvers gjennom vises fra nivået
+      // «vei», tekstene i endene av pilene fra nivået «reaksjon». Der tegnet står i stedet
+      // for trinnummeret, er det ikke noe trinnummer.
+      if (view.protein) {
+        proteinBoxes(view.protein, scale, level !== 'mid').forEach((box, i) =>
+          out.push({ what: `membranprotein ${edge.reaction} ${i}`, box }),
+        )
+      }
+      if (view.showBadge) {
+        out.push({ what: `trinnummer ${edge.reaction}`, box: badgeBox(view, step, scale) })
+      }
       if (level === 'mid') continue
+      if (edge.protein) {
+        // Navnet står ved tegnet, og bare sidestoffene som ikke fraktes gjennom det,
+        // står ved buen: begge deler regnes ut av kartet (view.ts).
+        if (view.block) {
+          out.push({ what: `enzym ${edge.reaction}`, box: enzymeBlockBox(edge, view.block, scale) })
+        }
+        cofactorBoxes(edge, view.inText, view.outText, scale, arcClearanceOf(view)).forEach(
+          (box, i) => out.push({ what: `kofaktor ${edge.reaction} ${i}`, box }),
+        )
+        continue
+      }
       if (pathwayStep.enzyme) {
-        const lines = enzymeLines(pathwayStep.enzyme)
+        const text = enzymeText(pathwayStep.enzyme)
         const chips = pathwayStep.reaction.regulation.map((r) => chipWidth(chipLabel(graph, r)))
         const block = enzymeBlock(
           edge.normal,
-          enzymeLineWidths(lines),
+          enzymeLineWidths(text.lines, text.name),
           chips,
           enzymeGap(rate),
           blockRing(edge),
+          text.name,
         )
         out.push({ what: `enzym ${edge.reaction}`, box: enzymeBlockBox(edge, block, scale) })
       }
       const glyph = complexGlyph(edge, pathwayStep.enzyme)
       if (glyph)
         out.push({ what: `kompleks ${edge.reaction}`, box: complexBox(edge, glyph, scale) })
-      const inText = participantsText(graph, pathwayStep.coSubstrates)
-      const outText = participantsText(graph, pathwayStep.coProducts)
+      const beside = arcParticipants(graph, pathwayStep, false)
+      const inText = participantsText(graph, beside.used)
+      const outText = participantsText(graph, beside.made)
       cofactorBoxes(edge, inText, outText, scale, arcClearance(rate)).forEach((box, i) =>
         out.push({ what: `kofaktor ${edge.reaction} ${i}`, box }),
       )
     }
     return out
+  }
+
+  /**
+   * Det et membranprotein står oppå med vilje: stasjonene trinnet selv går mellom (koenzym
+   * Q sitter i membranen ved kompleks II) og sitt eget trinnummer. Pilene tvers gjennom
+   * tegnet hører til samme tegn som kroppen.
+   */
+  const ownParts = (a: string, b: string): boolean => {
+    const protein = /^membranprotein (\S+) /.exec(a)
+    if (!protein) return false
+    const reaction = protein[1]
+    if (b.startsWith(`membranprotein ${reaction} `) || b === `trinnummer ${reaction}`) return true
+    const station = /^stasjon (.+)$/.exec(b)
+    const edge = map.edges.find((e) => e.reaction === reaction)
+    return station !== null && (edge?.nodes.includes(station[1]) ?? false)
   }
 
   /** Navnet og den blanke etiketten til samme stasjon står på samme sted, aldri samtidig. */
@@ -902,6 +948,7 @@ describe('layout/ (det ekte kartet)', () => {
     for (let i = 0; i < all.length; i++) {
       for (let j = i + 1; j < all.length; j++) {
         if (sameStation(all[i].what, all[j].what)) continue
+        if (ownParts(all[i].what, all[j].what) || ownParts(all[j].what, all[i].what)) continue
         // Luft på minst to etikettenheter mellom alt.
         if (boxesOverlap(all[i].box, all[j].box, 2 * scale)) {
           found.push(`${all[i].what} × ${all[j].what}`)
@@ -972,11 +1019,11 @@ describe('layout/ (det ekte kartet)', () => {
     for (const edge of map.edges) {
       const step = pathwaySteps(graph, edge.pathway).find((s) => s.reaction.id === edge.reaction)
       if (!step) continue
-      if (step.coSubstrates.length + step.coProducts.length > 0) {
-        const rate = step.reaction.flags.includes('rate-limiting')
+      const view = edgeViews.find((v) => v.reaction.id === edge.reaction)
+      if (view?.arc) {
         out.push({
           what: `kofaktorbue ${edge.reaction}`,
-          box: cofactorArcBox(edge, scale, arcClearance(rate)),
+          box: cofactorArcBox(edge, scale, arcClearanceOf(view)),
         })
       }
       if (edge.showTimes) {
@@ -1048,9 +1095,16 @@ describe('layout/ (det ekte kartet)', () => {
     const found: string[] = []
     for (let i = 0; i < map.zones.length; i++) {
       for (let j = i + 1; j < map.zones.length; j++) {
-        if (boxesOverlap(map.zones[i].box, map.zones[j].box)) {
-          found.push(`${map.zones[i].pathway} × ${map.zones[j].pathway}`)
-        }
+        if (!boxesOverlap(map.zones[i].box, map.zones[j].box)) continue
+        // Et delområde (`within`) ligger helt inne i området til veien det er en del av.
+        const [a, b] = [map.zones[i], map.zones[j]]
+        const inside = (inner: typeof a, outer: typeof a) =>
+          inner.within === outer.pathway &&
+          inner.box.x >= outer.box.x &&
+          inner.box.y >= outer.box.y &&
+          inner.box.x + inner.box.w <= outer.box.x + outer.box.w &&
+          inner.box.y + inner.box.h <= outer.box.y + outer.box.h
+        if (!inside(a, b) && !inside(b, a)) found.push(`${a.pathway} × ${b.pathway}`)
       }
     }
     expect(found).toEqual([])
@@ -1059,7 +1113,11 @@ describe('layout/ (det ekte kartet)', () => {
   test('hvert hovedstoff i hver aktive vei har en posisjon', () => {
     for (const pathway of activePathways(graph)) {
       for (const id of pathwayMetabolites(graph, pathway.id, 'main')) {
-        const node = map.nodes.get(id)
+        // En stasjon for stoffet (nøkkelen kan bære kompartmentet: `nadh@matrix`), eller
+        // veiens egen stiplede kopi av en stasjon som står i en annen vei.
+        const node =
+          [...map.nodes.values()].find((n) => n.metabolite === id) ??
+          map.ghosts.find((g) => g.owner === pathway.id && g.metabolite === id)
         expect(node, `${pathway.id}: ${id}`).toBeDefined()
         expect(Number.isFinite(node?.x) && Number.isFinite(node?.y), id).toBe(true)
       }
@@ -1104,6 +1162,16 @@ describe('layout/ (det ekte kartet)', () => {
         )?.at
         if (own && node.compartment === undefined) continue
         const compartment = node.compartment ?? own ?? reaction.compartment
+        // En stasjon i en membran (koenzym Q) står på den tegnede membranen, ikke i et rom.
+        const group = graph.layout.cell?.compartments[compartment]
+        if (graph.compartments.get(compartment)?.kind === 'membrane' && art && group && cell) {
+          const hit = nearestOn(art, group, [node.x, node.y])
+          const distance = hit ? Math.hypot(hit.p[0] - node.x, hit.p[1] - node.y) : Infinity
+          expect(distance, `${key} på ${compartment}`).toBeLessThanOrEqual(
+            cell.membrane.thickness / 2,
+          )
+          continue
+        }
         const rect = world?.compartments[compartment]?.rect
         if (!rect) continue
         expect(
@@ -1148,7 +1216,9 @@ describe('layout/ (det ekte kartet)', () => {
     expect(map.ports.length).toBeGreaterThan(0)
     for (const port of map.ports) {
       expect(graph.pathways.has(port.toPathway), port.toPathway).toBe(true)
-      const node = map.nodes.get(port.from)
+      const node =
+        map.ghosts.find((g) => g.owner === port.owner && g.key === port.from) ??
+        map.nodes.get(port.from)
       expect([port.x1, port.y1]).toEqual([node?.x, node?.y])
       expect(Math.hypot(port.x2 - port.x1, port.y2 - port.y1)).toBeGreaterThan(150)
     }
@@ -1212,6 +1282,9 @@ describe('layout/ (det ekte kartet)', () => {
           } else {
             hit = triangleHitsBox(triangle, other.box, scale)
           }
+          // Pilen kommer ut av sitt eget enzym i membranen: hodet får stå inntil tegnet
+          // den hører til (koenzym Q ligger rett ved kompleks II).
+          if (other.what.startsWith(`membranprotein ${view.reaction.id} `)) continue
           if (hit) found.push(`pilhode ${view.reaction.id} ${i} × ${other.what}`)
         }
       })
@@ -1333,7 +1406,15 @@ describe('layout/ (det ekte kartet)', () => {
 
     test('hver stasjon i de aktive veiene har en strukturformel', () => {
       const drawn = new Set(drawings.map((d) => d.node.key))
-      expect([...map.nodes.keys()].filter((key) => !drawn.has(key))).toEqual([])
+      // Unntak: elektronbærerne i membranen, oksygen og H⁺ er ikke tegnet som
+      // strukturformler (ingen filer under structures/). Stasjonene står da med navnet sitt.
+      expect([...map.nodes.keys()].filter((key) => !drawn.has(key)).sort()).toEqual([
+        'cytochrome-c-reduced@ims',
+        'oxygen@matrix',
+        'proton@ims',
+        'proton@matrix',
+        'ubiquinol@imm',
+      ])
     })
 
     test.each(scales)('%s: tegninger, navn og alt annet overlapper ikke', (_, scale) => {
@@ -1424,6 +1505,17 @@ describe('layout/ (det ekte kartet)', () => {
       const free = 780
       const wide = 1400
       for (const edge of map.edges) {
+        // Ren transport (samme stoff på begge sider av en membran) har to like tegninger
+        // og ingenting å sammenligne: der viser kartet den ene enden (zoomToStructures).
+        const reaction = graph.reactions.get(edge.reaction)
+        const mains = new Set(
+          reaction?.participants.filter((p) => p.role === 'main').map((p) => p.m),
+        )
+        if (mains.size === 1) continue
+        // Et trinn som er lengre enn vinduet (sporet fra oksaloacetat ned langs
+        // mitokondriet til malat), kan ikke vises med begge ender: der viser kartet
+        // tegningen i den enden som ligger nærmest trinnummeret (zoomToStructures).
+        if (!edge.ring && edge.length * MAX_ZOOM > wide) continue
         const boxesOf = edge.nodes.flatMap((key) => {
           const found = drawings.find((d) => d.node.key === key)
           if (!found) return []
@@ -1530,15 +1622,18 @@ describe('layout/ (det ekte kartet)', () => {
     // Hovedsporene er rette streker mellom to stasjoner. En tekstboks skal ikke ligge
     // over et spor den ikke hører til.
     // Tegnet for et kompleks (E1, E2, E3) står med vilje på sitt eget spor.
-    const texts = boxes('near').filter((b) => !/^(stasjon|trinnummer|kompleks)/.test(b.what))
+    // Tegnet for et enzym i en membran står også på sitt eget spor.
+    const texts = boxes('near').filter(
+      (b) => !/^(stasjon|trinnummer|kompleks|membranprotein)/.test(b.what),
+    )
     const found: string[] = []
     for (const edge of map.edges) {
-      const a = map.nodes.get(edge.from)
-      const b = map.nodes.get(edge.to)
-      if (!a || !b) continue
+      // Endene av sporet: stasjonene, eller veiens egne kopier av dem.
+      const a = edge.start
+      const b = edge.end
       for (let i = 1; i < 40; i++) {
         const p = { x: a.x + ((b.x - a.x) * i) / 40, y: a.y + ((b.y - a.y) * i) / 40 }
-        if (edge.d.includes('C')) break // buede spor sjekkes visuelt
+        if (!isStraight(edge.d)) break // buede og knekte spor sjekkes visuelt
         for (const text of texts) {
           const { x, y, w, h } = text.box
           if (p.x > x && p.x < x + w && p.y > y && p.y < y + h) {

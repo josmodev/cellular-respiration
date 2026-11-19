@@ -51,8 +51,9 @@ describe('suksinatdehydrogenase har to reaksjoner, og panelet åpner på den som
 
   test('enzymet katalyserer trinn 6 i syklusen og kompleks II-trinnet', () => {
     expect([...ids].sort()).toEqual(['complex-ii', 'succinate-dehydrogenase'])
+    // Begge er tegnet: trinn 6 på ringen, og kompleks II i den indre membranen.
     expect(reactionOnMap(graph, 'succinate-dehydrogenase')).toBe(true)
-    expect(reactionOnMap(graph, 'complex-ii')).toBe(false)
+    expect(reactionOnMap(graph, 'complex-ii')).toBe(true)
   })
 
   test('trinnet enzymet ble valgt på, går foran', () => {
@@ -61,7 +62,9 @@ describe('suksinatdehydrogenase har to reaksjoner, og panelet åpner på den som
     }
   })
 
-  test('uten trinn (en lenke til enzymet) vises reaksjonen som er tegnet på kartet', () => {
+  test('uten trinn (en lenke til enzymet) vises reaksjonen i enzymets eget område', () => {
+    // Begge reaksjonene er tegnet. Enzymet står i content/enzymes/tca.yaml, så trinn 6 i
+    // sitronsyresyklusen (content/reactions/tca.yaml) går foran kompleks II-trinnet.
     expect(reactions[enzymeReactionIndex(graph, reactions)].id).toBe('succinate-dehydrogenase')
     expect(reactions[enzymeReactionIndex(graph, reactions, 'hexokinase')].id).toBe(
       'succinate-dehydrogenase',
@@ -74,7 +77,12 @@ describe('suksinatdehydrogenase har to reaksjoner, og panelet åpner på den som
 
   test('et enzym uten tegnet reaksjon faller tilbake på den første', () => {
     expect(enzymeReactionIndex(graph, [], null)).toBe(0)
-    const undrawn = reactions.filter((r) => r.id === 'complex-ii')
+    const other = reactions.filter((r) => r.id === 'complex-ii')
+    expect(enzymeReactionIndex(graph, other)).toBe(0)
+    // Glukose-6-fosfatase hører til glukoneogenesen, som ikke er tegnet ennå.
+    const undrawn = reactionsOfEnzyme(graph, 'glucose-6-phosphatase-enzyme')
+    expect(undrawn.length).toBeGreaterThan(0)
+    expect(undrawn.some((r) => reactionOnMap(graph, r.id))).toBe(false)
     expect(enzymeReactionIndex(graph, undrawn)).toBe(0)
   })
 
@@ -180,7 +188,10 @@ describe('uthevingen i strukturformlene følger stasjonene, ikke metabolitt-id-e
       'pyruvate',
       'pyruvate@matrix',
     ])
-    expect(emphasisNodes(edgeViews, ['complex-ii']).size).toBe(0)
+    // Kompleks II går mellom stiplede kopier av suksinat og fumarat (stasjonene står på
+    // ringen), og ender i koenzym Q: bare den er en stasjon her.
+    expect([...emphasisNodes(edgeViews, ['complex-ii'])]).toEqual(['ubiquinol@imm'])
+    expect(emphasisNodes(edgeViews, ['glucose-6-phosphatase']).size).toBe(0)
     expect(emphasisNodes(edgeViews, []).size).toBe(0)
   })
 
@@ -190,7 +201,13 @@ describe('uthevingen i strukturformlene følger stasjonene, ikke metabolitt-id-e
       if (!change) continue
       const nodes = emphasisNodes(edgeViews, [view.reaction.id])
       const metabolites = new Set([...nodes].map((key) => map.nodes.get(key)?.metabolite))
+      // Et stoff trinnet har som stiplet kopi (oksaloacetat i malat-aspartat-skyttelen
+      // står på ringen), har ingen tegning ved dette trinnet, og utheves ikke.
+      const copies = new Set(
+        map.ghosts.filter((g) => g.owner === view.edge.pathway).map((g) => g.metabolite),
+      )
       for (const id of Object.keys(change.highlight)) {
+        if (copies.has(id)) continue
         expect(metabolites.has(id), `${view.reaction.id}: ${id}`).toBe(true)
       }
     }

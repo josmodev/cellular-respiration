@@ -1,0 +1,140 @@
+# 3D-strukturer for oksidativ fosforylering: ATP-syntasen, ADP/ATP-translokasen og UCP-1.
+#
+# Alt er utkast (draft). PDB-id-ene, metode, oppløsning, organisme, kjeder og ligander er
+# slått opp i RCSBs data-API (data.rcsb.org), og gennavnene i UniProts REST-API, i
+# november 2026.
+#
+# Kompleks II står i proteins/tca-cycle.yaml (suksinatdehydrogenase). Kompleks I, III og IV
+# er ikke lagt inn ennå: de har mange titalls kjeder hver, og kjedelisten må slås opp og
+# kontrolleres for seg.
+
+- id: atp-synthase-f1
+  target: { enzyme: atp-synthase-enzyme }
+  name: { nb: ATP-syntase (hodet F₁), en: ATP synthase (F₁ head) }
+  components:
+    - { label: α-kjeden (fra storfe), gene: ATP5F1A, uniprot: P19483, chains: [A, B, C] }
+    - { label: β-kjeden (fra storfe), gene: ATP5F1B, uniprot: P00829, chains: [D, E, F] }
+    - { label: γ-kjeden (fra storfe), gene: ATP5F1C, uniprot: P05631, chains: [G] }
+  pdb:
+    id: 1BMF
+    method: x-ray
+    resolution: 2.85
+    organism: Bos taurus
+    assembly: '1'
+    chainCount: 7
+    note: >-
+      Enzymet fra storfe (Bos taurus), ikke fra menneske. Bare hodet (F₁) er med: delen
+      som sitter i membranen (F₀), og det meste av stilken, mangler i krystallen.
+    verifiedAt: https://www.rcsb.org/structure/1BMF
+  ligands:
+    - comp: ADP
+      name: { nb: ADP, en: ADP }
+      role: substrate
+      note: Sitter i én av de tre β-kjedene (kjede D).
+    - comp: ANP
+      name: { nb: AMP-PNP, en: AMP-PNP }
+      role: substrate-analog
+      note: >-
+        Likner ATP, men kan ikke spaltes. Sitter i de tre α-kjedene og i én av β-kjedene
+        (kjede F). Den tredje β-kjeden (kjede E) er tom.
+    - comp: MG
+      name: { nb: magnesium, en: magnesium, abbr: Mg²⁺ }
+      role: metal-ion
+  caption: >-
+    Hodet på ATP-syntasen, som stikker inn i matriks. Tre α- og tre β-kjeder står
+    vekselvis i en ring rundt γ-kjeden, som er akselen. De tre β-kjedene er fanget i hver
+    sin tilstand: én med ADP, én med en ATP-liknende analog og én tom.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 1BMF }
+      - { source: uniprot, loc: P19483 }
+      - { source: uniprot, loc: P00829 }
+      - { source: uniprot, loc: P05631 }
+    note: >-
+      Ikke fra forelesning: selve strukturen. Hvilke kjeder som har hvilken ligand, er
+      hentet fra RCSBs liste over ligander per kjede og bør kontrolleres i visningen. At
+      γ-kjeden er akselen som roterer, er vanlig lærebokstoff og står ikke i RCSB-oppføringen.
+
+- id: adp-atp-translocase
+  target: { enzyme: adp-atp-translocase-enzyme }
+  name: { nb: ADP/ATP-translokase, en: ADP/ATP translocase, abbr: ANT }
+  components:
+    - label: ADP/ATP-translokase 1 (fra storfe)
+      gene: SLC25A4
+      uniprot: P02722
+      chains: [A]
+  pdb:
+    id: 1OKC
+    method: x-ray
+    resolution: 2.2
+    organism: Bos taurus
+    assembly: '1'
+    chainCount: 1
+    note: >-
+      Transportøren fra storfe (Bos taurus), ikke fra menneske. Den er krystallisert med
+      hemmeren karboksyatraktylosid, som låser den i én stilling.
+    verifiedAt: https://www.rcsb.org/structure/1OKC
+  ligands:
+    - comp: CXT
+      name: { nb: karboksyatraktylosid, en: carboxyatractyloside }
+      role: inhibitor
+      note: Hemmeren transportøren er krystallisert sammen med (RCSB-tittel).
+    - comp: CDL
+      name: { nb: kardiolipin, en: cardiolipin }
+      role: other
+      note: Et lipid fra den indre mitokondriemembranen som fulgte med proteinet.
+  caption: >-
+    Én kjede som går gjennom membranen seks ganger og danner et hulrom midt i. Se etter
+    hemmeren karboksyatraktylosid i hulrommet.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 1OKC }
+      - { source: uniprot, loc: P02722 }
+    note: >-
+      Ikke fra forelesning: selve strukturen og hemmeren. At kjeden krysser membranen seks
+      ganger, er hentet fra UniProt (seks transmembranregioner i P02722) og bør
+      kontrolleres i visningen.
+
+- id: ucp1
+  target: { enzyme: ucp1-enzyme }
+  name: { nb: UCP-1, en: uncoupling protein 1, abbr: UCP-1 }
+  components:
+    - { label: UCP-1, gene: UCP1, uniprot: P25874, chains: [A] }
+    - { label: hjelpeprotein fra laboratoriet (pro-makrobody 71), chains: [B] }
+    - { label: hjelpeprotein fra laboratoriet (pro-makrobody 65), chains: [C] }
+  pdb:
+    id: 8G8W
+    method: cryo-em
+    resolution: 3.8
+    organism: Homo sapiens
+    assembly: '1'
+    chainCount: 3
+    note: >-
+      De to hjelpeproteinene (kjede B og C) er laget i laboratoriet og festet til UCP-1
+      for at det lille proteinet skulle kunne avbildes. De hører ikke til i cellen.
+    verifiedAt: https://www.rcsb.org/structure/8G8W
+  ligands:
+    - comp: GTP
+      name: { nb: GTP, en: GTP }
+      role: inhibitor
+      note: Nukleotidet som holder UCP-1 stengt i denne strukturen (RCSB-tittel).
+    - comp: CDL
+      name: { nb: kardiolipin, en: cardiolipin }
+      role: other
+      note: Et lipid fra den indre mitokondriemembranen som fulgte med proteinet.
+  caption: >-
+    UCP-1 i stengt tilstand, med GTP bundet. Se på kjede A: de to andre kjedene er
+    hjelpeproteiner fra laboratoriet. UCP-1 hører til samme transportørfamilie som
+    ADP/ATP-translokasen.
+  review:
+    status: draft
+    sources:
+      - { source: rcsb-pdb, loc: 8G8W }
+      - { source: uniprot, loc: P25874 }
+    note: >-
+      Ikke fra forelesning: selve strukturen, og at nukleotider som GTP hemmer UCP-1.
+      Forelesningen sier bare at fettsyrer aktiverer UCP-1. At UCP-1 hører til samme
+      familie som ADP/ATP-translokasen, er hentet fra UniProt, som fører begge opp i
+      familien «mitochondrial carrier», med seks transmembranregioner hver.

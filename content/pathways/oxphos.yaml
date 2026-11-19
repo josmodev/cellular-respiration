@@ -1,7 +1,8 @@
 # Veiene i oksidativ fosforylering. Alt er utkast (draft) til du selv har kontrollert det
 # mot kilden.
 #
-# Innholdet er skrevet, men veiene er ikke tegnet på kartet ennå (status: drafted).
+# Veiene er tegnet på kartet (status: active): layout/oxphos.yaml og de fem filene ved
+# siden av.
 #
 # Elektrontransportkjeden står som to veier som deler kompleks III og IV: én fra NADH
 # (via kompleks I) og én fra suksinat (via kompleks II). Slik får hver vei ett tydelig
@@ -21,7 +22,7 @@
     nb: oksidativ fosforylering
     en: oxidative phosphorylation
     aliases: [elektrontransportkjeden, electron transport chain, ETC, respirasjonskjeden]
-  status: drafted
+  status: active
   topology: linear
   compartments: [matrix, imm, ims]
   per: nadh
@@ -92,7 +93,7 @@
       - elektrontransport fra FADH₂
       - kompleks II-veien
       - electron transport from FADH₂
-  status: drafted
+  status: active
   topology: linear
   compartments: [matrix, imm, ims]
   per: succinate
@@ -139,7 +140,7 @@
       - ATP-syntase og translokasene
       - kjemiosmotisk kopling
       - chemiosmotic coupling
-  status: drafted
+  status: active
   topology: linear
   compartments: [ims, imm, matrix]
   per: atp
@@ -194,7 +195,7 @@
       - glycerol phosphate shuttle
       - glyserol-3-fosfat-shuttle
       - α-glyserolfosfat-skyttelen
-  status: drafted
+  status: active
   topology: cycle
   compartments: [cytosol, imm]
   per: nadh
@@ -236,7 +237,7 @@
     nb: malat-aspartat-skyttelen
     en: malate-aspartate shuttle
     aliases: [malat-aspartat-shuttle, malate aspartate shuttle]
-  status: drafted
+  status: active
   topology: cycle
   compartments: [cytosol, imm, matrix]
   per: nadh
@@ -291,7 +292,7 @@
       - frikobler
       - uncoupler
       - frikopling av oksidativ fosforylering
-  status: drafted
+  status: active
   topology: branched
   compartments: [ims, imm, matrix]
   steps:

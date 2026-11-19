@@ -357,6 +357,13 @@ export const Reaction = z.strictObject({
   }),
   explanation: Nb.optional(),
   regulation: z.array(Regulation).default([]),
+  /**
+   * Det som driver reaksjonen uten å stå i ligningen: et stoff som strømmer gjennom
+   * enzymet fra ett kompartment til et annet, i et antall kilden ikke oppgir (H⁺ gjennom
+   * ATP-syntasen). Tegnes som en pil gjennom enzymet uten tall, og er ikke med i
+   * nettoregnskapet. Har kilden et tall, skrives stoffet som deltaker med `at` i stedet.
+   */
+  drivenBy: z.array(z.strictObject({ m: Id, from: Id, to: Id })).default([]),
   /** Hva som utheves i strukturformlene når reaksjonen er valgt. Utelates heller enn å gjette. */
   structureChange: StructureChange.optional(),
   /** Reactome-id for manuell kontroll. Utelates hvis den ikke er slått opp. */
@@ -552,6 +559,14 @@ export const WorldLayout = z.strictObject({
         rect: Rect,
         /** Der navnet står. Utelatt = midt i området. Brukes når midten ligger på en membran. */
         labelAt: Pt.optional(),
+        /**
+         * Veien er en del av en større vei og ligger inne i området til den (vei-id):
+         * elektrontransport fra suksinat, ATP-syntese og frikopling ligger i området for
+         * oksidativ fosforylering, og glyserol-3-fosfat-skyttelen inne i sløyfen til
+         * malat-aspartat-skyttelen. Et slikt delområde får ikke eget veikort i nivået
+         * «celle»: kortet til den større veien er inngangen.
+         */
+        within: Id.optional(),
       }),
     )
     .default([]),
@@ -634,8 +649,52 @@ export const NodeLayout = z.strictObject({
    * Brukes der et pilhode ellers ville stått helt inntil navnet (stasjoner på en ring).
    */
   labelOffset: Pt.optional(),
+  /**
+   * Skriv forkortelsen (`abbr`) i stedet for det norske navnet ved stasjonen. Brukes der
+   * det er trangt og forkortelsen er det figurene i forelesningen bruker (QH₂, O₂, H₂O).
+   */
+  short: z.boolean().optional(),
   /** Plassering av strukturformelen på innerste zoomnivå. */
   structure: StructurePlacement.optional(),
+})
+
+/**
+ * Tegnene for proteiner som sitter i en membran og tegnes av en vei (ikke av
+ * celletegningen). Formene står i src/cell/proteins.ts.
+ */
+export const ProteinGlyph = z.enum([
+  'complex-i',
+  'complex-ii',
+  'complex-iii',
+  'complex-iv',
+  'atp-synthase',
+  'carrier',
+  'channel',
+  'peripheral',
+])
+
+/**
+ * Et enzym som sitter i en membran: tegnet står på membranen (reaksjonens `compartment`),
+ * og sporet for trinnet går gjennom det.
+ */
+export const EdgeProtein = z.strictObject({
+  /** Formen (src/cell/proteins.ts). */
+  glyph: ProteinGlyph,
+  /** LOKAL posisjon. Tegnet festes til nærmeste punkt på den tegnede membranen. */
+  at: Pt,
+  /** Kort merke inne i tegnet (romertallet for et kompleks). Skjules sammen med enzymnavnene. */
+  mark: Nb.optional(),
+  /** Usant = trinnummeret tegnes ikke: tegnet selv er det man velger (kompleks I–IV). */
+  badge: z.boolean().default(true),
+  /** Siden av tegnet enzymnavnet står på (nivået «reaksjon»). */
+  label: z.enum(['N', 'E', 'S', 'W']).default('N'),
+  /** Finjustering av enzymnavnet: [dx, dy] i verdensenheter. */
+  labelOffset: Pt.optional(),
+  /**
+   * Speilvend tegnet langs membranen. Brukes der banen for det som fraktes sammen med
+   * hovedstoffet, skal stå på den andre siden av sporet.
+   */
+  flip: z.boolean().default(false),
 })
 
 export const EdgeLayout = z.strictObject({
@@ -659,6 +718,15 @@ export const EdgeLayout = z.strictObject({
    * fra delingen enn halvveis på den felles delen.
    */
   forkBadge: z.number().positive().optional(),
+  /** Hjørneradius i knekkpunktene (`via`), i verdensenheter. Utelatt = 60. 0 = skarpt hjørne. */
+  corner: z.number().nonnegative().optional(),
+  /** Enzymet sitter i en membran og tegnes der. Trinnummeret står da der sporet passerer tegnet. */
+  protein: EdgeProtein.optional(),
+  /**
+   * Bare med `protein` eller på et trinn uten enzym: hvor langs sporet kofaktorbuen står
+   * (0 = ved substratet, 1 = ved produktet). Utelatt = ved trinnummeret.
+   */
+  arcAt: z.number().min(0).max(1).optional(),
 })
 
 /** layout/<vei-id>.yaml */
@@ -675,7 +743,47 @@ export const PathwayLayout = z.strictObject({
   edges: z.record(Id, EdgeLayout).default({}),
   /** Stiplet kopi av en node som er plassert et annet sted, med «gå til»-lenke. */
   ghosts: z
-    .array(z.strictObject({ node: NodeKey, at: Pt, label: Compass.default('E') }))
+    .array(
+      z.strictObject({
+        node: NodeKey,
+        at: Pt,
+        label: Compass.default('E'),
+        /** Skriv forkortelsen i stedet for navnet (som `short` på en node). */
+        short: z.boolean().optional(),
+      }),
+    )
+    .default([]),
+  /**
+   * Trinn i veien som en annen vei tegner (reaksjons-id-er): malatdehydrogenase i
+   * malat-aspartat-skyttelen er trinn 8 i sitronsyresyklusen og tegnes bare der.
+   */
+  shared: z.array(Id).default([]),
+  /**
+   * Prikket ledestrek fra et sted i veien til stasjonen der et produkt av veien står: QH₂
+   * fra glyserol-3-fosfat-skyttelen til koenzym Q i elektrontransportkjeden, NADH fra
+   * malat-aspartat-skyttelen til NADH ved kompleks I. Streken er ikke et trinn og kan
+   * ikke velges: den viser bare hvor stoffet går videre.
+   */
+  leads: z
+    .array(
+      z.strictObject({
+        /**
+         * Der streken starter: en av veiens egne stiplede kopier (nodenøkkel), et delt
+         * trinn (reaksjons-id, streken starter ved trinnummeret), eller et LOKALT punkt.
+         */
+        from: z.union([Pt, NodeKey]),
+        /** Stasjonen streken fører til. Stoffet må være et produkt av et trinn i veien. */
+        to: NodeKey,
+        /** Lokale knekkpunkter underveis. */
+        via: z.array(Pt).default([]),
+        /** Hjørneradius i knekkpunktene. Utelatt = 60. */
+        corner: z.number().nonnegative().optional(),
+        /** Skriv stoffets korte navn på streken (nivået «reaksjon»). */
+        label: z.boolean().default(false),
+        /** Hvor langs streken navnet står (0 = ved starten, 1 = ved stasjonen). */
+        labelAt: z.number().min(0).max(1).default(0.5),
+      }),
+    )
     .default([]),
   /** Grå stubb fra en node til en annen (gjerne ubygget) vei. */
   ports: z
@@ -723,11 +831,6 @@ export const MembraneProteinKind = z.enum([
   'receptor',
   'glut',
   'vatpase',
-  'c1',
-  'c2',
-  'c3',
-  'c4',
-  'atp',
 ])
 
 /** Rommet et område skal ligge i (kontrolleres av tests/cell-art.test.ts). */
@@ -1107,6 +1210,8 @@ export type LayoutTemplate = z.infer<typeof LayoutTemplate>
 export type StructurePlacement = z.infer<typeof StructurePlacement>
 export type NodeLayout = z.infer<typeof NodeLayout>
 export type EdgeLayout = z.infer<typeof EdgeLayout>
+export type EdgeProtein = z.infer<typeof EdgeProtein>
+export type ProteinGlyph = z.infer<typeof ProteinGlyph>
 export type PathwayLayout = z.infer<typeof PathwayLayout>
 export type MembraneGroup = z.infer<typeof MembraneGroup>
 export type MembraneProteinKind = z.infer<typeof MembraneProteinKind>

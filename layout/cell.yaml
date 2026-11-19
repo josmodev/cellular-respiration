@@ -254,8 +254,9 @@ ribosomes: { free: 64, polysomes: 9, r: 10.5, seed: 42, clearance: 40 }
 
 # Membranproteiner. near = omtrentlig sted (festes til nærmeste punkt på membranen).
 # placeholder = stiplet plassholder som fjernes når veien som eier proteinet, er bygget:
-#   GLUT (og navnet «GLUT (glukosetransportør)» under labels) når membrane-transport bygges,
-#   kompleks I-IV og ATP-syntase når oxphos bygges.
+#   GLUT (og navnet «GLUT (glukosetransportør)» under labels) når membrane-transport bygges.
+#   Kompleks I-IV og ATP-syntase sto her til oksidativ fosforylering ble bygget. De tegnes
+#   nå av veiene selv (`protein` i layout/oxphos.yaml og filene ved siden av).
 # lod = groveste nivå proteinet tegnes på (standard: mid for plassholdere, near for resten).
 #   GLUT tegnes først fra near: lenger ute står merket «fra blodet» oppå den.
 # label = navn ved proteinet. Det skjules sammen med enzymnavnene («Skjul navn»).
@@ -282,11 +283,6 @@ proteins:
   - { membrane: mito-outer, near: [4300, 4765], kind: porin }
   - { membrane: mito-inner, near: [3064, 3700], kind: carrier }
   - { membrane: mito-inner, near: [6134, 2860], kind: carrier }
-  - { membrane: mito-inner, near: [3800, 2220], kind: c1, placeholder: true, label: I }
-  - { membrane: mito-inner, near: [4250, 2220], kind: c2, placeholder: true, label: II }
-  - { membrane: mito-inner, near: [4700, 2220], kind: c3, placeholder: true, label: III }
-  - { membrane: mito-inner, near: [5150, 2220], kind: c4, placeholder: true, label: IV }
-  - { membrane: mito-inner, near: [5620, 2220], kind: atp, placeholder: true, label: ATP-syntase }
   - { membrane: lysosome, near: [6640, 2180], kind: vatpase, label: 'V-ATPase (H⁺-pumpe)' }
   - { membrane: peroxisome, near: [2510, 3020], kind: carrier }
 
@@ -300,12 +296,9 @@ scaleMarks:
 # Områder masterplanen har holdt av uten id. Ingen organell får ligge her.
 # in = rommet området ligger i, crosses = membranene det går over.
 # Fettsyresyntesen og ketonlegemene har fått id og står nå som soner i world.yaml.
+# Skytlene har fått id og står nå som soner i world.yaml, som fettsyresyntesen og
+# ketonlegemene.
 reserved:
-  - {
-      name: malat-aspartat- og glyserol-3-fosfat-skyttelen,
-      rect: [2560, 2000, 600, 500],
-      crosses: [mito-outer, mito-inner],
-    }
   - { name: etanol, rect: [320, 2600, 900, 300], in: cytosol }
 
 # Ekstra områder som holdes fri for frie ribosomer. Det siste er der organellnavnet

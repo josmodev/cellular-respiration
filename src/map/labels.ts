@@ -3,31 +3,84 @@
 import type { Graph } from '../model/graph'
 import { shortName } from '../model/names'
 import type { Enzyme, Metabolite, Participant, Regulation } from '../model/schema'
-import { type BlockRing, GLYPH, type PlacedEdge, textWidth } from '../derive/layout'
+import { type BlockRing, GLYPH, isStraight, type PlacedEdge, textWidth } from '../derive/layout'
 import { NEAR_LABEL_SCALE } from './lod'
 import { formatCoefficient } from './nb'
 
-/** Stasjonsnavnet: norsk navn, og forkortelsen som vises i tillegg på nærmeste nivå. */
-export function stationTexts(metabolite: Metabolite): { name: string; abbr: string | null } {
+/**
+ * Stasjonsnavnet: norsk navn, og forkortelsen som vises i tillegg på nærmeste nivå. Med
+ * `short` (satt i layouten) står forkortelsen alene, der det er trangt og forkortelsen er
+ * det figurene bruker (QH₂, O₂).
+ */
+export function stationTexts(
+  metabolite: Metabolite,
+  short = false,
+): { name: string; abbr: string | null } {
   const { nb, abbr } = metabolite.name
+  if (short) return { name: abbr ?? nb, abbr: null }
   return { name: nb, abbr: abbr && abbr !== nb ? abbr : null }
 }
 
 /** Bredden på stasjonsnavnet i etikettenheter, med eller uten forkortelsen. */
-export function stationTextWidth(metabolite: Metabolite, withAbbr: boolean): number {
-  const { name, abbr } = stationTexts(metabolite)
+export function stationTextWidth(metabolite: Metabolite, withAbbr: boolean, short = false): number {
+  const { name, abbr } = stationTexts(metabolite, short)
   const base = textWidth(name, GLYPH.stationFont)
   return withAbbr && abbr ? base + 6 + textWidth(abbr, GLYPH.abbrFont) : base
 }
 
-/** Enzymnavnet på kartet: forkortelsen øverst og det norske navnet under, eller bare navnet. */
-export function enzymeLines(enzyme: Enzyme): string[] {
-  const short = shortName(enzyme.name)
-  return short === enzyme.name.nb ? [short] : [short, enzyme.name.nb]
+/** Navn uten forkortelse brytes over flere linjer når de er så lange, og linjene blir så lange. */
+const WRAP_FROM = 25
+const WRAP_LINE = 21
+
+/**
+ * Bryter et langt enzymnavn ved mellomrom og etter bindestrek («cytosolisk» /
+ * «glyserol-3-fosfat-» / «dehydrogenase»). Korte navn står på én linje.
+ */
+export function wrapEnzymeName(name: string): string[] {
+  if ([...name].length < WRAP_FROM) return [name]
+  const pieces: { text: string; space: boolean }[] = []
+  for (const word of name.split(/\s+/).filter((w) => w.length > 0)) {
+    // Korte biter («3-») følger biten foran, så et tall ikke blir stående alene.
+    const merged: string[] = []
+    for (const part of word.split(/(?<=-)/)) {
+      if (merged.length > 0 && part.length < 4) merged[merged.length - 1] += part
+      else merged.push(part)
+    }
+    merged.forEach((text, i) => pieces.push({ text, space: i === 0 }))
+  }
+  const lines: string[] = []
+  for (const piece of pieces) {
+    const current = lines[lines.length - 1]
+    const joined =
+      current === undefined ? piece.text : current + (piece.space ? ' ' : '') + piece.text
+    if (current !== undefined && [...joined].length <= WRAP_LINE) lines[lines.length - 1] = joined
+    else lines.push(piece.text)
+  }
+  return lines
 }
 
-export function enzymeLineWidths(lines: readonly string[]): number[] {
-  return lines.map((line, i) => textWidth(line, i === 0 ? GLYPH.enzymeFont : GLYPH.enzymeSubFont))
+/**
+ * Enzymnavnet på kartet: forkortelsen øverst og det norske navnet under, eller bare navnet
+ * (brutt over flere linjer når det er langt). `name` er hvor mange av linjene som er selve
+ * navnet og skrives med navnets skrift. Resten er undertekst.
+ */
+export function enzymeText(enzyme: Enzyme): { lines: string[]; name: number } {
+  const short = shortName(enzyme.name)
+  if (short !== enzyme.name.nb) return { lines: [short, enzyme.name.nb], name: 1 }
+  const lines = wrapEnzymeName(short)
+  return { lines, name: lines.length }
+}
+
+/** Linjene fra enzymeText(). */
+export function enzymeLines(enzyme: Enzyme): string[] {
+  return enzymeText(enzyme).lines
+}
+
+/** Bredden på hver linje. De første `nameLines` linjene er navnet, resten undertekst. */
+export function enzymeLineWidths(lines: readonly string[], nameLines = 1): number[] {
+  return lines.map((line, i) =>
+    textWidth(line, i < nameLines ? GLYPH.enzymeFont : GLYPH.enzymeSubFont),
+  )
 }
 
 /** «NAD⁺ + Pᵢ»: sidestoffene på én side av en reaksjon, med korte navn. */
@@ -98,13 +151,25 @@ export function chipWidth(label: string): number {
 }
 
 /**
+ * Så skrått (sinus til vinkelen fra nærmeste akse) må en rett kant stå før enzymnavnet
+ * skyves ut langs normalen: ca. 17°.
+ */
+const SKEW_FROM = 0.3
+
+/**
  * Ringen en kant ligger på, slik enzymeBlock() vil ha den, eller undefined for en kant
  * utenfor en ring. Radien regnes om til etikettenheter på nivået «reaksjon» der
  * etikettene er størst: får blokken plass der, får den plass lenger inne også.
  */
 export function blockRing(
-  edge: Pick<PlacedEdge, 'ring' | 'mid' | 'normal'>,
+  edge: Pick<PlacedEdge, 'ring' | 'mid' | 'normal'> & Partial<Pick<PlacedEdge, 'd' | 'protein'>>,
 ): BlockRing | undefined {
+  // En rett kant som står på skrå: blokken skyves rett ut langs normalen til hjørnet går
+  // klar av sporet, som på en ring uten krumning.
+  if (!edge.ring && !edge.protein && edge.d !== undefined && isStraight(edge.d)) {
+    const skew = Math.min(Math.abs(edge.normal.x), Math.abs(edge.normal.y))
+    return skew > SKEW_FROM ? { radius: Infinity, inside: false } : undefined
+  }
   if (!edge.ring) return undefined
   const inward =
     (edge.ring.x - edge.mid.x) * edge.normal.x + (edge.ring.y - edge.mid.y) * edge.normal.y

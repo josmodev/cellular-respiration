@@ -9,6 +9,12 @@
     valgt           glorie og perler som vandrer i veiens retning
     nedtonet        samme form, men hul: bare omrisset står igjen
 
+  Et enzym som sitter i en membran (`protein` i layouten), tegnes på membranen: kroppen
+  ligger over sporet, så linjen går inn i enzymet og kommer ut igjen, og det som fraktes
+  tvers gjennom (H⁺ i en protonpumpe), tegnes som en egen pil med antall i hver ende. Der
+  tegnet står i stedet for trinnummeret (kompleks I–IV), er det tegnet man velger. Pilene
+  tvers gjennom vises fra nivået «vei», tallene ved dem fra nivået «reaksjon».
+
   Klikk fanges av MapCanvas, som leser data-kind/data-id (og data-reveal for en blank
   etikett). Derfor har denne komponenten ingen egne hendelser.
 -->
@@ -26,7 +32,7 @@
     TIMES_PILL,
     trimHead,
   } from '../derive/arrows'
-  import { GLYPH } from '../derive/layout'
+  import { FLOW, GLYPH } from '../derive/layout'
   import { app } from '../store/app.svelte'
   import MapArrow from './MapArrow.svelte'
   import { EFFECT_LABELS, UI } from './nb'
@@ -98,12 +104,22 @@
   /** Et reguleringsmerke for et stoff som også er en stasjon, skjules sammen med stasjonsnavnet. */
   const chipHidden = (chip: ChipView) => chip.station && app.isHidden('metabolites', chip.by)
 
-  /** Det samme gjelder et sidestoff ved kofaktorbuen. */
-  const partHidden = (part: CofactorPartView) =>
-    part.station && app.isHidden('metabolites', part.id)
+  /**
+   * Det samme gjelder et sidestoff ved kofaktorbuen. Stoffet som utfører et trinn uten
+   * enzym (en bærer), skjules sammen med enzymnavnene.
+   */
+  const partHiddenIn = (part: CofactorPartView): 'enzymes' | 'metabolites' | null =>
+    part.actor && app.isHidden('enzymes', part.id)
+      ? 'enzymes'
+      : part.station && app.isHidden('metabolites', part.id)
+        ? 'metabolites'
+        : null
 
   /** Tegnet mellom to sidestoffer. Mellomrommene hører med, så det står som en konstant. */
   const PLUS = ' + '
+
+  /** Pilhodet på en pil tvers gjennom et membranprotein, med spissen i origo. */
+  const FLOW_HEAD = `M0 0L${-FLOW.headLength} ${FLOW.headHalf}L${-FLOW.headLength} ${-FLOW.headHalf}Z`
 
   const hiddenX = $derived.by(() => {
     const block = view.block
@@ -126,7 +142,8 @@
 )}
   <text x={place.dx} y={place.dy} text-anchor={place.anchor} dominant-baseline="central">
     {#each parts as part, i (i)}
-      {@const masked = partHidden(part)}
+      {@const group = partHiddenIn(part)}
+      {@const masked = group !== null}
       {#if i > 0}<tspan class="mk-cofactor-plus" aria-hidden="true">{PLUS}</tspan>{/if}
       <tspan
         class="mk-cofactor-name"
@@ -134,7 +151,7 @@
         data-kind="metabolite"
         data-id={part.id}
         data-reveal={masked ? part.id : undefined}
-        data-reveal-group="metabolites"
+        data-reveal-group={group ?? 'metabolites'}
         role="button"
         tabindex="0"
         aria-label="{role}: {masked ? UI.hiddenName : part.full}"
@@ -168,6 +185,97 @@
     hit
   />
 
+  <!--
+    Enzymet i membranen. Kroppen dekker sporet der det går gjennom, og pilene for det som
+    fraktes tvers gjennom, ligger oppå kroppen.
+  -->
+  {#if view.protein}
+    {@const protein = view.protein.placed}
+    {#snippet body()}
+      <g transform={protein.transform}>
+        {#each view.protein?.shapes ?? [] as shape, i (i)}
+          <path class:mk-arm={shape.cls === 'arm'} d={shape.d} />
+        {/each}
+      </g>
+      {#if protein.mark && !nameHidden}
+        <text
+          class="mk-mprotein-mark"
+          x={protein.mark.x}
+          y={protein.mark.y}
+          font-size={protein.mark.size}
+          text-anchor="middle"
+          dominant-baseline="central"
+        >
+          {protein.mark.text}
+        </text>
+      {/if}
+    {/snippet}
+    {#if view.showBadge}
+      <g class="mk-mprotein lod-mid" aria-hidden="true">{@render body()}</g>
+    {:else}
+      <g
+        class="mk-mprotein mk-mprotein-button lod-mid"
+        role="button"
+        tabindex="0"
+        aria-label={badgeLabel}
+        aria-pressed={selected}
+      >
+        {@render body()}
+      </g>
+    {/if}
+    {#each view.protein.flows as f, i (i)}
+      {@const masked = f.station && app.isHidden('metabolites', f.flow.metabolite)}
+      <g class="mk-flow lod-mid" role="img" aria-label={masked ? UI.hiddenName : f.label}>
+        <line
+          class="mk-flow-under"
+          x1={f.flow.tail.x}
+          y1={f.flow.tail.y}
+          x2={f.flow.head.x}
+          y2={f.flow.head.y}
+          style="--len:{f.length}"
+        />
+        <line
+          class="mk-flow-line"
+          x1={f.flow.tail.x}
+          y1={f.flow.tail.y}
+          x2={f.flow.head.x}
+          y2={f.flow.head.y}
+          style="--len:{f.length}"
+        />
+        <path
+          class="mk-flow-head"
+          d={FLOW_HEAD}
+          style:transform="translate({f.flow.head.x}px, {f.flow.head.y}px) rotate({f.flow.angle}deg)
+          scale(var(--ls))"
+        />
+        {#if f.tailText}
+          <text
+            class="lod-near"
+            style:transform={glyph(f.flow.tail.x, f.flow.tail.y)}
+            x={f.tailAt.dx}
+            y={f.tailAt.dy}
+            text-anchor={f.tailAt.anchor}
+            dominant-baseline="central"
+          >
+            {masked ? '?' : f.tailText}
+          </text>
+        {/if}
+        {#if f.headText}
+          <text
+            class="lod-near"
+            style:transform={glyph(f.flow.head.x, f.flow.head.y)}
+            x={f.headAt.dx}
+            y={f.headAt.dy}
+            text-anchor={f.headAt.anchor}
+            dominant-baseline="central"
+          >
+            {masked ? '?' : f.headText}
+          </text>
+        {/if}
+      </g>
+    {/each}
+  {/if}
+
   <!-- «×n»: her begynner trinnene som går flere ganger -->
   {#if edge.showTimes}
     <g
@@ -190,7 +298,7 @@
   {#if view.arc && arcShape}
     <g
       class="mk-cofactor mk-cofactor-{view.arcKind} lod-near"
-      style:transform={glyph(edge.mid.x, edge.mid.y)}
+      style:transform={glyph(view.arcAnchor.x, view.arcAnchor.y)}
     >
       <path class="mk-cofactor-under" d={arcShape.d} />
       <path class="mk-cofactor-arc" d={arcShape.d} />
@@ -217,33 +325,35 @@
     ring på det hastighetsbegrensende. I nivået «vei» står vanlige trinnummer ved siden av
     sporet (map.css), og romben står uten ring (og er mindre på det mest utzoomede trinnet).
   -->
-  <g
-    class="mk-badge lod-mid"
-    class:mk-rate-limiting={view.rateLimiting}
-    class:mk-badge-centre={view.centreBadge}
-    style={badgeStyle}
-    role="button"
-    tabindex="0"
-    aria-label={badgeLabel}
-    aria-pressed={selected}
-  >
-    <circle class="mk-badge-hit" r="14" />
-    {#if view.rateLimiting}
-      <path class="mk-badge-ring" d={diamondPath(BADGE.rateRing)} />
-      <path class="mk-badge-shape mk-badge-full" d={diamondPath(BADGE.rate)} />
-      <path
-        class="mk-badge-shape mk-badge-small"
-        d={diamondPath(BADGE.rateCompact / STEP_SCALE.compact.bs)}
-      />
-    {:else}
-      <circle class="mk-badge-shape" r={BADGE.radius} />
-    {/if}
-    <text y="0.5" text-anchor="middle" dominant-baseline="central">{edge.number}</text>
-  </g>
+  {#if view.showBadge}
+    <g
+      class="mk-badge lod-mid"
+      class:mk-rate-limiting={view.rateLimiting}
+      class:mk-badge-centre={view.centreBadge}
+      style={badgeStyle}
+      role="button"
+      tabindex="0"
+      aria-label={badgeLabel}
+      aria-pressed={selected}
+    >
+      <circle class="mk-badge-hit" r="14" />
+      {#if view.rateLimiting}
+        <path class="mk-badge-ring" d={diamondPath(BADGE.rateRing)} />
+        <path class="mk-badge-shape mk-badge-full" d={diamondPath(BADGE.rate)} />
+        <path
+          class="mk-badge-shape mk-badge-small"
+          d={diamondPath(BADGE.rateCompact / STEP_SCALE.compact.bs)}
+        />
+      {:else}
+        <circle class="mk-badge-shape" r={BADGE.radius} />
+      {/if}
+      <text y="0.5" text-anchor="middle" dominant-baseline="central">{edge.number}</text>
+    </g>
+  {/if}
 
   <!-- enzymnavn og reguleringsmerker -->
   {#if view.enzyme && view.block}
-    <g class="lod-near" style:transform={glyph(edge.mid.x, edge.mid.y)}>
+    <g class="lod-near" style:transform={glyph(view.blockAt.x, view.blockAt.y)}>
       {#if nameHidden}
         <rect
           class="mk-hidden-pill"
@@ -275,13 +385,13 @@
             x={view.block.x}
             y={view.block.lineY[0]}
             width={view.block.w}
-            height={GLYPH.enzymeLine + (view.lines.length - 1) * GLYPH.enzymeSubLine}
+            height={view.block.lineHeight.reduce((sum, h) => sum + h, 0)}
           />
           {#each view.lines as line, i (i)}
             <text
-              class={i === 0 ? 'mk-enzyme-name' : 'mk-enzyme-sub'}
+              class={i < view.nameLines ? 'mk-enzyme-name' : 'mk-enzyme-sub'}
               x={view.block.textX}
-              y={view.block.lineY[i] + (i === 0 ? GLYPH.enzymeLine : GLYPH.enzymeSubLine) / 2}
+              y={view.block.lineY[i] + view.block.lineHeight[i] / 2}
               text-anchor={view.block.anchor}
               dominant-baseline="central"
             >

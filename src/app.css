@@ -65,6 +65,11 @@
   --lipid-tail: light-dark(#8a7f6b, #a39a86);
   --membrane-protein: light-dark(#93b7bd, #3f6b73);
   --membrane-protein-stroke: light-dark(#4f7d86, #9bd0d7);
+  --membrane-protein-text: light-dark(#143a42, #e4f4f6);
+  /* det som fraktes tvers gjennom et membranprotein (H⁺ i en protonpumpe) */
+  --flow: light-dark(#6d3fa0, #cdb1f2);
+  --flow-edge: light-dark(#ffffff, #1b1524);
+  --flow-text: light-dark(#4d2a78, #dcc8f7);
 
   /* ---------- kart: stasjoner (metabolitter) ---------- */
   --station-fill: light-dark(#ffffff, #262b32);

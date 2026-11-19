@@ -16,9 +16,9 @@ compartments:
   extracellular: { rect: [0, 0, 7200, 5700], labelAt: [320, 150] }
   cytosol: { rect: [200, 360, 6800, 5120], labelAt: [340, 470] }
   plasma-membrane: { rect: [200, 360, 6800, 5120], labelAt: [4600, 330], labelSide: 1 }
-  ims: { rect: [3000, 1900, 3200, 2860], labelAt: [3470, 2052] }
+  ims: { rect: [3000, 1900, 3200, 2860], labelAt: [4440, 1962] }
   omm: { rect: [3000, 1900, 3200, 2860], labelAt: [5000, 1890], labelSide: 1 }
-  matrix: { rect: [3100, 2220, 3000, 2420], labelAt: [3200, 2540] }
+  matrix: { rect: [3100, 2220, 3000, 2420], labelAt: [4640, 2630] }
   imm: { rect: [3100, 2220, 3000, 2420], labelAt: [6140, 2760], labelSide: -1 }
 
 zones:
@@ -41,8 +41,14 @@ zones:
   # mitokondriet: sitrat fra matriks er utgangspunktet.
   - { pathway: fatty-acid-synthesis, rect: [4600, 520, 1400, 1000] }
   # mitokondriet
-  # De to neste går over mitokondriemembranene. Navnet står i matriks, unna membranlinjene.
-  - { pathway: oxphos, rect: [3400, 2100, 2600, 340], labelAt: [4700, 2340] }
+  # Oksidativ fosforylering: den rette strekningen øverst i den indre membranen, med
+  # intermembranrommet over og øverste del av matriks under. Navnet står i matriks, unna
+  # membranlinjene. De tre neste er deler av den (within) og har ikke egne veikort:
+  # kortet for oksidativ fosforylering er inngangen.
+  - { pathway: oxphos, rect: [3580, 1980, 2260, 660], labelAt: [4700, 2300] }
+  - { pathway: oxphos-succinate, rect: [3760, 2240, 300, 300], within: oxphos }
+  - { pathway: atp-synthesis, rect: [4960, 1980, 640, 660], within: oxphos }
+  - { pathway: uncoupling, rect: [5620, 1980, 220, 660], within: oxphos }
   # labelAt er der kortet står i nivået «celle»: under navnet på matriks, og så langt fra
   # hverandre at begge kortene vises når hele cellen er i vinduet (midt i ringen for
   # sitronsyresyklusen).
@@ -52,8 +58,20 @@ zones:
   # Korridoren mellom PDH og β-oksidasjonen: linjen fra pyruvat til oksaloacetat.
   - { pathway: anaplerosis, rect: [3160, 2970, 830, 100] }
   # Masterplanens område for ketonlegemene, i matriks øst for sitronsyresyklusen. Den
-  # nederste delen av det er gitt til hemsyntesen.
-  - { pathway: ketogenesis, rect: [5200, 2560, 800, 380] }
+  # nederste delen av det er gitt til hemsyntesen, og de øverste 120 enhetene til oksidativ
+  # fosforylering: strukturformlene til ADP og ATP under ATP-syntasen, og navnet på matriks,
+  # som står rett under raden med stasjoner og må gå klar av rammen her når hele cellen vises.
+  - { pathway: ketogenesis, rect: [5200, 2680, 800, 260] }
   # Øst for sitronsyresyklusen, under ketonlegemene. Hemsyntesen starter og slutter i matriks.
   - { pathway: heme-synthesis, rect: [5200, 2960, 620, 260] }
   - { pathway: urea-cycle, rect: [5250, 3300, 1500, 900], labelAt: [5680, 3750] }
+  # Skytlene for cytosolisk NADH, i hjørnet nordvest for mitokondriet og over begge
+  # mitokondriemembranene (masterplanens felles område for de to skytlene). De står sist,
+  # så veikortene deres viker for kortene til veiene som var her før.
+  # Malat-aspartat-skyttelen går i en sløyfe rundt hjørnet. Glyserol-3-fosfat-skyttelen
+  # ligger inne i sløyfen (within) og har ikke eget veikort: det er ikke plass til to kort
+  # i hjørnet når hele cellen vises.
+  - { pathway: malate-aspartate-shuttle, rect: [2880, 1810, 690, 810], labelAt: [2520, 2130] }
+  - pathway: glycerol-3-phosphate-shuttle
+    rect: [2900, 1920, 480, 400]
+    within: malate-aspartate-shuttle

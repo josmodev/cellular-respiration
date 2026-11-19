@@ -31,11 +31,12 @@
   import { onMount, tick } from 'svelte'
   import { fade } from 'svelte/transition'
   import { cellArtFor, membraneLabelPlace } from '../cell/build'
-  import { type ArrowStep, PORT_CHEVRON, STEP_SCALE } from '../derive/arrows'
+  import { type ArrowStep, BADGE, PORT_CHEVRON, STEP_SCALE } from '../derive/arrows'
   import {
     type Box,
     boxesOverlap,
     GLYPH,
+    isStraight,
     type MapLayout,
     portLabelBox,
     stationBox,
@@ -44,7 +45,7 @@
     unionBox,
   } from '../derive/layout'
   import { supportReactions, weekIndex } from '../derive/moduleWeeks'
-  import type { Graph } from '../model/graph'
+  import { enzymeReactionIndex, type Graph } from '../model/graph'
   import { app, type EntityRef, type HideGroup, type SelectableKind } from '../store/app.svelte'
   import {
     compartmentScale,
@@ -84,6 +85,8 @@
     buildCellZoneViews,
     buildCompartmentViews,
     buildEdgeViews,
+    buildLeadViews,
+    buildLinkViews,
     buildPortViews,
     buildStationViews,
     buildZoneViews,
@@ -209,6 +212,10 @@
   /** Områder uten egen vei ennå: masterplanens reservasjoner og forslagene på organellene. */
   const cellZones = $derived(cellArt ? buildCellZoneViews(cellLayout) : [])
   const ports = $derived(buildPortViews(graph, map))
+  /** Delte trinn mellom en veis egne kopier av stasjonene (se PlacedLink). */
+  const links = $derived(buildLinkViews(graph, map))
+  /** Ledestreker til stasjonen der et produkt av en vei går videre (se PlacedLead). */
+  const leads = $derived(buildLeadViews(graph, map))
 
   /* ---------- ukevisningen ---------- */
 
@@ -227,6 +234,8 @@
     if (!filter) return zones.map(() => null)
     const index = weekIndex(graph)
     return zones.map((zone) => {
+      // Et delområde av en større vei har verken ramme eller veikort å feste merket til.
+      if (!zone.planned && !zone.card) return null
       const tag = weekTag(index, zone.pathway.id, filter)
       if (!tag) return null
       const text = weeksLabel(tag.weeks)
@@ -577,12 +586,21 @@
    * utenfor vinduet, mens stubber som stikker ut til siden, ikke får gjøre boksen
    * bredere. `parts` er alt sammen, også sidestubbene, til sjekken mot knappene.
    */
-  function drawnBoxes(only?: ReadonlySet<string>): { box: Box; parts: Box[] } | null {
+  function drawnBoxes(
+    only?: ReadonlySet<string>,
+    steps?: ReadonlySet<string>,
+  ): { box: Box; parts: Box[] } | null {
     const parts: Box[] = []
     for (const s of stations) {
       if (only && (s.ghost || !only.has(s.node.key))) continue
       parts.push(stationBox(s.node, MID_LABEL_SCALE))
       parts.push(stationLabelBox(s.node, s.name, MID_LABEL_SCALE))
+    }
+    // Sporene selv, der de går utenom stasjonene: en sløyfe med knekkpunkter, eller et
+    // enzym i en membran med pilene gjennom det. `steps` snevrer inn til trinnene i én vei.
+    for (const edge of map.edges) {
+      if (only && !steps?.has(edge.reaction)) continue
+      if (edge.protein || edge.branches.length > 0 || !isStraight(edge.d)) parts.push(edge.extent)
     }
     const core = unionBox(parts)
     if (!core) return null
@@ -651,6 +669,27 @@
    * aldri det samme som «Hele cellen».
    */
   export function fitContent(animate = true, initial = false): void {
+    // Med en moduluke valgt: veiene i ukevalget som er tegnet, når de får plass samlet.
+    // Ellers ville knappen vist alle veiene, også de nedtonede, eller bare den første.
+    if (marks) {
+      // Bare veier som er tegnet selv. En vei som ikke er tegnet (glukoneogenesen), deler
+      // trinn med en som er det (glykolysen), og ville ellers dratt den med seg.
+      const drawnHere = new Set(map.edges.map((edge) => edge.pathway))
+      const boxes = [...marks.pathways]
+        .filter((id) => drawnHere.has(id))
+        .map((id) => pathwayBoxes({ kind: 'pathway', id }))
+        .filter((found): found is { box: Box; parts: Box[] } => found !== null)
+      const week = unionBox(boxes.map((found) => found.box))
+      if (week) {
+        const parts = boxes.flatMap((found) => found.parts)
+        const fitted = viewFitting(week, 1.1, 40, true, parts)
+        if (fitted.k >= CONTENT_MIN_K) {
+          goTo(fitted, animate, true, 'inside')
+          remember(() => fitContent(true, initial))
+          return
+        }
+      }
+    }
     const drawn = drawnBoxes()
     if (drawn) {
       const fitted = viewFitting(drawn.box, 1.2, 40, true, drawn.parts)
@@ -914,7 +953,7 @@
     if (ref.kind !== 'pathway') return null
     const steps = new Set(graph.pathways.get(ref.id)?.steps.map((s) => s.reaction) ?? [])
     const keys = new Set(map.edges.filter((e) => steps.has(e.reaction)).flatMap((e) => e.nodes))
-    return keys.size > 0 ? drawnBoxes(keys) : null
+    return keys.size > 0 ? drawnBoxes(keys, steps) : null
   }
 
   function pathwayBox(ref: EntityRef): Box | null {
@@ -924,7 +963,14 @@
   /** Kanten en reaksjon eller et enzym er tegnet som. */
   function edgeViewOf(ref: EntityRef): EdgeView | undefined {
     if (ref.kind === 'reaction') return edges.find((e) => e.reaction.id === ref.id)
-    if (ref.kind === 'enzyme') return edges.find((e) => e.enzyme?.id === ref.id)
+    if (ref.kind === 'enzyme') {
+      // Et enzym med flere tegnede reaksjoner (suksinatdehydrogenase på ringen og som
+      // kompleks II): trinnet det ble valgt på, ellers det panelet åpner på.
+      const own = edges.filter((e) => e.enzyme?.id === ref.id)
+      const reactions = own.map((e) => e.reaction)
+      const step = app.route.view === 'map' ? app.route.reaction : null
+      return own[enzymeReactionIndex(graph, reactions, step)]
+    }
     return undefined
   }
 
@@ -1151,7 +1197,8 @@
   function firstStation(pathwayId: string): { x: number; y: number } | undefined {
     const firstStep = graph.pathways.get(pathwayId)?.steps[0]?.reaction
     const edge = map.edges.find((e) => e.reaction === firstStep)
-    return edge ? map.nodes.get(edge.from) : undefined
+    // Punktet sporet starter i: stasjonen, eller veiens egen kopi av den.
+    return edge ? { x: edge.start.x, y: edge.start.y } : undefined
   }
 
   /** Dit kartet flyr for å vise en innføring, og hvordan (se goTo). */
@@ -1948,6 +1995,97 @@
       {/each}
     </g>
 
+    <!--
+      Trinn veien deler med en annen vei, mellom veiens egne stiplede kopier av stasjonene:
+      prikker og en åpen pilspiss, som stubbene. Selve trinnet er tegnet i den andre veien
+      (malat → oksaloacetat i malat-aspartat-skyttelen er trinn 8 i sitronsyresyklusen).
+    -->
+    <g class="lod-mid">
+      {#each links as link (`${link.owner} ${link.reaction}`)}
+        <g
+          class="mk-link"
+          class:mk-selected={app.isSelected('reaction', link.reaction)}
+          class:mk-week-dim={marks !== null && !marks.pathways.has(link.owner)}
+          style:--mk-halo={spaceColour(graph, map, link.x2, link.y2)}
+          data-kind="reaction"
+          data-id={link.reaction}
+          role="button"
+          tabindex="0"
+          aria-label={link.label}
+        >
+          <line
+            class="mk-port-dots"
+            x1={link.x2}
+            y1={link.y2}
+            x2={link.x1}
+            y2={link.y1}
+            style:--skip={PORT_DOT_LEAD + GLYPH.hubRadius + GLYPH.portHeadGap}
+          />
+          <line class="mk-port-hit" x1={link.x1} y1={link.y1} x2={link.x2} y2={link.y2} />
+          <g
+            style:transform="translate({link.x2}px, {link.y2}px) rotate({link.angle}deg)
+            scale(var(--ls)) translate({-(GLYPH.hubRadius + GLYPH.portHeadGap)}px, 0)"
+          >
+            <path class="mk-port-clear" d="M -10 0 H 1" />
+            <path class="mk-port-chevron" d={PORT_CHEVRON} />
+          </g>
+          <!-- Trinnummeret i veien som har kopiene, midt på streken. -->
+          <g
+            class="mk-link-badge"
+            style:transform="translate({link.mid.x}px, {link.mid.y}px) scale(calc(var(--ls) *
+            var(--bs)))"
+          >
+            <circle r={BADGE.radius} />
+            <text y="0.5" text-anchor="middle" dominant-baseline="central">{link.number}</text>
+          </g>
+        </g>
+      {/each}
+    </g>
+
+    <!--
+      Ledestreker: prikker fra et sted i en vei til stasjonen der produktet går videre
+      (QH₂ fra glyserol-3-fosfat-skyttelen til koenzym Q, NADH fra malat-aspartat-skyttelen
+      til NADH ved kompleks I). Ikke et trinn, og kan ikke velges.
+    -->
+    <g class="lod-mid" aria-hidden="true">
+      {#each leads as view, i (i)}
+        {@const lead = view.lead}
+        <g
+          class="mk-lead"
+          class:mk-week-dim={marks !== null && !marks.pathways.has(lead.owner)}
+          style:--mk-halo={spaceColour(
+            graph,
+            map,
+            lead.labelAt?.x ?? lead.end.x,
+            lead.labelAt?.y ?? lead.end.y,
+          )}
+        >
+          <path
+            class="mk-port-dots"
+            d={lead.d}
+            style:--skip={PORT_DOT_LEAD + GLYPH.stationRadius + GLYPH.portHeadGap}
+          />
+          <g
+            style:transform="translate({lead.end.x}px, {lead.end.y}px) rotate({lead.end.angle}deg)
+            scale(var(--ls)) translate({-(GLYPH.stationRadius + GLYPH.portHeadGap)}px, 0)"
+          >
+            <path class="mk-port-chevron" d={PORT_CHEVRON} />
+          </g>
+          {#if view.text && lead.labelAt}
+            <text
+              class="mk-lead-label lod-near"
+              style:transform="translate({lead.labelAt.x}px, {lead.labelAt.y}px) scale(var(--ls))"
+              y="-9"
+              text-anchor="middle"
+              dominant-baseline="central"
+            >
+              {view.station && app.isHidden('metabolites', lead.metabolite) ? '?' : view.text}
+            </text>
+          {/if}
+        </g>
+      {/each}
+    </g>
+
     <!-- veinavn i nivået «vei», og rundpilen i en syklus -->
     <g>
       {#each pathwayNames as name (name.pathway)}
@@ -2062,7 +2200,7 @@
     <!-- veinavn i nivået «celle» -->
     <g class="lod-far">
       {#each zones as zone, zi (zi)}
-        {#if !zone.planned}
+        {#if zone.card}
           <!-- Nettoligningen nevner metabolittene, så den skjules sammen med navnene. -->
           {@const sub = app.hidden.metabolites ? '' : zone.sub}
           {@const card = cardMetrics(zone.titleLines.length, sub !== '')}

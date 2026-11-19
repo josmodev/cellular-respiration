@@ -555,6 +555,8 @@
  */
 .mk-station.mk-week-dim,
 .mk-port.mk-week-dim,
+.mk-link.mk-week-dim,
+.mk-lead.mk-week-dim,
 .mk-pathway-name.mk-week-dim,
 .mk-complex.mk-week-dim,
 .mk-structure.mk-week-dim {
@@ -1238,6 +1240,124 @@
   fill: var(--station-text);
 }
 
+/* ---------- enzymer i en membran (respirasjonskompleksene, transportørene) ---------- */
+
+/*
+ * Tegnet står i verdensenheter og vokser med membranen. Kroppen er tett, så sporet går inn
+ * i enzymet og kommer ut igjen, og lipidene ligger rundt den, ikke bak.
+ */
+.mk-mprotein path {
+  fill: var(--membrane-protein);
+  stroke: var(--membrane-protein-stroke);
+  stroke-width: 1.6px;
+  stroke-linejoin: round;
+}
+
+.mk-mprotein path.mk-arm {
+  fill: none;
+  stroke-width: 5px;
+  stroke-linecap: round;
+}
+
+.mk-mprotein-mark {
+  font-weight: 760;
+  fill: var(--membrane-protein-text);
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.mk-mprotein-button {
+  cursor: pointer;
+  outline: none;
+}
+
+.mk-edge:hover .mk-mprotein path:not(.mk-arm),
+.mk-edge.mk-selected .mk-mprotein path:not(.mk-arm),
+.mk-mprotein-button:focus-visible path:not(.mk-arm) {
+  stroke: var(--selection);
+  stroke-width: 3px;
+}
+
+.mk-edge.mk-selected .mk-mprotein path.mk-arm,
+.mk-mprotein-button:focus-visible path.mk-arm {
+  stroke: var(--selection);
+}
+
+.mk-edge:has(.mk-mprotein-button:focus-visible) .mk-edge-halo {
+  stroke-opacity: 1;
+}
+
+/* Nedtonet (utenfor ukevalget): samme form, men hul, som pilene. */
+.mk-edge.mk-dimmed .mk-mprotein path:not(.mk-arm) {
+  fill: var(--mk-halo);
+  fill-opacity: 0.9;
+  stroke: var(--line-muted);
+}
+
+.mk-edge.mk-dimmed .mk-mprotein path.mk-arm {
+  stroke: var(--line-muted);
+}
+
+.mk-edge.mk-dimmed .mk-mprotein-mark {
+  fill: var(--line-muted);
+}
+
+/*
+ * Det som fraktes tvers gjennom enzymet: en rett pil med antall i hver ende. Streken og
+ * hodet har fast størrelse på skjermen. Streken stopper inne i hodet (--len er lengden i
+ * verdensenheter).
+ */
+.mk-flow-line,
+.mk-flow-under {
+  fill: none;
+  stroke-linecap: butt;
+  stroke-dasharray: calc(var(--len) * 1px - 6px * var(--ls)) 100000px;
+}
+
+.mk-flow-line {
+  stroke: var(--flow);
+  stroke-width: calc(3px * var(--ls));
+}
+
+.mk-flow-under {
+  stroke: var(--flow-edge);
+  stroke-width: calc(5.2px * var(--ls));
+}
+
+.mk-flow-head {
+  fill: var(--flow);
+  stroke: var(--flow-edge);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+}
+
+.mk-flow text {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--flow-text);
+  paint-order: stroke fill;
+  stroke: var(--mk-halo);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.mk-edge.mk-dimmed .mk-flow-line {
+  stroke: var(--line-muted);
+}
+
+.mk-edge.mk-dimmed .mk-flow-head {
+  fill: var(--mk-halo);
+  stroke: var(--line-muted);
+}
+
+.mk-edge.mk-dimmed .mk-flow-under {
+  stroke: none;
+}
+
+.mk-edge.mk-dimmed .mk-flow text {
+  fill: var(--line-muted);
+}
+
 /* ---------- stasjoner (metabolitter) ---------- */
 
 .mk-station-dot {
@@ -1298,6 +1418,14 @@
   fill: var(--ghost);
 }
 
+/*
+ * Helt ute i nivået «vei» står stasjonene tett. Der står en stiplet kopi uten navn: navnet
+ * står ved stasjonen den er en kopi av.
+ */
+.mk-svg[data-step='compact'] .mk-station.mk-ghost .mk-station-label {
+  display: none;
+}
+
 .mk-svg.mk-layout-mode .mk-station {
   cursor: move;
 }
@@ -1334,6 +1462,60 @@
   stroke: var(--port);
   stroke-width: 2.3px;
   stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mk-link {
+  cursor: pointer;
+  outline: none;
+}
+
+.mk-link:hover .mk-port-dots,
+.mk-link.mk-selected .mk-port-dots,
+.mk-link:focus-visible .mk-port-dots,
+.mk-link:hover .mk-port-chevron,
+.mk-link.mk-selected .mk-port-chevron,
+.mk-link:focus-visible .mk-port-chevron {
+  stroke: var(--selection);
+}
+
+/* Trinnummeret på et delt trinn: åpent og grått, som streken det står på. */
+.mk-link-badge circle {
+  fill: var(--arrow-paper);
+  stroke: var(--port);
+  stroke-width: 1.8px;
+  stroke-dasharray: 3 2.4;
+}
+
+.mk-link-badge text {
+  font-size: 12.5px;
+  font-weight: 750;
+  fill: var(--port);
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-link:hover .mk-link-badge circle,
+.mk-link.mk-selected .mk-link-badge circle,
+.mk-link:focus-visible .mk-link-badge circle {
+  stroke: var(--selection);
+}
+
+/*
+ * Ledestrek: prikker til stasjonen der et produkt går videre. Ikke et trinn, så den tar
+ * ikke imot klikk.
+ */
+.mk-lead {
+  pointer-events: none;
+}
+
+.mk-lead-label {
+  font-size: 11.5px;
+  font-weight: 650;
+  font-style: italic;
+  fill: var(--port);
+  paint-order: stroke fill;
+  stroke: var(--mk-halo);
+  stroke-width: 3.2px;
   stroke-linejoin: round;
 }
 

@@ -1,0 +1,27 @@
+# Frikopling: H⁺ lekker tilbake til matriks utenom ATP-syntasen, østligst på den rette
+# strekningen av den indre membranen. De to trinnene er to veier for det samme, ikke to
+# trinn etter hverandre: i en sløyfe vest om gjennom kanalen UCP-1, eller rett ned, båret
+# gjennom selve membranen av 2,4-dinitrofenol (ingen kanal, sporet går rett gjennom
+# lipidlaget). Den rette strekningen slutter i x = 5840 (lokalt 2240): alt står vest for det.
+#
+# origin er det samme som i layout/oxphos.yaml (membranen er y = 0).
+
+pathway: uncoupling
+origin: [3600, 2220]
+template: { kind: free }
+
+nodes:
+  proton@ims: { at: [2220, -160], label: N }
+  proton@matrix: { at: [2220, 160], label: S }
+
+edges:
+  # Kanalen står i stedet for trinnummeret (badge: false): de to trinnene er to veier for
+  # det samme, og det er ikke plass til to trinnummer ved siden av sløyfen når kartet er
+  # zoomet ut. Trinnummeret til 2,4-dinitrofenol står da øst for det rette sporet (side: left).
+  ucp1:
+    via: [[2136, -160], [2136, 160]]
+    corner: 40
+    protein: { glyph: channel, at: [2136, 0], badge: false, label: W, labelOffset: [18, -76] }
+  # Rett ned gjennom membranen. 2,4-dinitrofenol står inne i sløyfen, i
+  # intermembranrommet over kanalen (arcAt), der H⁺ tas opp.
+  dnp-uncoupling: { side: left, arcAt: 0.26 }

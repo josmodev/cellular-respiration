@@ -604,13 +604,21 @@ describe('pilene på det ekte kartet', () => {
     expect(edge.timesAt.y).toBeGreaterThan(edge.start.y)
     expect(edge.timesAt.y).toBeLessThan(edge.mid.y - 30)
     // Fargen bak tekst og buer følger rommet trinnet er tegnet i: cytosol for glykolysen,
-    // matriks for PDH og ringen. Bare pyruvatbæreren, som frakter pyruvat over den indre
-    // membranen, står på membranen.
+    // matriks for PDH og ringen. Bare det som frakter noe over en membran uten å være
+    // tegnet som et protein i den, står på membranen: pyruvatbæreren, og 2,4-dinitrofenol,
+    // som bærer H⁺ rett gjennom lipidlaget. Et enzym som er tegnet i membranen (kompleks
+    // I–IV, transportørene), har navnet sitt i rommet ved siden av og har egne tester i
+    // tests/layout-membrane.test.ts.
     for (const v of views) {
-      const carrier = v.reaction.id === 'pyruvate-carrier'
+      if (v.protein) {
+        expect(v.onMembrane, v.reaction.id).toBe(false)
+        continue
+      }
+      const carrier = v.reaction.id === 'pyruvate-carrier' || v.reaction.id === 'dnp-uncoupling'
       expect(v.onMembrane, v.reaction.id).toBe(carrier)
-      const pathway = graph.pathways.get(v.edge.pathway)
-      const room = pathway?.compartments.includes('cytosol') ? 'cytosol' : 'matrix'
+      // Rommet reaksjonen står i. Sitter enzymet i en membran med substrat og produkt i
+      // samme rom (suksinatdehydrogenase), er det matriks.
+      const room = v.reaction.compartment === 'cytosol' ? 'cytosol' : 'matrix'
       expect(v.halo, v.reaction.id).toBe(
         carrier
           ? 'var(--compartment-membrane)'

@@ -1,0 +1,34 @@
+# Elektrontransportkjeden fra suksinat: kompleks II på matrikssiden av den indre membranen,
+# mellom kompleks I og koenzym Q. Kompleks III og IV er felles med kjeden fra NADH og
+# tegnes av layout/oxphos.yaml.
+#
+# Kompleks II er suksinatdehydrogenase, samme enzym som trinn 6 i sitronsyresyklusen.
+# Suksinat og fumarat står derfor her som stiplede kopier (ghosts) av stasjonene på ringen,
+# og kjemien tegnes ikke en gang til: velger man enzymet, lyser begge reaksjonene opp.
+# Sporet går i en bue fra suksinat opp til undersiden av komplekset og ned igjen til
+# fumarat, slik en lærebokfigur tegner et substrat som «spretter» på enzymet. Hele buen er
+# synlig, så man ser at det er ett spor fra suksinat til fumarat (trinnet er reversibelt og
+# har et hode i hver ende, det største i veiens retning). Grenen som går videre opp
+# gjennom komplekset til koenzym Q, er veien elektronene går.
+#
+# origin er det samme som i layout/oxphos.yaml (membranen er y = 0).
+
+pathway: oxphos-succinate
+origin: [3600, 2220]
+template: { kind: free }
+
+ghosts:
+  # Navnet på suksinat står på skrå under kopien, klar av navnet på NADH lenger ned.
+  - { node: succinate, at: [140, 214], label: SE }
+  - { node: fumarate, at: [420, 214], label: E }
+
+edges:
+  # Toppen av buen ligger like innenfor undersiden av hodet på komplekset (som når 158
+  # under membranen). Grenen til koenzym Q tar av der, inne i tegnet. Enzymnavnet står
+  # til høyre for hodet, klar av sporene.
+  complex-ii:
+    via: [[280, 141]]
+    corner: 79
+    forkAt: 156
+    protein:
+      { glyph: complex-ii, at: [280, 0], mark: II, badge: false, label: E, labelOffset: [44, 62] }

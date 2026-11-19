@@ -271,11 +271,26 @@ describe('sidestoffene ved kofaktorbuen kan velges hver for seg', () => {
     expect(pdh.outParts.map((part) => part.id)).toEqual(['carbon-dioxide', 'nadh', 'proton'])
     expect(pdh.inParts[0]).toMatchObject({ text: 'CoA', full: 'koenzym A', station: false })
     const hexokinase = viewOf('hexokinase')
-    expect(hexokinase.inParts).toEqual([{ id: 'atp', text: 'ATP', full: 'ATP', station: false }])
+    expect(hexokinase.inParts).toEqual([
+      { id: 'atp', text: 'ATP', full: 'ATP', station: false, actor: false },
+    ])
   })
 
   test('et sidestoff er bare en stasjon når det har en node på kartet', () => {
-    const stations = new Set([...map.nodes.values()].map((node) => node.metabolite))
+    // Kofaktorer og ioner (ATP, NADH, H⁺, vann) har stasjoner i oksidativ fosforylering,
+    // men regnes ikke som stasjoner her: «Skjul navn» skal ikke blanke ut ATP og NADH ved
+    // buene i hele kartet (quizStations i src/map/view.ts).
+    const stations = new Set(
+      [...map.nodes.values(), ...map.ghosts]
+        .map((node) => node.metabolite)
+        .filter((id) => {
+          const kind = graph.metabolites.get(id)?.kind
+          return kind !== 'currency' && kind !== 'ion'
+        }),
+    )
+    expect(stations.has('atp')).toBe(false)
+    expect(stations.has('ubiquinol')).toBe(true)
+    expect([...map.nodes.values()].some((node) => node.metabolite === 'atp')).toBe(true)
     for (const view of edgeViews) {
       for (const part of [...view.inParts, ...view.outParts]) {
         expect(part.station, `${view.reaction.id}: ${part.id}`).toBe(stations.has(part.id))
@@ -284,14 +299,15 @@ describe('sidestoffene ved kofaktorbuen kan velges hver for seg', () => {
   })
 
   test('kofaktorene på glykolysen og ringen har strukturformel i panelet', () => {
-    // H⁺, Ca²⁺ og elektronbærerne er ikke tegnet. Alt annet ved buene skal ha en tegning.
+    // H⁺, Ca²⁺, elektronbærerne og 2,4-dinitrofenol (frikopleren, som ikke er et stoff
+    // kroppen lager) er ikke tegnet. Alt annet ved buene skal ha en tegning.
     const undrawn = new Set<string>()
     for (const view of edgeViews) {
       for (const part of [...view.inParts, ...view.outParts]) {
         if (!getStructure(part.id)) undrawn.add(part.id)
       }
     }
-    expect([...undrawn].sort()).toEqual(['proton'])
+    expect([...undrawn].sort()).toEqual(['2-4-dinitrophenol', 'proton'])
     for (const id of ['atp', 'adp', 'nad', 'nadh', 'fad', 'fadh2', 'gtp', 'gdp', 'coa', 'pi']) {
       expect(getStructure(id), id).toBeDefined()
     }

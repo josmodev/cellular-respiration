@@ -96,7 +96,7 @@
       den (figuren på s. 15 skriver «intramembrane space»). Forklaringen av det femte H⁺ er lest ut av figuren på s. 17, der 2 H⁺
       tas opp når QH₂ dannes og ett H⁺ frigjøres sammen med NAD⁺. Forelesningen sier ikke
       uttrykkelig at trinnet er irreversibelt. Det er satt slik fordi elektronene går
-      «nedstrøms» mot O₂ (s. 37). Ikke fra forelesning: forklaringen i `via` på hvordan ADP-nivået virker tilbake på kompleksene gjennom
+      «nedstrøms» mot O₂ (s. 37). Ikke fra forelesning: forklaringen under reguleringen på hvordan ADP-nivået virker tilbake på kompleksene gjennom
       protongradienten. Forelesningen (s. 29) sier bare at ADP-nivået styrer, og viser at
       O₂-forbruket stiger når ADP tilsettes.
 
@@ -220,7 +220,7 @@
       plassert i intermembranrommet etter figuren på s. 15. Forelesningen sier ikke
       uttrykkelig at trinnet er irreversibelt. Ikke fra forelesning: at hvert cytokrom c
       bærer ett elektron (forelesningen viser bare 2 Cyt c per QH₂), at koenzym Q er
-      fettløselig, og forklaringen i `via`. Q-syklusen er ikke med i forelesningen og er
+      fettløselig, og forklaringen under reguleringen. Q-syklusen er ikke med i forelesningen og er
       ikke lagt inn.
 
 - id: complex-iv
@@ -287,7 +287,7 @@
       plassert i matriks etter figurene på s. 4 og 15. At to av de fire H⁺ fra matriks går
       med til vann, følger av halvreaksjonen på s. 6 (½ O₂ + 2 H⁺ + 2 e⁻ → H₂O).
       Forelesningen sier ikke
-      uttrykkelig at trinnet er irreversibelt. Ikke fra forelesning: forklaringen i `via`,
+      uttrykkelig at trinnet er irreversibelt. Ikke fra forelesning: forklaringen under reguleringen,
       og setningen om hva som skjer uten O₂. Den er satt sammen av at O₂ er siste
       elektronmottaker (s. 2) og at laktatdehydrogenase danner NAD⁺ på nytt i anaerobe
       celler (forelesningen om glykolyse, s. 27). Superoksiddismutase og katalase er ikke
@@ -307,6 +307,10 @@
     - { m: atp, side: out, role: main, at: matrix }
     - { m: water, side: out, role: co, at: matrix }
   reversible: false
+  # Protonstrømmen som driver enzymet: tegnes som en pil gjennom ATP-syntasen uten tall,
+  # og er ikke med i regnskapet (forelesningen oppgir ikke hvor mange H⁺ per ATP).
+  drivenBy:
+    - { m: proton, from: ims, to: matrix }
   core:
     oneLiner: >-
       ATP-syntasen lager ATP fra ADP og fosfat i matriks. Energien kommer fra H⁺ som
@@ -812,7 +816,7 @@
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 29, 35 og 36' }
     note: >-
-      Ikke en enzymreaksjon, derfor `enzyme: null`. DNP står på begge sider av ligningen
+      DNP er et lite molekyl, ikke et enzym, så trinnet står uten enzym. DNP står på begge sider av ligningen
       fordi det ikke brukes opp. Antallet H⁺ er satt til 1 for å vise retningen. Det er
       ikke et tall fra forelesningen. Ikke fra forelesning: at respirasjonen øker.
       Forelesningen (s. 35) sier at gradienten forsvinner, at det ikke dannes ATP, og at

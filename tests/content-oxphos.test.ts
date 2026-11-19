@@ -147,8 +147,11 @@ describe('oksidativ fosforylering: innholdet er gyldig', () => {
     expect(own.map(formatProblem)).toEqual([])
   })
 
-  test('alle veiene og reaksjonene finnes, og veiene er skrevet men ikke tegnet', () => {
-    for (const id of PATHWAYS) expect(pathway(id).status, id).toBe('drafted')
+  test('alle veiene og reaksjonene finnes, og veiene er tegnet på kartet', () => {
+    for (const id of PATHWAYS) {
+      expect(pathway(id).status, id).toBe('active')
+      expect(graph.layout.pathways.has(id), id).toBe(true)
+    }
     for (const id of REACTIONS) expect(reaction(id).id).toBe(id)
     // Den planlagte veien «oxphos» er tatt over: den står bare i områdets egen fil.
     expect(graph.origins.get('pathway:oxphos')?.file).toBe('content/pathways/oxphos.yaml')

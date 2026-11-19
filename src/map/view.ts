@@ -23,12 +23,22 @@ import {
   visibleRange,
 } from '../derive/arrows'
 import { ledgerEntries, pathwayLedger } from '../derive/energy'
+import type { GlyphShape } from '../cell/build'
+import { PROTEIN_GLYPHS } from '../cell/proteins'
 import {
+  type Anchor,
+  ARC_FREE_CLEARANCE,
   arcClearance,
+  arcFrame,
+  blockNormal,
   type Box,
   chordAngle,
   boxesOverlap,
   cofactorArc,
+  crossings,
+  FLOW,
+  flowLabelBox,
+  flowLabelPlacement,
   type CofactorArc,
   cofactorArcBox,
   cofactorBoxes,
@@ -41,11 +51,17 @@ import {
   isStraight,
   type LabelPlacement,
   lanePath,
+  linkBadgePoint,
   type MapLayout,
   type PlacedEdge,
+  type PlacedFlow,
   type PlacedGhost,
+  type PlacedLead,
   type PlacedNode,
   type PlacedPort,
+  type PlacedProtein,
+  type Point,
+  PROTEIN_LABEL_GAP,
   portLabelPlacement,
   portPillWidth,
   stationBox,
@@ -58,7 +74,13 @@ import {
   textWidth,
   unionBox,
 } from '../derive/layout'
-import { type Graph, pathwaySteps, reactionsOfEnzyme } from '../model/graph'
+import {
+  enzymeReactionIndex,
+  type Graph,
+  pathwaySteps,
+  reactionsOfEnzyme,
+  type ResolvedStep,
+} from '../model/graph'
 import { shortName } from '../model/names'
 import type {
   CellLayout,
@@ -66,6 +88,7 @@ import type {
   Enzyme,
   Fact,
   Metabolite,
+  Participant,
   Pathway,
   Reaction,
   Regulation,
@@ -87,8 +110,8 @@ import {
   type CofactorPart,
   chipLabel,
   chipWidth,
-  enzymeLines,
   enzymeLineWidths,
+  enzymeText,
   participantParts,
   participantsText,
   stationTexts,
@@ -117,6 +140,12 @@ export interface ChipView {
 export interface CofactorPartView extends CofactorPart {
   /** Stoffet er også en stasjon på kartet, og skjules sammen med stasjonsnavnene. */
   station: boolean
+  /**
+   * Trinnet har ikke noe enzym, og dette stoffet står uendret på begge sider: det er
+   * stoffet som utfører trinnet (en bærer som 2,4-dinitrofenol). Navnet skjules sammen med
+   * enzymnavnene, ellers ville det røpet svaret der et enzymnavn ellers står.
+   */
+  actor: boolean
 }
 
 /**
@@ -160,6 +189,29 @@ export interface HeadView {
 /** Fargefamilien til en kofaktorbue. */
 export type ArcKind = 'energy' | 'redox' | 'other'
 
+/** Én pil tvers gjennom et membranprotein, med tekstene i hver ende. */
+export interface FlowView {
+  flow: PlacedFlow
+  /** Lengden på pilen i verdensenheter. */
+  length: number
+  /** Teksten ved halen (det som tas opp) og ved hodet (det som slippes). Tom = ingen tekst. */
+  tailText: string
+  headText: string
+  tailAt: LabelPlacement
+  headAt: LabelPlacement
+  /** «4 H⁺ fra matriks til intermembranrommet», til skjermlesere. */
+  label: string
+  /** Stoffet er også en stasjon på kartet, og skjules sammen med stasjonsnavnene. */
+  station: boolean
+}
+
+/** Et enzym som sitter i en membran og tegnes der. */
+export interface ProteinView {
+  placed: PlacedProtein
+  shapes: readonly GlyphShape[]
+  flows: FlowView[]
+}
+
 export interface EdgeView {
   edge: PlacedEdge
   reaction: Reaction
@@ -187,11 +239,21 @@ export interface EdgeView {
   arcKind: ArcKind
   /** Enzymnavnet, linje for linje. Tom når reaksjonen ikke har enzym. */
   lines: string[]
+  /** Hvor mange av linjene som er selve navnet (et langt navn er brutt). Resten er undertekst. */
+  nameLines: number
   block: EnzymeBlock | null
   chips: ChipView[]
   arc: CofactorArc | null
   /** Tegnet for et multienzymkompleks (delenzymene på sporet), eller null. */
   complex: ComplexGlyph | null
+  /** Tegnet for et enzym som sitter i en membran, eller null. */
+  protein: ProteinView | null
+  /** Usant når tegnet i membranen står i stedet for trinnummeret (kompleks I–IV). */
+  showBadge: boolean
+  /** Der enzymnavnet er forankret: trinnummeret, eller kanten av tegnet i membranen. */
+  blockAt: Point
+  /** Der kofaktorbuen er forankret: trinnummeret, eller et annet sted på sporet (`arcAt`). */
+  arcAnchor: Anchor
   /** Sidestoffene som brukes og dannes, som tekst ved kofaktorbuen. */
   inText: string
   outText: string
@@ -255,6 +317,11 @@ export interface ZoneView {
    * veier som er skrevet men ikke tegnet ennå (status drafted).
    */
   planned: boolean
+  /**
+   * Veien har et veikort i nivået «celle»: en tegnet vei som ikke er et delområde av en
+   * større vei (`within` i layout/world.yaml).
+   */
+  card: boolean
   /** Der navnet står (verdenskoordinater). */
   labelAt: { x: number; y: number }
   /** Boksen navnet fyller (verdenskoordinater), til kollisjonssjekk mot veikortene. */
@@ -546,13 +613,145 @@ function arcKindOf(graph: Graph, participants: readonly { m: string }[]): ArcKin
   return families.has('redox') ? 'redox' : families.has('energy') ? 'energy' : 'other'
 }
 
+/**
+ * Sidestoffene som står ved kofaktorbuen. Uten annen beskjed er det alle sidestoffene.
+ *
+ *   - Et stoff som står uendret på begge sider i samme kompartment (en bærer som ikke
+ *     brukes opp), står én gang, som noe som går inn.
+ *   - For et enzym som tegnes i en membran: det som fraktes tvers gjennom, tegnes som pil
+ *     gjennom tegnet (crossings) og står ikke ved buen. En elektronbærer som er den andre
+ *     formen av et hovedstoff i samme trinn (Q når QH₂ er hovedprodukt), står heller ikke
+ *     der: stasjonen for bæreren står for begge formene.
+ */
+export function arcParticipants(
+  graph: Graph,
+  step: ResolvedStep,
+  membraneProtein: boolean,
+): { used: Participant[]; made: Participant[] } {
+  let used = step.coSubstrates
+  let made = step.coProducts
+  const same = (a: Participant, b: Participant) => a.m === b.m && a.at === b.at && a.n === b.n
+  made = made.filter((p) => !used.some((q) => same(p, q)))
+  if (membraneProtein) {
+    const crossing = new Set(
+      crossings(step.reaction, step.coSubstrates, step.coProducts).map((c) => c.metabolite),
+    )
+    const mains = new Set([...step.substrates, ...step.products].map((p) => p.m))
+    const shown = (p: Participant) => {
+      if (crossing.has(p.m)) return false
+      const metabolite = graph.metabolites.get(p.m)
+      return !(
+        metabolite?.kind === 'electron-carrier' &&
+        metabolite.pairedWith !== undefined &&
+        mains.has(metabolite.pairedWith)
+      )
+    }
+    used = used.filter(shown)
+    made = made.filter(shown)
+  }
+  return { used, made }
+}
+
+/** Tekstene ved en pil gjennom et membranprotein: antall og kort navn i hver ende. */
+function flowView(graph: Graph, flow: PlacedFlow, stations: ReadonlySet<string>): FlowView {
+  const metabolite = graph.metabolites.get(flow.metabolite)
+  const name = metabolite ? shortName(metabolite.name) : flow.metabolite
+  const amount = (n: number | null) => (n === null ? name : `${formatCoefficient(n)}${name}`)
+  // Like mange inn og ut (eller ikke oppgitt): én tekst, der pilen starter.
+  const both = flow.nIn !== null && flow.nOut !== null && flow.nIn !== flow.nOut
+  const room = (id: string) => graph.compartments.get(id)?.name.nb ?? id
+  return {
+    flow,
+    length: Math.hypot(flow.head.x - flow.tail.x, flow.head.y - flow.tail.y),
+    tailText: amount(flow.nIn),
+    headText: both ? amount(flow.nOut) : '',
+    tailAt: flowLabelPlacement(flow, 'tail'),
+    headAt: flowLabelPlacement(flow, 'head'),
+    label: both
+      ? `${amount(flow.nIn)} fra ${room(flow.from)}, ${amount(flow.nOut)} til ${room(flow.to)}`
+      : `${amount(flow.nIn)} fra ${room(flow.from)} til ${room(flow.to)}`,
+    station: stations.has(flow.metabolite),
+  }
+}
+
+function proteinView(
+  graph: Graph,
+  placed: PlacedProtein,
+  stations: ReadonlySet<string>,
+): ProteinView {
+  return {
+    placed,
+    shapes: PROTEIN_GLYPHS[placed.glyph].shapes,
+    flows: placed.flows.map((flow) => flowView(graph, flow, stations)),
+  }
+}
+
+/**
+ * Det tegnet for et membranprotein fyller ved etikettskala `scale`, i verdenskoordinater:
+ * kroppen, og pilene tvers gjennom med tekstene i endene.
+ */
+export function proteinBoxes(view: ProteinView, scale: number, labels = true): Box[] {
+  const boxes: Box[] = [...view.placed.parts]
+  for (const f of view.flows) {
+    // Streken, og pilhodet i enden av den.
+    const pad = FLOW.lineHalf * scale
+    const x = Math.min(f.flow.tail.x, f.flow.head.x) - pad
+    const y = Math.min(f.flow.tail.y, f.flow.head.y) - pad
+    boxes.push({
+      x,
+      y,
+      w: Math.abs(f.flow.head.x - f.flow.tail.x) + 2 * pad,
+      h: Math.abs(f.flow.head.y - f.flow.tail.y) + 2 * pad,
+    })
+    const angle = (f.flow.angle * Math.PI) / 180
+    const back = {
+      x: f.flow.head.x - Math.cos(angle) * FLOW.headLength * scale,
+      y: f.flow.head.y - Math.sin(angle) * FLOW.headLength * scale,
+    }
+    const side = {
+      x: -Math.sin(angle) * FLOW.headHalf * scale,
+      y: Math.cos(angle) * FLOW.headHalf * scale,
+    }
+    const corners = [
+      f.flow.head,
+      { x: back.x + side.x, y: back.y + side.y },
+      { x: back.x - side.x, y: back.y - side.y },
+    ]
+    const head = unionBox(corners.map((p) => ({ x: p.x, y: p.y, w: 0, h: 0 })))
+    if (head) boxes.push(head)
+    // Tekstene vises fra nivået «reaksjon». I nivået «vei» står pilene alene.
+    if (!labels) continue
+    if (f.tailText) boxes.push(flowLabelBox(f.flow, 'tail', f.tailText, scale))
+    if (f.headText) boxes.push(flowLabelBox(f.flow, 'head', f.headText, scale))
+  }
+  return boxes
+}
+
+/**
+ * Stoffene som er en stasjon på kartet, slik «Skjul navn» regner dem: navnet deres skjules
+ * også der det står som sidestoff ved en kofaktorbue, i et reguleringsmerke eller ved en
+ * pil gjennom et membranprotein, så de ikke røper svaret. Kofaktorer og ioner (ATP, NADH,
+ * H⁺, vann) er unntatt, selv om de har stasjoner i oksidativ fosforylering: de står ved
+ * buene i hele kartet, og det er ikke dem selvtesten spør om.
+ */
+export function quizStations(graph: Graph, map: MapLayout): Set<string> {
+  const ids = new Set<string>()
+  for (const node of [...map.nodes.values(), ...map.ghosts]) {
+    const kind = graph.metabolites.get(node.metabolite)?.kind
+    if (kind !== 'currency' && kind !== 'ion') ids.add(node.metabolite)
+  }
+  return ids
+}
+
 export function buildEdgeViews(
   graph: Graph,
   map: MapLayout,
   states: ReadonlyMap<string, EdgeState> = new Map(),
 ): EdgeView[] {
   const views: EdgeView[] = []
-  const stationIds = new Set([...map.nodes.values(), ...map.ghosts].map((n) => n.metabolite))
+  const stationIds = quizStations(graph, map)
+  // En ende kan være veiens egen kopi (ghost) av stasjonen: den har samme nøkkel, så
+  // radien slås opp på metabolitten, som er den samme for stasjonen og kopien.
   const radius = (key: string) => radiusOf(map.nodes.get(key))
 
   // Først hvor alle hodene står, så vi vet hvilke stasjoner som er trange.
@@ -572,16 +771,17 @@ export function buildEdgeViews(
     const { reaction, enzyme } = step
     const rateLimiting = reaction.flags.includes('rate-limiting')
     const multiple = edge.times !== 1
-    const lines = enzyme ? enzymeLines(enzyme) : []
+    const { lines, name: nameLines } = enzyme ? enzymeText(enzyme) : { lines: [], name: 0 }
     const labels = reaction.regulation.map((r) => chipLabel(graph, r))
     const block =
       lines.length > 0
         ? enzymeBlock(
-            edge.normal,
-            enzymeLineWidths(lines),
+            blockNormal(edge),
+            enzymeLineWidths(lines, nameLines),
             labels.map(chipWidth),
-            enzymeGap(rateLimiting),
+            edge.protein ? PROTEIN_LABEL_GAP : enzymeGap(rateLimiting),
             blockRing(edge),
+            nameLines,
           )
         : null
     const chips: ChipView[] = []
@@ -602,15 +802,28 @@ export function buildEdgeViews(
         })
       }
     })
-    const inText = participantsText(graph, step.coSubstrates)
-    const outText = participantsText(graph, step.coProducts)
+    const beside = arcParticipants(graph, step, edge.protein !== undefined)
+    const inText = participantsText(graph, beside.used)
+    const outText = participantsText(graph, beside.made)
+    const frame = arcFrame(edge)
+    const showBadge = edge.protein?.badge ?? true
+    const unchanged = new Set(
+      step.coSubstrates
+        .filter((p) => step.coProducts.some((q) => q.m === p.m && q.at === p.at && q.n === p.n))
+        .map((p) => p.m),
+    )
     const parts = (list: typeof step.coSubstrates): CofactorPartView[] =>
-      participantParts(graph, list).map((part) => ({ ...part, station: stationIds.has(part.id) }))
+      participantParts(graph, list).map((part) => ({
+        ...part,
+        station: stationIds.has(part.id),
+        actor: reaction.enzyme === null && unchanged.has(part.id),
+      }))
     // Et trinn i en membran tegnes på membranen når det frakter noe over den. Står alle
     // hovedstoffene i samme rom (et membranbundet enzym med substrat og produkt i
     // matriks), tegnes trinnet i det rommet og får fargen derfra bak tekst og buer.
     const room = roomOf(graph, reaction.compartment, [...step.substrates, ...step.products])
-    const membrane = room === null
+    // Et enzym som tegnes i membranen, har navn og buer i rommene ved siden av, ikke på den.
+    const membrane = room === null && !edge.protein
     views.push({
       edge,
       reaction,
@@ -625,21 +838,34 @@ export function buildEdgeViews(
       ...arrowParts(edge, ends, { irreversible, multiple, flow }, radius, crowd),
       outline: [edge.d, ...edge.branches.map((b) => b.d)].join(' '),
       // Bare der trinnummeret står midt på et vanlig spor. Ellers er plassen valgt for hånd.
-      centreBadge: edge.branches.length === 0 && atCentre(edge),
-      halo: membrane
-        ? 'var(--compartment-membrane)'
-        : `var(--compartment-${room}, var(--compartment-cytosol))`,
+      centreBadge: edge.branches.length === 0 && !edge.protein && atCentre(edge),
+      halo: edge.protein
+        ? spaceColour(graph, map, edge.protein.labelAt.x, edge.protein.labelAt.y)
+        : membrane
+          ? 'var(--compartment-membrane)'
+          : `var(--compartment-${room}, var(--compartment-cytosol))`,
       onMembrane: membrane,
       arcKind: arcKindOf(graph, [...step.coSubstrates, ...step.coProducts]),
       lines,
+      nameLines,
       block,
       chips,
-      arc: inText || outText ? cofactorArc(edge, arcClearance(rateLimiting)) : null,
-      complex: complexGlyph(edge, enzyme),
+      arc:
+        inText || outText
+          ? cofactorArc(
+              frame,
+              edge.arcAt || !showBadge ? ARC_FREE_CLEARANCE : arcClearance(rateLimiting),
+            )
+          : null,
+      complex: edge.protein ? null : complexGlyph(edge, enzyme),
+      protein: edge.protein ? proteinView(graph, edge.protein, stationIds) : null,
+      showBadge,
+      blockAt: edge.protein ? edge.protein.labelAt : edge.mid,
+      arcAnchor: frame.mid,
       inText,
       outText,
-      inParts: parts(step.coSubstrates),
-      outParts: parts(step.coProducts),
+      inParts: parts(beside.used),
+      outParts: parts(beside.made),
       ariaLabel: `Trinn ${edge.number}: ${reaction.name.nb}`,
       stepLabel: `Trinn ${edge.number}`,
     })
@@ -752,7 +978,7 @@ function stationView(graph: Graph, node: PlacedNode, ghostIndex?: number): Stati
       key: ghost ? `ghost:${node.owner}:${ghostIndex}:${node.key}` : node.key,
       node,
       metabolite,
-      ...stationTexts(metabolite),
+      ...stationTexts(metabolite, node.short),
       radius: radiusOf(node),
       placement: stationLabelPlacement(node),
       ghost,
@@ -881,7 +1107,7 @@ export function drawingBox(station: DrawnStation, scale: number, names = true): 
     stationBox(station.node, scale),
   ]
   if (names) {
-    const width = stationTextWidth(station.metabolite, true)
+    const width = stationTextWidth(station.metabolite, true, station.node.short)
     boxes.push(structureCaptionBox(station.structure.placement, width, scale))
   }
   return unionBox(boxes) ?? box
@@ -892,10 +1118,18 @@ export function edgeLabelsBox(view: EdgeView, scale: number): Box | null {
   const r = (view.rateLimiting ? GLYPH.rateRadius : GLYPH.badgeRadius) * scale
   const boxes: Box[] = [{ x: view.edge.mid.x - r, y: view.edge.mid.y - r, w: 2 * r, h: 2 * r }]
   if (view.block) boxes.push(enzymeBlockBox(view.edge, view.block, scale))
-  const clearance = arcClearance(view.rateLimiting)
+  if (view.protein) boxes.push(...proteinBoxes(view.protein, scale))
+  const clearance = arcClearanceOf(view)
   boxes.push(...cofactorBoxes(view.edge, view.inText, view.outText, scale, clearance))
   if (view.arc) boxes.push(cofactorArcBox(view.edge, scale, clearance))
   return unionBox(boxes)
+}
+
+/** Plassen kofaktorbuen holder rundt det den ligger inntil: trinnummeret, eller bare sporet. */
+export function arcClearanceOf(
+  view: Pick<EdgeView, 'edge' | 'showBadge' | 'rateLimiting'>,
+): number {
+  return view.edge.arcAt || !view.showBadge ? ARC_FREE_CLEARANCE : arcClearance(view.rateLimiting)
 }
 
 /** Fargen på det innerste rommet (ikke membran) som inneholder et punkt på kartet. */
@@ -934,6 +1168,61 @@ export function buildPortViews(graph: Graph, map: MapLayout): PortView[] {
         port.dir === 'in'
           ? spaceColour(graph, map, port.x1, port.y1)
           : spaceColour(graph, map, port.x2, port.y2),
+    }
+  })
+}
+
+/** Et delt trinn mellom en veis egne kopier av stasjonene, klart til å tegnes. */
+export interface LinkView {
+  reaction: string
+  owner: string
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+  /** Retningen fra substratet til produktet, i grader. */
+  angle: number
+  /** Trinnummeret i veien som har kopiene, og der det står på streken (linkBadgePoint). */
+  number: number
+  mid: Point
+  /** «Trinn 3 i malat-aspartat-skyttelen: … Tegnet i sitronsyresyklusen.» */
+  label: string
+}
+
+export function buildLinkViews(graph: Graph, map: MapLayout): LinkView[] {
+  return map.links.map((link) => {
+    const reaction = graph.reactions.get(link.reaction)
+    const owner = graph.pathways.get(link.owner)
+    const drawnIn = map.edges.find((edge) => edge.reaction === link.reaction)?.pathway
+    const where = drawnIn ? graph.pathways.get(drawnIn)?.name.nb : undefined
+    return {
+      ...link,
+      angle: (Math.atan2(link.y2 - link.y1, link.x2 - link.x1) * 180) / Math.PI,
+      mid: linkBadgePoint(link),
+      label:
+        `Trinn ${link.number} i ${owner?.name.nb ?? link.owner}: ${reaction?.name.nb ?? link.reaction}` +
+        (where ? `. Tegnet i ${where}.` : ''),
+    }
+  })
+}
+
+/** En ledestrek til stasjonen der et produkt går videre, klar til å tegnes. */
+export interface LeadView {
+  lead: PlacedLead
+  /** Stoffets korte navn, skrevet på streken, eller tom tekst. */
+  text: string
+  /** Stoffet er en stasjon selvtesten spør om, og navnet skjules med stasjonsnavnene. */
+  station: boolean
+}
+
+export function buildLeadViews(graph: Graph, map: MapLayout): LeadView[] {
+  const stations = quizStations(graph, map)
+  return map.leads.map((lead) => {
+    const metabolite = graph.metabolites.get(lead.metabolite)
+    return {
+      lead,
+      text: lead.labelAt && metabolite ? shortName(metabolite.name) : '',
+      station: stations.has(lead.metabolite),
     }
   })
 }
@@ -1017,7 +1306,7 @@ export interface ShownCard {
 export function shownCards(zones: readonly ZoneView[], scale: number): ShownCard[] {
   const placed = zones
     .map((zone, index) => ({ zone, index }))
-    .filter(({ zone }) => !zone.planned)
+    .filter(({ zone }) => zone.card)
     .map(({ zone, index }) => {
       const { height } = cardMetrics(zone.titleLines.length, true)
       return {
@@ -1084,6 +1373,7 @@ export function buildZoneViews(graph: Graph, map: MapLayout): ZoneView[] {
       pathway,
       box: zone.box,
       planned,
+      card: !planned && zone.card,
       labelAt: zone.labelAt,
       labelBox: {
         x: zone.labelAt.x - labelW / 2,
@@ -1174,7 +1464,10 @@ export function targetOf(
     case 'reaction':
       return edgeTarget(ref.id)
     case 'enzyme': {
-      for (const reaction of reactionsOfEnzyme(graph, ref.id)) {
+      // Reaksjonen panelet åpner på for enzymet går foran (se enzymeReactionIndex).
+      const reactions = reactionsOfEnzyme(graph, ref.id)
+      const first = reactions[enzymeReactionIndex(graph, reactions)]
+      for (const reaction of first ? [first, ...reactions] : reactions) {
         const target = edgeTarget(reaction.id)
         if (target) return target
       }

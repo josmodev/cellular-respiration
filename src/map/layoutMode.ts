@@ -12,6 +12,7 @@ function cleanNode(node: NodeLayout): Record<string, unknown> {
   if (node.offset) out.offset = [...node.offset]
   if (node.label !== 'E') out.label = node.label
   if (node.labelOffset) out.labelOffset = [...node.labelOffset]
+  if (node.short) out.short = true
   const structure = cleanStructure(node)
   if (structure) out.structure = structure
   return out
@@ -35,6 +36,20 @@ function cleanEdge(edge: EdgeLayout): Record<string, unknown> {
   if (edge.side !== 'right') out.side = edge.side
   if (edge.forkAt !== 135) out.forkAt = edge.forkAt
   if (edge.forkBadge !== undefined) out.forkBadge = edge.forkBadge
+  if (edge.corner !== undefined) out.corner = edge.corner
+  if (edge.arcAt !== undefined) out.arcAt = edge.arcAt
+  if (edge.protein) {
+    const { glyph, at, mark, badge, label, labelOffset, flip } = edge.protein
+    out.protein = {
+      glyph,
+      at: [...at],
+      ...(mark !== undefined ? { mark } : {}),
+      ...(badge ? {} : { badge: false }),
+      ...(label !== 'N' ? { label } : {}),
+      ...(labelOffset ? { labelOffset: [...labelOffset] } : {}),
+      ...(flip ? { flip: true } : {}),
+    }
+  }
   return out
 }
 
@@ -56,6 +71,7 @@ export function layoutFileYaml(layout: PathwayLayout, overrides: NodeOverrides):
       at: [moved[0] - ox, moved[1] - oy],
       ...(label !== 'E' ? { label } : {}),
       ...(labelOffset ? { labelOffset: [...labelOffset] } : {}),
+      ...(layout.nodes[key]?.short ? { short: true } : {}),
       ...(structure ? { structure } : {}),
     }
   }
@@ -79,6 +95,18 @@ export function layoutFileYaml(layout: PathwayLayout, overrides: NodeOverrides):
       node: g.node,
       at: [...g.at],
       ...(g.label !== 'E' ? { label: g.label } : {}),
+      ...(g.short ? { short: true } : {}),
+    }))
+  }
+  if (layout.shared.length > 0) file.shared = [...layout.shared]
+  if (layout.leads.length > 0) {
+    file.leads = layout.leads.map((lead) => ({
+      from: typeof lead.from === 'string' ? lead.from : [...lead.from],
+      to: lead.to,
+      ...(lead.via.length > 0 ? { via: lead.via.map((p) => [...p]) } : {}),
+      ...(lead.corner !== undefined ? { corner: lead.corner } : {}),
+      ...(lead.label ? { label: true } : {}),
+      ...(lead.labelAt !== 0.5 ? { labelAt: lead.labelAt } : {}),
     }))
   }
   if (layout.ports.length > 0) {

@@ -1,0 +1,59 @@
+# Elektrontransportkjeden fra NADH: kompleks I, III og IV på den rette strekningen øverst
+# i den indre mitokondriemembranen, med koenzym Q i membranen og cytokrom c på siden mot
+# intermembranrommet. Linjen er veien elektronene går: NADH → I → Q → III → cyt c → IV → vann.
+#
+# origin ligger på membranens senterlinje (y = 2220 i layout/cell.yaml), i vestenden av den
+# rette strekningen. Lokalt er derfor y = 0 membranen, negativ y intermembranrommet og
+# positiv y matriks. layout/oxphos-succinate.yaml, atp-synthesis.yaml og uncoupling.yaml
+# bruker samme origin: endres det her, endres det der.
+#
+# Kompleksene er tegn i membranen (`protein`): de festes til nærmeste punkt på den tegnede
+# membranen, og sporet går inn i tegnet og ut igjen. `corner: 0` gir skarpe knekk, som
+# ligger skjult inne i tegnet. Romertallet (`mark`) står i tegnet i stedet for trinnummeret
+# (`badge: false`): trinn 2 i veien er kompleks III, og et «2» der ville forvirret.
+# Protonpilene tegnes ut fra innholdet (H⁺ med `at: matrix` inn og `at: ims` ut).
+
+pathway: oxphos
+origin: [3600, 2220]
+template: { kind: free }
+
+nodes:
+  # Rett under den perifere armen på kompleks I, der NADH leverer elektronene.
+  # Navnet står øst for stasjonen: fra vest kommer ledestreken med NADH fra
+  # malat-aspartat-skyttelen (layout/malate-aspartate-shuttle.yaml). Strukturformelen står under.
+  nadh@matrix: { at: [80, 300], label: E, structure: { side: S } }
+  # Koenzym Q står i selve membranen. Forkortelsen (QH₂) står ved stasjonen: det er den
+  # forelesningens figurer bruker, og det er trangt mellom kompleksene.
+  # Navnet står på skrå over stasjonen: rett ovenfra kommer ledestreken med QH₂ fra
+  # glyserol-3-fosfat-skyttelen (layout/glycerol-3-phosphate-shuttle.yaml).
+  ubiquinol@imm: { at: [440, 0], label: NE, short: true }
+  # Cytokrom c ligger inntil membranen på siden mot intermembranrommet.
+  # Navnet er løftet litt, klar av pilhodet som kommer inn fra kompleks III.
+  cytochrome-c-reduced@ims: { at: [940, -40], label: N, labelOffset: [0, -9], short: true }
+  # Oksygen kommer inn fra vest og løper inn på sporet under kompleks IV.
+  oxygen@matrix: { at: [940, 200], label: W, short: true }
+  water@matrix: { at: [1180, 320], label: E, short: true }
+
+edges:
+  # Opp gjennom den perifere armen (60 vest for midten av tegnet) og østover i membranarmen
+  # til koenzym Q. Buen med NAD⁺ står på sporet mellom NADH og enden av armen (arcAt).
+  complex-i:
+    via: [[80, 0]]
+    corner: 0
+    arcAt: 0.1
+    protein:
+      { glyph: complex-i, at: [140, 0], mark: I, badge: false, label: N, labelOffset: [-110, -36] }
+  # Inn fra koenzym Q i membranen, ut på siden mot intermembranrommet til cytokrom c.
+  complex-iii:
+    via: [[680, 0], [680, -40]]
+    corner: 0
+    protein:
+      { glyph: complex-iii, at: [680, 0], mark: III, badge: false, label: N, labelOffset: [0, -78] }
+  # Inn fra cytokrom c og ned gjennom komplekset (20 vest for midten av tegnet) til vann i
+  # matriks. Oksygen løper inn på sporet et stykke under komplekset.
+  complex-iv:
+    via: [[1180, -40]]
+    corner: 0
+    forkAt: 80
+    protein:
+      { glyph: complex-iv, at: [1200, 0], mark: IV, badge: false, label: N, labelOffset: [0, -78] }

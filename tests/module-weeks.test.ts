@@ -1492,19 +1492,39 @@ describe('det ekte innholdet: moduluker', () => {
     }
   })
 
-  test('på kartet: moduluke 13 fremhever alt som er tegnet, og moduluke 14 ingenting', () => {
+  test('på kartet: moduluke 13 og 14 fremhever hver sin del av det som er tegnet', () => {
     const realMap = computeLayout(real.graph)
-    const drawn = new Set(realMap.edges.map((edge) => edge.reaction))
-    expect(drawn.size).toBeGreaterThan(15)
-    expect(weekMarks(real.graph, realMap, only(13))?.reactions).toEqual(drawn)
-    expect(weekEdgeStates(realMap, weekMarks(real.graph, realMap, only(13))).size).toBe(0)
+    const drawn = realMap.edges.map((edge) => edge.reaction)
+    const inWeek = (week: number) =>
+      new Set(drawn.filter((id) => index.reactions.get(id)?.primary === week))
+    // Alt som er tegnet, er forelest i moduluke 13 (glykolysen, PDH, sitronsyresyklusen)
+    // eller 14 (oksidativ fosforylering og skytlene).
+    expect(inWeek(13).size + inWeek(14).size).toBe(drawn.length)
+    expect(inWeek(13).size).toBe(22)
+    expect(inWeek(14).size).toBe(16)
+    const week13 = weekMarks(real.graph, realMap, only(13))
+    expect(week13?.reactions).toEqual(inWeek(13))
+    expect(weekEdgeStates(realMap, week13).size).toBe(inWeek(14).size)
     const week14 = weekMarks(real.graph, realMap, only(14))
-    expect(week14?.reactions.size).toBe(0)
-    expect(weekEdgeStates(realMap, week14).size).toBe(drawn.size)
-    // Støtteukene: ett trinn hver av dem som er tegnet.
+    expect(week14?.reactions).toEqual(inWeek(14))
+    expect(week14?.reactions.has('complex-i')).toBe(true)
+    expect(week14?.reactions.has('atp-synthase')).toBe(true)
+    // Trinn 3 i malat-aspartat-skyttelen er trinn 8 i sitronsyresyklusen og er tegnet
+    // der: det hører til moduluke 13.
+    expect(week14?.reactions.has('malate-dehydrogenase')).toBe(false)
+    expect(weekEdgeStates(realMap, week14).size).toBe(inWeek(13).size)
+    // Støtteukene. Moduluke 12: ett trinn. Moduluke 11: alt som frakter noe over en
+    // membran, som nå er pyruvatbæreren, translokasene, skyttelens transportører og
+    // frikoplingen.
     expect([...(weekMarks(real.graph, realMap, only(12))?.reactions ?? [])]).toEqual(['pfk1'])
-    expect([...(weekMarks(real.graph, realMap, only(11))?.reactions ?? [])]).toEqual([
+    expect([...(weekMarks(real.graph, realMap, only(11))?.reactions ?? [])].sort()).toEqual([
+      'adp-atp-translocase',
+      'dnp-uncoupling',
+      'glutamate-aspartate-antiporter',
+      'malate-alpha-ketoglutarate-antiporter',
+      'phosphate-translocase',
       'pyruvate-carrier',
+      'ucp1',
     ])
   })
 
@@ -1524,14 +1544,21 @@ describe('det ekte innholdet: moduluker', () => {
       ['membrane-transport', true],
     ])
     const week14 = weekSummary(real.graph, realMap, only(14))
-    expect(week14.drawn).toEqual([])
+    // Oksidativ fosforylering med delene sine og de to skytlene er tegnet.
+    expect(week14.drawn.map((hit) => hit.pathway.id)).toEqual([
+      'oxphos',
+      'oxphos-succinate',
+      'atp-synthesis',
+      'glycerol-3-phosphate-shuttle',
+      'malate-aspartate-shuttle',
+      'uncoupling',
+    ])
     expect(week14.undrawn.filter((hit) => hit.onMap).map((hit) => hit.pathway.id)).toEqual([
       'glycogen-metabolism',
       'beta-oxidation',
       'ketogenesis',
       'gluconeogenesis',
       'f26bp-regulation',
-      'oxphos',
       'pentose-phosphate-pathway',
     ])
     const week15 = weekSummary(real.graph, realMap, only(15))
@@ -1559,7 +1586,15 @@ describe('det ekte innholdet: moduluker', () => {
     expect(week12.steps.map((step) => step.reaction.id)).toEqual(['pfk1'])
     expect([week12.drawn.length, week12.undrawn.length]).toEqual([0, 0])
     const week11 = weekSummary(real.graph, realMap, only(11))
-    expect(week11.steps.map((step) => step.reaction.id)).toEqual(['pyruvate-carrier'])
+    expect(week11.steps.map((step) => step.reaction.id)).toEqual([
+      'adp-atp-translocase',
+      'phosphate-translocase',
+      'malate-alpha-ketoglutarate-antiporter',
+      'glutamate-aspartate-antiporter',
+      'ucp1',
+      'dnp-uncoupling',
+      'pyruvate-carrier',
+    ])
     expect(week11.undrawn.map((hit) => hit.pathway.id)).toEqual(['membrane-transport'])
     expect(week11.compartments.map((c) => c.id)).toEqual(['plasma-membrane'])
     // Moduluke 16 har ingenting på kartet, og innholdet sier det rett ut.
@@ -1572,13 +1607,15 @@ describe('det ekte innholdet: moduluker', () => {
     const realMap = computeLayout(real.graph)
     // Glukoneogenesen bruker trinn fra glykolysen baklengs, og de er tegnet. Den hører
     // likevel ikke til det tegnede: ellers ville moduluke 14 blitt vist som glykolysen,
-    // helt nedtonet.
+    // helt nedtonet. Det tegnede i moduluke 14 er oksidativ fosforylering og skytlene.
     const week14 = weekArea(weekSummary(real.graph, realMap, only(14)))
-    expect(week14.drawn).toEqual([])
-    expect(week14.reactions).toEqual([])
-    expect(week14.zones).toEqual(
-      expect.arrayContaining(['gluconeogenesis', 'glycogen-metabolism', 'oxphos']),
+    expect(week14.drawn).toEqual(
+      expect.arrayContaining(['oxphos', 'atp-synthesis', 'malate-aspartate-shuttle']),
     )
+    expect(week14.drawn).not.toContain('gluconeogenesis')
+    expect(week14.reactions).toEqual([])
+    expect(week14.zones).toEqual(expect.arrayContaining(['gluconeogenesis', 'glycogen-metabolism']))
+    expect(week14.zones).not.toContain('oxphos')
     const week13 = weekArea(weekSummary(real.graph, realMap, only(13)))
     expect(week13.drawn).toEqual(expect.arrayContaining(['glycolysis', 'tca-cycle']))
     expect(week13.zones).toEqual(expect.arrayContaining(['membrane-transport']))

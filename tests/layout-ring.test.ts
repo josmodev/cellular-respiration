@@ -1507,10 +1507,21 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
     })
 
     test('hver bygget vei har alltid et kort, også når kortene må flyttes fra hverandre', () => {
+      // Et delområde av en større vei (within i world.yaml) har ikke eget kort: kortet til
+      // den større veien er inngangen (oksidativ fosforylering, og malat-aspartat-skyttelen
+      // for hjørnet med de to skytlene).
       const built = zones
-        .filter((zone) => zone.pathway.status === 'active')
+        .filter((zone) => zone.card)
         .map((zone) => zone.pathway.id)
         .sort()
+      const parts = zones.filter((zone) => zone.pathway.status === 'active' && !zone.card)
+      expect(parts.map((zone) => zone.pathway.id).sort()).toEqual([
+        'atp-synthesis',
+        'glycerol-3-phosphate-shuttle',
+        'oxphos-succinate',
+        'uncoupling',
+      ])
+      expect(built).toEqual(expect.arrayContaining(['malate-aspartate-shuttle', 'oxphos']))
       expect(built).toEqual(
         expect.arrayContaining(['anaplerosis', 'glycolysis', 'pyruvate-oxidation', 'tca-cycle']),
       )

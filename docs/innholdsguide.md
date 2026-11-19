@@ -235,6 +235,8 @@ En reaksjon eies ikke av en vei. Den skrives én gang, i den retningen den går 
     mnemonic: ... # huskeregel
   explanation: ... # lengre forklaring
   regulation: [...] # se under
+  drivenBy: # det som driver reaksjonen uten å stå i ligningen, se under
+    - { m: proton, from: ims, to: matrix }
   structureChange: { ... } # hva trinnet endrer i strukturformlene, se under
   skipChecks: { which: [pairs], reason: ... } # slår av en automatisk sjekk, med begrunnelse
   review: { status: draft } # *
@@ -341,6 +343,7 @@ structureChange:
 - Nettoregnskapet (`net`) summerer per metabolitt og ser derfor ikke flyttingen: pyruvat som bare fraktes, går i null. Banearket viser i tillegg «Netto i hvert kompartment, for det som krysser en membran», regnet ut per kompartment. Det er der antall pumpede protoner og nettoen for en skyttel står. Tallet er netto i rommet, ikke bare det som er fraktet: H⁺ som dannes eller brukes i en reaksjon der, er med (oksidativ dekarboksylering gir +2 H⁺ i matriks, 1 med pyruvat gjennom bæreren og 1 fra «NADH + H⁺»). Linjen tar bare med stoffer som netto forsvinner i ett kompartment og dukker opp i et annet. Et stoff som bare brukes eller bare dannes flere steder (ATP i både matriks og cytosol), står ikke der.
 - Et enzym som finnes i to kompartmenter (malatdehydrogenase i cytosol og i matriks), er to reaksjoner med hver sin id, fordi en reaksjon har ett `compartment`.
 - Kompartmenter som ikke er tegnet på kartet ennå (ER), ligger i `content/compartments/shared-next.yaml` uten form i `layout/world.yaml`. Det er lov så lenge bare `drafted` veier bruker dem.
+- **Noe som driver reaksjonen uten å stå i ligningen** (`drivenBy`): H⁺ strømmer gjennom ATP-syntasen fra intermembranrommet til matriks, men forelesningen oppgir ikke hvor mange per ATP. Da kan H⁺ ikke stå som deltaker, for en deltaker må ha et antall. `drivenBy` sier bare hva som strømmer og fra hvilket rom til hvilket. Det tegnes som en pil gjennom enzymet uten tall, står i detaljpanelet som «Drives av H⁺ som strømmer fra … til …. Kilden oppgir ikke hvor mange.», og er ikke med i noe regnskap. Har kilden et tall, skrives stoffet som vanlig deltaker med `at` i stedet. Stoffet kan ikke stå begge steder (`driven-by`).
 
 ### Layout (`layout/*.yaml`)
 
@@ -356,6 +359,8 @@ nodes: # overstyring per node, og noder utenfor kjeden
   dihydroxyacetone-phosphate: { beside: glyceraldehyde-3-phosphate, offset: [-240, 0], label: W }
 edges: # overstyring per reaksjon
   pfk1: { side: left }
+shared: [] # trinn i veien som en annen vei tegner, se «Stiplede kopier og delte trinn»
+leads: [] # prikket ledestrek til stasjonen der et produkt går videre, samme sted
 ports: # prikket stubb til en annen vei
   - {
       from: glucose-6-phosphate,
@@ -377,11 +382,12 @@ Trinnummeret står på sporet i nivåene «reaksjon» og «atom», der det bære
 - `free`: hver kjedenode må ha `at: [x, y]`.
 - En node utenfor kjeden må ha `at` eller `beside` (samme sted som en annen node, pluss `offset`).
 - `label` er siden navnet står på: `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW`. Standard er `E`. `labelOffset: [dx, dy]` finjusterer navnet fra standardplassen på den siden, i etikettenheter (ikke verdensenheter). Bruk det bare der et pilhode ellers står helt inntil navnet, som ved stasjonene på en ring.
+- `short: true` skriver forkortelsen (`abbr`) ved stasjonen i stedet for navnet: QH₂, O₂, H₂O og Pᵢ i oksidativ fosforylering. Bruk det der det er trangt og forkortelsen er det forelesningens figurer bruker.
 - `structure` bestemmer hvor strukturformelen står på innerste zoomnivå (se under). Feltet kan utelates.
 - Bare hovedstoffene plasseres. Kofaktorbuer, enzymnavn og merker plasseres automatisk langs kanten. `edges.<reaksjon>.side` velger hvilken side enzymnavnet står på.
 - Et stoff plasseres i nøyaktig én layout. En annen vei som bruker samme stoff, tegner kanten sin til den noden, eller legger inn en `ghosts`-kopi.
 - Finnes samme stoff i to kompartmenter, får det én node i hvert: `pyruvate` i cytosol (plassert av glykolysen) og `pyruvate@matrix` i matriks. En reaksjon bruker noden i sitt eget kompartment, eller i det deltakeren har i `at`. Finnes ikke den noden, brukes noden uten kompartment. Slik går transporten inn i mitokondriet som én linje fra pyruvat i cytosol til `pyruvate@matrix`.
-- `edges.<reaksjon>.via` er knekkpunkter i lokale koordinater. Hjørnene avrundes (radius 60).
+- `edges.<reaksjon>.via` er knekkpunkter i lokale koordinater. Hjørnene avrundes (radius 60). `corner` setter en annen radius, og `corner: 0` gir skarpe knekk (brukes der knekket ligger skjult inne i et tegn i membranen).
 - `nameAt: [x, y]` (lokalt) er der veiens navn står på kartet i nivået «vei». Bruk det der flere veier møtes, slik at man ser hvilken vei et trinnummer hører til (PDH-linjen og anaplerosen har det). En ring får navnet midt i ringen uten at noe trengs, sammen med en liten rundpil som viser hvilken vei syklusen går. `tests/layout-ring.test.ts` sjekker at navnet ikke dekker en strek, en stasjon, et trinnummer eller en annen tekst.
 
 **Ring (`cycle`).** Sitronsyresyklusen er tegnet slik, se `layout/tca-cycle.yaml`.
@@ -394,6 +400,59 @@ Trinnummeret står på sporet i nivåene «reaksjon» og «atom», der det bære
 - Pilene er de samme som ellers på kartet: pilhodene følger buen, et reversibelt trinn har hode i begge ender, og i nivået «vei» står trinnumrene ved siden av buen, på innsiden.
 - Et enzym som sitter i en membran, men har substrat og produkt i samme rom (suksinatdehydrogenase, med `at: matrix` på begge), tegnes i det rommet. Bare et trinn som frakter noe over membranen, tegnes på membranen.
 - `tests/layout-ring.test.ts` sjekker at stasjonene står jevnt på sirkelen, at enzymnavnene holder seg inne i ringen og kofaktorene utenfor på alle zoomnivåer, at ingen stubb krysser ringen, og at det er plass til en strukturformel utenfor ringen ved hver stasjon.
+
+**Enzymer i en membran (`protein`).** Respirasjonskompleksene, ATP-syntasen og transportørene sitter i den indre mitokondriemembranen og tegnes der, se `layout/oxphos.yaml`:
+
+```yaml
+edges:
+  complex-i:
+    via: [[80, 0]] # sporet: opp fra NADH og bortover i membranen
+    corner: 0 # skarpt knekk, skjult inne i tegnet
+    arcAt: 0.1 # kofaktorbuen (NAD⁺) står på sporet, 10 % fra NADH
+    protein:
+      glyph: complex-i # formen: complex-i | complex-ii | complex-iii | complex-iv | atp-synthase | carrier | channel | peripheral
+      at: [140, 0] # lokal posisjon. Tegnet festes til nærmeste punkt på den tegnede membranen
+      mark: I # kort merke i tegnet (romertallet)
+      badge: false # tegnet står i stedet for trinnummeret
+      label: N # siden enzymnavnet står på: N | E | S | W
+      labelOffset: [-110, -20] # finjustering av enzymnavnet, i verdensenheter
+      flip: false # speilvend tegnet langs membranen
+```
+
+- Reaksjonen må sitte i en membran (`compartment` er en membran), ellers gir det feil (`layout-protein`). Membranen tegnet festes til, er den celletegningen har for kompartmentet (`compartments` i `layout/cell.yaml`).
+- Formene står i `src/cell/proteins.ts`, i verdensenheter. De vokser med kartet, som membranen, og lipidene utelates under dem på innerste zoomnivå. Tegnet legges etter membranen. Går sporet tvers gjennom membranen ved tegnet (en transportør), legges det etter sporet.
+- Sporet går gjennom tegnet: kroppen ligger over linjen, så den går inn i enzymet og kommer ut igjen. Legg knekkpunkter (`via`) inne i tegnet og bruk `corner: 0`.
+- **Det som fraktes tvers gjennom**, tegnes av seg selv ut fra innholdet, som en fiolett pil gjennom tegnet: et sidestoff (`role: co`) som brukes i ett kompartment og dannes i et annet (H⁺ med `at: matrix` inn og `at: ims` ut, ADP i ADP/ATP-translokasen), og det reaksjonen har under `drivenBy`. Tallene i endene er de innholdet har: «5 H⁺» der protonene tas opp og «4 H⁺» der de slippes for kompleks I, slik forelesningens ligning er skrevet. Er tallene like, står det én tekst der pilen starter. Pilene vises fra nivået «vei», tallene fra nivået «reaksjon».
+- Ved kofaktorbuen står bare det som ikke fraktes gjennom. En elektronbærer som er den andre formen av et hovedstoff i trinnet (Q når QH₂ er hovedprodukt), står heller ikke der: stasjonen for bæreren står for begge formene. Hele ligningen står alltid i detaljpanelet.
+- `mark` og `badge: false` brukes for kompleks I–IV: trinn 2 i veien er kompleks III, og et «2» i tegnet ville forvirret. Tegnet er da det man velger. Transportørene beholder trinnummeret, som pyruvatbæreren. Merket skjules sammen med enzymnavnene («Skjul navn»). UCP-1 har også `badge: false`: de to trinnene i frikopling er to veier for det samme, ikke to trinn etter hverandre, og det er ikke plass til to trinnummer ved sløyfen når kartet er zoomet ut.
+- `arcAt` flytter kofaktorbuen bort fra tegnet (NAD⁺ ved NADH under kompleks I). Feltet gjelder også et trinn uten enzym, der ingenting annet enn buen henger på trinnummeret: 2,4-dinitrofenol står i intermembranrommet, der H⁺ tas opp, ikke på membranen. Stoffet som utfører et trinn uten enzym (står uendret på begge sider), skjules sammen med enzymnavnene, fordi det står der et enzymnavn ellers ville stått.
+- Et reversibelt trinn har et pilhode i hver ende. Går sporet inn i tegnet og ut igjen, leses de to endene som to piler ut av enzymet. Kompleks II er derfor tegnet med sporet som en bue som bare berører undersiden av hodet (knekkpunktet like innenfor kanten og stor `corner`), så hele buen fra suksinat til fumarat er synlig.
+- En transportør (`carrier`) har to baner: hovedstoffet går 16 enheter til den ene siden av midten og det som følger med (eller går motsatt vei), 16 til den andre. Sett `at` 16 enheter til siden for sporet, og bruk `flip: true` for å bytte side.
+- `tests/layout-membrane.test.ts` sjekker at hvert tegn står på membranen sin med utsiden riktig vei, at pilene krysser membranen slik innholdet sier, at stasjonene ligger i rommet sitt, og at ingenting ligger over cristae, ringen, PDH-trinnet eller navnene i celletegningen.
+
+**Stiplede kopier og delte trinn (`ghosts` og `shared`).** En stasjon står ett sted. En vei som trenger samme stoff et annet sted, legger inn en stiplet kopi:
+
+```yaml
+ghosts:
+  - { node: succinate, at: [200, 260], label: S }
+shared: [malate-dehydrogenase]
+```
+
+- Kanten til en reaksjon i veien går til veiens egen kopi når den har en. Kompleks II står slik med kopier av suksinat og fumarat, som har stasjonene sine på ringen. Kjemien tegnes ikke en gang til: det er to reaksjoner med samme enzym, og velger man enzymet, lyser begge opp.
+- Kopien må være en kopi av en plassert node, og stoffet må være hovedstoff i veien. `short: true` skriver forkortelsen. Helt ute i nivået «vei» står kopiene uten navn.
+- `shared` er trinn i veien som en annen vei tegner. Malat → oksaloacetat i malat-aspartat-skyttelen er trinn 8 i sitronsyresyklusen og tegnes bare der. Har veien kopier av både substrat og produkt, får de en prikket strek mellom seg, med trinnummeret fra veien som har kopiene (en knapp tredel inn fra substratet). Streken fører til det samme trinnet når man velger den. Uten `shared` ville veien som står først i innholdet, tegnet trinnet. Et trinn under `shared` må være et trinn i en annen tegnet vei (`layout-shared`).
+
+**Ledestreker (`leads`).** En prikket strek fra et sted i veien til stasjonen der et produkt av veien går videre. Den er ikke et trinn og kan ikke velges:
+
+```yaml
+leads:
+  - { from: ubiquinol@imm, to: ubiquinol@imm, via: [[310, 70], [940, 70]], corner: 40 }
+  - { from: malate-dehydrogenase, to: nadh@matrix, label: true, labelAt: 0.62 }
+```
+
+- `from` er en av veiens egne stiplede kopier (nodenøkkel), et delt trinn (reaksjons-id, streken starter ved trinnummeret) eller et lokalt punkt. `to` er en plassert stasjon. `via` og `corner` virker som på en kant. `label: true` skriver stoffets korte navn på streken (nivået «reaksjon»), `labelAt` sier hvor langs streken.
+- Stoffet i `to` må dannes i et trinn i veien (`layout-lead`): streken viser hvor et produkt går videre, ikke en ny reaksjon.
+- De to skytlene bruker det til å vise poenget sitt. Glyserol-3-fosfat-skyttelen leverer QH₂: streken går fra kopien, i intermembranrommet over kompleks I, til koenzym Q i kjeden, så man ser at elektronene kommer inn etter kompleks I. Malat-aspartat-skyttelen leverer NADH i matriks: streken går fra trinn 3 til stasjonen for NADH under kompleks I.
 
 **Multienzymkompleks.** Et enzym med `kind: multienzyme-complex` og `subunits` får delenzymene tegnet som en kapsel på sporet (E1, E2, E3 med koenzymene ved siden av), midt mellom substratstasjonen og trinnummeret. Det krever en rett kant som er lang nok (plassen mellom substratstasjonen og trinnummeret styres med `enzymeAt`). På en ring er det ikke plass, og der står delenzymene bare i detaljpanelet. Navnene i kapselen er forkortelsene (`abbr`) til delenzymene og koenzymene.
 
@@ -420,7 +479,7 @@ nodes:
 - Testene i `tests/layout.test.ts` sjekker at ingen tegning eller navn ligger over et spor, en stubb, et enzymnavn, en kofaktorbue eller en annen tegning, og at tegningene holder seg inne i veiens reserverte område. Blir en test rød etter en endring, sier meldingen hva som kolliderer.
 - Blir det for trangt mellom to stasjoner, øk `spacing` i malen heller enn å krympe tegningene. Tegnestørrelsen er felles for hele kartet, slik at alle molekyler har samme målestokk.
 
-`layout/world.yaml` har `size`, `grid`, `compartments` (kompartment-id → `rect: [x, y, bredde, høyde]` med valgfri `radius`, eller `path`) og `zones` (reservert område per vei, med valgfri `labelAt: [x, y]` når navnet ellers ville stått oppå en membran). For en bygget vei er `labelAt` der kortet med veinavnet står når hele cellen vises. Hver bygget vei har alltid et kort. Ville to kort ligget oppå hverandre, står det for veien med flest trinn på plassen sin, og det andre flyttes rett ned (eller opp) til nærmeste ledige plass. Havner et kort langt fra veien sin, flytt det med `labelAt`.
+`layout/world.yaml` har `size`, `grid`, `compartments` (kompartment-id → `rect: [x, y, bredde, høyde]` med valgfri `radius`, eller `path`) og `zones` (reservert område per vei, med valgfri `labelAt: [x, y]` når navnet ellers ville stått oppå en membran). Områdene overlapper ikke, med ett unntak: `within: <vei-id>` sier at veien er en del av en større vei og ligger helt inne i området til den (elektrontransport fra suksinat, ATP-syntese og frikopling i oksidativ fosforylering, og glyserol-3-fosfat-skyttelen inne i sløyfen til malat-aspartat-skyttelen). Et slikt delområde har ikke eget veikort. For en bygget vei er `labelAt` der kortet med veinavnet står når hele cellen vises. Hver bygget vei har alltid et kort. Ville to kort ligget oppå hverandre, står det for veien med flest trinn på plassen sin, og det andre flyttes rett ned (eller opp) til nærmeste ledige plass. Havner et kort langt fra veien sin, flytt det med `labelAt`.
 
 ## Moduluker
 
@@ -874,36 +933,41 @@ En vei er ferdig når alt dette er på plass:
 
 ## Hva feilmeldingene betyr
 
-| Kode                                       | Betydning                                                                                 |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `yaml-syntax`                              | Filen er ikke gyldig YAML. Se linjenummeret.                                              |
-| `unknown-file`                             | Filen ligger et sted lasteren ikke kjenner.                                               |
-| `wrong-root`                               | Innholdsfilen er ikke en liste, eller layoutfilen er ikke ett objekt.                     |
-| `schema`                                   | Et felt mangler, har feil type eller er feilstavet.                                       |
-| `duplicate-id`                             | Samme id er brukt to ganger.                                                              |
-| `unknown-reference`                        | En id som nevnes, finnes ikke.                                                            |
-| `unpaired-metabolite`                      | `pairedWith` peker ikke tilbake.                                                          |
-| `reverse-irreversible`                     | Et trinn kjører en irreversibel reaksjon baklengs.                                        |
-| `planned-has-steps`                        | En planlagt vei har trinn.                                                                |
-| `active-no-steps`                          | En vei med status `active` eller `drafted` har ingen trinn.                               |
-| `drafted-has-layout`                       | En vei med status `drafted` har en layoutfil. Sett `active` når veien skal tegnes.        |
-| `no-main-participant`                      | En reaksjon i en vei med trinn mangler hovedstoff på den ene siden.                       |
-| `continuity`                               | Et trinn bruker ikke noe hovedprodukt fra trinnet før, eller en `cycle` er ikke lukket.   |
-| `conserved-pair`                           | Et par (for eksempel ATP/ADP) går ikke opp i en reaksjon.                                 |
-| `carbon-balance`                           | Antall karbon inn og ut er ulikt.                                                         |
-| `net-mismatch`                             | `net` stemmer ikke med trinnene, eller et hovedstoff mangler i `net`.                     |
-| `highlight-not-participant`                | `structureChange.highlight` nevner et stoff som ikke er hovedstoff i reaksjonen.          |
-| `highlight-no-structure`                   | Stoffet har ingen (gyldig) fil i `structures/`.                                           |
-| `highlight-unknown-tag`                    | Taggen finnes ikke i strukturformelen til det stoffet.                                    |
-| `highlight-no-origin`                      | `numbering: origin` på et trinn der et hovedstoff ikke har opphavsnumre i tegningen.      |
-| `align-not-participant`                    | `structureChange.align` nevner et stoff som ikke er hovedstoff i reaksjonen.              |
-| `align-unknown-atom`                       | Atomet i `align` finnes ikke i strukturformelen, eller stoffet har ingen gyldig fil.      |
-| `cofactor-no-structure`                    | `structures` på en kofaktor nevner en id uten gyldig fil i `structures/`.                 |
-| `layout-structure-atom`                    | `structure.atom` på en node finnes ikke i strukturformelen til stoffet.                   |
-| `layout-missing` (advarsel)                | En aktiv vei har ingen layoutfil og vises ikke på kartet.                                 |
-| `layout-node-missing`                      | Et hovedstoff i veien har ingen node.                                                     |
-| `layout-node-unused`, `layout-edge-unused` | Layouten har en node eller kant veien ikke bruker.                                        |
-| `layout-node-duplicate`                    | En node er plassert to ganger.                                                            |
-| `layout-node-unplaced`                     | En node kan ikke få en posisjon (mangler `at` eller `beside`, eller `beside` går i ring). |
-| `layout-file-name`                         | Layoutfilen heter noe annet enn veien den inneholder.                                     |
-| `layout-edge-skipped` (advarsel)           | Et trinn tegnes ikke på kartet fordi et hovedstoff mangler node.                          |
+| Kode                                       | Betydning                                                                                     |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `yaml-syntax`                              | Filen er ikke gyldig YAML. Se linjenummeret.                                                  |
+| `unknown-file`                             | Filen ligger et sted lasteren ikke kjenner.                                                   |
+| `wrong-root`                               | Innholdsfilen er ikke en liste, eller layoutfilen er ikke ett objekt.                         |
+| `schema`                                   | Et felt mangler, har feil type eller er feilstavet.                                           |
+| `duplicate-id`                             | Samme id er brukt to ganger.                                                                  |
+| `unknown-reference`                        | En id som nevnes, finnes ikke.                                                                |
+| `unpaired-metabolite`                      | `pairedWith` peker ikke tilbake.                                                              |
+| `reverse-irreversible`                     | Et trinn kjører en irreversibel reaksjon baklengs.                                            |
+| `planned-has-steps`                        | En planlagt vei har trinn.                                                                    |
+| `active-no-steps`                          | En vei med status `active` eller `drafted` har ingen trinn.                                   |
+| `drafted-has-layout`                       | En vei med status `drafted` har en layoutfil. Sett `active` når veien skal tegnes.            |
+| `no-main-participant`                      | En reaksjon i en vei med trinn mangler hovedstoff på den ene siden.                           |
+| `continuity`                               | Et trinn bruker ikke noe hovedprodukt fra trinnet før, eller en `cycle` er ikke lukket.       |
+| `conserved-pair`                           | Et par (for eksempel ATP/ADP) går ikke opp i en reaksjon.                                     |
+| `carbon-balance`                           | Antall karbon inn og ut er ulikt.                                                             |
+| `net-mismatch`                             | `net` stemmer ikke med trinnene, eller et hovedstoff mangler i `net`.                         |
+| `highlight-not-participant`                | `structureChange.highlight` nevner et stoff som ikke er hovedstoff i reaksjonen.              |
+| `highlight-no-structure`                   | Stoffet har ingen (gyldig) fil i `structures/`.                                               |
+| `highlight-unknown-tag`                    | Taggen finnes ikke i strukturformelen til det stoffet.                                        |
+| `highlight-no-origin`                      | `numbering: origin` på et trinn der et hovedstoff ikke har opphavsnumre i tegningen.          |
+| `align-not-participant`                    | `structureChange.align` nevner et stoff som ikke er hovedstoff i reaksjonen.                  |
+| `align-unknown-atom`                       | Atomet i `align` finnes ikke i strukturformelen, eller stoffet har ingen gyldig fil.          |
+| `cofactor-no-structure`                    | `structures` på en kofaktor nevner en id uten gyldig fil i `structures/`.                     |
+| `layout-structure-atom`                    | `structure.atom` på en node finnes ikke i strukturformelen til stoffet.                       |
+| `layout-missing` (advarsel)                | En aktiv vei har ingen layoutfil og vises ikke på kartet.                                     |
+| `layout-node-missing`                      | Et hovedstoff i veien har ingen node.                                                         |
+| `layout-node-unused`, `layout-edge-unused` | Layouten har en node eller kant veien ikke bruker.                                            |
+| `layout-node-duplicate`                    | En node er plassert to ganger.                                                                |
+| `layout-node-unplaced`                     | En node kan ikke få en posisjon (mangler `at` eller `beside`, eller `beside` går i ring).     |
+| `layout-file-name`                         | Layoutfilen heter noe annet enn veien den inneholder.                                         |
+| `layout-edge-skipped` (advarsel)           | Et trinn tegnes ikke på kartet fordi et hovedstoff mangler node.                              |
+| `layout-protein`                           | `protein` på et trinn som ikke sitter i en membran, eller `arcAt` på et vanlig enzymtrinn.    |
+| `layout-lead`                              | En ledestrek (`leads`) starter eller ender et ukjent sted, eller stoffet dannes ikke i veien. |
+| `layout-shared`                            | Et trinn under `shared` er ikke et trinn i veien, eller ingen annen tegnet vei tegner det.    |
+| `zone-within`                              | Et delområde (`within`) ligger ikke helt inne i området til veien det er en del av.           |
+| `driven-by`                                | `drivenBy` har samme rom i begge ender, eller stoffet står alt som deltaker.                  |

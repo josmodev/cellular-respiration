@@ -618,14 +618,16 @@ describe('knutepunkter og forgreninger', () => {
 
   test('NADH, FADH₂ og suksinat peker videre til elektrontransportkjeden, malat til skyttelen', () => {
     // NADH går inn ved kompleks I (oxphos), FADH₂ og suksinat ved kompleks II
-    // (oxphos-succinate). Veiene er skrevet (drafted), men ikke tegnet på kartet.
+    // (oxphos-succinate). De tre veiene er tegnet på kartet. Ketogenesen er skrevet
+    // (drafted), men ikke tegnet.
     expect(junctions('nadh')).toContain('oxphos')
     expect(junctions('fadh2')).toContain('oxphos-succinate')
     expect(junctions('succinate')).toContain('oxphos-succinate')
     expect(junctions('malate')).toContain('malate-aspartate-shuttle')
-    for (const id of ['oxphos', 'oxphos-succinate', 'malate-aspartate-shuttle', 'ketogenesis']) {
-      expect(graph.pathways.get(id)?.status, id).toBe('drafted')
+    for (const id of ['oxphos', 'oxphos-succinate', 'malate-aspartate-shuttle']) {
+      expect(graph.pathways.get(id)?.status, id).toBe('active')
     }
+    expect(graph.pathways.get('ketogenesis')?.status).toBe('drafted')
   })
 
   test('alle forgreninger fra stoffene i tca-filene peker på veier som finnes', () => {

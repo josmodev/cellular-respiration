@@ -279,9 +279,11 @@ export function reactionsOfEnzyme(graph: Graph, enzymeId: string): Reaction[] {
 
 /**
  * Reaksjonen et valgt enzym vises som når det katalyserer flere: helst `preferred`
- * (trinnet enzymet ble valgt på, som står i adressefeltet), ellers den første som er et
- * trinn i en aktiv vei (tegnet på kartet), ellers den første i innholdet.
- * Suksinatdehydrogenase står både i sitronsyresyklusen og som kompleks II.
+ * (trinnet enzymet ble valgt på, som står i adressefeltet), ellers en som er et trinn i en
+ * aktiv vei (tegnet på kartet), ellers den første i innholdet. Er flere tegnet, går den
+ * som står i samme innholdsområde som enzymet foran (samme filnavn under content/enzymes/
+ * og content/reactions/): suksinatdehydrogenase står i sitronsyresyklusen og åpner på
+ * trinn 6 der, selv om enzymet også er tegnet som kompleks II.
  */
 export function enzymeReactionIndex(
   graph: Graph,
@@ -290,6 +292,15 @@ export function enzymeReactionIndex(
 ): number {
   const chosen = preferred ? reactions.findIndex((r) => r.id === preferred) : -1
   if (chosen >= 0) return chosen
+  const area = (kind: 'enzyme' | 'reaction', id: string | null) =>
+    id === null ? undefined : originOf(graph, kind, id)?.file.split('/').pop()
+  const home = reactions.findIndex(
+    (r) =>
+      reactionOnMap(graph, r.id) &&
+      area('reaction', r.id) !== undefined &&
+      area('reaction', r.id) === area('enzyme', r.enzyme),
+  )
+  if (home >= 0) return home
   const drawn = reactions.findIndex((r) => reactionOnMap(graph, r.id))
   return Math.max(drawn, 0)
 }

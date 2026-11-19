@@ -85,6 +85,10 @@
     return p.role === 'main' ? metabolite.name.nb : shortName(metabolite.name)
   }
 
+  function roomName(id: string): string {
+    return graph.compartments.get(id)?.name.nb ?? id
+  }
+
   /** Regnskapet uten hovedstoffene: det trinnet koster og gir i kofaktorer. */
   function coLedger(times: number, dir: 'forward' | 'reverse' = 'forward') {
     return ledgerEntries(graph, reactionLedger(reaction, dir, times)).filter(
@@ -234,6 +238,26 @@
           {/if}
         </p>
       {/if}
+      <!--
+        Det som driver reaksjonen uten å stå i ligningen: H⁺ som strømmer gjennom
+        ATP-syntasen, i et antall kilden ikke oppgir.
+      -->
+      {#each reaction.drivenBy as flow, i (i)}
+        <p class="dp-equation-row">
+          <span class="dp-muted dp-small">{UI.drivenBy}</span>
+          <button
+            type="button"
+            class="dp-link"
+            onclick={() => app.select({ kind: 'metabolite', id: flow.m })}
+          >
+            {nameOf({ m: flow.m, side: 'in', role: 'co', n: 1 })}
+          </button>
+          <span class="dp-muted dp-small">
+            {UI.drivenByFlow(roomName(flow.from), roomName(flow.to))}
+            {UI.drivenByNoCount}
+          </span>
+        </p>
+      {/each}
     </div>
     <p class="dp-facts">
       {#if reaction.deltaG0 !== undefined}

@@ -10,7 +10,15 @@
 //                    like store på skjermen uansett zoom, ved å skalere dem med
 //                    labelScale(k) i src/map/lod.ts. Funksjonene som regner ut bokser
 //                    tar derfor en `scale`: hvor mange verdensenheter én etikettenhet er.
-import { activePathways, type Graph, parseNodeKey, pathwaySteps } from '../model/graph'
+import { cellArtFor, GLYPH_THICKNESS, projectOn } from '../cell/build'
+import { PROTEIN_GLYPHS } from '../cell/proteins'
+import {
+  activePathways,
+  type Graph,
+  parseNodeKey,
+  pathwaySteps,
+  type ResolvedStep,
+} from '../model/graph'
 import { BADGE, TIMES_PILL } from './arrows'
 import type {
   CellLayout,
@@ -18,8 +26,12 @@ import type {
   CompartmentShape,
   Direction,
   EdgeLayout,
+  EdgeProtein,
   NodeLayout,
+  Participant,
   PathwayLayout,
+  ProteinGlyph,
+  Reaction,
 } from '../model/schema'
 
 /* ---------- typer ---------- */
@@ -56,6 +68,8 @@ export interface PlacedNode {
   label: Compass
   /** Finjustering av navnet fra standardplassen på den siden, i etikettenheter. */
   labelOffset: readonly [number, number]
+  /** Forkortelsen står ved stasjonen i stedet for navnet (`short` i layouten). */
+  short: boolean
   hub: boolean
   /** Siden strukturformelen står på (innerste zoomnivå). Samme som `label` når layouten ikke sier noe. */
   structureSide: Compass
@@ -89,6 +103,50 @@ export interface PlacedBranch {
   length: number
   /** Hvor mye av `d` som er felles med hovedsporet (verdensenheter). */
   shared: number
+}
+
+/** Noe som fraktes tvers gjennom et membranprotein: en rett pil fra `tail` til `head`. */
+export interface PlacedFlow {
+  metabolite: string
+  /** Antall ved halen (det som tas opp) og ved hodet (det som slippes). Null = ikke oppgitt. */
+  nIn: number | null
+  nOut: number | null
+  /** Kompartmentene pilen går fra og til. */
+  from: string
+  to: string
+  tail: Point
+  head: Point
+  /** Reiseretningen i grader. */
+  angle: number
+}
+
+/** Et enzym som sitter i en membran, plassert på den tegnede membranen. */
+export interface PlacedProtein {
+  glyph: ProteinGlyph
+  /** Punktet på membranens senterlinje. */
+  x: number
+  y: number
+  /** Enhetsvektor ut av formen membranen omslutter (for indre mitokondriemembran: mot intermembranrommet). */
+  out: Point
+  /** Membranen (kompartment-id). */
+  membrane: string
+  /** SVG-transform til tegnets lokale ramme (src/cell/proteins.ts). */
+  transform: string
+  /** Skalaen i den lokale rammen: membranens tykkelse delt på tykkelsen formene er tegnet for. */
+  scale: number
+  /** Merket inne i tegnet, der det står (verdenskoordinater) og skriftstørrelsen. */
+  mark: { text: string; x: number; y: number; size: number } | null
+  /** Usant = trinnummeret tegnes ikke, og tegnet selv er det man velger. */
+  badge: boolean
+  /** Omsluttende boks rundt tegnet, i verdenskoordinater. */
+  box: Box
+  /** Boksene tegnet faktisk fyller (en L-form fyller ikke hele `box`), i verdenskoordinater. */
+  parts: Box[]
+  /** Det som fraktes tvers gjennom (protonpumping, antiport, symport). */
+  flows: PlacedFlow[]
+  /** Der enzymnavnet er forankret (verdenskoordinater), og retningen blokken brer seg. */
+  labelAt: Point
+  labelNormal: Point
 }
 
 export interface PlacedEdge {
@@ -131,12 +189,82 @@ export interface PlacedEdge {
   ring?: Ring
   /** Enhetsvektor fra `mid` mot siden enzymnavnet står på. Kofaktorbuen står på motsatt side. */
   normal: Point
+  /**
+   * Satt når enzymet sitter i en membran og tegnes der (`protein` i layouten). `mid` er da
+   * punktet på sporet nærmest tegnet.
+   */
+  protein?: PlacedProtein
+  /**
+   * Der kofaktorbuen står når den er flyttet bort fra trinnummeret (`arcAt` i layouten),
+   * med normalen mot enzymnavnets side der.
+   */
+  arcAt?: Anchor
+  arcNormal?: Point
   /** Ekstra hovedstoffer: grener ut fra substratstasjonen (produkt) eller inn til produktstasjonen (substrat). */
   branches: PlacedBranch[]
-  /** Alle nodene kanten berører. */
+  /**
+   * Stasjonene kanten berører (nodenøkler). En stiplet kopi (ghost) i en ende er ikke med:
+   * nøkkelen dens er nøkkelen til stasjonen den er en kopi av, som står et annet sted.
+   */
   nodes: string[]
-  /** Omsluttende boks rundt nodene kanten berører. */
+  /** Omsluttende boks rundt nodene og kopiene kanten berører. */
   box: Box
+  /**
+   * Omsluttende boks rundt alt kanten tegner: sporet med knekkpunktene, grenene og tegnet
+   * i membranen med pilene gjennom det. Brukes når kartet tilpasses vinduet, så en sløyfe
+   * som går utenom stasjonene (frikopling), ikke havner utenfor.
+   */
+  extent: Box
+}
+
+/**
+ * Et trinn veien deler med en annen vei (`shared`), tegnet som en stiplet strek mellom
+ * veiens egne kopier (ghosts) av substrat og produkt. Selve trinnet er tegnet i den
+ * andre veien, og streken her viser bare at kopiene henger sammen der.
+ */
+export interface PlacedLink {
+  reaction: string
+  /** Veien som har kopiene. */
+  owner: string
+  /** Trinnummeret i den veien. */
+  number: number
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+}
+
+/**
+ * En prikket ledestrek fra et sted i en vei til stasjonen der et produkt av veien står
+ * (`leads` i layouten). Ikke et trinn: den viser bare hvor stoffet går videre.
+ */
+export interface PlacedLead {
+  /** Veien som har streken. */
+  owner: string
+  /** Stasjonen streken fører til (nodenøkkel), og stoffet som står der. */
+  to: string
+  metabolite: string
+  /** Banen fra stasjonen og bakover til starten: prikkene telles fra stasjonen. */
+  d: string
+  /** Der streken ender (stasjonen), med retningen den kommer inn i. */
+  end: Anchor
+  /** Punkter langs streken (hver 20. enhet), til kollisjonssjekk og tilpasning. */
+  points: Point[]
+  /** Der stoffets navn står på streken, eller null når det ikke skrives. */
+  labelAt: Anchor | null
+}
+
+/**
+ * Der trinnummeret står på et delt trinn: en knapp tredel inn på streken fra substratet.
+ * Pilspissen står i den andre enden, ved produktet.
+ */
+export const LINK_BADGE_AT = 0.3
+
+export function linkBadgePoint(link: Pick<PlacedLink, 'x1' | 'y1' | 'x2' | 'y2'>): Point {
+  return pt(
+    link.x1 + (link.x2 - link.x1) * LINK_BADGE_AT,
+    link.y1 + (link.y2 - link.y1) * LINK_BADGE_AT,
+  )
 }
 
 /** Sirkelen i en `cycle`-mal, i verdenskoordinater. */
@@ -169,6 +297,10 @@ export interface PlacedZone {
   box: Box
   /** Der navnet står (verdenskoordinater). Midt i boksen når layouten ikke sier noe annet. */
   labelAt: Point
+  /** Veien området ligger inne i (delområde), eller undefined. */
+  within?: string
+  /** Usant for et delområde uten eget veikort i nivået «celle». */
+  card: boolean
 }
 
 export interface MapLayout {
@@ -177,6 +309,10 @@ export interface MapLayout {
   nodes: ReadonlyMap<string, PlacedNode>
   ghosts: PlacedGhost[]
   edges: PlacedEdge[]
+  /** Delte trinn tegnet som stiplede streker mellom kopier (se PlacedLink). */
+  links: PlacedLink[]
+  /** Ledestreker til stasjonen der et produkt går videre (se PlacedLead). */
+  leads: PlacedLead[]
   ports: PlacedPort[]
   compartments: PlacedCompartment[]
   zones: PlacedZone[]
@@ -472,6 +608,18 @@ function pathData(segments: readonly Segment[]): string {
   return d
 }
 
+/** Punkter langs banen med omtrent `step` enheters avstand, endene medregnet. */
+function samplePoints(segments: readonly Segment[], step = 20): Point[] {
+  const total = segmentsLength(segments)
+  const count = Math.max(1, Math.ceil(total / step))
+  const points: Point[] = []
+  for (let i = 0; i <= count; i++) {
+    const at = pointAtDistance(segments, (total * i) / count)
+    points.push(pt(at.x, at.y))
+  }
+  return points
+}
+
 /** Så skrått må noden ligge (vinkel fra aksen) før en gren kommer inn på skrå, og hvor skrått den da kan komme. */
 const SETTLE_FROM = 40 * DEG
 const SETTLE_MAX = 35 * DEG
@@ -548,7 +696,7 @@ function trunkSegments(a: Point, b: Point, edge: EdgeLayout, origin: Point): Seg
     }
     const before = Math.hypot(corner.x - at.x, corner.y - at.y)
     const after = Math.hypot(next.x - corner.x, next.y - corner.y)
-    const r = Math.min(VIA_RADIUS, before / 2, after / 2)
+    const r = Math.min(edge.corner ?? VIA_RADIUS, before / 2, after / 2)
     if (r < 1) {
       segments.push({ kind: 'L', p0: at, p1: corner })
       at = corner
@@ -809,6 +957,165 @@ function structureDefaults(
   }
 }
 
+/* ---------- enzymer i en membran ---------- */
+
+interface MembraneLookup {
+  art: NonNullable<ReturnType<typeof cellArtFor>>['art']
+  cell: CellLayout | null
+}
+
+/** Det et sidestoff som krysser membranen i et trinn, gjør: fra rom til rom, med antall. */
+export interface Crossing {
+  metabolite: string
+  nIn: number | null
+  nOut: number | null
+  from: string
+  to: string
+}
+
+/**
+ * Det som fraktes tvers gjennom membranen i et trinn uten å være hovedstoff: et sidestoff
+ * (`role: co`) som brukes i ett kompartment og dannes i et annet (H⁺ i en protonpumpe, ADP
+ * i ADP/ATP-translokasen), og det reaksjonen sier driver den (`drivenBy`, uten antall).
+ * `substrates` og `products` er sidestoffene i den retningen veien kjører trinnet.
+ */
+export function crossings(
+  reaction: Pick<Reaction, 'drivenBy'>,
+  substrates: readonly Participant[],
+  products: readonly Participant[],
+): Crossing[] {
+  const out: Crossing[] = []
+  for (const used of substrates) {
+    if (used.at === undefined) continue
+    const made = products.find((p) => p.m === used.m && p.at !== undefined && p.at !== used.at)
+    if (!made?.at || out.some((c) => c.metabolite === used.m)) continue
+    out.push({ metabolite: used.m, nIn: used.n, nOut: made.n, from: used.at, to: made.at })
+  }
+  for (const flow of reaction.drivenBy) {
+    out.push({ metabolite: flow.m, nIn: null, nOut: null, from: flow.from, to: flow.to })
+  }
+  return out
+}
+
+/**
+ * Så rett må sporet gå gjennom membranen ved et protein (cosinus til vinkelen mellom
+ * sporet og membranens normal) for at tegnet skal legges etter sporet: innenfor ca. 37°.
+ */
+const CROSSING_COS = 0.8
+
+/** Hvor langs banen (andel av lengden) punktet nærmest `p` ligger. */
+function nearestFraction(segments: readonly Segment[], p: Point): number {
+  const total = segmentsLength(segments)
+  if (total <= 0) return 0.5
+  const steps = 240
+  let best = 0.5
+  let distance = Infinity
+  for (let i = 0; i <= steps; i++) {
+    const at = pointAtDistance(segments, (total * i) / steps)
+    const d = Math.hypot(at.x - p.x, at.y - p.y)
+    if (d < distance - 1e-9) {
+      distance = d
+      best = i / steps
+    }
+  }
+  return best
+}
+
+/**
+ * Plasserer tegnet for et enzym som sitter i en membran: på nærmeste punkt på den tegnede
+ * membranen (reaksjonens `compartment`), med rammen lagt langs membranen. Det som fraktes
+ * tvers gjennom (se crossings), får hver sin bane i tegnet.
+ */
+function placeProtein(
+  graph: Graph,
+  membranes: MembraneLookup,
+  reaction: Reaction,
+  step: ResolvedStep,
+  spec: EdgeProtein,
+  origin: Point,
+  segments: readonly Segment[],
+): PlacedProtein {
+  const at = { x: origin.x + spec.at[0], y: origin.y + spec.at[1] }
+  const group = membranes.cell?.compartments[reaction.compartment]
+  const hit = membranes.art && group ? projectOn(membranes.art, group, [at.x, at.y]) : null
+  const p = hit ? { x: hit.p[0], y: hit.p[1] } : at
+  let out = hit ? { x: hit.n[0], y: hit.n[1] } : { x: 0, y: -1 }
+  // Går sporet tvers gjennom membranen ved tegnet (en transportør), legges rammen etter
+  // sporet i stedet for etter membranen. Der membranen står litt på skrå, ville tegnet og
+  // pilene gjennom det ellers stått skjevt i forhold til linjen de hører til.
+  const total = segmentsLength(segments)
+  if (total > 0) {
+    const crossing = pointAtDistance(segments, total * nearestFraction(segments, p))
+    const dir = { x: Math.cos(crossing.angle * DEG), y: Math.sin(crossing.angle * DEG) }
+    const along = dir.x * out.x + dir.y * out.y
+    if (Math.abs(along) > CROSSING_COS)
+      out = { x: dir.x * Math.sign(along), y: dir.y * Math.sign(along) }
+  }
+  const scale = (membranes.cell?.membrane.thickness ?? GLYPH_THICKNESS) / GLYPH_THICKNESS
+  const def = PROTEIN_GLYPHS[spec.glyph]
+  // Lokal x ligger langs membranen, lokal y peker ut (samme ramme som i src/cell/build.ts).
+  // Speilvendt (`flip`) peker lokal x motsatt vei.
+  const along = spec.flip ? { x: out.y, y: -out.x } : { x: -out.y, y: out.x }
+  const world = (lx: number, ly: number): Point => ({
+    x: p.x + (along.x * lx + out.x * ly) * scale,
+    y: p.y + (along.y * lx + out.y * ly) * scale,
+  })
+  const a = (v: number) => (v * scale).toFixed(4)
+  const transform = `matrix(${a(along.x)} ${a(along.y)} ${a(out.x)} ${a(out.y)} ${round(p.x)} ${round(p.y)})`
+  const worldBox = ([x1, y1, x2, y2]: readonly [number, number, number, number]): Box =>
+    boxOfPoints([world(x1, y1), world(x2, y1), world(x2, y2), world(x1, y2)])
+  const box = worldBox(def.box)
+
+  // Siden av membranen et kompartment ligger på: innsiden er det membranen omslutter.
+  const inside = graph.compartments.get(reaction.compartment)?.separates?.[1]
+  const sideOf = (compartment: string) => (compartment === inside ? -1 : 1)
+  const flows: PlacedFlow[] = []
+  crossings(reaction, step.coSubstrates, step.coProducts).forEach((crossing, i) => {
+    const from = sideOf(crossing.from)
+    const to = sideOf(crossing.to)
+    if (from === to) return
+    const lane = def.lanes[Math.min(i, def.lanes.length - 1)] ?? { x: 0, inside: 60, outside: 60 }
+    // Flere enn tegnet har baner til: de neste står ved siden av den siste.
+    const x = lane.x + Math.max(0, i - (def.lanes.length - 1)) * 24
+    const reach = (side: number) => (side > 0 ? lane.outside : -lane.inside)
+    const tail = world(x, reach(from))
+    const head = world(x, reach(to))
+    flows.push({
+      ...crossing,
+      tail: pt(tail.x, tail.y),
+      head: pt(head.x, head.y),
+      angle: angleOf(head.x - tail.x, head.y - tail.y),
+    })
+  })
+
+  const side: Record<EdgeProtein['label'], { at: Point; normal: Point }> = {
+    N: { at: { x: box.x + box.w / 2, y: box.y }, normal: { x: 0, y: -1 } },
+    S: { at: { x: box.x + box.w / 2, y: box.y + box.h }, normal: { x: 0, y: 1 } },
+    E: { at: { x: box.x + box.w, y: box.y + box.h / 2 }, normal: { x: 1, y: 0 } },
+    W: { at: { x: box.x, y: box.y + box.h / 2 }, normal: { x: -1, y: 0 } },
+  }
+  const label = side[spec.label]
+  const [dx, dy] = spec.labelOffset ?? [0, 0]
+  const markAt = world(def.mark.x, def.mark.y)
+  return {
+    glyph: spec.glyph,
+    ...pt(p.x, p.y),
+    out: pt(out.x, out.y),
+    membrane: reaction.compartment,
+    transform,
+    scale,
+    mark: spec.mark
+      ? { text: spec.mark, ...pt(markAt.x, markAt.y), size: round(def.mark.size * scale) }
+      : null,
+    badge: spec.badge,
+    box,
+    parts: def.parts.map(worldBox),
+    flows,
+    labelAt: pt(label.at.x + dx, label.at.y + dy),
+    labelNormal: label.normal,
+  }
+}
+
 /* ---------- hovedfunksjonen ---------- */
 
 const DEFAULT_EDGE: EdgeLayout = {
@@ -864,6 +1171,7 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
                   {
                     label: layout.nodes[key]?.label ?? 'E',
                     labelOffset: layout.nodes[key]?.labelOffset,
+                    short: layout.nodes[key]?.short,
                     structure: layout.nodes[key]?.structure,
                     at: [overrides[key][0] - ox, overrides[key][1] - oy] as [number, number],
                   },
@@ -884,6 +1192,7 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         ...pt(ox + p.x, oy + p.y),
         label: layout.nodes[key]?.label ?? 'E',
         labelOffset: labelOffsetOf(layout.nodes[key]),
+        short: layout.nodes[key]?.short ?? false,
         hub: isHub(graph, id),
         ...structureDefaults(layout.nodes[key]),
       })
@@ -899,6 +1208,7 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         ...pt(ox + ghost.at[0], oy + ghost.at[1]),
         label: ghost.label,
         labelOffset: NO_OFFSET,
+        short: ghost.short ?? false,
         hub: isHub(graph, id),
         ...structureDefaults({ label: ghost.label }),
         index,
@@ -929,27 +1239,37 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
   }
 
   /* --- kanter --- */
+  // Den tegnede membranen (celletegningen) et enzym i en membran festes til. Uten
+  // celletegning står tegnet der layouten sier, med utsiden opp.
+  const cell = world ? graph.layout.cell : null
+  const membranes: MembraneLookup = {
+    art: cell ? (cellArtFor(graph)?.art ?? null) : null,
+    cell,
+  }
   const edges: PlacedEdge[] = []
   const skipped: string[] = []
   const drawn = new Set<string>()
 
-  /** Noden et hovedstoff tegnes på i denne veien: egen kopi først, så den plasserte noden. */
+  /**
+   * Noden et hovedstoff tegnes på i denne veien. Først noden i riktig kompartment
+   * (`stoff@kompartment`), så noden uten kompartment i nøkkelen. For hver nøkkel går veiens
+   * egen kopi (ghost) foran den plasserte noden.
+   */
   const nodeFor = (
     pathwayId: string,
     metaboliteId: string,
     compartment: string,
   ): PlacedNode | undefined => {
-    const keys = [`${metaboliteId}@${compartment}`, metaboliteId]
-    for (const key of keys) {
+    for (const key of [`${metaboliteId}@${compartment}`, metaboliteId]) {
       const ghost = ghosts.find((g) => g.owner === pathwayId && g.key === key)
       if (ghost) return ghost
-    }
-    for (const key of keys) {
       const node = nodes.get(key)
       if (node) return node
     }
     return undefined
   }
+  const isGhost = (node: PlacedNode): node is PlacedGhost => 'index' in node
+  const links: PlacedLink[] = []
 
   /** Naboer i en kjede. I en `cycle`-mal er også siste og første node naboer. */
   const neighbours = (layout: PathwayLayout, a: string, b: string): boolean => {
@@ -985,6 +1305,26 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
       const showTimes = times !== 1 && times !== previousTimes
       previousTimes = times
       if (drawn.has(reaction.id)) continue
+      // Trinnet tegnes av en annen vei (`shared` i layouten): ringen tegner trinn 8 selv.
+      // Har veien egne kopier av substrat og produkt, får de en stiplet strek mellom seg.
+      if (layout.shared.includes(reaction.id)) {
+        const a = step.substrates[0]
+        const b = step.products[0]
+        const from = a ? nodeFor(pathway.id, a.m, a.at ?? reaction.compartment) : undefined
+        const to = b ? nodeFor(pathway.id, b.m, b.at ?? reaction.compartment) : undefined
+        if (from && to && isGhost(from) && isGhost(to)) {
+          links.push({
+            reaction: reaction.id,
+            owner: pathway.id,
+            number: step.number,
+            x1: from.x,
+            y1: from.y,
+            x2: to.x,
+            y2: to.y,
+          })
+        }
+        continue
+      }
 
       const resolve = (m: string, at?: string) => nodeFor(pathway.id, m, at ?? reaction.compartment)
       const substrates = step.substrates.map((p) => resolve(p.m, p.at))
@@ -1040,13 +1380,19 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
       const forkAt = both ? total - reach : reach
       const joinAt = both ? reach : total - reach
       const beforeFork = Math.max(reach - (edgeLayout.forkBadge ?? FORK_BADGE), reach / 2)
-      const midAt = both
-        ? 0.5
-        : extraProducts.length > 0
-          ? beforeFork / total
-          : extraSubstrates.length > 0
-            ? 1 - beforeFork / total
-            : edgeLayout.enzymeAt
+      // Et enzym i en membran står på membranen, og trinnummeret der sporet passerer det.
+      const protein = edgeLayout.protein
+        ? placeProtein(graph, membranes, reaction, step, edgeLayout.protein, origin, segments)
+        : undefined
+      const midAt = protein
+        ? nearestFraction(segments, protein)
+        : both
+          ? 0.5
+          : extraProducts.length > 0
+            ? beforeFork / total
+            : extraSubstrates.length > 0
+              ? 1 - beforeFork / total
+              : edgeLayout.enzymeAt
       const mid = pointAlong(segments, midAt)
       const lead = pointAlong(segments, midAt / 2)
       const tangent = { x: Math.cos(mid.angle * DEG), y: Math.sin(mid.angle * DEG) }
@@ -1054,9 +1400,16 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
       const right = { x: -tangent.y, y: tangent.x }
       const sign = edgeLayout.side === 'right' ? 1 : -1
       const normal = pt(right.x * sign, right.y * sign)
+      // Kofaktorbuen kan stå et annet sted på sporet enn trinnummeret (bare med `protein`).
+      const arcAt =
+        edgeLayout.arcAt !== undefined ? pointAlong(segments, edgeLayout.arcAt) : undefined
+      const arcNormal = arcAt
+        ? pt(-Math.sin(arcAt.angle * DEG) * sign, Math.cos(arcAt.angle * DEG) * sign)
+        : undefined
 
       // Grenene forlater og ankommer langs sporets retning der de deler seg fra det.
       const branches: PlacedBranch[] = []
+      const drawnPoints: Point[] = samplePoints(segments)
       const axisAt = (angle: number) => ({ x: Math.cos(angle * DEG), y: Math.sin(angle * DEG) })
       for (const s of extraSubstrates) {
         const join = pointAtDistance(segments, joinAt)
@@ -1064,6 +1417,7 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         // Regnet fra sporet og ut til noden, og så snudd, så kurven faller til ro i noden.
         const curve = reverseSegment(link(join, s, { x: -axis.x, y: -axis.y }, true))
         const path = [curve, ...sliceSegments(segments, joinAt, total)]
+        drawnPoints.push(...samplePoints([curve]))
         branches.push({
           node: s.key,
           role: 'substrate',
@@ -1077,6 +1431,7 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         const fork = pointAtDistance(segments, forkAt)
         const curve = link(fork, p, axisAt(fork.angle), true)
         const path = [...sliceSegments(segments, 0, forkAt), curve]
+        drawnPoints.push(...samplePoints([curve]))
         branches.push({
           node: p.key,
           role: 'product',
@@ -1106,11 +1461,63 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         lead,
         ...(arc && circle ? { ring: circle } : {}),
         normal,
+        ...(protein ? { protein } : {}),
+        ...(arcAt && arcNormal ? { arcAt, arcNormal } : {}),
         branches,
-        nodes: [...new Set(touched.map((n) => n.key))],
+        nodes: [...new Set(touched.filter((n) => !isGhost(n)).map((n) => n.key))],
         box: boxOfPoints(touched),
+        extent:
+          unionBox([
+            boxOfPoints([...touched, ...drawnPoints]),
+            ...(protein ? [protein.box] : []),
+            ...(protein && protein.flows.length > 0
+              ? [boxOfPoints(protein.flows.flatMap((f) => [f.tail, f.head]))]
+              : []),
+          ]) ?? boxOfPoints(touched),
       })
       drawn.add(reaction.id)
+    }
+  }
+
+  /* --- ledestreker --- */
+  const leads: PlacedLead[] = []
+  for (const layout of layouts) {
+    const [ox, oy] = layout.origin
+    for (const lead of layout.leads) {
+      const target = nodes.get(lead.to)
+      if (!target) continue
+      // Starten: et lokalt punkt, en av veiens egne kopier, eller trinnummeret på et delt trinn.
+      let from: Point | undefined
+      if (typeof lead.from !== 'string') {
+        from = pt(ox + lead.from[0], oy + lead.from[1])
+      } else {
+        const key = lead.from
+        const link = links.find((l) => l.owner === layout.pathway && l.reaction === key)
+        const ghost = ghosts.find((g) => g.owner === layout.pathway && g.key === key)
+        from = link ? linkBadgePoint(link) : ghost ? pt(ghost.x, ghost.y) : undefined
+      }
+      if (!from) continue
+      const forward = trunkSegments(
+        from,
+        target,
+        {
+          ...DEFAULT_EDGE,
+          via: lead.via,
+          ...(lead.corner !== undefined ? { corner: lead.corner } : {}),
+        },
+        { x: ox, y: oy },
+      )
+      const total = segmentsLength(forward)
+      if (total <= 0) continue
+      leads.push({
+        owner: layout.pathway,
+        to: lead.to,
+        metabolite: target.metabolite,
+        d: pathData([...forward].reverse().map(reverseSegment)),
+        end: { ...pt(target.x, target.y), angle: pointAlong(forward, 1).angle },
+        points: samplePoints(forward),
+        labelAt: lead.label ? pointAlong(forward, lead.labelAt) : null,
+      })
     }
   }
 
@@ -1120,6 +1527,8 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
     nodes,
     ghosts,
     edges,
+    links,
+    leads,
     ports,
     compartments: world
       ? Object.entries(world.compartments).map(([id, shape]) => ({ id, shape }))
@@ -1131,6 +1540,8 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
           labelAt: z.labelAt
             ? { x: z.labelAt[0], y: z.labelAt[1] }
             : { x: z.rect[0] + z.rect[2] / 2, y: z.rect[1] + z.rect[3] / 2 },
+          ...(z.within ? { within: z.within } : {}),
+          card: z.within === undefined,
         }))
       : [],
     cell: world ? graph.layout.cell : null,
@@ -1320,6 +1731,8 @@ export interface EnzymeBlock {
   chipsY: number
   /** y for toppen av hver tekstlinje. */
   lineY: number[]
+  /** Høyden på hver tekstlinje. */
+  lineHeight: number[]
 }
 
 /** Avstanden fra sporet til enzymnavnet: større ved romben på det hastighetsbegrensende trinnet. */
@@ -1350,8 +1763,12 @@ export function enzymeBlock(
   chipWidths: readonly number[],
   gap: number = GLYPH.enzymeGap,
   ring?: BlockRing,
+  nameLines = 1,
 ): EnzymeBlock {
-  const lineHeights = lineWidths.map((_, i) => (i === 0 ? GLYPH.enzymeLine : GLYPH.enzymeSubLine))
+  // De første linjene er selve navnet (et langt navn er brutt over flere), resten undertekst.
+  const lineHeights = lineWidths.map((_, i) =>
+    i < nameLines ? GLYPH.enzymeLine : GLYPH.enzymeSubLine,
+  )
   const textHeight = lineHeights.reduce((sum, h) => sum + h, 0)
 
   // bryt merkene i rader
@@ -1416,18 +1833,54 @@ export function enzymeBlock(
     })
   })
 
-  return { x, y, w, h, anchor, textX, chipRows, chipsY, lineY }
+  return { x, y, w, h, anchor, textX, chipRows, chipsY, lineY, lineHeight: lineHeights }
 }
 
+/**
+ * Punktet enzymblokken regnes fra: trinnummeret, eller kanten av tegnet når enzymet sitter
+ * i en membran og tegnes der.
+ */
+export function blockOrigin(edge: Pick<PlacedEdge, 'mid' | 'protein'>): Point {
+  return edge.protein ? edge.protein.labelAt : edge.mid
+}
+
+/** Retningen enzymblokken brer seg fra blockOrigin(). */
+export function blockNormal(edge: Pick<PlacedEdge, 'normal' | 'protein'>): Point {
+  return edge.protein ? edge.protein.labelNormal : edge.normal
+}
+
+/** Avstanden fra et membranprotein til enzymnavnet ved det (etikettenheter). */
+export const PROTEIN_LABEL_GAP = 5
+
 /** Blokken fra enzymeBlock() som boks i verdenskoordinater. */
-export function enzymeBlockBox(edge: PlacedEdge, block: EnzymeBlock, scale: number): Box {
+export function enzymeBlockBox(
+  edge: Pick<PlacedEdge, 'mid' | 'protein'>,
+  block: EnzymeBlock,
+  scale: number,
+): Box {
+  const origin = blockOrigin(edge)
   return {
-    x: edge.mid.x + block.x * scale,
-    y: edge.mid.y + block.y * scale,
+    x: origin.x + block.x * scale,
+    y: origin.y + block.y * scale,
     w: block.w * scale,
     h: block.h * scale,
   }
 }
+
+/**
+ * Rammen kofaktorbuen regnes i: ved trinnummeret, eller der layouten har flyttet den
+ * (`arcAt`: for enzymer som tegnes i en membran, og for trinn uten enzym).
+ */
+export function arcFrame(
+  edge: Pick<PlacedEdge, 'mid' | 'normal' | 'arcAt' | 'arcNormal'>,
+): Pick<PlacedEdge, 'mid' | 'normal'> {
+  return edge.arcAt && edge.arcNormal
+    ? { mid: edge.arcAt, normal: edge.arcNormal }
+    : { mid: edge.mid, normal: edge.normal }
+}
+
+/** Plassen buen holder rundt sporet når den er flyttet bort fra trinnummeret. */
+export const ARC_FREE_CLEARANCE = 4
 
 /** Kofaktorbuen ved et trinn. Alt er i etikettenheter regnet fra edge.mid. */
 export interface CofactorArc {
@@ -1519,28 +1972,76 @@ export function cofactorBoxes(
   scale: number,
   clearance: number = BADGE.radius,
 ): Box[] {
-  const arc = cofactorArc(edge, clearance)
+  const frame = arcFrame(edge)
+  const arc = cofactorArc(frame, clearance)
   const boxes: Box[] = []
   const height = GLYPH.cofactorFont * 1.25
   if (inText) {
     const width = textWidth(inText, GLYPH.cofactorFont)
-    boxes.push(anchoredBox(edge.mid, arc.inLabel, width, height, scale))
+    boxes.push(anchoredBox(frame.mid, arc.inLabel, width, height, scale))
   }
   if (outText) {
     const width = textWidth(outText, GLYPH.cofactorFont)
-    boxes.push(anchoredBox(edge.mid, arc.outLabel, width, height, scale))
+    boxes.push(anchoredBox(frame.mid, arc.outLabel, width, height, scale))
   }
   return boxes
 }
 
 /** Boksen rundt selve buen med pilspiss, i verdenskoordinater. */
 export function cofactorArcBox(edge: PlacedEdge, scale: number, clearance?: number): Box {
-  const arc = cofactorArc(edge, clearance)
+  const frame = arcFrame(edge)
+  const arc = cofactorArc(frame, clearance)
   const points = [arc.start, arc.touch, arc.end].map((p) => ({
-    x: edge.mid.x + p.x * scale,
-    y: edge.mid.y + p.y * scale,
+    x: frame.mid.x + p.x * scale,
+    y: frame.mid.y + p.y * scale,
   }))
   return boxOfPoints(points)
+}
+
+/* ---------- det som fraktes gjennom et membranprotein ---------- */
+
+/** Mål på pilen gjennom et membranprotein, i etikettenheter. */
+export const FLOW = {
+  /** Pilhodets lengde og halve bredde. */
+  headLength: 9.5,
+  headHalf: 4.6,
+  /** Halve bredden på streken. */
+  lineHalf: 1.5,
+  font: 11.5,
+  /** Luft mellom enden av pilen og teksten. */
+  labelGap: 4,
+} as const
+
+/** Der teksten ved en ende av en slik pil står, regnet fra enden (etikettenheter). */
+export function flowLabelPlacement(
+  flow: Pick<PlacedFlow, 'angle'>,
+  end: 'tail' | 'head',
+): LabelPlacement {
+  const sign = end === 'head' ? 1 : -1
+  const dx = Math.cos(flow.angle * DEG) * sign
+  const dy = Math.sin(flow.angle * DEG) * sign
+  const reach = FLOW.labelGap + (Math.abs(dy) > 0.5 ? FLOW.font * 0.62 : 0)
+  return {
+    dx: round(dx * (Math.abs(dx) > 0.5 ? FLOW.labelGap : reach)),
+    dy: round(dy * reach),
+    anchor: dx > 0.5 ? 'start' : dx < -0.5 ? 'end' : 'middle',
+  }
+}
+
+/** Boksen rundt teksten ved en ende av pilen, i verdenskoordinater. */
+export function flowLabelBox(
+  flow: PlacedFlow,
+  end: 'tail' | 'head',
+  text: string,
+  scale: number,
+): Box {
+  return anchoredBox(
+    end === 'head' ? flow.head : flow.tail,
+    flowLabelPlacement(flow, end),
+    textWidth(text, FLOW.font),
+    FLOW.font * 1.25,
+    scale,
+  )
 }
 
 /** Boksen rundt «×n»-merket, i verdenskoordinater. */

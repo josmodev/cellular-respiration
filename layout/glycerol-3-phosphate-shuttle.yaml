@@ -1,0 +1,42 @@
+# Glyserol-3-fosfat-skyttelen: en liten sløyfe i hjørnet nordvest for mitokondriet, inne i
+# sløyfen malat-aspartat-skyttelen går i. Glyserol-3-fosfat går inn gjennom den ytre
+# membranen til enzymet på utsiden av den indre membranen, og dihydroksyacetonfosfat går
+# tilbake til cytosol, som i forelesningens figur.
+#
+# Dihydroksyacetonfosfat er en stiplet kopi (ghost) av stasjonen i glykolysen, og koenzym Q
+# en kopi av stasjonen i elektrontransportkjeden: elektronene går rett til Q-lageret, uten
+# å gå gjennom kompleks I. En prikket ledestrek (leads) går fra kopien, i intermembranrommet
+# over kompleks I, til koenzym Q i kjeden: der ser man at elektronene kommer inn etter
+# kompleks I, og det er grunnen til at denne skyttelen gir mindre ATP.
+#
+# origin er glyserol-3-fosfat.
+
+pathway: glycerol-3-phosphate-shuttle
+origin: [3040, 2100]
+template: { kind: free }
+
+nodes:
+  # Tegningen står litt lavere enn navnet, klar av enzymnavnet til trinn 1.
+  glycerol-3-phosphate: { at: [0, 0], label: W, structure: { offset: [0, 30] } }
+
+ghosts:
+  - { node: dihydroxyacetone-phosphate, at: [180, -100], label: N, short: true }
+  - { node: ubiquinol@imm, at: [270, 155], label: S, short: true }
+
+edges:
+  # En myk kurve, så enzymnavnet får plass i kroken vest for den.
+  glycerol-3-phosphate-dehydrogenase-cytosolic: { route: arc }
+  # Rett ned til enzymet på den indre membranen, og tilbake i en bue østover gjennom
+  # intermembranrommet, så sporet går klar av kofaktorene til trinn 1. Grenen videre fra
+  # enzymet er elektronene, som går inn i membranen til koenzym Q. Tegnet står i stedet
+  # for trinnummeret, som ellers ville ligget under pilhodet inn mot koenzym Q.
+  glycerol-3-phosphate-dehydrogenase-mitochondrial:
+    via: [[130, 152], [270, -40]]
+    corner: 50
+    forkAt: 195
+    protein: { glyph: peripheral, at: [160, 208], badge: false, label: W, labelOffset: [-58, 14] }
+
+leads:
+  # Opp i intermembranrommet og østover mellom navnet på kompleks I og selve komplekset
+  # (y = 2170 på kartet), og ned til koenzym Q fra nordvest.
+  - { from: ubiquinol@imm, to: ubiquinol@imm, via: [[310, 70], [940, 70]], corner: 40 }
