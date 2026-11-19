@@ -185,6 +185,8 @@ export interface HeadView {
   factor: number
   /** Fra stasjonens midtpunkt til pilspissen (etikettenheter). */
   offset: number
+  /** Hodet tilbake på et trinn der retningen må være umiskjennelig: lite og blekt. */
+  faint?: boolean
 }
 
 /** Fargefamilien til en kofaktorbue. */
@@ -412,6 +414,9 @@ function headEnds(edge: PlacedEdge, irreversible: boolean, flow: Flow): HeadEnd[
 
 const positionKey = (p: { x: number; y: number }) => `${p.x},${p.y}`
 
+/** Så mye mindre et blekt hode tilbake tegnes (`returnHead: faint` i layouten). */
+export const FAINT_RETURN_FACTOR = 0.72
+
 /** Sant når trinnummeret står midt mellom de to stasjonene (enzymeAt er ikke flyttet). */
 function atCentre(edge: PlacedEdge): boolean {
   return (
@@ -448,7 +453,11 @@ function arrowParts(
   for (const end of ends) {
     const crowded = (crowd.get(positionKey(end)) ?? 0) >= CROWDED_AT
     // Uten nettoretning er de to hodene like store, og litt mindre enn et vanlig forhode.
-    const factor = (crowded ? CROWDED_FACTOR : 1) * (kinds.flow === 'none' ? CROWDED_FACTOR : 1)
+    const faint = edge.faintReturn && end.role === 'return' && kinds.flow !== 'none'
+    const factor =
+      (crowded ? CROWDED_FACTOR : 1) *
+      (kinds.flow === 'none' ? CROWDED_FACTOR : 1) *
+      (faint ? FAINT_RETURN_FACTOR : 1)
     const kind = headKind(kinds.irreversible, kinds.multiple, end.role)
     const offset = radius(end.node) + (crowded ? CROWDED_GAP : HEAD_GAP)
     const trim = headTrim(kind, offset, factor)
@@ -460,7 +469,7 @@ function arrowParts(
     const angle = Object.fromEntries(
       ARROW_STEPS.map((step) => [step, fixed ?? aim(step)]),
     ) as Record<ArrowStep, number>
-    heads.push({ x: end.x, y: end.y, angle, kind, factor, offset })
+    heads.push({ x: end.x, y: end.y, angle, kind, factor, offset, ...(faint ? { faint } : {}) })
   }
   // En gren deler den ene enden med hovedsporet og kuttes likt der.
   edge.branches.forEach((branch, i) => {

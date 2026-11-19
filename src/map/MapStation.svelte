@@ -26,12 +26,14 @@
 
   const node = $derived(view.node)
   const place = $derived(view.placement)
+  // Der forkortelsen står ved stasjonen, er også den blanke etiketten kort.
+  const hiddenWidth = $derived(node.short ? GLYPH.hiddenShortWidth : GLYPH.hiddenWidth)
   const hiddenX = $derived(
     place.anchor === 'start'
       ? place.dx
       : place.anchor === 'end'
-        ? place.dx - GLYPH.hiddenWidth
-        : place.dx - GLYPH.hiddenWidth / 2,
+        ? place.dx - hiddenWidth
+        : place.dx - hiddenWidth / 2,
   )
 </script>
 
@@ -65,7 +67,7 @@
         class="mk-hidden-pill"
         x={hiddenX}
         y={place.dy - GLYPH.hiddenHeight / 2}
-        width={GLYPH.hiddenWidth}
+        width={hiddenWidth}
         height={GLYPH.hiddenHeight}
         rx={GLYPH.hiddenHeight / 2}
       />

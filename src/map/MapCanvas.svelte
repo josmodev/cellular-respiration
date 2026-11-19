@@ -74,6 +74,7 @@
   import CellScenery from './CellScenery.svelte'
   import { warmLipids } from './LipidLayer.svelte'
   import { complexBox, SHOW_SUBUNITS_EVENT } from './complex'
+  import { blockToFit, boxGap, type FitPathway, fitUnits, type FitUnit } from './fit'
   import MapComplex from './MapComplex.svelte'
   import MapEdge from './MapEdge.svelte'
   import MapPathwayName from './MapPathwayName.svelte'
@@ -686,6 +687,95 @@
     return pathwayNear(initial ? null : centre())
   }
 
+  /** Veien et delområde eller en variant hører til (`within` og `partOf` i layout/world.yaml). */
+  function zoneParent(id: string): string | undefined {
+    for (const zone of map.zones) {
+      if (zone.pathway !== id) continue
+      const parent = zone.within ?? zone.partOf
+      if (parent && parent !== id) return parent
+    }
+    return undefined
+  }
+
+  /**
+   * Enheten «Tilpass» går ut fra når ukens veier ikke får plass samlet: den som er valgt,
+   * ellers den som ligger nærmest midten av vinduet (den minste når flere ligger like nær:
+   * skyttelen ligger inne i boksen til glukoneogenesen). Når kartet åpnes (`initial`), er
+   * det ukens første.
+   */
+  function weekAnchor(units: readonly FitUnit[], initial: boolean): FitUnit | undefined {
+    const selected = app.selected
+    const chosen =
+      selected?.kind === 'pathway'
+        ? selected.id
+        : selected
+          ? edgeViewOf(selected)?.edge.pathway
+          : undefined
+    const own = chosen ? units.find((unit) => unit.pathways.includes(chosen)) : undefined
+    if (own || initial) return own ?? units[0]
+    const point = centre()
+    const { k } = settledView()
+    const here = { x: point.x, y: point.y, w: 0, h: 0 }
+    // Avstanden på skjermen, i grove trinn (som i pathwayNear).
+    const distance = (unit: FitUnit) => Math.round((boxGap(here, unit.box) * k) / 60)
+    return [...units].sort(
+      (a, b) => distance(a) - distance(b) || a.box.w * a.box.h - b.box.w * b.box.h,
+    )[0]
+  }
+
+  /**
+   * Tilpass det ukevalget har tegnet, til vinduet. Får alt plass samlet, vises alt. Ellers
+   * vises den største sammenhengende blokken av ukens veier som får plass (blockAround i
+   * src/map/fit.ts): i moduluke 14 på en liten skjerm er det elektrontransportkjeden med
+   * skytlene, og ikke glykolysen, som ikke hører til uken. Får ingen blokk plass, vises
+   * starten av veien man står ved, som når man velger veien. Returnerer false når uken ikke
+   * har tegnet noe.
+   */
+  function fitWeekContent(
+    pathways: ReadonlySet<string>,
+    animate: boolean,
+    initial: boolean,
+  ): boolean {
+    // Bare veier som er tegnet selv. En vei som ikke er tegnet, deler gjerne trinn med en
+    // som er det, og ville ellers dratt den med seg.
+    const drawnHere = new Set(map.edges.map((edge) => edge.pathway))
+    const found: FitPathway[] = []
+    for (const id of pathways) {
+      if (!drawnHere.has(id)) continue
+      const boxes = pathwayBoxes({ kind: 'pathway', id })
+      if (boxes) found.push({ id, ...boxes })
+    }
+    const viewOf = (block: readonly { box: Box; parts: readonly Box[] }[]): View | null => {
+      const box = unionBox(block.map((unit) => unit.box))
+      if (!box) return null
+      return viewFitting(
+        box,
+        1.1,
+        40,
+        true,
+        block.flatMap((unit) => unit.parts),
+      )
+    }
+    const fits = (block: readonly FitUnit[]) => (viewOf(block)?.k ?? 0) >= CONTENT_MIN_K
+    const whole = viewOf(found)
+    if (!whole) return false
+    if (whole.k >= CONTENT_MIN_K) {
+      goTo(whole, animate, true, 'inside')
+      return true
+    }
+    const units = fitUnits(found, zoneParent)
+    const anchor = weekAnchor(units, initial)
+    if (!anchor) return false
+    const block = blockToFit(units, anchor.id, fits)
+    const view = block ? viewOf(block) : null
+    if (view) {
+      goTo(view, animate, true, 'inside')
+      return true
+    }
+    const id = anchor.pathways.includes(anchor.id) ? anchor.id : anchor.pathways[0]
+    return focusOn({ kind: 'pathway', id }, animate)
+  }
+
   /**
    * Tilpass veiene som er tegnet til vinduet. Får de ikke plass samlet uten å havne i
    * nivået «celle» (liten skjerm, veier i flere kompartmenter), vises én vei i stedet:
@@ -696,24 +786,9 @@
   export function fitContent(animate = true, initial = false): void {
     // Med en moduluke valgt: veiene i ukevalget som er tegnet, når de får plass samlet.
     // Ellers ville knappen vist alle veiene, også de nedtonede, eller bare den første.
-    if (marks) {
-      // Bare veier som er tegnet selv. En vei som ikke er tegnet (glukoneogenesen), deler
-      // trinn med en som er det (glykolysen), og ville ellers dratt den med seg.
-      const drawnHere = new Set(map.edges.map((edge) => edge.pathway))
-      const boxes = [...marks.pathways]
-        .filter((id) => drawnHere.has(id))
-        .map((id) => pathwayBoxes({ kind: 'pathway', id }))
-        .filter((found): found is { box: Box; parts: Box[] } => found !== null)
-      const week = unionBox(boxes.map((found) => found.box))
-      if (week) {
-        const parts = boxes.flatMap((found) => found.parts)
-        const fitted = viewFitting(week, 1.1, 40, true, parts)
-        if (fitted.k >= CONTENT_MIN_K) {
-          goTo(fitted, animate, true, 'inside')
-          remember(() => fitContent(true, initial))
-          return
-        }
-      }
+    if (marks && fitWeekContent(marks.pathways, animate, initial)) {
+      remember(() => fitContent(true, initial))
+      return
     }
     const drawn = drawnBoxes()
     if (drawn) {

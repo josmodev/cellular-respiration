@@ -224,6 +224,8 @@ export interface PlacedEdge {
    * trang (`crowd: false` i layouten).
    */
   crowds: boolean
+  /** Sant når hodet tilbake tegnes lite og blekt (`returnHead: faint` i layouten). */
+  faintReturn: boolean
   /** Omsluttende boks rundt nodene og kopiene kanten berører. */
   box: Box
   /**
@@ -393,6 +395,12 @@ export const GLYPH = {
   portHeadGap: 5,
   /** Bredden på en blank etikett når navnene er skjult. */
   hiddenWidth: 104,
+  /**
+   * Det samme for en stasjon der forkortelsen står i stedet for navnet (`short` i
+   * layouten). Slike stasjoner står trangt (QH₂ mellom kompleks I og III), og en blank
+   * etikett i full bredde ville ligget over sporet og tegnet ved siden av.
+   */
+  hiddenShortWidth: 60,
   hiddenHeight: 18,
 } as const
 
@@ -1146,6 +1154,7 @@ const DEFAULT_EDGE: EdgeLayout = {
   side: 'right',
   forkAt: 135,
   crowd: true,
+  returnHead: 'normal',
 }
 
 /**
@@ -1512,6 +1521,7 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         nodes: [...new Set(touched.filter((n) => !isGhost(n)).map((n) => n.key))],
         ghostEnds: [...new Set(touched.filter(isGhost).map(ghostViewKey))],
         crowds: edgeLayout.crowd,
+        faintReturn: edgeLayout.returnHead === 'faint',
         box: boxOfPoints(touched),
         extent:
           unionBox([

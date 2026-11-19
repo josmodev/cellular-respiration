@@ -91,6 +91,14 @@
   const substrates = $derived(drawn(mainIn))
   const products = $derived(drawn(mainOut))
   const any = $derived(figures.of.size > 0)
+  // Et rent transporttrinn har de samme hovedstoffene før og etter (ATP ut gjennom
+  // ADP/ATP-translokasen, pyruvat inn i matriks). «ATP → ATP» sier ingenting og kan leses
+  // som en feil, så molekylet tegnes én gang, med en linje om at det ikke endres.
+  const unchanged = $derived(
+    mainIn.length > 0 &&
+      mainIn.length === mainOut.length &&
+      mainIn.every((p) => mainOut.some((q) => q.m === p.m)),
+  )
   const hidden = $derived(
     [...substrates, ...products].some(
       (item) => item.figure && app.isHidden('structures', item.p.m),
@@ -170,9 +178,14 @@
   {:else}
     <div class="rs" class:rs-whole={whole}>
       {@render molecules(substrates)}
-      {@render sign(reaction.reversible ? '⇌' : '→', true)}
-      {@render molecules(products)}
+      {#if !unchanged}
+        {@render sign(reaction.reversible ? '⇌' : '→', true)}
+        {@render molecules(products)}
+      {/if}
     </div>
+    {#if unchanged}
+      <p class="rs-note">{UI.structureUnchanged}</p>
+    {/if}
     {#if abbreviated}
       <label class="rs-toggle" title={UI.abbreviatedHint}>
         <input type="checkbox" bind:checked={whole} />

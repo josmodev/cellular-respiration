@@ -56,6 +56,7 @@ import {
   buildEdgeViews,
   buildPortViews,
   type EdgeView,
+  FAINT_RETURN_FACTOR,
   keyArrow,
 } from '../src/map/view'
 import { loadGraph } from '../src/model/load'
@@ -483,9 +484,11 @@ describe('pilene på det ekte kartet', () => {
     // Skaftene kuttes tilsvarende kortere.
     const tpi = view('triose-phosphate-isomerase')
     expect(tpi.shafts[0].end.h).toBeCloseTo(headReach('forward', CROWDED_FACTOR))
-    // Alle andre hoder har full størrelse.
+    // Alle andre hoder har full størrelse. Unntaket er hodet tilbake der layouten ber om
+    // et lite og blekt (`returnHead: faint`, suksinat under kompleks II).
     const others = views.flatMap((v) => v.heads).filter((h) => !meeting.includes(h))
-    expect(others.every((h) => h.factor === 1)).toBe(true)
+    expect(others.every((h) => h.factor === (h.faint ? FAINT_RETURN_FACTOR : 1))).toBe(true)
+    expect(others.filter((h) => h.faint)).toHaveLength(1)
   })
 
   test('retningen kan snus eller tas bort for et reversibelt trinn, og trinn kan tones ned', () => {

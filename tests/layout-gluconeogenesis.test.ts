@@ -45,6 +45,7 @@ import {
   buildZoneViews,
   edgeTouches,
   emphasisNodes,
+  FAINT_RETURN_FACTOR,
   selectionDrawings,
   shownCards,
   structureEmphasis,
@@ -561,7 +562,10 @@ describe('glukoneogenesen på det ekte kartet', () => {
         expect([v.flow, v.dimmed], v.reaction.id).toEqual(['forward', false])
         for (const head of v.heads) {
           const crowded = head.x === g3p.x && head.y === g3p.y
-          expect(head.factor, v.reaction.id).toBe(crowded ? 0.85 : 1)
+          // Hodet tilbake mot suksinat under kompleks II er lite og blekt (returnHead: faint).
+          expect(head.factor, v.reaction.id).toBe(
+            crowded ? 0.85 : head.faint ? FAINT_RETURN_FACTOR : 1,
+          )
         }
       }
       // Stubbene fra glykolysen er de samme, bortsett fra den til reguleringen av

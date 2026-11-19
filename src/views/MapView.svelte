@@ -44,10 +44,12 @@
 
   // Om tegnforklaringen står åpen huskes i nettleseren. Første gang er den åpen på bred
   // skjerm. Etter det står den lukket til man åpner den selv, så den ikke dekker kartet.
-  function readLegendOpen(): boolean | null {
+  // Kommer man første gang gjennom en lenke til et trinn (#/r/…), er det trinnet man kom
+  // for å se: da står den lukket, og «første gang» spares til man åpner kartet uten lenke.
+  function readLegendOpen(deepLink: boolean): boolean | null {
     try {
       const stored = window.localStorage.getItem(LEGEND_KEY)
-      if (stored === null) window.localStorage.setItem(LEGEND_KEY, '0')
+      if (stored === null && !deepLink) window.localStorage.setItem(LEGEND_KEY, '0')
       return stored === null ? null : stored === '1'
     } catch {
       return null
@@ -89,7 +91,12 @@
   let lod = $state<Lod>('mid')
   // Settes før kartet tegnes første gang, slik at det tilpasses riktig flate med en gang.
   let narrow = $state(inBrowser && window.matchMedia(NARROW).matches)
-  let legendOpen = $state(inBrowser ? (readLegendOpen() ?? window.matchMedia(WIDE).matches) : false)
+  const deepLinked = app.route.view === 'map' && app.route.reaction !== null
+  let legendOpen = $state(
+    inBrowser
+      ? (readLegendOpen(deepLinked) ?? (!deepLinked && window.matchMedia(WIDE).matches))
+      : false,
+  )
   let panelHeight = $state(0)
   let legendWidth = $state(0)
   let controlsEl = $state<HTMLDivElement>()

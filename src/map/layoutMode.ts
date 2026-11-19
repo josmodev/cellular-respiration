@@ -41,6 +41,7 @@ function cleanEdge(edge: EdgeLayout): Record<string, unknown> {
   if (edge.corner !== undefined) out.corner = edge.corner
   if (edge.arcAt !== undefined) out.arcAt = edge.arcAt
   if (!edge.crowd) out.crowd = false
+  if (edge.returnHead !== 'normal') out.returnHead = edge.returnHead
   if (edge.protein) {
     const { glyph, at, mark, badge, label, labelOffset, flip } = edge.protein
     out.protein = {

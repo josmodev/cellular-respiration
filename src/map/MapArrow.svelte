@@ -67,6 +67,7 @@
   {#each heads as head, i (i)}
     <path
       class="mk-head"
+      class:mk-head-faint={head.faint}
       d={headPath(head.kind, step, head.factor)}
       style:transform={place(head)}
       style:stroke-width={headStroke(step, head.factor)}

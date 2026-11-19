@@ -803,6 +803,14 @@
   paint-order: stroke fill;
 }
 
+/*
+ * Hodet tilbake på et trinn der retningen må være umiskjennelig (`returnHead: faint` i
+ * layouten): lite (se FAINT_RETURN_FACTOR) og blekt, så det store hodet alene viser veien.
+ */
+.mk-head-faint {
+  opacity: 0.45;
+}
+
 .mk-edge-hit {
   fill: none;
   stroke: transparent;

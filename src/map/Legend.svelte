@@ -356,7 +356,11 @@
               <g class="mk-edge mk-irreversible"><MapArrow {...throughProtein} step={STEP} /></g>
               <g class="mk-edge">
                 <g class="mk-mprotein">
-                  <rect x="28" y={MID - 10} width="28" height="20" rx="6" />
+                  <!-- En path, ikke rect: map.css gir fargen til path-ene i tegnet. -->
+                  <path
+                    d="M 34 {MID - 10} H 50 a 6 6 0 0 1 6 6 V {MID + 4} a 6 6 0 0 1 -6 6 H 34
+                    a 6 6 0 0 1 -6 -6 V {MID - 4} a 6 6 0 0 1 6 -6 Z"
+                  />
                 </g>
                 <g class="mk-flow">
                   <line
@@ -377,7 +381,9 @@
             </svg>
             <span>
               Enzym i en membran: sporet går gjennom det. Fiolett pil: det som fraktes tvers gjennom
-              (H⁺ i en protonpumpe), med antall fra nivået «reaksjon».
+              (H⁺ i en protonpumpe), med antall fra nivået «reaksjon». Tallet ved halen er det som
+              tas opp på den siden, tallet ved spissen det som slippes ut på den andre. De to kan
+              være ulike: se trinnet.
             </span>
           </li>
           <li>

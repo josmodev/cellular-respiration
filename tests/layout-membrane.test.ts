@@ -8,6 +8,7 @@
 // innholdet sier, og stasjonene ligger i rommet sitt.
 import { describe, expect, test } from 'vitest'
 import { cellArtFor, nearestOn, projectOn } from '../src/cell/build'
+import { headReach } from '../src/derive/arrows'
 import * as G from '../src/cell/geom'
 import { PROTEIN_GLYPHS } from '../src/cell/proteins'
 import {
@@ -33,6 +34,7 @@ import {
   buildLeadViews,
   buildLinkViews,
   buildZoneViews,
+  FAINT_RETURN_FACTOR,
   proteinBoxes,
   quizStations,
   shownCards,
@@ -739,6 +741,49 @@ describe('oksidativ fosforylering og skytlene på det ekte kartet', () => {
         e.reaction,
       ).toBe(true)
     }
+  })
+
+  test('kompleks II: retningen suksinat → fumarat er umiskjennelig', () => {
+    // Trinnet er reversibelt og har et hode i hver ende. Hodet tilbake mot suksinat er
+    // lite og blekt (returnHead: faint), så ingen leser det som at komplekset lager både
+    // suksinat og fumarat. Hodene i veiens retning (fumarat og koenzym Q) er som ellers.
+    const two = edge('complex-ii')
+    expect(two.faintReturn).toBe(true)
+    expect(graph.reactions.get('complex-ii')?.reversible).toBe(true)
+    const view = views.find((v) => v.reaction.id === 'complex-ii')
+    if (!view) throw new Error('kompleks II er ikke tegnet')
+    const at = (key: 'start' | 'end') =>
+      view.heads.filter((h) => h.x === two[key].x && h.y === two[key].y)
+    const [back] = at('start')
+    const [onward] = at('end')
+    expect([back.kind, back.faint, back.factor]).toEqual(['return', true, FAINT_RETURN_FACTOR])
+    expect([onward.kind, onward.faint ?? false, onward.factor]).toEqual(['forward', false, 1])
+    expect(FAINT_RETURN_FACTOR).toBeLessThan(0.8)
+    // Skaftet kuttes etter det mindre hodet, så det ikke blir et hull mellom skaft og hode.
+    expect(view.shafts[0].start.h).toBeCloseTo(headReach('return', FAINT_RETURN_FACTOR))
+    // Ingen andre trinn på kartet har et blekt hode.
+    expect(map.edges.filter((e) => e.faintReturn).map((e) => e.reaction)).toEqual(['complex-ii'])
+    // Velges en vei der trinnet ikke har noen nettoretning, er de to hodene like, som ellers.
+    const still = buildEdgeViews(
+      graph,
+      map,
+      new Map([['complex-ii', { flow: 'none', dimmed: false }]]),
+    ).find((v) => v.reaction.id === 'complex-ii')
+    expect(still?.heads.some((h) => h.faint)).toBe(false)
+  })
+
+  test('ledestreken fra glyserol-3-fosfat-skyttelen kommer ned til koenzym Q rett ovenfra', () => {
+    // Fra vest kommer hodet fra kompleks I, og fra sørvest grenen fra kompleks II. Ovenfra
+    // står ledestreken alene, så de tre ikke hoper seg opp i samme hjørne av stasjonen.
+    const q = map.nodes.get('ubiquinol@imm')
+    const lead = map.leads.find((l) => l.owner === 'glycerol-3-phosphate-shuttle')
+    if (!q || !lead) throw new Error('koenzym Q eller ledestreken mangler')
+    expect([lead.end.x, lead.end.y]).toEqual([q.x, q.y])
+    // Reiseretningen inn mot stasjonen er rett ned (y øker nedover).
+    expect(((lead.end.angle % 360) + 360) % 360).toBeCloseTo(90, 0)
+    const one = edge('complex-i')
+    expect(one.end.y).toBe(q.y)
+    expect(one.start.x).toBeLessThan(q.x)
   })
 
   test('kompleks II er samme enzym som trinn 6 på ringen: ett enzym, to reaksjoner', () => {

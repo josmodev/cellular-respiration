@@ -7,9 +7,11 @@
 # og kjemien tegnes ikke en gang til: velger man enzymet, lyser begge reaksjonene opp.
 # Sporet går i en bue fra suksinat opp til undersiden av komplekset og ned igjen til
 # fumarat, slik en lærebokfigur tegner et substrat som «spretter» på enzymet. Hele buen er
-# synlig, så man ser at det er ett spor fra suksinat til fumarat (trinnet er reversibelt og
-# har et hode i hver ende, det største i veiens retning). Grenen som går videre opp
-# gjennom komplekset til koenzym Q, er veien elektronene går.
+# synlig, så man ser at det er ett spor fra suksinat til fumarat. Trinnet er reversibelt og
+# har et hode i hver ende, men hodet tilbake mot suksinat er lite og blekt
+# (`returnHead: faint`): med to store hoder under samme tegn leste man det som at
+# komplekset lager både suksinat og fumarat. Grenen som går videre opp gjennom komplekset
+# til koenzym Q, er veien elektronene går.
 #
 # origin er det samme som i layout/oxphos.yaml (membranen er y = 0).
 
@@ -30,5 +32,6 @@ edges:
     via: [[280, 141]]
     corner: 79
     forkAt: 156
+    returnHead: faint
     protein:
       { glyph: complex-ii, at: [280, 0], mark: II, badge: false, label: E, labelOffset: [44, 62] }

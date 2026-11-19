@@ -9,8 +9,11 @@ origin: [3320, 2800]
 template: { kind: free }
 
 # Navnet på veien står i kilen mellom den loddrette og den vannrette delen av linjen, over
-# trinnummeret.
-nameAt: [200, 92]
+# trinnummeret og så langt vest det går klar av den loddrette delen. Lenger øst sto det
+# tett inntil trinnummeret til PDH-trinnet (som står under linjen sin i nivået «vei») og
+# leste som «anaplerose ②». Kilen har ikke plass til navnet andre steder: øst for
+# trinnummeret står navnet på oksaloacetat.
+nameAt: [176, 92]
 
 edges:
   # Knekkpunktet ligger i samme høyde som oksaloacetat (3320 − 380 · sin 45° = 3051,3).

@@ -744,6 +744,13 @@ export const EdgeLayout = z.strictObject({
    * vanlig størrelse.
    */
   crowd: z.boolean().default(true),
+  /**
+   * Bare på et reversibelt trinn: `faint` tegner hodet tilbake (mot veiens retning) lite og
+   * blekt. Brukes der retningen må være umiskjennelig og de to endene står tett ved samme
+   * tegn (suksinat og fumarat under kompleks II): trinnet er fortsatt reversibelt, men
+   * ingen skal lese det som at enzymet lager begge stoffene.
+   */
+  returnHead: z.enum(['normal', 'faint']).default('normal'),
 })
 
 /** layout/<vei-id>.yaml */

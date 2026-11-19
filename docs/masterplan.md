@@ -139,6 +139,8 @@ Cellen er en levercelle (hepatocytt), tegnet som bakgrunn bak veiene. Organellen
 - To veier som deler et trinn, tegner det én gang. Den andre veien fører trinnet opp under `shared`. Har den egne stiplede kopier (`ghosts`) av substrat og produkt, får de en prikket strek med veiens trinnummer mellom seg. Med `sharedJoins` kan den ene enden være stasjonen selv. En variant av en vei kan låne kopiene til veien den hører til (`ghostsFrom`).
 - En kopi har ingen strukturformel, om ikke layouten ber om det (`structure` på kopien). Det brukes der et trinn går mellom to kopier, som omgåelsene i glukoneogenesen.
 - Når en tegnet vei er valgt, tegnes trinnene dens i veiens retning og alle andre trinn nedtonet. Slik ser man retningen også der to veier deler spor.
+- Et reversibelt trinn har et hode i hver ende. Der retningen må være umiskjennelig og de to endene står tett ved samme tegn (suksinat og fumarat under kompleks II), tegnes hodet tilbake lite og blekt (`returnHead: faint`).
+- En stasjon der forkortelsen står i stedet for navnet (`short`), får en kortere blank etikett når navnene er skjult, så etiketten ikke ligger over sporet eller tegnet ved siden av.
 - Kommer et nytt trinn inn til en stasjon fra en side der ingen andre pilhoder står, kan det holdes utenfor tellingen av trange stasjoner (`crowd: false`), så pilhodene som sto der fra før, ikke endrer størrelse.
 - Avstanden mellom stasjonene er 240. Det gir plass til enzymnavn, kofaktorbue og reguleringsmerker mellom to stasjoner på nærmeste zoomnivå. `tests/layout.test.ts` sjekker at stasjoner og etiketter ikke overlapper.
 - Juster plasseringer i layoutmodus: `npm run dev` og åpne `/?layout=1`. Dra stasjonene, og kopier YAML-en inn i layoutfilen.
@@ -155,3 +157,7 @@ Cellen er en levercelle (hepatocytt), tegnet som bakgrunn bak veiene. Organellen
 Membranene følger de samme nivåene: én strek i «celle», et bånd som blir tykkere i «vei», to mørke hodelag med lyst indre i «reaksjon», og hvert fosfolipid i «atom». Tykkelsen er en jevn funksjon av zoomen (`membraneWidth` i `src/map/lod.ts`), så ingenting hopper når nivået skifter. De enkelte fosfolipidene tegnes bare når utsnittet er lite nok (`LIPID_MAX_AREA`): i et vindu på 1440 × 900 er det hele nivået «atom», i et større vindu står det tofargede båndet til man har zoomet litt lenger inn.
 
 Overgangene har hysterese, slik at kartet ikke blinker når man står på en grense.
+
+## Tilpass med en moduluke valgt
+
+«Tilpass» viser det uken har tegnet. Får alt plass samlet i nivået «vei», vises alt. Ellers vises den største sammenhengende blokken av ukens veier som får plass (`src/map/fit.ts`): veier som hører sammen (`within` og `partOf` i `world.yaml`), regnes som én enhet, og blokken vokser fra enheten man står ved (når kartet åpnes: ukens første) til naboene så lenge alt får plass. Er enheten for stor alene, er det den største blokken rundt en av naboene. I moduluke 14 i et vindu på 1280 × 720 er det elektrontransportkjeden med skytlene. Får ingen blokk plass (telefon), vises starten av veien man står ved, som når man velger veien. Uten ukevalg er «Tilpass» som før.

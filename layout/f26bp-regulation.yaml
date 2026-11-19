@@ -17,10 +17,13 @@ nodes:
 
 edges:
   # Øvre spor, fra fruktose-6-fosfat og vestover. Navnet står over sporet, buen under.
+  # Sporene går ut fra stasjonen i en tydelig vifte (40 opp og ned på 80 bortover): med
+  # en slakere vinkel smeltet de sammen til en kile, og man så ikke hvor den øvre pilen
+  # startet og hvor hodet på den nedre landet.
   pfk2:
-    via: [[920, -24], [660, -24], [520, -70], [120, -70]]
+    via: [[940, -40], [660, -40], [520, -70], [120, -70]]
     enzymeAt: 0.62
   # Nedre spor, tilbake østover. Navnet står under sporet, buen over.
   fbpase2:
-    via: [[120, 70], [520, 70], [660, 24], [920, 24]]
+    via: [[120, 70], [520, 70], [660, 40], [940, 40]]
     enzymeAt: 0.2

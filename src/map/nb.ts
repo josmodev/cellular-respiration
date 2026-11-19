@@ -237,6 +237,8 @@ export const UI = {
   structuresOneEnd:
     'Trinnet er lengre enn vinduet, så bare den ene strukturformelen er i sikte. Detaljpanelet viser substrat og produkt side om side.',
   structureMissing: 'ikke tegnet ennå',
+  structureUnchanged:
+    'Stoffet er det samme før og etter: trinnet flytter det, men endrer det ikke.',
   structure: 'Strukturformel',
   structureOf: 'Strukturformel for',
   structureAnonymous: 'Strukturformel. Navnet er skjult.',

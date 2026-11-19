@@ -30,13 +30,16 @@ edges:
   # intermembranrommet, så sporet går klar av kofaktorene til trinn 1. Grenen videre fra
   # enzymet er elektronene, som går inn i membranen til koenzym Q. Tegnet står i stedet
   # for trinnummeret, som ellers ville ligget under pilhodet inn mot koenzym Q.
+  # Enzymnavnet står vest for tegnet og litt høyere enn det: den ytre membranen går på
+  # skrå her, og lenger ned lå navnet over membranbåndet.
   glycerol-3-phosphate-dehydrogenase-mitochondrial:
     via: [[130, 152], [270, -40]]
     corner: 50
     forkAt: 195
-    protein: { glyph: peripheral, at: [160, 208], badge: false, label: W, labelOffset: [-58, 14] }
+    protein: { glyph: peripheral, at: [160, 208], badge: false, label: W, labelOffset: [-50, -64] }
 
 leads:
   # Opp i intermembranrommet og østover mellom navnet på kompleks I og selve komplekset
-  # (y = 2170 på kartet), og ned til koenzym Q fra nordvest.
-  - { from: ubiquinol@imm, to: ubiquinol@imm, via: [[310, 70], [940, 70]], corner: 40 }
+  # (y = 2170 på kartet), og rett ned til koenzym Q ovenfra. Fra vest kommer hodet fra
+  # kompleks I og fra sørvest hodet fra kompleks II: ovenfra står ledestreken alene.
+  - { from: ubiquinol@imm, to: ubiquinol@imm, via: [[310, 70], [1000, 70]], corner: 40 }
