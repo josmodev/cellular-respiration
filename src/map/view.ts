@@ -1679,9 +1679,23 @@ export function targetOf(
   prefer?: string,
 ): MapTarget | null {
   const edgeTarget = (reactionId: string): MapTarget | null => {
-    // Et vedheng til en kofaktorbue står ved trinnet det henger på.
-    const host = map.pendants.find((p) => p.reaction === reactionId)?.host ?? reactionId
-    const edge = map.edges.find((e) => e.reaction === host)
+    // Et vedheng til en kofaktorbue står ved trinnet det henger på. Henger det flere steder
+    // (pyrofosfatase), velges trinnet nærmest `near`, ellers det første.
+    const hosts = map.pendants
+      .filter((p) => p.reaction === reactionId)
+      .map((p) => map.edges.find((e) => e.reaction === p.host))
+      .filter((e): e is PlacedEdge => e !== undefined)
+    const edge =
+      hosts.length > 0
+        ? near
+          ? hosts.reduce((a, b) =>
+              Math.hypot(b.mid.x - near.x, b.mid.y - near.y) <
+              Math.hypot(a.mid.x - near.x, a.mid.y - near.y)
+                ? b
+                : a,
+            )
+          : hosts[0]
+        : map.edges.find((e) => e.reaction === reactionId)
     return edge ? { x: edge.mid.x, y: edge.mid.y, box: edge.box, area: false } : null
   }
   switch (ref.kind) {

@@ -1,0 +1,42 @@
+# Ketogenesen: fra acetyl-CoA ved sitronsyresyklusen til β-hydroksybutyrat, i matriks øst for
+# ringen. Tiolasen går rett østover fra stasjonen for acetyl-CoA (layout/tca-cycle.yaml), over
+# stubben fra sitrat (erstatter stubben «til ketogenese»), og veien går rundt en firkant:
+# acetoacetyl-CoA øverst til venstre, ned til HMG-CoA, østover til acetoacetat og opp til
+# β-hydroksybutyrat øverst til høyre, inntil den indre membranen. Acetonet grener av fra
+# acetoacetat (layout/acetone-formation.yaml).
+#
+# Ketonlegemene brukes ikke i leveren. Stubben fra β-hydroksybutyrat går ut over membranene og
+# viser at de går ut i blodet til andre vev (bruken av ketonlegemer tegnes ikke i levercellen).
+#
+# Det er trangt her: navnet på ATP over, stubben fra sitrat og navnene på isositrat og
+# α-ketoglutarat i vest, stubben fra α-ketoglutarat under, og membranen i øst. Derfor står
+# navnet på acetoacetyl-CoA et stykke mot vest (det må gå klar av pilhodet inn i stasjonen når
+# man zoomer helt inn), og trinnummeret for HMG-CoA-lyase står på linjen (badgeAside: false).
+#
+# origin er acetoacetyl-CoA.
+
+pathway: ketogenesis
+origin: [5620, 2800]
+template: { kind: free }
+
+nodes:
+  acetoacetyl-coa: { at: [0, 0], label: NW, labelOffset: [-24, -3] }
+  hmg-coa: { at: [0, 240], label: W }
+  acetoacetate: { at: [320, 240], label: SW, labelOffset: [0, 8] }
+  beta-hydroxybutyrate: { at: [320, 0], label: N, labelOffset: [-35, -3] }
+
+edges:
+  acetoacetyl-coa-thiolase:
+    via: [[-1380, -140], [-920, -140], [-780, 0]]
+    corner: 40
+    side: left
+    enzymeAt: 0.19
+  hmg-coa-synthase: { side: left, enzymeAt: 0.34 }
+  hmg-coa-lyase: { side: left, badgeAside: false, enzymeAt: 0.34 }
+  beta-hydroxybutyrate-dehydrogenase: { side: left, enzymeAt: 0.34 }
+
+ports:
+  - from: beta-hydroxybutyrate
+    toPathway: ketone-body-utilization
+    at: [740, 260]
+    label: til muskel, hjerte og hjerne

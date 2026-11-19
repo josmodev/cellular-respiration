@@ -1,0 +1,26 @@
+# Aktiveringen av fettsyren (første trinn av tre i nedbrytningen av fettsyrer): i cytosol helt
+# inntil den ytre mitokondriemembranen, mellom peroksisomet og ru ER. Fettsyren står nederst og
+# acyl-CoA øverst, og veien går oppover langs membranen. Acyl-CoA-syntetase er et perifert
+# enzym på cytosolsiden av den ytre membranen (glyph peripheral). Pyrofosfatasen henger under
+# PPᵢ på kofaktorbuen (pendantOf), som i glykogensyntesen.
+#
+# Fra acyl-CoA går karnitinskyttelen (layout/carnitine-shuttle.yaml) over begge membranene.
+#
+# origin er acyl-CoA i cytosol.
+
+pathway: fatty-acid-activation
+origin: [2780, 3500]
+template: { kind: free }
+
+nodes:
+  fatty-acid: { at: [0, 400], label: W }
+  fatty-acyl-coa@cytosol: { at: [0, 0], label: W }
+
+edges:
+  acyl-coa-synthetase:
+    via: [[125, 320]]
+    corner: 50
+    arcAt: 0.75
+    badgeAside: false
+    protein: { glyph: peripheral, at: [175, 320], label: W }
+  pyrophosphatase: { pendantOf: acyl-coa-synthetase }

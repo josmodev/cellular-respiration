@@ -1,0 +1,16 @@
+# Dannelsen av aceton: en sidegrein fra acetoacetat i ketogenesen (layout/ketogenesis.yaml),
+# ned mot sørøst i matriks, mellom stubben fra α-ketoglutarat og membranen. Acetonet tegnes
+# ikke videre. Trinnummeret står på linjen (badgeAside: false): ved siden av ville det ligge
+# over navnet på acetoacetat eller gå inn i membranen.
+#
+# origin er aceton.
+
+pathway: acetone-formation
+origin: [6080, 3280]
+template: { kind: free }
+
+nodes:
+  acetone: { at: [0, 0], label: W, labelOffset: [1, 0] }
+
+edges:
+  acetoacetate-decarboxylase: { side: right, enzymeAt: 0.35, badgeAside: false }

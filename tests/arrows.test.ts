@@ -486,6 +486,8 @@ describe('pilene på det ekte kartet', () => {
     expect(tpi.shafts[0].end.h).toBeCloseTo(headReach('forward', CROWDED_FACTOR))
     // Alle andre hoder har full størrelse. Unntaket er hodet tilbake der layouten ber om
     // et lite og blekt (`returnHead: faint`, suksinat under kompleks II).
+    // I β-oksidasjonen møtes tre hoder i β-ketoacyl-CoA, men den siste runden kommer inn
+    // fra en side der ingen andre hoder står (crowd: false), så hodene der er som ellers.
     const others = views.flatMap((v) => v.heads).filter((h) => !meeting.includes(h))
     expect(others.every((h) => h.factor === (h.faint ? FAINT_RETURN_FACTOR : 1))).toBe(true)
     expect(others.filter((h) => h.faint)).toHaveLength(1)
@@ -603,13 +605,16 @@ describe('pilene på det ekte kartet', () => {
     expect(view('enolase').arcKind).toBe('other')
     // Merket står der en vei begynner å gå flere ganger: på glyseraldehyd-3-fosfat-
     // dehydrogenase i glykolysen, og på det første egne trinnet i glukoneogenesen og
-    // variantene av den (de går to ganger per glukose helt fra starten).
+    // variantene av den (de går to ganger per glukose helt fra starten). I β-oksidasjonen
+    // står «×7» på første trinn i runden og «×6» på tiolasen (den siste runden går én gang).
     const first = views.filter((v) => v.edge.showTimes)
     expect(first.map((v) => v.reaction.id).sort()).toEqual([
+      'acyl-coa-dehydrogenase',
       'alanine-aminotransferase',
       'gapdh',
       'glycerol-kinase',
       'malate-export',
+      'thiolase',
     ])
     const { edge } = view('gapdh')
     expect(edge.timesAt.y).toBeGreaterThan(edge.start.y)

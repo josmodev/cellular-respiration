@@ -278,10 +278,14 @@ proteins:
   - { membrane: mito-outer, near: [3900, 1892], kind: porin, label: 'porin (VDAC)' }
   - { membrane: mito-outer, near: [4380, 1888], kind: porin }
   - { membrane: mito-outer, near: [5050, 1890], kind: porin }
-  - { membrane: mito-outer, near: [2986, 3700], kind: porin }
-  - { membrane: mito-outer, near: [6230, 2700], kind: porin }
+  # Porinen og bæreren på vestveggen står under karnitinskyttelen (layout/carnitine-shuttle.yaml),
+  # så de ikke ligger under stasjonene og tegnene der.
+  - { membrane: mito-outer, near: [2990, 4040], kind: porin }
+  # Porinen på østveggen står over stubben fra β-hydroksybutyrat (layout/ketogenesis.yaml), som
+  # går ut over begge membranene der.
+  - { membrane: mito-outer, near: [6230, 2560], kind: porin }
   - { membrane: mito-outer, near: [4300, 4765], kind: porin }
-  - { membrane: mito-inner, near: [3064, 3700], kind: carrier }
+  - { membrane: mito-inner, near: [3086, 4040], kind: carrier }
   - { membrane: mito-inner, near: [6134, 2860], kind: carrier }
   - { membrane: lysosome, near: [6640, 2180], kind: vatpase, label: 'V-ATPase (H⁺-pumpe)' }
   - { membrane: peroxisome, near: [2510, 3020], kind: carrier }
@@ -375,7 +379,8 @@ labels:
     }
   - { text: 'frie ribosomer (polysom)', near: [6300, 3000], kind: part, lod: mid, snap: polysome }
   - { text: sentrosom, at: [2985, 4700], kind: part, lod: mid }
-  - { text: mikrotubulus, at: [2760, 3720], to: [2852, 3800], kind: part, lod: near, anchor: end }
+  # Navnet står under aktiveringen av fettsyrer (layout/fatty-acid-activation.yaml).
+  - { text: mikrotubulus, at: [2850, 4010], to: [2900, 4060], kind: part, lod: near, anchor: end }
   - {
       text: cristae,
       at: [4618, 4360],

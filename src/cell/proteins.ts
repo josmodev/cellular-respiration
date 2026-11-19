@@ -160,4 +160,17 @@ export const PROTEIN_GLYPHS: Record<ProteinGlyph, ProteinGlyphDef> = {
     lanes: [],
     mark: { x: 0, y: 64, size: 24 },
   },
+  // Perifert enzym på innsiden av membranen (for den indre mitokondriemembranen: matrikssiden),
+  // forankret i det indre bladet. Samme form som `peripheral`, speilet tvers over membranen.
+  'peripheral-inside': {
+    half: 0,
+    shapes: [{ d: rrect(-20, -34, 40, 30, 8) }, { d: ellipse(0, -64, 46, 38) }],
+    box: [-46, -102, 46, -4],
+    parts: [
+      [-20, -34, 20, -4],
+      [-46, -102, 46, -26],
+    ],
+    lanes: [],
+    mark: { x: 0, y: -64, size: 24 },
+  },
 }

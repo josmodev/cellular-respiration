@@ -22,7 +22,9 @@ compartments:
   ims: { rect: [3000, 1900, 3200, 2860], labelAt: [4440, 1962] }
   omm: { rect: [3000, 1900, 3200, 2860], labelAt: [5000, 1890], labelSide: 1 }
   matrix: { rect: [3100, 2220, 3000, 2420], labelAt: [4640, 2630] }
-  imm: { rect: [3100, 2220, 3000, 2420], labelAt: [6140, 2760], labelSide: -1 }
+  # Navnet på den indre membranen står på østveggen under stubben fra β-hydroksybutyrat
+  # og acetonet (layout/ketogenesis.yaml): stubben går ut over membranene ved y 2760.
+  imm: { rect: [3100, 2220, 3000, 2420], labelAt: [6140, 3700], labelSide: -1 }
   # Lumen i den utvidede cisternen i det glatte ER-et (layout/cell.yaml), der
   # glukose-6-fosfatase virker. Navnet står under cisternen, i cytosol.
   er-lumen: { rect: [3020, 1400, 520, 140], labelAt: [3090, 1602] }
@@ -80,17 +82,23 @@ zones:
   # sitronsyresyklusen).
   - { pathway: pyruvate-oxidation, rect: [3160, 2640, 760, 320], labelAt: [3540, 2870] }
   - { pathway: tca-cycle, rect: [4000, 2640, 1100, 1200], labelAt: [4560, 3340] }
-  # De øverste 240 enhetene er gitt til glukoneogenese fra laktat (nederst i filen).
-  - { pathway: beta-oxidation, rect: [3160, 3320, 760, 800] }
+  # Sløyfen i β-oksidasjonen (moduluke 14), inntil den indre membranen på vestveggen. Den
+  # øverste delen av masterplanens område er gitt til glukoneogenese fra laktat (nederst i
+  # filen); ledestrekene og kopien av acetyl-CoA over sløyfen trenger ikke eget område.
+  # Kortet står nederst i matriks, under kortene for oksidativ dekarboksylering og
+  # anaplerose, så det ikke skyver dem ut av plassen sin når hele cellen vises (kortet for
+  # veien med flest trinn plasseres først).
+  - { pathway: beta-oxidation, rect: [3120, 3680, 880, 440], labelAt: [3560, 4620] }
   # Korridoren mellom PDH og β-oksidasjonen: linjen fra pyruvat til oksaloacetat.
   - { pathway: anaplerosis, rect: [3160, 2970, 830, 100] }
-  # Masterplanens område for ketonlegemene, i matriks øst for sitronsyresyklusen. Den
-  # nederste delen av det er gitt til hemsyntesen, og de øverste 120 enhetene til oksidativ
-  # fosforylering: strukturformlene til ADP og ATP under ATP-syntasen, og navnet på matriks,
-  # som står rett under raden med stasjoner og må gå klar av rammen her når hele cellen vises.
-  - { pathway: ketogenesis, rect: [5200, 2680, 800, 260] }
-  # Øst for sitronsyresyklusen, under ketonlegemene. Hemsyntesen starter og slutter i matriks.
-  - { pathway: heme-synthesis, rect: [5200, 2960, 620, 260] }
+  # Ketonlegemene (moduluke 14), i matriks øst for sitronsyresyklusen: den østre delen av
+  # området mellom ringen og den indre membranen, fra oksidativ fosforylering ned til
+  # urinstoffsyklusen. Firkanten med de fire stasjonene står her, og acetonet nederst.
+  - { pathway: ketogenesis, rect: [5440, 2650, 660, 640] }
+  # Øst for sitronsyresyklusen, vest for ketonlegemene, ved stubben fra sitrat. Hemsyntesen
+  # starter og slutter i matriks. Den er ikke tegnet ennå, og området er lite: det som var
+  # holdt av her, gikk til ketonlegemene.
+  - { pathway: heme-synthesis, rect: [5140, 2920, 280, 260] }
   - { pathway: urea-cycle, rect: [5250, 3300, 1500, 900], labelAt: [5680, 3750] }
   # Skytlene for cytosolisk NADH, i hjørnet nordvest for mitokondriet og over begge
   # mitokondriemembranene (masterplanens felles område for de to skytlene). De står sist,
@@ -125,3 +133,19 @@ zones:
   - pathway: gluconeogenesis-from-lactate
     rect: [3090, 3070, 830, 240]
     partOf: gluconeogenesis
+
+  # Nedbrytningen av fettsyrer (moduluke 14): aktiveringen og karnitinskyttelen langs
+  # vestveggen av mitokondriet, før β-oksidasjonen i matriks. De hører til β-oksidasjonen
+  # (partOf) og har ikke egne veikort: kortet til β-oksidasjonen er inngangen.
+  # Aktiveringen står i cytosol mellom peroksisomet og ru ER, helt inntil den ytre membranen.
+  - pathway: fatty-acid-activation
+    rect: [2770, 3490, 160, 430]
+    partOf: beta-oxidation
+  # Karnitinskyttelen går over begge mitokondriemembranene.
+  - pathway: carnitine-shuttle
+    rect: [2940, 3460, 400, 220]
+    partOf: beta-oxidation
+  # Acetonet grener av fra acetoacetat, inne i området til ketogenesen.
+  - pathway: acetone-formation
+    rect: [5440, 2650, 660, 640]
+    within: ketogenesis

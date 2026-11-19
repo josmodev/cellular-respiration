@@ -1081,7 +1081,7 @@ export function checkLayoutCoverage(graph: Graph): Problem[] {
 
     // En ledestrek (leads) fører til en plassert stasjon for et stoff veien danner.
     layout.leads.forEach((lead, i) => {
-      const target = parseNodeKey(lead.to).id
+      const target = lead.carries ?? parseNodeKey(lead.to).id
       const placedSomewhere = placedBy.has(lead.to)
       const made = pathway.steps.some((step) => {
         const reaction = graph.reactions.get(step.reaction)

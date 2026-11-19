@@ -420,7 +420,7 @@ edges:
     corner: 0 # skarpt knekk, skjult inne i tegnet
     arcAt: 0.1 # kofaktorbuen (NAD⁺) står på sporet, 10 % fra NADH
     protein:
-      glyph: complex-i # formen: complex-i | complex-ii | complex-iii | complex-iv | atp-synthase | carrier | channel | peripheral
+      glyph: complex-i # formen: complex-i | complex-ii | complex-iii | complex-iv | atp-synthase | carrier | channel | peripheral | peripheral-inside
       at: [140, 0] # lokal posisjon. Tegnet festes til nærmeste punkt på den tegnede membranen
       mark: I # kort merke i tegnet (romertallet)
       badge: false # tegnet står i stedet for trinnummeret
@@ -438,6 +438,8 @@ edges:
 - `arcAt` flytter kofaktorbuen bort fra tegnet (NAD⁺ ved NADH under kompleks I). Feltet gjelder også et trinn uten enzym, der ingenting annet enn buen henger på trinnummeret: 2,4-dinitrofenol står i intermembranrommet, der H⁺ tas opp, ikke på membranen. Stoffet som utfører et trinn uten enzym (står uendret på begge sider), skjules sammen med enzymnavnene, fordi det står der et enzymnavn ellers ville stått.
 - Et reversibelt trinn har et pilhode i hver ende. Går sporet inn i tegnet og ut igjen, leses de to endene som to piler ut av enzymet. Kompleks II er derfor tegnet med sporet som en bue som bare berører undersiden av hodet (knekkpunktet like innenfor kanten og stor `corner`), så hele buen fra suksinat til fumarat er synlig.
 - En transportør (`carrier`) har to baner: hovedstoffet går 16 enheter til den ene siden av midten og det som følger med (eller går motsatt vei), 16 til den andre. Sett `at` 16 enheter til siden for sporet, og bruk `flip: true` for å bytte side.
+- `peripheral` er et perifert enzym på utsiden av membranen (acyl-CoA-syntetase på cytosolsiden av den ytre mitokondriemembranen), `peripheral-inside` det samme på innsiden (CPT-II på matrikssiden av den indre). Sporet går inn i tegnet og ut igjen, som en bue som berører det.
+- Et enzym i membranen uten trinnummer (`badge: false`) kan ha en stasjon tett inntil seg: translokasen i karnitinskyttelen står i det smale intermembranrommet rett ved acylkarnitin. Kravet om at trinnummeret står et stykke unna stasjonene, gjelder bare der det er et trinnummer.
 - `tests/layout-membrane.test.ts` sjekker at hvert tegn står på membranen sin med utsiden riktig vei, at pilene krysser membranen slik innholdet sier, at stasjonene ligger i rommet sitt, og at ingenting ligger over cristae, ringen, PDH-trinnet eller navnene i celletegningen.
 
 **Stiplede kopier og delte trinn (`ghosts` og `shared`).** En stasjon står ett sted. En vei som trenger samme stoff et annet sted, legger inn en stiplet kopi:
@@ -462,7 +464,7 @@ shared: [malate-dehydrogenase]
 - `steps: [reaksjons-id, ...]` på en kopi: bare disse trinnene bruker kopien. De andre trinnene i veien går til selve stasjonen. Trinn i en vei som låner kopiene (`ghostsFrom`), kan også stå her.
 - `toCopy: true` på et trinn der hovedstoffet er det samme på begge sider (forgreningsenzymet: glykogen → glykogen): trinnet går fra stasjonen til veiens kopi (eller kopien den låner), i stedet for i en sløyfe tilbake til stasjonen. Forgreningen og transferasen i avgreningen går slik fra glykogenkornet til én felles kopi av glykogen, og glukosidasen derfra til glukose.
 
-**Vedheng til en kofaktorbue (`pendantOf`).** Et trinn der både substrat og produkt er sidestoffer (pyrofosfatase: PPᵢ + H₂O → 2 Pᵢ), tegnes uten stasjoner: det henger på buen til trinnet som danner substratet, på linjen under teksten «PPᵢ», med eget trinnummer og enzymnavn. Hovedsubstratet må være et sidestoff i trinnet det henger på (`layout-pendant`). Et klikk på vedhenget velger trinnet, og en lenke dit viser trinnet det henger på.
+**Vedheng til en kofaktorbue (`pendantOf`).** Et trinn der både substrat og produkt er sidestoffer (pyrofosfatase: PPᵢ + H₂O → 2 Pᵢ), tegnes uten stasjoner: det henger på buen til trinnet som danner substratet, på linjen under teksten «PPᵢ», med eget trinnummer og enzymnavn. Hovedsubstratet må være et sidestoff i trinnet det henger på (`layout-pendant`). Et klikk på vedhenget velger trinnet, og en lenke dit viser trinnet det henger på. Et vedheng kan henge i flere veier, ett i hver: pyrofosfatase henger både under PPᵢ fra UDP-glukose-pyrofosforylase (glykogensyntesen) og under PPᵢ fra acyl-CoA-syntetase (aktiveringen av fettsyrer). En lenke uten sted flyr til det første, og kartet velger det nærmeste der det vet hvor man står.
 
 **Glykogenkornet (`glyph: granule` på en node).** Stasjonen tegnes som et korn av forgrenede kjeder i verdensenheter: figuren vokser med kartet, og pilene stopper ved kanten av den på alle zoomnivåer (`GRANULE` i `src/derive/layout.ts`). Navnet står utenfor kanten. Helt ute i nivået «vei» står kornet uten navn, som kopiene.
 
@@ -498,6 +500,8 @@ leads:
 
 - `from` er en av veiens egne stiplede kopier (nodenøkkel), et delt trinn (reaksjons-id, streken starter ved trinnummeret) eller et lokalt punkt. `to` er en plassert stasjon. `via` og `corner` virker som på en kant. `label: true` skriver stoffets korte navn på streken (nivået «reaksjon»), `labelAt` sier hvor langs streken.
 - Stoffet i `to` må dannes i et trinn i veien (`layout-lead`): streken viser hvor et produkt går videre, ikke en ny reaksjon.
+- `carries: <metabolitt-id>` når streken fører et annet stoff enn det som står på stasjonen: FADH₂ fra β-oksidasjonen gir elektronene til koenzym Q, og streken går til stasjonen for QH₂. Da er det dette stoffet som må dannes i veien, og som står på streken med `label: true`.
+- β-oksidasjonen har tre: acetyl-CoA fra kopien ved ringen til acetyl-CoA ved sitronsyresyklusen, FADH₂ til koenzym Q og NADH til NADH under kompleks I.
 - De to skytlene bruker det til å vise poenget sitt. Glyserol-3-fosfat-skyttelen leverer QH₂: streken går fra kopien, i intermembranrommet over kompleks I, til koenzym Q i kjeden, så man ser at elektronene kommer inn etter kompleks I. Malat-aspartat-skyttelen leverer NADH i matriks: streken går fra trinn 3 til stasjonen for NADH under kompleks I.
 
 **Multienzymkompleks.** Et enzym med `kind: multienzyme-complex` og `subunits` får delenzymene tegnet som en kapsel på sporet (E1, E2, E3 med koenzymene ved siden av), midt mellom substratstasjonen og trinnummeret. Det krever en rett kant som er lang nok (plassen mellom substratstasjonen og trinnummeret styres med `enzymeAt`). På en ring er det ikke plass, og der står delenzymene bare i detaljpanelet. Navnene i kapselen er forkortelsene (`abbr`) til delenzymene og koenzymene.

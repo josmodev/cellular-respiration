@@ -1,9 +1,12 @@
 # Veiene i fettsyrenedbrytningen og for ketonlegemene. Alt er utkast (draft) til du selv
 # har kontrollert det mot kilden.
 #
-# Veiene er skrevet, men ikke tegnet på kartet ennå (status: drafted). Det reserverte
-# området på kartet tilhører veien «beta-oxidation», som er tatt over hit fra
-# content/pathways.yaml med samme id, navn og aliaser.
+# Veiene i leveren er tegnet på kartet (status: active, layout/<vei-id>.yaml): aktiveringen
+# og karnitinskyttelen langs vestveggen av mitokondriet, β-oksidasjonen som en ring i
+# matriks, og ketogenesen med acetonet øst for sitronsyresyklusen. Bruken av ketonlegemer
+# skjer i andre vev, ikke i levercellen kartet tegner. Den er skrevet, men ikke tegnet
+# (status: drafted), og står på kartet som en stubb fra β-hydroksybutyrat. Veien
+# «beta-oxidation» er tatt over hit fra content/pathways.yaml med samme id, navn og aliaser.
 #
 # Nedbrytningen av fettsyrer er delt i de tre trinnene forelesningen og eksamen bruker,
 # slik at hvert regnskap betyr noe:
@@ -26,7 +29,7 @@
     nb: aktivering av fettsyrer
     en: fatty acid activation
     aliases: [fettsyreaktivering, aktivering av fettsyren, FA activation]
-  status: drafted
+  status: active
   topology: branched
   compartments: [cytosol, omm]
   per: fatty-acid
@@ -90,7 +93,7 @@
       - carnitine transport
       - FA-carnitine shuttle
       - transport av fettsyrer inn i mitokondriet
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol, omm, ims, imm, matrix]
   per: fatty-acyl-coa
@@ -146,7 +149,7 @@
     nb: β-oksidasjon av fettsyrer
     en: β-oxidation of fatty acids
     aliases: [beta-oksidasjon, beta-oxidation, fettsyreoksidasjon]
-  status: drafted
+  status: active
   topology: spiral
   compartments: [matrix]
   per: fatty-acyl-coa
@@ -238,7 +241,7 @@
     nb: ketogenesen
     en: ketogenesis
     aliases: [ketogenese, dannelse av ketonlegemer, ketone body synthesis]
-  status: drafted
+  status: active
   topology: linear
   compartments: [matrix]
   per: beta-hydroxybutyrate
@@ -320,7 +323,7 @@
     nb: dannelse av aceton
     en: acetone formation
     aliases: [acetondannelse, dekarboksylering av acetoacetat]
-  status: drafted
+  status: active
   topology: linear
   compartments: [matrix]
   per: acetoacetate

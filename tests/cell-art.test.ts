@@ -361,8 +361,13 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     'pyruvate-oxidation': { in: 'matrix' },
     'tca-cycle': { in: 'matrix' },
     'beta-oxidation': { in: 'matrix' },
+    // Nedbrytningen av fettsyrer (moduluke 14): aktiveringen i cytosol helt inntil den ytre
+    // membranen, karnitinskyttelen over begge membranene, og acetonet i ketogenesens område.
+    'fatty-acid-activation': { in: 'cytosol' },
+    'carnitine-shuttle': { crosses: ['mito-outer', 'mito-inner'] },
     anaplerosis: { in: 'matrix' },
     ketogenesis: { in: 'matrix' },
+    'acetone-formation': { in: 'matrix' },
     'heme-synthesis': { in: 'matrix' },
     'urea-cycle': { crosses: ['mito-outer', 'mito-inner'] },
   }
@@ -480,8 +485,13 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       'pyruvate-oxidation': [3160, 2640, 760, 320],
       'tca-cycle': [4000, 2640, 1100, 1200],
       // De øverste 240 enhetene er gitt til glukoneogenese fra laktat: sporet med
-      // PEP-karboksykinase i mitokondriet, under linjen til pyruvatkarboksylase.
-      'beta-oxidation': [3160, 3320, 760, 800],
+      // PEP-karboksykinase i mitokondriet, under linjen til pyruvatkarboksylase. Da
+      // β-oksidasjonen ble tegnet (moduluke 14), ble området flyttet til den nedre delen av
+      // det, inntil den indre membranen: aktiveringen og karnitinskyttelen ligger langs
+      // vestveggen (deres egne områder, partOf), og ringen med de fire reaksjonene under.
+      'beta-oxidation': [3120, 3680, 880, 440],
+      'fatty-acid-activation': [2770, 3490, 160, 430],
+      'carnitine-shuttle': [2940, 3460, 400, 220],
       'gluconeogenesis-from-lactate': [3090, 3070, 830, 240],
       'urea-cycle': [5250, 3300, 1500, 900],
       // Kom med sitronsyresyklusen. De to første er masterplanens områder, som sto som
@@ -489,9 +499,13 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       // delen til hemsyntesen). De to siste er nye.
       'fatty-acid-synthesis': [4600, 520, 1400, 1000],
       // De øverste 120 enhetene er gitt til oksidativ fosforylering (strukturformlene til
-      // ADP og ATP, og navnet på matriks under raden med stasjoner).
-      ketogenesis: [5200, 2680, 800, 260],
-      'heme-synthesis': [5200, 2960, 620, 260],
+      // ADP og ATP, og navnet på matriks under raden med stasjoner). Da ketogenesen ble
+      // tegnet (moduluke 14), fikk den den østre delen, inntil den indre membranen og helt
+      // opp til oksidativ fosforylering, og hemsyntesen (ikke tegnet) et mindre område i vest,
+      // ved stubben fra sitrat. Acetonet ligger i området til ketogenesen (within).
+      ketogenesis: [5440, 2650, 660, 640],
+      'acetone-formation': [5440, 2650, 660, 640],
+      'heme-synthesis': [5140, 2920, 280, 260],
       anaplerosis: [3160, 2970, 830, 100],
     })
   })
@@ -1154,14 +1168,14 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       freeRibosomes: 117,
       clearance: {
         oxphos: 4,
-        'beta-oxidation': 51,
+        'beta-oxidation': 12,
         'pyruvate-oxidation': 53,
         gluconeogenesis: 67,
         glycolysis: 92,
         'peroxisomal-oxidation': 21,
       },
       minRadius: 15.1,
-      lipids: 40030,
+      lipids: 40032,
       tiles: 243,
       largestTile: 622,
     })

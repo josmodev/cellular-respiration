@@ -1,0 +1,38 @@
+# Karnitinskyttelen (andre trinn): over begge mitokondriemembranene på vestveggen.
+# CPT-I sitter i den ytre membranen (romben: kontrollpunktet). Malonyl-CoA hemmer den, og AMP
+# virker gjennom malonyl-CoA (AMPK), vist som en liten kaskade over proteinet. Acylkarnitin
+# står i intermembranrommet, translokasen sitter i den indre membranen (karnitin går ut), og
+# CPT-II er et perifert enzym på matrikssiden (glyph peripheral-inside). Translokasen har
+# ikke eget trinnummer på kartet (badge: false): den er en del av skyttelen, ikke et eget
+# eksamenstrinn.
+#
+# origin er acylkarnitin i intermembranrommet.
+
+pathway: carnitine-shuttle
+origin: [3020, 3680]
+template: { kind: free }
+
+nodes:
+  fatty-acyl-carnitine@ims: { at: [0, 0], label: W, labelOffset: [-4, -5] }
+  fatty-acyl-carnitine@matrix: { at: [240, 0], label: NE }
+
+edges:
+  cpt1:
+    via: [[0, -180]]
+    corner: 30
+    side: left
+    arcAt: 0.25
+    protein: { glyph: carrier, at: [-68, -180], label: N, labelOffset: [110, 0] }
+  carnitine-acylcarnitine-translocase:
+    protein: { glyph: carrier, at: [45, 0], badge: false, label: S, flip: true }
+  cpt2:
+    via: [[240, 70], [120, 180]]
+    corner: 50
+    arcAt: 0.15
+    protein: { glyph: peripheral-inside, at: [50, 180], label: S }
+
+cascade:
+  steps: [cpt1]
+  nodes:
+    malonyl-coa: [-125, -235]
+    amp: [-125, -285]

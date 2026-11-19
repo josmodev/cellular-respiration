@@ -58,8 +58,10 @@ edges:
   malate-dehydrogenase: { enzymeAt: 0.28 }
 
 ports:
-  - { from: acetyl-coa, toPathway: ketogenesis, at: [-320, -700], label: til ketogenese }
-  - { from: acetyl-coa, toPathway: beta-oxidation, at: [-480, -660], label: fra β-oksidasjon }
+  # Ketogenesen og β-oksidasjonen er tegnet: tiolasen i ketogenesen går fra acetyl-CoA opp og
+  # østover over ringen (layout/ketogenesis.yaml), og acetyl-CoA fra β-oksidasjonen kommer
+  # inn som en prikket ledestrek (layout/beta-oxidation.yaml). Stubbene «til ketogenese» og
+  # «fra β-oksidasjon» som sto her, er borte.
   - { from: citrate, toPathway: fatty-acid-synthesis, at: [330, -452], label: til fettsyresyntese }
   # Glukoneogenesen er tegnet, men ikke herfra: den fortsetter fra stiplede kopier av
   # oksaloacetat ved vestveggen (layout/gluconeogenesis.yaml og

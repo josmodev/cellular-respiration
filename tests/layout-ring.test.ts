@@ -727,6 +727,18 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
       ])
       for (const hub of hubs) {
         const ports = map.ports.filter((p) => p.from === hub.key)
+        // Acetyl-CoA har ekte forbindelser i stedet for stubber: tiolasen i ketogenesen går
+        // ut fra stasjonen, og acetyl-CoA fra β-oksidasjonen kommer inn som ledestrek.
+        if (hub.key === 'acetyl-coa') {
+          expect(ports, hub.key).toEqual([])
+          expect(
+            map.edges.some((e) => e.from === 'acetyl-coa' && e.pathway === 'ketogenesis'),
+          ).toBe(true)
+          expect(map.leads.some((l) => l.to === 'acetyl-coa' && l.owner === 'beta-oxidation')).toBe(
+            true,
+          )
+          continue
+        }
         expect(ports.length, hub.key).toBeGreaterThan(0)
         // Stubben peker på en forgrening innholdet har lagt inn på stoffet.
         const junctions = graph.metabolites.get(hub.metabolite)?.junctions.map((j) => j.pathway)
@@ -736,7 +748,8 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
 
     test('stubbene peker utover og krysser aldri ringen', () => {
       const ports = map.ports.filter((p) => p.owner === 'tca-cycle')
-      expect(ports.length).toBeGreaterThanOrEqual(5)
+      // Stubbene «til ketogenese» og «fra β-oksidasjon» er erstattet av ekte forbindelser.
+      expect(ports.length).toBeGreaterThanOrEqual(4)
       for (const port of ports) {
         const what = `${port.from} → ${port.toPathway}`
         const points = samplePath(`M ${port.x1} ${port.y1} L ${port.x2} ${port.y2}`)
@@ -1518,7 +1531,12 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
       // i ER-lumen (partOf): kortet til glukoneogenesen er inngangen.
       const parts = zones.filter((zone) => zone.pathway.status === 'active' && !zone.card)
       expect(parts.map((zone) => zone.pathway.id).sort()).toEqual([
+        // Acetonet ligger i området til ketogenesen (within), og aktiveringen og
+        // karnitinskyttelen hører til β-oksidasjonen (partOf).
+        'acetone-formation',
         'atp-synthesis',
+        'carnitine-shuttle',
+        'fatty-acid-activation',
         'gluconeogenesis',
         'gluconeogenesis-from-alanine',
         'gluconeogenesis-from-glycerol',

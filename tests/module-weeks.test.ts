@@ -1500,9 +1500,11 @@ describe('det ekte innholdet: moduluker', () => {
     // omgåelsene, inngangene for alanin og glyserol, og PFK-2/FBPase-2).
     expect(inWeek(13).size + inWeek(14).size).toBe(drawn.length)
     expect(inWeek(13).size).toBe(22)
-    // 26 fra glukoneogenesen, oksidativ fosforylering og skytlene, og 7 fra
-    // glykogenmetabolismen (pyrofosfatase henger på buen og er ikke en egen kant).
-    expect(inWeek(14).size).toBe(33)
+    // 26 fra glukoneogenesen, oksidativ fosforylering og skytlene, 7 fra
+    // glykogenmetabolismen (pyrofosfatase henger på buen og er ikke en egen kant), og 14 fra
+    // nedbrytningen av fettsyrer og ketonlegemene: aktiveringen (1), karnitinskyttelen (3),
+    // β-oksidasjonen (5, med siste runde), ketogenesen (4) og acetonet (1).
+    expect(inWeek(14).size).toBe(47)
     for (const id of ['fbpase1', 'glucose-6-phosphatase', 'pep-carboxykinase', 'pfk2']) {
       expect(inWeek(14).has(id), id).toBe(true)
     }
@@ -1551,11 +1553,12 @@ describe('det ekte innholdet: moduluker', () => {
     expect(states14.size).toBe(dimmed14.length + 9)
     // Støtteukene. Moduluke 12: ett trinn. Moduluke 11: alt som frakter noe over en
     // membran, som nå er pyruvatbæreren, translokasene, skyttelens transportører,
-    // frikoplingen, og transporten av malat og fosfoenolpyruvat ut av matriks i
-    // glukoneogenesen.
+    // frikoplingen, transporten av malat og fosfoenolpyruvat ut av matriks i
+    // glukoneogenesen, og translokasen i karnitinskyttelen.
     expect([...(weekMarks(real.graph, realMap, only(12))?.reactions ?? [])]).toEqual(['pfk1'])
     expect([...(weekMarks(real.graph, realMap, only(11))?.reactions ?? [])].sort()).toEqual([
       'adp-atp-translocase',
+      'carnitine-acylcarnitine-translocase',
       'dnp-uncoupling',
       'glutamate-aspartate-antiporter',
       'malate-alpha-ketoglutarate-antiporter',
@@ -1586,6 +1589,11 @@ describe('det ekte innholdet: moduluker', () => {
     // Glukoneogenesen med variantene sine og reguleringen av fruktose-2,6-bisfosfat er
     // tegnet, og oksidativ fosforylering med delene sine og de to skytlene.
     expect(week14.drawn.map((hit) => hit.pathway.id)).toEqual([
+      'fatty-acid-activation',
+      'carnitine-shuttle',
+      'beta-oxidation',
+      'ketogenesis',
+      'acetone-formation',
       'gluconeogenesis',
       'gluconeogenesis-from-lactate',
       'gluconeogenesis-from-alanine',
@@ -1603,8 +1611,6 @@ describe('det ekte innholdet: moduluker', () => {
       'uncoupling',
     ])
     expect(week14.undrawn.filter((hit) => hit.onMap).map((hit) => hit.pathway.id)).toEqual([
-      'beta-oxidation',
-      'ketogenesis',
       'pentose-phosphate-pathway',
     ])
     // Cori-syklusen er skrevet, men tegnes ikke i cellen: den går mellom to organer, og
@@ -1612,8 +1618,14 @@ describe('det ekte innholdet: moduluker', () => {
     expect(week14.undrawn.find((hit) => hit.pathway.id === 'cori-cycle')?.onMap).toBe(false)
     const week15 = weekSummary(real.graph, realMap, only(15))
     // Veiene fra moduluke 15 er skrevet, men ingen av dem er tegnet. Fire av de seksten har
-    // et reservert område på kartet.
-    expect(week15.drawn).toEqual([])
+    // et reservert område på kartet. Det som er tegnet i uken, er nedbrytningen av fettsyrer
+    // og ketogenesen, som hører til moduluke 14 og er stikkord igjen i 15 (also).
+    expect(week15.drawn.map((hit) => [hit.pathway.id, hit.secondary])).toEqual([
+      ['fatty-acid-activation', true],
+      ['carnitine-shuttle', true],
+      ['beta-oxidation', true],
+      ['ketogenesis', true],
+    ])
     expect(week15.undrawn.filter((hit) => !hit.secondary).map((hit) => hit.pathway.id)).toEqual(
       expect.arrayContaining([
         'lipid-synthesis',
@@ -1628,14 +1640,17 @@ describe('det ekte innholdet: moduluker', () => {
     expect(
       week15.undrawn.filter((hit) => !hit.secondary && hit.onMap).map((hit) => hit.pathway.id),
     ).toEqual(['amino-acid-metabolism', 'urea-cycle', 'lipid-synthesis', 'fatty-acid-synthesis'])
+    // Bruken av ketonlegemer skjer i andre vev og tegnes ikke i levercellen: den er bare
+    // stubben fra β-hydroksybutyrat.
     expect(
-      week15.undrawn.filter((hit) => hit.secondary && hit.onMap).map((hit) => hit.pathway.id),
-    ).toEqual(['beta-oxidation', 'ketogenesis'])
+      week15.undrawn.filter((hit) => hit.secondary).map((hit) => [hit.pathway.id, hit.onMap]),
+    ).toEqual([['ketone-body-utilization', false]])
     const week12 = weekSummary(real.graph, realMap, only(12))
     expect(week12.steps.map((step) => step.reaction.id)).toEqual(['pfk1'])
     expect([week12.drawn.length, week12.undrawn.length]).toEqual([0, 0])
     const week11 = weekSummary(real.graph, realMap, only(11))
     expect(week11.steps.map((step) => step.reaction.id)).toEqual([
+      'carnitine-acylcarnitine-translocase',
       'malate-export',
       'pep-export',
       'adp-atp-translocase',

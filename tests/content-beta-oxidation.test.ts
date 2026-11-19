@@ -152,8 +152,15 @@ describe('fettsyrer og ketonlegemer: innholdet er gyldig', () => {
     for (const id of METABOLITES) expect(graph.metabolites.get(id)?.review.status, id).toBe('draft')
   })
 
-  test('veiene er skrevet, men ikke tegnet på kartet (drafted)', () => {
-    for (const id of PATHWAYS) expect(graph.pathways.get(id)?.status, id).toBe('drafted')
+  test('veiene i leveren er tegnet (active), bruken av ketonlegemer i andre vev er det ikke', () => {
+    // Aktiveringen, karnitinskyttelen, β-oksidasjonen, ketogenesen og acetonet er tegnet på
+    // kartet (moduluke 14). Bruken av ketonlegemer skjer i vev utenfor leveren og står som en
+    // stubb fra β-hydroksybutyrat (layout/ketogenesis.yaml).
+    for (const id of PATHWAYS) {
+      expect(graph.pathways.get(id)?.status, id).toBe(
+        id === 'ketone-body-utilization' ? 'drafted' : 'active',
+      )
+    }
     // Lipidsyntesen (triacylglyserol, moduluke 15) er skrevet i
     // content/pathways/lipid-synthesis.yaml, men heller ikke tegnet på kartet.
     expect(graph.pathways.get('lipid-synthesis')?.status).toBe('drafted')
@@ -197,7 +204,7 @@ describe('fettsyrer og ketonlegemer: innholdet er gyldig', () => {
   test('hver vei har et baneark med én rad per trinn', () => {
     for (const id of PATHWAYS) {
       const sheet = buildSheet(graph, id)
-      expect(sheet?.pathwayStatus, id).toBe('drafted')
+      expect(sheet?.pathwayStatus, id).toBe(id === 'ketone-body-utilization' ? 'drafted' : 'active')
       expect(sheet?.rows.length, id).toBe(graph.pathways.get(id)?.steps.length)
     }
   })

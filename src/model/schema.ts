@@ -733,6 +733,8 @@ export const ProteinGlyph = z.enum([
   'carrier',
   'channel',
   'peripheral',
+  /** Perifert enzym på innsiden av membranen (matrikssiden av den indre mitokondriemembranen). */
+  'peripheral-inside',
 ])
 
 /**
@@ -924,6 +926,13 @@ export const PathwayLayout = z.strictObject({
         from: z.union([Pt, NodeKey]),
         /** Stasjonen streken fører til. Stoffet må være et produkt av et trinn i veien. */
         to: NodeKey,
+        /**
+         * Stoffet streken fører, når det ikke er stoffet på stasjonen: FADH₂ fra
+         * β-oksidasjonen gir elektronene til koenzym Q, og streken går til stasjonen for QH₂.
+         * Da er det dette stoffet (ikke stasjonens) som må dannes i veien, og som står på
+         * streken.
+         */
+        carries: Id.optional(),
         /** Lokale knekkpunkter underveis. */
         via: z.array(Pt).default([]),
         /** Hjørneradius i knekkpunktene. Utelatt = 60. */

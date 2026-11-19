@@ -303,7 +303,10 @@ export interface PlacedLink {
 export interface PlacedLead {
   /** Veien som har streken. */
   owner: string
-  /** Stasjonen streken fører til (nodenøkkel), og stoffet som står der. */
+  /**
+   * Stasjonen streken fører til (nodenøkkel), og stoffet streken fører: det som står der,
+   * eller det layouten sier (`carries`: FADH₂ fra β-oksidasjonen til koenzym Q).
+   */
   to: string
   metabolite: string
   /** Banen fra stasjonen og bakover til starten: prikkene telles fra stasjonen. */
@@ -1449,15 +1452,17 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
       }
       const showTimes = times !== 1 && times !== previousTimes
       previousTimes = times
-      if (drawn.has(reaction.id)) continue
 
-      // Et vedheng til kofaktorbuen på et annet trinn har verken stasjoner eller bane.
+      // Et vedheng til kofaktorbuen på et annet trinn har verken stasjoner eller bane. Det
+      // henger på buen i hver vei som ber om det: pyrofosfatase henger både under PPᵢ fra
+      // UDP-glukose-pyrofosforylase og under PPᵢ fra aktiveringen av fettsyrer.
       const host = layout.edges[reaction.id]?.pendantOf
       if (host !== undefined) {
         pendants.push({ reaction: reaction.id, pathway: pathway.id, number: step.number, host })
         drawn.add(reaction.id)
         continue
       }
+      if (drawn.has(reaction.id)) continue
       const resolve = (m: string, at?: string) =>
         nodeFor(pathway.id, m, at ?? reaction.compartment, reaction.id)
       let substrates = step.substrates.map((p) => resolve(p.m, p.at))
@@ -1679,7 +1684,7 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
       leads.push({
         owner: layout.pathway,
         to: lead.to,
-        metabolite: target.metabolite,
+        metabolite: lead.carries ?? target.metabolite,
         d: pathData([...forward].reverse().map(reverseSegment)),
         end: { ...pt(target.x, target.y), angle: pointAlong(forward, 1).angle },
         points: samplePoints(forward),

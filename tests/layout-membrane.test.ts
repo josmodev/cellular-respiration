@@ -1114,10 +1114,27 @@ describe('oksidativ fosforylering og skytlene på det ekte kartet', () => {
       expect(cut?.half, e.reaction).toBe(PROTEIN_GLYPHS[protein.glyph].half)
     }
     // De to bærerne celletegningen selv har i den indre membranen, er med som før, og de
-    // to transportørene glukoneogenesen tegner der (malat og fosfoenolpyruvat ut).
+    // to transportørene glukoneogenesen tegner der (malat og fosfoenolpyruvat ut), og
+    // translokasen i karnitinskyttelen. Aktiveringen av fettsyrer og CPT-I sitter i den ytre
+    // membranen, og CPT-II er perifert på matrikssiden.
     const others = map.edges.filter((e) => e.protein && !PATHWAYS.includes(e.pathway))
-    expect(others.map((e) => e.reaction).sort()).toEqual(['malate-export', 'pep-export'])
-    expect(cuts).toHaveLength(through.length + 2 + others.length)
+    expect(others.map((e) => e.reaction).sort()).toEqual([
+      'acyl-coa-synthetase',
+      'carnitine-acylcarnitine-translocase',
+      'cpt1',
+      'cpt2',
+      'malate-export',
+      'pep-export',
+    ])
+    const innerThrough = others.filter(
+      (e) => e.protein?.membrane === 'imm' && PROTEIN_GLYPHS[e.protein.glyph].half > 0,
+    )
+    expect(innerThrough.map((e) => e.reaction).sort()).toEqual([
+      'carnitine-acylcarnitine-translocase',
+      'malate-export',
+      'pep-export',
+    ])
+    expect(cuts).toHaveLength(through.length + 2 + innerThrough.length)
   })
 
   test('merker, trinnummer og navn: romertall i kompleksene, trinnummer på transportørene', () => {

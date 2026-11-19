@@ -1155,9 +1155,15 @@ describe('layout/ (det ekte kartet)', () => {
   test('hver reaksjon i hver aktive vei er tegnet nøyaktig én gang', () => {
     expect(map.skipped).toEqual([])
     const wanted = new Set(activePathways(graph).flatMap((p) => p.steps.map((s) => s.reaction)))
+    // Et vedheng har ingen bane: det henger på kofaktorbuen i hver vei som ber om det
+    // (pyrofosfatase under PPᵢ i glykogensyntesen og i aktiveringen av fettsyrer), og
+    // telles én gang.
     expect(
-      [...map.edges.map((e) => e.reaction), ...map.pendants.map((p) => p.reaction)].sort(),
+      [...map.edges.map((e) => e.reaction), ...new Set(map.pendants.map((p) => p.reaction))].sort(),
     ).toEqual([...wanted].sort())
+    // Hver vei har sitt vedheng bare én gang.
+    const pendantKeys = map.pendants.map((p) => `${p.pathway}:${p.reaction}`)
+    expect(new Set(pendantKeys).size).toBe(pendantKeys.length)
   })
 
   test('stasjonene står på rutenettet og inne i sitt reserverte område', () => {
@@ -1237,7 +1243,10 @@ describe('layout/ (det ekte kartet)', () => {
       }
       expect(Math.hypot(edge.normal.x, edge.normal.y), edge.reaction).toBeCloseTo(1)
       expect(edge.d.startsWith('M '), edge.reaction).toBe(true)
-      // Trinnummeret står et stykke unna begge stasjonene.
+      // Trinnummeret står et stykke unna begge stasjonene. Et enzym i en membran uten
+      // trinnummer (badge: false) er unntatt: der står tegnet, og stasjonen kan stå tett inntil
+      // (acylkarnitin i det smale intermembranrommet ved translokasen).
+      if (edge.protein && !edge.protein.badge) continue
       for (const key of [edge.from, edge.to]) {
         const node = map.nodes.get(key)
         if (!node) continue
@@ -1444,8 +1453,22 @@ describe('layout/ (det ekte kartet)', () => {
       // strukturformler (ingen filer under structures/). Stasjonene står da med navnet sitt.
       // Glykogen er en polymer: kornet er tegnet som figur, ikke som strukturformel.
       // Glukose-1-fosfat og UDP-glukose har ingen tegning ennå (ingen filer under structures/).
+      // Det samme gjelder fettsyren, acyl-CoA og mellomproduktene i β-oksidasjonen (de har en
+      // vilkårlig lang kjede), acylkarnitin og ketonlegemene (moduluke 14). HMG-CoA har en.
       expect([...map.nodes.keys()].filter((key) => !drawn.has(key)).sort()).toEqual([
+        'acetoacetate',
+        'acetoacetyl-coa',
+        'acetone',
+        'beta-hydroxyacyl-coa',
+        'beta-hydroxybutyrate',
+        'beta-ketoacyl-coa',
         'cytochrome-c-reduced@ims',
+        'enoyl-coa',
+        'fatty-acid',
+        'fatty-acyl-carnitine@ims',
+        'fatty-acyl-carnitine@matrix',
+        'fatty-acyl-coa@cytosol',
+        'fatty-acyl-coa@matrix',
         'glucose-1-phosphate',
         'glycogen',
         'oxygen@matrix',
@@ -1569,6 +1592,9 @@ describe('layout/ (det ekte kartet)', () => {
           const { box } = found.structure.placement
           return [{ ...box, y: box.y - STRUCTURE.captionBand, h: box.h + STRUCTURE.captionBand }]
         })
+        // Uten tegninger i noen av endene (de generiske mellomproduktene i β-oksidasjonen)
+        // er det ingenting å få plass til.
+        if (boxesOf.length === 0) continue
         const top = Math.min(...boxesOf.map((b) => b.y))
         const bottom = Math.max(...boxesOf.map((b) => b.y + b.h))
         const left = Math.min(...boxesOf.map((b) => b.x))

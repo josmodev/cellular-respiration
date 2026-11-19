@@ -1,0 +1,48 @@
+# β-oksidasjonen (tredje trinn): en firkantet sløyfe i matriks, inntil den indre membranen.
+# Acyl-CoA står øverst til venstre, og de fire reaksjonene går rundt mot klokka sett på
+# kartet: ned til enoyl-CoA, østover til β-hydroksyacyl-CoA, opp til β-ketoacyl-CoA, og
+# tiolasen tilbake til acyl-CoA (to karboner kortere). «×n» ved trinnene regnes ut fra
+# støkiometrien (times i innholdet), ikke her. Siste runde (tiolase-last-round) går fra
+# β-ketoacyl-CoA til den stiplede kopien av acetyl-CoA over sløyfen.
+#
+# Ledestrekene (leads) viser hvor produktene går: acetyl-CoA til ringen (erstatter stubben
+# «fra β-oksidasjon»), FADH₂ til koenzym Q i den indre membranen og NADH til kompleks I.
+# carries sier hvilket stoff streken fører når det ikke er stasjonen den ender ved.
+#
+# origin er acyl-CoA i matriks.
+
+pathway: beta-oxidation
+origin: [3480, 3860]
+template: { kind: free }
+
+nodes:
+  fatty-acyl-coa@matrix: { at: [0, 0], label: N, labelOffset: [0, -5] }
+  enoyl-coa: { at: [0, 240], label: SW }
+  beta-hydroxyacyl-coa: { at: [400, 240], label: SE }
+  beta-ketoacyl-coa: { at: [400, 0], label: E, labelOffset: [0, 4] }
+
+ghosts:
+  - { node: acetyl-coa, at: [120, -170], label: N, labelOffset: [4, 0] }
+
+edges:
+  acyl-coa-dehydrogenase: { side: left, enzymeAt: 0.35 }
+  beta-hydroxyacyl-coa-dehydrogenase: { side: left, enzymeAt: 0.4 }
+  thiolase: { forkAt: 160 }
+  thiolase-last-round: { via: [[400, -170]], enzymeAt: 0.6, crowd: false }
+
+leads:
+  - { from: acetyl-coa, to: acetyl-coa, via: [[120, -240], [590, -240], [590, -920]] }
+  - from: [-80, 120]
+    to: ubiquinol@imm
+    carries: fadh2
+    via: [[-80, -160], [110, -160], [110, -1160], [670, -1160], [670, -1560]]
+    corner: 20
+    label: true
+    labelAt: 0.07
+  - from: [480, 170]
+    to: nadh@matrix
+    carries: nadh
+    via: [[520, 170], [520, -300], [80, -300], [80, -1240]]
+    corner: 20
+    label: true
+    labelAt: 0.18

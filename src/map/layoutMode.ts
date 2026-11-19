@@ -121,6 +121,7 @@ export function layoutFileYaml(layout: PathwayLayout, overrides: NodeOverrides):
     file.leads = layout.leads.map((lead) => ({
       from: typeof lead.from === 'string' ? lead.from : [...lead.from],
       to: lead.to,
+      ...(lead.carries ? { carries: lead.carries } : {}),
       ...(lead.via.length > 0 ? { via: lead.via.map((p) => [...p]) } : {}),
       ...(lead.corner !== undefined ? { corner: lead.corner } : {}),
       ...(lead.label ? { label: true } : {}),

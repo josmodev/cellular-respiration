@@ -143,6 +143,7 @@
     - by: amp
       effect: activates
       mechanism: indirect
+      through: malonyl-coa
       via: >-
         AMP er signal om lite energi og registreres av AMP-aktivert proteinkinase (AMPK,
         i forelesningen skrevet «AMPKinase»). AMPK hemmer acetyl-CoA-karboksylase, det

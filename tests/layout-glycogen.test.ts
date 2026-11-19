@@ -249,13 +249,22 @@ describe('glykogenmetabolismen på kartet', () => {
   })
 
   test('pyrofosfatase henger på buen til UDP-glukose-pyrofosforylase, uten egne stasjoner', () => {
-    expect(map.pendants).toEqual([
-      expect.objectContaining({
-        reaction: 'pyrophosphatase',
-        pathway: 'glycogenesis',
-        host: 'udp-glucose-pyrophosphorylase',
-      }),
-    ])
+    // Pyrofosfatase henger også under PPᵢ fra aktiveringen av fettsyrer (moduluke 14).
+    expect(map.pendants).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          reaction: 'pyrophosphatase',
+          pathway: 'glycogenesis',
+          host: 'udp-glucose-pyrophosphorylase',
+        }),
+        expect.objectContaining({
+          reaction: 'pyrophosphatase',
+          pathway: 'fatty-acid-activation',
+          host: 'acyl-coa-synthetase',
+        }),
+      ]),
+    )
+    expect(map.pendants).toHaveLength(2)
     expect(map.edges.some((e) => e.reaction === 'pyrophosphatase')).toBe(false)
     expect(map.nodes.has('ppi')).toBe(false)
     const host = view('udp-glucose-pyrophosphorylase')
@@ -264,7 +273,8 @@ describe('glykogenmetabolismen på kartet', () => {
       [3, '+ H₂O → 2 Pᵢ', 'pyrofosfatase'],
     ])
     // Et valg av trinnet viser trinnet det henger på.
-    const target = targetOf(graph, map, { kind: 'reaction', id: 'pyrophosphatase' })
+    // Henger trinnet flere steder, flyr kartet til vedhenget nærmest der man står.
+    const target = targetOf(graph, map, { kind: 'reaction', id: 'pyrophosphatase' }, host.edge.mid)
     expect([target?.x, target?.y]).toEqual([host.edge.mid.x, host.edge.mid.y])
   })
 
@@ -361,7 +371,7 @@ describe('signalkaskaden', () => {
   })
 
   test('kaskaden er tegnet ved de to enzymene, og ingenting i den overlapper', () => {
-    const [cascade] = buildCascadeViews(graph, map)
+    const cascade = buildCascadeViews(graph, map).find((c) => c.owner === 'glycogenolysis')!
     expect(cascade.owner).toBe('glycogenolysis')
     expect(cascade.nodes).toHaveLength(8)
     // Formmerkene står på sporet til enzymet pilen ender i.
@@ -404,7 +414,7 @@ describe('signalkaskaden', () => {
   })
 
   test('kaskaden dekker ikke navn, merker, buer eller spor der den vises', () => {
-    const [cascade] = buildCascadeViews(graph, map)
+    const cascade = buildCascadeViews(graph, map).find((c) => c.owner === 'glycogenolysis')!
     // Største etikettskala mens kaskaden vises (den nedre grensen i hysteresen).
     const scale = labelScale(CASCADE_LIMITS[0])
     const mine = [
@@ -472,7 +482,7 @@ describe('signalkaskaden', () => {
   })
 
   test('tegningen: hver pil har tegnet sitt, og aktiv og inaktiv form skilles uten farge', () => {
-    const [cascade] = buildCascadeViews(graph, map)
+    const cascade = buildCascadeViews(graph, map).find((c) => c.owner === 'glycogenolysis')!
     const { body } = render(MapCascade, { props: { view: cascade } })
     const count = (pattern: RegExp) => (body.match(pattern) ?? []).length
     expect(count(/class="mk-cascade-node/g)).toBe(8)
