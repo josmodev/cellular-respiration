@@ -1,8 +1,8 @@
 <!--
   Forhåndsvisning av alle strukturformlene, gruppert (glykolyse, sitronsyresyklus,
   energibærere, redoks-koenzymer, PDH-koenzymer, regulatorer og aminosyrer,
-  pentosefosfatveien), med valg for nummerering, fosfat, karboksylat, forkortingsnivå,
-  utheving og tema. Tre visninger:
+  pentosefosfatveien, aminosyrer og ureasyklus, lipidsyntese, kolesterol), med valg for
+  nummerering, fosfat, karboksylat, forkortingsnivå, utheving og tema. Tre visninger:
     størrelser  hvert molekyl i fire størrelser (som kartet zoomer)
     nivåer      hvert molekyl på hvert forkortingsnivå, ved siden av hverandre
     galleri     alle molekylene i gruppen i samme målestokk, for å sammenligne par
@@ -123,6 +123,49 @@
         'glutathione',
         'glutathione-disulfide',
       ],
+    },
+    {
+      // Moduluke 15. Først transamineringsparene (α-ketosyre ved siden av aminosyren), så
+      // nitrogenets vei til urea.
+      key: 'amino',
+      title: 'Aminosyrer og ureasyklus',
+      ids: [
+        'pyruvate',
+        'alanine',
+        'oxaloacetate',
+        'aspartate',
+        'alpha-ketoglutarate-c1-top',
+        'glutamate',
+        'alpha-ketoglutarate',
+        'glutamate-c5-top',
+        'glutamine',
+        'pyridoxal-phosphate',
+        'ammonium',
+        'bicarbonate',
+        'carbamoyl-phosphate',
+        'ornithine',
+        'citrulline',
+        'argininosuccinate',
+        'arginine',
+        'urea',
+      ],
+    },
+    {
+      key: 'lipids',
+      title: 'Lipidsyntese',
+      ids: [
+        'acetyl-coa',
+        'malonyl-coa',
+        'palmitate',
+        'dihydroxyacetone-phosphate',
+        'glycerol-3-phosphate',
+        'glycerol',
+      ],
+    },
+    {
+      key: 'cholesterol',
+      title: 'Kolesterol',
+      ids: ['hmg-coa', 'mevalonate', 'isopentenyl-pyrophosphate', 'squalene', 'cholesterol'],
     },
   ]
   const grouped = new Set(GROUPS.flatMap((group) => group.ids))

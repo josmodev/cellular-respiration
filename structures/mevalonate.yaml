@@ -1,0 +1,39 @@
+# Mevalonat ((R)-3,5-dihydroksy-3-metylpentanoat). Ett stereosenter (C3, R).
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 439230 ((R)-mevalonsyre).
+# Samme sikksakk som acylgruppen i HMG-CoA: tioesteren til høyre er redusert til CH₂OH (C5).
+
+id: mevalonate
+projection: skeletal
+drawnAs: '(R)-mevalonat, strekformel'
+note: >-
+  Tegnet som i forelesningens figur (moduluke 15, kolesterolmetabolisme): karboksylgruppen
+  (C1) til venstre, OH-gruppen og metylgruppen opp fra C3, og CH₂OH (C5) til høyre.
+  HMG-CoA-reduktase reduserer tioester-karbonet i HMG-CoA til denne primære alkoholen med 2
+  NADPH, og CoA-SH spaltes av. Resten av molekylet er uendret. Forelesningens figur viser ikke
+  stereokjemi; kilen og den stiplede bindingen på C3 er et tillegg som ikke står i
+  forelesningen. Karbonene er nummerert fra karboksylgruppen som i det systematiske navnet.
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: 0, y: 0, label: '1', tags: [c1, carboxylate] }
+  - { id: O1a, el: O, x: 0, y: -1, tags: [o1, carboxylate] }
+  - { id: O1b, el: O, x: -0.87, y: 0.5, charge: -1, tags: [o1, carboxylate] }
+  - { id: C2, el: C, x: 0.87, y: 0.5, label: '2', tags: [c2] }
+  - { id: C3, el: C, x: 1.74, y: 0, label: '3', tags: [c3] }
+  - { id: O3, el: O, x: 1.24, y: -0.87, hSide: left, tags: [o3, hydroxyl] }
+  - { id: CM3, el: C, x: 2.24, y: -0.87, show: true, tags: [methyl] }
+  - { id: C4, el: C, x: 2.61, y: 0.5, label: '4', tags: [c4] }
+  - { id: C5, el: C, x: 3.48, y: 0, label: '5', tags: [c5, reduced-carbon] }
+  - { id: O5, el: O, x: 4.35, y: 0.5, tags: [o5, hydroxyl, reduced-carbon] }
+
+bonds:
+  - { a: C1, b: O1a, order: 2, tags: [carboxylate] }
+  - { a: C1, b: O1b, tags: [carboxylate] }
+  - { a: C1, b: C2 }
+  - { a: C2, b: C3 }
+  - { a: C3, b: O3, stereo: hash }
+  - { a: C3, b: CM3, stereo: wedge }
+  - { a: C3, b: C4 }
+  - { a: C4, b: C5 }
+  - { a: C5, b: O5, tags: [reduced-carbon] }

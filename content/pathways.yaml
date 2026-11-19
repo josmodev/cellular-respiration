@@ -133,17 +133,7 @@
 # pyruvate-oxidation og tca-cycle er bygget og står i content/pathways/tca.yaml.
 # pentose-phosphate-pathway er skrevet og står i content/pathways/pentose-phosphate.yaml.
 
-- id: lipid-synthesis
-  name:
-    nb: lipidsyntese
-    en: lipid synthesis
-  status: planned
-  moduleWeeks:
-    primary: 15
-    note: >-
-      Bygger på blokkplanen og gjennomgangen av forelesningene for moduluke 15
-      (lipidmetabolisme). Veien er ikke skrevet ennå. Må bekreftes mot timeplanen.
-  review: { status: draft }
+# lipid-synthesis er skrevet (drafted) og står i content/pathways/lipid-synthesis.yaml.
 
 - id: 2-3-bpg-shunt
   name:
@@ -152,17 +142,8 @@
   status: planned
   review: { status: draft }
 
-- id: amino-acid-metabolism
-  name:
-    nb: aminosyremetabolismen
-    en: amino acid metabolism
-  status: planned
-  moduleWeeks:
-    primary: 15
-    note: >-
-      Bygger på blokkplanen og gjennomgangen av forelesningene for moduluke 15 (aminosyre-
-      og nitrogenmetabolisme). Veien er ikke skrevet ennå. Må bekreftes mot timeplanen.
-  review: { status: draft }
+# amino-acid-metabolism og urea-cycle er skrevet (drafted) og står i
+# content/pathways/amino-acids.yaml.
 
 - id: fructose-metabolism
   name:
@@ -202,20 +183,4 @@
       Bygger på blokkplanen og gjennomgangen av forelesningene: membrantransport er temaet
       i moduluke 11, og glukoseopptaket (GLUT og SGLT) tas opp igjen i forelesningen
       «Glykolyse» i moduluke 13. Veien er ikke skrevet ennå. Sjekk mot forelesningene.
-  review: { status: draft }
-
-# Lagt til sammen med kartet (layout/world.yaml), slik at de reserverte områdene i
-# mitokondriet har en vei å peke på. Bare navn, ingen trinn.
-
-- id: urea-cycle
-  name:
-    nb: ureasyklusen
-    en: urea cycle
-  status: planned
-  moduleWeeks:
-    primary: 15
-    note: >-
-      Bygger på blokkplanen og gjennomgangen av forelesningene for moduluke 15 (aminosyre-
-      og nitrogenmetabolisme med ureasyklus). Veien er ikke skrevet ennå. Må bekreftes mot
-      timeplanen.
   review: { status: draft }

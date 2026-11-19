@@ -548,16 +548,37 @@
         Også de andre glukogene aminosyrene mister nitrogenet. Karbonskjelettene kommer
         inn som pyruvat eller som mellomprodukter i sitronsyresyklusen og ender som
         oksaloacetat.
+  structureChange:
+    highlight:
+      alanine: [alpha-carbon, alpha-amino]
+      pyruvate: [carbonyl]
+    note: >-
+      Bare C2 endres. Aminogruppen (–NH₃⁺) og hydrogenet på C2 i alanin byttes ut med
+      en ketogruppe (=O), og det blir pyruvat. Aminogruppen havner på C2 i
+      α-ketoglutarat, som blir til glutamat. Karboksylgruppen og metylgruppen er
+      uendret.
+    review:
+      status: draft
+      sources:
+        - { source: lecture-amino-acid-metabolism, loc: 's. 7 og 8' }
+      note: >-
+        Forelesningens figur av transaminering (moduluke 15, s. 7) merker aminogruppen
+        på aminosyren og på glutamat, og figuren på s. 8 tegner alanin, α-ketoglutarat,
+        glutamat og pyruvat. Ikke fra forelesning: uthevingen av ketogruppen i pyruvat
+        og av C2. Den er utledet fra strukturformlene. α-Ketoglutarat og glutamat er
+        sidestoffer i denne reaksjonen og utheves derfor ikke.
   review:
     status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 3, 7 og 22' }
+      - { source: lecture-amino-acid-metabolism, loc: 's. 7, 8, 14 og 15' }
     note: >-
-      Forelesningens figur (s. 7) er tegnet i retningen α-ketoglutarat + alanin til
-      glutamat + pyruvat, med likevektspiler. Figuren på s. 22 viser at muskelen lager
-      alanin fra pyruvat, men navngir ikke enzymet. Ikke fra forelesning: at det er
-      samme enzym som går motsatt vei i muskel, at reaksjonen er satt til cytosol
-      (forelesningen oppgir ikke kompartment), og forkortelsen ALT.
+      Figuren i forelesningen om glukoneogenese (s. 7) er tegnet i retningen
+      α-ketoglutarat + alanin til glutamat + pyruvat, med likevektspiler. Figuren på
+      s. 22 viser at muskelen lager alanin fra pyruvat, men navngir ikke enzymet.
+      Forelesningen om aminosyremetabolismen (moduluke 15) bruker forkortelsen ALT
+      (s. 8), sier at transaminering skjer i cytosol (s. 7), og viser
+      alaninaminotransferase i begge retninger i glukose-alanin-syklusen (s. 14 og 15).
 
 - id: glycerol-kinase
   name:

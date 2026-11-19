@@ -629,18 +629,38 @@
         halvdelen av reaksjonen.
       - >-
         Bruker ikke ATP og ikke NADH.
+  structureChange:
+    highlight:
+      oxaloacetate: [carbonyl]
+      aspartate: [alpha-carbon, alpha-amino]
+    note: >-
+      Bare C2 endres. Ketogruppen (=O) på C2 i oksaloacetat byttes ut med en aminogruppe
+      (–NH₃⁺) og et hydrogen, og det blir aspartat. Aminogruppen kommer fra C2 i
+      glutamat, som blir til α-ketoglutarat. De to karboksylgruppene er uendret.
+    review:
+      status: draft
+      sources:
+        - { source: lecture-amino-acid-metabolism, loc: 's. 7 og 8' }
+      note: >-
+        Forelesningens figur av AST (moduluke 15, s. 8) tegner de fire stoffene og
+        merker aminogruppen på glutamat og aspartat med rødt. Ikke fra forelesning:
+        uthevingen av ketogruppen i oksaloacetat og av C2. Den er utledet fra
+        strukturformlene. Glutamat og α-ketoglutarat er sidestoffer i denne reaksjonen
+        og utheves derfor ikke.
   review:
     status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 33' }
       - { source: lecture-gluconeogenesis, loc: 's. 12' }
+      - { source: lecture-amino-acid-metabolism, loc: 's. 7 og 8' }
     note: >-
-      Forelesningen kaller enzymet «Transaminase» (nummer 4 i figuren på s. 33).
-      Reversibel fordi forelesningen sier at hele skyttelen er reversibel. At
-      oksaloacetat ikke kan krysse mitokondriemembranen, står i forelesningen om
-      glukoneogenese (s. 12). Ikke fra forelesning: forklaringen av hva en
-      transaminering er (aminogruppen flyttes fra en aminosyre til en α-ketosyre).
-      Figuren på s. 33 viser bare stoffene og navnet «Transaminase».
+      Forelesningen om elektrontransportkjeden kaller enzymet «Transaminase» (nummer 4
+      i figuren på s. 33). Reversibel fordi forelesningen sier at hele skyttelen er
+      reversibel. At oksaloacetat ikke kan krysse mitokondriemembranen, står i
+      forelesningen om glukoneogenese (s. 12). Forklaringen av hva en transaminering er
+      (aminogruppen flyttes fra en aminosyre til en α-ketosyre), står i forelesningen om
+      aminosyremetabolismen (moduluke 15, s. 7), som også navngir enzymet AST og tegner
+      reaksjonen (s. 8). Figuren på s. 33 viser bare stoffene og navnet «Transaminase».
 
 - id: glutamate-aspartate-antiporter
   name:

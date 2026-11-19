@@ -1,0 +1,331 @@
+# Enzymer for kolesterolmetabolismen (moduluke 15). Alt er utkast (draft) til du selv
+# har kontrollert det mot kilden.
+#
+# Sidetall viser til forelesningen «Kolesterolmetabolisme» (moduluke 15) når ikke annet
+# står. Det som ikke står i forelesningene, er merket «Ikke fra forelesning».
+#
+# EC-numre og gennavn er utelatt, fordi de ikke er slått opp.
+#
+# De to første enzymene finnes også i mitokondriene, der de hører til ketogenesen
+# (thiolase-enzyme og hmg-coa-synthase-enzyme i content/enzymes/beta-oxidation.yaml).
+# Enzymene i cytosol står som egne innføringer, på samme måte som cytosolisk
+# malatdehydrogenase, fordi en reaksjon har ett kompartment.
+
+# ---------- fra acetyl-CoA til mevalonat ----------
+
+- id: acetoacetyl-coa-thiolase-cytosolic-enzyme
+  name:
+    nb: cytosolisk tiolase
+    en: cytosolic thiolase
+    aliases: [tiolase, thiolase, acetoacetyl-CoA-tiolase]
+  kind: enzyme
+  note: >-
+    Setter sammen to acetyl-CoA til acetoacetyl-CoA i cytosol. Samme reaksjon som første
+    trinn i ketogenesen, som går i mitokondriene.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 9' }
+    note: >-
+      Forelesningen skriver bare «Thiolase» (s. 9) og skiller ikke mellom enzymet i
+      cytosol og det i mitokondriene. Den gjør det bare for HMG-CoA-syntase. Ikke fra
+      forelesning: at tiolasen i cytosol er et eget isoenzym. Lagt inn som eget enzym
+      fordi kolesterolsyntesen går i cytosol (s. 8).
+
+- id: hmg-coa-synthase-cytosolic-enzyme
+  name:
+    nb: cytosolisk HMG-CoA-syntase
+    en: cytosolic HMG-CoA synthase
+    aliases:
+      - HMG-CoA-syntase
+      - HMG-CoA synthase
+      - hydroksymetylglutaryl-CoA-syntase
+  kind: enzyme
+  note: >-
+    Leverceller har to HMG-CoA-syntaser. Den i cytosol lager HMG-CoA til
+    kolesterolsyntesen. Den i mitokondriene (hmg-coa-synthase-enzyme) lager HMG-CoA til
+    ketonlegemer.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 9 og 10' }
+
+- id: hmg-coa-reductase-enzyme
+  name:
+    nb: HMG-CoA-reduktase
+    en: HMG-CoA reductase
+    aliases:
+      - hydroksymetylglutaryl-CoA-reduktase
+      - 3-hydroksy-3-metylglutaryl-CoA-reduktase
+      - hydroxymethylglutaryl-CoA reductase
+      - HMGR
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: NADPH
+        en: NADPH
+      role: cosubstrate
+      vitamin: B3
+      note: >-
+        Gir elektronene: 2 NADPH per HMG-CoA. NADPH lages fra niacin (vitamin B3).
+  note: >-
+    Det hastighetsbegrensende og viktigste regulerte enzymet i kolesterolsyntesen.
+    Membranprotein i ER, med den katalytiske delen ut i cytosol. Membrandelen
+    registrerer sterolnivået. Enzymet finnes i en aktiv (defosforylert) og en inaktiv
+    (fosforylert) form. Statiner hemmer enzymet kompetitivt.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 8, 11, 12, 19, 20 og 21' }
+      - { source: lecture-metabolism-overview, loc: 's. 20' }
+    note: >-
+      Oversiktsforelesningen (moduluke 13, s. 20) kobler NAD⁺ og NADP⁺ til niacin uten å
+      skrive «B3». Betegnelsen B3 er ikke fra den forelesningen. Ikke fra forelesning:
+      forkortelsen HMGR.
+
+# ---------- fra mevalonat til skvalen ----------
+
+- id: mevalonate-kinases-enzyme
+  name:
+    nb: kinasene som fosforylerer mevalonat
+    en: kinases that phosphorylate mevalonate
+    aliases:
+      - mevalonatkinase
+      - mevalonate kinase
+      - fosfomevalonatkinase
+      - phosphomevalonate kinase
+  kind: enzyme
+  note: >-
+    To kinaser etter hverandre. Hver av dem bruker ett ATP og setter på én
+    fosfatgruppe, slik at mevalonat ender med en pyrofosfatgruppe.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 13' }
+    note: >-
+      Forelesningens figur skriver bare «Kinases» og tegner de to trinnene som ett
+      (trinn [1]). De er derfor lagt inn som én innføring. Ikke fra forelesning:
+      navnene mevalonatkinase og fosfomevalonatkinase.
+
+- id: pyrophosphomevalonate-decarboxylase-enzyme
+  name:
+    nb: pyrofosfomevalonat-dekarboksylase
+    en: pyrophosphomevalonate decarboxylase
+    aliases:
+      - dekarboksylase
+      - decarboxylase
+      - mevalonatpyrofosfat-dekarboksylase
+      - mevalonate pyrophosphate decarboxylase
+  kind: enzyme
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 13' }
+    note: >-
+      Forelesningens figur skriver bare «Decarboxylase» (trinn [2]). Ikke fra
+      forelesning: det fulle enzymnavnet.
+
+- id: isopentenyl-pyrophosphate-isomerase-enzyme
+  name:
+    nb: isopentenylpyrofosfat-isomerase
+    en: isopentenyl pyrophosphate isomerase
+    aliases: [isomerase, IPP-isomerase, IPP isomerase]
+  kind: enzyme
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 13' }
+    note: >-
+      Forelesningens figur skriver bare «Isomerase» (trinn [3]). Ikke fra forelesning:
+      det fulle enzymnavnet.
+
+- id: prenyltransferase-enzyme
+  name:
+    nb: prenyltransferase
+    en: prenyltransferase
+    aliases:
+      - transferase
+      - farnesylpyrofosfat-syntase
+      - farnesyl pyrophosphate synthase
+  kind: enzyme
+  note: >-
+    Kobler en IPP-enhet på en voksende kjede og spalter av pyrofosfat. Brukes i to trinn
+    etter hverandre: DMAPP + IPP gir geranylpyrofosfat, og geranylpyrofosfat + IPP gir
+    farnesylpyrofosfat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 13' }
+    note: >-
+      Forelesningens figur skriver «Transferase» ved begge trinnene ([4] og [5]). De er
+      derfor lagt inn som ett enzym for to reaksjoner. Ikke fra forelesning: navnene
+      prenyltransferase og farnesylpyrofosfat-syntase.
+
+- id: squalene-synthase-enzyme
+  name:
+    nb: skvalensyntase
+    en: squalene synthase
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: NADPH
+        en: NADPH
+      role: cosubstrate
+      vitamin: B3
+      note: Gir elektronene når to farnesylpyrofosfat kobles sammen til skvalen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 13' }
+      - { source: lecture-metabolism-overview, loc: 's. 20' }
+    note: >-
+      Koblingen mellom NADP⁺ og niacin står i oversiktsforelesningen (moduluke 13, s. 20),
+      uten betegnelsen B3.
+
+# ---------- fra skvalen til kolesterol ----------
+
+- id: squalene-monooxygenase-enzyme
+  name:
+    nb: skvalenmonooksygenase
+    en: squalene monooxygenase
+    aliases: [skvalenepoksidase, squalene epoxidase]
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: NADPH
+        en: NADPH
+      role: cosubstrate
+      vitamin: B3
+      note: >-
+        En monooksygenase bruker O₂ og NADPH: ett oksygenatom havner i substratet, det
+        andre i vann.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 13' }
+      - { source: lecture-metabolism-overview, loc: 's. 20' }
+    note: >-
+      Forelesningens figur navngir bare «Squalene monooxygenase» i trinn [7], selv om
+      trinnet er tegnet med to piler frem til lanosterol. Ikke fra forelesning: at
+      ringslutningen gjøres av et eget enzym (en syklase), aliaset skvalenepoksidase, og
+      forklaringen av hva en monooksygenase gjør med de to oksygenatomene. Koblingen
+      mellom NADP⁺ og niacin står i oversiktsforelesningen (moduluke 13, s. 20), uten
+      betegnelsen B3.
+
+- id: lanosterol-to-cholesterol-enzyme
+  name:
+    nb: enzymene fra lanosterol til kolesterol
+    en: enzymes converting lanosterol to cholesterol
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: NADPH
+        en: NADPH
+      role: cosubstrate
+      vitamin: B3
+      note: >-
+        Forelesningens regnskap (s. 14) har 2 NADPH som «not shown». De er ført på
+        disse trinnene, fordi de er de eneste figuren ikke viser kofaktorer for.
+  note: >-
+    Flere enzymer etter hverandre. Forelesningen tegner dem som én gruppe (trinn [8], tre
+    piler) uten enzymnavn.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 13 og 14' }
+      - { source: lecture-metabolism-overview, loc: 's. 20' }
+    note: >-
+      Ikke ett enzym, men en samleinnføring for trinn [8] i forelesningens figur. Ingen
+      enzymnavn er lagt inn, fordi forelesningen ikke oppgir noen. Koblingen mellom
+      NADP⁺ og niacin står i oversiktsforelesningen (moduluke 13, s. 20), uten
+      betegnelsen B3.
+
+# ---------- opptak fra kosten og kolesterolets videre skjebne ----------
+
+- id: npc1l1-enzyme
+  name:
+    nb: NPC1L1
+    en: NPC1L1
+    aliases:
+      - Niemann–Pick C1-like 1
+      - Niemann-Pick C1-like 1
+      - Niemann–Pick C1-liknende protein 1
+  kind: transporter
+  note: >-
+    Transportprotein i tarmcellen (enterocytten). Sitter i børstesømmen (brush border),
+    altså i membranen mot tarmlumen, og tar opp kolesterol fra kosten. Legemiddelet
+    ezetimib hemmer det.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 7' }
+    note: >-
+      Forelesningen omtaler NPC1L1 bare i tarmcellen. Skjemaet har ikke noe felt for vev
+      på et enzym uten isoformer, så vevet står bare i teksten.
+
+- id: acat-enzyme
+  name:
+    nb: acyl-CoA-kolesterol-acyltransferase
+    en: acyl-CoA:cholesterol acyltransferase
+    abbr: ACAT
+    aliases:
+      - acyl-CoA cholesterol acyltransferase
+      - sterol-O-acyltransferase
+      - SOAT
+  kind: enzyme
+  isozymes:
+    - id: acat2
+      name:
+        nb: ACAT2
+        en: ACAT2
+        aliases: [acyl-CoA-kolesterol-acyltransferase 2, acyl-CoA cholesterol acyltransferase 2]
+      tissues: [small-intestine]
+      properties: >-
+        Forestrer kolesterolet som tarmcellen har tatt opp fra kosten. Kolesterolesterne
+        pakkes sammen med triacylglyserol inn i kylomikroner.
+  note: >-
+    Fester en fettsyre fra acyl-CoA på OH-gruppen på C3 i kolesterol.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 6 og 7' }
+    note: >-
+      Forelesningen viser «ACAT» generelt (s. 6) og «ACAT2» i tarmcellen (s. 7). Den
+      nevner ikke ACAT1 eller andre vev. Ikke fra forelesning: aliasene
+      sterol-O-acyltransferase og SOAT.
+
+- id: cholesterol-7-alpha-hydroxylase-enzyme
+  name:
+    nb: kolesterol-7α-hydroksylase
+    en: cholesterol 7α-hydroxylase
+    aliases:
+      - kolesterol-7-alfa-hydroksylase
+      - cholesterol 7-alpha-hydroxylase
+      - 7α-hydroksylase
+      - CYP7A1
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: NADPH
+        en: NADPH
+      role: cosubstrate
+      vitamin: B3
+      note: >-
+        Cytokrom P450-monooksygenaser bruker O₂ og NADPH. Ett oksygenatom blir til
+        OH-gruppen på C7, det andre til vann.
+  note: >-
+    En cytokrom P450-monooksygenase som bare finnes i leveren. Første enzym på veien fra
+    kolesterol til gallesyrer, og hemmes av gallesyrene.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 18' }
+      - { source: lecture-metabolism-overview, loc: 's. 20' }
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 20' }
+    note: >-
+      Ikke fra forelesning: aliaset CYP7A1. Koblingen mellom NADP⁺ og niacin står i
+      oversiktsforelesningen (moduluke 13, s. 20), uten betegnelsen B3. Forklaringen av
+      hvor de to oksygenatomene ender, står ikke i kolesterolforelesningen (figuren på
+      s. 18 viser bare O₂ inn og H₂O ut). Den generelle ligningen for cytokrom
+      P450-monooksygenaser (R-H + O₂ + NADPH + H⁺ → R-OH + H₂O + NADP⁺) står i
+      forelesningen om pentosefosfatveien (moduluke 14, s. 20).

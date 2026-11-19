@@ -171,6 +171,7 @@
       - NADP+
       - NADP
       - nikotinamid-adenin-dinukleotid-fosfat
+      - nikotinamid-adenin-dinukleotidfosfat
       - nicotinamide adenine dinucleotide phosphate
   kind: currency
   arc: redox
@@ -184,26 +185,40 @@
     status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 6, 7, 10 og 11' }
+      - { source: lecture-cholesterol-metabolism, loc: 's. 11, 13 og 18' }
     note: >-
       Forelesningen skriver «Niacine» (s. 6). Ribose-5-fosfat inngår i NAD⁺ og NADP⁺
-      (s. 7).
+      (s. 7). Sidene i kolesterolforelesningen (moduluke 15) er dem innføringen i
+      kolesterolstoffet viste til før de to innføringene ble slått sammen til denne.
 
 - id: nadph
   name:
     nb: NADPH
     en: NADPH
-    aliases: [reduksjonskraft, reducing power]
+    aliases:
+      - reduksjonskraft
+      - reducing power
+      - redusert nikotinamid-adenin-dinukleotidfosfat
+      - reduced nicotinamide adenine dinucleotide phosphate
   kind: currency
   arc: redox
   pairedWith: nadp
   junctions:
-    - pathway: lipid-synthesis
+    - pathway: fatty-acid-synthesis
       note: >-
-        NADPH gir elektronene til reduktiv biosyntese av lipider: fettsyrer, kolesterol
-        og steroider.
+        NADPH gir elektronene til reduktiv biosyntese av lipider. Fettsyresyntasen bruker
+        NADPH når den bygger palmitat.
+    - pathway: cholesterol-synthesis
+      note: >-
+        NADPH gir elektronene til syntesen av kolesterol og steroider. Hele
+        kolesterolsyntesen bruker NADPH og ikke NADH.
+    - pathway: pentose-phosphate-pathway
+      note: >-
+        NADPH til syntesene lages først og fremst i pentosefosfatveien.
   note: >-
     Redusert form. Skrives ofte NADPH + H⁺. NADPH er cellens reduksjonskraft
-    (reducing power) og brukes ikke til å lage ATP. Det dannes i den oksidative fasen
+    (reducing power) og elektrongiveren i oppbyggende veier (reduktiv biosyntese). Det
+    brukes ikke til å lage ATP. Det dannes i den oksidative fasen
     av pentosefosfatveien, 2 NADPH per glukose-6-fosfat. Forelesningen lister disse
     forbrukerne. Reduktiv biosyntese: lipider (fettsyrer, kolesterol og steroider),
     nukleotider og nevrotransmittere. Avgiftning: glutationreduktase holder glutation
@@ -219,9 +234,14 @@
     sources:
       - loc: 's. 3, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20 og 22'
         source: lecture-pentose-phosphate-pathway
+      - { source: lecture-cholesterol-metabolism, loc: 's. 8, 11, 13, 14 og 18' }
     note: >-
-      Bare lipidsyntesen er lagt inn som forgrening (`junctions`), fordi den er den
-      eneste av forbrukerne som finnes som vei. Glutationsystemet (s. 14–16), cytokrom
+      Fettsyresyntesen og kolesterolsyntesen er lagt inn som forgreninger (`junctions`),
+      fordi de er forbrukerne som finnes som veier. Forgreningen pekte først på
+      `lipid-synthesis`, men den veien er syntesen av triacylglyserol og bruker ikke
+      NADPH. Kolesterolforelesningen (moduluke 15) sier ikke hvor NADPH kommer fra. At
+      det lages i pentosefosfatveien, er forelest i moduluke 14. Fettsyresyntesen er
+      ikke forelest trinn for trinn, se veien. Glutationsystemet (s. 14–16), cytokrom
       P450 (s. 20), NADPH-oksidase (s. 18), NO-syntase (s. 19) og malatenzymet (s. 13)
       står bare i teksten. Avvik i forelesningen: ligningen for NADPH-oksidase på s. 18
       (NADPH + O₂ → NADP⁺ + O₂·⁻) er ikke balansert. Ikke fra forelesning: balansert

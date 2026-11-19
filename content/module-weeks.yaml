@@ -58,13 +58,19 @@
   title: Intermediær metabolisme III
   role: core
   note: >-
-    Veiene er ikke skrevet inn ennå, så bare de reserverte områdene er markert. Kolesterol
-    hører også til uken, men har ikke noe område på kartet.
+    Veiene er skrevet som utkast og står i banearket, men ingen av dem er tegnet på kartet
+    ennå, så bare de reserverte områdene er markert. Kolesterol, lipolysen og
+    glyserofosfolipidene hører også til uken, men har ikke noe område på kartet.
+    Fettsyresyntesen er et læreboktillegg: ingen av forelesningene går gjennom den trinn
+    for trinn.
   review:
     status: draft
     note: >-
-      Tittelen er fra blokkplanen. Hvilke veier som hører til uken, bygger på blokkplanen
-      og gjennomgangen av forelesningene, og må bekreftes mot timeplanen.
+      Tittelen er fra blokkplanen. Hvilke veier som hører til uken, regnes ut fra
+      forelesningene om aminosyre-, lipid- og kolesterolmetabolisme, som er ført til
+      moduluke 15 etter blokkplanen og mappen filene ligger i. Det må bekreftes mot
+      timeplanen. Fettsyresyntesen er satt til moduluke 15 med en overstyring som bygger
+      på LSB-arket.
 
 - week: 16
   title: Arvestoffet

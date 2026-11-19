@@ -1344,25 +1344,80 @@ describe('det ekte innholdet: moduluker', () => {
     }
   })
 
+  test('veiene fra moduluke 15 er skrevet, og uken regnes ut fra forelesningene', () => {
+    for (const id of [
+      'amino-acid-metabolism',
+      'direct-deamination',
+      'glutamine-nitrogen-transport',
+      'glucose-alanine-cycle',
+      'urea-cycle',
+      'aspartate-argininosuccinate-shunt',
+      'urea-synthesis-from-glutamate',
+      'lipid-synthesis',
+      'lipid-synthesis-from-glycerol',
+      'lipolysis',
+      'glycerophospholipid-synthesis',
+      'cholesterol-synthesis',
+      'dietary-cholesterol-uptake',
+      'cholesterol-esterification',
+      'bile-acid-synthesis',
+    ]) {
+      const weeks = weeksFor(id)
+      expect([weeks.primary, weeks.also, weeks.basis], id).toEqual([15, [], 'sources'])
+      expect(weeks.sources[0].moduleWeek, id).toBe(15)
+      expect(pathway(real.graph, id).status, id).toBe('drafted')
+      // Overstyringen fra da veien var planlagt, er fjernet: utregningen gir samme svar.
+      expect(pathway(real.graph, id).moduleWeeks, id).toBeUndefined()
+    }
+    for (const id of [
+      'lecture-amino-acid-metabolism',
+      'lecture-lipid-metabolism',
+      'lecture-cholesterol-metabolism',
+    ]) {
+      expect(real.graph.sources.get(id)?.moduleWeek, id).toBe(15)
+    }
+  })
+
+  test('fettsyresyntesen er et læreboktillegg og står i moduluke 15 med overstyring', () => {
+    const synthesis = pathway(real.graph, 'fatty-acid-synthesis')
+    const weeks = weeksFor('fatty-acid-synthesis')
+    expect([weeks.primary, weeks.also, weeks.cited, weeks.basis]).toEqual([
+      15,
+      [],
+      [13, 14],
+      'override',
+    ])
+    expect(weeks.note).toContain('LSB-arket for moduluke 15')
+    expect(weeks.note).toContain('læreboktillegg')
+    expect(weeks.note).toContain('bekreftes mot timeplanen')
+    // Uten overstyringen ville kildene gitt moduluke 14: første forelesning veien viser
+    // til, er den om β-oksidasjon og ketogenese.
+    const derived = pathwayWeeks(real.graph, { ...synthesis, moduleWeeks: undefined })
+    expect([derived.primary, derived.basis]).toEqual([14, 'sources'])
+    // Trinnene følger veien inn i moduluke 15.
+    expect(synthesis.steps.length).toBeGreaterThan(3)
+    for (const step of synthesis.steps) {
+      expect(reactionLitWeeks(index, step.reaction), step.reaction).toContain(15)
+    }
+  })
+
   test('planlagte veier har bare en uke der blokkplanen eller forelesningene sier det', () => {
     // Fasit for veiene som er planlagt i dag. En vei som blir skrevet (drafted) og får
     // forelesninger som kilder, faller ut av kontrollen her: da regnes uken ut. En ny
     // planlagt vei må føres opp, med eller uten uke, så ingen uke kommer til uten at
     // noen har tatt stilling til den.
+    // lipid-synthesis, amino-acid-metabolism, urea-cycle og fatty-acid-synthesis er skrevet
+    // (moduluke 15) og kontrolleres i testen «veiene fra moduluke 15» under.
     const expected: Record<string, number[]> = {
       'glycogen-metabolism': [14],
-      'lipid-synthesis': [15],
       '2-3-bpg-shunt': [],
-      'amino-acid-metabolism': [15],
       'fructose-metabolism': [13],
       'galactose-metabolism': [13],
       'membrane-transport': [11, 13],
-      'urea-cycle': [15],
-      'fatty-acid-synthesis': [15],
       'heme-synthesis': [],
     }
     const planned = [...real.graph.pathways.values()].filter((p) => p.status === 'planned')
-    expect(planned.length).toBeGreaterThan(0)
+    expect(planned.map((p) => p.id).sort()).toEqual(Object.keys(expected).sort())
     for (const p of planned) {
       expect(Object.keys(expected), `ny planlagt vei: ${p.id}`).toContain(p.id)
       expect(weeksOf(weeksFor(p.id)), p.id).toEqual(expected[p.id])
@@ -1375,7 +1430,22 @@ describe('det ekte innholdet: moduluker', () => {
 
   test('hver overstyring sier hva den bygger på', () => {
     const overridden = [...real.graph.pathways.values()].filter((p) => p.moduleWeeks)
-    expect(overridden.length).toBeGreaterThanOrEqual(13)
+    // Fasit: fire planlagte veier uten trinn, fettsyrenedbrytningen og ketonlegemene (også
+    // moduluke 15), og fettsyresyntesen (læreboktillegg uten egen forelesning). De tre
+    // veiene fra moduluke 15 som har fått forelesninger som kilder, har ikke lenger
+    // overstyring: uken regnes ut.
+    expect(overridden.map((p) => p.id).sort()).toEqual([
+      'beta-oxidation',
+      'carnitine-shuttle',
+      'fatty-acid-activation',
+      'fatty-acid-synthesis',
+      'fructose-metabolism',
+      'galactose-metabolism',
+      'glycogen-metabolism',
+      'ketogenesis',
+      'ketone-body-utilization',
+      'membrane-transport',
+    ])
     for (const p of overridden) {
       expect(p.moduleWeeks?.note, p.id).toMatch(/Bygger på|Forelesningen/)
     }
@@ -1465,15 +1535,23 @@ describe('det ekte innholdet: moduluker', () => {
       'pentose-phosphate-pathway',
     ])
     const week15 = weekSummary(real.graph, realMap, only(15))
-    // Flere kommer til når veiene fra moduluke 15 blir skrevet inn.
+    // Veiene fra moduluke 15 er skrevet, men ingen av dem er tegnet. Fire av de seksten har
+    // et reservert område på kartet.
+    expect(week15.drawn).toEqual([])
     expect(week15.undrawn.filter((hit) => !hit.secondary).map((hit) => hit.pathway.id)).toEqual(
       expect.arrayContaining([
         'lipid-synthesis',
         'amino-acid-metabolism',
         'urea-cycle',
         'fatty-acid-synthesis',
+        'lipolysis',
+        'cholesterol-synthesis',
       ]),
     )
+    expect(week15.undrawn.filter((hit) => !hit.secondary)).toHaveLength(16)
+    expect(
+      week15.undrawn.filter((hit) => !hit.secondary && hit.onMap).map((hit) => hit.pathway.id),
+    ).toEqual(['amino-acid-metabolism', 'urea-cycle', 'lipid-synthesis', 'fatty-acid-synthesis'])
     expect(
       week15.undrawn.filter((hit) => hit.secondary && hit.onMap).map((hit) => hit.pathway.id),
     ).toEqual(['beta-oxidation', 'ketogenesis'])

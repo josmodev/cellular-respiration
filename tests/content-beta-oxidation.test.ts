@@ -154,8 +154,9 @@ describe('fettsyrer og ketonlegemer: innholdet er gyldig', () => {
 
   test('veiene er skrevet, men ikke tegnet på kartet (drafted)', () => {
     for (const id of PATHWAYS) expect(graph.pathways.get(id)?.status, id).toBe('drafted')
-    // Fettsyresyntesen er ikke forelest trinn for trinn og står fortsatt som planlagt.
-    expect(graph.pathways.get('lipid-synthesis')?.status).toBe('planned')
+    // Lipidsyntesen (triacylglyserol, moduluke 15) er skrevet i
+    // content/pathways/lipid-synthesis.yaml, men heller ikke tegnet på kartet.
+    expect(graph.pathways.get('lipid-synthesis')?.status).toBe('drafted')
   })
 
   test('β-oksidasjonen har beholdt navnet og aliasene den hadde som planlagt vei', () => {
@@ -276,7 +277,9 @@ describe('fettsyrer og ketonlegemer: reversibilitet og regulering', () => {
   })
 
   test('malonyl-CoA hemmer CPT-I, og bare CPT-I', () => {
-    expect(graph.metabolites.get('malonyl-coa')?.kind).toBe('regulator-only')
+    // Malonyl-CoA er også hovedstoff nå: acetyl-CoA-karboksylase og fettsyresyntasen står i
+    // content/reactions/lipid-synthesis.yaml (moduluke 15).
+    expect(graph.metabolites.get('malonyl-coa')?.kind).toBe('main')
     const hits = regulatedBy(graph, 'malonyl-coa')
     expect(hits.map((hit) => hit.reaction.id)).toEqual(['cpt1'])
     expect(hits[0].regulation).toMatchObject({ effect: 'inhibits', mechanism: 'allosteric' })
@@ -837,10 +840,11 @@ describe('forgreninger til andre veier', () => {
   })
 
   test('malonyl-CoA peker mot fettsyresyntesen', () => {
-    // Samme vei som acetyl-CoA og sitrat peker på (content/metabolites/tca.yaml), ikke
-    // lipidsyntesen vest for DHAP.
+    // `lipid-synthesis` er syntesen av triacylglyserol (området vest for DHAP). Malonyl-CoA
+    // brukes i fettsyresyntesen, samme vei som acetyl-CoA og sitrat peker på
+    // (content/metabolites/tca.yaml).
     expect(junctions('malonyl-coa')).toEqual(['fatty-acid-synthesis'])
-    expect(junctions('fatty-acid')).toContain('fatty-acid-synthesis')
+    expect(junctions('fatty-acid')).toEqual(['lipid-synthesis', 'fatty-acid-synthesis'])
     expect(junctions('acetyl-coa')).toContain('fatty-acid-synthesis')
   })
 

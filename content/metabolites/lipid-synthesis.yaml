@@ -1,0 +1,286 @@
+# Metabolitter for lipidmetabolismen (moduluke 15): syntese av triacylglyserol, lipolyse,
+# glyserofosfolipider og fettsyresyntesen.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Sidetall viser til forelesningen «Fettmetabolisme / Lipid Metabolism» (moduluke 15) når
+# ikke annet står. Det som ikke står i forelesningene, er merket «Ikke fra forelesning».
+#
+# Felles stoffer som brukes her, men står andre steder:
+#   fatty-acid, fatty-acyl-coa og malonyl-coa   content/metabolites/beta-oxidation.yaml
+#   glycerol, glycerol-3-phosphate, ppi, camp,
+#   adrenaline og protein-kinase-a              content/metabolites/shared-next.yaml
+#   acetyl-coa, citrate, oxaloacetate, coa og
+#   carbon-dioxide                              content/metabolites/tca.yaml
+#   dihydroxyacetone-phosphate, atp, adp, amp,
+#   pi, nad, nadh, proton, water, insulin og
+#   glucagon                                    content/metabolites.yaml
+#   nadph og nadp                               content/metabolites/cholesterol.yaml
+#   serine                                      content/metabolites/amino-acids.yaml
+#
+# Lipidene her er generiske (R–), som i forelesningens figurer: fettsyrene kan ha ulik
+# lengde og metning. De har derfor ikke `carbons`, og karbonsjekken kjøres ikke på dem.
+
+# ---------- triacylglyserol og mellomproduktene i syntesen ----------
+
+- id: triacylglycerol
+  name:
+    nb: triacylglyserol
+    en: triacylglycerol
+    abbr: TAG
+    aliases: [triglyserid, triglyceride, TG, triacylglyserid, nøytralfett, fett]
+  kind: main
+  hub: true
+  junctions:
+    - pathway: lipolysis
+      note: >-
+        Ved faste spaltes lagret triacylglyserol i fettvevet til glyserol og tre
+        fettsyrer.
+  note: >-
+    Tre fettsyrer bundet med esterbindinger til ett glyserolmolekyl. De tre fettsyrene
+    kan være forskjellige. Molekylet er svært hydrofobt og ikke amfipatisk, og finnes
+    derfor aldri i biologiske membraner. Det er kroppens langtidslager for energi og
+    ligger som fettdråper i cytoplasma i fettcellene. Lagerformen er effektiv: mye
+    energi per masse.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 6, 9 og 10' }
+
+- id: lysophosphatidic-acid
+  name:
+    nb: lysofosfatidat
+    en: lysophosphatidic acid
+    abbr: LPA
+    aliases: [lysofosfatidsyre, lysophosphatidate, 1-acylglyserol-3-fosfat]
+  kind: main
+  note: >-
+    Glyserol-3-fosfat med én fettsyre. Første mellomprodukt i syntesen av
+    triacylglyserol.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 9' }
+
+- id: phosphatidic-acid
+  name:
+    nb: fosfatidat
+    en: phosphatidic acid
+    abbr: PA
+    aliases: [fosfatidsyre, phosphatidate, DAG-fosfat, DAG phosphate, diacylglyserol-3-fosfat]
+  kind: main
+  hub: true
+  junctions:
+    - pathway: glycerophospholipid-synthesis
+      note: >-
+        Fosfatidat er felles forløper for triacylglyserol og glyserofosfolipidene.
+        Beholder det fosfatgruppen og får en polar hodegruppe, blir det et
+        membranlipid.
+  note: >-
+    Glyserol-3-fosfat med to fettsyrer. Det enkleste glyserofosfolipidet, og
+    veiskillet mellom lagerfett (triacylglyserol) og membranlipider (fosfolipider).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 9, 17 og 18' }
+
+- id: diacylglycerol
+  name:
+    nb: diacylglyserol
+    en: diacylglycerol
+    abbr: DAG
+    aliases: [diglyserid, diglyceride, DG, '1,2-diacylglyserol', '1,2-diacylglycerol']
+  kind: main
+  note: >-
+    Glyserol med to fettsyrer. Mellomprodukt både når triacylglyserol bygges opp og når
+    det brytes ned. Diacylglyserol er også et signalmolekyl: fosfolipase C spalter
+    fosfatidylinositol-4,5-bisfosfat (PIP₂) til IP₃ og diacylglyserol, som aktiverer
+    proteinkinase C.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 9, 13, 18, 21 og 22' }
+
+- id: monoacylglycerol
+  name:
+    nb: monoacylglyserol
+    en: monoacylglycerol
+    abbr: MAG
+    aliases: [monoglyserid, monoglyceride, MG]
+  kind: main
+  note: >-
+    Glyserol med én fettsyre. Siste mellomprodukt i lipolysen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 13 og 14' }
+
+# ---------- glyserofosfolipider ----------
+
+- id: cdp-diacylglycerol
+  name:
+    nb: CDP-diacylglyserol
+    en: CDP-diacylglycerol
+    aliases: [CDP-DAG, cytidindifosfat-diacylglyserol]
+  kind: main
+  note: >-
+    Aktivert form av fosfatidat: CMP er koblet til fosfatgruppen. Den aktiverte gruppen
+    gjør at en alkohol (her serin) kan bindes med en fosfodiesterbinding.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 19' }
+
+- id: phosphatidylserine
+  name:
+    nb: fosfatidylserin
+    en: phosphatidylserine
+    abbr: PS
+  kind: main
+  note: >-
+    Glyserofosfolipid med serin som hodegruppe.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 17, 19 og 20' }
+
+- id: phosphatidylethanolamine
+  name:
+    nb: fosfatidyletanolamin
+    en: phosphatidylethanolamine
+    abbr: PE
+  kind: main
+  note: >-
+    Glyserofosfolipid med etanolamin som hodegruppe. Dannes når fosfatidylserin mister
+    karboksylgruppen som CO₂.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 17 og 20' }
+
+- id: phosphatidylcholine
+  name:
+    nb: fosfatidylkolin
+    en: phosphatidylcholine
+    abbr: PC
+    aliases: [lecitin, lecithin]
+  kind: main
+  note: >-
+    Glyserofosfolipid med kolin som hodegruppe. Leveren kan lage det fra
+    fosfatidyletanolamin ved å sette på tre metylgrupper. Kroppens egen nydannelse av
+    kolin på denne måten er lav, så kolin er et essensielt næringsstoff som må komme fra kosten.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 17 og 20' }
+    note: >-
+      Ikke fra forelesning: synonymet lecitin.
+
+- id: ctp
+  name:
+    nb: CTP
+    en: CTP
+    aliases: [cytidintrifosfat, cytidine triphosphate]
+  kind: currency
+  note: >-
+    Nukleotidet som aktiverer fosfatidat i syntesen av glyserofosfolipider, på samme
+    måte som UTP aktiverer glukose i glykogensyntesen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 19' }
+    note: >-
+      Ikke fra forelesning: sammenligningen med UTP. Figuren viser bare CTP inn og PPᵢ
+      ut.
+
+- id: cmp
+  name:
+    nb: CMP
+    en: CMP
+    aliases: [cytidinmonofosfat, cytidine monophosphate]
+  kind: currency
+  note: >-
+    Frigjøres når hodegruppen bindes til det aktiverte fosfatidatet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 19' }
+
+# ---------- fettsyresyntesen ----------
+
+- id: palmitate
+  name:
+    nb: palmitat
+    en: palmitate
+    aliases: [palmitinsyre, palmitic acid, 'C16:0', heksadekanoat]
+  kind: main
+  carbons: 16
+  junctions:
+    - pathway: lipid-synthesis
+      note: >-
+        Nylaget palmitat aktiveres til acyl-CoA og bygges inn i triacylglyserol. Leveren
+        sender det ut til fettvevet i VLDL.
+    - pathway: carnitine-shuttle
+      note: >-
+        Malonyl-CoA hemmer CPT-I mens fettsyresyntesen går. Derfor fraktes ikke nylaget
+        palmitat inn i mitokondriet for å brytes ned igjen.
+  note: >-
+    Mettet fettsyre med 16 karbon. Sluttproduktet fra fettsyresyntasen. Palmitat er en
+    fettsyre (fatty-acid) som alle andre når det skal aktiveres, lagres eller brytes
+    ned.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13, 14 og 15' }
+    note: >-
+      Forelesningen om β-oksidasjon viser palmitat som produktet av fettsyresyntasen
+      og sier at nylaget palmitat ikke kan fraktes inn i mitokondriet (s. 13). At
+      palmitat har 16 karbon, står i gjennomgangen av nedbrytningen (s. 14 og 15).
+      Forelesningen om lipidmetabolisme (moduluke 15) nevner ikke palmitat.
+
+- id: acyl-acp
+  name:
+    nb: acyl-ACP
+    en: acyl-ACP
+    aliases:
+      - voksende acylkjede
+      - acylbærerprotein
+      - acyl carrier protein
+      - ACP
+  kind: main
+  enzymeBound: true
+  note: >-
+    Den voksende fettsyrekjeden mens den sitter bundet til fettsyresyntasen. ACP
+    (acylbærerprotein) er den delen av enzymet som holder kjeden. Kjeden forlenges med
+    to karbon per runde til den har 16 karbon.
+  review:
+    status: draft
+    note: >-
+      Ikke fra forelesning: forelesningene viser bare «Fatty acid synthase» som én boks
+      mellom malonyl-CoA og palmitat. Stoffet er lagt inn for at rundene i
+      fettsyresyntasen skal kunne regnes ut. Samme id står for kjeden uansett lengde.
+
+# ---------- signaler som bare står som regulatorer ----------
+
+- id: amp-activated-protein-kinase
+  name:
+    nb: AMP-aktivert proteinkinase
+    en: AMP-activated protein kinase
+    abbr: AMPK
+    aliases: [AMP-kinase, AMPKinase, AMP-avhengig proteinkinase]
+  kind: signal
+  note: >-
+    Proteinkinase som slås på når cellen har lite energi (mye AMP). Den hemmer
+    acetyl-CoA-karboksylase. Da faller malonyl-CoA, CPT-I slipper opp, og fettsyrer
+    brytes ned i stedet for å bygges opp.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
+      - { source: lecture-cellular-energy-atp, loc: 's. 22' }
+    note: >-
+      Forelesningens figur (moduluke 14, s. 13) viser bare at «AMPKinase» hemmer
+      acetyl-CoA-karboksylase. Forelesningen om cellulær energi (moduluke 13, s. 22)
+      fører AMPK opp som «AMP-sensor». Ikke fra forelesning: at hemmingen skjer ved
+      fosforylering. To skrivemåter er i bruk for samme signal: her er kinasen selv
+      regulatoren (acetyl-CoA-karboksylase), mens CPT-I og HMG-CoA-reduktase har AMP
+      som regulator med AMPK i forklaringen (`via`).

@@ -1,0 +1,24 @@
+# Bikarbonat (hydrogenkarbonat, HCO₃⁻): formen CO₂ har i vann ved pH 7.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 767 (karbonsyre) minus ett proton.
+# `urea-carbon` gjelder ureasyklusen: karbonet blir karbonet i urea.
+
+id: bicarbonate
+projection: skeletal
+drawnAs: 'bikarbonat (HCO₃⁻)'
+note: >-
+  Enzymene som bygger inn CO₂ her (karbamylfosfat-syntetase I, pyruvatkarboksylase,
+  acetyl-CoA-karboksylase) bruker HCO₃⁻ og ikke løst CO₂. Forelesningens figur av ureasyklusen skriver «CO₂». Ladningen
+  er tegnet på ett oksygen; i virkeligheten er den fordelt.
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: 0, y: 0, show: true, tags: [urea-carbon] }
+  - { id: O1a, el: O, x: 0, y: -1 }
+  - { id: O1b, el: O, x: -0.87, y: 0.5, tags: [hydroxyl] }
+  - { id: O1c, el: O, x: 0.87, y: 0.5, charge: -1 }
+
+bonds:
+  - { a: C1, b: O1a, order: 2 }
+  - { a: C1, b: O1b }
+  - { a: C1, b: O1c }

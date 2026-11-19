@@ -1,0 +1,38 @@
+# Karbamylfosfat: karbamylgruppen (H₂N–CO–) bundet til fosfat. Fosfatgruppen −2.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 278.
+# CZ, OZ og NZa ligger som i citrullin: fosfatgruppen står der N5 i ornitin kommer inn.
+
+id: carbamoyl-phosphate
+projection: fischer
+drawnAs: 'karbamylfosfat'
+note: >-
+  Bindingen mellom karbonet og fosfatgruppen er et blandet anhydrid (acylfosfat) med høyt
+  gruppeoverføringspotensial: det er den som driver overføringen av karbamylgruppen til
+  ornitin. Nitrogenet kommer fra fritt NH₄⁺ og karbonet fra HCO₃⁻. Forelesningens figur av
+  ureasyklusen (moduluke 15, aminosyremetabolisme) har NH₂ øverst og fosfatgruppen nederst;
+  her er molekylet snudd slik at karbamylgruppen ligger som i citrullin. At bindingen er et
+  acylfosfat er et tillegg som ikke står i forelesningen.
+review:
+  status: draft
+
+atoms:
+  - { id: PZ, el: P, x: 0, y: -2.15, tags: [phosphate] }
+  - { id: OPZa, el: O, x: -0.92, y: -2.15, tags: [phosphate] }
+  - { id: OPZb, el: O, x: 0.92, y: -2.15, charge: -1, tags: [phosphate] }
+  - { id: OPZc, el: O, x: 0, y: -3.07, charge: -1, tags: [phosphate] }
+  - { id: OZP, el: O, x: 0, y: -1.1, tags: [acyl-phosphate] }
+  - { id: CZ, el: C, x: 0, y: 0, show: true, tags: [carbamoyl, urea-carbon] }
+  - { id: OZ, el: O, x: 1, y: 0, tags: [carbamoyl] }
+  - { id: NZa, el: N, x: 0, y: 1.1, tags: [carbamoyl, urea-n-ammonia] }
+
+bonds:
+  - { a: PZ, b: OPZa, order: 2 }
+  - { a: PZ, b: OPZb }
+  - { a: PZ, b: OPZc }
+  - { a: OZP, b: PZ }
+  - { a: CZ, b: OZP, tags: [acyl-phosphate] }
+  - { a: CZ, b: OZ, order: 2, tags: [carbamoyl] }
+  - { a: CZ, b: NZa, tags: [carbamoyl] }
+
+groups:
+  - { id: pz, kind: phosphate, anchor: OZP, atoms: [PZ, OPZa, OPZb, OPZc] }

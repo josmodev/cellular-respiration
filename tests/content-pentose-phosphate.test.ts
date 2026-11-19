@@ -697,8 +697,21 @@ describe('pentosefosfatveien: koblinger til resten av kartet', () => {
     expect(note).toMatch(/glukose-6-fosfat-dehydrogenase/)
   })
 
-  test('NADPH peker på lipidsyntesen, og alle forgreninger peker på veier som finnes', () => {
-    expect(junctions('nadph')).toEqual(['lipid-synthesis'])
+  test('NADPH peker på syntesene som bruker det, og alle forgreninger peker på veier som finnes', () => {
+    // Forgreningen pekte på `lipid-synthesis` mens den bare var et planlagt område. Den
+    // veien er nå syntesen av triacylglyserol, som ikke bruker NADPH. Forbrukerne som
+    // finnes som veier, er fettsyresyntesen og kolesterolsyntesen (moduluke 15). Den siste
+    // forgreningen sier hvor NADPH kommer fra.
+    expect(junctions('nadph')).toEqual([
+      'fatty-acid-synthesis',
+      'cholesterol-synthesis',
+      'pentose-phosphate-pathway',
+    ])
+    expect(junctions('nadph')).not.toContain('lipid-synthesis')
+    for (const id of ['fatty-acid-synthesis', 'cholesterol-synthesis']) {
+      expect(graph.pathways.get(id)?.net.nadph, id).toBeLessThan(0)
+    }
+    expect(graph.pathways.get('lipid-synthesis')?.net.nadph ?? 0).toBe(0)
     for (const id of OWN_METABOLITES) {
       for (const pathwayId of junctions(id)) {
         expect(graph.pathways.has(pathwayId), `${id} → ${pathwayId}`).toBe(true)

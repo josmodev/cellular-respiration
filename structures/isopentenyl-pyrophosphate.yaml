@@ -1,0 +1,47 @@
+# Isopentenylpyrofosfat (IPP, isopentenyldifosfat): den aktive isoprenenheten (fem karbon).
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 1195. Ingen stereosentre.
+# Difosfatet er fullt deprotonert (−3), som de ytterste fosfatgruppene i ADP.
+
+id: isopentenyl-pyrophosphate
+projection: skeletal
+drawnAs: 'isopentenylpyrofosfat (IPP)'
+note: >-
+  Fem karbon: fire i kjeden og en metylgruppe på C3, med dobbeltbindingen ytterst (C3=C4).
+  Dette er byggesteinen i kolesterolsyntesen: seks slike enheter (via geranyl- og
+  farnesylpyrofosfat) blir til skvalen (30 karbon). Forelesningens figur (moduluke 15,
+  kolesterolmetabolisme) skriver gruppene ut (CH₃, H₂C=C, CH₂) og fosfatgruppene som Ⓟ~Ⓟ; her
+  er kjeden tegnet som sikksakk. Karbonnumrene følger det systematiske navnet
+  (3-metylbut-3-enyl), med C1 ved difosfatet.
+review:
+  status: draft
+
+atoms:
+  - { id: C4, el: C, x: 0, y: 0.5, label: '4', show: true, hSide: left, tags: [c4, isoprene-unit] }
+  - { id: C3, el: C, x: 0.87, y: 0, label: '3', show: true, tags: [c3, isoprene-unit] }
+  - { id: CM3, el: C, x: 0.87, y: -1, show: true, tags: [methyl, isoprene-unit] }
+  - { id: C2, el: C, x: 1.74, y: 0.5, label: '2', tags: [c2, isoprene-unit] }
+  - { id: C1, el: C, x: 2.61, y: 0, label: '1', tags: [c1, isoprene-unit] }
+  - { id: O1, el: O, x: 3.48, y: 0.5, tags: [o1, ester] }
+  - { id: PA, el: P, x: 4.53, y: 0.5, tags: [phosphate-alpha, phosphate] }
+  - { id: OA1, el: O, x: 4.53, y: -0.42, charge: -1, tags: [phosphate-alpha, phosphate] }
+  - { id: OA2, el: O, x: 4.53, y: 1.42, tags: [phosphate-alpha, phosphate] }
+  - { id: OAB, el: O, x: 5.58, y: 0.5, tags: [anhydride] }
+  - { id: PB, el: P, x: 6.63, y: 0.5, tags: [phosphate-beta, phosphate] }
+  - { id: OB1, el: O, x: 6.63, y: -0.42, charge: -1, tags: [phosphate-beta, phosphate] }
+  - { id: OB2, el: O, x: 6.63, y: 1.42, tags: [phosphate-beta, phosphate] }
+  - { id: OB3, el: O, x: 7.55, y: 0.5, charge: -1, tags: [phosphate-beta, phosphate] }
+
+bonds:
+  - { a: C4, b: C3, order: 2 }
+  - { a: C3, b: CM3 }
+  - { a: C3, b: C2 }
+  - { a: C2, b: C1 }
+  - { a: C1, b: O1 }
+  - { a: O1, b: PA }
+  - { a: PA, b: OA1 }
+  - { a: PA, b: OA2, order: 2 }
+  - { a: PA, b: OAB, tags: [anhydride] }
+  - { a: OAB, b: PB, tags: [anhydride] }
+  - { a: PB, b: OB1 }
+  - { a: PB, b: OB2, order: 2 }
+  - { a: PB, b: OB3 }

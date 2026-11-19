@@ -1,0 +1,66 @@
+# Palmitat (heksadekanoat, 16:0), den mettede fettsyren fettsyresyntasen lager.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 985 (palmitinsyre).
+# Sikksakk-kjede med metylenden (C16, ω) til venstre og karboksylgruppen (C1) til høyre, som i
+# forelesningen om β-oksidasjon og ketogenese (lysbildet «Structure of Fatty Acids»).
+
+id: palmitate
+projection: skeletal
+drawnAs: 'palmitat (16:0), strekformel'
+note: >-
+  Hvert hjørne i sikksakk-kjeden er en CH₂-gruppe: fjorten CH₂ mellom metylgruppen (C16,
+  ω-enden) og karboksylgruppen (C1). Karbonene nummereres fra karboksylgruppen; C2 kalles α og
+  C3 β, og det er bindingen mellom dem som brytes i β-oksidasjonen. Forkortet skrives halen
+  «CH₃–(CH₂)₁₂», så bare de tre karbonene nærmest karboksylgruppen er tegnet: de tolv CH₂ i
+  boksen og de to som er tegnet (C2 og C3), er til sammen de fjorten i forelesningens formel
+  CH₃(CH₂)₁₄COOH. Tegnet som i forelesningen om β-oksidasjon og ketogenese (lysbildet
+  «Structure of Fatty Acids»): sikksakk-kjede med metylenden til venstre og karboksylgruppen
+  til høyre. Forelesningen skriver den protonerte formen (COOH); her er karboksylgruppen
+  tegnet deprotonert (pH 7).
+review:
+  status: draft
+
+atoms:
+  - { id: C16, el: C, x: 0, y: 0.5, label: '16', show: true, hSide: left, tags: [c16, methyl] }
+  - { id: C15, el: C, x: 0.87, y: 0, label: '15', tags: [c15] }
+  - { id: C14, el: C, x: 1.74, y: 0.5, label: '14', tags: [c14] }
+  - { id: C13, el: C, x: 2.61, y: 0, label: '13', tags: [c13] }
+  - { id: C12, el: C, x: 3.48, y: 0.5, label: '12', tags: [c12] }
+  - { id: C11, el: C, x: 4.35, y: 0, label: '11', tags: [c11] }
+  - { id: C10, el: C, x: 5.22, y: 0.5, label: '10', tags: [c10] }
+  - { id: C9, el: C, x: 6.09, y: 0, label: '9', tags: [c9] }
+  - { id: C8, el: C, x: 6.96, y: 0.5, label: '8', tags: [c8] }
+  - { id: C7, el: C, x: 7.83, y: 0, label: '7', tags: [c7] }
+  - { id: C6, el: C, x: 8.7, y: 0.5, label: '6', tags: [c6] }
+  - { id: C5, el: C, x: 9.57, y: 0, label: '5', tags: [c5] }
+  - { id: C4, el: C, x: 10.44, y: 0.5, label: '4', tags: [c4] }
+  - { id: C3, el: C, x: 11.31, y: 0, label: '3', tags: [c3] }
+  - { id: C2, el: C, x: 12.18, y: 0.5, label: '2', tags: [c2] }
+  - { id: C1, el: C, x: 13.05, y: 0, label: '1', tags: [c1, carboxylate] }
+  - { id: O1a, el: O, x: 13.05, y: -1, tags: [o1, carboxylate] }
+  - { id: O1b, el: O, x: 13.92, y: 0.5, charge: -1, tags: [o1, carboxylate] }
+
+bonds:
+  - { a: C16, b: C15 }
+  - { a: C15, b: C14 }
+  - { a: C14, b: C13 }
+  - { a: C13, b: C12 }
+  - { a: C12, b: C11 }
+  - { a: C11, b: C10 }
+  - { a: C10, b: C9 }
+  - { a: C9, b: C8 }
+  - { a: C8, b: C7 }
+  - { a: C7, b: C6 }
+  - { a: C6, b: C5 }
+  - { a: C5, b: C4 }
+  - { a: C4, b: C3 }
+  - { a: C3, b: C2 }
+  - { a: C2, b: C1 }
+  - { a: C1, b: O1a, order: 2, tags: [carboxylate] }
+  - { a: C1, b: O1b, tags: [carboxylate] }
+
+abbreviations:
+  # Halen: metylgruppen og tolv CH₂ (C4–C16). Navnet er formelen for det som skjules.
+  - id: tail
+    label: 'CH₃–(CH₂)₁₂'
+    level: 2
+    atoms: [C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16]
