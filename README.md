@@ -4,7 +4,52 @@ Et interaktivt kart over cellerespirasjon og metabolisme i menneskekroppen, lage
 
 Kartet skal kunne zoomes og panoreres som et vanlig kart: fra hele cellen med kompartmenter, ned til én metabolsk vei, og videre ned til én enkelt reaksjon med enzym, kofaktorer, regulering og klinikk.
 
-> **Status:** glykolysen, PDH og sitronsyresyklusen er tegnet som zoombart kart i en illustrert levercelle, med strukturformler, 3D-proteiner, detaljpanel, selvtest og baneark. Elektrontransportkjeden, glukoneogenesen, glykogen, fettsyrenedbrytning, ketonlegemer og pentosefosfatveien er skrevet som innhold og vises i banearket, men er ikke tegnet på kartet ennå. Alt innhold er merket «utkast» til det er kontrollert mot kilde.
+## Fremdrift
+
+Sist oppdatert 19.11.2026 kl. 13.00. Kartet følger moduluke 14.
+
+| Del                                                           | Fremdrift              | Status                                                 |
+| ------------------------------------------------------------- | ---------------------- | ------------------------------------------------------ |
+| Plan, forelesninger og eksamensprofil                         | `████████████████████` | Ferdig                                                 |
+| Illustrert levercelle, piler, tema                            | `████████████████████` | Ferdig                                                 |
+| Glykolyse (moduluke 13)                                       | `████████████████████` | På kartet                                              |
+| PDH, sitronsyresyklus, anaplerose (moduluke 13)               | `████████████████████` | På kartet                                              |
+| Elektrontransportkjeden og NADH-skytlene (moduluke 14)        | `████████████████████` | På kartet                                              |
+| Glukoneogenese og fruktose-2,6-bisfosfat (moduluke 14)        | `████████████████████` | På kartet                                              |
+| Glykogen, β-oksidasjon, ketonlegemer, pentosefosfatveien (14) | `████████░░░░░░░░░░░░` | Innhold ferdig, tegnes nå                              |
+| Aminosyrer og ureasyklus, lipider, kolesterol (moduluke 15)   | `████████░░░░░░░░░░░░` | Innhold ferdig, ikke tegnet                            |
+| Strukturformler                                               | `████████████████░░░░` | Over 70 molekyler tegnet, ikke alle koblet til kartet  |
+| 3D-proteiner                                                  | `████████████░░░░░░░░` | Glykolyse, PDH, sitronsyresyklus, deler av kjeden      |
+| Markering etter moduluke                                      | `████████████████████` | Ferdig                                                 |
+| Baneark                                                       | `████████████████████` | Alle skrevne veier                                     |
+| Kinetikkøvelse                                                | `████████████████████` | Ferdig                                                 |
+| Quizen «Øv»                                                   | `████████████████░░░░` | Ferdig til og med moduluke 15, kartquiz ikke sensurert |
+| Ny organisering av kartet og «Følg et molekyl»                | `████░░░░░░░░░░░░░░░░` | Designforslag under arbeid                             |
+| Innhold kontrollert mot kilde av studenten                    | `░░░░░░░░░░░░░░░░░░░░` | 0 av ca. 415 innføringer sjekket                       |
+| Senere moduluker (16–29) og hosting                           | `░░░░░░░░░░░░░░░░░░░░` | Ikke startet                                           |
+
+Stolpene er skjønnsmessige anslag, ikke målinger. Alt innhold er merket «utkast» til det er kontrollert mot kilde.
+
+### Forbruk hittil (anslag)
+
+Regnet ut fra bruksloggene til KI-assistenten (Claude Code) for arbeidet 18.–19.11.2026.
+
+| Størrelse                                   | Anslag              |
+| ------------------------------------------- | ------------------- |
+| Tokens behandlet i alt                      | ca. 1,95 milliarder |
+| – lest fra hurtiglager (gjenbrukt kontekst) | ca. 1,89 milliarder |
+| – skrevet til hurtiglager                   | ca. 48 millioner    |
+| – generert tekst og kode                    | ca. 13,6 millioner  |
+| Underagenter kjørt                          | ca. 190             |
+| Verdi etter listepris i API-et              | ca. 1 400 USD       |
+
+Slik skal tallene leses:
+
+- **Dette er ikke en regning.** Arbeidet er kjørt på et abonnement med bruksgrense, ikke betalt per token. Dollarbeløpet er hva samme bruk ville kostet etter Anthropics listepriser for API-et.
+- **Det meste er gjenbrukt kontekst.** Hver gang en agent tar et nytt steg, leses samtalen på nytt fra hurtiglageret. Det utgjør 97 % av tokenene, men bare rundt en firedel av beløpet.
+- **Fordeling av beløpet:** ca. 1 370 USD på hovedmodellen (Claude Fable 5.2) og ca. 15 USD på den rimeligere modellen som brukes til lesing av PDF-er og visuell kontroll (Claude Sonnet 5.5).
+- **Priser brukt** (USD per million tokens): Fable 5.2: 8 inn, 40 ut, 0,20 lest fra hurtiglager. Sonnet 5.5: 2 inn, 10 ut, 0,10 lest fra hurtiglager. Skriving til hurtiglager er regnet som 1,25 × innprisen (2 × for lagring i én time), som er en antakelse.
+- **Usikkerhet:** tallene bygger på loggene på denne maskinen og kan avvike fra det leverandøren selv måler.
 
 ## Mål
 
