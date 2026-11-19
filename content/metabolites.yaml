@@ -43,10 +43,12 @@
   hub: true
   cannotCross: [plasma-membrane]
   junctions:
-    - pathway: glycogen-metabolism
+    - pathway: glycogenesis
       note: >-
-        Glukose-6-fosfat kan lagres som glykogen, og glykogen brytes ned til
-        glukose-6-fosfat igjen.
+        Glukose-6-fosfat kan lagres som glykogen.
+    - pathway: glycogenolysis
+      note: >-
+        Glykogen brytes ned til glukose-6-fosfat igjen.
     - pathway: pentose-phosphate-pathway
       note: >-
         Pentosefosfatveien starter her, med den oksidative fasen. Det

@@ -14,8 +14,9 @@
 # Fire valgfrie felt retter på det som lages av innholdet, uten at teksten står i koden:
 #
 #   conditions  hvordan betingelsen i «Hva skjer når» skrives for en regulator
-#   contested   reguleringsrader der kildene er uenige («påvirkes ikke» godtas også, og
-#               notatet står på reguleringskortet for enzymet)
+#   contested   reguleringsrader der kildene er uenige, eller der fasiten ikke står i
+#               forelesningen («påvirkes ikke» godtas også, og notatet står på
+#               reguleringskortet for enzymet)
 #   cardNotes   en linje som legges nederst på baksiden av et kort
 #   omitCards   kort som lages av innholdet, men som ikke skal stilles, med begrunnelse
 
@@ -170,6 +171,27 @@
         Forelesningen sier ikke hvilke trinn i ureasyklusen som er irreversible: figuren
         (s. 19) tegner alle med enveispiler, også argininosuksinatlyase, som innholdet
         fører som reversibel. Eksamen spør bare om de to trinnene som fører nitrogen inn.
+    - card: card:compartment-pathway:glucose-alanine-cycle
+      reason: >-
+        Veien går mellom organer (muskel og lever). Forelesningen (s. 14 og 15) spør om
+        vev, ikke om kompartment, så «hvor i cellen» har ikke noe svar man kan komme på.
+    - card: card:compartment-pathway:glutamine-nitrogen-transport
+      reason: >-
+        Veien går mellom organer (de fleste vev og leveren). Forelesningen (s. 14) spør om
+        vev, og oppgir ikke kompartment for glutaminsyntetase eller glutaminase.
+    - card: card:compartment-pathway:direct-deamination
+      reason: >-
+        Forelesningen (s. 10) oppgir ikke kompartment for serin- og treonindehydratase.
+        Innholdet har satt dem til cytosol og sier selv at det ikke er fra forelesningen.
+    - card: card:compartment-enzyme:glutamine-synthetase-enzyme
+      reason: >-
+        Forelesningen (s. 14) oppgir ikke kompartment for glutaminsyntetase. Innholdet har
+        satt enzymet til cytosol og sier selv at det ikke er fra forelesningen.
+    - card: card:compartment-enzyme:glutaminase-enzyme
+      reason: >-
+        Forelesningen (s. 14) oppgir ikke kompartment for glutaminase. Innholdet har satt
+        enzymet til mitokondriematriks etter lærebøker og sier selv at det ikke er fra
+        forelesningen.
   note: >-
     Aminotransferasene (ALT og AST), fumarase og malatdehydrogenase er forelest i moduluke
     13 og 14 og står i områdene sine der. Reguleringsoppgavene og kortene for dem hører
@@ -191,7 +213,40 @@
   conditions:
     protein-kinase-a: aktiv proteinkinase A
     amp-activated-protein-kinase: aktiv AMP-aktivert proteinkinase (AMPK)
+  contested:
+    - by: citrate
+      reaction: acetyl-coa-carboxylase
+      note: &acc-note >-
+        Ikke fra forelesning: forelesningen (β-oksidasjon s. 13) viser bare at AMP-aktivert
+        kinase hemmer acetyl-CoA-karboksylase. Sitrat, acyl-CoA, insulin og glukagon er
+        lærebokstoff.
+    - by: fatty-acyl-coa
+      reaction: acetyl-coa-carboxylase
+      note: *acc-note
+    - by: insulin
+      reaction: acetyl-coa-carboxylase
+      note: *acc-note
+    - by: glucagon
+      reaction: acetyl-coa-carboxylase
+      note: *acc-note
   cardNotes:
+    - card: card:compartment-pathway:lipolysis
+      note: >-
+        Forelesningen oppgir ikke kompartment for lipolysen. Svaret følger av at
+        fettdråpene ligger i cytoplasma i fettcellene (s. 6).
+    - card: card:compartment-pathway:lipid-synthesis
+      note: >-
+        Forelesningen (s. 4) sier bare at lipidsyntesen skjer i glatt ER. Fordelingen på
+        cytosol, ytre mitokondriemembran og ER-membranen er ikke fra forelesningen.
+    - card: card:compartment-pathway:lipid-synthesis-from-glycerol
+      note: >-
+        Forelesningen (s. 4) sier bare at lipidsyntesen skjer i glatt ER. Fordelingen på
+        cytosol, ytre mitokondriemembran og ER-membranen er ikke fra forelesningen.
+    - card: card:cofactors:acetyl-coa-carboxylase-enzyme
+      note: >-
+        Forelesningens tabell over koenzymer (moduluke 13, s. 20) oppgir biotin for
+        karboksyleringer generelt. Ikke fra forelesning: at akkurat acetyl-CoA-karboksylase
+        bruker biotin.
     - card: card:rate-limiting:fatty-acid-synthesis
       note: >-
         Ikke fra forelesning: at acetyl-CoA-karboksylase er det hastighetsbegrensende
@@ -208,11 +263,26 @@
         Fettsyresyntesen er et læreboktillegg, og eksamen spør ikke om trinnene i den.
         Svaret ville vært fem linjer lærebokstoff, tre av dem delreaksjoner i
         fettsyresyntasen.
+    - card: card:enzyme-of:fatty-acid-synthase-priming
+      reason: >-
+        Læreboktillegg: forelesningen (β-oksidasjon s. 13) viser fettsyresyntasen som én
+        boks mellom malonyl-CoA og palmitat, uten delreaksjoner.
+    - card: card:enzyme-of:fatty-acid-synthase-elongation
+      reason: >-
+        Læreboktillegg: forelesningen (β-oksidasjon s. 13) viser fettsyresyntasen som én
+        boks mellom malonyl-CoA og palmitat, uten delreaksjoner.
+    - card: card:enzyme-of:fatty-acid-synthase-release
+      reason: >-
+        Læreboktillegg: forelesningen (β-oksidasjon s. 13) viser fettsyresyntasen som én
+        boks mellom malonyl-CoA og palmitat, uten delreaksjoner.
   note: >-
     Fettsyresyntesen er et læreboktillegg: ingen av forelesningene går gjennom den trinn
-    for trinn. Acetyl-CoA-karboksylase og fettsyresyntasen er likevel vist i forelesningen
-    om β-oksidasjon (moduluke 14, s. 13), så oppgavene om de trinnene regnes til moduluke
-    14, slik ukevisningen på kartet også gjør.
+    for trinn. Acetyl-CoA-karboksylase og fettsyresyntasen er vist på ett lysbilde i
+    forelesningen om β-oksidasjon (moduluke 14, s. 13), og kartet markerer dem derfor fra
+    moduluke 14. Oppgavene om trinnene regnes likevel til moduluke 15, som veien selv er
+    satt til: de spør etter regulering og kofaktorer som ikke står på det lysbildet. Det
+    lysbildet faktisk viser (malonyl-CoA hemmer CPT-I, AMP-aktivert kinase hemmer
+    karboksylasen), øves i området for fettsyrenedbrytning.
   review:
     status: draft
     sources:
@@ -233,6 +303,43 @@
         Forelesningen kaller bare to trinn irreversible: HMG-CoA-syntase (s. 9) og
         HMG-CoA-reduktase (s. 11). Innholdet fører ni av elleve trinn som irreversible, og
         et kort med ni linjer spør om mer enn forelesningen sier.
+    - card: card:compartment-pathway:bile-acid-synthesis
+      reason: >-
+        Forelesningen oppgir ikke kompartment for kolesterol-7α-hydroksylase, og
+        pentosefosfatveien s. 20 fører gallesyresyntesen under de mitokondrielle
+        P450-enzymene. Innholdet har satt enzymet i ER-membranen etter lærebøker.
+    - card: card:compartment-pathway:dietary-cholesterol-uptake
+      reason: >-
+        Selve opptaket er transporttrinnet over plasmamembranen (NPC1L1, s. 7). Svaret
+        innholdet gir, er ER-membranen der kolesterolet forestres, og det er misvisende.
+    - card: card:compartment-enzyme:mevalonate-kinases-enzyme
+      reason: >-
+        Forelesningen sier bare «cytosol + smooth ER» om hele kolesterolsyntesen (s. 8),
+        og oppgir ikke hvor kinasene som fosforylerer mevalonat sitter.
+    - card: card:compartment-enzyme:pyrophosphomevalonate-decarboxylase-enzyme
+      reason: >-
+        Forelesningen sier bare «cytosol + smooth ER» om hele kolesterolsyntesen (s. 8),
+        og oppgir ikke hvor pyrofosfomevalonat-dekarboksylase sitter.
+    - card: card:compartment-enzyme:isopentenyl-pyrophosphate-isomerase-enzyme
+      reason: >-
+        Forelesningen sier bare «cytosol + smooth ER» om hele kolesterolsyntesen (s. 8),
+        og oppgir ikke hvor isopentenylpyrofosfat-isomerase sitter.
+    - card: card:compartment-enzyme:prenyltransferase-enzyme
+      reason: >-
+        Forelesningen sier bare «cytosol + smooth ER» om hele kolesterolsyntesen (s. 8),
+        og oppgir ikke hvor prenyltransferase sitter.
+    - card: card:compartment-enzyme:squalene-synthase-enzyme
+      reason: >-
+        Forelesningen sier bare «cytosol + smooth ER» om hele kolesterolsyntesen (s. 8),
+        og oppgir ikke hvor skvalensyntase sitter.
+    - card: card:compartment-enzyme:squalene-monooxygenase-enzyme
+      reason: >-
+        Forelesningen sier bare «cytosol + smooth ER» om hele kolesterolsyntesen (s. 8),
+        og oppgir ikke hvor skvalenmonooksygenase sitter.
+    - card: card:compartment-enzyme:lanosterol-to-cholesterol-enzyme
+      reason: >-
+        Forelesningen sier bare «cytosol + smooth ER» om hele kolesterolsyntesen (s. 8),
+        og oppgir ikke hvor enzymene fra lanosterol til kolesterol sitter.
   review:
     status: draft
     sources:

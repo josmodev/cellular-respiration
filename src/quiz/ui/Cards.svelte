@@ -20,7 +20,7 @@
   import { SvelteSet } from 'svelte/reactivity'
   import type { Graph } from '../../model/graph'
   import { formatRoute } from '../../store/route'
-  import { type Card, CARD_KIND_LABELS } from '../cards'
+  import { type Card, cardBack, CARD_KIND_LABELS } from '../cards'
   import { type Catalog, inScope, isDraftCard } from '../catalog'
   import { dayKey } from '../progress'
   import { quizProgress } from '../progress.svelte'
@@ -222,7 +222,7 @@
       {:else}
         <div class="back">
           <ul>
-            {#each card.back as line, i (i)}
+            {#each cardBack(card, settings.uptoWeek) as line, i (i)}
               <li>{line}</li>
             {/each}
           </ul>

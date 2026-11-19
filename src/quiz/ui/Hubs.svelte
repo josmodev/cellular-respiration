@@ -21,14 +21,16 @@
     type HubDirection,
     hubEntriesUpTo,
     type HubEntry,
+    hubEnzymesText,
     type HubItem,
+    hubOthersText,
     hubPathwaysText,
     MIN_HUB_ENTRIES,
     scoredHubEntries,
   } from '../hubs'
   import { quizProgress } from '../progress.svelte'
   import { explainScore, formatPercent } from '../scoring'
-  import { bringIntoView, digitOf, hasModifier, isActivatable, isTyping } from './keys'
+  import { bringIntoView, digitOf, hasModifier, isActivatable, isTyping, revealBelow } from './keys'
   import { todayLine } from './today'
 
   interface Props {
@@ -113,7 +115,8 @@
     revealed = true
     saved = null
     await tick()
-    bringIntoView(keyBox)
+    // Navnet på stoffet blir stående øverst mens man krysser av.
+    revealBelow(keyBox?.closest('article'), keyBox)
     keyBox?.querySelector<HTMLInputElement>('input[type="checkbox"]')?.focus({
       preventScroll: true,
     })
@@ -170,7 +173,7 @@
 
   function headline(entry: HubEntry): string {
     if (entry.direction === 'branch') return entry.pathways[0]?.name.nb ?? ''
-    const others = entry.others.map((other) => other.name.nb).join(' + ')
+    const others = hubOthersText(entry)
     return entry.direction === 'in' ? `fra ${others}` : `til ${others}`
   }
 
@@ -249,13 +252,17 @@
                     <span>
                       {#if number <= 9}<kbd class="ov-num" aria-hidden="true">{number}</kbd>{/if}
                       <strong>{headline(entry)}</strong>
-                      {#if entry.enzyme}
-                        <span class="enzyme">med {entry.enzyme.name.nb}</span>
+                      {#if entry.enzymes.length > 0}
+                        <span class="enzyme">
+                          med {hubEnzymesText(entry, catalog.index, settings.uptoWeek)}
+                        </span>
                       {/if}
                       {#if entry.direction === 'branch'}
                         <span class="ov-note">{entry.note}</span>
                       {:else}
-                        <span class="ov-note">{hubPathwaysText(entry, catalog.index)}</span>
+                        <span class="ov-note">
+                          {hubPathwaysText(entry, catalog.index, settings.uptoWeek)}
+                        </span>
                       {/if}
                     </span>
                   </label>

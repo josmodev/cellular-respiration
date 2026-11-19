@@ -7,7 +7,7 @@
 // src/derive/moduleWeeks.ts. `moduleWeek` på området er bare navnet på uken området
 // foreleses i, og reserven for det som ikke viser til noen forelesning med moduluke.
 import { weekIndex, weekMatches, type Weeks, weeksOf } from '../derive/moduleWeeks'
-import { type Graph, hasContent } from '../model/graph'
+import { type Graph, hasContent, pathwaysOfReaction } from '../model/graph'
 import type { Pathway } from '../model/schema'
 import type { Area } from './schema'
 
@@ -26,7 +26,10 @@ export interface AreaIndex {
    * står i et område.
    */
   weekOfPathway: ReadonlyMap<string, number>
-  /** reaksjons-id → moduluken oppgaver om trinnet regnes til. Bare trinn i et område. */
+  /**
+   * reaksjons-id → moduluken oppgaver om trinnet regnes til (se `practiceWeekOfReaction`).
+   * Bare trinn i et område.
+   */
   weekOfReaction: ReadonlyMap<string, number>
 }
 
@@ -42,6 +45,38 @@ export interface AreaIndex {
 export function earliestWeek(weeks: Weeks | undefined, fallback: number): number {
   const all = weeks ? weeksOf(weeks) : []
   return all.length > 0 ? all[0] : fallback
+}
+
+/**
+ * Moduluken oppgaver om et trinn regnes til. Som regel uken kildene gir trinnet
+ * (`earliestWeek`). Unntaket er et trinn der hver vei med innhold det står i, har en
+ * uttrykkelig moduluke (`moduleWeeks`): da gjelder den tidligste av veienes uker, ikke
+ * uken til lysbildet trinnet viser til.
+ *
+ * Overstyringen på veien er en vurdering av når stoffet foreleses, og den vet mer enn
+ * kildelisten. Fettsyresyntesen er satt til moduluke 15 som læreboktillegg, men
+ * acetyl-CoA-karboksylase og fettsyresyntasen viser til ett lysbilde fra moduluke 14.
+ * Kartet markerer dem fra moduluke 14, og det er riktig for et kart. Oppgaver om dem
+ * spør derimot etter regulering og kofaktorer som ikke står på det lysbildet. «Øv» er
+ * derfor strengere enn kartet her, og aldri rausere: uken er alltid en av ukene kartet
+ * markerer trinnet i.
+ */
+export function practiceWeekOfReaction(
+  graph: Graph,
+  reactionId: string,
+  weeks: Weeks | undefined,
+  fallback: number,
+): number {
+  const overrides: number[] = []
+  let all = true
+  for (const hit of pathwaysOfReaction(graph, reactionId)) {
+    if (!hasContent(hit.pathway)) continue
+    const override = hit.pathway.moduleWeeks
+    if (override) overrides.push(override.primary, ...override.also)
+    else all = false
+  }
+  if (all && overrides.length > 0) return Math.min(...overrides)
+  return earliestWeek(weeks, fallback)
 }
 
 /**
@@ -83,7 +118,10 @@ export function buildAreaIndex(graph: Graph, areas: readonly Area[]): AreaIndex 
   }
   const weekOfReaction = new Map<string, number>()
   for (const [reactionId, area] of ofReaction) {
-    weekOfReaction.set(reactionId, earliestWeek(derived.reactions.get(reactionId), area.moduleWeek))
+    weekOfReaction.set(
+      reactionId,
+      practiceWeekOfReaction(graph, reactionId, derived.reactions.get(reactionId), area.moduleWeek),
+    )
   }
   return { areas, byId, ofPathway, ofReaction, unassigned, weekOfPathway, weekOfReaction }
 }

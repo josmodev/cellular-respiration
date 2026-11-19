@@ -68,13 +68,22 @@
   /** Telefon: utvalget er skjult bak en knapp til det åpnes. */
   let filtersOpen = $state(false)
 
-  // Telefon: fanene ruller sidelengs. Den valgte fanen skal alltid være synlig.
+  // Telefon: fanene ruller sidelengs. Den valgte fanen skal alltid være synlig, og høyre
+  // kant tones ut så lenge det står flere faner utenfor.
   let tabsBox = $state<HTMLElement>()
+  let moreTabs = $state(false)
+
+  function measureTabs(): void {
+    const box = tabsBox
+    moreTabs = !!box && box.scrollLeft + box.clientWidth < box.scrollWidth - 4
+  }
+
   $effect(() => {
     void tab
     tabsBox
       ?.querySelector('a[aria-current="page"]')
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    measureTabs()
   })
 
   const settings = $derived(quizProgress.settings)
@@ -140,6 +149,8 @@
   })
 </script>
 
+<svelte:window onresize={measureTabs} />
+
 <div class="quiz">
   <header class="head">
     <div class="title">
@@ -156,7 +167,13 @@
         </span>
       </p>
     </div>
-    <nav class="tabs" aria-label="Deler av Øv" bind:this={tabsBox}>
+    <nav
+      class="tabs"
+      class:more={moreTabs}
+      aria-label="Deler av Øv"
+      bind:this={tabsBox}
+      onscroll={measureTabs}
+    >
       {#each QUIZ_TABS as candidate (candidate)}
         <a
           href={formatRoute({ view: 'quiz', tab: candidate })}
@@ -223,28 +240,6 @@
         {/each}
       </select>
     </label>
-    {#if settings.uptoWeek !== null || mapDiffers}
-      <p class="week-link">
-        {#if settings.uptoWeek !== null}
-          <a
-            href={mapHrefForPensum(settings.uptoWeek)}
-            title="Åpne kartet med alt til og med moduluke {settings.uptoWeek} markert"
-          >
-            Vis på kartet
-          </a>
-        {/if}
-        {#if mapWeek && mapDiffers}
-          <span>
-            Kartet viser {mapWeek.mode === 'upto' ? 'til og med' : 'bare'} moduluke {mapWeek.week}.
-          </span>
-          {#if fromMap !== null}
-            <button type="button" onclick={() => setPensum(fromMap)}>
-              Øv til og med moduluke {fromMap}
-            </button>
-          {/if}
-        {/if}
-      </p>
-    {/if}
     <p class="draft-note">
       <span class="badge badge-draft">Utkast</span>
       {#if chips}
@@ -253,6 +248,32 @@
       {:else}
         Alt i Øv er utkast: spørsmål og stikkordlister er skrevet av en AI-assistent, og oppgavene
         og kortene lages av innhold som ikke er kontrollert mot kilde ennå.
+      {/if}
+    </p>
+    <!--
+      Koblingen til ukevalget på kartet står alltid på sin egen linje, også når den ikke har
+      noe å tilby. Ellers ville resten av siden flyttet seg hver gang kartets valg endres.
+    -->
+    <p class="week-link">
+      {#if settings.uptoWeek !== null}
+        <a
+          href={mapHrefForPensum(settings.uptoWeek)}
+          title="Åpne kartet med alt til og med moduluke {settings.uptoWeek} markert"
+        >
+          Vis på kartet
+        </a>
+      {/if}
+      {#if mapWeek && mapDiffers}
+        <span>
+          Kartet viser {mapWeek.mode === 'upto' ? 'til og med' : 'bare'} moduluke {mapWeek.week}.
+        </span>
+        {#if fromMap !== null}
+          <button type="button" onclick={() => setPensum(fromMap)}>
+            Øv til og med moduluke {fromMap}
+          </button>
+        {/if}
+      {:else if settings.uptoWeek === null}
+        <span>Kartet og banearket har sitt eget ukevalg («Moduluke»).</span>
       {/if}
     </p>
   </div>
@@ -407,11 +428,14 @@
 
   /* Koblingen til ukevalget på kartet: en lenke dit, og en knapp som tar valget derfra. */
   .week-link {
-    display: inline-flex;
+    display: flex;
+    flex: 1 1 100%;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.3rem 0.7rem;
     min-width: 0;
+    /* Høyden til knappen, så linjen er like høy med og uten den. */
+    min-height: 1.9rem;
     margin: 0;
     font-size: 0.85rem;
     color: var(--text-muted);
@@ -506,6 +530,11 @@
       scrollbar-width: none;
     }
 
+    /* Flere faner til høyre: kanten tones ut, så man ser at raden fortsetter. */
+    .tabs.more {
+      mask-image: linear-gradient(to right, #000 calc(100% - 2.75rem), transparent);
+    }
+
     .tabs a {
       flex: 0 0 auto;
       padding: 0.4rem 0.6rem;
@@ -537,10 +566,6 @@
     .filters:not(.open) label,
     .filters:not(.open) .week-link {
       display: none;
-    }
-
-    .week-link {
-      flex: 1 1 100%;
     }
 
     .filters:not(.open):not(.on-overview) {

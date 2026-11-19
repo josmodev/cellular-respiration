@@ -171,11 +171,20 @@
     })
   }
 
+  /**
+   * Sant når notatet på raden sier at fasiten ikke står i forelesningen. Da er ikke
+   * kildene uenige: forelesningen sier bare ingenting om det.
+   */
+  function notLectured(row: RegulationRow): boolean {
+    return row.contested?.startsWith('Ikke fra forelesning') ?? false
+  }
+
   /** «Riktig: aktiveres.», eller forklaringen når «påvirkes ikke» er godtatt som riktig. */
   function verdict(row: RegulationRow, given: Expected | undefined): string {
     const correct = scoreRow(row, given) === 1
     if (correct && given !== row.expected) {
-      return `Godtatt: kildene er uenige. Innholdet sier «${EXPECTED_LABELS[row.expected]}».`
+      const why = notLectured(row) ? 'fasiten står ikke i forelesningen' : 'kildene er uenige'
+      return `Godtatt: ${why}. Innholdet sier «${EXPECTED_LABELS[row.expected]}».`
     }
     return `${correct ? 'Riktig' : 'Feil'}: ${EXPECTED_LABELS[row.expected]}.`
   }
@@ -244,7 +253,7 @@
                 </p>
                 {#if row.contested}
                   <p class="contested ov-small">
-                    <strong>Kildene er uenige.</strong>
+                    {#if !notLectured(row)}<strong>Kildene er uenige.</strong>{/if}
                     {row.contested} Her regnes også «påvirkes ikke» som riktig.
                   </p>
                 {/if}

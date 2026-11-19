@@ -422,9 +422,13 @@ describe('tekst og kontrollstatus', () => {
     const built = ['pyruvate-oxidation', 'tca-cycle', 'anaplerosis']
     const junctions = (id: string) =>
       (graph.metabolites.get(id)?.junctions ?? []).map((j) => j.pathway)
+    // Glykogen står som de to veiene som er skrevet (glykogensyntesen og glykogenolysen),
+    // ikke som den planlagte samleveien: «Knutepunkter» i Øv viste den ellers som en vei
+    // som ikke er lagt inn.
     expect(junctions('glucose-6-phosphate')).toEqual(
-      expect.arrayContaining(['glycogen-metabolism', 'pentose-phosphate-pathway']),
+      expect.arrayContaining(['glycogenesis', 'glycogenolysis', 'pentose-phosphate-pathway']),
     )
+    expect(junctions('glucose-6-phosphate')).not.toContain('glycogen-metabolism')
     expect(junctions('pyruvate')).toEqual(
       expect.arrayContaining(['pyruvate-oxidation', 'gluconeogenesis']),
     )

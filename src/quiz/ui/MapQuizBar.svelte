@@ -13,11 +13,18 @@
 
   MapView skjuler detaljpanelet mens quizen er i gang, ellers ville panelet vist svaret.
 
+  Plassering: på bred skjerm står ruten øverst til høyre, og MapView lar knapperaden slutte
+  til venstre for den. På smalere skjerm (DOCK) fyller knapperaden hele bredden, og ruten
+  står nederst som et bunnark. Da melder den høyden sin i `inset`, så kartet holder det
+  markerte over ruten og hjørneknappene flytter seg.
+
   Props
     graph  det lastede innholdet, til navnene
+    inset  (bindes) hvor mye av kartets nedre kant ruten dekker, i piksler. 0 når ruten
+           står øverst eller quizen ikke er i gang.
 -->
 <script lang="ts">
-  import { onDestroy, untrack } from 'svelte'
+  import { onDestroy, onMount, untrack } from 'svelte'
   import type { Graph } from '../../model/graph'
   import { fullName } from '../../model/names'
   import { app, type EntityRef, type NameGroup } from '../../store/app.svelte'
@@ -27,12 +34,34 @@
   import { mapQuiz } from '../mapQuiz.svelte'
   import { type MapPrompt, mapRound, matchesName } from '../mapquiz'
   import { quizProgress } from '../progress.svelte'
+  import { sameSelection } from '../weekLink'
 
   interface Props {
     graph: Graph
+    inset?: number
   }
 
-  let { graph }: Props = $props()
+  let { graph, inset = $bindable(0) }: Props = $props()
+
+  /** Under denne bredden står ruten nederst. Samme grense som i stilarket under. */
+  const DOCK = '(max-width: 1000px)'
+  /** Avstanden fra ruten til kanten av kartet (0.75rem). */
+  const MARGIN = 12
+
+  let docked = $state(false)
+  let height = $state(0)
+
+  onMount(() => {
+    const query = window.matchMedia(DOCK)
+    const onChange = (): void => void (docked = query.matches)
+    onChange()
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  })
+
+  $effect(() => {
+    inset = mapQuiz.active && docked && height > 0 ? height + MARGIN : 0
+  })
 
   const catalog = loadCatalog()
   const ROUND_LENGTH = 15
@@ -162,10 +191,18 @@
       : undefined,
   )
   const answerName = $derived(graphName ? fullName(graphName) : '')
+
+  // Oppgavene følger pensumvalget i Øv, ikke ukevalget på kartet. Viser kartet en annen
+  // moduluke, kan det som spørres om, stå grått der. Da sier ruten hvorfor.
+  const pensum = $derived(quizProgress.settings.uptoWeek)
+  const weekDiffers = $derived(app.week !== null && !sameSelection(app.week, pensum))
+  const pensumText = $derived(
+    pensum === null ? 'alt som er lagt inn' : `til og med moduluke ${pensum}`,
+  )
 </script>
 
 {#if mapQuiz.active}
-  <section class="mq" aria-label="Kartquiz">
+  <section class="mq" aria-label="Kartquiz" bind:offsetHeight={height}>
     <header>
       <strong>Kartquiz</strong>
       {#if prompt}
@@ -177,6 +214,15 @@
       </a>
       <button type="button" class="close" onclick={stop}>Avslutt</button>
     </header>
+
+    {#if weekDiffers && !mapQuiz.finished && prompt}
+      <p class="week-note">
+        Oppgavene følger pensum i Øv ({pensumText}), ikke ukevalget på kartet.
+        <button type="button" class="link" onclick={() => app.setWeek(null)}>
+          Vis alle moduluker på kartet
+        </button>
+      </p>
+    {/if}
 
     {#if mapQuiz.finished || !prompt}
       <p class="task">
@@ -270,7 +316,10 @@
 {/if}
 
 <style>
-  /* Øverst til høyre på kartflaten: der står ingen av kartets egne knapper. */
+  /*
+   * Øverst til høyre på kartflaten. Knapperaden til kartet slutter til venstre for ruten
+   * mens quizen er i gang (MapView, `.toolbar.beside-quiz`), og bruker bredden her.
+   */
   .mq {
     position: absolute;
     top: 0.75rem;
@@ -321,6 +370,26 @@
   .hint {
     color: var(--text-muted);
     font-size: 0.82rem;
+  }
+
+  .week-note {
+    padding: 0.3rem 0.5rem;
+    background: var(--draft-bg);
+    border: 1px solid var(--draft-border);
+    border-radius: var(--radius);
+    color: var(--draft-text);
+    font-size: 0.82rem;
+  }
+
+  button.link {
+    min-height: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: inherit;
+    font-size: inherit;
+    font-weight: 600;
+    text-decoration: underline;
   }
 
   .verdict {
@@ -377,20 +446,52 @@
   }
 
   /*
-   * Smal skjerm: «Skjul navn» fyller hele bredden øverst, så ruten står rett under
-   * knappene der. Den dekker da hintet under dem, som sier det samme som ruten selv.
+   * Smalere skjerm: knapperaden og ukevalget fyller hele bredden øverst, så ruten står
+   * nederst, som et bunnark. Kartets hjørneknapper viker (MapView leser `inset`).
    */
-  @media (max-width: 720px) {
+  @media (max-width: 1000px) {
     .mq {
-      top: 5.6rem;
-      left: 0.75rem;
+      top: auto;
       right: 0.75rem;
+      bottom: 0.75rem;
+      left: 0.75rem;
       width: auto;
+      max-width: 26rem;
+      margin-inline: auto;
+    }
+
+    /* «Avslutt» står igjen. Lenken tilbake til Øv står i menyen og når runden er ferdig. */
+    header .back {
+      display: none;
+    }
+
+    .close {
+      margin-left: auto;
+    }
+  }
+
+  /*
+   * Telefon: ruten skal være lav, så det er kart igjen mellom knapperaden og ruten.
+   * Hintet om å zoome står alt under knapperaden til kartet.
+   */
+  @media (max-width: 40rem) {
+    .mq {
+      gap: 0.35rem;
+      padding: 0.5rem 0.6rem 0.6rem;
+    }
+
+    .hint {
+      display: none;
+    }
+
+    .week-note {
+      padding: 0.25rem 0.45rem;
+      font-size: 0.78rem;
     }
   }
 
   @media (max-width: 40rem), (pointer: coarse) {
-    button,
+    button:not(.link),
     input {
       min-height: 40px;
     }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   import { hasContent, reviewCounts, sheetPathways } from './model/graph'
   import { loadGraph } from './model/load'
   import { errorsOf, formatProblem } from './model/problem'
@@ -49,6 +50,24 @@
     }),
   )
 
+  // Kartquizen avsluttes når man forlater kartet (Baneark, Kinetikk, Øv), og når man
+  // klikker «Kart» mens den står der. Ellers ville den stått og ventet neste gang kartet
+  // åpnes, med navnene skjult og «Øv» markert i menyen.
+  let lastView = untrack(() => app.route.view)
+  $effect(() => {
+    const view = app.route.view
+    untrack(() => {
+      if (lastView === 'map' && view !== 'map' && mapQuiz.active) mapQuiz.stop()
+      lastView = view
+    })
+  })
+
+  function leaveMapQuiz(): void {
+    if (!mapQuiz.active) return
+    mapQuiz.stop()
+    app.select(null)
+  }
+
   // Lenker som ikke fører noe sted, skal si fra i stedet for å vise noe annet uten forklaring.
   const notice = $derived.by(() => {
     const route = app.route
@@ -82,6 +101,7 @@
       <a
         href={mapHref}
         aria-current={app.route.view === 'map' && !mapQuiz.active ? 'page' : undefined}
+        onclick={leaveMapQuiz}
       >
         Kart
       </a>

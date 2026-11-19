@@ -34,3 +34,33 @@ export function digitOf(event: KeyboardEvent): number | null {
 export function bringIntoView(element: Element | null | undefined): void {
   element?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
+
+/**
+ * Viser `revealed` (fasiten som nettopp kom frem) uten å miste `card` (oppgaven) av syne.
+ * Får hele fasiten plass i vinduet, rulles det bare så mye som trengs. Ellers rulles
+ * toppen av oppgaven til toppen av vinduet: spørsmålet står da fortsatt fremme mens man
+ * krysser av, og resten av fasiten ruller man selv til.
+ */
+export function revealBelow(
+  card: Element | null | undefined,
+  revealed: Element | null | undefined,
+): void {
+  if (!card || !revealed) return
+  // Vinduet det rulles i, er flaten under topplinjen, ikke hele nettleservinduet.
+  const bottom = window.innerHeight || document.documentElement.clientHeight
+  const top = Math.max(0, scrollerOf(card)?.getBoundingClientRect().top ?? 0)
+  const cardBox = card.getBoundingClientRect()
+  const box = revealed.getBoundingClientRect()
+  if (box.bottom <= bottom) return
+  if (box.bottom - cardBox.top <= bottom - top) revealed.scrollIntoView({ block: 'nearest' })
+  else card.scrollIntoView({ block: 'start' })
+}
+
+/** Nærmeste forelder som ruller loddrett, eller null når det er selve siden. */
+function scrollerOf(element: Element): Element | null {
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+    const overflow = getComputedStyle(parent).overflowY
+    if (overflow === 'auto' || overflow === 'scroll') return parent
+  }
+  return null
+}

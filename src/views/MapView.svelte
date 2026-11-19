@@ -174,6 +174,13 @@
 
   // KARTQUIZ-KROK 2 av 3: detaljpanelet ville vist svaret, så det holdes lukket i quizen.
   const panelOpen = $derived(app.selected !== null && !mapQuiz.active)
+  /**
+   * Hvor mye av kartets nedre kant quizruten dekker når den står nederst (smalere skjerm).
+   * 0 når den står øverst til høyre, eller quizen ikke er i gang.
+   */
+  let quizInset = $state(0)
+  /** Quizruten står øverst til høyre: knapperaden må slutte til venstre for den. */
+  const besideQuiz = $derived(mapQuiz.active && quizInset === 0)
   /** Smal skjerm med detaljarket åpent: bare en stripe av kartet synes, og knapperaden må være lav. */
   const cramped = $derived(narrow && panelOpen)
 
@@ -190,8 +197,11 @@
   })
   const peeking = $derived(narrow && panelOpen && sheetPeek)
 
-  // På smal skjerm ligger panelet over nedre del av kartet.
-  const insetBottom = $derived(narrow && panelOpen ? (peeking ? PEEK_HEIGHT : panelHeight) : 0)
+  // På smal skjerm ligger panelet over nedre del av kartet. Quizruten gjør det samme når
+  // den står nederst (panelet er lukket i quizen, så de to er aldri fremme samtidig).
+  const insetBottom = $derived(
+    narrow && panelOpen ? (peeking ? PEEK_HEIGHT : panelHeight) : quizInset,
+  )
   // Den åpne tegnforklaringen dekker venstre kant. Bredden er et anslag til den er målt.
   const insetLeft = $derived(legendShown && !narrow ? (legendWidth || 250) + 24 : 0)
   const namesHidden = $derived(app.hidden.enzymes || app.hidden.metabolites)
@@ -349,7 +359,12 @@
         {onmove}
       />
 
-      <div class="toolbar" bind:clientHeight={stackHeight}>
+      <div
+        class="toolbar"
+        class:beside-quiz={besideQuiz}
+        class:above-quiz={quizInset > 0}
+        bind:clientHeight={stackHeight}
+      >
         <div class="top" bind:this={toolbarEl}>
           <div class="bar">
             <div class="group" role="group" aria-label={UI.hideNames}>
@@ -414,7 +429,7 @@
       </div>
 
       <!-- KARTQUIZ-KROK 3 av 3: tegner ingenting når quizen ikke er i gang. -->
-      <MapQuizBar {graph} />
+      <MapQuizBar {graph} bind:inset={quizInset} />
 
       {#if layoutMode}
         <div class="layout-bar">
@@ -618,6 +633,17 @@
     max-width: calc(100% - 1.5rem);
     /* Bare knappene og tekstene tar imot klikk. Kartet bak de tomme feltene er fritt. */
     pointer-events: none;
+  }
+
+  /*
+   * Quizruten står øverst til høyre (22rem bred, src/quiz/ui/MapQuizBar.svelte). Raden
+   * slutter til venstre for den, så ukevalget og oppsummeringen brytes i stedet for å
+   * havne under ruten.
+   */
+  @media (min-width: 1001px) {
+    .toolbar.beside-quiz {
+      max-width: calc(100% - 1.5rem - 22rem - 0.75rem);
+    }
   }
 
   .toolbar :global(.group),
@@ -875,6 +901,14 @@
     }
 
     .group-label {
+      display: none;
+    }
+
+    /*
+     * Quizruten står nederst og styrer selv hvilke navn som er skjult. Knappene for det
+     * viker, så det blir kart igjen mellom ukevalget og ruten.
+     */
+    .toolbar.above-quiz .bar > .group {
       display: none;
     }
 

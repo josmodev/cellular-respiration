@@ -70,8 +70,8 @@ export function capitalize(text: string): string {
   return text.length === 0 ? text : text[0].toLocaleUpperCase('nb') + text.slice(1)
 }
 
-/** «a, b og c» */
-export function joinList(items: readonly string[]): string {
+/** «a, b og c», eller «a, b eller c» med `word` satt til «eller». */
+export function joinList(items: readonly string[], word = 'og'): string {
   if (items.length <= 1) return items.join('')
-  return `${items.slice(0, -1).join(', ')} og ${items[items.length - 1]}`
+  return `${items.slice(0, -1).join(', ')} ${word} ${items[items.length - 1]}`
 }

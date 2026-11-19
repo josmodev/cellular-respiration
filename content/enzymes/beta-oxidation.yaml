@@ -246,17 +246,29 @@
 
 - id: hmg-coa-synthase-enzyme
   name:
-    nb: HMG-CoA-syntase
-    en: HMG-CoA synthase
+    nb: mitokondriell HMG-CoA-syntase
+    en: mitochondrial HMG-CoA synthase
     aliases:
+      - HMG-CoA-syntase
+      - HMG-CoA synthase
       - hydroksymetylglutaryl-CoA-syntase
       - 3-hydroksy-3-metylglutaryl-CoA-syntase
       - hydroxymethylglutaryl-CoA synthase
   kind: enzyme
+  note: >-
+    Leverceller har to HMG-CoA-syntaser. Den i mitokondriene lager HMG-CoA til
+    ketonlegemer. Den i cytosol (hmg-coa-synthase-cytosolic-enzyme) lager HMG-CoA til
+    kolesterolsyntesen.
   review:
     status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21' }
+      - { source: lecture-cholesterol-metabolism, loc: 's. 9' }
+    note: >-
+      Forelesningen om ketogenesen (s. 21) skriver bare «HMG-CoA synthase». Forelesningen
+      om kolesterol (s. 9) skiller mellom «Mitochondrial HMG-CoA synthase» til
+      ketonlegemer og «Cytosolic HMG-CoA synthase» til kolesterol, og navnet her følger
+      den.
 
 - id: hmg-coa-lyase-enzyme
   name:

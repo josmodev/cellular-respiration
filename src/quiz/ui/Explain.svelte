@@ -28,7 +28,7 @@
   import { quizProgress } from '../progress.svelte'
   import type { Question, QuestionType } from '../schema'
   import { formatPercent, formatPoints, questionScore } from '../scoring'
-  import { bringIntoView, digitOf, hasModifier, isActivatable, isTyping } from './keys'
+  import { bringIntoView, digitOf, hasModifier, isActivatable, isTyping, revealBelow } from './keys'
   import { todayLine } from './today'
 
   interface Props {
@@ -57,8 +57,11 @@
   let rounds = $state(0)
 
   function rebuild(): void {
+    // Tidligste moduluke først blant spørsmål som ellers står likt: det som alt er
+    // forelest, kommer før det som foreleses senere.
+    const byWeek = [...pool].sort((a, b) => a.moduleWeek - b.moduleWeek)
     queue = practiceOrder(
-      pool,
+      byWeek,
       questionKey,
       untrack(() => quizProgress.current.results),
       (question) => question.askedRepeatedly,
@@ -114,9 +117,10 @@
     revealed = true
     saved = null
     await tick()
-    // Stikkordene står ofte under kanten av vinduet. Fokus på første avkrysning gjør at
-    // mellomrom og Tab virker med én gang.
-    bringIntoView(keyBox)
+    // Stikkordene står ofte under kanten av vinduet. Spørsmålet blir stående øverst, så
+    // man ser hva det ble spurt om mens man krysser av. Fokus på første avkrysning gjør
+    // at mellomrom og Tab virker med én gang.
+    revealBelow(keyBox?.closest('article'), keyBox)
     keyBox?.querySelector<HTMLInputElement>('input[type="checkbox"]')?.focus({
       preventScroll: true,
     })

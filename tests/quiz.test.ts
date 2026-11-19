@@ -14,11 +14,18 @@ import {
   weekMatches,
   weeksOf,
 } from '../src/derive/moduleWeeks'
-import { hasContent, pathwaySteps, productsOf, substratesOf } from '../src/model/graph'
+import {
+  hasContent,
+  pathwaysOfReaction,
+  pathwaySteps,
+  productsOf,
+  substratesOf,
+} from '../src/model/graph'
 import { buildFromFiles, loadGraph, type RawFiles } from '../src/model/load'
 import { formatProblem } from '../src/model/problem'
 import { buildAreaIndex, earliestWeek, inPensum } from '../src/quiz/areas'
-import { type Card, equationText, generateCards } from '../src/quiz/cards'
+import { allNames } from '../src/model/names'
+import { type Card, cardBack, equationText, generateCards } from '../src/quiz/cards'
 import {
   areasUpTo,
   buildCatalog,
@@ -31,6 +38,8 @@ import {
 import {
   generateHubItems,
   hubEntriesUpTo,
+  hubEnzymesText,
+  hubOthersText,
   hubPathwaysText,
   MIN_HUB_ENTRIES,
   scoredHubEntries,
@@ -792,14 +801,17 @@ describe('knutepunkter', () => {
     const [hub, ...rest] = generateHubItems(graph, index)
     expect(rest).toEqual([])
     expect(hub.key).toBe('hub:bb')
-    // r1 og r6 lager betastoff med hvert sitt enzym. r2 går begge veier i hver sin vei.
+    // r1 og r6 lager betastoff med hvert sitt enzym, i hver sin vei. r2 går begge veier i
+    // hver sin vei. Baklengs står r2 i sideveien sammen med r6, og de to er én inngang.
     expect(hub.entries.map((entry) => entry.key)).toEqual([
       'in:r1',
-      'in:r2',
       'in:r6',
       'out:r2',
       'branch:later',
     ])
+    const side = hub.entries.find((entry) => entry.key === 'in:r6')
+    expect(side?.enzymes.map((enzyme) => enzyme.id)).toEqual(['r6-enzyme', 'r2-enzyme'])
+    expect(side && hubOthersText(side)).toBe('alfastoff eller gammastoff')
     const out = hub.entries.find((entry) => entry.key === 'out:r2')
     expect(out?.others.map((other) => other.id)).toEqual(['cc'])
     expect(out?.pathways.map((pathway) => pathway.id)).toEqual(['main-way'])
@@ -847,10 +859,13 @@ describe('knutepunkter', () => {
         expect(entry.pathways.length, entry.key).toBeGreaterThan(0)
         for (const pathway of entry.pathways) {
           expect(hasContent(pathway), pathway.id).toBe(true)
+          // Stoffet er hovedstoff i trinnet, eller sidesubstrat i en inngang eller utgang
+          // som er merket slik (`side`).
+          const role = entry.side ? 'co' : 'main'
           const fits = pathwaySteps(graph, pathway.id).some((step) => {
-            if (step.enzyme?.id !== entry.enzyme?.id) return false
-            const substrates = substratesOf(step.reaction, step.step.dir, 'main').map((p) => p.m)
-            const products = productsOf(step.reaction, step.step.dir, 'main').map((p) => p.m)
+            if (!entry.enzymes.some((enzyme) => enzyme.id === step.enzyme?.id)) return false
+            const substrates = substratesOf(step.reaction, step.step.dir, role).map((p) => p.m)
+            const products = productsOf(step.reaction, step.step.dir, role).map((p) => p.m)
             return entry.direction === 'out'
               ? substrates.includes(hub.metabolite.id) && !products.includes(hub.metabolite.id)
               : products.includes(hub.metabolite.id) && !substrates.includes(hub.metabolite.id)
@@ -908,7 +923,6 @@ describe('knutepunkter', () => {
     expect(hub.entries.find((entry) => entry.key === 'branch:later')?.counts).toBe(false)
     expect(scoredHubEntries(hub.entries).map((entry) => entry.key)).toEqual([
       'in:r1',
-      'in:r2',
       'in:r6',
       'out:r2',
     ])
@@ -924,6 +938,194 @@ describe('knutepunkter', () => {
     expect(
       scoredHubEntries(g6p?.entries ?? []).some((entry) => entry.key.includes('galactose')),
     ).toBe(false)
+  })
+
+  test('funn: et knutepunkt som er sidesubstrat i et trinn, får trinnet i fasiten', () => {
+    // α-Ketoglutarat og glutamat er sidesubstrater i transamineringene. Eksamen regner
+    // aspartataminotransferase som en av reaksjonene som gir α-ketoglutarat.
+    const lines = (id: string): string[] =>
+      (catalog.hubs.find((hub) => hub.key === `hub:${id}`)?.entries ?? []).map(
+        (entry) =>
+          `${entry.direction}:${entry.others.map((other) => other.id).join('+')}:${entry.enzymes
+            .map((enzyme) => enzyme.id.replace(/-enzyme$/, ''))
+            .join('+')}`,
+      )
+    expect(lines('alpha-ketoglutarate')).toEqual([
+      'in:glutamate:alanine-aminotransferase+aspartate-aminotransferase-mitochondrial',
+      'in:glutamate:glutamate-dehydrogenase',
+      'in:isocitrate:isocitrate-dehydrogenase',
+      'out:succinyl-coa:alpha-ketoglutarate-dehydrogenase',
+      'out:glutamate:alanine-aminotransferase+aspartate-aminotransferase-mitochondrial+aspartate-aminotransferase-cytosolic',
+    ])
+    const akg = catalog.hubs.find((hub) => hub.key === 'hub:alpha-ketoglutarate')
+    const side = akg?.entries.filter((entry) => entry.side) ?? []
+    expect(side.map((entry) => entry.key)).toEqual(['in:co:glutamate', 'out:co:glutamate'])
+    for (const entry of side) expect(entry.counts, entry.key).toBe(true)
+    // Transamineringene i malat-aspartat-skyttelen og i glukoneogenese fra alanin er
+    // forelest i moduluke 14, så knutepunktet kan øves derfra, med enzymene fra de veiene.
+    const upto14 = hubEntriesUpTo(akg!, 14)
+    expect(upto14.map((entry) => entry.key)).toEqual([
+      'in:co:glutamate',
+      'in:isocitrate-dehydrogenase',
+      'out:alpha-ketoglutarate-dehydrogenase',
+      'out:co:glutamate',
+    ])
+    expect(hubEnzymesText(upto14[0], catalog.index, 14)).toBe(
+      'mitokondriell aspartataminotransferase',
+    )
+    expect(hubEnzymesText(upto14[0], catalog.index, null)).toBe(
+      'alaninaminotransferase eller mitokondriell aspartataminotransferase',
+    )
+    expect(hubEntriesUpTo(akg!, 13).map((entry) => entry.key)).toEqual([
+      'in:isocitrate-dehydrogenase',
+      'out:alpha-ketoglutarate-dehydrogenase',
+    ])
+    // Et sidesubstrat som bare blir til en bærer (acetyl-CoA → koenzym A i
+    // HMG-CoA-syntasen), er ikke en vei ut av knutepunktet.
+    expect(lines('acetyl-coa').some((line) => line.includes('hmg-coa-synthase'))).toBe(false)
+    expect(lines('acetyl-coa').some((line) => line.includes(':coa:'))).toBe(false)
+    // Suksinyl-CoA gir fra seg koenzym A til acetoacetat og blir til suksinat.
+    expect(lines('succinyl-coa')).toContain('out:succinate:beta-ketoacyl-coa-transferase')
+
+    // Fikstur: betastoff er sidesubstrat i r9 og blir til alfastoff (et hovedstoff), og i
+    // r10 til iksstoff (ikke et hovedstoff). Bare r9 er en vei ut.
+    const co = (id: string, partner: string): string =>
+      [
+        `- id: ${id}`,
+        `  name: { nb: trinn ${id}, en: step ${id} }`,
+        `  enzyme: ${id}-enzyme`,
+        '  compartment: room',
+        '  participants:',
+        '    - { m: cc, side: in, role: main }',
+        '    - { m: bb, side: in, role: co }',
+        '    - { m: dd, side: out, role: main }',
+        `    - { m: ${partner}, side: out, role: co }`,
+        '  reversible: false',
+        '  core: { oneLiner: Et sidesubstrat brukes. }',
+        `  ${review}`,
+      ].join('\n')
+    const files: RawFiles = {
+      ...FIXTURE,
+      'content/enzymes.yaml': [
+        FIXTURE['content/enzymes.yaml'],
+        ...['r9', 'r10'].map((id) =>
+          [
+            `- id: ${id}-enzyme`,
+            `  name: { nb: enzym ${id}, en: enzyme ${id} }`,
+            '  kind: enzyme',
+            `  ${review}`,
+          ].join('\n'),
+        ),
+      ].join('\n'),
+      'content/reactions.yaml': [
+        FIXTURE['content/reactions.yaml'],
+        co('r9', 'aa'),
+        co('r10', 'xx'),
+      ].join('\n'),
+      'content/pathways.yaml': FIXTURE['content/pathways.yaml'].replace(
+        'steps: [{ reaction: r5 }',
+        'steps: [{ reaction: r9 }, { reaction: r10 }, { reaction: r5 }',
+      ),
+    }
+    const built = buildFromFiles(files)
+    const quiz = parseQuiz({ 'content/questions/areas.yaml': AREAS }, built.graph)
+    const [hub] = generateHubItems(built.graph, buildAreaIndex(built.graph, quiz.content.areas))
+    expect(hub.entries.map((entry) => entry.key)).toEqual([
+      'in:r1',
+      'in:r6',
+      'out:co:aa',
+      'out:r2',
+      'branch:later',
+    ])
+    const out = hub.entries.find((entry) => entry.key === 'out:co:aa')
+    expect(out?.enzymes.map((enzyme) => enzyme.id)).toEqual(['r9-enzyme'])
+    expect(out?.side).toBe(true)
+  })
+
+  test('funn: to trinn inn i nøyaktig samme veier er én inngang eller utgang', () => {
+    const entries = (id: string) =>
+      catalog.hubs.find((hub) => hub.key === `hub:${id}`)?.entries ?? []
+    // Acetyl-CoA går til fettsyresyntesen både som malonyl-CoA og som startenhet i
+    // fettsyresyntasen. Den som svarer «fettsyresyntese via malonyl-CoA», har svart.
+    const synthesis = entries('acetyl-coa').filter((entry) =>
+      entry.pathways.some((pathway) => pathway.id === 'fatty-acid-synthesis'),
+    )
+    expect(synthesis.map((entry) => entry.key)).toEqual([
+      'in:atp-citrate-lyase',
+      'out:acetyl-coa-carboxylase',
+    ])
+    expect(synthesis[1].enzymes.map((enzyme) => enzyme.id)).toEqual([
+      'acetyl-coa-carboxylase-enzyme',
+      'fatty-acid-synthase-enzyme',
+    ])
+    expect(hubOthersText(synthesis[1])).toBe('malonyl-CoA eller acyl-ACP')
+    // Serin og treonin gir begge ammonium ved direkte deaminering.
+    const direct = entries('ammonium').filter((entry) =>
+      entry.pathways.some((pathway) => pathway.id === 'direct-deamination'),
+    )
+    expect(direct).toHaveLength(1)
+    expect(hubOthersText(direct[0])).toBe('serin eller treonin')
+    // To substrater i samme trinn står fortsatt med pluss.
+    const citrate = entries('citrate').find((entry) => entry.key === 'in:citrate-synthase')
+    expect(citrate && hubOthersText(citrate)).toBe('acetyl-CoA + oksaloacetat')
+    // Ingen oppgave har to linjer i samme retning med nøyaktig de samme veiene.
+    for (const hub of catalog.hubs) {
+      const seen = new Set<string>()
+      for (const entry of hub.entries) {
+        if (entry.direction === 'branch') continue
+        const key = `${entry.direction}|${entry.pathways
+          .map((pathway) => pathway.id)
+          .sort()
+          .join(',')}`
+        expect(seen.has(key), `${hub.key} ${entry.key}`).toBe(false)
+        seen.add(key)
+      }
+    }
+  })
+
+  test('funn: med pensumfilter nevner fasiten bare veier som er i pensum', () => {
+    const entry = (hubId: string, key: string) =>
+      catalog.hubs.find((item) => item.key === `hub:${hubId}`)?.entries.find((e) => e.key === key)
+    const hexokinase = entry('glucose-6-phosphate', 'in:hexokinase')
+    expect(hexokinase && hubPathwaysText(hexokinase, catalog.index, 13)).toBe(
+      'glykolysen (og 1 beslektet vei)',
+    )
+    expect(hexokinase && hubPathwaysText(hexokinase, catalog.index, 14)).toBe(
+      'glykolysen (og 1 beslektet vei) og Cori-syklusen',
+    )
+    expect(hexokinase && hubPathwaysText(hexokinase, catalog.index, 15)).toBe(
+      'glykolysen (og 1 beslektet vei), Cori-syklusen og glukose-alanin-syklusen',
+    )
+    const malate = entry('oxaloacetate', 'in:malate-dehydrogenase')
+    expect(malate && hubPathwaysText(malate, catalog.index, 13)).toBe('sitronsyresyklusen')
+    // Hver linje som vises med et pensumfilter, nevner minst én vei, og ingen fra senere.
+    for (const hub of catalog.hubs) {
+      for (const upto of [13, 14, 15]) {
+        for (const line of hubEntriesUpTo(hub, upto)) {
+          if (line.direction === 'branch') continue
+          const text = hubPathwaysText(line, catalog.index, upto)
+          expect(text.length, `${hub.key} ${line.key}`).toBeGreaterThan(0)
+          for (const pathway of line.pathways) {
+            const week = catalog.index.weekOfPathway.get(pathway.id)
+            if (week !== undefined && week > upto && !text.includes('beslektet')) {
+              expect(text, `${hub.key} ${line.key}`).not.toContain(pathway.name.nb)
+            }
+          }
+          expect(hubEnzymesText(line, catalog.index, upto).length).toBeGreaterThan(0)
+        }
+      }
+    }
+  })
+
+  test('funn: glykogen står ikke som «ikke lagt inn» når glykogenveiene er med', () => {
+    const g6p = catalog.hubs.find((item) => item.key === 'hub:glucose-6-phosphate')
+    const extras = (g6p?.entries ?? []).filter((entry) => !entry.counts)
+    expect(extras.map((entry) => entry.key)).toEqual(['branch:galactose-metabolism'])
+    const scored = scoredHubEntries(g6p?.entries ?? []).flatMap((entry) =>
+      entry.pathways.map((pathway) => pathway.id),
+    )
+    expect(scored).toContain('glycogenesis')
+    expect(scored).toContain('glycogenolysis')
   })
 
   test('funn: veiene skrives som hovedveien i hvert område, ikke som alle variantene', () => {
@@ -1191,6 +1393,26 @@ describe('kort', () => {
       area.omitCards.map((entry) => ({ area, entry })),
     )
     expect(omitted.map(({ entry }) => entry.card).sort()).toEqual([
+      // Forelesningen oppgir ikke kompartment for disse enzymene (se testen under).
+      'card:compartment-enzyme:glutaminase-enzyme',
+      'card:compartment-enzyme:glutamine-synthetase-enzyme',
+      'card:compartment-enzyme:isopentenyl-pyrophosphate-isomerase-enzyme',
+      'card:compartment-enzyme:lanosterol-to-cholesterol-enzyme',
+      'card:compartment-enzyme:mevalonate-kinases-enzyme',
+      'card:compartment-enzyme:prenyltransferase-enzyme',
+      'card:compartment-enzyme:pyrophosphomevalonate-decarboxylase-enzyme',
+      'card:compartment-enzyme:squalene-monooxygenase-enzyme',
+      'card:compartment-enzyme:squalene-synthase-enzyme',
+      // Veier der «hvor i cellen» ikke har et svar forelesningen gir.
+      'card:compartment-pathway:bile-acid-synthesis',
+      'card:compartment-pathway:dietary-cholesterol-uptake',
+      'card:compartment-pathway:direct-deamination',
+      'card:compartment-pathway:glucose-alanine-cycle',
+      'card:compartment-pathway:glutamine-nitrogen-transport',
+      // Delreaksjonene i fettsyresyntasen er læreboktillegg.
+      'card:enzyme-of:fatty-acid-synthase-elongation',
+      'card:enzyme-of:fatty-acid-synthase-priming',
+      'card:enzyme-of:fatty-acid-synthase-release',
       'card:irreversible:cholesterol-synthesis',
       'card:irreversible:fatty-acid-synthesis',
       'card:irreversible:urea-cycle',
@@ -1201,6 +1423,248 @@ describe('kort', () => {
       expect(entry.reason.length, entry.card).toBeGreaterThan(20)
     }
     expect(all.length - cards.length).toBe(omitted.length)
+  })
+
+  test('funn: «hvor i cellen foregår veien» teller bare rommene der et trinn skjer', () => {
+    // Fettsyresyntesen oppgir matriks fordi sitrat hentes derfra, men alle trinnene som
+    // ikke er transport, går i cytosol. Eksamen spør nettopp om cytosol mot matriks.
+    expect(graph.pathways.get('fatty-acid-synthesis')?.compartments).toContain('matrix')
+    expect(cardById.get('card:compartment-pathway:fatty-acid-synthesis')?.back).toEqual(['Cytosol'])
+    // Veier som virkelig går i to rom, sier fortsatt begge.
+    expect(cardById.get('card:compartment-pathway:urea-cycle')?.back).toEqual([
+      'Mitokondriematriks og cytosol',
+    ])
+    expect(backOf('card:compartment-pathway:gluconeogenesis')).toContain('Mitokondriematriks')
+    // Fikstur: sideveien henter stoff fra kjelleren med et transporttrinn. Kjelleren er
+    // ikke et sted veien foregår.
+    const files: RawFiles = {
+      ...FIXTURE,
+      'content/compartments.yaml': [
+        FIXTURE['content/compartments.yaml'],
+        '- { id: cellar, name: { nb: kjelleren, en: the cellar }, kind: space }',
+        '- { id: hatch, name: { nb: luken, en: the hatch }, kind: membrane }',
+      ].join('\n'),
+      'content/enzymes.yaml': [
+        FIXTURE['content/enzymes.yaml'],
+        '- id: r9-enzyme',
+        '  name: { nb: bærer r9, en: carrier r9 }',
+        '  kind: transporter',
+        `  ${review}`,
+      ].join('\n'),
+      'content/reactions.yaml': [
+        FIXTURE['content/reactions.yaml'],
+        '- id: r9',
+        '  name: { nb: frakt av alfastoff, en: transport of alpha }',
+        '  enzyme: r9-enzyme',
+        '  compartment: hatch',
+        '  participants:',
+        '    - { m: aa, side: in, role: main, at: cellar }',
+        '    - { m: aa, side: out, role: main, at: room }',
+        '  reversible: true',
+        '  flags: [transport]',
+        '  core: { oneLiner: Alfastoff fraktes opp fra kjelleren. }',
+        `  ${review}`,
+      ].join('\n'),
+      'content/pathways.yaml': FIXTURE['content/pathways.yaml']
+        .replace('compartments: [room, attic]', 'compartments: [cellar, hatch, room, attic]')
+        .replace('steps: [{ reaction: r5 }', 'steps: [{ reaction: r9 }, { reaction: r5 }'),
+    }
+    const built = buildFromFiles(files)
+    // Transporttrinnet gir ingen nye feil i fiksturen.
+    expect(built.problems.map(formatProblem)).toEqual(
+      buildFromFiles(FIXTURE).problems.map(formatProblem),
+    )
+    expect(built.graph.pathways.get('side-way')?.compartments).toContain('cellar')
+    const quiz = parseQuiz({ 'content/questions/areas.yaml': AREAS }, built.graph)
+    const made = byId(generateCards(built.graph, buildAreaIndex(built.graph, quiz.content.areas)))
+    expect(made.get('card:compartment-pathway:side-way')?.back).toEqual(['Rommet og loftet'])
+  })
+
+  test('funn: kort som spør om et sted forelesningen ikke oppgir, er utelatt eller presisert', () => {
+    // Gallesyresyntesen: pentosefosfatveien s. 20 fører den under mitokondrielle
+    // P450-enzymer, mens innholdet (lærebok) setter kolesterol-7α-hydroksylase i ER.
+    // Opptaket av kolesterol skjer over plasmamembranen, ikke i ER-membranen.
+    for (const id of [
+      'card:compartment-pathway:bile-acid-synthesis',
+      'card:compartment-pathway:dietary-cholesterol-uptake',
+      // Veier mellom organer: forelesningen spør om vev, ikke om kompartment.
+      'card:compartment-pathway:glucose-alanine-cycle',
+      'card:compartment-pathway:glutamine-nitrogen-transport',
+      'card:compartment-pathway:direct-deamination',
+      // Enzymer der innholdet selv sier «Ikke fra forelesning» om kompartmentet.
+      'card:compartment-enzyme:glutaminase-enzyme',
+      'card:compartment-enzyme:glutamine-synthetase-enzyme',
+      'card:compartment-enzyme:mevalonate-kinases-enzyme',
+      'card:compartment-enzyme:pyrophosphomevalonate-decarboxylase-enzyme',
+      'card:compartment-enzyme:isopentenyl-pyrophosphate-isomerase-enzyme',
+      'card:compartment-enzyme:prenyltransferase-enzyme',
+      'card:compartment-enzyme:squalene-synthase-enzyme',
+      'card:compartment-enzyme:squalene-monooxygenase-enzyme',
+      'card:compartment-enzyme:lanosterol-to-cholesterol-enzyme',
+    ]) {
+      expect(cardById.has(id), id).toBe(false)
+    }
+    // Kompartmentene forelesningen oppgir, spørres det fortsatt om.
+    expect(cardById.get('card:compartment-enzyme:glutamate-dehydrogenase-enzyme')?.back).toEqual([
+      'Mitokondriematriks',
+    ])
+    expect(cardById.has('card:compartment-enzyme:carbamoyl-phosphate-synthetase-1-enzyme')).toBe(
+      true,
+    )
+    expect(cardById.has('card:compartment-enzyme:hmg-coa-reductase-enzyme')).toBe(true)
+    // Lipidsyntesen: forelesningen sier «glatt ER» (s. 4), og kortet sier det.
+    for (const id of ['lipid-synthesis', 'lipid-synthesis-from-glycerol']) {
+      expect(backOf(`card:compartment-pathway:${id}`), id).toContain('glatt ER')
+    }
+    // Hvert kompartmentkort som er igjen, er et kort der innholdet ikke selv sier at
+    // kompartmentet er et tillegg. To unntak, der kortet svarer det forelesningen viser:
+    // figuren på kolesterol s. 7 tegner ACAT2 ved ER, og glukose-6-fosfatase-kortet svarer
+    // «ER-lumen», som er forelesningens ord (notatet gjelder membranen).
+    const lectured = new Set([
+      'card:compartment-enzyme:acat-enzyme',
+      'card:compartment-enzyme:glucose-6-phosphatase-enzyme',
+    ])
+    expect(cardById.get('card:compartment-enzyme:glucose-6-phosphatase-enzyme')?.back).toEqual([
+      'ER-lumen',
+    ])
+    for (const card of cards) {
+      if (card.kind !== 'compartment-enzyme' || !card.reactionId) continue
+      const note = graph.reactions.get(card.reactionId)?.review.note ?? ''
+      expect(
+        /Ikke fra forelesning: (kompartmentet|at trinnet går i cytosol|at [^.]*sitter i ER-membranen)/.test(
+          note.replace(/\s+/g, ' '),
+        ) && !lectured.has(card.id),
+        card.id,
+      ).toBe(false)
+    }
+  })
+
+  test('funn: en kofaktor forelesningen ikke nevner, er merket på kortet', () => {
+    // Transketolase og TPP: forelesningen om pentosefosfatveien nevner ingen kofaktor.
+    expect(cardById.get('card:cofactors:transketolase-enzyme')?.back).toEqual([
+      'tiaminpyrofosfat (thiamine pyrophosphate, TPP) – koenzym, fra vitamin B1 (ikke fra forelesning)',
+    ])
+    expect(cardById.get('card:cofactors:transketolase-enzyme')?.week).toBe(14)
+    const synthase = cardById.get('card:cofactors:fatty-acid-synthase-enzyme')?.back ?? []
+    expect(synthase[0]).toBe('NADPH – kosubstrat, fra vitamin B3')
+    expect(synthase[1]).toBe(
+      'fosfopantetein (phosphopantetheine) – prostetisk gruppe, fra vitamin B5 (ikke fra forelesning)',
+    )
+    // En kofaktor forelesningen oppgir, står som før.
+    expect(cardById.get('card:cofactors:glucose-6-phosphate-dehydrogenase-enzyme')?.back).toEqual([
+      'NADP⁺ – koenzym, fra vitamin B3',
+    ])
+    // Vitaminkortet sier hvilke av brukerne som er tillegg, og lages ikke når ingen
+    // forelesning nevner kofaktoren i det hele tatt.
+    expect(backOf('card:vitamin:thiamine-pyrophosphate')).toContain(
+      'transketolase (ikke fra forelesning)',
+    )
+    expect(backOf('card:vitamin:thiamine-pyrophosphate')).toContain(
+      'pyruvatdehydrogenasekomplekset,',
+    )
+    expect(cardById.has('card:vitamin:phosphopantetheine')).toBe(false)
+    // Fikstur: samme regel uten ekte biokjemi.
+    const files: RawFiles = {
+      ...FIXTURE,
+      'content/enzymes.yaml': FIXTURE['content/enzymes.yaml'].replace(
+        '{ name: { nb: hjelper, en: helper }, role: coenzyme, vitamin: B1 }',
+        '{ name: { nb: hjelper, en: helper }, role: coenzyme, vitamin: B1, note: "Ikke fra forelesning: lærebokstoff." }',
+      ),
+    }
+    const built = buildFromFiles(files)
+    const quiz = parseQuiz({ 'content/questions/areas.yaml': AREAS }, built.graph)
+    const made = byId(generateCards(built.graph, buildAreaIndex(built.graph, quiz.content.areas)))
+    expect(made.get('card:cofactors:r2-enzyme')?.back).toEqual([
+      'hjelper (helper) – koenzym, fra vitamin B1 (ikke fra forelesning)',
+    ])
+    expect(made.has('card:vitamin:helper')).toBe(false)
+  })
+
+  test('funn: «Brukes av» på vitaminkortene nevner bare enzymer som er i pensum', () => {
+    const nadp = cardById.get('card:vitamin:nadp')
+    expect(nadp?.week).toBe(14)
+    expect(nadp && cardBack(nadp, null)).toEqual(nadp?.back)
+    expect(backOf('card:vitamin:nadp')).toContain('HMG-CoA-reduktase')
+    const early = (nadp ? cardBack(nadp, 14) : []).join(' / ')
+    expect(early).toBe(
+      'Vitamin B3 / Brukes av: glukose-6-fosfat-dehydrogenase og 6-fosfoglukonat-dehydrogenase',
+    )
+    expect((nadp ? cardBack(nadp, 15) : []).join(' / ')).toContain('HMG-CoA-reduktase')
+    const nad = cardById.get('card:vitamin:nad')
+    const first = (nad ? cardBack(nad, 13) : []).join(' / ')
+    expect(first).toContain('laktatdehydrogenase')
+    expect(first).not.toContain('glutamatdehydrogenase')
+    expect(first).not.toContain('β-hydroksyacyl-CoA-dehydrogenase')
+    // Tilleggene fra områdefilen står fortsatt nederst, og kort uten liste er urørt.
+    for (const card of cards) {
+      for (const upto of [13, 14, 15]) {
+        const back = cardBack(card, upto)
+        expect(back.length, card.id).toBe(card.back.length)
+        if (!card.usedBy) expect(back, card.id).toBe(card.back)
+        else expect(back[0], card.id).toBe(card.back[0])
+      }
+    }
+  })
+
+  test('funn: fettsyresyntesen er et læreboktillegg, og oppgavene om den sier det', () => {
+    // Forelesningen (β-oksidasjon s. 13) viser bare at AMP-aktivert kinase hemmer
+    // acetyl-CoA-karboksylase. Sitrat, acyl-CoA, insulin og glukagon er lærebokstoff.
+    const lipids = catalog.index.byId.get('area-lipids')
+    const contested = (lipids?.contested ?? []).filter(
+      (entry) => entry.reaction === 'acetyl-coa-carboxylase',
+    )
+    expect(contested.map((entry) => entry.by).sort()).toEqual([
+      'citrate',
+      'fatty-acyl-coa',
+      'glucagon',
+      'insulin',
+    ])
+    for (const entry of contested) expect(entry.note).toMatch(/^Ikke fra forelesning: /)
+    const back = cardById.get('card:regulators:acetyl-coa-carboxylase')?.back ?? []
+    // Samme notat på fire rader står én gang på kortet.
+    expect(back.filter((line) => line.startsWith('Ikke fra forelesning'))).toHaveLength(1)
+    expect(back.join(' ')).toContain('AMP-aktivert')
+    const rows = catalog.regulation
+      .filter((item) => item.area.id === 'area-lipids')
+      .flatMap((item) => item.rows.map((row) => ({ item, row })))
+      .filter(({ row }) => row.reaction.id === 'acetyl-coa-carboxylase')
+    for (const { item, row } of rows) {
+      const lectured = item.regulator.id === 'amp-activated-protein-kinase'
+      expect(row.contested === undefined, row.key).toBe(lectured)
+      // Den som svarer «påvirkes ikke» ut fra forelesningen, får ikke feil.
+      if (row.expected !== 'none') expect(scoreRow(row, 'none'), row.key).toBe(lectured ? 0 : 1)
+    }
+    expect(rows.length).toBeGreaterThanOrEqual(5)
+    // Fettsyresyntasen er én boks i forelesningen. Delreaksjonene spørres det ikke om.
+    for (const part of ['priming', 'elongation', 'release']) {
+      expect(cardById.has(`card:enzyme-of:fatty-acid-synthase-${part}`), part).toBe(false)
+    }
+    expect(cardById.get('card:enzyme-of:acetyl-coa-carboxylase')?.week).toBe(15)
+  })
+
+  test('funn: regulering som bare gjelder ett isoenzym, står under isoenzymet', () => {
+    // «Aktiveres av: glukose (bare GK; lever)» ble lest som at glukose aktiverer
+    // heksokinase. Nå står hvert isoenzym for seg.
+    expect(cardById.get('card:regulators:hexokinase')?.back).toEqual([
+      'Bare heksokinase I–III – hemmes av: glukose-6-fosfat',
+      'Bare glukokinase (GK) – aktiveres av: glukose (lever), insulin (induksjon; lever)',
+      'Bare glukokinase (GK) – hemmes av: fruktose-6-fosfat (lever), glukagon (represjon; lever)',
+    ])
+    // Uten isoenzym på reguleringen er kortet som før.
+    expect(cardById.get('card:regulators:pfk1')?.back[0]).toMatch(/^Aktiveres av: /)
+  })
+
+  test('funn: de to HMG-CoA-syntasene har hvert sitt navn', () => {
+    // Kolesterol s. 9: mitokondriell HMG-CoA-syntase → ketonlegemer, cytosolisk → kolesterol.
+    expect(cardById.get('card:reaction-of:hmg-coa-synthase')?.front).toBe(
+      'Hvilket trinn katalyserer mitokondriell HMG-CoA-syntase (mitochondrial HMG-CoA synthase)?',
+    )
+    expect(cardById.get('card:reaction-of:hmg-coa-synthase-cytosolic')?.front).toContain(
+      'cytosolisk HMG-CoA-syntase',
+    )
+    expect(allNames(graph.enzymes.get('hmg-coa-synthase-enzyme')!.name)).toContain(
+      'HMG-CoA-syntase',
+    )
   })
 
   test('funn: de hastighetsbegrensende trinnene i de nye områdene, kontrollert mot forelesningene', () => {
@@ -2121,17 +2585,26 @@ describe('moduluker: samme kilde som ukevisningen på kartet', () => {
   const index = catalog.index
 
   test('kort, reguleringsrader og kartoppgaver har uken kildene gir trinnet eller veien', () => {
+    // Uken til et trinn er den kildene gir, unntatt der alle veiene trinnet står i, har en
+    // uttrykkelig moduluke (`moduleWeeks`): da gjelder veiens (neste test).
+    const overridden = new Set(['fatty-acid-synthesis'])
+    const ofReaction = (reactionId: string, fallback: number): number => {
+      const own = pathwaysOfReaction(graph, reactionId)
+        .map((hit) => hit.pathway)
+        .filter(hasContent)
+      return own.length > 0 && own.every((pathway) => overridden.has(pathway.id))
+        ? 15
+        : earliestWeek(weeks.reactions.get(reactionId), fallback)
+    }
     for (const card of catalog.cards) {
-      const derived = card.reactionId
-        ? weeks.reactions.get(card.reactionId)
-        : weeks.pathways.get(card.pathwayId ?? '')
-      expect(card.week, card.id).toBe(earliestWeek(derived, card.area.moduleWeek))
+      const expected = card.reactionId
+        ? ofReaction(card.reactionId, card.area.moduleWeek)
+        : earliestWeek(weeks.pathways.get(card.pathwayId ?? ''), card.area.moduleWeek)
+      expect(card.week, card.id).toBe(expected)
     }
     for (const item of catalog.regulation) {
       for (const row of item.rows) {
-        expect(row.week, row.key).toBe(
-          earliestWeek(weeks.reactions.get(row.reaction.id), item.area.moduleWeek),
-        )
+        expect(row.week, row.key).toBe(ofReaction(row.reaction.id, item.area.moduleWeek))
       }
       const targets = item.rows.filter((row) => row.expected !== 'none')
       expect(item.week, item.id).toBe(Math.min(...targets.map((row) => row.week)))
@@ -2178,6 +2651,12 @@ describe('moduluker: samme kilde som ukevisningen på kartet', () => {
   })
 
   test('«til og med» i Øv dekker det samme som «til og med» på kartet', () => {
+    const stricter = new Set([
+      'acetyl-coa-carboxylase',
+      'fatty-acid-synthase-priming',
+      'fatty-acid-synthase-elongation',
+      'fatty-acid-synthase-release',
+    ])
     for (const upto of [10, 11, 12, 13, 14, 15, 16, 30]) {
       const filter = pensumAsWeekFilter(upto)
       for (const [pathwayId, week] of index.weekOfPathway) {
@@ -2190,9 +2669,18 @@ describe('moduluker: samme kilde som ukevisningen på kartet', () => {
         // pensum for trinnet, så Øv kan være strengere enn kartet, men aldri rausere.
         const onMap = reactionInFilter(weeks, reactionId, filter)
         const own = weekMatches(weeksOf(weeks.reactions.get(reactionId)!), filter)
-        expect(inPensum(week, upto), `${reactionId} t.o.m. ${upto}`).toBe(own)
+        // Trinnene i fettsyresyntesen (et læreboktillegg med egen moduluke på veien) er
+        // markert på kartet fra moduluke 14, men øves først fra moduluke 15.
+        if (!stricter.has(reactionId)) {
+          expect(inPensum(week, upto), `${reactionId} t.o.m. ${upto}`).toBe(own)
+        }
+        if (inPensum(week, upto)) expect(own, `${reactionId} t.o.m. ${upto}`).toBe(true)
         if (inPensum(week, upto)) expect(onMap, `${reactionId} t.o.m. ${upto}`).toBe(true)
       }
+    }
+    for (const reactionId of stricter) {
+      expect(inPensum(index.weekOfReaction.get(reactionId) ?? 0, 14), reactionId).toBe(false)
+      expect(reactionInFilter(weeks, reactionId, pensumAsWeekFilter(14)), reactionId).toBe(true)
     }
     expect(inPensum(14, null)).toBe(true)
     expect(inPensum(14, 14)).toBe(true)
@@ -2209,40 +2697,68 @@ describe('moduluker: samme kilde som ukevisningen på kartet', () => {
     expect(catalog.items.some((item) => item.week < 13)).toBe(false)
   })
 
-  test('funn: et trinn som er forelest før området sitt, øves fra den uken', () => {
-    // Acetyl-CoA-karboksylase er vist i forelesningen om β-oksidasjon (moduluke 14), men
-    // står i området for lipidsyntese (moduluke 15).
+  test('funn: et trinn i en vei med egen moduluke øves ikke før veien', () => {
+    // Acetyl-CoA-karboksylase og fettsyresyntasen er vist på ett lysbilde i forelesningen
+    // om β-oksidasjon (moduluke 14, s. 13), og er derfor markert på kartet fra moduluke 14.
+    // Fettsyresyntesen er likevel et læreboktillegg som veien uttrykkelig setter til
+    // moduluke 15. Kort og reguleringsrader om trinnene ville ellers bragt lærebokstoff
+    // (sitrat, insulin, ACP) inn i «til og med moduluke 14».
     const lipids = index.byId.get('area-lipids')
     expect(lipids?.moduleWeek).toBe(15)
-    expect(index.weekOfReaction.get('acetyl-coa-carboxylase')).toBe(14)
+    expect(graph.pathways.get('fatty-acid-synthesis')?.moduleWeeks?.primary).toBe(15)
+    expect(weeksOf(weeks.reactions.get('acetyl-coa-carboxylase')!)).toEqual([14, 15])
+    for (const id of [
+      'acetyl-coa-carboxylase',
+      'fatty-acid-synthase-priming',
+      'fatty-acid-synthase-elongation',
+      'fatty-acid-synthase-release',
+      'atp-citrate-lyase',
+    ]) {
+      expect(index.weekOfReaction.get(id), id).toBe(15)
+    }
     expect(index.weekOfReaction.get('hormone-sensitive-lipase')).toBe(15)
     expect(index.weekOfPathway.get('fatty-acid-synthesis')).toBe(15)
+    // β-oksidasjonen er satt opp i moduluke 14 og 15, og trinnene øves fra den første.
+    expect(graph.pathways.get('beta-oxidation')?.moduleWeeks?.also).toEqual([15])
+    expect(index.weekOfReaction.get('thiolase')).toBe(14)
+    expect(index.weekOfReaction.get('cpt1')).toBe(14)
+    // Et trinn som også står i en vei uten overstyring, følger kildene som før.
+    expect(index.weekOfReaction.get('acyl-coa-synthetase')).toBe(14)
 
     const open = (upto: number | null) => areasUpTo(catalog, upto).map((area) => area.id)
     expect(open(13)).toEqual(['area-glycolysis', 'area-pdh-tca'])
-    expect(open(14)).toContain('area-lipids')
+    expect(open(14)).not.toContain('area-lipids')
     expect(open(14)).toContain('area-pentose-phosphate')
     expect(open(14)).not.toContain('area-cholesterol')
     expect(open(14)).not.toContain('area-amino-acids')
     expect(open(15)).toEqual(index.areas.map((area) => area.id))
     expect(open(null)).toEqual(index.areas.map((area) => area.id))
 
-    // Insulin virker på begge enzymene. Til og med moduluke 14 stilles bare den ene raden.
-    const insulin = catalog.regulation.find((item) => item.id === 'regitem:insulin:area-lipids')
-    expect(insulin?.week).toBe(14)
-    expect(insulin?.rows.map((row) => row.reaction.id).sort()).toEqual([
-      'acetyl-coa-carboxylase',
-      'hormone-sensitive-lipase',
-    ])
-    const early = insulin && regulationItemUpTo(insulin, 14)
-    expect(early?.rows.map((row) => row.reaction.id)).toEqual(['acetyl-coa-carboxylase'])
-    expect(insulin && regulationItemUpTo(insulin, 13)).toBeNull()
-    expect(insulin && regulationItemUpTo(insulin, 15)).toBe(insulin)
-    expect(insulin && regulationItemUpTo(insulin, null)).toBe(insulin)
-    // En oppgave med alle radene i pensum er urørt.
+    // Ingenting som lages for området, er med til og med moduluke 14.
+    const early = (week: number) => inPensum(week, 14)
+    expect(
+      catalog.cards.filter((card) => card.area.id === 'area-lipids' && early(card.week)),
+    ).toEqual([])
+    const lipidItems = catalog.regulation.filter((item) => item.area.id === 'area-lipids')
+    expect(lipidItems.length).toBeGreaterThan(3)
+    for (const item of lipidItems) expect(regulationItemUpTo(item, 14), item.id).toBeNull()
+    expect(
+      catalog.mapPrompts.filter(
+        (prompt) => prompt.areaId === 'area-lipids' && early(prompt.week ?? 99),
+      ),
+    ).toEqual([])
+    // Malonyl-CoA og CPT-I, som forelesningen i moduluke 14 faktisk tar opp, øves der.
+    const malonyl = catalog.questions.find((question) => question.id === 'q-malonyl-coa')
+    expect(malonyl?.moduleWeek).toBe(14)
+    expect(malonyl?.area).toBe('area-fat')
+    expect(index.weekOfReaction.get('cpt1')).toBe(14)
+
+    // En oppgave der bare noen av radene er i pensum, stilles med de radene (fikstur
+    // under). Med alle radene i pensum er oppgaven urørt.
     for (const item of catalog.regulation) {
       const full = regulationItemUpTo(item, 15)
       expect(full, item.id).toBe(item)
+      expect(regulationItemUpTo(item, null), item.id).toBe(item)
     }
   })
 
@@ -2403,6 +2919,53 @@ describe('grensesnittet til Øv', () => {
     // Teksten om rekken følger regelen i streakOf.
     expect(STREAK_RULES.join(' ')).toContain(`per ${GRACE_WINDOW_DAYS} dager`)
     expect(MASTERY_RULES.join(' ')).toContain('40 % «Forklar kort»')
+  })
+
+  test('funn: quizruten på kartet dekker ikke ukevalget', () => {
+    const bar = read('src/quiz/ui/MapQuizBar.svelte')
+    const map = read('src/views/MapView.svelte')
+    // Smalere skjerm: ruten står nederst og melder høyden sin, så hjørneknappene viker.
+    expect(bar).toContain("const DOCK = '(max-width: 1000px)'")
+    expect(bar).toContain('@media (max-width: 1000px)')
+    expect(bar).toContain('inset = $bindable(0)')
+    expect(bar).not.toContain('top: 5.6rem')
+    expect(map).toContain('bind:inset={quizInset}')
+    // Bred skjerm: ruten står øverst til høyre, og knapperaden slutter til venstre for den.
+    expect(map).toContain('class:beside-quiz={besideQuiz}')
+    expect(map).toMatch(
+      /\.toolbar\.beside-quiz \{\s*max-width: calc\(100% - 1\.5rem - 22rem - 0\.75rem\);/,
+    )
+    expect(bar).toMatch(/\.mq \{[^}]*width: 22rem;/)
+    // Oppgavene følger pensumvalget i Øv. Viser kartet en annen moduluke, sier ruten det.
+    expect(bar).toContain('sameSelection(app.week, pensum)')
+    expect(bar).toContain('ikke ukevalget på kartet')
+    // Telefon: «Skjul navn» viker for ruten, som selv styrer hva som er skjult.
+    expect(map).toContain('class:above-quiz={quizInset > 0}')
+    expect(map).toMatch(/\.toolbar\.above-quiz \.bar > \.group \{\s*display: none;/)
+  })
+
+  test('funn: «Kart» i menyen og et bytte av visning avslutter kartquizen', () => {
+    const shell = read('src/App.svelte')
+    expect(shell).toContain('onclick={leaveMapQuiz}')
+    expect(shell).toContain("lastView === 'map' && view !== 'map' && mapQuiz.active")
+  })
+
+  test('funn: koblingen til kartets ukevalg står alltid på sin egen linje', () => {
+    const view = read('src/views/QuizView.svelte')
+    // Linjen kom og gikk med kartets valg, og resten av siden flyttet seg.
+    expect(view).not.toContain('{#if settings.uptoWeek !== null || mapDiffers}')
+    expect(view.match(/<p class="week-link">/g)).toHaveLength(1)
+    expect(view).toMatch(/\.week-link \{[^}]*flex: 1 1 100%;[^}]*min-height: 1\.9rem;/)
+    // Fanene på telefon toner ut høyre kant når det står flere utenfor.
+    expect(view).toContain('class:more={moreTabs}')
+  })
+
+  test('funn: spørsmålet står fremme mens stikkordene krysses av', () => {
+    for (const path of ['src/quiz/ui/Explain.svelte', 'src/quiz/ui/Hubs.svelte']) {
+      const source = read(path)
+      expect(source, path).toContain("revealBelow(keyBox?.closest('article'), keyBox)")
+      expect(source, path).not.toContain('bringIntoView(keyBox)')
+    }
   })
 
   test('funn: ingenting i Øv kan gjøre siden bredere enn vinduet', () => {

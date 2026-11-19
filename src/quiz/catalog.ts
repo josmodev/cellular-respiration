@@ -142,9 +142,8 @@ export function filterQuestions(questions: readonly Question[], filter: Filter):
 
 /**
  * Områdene som er igjen når pensumfilteret er satt: de som har minst ett spørsmål, én
- * reguleringsrad eller ett kort fra en moduluke filteret dekker. Et område kan ha trinn
- * som er forelest før området selv (acetyl-CoA-karboksylase i moduluke 14, resten av
- * lipidsyntesen i moduluke 15). Da er området med fra den første uken, med bare de
+ * reguleringsrad eller ett kort fra en moduluke filteret dekker. Har et område trinn som
+ * er forelest før området selv, er området med fra den første uken, med bare de
  * oppgavene.
  *
  * Knutepunktene teller ikke her: en knutepunktoppgave hører til alle områdene stoffet

@@ -325,16 +325,8 @@
   keywords:
     - 'Isositratdehydrogenase: isositrat + NAD⁺ → α-ketoglutarat + CO₂ + NADH (sitronsyresyklusen)'
     - 'Aspartataminotransferase (AST): glutamat + oksaloacetat ⇌ α-ketoglutarat + aspartat'
-    - text: 'Generelt ved transaminering: glutamat gir fra seg aminogruppen og blir til α-ketoglutarat'
-      lecture: false
-      note: >-
-        Ikke fra forelesning: aminosyremetabolismen (moduluke 15) er ikke lagt inn ennå.
-        Hentet fra sensorveiledningen.
-    - text: 'Glutamatdehydrogenase: glutamat → α-ketoglutarat + NH₄⁺'
-      lecture: false
-      note: >-
-        Ikke fra forelesning: aminosyremetabolismen (moduluke 15) er ikke lagt inn ennå.
-        Hentet fra sensorveiledningen.
+    - 'Generelt ved transaminering: glutamat gir fra seg aminogruppen og blir til α-ketoglutarat'
+    - 'Glutamatdehydrogenase: glutamat → α-ketoglutarat + NH₄⁺'
   links:
     metabolites: [alpha-ketoglutarate]
     reactions: [isocitrate-dehydrogenase, aspartate-aminotransferase-mitochondrial]
@@ -342,11 +334,10 @@
     status: draft
     note: >-
       Sensorveiledningen ber om minst to, så to av de fire gir full uttelling (need: 2).
-      Stikkordene om transaminering og glutamatdehydrogenase må kontrolleres mot
-      forelesningene i moduluke 15.
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 22' }
       - { source: lecture-electron-transport-chain, loc: 's. 33' }
+      - { source: lecture-amino-acid-metabolism, loc: 's. 7 og 9' }
 
 - id: q-compartments
   area: area-pdh-tca

@@ -174,7 +174,10 @@
     - 'Energien blir til varme'
     - text: 'Finnes i brunt fettvev'
       lecture: false
-      note: 'Ikke fra forelesning: lysbildet nevner ikke hvilket vev. Vanlig lærebokstoff.'
+      note: >-
+        Ikke fra forelesningen om oksidativ fosforylering (moduluke 14): lysbildet nevner
+        ikke hvilket vev. Forelest i moduluke 15: lipidmetabolisme s. 10 (brunt fett,
+        termogenese, UCP1).
   links:
     reactions: [ucp1]
     pathways: [uncoupling]
@@ -182,6 +185,7 @@
     status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 34' }
+      - { source: lecture-lipid-metabolism, loc: 's. 10' }
 
 - id: q-mitochondrial-transporters
   area: area-oxphos

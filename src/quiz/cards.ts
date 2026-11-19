@@ -26,8 +26,16 @@ import {
 } from '../model/graph'
 import { tissueLabel } from '../map/nb'
 import { allNames, fullName, shortName } from '../model/names'
-import type { Cofactor, Enzyme, Participant, Pathway, Reaction, Regulation } from '../model/schema'
-import type { AreaIndex } from './areas'
+import type {
+  Cofactor,
+  Enzyme,
+  Isozyme,
+  Participant,
+  Pathway,
+  Reaction,
+  Regulation,
+} from '../model/schema'
+import { type AreaIndex, inPensum } from './areas'
 import type { Area } from './schema'
 import { capitalize, joinList } from './text'
 
@@ -71,6 +79,38 @@ export interface Card {
   pathwayIds: string[]
   /** Lavt tall = introduseres først. 0 er det eksamen spør om: regulering og nøkkeltrinn. */
   priority: number
+  /**
+   * Bare vitaminkort: enzymene på linjen «Brukes av», med moduluken hvert av dem øves fra.
+   * `cardBack` bruker listen til å korte linjen ned til pensum.
+   */
+  usedBy?: CardUser[]
+}
+
+/** Ett enzym på linjen «Brukes av» på et vitaminkort. */
+export interface CardUser {
+  /** Navnet slik det står på kortet, med «(ikke fra forelesning)» der det gjelder. */
+  text: string
+  /** Moduluken enzymet øves fra: den tidligste blant trinnene det katalyserer. */
+  week: number
+}
+
+/** Linjen «Brukes av» står rett under vitaminet. */
+const USED_BY_LINE = 1
+
+function usedByLine(users: readonly CardUser[]): string {
+  return `Brukes av: ${joinList(users.map((user) => user.text))}`
+}
+
+/**
+ * Baksiden av kortet slik den vises med pensum «til og med moduluke `uptoWeek`». Den er
+ * lik `card.back`, unntatt på vitaminkortene: der nevner «Brukes av» bare enzymene som er
+ * i pensum, så et kort fra moduluke 14 ikke ramser opp enzymer fra moduluke 15.
+ */
+export function cardBack(card: Card, uptoWeek: number | null): string[] {
+  if (!card.usedBy || uptoWeek === null) return card.back
+  const users = card.usedBy.filter((user) => inPensum(user.week, uptoWeek))
+  if (users.length === 0 || users.length === card.usedBy.length) return card.back
+  return card.back.map((line, at) => (at === USED_BY_LINE ? usedByLine(users) : line))
 }
 
 /** Norske etiketter for korttypene. */
@@ -163,9 +203,23 @@ function compartmentName(graph: Graph, id: string): string {
   return graph.compartments.get(id)?.name.nb ?? id
 }
 
+/** Merket som settes bak en kofaktor eller et enzym når forelesningen ikke nevner sammenhengen. */
+const NOT_LECTURED = ' (ikke fra forelesning)'
+
+/**
+ * Sant når innholdet selv sier at kofaktoren ikke står i forelesningen: notatet på
+ * kofaktoren begynner med «Ikke fra forelesning». Et notat som bare har et tillegg lenger
+ * ut («… Ikke fra forelesning: at niacin er vitamin B3»), gjelder en detalj og ikke
+ * kofaktoren.
+ */
+function notLectured(cofactor: Cofactor): boolean {
+  return cofactor.note?.trimStart().startsWith('Ikke fra forelesning') ?? false
+}
+
 function cofactorLine(cofactor: Cofactor): string {
   const vitamin = cofactor.vitamin ? `, fra vitamin ${cofactor.vitamin}` : ''
-  return `${fullName(cofactor.name)} – ${COFACTOR_ROLES[cofactor.role]}${vitamin}`
+  const mark = notLectured(cofactor) ? NOT_LECTURED : ''
+  return `${fullName(cofactor.name)} – ${COFACTOR_ROLES[cofactor.role]}${vitamin}${mark}`
 }
 
 function slug(text: string): string {
@@ -195,6 +249,12 @@ const CARD_MECHANISMS: Partial<Record<Regulation['mechanism'], string>> = {
 /** Mekanismene der kjeden (`via`) også skrives ut på kortet. Kovalente kaskader er for lange. */
 const CARD_VIA: ReadonlySet<Regulation['mechanism']> = new Set(['respiratory-control', 'indirect'])
 
+/** «glukokinase (GK)»: det norske navnet, med forkortelsen når isoenzymet har en. */
+function isozymeLabel(isozyme: Isozyme): string {
+  const { nb, abbr } = isozyme.name
+  return abbr && abbr !== nb ? `${nb} (${abbr})` : nb
+}
+
 /** «Isoenzymer av heksokinase: heksokinase I–III (skjelettmuskel, …) og glukokinase (lever, β-celle)». */
 function isozymeLine(enzyme: Enzyme): string | null {
   // Én oppført isoform er ikke et alternativt svar.
@@ -216,7 +276,9 @@ function isozymeLine(enzyme: Enzyme): string | null {
  *    membranen, og rommene rundt står på en egen linje.
  *  - Sitter trinnene i flere membraner og ikke i noe rom (karnitinskyttelen), er veien en
  *    transport, og kortet utelates.
- *  - Ellers er svaret kompartmentene veien oppgir, uten membraner som bare krysses.
+ *  - Ellers er svaret kompartmentene der minst ett trinn skjer, i den rekkefølgen veien
+ *    oppgir dem. Et rom veien bare henter stoff fra (matriks i fettsyresyntesen, der
+ *    sitrat fraktes ut) og en membran som bare krysses, er ikke med.
  */
 function pathwayPlace(graph: Graph, pathway: Pathway, steps: readonly Reaction[]): string[] | null {
   if (pathway.compartments.length === 0) return null
@@ -238,7 +300,11 @@ function pathwayPlace(graph: Graph, pathway: Pathway, steps: readonly Reaction[]
         : []),
     ]
   }
-  const places = pathway.compartments.filter((id) => !isMembrane(id) || rooms.has(id))
+  // Består veien bare av transport, finnes det ingen trinn å plassere, og rommene veien
+  // oppgir, står som før.
+  const places = pathway.compartments.filter((id) =>
+    working.length > 0 ? rooms.has(id) : !isMembrane(id) || rooms.has(id),
+  )
   if (places.length === 0) return null
   return [capitalize(joinList(places.map((id) => compartmentName(graph, id))))]
 }
@@ -273,7 +339,9 @@ export function generateCards(graph: Graph, index: AreaIndex): Card[] {
 
   const forReaction = (
     reaction: Reaction,
-    card: Pick<Card, 'id' | 'kind' | 'front' | 'back' | 'priority'> & { context?: string },
+    card: Pick<Card, 'id' | 'kind' | 'front' | 'back' | 'priority' | 'usedBy'> & {
+      context?: string
+    },
   ): void => {
     const area = index.ofReaction.get(reaction.id)
     if (!area) return
@@ -316,33 +384,37 @@ export function generateCards(graph: Graph, index: AreaIndex): Card[] {
     const lines: string[] = []
     // Kjeden frem til enzymet, for regulatorene som ikke virker rett på det.
     const chains: string[] = []
-    for (const effect of ['activates', 'inhibits'] as const) {
-      // Én innføring per regulator, isoform og vev. Virker regulatoren på flere måter
-      // (insulin: kovalent og ved induksjon), står mekanismene sammen.
-      const parts = new Map<string, { name: string; mechanisms: string[]; rest: string[] }>()
-      for (const entry of reaction.regulation) {
-        if (entry.effect !== effect) continue
-        const regulator = graph.metabolites.get(entry.by)
-        if (!regulator) continue
-        const rest: string[] = []
-        const isozyme = entry.isozyme
-          ? enzyme.isozymes.find((candidate) => candidate.id === entry.isozyme)
-          : undefined
-        if (isozyme) rest.push(`bare ${shortName(isozyme.name)}`)
-        if (entry.tissues && entry.tissues.length > 0) {
-          rest.push(entry.tissues.map(tissueLabel).join(', '))
+    // Det som gjelder hele enzymet, står først. Regulering som bare gjelder ett isoenzym,
+    // står på egne linjer under navnet på isoenzymet: «glukose (bare GK)» på linjen
+    // «Aktiveres av» ble lest som at glukose aktiverer heksokinase.
+    const isozymeOf = (entry: Regulation): Isozyme | undefined =>
+      entry.isozyme
+        ? enzyme.isozymes.find((candidate) => candidate.id === entry.isozyme)
+        : undefined
+    for (const isozyme of [undefined, ...enzyme.isozymes]) {
+      for (const effect of ['activates', 'inhibits'] as const) {
+        // Én innføring per regulator og vev. Virker regulatoren på flere måter (insulin:
+        // kovalent og ved induksjon), står mekanismene sammen.
+        const parts = new Map<string, { name: string; mechanisms: string[]; rest: string[] }>()
+        for (const entry of reaction.regulation) {
+          if (entry.effect !== effect || isozymeOf(entry) !== isozyme) continue
+          const regulator = graph.metabolites.get(entry.by)
+          if (!regulator) continue
+          const rest: string[] = []
+          if (entry.tissues && entry.tissues.length > 0) {
+            rest.push(entry.tissues.map(tissueLabel).join(', '))
+          }
+          const key = `${regulator.id}|${rest.join('|')}`
+          const part = parts.get(key) ?? { name: regulator.name.nb, mechanisms: [], rest }
+          const mechanism = CARD_MECHANISMS[entry.mechanism]
+          if (mechanism && !part.mechanisms.includes(mechanism)) part.mechanisms.push(mechanism)
+          parts.set(key, part)
+          if (entry.via && CARD_VIA.has(entry.mechanism)) {
+            const chain = `${capitalize(regulator.name.nb)}: ${entry.via}`
+            if (!chains.includes(chain)) chains.push(chain)
+          }
         }
-        const key = `${regulator.id}|${rest.join('|')}`
-        const part = parts.get(key) ?? { name: regulator.name.nb, mechanisms: [], rest }
-        const mechanism = CARD_MECHANISMS[entry.mechanism]
-        if (mechanism && !part.mechanisms.includes(mechanism)) part.mechanisms.push(mechanism)
-        parts.set(key, part)
-        if (entry.via && CARD_VIA.has(entry.mechanism)) {
-          const chain = `${capitalize(regulator.name.nb)}: ${entry.via}`
-          if (!chains.includes(chain)) chains.push(chain)
-        }
-      }
-      if (parts.size > 0) {
+        if (parts.size === 0) continue
         const texts = [...parts.values()].map((part) => {
           const details = [
             ...(part.mechanisms.length > 0 ? [joinList(part.mechanisms)] : []),
@@ -350,15 +422,18 @@ export function generateCards(graph: Graph, index: AreaIndex): Card[] {
           ]
           return `${part.name}${details.length > 0 ? ` (${details.join('; ')})` : ''}`
         })
-        lines.push(`${effect === 'activates' ? 'Aktiveres av' : 'Hemmes av'}: ${texts.join(', ')}`)
+        const verb = effect === 'activates' ? 'aktiveres av' : 'hemmes av'
+        const label = isozyme ? `Bare ${isozymeLabel(isozyme)} – ${verb}` : capitalize(verb)
+        lines.push(`${label}: ${texts.join(', ')}`)
       }
     }
     if (lines.length === 0) continue
     lines.push(...chains)
     // Der kildene er uenige om en regulator (områdefilen, `contested`), står det på kortet.
     const area = index.ofReaction.get(reaction.id)
+    // Samme notat på flere rader (fire lærebokregulatorer av ett enzym) står én gang.
     for (const entry of area?.contested ?? []) {
-      if (entry.reaction === reaction.id) lines.push(entry.note)
+      if (entry.reaction === reaction.id && !lines.includes(entry.note)) lines.push(entry.note)
     }
     forReaction(reaction, {
       id: `card:regulators:${reaction.id}`,
@@ -464,10 +539,18 @@ export function generateCards(graph: Graph, index: AreaIndex): Card[] {
   }
 
   /* --- kofaktorer og vitaminer --- */
-  const vitaminOf = new Map<
-    string,
-    { cofactor: Cofactor; vitamins: Set<string>; enzymes: Enzyme[] }
-  >()
+  // En bruker av en kofaktor: enzymet, og om innholdet sier at forelesningen ikke nevner
+  // kofaktoren for akkurat det enzymet.
+  interface User {
+    enzyme: Enzyme
+    lectured: boolean
+  }
+  const vitaminOf = new Map<string, { cofactor: Cofactor; vitamins: Set<string>; users: User[] }>()
+  const addUser = (users: User[], enzyme: Enzyme, lectured: boolean): void => {
+    const known = users.find((user) => user.enzyme === enzyme)
+    if (known) known.lectured ||= lectured
+    else users.push({ enzyme, lectured })
+  }
   const seenEnzymes = new Set<string>()
   for (const reaction of reactions) {
     const enzyme = reaction.enzyme ? graph.enzymes.get(reaction.enzyme) : undefined
@@ -476,11 +559,11 @@ export function generateCards(graph: Graph, index: AreaIndex): Card[] {
     const all = [...enzyme.cofactors, ...enzyme.subunits.flatMap((subunit) => subunit.cofactors)]
     for (const cofactor of all) {
       const key = slug(cofactor.name.en)
-      const entry = vitaminOf.get(key) ?? { cofactor, vitamins: new Set<string>(), enzymes: [] }
+      const entry = vitaminOf.get(key) ?? { cofactor, vitamins: new Set<string>(), users: [] }
       // Uten vitamin på én av innføringene er det uklart om innholdet mener «ikke fra et
       // vitamin» eller bare ikke har oppgitt det. Den tomme verdien gjør kortet flertydig.
       entry.vitamins.add(cofactor.vitamin ?? '')
-      if (!entry.enzymes.includes(enzyme)) entry.enzymes.push(enzyme)
+      addUser(entry.users, enzyme, !notLectured(cofactor))
       vitaminOf.set(key, entry)
     }
     // Bare enzymer med et koenzym er verdt et kort. Et metallion alene er det ikke.
@@ -521,30 +604,41 @@ export function generateCards(graph: Graph, index: AreaIndex): Card[] {
     for (const [otherKey, other] of vitaminOf) {
       if (otherKey <= key || metaboliteOf(other.cofactor) !== pair) continue
       for (const vitamin of other.vitamins) entry.vitamins.add(vitamin)
-      for (const enzyme of other.enzymes) {
-        if (!entry.enzymes.includes(enzyme)) entry.enzymes.push(enzyme)
-      }
+      for (const user of other.users) addUser(entry.users, user.enzyme, user.lectured)
       partnerNames.set(key, other.cofactor.name.nb)
       vitaminOf.delete(otherKey)
     }
   }
+  // Moduluken et enzym øves fra: den tidligste blant trinnene det katalyserer.
+  const weekOfEnzyme = (enzyme: Enzyme): number | undefined => {
+    const weeks = reactionsOfEnzyme(graph, enzyme.id)
+      .map((reaction) => index.weekOfReaction.get(reaction.id))
+      .filter((week) => week !== undefined)
+    return weeks.length > 0 ? Math.min(...weeks) : undefined
+  }
   for (const [key, entry] of vitaminOf) {
     const [vitamin] = [...entry.vitamins]
     if (entry.vitamins.size !== 1 || !vitamin || key.length === 0) continue
-    const reaction = reactions.find((candidate) => candidate.enzyme === entry.enzymes[0].id)
+    // Kortet henger på det første enzymet forelesningen nevner kofaktoren for. Nevner
+    // ingen forelesning den (fosfopantetein i fettsyresyntasen), lages det ikke noe kort.
+    const anchor = entry.users.find((user) => user.lectured)
+    if (!anchor) continue
+    const reaction = reactions.find((candidate) => candidate.enzyme === anchor.enzyme.id)
     if (!reaction) continue
     const partner = partnerNames.get(key)
     const name = partner ? `${entry.cofactor.name.nb}/${partner}` : fullName(entry.cofactor.name)
+    const usedBy: CardUser[] = entry.users.map((user) => ({
+      text: `${user.enzyme.name.nb}${user.lectured ? '' : NOT_LECTURED}`,
+      week: weekOfEnzyme(user.enzyme) ?? index.weekOfReaction.get(reaction.id) ?? 0,
+    }))
     forReaction(reaction, {
       id: `card:vitamin:${key}`,
       kind: 'vitamin',
       // «Trengs for», ikke «laget av»: biotin er selv vitaminet.
       front: `Hvilket vitamin trengs for kofaktoren ${name}?`,
-      back: [
-        `Vitamin ${vitamin}`,
-        `Brukes av: ${joinList(entry.enzymes.map((enzyme) => enzyme.name.nb))}`,
-      ],
+      back: [`Vitamin ${vitamin}`, usedByLine(usedBy)],
       priority: 1,
+      usedBy,
     })
   }
 
