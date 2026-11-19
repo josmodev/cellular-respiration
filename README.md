@@ -4,7 +4,7 @@ Et interaktivt kart over cellerespirasjon og metabolisme i menneskekroppen, lage
 
 Kartet skal kunne zoomes og panoreres som et vanlig kart: fra hele cellen med kompartmenter, ned til én metabolsk vei, og videre ned til én enkelt reaksjon med enzym, kofaktorer, regulering og klinikk.
 
-> **Status:** glykolysen er tegnet som zoombart kart i en illustrert levercelle, med strukturformler og dobbelt lipidlag på innerste zoomnivå, detaljpanel, selvtest («Skjul navn») og baneark. Alt innhold er merket «utkast» til det er kontrollert mot kilde. PDH og sitronsyresyklus, flere strukturformler, 3D-proteiner, kinetikkøvelse og innhold for de neste veiene er under arbeid.
+> **Status:** glykolysen, PDH og sitronsyresyklusen er tegnet som zoombart kart i en illustrert levercelle, med strukturformler, 3D-proteiner, detaljpanel, selvtest og baneark. Elektrontransportkjeden, glukoneogenesen, glykogen, fettsyrenedbrytning, ketonlegemer og pentosefosfatveien er skrevet som innhold og vises i banearket, men er ikke tegnet på kartet ennå. Alt innhold er merket «utkast» til det er kontrollert mot kilde.
 
 ## Mål
 
@@ -220,6 +220,22 @@ Alle 22 forelesnings-PDF-ene er lest gjennom. Emnet er MED1100 (UiO).
 **Viktigste funn: «kjernen» og «utvidelsene» er allerede forelest, trinn for trinn.** Glykolyse, PDH, sitronsyresyklus, elektrontransportkjede, glukoneogenese, glykogen, β-oksidasjon, ketogenese og pentosefosfatveien står alle i stikkordene til LSB-oppgaven for moduluke 14 og er dermed eksamensrelevante nå. «Kjerne først» er derfor en byggerekkefølge, ikke en avgrensning av pensum.
 
 Bare nevnt, ikke gjennomgått ennå: fettsyresyntese, kolesterolsyntese, ureasyklus, aminosyrekatabolisme, lipolyse, nukleotidsyntese. De tegnes som grå bokser inntil de foreleses.
+
+### Moduluke 15–18 og introen
+
+Lest 19.11.2026. Ingen av filene er høst 2026-utgaver, så de brukes for innhold og rekkefølge, ikke for datoer.
+
+| Moduluke            | Innhold                                                                                                                          | På kartet                                                     |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Intro (2024-utgave) | Ukeplanen for blokken og en overflatisk oversikt. Ingen datoer                                                                   | Bekrefter at ukenumrene er moduluker                          |
+| 15 (ukomplett)      | Aminosyre- og nitrogenmetabolisme med ureasyklus, lipidmetabolisme (opptak, triacylglyserol, lipolyse, fosfolipider), kolesterol | Ja, neste utvidelse                                           |
+| 16 (ukomplett)      | DNA, replikasjon og reparasjon, og nukleotidmetabolisme                                                                          | Bare nukleotidmetabolismen, senere                            |
+| 17                  | Transkripsjon, genregulering, translasjon del 1                                                                                  | Nei                                                           |
+| 18 (ukomplett)      | Mitokondrielt DNA, translasjon del 2, molekylærbiologiske teknikker                                                              | Bare mitokondrielt DNA, som merker på elektrontransportkjeden |
+
+- **β-oksidasjon** hører etter LSB-arkene til moduluke 14, med repetisjon i moduluke 15. Ketogenese står som stikkord for moduluke 15. Dette må bekreftes mot timeplanen.
+- **Fettsyresyntese** står i stikkordene for moduluke 15, men ingen av de opplastede forelesningene dekker den. Det mangler trolig en fil.
+- **Lipolyse og hormonsensitiv lipase** er nå forelest, med adrenalin og glukagon via cAMP og PKA, og insulin som hemmer.
 
 ### Foreleserens tall og konvensjoner
 
