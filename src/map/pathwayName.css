@@ -66,3 +66,11 @@
 .mk-svg[data-lod='atom'] .mk-pathway-name:not(:has(.mk-pathway-spin)) {
   display: none;
 }
+
+/* Veien er i fokus (src/map/focus.ts): navnet får en strek under, i blekket. */
+.mk-pathway-name.mk-focused .mk-pathway-name-text {
+  fill: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}

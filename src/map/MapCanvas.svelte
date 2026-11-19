@@ -24,6 +24,12 @@
   utenfor uken i pilsystemets nedtonede form, og stasjoner, stubber og veinavn utenfor
   tones ned (mk-week-dim). Veikort og reserverte områder i uken får ramme og et merke med
   moduluken (mk-week-lit). Ingenting skjules, og alt kan fortsatt velges.
+
+  Fokus (`focus`, se src/derive/focus.ts og src/map/focus.ts): alt som ikke hører til veien
+  i fokus, tones ned på samme måte. Med både fokus og ukevalg står noe med full styrke bare
+  når det er med i begge. Der en pil fra en annen vei møter en stasjon i fokus, står et
+  merke («fra β-oksidasjon»). Et klikk på merket flytter fokus dit, og et klikk på et
+  veinavn på kartet slår fokus på den veien.
 -->
 <script lang="ts">
   import { select } from 'd3-selection'
@@ -44,6 +50,13 @@
     textWidth,
     unionBox,
   } from '../derive/layout'
+  import {
+    focusablePathways,
+    focusMarks,
+    focusMeetings,
+    type FocusScope,
+    focusTags,
+  } from '../derive/focus'
   import { supportReactions, weekIndex } from '../derive/moduleWeeks'
   import { enzymeReactionIndex, type Graph } from '../model/graph'
   import { app, type EntityRef, type HideGroup, type SelectableKind } from '../store/app.svelte'
@@ -82,8 +95,18 @@
   import MapPathwayName from './MapPathwayName.svelte'
   import MapStation from './MapStation.svelte'
   import MapStructure from './MapStructure.svelte'
-  import { PATHWAY_STATUS_LABELS, UI } from './nb'
-  import { buildPathwayNames } from './pathwayNames'
+  import { FOCUS_UI, PATHWAY_STATUS_LABELS, UI } from './nb'
+  import { buildPathwayNames, pathwayNameBox } from './pathwayNames'
+  import {
+    combinedEdgeStates,
+    FOCUS_TAG,
+    focusTagText,
+    type FocusObstacles,
+    type FocusTagInput,
+    pathwayInFocus,
+    placeFocusTags,
+    stationOutOfFocus,
+  } from './focus'
   import {
     buildCellZoneViews,
     buildCompartmentViews,
@@ -96,9 +119,11 @@
     CELL_ZONE_LINE,
     cardMetrics,
     drawingBox,
+    edgeLabelBoxes,
     edgeLabelsBox,
     edgeTouches,
     type EdgeView,
+    proteinBoxes,
     emphasisNodes,
     selectionDrawings,
     shownCards,
@@ -146,6 +171,13 @@
     onmove?: (key: string, x: number, y: number) => void
     /** Gjeldende zoomnivå, til forelderen (bind:lod). */
     lod?: Lod
+    /**
+     * Veiene i fokus (src/derive/focus.ts), eller null. Forelderen gir null mens kartquizen
+     * går, så fokus ikke kan røpe svar.
+     */
+    focus?: FocusScope | null
+    /** Usant mens kartquizen går: da slår et klikk på et veinavn ikke på fokus. */
+    focusEnabled?: boolean
   }
 
   let {
@@ -158,6 +190,8 @@
     toolbarBottom,
     onmove,
     lod = $bindable('mid'),
+    focus = null,
+    focusEnabled = true,
   }: Props = $props()
 
   let svgEl: SVGSVGElement
@@ -262,25 +296,42 @@
    * skal kunne leses, også når det ligger utenfor uken.
    */
   function stationDimmed(view: StationView): boolean {
+    // Stasjonene det valgte trinnet går mellom, står alltid med full styrke.
+    if (!view.ghost && litNodes.has(view.node.key)) return false
+    if (stationOutOfFocus(inFocus, view)) return true
     if (!marks) return false
     // En stiplet kopi følger veien som eier den, eller stoffet den er en kopi av.
     if (view.ghost) {
       return !marks.metabolites.has(view.metabolite.id) && !marks.pathways.has(view.node.owner)
     }
-    return !marks.nodes.has(view.node.key) && !litNodes.has(view.node.key)
+    return !marks.nodes.has(view.node.key)
   }
 
+  /* ---------- fokus ---------- */
+
+  /** Det som er i fokus (src/derive/focus.ts), eller null uten fokus. */
+  const inFocus = $derived(focus ? focusMarks(graph, map, focus.pathways) : null)
+  /** Veiene fokus kan slås på for (et klikk på veinavnet). */
+  const focusable = $derived(focusablePathways(graph, map))
+  /** Sant når en tegnet vei, et veikort eller et område tones ned av fokus. */
+  const outOfFocus = (pathway: string) => !pathwayInFocus(inFocus, map, pathway)
+
   /** Den valgte veien når den er tegnet på kartet, ellers null. */
-  const focusPathway = $derived(
+  const selectedPathway = $derived(
     app.selected?.kind === 'pathway' && graph.pathways.get(app.selected.id)?.status === 'active'
       ? app.selected.id
       : null,
   )
-  // Mens en tegnet vei er valgt, tegnes trinnene dens i veiens retning og resten nedtonet.
-  // Ellers tegnes trinn utenfor ukevalget i pilsystemets nedtonede form.
+  // Mens en tegnet vei er valgt (og fokus er av), tegnes trinnene dens i veiens retning og
+  // resten nedtonet. Ellers tegnes trinn utenfor fokus og ukevalget i pilsystemets
+  // nedtonede form (combinedEdgeStates). Med fokus på er det fokus som bestemmer, også
+  // når en annen vei er valgt.
   const edgeStates = $derived.by(() => {
-    const focus = pathwayEdgeStates(graph, map, focusPathway)
-    return focus.size > 0 ? focus : weekEdgeStates(map, marks)
+    if (!inFocus) {
+      const chosen = pathwayEdgeStates(graph, map, selectedPathway)
+      if (chosen.size > 0) return chosen
+    }
+    return inFocus ? combinedEdgeStates(map, inFocus, marks) : weekEdgeStates(map, marks)
   })
   const edges = $derived(buildEdgeViews(graph, map, edgeStates))
   /** Signalkaskadene (src/map/cascade.ts). Tones ned når alle trinnene de ender i, er det. */
@@ -797,6 +848,11 @@
    * aldri det samme som «Hele cellen».
    */
   export function fitContent(animate = true, initial = false): void {
+    // Med fokus på: veiene i fokus, på samme måte som ukens veier.
+    if (inFocus && fitWeekContent(inFocus.pathways, animate, initial)) {
+      remember(() => fitContent(true, initial))
+      return
+    }
     // Med en moduluke valgt: veiene i ukevalget som er tegnet, når de får plass samlet.
     // Ellers ville knappen vist alle veiene, også de nedtonede, eller bare den første.
     if (marks && fitWeekContent(marks.pathways, animate, initial)) {
@@ -1759,6 +1815,13 @@
       }
       return true
     }
+    // Et merke der en annen vei møter veien i fokus: fokus flyttes til den veien.
+    const tag = target.closest('[data-focus-to]')
+    const next = tag?.getAttribute('data-focus-to')
+    if (tag && next) {
+      app.setFocus({ pathway: next, area: false })
+      return true
+    }
     const el = target.closest('[data-kind]')
     const kind = el?.getAttribute('data-kind') as SelectableKind | null | undefined
     const id = el?.getAttribute('data-id')
@@ -1777,6 +1840,15 @@
     // Et klikk på tegnet for et kompleks (E1, E2, E3) viser delenzymene i panelet.
     if (el.classList.contains('mk-complex')) {
       void tick().then(() => window.dispatchEvent(new CustomEvent(SHOW_SUBUNITS_EVENT)))
+    }
+    // Et klikk på navnet til en tegnet vei slår fokus på veien, i tillegg til å velge den.
+    if (
+      kind === 'pathway' &&
+      focusEnabled &&
+      el.classList.contains('mk-pathway-name') &&
+      focusable.has(id)
+    ) {
+      app.setFocus({ pathway: id, area: false })
     }
     if (
       (kind === 'pathway' && el.classList.contains('mk-card')) ||
@@ -1857,6 +1929,84 @@
 
   const scales = $derived(STEP_SCALE[step])
   const labelNow = $derived(labelScale(transform.k))
+
+  /* ---------- merkene der andre veier møter veien i fokus ---------- */
+
+  /** Merkene som skal plasseres, med teksten og stasjonen de står ved. */
+  const focusTagInputs = $derived.by((): FocusTagInput[] => {
+    if (!inFocus) return []
+    return focusTags(map, focusMeetings(map, inFocus)).flatMap((tag) => {
+      const name = graph.pathways.get(tag.pathway)?.name.nb
+      if (!name) return []
+      const station = stations.find((s) => !s.ghost && s.node.key === tag.node)
+      return [
+        {
+          tag,
+          text: focusTagText(tag.dir, name),
+          radius: station?.radius ?? GLYPH.stationRadius,
+        },
+      ]
+    })
+  })
+
+  /**
+   * Etikettskalaen merkene er plassert for, i trinn på 5 %. Merkene plasseres bare på nytt
+   * når skalaen krysser et trinn, ikke for hvert bilde mens man zoomer.
+   */
+  const FOCUS_SCALE_STEP = 0.05
+  const focusScaleStep = $derived(Math.round(Math.log(labelNow) / FOCUS_SCALE_STEP))
+
+  /**
+   * Det merkene går utenom ved etikettskala `scale` (FocusObstacles): stasjonene, navn,
+   * trinnummer og (lenger inne enn nivået «vei») enzymnavn og kofaktorbuer, stubbene med
+   * tekst, veinavnene og på innerste nivå strukturformlene. Navn og trinnummer som er tonet
+   * ned, kan dekkes når det ikke er plass ellers. Bare det som står nær en stasjon med
+   * merke, er med.
+   */
+  function focusObstacles(scale: number, inputs: readonly FocusTagInput[]): FocusObstacles {
+    const reach = 360 * scale
+    const near = (x: number, y: number) =>
+      inputs.some((input) => Math.abs(input.tag.x - x) < reach && Math.abs(input.tag.y - y) < reach)
+    const hard: Box[] = []
+    const soft: Box[] = []
+    for (const s of stations) {
+      if (!near(s.node.x, s.node.y)) continue
+      const [ring, label] = namedStationBoxes(s, scale)
+      hard.push(ring)
+      ;(stationDimmed(s) ? soft : hard).push(label)
+      if (lod === 'atom' && s.structure) hard.push(s.structure.placement.box)
+    }
+    for (const view of edges) {
+      if (!near(view.edge.mid.x, view.edge.mid.y)) continue
+      // I nivået «vei» står bare trinnummeret og tegnet i membranen. Enzymnavnet og buen
+      // kommer lenger inne.
+      const r = (view.rateLimiting ? GLYPH.rateRadius : GLYPH.badgeRadius) * scale
+      const badge = { x: view.edge.mid.x - r, y: view.edge.mid.y - r, w: 2 * r, h: 2 * r }
+      const boxes =
+        lod === 'mid'
+          ? [badge, ...(view.protein ? proteinBoxes(view.protein, scale, false) : [])]
+          : edgeLabelBoxes(view, scale)
+      ;(view.dimmed ? soft : hard).push(...boxes)
+    }
+    for (const p of ports) {
+      if (!near(p.port.x2, p.port.y2)) continue
+      ;(inFocus?.pathways.has(p.port.owner) ? hard : soft).push(portLabelBox(p.port, scale))
+    }
+    for (const name of pathwayNames) {
+      if (near(name.x, name.y)) hard.push(pathwayNameBox(name, scale, lod === 'mid'))
+    }
+    return { hard, soft }
+  }
+
+  /**
+   * Merkene slik de står nå. Ingen i nivået «celle», der de ikke kan leses, og ingen i
+   * layoutmodus.
+   */
+  const placedFocusTags = $derived.by(() => {
+    if (focusTagInputs.length === 0 || lod === 'far' || layoutMode) return []
+    const scale = Math.exp(focusScaleStep * FOCUS_SCALE_STEP)
+    return placeFocusTags(focusTagInputs, focusObstacles(scale, focusTagInputs), scale)
+  })
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -1868,6 +2018,7 @@
   class:mk-structures-leaving={structuresLeaving}
   class:mk-tiny={transform.k < TINY_K}
   class:mk-lipids-on={lipidView !== null}
+  class:mk-focus-on={inFocus !== null}
   data-lod={lod}
   data-step={step}
   width="100%"
@@ -1980,7 +2131,7 @@
             class="mk-zone"
             class:mk-selected={app.isSelected('pathway', zone.pathway.id)}
             class:mk-week-lit={tag !== null}
-            class:mk-week-dim={marks !== null && tag === null}
+            class:mk-week-dim={(marks !== null && tag === null) || outOfFocus(zone.pathway.id)}
             data-kind="pathway"
             data-id={zone.pathway.id}
             role="button"
@@ -2048,7 +2199,11 @@
 
     <!-- navn på organeller og deler av dem: pynt, kan ikke velges -->
     {#if cellArt}
-      <CellLabels labels={cellArt.labels} enzymesHidden={app.hidden.enzymes} />
+      <CellLabels
+        labels={cellArt.labels}
+        enzymesHidden={app.hidden.enzymes}
+        dimmed={inFocus !== null}
+      />
     {/if}
 
     <!--
@@ -2061,7 +2216,8 @@
         <g
           class="mk-port"
           class:mk-selected={app.isSelected('pathway', p.port.toPathway)}
-          class:mk-week-dim={marks !== null && !marks.pathways.has(p.port.toPathway)}
+          class:mk-week-dim={(marks !== null && !marks.pathways.has(p.port.toPathway)) ||
+            (inFocus !== null && !inFocus.pathways.has(p.port.owner))}
           style:--mk-halo={p.halo}
           data-kind="pathway"
           data-id={p.port.toPathway}
@@ -2123,7 +2279,8 @@
         <g
           class="mk-link"
           class:mk-selected={app.isSelected('reaction', link.reaction)}
-          class:mk-week-dim={marks !== null && !marks.pathways.has(link.owner)}
+          class:mk-week-dim={(marks !== null && !marks.pathways.has(link.owner)) ||
+            (inFocus !== null && !inFocus.pathways.has(link.owner))}
           style:--mk-halo={spaceColour(graph, map, link.x2, link.y2)}
           data-kind="reaction"
           data-id={link.reaction}
@@ -2170,7 +2327,8 @@
         {@const lead = view.lead}
         <g
           class="mk-lead"
-          class:mk-week-dim={marks !== null && !marks.pathways.has(lead.owner)}
+          class:mk-week-dim={(marks !== null && !marks.pathways.has(lead.owner)) ||
+            (inFocus !== null && !inFocus.pathways.has(lead.owner))}
           style:--mk-halo={spaceColour(
             graph,
             map,
@@ -2210,7 +2368,8 @@
         <MapPathwayName
           {name}
           selected={app.isSelected('pathway', name.pathway)}
-          dimmed={marks !== null && !marks.pathways.has(name.pathway)}
+          dimmed={(marks !== null && !marks.pathways.has(name.pathway)) || outOfFocus(name.pathway)}
+          focused={inFocus !== null && inFocus.pathways.has(name.pathway)}
           halo={spaceColour(graph, map, name.x, name.y)}
         />
       {/each}
@@ -2324,6 +2483,55 @@
       </g>
     {/if}
 
+    <!--
+      Merkene der en pil fra en annen vei møter en stasjon i fokus («fra β-oksidasjon»).
+      Et klikk flytter fokus til den veien. Bare utenfor nivået «celle».
+    -->
+    {#if placedFocusTags.length > 0}
+      <g class="mk-focus-tags">
+        {#each placedFocusTags as placed (placed.tag.key)}
+          {@const name = graph.pathways.get(placed.tag.pathway)?.name.nb ?? placed.tag.pathway}
+          <g
+            class="mk-focus-tag"
+            style:--mk-halo={spaceColour(graph, map, placed.x, placed.y)}
+            style:transform="translate({placed.x}px, {placed.y}px) scale(var(--ls))"
+            data-focus-to={placed.tag.pathway}
+            role="button"
+            tabindex="0"
+            aria-label="{placed.text}. {FOCUS_UI.tagTitle(name)}"
+          >
+            <title>{FOCUS_UI.tagTitle(name)}</title>
+            {#if placed.lead}
+              <!-- Streken er i verdensenheter, regnet tilbake fra merkets egen skala. -->
+              <line
+                class="mk-focus-tag-lead"
+                x1={(placed.lead.x - placed.x) / labelNow}
+                y1={(placed.lead.y - placed.y) / labelNow}
+                x2="0"
+                y2="0"
+              />
+            {/if}
+            <rect
+              class="mk-focus-tag-hit"
+              x={-placed.w / 2 - 4}
+              y={-FOCUS_TAG.height / 2 - 5}
+              width={placed.w + 8}
+              height={FOCUS_TAG.height + 10}
+            />
+            <rect
+              class="mk-focus-tag-pill"
+              x={-placed.w / 2}
+              y={-FOCUS_TAG.height / 2}
+              width={placed.w}
+              height={FOCUS_TAG.height}
+              rx={FOCUS_TAG.height / 2}
+            />
+            <text y="0.5" text-anchor="middle" dominant-baseline="central">{placed.text}</text>
+          </g>
+        {/each}
+      </g>
+    {/if}
+
     <!-- veinavn i nivået «celle» -->
     <g class="lod-far">
       {#each zones as zone, zi (zi)}
@@ -2336,7 +2544,7 @@
             class="mk-card"
             class:mk-selected={app.isSelected('pathway', zone.pathway.id)}
             class:mk-week-lit={tag !== null}
-            class:mk-week-dim={marks !== null && tag === null}
+            class:mk-week-dim={(marks !== null && tag === null) || outOfFocus(zone.pathway.id)}
             style:transform="translate({zone.labelAt.x}px, {zone.labelAt.y + cardShift[zi]}px)
             scale(var(--fs))"
             data-kind="pathway"

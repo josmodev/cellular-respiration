@@ -1347,6 +1347,15 @@ export function drawingBox(station: DrawnStation, scale: number, names = true): 
 
 /** Boksen rundt trinnummer, enzymnavn, reguleringsmerker og kofaktortekster for et trinn. */
 export function edgeLabelsBox(view: EdgeView, scale: number): Box | null {
+  return unionBox(edgeLabelBoxes(view, scale))
+}
+
+/**
+ * De samme delene hver for seg: trinnummeret, enzymnavnet, tegnet i membranen,
+ * kofaktortekstene og kofaktorbuen. Til det som skal gå utenom dem uten å holde av hele
+ * flaten mellom dem (merkene ved fokus).
+ */
+export function edgeLabelBoxes(view: EdgeView, scale: number): Box[] {
   const r = (view.rateLimiting ? GLYPH.rateRadius : GLYPH.badgeRadius) * scale
   const boxes: Box[] = [{ x: view.edge.mid.x - r, y: view.edge.mid.y - r, w: 2 * r, h: 2 * r }]
   if (view.block) boxes.push(enzymeBlockBox(view.edge, view.block, scale))
@@ -1354,7 +1363,7 @@ export function edgeLabelsBox(view: EdgeView, scale: number): Box | null {
   const clearance = arcClearanceOf(view)
   boxes.push(...cofactorBoxes(view.edge, view.inText, view.outText, scale, clearance))
   if (view.arc) boxes.push(cofactorArcBox(view.edge, scale, clearance))
-  return unionBox(boxes)
+  return boxes
 }
 
 /** Plassen kofaktorbuen holder rundt det den ligger inntil: trinnummeret, eller bare sporet. */

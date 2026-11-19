@@ -14,9 +14,14 @@
     labels: readonly PlacedCellLabel[]
     /** Enzymnavnene er skjult («Skjul navn»): da vises heller ikke proteinnavnene i tegningen. */
     enzymesHidden?: boolean
+    /**
+     * Fokus på en vei er slått på: navnene i tegningen hører ikke til noen vei, og tones
+     * ned som alt annet utenfor fokus.
+     */
+    dimmed?: boolean
   }
 
-  let { labels, enzymesHidden = false }: Props = $props()
+  let { labels, enzymesHidden = false, dimmed = false }: Props = $props()
 
   const shown = $derived(
     enzymesHidden ? labels.filter((label) => label.hide !== 'enzymes') : labels,
@@ -25,7 +30,7 @@
   const LOD_CLASS = { far: '', mid: 'lod-mid', near: 'lod-near', atom: 'lod-atom' } as const
 </script>
 
-<g class="mk-cell-labels" aria-hidden="true">
+<g class="mk-cell-labels" class:mk-week-dim={dimmed} aria-hidden="true">
   {#each shown as label, i (i)}
     {@const lod = LOD_CLASS[label.lod]}
     {#if label.leader}

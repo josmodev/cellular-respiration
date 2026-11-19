@@ -6,8 +6,12 @@
   Selvtest: har det valgte navn som er skjult («Skjul navn»), viser panelet bare hvor
   på kartet man er og en knapp som avslører navnene. Ellers ville panelet røpet svaret.
   For en metabolitt med strukturformel vises tegningen også da, uten navn og merknad.
+
+  Øverst står fokus (FocusRow): veiene det valgte står i, med én knapp per vei. Raden står
+  også når navn er skjult, siden den bare viser navnene på veier.
 -->
 <script lang="ts">
+  import type { FocusScope } from '../derive/focus'
   import { enzymeReactionIndex, type Graph, reactionsOfEnzyme } from '../model/graph'
   import { fullName } from '../model/names'
   import { app } from '../store/app.svelte'
@@ -15,6 +19,7 @@
   import { ENZYME_KIND_LABELS, METABOLITE_KIND_LABELS, UI } from './nb'
   import './panel.css'
   import CompartmentDetail from './panel/CompartmentDetail.svelte'
+  import FocusRow from './panel/FocusRow.svelte'
   import MetaboliteDetail from './panel/MetaboliteDetail.svelte'
   import PathwayDetail from './panel/PathwayDetail.svelte'
   import ReactionDetail from './panel/ReactionDetail.svelte'
@@ -29,9 +34,13 @@
 
   interface Props {
     graph: Graph
+    /** Veiene i fokus nå, eller null. */
+    focus?: FocusScope | null
+    /** Veiene fokus kan slås på for fra det som er valgt (focusChoices). */
+    focusChoices?: readonly string[]
   }
 
-  let { graph }: Props = $props()
+  let { graph, focus = null, focusChoices = [] }: Props = $props()
 
   const selected = $derived(app.selected)
 
@@ -117,6 +126,7 @@
     </button>
     <div class="dp-scroll" bind:this={scrollEl}>
       {#key `${selected.kind}:${selected.id}`}
+        <FocusRow {graph} kind={selected.kind} choices={focusChoices} {focus} />
         {#if guard}
           <header class="dp-head">
             {#if guard.over}<p class="dp-over">{guard.over}</p>{/if}

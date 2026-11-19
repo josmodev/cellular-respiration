@@ -5,15 +5,20 @@
 // Ingenting her kjenner innholdet: valgt innføring er bare { kind, id }, og visningene
 // slår den opp i grafen selv.
 import { SvelteSet } from 'svelte/reactivity'
+import type { FocusFilter } from '../derive/focus'
 import type { WeekFilter } from '../derive/moduleWeeks'
 import {
   formatRoute,
+  hasFocusQuery,
   hasWeekQuery,
+  parseFocusQuery,
   parseHash,
   parseWeekQuery,
   type Route,
   sameRoute,
+  usesFocusQuery,
   usesWeekQuery,
+  withFocusQuery,
   withWeekQuery,
 } from './route'
 
@@ -101,6 +106,13 @@ class AppStore {
    */
   week = $state<WeekFilter | null>(null)
 
+  /**
+   * Fokus på én vei (eller området den står i) på kartet, speilet i adressen som
+   * ?fokus=oxphos&utvid=omrade. Null = ingen fokus. Endres med setFocus(). Om veien finnes
+   * og er tegnet, avgjør kartet (src/derive/focus.ts): en ukjent vei gir ingen fokus.
+   */
+  focus = $state<FocusFilter | null>(null)
+
   #seq = 0
 
   constructor() {
@@ -158,7 +170,18 @@ class AppStore {
    */
   setWeek(filter: WeekFilter | null): void {
     this.week = filter
-    this.#syncWeekQuery()
+    this.#syncQuery()
+  }
+
+  /* ----- fokus ----- */
+
+  /**
+   * Slå fokus på en vei på (eller av med null). Som ukevalget oppdateres adressen uten en
+   * ny innføring i historikken.
+   */
+  setFocus(filter: FocusFilter | null): void {
+    this.focus = filter
+    this.#syncQuery()
   }
 
   /* ----- skjul for selvtest ----- */
@@ -249,13 +272,19 @@ class AppStore {
    */
   #hashFor(route: Route): string {
     const hash = formatRoute(route)
-    return usesWeekQuery(route) ? withWeekQuery(hash, this.week) : hash
+    const week = usesWeekQuery(route) ? withWeekQuery(hash, this.week) : hash
+    return usesFocusQuery(route) ? withFocusQuery(week, this.focus) : week
   }
 
-  /** Skriv ukevalget inn i adressen der den står nå, uten å lage en ny innføring i historikken. */
-  #syncWeekQuery(): void {
-    if (typeof window === 'undefined' || !usesWeekQuery(this.route)) return
-    const hash = withWeekQuery(window.location.hash, this.week)
+  /**
+   * Skriv ukevalget og fokus inn i adressen der den står nå, uten å lage en ny innføring i
+   * historikken.
+   */
+  #syncQuery(): void {
+    if (typeof window === 'undefined') return
+    let hash = window.location.hash
+    if (usesWeekQuery(this.route)) hash = withWeekQuery(hash, this.week)
+    if (usesFocusQuery(this.route)) hash = withFocusQuery(hash, this.focus)
     if (hash === window.location.hash) return
     try {
       window.history.replaceState(window.history.state, '', hash)
@@ -271,8 +300,14 @@ class AppStore {
     // (#/ark, #/kinetikk) beholder valget, og adressen får det med igjen.
     const stated = hasWeekQuery(window.location.hash)
     if (stated) this.week = parseWeekQuery(window.location.hash)
+    // Fokus på samme måte, men bare på kartet: banearket og de andre visningene har ingen
+    // fokus, og en lenke dit fjerner den ikke.
+    const focusStated = hasFocusQuery(window.location.hash)
+    if (focusStated && usesFocusQuery(route)) this.focus = parseFocusQuery(window.location.hash)
     this.route = route
-    if (!stated && this.week) this.#syncWeekQuery()
+    if ((!stated && this.week) || (!focusStated && this.focus && usesFocusQuery(route))) {
+      this.#syncQuery()
+    }
     if (route.view === 'sheet') {
       if (route.pathway) this.sheetPathway = route.pathway
       return

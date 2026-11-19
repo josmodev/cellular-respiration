@@ -10,7 +10,13 @@
     - ett panel om gangen (RailFlyout) ved siden av skinnen, eller som et ark over linjen
       nederst på smal skjerm. Esc lukker panelet, så detaljpanelet.
     - statuslinjen (StatusLine) nederst i midten: zoomnivået og det som er slått på
-      (moduluke, skjulte navn), som merker som fjernes med ett klikk.
+      (moduluke, fokus, skjulte navn), som merker som fjernes med ett klikk.
+
+  Fokus (src/derive/focus.ts): slås på med et klikk på et veinavn på kartet, med knappene
+  øverst i detaljpanelet, eller fra et merke «fra …» på kartet. Merket «Fokus: …» i
+  statuslinjen slår det av (Esc gjør det samme når ingenting annet er åpent), og har en
+  knapp som utvider fokus til hele området veien står i (områdene i «Øv»). Mens kartquizen
+  går, er fokus slått av, så det ikke røper svar.
 
   Felles tilstand leses fra `app` (src/store/app.svelte.ts): valgt innføring, ønske om å
   fly til noe, «Skjul navn» (enzymer, metabolitter og strukturformler) og ukevalget.
@@ -20,6 +26,7 @@
 -->
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte'
+  import { focusChoices, focusScope } from '../derive/focus'
   import { computeLayout } from '../derive/layout'
   import DetailPanel from '../map/DetailPanel.svelte'
   import { layoutYaml } from '../map/layoutMode'
@@ -27,7 +34,7 @@
   import type { Lod } from '../map/lod'
   import '../map/map.css'
   import MapCanvas from '../map/MapCanvas.svelte'
-  import { UI, WEEK_UI } from '../map/nb'
+  import { FOCUS_UI, UI, WEEK_UI } from '../map/nb'
   import FollowPanel from '../map/rail/FollowPanel.svelte'
   import HidePanel from '../map/rail/HidePanel.svelte'
   import LayerPanel from '../map/rail/LayerPanel.svelte'
@@ -45,6 +52,7 @@
   // KARTQUIZ-KROK 1 av 3 (src/quiz): ruten som stiller oppgavene, og tilstanden dens.
   import { mapQuiz } from '../quiz/mapQuiz.svelte'
   import MapQuizBar from '../quiz/ui/MapQuizBar.svelte'
+  import { loadQuiz } from '../quiz/load'
   import { app } from '../store/app.svelte'
   import { getStructure } from '../structure'
 
@@ -254,6 +262,30 @@
     if (!canvas?.fitArea(weekArea(weekInfo))) canvas?.fitWorld()
   }
 
+  /* ---------- fokus ---------- */
+
+  /**
+   * Områdene i «Øv» (content/questions/areas.yaml): fokus kan utvides til området veien
+   * står i. Lastes først når fokus slås på.
+   */
+  const areas = $derived(app.focus ? loadQuiz().content.areas : [])
+  /**
+   * Veiene i fokus, eller null. Mens kartquizen går, er fokus av: nedtoningen og merkene
+   * ville vist hvor svaret står.
+   */
+  const focus = $derived(mapQuiz.active ? null : focusScope(graph, map, app.focus, areas))
+  /** Veiene man kan slå fokus på fra det som er valgt (raden øverst i detaljpanelet). */
+  const choices = $derived(app.selected ? focusChoices(graph, map, app.selected) : [])
+
+  // En adresse med en vei som ikke finnes eller ikke er tegnet, gir ingen fokus. Da fjernes
+  // den fra adressen også, så den ikke står der uten å gjøre noe.
+  $effect(() => {
+    if (app.focus && !mapQuiz.active && !focus) untrack(() => app.setFocus(null))
+  })
+
+  /** Navnet merket i statuslinjen og knappene viser for en vei. */
+  const pathwayName = (id: string) => graph.pathways.get(id)?.name.nb ?? id
+
   /* ---------- skjul navn ---------- */
 
   const namesHidden = $derived(app.hidden.enzymes || app.hidden.metabolites)
@@ -276,6 +308,30 @@
 
   const chips = $derived.by((): StatusChip[] => {
     const out: StatusChip[] = []
+    if (focus) {
+      const anchor = pathwayName(focus.anchor)
+      const area = focus.area
+      out.push({
+        id: 'focus',
+        label: focus.wide && area ? FOCUS_UI.chipArea(area.name) : FOCUS_UI.chip(anchor),
+        tone: 'focus',
+        title: FOCUS_UI.chipTitle,
+        onremove: () => app.setFocus(null),
+        action: area
+          ? focus.wide
+            ? {
+                label: FOCUS_UI.narrow(anchor),
+                title: FOCUS_UI.narrowTitle(anchor),
+                onclick: () => app.setFocus({ pathway: focus.anchor, area: false }),
+              }
+            : {
+                label: FOCUS_UI.widen,
+                title: FOCUS_UI.widenTitle(area.name, area.pathways.length),
+                onclick: () => app.setFocus({ pathway: focus.anchor, area: true }),
+              }
+          : undefined,
+      })
+    }
     const week = app.week
     if (week) {
       out.push({
@@ -423,8 +479,13 @@
           closeTool()
           break
         }
-        if (!app.selected) return
-        app.select(null)
+        // Først lukkes detaljpanelet, så slås fokus av.
+        if (app.selected) {
+          app.select(null)
+          break
+        }
+        if (!focus) return
+        app.setFocus(null)
         break
       case 'ArrowLeft':
         if (inPanel) return
@@ -565,6 +626,8 @@
         {layoutMode}
         {insetBottom}
         {insetLeft}
+        {focus}
+        focusEnabled={!mapQuiz.active}
         obstacles={controlRects}
         {toolbarBottom}
         {onmove}
@@ -626,7 +689,7 @@
       style:--peek="{PEEK_HEIGHT}px"
       bind:clientHeight={panelHeight}
     >
-      <DetailPanel {graph} />
+      <DetailPanel {graph} {focus} focusChoices={choices} />
       {#if peeking}
         <button type="button" class="peek-open" onclick={() => (sheetPeek = false)}>
           <span>{UI.showDetails}</span>

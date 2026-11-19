@@ -6,16 +6,19 @@
 
   Props
     lod      gjeldende zoomnivå
-    chips    merkene: tekst, farge og hva × gjør
+    chips    merkene: tekst, farge og hva × gjør. Et merke kan ha en knapp ved siden av seg
+             (`action`), for eksempel «hele området» ved fokus.
     hint     en kort, stille tekst etter merkene (for eksempel «Zoom inn for å se navnene»)
 -->
 <script lang="ts" module>
   export interface StatusChip {
     id: string
     label: string
-    tone?: 'week' | 'plain'
+    tone?: 'week' | 'focus' | 'plain'
     title?: string
     onremove: () => void
+    /** En knapp ved siden av merket, som endrer det i stedet for å fjerne det. */
+    action?: { label: string; title: string; onclick: () => void }
   }
 </script>
 
@@ -51,7 +54,7 @@
   {#if chips.length > 0}
     <ul class="chips" aria-label={RAIL_UI.chips}>
       {#each chips as chip (chip.id)}
-        <li>
+        <li class:pair={chip.action !== undefined}>
           <button
             type="button"
             class="chip {chip.tone ?? 'plain'}"
@@ -62,6 +65,16 @@
             {chip.label}
             <span class="x" aria-hidden="true">×</span>
           </button>
+          {#if chip.action}
+            <button
+              type="button"
+              class="chip extra"
+              title={chip.action.title}
+              onclick={chip.action.onclick}
+            >
+              {chip.action.label}
+            </button>
+          {/if}
         </li>
       {/each}
     </ul>
@@ -144,6 +157,38 @@
 
   .chip.week:hover {
     filter: brightness(1.08);
+  }
+
+  /* Fokus: blekkfarget ramme og en ring foran teksten. */
+  .chip.focus {
+    border-color: var(--ink);
+  }
+
+  .chip.focus::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--paper-solid);
+    background: currentColor;
+  }
+
+  .pair {
+    display: inline-flex;
+    gap: 3px;
+  }
+
+  /* Knappen ved merket: stille, med stiplet ramme, så den ikke leses som et eget merke. */
+  .chip.extra {
+    border-style: dashed;
+    background: var(--paper);
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .chip.extra:hover {
+    color: var(--ink);
   }
 
   .x {

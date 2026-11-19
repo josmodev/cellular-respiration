@@ -585,6 +585,72 @@
   opacity: 0.45;
 }
 
+/*
+ * Med fokus på en vei skal det som ligger utenfor, tre enda mer tilbake enn under et
+ * ukevalg: tekstene ved et nedtonet trinn (enzymnavn, kofaktorbue, vedheng, trinnummer)
+ * tones også ned, til trinnet velges eller pekeren står over det.
+ */
+.mk-svg.mk-focus-on
+  .mk-edge.mk-dimmed:not(.mk-selected, :hover)
+  :is(.mk-enzyme, .mk-cofactor, .mk-pendant, .mk-badge) {
+  opacity: 0.6;
+}
+
+/* Navnene i celletegningen hører ikke til noen vei: med fokus på tones de ned. */
+.mk-cell-labels.mk-week-dim {
+  opacity: 0.45;
+}
+
+/*
+ * Merket der en pil fra en annen vei møter en stasjon i fokus («fra β-oksidasjon»). Samme
+ * stiplede ramme som stubbene til andre veier, så det leses som en henvisning, ikke som
+ * en stasjon. Et klikk flytter fokus til den veien.
+ */
+.mk-focus-tag {
+  cursor: pointer;
+}
+
+.mk-focus-tag-hit {
+  fill: transparent;
+}
+
+.mk-focus-tag-lead {
+  stroke: var(--port);
+  stroke-width: 1px;
+  stroke-dasharray: 1.5px 2.5px;
+  pointer-events: none;
+}
+
+.mk-focus-tag-pill {
+  fill: var(--arrow-paper);
+  fill-opacity: 0.94;
+  stroke: var(--port);
+  stroke-width: 1px;
+  stroke-dasharray: 2.5px 2px;
+}
+
+.mk-focus-tag text {
+  font-size: 10.5px;
+  font-style: italic;
+  font-weight: 600;
+  fill: var(--ink-soft);
+}
+
+.mk-focus-tag:hover .mk-focus-tag-pill,
+.mk-focus-tag:focus-visible .mk-focus-tag-pill {
+  stroke: var(--selection);
+  stroke-dasharray: none;
+}
+
+.mk-focus-tag:hover text,
+.mk-focus-tag:focus-visible text {
+  fill: var(--selection);
+}
+
+.mk-focus-tag:focus-visible {
+  outline: none;
+}
+
 /* Reserverte områder utenfor uken: svakere ramme og navn. */
 .mk-zone.mk-week-dim rect {
   fill-opacity: 0.02;

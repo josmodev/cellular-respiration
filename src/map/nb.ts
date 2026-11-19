@@ -314,3 +314,40 @@ export const WEEK_UI = {
     weeks ? `Viser ${name} (${weeks}) likevel.` : `Viser ${name} likevel.`,
   outsideFilter: 'utenfor valget',
 } as const
+
+/**
+ * Fokus på én vei (src/derive/focus.ts): merket i statuslinjen, merkene på kartet der
+ * andre veier møter veien i fokus, og knappene i detaljpanelet. Navnene på veiene og
+ * områdene kommer fra innholdet.
+ */
+export const FOCUS_UI = {
+  /** Merket i statuslinjen: «Fokus: glykolysen». */
+  chip: (name: string) => `Fokus: ${name}`,
+  /** Merket når fokus er utvidet til området: «Fokus: Oksidativ fosforylering (område)». */
+  chipArea: (name: string) => `Fokus: ${name} (område)`,
+  /** Området i detaljpanelet: «Oksidativ fosforylering (område)». */
+  areaName: (name: string) => `${name} (område)`,
+  /** Veinavnet på kartet, til skjermlesere. */
+  nameLabel: (name: string) => `Vei: ${name}. Klikk for fokus på veien.`,
+  chipTitle: 'Slå av fokus (Esc)',
+  /** Knappen ved merket som utvider fokus til hele området veien står i. */
+  widen: 'hele området',
+  widenTitle: (area: string, count: number) =>
+    `Utvid fokus til området «${area}» (${count} veier som står sammen i «Øv»)`,
+  /** Knappen ved merket som snevrer fokus inn igjen til veien man startet med. */
+  narrow: (name: string) => `bare ${name}`,
+  narrowTitle: (name: string) => `Snevre fokus inn til ${name}`,
+  /** Merkene på kartet, der en vei utenfor fokus møter en stasjon i fokus. */
+  tagFrom: (name: string) => `fra ${name}`,
+  tagTo: (name: string) => `til ${name}`,
+  tagBoth: (name: string) => `til og fra ${name}`,
+  tagTitle: (name: string) => `Flytt fokus til ${name}`,
+  /** Detaljpanelet. */
+  focusOn: 'Fokuser på veien',
+  focusOnTitle: 'Ton ned alt som ikke hører til veien, og merk hvor andre veier kommer inn',
+  focusOnNamed: (name: string) => `Fokuser på ${name}`,
+  focused: 'Fokus er på',
+  focusOff: 'Slå av fokus',
+  /** Raden over detaljene for et trinn eller stoff: veiene det står i. */
+  focusRow: 'Fokus',
+} as const

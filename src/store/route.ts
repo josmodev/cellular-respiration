@@ -25,6 +25,7 @@
 // Står det noe etter #/r/ eller #/ark/ som ikke kan være en id, beholdes teksten i
 // `invalid`, slik at appen kan si fra i stedet for å vise kartet uten forklaring.
 
+import type { FocusFilter } from '../derive/focus'
 import type { WeekFilter, WeekMode } from '../derive/moduleWeeks'
 import { MODULE_WEEK_MAX, MODULE_WEEK_MIN } from '../model/schema'
 
@@ -150,4 +151,54 @@ export function withWeekQuery(hash: string, filter: WeekFilter | null): string {
   const week = formatWeekQuery(filter)
   if (!week) return other ? `${path}?${other}` : path
   return other ? `${path}${week}&${other}` : `${path}${week}`
+}
+
+/* ---------- fokus ---------- */
+
+// Fokus på én vei står i adressen til kartet, i samme stil som ukevalget:
+//
+//   ?fokus=oxphos               fokus på én vei (vei-id)
+//   ?fokus=oxphos&utvid=omrade  fokus utvidet til hele området veien står i
+//
+// Bare kartet har fokus (usesFocusQuery). Om veien finnes og er tegnet, avgjør kartet:
+// her sjekkes bare at det kan være en id.
+
+const FOCUS_PARAM = 'fokus'
+const WIDEN_PARAM = 'utvid'
+const WIDEN_AREA = 'omrade'
+
+/** Sant når fokus hører hjemme i adressen til ruten: bare kartet. */
+export function usesFocusQuery(route: Route): boolean {
+  return route.view === 'map'
+}
+
+/** Sant når adressen sier noe om fokus, også når det som står der er ugyldig. */
+export function hasFocusQuery(hash: string): boolean {
+  return queryOf(hash).has(FOCUS_PARAM)
+}
+
+/** Fokusvalget i adressen, eller null når det mangler eller ikke kan være en vei-id. */
+export function parseFocusQuery(hash: string): FocusFilter | null {
+  const query = queryOf(hash)
+  const raw = query.get(FOCUS_PARAM)
+  if (raw === null || !ID.test(raw)) return null
+  return { pathway: raw, area: query.get(WIDEN_PARAM) === WIDEN_AREA }
+}
+
+/**
+ * Adressen med fokusvalget byttet ut. Ruten foran «?» og de andre parametrene (ukevalget)
+ * står urørt. Fokus står etter dem.
+ */
+export function withFocusQuery(hash: string, filter: FocusFilter | null): string {
+  const at = hash.indexOf('?')
+  const path = (at < 0 ? hash : hash.slice(0, at)) || '#/kart'
+  const rest = queryOf(hash)
+  rest.delete(FOCUS_PARAM)
+  rest.delete(WIDEN_PARAM)
+  if (filter) {
+    rest.set(FOCUS_PARAM, filter.pathway)
+    if (filter.area) rest.set(WIDEN_PARAM, WIDEN_AREA)
+  }
+  const query = rest.toString()
+  return query ? `${path}?${query}` : path
 }
