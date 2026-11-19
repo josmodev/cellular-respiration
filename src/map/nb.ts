@@ -275,7 +275,7 @@ export const WEEK_UI = {
   undrawn: 'Ikke tegnet ennå',
   marked: 'Markert',
   stepsOnMap: 'Trinn på kartet',
-  more: (count: number) => `og ${count} til`,
+  more: (count: number) => `og ${count} flere`,
   fewer: 'vis færre',
   nothing: 'Ingenting fra denne moduluken er lagt inn på kartet ennå.',
   nothingUpTo: 'Ingenting til og med denne moduluken er lagt inn på kartet ennå.',

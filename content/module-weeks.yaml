@@ -1,13 +1,13 @@
 # Modulukene slik ukevisningen omtaler dem: «Moduluke» på kartet og i banearket.
 #
-# Moduluke er ukenummeret i blokken (10–30), aldri kalenderuke. Filen sier bare hva uken
+# Moduluke er ukenummeret i blokken (10–30), aldri kalenderuke. Filen sier bare hva moduluken
 # heter og hvilken rolle den har. Hvilke veier og trinn som hører til en uke, står ikke
 # her: det regnes ut fra `moduleWeek` på kildene (content/sources*.yaml) og fra
 # `moduleWeeks` på veiene. Se «Moduluker» i docs/innholdsguide.md.
 #
-# role: core    = uken har metabolske veier på kartet
+# role: core    = moduluken har metabolske veier på kartet
 # role: support = støtteuke uten egne veier. `marks` sier hva på kartet som bruker stoffet
-#                 fra uken. Det som markeres slik, er ikke forelest i uken.
+#                 fra moduluken. Det som markeres slik, er ikke forelest i moduluken.
 #
 # Alt er utkast. Titlene er skrevet av etter blokkplanen i README.md.
 
@@ -24,15 +24,15 @@
   review:
     status: draft
     note: >-
-      Tittelen er fra blokkplanen. Hva uken markerer på kartet, er mitt valg: stoffet i
-      uken er membraner og membrantransport, og kartet har ikke egne veier for det ennå.
+      Tittelen er fra blokkplanen. Hva moduluken markerer på kartet, er mitt valg: stoffet i
+      moduluken er membraner og membrantransport, og kartet har ikke egne veier for det ennå.
 
 - week: 12
   title: Proteiner, enzymer og enzymkinetikk
   role: support
   note: >-
     Ingen metabolske veier. Stoffet står i Kinetikk. På kartet er bare trinn som viser til
-    en forelesning fra uken markert.
+    en forelesning fra moduluken markert.
   link: kinetics
   review:
     status: draft
@@ -60,13 +60,13 @@
   note: >-
     Veiene er skrevet som utkast og står i banearket, men ingen av dem er tegnet på kartet
     ennå, så bare de reserverte områdene er markert. Kolesterol, lipolysen og
-    glyserofosfolipidene hører også til uken, men har ikke noe område på kartet.
+    glyserofosfolipidene hører også til moduluken, men har ikke noe område på kartet.
     Fettsyresyntesen er et læreboktillegg: ingen av forelesningene går gjennom den trinn
     for trinn.
   review:
     status: draft
     note: >-
-      Tittelen er fra blokkplanen. Hvilke veier som hører til uken, regnes ut fra
+      Tittelen er fra blokkplanen. Hvilke veier som hører til moduluken, regnes ut fra
       forelesningene om aminosyre-, lipid- og kolesterolmetabolisme, som er ført til
       moduluke 15 etter blokkplanen og mappen filene ligger i. Det må bekreftes mot
       timeplanen. Fettsyresyntesen er satt til moduluke 15 med en overstyring som bygger
@@ -76,7 +76,7 @@
   title: Arvestoffet
   role: core
   note: >-
-    Bare nukleotidmetabolismen fra uken hører til kartet. Den er ikke lagt inn ennå og har
+    Bare nukleotidmetabolismen fra moduluken hører til kartet. Den er ikke lagt inn ennå og har
     ikke noe område, så ingenting er markert.
   review:
     status: draft
