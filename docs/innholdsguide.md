@@ -33,6 +33,8 @@ Plasseringen bestemmer hvilken type filen leses som. En fil et annet sted under 
 | `content/kinetics/modifiers.yaml`                             | Hemmere og aktivatorer                   | liste      |
 | `content/kinetics/exercises.yaml`                             | Oppgavemaler til kinetikkøvelsen         | liste      |
 | `content/module-weeks.yaml`                                   | Modulukene (se «Moduluker» under)        | liste      |
+| `content/questions/areas.yaml`                                | Områdene i «Øv» (se «Øv» under)          | liste      |
+| `content/questions/<navn>.yaml`                               | «Forklar kort»-spørsmål til «Øv»         | liste      |
 
 En listefil er en YAML-liste der hver innføring starter med `- id: ...`. Bruk én fil per område når listen blir lang, for eksempel `content/reactions/glycolysis.yaml` og `content/enzymes/glycolysis.yaml`. Alle metabolitter kan ligge i `content/metabolites.yaml`, siden de deles mellom veier.
 
@@ -423,6 +425,8 @@ nodes:
 
 «Moduluke» over kartet og over veivelgeren i banearket markerer det som hører til én moduluke («bare denne») eller til og med den («til og med»). Valget står i adressen (`#/kart?moduluke=13&modus=tom`). Hva som hører til hvilken uke, regnes ut fra innholdet (`src/derive/moduleWeeks.ts`). Du skriver det bare ett sted: `moduleWeek` på kilden.
 
+Oppgavene og kortene i «Øv» får moduluken sin fra den samme utregningen, og pensumvalget der («Til og med moduluke N») bruker den samme regelen for «til og med». Se «Moduluker i Øv» under «Øv».
+
 **Slik regnes ukene ut**
 
 - **Reaksjon:** uken til den første forelesningen i `review.sources`. **Hovedkilden står først.** Senere forelesninger tar ofte opp igjen et trinn (glukoneogenesen viser til heksokinase), og de ukene er kryssreferanser: de står i detaljpanelet, men markeres ikke på kartet. Har reaksjonen ingen forelesning som kilde, brukes kildene til enzymet.
@@ -581,6 +585,137 @@ Andre felt i malene:
 - `solutionTable` (bare `mm-read`): løsningsstikkordene for tabellvarianten, som ikke kan vise til en kurve.
 - `hints`: hint til flervalgsdelene, vist når svaret er feil. Nøkkelen er id-en til delen (`affinity`, `spontaneous` …). Hintet skal peke på hva man skal se etter, uten å si hva som er riktig. For `type` i `lb-modifier` er teksten en mal med `{choice}` og `{signature}`, som fylles med navnet og `plotSignature` for alternativet som ble valgt. Et hint til en del som ikke finnes, gir feil når innholdet lastes.
 - `review.note` vises under kildene i løsningen. I oppgaver med hemmer eller aktivator vises også notatet til typen fra `modifiers.yaml`. Stikkord som ikke er fra forelesningen, begynner med «Ikke fra forelesning».
+
+## Øv (`content/questions/`)
+
+«Øv» (`#/ov`) har to slags innhold. Det håndskrevne er spørsmålene i eksamensform og områdene de sorteres i. Alt annet («Hva skjer når», «Knutepunkter», «Kort» og «Kartquiz») lages av innholdet til kartet og trenger ingen egne filer: retter du en regulering i `content/reactions/`, er oppgaven rettet. Skjemaet står i [`src/quiz/schema.ts`](../src/quiz/schema.ts), og filene leses i `src/quiz/load.ts`.
+
+### Områder (`content/questions/areas.yaml`)
+
+Et område samler veiene som øves sammen og som vises som én rad i «Hvor står jeg?».
+
+```yaml
+- id: area-glycolysis # * begynner med area-
+  name: { nb: Glykolysen, en: Glycolysis } # *
+  moduleWeek: 13 # * moduluken området foreleses i (se «Moduluker i Øv» under)
+  pathways: [glycolysis, anaerobic-glycolysis] # * veier med innhold (active eller drafted)
+  review: { status: draft } # *
+```
+
+- En vei står i høyst ett område. En vei med innhold som ikke står i noe område, får ingen genererte oppgaver, og `tests/quiz.test.ts` sier fra.
+- En reaksjon som står i veier fra flere områder, hører til det området som står først i filen.
+- Når en ny vei er skrevet, legges den inn her. Det er alt som trengs for at regulering, knutepunkter og kort lages for den. Hvert område skal ha minst fem spørsmål.
+- **Rekkefølgen teller.** Områdene står i den rekkefølgen stoffet foreleses, og veiene i et område med hovedveien først. Kortene lages i den rekkefølgen: «Hvilket trinn er hastighetsbegrensende i …?» og «Hvilke trinn i … er irreversible?» spørres om den første veien et styrende trinn står i, så variantene av en vei ikke får hvert sitt kort. Glukose-alanin-syklusen bruker glukoneogenesens trinn, men står i et senere område, og glukoneogenesen beholder derfor kortet sitt. «Knutepunkter» nevner også den første veien («glukoneogenesen (og 4 beslektede veier)»).
+
+Fire valgfrie felt retter på det som lages av innholdet. Teksten er biokjemisk innhold og står derfor her, ikke i koden:
+
+```yaml
+- id: area-glycogen
+  # ...
+  conditions: # hvordan betingelsen i «Hva skjer når» skrives for en regulator
+    protein-kinase-a: aktiv proteinkinase A # ellers sto det bare «proteinkinase A»
+  contested: # reguleringsrader der kildene er uenige
+    - by: adp # regulatoren
+      reaction: pfk1 # reaksjonen må ha en regulering med denne regulatoren
+      note: >- # vises i tilbakemeldingen og på reguleringskortet
+        ADP står som aktivator i lærebokfigurene, men ikke i foreleserens punktliste.
+  cardNotes: # en linje nederst på baksiden av et kort
+    - card: card:irreversible:gluconeogenesis # kortet må finnes og høre til området
+      note: >-
+        PEP-karboksykinase hører til omvei 1 sammen med pyruvatkarboksylase.
+  omitCards: # kort som lages av innholdet, men som ikke skal stilles
+    - card: card:irreversible:cholesterol-synthesis # kortet må ellers ha blitt laget i området
+      reason: >- # hvorfor. Vises ikke i appen
+        Forelesningen kaller bare to trinn irreversible.
+```
+
+- `contested` brukes når fasiten innholdet gir, ikke er entydig: forelesningens figurer og punktlister er uenige, eller reguleringen står bare i lærebøker. «Hva skjer når» godtar da også «påvirkes ikke». Begynn notatet med «Ikke fra forelesning» når det er tilfellet.
+- `cardNotes` brukes når svaret innholdet gir, trenger en presisering fra forelesning eller eksamen. Kort-id-ene ser du i testen «tilleggene i områdefilen» eller ved å søke i `src/quiz/cards.ts` etter `card:`.
+- `omitCards` brukes når innholdet kan svare på et spørsmål forelesningen ikke stiller: alle de irreversible trinnene i kolesterolsyntesen, i ureasyklusen og i fettsyresyntesen (et læreboktillegg). Hvert kort som utelates, står i en test, og en innføring som peker på et kort som ikke lenger lages, gir feil der. Er det innholdet som er galt, retter du innholdet i stedet.
+
+### Moduluker i Øv
+
+Det finnes én kilde til hvilken moduluke noe hører til: `moduleWeek` på forelesningen i `review.sources`, og `moduleWeeks` på veien (se «Moduluker» over). «Øv» regner ikke ut noe eget.
+
+| Hva                                   | Moduluken kommer fra                                                                                                           |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Kort om et trinn                      | reaksjonen: den første forelesningen i `review.sources` (ellers enzymets), og ukene trinnet arver fra en vei med `moduleWeeks` |
+| Kort om en vei                        | veien                                                                                                                          |
+| Rad i «Hva skjer når»                 | reaksjonen raden gjelder. Oppgaven har den tidligste uken blant radene med fasit                                               |
+| Inngang eller utgang i «Knutepunkter» | den tidligste uken blant veiene som bruker trinnet                                                                             |
+| Kartquiz                              | veien (stoffer) eller reaksjonen (enzymer)                                                                                     |
+| Spørsmål («Forklar kort»)             | `moduleWeek` på spørsmålet, satt for hånd                                                                                      |
+
+- Hører noe til flere uker (hoveduken og `also`), teller den tidligste. Det er samme regel som «til og med» i ukevisningen: noe er med når en av ukene dets er dekket.
+- **Støtteukene teller ikke.** Et transporttrinn er markert på kartet i moduluke 11, og PFK-1 i moduluke 12, men trinnene er forelest med veiene sine. «Øv» har derfor ingen oppgaver før moduluke 13.
+- `moduleWeek` på området er navnet på uken i oversikten, og reserven for et trinn eller en vei der ingen kilde har moduluke. En test krever at veiene i området faktisk får den uken av kildene. Slår den feil, er det området eller kildene som må rettes.
+- **Et trinn kan være forelest før området sitt.** Acetyl-CoA-karboksylase står i området for lipidsyntese (moduluke 15), men viser først til forelesningen om β-oksidasjon (moduluke 14). Kortene og reguleringsradene om det trinnet er derfor med i pensum «til og med moduluke 14», slik trinnet også er markert på kartet da, og området står i oversikten med bare de oppgavene. Skal trinnet høre til moduluke 15, flytter du forelesningen fra moduluke 15 først i `review.sources`. Da følger kartet, banearket og «Øv» med.
+- `moduleWeek` på et spørsmål kan være senere enn området (et integrasjonsspørsmål), men aldri tidligere enn området eller enn den første forelesningen i spørsmålets `review.sources`. Hovedkilden står først, som ellers i innholdet.
+
+**To valg, koblet sammen.** «Moduluke» på kartet og i banearket er en måte å se på kartet: én uke, «bare denne» eller «til og med», i adressen. «Pensum» i «Øv» er hvor langt du er kommet: «til og med moduluke N», lagret i nettleseren sammen med fremdriften, fordi det styrer hvilke kort som introduseres hver dag. De er derfor to valg, men de betyr det samme og kan føres over i hverandre (`src/quiz/weekLink.ts`):
+
+- «Vis på kartet» ved pensumvalget åpner kartet med de samme ukene markert (`#/kart?moduluke=14&modus=tom`).
+- Viser kartet noe annet enn «Øv» øver på, står det ved pensumvalget, med en knapp som tar over kartets valg («Øv til og med moduluke 14»). «Øv» har bare «til og med», så «bare moduluke 14» på kartet blir «til og med moduluke 14», og knappen sier det.
+- Adressen i «Øv» får ikke ukevalget skrevet inn, siden oppgavene ikke følger det. Valget huskes, og står i adressen igjen på kartet og i banearket.
+
+### Spørsmål (`content/questions/<navn>.yaml`)
+
+```yaml
+- id: q-f26bp-effector # * begynner med q-. Endres aldri: fremdriften henger på id-en
+  area: area-glycolysis # * område-id
+  moduleWeek: 13 # * kan avvike fra områdets uke (integrasjonsspørsmål)
+  topic: Fruktose-2,6-bisfosfat # * kort tema over spørsmålet
+  type: explain # * explain | list | compare | predict | hub
+  points: 4 # * vekttall, hele eller halve
+  askedRepeatedly: true # stilt flere ganger på eksamen
+  origin: exam-paraphrased # * exam-paraphrased | lecture
+  prompt: >- # * med egne ord, aldri ordrett fra en eksamensoppgave
+    Forklar kort ...
+  need: 2 # bare når oppgaven ber om et antall og listen har flere gyldige svar
+  keywords: # * minst to som teller, i sensorveiledning-stil
+    - 'Aktiverer fosfofruktokinase-1 (PFK-1), så glykolysen går raskere'
+    - text: 'Finnes i brunt fettvev' # et stikkord som ikke står i forelesningene
+      lecture: false
+      note: 'Ikke fra forelesning: lysbildet nevner ikke hvilket vev.' # * når lecture er false
+    - text: 'PFK-1 er det viktigste kontrollenzymet' # oppgaven spør ikke etter dette
+      bonus: true
+  notExpected: # bare det sensorveiledningene sier uttrykkelig at ikke kreves
+    - 'Mekanismen bak hormonvirkningen'
+  links: # det spørsmålet handler om. Alle id-ene må finnes
+    pathways: []
+    reactions: [pfk1, fbpase1]
+    enzymes: []
+    metabolites: [fructose-2-6-bisphosphate]
+  review: # *
+    status: draft
+    sources: # * forelesningssidene stikkordene er kontrollert mot
+      - { source: lecture-glycolysis, loc: 's. 17' }
+```
+
+- **Aldri ordrett.** Eksamensoppgaver brukes omskrevet. `origin: exam-paraphrased` sier at spørsmålet bygger på en eksamensoppgave, og `askedRepeatedly` at det er stilt flere ganger (se «Eksamensprofil» i README).
+- **Hvert stikkord skal kunne spores** til en forelesningsside i `review.sources`, eller være merket `lecture: false` med et notat som begynner med «Ikke fra forelesning» og sier hvor det kommer fra.
+- **Skriv «moduluke N».** «uke N» alene gir feil når innholdet lastes, i spørsmål, stikkord og notater.
+- **`notExpected` er ikke en gjetning.** Feltet er for det en sensorveiledning uttrykkelig sier at ikke forventes. Ellers utelates det.
+- `links.reactions` gir «Vis på kartet» etter fasiten for reaksjonene som er tegnet, og `links.pathways` gir lenker til banearket. Lenkene bestemmer også hvilke veier spørsmålet teller for i mestringen.
+- Poengene studenten får, er andelen avkryssede stikkord ganget med `points`, rundet til nærmeste halve. Del derfor ikke ett poeng i mange små stikkord, og slå ikke flere poeng sammen i ett.
+- **Et stikkord som teller, må være noe oppgaven spør etter.** Et fullgodt eksamenssvar skal gi full uttelling. Stikkord som hører med i et godt svar, men som oppgaven ikke ber om, får `bonus: true`: de vises under «I tillegg» og gir ikke trekk om de mangler.
+- **`need`** brukes når oppgaven ber om et antall («beskriv to reaksjoner») og listen har flere gyldige svar. Da gir `need` avkryssede full uttelling. Skriv hvert stikkord slik at det er et helt svar (mekanismen sammen med eksempelet), ikke en del av ett.
+- **`topic` vises først sammen med stikkordene**, og listen over alle spørsmålene viser bare nummer, område og vekttall. Temaet kan derfor gjerne være presist, men oppgaveteksten må ikke selv røpe et stikkord.
+
+### Det som lages av innholdet
+
+| Del           | Laget av                                                                                         | Regel som hindrer feil                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hva skjer når | `regulation` på reaksjonene                                                                      | Fasiten er det innføringene sier. Med pensumvalg stilles bare radene som er forelest til og med den moduluken. «Påvirkes ikke» påstås bare om et enzym som selv er regulert på samme måte, som ikke har regulatoren (eller motparten, f.eks. ADP for ATP) som regulator eller deltaker, som ingen tekst nevner sammen med den, og som ikke reguleres av et stoff i et trinn regulatoren styrer (ett ledd nedenfor). Hormoner, regulatorer som virker gjennom et mellomledd, og stoffer innholdet knytter til et hormon (glukose: «høyt blodsukker»), får aldri slike rader. |
+| Knutepunkter  | `hub: true`, trinnene i veiene og `junctions`                                                    | Bare trinn som faktisk står i en vei, i den retningen veien kjører dem. Forgreninger til veier som bare er planlagt, vises, men teller ikke.                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Kort          | reaksjoner, enzymer (`cofactors`, `subunits`, `isozymes`), `flags`, `reversible`, `compartments` | Et kort lages aldri når spørsmålet har mer enn ett svar i innholdet. Enten presiseres det (kompartment, reaksjonsnavn), eller så utelates det. Isoenzymer står på baksiden. «Irreversible trinn» spørres det bare om i veier med et hastighetsbegrensende eller forpliktende trinn, uten transporttrinn, og bare for den første veien trinnet står i (i områdenes rekkefølge). «Hvor foregår veien» svarer med stedet reaksjonene skjer, ikke membraner som bare krysses.                                                                                                   |
+| Kartquiz      | layoutfilene til de aktive veiene                                                                | Bare det som er tegnet.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+
+Reglene står i `src/quiz/regulation.ts`, `hubs.ts` og `cards.ts`, og `tests/quiz.test.ts` kontrollerer dem mot alt som lages.
+
+Reglene er med vilje strenge. Følgen er at «påvirkes ikke» sjelden er riktig svar i «Hva skjer når»: det påstås bare der innholdet gir grunnlag for det. Vil du ha flere slike rader, må reguleringen i `content/reactions/` si mer, ikke reglene mindre.
+
+Navnene i `aliases` på en metabolitt teller i disse reglene. Glukose har «blodsukker» og «blodglukose» som alias, og derfor regnes «høyt blodsukker gir insulin» som en tekst om glukose.
 
 ## Gjennomgått eksempel: PFK-1
 

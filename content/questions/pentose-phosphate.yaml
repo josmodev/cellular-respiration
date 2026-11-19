@@ -1,0 +1,165 @@
+# «Forklar kort»-spørsmål om pentosefosfatveien (moduluke 14).
+#
+# Eksamen spør om NADPH (hvordan det dannes og hva det brukes til), om når glukose-6-fosfat
+# går inn i veien, og om hvorfor mangel på glukose-6-fosfat-dehydrogenase rammer
+# erytrocyttene. Den ikke-oksidative fasen er ikke spurt etter i noe sett.
+
+- id: q-nadph-formation-uses
+  area: area-pentose-phosphate
+  moduleWeek: 14
+  topic: NADPH – dannelse og bruk
+  type: explain
+  points: 4
+  origin: exam-paraphrased
+  prompt: >-
+    Cellen trenger reduksjonskraft til annet enn ATP-produksjon. Gjør kort rede for hvor og
+    hvordan NADPH dannes fra glukose-6-fosfat (uten strukturformler), og gi to eksempler på
+    hva cellen bruker det til.
+  keywords:
+    - 'I den oksidative fasen av pentosefosfatveien, i cytosol: glukose-6-fosfat blir til ribulose-5-fosfat'
+    - 'To av de tre trinnene er oksidasjoner der NADP⁺ blir til NADPH: glukose-6-fosfat-dehydrogenase og 6-fosfoglukonat-dehydrogenase'
+    - 'Utbyttet er 2 NADPH per glukose-6-fosfat, og ett karbon forlater molekylet som CO₂'
+    - 'To eksempler på bruk, blant: reduktiv biosyntese (fettsyrer, kolesterol, steroider, nukleotider), regenerering av redusert glutation (glutationreduktase), cytokrom P450-monooksygenaser, NADPH-oksidase i fagocytter og NO-syntase'
+    - text: 'Veien verken bruker eller danner ATP'
+      bonus: true
+    - text: 'Malatenzymet (malat → pyruvat + CO₂) er en annen kilde til NADPH'
+      bonus: true
+  links:
+    pathways: [pentose-phosphate-oxidative-phase, pentose-phosphate-pathway]
+    reactions: [glucose-6-phosphate-dehydrogenase, 6-phosphogluconate-dehydrogenase]
+    metabolites: [nadph, ribulose-5-phosphate]
+  review:
+    status: draft
+    note: >-
+      Bygger på en eldre eksamensoppgave som ber om en skisse av NADPH-dannelsen og to
+      eksempler på bruk. Sensorveiledningen våren 2026 (spm. 18) nevner ribose-5-fosfat og
+      NADPH som produktene av veien.
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 3–4' }
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 6' }
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 8–10' }
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 13' }
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 15' }
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 18–20' }
+
+- id: q-g6pd-control-point
+  area: area-pentose-phosphate
+  moduleWeek: 14
+  topic: Glukose-6-fosfat-dehydrogenase som kontrollpunkt
+  type: explain
+  points: 3
+  origin: exam-paraphrased
+  prompt: >-
+    Glukose-6-fosfat kan gå flere veier. Forklar når cellen sender det inn i
+    pentosefosfatveien, hvilket enzym som avgjør det, og hvordan det enzymet styres.
+  keywords:
+    - 'Når cellen trenger NADPH og/eller ribose-5-fosfat (til nukleotider)'
+    - 'Glukose-6-fosfat-dehydrogenase katalyserer det første trinnet, som er irreversibelt og hastighetsbegrensende'
+    - 'Forholdet NADPH/NADP⁺ styrer enzymet: lavt forhold (mye NADP⁺) aktiverer det, høyt forhold (mye NADPH) hemmer det'
+    - text: 'Slik lages NADPH i den takten cellen bruker det'
+      bonus: true
+    - text: 'Veien er mest aktiv i vev som lager fettsyrer og steroider (lever, fettvev, melkekjertel, binyrer, gonader) og i blodceller'
+      bonus: true
+  links:
+    pathways: [pentose-phosphate-pathway]
+    reactions: [glucose-6-phosphate-dehydrogenase]
+    metabolites: [glucose-6-phosphate, nadph, nadp]
+  review:
+    status: draft
+    note: >-
+      Sensorveiledningen våren 2026 (spm. 18 c) kaller virkningen av et lavt forhold
+      NADPH/NADP⁺ «allosterisk aktivering». Forelesningen (s. 11) viser bare forholdet
+      med en aktiverende og en hemmende pil, uten å si hva slags regulering det er.
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 3' }
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 10–11' }
+
+- id: q-g6pd-deficiency-erythrocyte
+  area: area-pentose-phosphate
+  moduleWeek: 14
+  topic: Mangel på glukose-6-fosfat-dehydrogenase
+  type: explain
+  points: 3
+  origin: exam-paraphrased
+  prompt: >-
+    Arvelig mangel på glukose-6-fosfat-dehydrogenase rammer først og fremst de røde
+    blodcellene. Forklar hvorfor nettopp de er utsatt, og hva som skjer med dem.
+  keywords:
+    - 'Erytrocytten har ingen annen vei til NADPH enn pentosefosfatveien'
+    - 'NADPH trengs for å holde glutation redusert (glutationreduktase), og redusert glutation fjerner H₂O₂ (glutationperoksidase)'
+    - 'Uten redusert glutation oksideres SH-grupper i proteiner som hemoglobin: de klumper seg (Heinz-legemer), og membranen blir stiv og skades'
+    - 'Resultatet er hemolyse (hemolytisk anemi)'
+    - text: 'Utløses av oksidativt stress: visse legemidler, infeksjoner eller hestebønner (favisme)'
+      bonus: true
+  links:
+    pathways: [pentose-phosphate-oxidative-phase]
+    reactions: [glucose-6-phosphate-dehydrogenase]
+    metabolites: [nadph, glutathione]
+  review:
+    status: draft
+    note: >-
+      Eldre eksamensoppgaver stiller dette som påstander som skal vurderes som riktige
+      eller gale. Her er det skrevet om til et forklaringsspørsmål.
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 14–17' }
+
+- id: q-ppp-two-phases
+  area: area-pentose-phosphate
+  moduleWeek: 14
+  topic: De to fasene i pentosefosfatveien
+  type: compare
+  points: 3
+  origin: lecture
+  prompt: >-
+    Pentosefosfatveien har to faser. Sammenlign dem: hva hver av dem gir, og om de er
+    reversible. Hvordan henger veien sammen med glykolysen?
+  keywords:
+    - 'Fase 1 er oksidativ og irreversibel: gir NADPH og ribulose-5-fosfat (og CO₂)'
+    - 'Fase 2 er ikke-oksidativ og reversibel: ribulose-5-fosfat blir til ribose-5-fosfat (til nukleotider), eller pentosene bygges om til sukkere med 3 til 7 karbon'
+    - 'Veien grener av fra glykolysen ved glukose-6-fosfat, og overskudd av pentoser går tilbake som fruktose-6-fosfat og glyseraldehyd-3-fosfat'
+    - text: 'Ombyggingen gjøres av transketolase og transaldolase'
+      bonus: true
+    - text: 'Veien går i cytosol og verken bruker eller danner ATP'
+      bonus: true
+  links:
+    pathways:
+      - pentose-phosphate-pathway
+      - pentose-phosphate-oxidative-phase
+      - pentose-phosphate-non-oxidative-phase
+    metabolites: [ribulose-5-phosphate, ribose-5-phosphate]
+  review:
+    status: draft
+    note: >-
+      Enzymene i den ikke-oksidative fasen er ikke spurt etter i noe eksamenssett og står
+      derfor bare som tillegg.
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 3–4' }
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 8–9' }
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 12' }
+
+- id: q-ppp-tissues
+  area: area-pentose-phosphate
+  moduleWeek: 14
+  topic: Hvem trenger pentosefosfatveien
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Pentosefosfatveien er mye mer aktiv i noen vev enn i andre. Nevn vev og celler der den
+    er særlig aktiv, og forklar hva de bruker produktene til.
+  keywords:
+    - 'Vev som lager fettsyrer og steroider, trenger NADPH: lever, fettvev og melkekjertel under amming, og binyrer, testikler og ovarier'
+    - 'Blodceller: røde blodceller trenger NADPH til å holde glutation redusert, og fagocytter (nøytrofile, makrofager) bruker NADPH-oksidase til å lage reaktive oksygenforbindelser som dreper bakterier'
+    - 'Ribose-5-fosfat brukes til nukleotider (RNA og DNA) og til koenzymer som NAD⁺, FAD og koenzym A'
+    - text: 'Linse og hornhinne har også høy aktivitet'
+      bonus: true
+  links:
+    pathways: [pentose-phosphate-pathway]
+    metabolites: [nadph, ribose-5-phosphate]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 3' }
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 6–7' }
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 15–16' }
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 18' }

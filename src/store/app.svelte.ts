@@ -13,6 +13,7 @@ import {
   parseWeekQuery,
   type Route,
   sameRoute,
+  usesWeekQuery,
   withWeekQuery,
 } from './route'
 
@@ -232,17 +233,19 @@ class AppStore {
 
   /**
    * Adressen for en rute, med ukevalget. Kinetikkvisningen har sine egne parametre
-   * (oppgavetype og frø) og bruker ikke ukevalget, så der skrives det ikke inn. Valget
-   * huskes likevel, og står i adressen igjen når man går tilbake til kartet eller banearket.
+   * (oppgavetype og frø) og bruker ikke ukevalget, og «Øv» har sitt eget pensumvalg, som
+   * er lagret sammen med fremdriften (src/quiz/weekLink.ts). Der skrives valget derfor
+   * ikke inn i adressen. Det huskes likevel, og står i adressen igjen når man går tilbake
+   * til kartet eller banearket.
    */
   #hashFor(route: Route): string {
     const hash = formatRoute(route)
-    return route.view === 'kinetics' ? hash : withWeekQuery(hash, this.week)
+    return usesWeekQuery(route) ? withWeekQuery(hash, this.week) : hash
   }
 
   /** Skriv ukevalget inn i adressen der den står nå, uten å lage en ny innføring i historikken. */
   #syncWeekQuery(): void {
-    if (typeof window === 'undefined' || this.route.view === 'kinetics') return
+    if (typeof window === 'undefined' || !usesWeekQuery(this.route)) return
     const hash = withWeekQuery(window.location.hash, this.week)
     if (hash === window.location.hash) return
     try {
@@ -265,8 +268,8 @@ class AppStore {
       if (route.pathway) this.sheetPathway = route.pathway
       return
     }
-    // Kinetikkvisningen har ingen egen tilstand her: fanen ligger i ruten.
-    if (route.view === 'kinetics') return
+    // Kinetikkvisningen og «Øv» har ingen egen tilstand her: fanen ligger i ruten.
+    if (route.view === 'kinetics' || route.view === 'quiz') return
     // Vår egen navigasjon (select, flyTo) har allerede satt ruten. Da er valget gjort,
     // og kartet står der det skal.
     if (sameRoute(route, previous)) return

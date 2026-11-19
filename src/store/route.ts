@@ -6,6 +6,8 @@
 //   #/ark/<vei>       banearket for én vei
 //   #/kinetikk        kinetikkøvelsen (fanen «Øvelser»)
 //   #/kinetikk/<fane> kinetikkøvelsen på fanen ovelser, lekeplass eller begreper
+//   #/ov              «Øv»: oversikten «Hvor står jeg?»
+//   #/ov/<fane>       «Øv» på fanen forklar, regulering, knutepunkter eller kort
 //
 // Alt annet (også tom hash) gir kartet.
 //
@@ -13,6 +15,9 @@
 //
 //   ?moduluke=13            bare moduluke 13
 //   ?moduluke=13&modus=tom  til og med moduluke 13
+//
+// Kinetikk og «Øv» skriver ikke valget inn i adressen sin (se usesWeekQuery). Står det
+// der likevel, leses det, og gjelder når man går til kartet eller banearket.
 //
 // Moduluke er ukenummeret i blokken (10–30), aldri kalenderuke. Et tall utenfor det
 // området, eller noe som ikke er et tall, gir «alle uker».
@@ -27,10 +32,15 @@ import { MODULE_WEEK_MAX, MODULE_WEEK_MIN } from '../model/schema'
 export const KINETICS_TABS = ['ovelser', 'lekeplass', 'begreper'] as const
 export type KineticsTab = (typeof KINETICS_TABS)[number]
 
+/** Fanene i «Øv», slik de står i adressen. */
+export const QUIZ_TABS = ['oversikt', 'forklar', 'regulering', 'knutepunkter', 'kort'] as const
+export type QuizTab = (typeof QUIZ_TABS)[number]
+
 export type Route =
   | { view: 'map'; reaction: string | null; invalid?: string }
   | { view: 'sheet'; pathway: string | null; invalid?: string }
   | { view: 'kinetics'; tab: KineticsTab; invalid?: string }
+  | { view: 'quiz'; tab: QuizTab; invalid?: string }
 
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
@@ -52,6 +62,13 @@ export function parseHash(hash: string): Route {
     if (wanted !== null && !tab) kinetics.invalid = wanted
     return kinetics
   }
+  if (first === 'ov') {
+    const wanted = second ? decode(second) : null
+    const tab = QUIZ_TABS.find((candidate) => candidate === wanted)
+    const quiz: Route = { view: 'quiz', tab: tab ?? 'oversikt' }
+    if (wanted !== null && !tab) quiz.invalid = wanted
+    return quiz
+  }
   if (first !== 'ark' && first !== 'r') return { view: 'map', reaction: null }
   const decoded = second ? decode(second) : null
   const id = decoded !== null && ID.test(decoded) ? decoded : null
@@ -65,6 +82,7 @@ export function formatRoute(route: Route): string {
   if (route.view === 'kinetics') {
     return route.tab === 'ovelser' ? '#/kinetikk' : `#/kinetikk/${route.tab}`
   }
+  if (route.view === 'quiz') return route.tab === 'oversikt' ? '#/ov' : `#/ov/${route.tab}`
   if (route.view === 'sheet') return route.pathway ? `#/ark/${route.pathway}` : '#/ark'
   return route.reaction ? `#/r/${route.reaction}` : '#/kart'
 }
@@ -74,6 +92,16 @@ export function sameRoute(a: Route, b: Route): boolean {
 }
 
 /* ---------- ukevalget ---------- */
+
+/**
+ * Sant når ukevalget hører hjemme i adressen til ruten: kartet og banearket. Kinetikk
+ * har egne parametre, og «Øv» har sitt eget pensumvalg, lagret sammen med fremdriften
+ * (src/quiz/weekLink.ts). Uten denne regelen ville adressen i «Øv» vist et ukevalg
+ * oppgavene der ikke følger.
+ */
+export function usesWeekQuery(route: Route): boolean {
+  return route.view === 'map' || route.view === 'sheet'
+}
 
 const WEEK_PARAM = 'moduluke'
 const MODE_PARAM = 'modus'

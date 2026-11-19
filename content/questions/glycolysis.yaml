@@ -1,0 +1,272 @@
+# «Forklar kort»-spørsmål om glykolysen (moduluke 13).
+#
+# Alle spørsmål er skrevet med egne ord. `origin: exam-paraphrased` betyr at spørsmålet
+# bygger på en tidligere eksamensoppgave, omskrevet. Stikkordene er kontrollert mot
+# forelesningssidene i `review.sources`, og er utkast til studenten har sjekket dem.
+
+- id: q-f26bp-effector
+  area: area-glycolysis
+  moduleWeek: 13
+  topic: Fruktose-2,6-bisfosfat
+  type: explain
+  points: 4
+  askedRepeatedly: true
+  origin: exam-paraphrased
+  prompt: >-
+    Fruktose-2,6-bisfosfat regnes som en nøkkeleffektor i leverens karbohydratmetabolisme.
+    Forklar kort hvilke to enzymer det virker på, og hvordan insulin og glukagon endrer
+    mengden av det.
+  keywords:
+    - 'Aktiverer fosfofruktokinase-1 (PFK-1), så glykolysen går raskere'
+    - 'Hemmer fruktose-1,6-bisfosfatase (FBPase-1), så glukoneogenesen bremses'
+    - 'Samme signal virker motsatt på de to veiene (resiprok regulering), så de ikke går for fullt samtidig'
+    - 'Insulin (høyt blodsukker) øker nivået'
+    - 'Glukagon (lavt blodsukker) senker nivået'
+  notExpected:
+    - 'Mekanismen bak hormonvirkningen (fosforylering av PFK-2/FBPase-2 via proteinkinase A)'
+  links:
+    reactions: [pfk1, fbpase1, pfk2, fbpase2]
+    metabolites: [fructose-2-6-bisphosphate]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 17' }
+      - { source: lecture-glycolysis, loc: 's. 33' }
+      - { source: lecture-gluconeogenesis, loc: 's. 15–18' }
+
+- id: q-pfk1-regulation
+  area: area-glycolysis
+  moduleWeek: 13
+  topic: PFK-1 som kontrollpunkt
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: >-
+    PFK-1 er det viktigste kontrollenzymet i glykolysen. Gjør kort rede for reaksjonen det
+    katalyserer, og for hvordan enzymet reguleres allosterisk.
+  keywords:
+    - 'Fruktose-6-fosfat + ATP → fruktose-1,6-bisfosfat + ADP'
+    - 'Trinnet er irreversibelt'
+    - 'Hemmes av ATP og sitrat (cellen har nok energi og nok substrat til sitronsyresyklusen)'
+    - 'Aktiveres av AMP (og ADP): lav energiladning'
+    - 'Aktiveres av fruktose-2,6-bisfosfat'
+    - 'ATP er både substrat og allosterisk hemmer'
+  links:
+    reactions: [pfk1]
+    pathways: [glycolysis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 16–17' }
+      - { source: lecture-glycolysis, loc: 's. 32' }
+
+- id: q-hexokinase-glucokinase
+  area: area-glycolysis
+  moduleWeek: 13
+  topic: Heksokinase og glukokinase
+  type: compare
+  points: 4
+  origin: exam-paraphrased
+  prompt: >-
+    Sammenlign heksokinase og glukokinase: hvor finnes de, hvordan skiller de seg kinetisk,
+    og hvordan reguleres de?
+  keywords:
+    - 'Begge fosforylerer glukose til glukose-6-fosfat med ATP'
+    - 'Glukokinase (heksokinase IV) dominerer i lever og i β-cellene i bukspyttkjertelen'
+    - 'Heksokinase: lav Km (høy affinitet) og lav Vmax, mettet allerede ved fastende blodsukker'
+    - 'Glukokinase: høy Km (ca. 10 mmol/L på figuren) og høy Vmax, aktiv først når blodsukkeret er høyt'
+    - 'Heksokinase hemmes av produktet glukose-6-fosfat, glukokinase gjør det ikke'
+    - 'Glukokinase hemmes indirekte av fruktose-6-fosfat og stimuleres av glukose (reguleringsproteinet GKRP holder enzymet i kjernen)'
+  links:
+    reactions: [hexokinase]
+    pathways: [glycolysis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 11–14' }
+
+- id: q-glycolysis-irreversible
+  area: area-glycolysis
+  moduleWeek: 13
+  topic: De irreversible trinnene
+  type: list
+  points: 3
+  origin: lecture
+  prompt: >-
+    Angi de tre irreversible trinnene i glykolysen med enzymnavn, og forklar kort hvorfor
+    det er nettopp disse som reguleres.
+  keywords:
+    - 'Heksokinase/glukokinase: glukose → glukose-6-fosfat'
+    - 'Fosfofruktokinase-1: fruktose-6-fosfat → fruktose-1,6-bisfosfat'
+    - 'Pyruvatkinase: fosfoenolpyruvat → pyruvat'
+    - 'Irreversible trinn ligger langt fra likevekt, så det er enzymets aktivitet som bestemmer farten'
+    - 'Insulin stimulerer og glukagon hemmer alle tre'
+  links:
+    reactions: [hexokinase, pfk1, pyruvate-kinase]
+    pathways: [glycolysis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 31' }
+      - { source: lecture-metabolism-overview, loc: 's. 21' }
+
+- id: q-glycolysis-atp-steps
+  area: area-glycolysis
+  moduleWeek: 13
+  topic: Substratnivåfosforylering
+  type: list
+  points: 3
+  origin: exam-paraphrased
+  prompt: >-
+    Glykolysen danner ATP ved substratnivåfosforylering. Angi de to reaksjonene med
+    enzymnavn, og forklar hva substratnivåfosforylering er.
+  keywords:
+    - 'Fosfoglyseratkinase: 1,3-bisfosfoglyserat + ADP → 3-fosfoglyserat + ATP'
+    - 'Pyruvatkinase: fosfoenolpyruvat + ADP → pyruvat + ATP'
+    - 'Fosfatgruppen overføres direkte fra et energirikt substrat til ADP'
+    - 'Trenger verken elektrontransportkjede eller oksygen'
+    - text: 'Hvert trinn går to ganger per glukose: 4 ATP dannes, 2 er brukt, netto 2'
+      bonus: true
+  links:
+    reactions: [phosphoglycerate-kinase, pyruvate-kinase]
+    pathways: [glycolysis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 3' }
+      - { source: lecture-glycolysis, loc: 's. 8–9' }
+      - { source: lecture-glycolysis, loc: 's. 24–25' }
+
+- id: q-anaerobic-lactate
+  area: area-glycolysis
+  moduleWeek: 13
+  topic: Laktat og regenerering av NAD⁺
+  type: explain
+  points: 3
+  origin: exam-paraphrased
+  prompt: >-
+    Hvorfor må pyruvat reduseres til laktat når cellen mangler oksygen eller mitokondrier?
+    Angi enzymet og nettoutbyttet per glukose.
+  keywords:
+    - 'Glykolysen trenger NAD⁺ i trinnet med glyseraldehyd-3-fosfat-dehydrogenase'
+    - 'Uten oksygen kan ikke NADH reoksideres ved oksidativ fosforylering'
+    - 'Laktatdehydrogenase: pyruvat + NADH → laktat + NAD⁺'
+    - 'Netto 2 ATP per glukose'
+    - 'Netto 0 NADH: det som dannes, brukes opp igjen'
+    - 'Eksempler: erytrocytter (ingen mitokondrier) og muskel'
+  links:
+    reactions: [lactate-dehydrogenase, gapdh]
+    pathways: [anaerobic-glycolysis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 7' }
+      - { source: lecture-glycolysis, loc: 's. 23' }
+      - { source: lecture-glycolysis, loc: 's. 26–27' }
+      - { source: lecture-glycolysis, loc: 's. 35' }
+
+- id: q-pyruvate-kinase-regulation
+  area: area-glycolysis
+  moduleWeek: 13
+  topic: Regulering av pyruvatkinase
+  type: explain
+  points: 3
+  origin: exam-paraphrased
+  prompt: >-
+    Forklar hvordan pyruvatkinase reguleres, og hvorfor leverens isoenzym blir mindre
+    aktivt ved faste.
+  keywords:
+    - 'Allosterisk i alle vev: aktiveres av fruktose-1,6-bisfosfat (feed-forward)'
+    - 'Hemmes allosterisk av ATP og alanin'
+    - 'Kovalent regulering bare i leverens isoenzym'
+    - 'Glukagon → cAMP → proteinkinase A fosforylerer enzymet, som blir mindre aktivt'
+    - 'Fosfoenolpyruvat går da til glukoneogenesen i stedet for til pyruvat'
+  links:
+    reactions: [pyruvate-kinase]
+    pathways: [glycolysis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 34' }
+
+- id: q-glycolysis-yield-oxygen
+  area: area-glycolysis
+  moduleWeek: 13
+  topic: 2 eller «5 eller 7» ATP
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Glykolysen gir 2 ATP per glukose uten oksygen, men «5 eller 7» med oksygen. Forklar
+    hvor forskjellen kommer fra.
+  keywords:
+    - 'Glykolysen gir netto 2 ATP og 2 NADH per glukose'
+    - 'Med oksygen reoksideres NADH ved oksidativ fosforylering'
+    - '1,5 eller 2,5 ATP per NADH, altså 3 eller 5 ATP for de to'
+    - text: 'Tallet avhenger av skyttelen som frakter elektronene inn i mitokondriet: glyserol-3-fosfat (1,5) eller malat-aspartat (2,5)'
+      note: Skytlene foreleses i moduluke 14 (elektrontransportkjeden, s. 31–33).
+    - 'Til sammen 5 eller 7 ATP'
+  links:
+    pathways: [glycolysis, glycerol-3-phosphate-shuttle, malate-aspartate-shuttle]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 2' }
+      - { source: lecture-glycolysis, loc: 's. 7' }
+      - { source: lecture-electron-transport-chain, loc: 's. 31–33' }
+
+- id: q-erythrocyte-metabolism
+  area: area-glycolysis
+  moduleWeek: 13
+  topic: Erytrocyttens stoffskifte
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Erytrocytter har et svært begrenset stoffskifte. Hvilke veier har de, hvilke mangler
+    de, og hvorfor gir mangel på pyruvatkinase anemi?
+  keywords:
+    - 'Ingen mitokondrier: ingen sitronsyresyklus, oksidativ fosforylering eller β-oksidasjon'
+    - 'All ATP kommer fra anaerob glykolyse, og pyruvat blir til laktat'
+    - 'Pentosefosfatveien er svært aktiv'
+    - 'Helt avhengige av glukose'
+    - 'Pyruvatkinasemangel: for lite ATP til ionepumpene, cellene deformeres og går til grunne'
+  links:
+    reactions: [pyruvate-kinase, lactate-dehydrogenase]
+    pathways: [anaerobic-glycolysis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 27' }
+      - { source: lecture-glycolysis, loc: 's. 35' }
+      - { source: lecture-metabolism-overview, loc: 's. 13' }
+      - { source: lecture-gluconeogenesis, loc: 's. 2' }
+
+- id: q-hub-glucose-6-phosphate
+  area: area-glycolysis
+  moduleWeek: 14
+  topic: Knutepunkt glukose-6-fosfat
+  type: hub
+  points: 4
+  askedRepeatedly: true
+  origin: exam-paraphrased
+  prompt: >-
+    Glukose-6-fosfat er et knutepunkt i metabolismen. Nevn fire veier det kan gå inn i, og
+    hva hver av dem gir.
+  keywords:
+    - 'Glykolysen: pyruvat og ATP'
+    - 'Glykogensyntesen (via glukose-1-fosfat og UDP-glukose): lagring som glykogen'
+    - 'Pentosefosfatveien: NADPH og pentosefosfater til nukleotider'
+    - 'Glukose-6-fosfatase (lever og nyre): fri glukose til blodet, siste trinn i glukoneogenese og glykogenolyse'
+  links:
+    metabolites: [glucose-6-phosphate]
+    reactions: [hexokinase, glucose-6-phosphatase, phosphoglucomutase]
+  review:
+    status: draft
+    note: >-
+      Knutepunktspørsmål er stilt flere ganger med ulike stoffer (glukose-6-fosfat,
+      pyruvat, α-ketoglutarat). Glykogen og glukose-6-fosfatase foreleses i moduluke 14.
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 30' }
+      - { source: lecture-glycogen-metabolism, loc: 's. 10–11' }
+      - { source: lecture-gluconeogenesis, loc: 's. 19' }

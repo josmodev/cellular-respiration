@@ -58,6 +58,16 @@ Kartet skal kunne zoomes og panoreres som et vanlig kart: fra hele cellen med ko
 - Svarene rettes med toleranse og enhetskontroll, og løsningen vises i stikkordsform.
 - Lekeplass med glidebrytere for Vmax, Km og hemmer, og begrepskort for selvtest.
 
+**Øv (utenfor kartet)**
+
+- «Forklar kort»: spørsmål i eksamensform med vekttall og moduluke. Skriv eller tenk gjennom svaret, se stikkordlisten og kryss av det svaret dekket. Poengene er andelen av det oppgaven krever, ganget med vekttallet: ber oppgaven om to av flere mulige svar, gir to full uttelling, og stikkord oppgaven ikke spør etter, står som «i tillegg» uten å gi trekk. Temaet står først sammen med stikkordene, så det ikke røper svaret. Der sensorveiledningene sier hva som ikke kreves, står det som «forventes ikke».
+- «Hva skjer når …»: gitt et hormon, et forhold (høyt NADH/NAD⁺) eller et stoff, avgjør for hvert enzym om det aktiveres, hemmes eller ikke påvirkes. Oppgavene lages av reguleringen som står i innholdet. Der kildene er uenige, godtas også «påvirkes ikke», og uenigheten står i tilbakemeldingen.
+- «Knutepunkter»: veiene inn til og ut fra et stoff, laget av trinnene i veiene.
+- «Kort»: repetisjonskort laget av innholdet, med spredt repetisjon (FSRS) og «Dagens økt». Bare kort du svarer Igjen eller Vanskelig på, kommer tilbake i samme økt.
+- «Kartquiz»: finn et stoff eller et enzym på kartet, eller si hva det markerte heter.
+- «Hvor står jeg?»: mestring per område, vei og moduluke med svakeste påbegynte område først, dagsmål, rekke og milepæler. Mestringen veier spørsmålene i eksamensform tyngst (40 %), og nivået «god» kan ikke nås uten dem. Reglene står som tekst på siden. Alt kan slås av, eksporteres og nullstilles.
+- Tastatur: Enter viser fasiten og lagrer, 1–9 krysser av stikkord, A alle, N ingen. I «Kort» viser mellomrom svaret, og 1–4 vurderer.
+
 **Energiregnskap og vev**
 
 - Løpende regnskap for ATP, NADH og FADH₂ langs en valgt rute («Følg ett glukosemolekyl»).
@@ -124,6 +134,7 @@ content/             alt biokjemisk innhold (YAML), ingen kode
   reactions/           reaksjoner, én fil per område
   concepts/            begrepskort til «Kinetikk»
   kinetics/            hemmertyper og oppgavemaler til «Kinetikk»
+  questions/           områder og «forklar kort»-spørsmål til «Øv»
 layout/              koordinater for kartet, adskilt fra biokjemien
 structures/          strukturformler per metabolitt, med PubChem-referanse
 src/
@@ -132,9 +143,10 @@ src/
   map/                 kartet: SVG, zoom, detaljpanel, tegnforklaring
   sheet/               banearket
   kinetics/            kinetikkøvelsen: regning, enheter, oppgavegeneratorer, grafer
+  quiz/                «Øv»: spørsmål, oppgavegeneratorer, repetisjonsplan, fremdrift og mestring
   structure/           tegning av strukturformler
   store/               app-tilstand og ruting
-  views/               sidene «Kart», «Baneark» og «Kinetikk»
+  views/               sidene «Kart», «Baneark», «Kinetikk» og «Øv»
 tests/               modell-, innholds-, layout- og arktester
 docs/
   masterplan.md        skisse av hele det endelige kartet med reserverte områder
@@ -321,4 +333,4 @@ npm run dev     # starter siden, vanligvis på http://localhost:5173
 npm run check   # lint, typesjekk, tester og bygg
 ```
 
-Lenker: `#/kart` er kartet, `#/ark/glycolysis` er banearket, og `#/r/pfk1` går rett til ett trinn. `#/kinetikk` er kinetikkøvelsen, med fanene `#/kinetikk/lekeplass` og `#/kinetikk/begreper`.
+Lenker: `#/kart` er kartet, `#/ark/glycolysis` er banearket, og `#/r/pfk1` går rett til ett trinn. `#/kinetikk` er kinetikkøvelsen, med fanene `#/kinetikk/lekeplass` og `#/kinetikk/begreper`. `#/ov` er «Øv», med fanene `#/ov/forklar`, `#/ov/regulering`, `#/ov/knutepunkter` og `#/ov/kort`.

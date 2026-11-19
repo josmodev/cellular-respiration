@@ -1,0 +1,373 @@
+# «Forklar kort»-spørsmål om PDH-komplekset, sitronsyresyklusen og anaplerose (moduluke 13).
+
+- id: q-tca-regulated-enzymes
+  area: area-pdh-tca
+  moduleWeek: 13
+  topic: De tre regulerte enzymene
+  type: list
+  points: 3
+  origin: exam-paraphrased
+  prompt: >-
+    Angi de tre regulerte enzymene i sitronsyresyklusen, med substrat og produkt for hvert.
+  keywords:
+    - 'Sitratsyntase: acetyl-CoA + oksaloacetat → sitrat'
+    - 'Isositratdehydrogenase: isositrat → α-ketoglutarat (+ CO₂ og NADH)'
+    - 'α-Ketoglutaratdehydrogenase: α-ketoglutarat → suksinyl-CoA (+ CO₂ og NADH)'
+    - text: 'Isositratdehydrogenase og α-ketoglutaratdehydrogenase er de viktigste kontrollpunktene'
+      bonus: true
+  notExpected:
+    - 'Strukturformler'
+  links:
+    reactions: [citrate-synthase, isocitrate-dehydrogenase, alpha-ketoglutarate-dehydrogenase]
+    pathways: [tca-cycle]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 20' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 22–23' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 32' }
+
+- id: q-tca-ratios
+  area: area-pdh-tca
+  moduleWeek: 13
+  topic: Energiladning og sitronsyresyklusen
+  type: predict
+  points: 4
+  origin: exam-paraphrased
+  prompt: >-
+    Forutsi hvordan farten i PDH-reaksjonen og sitronsyresyklusen endres ved (a) høyt
+    forhold NADH/NAD⁺, (b) høyt forhold ADP/ATP, (c) mye suksinyl-CoA og (d) mye
+    acetyl-CoA. Begrunn kort.
+  keywords:
+    - '(a) Høyt NADH/NAD⁺ hemmer: sitratsyntase og α-ketoglutaratdehydrogenase i syklusen, og PDH foran den'
+    - text: '(a) NADH hemmer også isositratdehydrogenase'
+      lecture: false
+      bonus: true
+      note: >-
+        Ikke fra forelesning: figuren på s. 32 viser bare ATP som hemmer av
+        isositratdehydrogenase. Står i lærebøker og i en eldre sensorveiledning.
+    - '(b) Høyt ADP/ATP stimulerer: ADP aktiverer sitratsyntase og isositratdehydrogenase, ATP hemmer'
+    - '(c) Suksinyl-CoA hemmer α-ketoglutaratdehydrogenase (produkthemming) og sitratsyntase'
+    - '(d) Acetyl-CoA hemmer PDH (produkthemming). De tre regulerte enzymene i selve syklusen påvirkes ikke direkte'
+    - text: '(d) Acetyl-CoA aktiverer pyruvatkarboksylase, som gir mer oksaloacetat'
+      bonus: true
+    - text: 'Hovedregel: tegn på høy energi (ATP, NADH, sitrat, acetyl-CoA) bremser, tegn på lav energi (AMP, ADP, NAD⁺) stimulerer'
+      bonus: true
+  links:
+    reactions:
+      - pyruvate-dehydrogenase
+      - citrate-synthase
+      - isocitrate-dehydrogenase
+      - alpha-ketoglutarate-dehydrogenase
+      - pyruvate-carboxylase
+    pathways: [tca-cycle, pyruvate-oxidation]
+  review:
+    status: draft
+    note: >-
+      Sensorveiledningen til en tilsvarende oppgave svarer for acetyl-CoA: ingen virkning
+      på de tre regulerte reaksjonene i syklusen, men acetyl-CoA hemmer PDH. For NADH
+      nevner den sitratsyntase og α-ketoglutaratdehydrogenase.
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 31–32' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 35' }
+
+- id: q-pdh-coenzymes
+  area: area-pdh-tca
+  moduleWeek: 13
+  topic: Koenzymene i PDH-komplekset
+  type: list
+  points: 3
+  origin: lecture
+  prompt: >-
+    PDH-komplekset består av tre enzymer og bruker fem koenzymer. Angi koenzymene, hvilke
+    vitaminer de kommer fra, og hvilke som sitter fast på enzymene.
+  keywords:
+    - 'Tiaminpyrofosfat (TPP), fra tiamin (vitamin B1), på E1'
+    - 'Liponsyre (ikke et B-vitamin), på E2'
+    - 'Koenzym A, fra pantotensyre (vitamin B5)'
+    - 'FAD, fra riboflavin (vitamin B2), på E3'
+    - 'NAD⁺, fra niacin (vitamin B3)'
+    - 'TPP, liponsyre og FAD er prostetiske grupper. CoA og NAD⁺ er kosubstrater'
+  links:
+    reactions: [pyruvate-dehydrogenase]
+    enzymes: [pyruvate-dehydrogenase-enzyme]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 14' }
+
+- id: q-pdh-reaction-regulation
+  area: area-pdh-tca
+  moduleWeek: 13
+  topic: PDH-reaksjonen
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: >-
+    Beskriv reaksjonen PDH-komplekset katalyserer, hvor den skjer, og hvordan komplekset
+    reguleres.
+  keywords:
+    - 'Pyruvat + CoA + NAD⁺ → acetyl-CoA + CO₂ + NADH (oksidativ dekarboksylering)'
+    - 'I mitokondriematriks. Pyruvat fraktes inn med den mitokondrielle pyruvatbæreren'
+    - 'Irreversibel: acetyl-CoA kan ikke bli til pyruvat eller glukose igjen'
+    - 'Produktene acetyl-CoA og NADH hemmer'
+    - 'Kovalent: en kinase fosforylerer og inaktiverer, en fosfatase aktiverer. Ca²⁺ stimulerer fosfatasen'
+    - 'ATP hemmer. AMP, CoA og NAD⁺ aktiverer'
+  links:
+    reactions: [pyruvate-carrier, pyruvate-dehydrogenase]
+    pathways: [pyruvate-oxidation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 9–10' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 30–32' }
+
+- id: q-tca-aerobic-only
+  area: area-pdh-tca
+  moduleWeek: 13
+  topic: Hvorfor syklusen er aerob
+  type: explain
+  points: 3
+  origin: exam-paraphrased
+  prompt: >-
+    Sitronsyresyklusen bruker ikke oksygen i noen av reaksjonene sine. Forklar hvorfor den
+    likevel bare går under aerobe forhold.
+  keywords:
+    - 'Syklusen reduserer NAD⁺ og FAD: 3 NADH og 1 FADH₂ per runde'
+    - 'NADH og FADH₂ må reoksideres i elektrontransportkjeden for at NAD⁺ og FAD skal bli tilgjengelige igjen'
+    - 'Oksygen er siste elektronakseptor i kjeden'
+    - 'Uten oksygen hoper NADH seg opp, og dehydrogenasene mangler NAD⁺ og FAD'
+    - 'Høyt NADH/NAD⁺ hemmer dessuten de regulerte enzymene'
+  links:
+    pathways: [tca-cycle, oxphos]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 19' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 27–28' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 32' }
+      - { source: lecture-metabolism-overview, loc: 's. 11' }
+
+- id: q-anaplerosis
+  area: area-pdh-tca
+  moduleWeek: 13
+  topic: Anaplerose
+  type: explain
+  points: 2
+  origin: exam-paraphrased
+  prompt: >-
+    Hva menes med anaplerotiske reaksjoner, og hvorfor trengs de? Gi ett eksempel med
+    enzym, substrat og produkt.
+  keywords:
+    - 'Anaplerotisk = «fyller på» mellomprodukter i sitronsyresyklusen'
+    - 'Mellomprodukter trekkes stadig ut til biosyntese (aminosyrer, hem, fettsyrer, glukose)'
+    - 'Uten påfyll stopper syklusen, fordi oksaloacetat mangler til å ta imot acetyl-CoA'
+    - 'Pyruvatkarboksylase: pyruvat + HCO₃⁻ + ATP → oksaloacetat + ADP + Pi'
+    - { text: 'Biotin er koenzym', bonus: true }
+    - { text: 'Aktiveres av acetyl-CoA', bonus: true }
+  links:
+    reactions: [pyruvate-carboxylase]
+    pathways: [anaplerosis]
+  review:
+    status: draft
+    note: >-
+      Sensorveiledningen har også brukt PEP-karboksykinase baklengs og malatenzymet som
+      eksempler. Forelesningens hovedeksempel er pyruvatkarboksylase, og det er det som
+      står her.
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 17' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 33–35' }
+      - { source: lecture-gluconeogenesis, loc: 's. 9–10' }
+
+- id: q-tca-yield
+  area: area-pdh-tca
+  moduleWeek: 13
+  topic: Utbytte per acetyl-CoA
+  type: list
+  points: 2
+  origin: lecture
+  prompt: >-
+    Hva dannes per acetyl-CoA i én runde av sitronsyresyklusen, og hvor mange ATP svarer
+    det til med kursets tall?
+  keywords:
+    - '2 CO₂'
+    - '3 NADH og 1 FADH₂'
+    - '1 GTP ved substratnivåfosforylering (suksinyl-CoA-syntetase)'
+    - '3 × 2,5 + 1 × 1,5 + 1 = 10 ATP per acetyl-CoA'
+  links:
+    pathways: [tca-cycle]
+    reactions: [succinyl-coa-synthetase]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 19' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 24' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 27–28' }
+
+- id: q-thiamine-deficiency
+  area: area-pdh-tca
+  moduleWeek: 13
+  topic: Tiaminmangel og TPP
+  type: explain
+  points: 3
+  origin: exam-paraphrased
+  prompt: >-
+    Tiaminmangel (beriberi) rammer særlig to enzymkomplekser i mitokondriene. Hvilke, hva
+    har reaksjonene deres til felles, og hva skjer med pyruvat når PDH svikter?
+  keywords:
+    - 'Tiamin (vitamin B1) er forløper for tiaminpyrofosfat (TPP), en prostetisk gruppe'
+    - 'PDH-komplekset trenger TPP'
+    - 'α-Ketoglutaratdehydrogenasekomplekset trenger TPP'
+    - 'Begge katalyserer oksidativ dekarboksylering av en α-ketosyre'
+    - text: 'Når PDH svikter, hoper pyruvat seg opp og reduseres til laktat'
+      lecture: false
+      note: >-
+        Ikke fra forelesning: hentet fra sensorveiledningen til en eksamensoppgave om
+        PDH-mangel. Lysbildet om beriberi nevner bare symptomene.
+  links:
+    reactions: [pyruvate-dehydrogenase, alpha-ketoglutarate-dehydrogenase]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 14' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 36' }
+
+- id: q-cosubstrate-prosthetic
+  area: area-pdh-tca
+  moduleWeek: 13
+  topic: Kosubstrat og prostetisk gruppe
+  type: compare
+  points: 2
+  origin: exam-paraphrased
+  prompt: >-
+    Forklar forskjellen på et kosubstrat og en prostetisk gruppe, med NAD⁺ og FAD som
+    eksempler.
+  keywords:
+    - 'Begge er koenzymer: små organiske molekyler enzymet trenger'
+    - 'Kosubstrat: løst bundet, kommer og går som et substrat. NAD⁺ er et eksempel'
+    - 'Prostetisk gruppe: sitter fast på enzymet. FAD er et eksempel'
+    - 'NADH forlater enzymet og bærer elektronene til elektrontransportkjeden'
+    - 'FADH₂ blir sittende, for eksempel i suksinatdehydrogenase (kompleks II), og gir elektronene fra seg der'
+  links:
+    reactions: [succinate-dehydrogenase]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-metabolism-overview, loc: 's. 19' }
+      - { source: lecture-electron-transport-chain, loc: 's. 9–10' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 14' }
+
+- id: q-hub-pyruvate
+  area: area-pdh-tca
+  moduleWeek: 13
+  topic: Knutepunkt pyruvat
+  type: hub
+  points: 4
+  askedRepeatedly: true
+  origin: exam-paraphrased
+  prompt: >-
+    Forklar hvorfor pyruvat kan kalles et veikryss i metabolismen: hva kan det dannes fra,
+    og hva kan det bli til? Ta med enzymene.
+  keywords:
+    - 'Dannes fra glukose (glykolysen, pyruvatkinase), fra laktat og fra alanin'
+    - '→ acetyl-CoA med PDH-komplekset (aerobt, irreversibelt)'
+    - '→ oksaloacetat med pyruvatkarboksylase (glukoneogenese og påfyll av sitronsyresyklusen)'
+    - '→ laktat med laktatdehydrogenase (anaerobt)'
+    - '→ alanin ved transaminering'
+    - text: 'Acetyl-CoA styrer valget: hemmer PDH og aktiverer pyruvatkarboksylase'
+      bonus: true
+  links:
+    metabolites: [pyruvate]
+    reactions: [pyruvate-dehydrogenase, pyruvate-carboxylase, lactate-dehydrogenase]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 27–28' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 30' }
+
+- id: q-hub-acetyl-coa
+  area: area-pdh-tca
+  moduleWeek: 14
+  topic: Knutepunkt acetyl-CoA
+  type: hub
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hvor kommer acetyl-CoA fra, og hva kan det brukes til? Hvorfor kan det ikke bli til
+    glukose?
+  keywords:
+    - 'Fra pyruvat (PDH-komplekset), fra fettsyrer (β-oksidasjon) og fra ketogene aminosyrer'
+    - 'Til sitronsyresyklusen: oksideres til CO₂'
+    - 'Til ketonlegemer (i leveren)'
+    - 'Til fettsyrer og kolesterol'
+    - 'Kan ikke bli glukose: PDH-reaksjonen er irreversibel'
+  links:
+    metabolites: [acetyl-coa]
+    reactions: [pyruvate-dehydrogenase, citrate-synthase]
+    pathways: [beta-oxidation, ketogenesis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 30' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19' }
+
+- id: q-hub-alpha-ketoglutarate
+  area: area-pdh-tca
+  moduleWeek: 15
+  topic: Knutepunkt α-ketoglutarat
+  type: hub
+  points: 3
+  askedRepeatedly: true
+  origin: exam-paraphrased
+  prompt: >-
+    Beskriv to reaksjoner som danner α-ketoglutarat, med enzymnavn.
+  need: 2
+  keywords:
+    - 'Isositratdehydrogenase: isositrat + NAD⁺ → α-ketoglutarat + CO₂ + NADH (sitronsyresyklusen)'
+    - 'Aspartataminotransferase (AST): glutamat + oksaloacetat ⇌ α-ketoglutarat + aspartat'
+    - text: 'Generelt ved transaminering: glutamat gir fra seg aminogruppen og blir til α-ketoglutarat'
+      lecture: false
+      note: >-
+        Ikke fra forelesning: aminosyremetabolismen (moduluke 15) er ikke lagt inn ennå.
+        Hentet fra sensorveiledningen.
+    - text: 'Glutamatdehydrogenase: glutamat → α-ketoglutarat + NH₄⁺'
+      lecture: false
+      note: >-
+        Ikke fra forelesning: aminosyremetabolismen (moduluke 15) er ikke lagt inn ennå.
+        Hentet fra sensorveiledningen.
+  links:
+    metabolites: [alpha-ketoglutarate]
+    reactions: [isocitrate-dehydrogenase, aspartate-aminotransferase-mitochondrial]
+  review:
+    status: draft
+    note: >-
+      Sensorveiledningen ber om minst to, så to av de fire gir full uttelling (need: 2).
+      Stikkordene om transaminering og glutamatdehydrogenase må kontrolleres mot
+      forelesningene i moduluke 15.
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 22' }
+      - { source: lecture-electron-transport-chain, loc: 's. 33' }
+
+- id: q-compartments
+  area: area-pdh-tca
+  moduleWeek: 14
+  topic: Hvor i cellen
+  type: list
+  points: 2
+  origin: lecture
+  prompt: >-
+    Plasser disse veiene i riktig kompartment: glykolyse, glykogenmetabolisme,
+    sitronsyresyklus, β-oksidasjon, ketogenese, oksidativ fosforylering og glukoneogenese.
+  keywords:
+    - 'Cytosol: glykolyse og glykogenmetabolisme'
+    - 'Mitokondriematriks: sitronsyresyklus, β-oksidasjon og ketogenese'
+    - 'Indre mitokondriemembran: elektrontransportkjeden og ATP-syntasen'
+    - 'Både mitokondrie og cytosol: glukoneogenese (siste trinn, glukose-6-fosfatase, i ER)'
+  links:
+    pathways: [glycolysis, tca-cycle, beta-oxidation, oxphos, gluconeogenesis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-metabolism-overview, loc: 's. 14–15' }
+      - { source: lecture-electron-transport-chain, loc: 's. 4' }
+      - { source: lecture-gluconeogenesis, loc: 's. 19' }

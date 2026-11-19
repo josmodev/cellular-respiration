@@ -1,0 +1,253 @@
+# «Forklar kort»-spørsmål om nedbrytning av fettsyrer og om ketonlegemer (moduluke 14).
+
+- id: q-fatty-acid-three-steps
+  area: area-fat
+  moduleWeek: 14
+  topic: De tre trinnene i fettsyrenedbrytningen
+  type: explain
+  points: 4
+  askedRepeatedly: true
+  origin: exam-paraphrased
+  prompt: >-
+    En langkjedet fettsyre skal forbrennes i en muskelcelle. Hvilke tre etapper må den
+    gjennom fra cytosol til acetyl-CoA, og hvor og hvordan styres farten?
+  keywords:
+    - '1 Aktivering i cytosol (enzymet sitter på cytosolsiden av den ytre mitokondriemembranen): acyl-CoA-syntetase gjør fettsyren om til acyl-CoA og bruker ATP → AMP + PPi (to ATP-ekvivalenter)'
+    - '2 Transport inn i mitokondriet med karnitinskyttelen: CPT-I lager acylkarnitin, translokasen frakter det over den indre membranen, CPT-II gir acyl-CoA tilbake i matriks'
+    - '3 β-Oksidasjon i matriks: fire reaksjoner som gjentas (oksidasjon, hydratisering, oksidasjon, tiolyse)'
+    - 'Hver runde gir 1 acetyl-CoA, 1 FADH₂ og 1 NADH, og kjeden blir to karbon kortere'
+    - 'Regulering: malonyl-CoA hemmer CPT-I'
+    - 'Derfor går ikke fettsyresyntese og β-oksidasjon samtidig'
+  notExpected:
+    - 'Reaksjonsligninger og strukturformler'
+  links:
+    pathways: [fatty-acid-activation, carnitine-shuttle, beta-oxidation]
+    reactions: [acyl-coa-synthetase, cpt1, cpt2]
+  review:
+    status: draft
+    note: >-
+      Forelesningen (s. 9) og sensorveiledningen sier begge at aktiveringen skjer i cytosol.
+      S. 10–11 presiserer at acyl-CoA-syntetasen sitter på cytosolsiden av den ytre
+      mitokondriemembranen og i ER. Sensorveiledningen skriver «CAT I»; forelesningen
+      bruker både «carnitine acyltransferase I» og «CPT-1».
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9–11' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 12–14' }
+
+- id: q-malonyl-coa
+  area: area-fat
+  moduleWeek: 14
+  topic: Malonyl-CoA og CPT-I
+  type: explain
+  points: 3
+  askedRepeatedly: true
+  origin: exam-paraphrased
+  prompt: >-
+    Hva hindrer at fettsyrer som nettopp er laget, brytes ned igjen med en gang?
+  keywords:
+    - 'Malonyl-CoA lages av acetyl-CoA (acetyl-CoA-karboksylase) og er byggestein i fettsyresyntesen'
+    - 'Malonyl-CoA hemmer karnitin-palmitoyltransferase I (CPT-I)'
+    - 'Da kommer ikke langkjedede fettsyrer inn i mitokondriet, og β-oksidasjonen stopper'
+    - text: 'CPT-I er det viktigste kontrollpunktet for β-oksidasjonen'
+      bonus: true
+    - text: 'AMP-aktivert kinase hemmer acetyl-CoA-karboksylase, så malonyl-CoA faller når cellen har lite energi'
+      bonus: true
+  links:
+    reactions: [cpt1]
+    metabolites: [malonyl-coa]
+    pathways: [carnitine-shuttle]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
+
+- id: q-fatty-acid-where-when
+  area: area-fat
+  moduleWeek: 14
+  topic: Hvor og når fettsyrer brytes ned
+  type: list
+  points: 3
+  origin: exam-paraphrased
+  prompt: >-
+    I hvilke vev og under hvilke betingelser brytes fettsyrer ned, og hva er produktene?
+  keywords:
+    - 'Vev med høy aerob metabolisme: lever, muskel og nyre'
+    - 'Ikke i erytrocytter (ingen mitokondrier), og lite eller ikke i hjernen'
+    - 'Krever oksygen og respirasjonskjeden'
+    - 'Ved faste, når insulin er lavt og frie fettsyrer øker i blodet'
+    - 'Produkter: acetyl-CoA, FADH₂ og NADH'
+    - 'Acetyl-CoA går til sitronsyresyklusen, eller til ketonlegemer i leveren'
+  links:
+    pathways: [beta-oxidation]
+  review:
+    status: draft
+    note: >-
+      Vevstabellen står to steder med ulik verdi for hjernen: «−» i forelesningen om
+      β-oksidasjon og «+/−» i oversiktsforelesningen.
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 7' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 14' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 20' }
+      - { source: lecture-metabolism-overview, loc: 's. 13' }
+
+- id: q-fatty-acid-activation-cost
+  area: area-fat
+  moduleWeek: 14
+  topic: Hva aktiveringen koster
+  type: explain
+  points: 2
+  origin: lecture
+  prompt: >-
+    Hvorfor regnes aktiveringen av én fettsyre som en kostnad på to ATP, når bare ett
+    ATP-molekyl brukes?
+  keywords:
+    - 'ATP spaltes til AMP + PPi, ikke til ADP + Pi'
+    - 'Pyrofosfatase spalter PPi til 2 Pi, og det driver reaksjonen fremover'
+    - 'To energirike bindinger er brukt: det svarer til 2 ATP-ekvivalenter'
+    - { text: 'Produktet acyl-CoA er en energirik tioester', bonus: true }
+  links:
+    reactions: [acyl-coa-synthetase, pyrophosphatase]
+    pathways: [fatty-acid-activation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 10' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 15' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 12' }
+
+- id: q-beta-oxidation-round
+  area: area-fat
+  moduleWeek: 14
+  topic: Én runde β-oksidasjon
+  type: list
+  points: 3
+  origin: lecture
+  prompt: >-
+    Angi de fire reaksjonene i én runde av β-oksidasjonen, og hvilke koenzymer som
+    reduseres. Hvor mange runder og hvor mange acetyl-CoA gir palmitat (C16)?
+  keywords:
+    - 'Oksidasjon (acyl-CoA-dehydrogenase): FAD → FADH₂'
+    - 'Hydratisering (enoyl-CoA-hydratase)'
+    - 'Oksidasjon (β-hydroksyacyl-CoA-dehydrogenase): NAD⁺ → NADH'
+    - 'Tiolyse med CoA (tiolase): acetyl-CoA spaltes av'
+    - 'Palmitat: 7 runder gir 8 acetyl-CoA'
+  links:
+    reactions:
+      - acyl-coa-dehydrogenase
+      - enoyl-coa-hydratase
+      - beta-hydroxyacyl-coa-dehydrogenase
+      - thiolase
+    pathways: [beta-oxidation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 14–15' }
+
+- id: q-carnitine-shuttle
+  area: area-fat
+  moduleWeek: 14
+  topic: Karnitinskyttelen
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hvorfor trengs karnitinskyttelen, og hvordan virker den trinn for trinn?
+  keywords:
+    - 'Den indre mitokondriemembranen slipper ikke langkjedet acyl-CoA gjennom'
+    - 'CPT-I (karnitin-acyltransferase I) i den ytre membranen: acyl-CoA + karnitin → acylkarnitin + CoA'
+    - 'Translokasen i den indre membranen bytter acylkarnitin inn mot fritt karnitin ut'
+    - 'CPT-II på matrikssiden: acylkarnitin + CoA → acyl-CoA + karnitin'
+    - 'Gjelder langkjedede fettsyrer. Kortkjedede kommer inn uten skyttelen'
+  links:
+    reactions: [cpt1, carnitine-acylcarnitine-translocase, cpt2]
+    pathways: [carnitine-shuttle]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 8' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 10' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 12–13' }
+
+- id: q-ketone-bodies-why
+  area: area-fat
+  moduleWeek: 14
+  topic: Ketonlegemer ved faste
+  type: explain
+  points: 4
+  origin: exam-paraphrased
+  prompt: >-
+    Forklar hvorfor leveren lager ketonlegemer ved langvarig faste, og hvilke vev som
+    bruker dem.
+  keywords:
+    - 'Insulin er lavt, frie fettsyrer øker, og β-oksidasjonen i leveren gir mye acetyl-CoA'
+    - text: 'Oksaloacetat går til glukoneogenesen, så acetyl-CoA kommer ikke inn i sitronsyresyklusen'
+      lecture: false
+      note: >-
+        Ikke fra forelesning: begrunnelsen står i sensorveiledningen og i lærebøkene, men
+        ikke på lysbildene.
+    - 'Acetyl-CoA gjøres om til acetoacetat og β-hydroksybutyrat (og aceton) i levermitokondriene'
+    - 'Ketonlegemer er en vannløselig transportform for acetyl-CoA og krysser blod-hjerne-barrieren'
+    - 'Brukes av muskel, hjerte og hjerne. Leveren bruker dem ikke selv'
+    - 'Hjernen går over fra glukose til ketonlegemer, og det sparer glukose'
+  links:
+    pathways: [ketogenesis, ketone-body-utilization]
+    reactions: [hmg-coa-synthase]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 7' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19–21' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 23' }
+
+- id: q-odd-chain
+  area: area-fat
+  moduleWeek: 14
+  topic: Fettsyrer med odde antall karbon
+  type: list
+  points: 2
+  origin: lecture
+  prompt: >-
+    Hva blir igjen når en fettsyre med odde antall karbonatomer er brutt ned, og hvor går
+    det videre?
+  keywords:
+    - 'Siste runde gir propionyl-CoA (3 karbon) i tillegg til acetyl-CoA'
+    - 'Propionyl-CoA gjøres om til suksinyl-CoA'
+    - 'Krever vitamin B12'
+    - 'Suksinyl-CoA går inn i sitronsyresyklusen'
+  links:
+    metabolites: [propionyl-coa, succinyl-coa]
+    pathways: [beta-oxidation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 16' }
+
+- id: q-brain-fuels
+  area: area-fat
+  moduleWeek: 14
+  topic: Hjernens brensel
+  type: list
+  points: 3
+  origin: exam-paraphrased
+  prompt: >-
+    Hvilke av disse kan hjernen bruke som energikilde, direkte eller først etter at leveren
+    har gjort dem om: glukose, fettsyrer, ketonlegemer, laktat og glyserol?
+  keywords:
+    - 'Glukose: direkte. Hovedbrenselet når man ikke faster'
+    - 'Ketonlegemer: direkte, ved faste'
+    - 'Fettsyrer: ikke direkte. Indirekte, som ketonlegemer laget i leveren'
+    - 'Laktat og glyserol: indirekte, leveren lager glukose av dem'
+  links:
+    pathways: [ketone-body-utilization, gluconeogenesis-from-lactate, gluconeogenesis-from-glycerol]
+  review:
+    status: draft
+    note: >-
+      Eksamensoppgaven spurte om fem navngitte stoffer. Stoffene her er valgt blant dem
+      forelesningene til og med moduluke 14 dekker.
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 7' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 23' }
+      - { source: lecture-gluconeogenesis, loc: 's. 2–3' }
+      - { source: lecture-gluconeogenesis, loc: 's. 6' }

@@ -25,6 +25,9 @@
   import { weekArea, weekSummary } from '../map/week'
   import WeekSummary from '../map/WeekSummary.svelte'
   import type { Graph } from '../model/graph'
+  // KARTQUIZ-KROK 1 av 3 (src/quiz): ruten som stiller oppgavene, og tilstanden dens.
+  import { mapQuiz } from '../quiz/mapQuiz.svelte'
+  import MapQuizBar from '../quiz/ui/MapQuizBar.svelte'
   import { app } from '../store/app.svelte'
   import { getStructure } from '../structure'
   import WeekControl from './WeekControl.svelte'
@@ -169,7 +172,8 @@
     setLegendOpen(open)
   }
 
-  const panelOpen = $derived(app.selected !== null)
+  // KARTQUIZ-KROK 2 av 3: detaljpanelet ville vist svaret, så det holdes lukket i quizen.
+  const panelOpen = $derived(app.selected !== null && !mapQuiz.active)
   /** Smal skjerm med detaljarket åpent: bare en stripe av kartet synes, og knapperaden må være lav. */
   const cramped = $derived(narrow && panelOpen)
 
@@ -408,6 +412,9 @@
           <p class="hint notice" role="status">{notice}</p>
         {/if}
       </div>
+
+      <!-- KARTQUIZ-KROK 3 av 3: tegner ingenting når quizen ikke er i gang. -->
+      <MapQuizBar {graph} />
 
       {#if layoutMode}
         <div class="layout-bar">

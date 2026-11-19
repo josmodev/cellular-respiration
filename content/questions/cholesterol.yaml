@@ -1,0 +1,147 @@
+# «Forklar kort»-spørsmål om kolesterol (moduluke 15).
+#
+# Kolesterolsyntesen er ikke spurt etter som metabolisme i noe eksamenssett fra 2026.
+# LSB-arket for moduluken har likevel «kolesterol og regulering av kolesterolsyntesen» som
+# stikkord, og derfor er det to spørsmål her: reguleringen av HMG-CoA-reduktase på
+# forelesningens nivå, og hovedtrekkene i syntesen.
+
+- id: q-hmg-coa-reductase-regulation
+  area: area-cholesterol
+  moduleWeek: 15
+  topic: Regulering av HMG-CoA-reduktase
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: >-
+    Ett enzym bestemmer farten i kolesterolsyntesen. Angi enzymet og reaksjonen det
+    katalyserer, og gjør rede for hvordan cellen og hormonene styrer det.
+  keywords:
+    - 'HMG-CoA-reduktase reduserer HMG-CoA til mevalonat med NADPH. Trinnet er irreversibelt og hastighetsbegrensende'
+    - 'Sterolavhengig genregulering: ved lite sterol går SREBP (bundet til SCAP) fra ER til Golgi, spaltes og virker som transkripsjonsfaktor, så det lages mer enzym. Mye kolesterol holder SREBP tilbake'
+    - 'Kovalent modifisering uavhengig av sterol: AMP-aktivert kinase (AMPK) fosforylerer og inaktiverer enzymet når cellen har lite ATP'
+    - 'Hormoner: insulin og tyroksin øker genuttrykket av enzymet, glukagon og glukokortikoider senker det'
+    - text: 'Mye sterol gjør også at enzymet brytes raskere ned'
+      bonus: true
+    - text: 'Statiner er kompetitive hemmere av HMG-CoA-reduktase'
+      bonus: true
+    - text: 'Enzymet sitter i ER-membranen med den katalytiske delen ut i cytosol'
+      bonus: true
+  links:
+    pathways: [cholesterol-synthesis]
+    reactions: [hmg-coa-reductase]
+    metabolites: [hmg-coa, mevalonate, cholesterol]
+  review:
+    status: draft
+    note: >-
+      Forelesningen lister fire former for regulering (s. 19–21): sterolavhengig
+      genuttrykk, kovalent modifisering, sterolstyrt nedbrytning og hormoner.
+      Nedbrytningen står her som tillegg, slik at fire stikkord gir fire vekttall.
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 11–12' }
+      - { source: lecture-cholesterol-metabolism, loc: 's. 19–21' }
+
+- id: q-cholesterol-synthesis-overview
+  area: area-cholesterol
+  moduleWeek: 15
+  topic: Kolesterolsyntesen i hovedtrekk
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Gjør kort rede for kolesterolsyntesen i hovedtrekk: hvor den går, hvor karbonet og
+    elektronene kommer fra, og hva kroppen bruker kolesterol til.
+  keywords:
+    - 'Alle vev kan lage kolesterol (blant annet lever, tarm, binyrebark og reproduktive vev), i cytosol og glatt ER'
+    - 'Alt karbonet kommer fra acetyl-CoA, og NADPH er elektrongiveren. Veien koster dessuten ATP'
+    - 'Kolesterol brukes i cellemembraner og er forløper for gallesyrer, steroidhormoner og vitamin D'
+    - text: 'Acetyl-CoA → HMG-CoA → mevalonat → … → kolesterol. HMG-CoA lages også i ketogenesen, men da i mitokondriet'
+      bonus: true
+    - text: 'Kolesterol brytes ikke ned til CO₂: steroidkjernen blir værende, og det skilles ut som gallesalter'
+      bonus: true
+  links:
+    pathways: [cholesterol-synthesis, bile-acid-synthesis]
+    reactions: [hmg-coa-synthase-cytosolic, hmg-coa-reductase]
+    metabolites: [cholesterol, acetyl-coa, nadph]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 2' }
+      - { source: lecture-cholesterol-metabolism, loc: 's. 8–9' }
+      - { source: lecture-cholesterol-metabolism, loc: 's. 17' }
+
+- id: q-hmg-coa-two-fates
+  area: area-cholesterol
+  moduleWeek: 15
+  topic: HMG-CoA i to kompartmenter
+  type: compare
+  points: 2
+  origin: lecture
+  prompt: >-
+    Levercellen lager HMG-CoA på to steder. Sammenlign de to: hvor det skjer, og hva
+    HMG-CoA blir til hvert sted.
+  keywords:
+    - 'I mitokondriematriks: mitokondriell HMG-CoA-syntase, og HMG-CoA blir til ketonlegemer (ketogenesen)'
+    - 'I cytosol: cytosolisk HMG-CoA-syntase, og HMG-CoA reduseres til mevalonat på veien til kolesterol'
+    - text: 'Begge veiene starter med at to acetyl-CoA blir til acetoacetyl-CoA (tiolase), og HMG-CoA-syntasereaksjonen er irreversibel'
+      bonus: true
+  links:
+    pathways: [cholesterol-synthesis, ketogenesis]
+    reactions: [hmg-coa-synthase-cytosolic, hmg-coa-synthase]
+    metabolites: [hmg-coa]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 9–10' }
+
+- id: q-statins
+  area: area-cholesterol
+  moduleWeek: 15
+  topic: Statiner
+  type: explain
+  points: 2
+  origin: lecture
+  prompt: >-
+    Statiner senker kolesterolnivået. Forklar kort hvor i kolesterolsyntesen de griper inn,
+    og hva slags hemmere de er.
+  keywords:
+    - 'Statiner hemmer HMG-CoA-reduktase, det hastighetsbegrensende trinnet (HMG-CoA → mevalonat)'
+    - 'De er kompetitive hemmere: en del av molekylet ligner HMG-CoA og konkurrerer med substratet om det aktive setet'
+  links:
+    pathways: [cholesterol-synthesis]
+    reactions: [hmg-coa-reductase]
+    metabolites: [hmg-coa, mevalonate]
+  review:
+    status: draft
+    note: >-
+      Kompetitiv hemming er forelest i moduluke 12 og øves i Kinetikk. Her er bare det
+      forelesningen om kolesterol sier, tatt med.
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 11–12' }
+
+- id: q-cholesterol-esters-bile-salts
+  area: area-cholesterol
+  moduleWeek: 15
+  topic: Kolesterolestere og gallesalter
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Kroppen kan ikke bryte kolesterol ned til CO₂ og vann. Forklar hva en kolesterolester
+    er og hva den brukes til, og hvordan leveren i stedet kvitter seg med kolesterol.
+  keywords:
+    - 'Kolesterolester: en fettsyre er bundet til OH-gruppen på C3 (enzymet ACAT). Den er enda mer hydrofob enn kolesterol, finnes ikke i membraner og er transport- og lagringsformen'
+    - 'Nedbrytningen skjer bare i leveren og er ufullstendig: steroidkjernen oksideres ikke, men får flere OH-grupper, og sidekjeden oksideres, så molekylet blir mer vannløselig'
+    - 'Produktet er gallesalter, som lagres i galleblæren, løser opp fett i tarmen og skilles ut med avføringen'
+    - text: 'Første trinn er kolesterol-7α-hydroksylase, en cytokrom P450-monooksygenase, og gallesyrer hemmer det'
+      bonus: true
+    - text: 'Det meste av kolesterolet i blodet er forestret'
+      bonus: true
+  links:
+    pathways: [cholesterol-esterification, bile-acid-synthesis]
+    reactions: [acat, cholesterol-7-alpha-hydroxylase]
+    metabolites: [cholesterol]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 6' }
+      - { source: lecture-cholesterol-metabolism, loc: 's. 17–18' }

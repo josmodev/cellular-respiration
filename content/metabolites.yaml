@@ -12,7 +12,7 @@
   name:
     nb: glukose
     en: glucose
-    aliases: [Glc, druesukker]
+    aliases: [Glc, druesukker, blodsukker, blodglukose]
   kind: main
   carbons: 6
   junctions:

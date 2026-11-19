@@ -2,10 +2,13 @@
   import { hasContent, reviewCounts, sheetPathways } from './model/graph'
   import { loadGraph } from './model/load'
   import { errorsOf, formatProblem } from './model/problem'
+  // Kartquizen (src/quiz) går på kartet, men hører til «Øv»: fanen følger den.
+  import { mapQuiz } from './quiz/mapQuiz.svelte'
   import { app } from './store/app.svelte'
   import { formatRoute } from './store/route'
   import KineticsView from './views/KineticsView.svelte'
   import MapView from './views/MapView.svelte'
+  import QuizView from './views/QuizView.svelte'
   import SheetView from './views/SheetView.svelte'
   import ThemeSwitch from './views/ThemeSwitch.svelte'
 
@@ -56,6 +59,9 @@
     if (route.view === 'kinetics') {
       return route.invalid ? `Fant ingen fane «${route.invalid}» i Kinetikk. Viser øvelsene.` : null
     }
+    if (route.view === 'quiz') {
+      return route.invalid ? `Fant ingen fane «${route.invalid}» i Øv. Viser oversikten.` : null
+    }
     const id = route.invalid ?? route.pathway
     if (!id) return null
     const pathway = graph.pathways.get(id)
@@ -73,10 +79,23 @@
     <a class="brand" href="#/kart">Metabolismekart</a>
 
     <nav aria-label="Visning">
-      <a href={mapHref} aria-current={app.route.view === 'map' ? 'page' : undefined}>Kart</a>
+      <a
+        href={mapHref}
+        aria-current={app.route.view === 'map' && !mapQuiz.active ? 'page' : undefined}
+      >
+        Kart
+      </a>
       <a href={sheetHref} aria-current={app.route.view === 'sheet' ? 'page' : undefined}>Baneark</a>
       <a href="#/kinetikk" aria-current={app.route.view === 'kinetics' ? 'page' : undefined}>
         Kinetikk
+      </a>
+      <a
+        href="#/ov"
+        aria-current={app.route.view === 'quiz' || (app.route.view === 'map' && mapQuiz.active)
+          ? 'page'
+          : undefined}
+      >
+        Øv
       </a>
     </nav>
 
@@ -120,6 +139,8 @@
       <SheetView {graph} pathwayId={sheetPathwayId} />
     {:else if app.route.view === 'kinetics'}
       <KineticsView {graph} tab={app.route.tab} />
+    {:else if app.route.view === 'quiz'}
+      <QuizView {graph} tab={app.route.tab} />
     {:else}
       <MapView {graph} />
     {/if}
@@ -220,6 +241,17 @@
 
     nav a {
       padding: 0.3rem 0.55rem;
+    }
+  }
+
+  /*
+   * Smaleste telefoner: med fire visninger er det ikke plass til kontrollstatusen, og et
+   * halvt merke er verre enn ingen. Hver visning viser sin egen status i hodet. Elementet
+   * beholdes (uten høyde), så det fortsatt skyver temavelgeren ut til høyre.
+   */
+  @media (max-width: 23rem) {
+    .review {
+      max-height: 0;
     }
   }
 

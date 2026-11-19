@@ -1,0 +1,274 @@
+# «Forklar kort»-spørsmål om aminosyrer, nitrogen og ureasyklusen (moduluke 15).
+#
+# Eksamen har i 2026 spurt om to ting: en transaminering vist med strukturformler (kjenn
+# igjen stoffene og enzymet, og nevn veier reaksjonen inngår i), og de to reaksjonene som
+# fører nitrogen inn i ureasyklusen (stilt i begge kontinuasjonssettene). Resten følger
+# forelesningen og LSB-arket for moduluken.
+
+- id: q-transamination-identify
+  area: area-amino-acids
+  moduleWeek: 15
+  topic: Transaminering – kjenn igjen stoffene
+  type: list
+  points: 3
+  askedRepeatedly: true
+  origin: exam-paraphrased
+  prompt: >-
+    En aminosyre med fire karbonatomer og to karboksylgrupper gir aminogruppen sin til en
+    α-ketosyre med fem karbonatomer og to karboksylgrupper. Angi de to stoffene som
+    reagerer og de to som dannes, hva reaksjonstypen og enzymet heter, og hvilket koenzym
+    enzymet trenger.
+  keywords:
+    - 'Aminosyren er aspartat, og α-ketosyren er α-ketoglutarat'
+    - 'Det dannes oksaloacetat (fra aspartat) og glutamat (fra α-ketoglutarat)'
+    - 'Reaksjonen er en transaminering, og enzymet er aspartataminotransferase (AST/ASAT)'
+    - 'Koenzymet er pyridoksalfosfat (PLP), som kommer fra vitamin B6'
+    - text: 'Reaksjonen er reversibel: den lager også aspartat fra oksaloacetat og glutamat'
+      bonus: true
+    - text: 'AST og ALT måles i plasma som tegn på celleskade, særlig i leveren'
+      bonus: true
+  links:
+    pathways: [amino-acid-metabolism]
+    reactions: [aspartate-aminotransferase-mitochondrial]
+    metabolites: [aspartate, alpha-ketoglutarate, oxaloacetate, glutamate]
+  review:
+    status: draft
+    note: >-
+      Eksamen våren 2026 (spm. 21 a) viser reaksjonen med strukturformler og ber om
+      stoffene og enzymet. Her er strukturene beskrevet med ord. Koenzymet står i
+      forelesningen (s. 7), men ikke i sensorveiledningen. Eldre oppgaver stiller samme
+      spørsmål om alaninaminotransferase, og derfor er spørsmålet merket som stilt flere
+      ganger.
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 7–8' }
+
+- id: q-transamination-pathways
+  area: area-amino-acids
+  moduleWeek: 15
+  topic: Hvor aspartataminotransferase trengs
+  type: list
+  points: 2
+  need: 2
+  askedRepeatedly: true
+  origin: exam-paraphrased
+  prompt: >-
+    Reaksjonen aspartat + α-ketoglutarat ⇌ oksaloacetat + glutamat går begge veier. I
+    hvilke deler av stoffskiftet trengs den? Gi minst to eksempler, og si hva reaksjonen
+    gjør i hvert av dem.
+  keywords:
+    - 'Nedbrytning av aspartat: aminogruppen fjernes, og oksaloacetat kan gå inn i sitronsyresyklusen'
+    - 'Ureasyklusen: aspartat laget av oksaloacetat bærer det andre nitrogenatomet inn i syklusen (argininosuksinatsyntetase)'
+    - 'Malat-aspartat-skyttelen: oksaloacetat gjøres om til aspartat, som kan fraktes over den indre mitokondriemembranen'
+    - 'Syntese av aspartat fra oksaloacetat, som er et mellomprodukt i sitronsyresyklusen'
+  links:
+    pathways:
+      - amino-acid-metabolism
+      - aspartate-argininosuccinate-shunt
+      - malate-aspartate-shuttle
+    reactions: [aspartate-aminotransferase-mitochondrial, aspartate-aminotransferase-cytosolic]
+    metabolites: [aspartate, oxaloacetate]
+  review:
+    status: draft
+    note: >-
+      Bygger på eksamen våren 2026 (spm. 21 b), der sensorveiledningen lister fire
+      sammenhenger og ber om minst to.
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 7–8' }
+      - { source: lecture-amino-acid-metabolism, loc: 's. 20–21' }
+      - { source: lecture-electron-transport-chain, loc: 's. 31–33' }
+
+- id: q-alt-reaction
+  area: area-amino-acids
+  moduleWeek: 15
+  topic: Alanin fra pyruvat
+  type: explain
+  points: 3
+  origin: exam-paraphrased
+  prompt: >-
+    Muskelen kan gjøre pyruvat om til alanin. Beskriv reaksjonen: hvilke stoffer som
+    deltar, hva enzymet heter, og i hvilket kretsløp mellom to organer den inngår.
+  keywords:
+    - 'Pyruvat + glutamat ⇌ alanin + α-ketoglutarat: aminogruppen flyttes fra glutamat til pyruvat (transaminering)'
+    - 'Enzymet er alaninaminotransferase (ALT/ALAT), med pyridoksalfosfat (PLP) som koenzym'
+    - 'Glukose-alanin-syklusen (Cahill-syklusen) mellom muskel og lever'
+    - text: 'I leveren går reaksjonen motsatt vei: alanin blir til pyruvat, som kan bli til glukose'
+      bonus: true
+  links:
+    pathways: [glucose-alanine-cycle]
+    reactions: [alanine-aminotransferase]
+    metabolites: [alanine, pyruvate, glutamate]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 7–8' }
+      - { source: lecture-amino-acid-metabolism, loc: 's. 14–15' }
+
+- id: q-amino-group-removal
+  area: area-amino-acids
+  moduleWeek: 15
+  topic: Fra aminogruppe til fritt ammonium
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Før karbonskjelettet til en aminosyre kan brukes, må α-aminogruppen fjernes. Gjør rede
+    for de to trinnene som fører aminogruppen fra en vanlig aminosyre frem til fritt
+    ammonium.
+  keywords:
+    - 'Transaminering: en aminotransferase flytter aminogruppen til α-ketoglutarat, som blir til glutamat'
+    - 'Oksidativ deaminering: glutamatdehydrogenase frigjør ammonium fra glutamat, og α-ketoglutarat dannes på nytt'
+    - 'Glutamatdehydrogenase sitter i mitokondriematriks (lever og nyre) og bruker NAD⁺'
+    - text: 'Aminotransferasene bruker pyridoksalfosfat (vitamin B6) og finnes i alle vev'
+      bonus: true
+    - text: 'Glutamatdehydrogenase aktiveres ved lav energiladning (forholdene ATP/ADP og GTP/GDP)'
+      bonus: true
+    - text: 'Serin og treonin kan deamineres direkte, uten transaminering (dehydrataser)'
+      bonus: true
+  links:
+    pathways: [amino-acid-metabolism, direct-deamination]
+    reactions: [alanine-aminotransferase, glutamate-dehydrogenase]
+    metabolites: [glutamate, alpha-ketoglutarate, ammonium]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 6–7' }
+      - { source: lecture-amino-acid-metabolism, loc: 's. 9–10' }
+
+- id: q-glutamine-alanine-transport
+  area: area-amino-acids
+  moduleWeek: 15
+  topic: Glutamin og alanin som nitrogenbærere
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: >-
+    Ammoniakk er giftig og kan ikke fraktes fritt med blodet. Gjør rede for de særskilte
+    oppgavene glutamin og alanin har når nitrogen skal fra vevene til leveren.
+  keywords:
+    - 'Glutamin: glutaminsyntetase binder ammonium til glutamat (bruker ATP), i de fleste vev'
+    - 'Glutamin er ugiftig og er lagrings- og transportformen for ammoniakk. I leveren frigjør glutaminase ammonium igjen'
+    - 'Alanin: i muskel flytter alaninaminotransferase aminogrupper over på pyruvat fra glykolysen'
+    - 'I leveren gir alanin aminogruppen videre til ureasyntesen, og pyruvatet blir til glukose i glukoneogenesen (glukose-alanin-syklusen)'
+    - text: 'Ammoniakk er giftig over ca. 0,5 mmol/L, og hjernen rammes mest'
+      bonus: true
+    - text: 'Nitrogenet ender som urea, som lages i leveren og skilles ut av nyrene'
+      bonus: true
+  links:
+    pathways: [glutamine-nitrogen-transport, glucose-alanine-cycle]
+    reactions: [glutamine-synthetase, glutaminase, alanine-aminotransferase]
+    metabolites: [glutamine, alanine, ammonium]
+  review:
+    status: draft
+    note: >-
+      Spørsmål 1 på LSB-arket for moduluke 15 ber om de særskilte funksjonene til glutamin
+      og alanin. Kasuistikken der (forhøyet glutamin, alanin og ammoniakk ved
+      skrumplever) bygger på det samme.
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 12–15' }
+      - { source: lecture-amino-acid-metabolism, loc: 's. 17' }
+
+- id: q-urea-nitrogen-entry
+  area: area-amino-acids
+  moduleWeek: 15
+  topic: Nitrogenets to innganger i ureasyklusen
+  type: explain
+  points: 3
+  askedRepeatedly: true
+  origin: exam-paraphrased
+  prompt: >-
+    Urea har to nitrogenatomer, og de kommer inn i ureasyklusen i hver sin reaksjon.
+    Gjør rede for de to reaksjonene: hva som reagerer, hvilket enzym som katalyserer, hvor
+    i cellen det skjer, og hva det koster.
+  keywords:
+    - 'Første nitrogen: fritt ammonium (NH₄⁺) og CO₂ (bikarbonat) blir til karbamylfosfat, katalysert av karbamylfosfatsyntetase I (CPS I)'
+    - 'Det skjer i mitokondriematriks i leveren og koster 2 ATP'
+    - 'Andre nitrogen: aspartat bindes til citrullin og gir argininosuksinat, katalysert av argininosuksinatsyntetase, i cytosol'
+    - 'Det koster ATP → AMP + PPᵢ, som regnes som 2 ATP'
+    - text: 'Karbamylfosfat bindes til ornitin og gir citrullin (ornitintranskarbamylase), som fraktes ut i cytosol'
+      bonus: true
+    - text: 'Karbamylfosfatsyntetase I er det hastighetsbegrensende trinnet'
+      bonus: true
+  notExpected:
+    - 'At aspartat har fått aminogruppen sin fra glutamat i aspartataminotransferase-reaksjonen'
+  links:
+    pathways: [urea-cycle]
+    reactions: [carbamoyl-phosphate-synthetase-1, argininosuccinate-synthetase]
+    metabolites: [ammonium, carbamoyl-phosphate, aspartate, citrulline, argininosuccinate]
+  review:
+    status: draft
+    note: >-
+      Stilt i begge kontinuasjonssettene i 2026 (vår spm. 21 og høst spm. 20). Navnet
+      skrives «karbamoylfosfatsyntetase I» i sensorveiledningene og
+      «karbamylfosfatsyntetase I» ellers på siden. Forelesningen skriver bikarbonat i
+      reaksjonen (s. 18) og CO₂ i totalligningen og figuren (s. 19 og 21).
+      Sensorveiledningen våren 2026 sier uttrykkelig at aspartatets opphav ikke trengs.
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 17–19' }
+      - { source: lecture-amino-acid-metabolism, loc: 's. 21' }
+
+- id: q-urea-cycle-regulation
+  area: area-amino-acids
+  moduleWeek: 15
+  topic: Ureasyklusen – sted, kostnad og regulering
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Gjør kort rede for ureasyklusen som helhet: hvor i kroppen og i cellen den går, hva
+    én runde koster, og hvordan farten styres.
+  keywords:
+    - 'I leveren, dels i mitokondriematriks og dels i cytosol. Urea går med blodet til nyrene'
+    - 'Én runde koster 4 ATP (2 ATP i karbamylfosfatsyntetase I, og ATP → AMP + PPᵢ i argininosuksinatsyntetase)'
+    - 'Karbamylfosfatsyntetase I er det hastighetsbegrensende trinnet'
+    - 'N-acetylglutamat er allosterisk aktivator av enzymet, og nivået følger proteininntaket'
+    - text: 'Karbonatomet i urea kommer fra CO₂'
+      bonus: true
+    - text: 'Arginin stimulerer syntesen av N-acetylglutamat'
+      bonus: true
+  links:
+    pathways: [urea-cycle]
+    reactions: [carbamoyl-phosphate-synthetase-1]
+    metabolites: [urea, n-acetylglutamate]
+  review:
+    status: draft
+    note: >-
+      Eksamen har ikke spurt om reguleringen eller regnskapet, men foreleseren legger vekt
+      på begge deler, og LSB-arket for moduluke 15 har «sammenhengen mellom ureasyntese og
+      ATP-syntese» som stikkord.
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 17–19' }
+      - { source: lecture-amino-acid-metabolism, loc: 's. 21' }
+      - { source: lecture-amino-acid-metabolism, loc: 's. 23' }
+
+- id: q-urea-tca-link
+  area: area-amino-acids
+  moduleWeek: 15
+  topic: Ureasyklusen og sitronsyresyklusen
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Ureasyklusen og sitronsyresyklusen er koblet sammen som to hjul på en sykkel. Forklar
+    hvilke stoffer og reaksjoner som binder de to syklusene sammen.
+  keywords:
+    - 'Ureasyklusen bruker ett aspartat per runde og gir ett fumarat tilbake'
+    - 'Fumarat blir til malat og videre til oksaloacetat, med reaksjoner kjent fra sitronsyresyklusen (fumarase og malatdehydrogenase)'
+    - 'Oksaloacetat transamineres til aspartat av aspartataminotransferase, med glutamat som aminogiver, og det dannes α-ketoglutarat'
+    - text: 'Malatdehydrogenase og glutamatdehydrogenase gir til sammen 2 NADH per runde (ca. 5 ATP), mot 4 ATP brukt i selve syklusen'
+      bonus: true
+    - text: 'Begge nitrogenatomene i urea kommer dermed til syvende og sist fra glutamat'
+      bonus: true
+  links:
+    pathways: [aspartate-argininosuccinate-shunt, urea-synthesis-from-glutamate]
+    reactions:
+      [
+        argininosuccinate-lyase,
+        fumarase,
+        malate-dehydrogenase,
+        aspartate-aminotransferase-mitochondrial,
+      ]
+    metabolites: [fumarate, aspartate, oxaloacetate]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 19–22' }

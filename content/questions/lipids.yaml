@@ -1,0 +1,195 @@
+# «Forklar kort»-spørsmål om lipolyse, triacylglyserolsyntese og fettsyresyntese
+# (moduluke 15).
+#
+# Fettsyrer og triacylglyserol var det største metabolismetemaet på eksamen i 2026. Fra
+# denne moduluken er det lipolysen med hormonsensitiv lipase, skjebnen til glyserol og
+# fettsyrer, og samspillet mellom fettsyresyntese og β-oksidasjon som kan spørres etter.
+# Fettsyresyntesen er et læreboktillegg: ingen av forelesningene går gjennom den trinn for
+# trinn, og eksamen spør bare om sted, betingelser, malonyl-CoA og palmitat.
+
+- id: q-lipolysis-hormonal-control
+  area: area-lipids
+  moduleWeek: 15
+  topic: Lipolyse og hormonsensitiv lipase
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: >-
+    Ved faste tømmer fettcellene lageret sitt. Gjør rede for lipolysen: hva som spaltes til
+    hva, hvilket enzym som bestemmer farten, og hvordan adrenalin, glukagon og insulin
+    virker på det.
+  keywords:
+    - 'Triacylglyserol hydrolyseres til glyserol og tre frie fettsyrer, i fettvev'
+    - 'Hormonsensitiv lipase (HSL) er det hastighetsbegrensende enzymet'
+    - 'Adrenalin og glukagon: G-proteinkoblet reseptor → adenylylsyklase → cAMP → proteinkinase A, som fosforylerer og aktiverer HSL'
+    - 'Insulin hemmer lipolysen: cAMP brytes ned (fosfodiesterase), så proteinkinase A og HSL blir mindre aktive'
+    - text: 'Tre lipaser tar én fettsyre hver: ATGL, hormonsensitiv lipase og monoacylglyserollipase'
+      bonus: true
+    - text: 'Proteinkinase A fosforylerer også perilipin på overflaten av fettdråpen'
+      bonus: true
+  links:
+    pathways: [lipolysis]
+    reactions: [hormone-sensitive-lipase, adipose-triglyceride-lipase, monoacylglycerol-lipase]
+    metabolites: [triacylglycerol, adrenaline, glucagon, insulin, protein-kinase-a]
+  review:
+    status: draft
+    note: >-
+      Hormonsensitiv lipase står på listen over enzymer eksamen venter at man kan navngi,
+      og eldre oppgaver har påstander om lipolyse som skal vurderes. Forelesningen er ikke
+      entydig om første trinn: figuren på s. 13 gir det til ATGL, mens s. 14 sier at
+      hormonsensitiv lipase også spalter triacylglyserol, og at fosforyleringen bare
+      påvirker den aktiviteten.
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 10' }
+      - { source: lecture-lipid-metabolism, loc: 's. 12' }
+      - { source: lecture-lipid-metabolism, loc: 's. 13–15' }
+
+- id: q-triacylglycerol-glucogenic-ketogenic
+  area: area-lipids
+  moduleWeek: 15
+  topic: Glyserol og fettsyrer etter lipolysen
+  type: explain
+  points: 3
+  origin: exam-paraphrased
+  prompt: >-
+    Fettcellen sender både glyserol og fettsyrer ut i blodet. Forklar hva som skjer med
+    hver av dem, og hvorfor triacylglyserol derfor har både en glukogen og en ketogen del.
+  keywords:
+    - 'Fettsyrene fraktes bundet til albumin og er brensel for lever, hjerte og muskler (β-oksidasjon til acetyl-CoA)'
+    - 'Glyserol går til leveren og er substrat for glukoneogenesen (via glyserol-3-fosfat og dihydroksyacetonfosfat): den glukogene delen'
+    - 'Acetyl-CoA fra fettsyrene kan ikke bli til glukose, men blir til ketonlegemer i leveren ved langvarig faste: den ketogene delen'
+    - text: 'Fettcellen kan ikke bruke glyserolen selv, fordi glyserolkinase bare finnes i leveren'
+      bonus: true
+  links:
+    pathways: [lipolysis, gluconeogenesis-from-glycerol, ketogenesis]
+    reactions:
+      [monoacylglycerol-lipase, glycerol-kinase, glycerol-3-phosphate-dehydrogenase-cytosolic]
+    metabolites: [glycerol, fatty-acid, triacylglycerol]
+  review:
+    status: draft
+    note: >-
+      Bygger på eksamen høsten 2026 (spm. 20). Sensorveiledningen nevner
+      glyserol-3-fosfatdehydrogenase-reaksjonen på veien fra glyserol til glukose.
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 8' }
+      - { source: lecture-lipid-metabolism, loc: 's. 11–12' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19–20' }
+
+- id: q-adipose-blood-glucose
+  area: area-lipids
+  moduleWeek: 15
+  topic: Fettvevet og blodglukosen
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Om fettvevet lagrer eller frigjør fett, følger blodglukosen tett. Forklar hvorfor
+    fettcellen trenger glukose for å lagre fett, og hva som skjer med lageret når
+    blodglukosen er høy og når den er lav.
+  keywords:
+    - 'Triacylglyserol bygges på glyserol-3-fosfat, som fettcellen bare kan lage fra dihydroksyacetonfosfat fra glykolysen (glyserol-3-fosfatdehydrogenase). Den mangler glyserolkinase'
+    - 'Glukose tas opp gjennom GLUT4, som er insulinavhengig: høy blodglukose og insulin gir lagring av fett'
+    - 'Insulin hemmer samtidig lipolysen, mens adrenalin og glukagon ved lav blodglukose aktiverer hormonsensitiv lipase, og lageret tømmes'
+    - text: 'Fettsyrene til lagringen kommer mest fra lever og kost (fraktet i VLDL). Lite lages i fettcellen selv'
+      bonus: true
+    - text: 'Leveren har i tillegg glyserolkinase og kan lage lipider også når blodglukosen er lav'
+      bonus: true
+  links:
+    pathways: [lipid-synthesis, lipolysis]
+    reactions:
+      [glycerol-3-phosphate-dehydrogenase-cytosolic, hormone-sensitive-lipase, glycerol-kinase]
+    metabolites: [glycerol-3-phosphate, dihydroxyacetone-phosphate, insulin]
+  review:
+    status: draft
+    note: >-
+      Spørsmål 4 på LSB-arket for moduluke 15 ber om en drøfting av dette utsagnet.
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 8' }
+      - { source: lecture-lipid-metabolism, loc: 's. 11' }
+      - { source: lecture-lipid-metabolism, loc: 's. 15' }
+
+- id: q-triacylglycerol-synthesis
+  area: area-lipids
+  moduleWeek: 15
+  topic: Syntese av triacylglyserol
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Gjør kort rede for hvordan triacylglyserol bygges opp: hvor det skjer, hva
+    byggesteinene er, og hovedtrinnene frem til det ferdige molekylet.
+  keywords:
+    - 'I glatt ER, først og fremst i lever og fettvev'
+    - 'Byggesteinene er glyserol-3-fosfat og tre aktiverte fettsyrer (acyl-CoA). Aktiveringen bruker ATP → AMP + 2 Pᵢ'
+    - 'To fettsyrer settes på glyserol-3-fosfat og gir fosfatidat. Fosfatgruppen fjernes, og den tredje fettsyren settes på'
+    - text: 'Enzymene som setter på fettsyrene, er acyltransferaser'
+      bonus: true
+    - text: 'Fosfatidat er også forløper for glyserofosfolipidene'
+      bonus: true
+    - text: 'Triacylglyserol er svært hydrofobt og finnes aldri i membraner'
+      bonus: true
+  links:
+    pathways: [lipid-synthesis]
+    reactions:
+      - glycerol-3-phosphate-acyltransferase
+      - lysophosphatidic-acid-acyltransferase
+      - phosphatidic-acid-phosphatase
+      - diacylglycerol-acyltransferase
+    metabolites: [glycerol-3-phosphate, phosphatidic-acid, triacylglycerol]
+  review:
+    status: draft
+    note: >-
+      Eksamen har ikke spurt om trinnene i syntesen. Spørsmålet er med fordi forelesningen
+      bruker tid på den, og fordi glyserol-3-fosfat og tallet «to ATP-ekvivalenter per
+      aktivert fettsyre» går igjen i eksamensoppgaver.
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 4' }
+      - { source: lecture-lipid-metabolism, loc: 's. 6–7' }
+      - { source: lecture-lipid-metabolism, loc: 's. 9' }
+      - { source: lecture-lipid-metabolism, loc: 's. 18' }
+
+- id: q-fatty-acid-synthesis-overview
+  area: area-lipids
+  moduleWeek: 15
+  topic: Fettsyresyntese mot β-oksidasjon
+  type: explain
+  points: 4
+  origin: exam-paraphrased
+  prompt: >-
+    Å bygge opp fettsyrer og bryte dem ned i samme celle til samme tid ville vært
+    bortkastet. Gjør kort rede for fettsyresyntesen (hvor i cellen, hva den starter med og
+    ender med, og når den går), og forklar hvordan levercellen holder β-oksidasjonen i ro
+    imens.
+  keywords:
+    - 'Fettsyresyntesen går i cytosol, mest i leveren, mens β-oksidasjonen går i mitokondriematriks'
+    - 'Acetyl-CoA gjøres om til malonyl-CoA av acetyl-CoA-karboksylase, og fettsyresyntasen bygger palmitat (C16)'
+    - 'Malonyl-CoA hemmer karnitin-palmitoyltransferase I (CPT-I), så fettsyrene ikke kommer inn i mitokondriet'
+    - text: 'Syntesen går i mett tilstand, når det er overskudd av glukose og insulin er høyt'
+      lecture: false
+      note: >-
+        Ikke fra forelesning: lærebokstoff. LSB-arket for moduluke 15 viser til
+        Lippincott, kapittel 16, for syntese av fettsyrer.
+    - text: 'AMP-aktivert kinase hemmer acetyl-CoA-karboksylase når cellen har lite energi. Da faller malonyl-CoA, og β-oksidasjonen slipper til'
+      bonus: true
+    - text: 'Acetyl-CoA kommer ut av mitokondriet som sitrat, og reduksjonskraften er NADPH'
+      bonus: true
+  links:
+    pathways: [fatty-acid-synthesis, carnitine-shuttle]
+    reactions: [acetyl-coa-carboxylase, cpt1]
+    metabolites: [malonyl-coa, palmitate, acetyl-coa]
+  review:
+    status: draft
+    note: >-
+      Spørsmål 3 på LSB-arket for moduluke 15, og en gjenganger på eksamen i formen «hva
+      hindrer at β-oksidasjon og fettsyresyntese går samtidig» (se også q-malonyl-coa,
+      moduluke 14). Fettsyresyntesen er ikke gjennomgått trinn for trinn i noen
+      forelesning. Fra forelesningene kommer: acetyl-CoA-karboksylase → malonyl-CoA →
+      fettsyresyntase → palmitat, hemmingen av CPT-I og hemmingen fra AMP-aktivert kinase
+      (β-oksidasjon s. 13), at syntesen går i cytosol og mest i leveren (oversikten s.
+      13–15), at sitrat sendes ut til cytosol for fettsyresyntese (sitronsyresyklusen s.
+      20), og at NADPH brukes til fettsyresyntese (pentosefosfatveien s. 6).
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
+      - { source: lecture-metabolism-overview, loc: 's. 13–15' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 20' }
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 6' }

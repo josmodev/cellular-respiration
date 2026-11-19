@@ -1,0 +1,239 @@
+# Områdene i «Øv»: veiene som øves sammen, og som oversikten «Hvor står jeg?» viser.
+#
+# Oppgaver som lages fra innholdet (regulering, knutepunkter, kort), får område fra veien
+# reaksjonen står i. En reaksjon som står i veier fra flere områder, hører til det
+# området som står først her. En vei står i høyst ett område. Rekkefølgen her er også
+# rekkefølgen kortene lages i: «den første veien» et trinn står i, er den første her.
+#
+# `moduleWeek` er moduluken området foreleses i (README, «Pensum og blokkplan»). Den er
+# navnet på uken i oversikten, og reserven for trinn og veier som ikke viser til noen
+# forelesning med moduluke. Ellers regnes moduluken til hver oppgave ut fra kildene, på
+# samme måte som ukevisningen på kartet gjør (src/derive/moduleWeeks.ts): `moduleWeek` på
+# forelesningen i `review.sources`, og `moduleWeeks` på veien.
+#
+# Fire valgfrie felt retter på det som lages av innholdet, uten at teksten står i koden:
+#
+#   conditions  hvordan betingelsen i «Hva skjer når» skrives for en regulator
+#   contested   reguleringsrader der kildene er uenige («påvirkes ikke» godtas også, og
+#               notatet står på reguleringskortet for enzymet)
+#   cardNotes   en linje som legges nederst på baksiden av et kort
+#   omitCards   kort som lages av innholdet, men som ikke skal stilles, med begrunnelse
+
+- id: area-glycolysis
+  name: { nb: Glykolysen, en: Glycolysis }
+  moduleWeek: 13
+  pathways: [glycolysis, anaerobic-glycolysis]
+  contested:
+    - by: adp
+      reaction: pfk1
+      note: >-
+        ADP står som aktivator av PFK-1 i lærebokfigurene forelesningen viser (glykolyse
+        s. 32), men ikke i foreleserens egen punktliste (s. 17), som bare nevner AMP og
+        fruktose-2,6-bisfosfat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis }
+
+- id: area-pdh-tca
+  name: { nb: PDH og sitronsyresyklusen, en: PDH and the citric acid cycle }
+  moduleWeek: 13
+  pathways: [pyruvate-oxidation, tca-cycle, anaplerosis]
+  contested:
+    - by: nadh
+      reaction: isocitrate-dehydrogenase
+      note: >-
+        Ikke fra forelesning: figuren på s. 32 viser bare ATP som hemmer av
+        isositratdehydrogenase. At NADH også hemmer den, står i lærebøker og i en eldre
+        sensorveiledning.
+  cardNotes:
+    - card: card:rate-limiting:tca-cycle
+      note: >-
+        Eksamen har også spurt etter «de tre hastighetsbestemmende trinnene»:
+        sitratsyntase, isositratdehydrogenase og α-ketoglutaratdehydrogenase
+        (forelesning s. 32: tre regulerte enzymer).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle }
+
+- id: area-oxphos
+  name: { nb: Oksidativ fosforylering, en: Oxidative phosphorylation }
+  moduleWeek: 14
+  pathways:
+    - oxphos
+    - oxphos-succinate
+    - atp-synthesis
+    - glycerol-3-phosphate-shuttle
+    - malate-aspartate-shuttle
+    - uncoupling
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain }
+
+- id: area-gluconeogenesis
+  name: { nb: Glukoneogenesen, en: Gluconeogenesis }
+  moduleWeek: 14
+  pathways:
+    - gluconeogenesis
+    - gluconeogenesis-from-lactate
+    - gluconeogenesis-from-alanine
+    - gluconeogenesis-from-glycerol
+    - cori-cycle
+    - f26bp-regulation
+  contested:
+    - by: glucagon
+      reaction: pep-carboxykinase
+      note: >-
+        Ikke fra forelesning: forelesningen oppgir ingen regulering av PEP-karboksykinase.
+        Lærebøker oppgir at glukagon øker syntesen av enzymet under faste.
+  cardNotes:
+    - card: card:irreversible:gluconeogenesis
+      note: >-
+        PEP-karboksykinase hører til omvei 1 sammen med pyruvatkarboksylase, selv om
+        reaksjonen i seg selv er reversibel. Forelesningen (s. 8–9) regner derfor fire
+        enzymer i de tre omveiene.
+  note: >-
+    Fruktose-2,6-bisfosfat foreleses både i glykolysen (moduluke 13) og i glukoneogenesen
+    (moduluke 14). Reaksjonene som lager og fjerner stoffet, står her.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis }
+
+- id: area-glycogen
+  name: { nb: Glykogenmetabolismen, en: Glycogen metabolism }
+  moduleWeek: 14
+  pathways: [glycogenesis, glycogenolysis, glycogenolysis-liver, glycogen-debranching]
+  conditions:
+    protein-kinase-a: aktiv proteinkinase A
+    phosphorylase-kinase: aktiv fosforylasekinase
+    protein-phosphatase-1: aktiv proteinfosfatase 1
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism }
+
+- id: area-fat
+  name: { nb: Fettsyrenedbrytning og ketonlegemer, en: Fatty acid breakdown and ketone bodies }
+  moduleWeek: 14
+  pathways:
+    - fatty-acid-activation
+    - carnitine-shuttle
+    - beta-oxidation
+    - ketogenesis
+    - acetone-formation
+    - ketone-body-utilization
+  cardNotes:
+    - card: card:compartment-enzyme:acyl-coa-synthetase-enzyme
+      note: >-
+        Enzymet sitter på cytosolsiden av membranen (og i ER). Aktiveringen regnes derfor
+        som et trinn i cytosol, både i forelesningen (s. 9) og i sensorveiledningen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis }
+
+- id: area-pentose-phosphate
+  name: { nb: Pentosefosfatveien, en: Pentose phosphate pathway }
+  moduleWeek: 14
+  pathways:
+    - pentose-phosphate-pathway
+    - pentose-phosphate-oxidative-phase
+    - pentose-phosphate-non-oxidative-phase
+  cardNotes:
+    - card: card:irreversible:pentose-phosphate-pathway
+      note: >-
+        Forelesningen kaller hele fase 1 irreversibel (s. 8), og det første trinnet
+        irreversibelt og hastighetsbegrensende (s. 10). Lærebokfiguren på samme lysbilde
+        tegner likevektspiler på alle tre trinnene.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-pentose-phosphate-pathway }
+
+- id: area-amino-acids
+  name: { nb: Aminosyrer og ureasyklusen, en: Amino acids and the urea cycle }
+  moduleWeek: 15
+  pathways:
+    - amino-acid-metabolism
+    - urea-cycle
+    - urea-synthesis-from-glutamate
+    - aspartate-argininosuccinate-shunt
+    - glutamine-nitrogen-transport
+    - glucose-alanine-cycle
+    - direct-deamination
+  omitCards:
+    - card: card:irreversible:urea-cycle
+      reason: >-
+        Forelesningen sier ikke hvilke trinn i ureasyklusen som er irreversible: figuren
+        (s. 19) tegner alle med enveispiler, også argininosuksinatlyase, som innholdet
+        fører som reversibel. Eksamen spør bare om de to trinnene som fører nitrogen inn.
+  note: >-
+    Aminotransferasene (ALT og AST), fumarase og malatdehydrogenase er forelest i moduluke
+    13 og 14 og står i områdene sine der. Reguleringsoppgavene og kortene for dem hører
+    derfor til de områdene, ikke hit.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism }
+
+- id: area-lipids
+  name: { nb: Lipolyse og lipidsyntese, en: Lipolysis and lipid synthesis }
+  moduleWeek: 15
+  pathways:
+    - lipolysis
+    - lipid-synthesis
+    - lipid-synthesis-from-glycerol
+    - fatty-acid-synthesis
+    - glycerophospholipid-synthesis
+  conditions:
+    protein-kinase-a: aktiv proteinkinase A
+    amp-activated-protein-kinase: aktiv AMP-aktivert proteinkinase (AMPK)
+  cardNotes:
+    - card: card:rate-limiting:fatty-acid-synthesis
+      note: >-
+        Ikke fra forelesning: at acetyl-CoA-karboksylase er det hastighetsbegrensende
+        trinnet, er lærebokstoff. Forelesningen (β-oksidasjon s. 13) viser enzymet, og at
+        AMP-aktivert kinase hemmer det.
+    - card: card:rate-limiting:lipolysis
+      note: >-
+        Forelesningen (s. 14) kaller hormonsensitiv lipase det hastighetsbegrensende
+        trinnet i lipolysen. Samme lysbilde sier at enzymet også spalter triacylglyserol,
+        og at fosforyleringen bare påvirker den aktiviteten.
+  omitCards:
+    - card: card:irreversible:fatty-acid-synthesis
+      reason: >-
+        Fettsyresyntesen er et læreboktillegg, og eksamen spør ikke om trinnene i den.
+        Svaret ville vært fem linjer lærebokstoff, tre av dem delreaksjoner i
+        fettsyresyntasen.
+  note: >-
+    Fettsyresyntesen er et læreboktillegg: ingen av forelesningene går gjennom den trinn
+    for trinn. Acetyl-CoA-karboksylase og fettsyresyntasen er likevel vist i forelesningen
+    om β-oksidasjon (moduluke 14, s. 13), så oppgavene om de trinnene regnes til moduluke
+    14, slik ukevisningen på kartet også gjør.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
+
+- id: area-cholesterol
+  name: { nb: Kolesterol, en: Cholesterol }
+  moduleWeek: 15
+  pathways:
+    - cholesterol-synthesis
+    - cholesterol-esterification
+    - dietary-cholesterol-uptake
+    - bile-acid-synthesis
+  omitCards:
+    - card: card:irreversible:cholesterol-synthesis
+      reason: >-
+        Forelesningen kaller bare to trinn irreversible: HMG-CoA-syntase (s. 9) og
+        HMG-CoA-reduktase (s. 11). Innholdet fører ni av elleve trinn som irreversible, og
+        et kort med ni linjer spør om mer enn forelesningen sier.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism }
