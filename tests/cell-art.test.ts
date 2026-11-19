@@ -338,6 +338,11 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     '2-3-bpg-shunt': { in: 'cytosol' },
     'amino-acid-metabolism': { in: 'cytosol' },
     gluconeogenesis: { in: 'cytosol' },
+    // Variantene av glukoneogenesen: glyserol og alanin kommer inn i cytosol, og laktatveien
+    // har PEP-karboksykinase i matriks.
+    'gluconeogenesis-from-glycerol': { in: 'cytosol' },
+    'gluconeogenesis-from-alanine': { in: 'cytosol' },
+    'gluconeogenesis-from-lactate': { in: 'matrix' },
     'pentose-phosphate-pathway': { in: 'cytosol' },
     'fatty-acid-synthesis': { in: 'cytosol' },
     // Skytlene går rundt hjørnet nordvest for mitokondriet og over begge membranene.
@@ -364,8 +369,20 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     in?: 'cytosol' | 'matrix' | 'peroxisome'
     crosses?: readonly MembraneGroup[]
   }
+  /**
+   * Ekstra områder for en vei som alt har et hovedområde (`partOf` veien selv): trinnet i
+   * ER-lumen i glukoneogenesen ligger på tvers av en cisterne i det glatte ER-et.
+   */
+  const EXTRA: Record<string, { crosses: MembraneGroup[] }> = {
+    gluconeogenesis: { crosses: ['er'] },
+  }
+  const isExtra = (z: (typeof map.zones)[number]) => z.partOf === z.pathway
   const areas: Area[] = [
-    ...map.zones.map((z, i) => ({ label: z.pathway, rect: zoneRects[i], ...ZONES[z.pathway] })),
+    ...map.zones.map((z, i) =>
+      isExtra(z)
+        ? { label: `${z.pathway} (ekstra område)`, rect: zoneRects[i], ...EXTRA[z.pathway] }
+        : { label: z.pathway, rect: zoneRects[i], ...ZONES[z.pathway] },
+    ),
     ...cell.proposedZones.map((z) => ({ label: `forslag: ${z.id}`, ...z })),
     ...cell.reserved.map((z) => ({ label: `reservert: ${z.name}`, ...z })),
   ]
@@ -399,16 +416,32 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
   })
 
   test('hver vei i world.yaml har en plass i tabellen over rom og membraner', () => {
-    expect(map.zones.map((z) => z.pathway).sort()).toEqual(Object.keys(ZONES).sort())
+    const main = map.zones.filter((z) => !isExtra(z))
+    expect(main.map((z) => z.pathway).sort()).toEqual(Object.keys(ZONES).sort())
+    // Hvert ekstra område hører til en vei som har et hovedområde, og står i sin egen tabell.
+    const extra = map.zones.filter(isExtra)
+    expect(extra.map((z) => z.pathway).sort()).toEqual(Object.keys(EXTRA).sort())
+    for (const zone of extra) expect(main.some((z) => z.pathway === zone.pathway)).toBe(true)
   })
 
   test('verden har vokst nedover, og ingen sone har flyttet seg', () => {
     expect(map.size).toEqual([7200, 5700])
-    const rects = Object.fromEntries(map.zones.map((z, i) => [z.pathway, zoneRects[i]]))
+    const rects = Object.fromEntries(
+      map.zones.flatMap((z, i) => (isExtra(z) ? [] : [[z.pathway, zoneRects[i]]])),
+    )
+    // Området for glukose-6-fosfatase på det glatte ER-et sto som forslag i cell.yaml. Det
+    // er nå et ekstra område for glukoneogenesen, på samme sted.
+    expect(map.zones.filter(isExtra).map((z) => [z.box.x, z.box.y, z.box.w, z.box.h])).toEqual([
+      [3040, 1300, 520, 330],
+    ])
+    expect(cell.proposedZones.map((z) => z.id)).toEqual(['peroxisomal-oxidation'])
     expect(rects).toEqual({
       'membrane-transport': [1400, 230, 800, 250],
       glycolysis: [1300, 520, 1100, 2400],
-      'anaerobic-glycolysis': [1300, 2940, 700, 260],
+      // Den østre delen (x 1760–2000) er gitt til glukoneogenese fra alanin. Laktat og
+      // veikortet står der de sto.
+      'anaerobic-glycolysis': [1300, 2940, 440, 260],
+      'gluconeogenesis-from-alanine': [1760, 2940, 240, 260],
       'galactose-metabolism': [320, 540, 900, 170],
       'glycogen-metabolism': [320, 750, 900, 250],
       'f26bp-regulation': [320, 1040, 900, 190],
@@ -417,6 +450,8 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       '2-3-bpg-shunt': [320, 1950, 900, 190],
       'amino-acid-metabolism': [320, 2180, 900, 380],
       gluconeogenesis: [2420, 520, 460, 2400],
+      // Inne i returløpet til glukoneogenesen (within).
+      'gluconeogenesis-from-glycerol': [2440, 1700, 440, 420],
       'pentose-phosphate-pathway': [2960, 520, 1500, 700],
       // Tegnet med oksidativ fosforylering: området nådde før bare så vidt over membranen
       // og er utvidet til hele intermembranrommet over den rette strekningen og øverste
@@ -429,7 +464,10 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       'glycerol-3-phosphate-shuttle': [2900, 1920, 480, 400],
       'pyruvate-oxidation': [3160, 2640, 760, 320],
       'tca-cycle': [4000, 2640, 1100, 1200],
-      'beta-oxidation': [3160, 3080, 760, 1040],
+      // De øverste 240 enhetene er gitt til glukoneogenese fra laktat: sporet med
+      // PEP-karboksykinase i mitokondriet, under linjen til pyruvatkarboksylase.
+      'beta-oxidation': [3160, 3320, 760, 800],
+      'gluconeogenesis-from-lactate': [3090, 3070, 830, 240],
       'urea-cycle': [5250, 3300, 1500, 900],
       // Kom med sitronsyresyklusen. De to første er masterplanens områder, som sto som
       // `reserved` i cell.yaml til veiene fikk id (ketonlegemene ga fra seg den nederste
@@ -965,8 +1003,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       ).toBe(true)
       if (view.kind === 'proposed') expect(view.lines.join(' ')).toContain('(forslag)')
     }
-    // et forslag som heter det samme som et enzym, skjules sammen med enzymnavnene
-    expect(views.find((v) => v.key === 'proposed-er-g6pase')?.hide).toBe('enzymes')
+    // Forslaget for glukose-6-fosfatase er borte: trinnet er tegnet, og enzymnavnet står
+    // ved pilen i cisternen (og skjules der sammen med de andre enzymnavnene).
+    expect(views.find((v) => v.key === 'proposed-er-g6pase')).toBeUndefined()
     expect(buildCellZoneViews(null)).toEqual([])
   })
 

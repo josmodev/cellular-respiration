@@ -567,6 +567,15 @@ export const WorldLayout = z.strictObject({
          * «celle»: kortet til den større veien er inngangen.
          */
         within: Id.optional(),
+        /**
+         * Området hører til en annen vei uten å ligge inne i området til den (vei-id):
+         * en variant av veien (glukoneogenese fra alanin står ved pyruvat, langt fra
+         * returløpet til glukoneogenesen). Som et delområde får det ikke eget veikort i
+         * nivået «celle». Peker feltet på veien selv, er dette et ekstra område for den
+         * samme veien: den delen av den som ligger et annet sted (trinnet i ER-lumen).
+         * Hovedområdet til en vei står da først i listen.
+         */
+        partOf: Id.optional(),
       }),
     )
     .default([]),
@@ -727,6 +736,14 @@ export const EdgeLayout = z.strictObject({
    * (0 = ved substratet, 1 = ved produktet). Utelatt = ved trinnummeret.
    */
   arcAt: z.number().min(0).max(1).optional(),
+  /**
+   * Usant = pilhodene til dette trinnet telles ikke med når kartet avgjør om en stasjon er
+   * trang (der tre hoder møtes, tegnes alle mindre). Brukes der et nytt trinn kommer inn
+   * fra en side ingen andre hoder står på, så hodene som sto der fra før, ikke endrer
+   * størrelse (alanin inn til pyruvat nedenfra). Hodene til trinnet selv tegnes da i
+   * vanlig størrelse.
+   */
+  crowd: z.boolean().default(true),
 })
 
 /** layout/<vei-id>.yaml */
@@ -750,14 +767,36 @@ export const PathwayLayout = z.strictObject({
         label: Compass.default('E'),
         /** Skriv forkortelsen i stedet for navnet (som `short` på en node). */
         short: z.boolean().optional(),
+        /** Finjustering av navnet (som `labelOffset` på en node). */
+        labelOffset: Pt.optional(),
+        /**
+         * Tegn strukturformelen ved kopien på innerste zoomnivå, plassert som for en node.
+         * Uten feltet har en kopi ingen tegning: den står ved stasjonen kopien er av.
+         * Brukes der et trinn går mellom to kopier (omgåelsene i glukoneogenesen), så
+         * substrat og produkt kan sammenlignes der trinnet er tegnet.
+         */
+        structure: StructurePlacement.optional(),
       }),
     )
     .default([]),
+  /**
+   * Bruk også de stiplede kopiene til denne veien (vei-id) når trinnene i veien tegnes:
+   * variantene av glukoneogenesen ender i de samme kopiene som glukoneogenesen selv.
+   * Veiens egne kopier går foran.
+   */
+  ghostsFrom: Id.optional(),
   /**
    * Trinn i veien som en annen vei tegner (reaksjons-id-er): malatdehydrogenase i
    * malat-aspartat-skyttelen er trinn 8 i sitronsyresyklusen og tegnes bare der.
    */
   shared: z.array(Id).default([]),
+  /**
+   * Delte trinn (de står også under `shared`) som får den prikkede streken selv om bare
+   * den ene enden er en av veiens kopier: den andre enden er da stasjonen selv. Malat i
+   * cytosol er stasjonen til malat-aspartat-skyttelen, og glukoneogenesen går derfra til
+   * sin egen kopi av oksaloacetat med skyttelens trinn baklengs.
+   */
+  sharedJoins: z.array(Id).default([]),
   /**
    * Prikket ledestrek fra et sted i veien til stasjonen der et produkt av veien står: QH₂
    * fra glyserol-3-fosfat-skyttelen til koenzym Q i elektrontransportkjeden, NADH fra

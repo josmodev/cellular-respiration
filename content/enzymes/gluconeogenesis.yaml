@@ -39,8 +39,11 @@
 
 - id: malate-export-enzyme
   name:
-    nb: malattransportør i den indre mitokondriemembranen
-    en: malate transporter of the inner mitochondrial membrane
+    nb: malattransportøren
+    en: malate transporter
+    aliases:
+      - malattransportør i den indre mitokondriemembranen
+      - malate transporter of the inner mitochondrial membrane
   kind: transporter
   note: >-
     Slipper malat ut av mitokondriematriks. Oksaloacetat har ingen slik transportør.
@@ -59,8 +62,11 @@
 
 - id: pep-export-enzyme
   name:
-    nb: transportør for fosfoenolpyruvat i den indre mitokondriemembranen
-    en: phosphoenolpyruvate transporter of the inner mitochondrial membrane
+    nb: PEP-transportøren
+    en: PEP transporter
+    aliases:
+      - transportør for fosfoenolpyruvat i den indre mitokondriemembranen
+      - phosphoenolpyruvate transporter of the inner mitochondrial membrane
   kind: transporter
   note: >-
     Slipper fosfoenolpyruvat (PEP) som er laget i mitokondriematriks, ut til cytosol.

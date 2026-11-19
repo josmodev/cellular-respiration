@@ -1,0 +1,38 @@
+# Glukoneogenese fra laktat: laktatdehydrogenase er tegnet som anaerob glykolyse (samme
+# pil, baklengs), og pyruvatkarboksylase som anaplerose. Veiens egne trinn er
+# PEP-karboksykinase i mitokondriet og transporten av fosfoenolpyruvat ut til cytosol,
+# som i høyre halvdel av forelesningens figur (malatveien står til venstre der, og over
+# linjen fra pyruvat her).
+#
+# Sporet ligger i matriks under linjen til pyruvatkarboksylase, og går vestover som den
+# går østover: oksaloacetat (en stiplet kopi av stasjonen på ringen) → fosfoenolpyruvat →
+# ut gjennom begge membranene. I cytosol svinger sporet nordover mellom peroksisomet og
+# mitokondriet til en kopi av fosfoenolpyruvat, under linjen der pyruvat går inn.
+#
+# origin er fosfoenolpyruvat i matriks.
+
+pathway: gluconeogenesis-from-lactate
+origin: [3200, 3240]
+template: { kind: free }
+
+nodes:
+  # Forkortelsen står under stasjonen (litt lavt, klar av pilhodet) og tegningen over:
+  # sporene går ut til begge sider.
+  phosphoenolpyruvate@matrix:
+    { at: [0, 0], label: S, labelOffset: [0, 5], short: true, structure: { side: N } }
+
+ghosts:
+  - { node: oxaloacetate, at: [660, 0], label: E, short: true }
+  - { node: phosphoenolpyruvate, at: [-290, -280], label: W, short: true }
+
+# Tegnet som anaplerose.
+shared: [pyruvate-carboxylase]
+
+edges:
+  # Trinnummeret står øst for kofaktorene til pyruvatkarboksylase. Navnet står under
+  # sporet og kofaktorbuen over: over sporet, lenger øst, står stubben fra oksaloacetat.
+  pep-carboxykinase-mitochondrial: { enzymeAt: 0.21, side: left }
+  # Rett vestover gjennom begge membranene, og nordover i cytosol.
+  pep-export:
+    via: [[-290, 0]]
+    protein: { glyph: carrier, at: [-134, 0], label: S }

@@ -85,6 +85,13 @@ export interface PlacedNode {
 export interface PlacedGhost extends PlacedNode {
   /** Løpenummer, siden samme node kan ha flere kopier. */
   index: number
+  /** Strukturformelen tegnes også ved kopien (`structure` på kopien i layouten). */
+  withStructure: boolean
+}
+
+/** Nøkkelen en stiplet kopi tegnes under: eier og løpenummer skiller kopiene av samme node. */
+export function ghostViewKey(ghost: Pick<PlacedGhost, 'owner' | 'index' | 'key'>): string {
+  return `ghost:${ghost.owner}:${ghost.index}:${ghost.key}`
 }
 
 export interface PlacedBranch {
@@ -207,6 +214,16 @@ export interface PlacedEdge {
    * nøkkelen dens er nøkkelen til stasjonen den er en kopi av, som står et annet sted.
    */
   nodes: string[]
+  /**
+   * De stiplede kopiene kanten berører, som tegnenøkler (ghostViewKey). En omgåelse i
+   * glukoneogenesen går mellom to kopier, og uthevingen i strukturformlene gjelder dem.
+   */
+  ghostEnds: string[]
+  /**
+   * Usant når pilhodene til trinnet ikke telles med når kartet avgjør om en stasjon er
+   * trang (`crowd: false` i layouten).
+   */
+  crowds: boolean
   /** Omsluttende boks rundt nodene og kopiene kanten berører. */
   box: Box
   /**
@@ -232,6 +249,8 @@ export interface PlacedLink {
   y1: number
   x2: number
   y2: number
+  /** Usant for en ekstra strek fra et annet substrat i samme trinn: trinnummeret står bare én gang. */
+  badge: boolean
 }
 
 /**
@@ -299,6 +318,8 @@ export interface PlacedZone {
   labelAt: Point
   /** Veien området ligger inne i (delområde), eller undefined. */
   within?: string
+  /** Veien området hører til uten å ligge inne i området til den, eller undefined. */
+  partOf?: string
   /** Usant for et delområde uten eget veikort i nivået «celle». */
   card: boolean
 }
@@ -943,7 +964,7 @@ function labelOffsetOf(
  * siden er valgt for hånd fordi den er fri, og navnet flytter seg opp over tegningen.
  */
 function structureDefaults(
-  node: Pick<NodeLayout, 'label' | 'structure'> | undefined,
+  node: { label?: Compass; structure?: NodeLayout['structure'] } | undefined,
 ): Pick<PlacedNode, 'structureSide' | 'structureOffset' | 'structureAtom'> {
   const offset = node?.structure?.offset
   const atom = node?.structure?.atom
@@ -1124,6 +1145,7 @@ const DEFAULT_EDGE: EdgeLayout = {
   enzymeAt: 0.5,
   side: 'right',
   forkAt: 135,
+  crowd: true,
 }
 
 /**
@@ -1136,6 +1158,8 @@ const FORK_BADGE = 30
 const FORK_REST = 60
 /** Hvor langt inn på det første dobbeltsporet «×n»-merket står (andel av lengden). */
 const TIMES_AT = 0.22
+/** Så langt etter merket (andel av lengden) må et membranprotein stå for at merket står foran det. */
+const TIMES_CLEAR = 0.15
 
 /**
  * Plasserer alt som skal tegnes. `overrides` brukes av layoutmodus: en node med
@@ -1207,11 +1231,12 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         owner: layout.pathway,
         ...pt(ox + ghost.at[0], oy + ghost.at[1]),
         label: ghost.label,
-        labelOffset: NO_OFFSET,
+        labelOffset: labelOffsetOf(ghost),
         short: ghost.short ?? false,
         hub: isHub(graph, id),
-        ...structureDefaults({ label: ghost.label }),
+        ...structureDefaults({ label: ghost.label, structure: ghost.structure }),
         index,
+        withStructure: ghost.structure !== undefined,
       })
     })
   }
@@ -1260,9 +1285,14 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
     metaboliteId: string,
     compartment: string,
   ): PlacedNode | undefined => {
+    // Veiens egne kopier først, så kopiene til veien den låner fra (`ghostsFrom`).
+    const lender = graph.layout.pathways.get(pathwayId)?.ghostsFrom
+    const owners = lender ? [pathwayId, lender] : [pathwayId]
     for (const key of [`${metaboliteId}@${compartment}`, metaboliteId]) {
-      const ghost = ghosts.find((g) => g.owner === pathwayId && g.key === key)
-      if (ghost) return ghost
+      for (const owner of owners) {
+        const ghost = ghosts.find((g) => g.owner === owner && g.key === key)
+        if (ghost) return ghost
+      }
       const node = nodes.get(key)
       if (node) return node
     }
@@ -1302,17 +1332,20 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
     for (const step of pathwaySteps(graph, pathway.id)) {
       const { reaction } = step
       const times = step.step.times
-      const showTimes = times !== 1 && times !== previousTimes
-      previousTimes = times
-      if (drawn.has(reaction.id)) continue
       // Trinnet tegnes av en annen vei (`shared` i layouten): ringen tegner trinn 8 selv.
       // Har veien egne kopier av substrat og produkt, får de en stiplet strek mellom seg.
+      // Det gjelder uansett hvilken av veiene som står først i innholdet. Med `sharedJoins`
+      // holder det at den ene enden er en kopi: den andre er da stasjonen selv.
       if (layout.shared.includes(reaction.id)) {
-        const a = step.substrates[0]
-        const b = step.products[0]
-        const from = a ? nodeFor(pathway.id, a.m, a.at ?? reaction.compartment) : undefined
-        const to = b ? nodeFor(pathway.id, b.m, b.at ?? reaction.compartment) : undefined
-        if (from && to && isGhost(from) && isGhost(to)) {
+        const place = (p: Participant) => nodeFor(pathway.id, p.m, p.at ?? reaction.compartment)
+        const joins = layout.sharedJoins.includes(reaction.id)
+        const to = step.products[0] ? place(step.products[0]) : undefined
+        let badge = true
+        for (const substrate of step.substrates) {
+          const from = place(substrate)
+          if (!from || !to) continue
+          const copies = joins ? isGhost(from) || isGhost(to) : isGhost(from) && isGhost(to)
+          if (!copies) continue
           links.push({
             reaction: reaction.id,
             owner: pathway.id,
@@ -1321,10 +1354,17 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
             y1: from.y,
             x2: to.x,
             y2: to.y,
+            badge,
           })
+          badge = false
         }
+        // Et delt trinn bærer ikke «×n»-merket: det står på veiens første egne trinn
+        // som går flere ganger (transporten av malat i glukoneogenesen).
         continue
       }
+      const showTimes = times !== 1 && times !== previousTimes
+      previousTimes = times
+      if (drawn.has(reaction.id)) continue
 
       const resolve = (m: string, at?: string) => nodeFor(pathway.id, m, at ?? reaction.compartment)
       const substrates = step.substrates.map((p) => resolve(p.m, p.at))
@@ -1457,7 +1497,12 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         start,
         end,
         mid,
-        timesAt: pointAlong(segments, TIMES_AT),
+        // Står tegnet for et membranprotein der merket ellers ville stått (sporet er kort
+        // før membranen), flyttes merket til midt på resten av sporet, etter tegnet.
+        timesAt: pointAlong(
+          segments,
+          protein && midAt < TIMES_AT + TIMES_CLEAR ? (midAt + 1) / 2 : TIMES_AT,
+        ),
         lead,
         ...(arc && circle ? { ring: circle } : {}),
         normal,
@@ -1465,6 +1510,8 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         ...(arcAt && arcNormal ? { arcAt, arcNormal } : {}),
         branches,
         nodes: [...new Set(touched.filter((n) => !isGhost(n)).map((n) => n.key))],
+        ghostEnds: [...new Set(touched.filter(isGhost).map(ghostViewKey))],
+        crowds: edgeLayout.crowd,
         box: boxOfPoints(touched),
         extent:
           unionBox([
@@ -1541,7 +1588,8 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
             ? { x: z.labelAt[0], y: z.labelAt[1] }
             : { x: z.rect[0] + z.rect[2] / 2, y: z.rect[1] + z.rect[3] / 2 },
           ...(z.within ? { within: z.within } : {}),
-          card: z.within === undefined,
+          ...(z.partOf ? { partOf: z.partOf } : {}),
+          card: z.within === undefined && z.partOf === undefined,
         }))
       : [],
     cell: world ? graph.layout.cell : null,

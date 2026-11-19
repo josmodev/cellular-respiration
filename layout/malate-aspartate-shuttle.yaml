@@ -24,7 +24,9 @@ nodes:
   # Tegningen står litt lavere enn navnet, klar av ER over.
   aspartate@cytosol: { at: [260, 0], label: E, structure: { offset: [0, 20] } }
   # Tegningen står på skrå over stasjonen, i stripen mellom sporet og mitokondriet.
-  malate@cytosol: { at: [-260, 700], label: W, structure: { side: NE, offset: [10, 0] } }
+  # Navnet står på skrå under: rett vestover går glukoneogenesens strek til oksaloacetat
+  # (layout/gluconeogenesis.yaml).
+  malate@cytosol: { at: [-260, 700], label: SW, structure: { side: NE, offset: [10, 0] } }
   aspartate@matrix: { at: [260, 560], label: E }
 
 ghosts:
@@ -46,7 +48,10 @@ edges:
   # Rett østover gjennom begge membranene, som pyruvat lenger nede. Malat går gjennom den
   # søndre banen i transportøren (16 sør for midten), α-ketoglutarat ut gjennom den nordre.
   # Navnet står i matriks, under sporet.
+  # Trinnummeret i nivået «vei» står over sporet (side: left): under det går transporten av
+  # malat ut av matriks i glukoneogenesen (layout/gluconeogenesis.yaml).
   malate-alpha-ketoglutarate-antiporter:
+    side: left
     protein: { glyph: carrier, at: [-34, 684], label: E, labelOffset: [8, 62] }
   # Rett opp gjennom skulderen. Aspartat går gjennom den vestre banen, glutamat inn
   # gjennom den østre. Navnet står i matriks, øst for sporet.

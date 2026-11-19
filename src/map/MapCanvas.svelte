@@ -94,6 +94,7 @@
     cardMetrics,
     drawingBox,
     edgeLabelsBox,
+    edgeTouches,
     type EdgeView,
     emphasisNodes,
     selectionDrawings,
@@ -106,6 +107,7 @@
   } from './view'
   import {
     litZoneLabel,
+    pathwayEdgeStates,
     placeTag,
     tagBox,
     type WeekArea,
@@ -258,12 +260,26 @@
    */
   function stationDimmed(view: StationView): boolean {
     if (!marks) return false
-    if (view.ghost) return !marks.metabolites.has(view.metabolite.id)
+    // En stiplet kopi følger veien som eier den, eller stoffet den er en kopi av.
+    if (view.ghost) {
+      return !marks.metabolites.has(view.metabolite.id) && !marks.pathways.has(view.node.owner)
+    }
     return !marks.nodes.has(view.node.key) && !litNodes.has(view.node.key)
   }
 
-  // Trinn utenfor ukevalget tegnes i pilsystemets nedtonede form.
-  const edges = $derived(buildEdgeViews(graph, map, weekEdgeStates(map, marks)))
+  /** Den valgte veien når den er tegnet på kartet, ellers null. */
+  const focusPathway = $derived(
+    app.selected?.kind === 'pathway' && graph.pathways.get(app.selected.id)?.status === 'active'
+      ? app.selected.id
+      : null,
+  )
+  // Mens en tegnet vei er valgt, tegnes trinnene dens i veiens retning og resten nedtonet.
+  // Ellers tegnes trinn utenfor ukevalget i pilsystemets nedtonede form.
+  const edgeStates = $derived.by(() => {
+    const focus = pathwayEdgeStates(graph, map, focusPathway)
+    return focus.size > 0 ? focus : weekEdgeStates(map, marks)
+  })
+  const edges = $derived(buildEdgeViews(graph, map, edgeStates))
 
   /**
    * Trinnene en støtteuke markerer («bare denne»), som punkter i nivået «celle». Der er
@@ -600,7 +616,16 @@
     // enzym i en membran med pilene gjennom det. `steps` snevrer inn til trinnene i én vei.
     for (const edge of map.edges) {
       if (only && !steps?.has(edge.reaction)) continue
-      if (edge.protein || edge.branches.length > 0 || !isStraight(edge.d)) parts.push(edge.extent)
+      // Det samme gjelder et trinn mellom to stiplede kopier (omgåelsene i glukoneogenesen):
+      // kopiene er ikke stasjoner, så sporet må selv være med.
+      if (
+        edge.protein ||
+        edge.branches.length > 0 ||
+        edge.ghostEnds.length > 0 ||
+        !isStraight(edge.d)
+      ) {
+        parts.push(edge.extent)
+      }
     }
     const core = unionBox(parts)
     if (!core) return null
@@ -1117,7 +1142,7 @@
     const labels = edgeLabelsBox(view, scale)
     if (labels) core.push(labels)
     if (view.complex) core.push(complexBox(view.edge, view.complex, scale))
-    const ends = stations.filter((s) => !s.ghost && view.edge.nodes.includes(s.node.key))
+    const ends = stations.filter((s) => edgeTouches(view.edge, s))
     const distance = (s: StationView) =>
       Math.hypot(s.node.x - view.edge.mid.x, s.node.y - view.edge.mid.y)
     const nearest = ends.reduce<StationView | null>(
@@ -2177,13 +2202,13 @@
           {#if view.structure}
             <!-- Heksosens numre er poenget med trinnet som viser dem, så de står alltid. -->
             <!-- Uthevingen gjelder bare stasjonene det valgte trinnet går mellom. -->
-            {@const lit = emphasis !== null && litNodes.has(view.node.key)}
+            {@const lit = emphasis !== null && litNodes.has(view.ghost ? view.key : view.node.key)}
             {@const originNumbered = lit && emphasis.originNumbering.has(view.metabolite.id)}
             <MapStructure
               {view}
               structure={view.structure}
               selected={app.isSelected('metabolite', view.metabolite.id) &&
-                (pickedNode === null || pickedNode === view.node.key)}
+                (pickedNode === null || (!view.ghost && pickedNode === view.node.key))}
               nameHidden={app.isHidden('metabolites', view.metabolite.id)}
               structureHidden={app.isHidden('structures', view.metabolite.id)}
               dimmed={stationDimmed(view)}

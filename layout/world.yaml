@@ -20,22 +20,31 @@ compartments:
   omm: { rect: [3000, 1900, 3200, 2860], labelAt: [5000, 1890], labelSide: 1 }
   matrix: { rect: [3100, 2220, 3000, 2420], labelAt: [4640, 2630] }
   imm: { rect: [3100, 2220, 3000, 2420], labelAt: [6140, 2760], labelSide: -1 }
+  # Lumen i den utvidede cisternen i det glatte ER-et (layout/cell.yaml), der
+  # glukose-6-fosfatase virker. Navnet står under cisternen, i cytosol.
+  er-lumen: { rect: [3020, 1400, 520, 140], labelAt: [3090, 1602] }
 
 zones:
   # cytosol: glykolysen og det som grener av vestover fra den, ovenfra og ned
   # Går over plasmamembranen. Navnet står på utsiden, så membranen ikke stryker det over.
   - { pathway: membrane-transport, rect: [1400, 230, 800, 250], labelAt: [1800, 290] }
   - { pathway: glycolysis, rect: [1300, 520, 1100, 2400] }
-  - { pathway: anaerobic-glycolysis, rect: [1300, 2940, 700, 260] }
+  # Den østre delen av området er gitt til glukoneogenese fra alanin (nederst i filen).
+  # labelAt er der kortet sto før: midt i det opprinnelige området.
+  - { pathway: anaerobic-glycolysis, rect: [1300, 2940, 440, 260], labelAt: [1650, 3070] }
   - { pathway: galactose-metabolism, rect: [320, 540, 900, 170] }
   - { pathway: glycogen-metabolism, rect: [320, 750, 900, 250] }
-  - { pathway: f26bp-regulation, rect: [320, 1040, 900, 190] }
+  # Kortet står litt under og øst for midten av området: da går det klar av cellens
+  # venstre kant og av områdene over og under når hele cellen vises.
+  - { pathway: f26bp-regulation, rect: [320, 1040, 900, 190], labelAt: [1000, 1250] }
   - { pathway: lipid-synthesis, rect: [320, 1460, 900, 220] }
   - { pathway: fructose-metabolism, rect: [320, 1720, 900, 190] }
   - { pathway: 2-3-bpg-shunt, rect: [320, 1950, 900, 190] }
   - { pathway: amino-acid-metabolism, rect: [320, 2180, 900, 380] }
-  # cytosol, øst for glykolysen
-  - { pathway: gluconeogenesis, rect: [2420, 520, 460, 2400] }
+  # cytosol, øst for glykolysen. Glukoneogenesen tegnes bare der den går utenom glykolysen:
+  # de tre omgåelsene. De sju reversible trinnene er glykolysens egne piler. Kortet står
+  # øverst i området, der veien ender, klar av kortene til glykolysen og skytlene.
+  - { pathway: gluconeogenesis, rect: [2420, 520, 460, 2400], labelAt: [2650, 700] }
   - { pathway: pentose-phosphate-pathway, rect: [2960, 520, 1500, 700] }
   # Masterplanens område for fettsyresyntesen og sitratskyttelen, i cytosol over
   # mitokondriet: sitrat fra matriks er utgangspunktet.
@@ -54,7 +63,8 @@ zones:
   # sitronsyresyklusen).
   - { pathway: pyruvate-oxidation, rect: [3160, 2640, 760, 320], labelAt: [3540, 2870] }
   - { pathway: tca-cycle, rect: [4000, 2640, 1100, 1200], labelAt: [4560, 3340] }
-  - { pathway: beta-oxidation, rect: [3160, 3080, 760, 1040] }
+  # De øverste 240 enhetene er gitt til glukoneogenese fra laktat (nederst i filen).
+  - { pathway: beta-oxidation, rect: [3160, 3320, 760, 800] }
   # Korridoren mellom PDH og β-oksidasjonen: linjen fra pyruvat til oksaloacetat.
   - { pathway: anaplerosis, rect: [3160, 2970, 830, 100] }
   # Masterplanens område for ketonlegemene, i matriks øst for sitronsyresyklusen. Den
@@ -75,3 +85,26 @@ zones:
   - pathway: glycerol-3-phosphate-shuttle
     rect: [2900, 1920, 480, 400]
     within: malate-aspartate-shuttle
+
+  # Glukoneogenesen og variantene av den (moduluke 14). Områdene under hører til
+  # glukoneogenesen (partOf) og har ikke egne veikort: kortet til glukoneogenesen er
+  # inngangen.
+  # Trinnet i ER-lumen (glukose-6-fosfatase): et ekstra område for glukoneogenesen selv, på
+  # tvers av den utvidede cisternen i det glatte ER-et. Det sto som forslag (proposedZones)
+  # i layout/cell.yaml til veien ble tegnet.
+  - { pathway: gluconeogenesis, rect: [3040, 1300, 520, 330], partOf: gluconeogenesis }
+  # Glyserol kommer inn ved dihydroksyacetonfosfat, i returløpet til glukoneogenesen.
+  - pathway: gluconeogenesis-from-glycerol
+    rect: [2440, 1700, 440, 420]
+    within: gluconeogenesis
+  # Alanin kommer inn ved pyruvat, rett under stasjonen. Området er den østre delen av det
+  # som var holdt av til anaerob glykolyse.
+  - pathway: gluconeogenesis-from-alanine
+    rect: [1760, 2940, 240, 260]
+    partOf: gluconeogenesis
+  # Laktatveien bruker PEP-karboksykinase i mitokondriet: sporet ligger i matriks under
+  # linjen til pyruvatkarboksylase, i stripen som var den øverste delen av området til
+  # β-oksidasjonen.
+  - pathway: gluconeogenesis-from-lactate
+    rect: [3090, 3070, 830, 240]
+    partOf: gluconeogenesis

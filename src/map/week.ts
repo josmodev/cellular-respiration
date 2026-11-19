@@ -4,7 +4,11 @@
 //
 // Reglene for kartet:
 //   trinn (pil)    fremhevet når reaksjonen hører til en uke filteret dekker, eller en
-//                  støtteuke filteret dekker markerer den. Ellers nedtonet (hul pil).
+//                  støtteuke filteret dekker markerer den. Et trinn fra en annen uke er
+//                  også fremhevet når en TEGNET vei i ukevalget bruker det: da tegnes det
+//                  i den retningen den veien går (glykolysens reversible trinn peker
+//                  oppover i moduluke 14, der glukoneogenesen bruker dem baklengs).
+//                  Ellers nedtonet (hul pil).
 //   stasjon        fremhevet når minst ett fremhevet trinn går til eller fra den.
 //   vei            (veikort, reservert område, veinavn) fremhevet når veien hører til en
 //                  uke filteret dekker.
@@ -27,7 +31,7 @@ import {
 } from '../derive/moduleWeeks'
 import { type Graph, reactionOnMap } from '../model/graph'
 import type { Compartment, ModuleWeek, Reaction } from '../model/schema'
-import type { EdgeState } from './view'
+import type { EdgeState, Flow } from './view'
 
 /** Det som er fremhevet på kartet for ett ukevalg. Alt annet er tonet ned. */
 export interface WeekMarks {
@@ -42,6 +46,38 @@ export interface WeekMarks {
   metabolites: ReadonlySet<string>
   /** Kompartment-id-ene som er markert. */
   compartments: ReadonlySet<string>
+  /**
+   * Trinn fra en annen uke som en tegnet vei i ukevalget bruker (de står også i
+   * `reactions`): reaksjons-id → retningen pilen tegnes i.
+   */
+  borrowed: ReadonlyMap<string, Flow>
+}
+
+/**
+ * Retningen hvert tegnet trinn går i for et sett tegnede veier, sett i forhold til slik
+ * pilen er tegnet: `reverse` når veiene kjører trinnet motsatt av veien som tegnet det,
+ * og `none` når veiene er uenige (malat ⇌ oksaloacetat går én vei i malat-aspartat-
+ * skyttelen og den andre i glukoneogenesen). Bare trinn minst én av veiene bruker, er med.
+ */
+export function pathwayFlows(
+  graph: Graph,
+  map: MapLayout,
+  pathwayIds: Iterable<string>,
+): Map<string, Flow> {
+  const drawnAs = new Map(map.edges.map((edge) => [edge.reaction, edge.dir]))
+  const flows = new Map<string, Flow>()
+  for (const id of pathwayIds) {
+    const pathway = graph.pathways.get(id)
+    if (pathway?.status !== 'active') continue
+    for (const step of pathway.steps) {
+      const drawn = drawnAs.get(step.reaction)
+      if (drawn === undefined) continue
+      const flow: Flow = step.dir === drawn ? 'forward' : 'reverse'
+      const seen = flows.get(step.reaction)
+      flows.set(step.reaction, seen === undefined || seen === flow ? flow : 'none')
+    }
+  }
+  return flows
 }
 
 /** Hva ukevalget fremhever på dette kartet. Null uten filter: da er ingenting tonet ned. */
@@ -55,8 +91,19 @@ export function weekMarks(
   const reactions = new Set<string>()
   const nodes = new Set<string>()
   const metabolites = new Set<string>()
+  const pathways = new Set<string>()
+  for (const id of graph.pathways.keys()) {
+    if (pathwayInFilter(index, id, filter)) pathways.add(id)
+  }
+  // Trinnene de tegnede veiene i ukevalget bruker, med retningen veiene går.
+  const used = pathwayFlows(graph, map, pathways)
+  const borrowed = new Map<string, Flow>()
   for (const edge of map.edges) {
-    if (!reactionInFilter(index, edge.reaction, filter)) continue
+    if (!reactionInFilter(index, edge.reaction, filter)) {
+      const flow = used.get(edge.reaction)
+      if (flow === undefined) continue
+      borrowed.set(edge.reaction, flow)
+    }
     reactions.add(edge.reaction)
     for (const key of edge.nodes) {
       nodes.add(key)
@@ -64,28 +111,54 @@ export function weekMarks(
       if (node) metabolites.add(node.metabolite)
     }
   }
-  const pathways = new Set<string>()
-  for (const id of graph.pathways.keys()) {
-    if (pathwayInFilter(index, id, filter)) pathways.add(id)
-  }
   const compartments = new Set<string>()
   for (const [id, weeks] of index.compartments) {
     if (weekMatches(weeks, filter)) compartments.add(id)
   }
-  return { filter, reactions, pathways, nodes, metabolites, compartments }
+  return { filter, reactions, pathways, nodes, metabolites, compartments, borrowed }
 }
 
 const DIMMED: EdgeState = { dimmed: true }
 
 /**
  * Tilstanden hver pil tegnes i: trinn utenfor ukevalget er nedtonet (pilsystemets hule
- * form). Tom uten filter. Brukes som `states` i buildEdgeViews.
+ * form), og et trinn fra en annen uke som en tegnet vei i ukevalget bruker, tegnes i den
+ * veiens retning. Tom uten filter. Brukes som `states` i buildEdgeViews.
  */
 export function weekEdgeStates(map: MapLayout, marks: WeekMarks | null): Map<string, EdgeState> {
   const states = new Map<string, EdgeState>()
   if (!marks) return states
   for (const edge of map.edges) {
     if (!marks.reactions.has(edge.reaction)) states.set(edge.reaction, DIMMED)
+    else {
+      const flow = marks.borrowed.get(edge.reaction)
+      if (flow !== undefined && flow !== 'forward') states.set(edge.reaction, { flow })
+    }
+  }
+  return states
+}
+
+/**
+ * Tilstanden hver pil tegnes i mens en tegnet vei er valgt: veiens egne trinn i den
+ * retningen veien går (glukoneogenesen bruker sju av glykolysens trinn baklengs, og da
+ * peker det store pilhodet oppover), og alle andre trinn nedtonet. Slik ser man hele
+ * veien og retningen den går, også der den deler spor med en annen vei. Tom for en vei
+ * som ikke er tegnet: den har ingen egne piler å vise.
+ */
+export function pathwayEdgeStates(
+  graph: Graph,
+  map: MapLayout,
+  pathwayId: string | null,
+): Map<string, EdgeState> {
+  const states = new Map<string, EdgeState>()
+  const pathway = pathwayId === null ? undefined : graph.pathways.get(pathwayId)
+  if (pathway?.status !== 'active') return states
+  const flows = pathwayFlows(graph, map, [pathway.id])
+  if (flows.size === 0) return states
+  for (const edge of map.edges) {
+    const flow = flows.get(edge.reaction)
+    if (flow === undefined) states.set(edge.reaction, DIMMED)
+    else if (flow !== 'forward') states.set(edge.reaction, { flow })
   }
   return states
 }

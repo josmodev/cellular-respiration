@@ -15,4 +15,6 @@ edges:
   lactate-dehydrogenase: { route: arc }
 
 ports:
-  - { from: lactate, toPathway: gluconeogenesis, at: [-660, 2400], label: til glukoneogenesen }
+  # Laktat kommer med blodet fra muskelen (Cori-syklusen) og går inn i glukoneogenesen
+  # med laktatdehydrogenase baklengs. Stubben sto som «til glukoneogenesen» til den ble tegnet.
+  - { from: lactate, toPathway: cori-cycle, at: [-660, 2400], label: fra muskel, dir: in }

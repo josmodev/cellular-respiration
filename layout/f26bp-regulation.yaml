@@ -1,0 +1,26 @@
+# Regulering av fruktose-2,6-bisfosfat: det bifunksjonelle enzymet PFK-2/FBPase-2, vest for
+# fruktose-6-fosfat i glykolysen. De to delene av enzymet er to trinn med hver sin pil:
+# PFK-2 lager fruktose-2,6-bisfosfat (øverst, mot vest), og FBPase-2 bryter det ned igjen
+# (nederst, mot øst). Sporene går tett sammen ut fra fruktose-6-fosfat, der stubben sto
+# før, og åpner seg til et «øye» som i forelesningens figurer.
+#
+# origin er fruktose-2,6-bisfosfat.
+
+pathway: f26bp-regulation
+origin: [780, 1120]
+template: { kind: free }
+
+nodes:
+  # Forkortelsen står ved stasjonen (F2,6BP), som i forelesningens figurer. Navn og
+  # strukturformel står vest for stasjonen: øst for den møtes de to sporene.
+  fructose-2-6-bisphosphate: { at: [0, 0], label: W, short: true }
+
+edges:
+  # Øvre spor, fra fruktose-6-fosfat og vestover. Navnet står over sporet, buen under.
+  pfk2:
+    via: [[920, -24], [660, -24], [520, -70], [120, -70]]
+    enzymeAt: 0.62
+  # Nedre spor, tilbake østover. Navnet står under sporet, buen over.
+  fbpase2:
+    via: [[120, 70], [520, 70], [660, 24], [920, 24]]
+    enzymeAt: 0.2

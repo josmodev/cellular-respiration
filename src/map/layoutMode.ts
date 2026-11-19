@@ -19,7 +19,9 @@ function cleanNode(node: NodeLayout): Record<string, unknown> {
 }
 
 /** Plasseringen av strukturformelen, slik den står i filen (uten tomme felt). */
-function cleanStructure(node: NodeLayout | undefined): Record<string, unknown> | null {
+function cleanStructure(
+  node: Pick<NodeLayout, 'structure'> | undefined,
+): Record<string, unknown> | null {
   const out: Record<string, unknown> = {}
   if (node?.structure?.side) out.side = node.structure.side
   if (node?.structure?.offset) out.offset = [...node.structure.offset]
@@ -38,6 +40,7 @@ function cleanEdge(edge: EdgeLayout): Record<string, unknown> {
   if (edge.forkBadge !== undefined) out.forkBadge = edge.forkBadge
   if (edge.corner !== undefined) out.corner = edge.corner
   if (edge.arcAt !== undefined) out.arcAt = edge.arcAt
+  if (!edge.crowd) out.crowd = false
   if (edge.protein) {
     const { glyph, at, mark, badge, label, labelOffset, flip } = edge.protein
     out.protein = {
@@ -91,14 +94,22 @@ export function layoutFileYaml(layout: PathwayLayout, overrides: NodeOverrides):
   if (Object.keys(nodes).length > 0) file.nodes = nodes
   if (Object.keys(edges).length > 0) file.edges = edges
   if (layout.ghosts.length > 0) {
-    file.ghosts = layout.ghosts.map((g) => ({
-      node: g.node,
-      at: [...g.at],
-      ...(g.label !== 'E' ? { label: g.label } : {}),
-      ...(g.short ? { short: true } : {}),
-    }))
+    file.ghosts = layout.ghosts.map((g) => {
+      // En kopi med `structure` har tegningen sin, også når feltet er tomt (standardplass).
+      const structure = g.structure ? (cleanStructure(g) ?? {}) : null
+      return {
+        node: g.node,
+        at: [...g.at],
+        ...(g.label !== 'E' ? { label: g.label } : {}),
+        ...(g.short ? { short: true } : {}),
+        ...(g.labelOffset ? { labelOffset: [...g.labelOffset] } : {}),
+        ...(structure ? { structure } : {}),
+      }
+    })
   }
+  if (layout.ghostsFrom) file.ghostsFrom = layout.ghostsFrom
   if (layout.shared.length > 0) file.shared = [...layout.shared]
+  if (layout.sharedJoins.length > 0) file.sharedJoins = [...layout.sharedJoins]
   if (layout.leads.length > 0) {
     file.leads = layout.leads.map((lead) => ({
       from: typeof lead.from === 'string' ? lead.from : [...lead.from],

@@ -598,9 +598,17 @@ describe('pilene på det ekte kartet', () => {
     expect(view('hexokinase').arcKind).toBe('energy')
     expect(view('gapdh').arcKind).toBe('redox')
     expect(view('enolase').arcKind).toBe('other')
+    // Merket står der en vei begynner å gå flere ganger: på glyseraldehyd-3-fosfat-
+    // dehydrogenase i glykolysen, og på det første egne trinnet i glukoneogenesen og
+    // variantene av den (de går to ganger per glukose helt fra starten).
     const first = views.filter((v) => v.edge.showTimes)
-    expect(first).toHaveLength(1)
-    const { edge } = first[0]
+    expect(first.map((v) => v.reaction.id).sort()).toEqual([
+      'alanine-aminotransferase',
+      'gapdh',
+      'glycerol-kinase',
+      'malate-export',
+    ])
+    const { edge } = view('gapdh')
     expect(edge.timesAt.y).toBeGreaterThan(edge.start.y)
     expect(edge.timesAt.y).toBeLessThan(edge.mid.y - 30)
     // Fargen bak tekst og buer følger rommet trinnet er tegnet i: cytosol for glykolysen,
@@ -618,7 +626,11 @@ describe('pilene på det ekte kartet', () => {
       expect(v.onMembrane, v.reaction.id).toBe(carrier)
       // Rommet reaksjonen står i. Sitter enzymet i en membran med substrat og produkt i
       // samme rom (suksinatdehydrogenase), er det matriks.
-      const room = v.reaction.compartment === 'cytosol' ? 'cytosol' : 'matrix'
+      // Glukose-6-fosfatase står i ER-lumen, og fargen der følger cisternen.
+      const room =
+        v.reaction.compartment === 'cytosol' || v.reaction.compartment === 'er-lumen'
+          ? v.reaction.compartment
+          : 'matrix'
       expect(v.halo, v.reaction.id).toBe(
         carrier
           ? 'var(--compartment-membrane)'
@@ -634,7 +646,14 @@ describe('pilene på det ekte kartet', () => {
   test('stubbene: retning fra layouten, og fargen bak pilspissen følger rommet den står i', () => {
     const ports = buildPortViews(graph, map)
     const inward = ports.filter((p) => p.port.dir === 'in').map((p) => p.port.toPathway)
-    expect(inward.sort()).toEqual(['fructose-metabolism', 'membrane-transport'])
+    // Laktat og alanin kommer med blodet fra muskelen: stubbene er de to halvdelene av
+    // organsamspillet (Cori-syklusen og glukose-alanin-syklusen), som ikke tegnes i cellen.
+    expect(inward.sort()).toEqual([
+      'cori-cycle',
+      'fructose-metabolism',
+      'glucose-alanine-cycle',
+      'membrane-transport',
+    ])
     // Stubben fra pyruvat til PDH er borte: der går det nå en ekte linje inn i mitokondriet.
     expect(ports.some((p) => p.port.toPathway === 'pyruvate-oxidation')).toBe(false)
     // En stubb som fører ut, østover fra α-ketoglutarat i matriks.

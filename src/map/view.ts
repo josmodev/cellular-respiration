@@ -47,6 +47,7 @@ import {
   enzymeBlockBox,
   enzymeGap,
   fitText,
+  ghostViewKey,
   GLYPH,
   isStraight,
   type LabelPlacement,
@@ -290,7 +291,10 @@ export interface StationView {
   radius: number
   placement: LabelPlacement
   ghost: boolean
-  /** Bare for stasjoner med strukturformel. En stiplet kopi (ghost) har ingen. */
+  /**
+   * Bare for stasjoner med strukturformel. En stiplet kopi (ghost) har ingen, om ikke
+   * layouten ber om det (`structure` på kopien).
+   */
   structure: StationStructure | null
 }
 
@@ -763,9 +767,12 @@ export function buildEdgeViews(
     return [{ edge, step, irreversible, flow, ends: headEnds(edge, irreversible, flow) }]
   })
   const crowd = new Map<string, number>()
-  for (const { ends } of planned) {
+  for (const { edge, ends } of planned) {
+    // Et trinn med `crowd: false` kommer inn fra en side der ingen andre hoder står.
+    if (!edge.crowds) continue
     for (const end of ends) crowd.set(positionKey(end), (crowd.get(positionKey(end)) ?? 0) + 1)
   }
+  const NO_CROWD = new Map<string, number>()
 
   for (const { edge, step, irreversible, flow, ends } of planned) {
     const { reaction, enzyme } = step
@@ -835,7 +842,13 @@ export function buildEdgeViews(
       dimmed: states.get(edge.reaction)?.dimmed ?? false,
       fromRadius: radius(edge.from),
       toRadius: radius(edge.to),
-      ...arrowParts(edge, ends, { irreversible, multiple, flow }, radius, crowd),
+      ...arrowParts(
+        edge,
+        ends,
+        { irreversible, multiple, flow },
+        radius,
+        edge.crowds ? crowd : NO_CROWD,
+      ),
       outline: [edge.d, ...edge.branches.map((b) => b.d)].join(' '),
       // Bare der trinnummeret står midt på et vanlig spor. Ellers er plassen valgt for hånd.
       centreBadge: edge.branches.length === 0 && !edge.protein && atCentre(edge),
@@ -969,20 +982,25 @@ export function stationStructure(node: PlacedNode): StationStructure | null {
   }
 }
 
-function stationView(graph: Graph, node: PlacedNode, ghostIndex?: number): StationView[] {
+function stationView(
+  graph: Graph,
+  node: PlacedNode,
+  ghostIndex?: number,
+  withStructure = false,
+): StationView[] {
   const metabolite = graph.metabolites.get(node.metabolite)
   if (!metabolite) return []
   const ghost = ghostIndex !== undefined
   return [
     {
-      key: ghost ? `ghost:${node.owner}:${ghostIndex}:${node.key}` : node.key,
+      key: ghost ? ghostViewKey({ owner: node.owner, index: ghostIndex, key: node.key }) : node.key,
       node,
       metabolite,
       ...stationTexts(metabolite, node.short),
       radius: radiusOf(node),
       placement: stationLabelPlacement(node),
       ghost,
-      structure: ghost ? null : stationStructure(node),
+      structure: ghost && !withStructure ? null : stationStructure(node),
     },
   ]
 }
@@ -990,7 +1008,9 @@ function stationView(graph: Graph, node: PlacedNode, ghostIndex?: number): Stati
 export function buildStationViews(graph: Graph, map: MapLayout): StationView[] {
   return [
     ...[...map.nodes.values()].flatMap((node) => stationView(graph, node)),
-    ...map.ghosts.flatMap((ghost: PlacedGhost) => stationView(graph, ghost, ghost.index)),
+    ...map.ghosts.flatMap((ghost: PlacedGhost) =>
+      stationView(graph, ghost, ghost.index, ghost.withStructure),
+    ),
   ]
 }
 
@@ -1034,11 +1054,34 @@ export function structureEmphasis(
  * opp i pyruvat i cytosol.
  */
 export function emphasisNodes(
-  edges: readonly { reaction: { id: string }; edge: { nodes: readonly string[] } }[],
+  edges: readonly {
+    reaction: { id: string }
+    edge: { nodes: readonly string[]; ghostEnds?: readonly string[] }
+  }[],
   reactionIds: Iterable<string>,
 ): Set<string> {
   const ids = new Set(reactionIds)
-  return new Set(edges.filter((e) => ids.has(e.reaction.id)).flatMap((e) => e.edge.nodes))
+  // En stiplet kopi står med tegnenøkkelen sin (ghostViewKey), så bare kopiene trinnet
+  // går mellom, lyser opp, ikke stasjonen de er kopier av.
+  return new Set(
+    edges
+      .filter((e) => ids.has(e.reaction.id))
+      .flatMap((e) => [...e.edge.nodes, ...(e.edge.ghostEnds ?? [])]),
+  )
+}
+
+/**
+ * Sant når trinnet går til eller fra stasjonen slik den er tegnet: en stasjon finnes på
+ * nodenøkkelen, en stiplet kopi på tegnenøkkelen sin (kopier av samme stasjon kan stå
+ * flere steder, og trinnet går bare til én av dem).
+ */
+export function edgeTouches(
+  edge: Pick<PlacedEdge, 'nodes' | 'ghostEnds'>,
+  station: Pick<StationView, 'key' | 'ghost' | 'node'>,
+): boolean {
+  return station.ghost
+    ? edge.ghostEnds.includes(station.key)
+    : edge.nodes.includes(station.node.key)
 }
 
 /* ---------- tegningene som hører til det som er valgt ---------- */
@@ -1060,10 +1103,11 @@ export function selectionDrawings(
   near?: { x: number; y: number },
   prefer?: string,
 ): DrawnStation[] {
+  // En stiplet kopi med tegning hører bare til trinnet som går til eller fra den.
   const wanted = (s: StationView) =>
     edgeView
-      ? edgeView.edge.nodes.includes(s.node.key)
-      : ref.kind === 'metabolite' && s.metabolite.id === ref.id
+      ? edgeTouches(edgeView.edge, s)
+      : !s.ghost && ref.kind === 'metabolite' && s.metabolite.id === ref.id
   const drawn = stations.filter((s): s is DrawnStation => s.structure !== null && wanted(s))
   if (edgeView || drawn.length <= 1) return drawn
   // En metabolitt med flere stasjoner (pyruvat i cytosol og i matriks): bare én av dem.

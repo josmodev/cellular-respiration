@@ -41,6 +41,8 @@
   --compartment-nucleus-glow: light-dark(#eeebf8, #36344f);
   /* lumen i ER og det perinukleære rommet */
   --compartment-er: light-dark(#cde2ea, #20353f);
+  /* ER-lumen som kompartment (glukose-6-fosfatase): samme farge bak tekst og buer der */
+  --compartment-er-lumen: var(--compartment-er);
   --compartment-golgi: light-dark(#f1dc9c, #453b1c);
   --compartment-vesicle: light-dark(#f6e9bd, #4c4324);
   --compartment-lysosome: light-dark(#e6b7c0, #4b2b33);

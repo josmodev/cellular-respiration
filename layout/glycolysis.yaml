@@ -49,12 +49,8 @@ ports:
     toPathway: pentose-phosphate-pathway
     at: [460, 240]
     label: til pentosefosfatveien
-  - {
-      from: fructose-6-phosphate,
-      toPathway: f26bp-regulation,
-      at: [-360, 480],
-      label: 'til regulering av F2,6BP',
-    }
+  # Fra fruktose-6-fosfat går ekte linjer vestover til fruktose-2,6-bisfosfat:
+  # layout/f26bp-regulation.yaml. Stubben som sto her, er borte.
   - {
       from: dihydroxyacetone-phosphate,
       toPathway: lipid-synthesis,

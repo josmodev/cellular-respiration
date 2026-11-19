@@ -314,7 +314,16 @@ describe('et trinn veien deler med en annen vei', () => {
     expect([bc.from, bc.to]).toEqual(['b', 'c'])
     expect(bc.start).toMatchObject({ x: 1400, y: 1400 })
     expect(map.links).toEqual([
-      { reaction: 'bc', owner: 'chain', number: 2, x1: 400, y1: 1600, x2: 700, y2: 1600 },
+      {
+        badge: true,
+        reaction: 'bc',
+        owner: 'chain',
+        number: 2,
+        x1: 400,
+        y1: 1600,
+        x2: 700,
+        y2: 1600,
+      },
     ])
     const [link] = buildLinkViews(graph, map)
     expect(link.angle).toBe(0)
@@ -924,7 +933,9 @@ describe('oksidativ fosforylering og skytlene på det ekte kartet', () => {
       if (!found) throw new Error(`kopien av ${key} mangler`)
       return found
     }
-    expect(map.links).toEqual([
+    // Glukoneogenesen har sine egne delte trinn (tests/layout-gluconeogenesis.test.ts).
+    const links = map.links.filter((l) => l.owner === 'malate-aspartate-shuttle')
+    expect(links).toEqual([
       {
         reaction: 'malate-dehydrogenase',
         owner: 'malate-aspartate-shuttle',
@@ -933,9 +944,12 @@ describe('oksidativ fosforylering og skytlene på det ekte kartet', () => {
         y1: copy('malate').y,
         x2: copy('oxaloacetate').x,
         y2: copy('oxaloacetate').y,
+        badge: true,
       },
     ])
-    expect(buildLinkViews(graph, map)[0].label).toContain('Tegnet i sitronsyresyklusen.')
+    expect(
+      buildLinkViews(graph, map).find((l) => l.owner === 'malate-aspartate-shuttle')?.label,
+    ).toContain('Tegnet i sitronsyresyklusen.')
     // Stasjonene på ringen er de eneste for malat og oksaloacetat i matriks.
     expect(map.nodes.get('malate')?.owner).toBe('tca-cycle')
     expect(map.nodes.get('oxaloacetate')?.owner).toBe('tca-cycle')
@@ -950,9 +964,13 @@ describe('oksidativ fosforylering og skytlene på det ekte kartet', () => {
     ])
   })
 
-  /** Boksene tegnene fyller, med pilene tvers gjennom og tekstene ved dem. */
+  /**
+   * Boksene tegnene fyller, med pilene tvers gjennom og tekstene ved dem. Bare veiene
+   * her: transportørene i glukoneogenesen ligger lenger ned på vestveggen og har egne
+   * tester (tests/layout-gluconeogenesis.test.ts).
+   */
   const drawn = views.flatMap((v) =>
-    v.protein
+    v.protein && PATHWAYS.includes(v.edge.pathway)
       ? proteinBoxes(v.protein, NEAR_LABEL_SCALE).map((box) => ({ id: v.reaction.id, box }))
       : [],
   )
@@ -1050,8 +1068,11 @@ describe('oksidativ fosforylering og skytlene på det ekte kartet', () => {
       expect(cut, e.reaction).toBeDefined()
       expect(cut?.half, e.reaction).toBe(PROTEIN_GLYPHS[protein.glyph].half)
     }
-    // De to bærerne celletegningen selv har i den indre membranen, er med som før.
-    expect(cuts).toHaveLength(through.length + 2)
+    // De to bærerne celletegningen selv har i den indre membranen, er med som før, og de
+    // to transportørene glukoneogenesen tegner der (malat og fosfoenolpyruvat ut).
+    const others = map.edges.filter((e) => e.protein && !PATHWAYS.includes(e.pathway))
+    expect(others.map((e) => e.reaction).sort()).toEqual(['malate-export', 'pep-export'])
+    expect(cuts).toHaveLength(through.length + 2 + others.length)
   })
 
   test('merker, trinnummer og navn: romertall i kompleksene, trinnummer på transportørene', () => {
@@ -1219,7 +1240,8 @@ describe('oksidativ fosforylering og skytlene på det ekte kartet', () => {
             p.y < b.y + b.h + margin,
         ),
       )
-    expect(map.leads).toHaveLength(2)
+    // Den tredje ledestreken er glukoneogenesens: glukose-6-fosfat inn i ER-lumen.
+    expect(map.leads.filter((l) => PATHWAYS.includes(l.owner))).toHaveLength(2)
 
     // Glyserol-3-fosfat-skyttelen: fra den stiplede kopien av QH₂ til koenzym Q i kjeden.
     const q = leadOf('glycerol-3-phosphate-shuttle')

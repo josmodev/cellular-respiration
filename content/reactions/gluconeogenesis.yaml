@@ -119,6 +119,24 @@
         Lærebøker oppgir at glukagon øker syntesen av enzymet under faste, og tidligere
         eksamensoppgaver har regnet PEP-karboksykinase blant de regulerte enzymene i
         glukoneogenesen.
+  structureChange:
+    highlight:
+      oxaloacetate: [c4, o4]
+      phosphoenolpyruvate: [o2, phosphate-2]
+    note: >-
+      Karboksylgruppen på C4 i oksaloacetat spaltes av som CO₂: det er gruppen
+      pyruvatkarboksylase satte på. Oksygenet på C2 får fosfatgruppen fra GTP, og mellom
+      C2 og C3 blir det en dobbeltbinding. De tre karbonene som er igjen, er
+      fosfoenolpyruvat.
+    review:
+      status: draft
+      sources:
+        - { source: lecture-gluconeogenesis, loc: 's. 9' }
+      note: >-
+        Uthevingen av karboksylgruppen stemmer med fargemarkeringen i forelesningens
+        figur (s. 9): gruppen som settes på av pyruvatkarboksylase, er den som forlater
+        molekylet som CO₂. Ikke fra forelesning: uthevingen av fosfatgruppen i
+        fosfoenolpyruvat, karbonnumrene og ordlyden i forklaringen.
   review:
     status: draft
     sources:
@@ -163,6 +181,21 @@
       - >-
         Hvilken av de to utgavene som brukes, avhenger altså av om cytosol trenger NADH
         fra mitokondriet eller ikke.
+  structureChange:
+    highlight:
+      oxaloacetate: [c4, o4]
+      phosphoenolpyruvate: [o2, phosphate-2]
+    note: >-
+      Som i cytosol: karboksylgruppen på C4 i oksaloacetat spaltes av som CO₂, og
+      oksygenet på C2 får fosfatgruppen fra GTP.
+    review:
+      status: draft
+      sources:
+        - { source: lecture-gluconeogenesis, loc: 's. 9' }
+      note: >-
+        Forelesningens figur (s. 9) viser reaksjonen uten å si hvilket kompartment den
+        gjelder. Uthevingen av karboksylgruppen stemmer med fargemarkeringen der. Ikke
+        fra forelesning: uthevingen av fosfatgruppen i fosfoenolpyruvat og ordlyden.
   review:
     status: draft
     sources:
@@ -440,6 +473,23 @@
       note: >-
         Stanser dannelsen av fruktose-2,6-bisfosfat under faste, slik at leveren kan
         lage glukose.
+  structureChange:
+    highlight:
+      fructose-6-phosphate: [o2]
+      fructose-2-6-bisphosphate: [o2, phosphate-2]
+    note: >-
+      OH-gruppen på C2 i fruktose-6-fosfat får fosfatgruppen. PFK-1 setter i stedet
+      fosfatgruppen på C1. Fosfatgruppen på C6 er uendret.
+    review:
+      status: draft
+      sources:
+        - { source: lecture-gluconeogenesis, loc: 's. 17' }
+      note: >-
+        Forelesningens figur (s. 17) merker fosfatgruppen på C2 i
+        fruktose-2,6-bisfosfat med gult. Ikke fra forelesning: ordlyden i forklaringen.
+        Tegningene på kartet viser fruktose-6-fosfat som α-anomer og
+        fruktose-2,6-bisfosfat som β-anomer, så gruppen på C2 står på hver sin side av
+        ringen i de to tegningene.
   review:
     status: draft
     sources:
@@ -506,6 +556,21 @@
         PFK-2/FBPase-2, og den defosforylerte formen har inaktiv FBPase-2-del.
       note: >-
         Lar nivået av fruktose-2,6-bisfosfat stige ved overflod.
+  structureChange:
+    highlight:
+      fructose-2-6-bisphosphate: [o2, phosphate-2]
+      fructose-6-phosphate: [o2]
+    note: >-
+      Fosfatgruppen på C2 spaltes av med vann. Oksygenet blir stående på karbonet som en
+      OH-gruppe. Fosfatgruppen på C6 er uendret.
+    review:
+      status: draft
+      sources:
+        - { source: lecture-gluconeogenesis, loc: 's. 17' }
+      note: >-
+        Forelesningens figur (s. 17) merker fosfatgruppen på C2 i
+        fruktose-2,6-bisfosfat med gult og viser at den frigjøres som Pᵢ. Ikke fra
+        forelesning: ordlyden i forklaringen.
   review:
     status: draft
     sources:
@@ -608,6 +673,18 @@
         Glyserol kommer inn etter den første omgåelsen. Veien fra glyserol trenger
         derfor verken pyruvatkarboksylase eller PEP-karboksykinase, men den trenger
         både FBPase-1 og glukose-6-fosfatase.
+  structureChange:
+    highlight:
+      glycerol: [o3]
+      glycerol-3-phosphate: [o3, phosphate-3]
+    note: >-
+      OH-gruppen på C3 i glyserol får fosfatgruppen fra ATP. De to andre OH-gruppene er
+      uendret.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet (s. 6).
   review:
     status: draft
     sources:

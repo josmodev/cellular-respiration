@@ -1,8 +1,9 @@
 # Glukoneogenesen og veiene som hører til den. Alt er utkast (draft) til du selv har
 # kontrollert det mot kilden.
 #
-# Veiene her er skrevet, men ikke tegnet på kartet ennå (status: drafted). De vises i
-# banearket.
+# Veiene her er tegnet på kartet (status: active), bortsett fra Cori-syklusen, som går
+# mellom to organer og bare er skrevet (status: drafted). Den vises i banearket, og på
+# kartet som stubber ved laktat («fra muskel») og ved glukosen som forlater ER.
 #
 #   gluconeogenesis                 2 pyruvat til glukose. Foreleserens totalligning.
 #   gluconeogenesis-from-lactate    2 laktat til glukose. Leverens halvdel av Cori-syklusen.
@@ -29,7 +30,7 @@
     en: gluconeogenesis
     abbr: GNG
     aliases: [glukoneogenese]
-  status: drafted
+  status: active
   topology: linear
   compartments: [matrix, imm, cytosol, er-lumen]
   per: glucose
@@ -177,7 +178,7 @@
     nb: glukoneogenese fra laktat
     en: gluconeogenesis from lactate
     aliases: [laktat til glukose, lactate to glucose]
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol, matrix, imm, er-lumen]
   per: glucose
@@ -283,7 +284,7 @@
     nb: glukoneogenese fra alanin
     en: gluconeogenesis from alanine
     aliases: [alanin til glukose, alanine to glucose]
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol, matrix, imm, er-lumen]
   per: glucose
@@ -402,7 +403,7 @@
     nb: glukoneogenese fra glyserol
     en: gluconeogenesis from glycerol
     aliases: [glyserol til glukose, glycerol to glucose]
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol, er-lumen]
   per: glucose
@@ -602,7 +603,7 @@
     nb: regulering av fruktose-2,6-bisfosfat
     en: regulation of fructose 2,6-bisphosphate
     aliases: [PFK-2/FBPase-2]
-  status: drafted
+  status: active
   topology: cycle
   compartments: [cytosol]
   per: fructose-6-phosphate

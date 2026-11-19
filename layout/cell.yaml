@@ -315,15 +315,9 @@ quiet:
 # Forslag til nye soner på organellene (flyttes til zones i world.yaml når veiene får id).
 # name = navnet i rammen (kartet legger til «(forslag)»), labelAt = der navnet står,
 # hide: enzymes = navnet er et enzymnavn og skjules sammen med dem.
+# Området for glukose-6-fosfatase på den utvidede cisternen i det glatte ER-et sto her til
+# glukoneogenesen ble tegnet. Det er nå et ekstra område for glukoneogenesen i world.yaml.
 proposedZones:
-  - {
-      id: er-g6pase,
-      name: glukose-6-fosfatase,
-      rect: [3040, 1300, 520, 330],
-      labelAt: [3300, 1332],
-      crosses: [er],
-      hide: enzymes,
-    }
   - {
       id: peroxisomal-oxidation,
       name: peroksisomal β-oksidasjon,

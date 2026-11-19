@@ -1,0 +1,102 @@
+# Glukoneogenesen: tegnet bare der den går utenom glykolysen, slik forelesningens figur av
+# de to veiene viser dem (tre «øyne» med én pil hver vei). De sju reversible trinnene er
+# glykolysens egne piler: velges glukoneogenesen, peker det store pilhodet på dem oppover.
+#
+# De tre omgåelsene står i returløpet øst for glykolysen, mellom stiplede kopier (ghosts)
+# av glykolysens stasjoner, i samme høyde som stasjonene de er kopier av:
+#
+#   omgåelse 2   fruktose-1,6-bisfosfat → fruktose-6-fosfat (FBPase-1), ved siden av PFK-1.
+#   omgåelse 3   glukose-6-fosfat → glukose (glukose-6-fosfatase) i ER-lumen, i den utvidede
+#                cisternen i det glatte ER-et (layout/cell.yaml). Transporten inn i og ut av
+#                ER er ikke med i innholdet: en prikket ledestrek (leads) fra en kopi av
+#                glukose-6-fosfat over cisternen viser at stoffet går inn, og en stubb at
+#                glukosen går videre til blodet.
+#   omgåelse 1   pyruvat → oksaloacetat → malat → (ut av mitokondriet) → malat →
+#                oksaloacetat → fosfoenolpyruvat. Pyruvatkarboksylase er tegnet som
+#                anaplerose, og de to malatdehydrogenasene i sitronsyresyklusen og i
+#                malat-aspartat-skyttelen (`shared`): her står de som prikkede streker med
+#                glukoneogenesens trinnummer. Malat i cytosol er skyttelens stasjon.
+#
+# Dihydroksyacetonfosfat står som kopi under fruktose-1,6-bisfosfat: aldolase setter
+# triosene sammen (delt trinn), og det er her glyserol kommer inn
+# (layout/gluconeogenesis-from-glycerol.yaml).
+#
+# origin er kopien av fruktose-1,6-bisfosfat.
+
+pathway: gluconeogenesis
+origin: [2700, 1360]
+template: { kind: free }
+
+# Navnet står over returløpet, i høyde med trinnet mellom glukose-6-fosfat og
+# fruktose-6-fosfat i glykolysen.
+nameAt: [0, -360]
+
+nodes:
+  # I ER-lumen. Forkortelsen står ved stasjonen: det er trangt i cisternen.
+  # Tegningen står vest for stasjonen, inne i cisternen: glukose-6-fosfat kommer inn ovenfra.
+  glucose-6-phosphate@er-lumen: { at: [500, 120], label: S, short: true, structure: { side: W } }
+  # Navnet står øst for stasjonen, klar av pilhodet som kommer inn fra vest.
+  glucose@er-lumen: { at: [740, 120], label: E }
+
+ghosts:
+  # omgåelse 2
+  - { node: fructose-1-6-bisphosphate, at: [0, 0], label: E, short: true, structure: { side: E } }
+  - { node: fructose-6-phosphate, at: [0, -240], label: E, short: true, structure: { side: E } }
+  - { node: dihydroxyacetone-phosphate, at: [0, 240], label: E, short: true }
+  # omgåelse 3: kopien står i cytosol, rett over stasjonen i cisternen
+  - { node: glucose-6-phosphate, at: [500, -30], label: W, short: true }
+  # omgåelse 1, i cytosol: i høyde med fosfoenolpyruvat i glykolysen
+  - node: phosphoenolpyruvate
+    at: [-240, 1200]
+    label: W
+    short: true
+    structure: { side: N }
+  - node: oxaloacetate@cytosol
+    at: [-20, 1200]
+    label: S
+    short: true
+    structure: { side: N }
+  # omgåelse 1, i matriks: over linjen der pyruvat kommer inn. Malat står så langt vest at
+  # pilhodet inn mot kopien går klar av navnet på pyruvat når navnene er på sitt største,
+  # og oksaloacetat i luken mellom det navnet og stubben fra β-oksidasjonen.
+  - { node: oxaloacetate, at: [780, 1290], label: S, short: true }
+  - { node: malate, at: [470, 1290], label: S }
+
+shared:
+  - pyruvate-carboxylase
+  - malate-dehydrogenase
+  - malate-dehydrogenase-cytosolic
+  - aldolase
+
+# Malat i cytosol er stasjonen til malat-aspartat-skyttelen. Streken går derfra til kopien
+# av oksaloacetat.
+sharedJoins: [malate-dehydrogenase-cytosolic]
+
+leads:
+  # Glukose-6-fosfat fraktes inn i ER-lumen (transportøren er ikke med i innholdet).
+  - { from: glucose-6-phosphate, to: glucose-6-phosphate@er-lumen }
+
+edges:
+  # Enzymnavnet og reguleringsmerkene står mot glykolysen, mellom de to sporene, som i
+  # forelesningens figur av PFK-1 og FBPase-1. Kofaktorbuen står på østsiden.
+  fbpase1: { side: left }
+  # Navnet over sporet, inne i cisternen, og kofaktorbuen under.
+  glucose-6-phosphatase: { side: left }
+  # Ut gjennom begge membranene, rett vestover, og opp til malat i cytosol nedenfra.
+  # Navnet står vest for transportøren og under sporet, som navnet på pyruvatbæreren.
+  # Trinnummeret i nivået «vei» står under sporet (side: left): over det står
+  # transportøren i malat-aspartat-skyttelen.
+  # Hodet inn mot malat kommer nedenfra, der ingen andre hoder står (crowd: false):
+  # pilhodene i skyttelen er som før.
+  malate-export:
+    via: [[180, 1290]]
+    side: left
+    crowd: false
+    protein: { glyph: carrier, at: [390, 1290], label: W, labelOffset: [0, 34] }
+
+ports:
+  # Glukosen forlater ER og cellen. I Cori-syklusen går den med blodet til muskelen.
+  - from: glucose@er-lumen
+    toPathway: cori-cycle
+    at: [740, -70]
+    label: til blodet og muskel

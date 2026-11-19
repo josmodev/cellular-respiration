@@ -1498,30 +1498,69 @@ describe('det ekte innholdet: moduluker', () => {
     const inWeek = (week: number) =>
       new Set(drawn.filter((id) => index.reactions.get(id)?.primary === week))
     // Alt som er tegnet, er forelest i moduluke 13 (glykolysen, PDH, sitronsyresyklusen)
-    // eller 14 (oksidativ fosforylering og skytlene).
+    // eller 14 (oksidativ fosforylering, skytlene, og glukoneogenesens egne trinn: de tre
+    // omgåelsene, inngangene for alanin og glyserol, og PFK-2/FBPase-2).
     expect(inWeek(13).size + inWeek(14).size).toBe(drawn.length)
     expect(inWeek(13).size).toBe(22)
-    expect(inWeek(14).size).toBe(16)
+    expect(inWeek(14).size).toBe(26)
+    for (const id of ['fbpase1', 'glucose-6-phosphatase', 'pep-carboxykinase', 'pfk2']) {
+      expect(inWeek(14).has(id), id).toBe(true)
+    }
+    // Moduluke 13: ingen av veiene der bruker et trinn fra en annen uke.
     const week13 = weekMarks(real.graph, realMap, only(13))
     expect(week13?.reactions).toEqual(inWeek(13))
+    expect([...(week13?.borrowed ?? [])]).toEqual([])
     expect(weekEdgeStates(realMap, week13).size).toBe(inWeek(14).size)
+    // Moduluke 14: ukens egne trinn, og trinnene fra moduluke 13 som de TEGNEDE veiene i
+    // uken bruker. Glukoneogenesen kjører glykolysens reversible trinn baklengs, og da
+    // tegnes de fremhevet med det store pilhodet oppover. De tre irreversible trinnene i
+    // glykolysen (heksokinase, PFK-1, pyruvatkinase) står nedtonet: dem går veien utenom.
     const week14 = weekMarks(real.graph, realMap, only(14))
-    expect(week14?.reactions).toEqual(inWeek(14))
     expect(week14?.reactions.has('complex-i')).toBe(true)
     expect(week14?.reactions.has('atp-synthase')).toBe(true)
-    // Trinn 3 i malat-aspartat-skyttelen er trinn 8 i sitronsyresyklusen og er tegnet
-    // der: det hører til moduluke 13.
-    expect(week14?.reactions.has('malate-dehydrogenase')).toBe(false)
-    expect(weekEdgeStates(realMap, week14).size).toBe(inWeek(13).size)
+    expect(Object.fromEntries(week14?.borrowed ?? [])).toEqual({
+      'phosphoglucose-isomerase': 'reverse',
+      aldolase: 'reverse',
+      // Glukoneogenesen fra pyruvat går fra glyseraldehyd-3-fosfat til
+      // dihydroksyacetonfosfat, glukoneogenesen fra glyserol den andre veien.
+      'triose-phosphate-isomerase': 'none',
+      gapdh: 'reverse',
+      'phosphoglycerate-kinase': 'reverse',
+      'phosphoglycerate-mutase': 'reverse',
+      enolase: 'reverse',
+      // Laktat → pyruvat i glukoneogenesen fra laktat.
+      'lactate-dehydrogenase': 'reverse',
+      // Trinn 8 på ringen: malat → oksaloacetat i malat-aspartat-skyttelen, og motsatt
+      // vei i glukoneogenesen.
+      'malate-dehydrogenase': 'none',
+      'pyruvate-carboxylase': 'forward',
+    })
+    expect(week14?.reactions).toEqual(new Set([...inWeek(14), ...(week14?.borrowed.keys() ?? [])]))
+    for (const id of ['hexokinase', 'pfk1', 'pyruvate-kinase']) {
+      expect(week14?.reactions.has(id), id).toBe(false)
+    }
+    // Tilstandene pilene tegnes i: de nedtonede, og de lånte som går en annen vei enn
+    // pilen er tegnet (pyruvatkarboksylase går som tegnet og trenger ingen).
+    const states14 = weekEdgeStates(realMap, week14)
+    const dimmed14 = [...states14].filter(([, state]) => state.dimmed).map(([id]) => id)
+    expect(dimmed14).toHaveLength(inWeek(13).size - 10)
+    expect(states14.get('enolase')).toEqual({ flow: 'reverse' })
+    expect(states14.get('malate-dehydrogenase')).toEqual({ flow: 'none' })
+    expect(states14.has('pyruvate-carboxylase')).toBe(false)
+    expect(states14.get('hexokinase')).toEqual({ dimmed: true })
+    expect(states14.size).toBe(dimmed14.length + 9)
     // Støtteukene. Moduluke 12: ett trinn. Moduluke 11: alt som frakter noe over en
-    // membran, som nå er pyruvatbæreren, translokasene, skyttelens transportører og
-    // frikoplingen.
+    // membran, som nå er pyruvatbæreren, translokasene, skyttelens transportører,
+    // frikoplingen, og transporten av malat og fosfoenolpyruvat ut av matriks i
+    // glukoneogenesen.
     expect([...(weekMarks(real.graph, realMap, only(12))?.reactions ?? [])]).toEqual(['pfk1'])
     expect([...(weekMarks(real.graph, realMap, only(11))?.reactions ?? [])].sort()).toEqual([
       'adp-atp-translocase',
       'dnp-uncoupling',
       'glutamate-aspartate-antiporter',
       'malate-alpha-ketoglutarate-antiporter',
+      'malate-export',
+      'pep-export',
       'phosphate-translocase',
       'pyruvate-carrier',
       'ucp1',
@@ -1544,8 +1583,14 @@ describe('det ekte innholdet: moduluker', () => {
       ['membrane-transport', true],
     ])
     const week14 = weekSummary(real.graph, realMap, only(14))
-    // Oksidativ fosforylering med delene sine og de to skytlene er tegnet.
+    // Glukoneogenesen med variantene sine og reguleringen av fruktose-2,6-bisfosfat er
+    // tegnet, og oksidativ fosforylering med delene sine og de to skytlene.
     expect(week14.drawn.map((hit) => hit.pathway.id)).toEqual([
+      'gluconeogenesis',
+      'gluconeogenesis-from-lactate',
+      'gluconeogenesis-from-alanine',
+      'gluconeogenesis-from-glycerol',
+      'f26bp-regulation',
       'oxphos',
       'oxphos-succinate',
       'atp-synthesis',
@@ -1557,10 +1602,11 @@ describe('det ekte innholdet: moduluker', () => {
       'glycogen-metabolism',
       'beta-oxidation',
       'ketogenesis',
-      'gluconeogenesis',
-      'f26bp-regulation',
       'pentose-phosphate-pathway',
     ])
+    // Cori-syklusen er skrevet, men tegnes ikke i cellen: den går mellom to organer, og
+    // står som stubber ved laktat («fra muskel») og ved glukosen i ER-lumen.
+    expect(week14.undrawn.find((hit) => hit.pathway.id === 'cori-cycle')?.onMap).toBe(false)
     const week15 = weekSummary(real.graph, realMap, only(15))
     // Veiene fra moduluke 15 er skrevet, men ingen av dem er tegnet. Fire av de seksten har
     // et reservert område på kartet.
@@ -1587,6 +1633,8 @@ describe('det ekte innholdet: moduluker', () => {
     expect([week12.drawn.length, week12.undrawn.length]).toEqual([0, 0])
     const week11 = weekSummary(real.graph, realMap, only(11))
     expect(week11.steps.map((step) => step.reaction.id)).toEqual([
+      'malate-export',
+      'pep-export',
       'adp-atp-translocase',
       'phosphate-translocase',
       'malate-alpha-ketoglutarate-antiporter',
@@ -1605,16 +1653,25 @@ describe('det ekte innholdet: moduluker', () => {
 
   test('«vis området»: en vei som ikke er tegnet, står bare med området sitt', () => {
     const realMap = computeLayout(real.graph)
-    // Glukoneogenesen bruker trinn fra glykolysen baklengs, og de er tegnet. Den hører
-    // likevel ikke til det tegnede: ellers ville moduluke 14 blitt vist som glykolysen,
-    // helt nedtonet. Det tegnede i moduluke 14 er oksidativ fosforylering og skytlene.
+    // Det tegnede i moduluke 14 er glukoneogenesen (som nå er tegnet, og bruker trinn fra
+    // glykolysen baklengs), oksidativ fosforylering og skytlene. Glykogen står bare med
+    // området sitt, også om veien deler trinn med en som er tegnet.
     const week14 = weekArea(weekSummary(real.graph, realMap, only(14)))
     expect(week14.drawn).toEqual(
-      expect.arrayContaining(['oxphos', 'atp-synthesis', 'malate-aspartate-shuttle']),
+      expect.arrayContaining([
+        'gluconeogenesis',
+        'f26bp-regulation',
+        'oxphos',
+        'atp-synthesis',
+        'malate-aspartate-shuttle',
+      ]),
     )
-    expect(week14.drawn).not.toContain('gluconeogenesis')
+    expect(week14.drawn).not.toContain('glycogen-metabolism')
     expect(week14.reactions).toEqual([])
-    expect(week14.zones).toEqual(expect.arrayContaining(['gluconeogenesis', 'glycogen-metabolism']))
+    expect(week14.zones).toEqual(
+      expect.arrayContaining(['glycogen-metabolism', 'pentose-phosphate-pathway']),
+    )
+    expect(week14.zones).not.toContain('gluconeogenesis')
     expect(week14.zones).not.toContain('oxphos')
     const week13 = weekArea(weekSummary(real.graph, realMap, only(13)))
     expect(week13.drawn).toEqual(expect.arrayContaining(['glycolysis', 'tca-cycle']))

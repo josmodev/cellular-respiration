@@ -61,6 +61,9 @@ ports:
   - { from: acetyl-coa, toPathway: ketogenesis, at: [-320, -700], label: til ketogenese }
   - { from: acetyl-coa, toPathway: beta-oxidation, at: [-480, -660], label: fra β-oksidasjon }
   - { from: citrate, toPathway: fatty-acid-synthesis, at: [330, -452], label: til fettsyresyntese }
+  # Glukoneogenesen er tegnet, men ikke herfra: den fortsetter fra stiplede kopier av
+  # oksaloacetat ved vestveggen (layout/gluconeogenesis.yaml og
+  # layout/gluconeogenesis-from-lactate.yaml). Stubben står som før og er inngangen dit.
   - { from: oxaloacetate, toPathway: gluconeogenesis, at: [-500, -180], label: til glukoneogenesen }
   - from: alpha-ketoglutarate
     toPathway: amino-acid-metabolism

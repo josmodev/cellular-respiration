@@ -274,6 +274,31 @@ export function checkReferences(graph: Graph): Problem[] {
     }
     world.zones.forEach((zone, i) => {
       need(graph.pathways, 'pathway', zone.pathway, 'world', 'world', `zones[${i}].pathway`)
+      if (zone.partOf !== undefined) {
+        // Et område som hører til en annen vei (eller er et ekstra område for veien selv),
+        // peker på en vei som har et hovedområde: et område uten `within` og `partOf`.
+        const main = world.zones.some(
+          (other) =>
+            other.pathway === zone.partOf &&
+            other.within === undefined &&
+            other.partOf === undefined,
+        )
+        if (!main || zone.within !== undefined) {
+          problems.push(
+            problem(
+              graph,
+              'error',
+              'zone-within',
+              'world',
+              'world',
+              `zones[${i}].partOf`,
+              zone.within !== undefined
+                ? 'et område har enten within eller partOf, ikke begge'
+                : `partOf peker på «${zone.partOf}», som ikke har et hovedområde`,
+            ),
+          )
+        }
+      }
       if (zone.within === undefined) return
       // Et delområde ligger helt inne i området til veien det er en del av.
       const outer = world.zones.find((other) => other.pathway === zone.within)
@@ -987,6 +1012,38 @@ export function checkLayoutCoverage(graph: Graph): Problem[] {
         )
       }
     })
+
+    // sharedJoins er delte trinn der streken går mellom en stasjon og en av veiens kopier.
+    layout.sharedJoins.forEach((reactionId, i) => {
+      if (layout.shared.includes(reactionId)) return
+      problems.push(
+        layoutProblem(
+          graph,
+          'error',
+          'layout-shared',
+          layout,
+          `sharedJoins[${i}]`,
+          `«${reactionId}» står under sharedJoins, men ikke under shared`,
+        ),
+      )
+    })
+
+    // ghostsFrom peker på en annen vei som har en layoutfil.
+    if (
+      layout.ghostsFrom !== undefined &&
+      (layout.ghostsFrom === layout.pathway || !graph.layout.pathways.has(layout.ghostsFrom))
+    ) {
+      problems.push(
+        layoutProblem(
+          graph,
+          'error',
+          'unknown-reference',
+          layout,
+          'ghostsFrom',
+          `ghostsFrom peker på «${layout.ghostsFrom}», som ikke er en annen vei med layoutfil`,
+        ),
+      )
+    }
 
     // En ledestrek (leads) fører til en plassert stasjon for et stoff veien danner.
     layout.leads.forEach((lead, i) => {

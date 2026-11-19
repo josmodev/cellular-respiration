@@ -79,8 +79,8 @@ describe('suksinatdehydrogenase har to reaksjoner, og panelet åpner på den som
     expect(enzymeReactionIndex(graph, [], null)).toBe(0)
     const other = reactions.filter((r) => r.id === 'complex-ii')
     expect(enzymeReactionIndex(graph, other)).toBe(0)
-    // Glukose-6-fosfatase hører til glukoneogenesen, som ikke er tegnet ennå.
-    const undrawn = reactionsOfEnzyme(graph, 'glucose-6-phosphatase-enzyme')
+    // Glykogenfosforylase hører til glykogenolysen, som ikke er tegnet ennå.
+    const undrawn = reactionsOfEnzyme(graph, 'glycogen-phosphorylase-enzyme')
     expect(undrawn.length).toBeGreaterThan(0)
     expect(undrawn.some((r) => reactionOnMap(graph, r.id))).toBe(false)
     expect(enzymeReactionIndex(graph, undrawn)).toBe(0)
@@ -189,9 +189,15 @@ describe('uthevingen i strukturformlene følger stasjonene, ikke metabolitt-id-e
       'pyruvate@matrix',
     ])
     // Kompleks II går mellom stiplede kopier av suksinat og fumarat (stasjonene står på
-    // ringen), og ender i koenzym Q: bare den er en stasjon her.
-    expect([...emphasisNodes(edgeViews, ['complex-ii'])]).toEqual(['ubiquinol@imm'])
-    expect(emphasisNodes(edgeViews, ['glucose-6-phosphatase']).size).toBe(0)
+    // ringen), og ender i koenzym Q: bare den er en stasjon her. Kopiene står med
+    // tegnenøklene sine, så stasjonene på ringen ikke lyser opp.
+    expect([...emphasisNodes(edgeViews, ['complex-ii'])]).toEqual([
+      'ubiquinol@imm',
+      'ghost:oxphos-succinate:0:succinate',
+      'ghost:oxphos-succinate:1:fumarate',
+    ])
+    expect(emphasisNodes(edgeViews, ['complex-ii']).has('succinate')).toBe(false)
+    expect(emphasisNodes(edgeViews, ['glycogen-phosphorylase']).size).toBe(0)
     expect(emphasisNodes(edgeViews, []).size).toBe(0)
   })
 
@@ -264,6 +270,7 @@ describe('layoutmodus skriver tilbake alt som står i layoutfilene', () => {
     const named = [...graph.layout.pathways.values()].filter((layout) => layout.nameAt)
     expect(named.map((layout) => layout.pathway).sort()).toEqual([
       'anaplerosis',
+      'gluconeogenesis',
       'pyruvate-oxidation',
     ])
     for (const layout of named) {

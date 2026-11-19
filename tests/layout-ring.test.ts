@@ -1514,13 +1514,20 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         .filter((zone) => zone.card)
         .map((zone) => zone.pathway.id)
         .sort()
+      // Det samme gjelder variantene av glukoneogenesen og det ekstra området for trinnet
+      // i ER-lumen (partOf): kortet til glukoneogenesen er inngangen.
       const parts = zones.filter((zone) => zone.pathway.status === 'active' && !zone.card)
       expect(parts.map((zone) => zone.pathway.id).sort()).toEqual([
         'atp-synthesis',
+        'gluconeogenesis',
+        'gluconeogenesis-from-alanine',
+        'gluconeogenesis-from-glycerol',
+        'gluconeogenesis-from-lactate',
         'glycerol-3-phosphate-shuttle',
         'oxphos-succinate',
         'uncoupling',
       ])
+      expect(built).toEqual(expect.arrayContaining(['gluconeogenesis', 'f26bp-regulation']))
       expect(built).toEqual(expect.arrayContaining(['malate-aspartate-shuttle', 'oxphos']))
       expect(built).toEqual(
         expect.arrayContaining(['anaplerosis', 'glycolysis', 'pyruvate-oxidation', 'tca-cycle']),

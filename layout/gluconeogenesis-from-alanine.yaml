@@ -1,0 +1,28 @@
+# Glukoneogenese fra alanin: alanin kommer inn ved pyruvat, rett nedenfra.
+# Alaninaminotransferase er veiens eget trinn. Resten er glukoneogenesen fra pyruvat.
+#
+# origin er alanin.
+
+pathway: gluconeogenesis-from-alanine
+origin: [1820, 3160]
+template: { kind: free }
+
+nodes:
+  # Tegningen er løftet litt, så den holder seg inne i området.
+  alanine: { at: [0, 0], label: E, structure: { offset: [0, -12] } }
+
+# Tegnet av andre veier. Uten egne kopier får de ingen strek her.
+shared:
+  - pyruvate-carboxylase
+  - malate-dehydrogenase
+  - malate-dehydrogenase-cytosolic
+
+edges:
+  # En svak bue inn til pyruvat nedenfra, klar av kofaktorene til laktatdehydrogenase.
+  # Trinnummeret står lavt, under dem, og over «×2»-merket. Hodet inn mot pyruvat kommer
+  # rett nedenfra, der ingen andre hoder står: pilhodene i glykolysen er som før.
+  alanine-aminotransferase: { route: arc, enzymeAt: 0.36, crowd: false }
+
+ports:
+  # Alanin kommer med blodet fra muskelen (glukose-alanin-syklusen).
+  - { from: alanine, toPathway: glucose-alanine-cycle, at: [0, 180], label: fra muskel, dir: in }

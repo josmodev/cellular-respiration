@@ -197,8 +197,13 @@ describe('glukoneogenesen: innholdet er gyldig', () => {
     for (const id of OWN_PATHWAYS) expect(graph.pathways.has(id), id).toBe(true)
   })
 
-  test('veiene er skrevet, men ikke tegnet på kartet (drafted)', () => {
-    for (const id of OWN_PATHWAYS) expect(graph.pathways.get(id)?.status, id).toBe('drafted')
+  test('veiene er tegnet på kartet (active), bortsett fra Cori-syklusen', () => {
+    // Cori-syklusen går mellom to organer og tegnes ikke i levercellen: muskelens halvdel
+    // er glykolysen i en annen celle. Den står som skrevet (drafted), og vises på kartet
+    // som stubber ved laktat og ved glukosen som forlater ER.
+    for (const id of OWN_PATHWAYS) {
+      expect(graph.pathways.get(id)?.status, id).toBe(id === 'cori-cycle' ? 'drafted' : 'active')
+    }
   })
 
   test('ingenting er satt til «sjekket»', () => {

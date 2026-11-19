@@ -1138,11 +1138,15 @@ describe('layout/ (det ekte kartet)', () => {
         expect(node.x % map.grid, `${node.key} x`).toBe(0)
         expect(node.y % map.grid, `${node.key} y`).toBe(0)
       }
-      const zone = map.zones.find((z) => z.pathway === node.owner)
-      expect(zone, node.owner).toBeDefined()
-      if (!zone) continue
-      const { x, y, w, h } = zone.box
-      expect(node.x >= x && node.x <= x + w && node.y >= y && node.y <= y + h, node.key).toBe(true)
+      // En vei kan ha et ekstra område (`partOf` veien selv): trinnet i ER-lumen hører
+      // til glukoneogenesen, men ligger ikke i returløpet. Stasjonen står i ett av dem.
+      const zones = map.zones.filter((z) => z.pathway === node.owner)
+      expect(zones.length, node.owner).toBeGreaterThan(0)
+      const inside = zones.some(
+        ({ box }) =>
+          node.x >= box.x && node.x <= box.x + box.w && node.y >= box.y && node.y <= box.y + box.h,
+      )
+      expect(inside, node.key).toBe(true)
     }
   })
 
@@ -1488,8 +1492,16 @@ describe('layout/ (det ekte kartet)', () => {
 
     test('tegningene ligger inne i veiens reserverte område', () => {
       for (const { node, structure } of drawings) {
-        const zone = map.zones.find((z) => z.pathway === node.owner)
-        if (!zone) throw new Error(`${node.owner} har ikke noe område`)
+        // Området stasjonen står i: hovedområdet til veien, eller et ekstra område for den.
+        const zone = map.zones.find(
+          (z) =>
+            z.pathway === node.owner &&
+            node.x >= z.box.x &&
+            node.x <= z.box.x + z.box.w &&
+            node.y >= z.box.y &&
+            node.y <= z.box.y + z.box.h,
+        )
+        if (!zone) throw new Error(`${node.owner} har ikke noe område rundt ${node.key}`)
         const { box } = structure.placement
         const top = box.y - STRUCTURE.captionBand
         expect(box.x, node.key).toBeGreaterThanOrEqual(zone.box.x)

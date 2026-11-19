@@ -1,0 +1,22 @@
+# Glukoneogenese fra glyserol: glyserol kommer inn ved dihydroksyacetonfosfat, i returløpet
+# til glukoneogenesen. Glyserolkinase er veiens eget trinn. Glyserol-3-fosfat-dehydrogenase
+# er tegnet i glyserol-3-fosfat-skyttelen (`shared`) og står her som en prikket strek
+# mellom en kopi av glyserol-3-fosfat og kopien av dihydroksyacetonfosfat i
+# layout/gluconeogenesis.yaml (`ghostsFrom`).
+#
+# origin er glyserol.
+
+pathway: gluconeogenesis-from-glycerol
+origin: [2700, 1980]
+template: { kind: free }
+
+ghostsFrom: gluconeogenesis
+
+nodes:
+  # Navnet står mot vest: øst for stasjonen står navnet på glyserol-3-fosfat i skyttelen.
+  glycerol: { at: [0, 0], label: W, structure: { side: E } }
+
+ghosts:
+  - { node: glycerol-3-phosphate, at: [0, -220], label: E, structure: { side: E } }
+
+shared: [glycerol-3-phosphate-dehydrogenase-cytosolic]

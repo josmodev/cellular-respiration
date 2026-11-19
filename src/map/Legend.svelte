@@ -392,7 +392,10 @@
             <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
               <g class="mk-edge mk-dimmed"><MapArrow {...reversible} step={STEP} /></g>
             </svg>
-            <span>Nedtonet trinn, utenfor moduluken som er valgt: bare omrisset står igjen</span>
+            <span>
+              Nedtonet trinn, utenfor moduluken eller veien som er valgt: bare omrisset står igjen.
+              Veiens egne trinn peker den veien veien går.
+            </span>
           </li>
           <li>
             <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
