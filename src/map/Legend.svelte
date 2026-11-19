@@ -504,16 +504,33 @@
           </li>
           <li>
             <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
-              <rect class="zone" x="5" y="3" width="34" height="16" rx="4" />
+              <path class="far-casing main" d="M 4 11 H 26" />
+              <path class="far-line main" d="M 4 11 H 26" />
+              <circle class="far-landmark" cx="34" cy="11" r="5" />
+              <circle class="far-landmark-core" cx="34" cy="11" r="1.8" />
             </svg>
-            Planlagt vei
+            Hele cellen: hver vei er én linje, og hovedlinjen er tykkest. Ringene er knutepunkter.
           </li>
           <li>
             <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
-              <rect class="zone week" x="5" y="5" width="34" height="14" rx="4" />
-              <rect class="week-tag" x="12" y="1" width="20" height="7" rx="3.5" />
+              <path class="far-hint" d="M 4 11 H 40" />
             </svg>
-            Hører til moduluken som er valgt: heltrukken ramme og merke
+            Tynn, prikket strek: vei som ikke er tegnet ennå
+          </li>
+          <li>
+            <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
+              <path class="far-link-casing" d="M 5 11 H 39" />
+              <path class="far-link" d="M 5 11 H 39" />
+            </svg>
+            Tykk, prikket strek i hovedlinjen: en etappe som ikke er en reaksjon (en transport, eller
+            en ledestrek som viser hvor stoffet går)
+          </li>
+          <li>
+            <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
+              <path class="far-band" d="M 6 11 H 38" />
+              <path class="far-line" d="M 6 11 H 38" />
+            </svg>
+            Hører til moduluken som er valgt: bånd under linjen, resten nedtonet
           </li>
           <li>
             <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
@@ -678,13 +695,6 @@
                 Lysosom: tegnet med grove, tette klumper. Peroksisom: tegnet med fint, jevnt korn.
                 Begge har navn på kartet.
               </span>
-            </li>
-            <li>
-              <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
-                <rect class="zone reserved" x="5" y="3" width="34" height="16" rx="4" />
-              </svg>
-              Svakt prikket ramme: plass holdt av til stoff som ikke har egen vei ennå. Merket «({UI.proposed})»:
-              foreslått ny sone.
             </li>
           </ul>
           {#if facts.notes.length > 0 || facts.sizes.length > 0}
@@ -1120,31 +1130,61 @@
     opacity: 0.38;
   }
 
-  .zone {
-    fill: var(--compartment-label);
-    fill-opacity: 0.06;
-    stroke: var(--compartment-label);
-    stroke-opacity: 0.6;
-    stroke-dasharray: 3 2.5;
+  /* Nivået «celle» (far.css): linjen, kanten, antydningen, båndet og landemerket. */
+  .far-line,
+  .far-casing,
+  .far-hint,
+  .far-band,
+  .far-link,
+  .far-link-casing {
+    fill: none;
+    stroke-linecap: round;
   }
 
-  /* Et område i den valgte moduluken: heltrukken ramme i ukefargen, med merket på overkanten. */
-  .zone.week {
-    fill: var(--week);
-    fill-opacity: 0.1;
-    stroke: var(--week);
-    stroke-opacity: 1;
+  .far-line {
+    stroke: var(--ink);
+    stroke-width: 2.1;
+  }
+
+  .far-line.main {
+    stroke-width: 4.4;
+  }
+
+  .far-casing.main {
+    stroke: var(--route-casing);
+    stroke-width: 8;
+  }
+
+  .far-hint {
+    stroke: var(--ink-soft);
     stroke-width: 1.6;
-    stroke-dasharray: none;
+    stroke-dasharray: 0.1 4.6;
   }
 
-  .week-tag {
-    fill: var(--week);
+  .far-link {
+    stroke: var(--ink);
+    stroke-width: 3.4;
+    stroke-dasharray: 0.1 7;
   }
 
-  .zone.reserved {
-    fill-opacity: 0.02;
-    stroke-opacity: 0.8;
-    stroke-dasharray: 1 2.5;
+  .far-link-casing {
+    stroke: var(--route-casing);
+    stroke-width: 7;
+  }
+
+  .far-band {
+    stroke: var(--week);
+    stroke-opacity: 0.26;
+    stroke-width: 13;
+  }
+
+  .far-landmark {
+    fill: var(--station-fill);
+    stroke: var(--station-stroke);
+    stroke-width: 2.2;
+  }
+
+  .far-landmark-core {
+    fill: var(--station-stroke);
   }
 </style>

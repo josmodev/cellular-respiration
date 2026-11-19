@@ -34,7 +34,6 @@ import {
   blockNormal,
   type Box,
   chordAngle,
-  boxesOverlap,
   cofactorArc,
   crossings,
   FLOW,
@@ -47,7 +46,6 @@ import {
   type EnzymeBlock,
   enzymeBlockBox,
   enzymeGap,
-  fitText,
   ghostViewKey,
   GLYPH,
   isStraight,
@@ -126,7 +124,7 @@ import {
   stationTextWidth,
 } from './labels'
 import { STEP_LABEL_SCALE } from './lod'
-import { formatCoefficient, UI } from './nb'
+import { formatCoefficient } from './nb'
 
 export interface ChipView {
   /** Regulatoren (metabolitt-id). */
@@ -374,40 +372,6 @@ export interface PortView {
   radius: number
   /** CSS-fargen bak pilspissen: fargen på rommet spissen står i. */
   halo: string
-}
-
-export interface ZoneView {
-  pathway: Pathway
-  box: Box
-  /**
-   * Vei som ikke er tegnet: stiplet ramme med navnet inni. Gjelder planlagte veier og
-   * veier som er skrevet men ikke tegnet ennå (status drafted).
-   */
-  planned: boolean
-  /**
-   * Veien har et veikort i nivået «celle»: en tegnet vei som ikke er et delområde av en
-   * større vei (`within` i layout/world.yaml).
-   */
-  card: boolean
-  /** Der navnet står (verdenskoordinater). */
-  labelAt: { x: number; y: number }
-  /** Boksen navnet fyller (verdenskoordinater), til kollisjonssjekk mot veikortene. */
-  labelBox: Box
-  lines: string[]
-  fontSize: number
-  /**
-   * Navnet slik det står når området er fremhevet av ukevalget («Moduluke»): så stort som
-   * området har plass til, så det kan leses også når hele cellen vises.
-   */
-  emphasis: { lines: string[]; fontSize: number }
-  /** Høyt og smalt område: navnet står på høykant. */
-  rotated: boolean
-  /** Aktiv vei: kort med navn og nettoligning for hovedstoffene, i nivået «celle». */
-  title: string
-  /** Navnet slik det står på kortet: ett langt navn brytes over to linjer. */
-  titleLines: string[]
-  sub: string
-  cardWidth: number
 }
 
 export interface CompartmentView {
@@ -1496,146 +1460,6 @@ export function mainEquation(graph: Graph, pathwayId: string): string {
   return used && made ? `${used} → ${made}` : used || made
 }
 
-/** Lengste navn som står på én linje på et veikort. */
-const CARD_TITLE_MAX = 24
-
-/**
- * Navnet på et veikort. Et langt navn brytes i to ved mellomrommet nærmest midten, så
- * kortet ikke blir så bredt at det dekker nabokortene når hele cellen vises.
- */
-export function cardTitleLines(title: string): string[] {
-  if ([...title].length <= CARD_TITLE_MAX) return [title]
-  const middle = title.length / 2
-  let best = -1
-  for (let i = title.indexOf(' '); i >= 0; i = title.indexOf(' ', i + 1)) {
-    if (best < 0 || Math.abs(i - middle) < Math.abs(best - middle)) best = i
-  }
-  return best < 0 ? [title] : [title.slice(0, best), title.slice(best + 1)]
-}
-
-/** Mål på et veikort i piksler: kortets høyde, og y for midten av hver linje. */
-export function cardMetrics(
-  titleLines: number,
-  withSub: boolean,
-): { height: number; titleY: number[]; subY: number } {
-  const line = 17
-  const height = 12 + titleLines * line + (withSub ? line : 1)
-  const top = -height / 2 + 6.5
-  return {
-    height,
-    titleY: Array.from({ length: titleLines }, (_, i) => top + line * (i + 0.5)),
-    subY: top + titleLines * line + 9.5,
-  }
-}
-
-/** Et veikort som vises: plassen i `zones` og boksen i verdenskoordinater. */
-export interface ShownCard {
-  index: number
-  box: Box
-  /** Så langt kortet er flyttet opp (negativt) eller ned fra plassen sin, i verdensenheter. */
-  dy: number
-}
-
-/**
- * Veikortene for de byggede veiene i nivået «celle». `scale` er verdensenheter per piksel
- * på kortet (farScale i src/map/lod.ts). Hver bygget vei har alltid et kort, for kortet er
- * inngangen til veien. Ville to kort ligget oppå hverandre (små veier tett i tett, eller
- * hele cellen på en liten skjerm), står kortet for veien med flest trinn på plassen sin,
- * og det andre flyttes rett ned til nærmeste ledige plass. Det flyttes bare opp når det
- * er mindre enn halvparten så langt: over kortene står gjerne navnet på kompartmentet.
- */
-export function shownCards(zones: readonly ZoneView[], scale: number): ShownCard[] {
-  const placed = zones
-    .map((zone, index) => ({ zone, index }))
-    .filter(({ zone }) => zone.card)
-    .map(({ zone, index }) => {
-      const { height } = cardMetrics(zone.titleLines.length, true)
-      return {
-        index,
-        steps: zone.pathway.steps.length,
-        box: {
-          x: zone.labelAt.x - (zone.cardWidth / 2) * scale,
-          y: zone.labelAt.y - (height / 2) * scale,
-          w: zone.cardWidth * scale,
-          h: height * scale,
-        },
-      }
-    })
-    .sort((a, b) => b.steps - a.steps || a.index - b.index)
-  // Fire piksler luft mellom to kort.
-  const gap = 4 * scale
-  const shown: ShownCard[] = []
-  /** Nærmeste ledige plass rett opp (−1) eller ned (+1) fra kortets egen plass. */
-  const slide = (box: Box, direction: 1 | -1): Box => {
-    let moved = box
-    for (let round = 0; round <= shown.length; round++) {
-      const hits = shown.filter((other) => boxesOverlap(other.box, moved, gap))
-      if (hits.length === 0) break
-      const y =
-        direction > 0
-          ? Math.max(...hits.map((hit) => hit.box.y + hit.box.h)) + gap + 1
-          : Math.min(...hits.map((hit) => hit.box.y)) - gap - 1 - moved.h
-      moved = { ...moved, y }
-    }
-    return moved
-  }
-  for (const card of placed) {
-    const up = slide(card.box, -1)
-    const down = slide(card.box, 1)
-    const box = Math.abs(up.y - card.box.y) * 2 < Math.abs(down.y - card.box.y) ? up : down
-    shown.push({ index: card.index, box, dy: box.y - card.box.y })
-  }
-  return shown
-}
-
-/** Største skrift (verdensenheter) på navnet i et område ukevalget fremhever. */
-export const ZONE_EMPHASIS_FONT = 130
-
-export function buildZoneViews(graph: Graph, map: MapLayout): ZoneView[] {
-  const views: ZoneView[] = []
-  for (const zone of map.zones) {
-    const pathway = graph.pathways.get(zone.pathway)
-    if (!pathway) continue
-    const planned = pathway.status !== 'active'
-    const rotated = zone.box.h > zone.box.w * 2.5
-    const fitted = rotated
-      ? fitText(pathway.name.nb, zone.box.h, zone.box.w)
-      : fitText(pathway.name.nb, zone.box.w, zone.box.h)
-    const emphasis = rotated
-      ? fitText(pathway.name.nb, zone.box.h, zone.box.w, 3, ZONE_EMPHASIS_FONT)
-      : fitText(pathway.name.nb, zone.box.w, zone.box.h, 3, ZONE_EMPHASIS_FONT)
-    const title = pathway.name.nb
-    const titleLines = cardTitleLines(title)
-    const sub = planned ? '' : mainEquation(graph, pathway.id)
-    const longest = Math.max(...fitted.lines.map((line) => textWidth(line, fitted.fontSize)), 0)
-    const tall = fitted.lines.length * fitted.fontSize * 1.2
-    const [labelW, labelH] = rotated ? [tall, longest] : [longest, tall]
-    views.push({
-      pathway,
-      box: zone.box,
-      planned,
-      card: !planned && zone.card,
-      labelAt: zone.labelAt,
-      labelBox: {
-        x: zone.labelAt.x - labelW / 2,
-        y: zone.labelAt.y - labelH / 2,
-        w: labelW,
-        h: labelH,
-      },
-      lines: fitted.lines,
-      fontSize: fitted.fontSize,
-      emphasis,
-      rotated,
-      title,
-      sub,
-      titleLines,
-      cardWidth:
-        Math.max(...titleLines.map((line) => textWidth(line, 14)), textWidth(sub, 11.5)) + 28,
-    })
-  }
-  return views
-}
-
 export function buildCompartmentViews(graph: Graph, map: MapLayout): CompartmentView[] {
   return map.compartments.map(({ id, shape }) => {
     const compartment = graph.compartments.get(id)
@@ -1755,92 +1579,7 @@ export function targetOf(
   }
 }
 
-/* ---------- områder og fakta fra celletegningen (layout/cell.yaml) ---------- */
-
-/** Et område uten egen vei ennå: holdt av i masterplanen, eller foreslått på en organell. */
-export interface CellZoneView {
-  key: string
-  kind: 'reserved' | 'proposed'
-  box: Box
-  /** Der navnet står (verdenskoordinater). */
-  labelAt: { x: number; y: number }
-  lines: string[]
-  /** Navnets bredde og høyde i etikettenheter (til kollisjonssjekk og for å skjule det når det ikke får plass). */
-  labelWidth: number
-  labelHeight: number
-  /** Rommet navnet står i (fargen bak teksten). */
-  halo: string
-  /** Navnet er et enzymnavn og skjules sammen med dem. */
-  hide: 'enzymes' | undefined
-}
-
-/** Skriftstørrelse og linjeavstand for navnene i disse områdene (etikettenheter). */
-export const CELL_ZONE_FONT = 9.5
-export const CELL_ZONE_LINE = 11
-
-/**
- * Bryter et navn i linjer på høyst `max` tegn. Det brytes ved mellomrom, og et ord som er
- * mye lengre enn linjen, også etter bindestrek («glyserol-3-fosfat-skyttelen»).
- */
-export function wrapName(name: string, max: number): string[] {
-  const pieces: { text: string; space: boolean }[] = []
-  for (const word of name.split(/\s+/).filter((w) => w.length > 0)) {
-    const parts = word.length > max * 1.5 ? word.split(/(?<=-)/) : [word]
-    // Korte biter («3-») følger biten foran, så et tall ikke blir stående alene.
-    const merged: string[] = []
-    for (const part of parts) {
-      if (merged.length > 0 && part.length < 4) merged[merged.length - 1] += part
-      else merged.push(part)
-    }
-    merged.forEach((text, i) => pieces.push({ text, space: i === 0 }))
-  }
-  const lines: string[] = []
-  for (const piece of pieces) {
-    const current = lines[lines.length - 1]
-    const joined =
-      current === undefined ? piece.text : current + (piece.space ? ' ' : '') + piece.text
-    if (current !== undefined && [...joined].length <= max) lines[lines.length - 1] = joined
-    else lines.push(piece.text)
-  }
-  return lines
-}
-
-export function buildCellZoneViews(cell: CellLayout | null): CellZoneView[] {
-  if (!cell) return []
-  const views: CellZoneView[] = []
-  const add = (
-    key: string,
-    kind: CellZoneView['kind'],
-    name: string,
-    zone: {
-      rect: readonly [number, number, number, number]
-      labelAt?: readonly [number, number] | undefined
-      in?: string | undefined
-      hide?: 'enzymes' | undefined
-    },
-  ) => {
-    const [x, y, w, h] = zone.rect
-    const lines = wrapName(name, Math.max(10, Math.floor(w / 36)))
-    views.push({
-      key,
-      kind,
-      box: { x, y, w, h },
-      labelAt: zone.labelAt
-        ? { x: zone.labelAt[0], y: zone.labelAt[1] }
-        : { x: x + w / 2, y: y + h / 2 },
-      lines,
-      labelWidth: Math.max(...lines.map((line) => textWidth(line, CELL_ZONE_FONT))),
-      labelHeight: lines.length * CELL_ZONE_LINE,
-      halo: `var(--compartment-${zone.in ?? 'cytosol'})`,
-      hide: zone.hide,
-    })
-  }
-  cell.reserved.forEach((zone, i) => add(`reserved-${i}`, 'reserved', zone.name, zone))
-  for (const zone of cell.proposedZones) {
-    if (zone.name) add(`proposed-${zone.id}`, 'proposed', `${zone.name} (${UI.proposed})`, zone)
-  }
-  return views
-}
+/* ---------- fakta fra celletegningen (layout/cell.yaml) ---------- */
 
 /** Tilleggsfaktaene tegnforklaringen viser i delen om cellen, slått opp i innholdet. */
 export interface LegendFacts {

@@ -7,6 +7,7 @@
 // ligger over cristae, ringen eller PDH-trinnet, protonpilene krysser membranen slik
 // innholdet sier, og stasjonene ligger i rommet sitt.
 import { describe, expect, test } from 'vitest'
+import { computeFar } from '../src/derive/far'
 import { cellArtFor, nearestOn, projectOn } from '../src/cell/build'
 import { headReach } from '../src/derive/arrows'
 import * as G from '../src/cell/geom'
@@ -33,11 +34,9 @@ import {
   buildEdgeViews,
   buildLeadViews,
   buildLinkViews,
-  buildZoneViews,
   FAINT_RETURN_FACTOR,
   proteinBoxes,
   quizStations,
-  shownCards,
   targetOf,
 } from '../src/map/view'
 import {
@@ -503,13 +502,14 @@ describe('kontrollen av de nye feltene', () => {
       codes({ 'layout/world.yaml': world.replace('within: chain', 'within: nowhere') }),
     ).toEqual(['zone-within world:world zones[1].within'])
     const { graph, map } = build()
-    const zones = buildZoneViews(graph, map)
-    // Delområdet har ikke eget veikort: kortet til den større veien er inngangen.
-    expect(zones.map((z) => [z.pathway.id, z.card])).toEqual([
-      ['chain', true],
-      ['home', false],
+    // Delområdet har ikke egen linje og eget navn i nivået «celle»: den større veien står for det.
+    expect(map.zones.map((z) => [z.pathway, z.within])).toEqual([
+      ['chain', undefined],
+      ['home', 'chain'],
     ])
-    expect(shownCards(zones, 1).map((card) => zones[card.index].pathway.id)).toEqual(['chain'])
+    expect(computeFar(graph, map).routes.map((r) => [r.pathway, r.members])).toEqual([
+      ['chain', ['chain', 'home']],
+    ])
   })
 })
 
@@ -1354,11 +1354,10 @@ describe('oksidativ fosforylering og skytlene på det ekte kartet', () => {
     }
     for (const id of ['oxphos-succinate', 'atp-synthesis', 'uncoupling']) {
       expect(zone(id).within, id).toBe('oxphos')
-      expect(zone(id).card, id).toBe(false)
     }
     expect(zone('glycerol-3-phosphate-shuttle').within).toBe('malate-aspartate-shuttle')
-    expect(zone('oxphos').card).toBe(true)
-    expect(zone('malate-aspartate-shuttle').card).toBe(true)
+    expect(zone('oxphos').within).toBeUndefined()
+    expect(zone('malate-aspartate-shuttle').within).toBeUndefined()
     for (const id of PATHWAYS) {
       const target = targetOf(graph, map, { kind: 'pathway', id })
       expect(target?.area, id).toBe(true)

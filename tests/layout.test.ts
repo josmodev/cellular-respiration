@@ -16,7 +16,6 @@ import {
   enzymeBlock,
   enzymeBlockBox,
   enzymeGap,
-  fitText,
   GLYPH,
   isStraight,
   type MapLayout,
@@ -358,9 +357,7 @@ edges:
     expect(map.zones).toEqual([
       {
         pathway: 'elsewhere',
-        labelAt: { x: 1250, y: 250 },
         box: { x: 1000, y: 0, w: 500, h: 500 },
-        card: true,
       },
     ])
     expect(map.compartments.map((c) => c.id)).toEqual(['room'])
@@ -483,17 +480,6 @@ describe('etiketter og tegn', () => {
     expect(lying.inLabel.anchor).toBe('start')
     expect(lying.outLabel.anchor).toBe('end')
     expect(lying.inLabel.dy).toBeGreaterThan(lying.start.y)
-  })
-
-  test('fitText bryter lange navn og holder seg innenfor boksen', () => {
-    const one = fitText('kort', 400, 200)
-    expect(one.lines).toEqual(['kort'])
-    const long = fitText('regulering av fruktose-2,6-bisfosfat', 440, 300)
-    expect(long.lines.length).toBeGreaterThan(1)
-    expect(long.lines.join(' ')).toBe('regulering av fruktose-2,6-bisfosfat')
-    const longest = Math.max(...long.lines.map((l) => l.length))
-    expect(longest * long.fontSize * 0.58).toBeLessThanOrEqual(440)
-    expect(long.lines.length * long.fontSize * 1.2).toBeLessThanOrEqual(300)
   })
 })
 

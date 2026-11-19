@@ -1,0 +1,109 @@
+<!--
+  Ett navn i nivået «celle» på én plassering (src/derive/far.ts, FarNamePlace): linjene,
+  undertittelen og ukeflagget, alt vannrett og med glorie i fargen til rommet bak. Brukes av
+  veinavnene (RouteName) og landemerkene (MapLandmark).
+
+  Gruppen står i punktet navnet henger i og er skalert med --nk (verdensenheter per piksel,
+  i trinn), så alle mål inni er skjermpiksler. Klassene mk-p-t0 … sier hvilke trinn
+  plasseringen gjelder for. map.css viser bare den som gjelder trinnet kartet står på.
+
+  Et skjult navn («Skjul navn») er en strek på navnets plass, i navnets bredde. Er
+  stoffnavnene skjult, utelates undertittelen, som nevner stoffene.
+-->
+<svelte:options namespace="svg" />
+
+<script lang="ts">
+  import { type FarPlaceView, tierClasses } from './farView'
+  import { FAR_UI } from './nb'
+
+  interface Props {
+    view: FarPlaceView
+    /** Moduluken i ukeflagget etter navnet («· uke 13»), eller null uten flagg. */
+    flag?: number | null
+    /** Navnet er skjult: en strek står på plassen. */
+    blank?: boolean
+    /**
+     * Undertittelen (nettoligningen under en hovedvei) nevner stoffene, så den utelates når
+     * stoffnavnene er skjult («Skjul navn», kartquizen).
+     */
+    noSub?: boolean
+  }
+
+  let { view, flag = null, blank = false, noSub = false }: Props = $props()
+
+  const p = $derived(view.place)
+  /**
+   * Ukeflagget står bare der plasseringen er kontrollert med det (flagRoom). En fremhevet
+   * vei som bare fikk plass uten, står uten flagg.
+   */
+  const week = $derived(p.flagRoom ? flag : null)
+  /** Streken for et skjult navn: fra ankeret og ut over teksten, midt i linjene. */
+  const line = $derived.by(() => {
+    const x0 = p.box.x
+    const x1 = p.box.x + p.box.w
+    const y = p.dy + ((p.lines.length - 1) * p.lineHeight) / 2
+    if (p.anchor === 'start') return { x1: p.dx, x2: x1, y }
+    if (p.anchor === 'end') return { x1: x0, x2: p.dx, y }
+    return { x1: x0, x2: x1, y }
+  })
+</script>
+
+<g
+  class="mk-far-place {tierClasses(view.tiers, 'mk-p-t')}"
+  class:mk-p-lit={view.lit}
+  class:mk-p-caps={p.caps}
+  style:--mk-halo={view.halo}
+  style:transform="translate({p.at.x}px, {p.at.y}px) scale(var(--nk))"
+>
+  <rect
+    class="mk-far-hit"
+    x={p.box.x - 4}
+    y={p.box.y - 4}
+    width={p.box.w + 8}
+    height={p.box.h + 8}
+  />
+  {#if blank}
+    <line class="mk-far-blank" x1={line.x1} y1={line.y} x2={line.x2} y2={line.y} />
+  {:else}
+    {#each p.lines as text, i (i)}
+      <text
+        class="mk-far-text"
+        x={p.dx}
+        y={p.dy + i * p.lineHeight}
+        font-size={p.font}
+        text-anchor={p.anchor}
+        dominant-baseline="central"
+        style:letter-spacing={p.caps ? `${p.spacing}em` : null}
+      >
+        {text}{#if week !== null && p.flag.on === 'name' && i === p.lines.length - 1}<tspan
+            class="mk-far-flag"
+          >
+            {FAR_UI.flag(week)}
+          </tspan>{/if}
+      </text>
+    {/each}
+    {#if week !== null && p.flag.on === 'line'}
+      <text
+        class="mk-far-flag mk-far-flag-line"
+        x={p.dx}
+        y={p.flag.dy}
+        font-size={p.sub?.font ?? 10.5}
+        text-anchor={p.anchor}
+        dominant-baseline="central"
+      >
+        {FAR_UI.flagLine(week)}
+      </text>
+    {:else if p.sub && !noSub}
+      <text
+        class="mk-far-sub"
+        x={p.dx}
+        y={p.sub.dy}
+        font-size={p.sub.font}
+        text-anchor={p.anchor}
+        dominant-baseline="central"
+      >
+        {p.sub.text}
+      </text>
+    {/if}
+  {/if}
+</g>

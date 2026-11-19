@@ -1,0 +1,371 @@
+/*
+ * Nivået «celle» uten bokser (src/derive/far.ts): veiene som linjer, antydningene,
+ * etappene, landemerkene og navnene i landskapet. Global, som map.css, og med samme
+ * forstavelse («mk-»).
+ *
+ * Ytelse: alle streker har fast bredde på skjermen med vector-effect: non-scaling-stroke,
+ * så ingen strekbredde avhenger av zoomen. Navn og merker står i grupper skalert med --nk,
+ * som bare skifter i trinn på 2,5 %. Hele laget er display: none utenfor nivået «celle»
+ * (.lod-far i map.css). Nivået «vei» og innover er som før.
+ *
+ * Navnetrinnet står som data-tier på <svg> (nameTier i src/map/lod.ts). Klassene
+ * mk-show-tN sier at noe vises på trinn N, mk-p-tN at en plassering gjelder trinn N, og
+ * mk-lit-tN at navnet har en plass på trinn N når veien er fremhevet (mk-forced).
+ */
+
+/*
+ * Bare lagets egne streker. Membranproteinene (.mk-far-protein) har verdensstørrelse og
+ * fyll fra map.css (.mk-mprotein path), som ikke skal overstyres her.
+ */
+.mk-far :where(.mk-route, .mk-hint, .mk-far-link, .mk-far-name, .mk-landmark) :is(path, line) {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- trinnene: hva som vises hvor ---------- */
+
+.mk-svg[data-tier='0'] :is(.mk-route, .mk-hint, .mk-landmark):not(.mk-show-t0, .mk-forced),
+.mk-svg[data-tier='1'] :is(.mk-route, .mk-hint, .mk-landmark):not(.mk-show-t1, .mk-forced),
+.mk-svg[data-tier='2'] :is(.mk-route, .mk-hint, .mk-landmark):not(.mk-show-t2, .mk-forced),
+.mk-svg[data-tier='3'] :is(.mk-route, .mk-hint, .mk-landmark):not(.mk-show-t3, .mk-forced) {
+  display: none;
+}
+
+.mk-svg[data-tier='0'] .mk-far-name:not(.mk-show-t0),
+.mk-svg[data-tier='1'] .mk-far-name:not(.mk-show-t1, .mk-forced.mk-lit-t1),
+.mk-svg[data-tier='2'] .mk-far-name:not(.mk-show-t2, .mk-forced.mk-lit-t2),
+.mk-svg[data-tier='3'] .mk-far-name:not(.mk-show-t3, .mk-forced.mk-lit-t3) {
+  display: none;
+}
+
+.mk-svg[data-tier='0'] .mk-far-place:not(.mk-p-t0),
+.mk-svg[data-tier='1'] .mk-far-place:not(.mk-p-t1),
+.mk-svg[data-tier='2'] .mk-far-place:not(.mk-p-t2),
+.mk-svg[data-tier='3'] .mk-far-place:not(.mk-p-t3),
+.mk-far-name:not(.mk-forced) .mk-p-lit {
+  display: none;
+}
+
+/* Kompartmentnavn som viker for veinavnene på de små trinnene (nameFrom i world.yaml). */
+.mk-svg[data-lod='far'] .mk-compartment-label.mk-from-mid,
+.mk-svg[data-lod='far'][data-tier='0'] .mk-compartment-label:is(.mk-from-1, .mk-from-2, .mk-from-3),
+.mk-svg[data-lod='far'][data-tier='1'] .mk-compartment-label:is(.mk-from-2, .mk-from-3),
+.mk-svg[data-lod='far'][data-tier='2'] .mk-compartment-label.mk-from-3 {
+  display: none;
+}
+
+/*
+ * Ukevalget markerer membraner (plasmamembranen i moduluke 11) med en bred strek fra nivået
+ * «vei». I nivået «celle» er båndet under linjen eller antydningen den eneste fremhevingen
+ * (INTEGRATION.md §4), så hele cellemembranen blir ikke en sterk farget kant.
+ */
+.mk-svg[data-lod='far'] .mk-week-membrane {
+  display: none;
+}
+
+/* ---------- veiene ---------- */
+
+.mk-route-line {
+  stroke: var(--ink);
+  stroke-width: 2.1px;
+}
+
+.mk-route-casing {
+  stroke: var(--route-casing);
+  stroke-width: 5px;
+}
+
+.mk-rank-3 .mk-route-line {
+  stroke-width: 1.4px;
+}
+
+.mk-rank-3 .mk-route-casing {
+  stroke-width: 3.6px;
+}
+
+/* Hovedlinjen: glukose → pyruvat → acetyl-CoA → ringen → kjeden → ATP. */
+.mk-route.mk-main .mk-route-line {
+  stroke-width: 4.4px;
+}
+
+.mk-route.mk-main .mk-route-casing {
+  stroke-width: 8px;
+}
+
+/* Stille: en tynn grå linje (skytlene). */
+.mk-style-quiet .mk-route-line {
+  stroke: var(--ink-soft);
+  stroke-width: 1.3px;
+}
+
+.mk-style-quiet .mk-route-casing {
+  stroke-width: 3.6px;
+}
+
+/* Returløpet (glukoneogenesen): stiplet, med et hode i enden. */
+.mk-style-return .mk-route-line {
+  stroke-width: 2px;
+  stroke-dasharray: 5px 4.5px;
+  stroke-linecap: butt;
+}
+
+.mk-route-head path {
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
+
+/* Treffet er bredere enn linjen, så en tynn sidevei kan klikkes. */
+.mk-route-hit {
+  stroke: transparent;
+  stroke-width: 14px;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.mk-route.mk-selected .mk-route-line,
+.mk-route:hover .mk-route-line {
+  stroke: var(--selection);
+}
+
+/* ---------- antydningene: veier som ikke er tegnet ennå ---------- */
+
+.mk-hint-line {
+  stroke: color-mix(in oklab, var(--fam) 55%, var(--ink-soft));
+  stroke-width: 1.6px;
+  stroke-dasharray: 0.1px 4.6px;
+}
+
+.mk-hint.mk-week-on .mk-hint-line {
+  stroke: var(--ink);
+}
+
+.mk-hint.mk-selected .mk-hint-line,
+.mk-hint:hover .mk-hint-line {
+  stroke: var(--selection);
+}
+
+/* ---------- etappene av hovedlinjen ---------- */
+
+.mk-far-link-line {
+  stroke: var(--ink);
+  stroke-width: 3.4px;
+  stroke-dasharray: 0.1px 7px;
+}
+
+.mk-far-link-casing {
+  stroke: var(--route-casing);
+  stroke-width: 7px;
+}
+
+/* ---------- fremheving: moduluke og fokus ---------- */
+
+/*
+ * Moduluke: et bredt bånd under linjen (form), full styrke mot 30 % for resten (verdi), og
+ * uken i statuslinjen (tekst). Fargen er aldri eneste signal.
+ */
+.mk-route-band {
+  stroke: var(--week);
+  stroke-opacity: 0.26;
+  stroke-width: 13px;
+}
+
+.mk-far-dim {
+  opacity: 0.3;
+}
+
+.mk-landmark.mk-far-dim {
+  opacity: 0.36;
+}
+
+.mk-far-dim:is(:hover, :focus-visible, .mk-selected) {
+  opacity: 1;
+}
+
+/* ---------- navnene i landskapet: alltid vannrette ---------- */
+
+.mk-far-name,
+.mk-landmark {
+  cursor: pointer;
+  outline: none;
+}
+
+.mk-far-hit {
+  fill: transparent;
+}
+
+.mk-far-text,
+.mk-far-sub,
+.mk-far-flag-line {
+  fill: var(--ink);
+  paint-order: stroke fill;
+  stroke: var(--mk-halo);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* Hovedvei: sperrede store bokstaver, med undertittel. */
+.mk-far-rank1 .mk-far-text {
+  font-weight: 760;
+  text-transform: uppercase;
+}
+
+.mk-far-sub {
+  font-style: italic;
+  font-weight: 500;
+  fill: var(--ink-soft);
+}
+
+.mk-svg[data-tier='0'] .mk-far-rank1 .mk-far-text,
+.mk-p-caps:has(.mk-far-sub) .mk-far-text {
+  stroke-width: 3px;
+}
+
+.mk-far-rank2 .mk-far-text {
+  font-weight: 720;
+  letter-spacing: 0.01em;
+}
+
+.mk-far-rank3 .mk-far-text {
+  font-weight: 560;
+  font-style: italic;
+}
+
+/* Planlagt: kursiv, i familiens farge blandet inn i blekket. Fremhevet: blekket. */
+.mk-far-planned .mk-far-text {
+  font-weight: 500;
+  font-style: italic;
+  fill: color-mix(in oklab, var(--fam) 38%, var(--ink));
+}
+
+.mk-far-planned.mk-week-on .mk-far-text {
+  fill: var(--ink);
+}
+
+/* Ukeflagget med «til og med»: veien er fra en tidligere moduluke. */
+.mk-far-flag {
+  fill: var(--week);
+  font-style: normal;
+  font-weight: 750;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.mk-far-name:is(:hover, .mk-selected) .mk-far-text,
+.mk-landmark:is(:hover, .mk-selected) .mk-far-text {
+  fill: var(--selection);
+}
+
+.mk-far-name.mk-focused .mk-far-text {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.mk-far-name:focus-visible .mk-far-hit,
+.mk-landmark:focus-visible .mk-far-hit {
+  stroke: var(--focus-ring);
+  stroke-width: 2px;
+}
+
+/* Skjult («Skjul navn»): en strek på navnets plass. Veinavn i blekket, stoffnavn tynnere. */
+.mk-far-blank {
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
+
+.mk-landmark .mk-far-blank {
+  stroke: var(--ink-soft);
+  stroke-width: 1.6px;
+}
+
+.mk-blank:hover .mk-far-blank {
+  stroke: var(--selection);
+}
+
+/* ---------- landemerkene ---------- */
+
+.mk-landmark-hit {
+  fill: transparent;
+}
+
+.mk-landmark-ring {
+  fill: var(--station-fill);
+  stroke: var(--station-stroke);
+  stroke-width: 2.4px;
+}
+
+.mk-landmark-core {
+  fill: var(--station-stroke);
+}
+
+.mk-landmark-goal .mk-landmark-ring {
+  stroke: var(--trail-ink);
+  stroke-width: 3px;
+}
+
+.mk-landmark-goal .mk-landmark-core {
+  fill: var(--trail-ink);
+}
+
+.mk-landmark .mk-far-text {
+  font-weight: 700;
+  fill: var(--station-text);
+}
+
+.mk-landmark:is(.mk-landmark-start, .mk-landmark-goal) .mk-far-text {
+  font-weight: 760;
+}
+
+/* Telefonen: et landemerke uten navn er en liten prikk. */
+.mk-svg[data-tier='0'] .mk-landmark:not(.mk-named-t0) .mk-landmark-ring {
+  r: 4px;
+}
+
+.mk-svg[data-tier='0'] .mk-landmark:not(.mk-named-t0) .mk-landmark-core {
+  display: none;
+}
+
+.mk-landmark.mk-selected .mk-landmark-ring,
+.mk-landmark:hover .mk-landmark-ring {
+  stroke: var(--selection);
+}
+
+/* Membranproteinene i nivået «celle»: blokkene i membranen, uten tekst. */
+.mk-far-protein {
+  pointer-events: none;
+}
+
+/* ---------- blodet ---------- */
+
+.mk-blood-band {
+  fill: var(--blood);
+}
+
+/* Navnet på båndet, som et kompartmentnavn (.mk-compartment-label i map.css). */
+.mk-blood-label {
+  pointer-events: none;
+}
+
+.mk-blood-label text {
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  fill: var(--compartment-label);
+}
+
+.mk-blood-cell {
+  fill: var(--blood-cell);
+  fill-opacity: 0.55;
+}
+
+.mk-blood-cell-in {
+  fill: var(--blood);
+  fill-opacity: 0.8;
+}
+
+.mk-svg:is([data-lod='near'], [data-lod='atom']) :is(.mk-blood-cell, .mk-blood-cell-in) {
+  fill-opacity: 0.3;
+}

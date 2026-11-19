@@ -60,6 +60,8 @@ export const RAIL_UI = {
   enzymesSub: 'navn ved trinnene',
   structures: 'Strukturformler',
   structuresSub: 'tegningene på innerste nivå',
+  routes: 'Veinavn',
+  routesSub: 'navnene på veiene',
   hideAgain: 'Skjul alle igjen',
   revealed: (count: number) => (count === 1 ? '1 navn er vist' : `${count} er vist`),
 
@@ -85,5 +87,5 @@ export const RAIL_UI = {
   /** Tittelen på «Skjul navn» i skinnen mens kartquizen går. */
   hideInQuiz: 'Navnene styres av quizen mens den går',
   /** Gruppene i «Navn skjult: …», med liten forbokstav. */
-  groupWords: { metabolites: 'stoffer', enzymes: 'enzymer' },
+  groupWords: { metabolites: 'stoffer', enzymes: 'enzymer', routes: 'veinavn' },
 } as const

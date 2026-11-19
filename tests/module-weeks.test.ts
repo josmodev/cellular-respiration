@@ -31,17 +31,12 @@ import {
 } from '../src/derive/moduleWeeks'
 import { buildEdgeViews } from '../src/map/view'
 import {
-  freePart,
-  litZoneLabel,
-  placeTag,
   routeEmphasis,
-  tagBox,
   weekArea,
   weekEdgeStates,
   weekMarks,
   weeksLabel,
   weekSummary,
-  weekTag,
 } from '../src/map/week'
 import type { Graph } from '../src/model/graph'
 import { buildFromFiles, classifyFile, loadGraph, type RawFiles } from '../src/model/load'
@@ -1000,195 +995,11 @@ describe('kartet under et ukevalg', () => {
     expect([...(weekMarks(graph, map, only(13))?.compartments ?? [])]).toEqual([])
   })
 
-  test('merket på et område sier alle ukene veien hører til', () => {
-    const index = weekIndex(graph)
-    expect(weekTag(index, 'down', only(13))).toEqual({ weeks: [13], secondary: false })
-    expect(weekTag(index, 'overridden', only(14))).toEqual({ weeks: [14, 15], secondary: false })
-    expect(weekTag(index, 'overridden', only(15))).toEqual({ weeks: [14, 15], secondary: true })
-    expect(weekTag(index, 'down', only(14))).toBeNull()
-    expect(weekTag(index, 'planned-unknown', upTo(30))).toBeNull()
-    expect(weekTag(index, 'finnes-ikke', only(13))).toBeNull()
-  })
-
   test('weeksLabel skriver alltid «moduluke»', () => {
     expect(weeksLabel([14])).toBe('moduluke 14')
     expect(weeksLabel([14, 15])).toBe('moduluke 14 og 15')
     expect(weeksLabel([11, 13, 14])).toBe('moduluke 11, 13 og 14')
     expect(weeksLabel([])).toBe('')
-  })
-})
-
-describe('merket legges utenom navn og kort', () => {
-  const frame = { x1: 0, x2: 300, top: 100, bottom: 200 }
-  const size = { w: 60, h: 12 }
-
-  test('midt på overkanten når det er fritt', () => {
-    expect(placeTag(frame, size, 5, [])).toEqual({ x: 150, y: 100, edge: 'top', side: 'centre' })
-  })
-
-  test('til høyre, så til venstre, når midten er opptatt', () => {
-    const middle = { x: 130, y: 95, w: 40, h: 10 }
-    expect(placeTag(frame, size, 5, [middle])).toMatchObject({ x: 265, edge: 'top', side: 'right' })
-    const right = { x: 230, y: 95, w: 80, h: 10 }
-    expect(placeTag(frame, size, 5, [middle, right])).toMatchObject({
-      x: 35,
-      edge: 'top',
-      side: 'left',
-    })
-  })
-
-  test('på underkanten når hele overkanten er opptatt', () => {
-    const above = { x: 0, y: 90, w: 300, h: 20 }
-    expect(placeTag(frame, size, 5, [above])).toEqual({
-      x: 150,
-      y: 200,
-      edge: 'bottom',
-      side: 'centre',
-    })
-  })
-
-  test('et merke som er bredere enn rammen, står midt på: oppe, ellers nede', () => {
-    const narrow = { x1: 0, x2: 50, top: 100, bottom: 200 }
-    const above = { x: 0, y: 90, w: 50, h: 20 }
-    expect(placeTag(narrow, size, 5, [])).toMatchObject({ x: 25, edge: 'top', side: 'centre' })
-    expect(placeTag(narrow, size, 5, [above])).toMatchObject({
-      x: 25,
-      edge: 'bottom',
-      side: 'centre',
-    })
-  })
-
-  test('midt på overkanten når ingen plass er fri', () => {
-    const everything = { x: -200, y: 0, w: 700, h: 300 }
-    expect(placeTag(frame, size, 5, [everything])).toEqual({
-      x: 150,
-      y: 100,
-      edge: 'top',
-      side: 'centre',
-    })
-  })
-})
-
-describe('merket på små områder som står tett', () => {
-  const frame = { x1: 0, x2: 70, top: 100, bottom: 120 }
-  const size = { w: 60, h: 12 }
-
-  test('på høyre kant når over- og underkanten er opptatt, ellers på venstre', () => {
-    const nameAbove = { x: 0, y: 90, w: 70, h: 12 }
-    const nameBelow = { x: 0, y: 118, w: 70, h: 12 }
-    // Merket står utenfor rammen, inntil kanten.
-    expect(placeTag(frame, size, 5, [nameAbove, nameBelow])).toEqual({
-      x: 100,
-      y: 110,
-      edge: 'right',
-      side: 'centre',
-    })
-    const cardToTheRight = { x: 72, y: 80, w: 200, h: 60 }
-    expect(placeTag(frame, size, 5, [nameAbove, nameBelow, cardToTheRight])).toEqual({
-      x: -30,
-      y: 110,
-      edge: 'left',
-      side: 'centre',
-    })
-  })
-
-  test('aldri utenfor kartflaten: da velges plassen som dekker minst', () => {
-    const nameAbove = { x: 0, y: 90, w: 70, h: 12 }
-    const nameBelow = { x: 0, y: 124, w: 70, h: 12 }
-    const cardToTheRight = { x: 72, y: 80, w: 200, h: 60 }
-    // Venstre kant er fri, men ligger utenfor kartflaten (x < 0). Merket på underkanten
-    // dekker to enheter av navnet under, merket på overkanten åtte av navnet over.
-    const bounds = { x: 0, y: 0, w: 1000, h: 1000 }
-    expect(placeTag(frame, size, 5, [nameAbove, nameBelow, cardToTheRight], bounds)).toEqual({
-      x: 35,
-      y: 120,
-      edge: 'bottom',
-      side: 'centre',
-    })
-  })
-
-  test('et merke som alt er plassert, er et hinder for det neste', () => {
-    const first = placeTag(frame, size, 5, [])
-    const second = placeTag({ ...frame, top: 104, bottom: 124 }, size, 5, [tagBox(first, size)])
-    expect(first.edge).toBe('top')
-    expect(second.edge).toBe('bottom')
-    expect(tagBox(first, size)).toEqual({ x: 5, y: 94, w: 60, h: 12 })
-  })
-})
-
-describe('den frie delen av et område', () => {
-  const box = { x: 0, y: 0, w: 100, h: 200 }
-  const area = (part: { w: number; h: number }) => part.w * part.h
-
-  test('hele området når ingenting dekker det', () => {
-    expect(freePart(box, [], area)).toBe(box)
-    expect(freePart(box, [{ x: 500, y: 500, w: 10, h: 10 }], area)).toBe(box)
-  })
-
-  test('delen over et kort som dekker nedre del', () => {
-    const card = { x: -20, y: 120, w: 300, h: 60 }
-    expect(freePart(box, [card], area)).toEqual({ x: 0, y: 0, w: 100, h: 120 })
-  })
-
-  test('hjørnet som er fritt når to kort dekker hver sin kant', () => {
-    const right = { x: 60, y: -10, w: 100, h: 110 }
-    const below = { x: -10, y: 100, w: 200, h: 80 }
-    expect(freePart(box, [right, below], area)).toEqual({ x: 0, y: 0, w: 60, h: 100 })
-  })
-
-  test('null når alt er dekket', () => {
-    expect(freePart(box, [{ x: -1, y: -1, w: 102, h: 202 }], area)).toBeNull()
-  })
-})
-
-describe('navnet i et fremhevet område', () => {
-  const zone = (box: { x: number; y: number; w: number; h: number }, name: string) => ({
-    name,
-    box,
-    labelAt: { x: box.x + box.w / 2, y: box.y + box.h / 2 },
-    rotated: false,
-    emphasis: { lines: [name], fontSize: 10 },
-  })
-  const wide = { x: 0, y: 0, w: 600, h: 120 }
-
-  test('får ønsket skrift når området har plass, og blir ikke bredere enn området', () => {
-    const roomy = litZoneLabel(zone(wide, 'kort navn'), [], 30, 20, 130)
-    expect(roomy?.fontSize).toBe(30)
-    // Tjue tegn i 600 enheter: 600 / (20 · 0,58) ≈ 51,7. Ønsket skrift 90 får ikke plass.
-    const tight = litZoneLabel(zone(wide, 'fruktosemetabolismen'), [], 90, 20, 130)
-    expect(tight?.fontSize).toBeCloseTo(600 / (20 * 0.58), 5)
-    expect(tight ? tight.box.w : 0).toBeLessThanOrEqual(600 + 1e-6)
-    expect(tight ? [tight.x, tight.y] : []).toEqual([300, 60])
-  })
-
-  test('heller litt ut over kanten i minste lesbare skrift enn å forsvinne', () => {
-    // Innenfor området blir skriften 51,7. Minste lesbare er 60: da får navnet stikke ut.
-    const small = litZoneLabel(zone(wide, 'fruktosemetabolismen'), [], 90, 60, 130)
-    expect(small?.fontSize).toBe(60)
-    // Trengs det mer enn en firedel ut over kanten, blir skriften stående (og navnet skjules).
-    const tooSmall = litZoneLabel(zone(wide, 'fruktosemetabolismen'), [], 90, 70, 130)
-    expect(tooSmall?.fontSize).toBeCloseTo(600 / (20 * 0.58), 5)
-  })
-
-  test('står i den frie delen når et veikort dekker resten', () => {
-    const tall = { x: 0, y: 0, w: 120, h: 900 }
-    const card = { x: -100, y: 500, w: 600, h: 300 }
-    const label = litZoneLabel(
-      { ...zone(tall, 'glukoneogenesen'), rotated: true },
-      [card],
-      40,
-      20,
-      130,
-    )
-    expect(label?.rotated).toBe(true)
-    expect(label ? [label.x, label.y] : []).toEqual([60, 250])
-    // Navnet holder seg over kortet.
-    expect(label ? label.box.y + label.box.h : 0).toBeLessThanOrEqual(500)
-  })
-
-  test('null når hele området ligger under et veikort', () => {
-    const card = { x: -10, y: -10, w: 700, h: 200 }
-    expect(litZoneLabel(zone(wide, 'kort navn'), [card], 30, 20, 130)).toBeNull()
   })
 })
 

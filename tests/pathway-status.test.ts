@@ -7,7 +7,7 @@
 import { describe, expect, test } from 'vitest'
 import { pathwayCrossings, pathwayLedger } from '../src/derive/energy'
 import { computeLayout } from '../src/derive/layout'
-import { buildZoneViews } from '../src/map/view'
+import { computeFar } from '../src/derive/far'
 import {
   activePathways,
   hasContent,
@@ -398,14 +398,16 @@ describe('status drafted: kart, baneark og tellere', () => {
     expect(reactionOnMap(graph, 'finnes-ikke')).toBe(false)
   })
 
-  test('det reserverte området ser ut som for en planlagt vei', () => {
-    const zones = buildZoneViews(graph, computeLayout(graph))
-    expect(zones.map((z) => [z.pathway.id, z.planned])).toEqual([
-      ['down', false],
-      ['onward', true],
+  test('i nivået «celle» står den skrevne veien som en planlagt: en antydning, ikke en linje', () => {
+    const far = computeFar(graph, computeLayout(graph))
+    expect(far.routes.map((r) => [r.pathway, r.status])).toEqual([
+      ['down', 'drawn'],
+      ['onward', 'planned'],
     ])
-    // Uten nettoligning i området, akkurat som en planlagt vei.
-    expect(zones[1].sub).toBe('')
+    const onward = far.routes.find((r) => r.pathway === 'onward')!
+    expect(onward.d).toBe('')
+    // Uten undertittel (nettoligning), akkurat som en planlagt vei.
+    expect(onward.name?.sub ?? null).toBeNull()
   })
 
   test('den skrevne veien har baneark, med status og uten kartlenker for egne trinn', () => {

@@ -18,11 +18,14 @@
 
   let { hint }: Props = $props()
 
-  const anyHidden = $derived(app.hidden.enzymes || app.hidden.metabolites || app.hidden.structures)
+  const anyHidden = $derived(
+    app.hidden.enzymes || app.hidden.metabolites || app.hidden.routes || app.hidden.structures,
+  )
 
   function hideAgain(): void {
     app.resetRevealed('enzymes')
     app.resetRevealed('metabolites')
+    app.resetRevealed('routes')
     app.resetRevealed('structures')
   }
 </script>
@@ -42,6 +45,13 @@
     sub={RAIL_UI.enzymesSub}
     title={UI.hideSharedTitle}
     onchange={(on) => app.setHidden('enzymes', on)}
+  />
+  <RailSwitch
+    on={app.hidden.routes}
+    label={RAIL_UI.routes}
+    sub={RAIL_UI.routesSub}
+    title={UI.hideRoutesTitle}
+    onchange={(on) => app.setHidden('routes', on)}
   />
   <RailSwitch
     on={app.hidden.structures}

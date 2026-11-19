@@ -24,13 +24,7 @@ import {
   membraneWidth,
   MIN_ZOOM,
 } from '../src/map/lod'
-import {
-  buildCellZoneViews,
-  buildCompartmentViews,
-  buildLegendFacts,
-  targetOf,
-  wrapName,
-} from '../src/map/view'
+import { buildCompartmentViews, buildLegendFacts, targetOf } from '../src/map/view'
 import { buildFromFiles, loadGraph } from '../src/model/load'
 import { formatProblem } from '../src/model/problem'
 import { CellLayout, type MembraneGroup } from '../src/model/schema'
@@ -1025,51 +1019,6 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     })
   })
 
-  /* ---------- reserverte og foreslåtte områder ---------- */
-
-  test('masterplanens reservasjoner og forslagene tegnes som rammer med navn', () => {
-    const views = buildCellZoneViews(cell)
-    expect(views.filter((v) => v.kind === 'reserved')).toHaveLength(cell.reserved.length)
-    expect(views.filter((v) => v.kind === 'proposed')).toHaveLength(
-      cell.proposedZones.filter((z) => z.name).length,
-    )
-    for (const view of views) {
-      expect(view.lines.length).toBeGreaterThan(0)
-      expect(view.lines.length).toBeLessThanOrEqual(4)
-      // navnet står inne i området sitt
-      expect(
-        within([view.labelAt.x, view.labelAt.y], [view.box.x, view.box.y, view.box.w, view.box.h]),
-      ).toBe(true)
-      if (view.kind === 'proposed') expect(view.lines.join(' ')).toContain('(forslag)')
-    }
-    // Forslaget for glukose-6-fosfatase er borte: trinnet er tegnet, og enzymnavnet står
-    // ved pilen i cisternen (og skjules der sammen med de andre enzymnavnene).
-    expect(views.find((v) => v.key === 'proposed-er-g6pase')).toBeUndefined()
-    expect(buildCellZoneViews(null)).toEqual([])
-  })
-
-  test('wrapName bryter ved mellomrom, og lange ord etter bindestrek', () => {
-    expect(wrapName('ketonlegemer', 22)).toEqual(['ketonlegemer'])
-    expect(wrapName('fettsyresyntese og sitratskyttelen', 38)).toEqual([
-      'fettsyresyntese og sitratskyttelen',
-    ])
-    expect(wrapName('malat-aspartat- og glyserol-3-fosfat-skyttelen', 16)).toEqual([
-      'malat-aspartat-',
-      'og glyserol-3-',
-      'fosfat-skyttelen',
-    ])
-    // et ord som bare er litt for langt, deles ikke
-    expect(wrapName('glukose-6-fosfatase (forslag)', 14)).toEqual([
-      'glukose-6-fosfatase',
-      '(forslag)',
-    ])
-    expect(wrapName('peroksisomal β-oksidasjon (forslag)', 13)).toEqual([
-      'peroksisomal',
-      'β-oksidasjon',
-      '(forslag)',
-    ])
-  })
-
   /* ---------- fagstoffet som følger tegningen ---------- */
 
   test('alt fagstoff tegnforklaringen viser om cellen, ligger i content/facts.yaml', () => {
@@ -1116,6 +1065,10 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     // her for at en utilsiktet endring i geometrien skal bli oppdaget. Kravene (ingen
     // overlapp, ingen for skarpe svinger, budsjettet for lipidlaget, hva som ligger i hvilket
     // rom) står i testene over, som ulikheter.
+    //
+    // Steg 2b: det store peroksisomet er gjort lavere og flyttet litt ned og mot vest, så
+    // navnet på pyruvatoksidasjonen får plass mellom det og linjen fra pyruvat i nivået
+    // «celle». Lengden, lipidene, rutene og klaringene under er avlest etter den endringen.
     //
     // Slår denne testen feil etter en bevisst endring i layout/cell.yaml (for eksempel når
     // GLUT-plassholderen fjernes fordi membrantransporten er bygget): se over tegningen i
@@ -1170,7 +1123,7 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
         lysosome: 5,
         peroxisome: 4,
       },
-      totalLength: 114848,
+      totalLength: 114588,
       plasma: [76, 312, 7129, 5543],
       mitoOuter: [2949, 1880, 6256, 4770],
       mitoInner: [3061, 2215, 6143, 4658],
@@ -1181,12 +1134,12 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
         'beta-oxidation': 12,
         'pyruvate-oxidation': 53,
         gluconeogenesis: 67,
-        glycolysis: 92,
-        'peroxisomal-oxidation': 21,
+        glycolysis: 145,
+        'peroxisomal-oxidation': 28,
       },
       minRadius: 15.1,
-      lipids: 40032,
-      tiles: 243,
+      lipids: 39941,
+      tiles: 242,
       largestTile: 622,
     })
   })

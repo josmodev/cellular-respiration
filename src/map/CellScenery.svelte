@@ -25,9 +25,44 @@
      * bak membranbåndet, så membranen selv tegnes som før.
      */
     marked?: readonly MembraneGroup[]
+    /** Blodbåndet over cellen [fra y, til y] (layout/world.yaml), eller null uten. */
+    blood?: readonly [number, number] | null
   }
 
-  let { art, spec, size, view, marked = [] }: Props = $props()
+  let { art, spec, size, view, marked = [], blood = null }: Props = $props()
+
+  /**
+   * Blodet: et bølget bånd tvers over ekstracellulærrommet, langt ut på begge sider, med
+   * noen røde blodceller. Pynt: formen er regnet ut av båndets kanter og verdens bredde.
+   */
+  const bloodArt = $derived.by(() => {
+    if (!blood) return null
+    const [top, bottom] = blood
+    const w = size[0]
+    const wave = (y: number, phase: number) => {
+      const step = w / 6
+      let d = ''
+      for (let i = -12; i <= 18; i++) {
+        const x = i * step
+        const dy = Math.sin(i * 1.7 + phase) * 14
+        d +=
+          i === -12
+            ? `${x.toFixed(0)} ${(y + dy).toFixed(1)}`
+            : ` L ${x.toFixed(0)} ${(y + dy).toFixed(1)}`
+      }
+      return d
+    }
+    const upper = wave(top, 0)
+    const lower = wave(bottom, 2.1).split(' L ').reverse().join(' L ')
+    const d = `M ${upper} L ${lower} Z`
+    const mid = (top + bottom) / 2
+    const cells = Array.from({ length: 9 }, (_, i) => ({
+      x: ((i + 0.6) / 9) * w,
+      y: mid + Math.sin(i * 2.3) * (bottom - top) * 0.16,
+      rotate: Math.sin(i * 1.3) * 14,
+    }))
+    return { d, cells }
+  })
 
   /**
    * Proteinene i fire bunker: faste eller plassholdere, og nivået de tegnes fra (lod i
@@ -69,6 +104,21 @@
   </defs>
 
   <rect class="mk-cell-extracellular" x="0" y="0" width={size[0]} height={size[1]} />
+  {#if bloodArt}
+    <g class="mk-blood">
+      <path class="mk-blood-band" d={bloodArt.d} />
+      {#each bloodArt.cells as cell, i (i)}
+        <g
+          transform="translate({cell.x.toFixed(0)} {cell.y.toFixed(0)}) rotate({cell.rotate.toFixed(
+            1,
+          )})"
+        >
+          <ellipse class="mk-blood-cell" rx="74" ry="34" />
+          <ellipse class="mk-blood-cell-in" rx="36" ry="13" />
+        </g>
+      {/each}
+    </g>
+  {/if}
   <use href="#mk-m-plasma" class="mk-cell-cytosol" />
 
   <!-- cytoskjelett og frie ribosomer -->

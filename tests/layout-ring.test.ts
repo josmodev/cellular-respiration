@@ -24,6 +24,7 @@ import {
   structurePlacement,
 } from '../src/derive/layout'
 import { cellArtFor } from '../src/cell/build'
+import { computeFar } from '../src/derive/far'
 import { layoutStructure, structureAtomPoint } from '../src/structure'
 import { pathwaySteps } from '../src/model/graph'
 import { buildFromFiles, loadGraph, type RawFiles } from '../src/model/load'
@@ -33,8 +34,6 @@ import { blockRing, chipTextWidth, chipWidth, stationTexts } from '../src/map/la
 import {
   ATOM_LABEL_SCALE,
   ATOM_MIN_LABEL_SCALE,
-  compartmentScale,
-  farScale,
   MID_LABEL_SCALE,
   NEAR_LABEL_SCALE,
 } from '../src/map/lod'
@@ -48,12 +47,8 @@ import {
 import {
   buildEdgeViews,
   buildStationViews,
-  buildZoneViews,
-  cardMetrics,
-  cardTitleLines,
   mainEquation,
   selectionDrawings,
-  shownCards,
   targetOf,
 } from '../src/map/view'
 
@@ -1461,79 +1456,38 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
   })
 
   describe('nivået «celle»', () => {
-    const zones = buildZoneViews(graph, map)
+    const far = computeFar(graph, map)
+    const zones = map.zones
+    /** Et område som ikke ligger i eller hører til en annen vei: linjen og navnet står der. */
+    const own = (zone: (typeof zones)[number]) =>
+      zone.within === undefined && zone.partOf === undefined
 
-    test('de tre nye veiene er aktive og har kort med navn og nettoligning', () => {
-      const card = (id: string) => {
-        const zone = zones.find((z) => z.pathway.id === id)
-        if (!zone) throw new Error(`${id} har ikke noe område`)
-        return { planned: zone.planned, title: zone.title, sub: zone.sub }
+    test('de tre nye veiene er aktive og har navn og nettoligning i nivået «celle»', () => {
+      for (const id of ['pyruvate-oxidation', 'tca-cycle', 'anaplerosis']) {
+        expect(graph.pathways.get(id)?.status, id).toBe('active')
+        const route = far.routes.find((r) => r.pathway === id)
+        expect(route?.status, id).toBe('drawn')
+        expect(route?.name, id).not.toBeNull()
       }
-      expect(card('pyruvate-oxidation')).toEqual({
-        planned: false,
-        title: 'oksidativ dekarboksylering av pyruvat',
-        sub: 'pyruvat → acetyl-CoA',
-      })
-      expect(card('tca-cycle')).toEqual({
-        planned: false,
-        title: 'sitronsyresyklusen',
-        sub: 'acetyl-CoA → 2 CO₂',
-      })
-      expect(card('anaplerosis').sub).toBe('pyruvat → oksaloacetat')
+      expect(mainEquation(graph, 'pyruvate-oxidation')).toBe('pyruvat → acetyl-CoA')
+      expect(mainEquation(graph, 'tca-cycle')).toBe('acetyl-CoA → 2 CO₂')
+      expect(mainEquation(graph, 'anaplerosis')).toBe('pyruvat → oksaloacetat')
     })
 
-    test('et langt veinavn brytes over to linjer på kortet, et kort står på én', () => {
-      expect(cardTitleLines('sitronsyresyklusen')).toEqual(['sitronsyresyklusen'])
-      expect(cardTitleLines('oksidativ dekarboksylering av pyruvat')).toEqual([
-        'oksidativ dekarboksylering',
-        'av pyruvat',
-      ])
-      // Uten mellomrom er det ingenting å bryte ved.
-      expect(cardTitleLines('a'.repeat(40))).toHaveLength(1)
-      // Kort med én linje har samme mål som før. To linjer gjør kortet én linje høyere.
-      expect(cardMetrics(1, true)).toEqual({ height: 46, titleY: [-8], subY: 10 })
-      expect(cardMetrics(1, false)).toMatchObject({ height: 30, titleY: [0] })
-      expect(cardMetrics(2, true).height).toBe(63)
-      const pdh = zones.find((z) => z.pathway.id === 'pyruvate-oxidation')
-      const tca = zones.find((z) => z.pathway.id === 'tca-cycle')
-      expect(pdh?.titleLines).toHaveLength(2)
-      expect(tca?.titleLines).toHaveLength(1)
-      // Bredden følger den lengste linjen, ikke hele navnet.
-      expect(pdh?.cardWidth).toBeLessThan(260)
-    })
-
-    test('hele cellen på en bærbar skjerm: kortene til alle de store veiene vises', () => {
-      // 1280 × 720 viser hele cellen i skala 0,126 (se fitWorld i MapCanvas).
-      const shown = (k: number) =>
-        shownCards(zones, farScale(k)).map((card) => zones[card.index].pathway.id)
-      for (const k of [0.126, 0.163, 0.2]) {
-        expect(shown(k), `skala ${k}`).toEqual(
-          expect.arrayContaining(['glycolysis', 'pyruvate-oxidation', 'tca-cycle']),
-        )
-      }
-      // Kortene som vises, ligger aldri oppå hverandre.
-      for (const k of [0.05, 0.08, 0.126, 0.163, 0.21]) {
-        const boxes = shownCards(zones, farScale(k)).map((card) => card.box)
-        for (let i = 0; i < boxes.length; i++) {
-          for (let j = i + 1; j < boxes.length; j++) {
-            expect(boxesOverlap(boxes[i], boxes[j]), `skala ${k}`).toBe(false)
-          }
-        }
-      }
-    })
-
-    test('hver bygget vei har alltid et kort, også når kortene må flyttes fra hverandre', () => {
-      // Et delområde av en større vei (within i world.yaml) har ikke eget kort: kortet til
-      // den større veien er inngangen (oksidativ fosforylering, og malat-aspartat-skyttelen
-      // for hjørnet med de to skytlene).
+    test('hver bygget vei har én linje og ett navn i nivået «celle», delområdene ingen egne', () => {
+      // Et delområde av en større vei (within i world.yaml) har ikke egen linje og eget navn:
+      // linjen og navnet til den større veien står for det (oksidativ fosforylering, og
+      // malat-aspartat-skyttelen for hjørnet med de to skytlene).
       const built = zones
-        .filter((zone) => zone.card)
-        .map((zone) => zone.pathway.id)
+        .filter((zone) => own(zone) && graph.pathways.get(zone.pathway)?.status === 'active')
+        .map((zone) => zone.pathway)
         .sort()
       // Det samme gjelder variantene av glukoneogenesen og det ekstra området for trinnet
-      // i ER-lumen (partOf): kortet til glukoneogenesen er inngangen.
-      const parts = zones.filter((zone) => zone.pathway.status === 'active' && !zone.card)
-      expect(parts.map((zone) => zone.pathway.id).sort()).toEqual([
+      // i ER-lumen (partOf).
+      const parts = zones.filter(
+        (zone) => graph.pathways.get(zone.pathway)?.status === 'active' && !own(zone),
+      )
+      expect(parts.map((zone) => zone.pathway).sort()).toEqual([
         // Acetonet ligger i området til ketogenesen (within), og aktiveringen og
         // karnitinskyttelen hører til β-oksidasjonen (partOf).
         'acetone-formation',
@@ -1562,47 +1516,11 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
       expect(built).toEqual(
         expect.arrayContaining(['anaplerosis', 'glycolysis', 'pyruvate-oxidation', 'tca-cycle']),
       )
-      // 1280 × 720 viser hele cellen i skala 0,126, og en telefon i 0,051. Kortet er
-      // inngangen til veien, så ingen av dem får falle bort.
-      for (const k of [0.051, 0.08, 0.126, 0.163, 0.2]) {
-        const cards = shownCards(zones, farScale(k))
-        const shown = cards.map((card) => zones[card.index].pathway.id).sort()
-        expect(shown, `skala ${k}`).toEqual(built)
-        for (let i = 0; i < cards.length; i++) {
-          for (let j = i + 1; j < cards.length; j++) {
-            expect(boxesOverlap(cards[i].box, cards[j].box), `skala ${k}`).toBe(false)
-          }
-        }
-      }
-    })
-
-    test('ligger to kort oppå hverandre, står det for veien med flest trinn på plassen sin', () => {
-      const moved = (k: number) =>
-        new Map(shownCards(zones, farScale(k)).map((c) => [zones[c.index].pathway.id, c.dy]))
-      // Anaplerosen har ett trinn og ligger tett inntil PDH og sitronsyresyklusen.
-      const laptop = moved(0.126)
-      expect(laptop.get('tca-cycle')).toBe(0)
-      expect(laptop.get('pyruvate-oxidation')).toBe(0)
-      expect(laptop.get('glycolysis')).toBe(0)
-      // Kortet flyttes ned, ikke opp over navnet på matriks.
-      expect(laptop.get('anaplerosis')).toBeGreaterThan(0)
-      // På en smal skjerm er kortene store i forhold til cellen. Da flyttes også PDH.
-      const phone = moved(0.051)
-      expect(phone.get('tca-cycle')).toBe(0)
-      expect(phone.get('pyruvate-oxidation')).toBeGreaterThan(0)
-    })
-
-    test('kortet til en vei dekker ikke navnet på matriks når hele cellen vises', () => {
-      const at = world?.compartments.matrix?.labelAt
-      if (!at) throw new Error('matriks har ikke noe navn på kartet')
-      for (const k of [0.126, 0.163]) {
-        // Kompartmentnavnet er omtrent 12 piksler høyt og står venstrestilt i labelAt.
-        const scale = compartmentScale(k)
-        const label = { x: at[0], y: at[1] - 7 * scale, w: 170 * scale, h: 14 * scale }
-        for (const card of shownCards(zones, farScale(k))) {
-          expect(boxesOverlap(card.box, label), zones[card.index].pathway.id).toBe(false)
-        }
-      }
+      // Nivået «celle» har én linje per bygget vei med eget område, og ingen for delområdene.
+      const drawn = far.routes.filter((r) => r.status === 'drawn').map((r) => r.pathway)
+      expect([...drawn].sort()).toEqual(built)
+      for (const route of far.routes)
+        expect(route.d !== '' || route.status === 'planned').toBe(true)
     })
 
     test('en syklus uten hovedprodukt viser stoffene karbonet ender i', () => {

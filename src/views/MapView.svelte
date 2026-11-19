@@ -288,11 +288,12 @@
 
   /* ---------- skjul navn ---------- */
 
-  const namesHidden = $derived(app.hidden.enzymes || app.hidden.metabolites)
+  const namesHidden = $derived(app.hidden.enzymes || app.hidden.metabolites || app.hidden.routes)
   // Det som er skjult, må være tegnet på gjeldende nivå for at man skal kunne klikke på det.
+  // Veinavnene står som streker også når hele cellen vises.
   const hint = $derived.by(() => {
     if (!namesHidden) return lod === 'atom' ? UI.hiddenStructureHint : UI.structuresNeedZoom
-    if (lod === 'far') return UI.namesNeedZoom
+    if (lod === 'far' && !app.hidden.routes) return UI.namesNeedZoom
     if (app.hidden.enzymes && !app.hidden.metabolites && lod === 'mid') return UI.enzymesNeedZoom
     return UI.hiddenHint
   })
@@ -309,11 +310,15 @@
   const chips = $derived.by((): StatusChip[] => {
     const out: StatusChip[] = []
     if (focus) {
-      const anchor = pathwayName(focus.anchor)
+      // Med veinavnene skjult skal merket ikke røpe navnet på veien i fokus (eller området,
+      // som ofte heter det samme).
+      const masked = app.isHidden('routes', focus.anchor)
+      const anchor = masked ? FOCUS_UI.hiddenName : pathwayName(focus.anchor)
       const area = focus.area
+      const areaName = area && !masked ? area.name : FOCUS_UI.hiddenName
       out.push({
         id: 'focus',
-        label: focus.wide && area ? FOCUS_UI.chipArea(area.name) : FOCUS_UI.chip(anchor),
+        label: focus.wide && area ? FOCUS_UI.chipArea(areaName) : FOCUS_UI.chip(anchor),
         tone: 'focus',
         title: FOCUS_UI.chipTitle,
         onremove: () => app.setFocus(null),
@@ -326,7 +331,7 @@
               }
             : {
                 label: FOCUS_UI.widen,
-                title: FOCUS_UI.widenTitle(area.name, area.pathways.length),
+                title: FOCUS_UI.widenTitle(areaName, area.pathways.length),
                 onclick: () => app.setFocus({ pathway: focus.anchor, area: true }),
               }
           : undefined,
@@ -342,7 +347,9 @@
       })
     }
     // I kartquizen er det quizen som skjuler navnene. Merket ville latt studenten vise dem.
-    const groups = (['metabolites', 'enzymes'] as const).filter((group) => app.hidden[group])
+    const groups = (['metabolites', 'enzymes', 'routes'] as const).filter(
+      (group) => app.hidden[group],
+    )
     if (groups.length > 0 && !mapQuiz.active) {
       out.push({
         id: 'names',
@@ -371,7 +378,9 @@
       {}
     if (app.week)
       out.week = { text: String(app.week.week), label: RAIL_UI.weekBadge(app.week.week) }
-    const hidden = (['metabolites', 'enzymes', 'structures'] as const).filter((g) => app.hidden[g])
+    const hidden = (['metabolites', 'enzymes', 'routes', 'structures'] as const).filter(
+      (g) => app.hidden[g],
+    )
     // I kartquizen er knappen slått av (quizen skjuler navnene selv), og merket ville villedet.
     if (hidden.length > 0 && !mapQuiz.active) {
       out.hide = {

@@ -5,11 +5,14 @@
   inne, mens teksten viker for enzymnavnene.
 
   Et klikk velger veien og slår fokus på den (fanges av MapCanvas via data-kind/data-id).
+  Med veinavnene skjult («Skjul navn» → Veinavn) er navnet en strek i navnets bredde, og et
+  klikk avslører det (data-reveal).
 -->
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-  import { FOCUS_UI } from './nb'
+  import { textWidth } from '../derive/layout'
+  import { FOCUS_UI, UI } from './nb'
   import './pathwayName.css'
   import { PATHWAY_NAME, type PathwayNameView, spinCentreY, spinPaths } from './pathwayNames'
 
@@ -22,9 +25,13 @@
     dimmed?: boolean
     /** Veien er i fokus: navnet får en strek under. */
     focused?: boolean
+    /** Navnet er skjult for selvtest: en strek står på plassen. */
+    blank?: boolean
   }
 
-  let { name, selected, halo, dimmed = false, focused = false }: Props = $props()
+  let { name, selected, halo, dimmed = false, focused = false, blank = false }: Props = $props()
+
+  const half = $derived(textWidth(name.text, PATHWAY_NAME.font) / 2)
 
   const spin = $derived(name.spin ? spinPaths(name.spin.clockwise) : null)
 </script>
@@ -38,9 +45,11 @@
   style:transform="translate({name.x}px, {name.y}px) scale(var(--ls))"
   data-kind="pathway"
   data-id={name.pathway}
+  data-reveal={blank ? name.pathway : undefined}
+  data-reveal-group={blank ? 'routes' : undefined}
   role="button"
   tabindex="0"
-  aria-label={FOCUS_UI.nameLabel(name.text)}
+  aria-label={blank ? UI.hiddenRoute : FOCUS_UI.nameLabel(name.text)}
   aria-current={focused ? 'true' : undefined}
 >
   {#if spin}
@@ -49,12 +58,23 @@
       <path class="mk-pathway-spin-head" d={spin.head} />
     </g>
   {/if}
-  <text
-    class="mk-pathway-name-text"
-    font-size={PATHWAY_NAME.font}
-    text-anchor="middle"
-    dominant-baseline="central"
-  >
-    {name.text}
-  </text>
+  {#if blank}
+    <rect
+      class="mk-pathway-name-hit"
+      x={-half - 4}
+      y={-PATHWAY_NAME.line / 2}
+      width={2 * half + 8}
+      height={PATHWAY_NAME.line}
+    />
+    <line class="mk-pathway-name-blank" x1={-half} y1="0" x2={half} y2="0" />
+  {:else}
+    <text
+      class="mk-pathway-name-text"
+      font-size={PATHWAY_NAME.font}
+      text-anchor="middle"
+      dominant-baseline="central"
+    >
+      {name.text}
+    </text>
+  {/if}
 </g>

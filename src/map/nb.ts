@@ -131,8 +131,12 @@ export const UI = {
   hideMetabolitesTitle:
     'Gjelder også i banearket, og huskes til neste gang. Kofaktorene ved buene står alltid, og enzymnavn kan røpe stoffet (suksinatdehydrogenase). Skjul enzymene også for å teste deg selv helt.',
   hiddenName: 'Skjult navn. Klikk for å vise.',
+  hideRoutesTitle:
+    'Navnene på veiene blir streker på kartet. Klikk på en strek for å se navnet. Huskes til neste gang.',
+  hiddenRoute: 'Vei med skjult navn. Klikk for å vise navnet.',
   guardTitle: 'Skjult for selvtest',
   guardStep: 'Dette trinnet har navn som er skjult. Gjett først, og se så om du hadde rett.',
+  guardRoute: 'Navnet på denne veien er skjult. Gjett først, og se så om du hadde rett.',
   guardMetabolite:
     'Navnet på denne metabolitten er skjult. Gjett først, og se så om du hadde rett.',
   guardReveal: 'Vis navnene',
@@ -152,8 +156,6 @@ export const UI = {
   notFromLecture: 'Ikke fra forelesning',
   /** Kort merke for det samme, der flere fakta står i en liste. */
   addition: 'tillegg',
-  /** Står etter navnet i en foreslått sone på kartet. */
-  proposed: 'forslag',
   checked: 'sjekket',
   draftHint: 'Utkast: ikke kontrollert mot kilde ennå.',
   checkedHint: 'Kontrollert mot kilde',
@@ -330,6 +332,8 @@ export const FOCUS_UI = {
   /** Veinavnet på kartet, til skjermlesere. */
   nameLabel: (name: string) => `Vei: ${name}. Klikk for fokus på veien.`,
   chipTitle: 'Slå av fokus (Esc)',
+  /** Navnet på veien i fokus når veinavnene er skjult («Skjul navn» → Veinavn). */
+  hiddenName: 'skjult vei',
   /** Knappen ved merket som utvider fokus til hele området veien står i. */
   widen: 'hele området',
   widenTitle: (area: string, count: number) =>
@@ -353,3 +357,30 @@ export const FOCUS_UI = {
   /** Raden over detaljene for et trinn eller stoff: veiene det står i. */
   focusRow: 'Fokus',
 } as const
+
+/** Nivået «celle»: veinavnene, landemerkene og ukeflagget (src/map/RouteName.svelte m.fl.). */
+export const FAR_UI = {
+  /** Ukeflagget etter navnet med «til og med»: veien er fra en tidligere moduluke. */
+  flag: (week: number) => ` · uke ${week}`,
+  /** Det samme på egen linje under et hovedveinavn. */
+  flagLine: (week: number) => `uke ${week}`,
+  /**
+   * Et tegnet veinavn, til skjermlesere. `week` er uken veien er fremhevet for (flagget, eller
+   * den valgte uken), `outside` at et ukevalg er på og veien er tonet ned.
+   */
+  routeLabel: (name: string, week: number | null, outside = false) =>
+    `${name}${week !== null ? ` (moduluke ${week})` : outside ? ' (utenfor ukevalget)' : ''}: fly til veien og slå på fokus.`,
+  /** Et veinavn for en vei som ikke er tegnet ennå. */
+  plannedLabel: (name: string, status: string, week: number | null = null, outside = false) =>
+    `${name} (${status}${week !== null ? `, moduluke ${week}` : outside ? ', utenfor ukevalget' : ''}). Vis detaljer.`,
+  /** Et landemerke, til skjermlesere. */
+  landmarkLabel: (name: string) => `${name}. Vis detaljer.`,
+  /**
+   * En etappe av hovedlinjen (layout/world.yaml, links): en prikket strek som ikke er en
+   * reaksjon. Teksten ved etappen kommer fra innholdet.
+   */
+  linkLabel: (text: string | null) =>
+    text
+      ? `${text} (etappe av hovedlinjen, ikke en reaksjon)`
+      : 'Etappe av hovedlinjen, ikke en reaksjon',
+}

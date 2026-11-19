@@ -65,7 +65,7 @@ export function stationOutOfFocus(focus: FocusMarks | null, station: FocusStatio
 }
 
 /**
- * Sant når en vei (veikort, reservert område, veinavn) står med full styrke under fokus:
+ * Sant når en vei (linjen og navnet i nivået «celle», veinavnet) står med full styrke under fokus:
  * veien er i fokus, eller et delområde av den er det (`within` og `partOf` i
  * layout/world.yaml: kortet til oksidativ fosforylering er inngangen til ATP-syntesen).
  */

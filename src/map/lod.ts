@@ -92,11 +92,6 @@ export function labelScale(k: number): number {
   return Math.sqrt(k / LABEL_MAX_K) / k
 }
 
-/** Skalaen for veinavnene i nivået «celle»: fast skjermstørrelse, til verden blir veldig liten. */
-export function farScale(k: number): number {
-  return 1 / Math.max(k, 0.07)
-}
-
 /**
  * Skalaen for kompartmentnavnene: fast skjermstørrelse. De krymper når hele verden er
  * zoomet så langt ut at navnene ellers ville gå i hverandre (smal skjerm), og vokser
@@ -290,6 +285,25 @@ export const NAME_TIER_LIMITS = [0.085, 0.1, 0.125] as const
  * (src/derive/far.ts).
  */
 export const NAME_TIER_SCALES = [0.055, 0.09, 0.11, 0.137] as const
+
+/**
+ * Den minste skalaen nivået «celle» vises i i praksis: hele cellen på en telefon som er
+ * 390 piksler bred (fitWorld i MapCanvas gir 0,0514).
+ */
+export const PHONE_MIN_K = 0.05
+
+/**
+ * Skalaene hvert trinn kontrolleres ved: nedre grense, den typiske skalaen og like under
+ * øvre grense (for trinn 3: grensen til nivået «vei», med hysteresen). Et navn får en plass
+ * på trinnet bare når plassen er ledig ved alle tre: navnene har fast størrelse på skjermen
+ * og tar mest plass i verden ved den minste skalaen.
+ */
+export const NAME_TIER_CHECKS: readonly (readonly number[])[] = [
+  [PHONE_MIN_K, NAME_TIER_SCALES[0], NAME_TIER_LIMITS[0] - 1e-4],
+  [NAME_TIER_LIMITS[0], NAME_TIER_SCALES[1], NAME_TIER_LIMITS[1] - 1e-4],
+  [NAME_TIER_LIMITS[1], NAME_TIER_SCALES[2], NAME_TIER_LIMITS[2] - 1e-4],
+  [NAME_TIER_LIMITS[2], NAME_TIER_SCALES[3], LOD_LIMITS.farMid[1]],
+]
 
 /** Navnetrinnet ved zoomskala k. Trinnene gjelder bare i nivået «celle». */
 export function nameTier(k: number): NameTierValue {

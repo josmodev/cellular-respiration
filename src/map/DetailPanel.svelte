@@ -84,6 +84,13 @@
       const hidden: HiddenName[] = [{ group: 'metabolites', id: selected.id }]
       return { over: METABOLITE_KIND_LABELS[metabolite.kind], text: UI.guardMetabolite, hidden }
     }
+    if (selected.kind === 'pathway') {
+      // «Skjul navn» → Veinavn: et klikk på linjen eller etappen velger veien uten å avsløre
+      // navnet, så panelet holder det tilbake.
+      if (!app.isHidden('routes', selected.id)) return null
+      const hidden: HiddenName[] = [{ group: 'routes', id: selected.id }]
+      return { over: '', text: UI.guardRoute, hidden }
+    }
     if (selected.kind !== 'reaction' && selected.kind !== 'enzyme') return null
     const reaction = graph.reactions.get(selected.id)
     const reactions = selected.kind === 'reaction' ? (reaction ? [reaction] : []) : enzymeReactions
@@ -134,7 +141,7 @@
           </header>
           <div class="dp-body">
             <p class="dp-lead">{guard.text}</p>
-            {#if selected.kind !== 'metabolite'}
+            {#if selected.kind === 'reaction' || selected.kind === 'enzyme'}
               <p class="dp-muted">{UI.guardHidden}: {guardCount}.</p>
             {/if}
             <p>

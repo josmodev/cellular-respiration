@@ -11,15 +11,22 @@
 //                    En boks i piksler blir verdensenheter ved å dele på zoomskalaen k.
 //
 // Navnene plasseres i prioritetsrekkefølge (rang 1, landemerker, rang 2, rang 3, planlagte)
-// ved de fire trinnskalaene i NAME_TIER_SCALES. Et navn tar den første kandidaten som ikke
-// overlapper et plassert navn, en landemerkeprikk eller et kompartmentnavn. Finnes ingen
+// ved skalaene i NAME_TIER_CHECKS: nedre grense, typisk skala og øvre grense for hvert trinn.
+// Et navn tar den første kandidaten som ved alle tre ikke overlapper et plassert navn, en
+// landemerkeprikk, et kompartmentnavn eller en tegnet linje. Finnes ingen
 // ledig kandidat på trinnet, vises navnet først fra neste trinn. Finnes ingen på trinn 3,
 // eller mister et navn plassen på et høyere trinn enn der det først ble vist, står det i
 // `conflicts` (layouttesten krever at listen er tom).
 import { cellArtFor } from '../cell/build'
 import { type Graph, parseNodeKey } from '../model/graph'
 import type { Compass, RouteFamily, RouteName, RouteRank } from '../model/schema'
-import { compartmentScale, NAME_TIER_SCALES, type NameTierValue, TINY_K } from '../map/lod'
+import {
+  compartmentScale,
+  NAME_TIER_CHECKS,
+  nameTier,
+  type NameTierValue,
+  TINY_K,
+} from '../map/lod'
 import { mainEquation } from '../map/view'
 import {
   type Box,
@@ -55,6 +62,9 @@ export interface FarNamePlace {
   dy: number
   lines: string[]
   font: number
+  /** Store bokstaver (rang 1) med sperringen `spacing` i em. Ellers 0. */
+  caps: boolean
+  spacing: number
   /** Avstanden mellom linjene. */
   lineHeight: number
   /** Undertittelen under rang 1-navn: midten av linjen, samme dx og anker. Null uten. */
@@ -63,14 +73,25 @@ export interface FarNamePlace {
   glyph: { dx: number; dy: number } | null
   /**
    * Hvor ukeflagget («· uke 13») står: etter navnet på siste linje (`name`, vokser bort fra
-   * ankeret), eller på en egen linje under navnet og undertittelen (`line`, rang 1). `dy` er
-   * midten av linjen flagget står på.
+   * ankeret), eller på linjen under navnet (`line`, rang 1): i stedet for undertittelen når
+   * den vises, ellers på en egen linje. `dy` er midten av linjen flagget står på.
    */
   flag: { on: 'name' | 'line'; dy: number }
   /** Boksen rundt navnet uten flagg. */
   box: Box
-  /** Boksen med det bredeste ukeflagget. Plasseringen er kontrollert med denne. */
+  /** Boksen med det bredeste ukeflagget. */
   flagBox: Box
+  /**
+   * Plasseringen er kontrollert med ukeflagget (flagBox), så flagget kan stå. Alltid sant for
+   * de vanlige plassene. En plass for en fremhevet vei (FarName.lit) kan være kontrollert
+   * uten flagg der det ikke var plass til det: da vises navnet uten flagg.
+   */
+  flagRoom: boolean
+}
+
+/** Boksen en plassering tar: med ukeflagget når det er plass til det (flagRoom). */
+export function takenBox(place: Pick<FarNamePlace, 'box' | 'flagBox' | 'flagRoom'>): Box {
+  return place.flagRoom ? place.flagBox : place.box
 }
 
 export interface FarName {
@@ -87,6 +108,13 @@ export interface FarName {
   wanted: FarTier
   /** Plasseringen på hvert trinn (indeks = trinn), null der navnet ikke vises. */
   places: (FarNamePlace | null)[]
+  /**
+   * Plasseringen når veien er fremhevet (moduluke eller fokus) på et trinn der navnet ellers
+   * ikke vises (indeks = trinn, fra trinn 1). Kontrollert mot navnene som vises på trinnet og
+   * de andre slike plasseringene, så flere fremhevede veier kan stå samtidig. Null der navnet
+   * vises uansett, der det ikke fikk plass, og alltid på trinn 0.
+   */
+  lit: (FarNamePlace | null)[]
 }
 
 export interface FarHint {
@@ -168,7 +196,9 @@ export interface FarLayout {
 
 export const FAR_TYPE = {
   rank1: { font: 12.5, phone: 10, ring: 11 },
-  sub: { font: 10.5, line: 11.5 },
+  /** Sperringen i store bokstaver (em): rang 1, og tettere inne i ringen. */
+  spacing: { rank1: 0.15, ring: 0.07 },
+  sub: { font: 10.5, line: 11.5, ring: 9.5 },
   rank2: 11.5,
   rank3: 10.5,
   planned: 10.5,
@@ -193,17 +223,31 @@ export const FAR_TYPE = {
   flag: ' · uke 00',
 } as const
 
+/**
+ * Merket på en linje som bare tegnes når veien er fremhevet (moduluke eller fokus): de
+ * vanlige navnene går utenom den når de kan, plassene for fremhevede veier alltid.
+ */
+const HIGHLIT = 'fremhevet linje'
+
 /** Avstanden mellom punktene en linje prøves mot navnene i, i verdensenheter. */
 const LINE_STEP = 20
 
 const lineHeightOf = (font: number) => Math.round(font * 1.2 * 10) / 10
 
-/** Bredden på en linje i navnet, i piksler. Rang 1 står i sperrede store bokstaver. */
-export function farTextWidth(text: string, font: number, caps: boolean): number {
+/**
+ * Bredden på en linje i navnet, i piksler. Rang 1 står i store bokstaver med sperringen
+ * `spacing` (em): 0,15 ellers, 0,07 inne i ringen.
+ */
+export function farTextWidth(
+  text: string,
+  font: number,
+  caps: boolean,
+  spacing: number = FAR_TYPE.spacing.rank1,
+): number {
   if (!caps) return textWidth(text, font)
   // Som kompartmentnavnene (textWidth × 1,22 gir store bokstaver med 0,09 em sperring), og
-  // resten av sperringen opp til 0,15 em i tillegg.
-  return textWidth(text.toUpperCase(), font) * 1.22 + [...text].length * 0.06 * font
+  // forskjellen opp eller ned til sperringen i tillegg.
+  return textWidth(text.toUpperCase(), font) * 1.22 + [...text].length * (spacing - 0.09) * font
 }
 
 /* ---------- hjelpere ---------- */
@@ -293,8 +337,13 @@ interface Candidate {
   anchor?: TextAnchor
   offset?: readonly [number, number]
   lines?: readonly string[]
-  /** Navnet står inne i ringen (tettere skrift). */
+  /** Navnet står inne i ringen, eller trangt: tettere skrift (rang 1). */
   ring?: boolean
+  /**
+   * Uten undertittel (rang 1), der det ikke er plass til den. Ukeflagget står da etter
+   * navnet på samme linje.
+   */
+  noSub?: boolean
 }
 
 interface NameSpec {
@@ -310,6 +359,11 @@ interface NameSpec {
   wanted: FarTier
   /** Kandidatene per trinn. */
   candidates: (tier: FarTier) => Candidate[]
+  /**
+   * Flere kandidater for plassen en fremhevet vei får (FarName.lit): langs hele linjen
+   * eller antydningen, på alle sider og med mer luft. Prøves etter de vanlige.
+   */
+  more?: () => Candidate[]
 }
 
 function fontOf(spec: NameSpec, tier: FarTier, ring: boolean, rank: RouteRank | null): number {
@@ -339,9 +393,11 @@ function layoutCandidate(
   const lh = lineHeightOf(font)
   const text = tier === 0 && spec.short ? spec.short : spec.text
   const lines = c.lines ? [...c.lines] : [text]
-  const W = Math.max(...lines.map((line) => farTextWidth(line, font, caps)))
-  const showSub = spec.kind === 'rank1' && spec.sub !== null && tier >= 2
-  const subFont = FAR_TYPE.sub.font
+  const ring = c.ring === true
+  const spacing = ring ? FAR_TYPE.spacing.ring : FAR_TYPE.spacing.rank1
+  const W = Math.max(...lines.map((line) => farTextWidth(line, font, caps, spacing)))
+  const showSub = spec.kind === 'rank1' && spec.sub !== null && tier >= 2 && c.noSub !== true
+  const subFont = ring ? FAR_TYPE.sub.ring : FAR_TYPE.sub.font
   const subW = showSub && spec.sub ? farTextWidth(spec.sub, subFont, false) : 0
   const textH = lines.length * lh
   const subH = showSub ? FAR_TYPE.sub.line : 0
@@ -421,17 +477,23 @@ function layoutCandidate(
   // Ukeflagget: etter navnet (vokser bort fra ankeret), eller på undertittellinjen (rang 1).
   let flag: FarNamePlace['flag']
   let flagBox = box
-  if (spec.kind === 'rank1') {
-    // Rang 1: flagget står på en egen linje under navnet og undertittelen, i undertittelens
-    // skrift. Da blir ikke navnet bredere, og det står likt med og uten flagg.
+  if (spec.kind === 'rank1' && c.noSub !== true) {
+    // Rang 1: flagget står på linjen under navnet, i undertittelens skrift, så navnet ikke
+    // blir bredere. Med undertittel står flagget i stedet for den (undertittelen skjules
+    // mens flagget vises), ellers på en egen linje.
     const fw = farTextWidth(FAR_TYPE.flag, subFont, false)
-    flag = { on: 'line', dy: r1(top + H + FAR_TYPE.sub.line / 2) }
     const [a, b] = span(fw)
-    flagBox = {
-      x: Math.min(x0, a),
-      y: top,
-      w: Math.max(x1, b) - Math.min(x0, a),
-      h: H + FAR_TYPE.sub.line,
+    if (showSub) {
+      flag = { on: 'line', dy: r1(top + textH + subH / 2) }
+      flagBox = { x: Math.min(x0, a), y: top, w: Math.max(x1, b) - Math.min(x0, a), h: H }
+    } else {
+      flag = { on: 'line', dy: r1(top + H + FAR_TYPE.sub.line / 2) }
+      flagBox = {
+        x: Math.min(x0, a),
+        y: top,
+        w: Math.max(x1, b) - Math.min(x0, a),
+        h: H + FAR_TYPE.sub.line,
+      }
     }
   } else {
     flag = { on: 'name', dy: dy + (lines.length - 1) * lh }
@@ -451,6 +513,8 @@ function layoutCandidate(
     dy: r1(dy),
     lines,
     font,
+    caps,
+    spacing: caps ? spacing : 0,
     lineHeight: lh,
     sub:
       showSub && spec.sub
@@ -460,6 +524,7 @@ function layoutCandidate(
     flag,
     box,
     flagBox,
+    flagRoom: true,
   }
 }
 
@@ -475,20 +540,81 @@ interface Obstacle {
   box: Box
 }
 
-/** Kompartmentnavnene og navnene i celletegningen som står i nivået «celle», ved skala k. */
-export function cellLabelBoxes(graph: Graph, map: MapLayout, k: number): Obstacle[] {
+/**
+ * Hindringene sortert i ruter, så et navn bare sjekkes mot det som ligger i nærheten.
+ * Ruten er i verdensenheter. Et stort navn langt ute dekker flere ruter.
+ */
+class ObstacleGrid {
+  static readonly CELL = 400
+  readonly #cells = new Map<string, Obstacle[]>()
+
+  #keys(box: Box, margin = 0): string[] {
+    const c = ObstacleGrid.CELL
+    const x0 = Math.floor((box.x - margin) / c)
+    const x1 = Math.floor((box.x + box.w + margin) / c)
+    const y0 = Math.floor((box.y - margin) / c)
+    const y1 = Math.floor((box.y + box.h + margin) / c)
+    const keys: string[] = []
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) keys.push(`${x} ${y}`)
+    return keys
+  }
+
+  add(o: Obstacle): void {
+    for (const key of this.#keys(o.box)) {
+      const cell = this.#cells.get(key)
+      if (cell) cell.push(o)
+      else this.#cells.set(key, [o])
+    }
+  }
+
+  /** Hindringene i rutene boksen (med luft) berører, hver én gang. */
+  near(box: Box, margin: number): Set<Obstacle> {
+    const out = new Set<Obstacle>()
+    for (const key of this.#keys(box, margin))
+      for (const o of this.#cells.get(key) ?? []) out.add(o)
+    return out
+  }
+}
+
+/**
+ * Kompartmentnavnene og navnene i celletegningen som står i nivået «celle», ved skala k.
+ * Et kompartmentnavn med `nameFrom` (layout/world.yaml) står først fra det navnetrinnet,
+ * eller (`mid`) ikke i nivået «celle» i det hele tatt.
+ */
+export function cellLabelBoxes(
+  graph: Graph,
+  map: MapLayout,
+  k: number,
+  tier: FarTier = nameTier(k),
+): Obstacle[] {
   const out: Obstacle[] = []
   const cs = compartmentScale(k)
   for (const c of map.compartments) {
     const compartment = graph.compartments.get(c.id)
     // Membrannavnene vises først i nivået «vei».
     if (compartment?.kind === 'membrane') continue
+    const nameFrom = c.shape.nameFrom ?? 0
+    if (nameFrom === 'mid' || nameFrom > tier) continue
     const name = (compartment?.name.nb ?? c.id).toUpperCase()
     const rect = c.shape.rect
     const at = c.shape.labelAt ?? (rect ? [rect[0] + 60, rect[1] + 90] : [0, 0])
     out.push({
       label: `kompartment ${c.id}`,
       box: { x: at[0], y: at[1] - 8 * cs, w: textWidth(name, 11.5) * 1.22 * cs, h: 16 * cs },
+    })
+  }
+  // Navnet på blodbåndet står som et kompartmentnavn.
+  const blood = graph.layout.world?.blood
+  if (blood?.name && blood.labelAt) {
+    const [x, y] = blood.labelAt
+    out.push({
+      label: 'blodbåndet',
+      box: {
+        x,
+        y: y - 8 * cs,
+        w: textWidth(blood.name.toUpperCase(), 11.5) * 1.22 * cs,
+        h: 16 * cs,
+      },
     })
   }
   const art = cellArtFor(graph)?.art
@@ -504,6 +630,54 @@ export function cellLabelBoxes(graph: Graph, map: MapLayout, k: number): Obstacl
       label: `cellenavn ${label.text}`,
       box: { x, y: label.y + (label.dy - 10) * cs, w, h: 13 * cs },
     })
+  }
+  return out
+}
+
+/**
+ * Membrangruppene i celletegningen et navn ikke står oppå: ER, Golgi-apparatet,
+ * kjernehylsteret, lysosomene og peroksisomene. Mitokondriet er ikke med: der står veiene.
+ */
+const ART_OBSTACLE_GROUPS = ['er', 'golgi', 'envelope', 'lysosome', 'peroxisome'] as const
+
+/**
+ * Trinnene organellene er hindringer på. Ikke trinn 1 (k 0,085–0,1, små vinduer): der er
+ * hovedveinavnet for stort til å stå mellom det glatte ER-et og kjeden, og det står med
+ * glorie over den nederste kanten av ER-et. På telefonen (trinn 0) er det plass ved siden av.
+ */
+export const ART_TIERS: readonly FarTier[] = [0, 2, 3]
+
+/** En organell som er mindre enn dette (verdensenheter) på begge ledd, er ingen hindring. */
+const ART_MIN_SIZE = 260
+
+/** Hvert n-te punkt på en membran blir en hindring (punktene ligger 8 enheter fra hverandre). */
+const ART_SAMPLE = 3
+
+/**
+ * Organellene i celletegningen (layout/cell.yaml) som hindringer: små bokser langs
+ * membranene, i verdensenheter (tegningen vokser med kartet). Et navn som står oppå
+ * omrisset av ER-et, blir vanskelig å lese.
+ */
+export function artObstacles(graph: Graph): Obstacle[] {
+  const art = cellArtFor(graph)?.art
+  if (!art) return []
+  const out: Obstacle[] = []
+  // Halv membrantykkelse og halve avstanden mellom punktene.
+  const half = art.thickness / 2 + (8 * ART_SAMPLE) / 2
+  for (const group of ART_OBSTACLE_GROUPS) {
+    for (const membrane of art.groups[group] ?? []) {
+      // De små runde organellene (de små lysosomene og peroksisomene) er pynt et navn kan
+      // stå over.
+      const { bbox } = membrane
+      if (bbox[2] - bbox[0] < ART_MIN_SIZE && bbox[3] - bbox[1] < ART_MIN_SIZE) continue
+      membrane.pts.forEach(([x, y], i) => {
+        if (i % ART_SAMPLE !== 0) return
+        out.push({
+          label: `tegningen ${group}`,
+          box: { x: x - half, y: y - half, w: 2 * half, h: 2 * half },
+        })
+      })
+    }
   }
   return out
 }
@@ -591,7 +765,16 @@ export function computeFar(graph: Graph, map: MapLayout): FarLayout {
       y: p.y,
       role: entry.role ?? null,
       from: dotFrom,
-      name: { id: key, kind: 'landmark', text, sub: null, from: wanted, wanted, places: [] },
+      name: {
+        id: key,
+        kind: 'landmark',
+        text,
+        sub: null,
+        from: wanted,
+        wanted,
+        places: [],
+        lit: [],
+      },
     }
     landmarkSpecs.push({ lm, spec, dotFrom })
   }
@@ -684,6 +867,82 @@ export function computeFar(graph: Graph, map: MapLayout): FarLayout {
     b.y + b.h <= frame.y + frame.h + slack
   const mainline = new Set(routeSpecs.filter((r) => r.route.mainline).map((r) => r.spec.id))
 
+  // Punktene langs linjene, regnet ut én gang: et navn står aldri oppå en linje.
+  const routeSamples = routeSpecs.map(({ route }) =>
+    route.status === 'drawn' ? sample(route.d, LINE_STEP) : [],
+  )
+  const linkSamples = links.map((link) => ({ id: link.id, points: sample(link.d, LINE_STEP) }))
+  const art = artObstacles(graph)
+
+  /**
+   * Det navnene går utenom på et trinn ved skala k: kompartmentnavn og navn i
+   * celletegningen, organellene (artObstacles), landemerkeprikkene og linjene som tegnes.
+   * `lineShown` sier om linjen til en vei tegnes. Linjene som bare tegnes når veien er
+   * fremhevet, står som «fremhevet linje»: et navn går utenom dem når det kan (HIGHLIT).
+   * Antydningene er svake prikker og regnes ikke med: navnene kan krysse dem.
+   */
+  const obstaclesAt = (
+    tier: FarTier,
+    k: number,
+    lineShown: (index: number) => boolean,
+  ): ObstacleGrid => {
+    const grid = new ObstacleGrid()
+    for (const o of cellLabelBoxes(graph, map, k, tier)) grid.add(o)
+    if (ART_TIERS.includes(tier)) for (const o of art) grid.add(o)
+    for (const { lm, dotFrom } of landmarkSpecs) {
+      if (dotFrom > tier) continue
+      const half = FAR_TYPE.dot / k
+      grid.add({
+        label: `prikken ${lm.key}`,
+        box: { x: lm.x - half, y: lm.y - half, w: 2 * half, h: 2 * half },
+      })
+    }
+    const half = FAR_TYPE.line / k
+    const dot = (label: string, p: Point) =>
+      grid.add({ label, box: { x: p.x - half, y: p.y - half, w: 2 * half, h: 2 * half } })
+    routeSpecs.forEach(({ route }, index) => {
+      const label = lineShown(index) ? 'linjen' : HIGHLIT
+      for (const p of routeSamples[index]) dot(`${label} ${route.pathway}`, p)
+    })
+    for (const link of linkSamples) for (const p of link.points) dot(`etappen ${link.id}`, p)
+    return grid
+  }
+
+  interface Check {
+    k: number
+    margin: number
+    grid: ObstacleGrid
+  }
+
+  /**
+   * Det en plassering treffer ved skalaene i `checks` (tom = ledig). Uten `strict` regnes
+   * ikke linjene som bare tegnes når veien er fremhevet (HIGHLIT).
+   */
+  const hitsOf = (
+    place: FarNamePlace,
+    checks: readonly Check[],
+    own: string,
+    strict = true,
+  ): Obstacle[] => {
+    const hits: Obstacle[] = []
+    for (const c of checks) {
+      const box = worldBox(place, takenBox(place), c.k)
+      for (const o of c.grid.near(box, c.margin)) {
+        if (o.label === own || (!strict && o.label.startsWith(HIGHLIT))) continue
+        if (boxesOverlap(o.box, box, c.margin)) hits.push(o)
+      }
+      if (!inside(box, FAR_TYPE.slack / c.k)) hits.push({ label: 'kanten av kartet', box })
+    }
+    return hits
+  }
+
+  /** Legg et plassert navn inn som hindring ved alle skalaene. */
+  const occupy = (id: string, place: FarNamePlace, checks: readonly Check[]) => {
+    for (const c of checks) {
+      c.grid.add({ label: `navnet ${id}`, box: worldBox(place, takenBox(place), c.k) })
+    }
+  }
+
   /**
    * Én runde av plasseringen. `bumped` er sideveier som er flyttet opp et trinn fordi de sto
    * i veien for et navn som alt var vist. Returnerer en ny vei å flytte når et vist navn
@@ -699,39 +958,16 @@ export function computeFar(graph: Graph, map: MapLayout): FarLayout {
     const chosen = new Map<string, number>()
     const conflicts: FarConflict[] = []
     for (const tier of FAR_TIERS) {
-      const k = NAME_TIER_SCALES[tier]
-      const margin = FAR_TYPE.margin / k
-      const obstacles: Obstacle[] = cellLabelBoxes(graph, map, k)
-      for (const { lm, dotFrom } of landmarkSpecs) {
-        if (dotFrom > tier) continue
-        const half = FAR_TYPE.dot / k
-        obstacles.push({
-          label: `prikken ${lm.key}`,
-          box: { x: lm.x - half, y: lm.y - half, w: 2 * half, h: 2 * half },
-        })
-      }
-      // Linjene som tegnes på trinnet: et navn står aldri oppå en linje. Kommer det en linje
-      // der et navn sto på trinnet under, flyttes navnet til en annen kandidat.
-      const half = FAR_TYPE.line / k
-      for (const { route, spec } of routeSpecs) {
-        // Antydningene er svake prikker og regnes ikke med: navnene kan krysse dem.
-        if (route.status !== 'drawn') continue
-        if (!route.mainline && (from.get(spec.id) ?? 3) > tier) continue
-        for (const p of sample(route.d, LINE_STEP)) {
-          obstacles.push({
-            label: `linjen ${route.pathway}`,
-            box: { x: p.x - half, y: p.y - half, w: 2 * half, h: 2 * half },
-          })
-        }
-      }
-      for (const link of links) {
-        for (const p of sample(link.d, LINE_STEP)) {
-          obstacles.push({
-            label: `etappen ${link.id}`,
-            box: { x: p.x - half, y: p.y - half, w: 2 * half, h: 2 * half },
-          })
-        }
-      }
+      // Linjene som tegnes på trinnet. Kommer det en linje der et navn sto på trinnet under,
+      // flyttes navnet til en annen kandidat.
+      const checks: Check[] = NAME_TIER_CHECKS[tier].map((k) => ({
+        k,
+        margin: FAR_TYPE.margin / k,
+        grid: obstaclesAt(tier, k, (index) => {
+          const { route, spec } = routeSpecs[index]
+          return route.mainline || (from.get(spec.id) ?? 3) <= tier
+        }),
+      }))
       // Navn som alt vises, plasseres først, så de beholder plassen sin.
       const due = specs.filter((spec) => (from.get(spec.id) ?? 3) <= tier)
       const shownBefore = due.filter((spec) => (from.get(spec.id) ?? 3) < tier)
@@ -744,25 +980,28 @@ export function computeFar(graph: Graph, map: MapLayout): FarLayout {
           previous !== undefined && previous < candidates.length
             ? [previous, ...candidates.map((_, i) => i).filter((i) => i !== previous)]
             : candidates.map((_, i) => i)
-        let placed: { index: number; place: FarNamePlace; box: Box } | null = null
+        let placed: { index: number; place: FarNamePlace } | null = null
         const blockers = new Set<string>()
         // Et landemerke regnes ikke mot sin egen prikk: luften til den er i kandidaten.
         const own = `prikken ${spec.id}`
-        for (const index of tryOrder) {
-          const place = layoutCandidate(spec, tier, candidates[index], rank)
-          const box = worldBox(place, place.flagBox, k)
-          const hits = obstacles.filter((o) => o.label !== own && boxesOverlap(o.box, box, margin))
-          if (!inside(box, FAR_TYPE.slack / k)) hits.push({ label: 'kanten av kartet', box })
-          if (hits.length === 0) {
-            placed = { index, place, box }
-            break
+        // Først en plass som også går klar av linjene som bare tegnes når veien er
+        // fremhevet, så en som bare går klar av linjene som alltid tegnes på trinnet.
+        for (const strict of [true, false]) {
+          for (const index of tryOrder) {
+            const place = layoutCandidate(spec, tier, candidates[index], rank)
+            const hits = hitsOf(place, checks, own, strict)
+            if (hits.length === 0) {
+              placed = { index, place }
+              break
+            }
+            for (const hit of hits) if (!hit.label.startsWith(HIGHLIT)) blockers.add(hit.label)
           }
-          for (const hit of hits) blockers.add(hit.label)
+          if (placed) break
         }
         if (placed) {
           places.get(spec.id)![tier] = placed.place
           chosen.set(spec.id, placed.index)
-          obstacles.push({ label: `navnet ${spec.id}`, box: placed.box })
+          occupy(spec.id, placed.place, checks)
           continue
         }
         const shown = (from.get(spec.id) ?? 3) < tier
@@ -786,7 +1025,7 @@ export function computeFar(graph: Graph, map: MapLayout): FarLayout {
         }
         conflicts.push({
           name: spec.id,
-          blocker: [...blockers][0] ?? '(ingen kandidat)',
+          blocker: [...blockers].join(' + ') || '(ingen kandidat)',
           tier,
         })
       }
@@ -802,6 +1041,53 @@ export function computeFar(graph: Graph, map: MapLayout): FarLayout {
   }
   const { from, places, conflicts } = outcome
 
+  // Plassene for fremhevede veier, fra trinn 1, på trinnene der navnet ellers ikke vises.
+  // En fremhevet vei tegnes på alle trinn, så alle tegnede linjer regnes med. Navnene som
+  // vises på trinnet, står fast. De fremhevede plasseres etter tur og holdes fri av
+  // hverandre, så de kan vises samtidig i alle kombinasjoner. Først med plass til
+  // ukeflagget, så uten: en fremhevet vei skal alltid ha navnet sitt, og flagget er ikke
+  // eneste tegn på uken (båndet, statuslinjen og skjermleseretiketten sier det samme).
+  const lit = new Map<string, (FarNamePlace | null)[]>(
+    specs.map((s) => [s.id, [null, null, null, null]]),
+  )
+  for (const tier of FAR_TIERS) {
+    if (tier === 0) continue
+    // Veiene plasseres etter tur. Får en vei ikke plass, prøves en ny runde der den går
+    // først, så to veier som vil ha samme hjørne, begge får et navn.
+    let order = specs.filter((spec) => spec.kind !== 'landmark' && !places.get(spec.id)?.[tier])
+    for (let round = 0; round < 8; round++) {
+      const checks: Check[] = NAME_TIER_CHECKS[tier].map((k) => ({
+        k,
+        margin: FAR_TYPE.margin / k,
+        grid: obstaclesAt(tier, k, () => true),
+      }))
+      for (const spec of specs) {
+        const place = places.get(spec.id)?.[tier]
+        if (place) occupy(spec.id, place, checks)
+      }
+      const got = new Map<string, FarNamePlace>()
+      for (const flagRoom of [true, false]) {
+        for (const spec of order) {
+          if (got.has(spec.id)) continue
+          const rank = rankOf.get(spec.id) ?? null
+          for (const candidate of [...spec.candidates(tier), ...(spec.more?.() ?? [])]) {
+            const place = { ...layoutCandidate(spec, tier, candidate, rank), flagRoom }
+            if (hitsOf(place, checks, '').length > 0) continue
+            got.set(spec.id, place)
+            occupy(spec.id, place, checks)
+            break
+          }
+        }
+      }
+      const missing = order.filter((spec) => !got.has(spec.id))
+      if (missing.length === 0 || round === 7) {
+        for (const [id, place] of got) lit.get(id)![tier] = place
+        break
+      }
+      order = [...missing, ...order.filter((spec) => got.has(spec.id))]
+    }
+  }
+
   const nameOf = (spec: NameSpec): FarName => ({
     id: spec.id,
     kind: spec.kind,
@@ -810,6 +1096,7 @@ export function computeFar(graph: Graph, map: MapLayout): FarLayout {
     from: from.get(spec.id) ?? spec.wanted,
     wanted: spec.wanted,
     places: places.get(spec.id) ?? [null, null, null, null],
+    lit: lit.get(spec.id) ?? [null, null, null, null],
   })
   for (const { route, spec } of routeSpecs) {
     route.name = nameOf(spec)
@@ -915,6 +1202,9 @@ function hintOf(
 const SIDES_VERTICAL: Side[] = ['E', 'W', 'N', 'S']
 const SIDES_HORIZONTAL: Side[] = ['N', 'S', 'E', 'W']
 const SIDES_DIAGONAL: Side[] = ['SE', 'NE', 'SW', 'NW']
+
+/** Avstanden mellom punktene langs en linje der en fremhevet vei kan få navnet (verden). */
+const MORE_STEP = 100
 
 function routeNameSpec(
   graph: Graph,
@@ -1042,7 +1332,26 @@ function routeNameSpec(
     }
   }
 
-  const alt = name?.alt
+  // Plasseringene for de små trinnene: den med lavest `until` først, så den mest
+  // spesifikke prøves først.
+  const alts = (name?.alt === undefined ? [] : Array.isArray(name.alt) ? name.alt : [name.alt])
+    .map((alt, i) => ({ alt, i }))
+    .sort((a, b) => a.alt.until - b.alt.until || a.i - b.i)
+    .map(({ alt }) => alt)
+  // Punktene langs linjen (eller antydningen) for plassene til en fremhevet vei.
+  const more = (): Candidate[] => {
+    const d = planned ? (route.hint?.d ?? '') : route.d
+    if (d === '') return []
+    const out: Candidate[] = []
+    for (const clear of [0, 12]) {
+      for (const p of sample(d, MORE_STEP)) {
+        for (const side of [...SIDES_HORIZONTAL, ...SIDES_DIAGONAL]) {
+          out.push({ at: { x: p.x, y: p.y }, side, clear: clear + hub(p) })
+        }
+      }
+    }
+    return out
+  }
   return {
     id: route.pathway,
     kind,
@@ -1051,18 +1360,19 @@ function routeNameSpec(
     glyph: kind !== 'rank1',
     flaggable: true,
     wanted,
+    more,
     candidates: (tier) => {
-      const list = [...manual, ...derived]
-      if (alt && tier <= alt.until) {
-        list.unshift({
+      const own = alts
+        .filter((alt) => tier >= (alt.from ?? 0) && tier <= alt.until)
+        .map((alt): Candidate => ({
           at: { x: alt.at[0], y: alt.at[1] },
           anchor: alt.anchor,
           offset: alt.offset,
           lines: alt.lines,
-          ring: name?.fit === 'ring' && alt.lines !== undefined,
-        })
-      }
-      return list
+          ring: alt.compact === true || (name?.fit === 'ring' && alt.lines !== undefined),
+          noSub: alt.sub === false,
+        }))
+      return [...own, ...manual, ...derived]
     },
   }
 }

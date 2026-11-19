@@ -73,7 +73,7 @@
   let undecided = $state(false)
 
   /** Hva som var skjult før quizen startet, så det kan settes tilbake. */
-  let before: { enzymes: boolean; metabolites: boolean } | null = null
+  let before: { enzymes: boolean; metabolites: boolean; routes: boolean } | null = null
 
   function groupOf(target: MapPrompt['target']): NameGroup {
     return target === 'enzyme' ? 'enzymes' : 'metabolites'
@@ -86,21 +86,31 @@
   }
 
   function hideFor(target: MapPrompt | null): void {
-    before ??= { enzymes: app.hidden.enzymes, metabolites: app.hidden.metabolites }
+    before ??= {
+      enzymes: app.hidden.enzymes,
+      metabolites: app.hidden.metabolites,
+      routes: app.hidden.routes,
+    }
     // Enzymnavn røper stoffene, så de skjules alltid. Stoffnavn står fremme når det er et
-    // enzym det spørres om: da er de til hjelp for å finne frem.
+    // enzym det spørres om: da er de til hjelp for å finne frem. Veinavn kan gjenta svaret
+    // (et veinavn kan være navnet på et enzym eller et stoff), så de skjules alltid. Et klikk
+    // avslører et veinavn, så det kan fortsatt brukes til å finne frem.
     app.setHidden('enzymes', true)
     app.setHidden('metabolites', target?.target !== 'enzyme')
+    app.setHidden('routes', true)
     app.resetRevealed('enzymes')
     app.resetRevealed('metabolites')
+    app.resetRevealed('routes')
   }
 
   function restore(): void {
     if (!before) return
     app.setHidden('enzymes', before.enzymes)
     app.setHidden('metabolites', before.metabolites)
+    app.setHidden('routes', before.routes)
     app.resetRevealed('enzymes')
     app.resetRevealed('metabolites')
+    app.resetRevealed('routes')
     before = null
   }
 

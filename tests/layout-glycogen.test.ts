@@ -96,12 +96,12 @@ describe('glykogenmetabolismen på kartet', () => {
 
   test('området: utvidet inn i ledig cytosol, og bare de fire veiene har tatt det over', () => {
     const zones = map.zones.filter((z) => PATHWAYS.includes(z.pathway))
-    const main = zones.find((z) => z.pathway === 'glycogenolysis' && z.card)
+    const main = zones.find((z) => z.pathway === 'glycogenolysis' && !z.within && !z.partOf)
     expect(main?.box).toEqual({ x: 180, y: 720, w: 1100, h: 310 })
-    // De tre andre ligger i samme område uten egne veikort.
+    // De tre andre ligger i samme område uten egen linje og eget navn i nivået «celle».
     for (const id of ['glycogenesis', 'glycogen-debranching', 'glycogenolysis-liver']) {
       const zone = zones.find((z) => z.pathway === id)
-      expect([zone?.within, zone?.card], id).toEqual(['glycogenolysis', false])
+      expect([zone?.within, zone?.partOf], id).toEqual(['glycogenolysis', undefined])
     }
     // Naboområdene er der de var.
     const box = (id: string) => map.zones.find((z) => z.pathway === id)?.box
@@ -406,7 +406,9 @@ describe('signalkaskaden', () => {
     }
     expect(found).toEqual([])
     // Hele kaskaden ligger i området til glykogenet.
-    const zone = map.zones.find((z) => z.pathway === 'glycogenolysis' && z.card)?.box
+    const zone = map.zones.find(
+      (z) => z.pathway === 'glycogenolysis' && !z.within && !z.partOf,
+    )?.box
     if (!zone) throw new Error('området mangler')
     expect(cascade.box.x).toBeGreaterThan(zone.x)
     expect(cascade.box.y).toBeGreaterThan(zone.y)

@@ -170,6 +170,8 @@
   --paper-shadow: 0 6px 24px light-dark(rgb(60 50 30 / 14%), rgb(0 0 0 / 50%));
   --ink: light-dark(#22344a, #d3dbe3);
   --ink-soft: light-dark(#6a7581, #8b96a2);
+  /* Den lyse kanten langs veiene i nivået «celle», mot bakgrunnen. */
+  --route-casing: light-dark(rgb(255 255 255 / 82%), rgb(0 0 0 / 55%));
   --trail: light-dark(#f4bd3a, #c98f14);
   --trail-ink: light-dark(#7d5200, #ffd27a);
   --fam-carb: light-dark(#2f7a9c, #74b4d2);

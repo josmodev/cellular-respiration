@@ -42,7 +42,7 @@
   fill: var(--selection);
 }
 
-/* I nivået «celle» står navnet på veikortet. */
+/* I nivået «celle» står navnet i landskapet (RouteName). */
 .mk-svg[data-lod='far'] .mk-pathway-name {
   display: none;
 }
@@ -73,4 +73,24 @@
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
+}
+
+/* Skjult («Skjul navn» → Veinavn): en strek i blekket på navnets plass. */
+.mk-pathway-name-hit {
+  fill: transparent;
+}
+
+.mk-pathway-name-blank {
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-linecap: round;
+}
+
+.mk-pathway-name:hover .mk-pathway-name-blank {
+  stroke: var(--selection);
+}
+
+.mk-svg[data-lod='near'] .mk-pathway-name-blank,
+.mk-svg[data-lod='atom'] .mk-pathway-name-blank {
+  display: none;
 }

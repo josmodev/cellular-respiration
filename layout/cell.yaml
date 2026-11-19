@@ -241,7 +241,10 @@ lysosomes:
 # Peroksisomer: én membran, fint korn, ingen krystallkjerne (menneske). Det første er forstørret og
 # ligger ved β-oksidasjonen, med plass til en liten vei inni.
 peroxisomes:
-  - { c: [2510, 3285], rx: 360, ry: 268, seed: 4, wobble: 0.02 }
+  # Det store peroksisomet: toppen (y ca. 3100) står så langt under linjen fra pyruvat at
+  # navnet på pyruvatoksidasjonen får plass mellom dem når hele cellen vises, og den østre
+  # kanten går klar av linjen til β-oksidasjonen (x 2780).
+  - { c: [2490, 3360], rx: 340, ry: 200, seed: 4, wobble: 0.02 }
   - { c: [6690, 1520], rx: 96, ry: 90, seed: 9, wobble: 0.04 }
   - { c: [6290, 1330], rx: 80, ry: 76, seed: 12, wobble: 0.04 }
   - { c: [1090, 3440], rx: 84, ry: 80, seed: 15, wobble: 0.04 }
@@ -288,7 +291,7 @@ proteins:
   - { membrane: mito-inner, near: [3086, 4040], kind: carrier }
   - { membrane: mito-inner, near: [6134, 2860], kind: carrier }
   - { membrane: lysosome, near: [6640, 2180], kind: vatpase, label: 'V-ATPase (H⁺-pumpe)' }
-  - { membrane: peroxisome, near: [2510, 3020], kind: carrier }
+  - { membrane: peroxisome, near: [2490, 3160], kind: carrier }
 
 # Målestreker tvers over en membran (bare der lipidene tegnes). Tallet ved streken er
 # faktumet facts.scale nederst i filen.
@@ -325,7 +328,7 @@ proposedZones:
   - {
       id: peroxisomal-oxidation,
       name: peroksisomal β-oksidasjon,
-      rect: [2270, 3140, 480, 290],
+      rect: [2310, 3240, 360, 200],
       in: peroxisome,
     }
 
@@ -336,11 +339,14 @@ proposedZones:
 # Navnene på kompartmentene og på de tre membranene som er kompartmenter (plasmamembranen og de to
 # mitokondriemembranene) står i world.yaml og content/compartments.yaml og er ikke med her.
 labels:
-  # Står rett over det store mitokondriet (ikke over lysosomene, der det leste som deres overskrift).
-  - { text: mitokondrie, at: [5700, 1800], kind: organelle, lod: far }
+  # Står over det store mitokondriet (ikke over lysosomene, der det leste som deres overskrift),
+  # venstrestilt øst for etappen der ATP går ut av mitokondriet, så streken ikke krysser navnet,
+  # og under navnet «ATP til cellens arbeid», like over det nordøstre hjørnet av mitokondriet.
+  - { text: mitokondrie, at: [5700, 1905], kind: organelle, lod: far, anchor: start }
   - { text: cellekjerne, at: [1230, 3900], kind: organelle, lod: far, halo: nucleus }
-  - { text: ru ER, at: [2660, 3800], kind: organelle, lod: far, anchor: start, minor: true }
-  - { text: glatt ER, at: [4010, 1282], kind: organelle, lod: far, minor: true }
+  # Høyrestilt vest for linjen til β-oksidasjonen (x 2780), som går ned langs ru ER-et.
+  - { text: ru ER, at: [2740, 3800], kind: organelle, lod: far, anchor: end, minor: true }
+  - { text: glatt ER, at: [4010, 1222], kind: organelle, lod: far, minor: true }
   - { text: Golgi-apparatet, at: [3690, 5478], kind: organelle, lod: far, minor: true }
   - { text: lysosom, at: [6640, 2570], kind: organelle, lod: far, minor: true }
   - { text: peroksisom, at: [2165, 3480], kind: organelle, lod: far, anchor: end, minor: true }

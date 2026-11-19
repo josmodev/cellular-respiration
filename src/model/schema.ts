@@ -525,8 +525,9 @@ export const Pathway = z.strictObject({
    */
   tagline: Nb.optional(),
   /**
-   * Hvordan det veien bruker, kommer frem til den: står ved den prikkede etappen av
-   * hovedlinjen inn til veien (`links` i layout/world.yaml) når hele cellen vises.
+   * Hvordan det veien bruker, kommer frem til den: teksten til den prikkede etappen av
+   * hovedlinjen inn til veien (`links` i layout/world.yaml) når hele cellen vises, i title
+   * og skjermleseretiketten.
    */
   inflow: Nb.optional(),
   review: Review,
@@ -601,6 +602,14 @@ export const CompartmentShape = z
      * på den tegnede membranen, legges langs den og står like utenfor (1) eller innenfor (-1).
      */
     labelSide: z.union([z.literal(1), z.literal(-1)]).optional(),
+    /**
+     * Laveste navnetrinn i nivået «celle» navnet vises på (src/map/lod.ts, nameTier), eller
+     * `mid`: først fra nivået «vei». Utelatt = 0. De minst viktige kompartmentnavnene viker
+     * for veinavnene og landemerkene når hele cellen vises.
+     */
+    nameFrom: z
+      .union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal('mid')])
+      .optional(),
   })
   .refine((s) => (s.rect === undefined) !== (s.path === undefined), {
     message: 'oppgi enten rect eller path (ikke begge)',
@@ -633,6 +642,16 @@ const NamePlace = z.strictObject({
   lines: z.array(Nb).min(1).optional(),
 })
 
+/** En plassering for noen av navnetrinnene (RouteName.alt). */
+const AltNamePlace = NamePlace.extend({
+  from: NameTier.optional(),
+  until: NameTier,
+  /** Tettere skrift (rang 1), som inne i ringen. */
+  compact: z.boolean().optional(),
+  /** false = uten undertittel (rang 1); ukeflagget står da etter navnet. */
+  sub: z.boolean().optional(),
+})
+
 /**
  * Navnet på en vei i nivået «celle». Alt er valgfritt: uten felt finner
  * src/derive/far.ts plassen selv. `at` er en håndsatt plassering som prøves først.
@@ -648,8 +667,11 @@ export const RouteName = z.strictObject({
   fit: z.enum(['ring']).optional(),
   /** Laveste navnetrinn navnet vises på. Utelatt = etter rang. */
   from: NameTier.optional(),
-  /** En annen plassering for de små trinnene, brukt til og med trinnet `until`. */
-  alt: NamePlace.extend({ until: NameTier }).optional(),
+  /**
+   * Andre plasseringer for de små trinnene, hver brukt fra trinnet `from` (utelatt = 0) til
+   * og med trinnet `until`, og prøvd før `at`. Den med lavest `until` prøves først.
+   */
+  alt: z.union([AltNamePlace, z.array(AltNamePlace).min(1)]).optional(),
 })
 
 /** En vei som ikke er tegnet ennå: en prikket antydning fra et knutepunkt. */
@@ -685,20 +707,18 @@ export const WorldLayout = z.strictObject({
       z.strictObject({
         pathway: Id,
         rect: Rect,
-        /** Der navnet står. Utelatt = midt i området. Brukes når midten ligger på en membran. */
-        labelAt: Pt.optional(),
         /**
          * Veien er en del av en større vei og ligger inne i området til den (vei-id):
          * elektrontransport fra suksinat, ATP-syntese og frikopling ligger i området for
          * oksidativ fosforylering, og glyserol-3-fosfat-skyttelen inne i sløyfen til
-         * malat-aspartat-skyttelen. Et slikt delområde får ikke eget veikort i nivået
-         * «celle»: kortet til den større veien er inngangen.
+         * malat-aspartat-skyttelen. Et slikt delområde har ikke egen linje og eget navn i
+         * nivået «celle»: linjen og navnet til den større veien står for det.
          */
         within: Id.optional(),
         /**
          * Området hører til en annen vei uten å ligge inne i området til den (vei-id):
          * en variant av veien (glukoneogenese fra alanin står ved pyruvat, langt fra
-         * returløpet til glukoneogenesen). Som et delområde får det ikke eget veikort i
+         * returløpet til glukoneogenesen). Som et delområde har det ikke eget navn i
          * nivået «celle». Peker feltet på veien selv, er dette et ekstra område for den
          * samme veien: den delen av den som ligger et annet sted (trinnet i ER-lumen).
          * Hovedområdet til en vei står da først i listen.
@@ -733,7 +753,8 @@ export const WorldLayout = z.strictObject({
     .optional(),
   /**
    * Etappene av hovedlinjen som ikke er reaksjoner: prikkede streker mellom to stasjoner.
-   * Teksten ved etappen kommer fra innholdet (`inflow` på veien `route`).
+   * Teksten til etappen (title og skjermleser) kommer fra innholdet (`inflow` på veien
+   * `route`). Uten den sier etiketten bare at etappen ikke er en reaksjon.
    */
   links: z
     .array(
@@ -773,8 +794,17 @@ export const WorldLayout = z.strictObject({
       }),
     )
     .default({}),
-  /** Blodbåndet over cellen: y fra og til i verden. */
-  blood: z.strictObject({ band: z.tuple([z.number(), z.number()]) }).optional(),
+  /**
+   * Blodbåndet over cellen: y fra og til i verden, og navnet på båndet (som et
+   * kompartmentnavn, med venstre kant og midten av linjen i `labelAt`).
+   */
+  blood: z
+    .strictObject({
+      band: z.tuple([z.number(), z.number()]),
+      name: Nb.optional(),
+      labelAt: Pt.optional(),
+    })
+    .optional(),
   /** Boksen «hele cellen» tilpasses til. Utelatt = hele verden. */
   fit: Rect.optional(),
 })

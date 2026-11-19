@@ -7,6 +7,7 @@
 // strukturformler ved kopier, områder som hører til en annen vei (`partOf`), og
 // pilretningen når en vei er valgt. Andre del kjører mot den ekte layouten.
 import { describe, expect, test } from 'vitest'
+import { computeFar } from '../src/derive/far'
 import { cellArtFor, projectOn } from '../src/cell/build'
 import * as G from '../src/cell/geom'
 import {
@@ -42,17 +43,14 @@ import {
   buildLinkViews,
   buildPortViews,
   buildStationViews,
-  buildZoneViews,
   edgeTouches,
   emphasisNodes,
   FAINT_RETURN_FACTOR,
   selectionDrawings,
-  shownCards,
   structureEmphasis,
   targetOf,
 } from '../src/map/view'
 import { pathwayEdgeStates, pathwayFlows, weekEdgeStates, weekMarks } from '../src/map/week'
-import { farScale } from '../src/map/lod'
 import { activePathways, pathwaySteps } from '../src/model/graph'
 import { buildFromFiles, loadGraph, type RawFiles } from '../src/model/load'
 import { errorsOf, formatProblem } from '../src/model/problem'
@@ -291,16 +289,11 @@ describe('en vei som går tilbake langs en annen', () => {
   })
 
   test('partOf: et område som hører til en annen vei, eller er et ekstra område for veien selv', () => {
-    const zones = buildZoneViews(graph, map)
-    expect(zones.map((z) => [z.pathway.id, z.card])).toEqual([
-      ['down', true],
-      ['back', true],
-      ['back', false],
-      ['side', false],
-    ])
-    expect(shownCards(zones, farScale(0.1)).map((card) => zones[card.index].pathway.id)).toEqual([
-      'down',
-      'back',
+    // Nivået «celle» har én linje og ett navn per vei med eget område: det ekstra området og
+    // varianten (partOf) hører til «back».
+    expect(computeFar(graph, map).routes.map((r) => [r.pathway, r.members])).toEqual([
+      ['down', ['down']],
+      ['back', ['back', 'side']],
     ])
     expect(map.zones.map((z) => z.partOf)).toEqual([undefined, undefined, 'back', 'back'])
     // Kartet flyr til hovedområdet: det står først.
@@ -656,18 +649,18 @@ describe('glukoneogenesen på det ekte kartet', () => {
       expect(lane.box).toEqual({ x: 2420, y: 520, w: 460, h: 2400 })
       expect(lane.partOf).toBeUndefined()
       const extra = map.zones.filter((z) => z.pathway === 'gluconeogenesis' && z !== lane)
-      expect(extra.map((z) => [z.box, z.partOf, z.card])).toEqual([
-        [{ x: 3040, y: 1300, w: 520, h: 330 }, 'gluconeogenesis', false],
+      expect(extra.map((z) => [z.box, z.partOf])).toEqual([
+        [{ x: 3040, y: 1300, w: 520, h: 330 }, 'gluconeogenesis'],
       ])
-      // Variantene har ikke egne veikort: kortet til glukoneogenesen er inngangen.
-      const zones = buildZoneViews(graph, map)
-      const cards = zones.filter((z) => z.card).map((z) => z.pathway.id)
-      expect(cards).toEqual(expect.arrayContaining(['gluconeogenesis', 'f26bp-regulation']))
-      for (const id of FAMILY.slice(1)) expect(cards, id).not.toContain(id)
-      expect(zones.filter((z) => z.pathway.id === 'gluconeogenesis').map((z) => z.card)).toEqual([
-        true,
-        false,
-      ])
+      // Variantene har ikke egen linje og eget navn i nivået «celle»: glukoneogenesen står
+      // for dem.
+      const routes = computeFar(graph, map).routes
+      const owners = routes.map((r) => r.pathway)
+      expect(owners).toEqual(expect.arrayContaining(['gluconeogenesis', 'f26bp-regulation']))
+      for (const id of FAMILY.slice(1)) expect(owners, id).not.toContain(id)
+      expect(routes.find((r) => r.pathway === 'gluconeogenesis')?.members).toEqual(
+        expect.arrayContaining(FAMILY),
+      )
       // Kartet flyr til det som er tegnet for veien.
       expect(targetOf(graph, map, { kind: 'pathway', id: 'gluconeogenesis' })?.area).toBe(true)
     })
@@ -1041,8 +1034,6 @@ describe('glukoneogenesen på det ekte kartet', () => {
           zoneOf('gluconeogenesis-from-alanine').box,
         ),
       ).toBe(false)
-      // Kortet til anaerob glykolyse står der det sto.
-      expect(zoneOf('anaerobic-glycolysis').labelAt).toEqual({ x: 1650, y: 3070 })
     })
 
     test('glyserol kommer inn ved dihydroksyacetonfosfat, i returløpet', () => {
@@ -1410,25 +1401,5 @@ describe('glukoneogenesen på det ekte kartet', () => {
       }
       expect(found).toEqual([])
     })
-  })
-
-  test('nivået «celle»: kortene til glukoneogenesen og reguleringen flytter ingen av de andre', () => {
-    const zones = buildZoneViews(graph, map)
-    const moved = (k: number) =>
-      new Map(shownCards(zones, farScale(k)).map((c) => [zones[c.index].pathway.id, c.dy]))
-    // 1440 × 900 og 1280 × 720 viser hele cellen i disse skalaene.
-    for (const k of [0.137, 0.126]) {
-      const shifts = moved(k)
-      for (const id of [
-        'gluconeogenesis',
-        'f26bp-regulation',
-        'glycolysis',
-        'tca-cycle',
-        'oxphos',
-      ]) {
-        expect(shifts.get(id), `${id} ved ${k}`).toBe(0)
-      }
-      expect(shifts.get('malate-aspartate-shuttle'), `skyttelen ved ${k}`).toBe(0)
-    }
   })
 })

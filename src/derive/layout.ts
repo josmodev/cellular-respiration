@@ -365,14 +365,10 @@ export interface PlacedCompartment {
 export interface PlacedZone {
   pathway: string
   box: Box
-  /** Der navnet står (verdenskoordinater). Midt i boksen når layouten ikke sier noe annet. */
-  labelAt: Point
   /** Veien området ligger inne i (delområde), eller undefined. */
   within?: string
   /** Veien området hører til uten å ligge inne i området til den, eller undefined. */
   partOf?: string
-  /** Usant for et delområde uten eget veikort i nivået «celle». */
-  card: boolean
 }
 
 export interface MapLayout {
@@ -1768,12 +1764,8 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
       ? world.zones.map((z) => ({
           pathway: z.pathway,
           box: { x: z.rect[0], y: z.rect[1], w: z.rect[2], h: z.rect[3] },
-          labelAt: z.labelAt
-            ? { x: z.labelAt[0], y: z.labelAt[1] }
-            : { x: z.rect[0] + z.rect[2] / 2, y: z.rect[1] + z.rect[3] / 2 },
           ...(z.within ? { within: z.within } : {}),
           ...(z.partOf ? { partOf: z.partOf } : {}),
-          card: z.within === undefined && z.partOf === undefined,
         }))
       : [],
     cell: world ? graph.layout.cell : null,
@@ -2329,43 +2321,4 @@ export function portLabelBox(port: PlacedPort, scale: number): Box {
     GLYPH.portPillHeight,
     scale,
   )
-}
-
-/**
- * Bryter et navn over høyst `maxLines` linjer og finner skriftstørrelsen (verdensenheter)
- * som får det til å fylle en boks. Brukes for navnene i de reserverte områdene.
- */
-export function fitText(
-  text: string,
-  width: number,
-  height: number,
-  maxLines = 3,
-  maxFont = 66,
-): { lines: string[]; fontSize: number } {
-  const words = text.split(/\s+/).filter((w) => w.length > 0)
-  let best = { lines: [text], fontSize: 0 }
-  for (let count = 1; count <= Math.min(maxLines, Math.max(words.length, 1)); count++) {
-    // Fordel ordene så linjene blir omtrent like lange.
-    const target = text.length / count
-    const lines: string[] = []
-    let current = ''
-    for (const word of words) {
-      const candidate = current ? `${current} ${word}` : word
-      if (current && candidate.length > target && lines.length < count - 1) {
-        lines.push(current)
-        current = word
-      } else {
-        current = candidate
-      }
-    }
-    if (current) lines.push(current)
-    const longest = Math.max(...lines.map((l) => [...l].length), 1)
-    const fontSize = Math.min(
-      (width * 0.86) / (longest * 0.58),
-      (height * 0.8) / (lines.length * 1.2),
-      maxFont,
-    )
-    if (fontSize > best.fontSize) best = { lines, fontSize }
-  }
-  return best
 }

@@ -61,8 +61,12 @@
     seks NADH fra sitronsyresyklusen (6 × 2,5).
   # Linjen under navnet når hele cellen vises: det sammendraget sier om de to delene.
   tagline: e⁻ til O₂, ADP til ATP
-  # Ved den prikkede ledestreken fra sitronsyresyklusen til kompleks I når hele cellen vises.
-  inflow: elektronene bæres av NADH og FADH₂
+  # Ved den prikkede ledestreken fra sitronsyresyklusen til kompleks I når hele cellen vises
+  # (title og skjermleser). Bare NADH: streken ender ved kompleks I, og forelesningen skiller
+  # NADH, som diffunderer fra matriks til den indre membranen, fra FADH₂, som er bundet i
+  # enzymet (uke 14, elektrontransportkjeden, s. 9–10). FADH₂ fra suksinat går inn ved
+  # kompleks II (oxphos-succinate).
+  inflow: NADH bærer elektronene fra matriks til kompleks I
   regulationSummary: >-
     Respirasjonskontroll (respiratory control): farten bestemmes av ADP-nivået, altså
     forholdet [ADP]/[ATP]. Elektronene går ikke fra næringsstoffene til O₂ uten at det

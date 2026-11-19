@@ -2,11 +2,11 @@
 // Funksjonene leser `app`, så en $derived som kaller dem, følger med når noe avsløres.
 import { type Graph, pathwaysOfReaction, reactionsOfMetabolite } from '../../model/graph'
 import type { Reaction } from '../../model/schema'
-import { app, type NameGroup } from '../../store/app.svelte'
+import { app, type HideGroup } from '../../store/app.svelte'
 import { UI } from '../nb'
 
 export interface HiddenName {
-  group: NameGroup
+  group: Extract<HideGroup, 'enzymes' | 'metabolites' | 'routes'>
   id: string
 }
 

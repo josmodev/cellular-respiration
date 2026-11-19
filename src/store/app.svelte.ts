@@ -33,6 +33,7 @@ export interface EntityRef {
  * Det som kan skjules for selvtest. `enzymes` og `metabolites` er navn og gjelder både
  * på kartet og i banearket. `cofactors` og `regulation` er kolonner i banearket.
  * `structures` er strukturformlene på kartets innerste zoomnivå og i detaljpanelet.
+ * `routes` er veinavnene på kartet (nøkkelen er vei-id-en).
  */
 export const HIDE_GROUPS = [
   'enzymes',
@@ -40,6 +41,7 @@ export const HIDE_GROUPS = [
   'cofactors',
   'regulation',
   'structures',
+  'routes',
 ] as const
 export type HideGroup = (typeof HIDE_GROUPS)[number]
 
@@ -64,6 +66,7 @@ function noneHidden(): Record<HideGroup, boolean> {
     cofactors: false,
     regulation: false,
     structures: false,
+    routes: false,
   }
 }
 
@@ -113,12 +116,22 @@ class AppStore {
    */
   focus = $state<FocusFilter | null>(null)
 
+  /**
+   * Teller som øker når adressen bytter fokus i en åpen fane (lenke, Tilbake, adressefeltet).
+   * Kartet tilpasses da veiene i fokus, som når siden lastes med fokus i adressen. Et klikk
+   * på et veinavn flyr selv og øker den ikke.
+   */
+  focusFromAddress = $state(0)
+
   #seq = 0
+  /** Sant etter første lesing av adressen (da tilpasser kartet seg når det monteres). */
+  #ready = false
 
   constructor() {
     if (typeof window === 'undefined') return
     this.hidden = readHidden()
     this.#applyHash()
+    this.#ready = true
     window.addEventListener('hashchange', () => this.#applyHash())
   }
 
@@ -303,7 +316,20 @@ class AppStore {
     // Fokus på samme måte, men bare på kartet: banearket og de andre visningene har ingen
     // fokus, og en lenke dit fjerner den ikke.
     const focusStated = hasFocusQuery(window.location.hash)
-    if (focusStated && usesFocusQuery(route)) this.focus = parseFocusQuery(window.location.hash)
+    if (focusStated && usesFocusQuery(route)) {
+      const before = this.focus
+      this.focus = parseFocusQuery(window.location.hash)
+      const after = this.focus
+      const changed = before?.pathway !== after?.pathway || before?.area !== after?.area
+      if (changed && this.#ready && after) {
+        this.focusFromAddress += 1
+        // En vei som var valgt, hører til det forrige fokuset: panelet lukkes, som når
+        // siden lastes med fokus i adressen.
+        if (this.selected?.kind === 'pathway' && this.selected.id !== after.pathway) {
+          this.selected = null
+        }
+      }
+    }
     this.route = route
     // En adresse med fokus som ikke gjelder der (banearket) eller er skrevet annerledes enn
     // appen skriver den (ugyldig `utvid`), rettes.

@@ -46,3 +46,8 @@ ports:
     toPathway: ketone-body-utilization
     at: [740, 260]
     label: til muskel, hjerte og hjerne
+
+# Nivået «celle»: én forenklet strek i stedet for alle sporene (se far i src/model/schema.ts):
+# fra acetyl-CoA rundt toppen av ringen til acetoacetyl-CoA, ned til HMG-CoA og bort til
+# acetoacetat. Grenene til β-hydroksybutyrat og aceton er ikke med.
+far: 'M 4240 2800 L 4240 2700 C 4240 2660 4240 2660 4280 2660 L 4660 2660 C 4700 2660 4700 2660 4728.3 2688.3 L 4811.7 2771.7 C 4840 2800 4840 2800 4880 2800 L 5620 2800 L 5620 3040 L 5940 3040'
