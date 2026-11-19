@@ -35,6 +35,7 @@
   import { FLOW, GLYPH } from '../derive/layout'
   import { app } from '../store/app.svelte'
   import MapArrow from './MapArrow.svelte'
+  import { subscriptParts } from './labels'
   import { EFFECT_LABELS, UI } from './nb'
   import { beadPaths, type ChipView, type CofactorPartView, type EdgeView, PENDANT } from './view'
 
@@ -457,7 +458,19 @@
               text-anchor={view.block.anchor}
               dominant-baseline="central"
             >
-              {line}
+              {#if i >= view.nameLines && /[₀-₉]/.test(line)}
+                <!-- Karbonregnskapet (C₅ + C₅ ⇌ C₃ + C₇): tallene i senket skrift som kan leses. -->
+                {#each subscriptParts(line) as part, j (j)}{#if part.sub}<tspan
+                      class="mk-enzyme-subscript"
+                      dy="0.3em"
+                    >
+                      {part.text}
+                    </tspan>{:else}<tspan dy={j > 0 ? '-0.3em' : undefined}>
+                      {part.text}
+                    </tspan>{/if}{/each}
+              {:else}
+                {line}
+              {/if}
             </text>
           {/each}
         </g>

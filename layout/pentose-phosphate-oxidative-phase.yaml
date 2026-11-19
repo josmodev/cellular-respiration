@@ -1,0 +1,54 @@
+# Pentosefosfatveien, oksidativ fase: én vannrett linje fra glukose-6-fosfat i glykolysen,
+# østover over returløpet til glukoneogenesen og inn i området til pentosefosfatveien.
+# Linjen går der stubben «til pentosefosfatveien» sto (layout/glycolysis.yaml).
+#
+#   glukose-6-fosfat → 6-fosfoglukonolakton → 6-fosfoglukonat → ribulose-5-fosfat
+#
+# Fasen tegner sine tre trinn selv, per glukose-6-fosfat: hele veien (layout/
+# pentose-phosphate-pathway.yaml) regner fase 1 tre ganger (totalligningen), men da ville
+# det stått «×3» her. Trinnumrene er de samme i begge veiene (1–3).
+#
+# Enzymnavnene står over linjen og kofaktorbuene under (side: left), så de to buene med
+# NADP⁺ → NADPH står på samme side. Navnene på stasjonene står vekselvis over og under, litt
+# ut fra linjen (labelOffset), så de går klar av pilhodene og navnene på trinnene ved siden
+# av. Avstanden mellom stasjonene er større enn ellers (360 og 400): på en vannrett linje er
+# navnene lange i retningen linjen går.
+#
+# Strukturformlene står over linjen. 6-fosfoglukonat og ribulose-5-fosfat er stilt opp etter
+# karbonene som svarer til hverandre (C3 og C2: C1 er borte som CO₂), i samme høyde som
+# tegningene i den ikke-oksidative fasen (tabellen ALIGN i tests/structures-more.test.ts).
+#
+# origin er 6-fosfoglukonolakton.
+
+pathway: pentose-phosphate-oxidative-phase
+origin: [3040, 880]
+template: { kind: free }
+
+chain:
+  - 6-phosphogluconolactone
+  - 6-phosphogluconate
+  - ribulose-5-phosphate
+
+nodes:
+  6-phosphogluconolactone: { at: [0, 0], label: N, labelOffset: [0, -6] }
+  6-phosphogluconate:
+    at: [360, 0]
+    label: S
+    labelOffset: [0, 6]
+    structure: { side: N, atom: C3, atomAt: [0, -98] }
+  # Forkortelsen (Ru5P) står ved stasjonen i nivået «vei», navnet lenger inne (short: mid).
+  ribulose-5-phosphate:
+    at: [760, 0]
+    label: N
+    labelOffset: [0, -6]
+    short: mid
+    structure: { side: N, atom: C2, atomAt: [0, -98] }
+
+edges:
+  # Romben står mellom returløpet til glukoneogenesen og området til veien, med
+  # reguleringsmerkene (NADPH ⊣, NADP⁺ +) over linjen og buen under.
+  glucose-6-phosphate-dehydrogenase: { side: left, enzymeAt: 0.79 }
+  # Trinnummeret blir på linjen også i nivået «vei»: ved siden av står navnene på stasjonene.
+  lactonase: { side: left, enzymeAt: 0.5, badgeAside: false }
+  # Litt mot 6-fosfoglukonat, så navnet på enzymet går klar av navnet på ribulose-5-fosfat.
+  6-phosphogluconate-dehydrogenase: { side: left, enzymeAt: 0.46, badgeAside: false }

@@ -393,6 +393,7 @@ Trinnummeret står på sporet i nivåene «reaksjon» og «atom», der det bære
 - En node utenfor kjeden må ha `at` eller `beside` (samme sted som en annen node, pluss `offset`).
 - `label` er siden navnet står på: `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW`. Standard er `E`. `labelOffset: [dx, dy]` finjusterer navnet fra standardplassen på den siden, i etikettenheter (ikke verdensenheter). Bruk det bare der et pilhode ellers står helt inntil navnet, som ved stasjonene på en ring.
 - `short: true` skriver forkortelsen (`abbr`) ved stasjonen i stedet for navnet: QH₂, O₂, H₂O og Pᵢ i oksidativ fosforylering. Bruk det der det er trangt og forkortelsen er det forelesningens figurer bruker.
+- `short: mid` skriver forkortelsen bare i nivået «vei», og navnet med forkortelsen etter fra «reaksjon» og innover. Når kartet er zoomet ut, er navnene så store at de ikke får plass mellom stasjoner som står på en vannrett rad (sukkerne i pentosefosfatveien: Ru5P, R5P, Xu5P, S7P, E4P). Den blanke etiketten (Skjul navn) er kort i nivået «vei» og full lenger inne.
 - `structure` bestemmer hvor strukturformelen står på innerste zoomnivå (se under). Feltet kan utelates.
 - Bare hovedstoffene plasseres. Kofaktorbuer, enzymnavn og merker plasseres automatisk langs kanten. `edges.<reaksjon>.side` velger hvilken side enzymnavnet står på.
 - Et stoff plasseres i nøyaktig én layout. En annen vei som bruker samme stoff, tegner kanten sin til den noden, eller legger inn en `ghosts`-kopi.
@@ -467,6 +468,8 @@ shared: [malate-dehydrogenase]
 **Vedheng til en kofaktorbue (`pendantOf`).** Et trinn der både substrat og produkt er sidestoffer (pyrofosfatase: PPᵢ + H₂O → 2 Pᵢ), tegnes uten stasjoner: det henger på buen til trinnet som danner substratet, på linjen under teksten «PPᵢ», med eget trinnummer og enzymnavn. Hovedsubstratet må være et sidestoff i trinnet det henger på (`layout-pendant`). Et klikk på vedhenget velger trinnet, og en lenke dit viser trinnet det henger på. Et vedheng kan henge i flere veier, ett i hver: pyrofosfatase henger både under PPᵢ fra UDP-glukose-pyrofosforylase (glykogensyntesen) og under PPᵢ fra acyl-CoA-syntetase (aktiveringen av fettsyrer). En lenke uten sted flyr til det første, og kartet velger det nærmeste der det vet hvor man står.
 
 **Glykogenkornet (`glyph: granule` på en node).** Stasjonen tegnes som et korn av forgrenede kjeder i verdensenheter: figuren vokser med kartet, og pilene stopper ved kanten av den på alle zoomnivåer (`GRANULE` i `src/derive/layout.ts`). Navnet står utenfor kanten. Helt ute i nivået «vei» står kornet uten navn, som kopiene.
+
+**Karbonregnskapet under enzymnavnet (`carbons: true`).** På et trinn som bare flytter karbon mellom sukkere (transketolase og transaldolase i pentosefosfatveien) kan karbonregnskapet stå som en linje under enzymnavnet: «C₅ + C₅ ⇌ C₃ + C₇», slik foreleseren skriver det. Tallene regnes ut fra `carbons` på hovedstoffene, i den retningen veien kjører trinnet, og linjen står ikke der et hovedstoff mangler tallet. Den skjules sammen med enzymnavnene.
 
 **Trinnummeret på sporet (`badgeAside: false`).** I nivået «vei» står vanlige trinnummer ved siden av sporet. Der den siden er opptatt (trinnummeret til et naboområde), blir nummeret stående på sporet, som romben på et hastighetsbegrensende trinn.
 

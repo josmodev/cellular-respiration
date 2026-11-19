@@ -1,0 +1,113 @@
+# Pentosefosfatveien, hele veien. Den oksidative fasen er tegnet i
+# layout/pentose-phosphate-oxidative-phase.yaml. Her står den ikke-oksidative fasen, lagt
+# ut som foreleserens figurer av den (s. 4, 9 og 12), dreid slik at den leses fra vest mot
+# øst, i forlengelsen av den oksidative fasen:
+#
+#                                             Xu5P (kopi)       G3P (kopi)
+#                                                   ╲     8     ╱
+#                                                    ───────────
+#                                                   ╱           ╲
+#    Ru5P ─4─ R5P (C₅)        S7P (C₇)        E4P (C₄)          F6P (kopi)
+#     │           ╲     6     ╱      ╲     7     ╱
+#     5 ×2         ───────────        ───────────
+#     │           ╱           ╲      ╱           ╲
+#   Xu5P (C₅) ───╯            G3P (kopi)          F6P (kopi)
+#
+# Akseptorkjeden ribose-5-fosfat → sedoheptulose-7-fosfat → erytrose-4-fosfat står på én
+# rad. Hvert karbonbytte (transketolase, transaldolase, transketolase) er ett trinn med to
+# stoffer inn og to ut, tegnet som et kryss mellom to rader: de to substratene møtes, går
+# sammen et stykke med trinnummeret, og deler seg til de to produktene. Under enzymnavnet
+# står karbonregnskapet (carbons: C₅ + C₅ ⇌ C₃ + C₇), regnet ut fra innholdet.
+#
+# Trinnene tegnes av hele veien, så de får foreleserens nummer 4–8 (figuren på s. 12). Den
+# ikke-oksidative fasen fører dem opp som delte (layout/pentose-phosphate-non-oxidative-
+# phase.yaml). Epimerasen går to ganger per tre ribulose-5-fosfat (×2).
+#
+# Fruktose-6-fosfat og glyseraldehyd-3-fosfat er glykolysens stasjoner. Her står de som
+# stiplede kopier (et klikk går dit), én for hvert trinn som danner dem, som i foreleserens
+# figur av regnskapet (s. 9): to fruktose-6-fosfat og ett glyseraldehyd-3-fosfat ut, og ett
+# glyseraldehyd-3-fosfat som transaldolase bruker. Det andre xylulose-5-fosfat (s. 9) er en
+# kopi som bare det siste trinnet bruker.
+#
+# Sukkerne står med forkortelsen i nivået «vei» (short: mid): på en vannrett rad er navnene
+# for lange til å få plass mellom stasjonene når kartet er zoomet ut. Fra nivået «reaksjon»
+# står navnet med forkortelsen etter.
+#
+# Strukturformlene står over raden, stilt opp etter karbonene som svarer til hverandre
+# (tabellen ALIGN i tests/structures-more.test.ts): C2 i ribulose-5-fosfat og
+# ribose-5-fosfat, C1 i ribose-5-fosfat og C3 i sedoheptulose-7-fosfat (tokarbonenheten fra
+# xylulose-5-fosfat står over), og C4 i sedoheptulose-7-fosfat og C1 i erytrose-4-fosfat.
+# Erytrose-4-fosfat står vest for stasjonen: over den går det siste karbonbyttet.
+#
+# origin er ribulose-5-fosfat (stasjonen til den oksidative fasen).
+
+pathway: pentose-phosphate-pathway
+origin: [3800, 880]
+template: { kind: free }
+
+# Navnet står over begge fasene, vest for nettverket.
+nameAt: [-100, -200]
+
+# Kjeden sier bare hvilke stasjoner som er naboer: sporet i et karbonbytte går mellom dem.
+chain:
+  - ribose-5-phosphate
+  - sedoheptulose-7-phosphate
+  - erythrose-4-phosphate
+
+nodes:
+  ribose-5-phosphate:
+    at: [260, 0]
+    label: N
+    labelOffset: [0, -6]
+    short: mid
+    structure: { side: N, atom: C2, atomAt: [0, -98] }
+  # Litt vest for ribulose-5-fosfat: trinnummeret til epimerasen står da klar av
+  # trinnummeret til isomerasen i nivået «vei». Tegningen står vest for stasjonen, så
+  # ribulose-5-fosfat og xylulose-5-fosfat får plass i samme vindu.
+  xylulose-5-phosphate:
+    at: [-80, 240]
+    label: W
+    short: mid
+    structure: { side: W, offset: [0, -50] }
+  # Navnet litt mot øst: på nærmeste nivå går det klar av navnet på ribose-5-fosfat.
+  sedoheptulose-7-phosphate:
+    at: [500, 0]
+    label: N
+    labelOffset: [16, -6]
+    short: mid
+    structure: { side: N, atom: C3, atomAt: [0, -118] }
+  erythrose-4-phosphate:
+    at: [740, 0]
+    label: SE
+    short: mid
+    structure: { side: W, atom: C1, atomAt: [-82, -98] }
+
+ghosts:
+  # Det siste karbonbyttet (transketolase): xylulose-5-fosfat inn, glyseraldehyd-3-fosfat
+  # og fruktose-6-fosfat ut.
+  - node: glyceraldehyde-3-phosphate
+    at: [940, -240]
+    label: E
+    short: true
+    steps: [transketolase-2]
+  - { node: fructose-6-phosphate, at: [940, 0], label: E, short: true, steps: [transketolase-2] }
+  - { node: xylulose-5-phosphate, at: [740, -240], label: W, short: true, steps: [transketolase-2] }
+  # Glyseraldehyd-3-fosfat fra det første karbonbyttet, som transaldolase bruker.
+  - node: glyceraldehyde-3-phosphate
+    at: [500, 240]
+    label: S
+    short: true
+    steps: [transketolase-1, transaldolase]
+  - { node: fructose-6-phosphate, at: [740, 240], label: E, short: true, steps: [transaldolase] }
+
+edges:
+  # Trinnummeret litt mot ribose-5-fosfat, klar av trinnummeret til epimerasen.
+  ribose-5-phosphate-isomerase: { enzymeAt: 0.6 }
+  # Enzymnavnet øst for sporet. Hodet inn til ribulose-5-fosfat kommer nedenfra, der ingen
+  # andre hoder står (crowd: false).
+  ribulose-5-phosphate-epimerase: { side: left, crowd: false }
+  # Krysset: sporet går fra stasjonen ned til midten mellom radene og bortover. Grenene
+  # svinger inn og ut der, og trinnummeret står på den felles delen.
+  transketolase-1: { via: [[310, 120], [450, 120]], corner: 40, carbons: true }
+  transaldolase: { via: [[550, 120], [690, 120]], corner: 40, carbons: true }
+  transketolase-2: { via: [[790, -120], [890, -120]], corner: 40, carbons: true }

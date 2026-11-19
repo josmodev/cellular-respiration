@@ -64,10 +64,22 @@ zones:
   # de tre omgåelsene. De sju reversible trinnene er glykolysens egne piler. Kortet står
   # øverst i området, der veien ender, klar av kortene til glykolysen og skytlene.
   - { pathway: gluconeogenesis, rect: [2420, 520, 460, 2400], labelAt: [2650, 700] }
-  - { pathway: pentose-phosphate-pathway, rect: [2960, 520, 1500, 700] }
+  # Pentosefosfatveien (moduluke 14), øst for glukose-6-fosfat: den oksidative fasen som én
+  # vannrett linje og den ikke-oksidative fasen i forlengelsen av den. Området var
+  # [2960, 520, 1500, 700]. Det er utvidet 300 mot øst, inn i den vestre delen av området til
+  # fettsyresyntesen: på en vannrett linje trenger navn, enzymnavn og kofaktorbuer mer plass
+  # mellom stasjonene. De to fasene ligger i området (within) og har ikke egne veikort.
+  - { pathway: pentose-phosphate-pathway, rect: [2960, 520, 1800, 700] }
+  - pathway: pentose-phosphate-oxidative-phase
+    rect: [2960, 520, 1800, 700]
+    within: pentose-phosphate-pathway
+  - pathway: pentose-phosphate-non-oxidative-phase
+    rect: [2960, 520, 1800, 700]
+    within: pentose-phosphate-pathway
   # Masterplanens område for fettsyresyntesen og sitratskyttelen, i cytosol over
-  # mitokondriet: sitrat fra matriks er utgangspunktet.
-  - { pathway: fatty-acid-synthesis, rect: [4600, 520, 1400, 1000] }
+  # mitokondriet: sitrat fra matriks er utgangspunktet. Området var [4600, 520, 1400, 1000].
+  # Den vestre delen (180) er gitt til pentosefosfatveien.
+  - { pathway: fatty-acid-synthesis, rect: [4780, 520, 1220, 1000] }
   # mitokondriet
   # Oksidativ fosforylering: den rette strekningen øverst i den indre membranen, med
   # intermembranrommet over og øverste del av matriks under. Navnet står i matriks, unna

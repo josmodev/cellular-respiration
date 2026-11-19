@@ -709,8 +709,11 @@ export const NodeLayout = z.strictObject({
   /**
    * Skriv forkortelsen (`abbr`) i stedet for det norske navnet ved stasjonen. Brukes der
    * det er trangt og forkortelsen er det figurene i forelesningen bruker (QH₂, O₂, H₂O).
+   * `mid` = forkortelsen bare i nivået «vei», der navnene er så store at de ikke får plass
+   * mellom stasjonene på en vannrett rad (sukkerne i pentosefosfatveien). Fra nivået
+   * «reaksjon» står navnet med forkortelsen etter, som ellers.
    */
-  short: z.boolean().optional(),
+  short: z.union([z.boolean(), z.literal('mid')]).optional(),
   /** Plassering av strukturformelen på innerste zoomnivå. */
   structure: StructurePlacement.optional(),
   /**
@@ -821,6 +824,13 @@ export const EdgeLayout = z.strictObject({
    * fruktose-2,6-bisfosfat).
    */
   badgeAside: z.boolean().default(true),
+  /**
+   * Sant = karbonregnskapet for trinnet står som en linje under enzymnavnet: «C₅ + C₅ ⇌ C₃ + C₇».
+   * Tallene regnes ut fra `carbons` på hovedstoffene. Brukes der trinnet bare flytter karbon
+   * mellom sukkere (transketolase og transaldolase i pentosefosfatveien), slik foreleseren
+   * skriver regnskapet.
+   */
+  carbons: z.boolean().default(false),
   /**
    * Trinnet tegnes som et vedheng til kofaktorbuen på et annet trinn (reaksjons-id), uten
    * egne stasjoner: hovedsubstratet er et sidestoff som det andre trinnet danner, og

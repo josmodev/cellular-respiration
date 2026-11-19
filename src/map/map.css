@@ -58,7 +58,9 @@
 .mk-svg[data-lod='mid'] .lod-near,
 .mk-svg[data-lod='mid'] .lod-far,
 .mk-svg[data-lod='near'] .lod-far,
-.mk-svg[data-lod='atom'] .lod-far {
+.mk-svg[data-lod='atom'] .lod-far,
+.mk-svg[data-lod='near'] .lod-mid-only,
+.mk-svg[data-lod='atom'] .lod-mid-only {
   display: none;
 }
 
@@ -1054,6 +1056,11 @@
 .mk-enzyme .mk-enzyme-sub {
   font-size: 11px;
   font-weight: 450;
+}
+
+/* Tallene i karbonregnskapet under enzymnavnet (C₅ + C₅ ⇌ C₃ + C₇). */
+.mk-enzyme .mk-enzyme-subscript {
+  font-size: 8.5px;
 }
 
 .mk-enzyme:hover .mk-enzyme-name,

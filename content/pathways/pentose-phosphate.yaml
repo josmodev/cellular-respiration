@@ -1,7 +1,8 @@
 # Pentosefosfatveien. Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
-# Veiene her er skrevet, men ikke tegnet på kartet ennå (status: drafted). De vises i
-# banearket.
+# Veiene er tegnet på kartet (status: active), øst for glukose-6-fosfat: den oksidative
+# fasen i layout/pentose-phosphate-oxidative-phase.yaml og den ikke-oksidative i
+# layout/pentose-phosphate-pathway.yaml.
 #
 #   pentose-phosphate-oxidative-phase       Fase 1: glukose-6-fosfat til ribulose-5-fosfat,
 #                                           2 NADPH og CO₂. Det eksamen spør om.
@@ -17,8 +18,9 @@
 #
 # `pentose-phosphate-pathway` sto tidligere som planlagt vei i content/pathways.yaml.
 # Den er flyttet hit med samme id, slik at forgreningene fra glukose-6-fosfat,
-# fruktose-6-fosfat og glyseraldehyd-3-fosfat, stubben i layout/glycolysis.yaml og det
-# reserverte området i layout/world.yaml fortsatt peker riktig.
+# fruktose-6-fosfat og glyseraldehyd-3-fosfat og det reserverte området i
+# layout/world.yaml fortsatt peker riktig. Stubben i layout/glycolysis.yaml er blitt en ekte
+# linje.
 #
 # `net` er skrevet for hånd og testes mot summen som regnes ut fra reaksjonene.
 # Sidetall viser til forelesningen «Pentosfosfatshunten» (moduluke 14).
@@ -30,7 +32,7 @@
     nb: pentosefosfatveien, oksidativ fase
     en: pentose phosphate pathway, oxidative phase
     aliases: [oksidativ fase, oxidative phase]
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol]
   per: glucose-6-phosphate
@@ -96,7 +98,7 @@
     nb: pentosefosfatveien, ikke-oksidativ fase
     en: pentose phosphate pathway, non-oxidative phase
     aliases: [ikke-oksidativ fase, non-oxidative phase, nonoxidative phase]
-  status: drafted
+  status: active
   topology: branched
   compartments: [cytosol]
   steps:
@@ -172,7 +174,7 @@
       - HMP-shunten
       - fosfoglukonatshunten
       - phosphogluconate shunt
-  status: drafted
+  status: active
   topology: branched
   compartments: [cytosol]
   steps:

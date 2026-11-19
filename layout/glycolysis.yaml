@@ -41,10 +41,8 @@ ports:
   - { from: glucose, toPathway: membrane-transport, at: [0, -170], label: fra blodet, dir: in }
   # Fra glukose-6-fosfat går en ekte linje vestover til glukose-1-fosfat og glykogenet:
   # layout/glycogenesis.yaml. Stubben «til glykogen» som sto her, er borte.
-  - from: glucose-6-phosphate
-    toPathway: pentose-phosphate-pathway
-    at: [460, 240]
-    label: til pentosefosfatveien
+  # Østover går en ekte linje til pentosefosfatveien (første trinn,
+  # layout/pentose-phosphate-oxidative-phase.yaml). Stubben «til pentosefosfatveien» er borte.
   # Fra fruktose-6-fosfat går ekte linjer vestover til fruktose-2,6-bisfosfat:
   # layout/f26bp-regulation.yaml. Stubben som sto her, er borte.
   - {

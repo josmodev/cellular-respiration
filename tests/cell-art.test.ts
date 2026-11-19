@@ -348,6 +348,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     'gluconeogenesis-from-alanine': { in: 'cytosol' },
     'gluconeogenesis-from-lactate': { in: 'matrix' },
     'pentose-phosphate-pathway': { in: 'cytosol' },
+    // De to fasene ligger i området til hele veien (within).
+    'pentose-phosphate-oxidative-phase': { in: 'cytosol' },
+    'pentose-phosphate-non-oxidative-phase': { in: 'cytosol' },
     'fatty-acid-synthesis': { in: 'cytosol' },
     // Skytlene går rundt hjørnet nordvest for mitokondriet og over begge membranene.
     'malate-aspartate-shuttle': { crosses: ['mito-outer', 'mito-inner'] },
@@ -472,7 +475,13 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       gluconeogenesis: [2420, 520, 460, 2400],
       // Inne i returløpet til glukoneogenesen (within).
       'gluconeogenesis-from-glycerol': [2440, 1700, 440, 420],
-      'pentose-phosphate-pathway': [2960, 520, 1500, 700],
+      // Pentosefosfatveien (moduluke 14) er utvidet 300 enheter mot øst, inn i den vestre
+      // delen av området til fettsyresyntesen: den oksidative fasen står på én vannrett
+      // linje fra glukose-6-fosfat, og navn, kofaktorbuer og enzymnavn trenger plass
+      // mellom stasjonene. De to fasene ligger i området (within).
+      'pentose-phosphate-pathway': [2960, 520, 1800, 700],
+      'pentose-phosphate-oxidative-phase': [2960, 520, 1800, 700],
+      'pentose-phosphate-non-oxidative-phase': [2960, 520, 1800, 700],
       // Tegnet med oksidativ fosforylering: området nådde før bare så vidt over membranen
       // og er utvidet til hele intermembranrommet over den rette strekningen og øverste
       // del av matriks. Delområdene (within) og de to skytlene er nye.
@@ -497,7 +506,8 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       // Kom med sitronsyresyklusen. De to første er masterplanens områder, som sto som
       // `reserved` i cell.yaml til veiene fikk id (ketonlegemene ga fra seg den nederste
       // delen til hemsyntesen). De to siste er nye.
-      'fatty-acid-synthesis': [4600, 520, 1400, 1000],
+      // Den vestre delen (180 enheter) er gitt til pentosefosfatveien (moduluke 14).
+      'fatty-acid-synthesis': [4780, 520, 1220, 1000],
       // De øverste 120 enhetene er gitt til oksidativ fosforylering (strukturformlene til
       // ADP og ATP, og navnet på matriks under raden med stasjoner). Da ketogenesen ble
       // tegnet (moduluke 14), fikk den den østre delen, inntil den indre membranen og helt

@@ -34,15 +34,15 @@
   // Et korn (glykogen) tegnes som en figur. Den er lik for alle korn og regnes ut én gang.
   const granule = $derived(node.glyph === 'granule' && !view.ghost ? GRANULE_ART : null)
   const place = $derived(view.placement)
-  // Der forkortelsen står ved stasjonen, er også den blanke etiketten kort.
-  const hiddenWidth = $derived(node.short ? GLYPH.hiddenShortWidth : GLYPH.hiddenWidth)
-  const hiddenX = $derived(
+  // Der forkortelsen står ved stasjonen, er også den blanke etiketten kort. Med `short: mid`
+  // står forkortelsen bare i nivået «vei»: der er etiketten kort, lenger inne full.
+  const hiddenWidth = $derived(node.short === true ? GLYPH.hiddenShortWidth : GLYPH.hiddenWidth)
+  const hiddenX = (width: number) =>
     place.anchor === 'start'
       ? place.dx
       : place.anchor === 'end'
-        ? place.dx - hiddenWidth
-        : place.dx - hiddenWidth / 2,
-  )
+        ? place.dx - width
+        : place.dx - width / 2
 </script>
 
 <g
@@ -101,15 +101,27 @@
     {#if nameHidden}
       <rect
         class="mk-hidden-pill"
-        x={hiddenX}
+        class:lod-near={view.midName !== null}
+        x={hiddenX(hiddenWidth)}
         y={place.dy - GLYPH.hiddenHeight / 2}
         width={hiddenWidth}
         height={GLYPH.hiddenHeight}
         rx={GLYPH.hiddenHeight / 2}
       />
+      {#if view.midName !== null}
+        <rect
+          class="mk-hidden-pill lod-mid-only"
+          x={hiddenX(GLYPH.hiddenShortWidth)}
+          y={place.dy - GLYPH.hiddenHeight / 2}
+          width={GLYPH.hiddenShortWidth}
+          height={GLYPH.hiddenHeight}
+          rx={GLYPH.hiddenHeight / 2}
+        />
+      {/if}
     {:else}
       <text
         class="mk-station-name"
+        class:lod-near={view.midName !== null}
         x={place.dx}
         y={place.dy}
         text-anchor={place.anchor}
@@ -117,6 +129,18 @@
       >
         {view.name}{#if view.abbr}<tspan class="mk-abbr lod-near" dx="6">{view.abbr}</tspan>{/if}
       </text>
+      {#if view.midName !== null}
+        <!-- Nivået «vei»: forkortelsen alene (`short: mid`). -->
+        <text
+          class="mk-station-name lod-mid-only"
+          x={place.dx}
+          y={place.dy}
+          text-anchor={place.anchor}
+          dominant-baseline="central"
+        >
+          {view.midName}
+        </text>
+      {/if}
     {/if}
   </g>
 </g>

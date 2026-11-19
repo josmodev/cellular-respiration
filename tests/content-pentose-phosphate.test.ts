@@ -216,9 +216,10 @@ describe('pentosefosfatveien: innholdet er gyldig', () => {
     expect(inFile(OWN_FILES[3], 'metabolite')).toEqual([...OWN_METABOLITES].sort())
   })
 
-  test('veiene er skrevet, men ikke tegnet på kartet (drafted)', () => {
-    for (const id of OWN_PATHWAYS) expect(graph.pathways.get(id)?.status, id).toBe('drafted')
-    for (const id of OWN_PATHWAYS) expect(graph.layout.pathways.has(id), id).toBe(false)
+  test('veiene er tegnet på kartet (active), hver med sin layoutfil', () => {
+    // Tegningen er testet for seg i tests/layout-pentose-phosphate.test.ts.
+    for (const id of OWN_PATHWAYS) expect(graph.pathways.get(id)?.status, id).toBe('active')
+    for (const id of OWN_PATHWAYS) expect(graph.layout.pathways.has(id), id).toBe(true)
   })
 
   test('ingenting er satt til «sjekket»', () => {
@@ -720,17 +721,22 @@ describe('pentosefosfatveien: koblinger til resten av kartet', () => {
   })
 
   test('veien er tatt over fra planlagt, med samme id, og står bare ett sted', () => {
-    expect(graph.pathways.get(WHOLE)?.status).toBe('drafted')
+    expect(graph.pathways.get(WHOLE)?.status).toBe('active')
     expect(graph.origins.get(`pathway:${WHOLE}`)?.file).toBe(OWN_FILES[2])
     expect(problems.filter((p) => p.code === 'duplicate-id').map(formatProblem)).toEqual([])
   })
 
-  test('det reserverte området og stubben fra glukose-6-fosfat peker fortsatt på veien', () => {
-    const zones = graph.layout.world?.zones.map((z) => z.pathway) ?? []
-    expect(zones).toContain(WHOLE)
+  test('veien har det reserverte området, og stubben fra glukose-6-fosfat er blitt en ekte linje', () => {
+    const zones = graph.layout.world?.zones ?? []
+    expect(zones.map((z) => z.pathway)).toContain(WHOLE)
+    // De to fasene ligger inne i området til hele veien og har ikke egne veikort.
+    for (const id of [OXIDATIVE_PHASE, NON_OXIDATIVE_PHASE]) {
+      expect(zones.find((z) => z.pathway === id)?.within, id).toBe(WHOLE)
+    }
+    // Stubben «til pentosefosfatveien» ved glukose-6-fosfat er borte: første trinn går
+    // fra stasjonen i glykolysen (tests/layout-pentose-phosphate.test.ts).
     const ports = [...graph.layout.pathways.values()].flatMap((layout) => layout.ports)
-    const port = ports.find((p) => p.toPathway === WHOLE)
-    expect(port?.from).toBe('glucose-6-phosphate')
+    expect(ports.filter((p) => OWN_PATHWAYS.includes(p.toPathway))).toEqual([])
   })
 })
 

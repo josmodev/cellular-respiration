@@ -1,0 +1,14 @@
+# Pentosefosfatveien, ikke-oksidativ fase. Alle trinnene er tegnet av hele veien
+# (layout/pentose-phosphate-pathway.yaml), med foreleserens nummer 4–8. Velges fasen, lyser
+# de fem trinnene opp, fra ribulose-5-fosfat til fruktose-6-fosfat og glyseraldehyd-3-fosfat.
+
+pathway: pentose-phosphate-non-oxidative-phase
+origin: [3800, 880]
+template: { kind: free }
+
+shared:
+  - ribose-5-phosphate-isomerase
+  - ribulose-5-phosphate-epimerase
+  - transketolase-1
+  - transaldolase
+  - transketolase-2

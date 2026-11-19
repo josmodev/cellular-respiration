@@ -1501,10 +1501,11 @@ describe('det ekte innholdet: moduluker', () => {
     expect(inWeek(13).size + inWeek(14).size).toBe(drawn.length)
     expect(inWeek(13).size).toBe(22)
     // 26 fra glukoneogenesen, oksidativ fosforylering og skytlene, 7 fra
-    // glykogenmetabolismen (pyrofosfatase henger på buen og er ikke en egen kant), og 14 fra
+    // glykogenmetabolismen (pyrofosfatase henger på buen og er ikke en egen kant), 14 fra
     // nedbrytningen av fettsyrer og ketonlegemene: aktiveringen (1), karnitinskyttelen (3),
-    // β-oksidasjonen (5, med siste runde), ketogenesen (4) og acetonet (1).
-    expect(inWeek(14).size).toBe(47)
+    // β-oksidasjonen (5, med siste runde), ketogenesen (4) og acetonet (1), og 8 fra
+    // pentosefosfatveien (3 i den oksidative fasen og 5 i den ikke-oksidative).
+    expect(inWeek(14).size).toBe(55)
     for (const id of ['fbpase1', 'glucose-6-phosphatase', 'pep-carboxykinase', 'pfk2']) {
       expect(inWeek(14).has(id), id).toBe(true)
     }
@@ -1587,7 +1588,8 @@ describe('det ekte innholdet: moduluker', () => {
     ])
     const week14 = weekSummary(real.graph, realMap, only(14))
     // Glukoneogenesen med variantene sine og reguleringen av fruktose-2,6-bisfosfat er
-    // tegnet, og oksidativ fosforylering med delene sine og de to skytlene.
+    // tegnet, oksidativ fosforylering med delene sine og de to skytlene, og
+    // pentosefosfatveien med de to fasene.
     expect(week14.drawn.map((hit) => hit.pathway.id)).toEqual([
       'fatty-acid-activation',
       'carnitine-shuttle',
@@ -1609,10 +1611,12 @@ describe('det ekte innholdet: moduluker', () => {
       'glycerol-3-phosphate-shuttle',
       'malate-aspartate-shuttle',
       'uncoupling',
-    ])
-    expect(week14.undrawn.filter((hit) => hit.onMap).map((hit) => hit.pathway.id)).toEqual([
+      'pentose-phosphate-oxidative-phase',
+      'pentose-phosphate-non-oxidative-phase',
       'pentose-phosphate-pathway',
     ])
+    // Alt i moduluke 14 som har et område på kartet, er tegnet.
+    expect(week14.undrawn.filter((hit) => hit.onMap).map((hit) => hit.pathway.id)).toEqual([])
     // Cori-syklusen er skrevet, men tegnes ikke i cellen: den går mellom to organer, og
     // står som stubber ved laktat («fra muskel») og ved glukosen i ER-lumen.
     expect(week14.undrawn.find((hit) => hit.pathway.id === 'cori-cycle')?.onMap).toBe(false)
@@ -1672,8 +1676,8 @@ describe('det ekte innholdet: moduluker', () => {
   test('«vis området»: en vei som ikke er tegnet, står bare med området sitt', () => {
     const realMap = computeLayout(real.graph)
     // Det tegnede i moduluke 14 er glukoneogenesen (som nå er tegnet, og bruker trinn fra
-    // glykolysen baklengs), glykogenmetabolismen, oksidativ fosforylering og skytlene.
-    // Pentosefosfatveien står bare med området sitt.
+    // glykolysen baklengs), glykogenmetabolismen, oksidativ fosforylering, skytlene og
+    // pentosefosfatveien. Ingen vei i uken står bare med området sitt lenger.
     const week14 = weekArea(weekSummary(real.graph, realMap, only(14)))
     expect(week14.drawn).toEqual(
       expect.arrayContaining([
@@ -1684,12 +1688,16 @@ describe('det ekte innholdet: moduluker', () => {
         'malate-aspartate-shuttle',
         'glycogenesis',
         'glycogenolysis',
+        'pentose-phosphate-pathway',
       ]),
     )
     expect(week14.reactions).toEqual([])
-    expect(week14.zones).toEqual(expect.arrayContaining(['pentose-phosphate-pathway']))
-    expect(week14.zones).not.toContain('gluconeogenesis')
-    expect(week14.zones).not.toContain('oxphos')
+    expect(week14.zones).toEqual([])
+    // I moduluke 15 er ureasyklusen skrevet, men ikke tegnet: den står med området sitt.
+    const week15 = weekArea(weekSummary(real.graph, realMap, only(15)))
+    expect(week15.zones).toEqual(expect.arrayContaining(['urea-cycle']))
+    expect(week15.zones).not.toContain('beta-oxidation')
+    expect(week15.drawn).not.toContain('urea-cycle')
     const week13 = weekArea(weekSummary(real.graph, realMap, only(13)))
     expect(week13.drawn).toEqual(expect.arrayContaining(['glycolysis', 'tca-cycle']))
     expect(week13.zones).toEqual(expect.arrayContaining(['membrane-transport']))

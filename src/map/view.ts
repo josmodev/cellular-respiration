@@ -117,9 +117,11 @@ import {
   chipLabel,
   chipWidth,
   enzymeLineWidths,
+  blockLines,
   enzymeText,
   participantParts,
   participantsText,
+  stationMidName,
   stationTexts,
   stationTextWidth,
 } from './labels'
@@ -344,6 +346,11 @@ export interface StationView {
   metabolite: Metabolite
   name: string
   abbr: string | null
+  /**
+   * Det som står i stedet for navnet i nivået «vei» (forkortelsen, med `short: mid` i
+   * layouten), eller null når navnet står der også.
+   */
+  midName: string | null
   radius: number
   placement: LabelPlacement
   ghost: boolean
@@ -948,7 +955,7 @@ export function buildEdgeViews(
     const { reaction, enzyme } = step
     const rateLimiting = reaction.flags.includes('rate-limiting')
     const multiple = edge.times !== 1
-    const { lines, name: nameLines } = enzyme ? enzymeText(enzyme) : { lines: [], name: 0 }
+    const { lines, name: nameLines } = blockLines(graph, edge, step)
     const regulations = chipRegulations(map, reaction)
     const labels = regulations.map((r) => chipLabel(graph, r))
     const block =
@@ -1175,6 +1182,7 @@ function stationView(
       node,
       metabolite,
       ...stationTexts(metabolite, node.short),
+      midName: stationMidName(metabolite, node.short),
       radius: radiusOf(node),
       placement: stationLabelPlacement(node),
       ghost,

@@ -1549,6 +1549,9 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         'glycogenolysis',
         'glycogenolysis-liver',
         'oxphos-succinate',
+        // Pentosefosfatveien: de to fasene ligger i området til hele veien (within).
+        'pentose-phosphate-non-oxidative-phase',
+        'pentose-phosphate-oxidative-phase',
         'uncoupling',
       ])
       expect(built).toEqual(expect.arrayContaining(['gluconeogenesis', 'f26bp-regulation']))

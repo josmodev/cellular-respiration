@@ -68,8 +68,11 @@ export interface PlacedNode {
   label: Compass
   /** Finjustering av navnet fra standardplassen på den siden, i etikettenheter. */
   labelOffset: readonly [number, number]
-  /** Forkortelsen står ved stasjonen i stedet for navnet (`short` i layouten). */
-  short: boolean
+  /**
+   * Forkortelsen står ved stasjonen i stedet for navnet (`short` i layouten). `mid` = bare
+   * i nivået «vei».
+   */
+  short: boolean | 'mid'
   hub: boolean
   /** Siden strukturformelen står på (innerste zoomnivå). Samme som `label` når layouten ikke sier noe. */
   structureSide: Compass
@@ -267,6 +270,8 @@ export interface PlacedEdge {
   faintReturn: boolean
   /** Usant når trinnummeret blir på sporet i nivået «vei» (`badgeAside: false` i layouten). */
   badgeAside: boolean
+  /** Sant når karbonregnskapet står under enzymnavnet (`carbons` i layouten). */
+  carbons: boolean
   /** Omsluttende boks rundt nodene og kopiene kanten berører. */
   box: Box
   /**
@@ -1226,6 +1231,7 @@ const DEFAULT_EDGE: EdgeLayout = {
   returnHead: 'normal',
   toCopy: false,
   badgeAside: true,
+  carbons: false,
 }
 
 /**
@@ -1637,6 +1643,7 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         crowds: edgeLayout.crowd,
         faintReturn: edgeLayout.returnHead === 'faint',
         badgeAside: edgeLayout.badgeAside,
+        carbons: edgeLayout.carbons,
         box: boxOfPoints(touched),
         extent:
           unionBox([

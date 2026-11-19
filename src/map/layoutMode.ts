@@ -12,7 +12,7 @@ function cleanNode(node: NodeLayout): Record<string, unknown> {
   if (node.offset) out.offset = [...node.offset]
   if (node.label !== 'E') out.label = node.label
   if (node.labelOffset) out.labelOffset = [...node.labelOffset]
-  if (node.short) out.short = true
+  if (node.short) out.short = node.short
   const structure = cleanStructure(node)
   if (structure) out.structure = structure
   if (node.glyph) out.glyph = node.glyph
@@ -45,6 +45,7 @@ function cleanEdge(edge: EdgeLayout): Record<string, unknown> {
   if (edge.returnHead !== 'normal') out.returnHead = edge.returnHead
   if (edge.toCopy) out.toCopy = true
   if (!edge.badgeAside) out.badgeAside = false
+  if (edge.carbons) out.carbons = true
   if (edge.pendantOf) out.pendantOf = edge.pendantOf
   if (edge.protein) {
     const { glyph, at, mark, badge, label, labelOffset, flip } = edge.protein
@@ -79,7 +80,7 @@ export function layoutFileYaml(layout: PathwayLayout, overrides: NodeOverrides):
       at: [moved[0] - ox, moved[1] - oy],
       ...(label !== 'E' ? { label } : {}),
       ...(labelOffset ? { labelOffset: [...labelOffset] } : {}),
-      ...(layout.nodes[key]?.short ? { short: true } : {}),
+      ...(layout.nodes[key]?.short ? { short: layout.nodes[key]?.short } : {}),
       ...(structure ? { structure } : {}),
       ...(layout.nodes[key]?.glyph ? { glyph: layout.nodes[key]?.glyph } : {}),
     }

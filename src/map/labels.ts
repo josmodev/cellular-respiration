@@ -10,19 +10,39 @@ import { formatCoefficient, tissueLabel } from './nb'
 /**
  * Stasjonsnavnet: norsk navn, og forkortelsen som vises i tillegg på nærmeste nivå. Med
  * `short` (satt i layouten) står forkortelsen alene, der det er trangt og forkortelsen er
- * det figurene bruker (QH₂, O₂).
+ * det figurene bruker (QH₂, O₂). Med `short: mid` gjelder det bare i nivået «vei»
+ * (`level`): uten nivå, eller fra «reaksjon» og innover, står navnet som ellers.
  */
 export function stationTexts(
   metabolite: Metabolite,
-  short = false,
+  short: boolean | 'mid' = false,
+  level?: 'far' | 'mid' | 'near' | 'atom',
 ): { name: string; abbr: string | null } {
   const { nb, abbr } = metabolite.name
-  if (short) return { name: abbr ?? nb, abbr: null }
+  if (short === true || (short === 'mid' && (level === 'mid' || level === 'far'))) {
+    return { name: abbr ?? nb, abbr: null }
+  }
   return { name: nb, abbr: abbr && abbr !== nb ? abbr : null }
 }
 
+/**
+ * Det som står ved stasjonen i nivået «vei» i stedet for navnet (`short: mid`), eller null
+ * når det er navnet selv.
+ */
+export function stationMidName(
+  metabolite: Metabolite,
+  short: boolean | 'mid' = false,
+): string | null {
+  if (short !== 'mid') return null
+  return metabolite.name.abbr ?? null
+}
+
 /** Bredden på stasjonsnavnet i etikettenheter, med eller uten forkortelsen. */
-export function stationTextWidth(metabolite: Metabolite, withAbbr: boolean, short = false): number {
+export function stationTextWidth(
+  metabolite: Metabolite,
+  withAbbr: boolean,
+  short: boolean | 'mid' = false,
+): number {
   const { name, abbr } = stationTexts(metabolite, short)
   const base = textWidth(name, GLYPH.stationFont)
   return withAbbr && abbr ? base + 6 + textWidth(abbr, GLYPH.abbrFont) : base
@@ -69,6 +89,70 @@ export function enzymeText(enzyme: Enzyme): { lines: string[]; name: number } {
   if (short !== enzyme.name.nb) return { lines: [short, enzyme.name.nb], name: 1 }
   const lines = wrapEnzymeName(short)
   return { lines, name: lines.length }
+}
+
+/** Tallene 0–9 som senket skrift (C₅). */
+const SUBSCRIPT = '₀₁₂₃₄₅₆₇₈₉'
+
+/**
+ * Karbonregnskapet for et trinn, «C₅ + C₅ ⇌ C₃ + C₇», regnet ut fra `carbons` på
+ * hovedstoffene i den retningen veien kjører trinnet. Null når et hovedstoff mangler tallet.
+ */
+export function carbonLine(
+  graph: Graph,
+  step: { reaction: { reversible: boolean }; substrates: Participant[]; products: Participant[] },
+): string | null {
+  const side = (participants: readonly Participant[]) => {
+    const parts: string[] = []
+    for (const p of participants) {
+      const carbons = graph.metabolites.get(p.m)?.carbons
+      if (carbons === undefined) return null
+      const c = `C${[...String(carbons)].map((d) => SUBSCRIPT[Number(d)]).join('')}`
+      parts.push(`${formatCoefficient(p.n)}${c}`)
+    }
+    return parts.join(' + ')
+  }
+  const used = side(step.substrates)
+  const made = side(step.products)
+  if (!used || !made) return null
+  return `${used} ${step.reaction.reversible ? '⇌' : '→'} ${made}`
+}
+
+/**
+ * Linjene i enzymblokken ved et trinn: enzymets navn (enzymeText), og karbonregnskapet som
+ * en linje til under når layouten ber om det (`carbons`). `name` er antall navnelinjer.
+ */
+export function blockLines(
+  graph: Graph,
+  edge: Pick<PlacedEdge, 'carbons'>,
+  step: {
+    enzyme: Enzyme | null
+    reaction: { reversible: boolean }
+    substrates: Participant[]
+    products: Participant[]
+  },
+): { lines: string[]; name: number } {
+  if (!step.enzyme) return { lines: [], name: 0 }
+  const text = enzymeText(step.enzyme)
+  const carbons = edge.carbons ? carbonLine(graph, step) : null
+  return carbons ? { lines: [...text.lines, carbons], name: text.name } : text
+}
+
+/**
+ * Teksten delt i biter, med tall i senket skrift (₀–₉) som egne biter med vanlige sifre, så
+ * kartet kan tegne dem som senket skrift i en størrelse som kan leses (C₅ i karbonregnskapet).
+ */
+export function subscriptParts(text: string): { text: string; sub: boolean }[] {
+  const parts: { text: string; sub: boolean }[] = []
+  for (const char of text) {
+    const digit = SUBSCRIPT.indexOf(char)
+    const sub = digit >= 0
+    const shown = sub ? String(digit) : char
+    const last = parts[parts.length - 1]
+    if (last && last.sub === sub) last.text += shown
+    else parts.push({ text: shown, sub })
+  }
+  return parts
 }
 
 /** Linjene fra enzymeText(). */

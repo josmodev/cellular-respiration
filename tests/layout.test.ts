@@ -37,11 +37,11 @@ import { errorsOf, formatProblem } from '../src/model/problem'
 import { layoutFileYaml, layoutYaml } from '../src/map/layoutMode'
 import { complexBox, complexGlyph } from '../src/map/complex'
 import {
+  blockLines,
   blockRing,
   chipLabel,
   chipWidth,
   enzymeLineWidths,
-  enzymeText,
   participantsText,
   stationTexts,
   stationTextWidth,
@@ -831,8 +831,8 @@ describe('layout/ (det ekte kartet)', () => {
     for (const node of map.nodes.values()) {
       const metabolite = graph.metabolites.get(node.metabolite)
       if (!metabolite) continue
-      const { name, abbr } = stationTexts(metabolite, node.short)
-      // Forkortelsen vises ikke på nivået «vei».
+      // Forkortelsen vises ikke på nivået «vei». Med `short: mid` står den der i stedet for navnet.
+      const { name, abbr } = stationTexts(metabolite, node.short, level)
       const text = level !== 'mid' && abbr ? `${name} ${abbr}` : name
       out.push({ what: `stasjon ${node.key}`, box: stationBox(node, scale) })
       // På innerste nivå står navnet over strukturformelen, for stasjoner som har en.
@@ -895,7 +895,8 @@ describe('layout/ (det ekte kartet)', () => {
         continue
       }
       if (pathwayStep.enzyme) {
-        const text = enzymeText(pathwayStep.enzyme)
+        // Navnet, og karbonregnskapet under det der layouten ber om det (`carbons`).
+        const text = blockLines(graph, edge, pathwayStep)
         const chips = chipRegulations(map, pathwayStep.reaction).map((r) =>
           chipWidth(chipLabel(graph, r)),
         )

@@ -607,6 +607,8 @@ describe('pilene på det ekte kartet', () => {
     // dehydrogenase i glykolysen, og på det første egne trinnet i glukoneogenesen og
     // variantene av den (de går to ganger per glukose helt fra starten). I β-oksidasjonen
     // står «×7» på første trinn i runden og «×6» på tiolasen (den siste runden går én gang).
+    // I pentosefosfatveien står «×2» på epimerasen: to av tre ribulose-5-fosfat blir til
+    // xylulose-5-fosfat.
     const first = views.filter((v) => v.edge.showTimes)
     expect(first.map((v) => v.reaction.id).sort()).toEqual([
       'acyl-coa-dehydrogenase',
@@ -614,6 +616,7 @@ describe('pilene på det ekte kartet', () => {
       'gapdh',
       'glycerol-kinase',
       'malate-export',
+      'ribulose-5-phosphate-epimerase',
       'thiolase',
     ])
     const { edge } = view('gapdh')
