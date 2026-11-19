@@ -1,0 +1,234 @@
+# «Forklar kort»-spørsmål om glykogenmetabolismen og cAMP/PKA-kaskaden (moduluke 14).
+
+- id: q-glycogenolysis-regulation
+  area: area-glycogen
+  moduleWeek: 14
+  topic: Regulering av glykogennedbrytningen
+  type: explain
+  points: 4
+  askedRepeatedly: true
+  origin: exam-paraphrased
+  prompt: >-
+    Forklar hvordan nedbrytningen av glykogen reguleres. Ta med både den hormonelle
+    (kovalente) og den allosteriske reguleringen.
+  keywords:
+    - 'Glykogenfosforylase er det regulerte enzymet'
+    - 'Glukagon og adrenalin øker cAMP, som aktiverer proteinkinase A (PKA)'
+    - 'PKA fosforylerer og aktiverer fosforylasekinase, som fosforylerer glykogenfosforylase b til den aktive formen a'
+    - 'Insulin virker motsatt: proteinfosfatase 1 defosforylerer og inaktiverer'
+    - 'Allosterisk: glukose-6-fosfat og ATP hemmer. AMP aktiverer i muskel. Glukose hemmer i lever'
+    - 'Ca²⁺ aktiverer fosforylasekinase'
+  links:
+    reactions: [glycogen-phosphorylase]
+    pathways: [glycogenolysis, glycogenolysis-liver]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 17' }
+      - { source: lecture-glycogen-metabolism, loc: 's. 19–21' }
+
+- id: q-adrenaline-reciprocal
+  area: area-glycogen
+  moduleWeek: 14
+  topic: Adrenalin, fosforylase og syntase
+  type: explain
+  points: 4
+  askedRepeatedly: true
+  origin: exam-paraphrased
+  prompt: >-
+    Adrenalin slår på glykogenfosforylase og slår samtidig av glykogensyntase. Forklar
+    mekanismen.
+  keywords:
+    - 'Adrenalin øker cAMP i cellen'
+    - 'cAMP aktiverer proteinkinase A (PKA)'
+    - 'PKA fosforylerer fosforylasekinase (aktiv), som fosforylerer glykogenfosforylase: b → a, aktiv'
+    - 'PKA fosforylerer glykogensyntase: a → b, inaktiv'
+    - 'Fosforylering slår altså på nedbrytningen og av syntesen: resiprok regulering'
+    - 'Slik går ikke syntese og nedbrytning samtidig'
+  links:
+    reactions: [glycogen-phosphorylase, glycogen-synthase]
+    pathways: [glycogenolysis, glycogenesis]
+  review:
+    status: draft
+    note: >-
+      Leddene mellom hormonet og cAMP (G-proteinkoblet reseptor, G-protein og
+      adenylylsyklase) hører til cellulære signalsystemer i moduluke 26 og er ikke med i
+      stikkordene ennå. Sensorveiledningene bruker både «adenylatsyklase» og
+      «adenylylsyklase».
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 19–20' }
+
+- id: q-glycogen-liver-muscle
+  area: area-glycogen
+  moduleWeek: 14
+  topic: Glykogen i lever og i muskel
+  type: compare
+  points: 3
+  origin: exam-paraphrased
+  prompt: >-
+    Sammenlign glykogenets oppgave i lever og i skjelettmuskel. Hvorfor kan bare leveren
+    gi fra seg glukose til blodet?
+  keywords:
+    - 'Lever: holder blodglukosen oppe ved faste'
+    - 'Muskel: brensel til egen ATP-produksjon under aktivitet'
+    - 'Leveren har glukose-6-fosfatase og kan frigi fri glukose. Muskelen mangler enzymet'
+    - 'I muskelen går glukose-6-fosfat rett inn i glykolysen'
+    - 'Musklene har mest glykogen i alt (ca. 250 g). Leveren har høyest andel av vevsvekten (75–100 g)'
+  links:
+    reactions: [glucose-6-phosphatase, glycogen-phosphorylase]
+    pathways: [glycogenolysis, glycogenolysis-liver]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 8–9' }
+      - { source: lecture-glycogen-metabolism, loc: 's. 21' }
+
+- id: q-glycogen-synthesis
+  area: area-glycogen
+  moduleWeek: 14
+  topic: Glykogensyntesen
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Gjør kort rede for hvordan glukose bygges inn i glykogen. Hva er den aktiverte formen
+    av glukose?
+  keywords:
+    - 'Glukose-6-fosfat → glukose-1-fosfat (fosfoglukomutase)'
+    - 'Glukose-1-fosfat + UTP → UDP-glukose + PPi. UDP-glukose er den aktiverte formen'
+    - 'Pyrofosfatase spalter PPi og driver reaksjonen'
+    - 'Glykogensyntase fester glukosen på en ikke-reduserende ende med α-1,4-binding. Irreversibelt og hastighetsbegrensende'
+    - 'Forgreningsenzymet lager α-1,6-forgreningene'
+  links:
+    reactions: [phosphoglucomutase, udp-glucose-pyrophosphorylase, glycogen-synthase]
+    pathways: [glycogenesis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 10–11' }
+      - { source: lecture-glycogen-metabolism, loc: 's. 13–15' }
+
+- id: q-glycogen-phosphorylase-reaction
+  area: area-glycogen
+  moduleWeek: 14
+  topic: Fosforolyse
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Beskriv reaksjonen glykogenfosforylase katalyserer. Hva kalles reaksjonstypen, og hva
+    skjer videre med produktet i lever og i muskel?
+  keywords:
+    - 'Spalter α-1,4-bindinger fra de ikke-reduserende endene med uorganisk fosfat'
+    - 'Fosforolyse, ikke hydrolyse'
+    - 'Produktet er glukose-1-fosfat'
+    - 'Fosfoglukomutase gjør det om til glukose-6-fosfat'
+    - 'Lever: glukose-6-fosfatase gir fri glukose til blodet. Muskel: glukose-6-fosfat går inn i glykolysen'
+  links:
+    reactions: [glycogen-phosphorylase, phosphoglucomutase, glucose-6-phosphatase]
+    pathways: [glycogenolysis, glycogenolysis-liver]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 17' }
+      - { source: lecture-glycogen-metabolism, loc: 's. 21' }
+
+- id: q-insulin-glycogen
+  area: area-glycogen
+  moduleWeek: 14
+  topic: Insulin og glykogenlagring
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hvordan fremmer insulin lagring av glukose som glykogen?
+  keywords:
+    - 'Insulin virker gjennom proteinfosfatase 1 (PP1)'
+    - 'PP1 defosforylerer glykogensyntase (b → a): aktiv'
+    - 'PP1 defosforylerer glykogenfosforylase (a → b): inaktiv'
+    - 'Insulin senker cAMP'
+    - 'Insulin øker også mengden glykogensyntase (induksjon av transkripsjonen og mer stabilt mRNA)'
+    - 'Glukose-6-fosfat aktiverer glykogensyntase allosterisk'
+  links:
+    reactions: [glycogen-synthase, glycogen-phosphorylase]
+    pathways: [glycogenesis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 19–22' }
+
+- id: q-glycogen-allosteric
+  area: area-glycogen
+  moduleWeek: 14
+  topic: Allosterisk regulering i lever og muskel
+  type: predict
+  points: 3
+  origin: lecture
+  prompt: >-
+    Forutsi hva som skjer med glykogenfosforylase i (a) en arbeidende muskel der AMP
+    stiger, (b) en levercelle der glukose stiger etter et måltid, og (c) en celle med mye
+    ATP og glukose-6-fosfat. Begrunn kort.
+  keywords:
+    - '(a) AMP aktiverer fosforylasen i muskel: lav energiladning gir glykogenolyse'
+    - '(b) Glukose hemmer fosforylasen i lever: glykogenet spares når blodsukkeret er høyt'
+    - '(c) ATP og glukose-6-fosfat hemmer: cellen har nok energi og nok substrat'
+    - 'Glukose-6-fosfat aktiverer samtidig glykogensyntase'
+    - 'Allosterisk regulering virker raskt (sekunder til minutter), uavhengig av hormonene'
+  links:
+    reactions: [glycogen-phosphorylase, glycogen-synthase]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 21' }
+      - { source: lecture-metabolism-overview, loc: 's. 22' }
+
+- id: q-hormone-two-ways
+  area: area-glycogen
+  moduleWeek: 14
+  topic: To måter et hormon styrer et enzym på
+  type: explain
+  points: 3
+  origin: exam-paraphrased
+  prompt: >-
+    Et hormon kan endre aktiviteten til et enzym på flere måter. Forklar to av dem, med
+    ett eksempel på hver fra karbohydratmetabolismen.
+  keywords:
+    - 'Kovalent modifisering (fosforylering og defosforylering): virker på minutter til timer'
+    - 'Eksempel: glukagon → proteinkinase A fosforylerer glykogensyntase (inaktiv) og leverens pyruvatkinase (mindre aktiv)'
+    - 'Endret enzymmengde (induksjon av transkripsjon, nedbrytning): virker over dager'
+    - 'Eksempel: insulin øker mengden glykogensyntase'
+    - 'Indirekte via en allosterisk effektor: insulin og glukagon endrer nivået av fruktose-2,6-bisfosfat'
+  links:
+    reactions: [glycogen-synthase, pyruvate-kinase, pfk1]
+  review:
+    status: draft
+    note: Sensorveiledningen ber om to måter. Her står tre, så to av de tre gir full uttelling.
+    sources:
+      - { source: lecture-metabolism-overview, loc: 's. 22–24' }
+      - { source: lecture-glycogen-metabolism, loc: 's. 20' }
+      - { source: lecture-glycogen-metabolism, loc: 's. 22' }
+      - { source: lecture-glycolysis, loc: 's. 17' }
+      - { source: lecture-glycolysis, loc: 's. 34' }
+
+- id: q-glycogen-structure
+  area: area-glycogen
+  moduleWeek: 14
+  topic: Oppbygningen av glykogen
+  type: list
+  points: 2
+  origin: lecture
+  prompt: >-
+    Beskriv oppbygningen av glykogen, og forklar hvorfor forgreningen er nyttig.
+  keywords:
+    - 'Forgrenet polymer av glukose'
+    - 'α-1,4-bindinger i kjedene og α-1,6-bindinger i forgreningspunktene'
+    - 'Én reduserende ende (festet til glykogenin) og mange ikke-reduserende ender'
+    - 'Mange ender gir rask mobilisering: glykogenfosforylase arbeider bare fra de ikke-reduserende endene'
+    - 'Forgreningen gir også kompakt lagring'
+  links:
+    pathways: [glycogenesis, glycogenolysis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 4' }
+      - { source: lecture-glycogen-metabolism, loc: 's. 7' }

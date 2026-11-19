@@ -1,0 +1,222 @@
+# «Forklar kort»-spørsmål om glukoneogenesen, Cori-syklusen og reguleringen med
+# fruktose-2,6-bisfosfat (moduluke 14).
+
+- id: q-gng-bypasses
+  area: area-gluconeogenesis
+  moduleWeek: 14
+  topic: De tre omveiene
+  type: list
+  points: 4
+  origin: lecture
+  prompt: >-
+    Glukoneogenesen er ikke glykolysen baklengs. Angi omveiene rundt de irreversible
+    glykolysetrinnene, med enzymnavn og hva enzymene trenger.
+  keywords:
+    - 'Tre irreversible glykolysetrinn må omgås. Resten er glykolysens reversible trinn baklengs'
+    - 'Pyruvatkarboksylase: pyruvat → oksaloacetat. Bruker ATP, har biotin, ligger i mitokondriet'
+    - 'PEP-karboksykinase: oksaloacetat → fosfoenolpyruvat. Bruker GTP'
+    - 'Fruktose-1,6-bisfosfatase: fruktose-1,6-bisfosfat → fruktose-6-fosfat'
+    - 'Glukose-6-fosfatase: glukose-6-fosfat → glukose. Bare i lever og nyre, i ER'
+  links:
+    reactions: [pyruvate-carboxylase, pep-carboxykinase, fbpase1, glucose-6-phosphatase]
+    pathways: [gluconeogenesis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 8–10' }
+      - { source: lecture-gluconeogenesis, loc: 's. 18–19' }
+
+- id: q-gng-substrates
+  area: area-gluconeogenesis
+  moduleWeek: 14
+  topic: Hva glukose lages av
+  type: list
+  points: 3
+  origin: exam-paraphrased
+  prompt: >-
+    Hvilke stoffer kan leveren lage glukose av, og hvor kommer de fra? Hvorfor kan ikke
+    fettsyrer brukes?
+  keywords:
+    - 'Laktat fra muskel: laktatdehydrogenase gir pyruvat (Cori-syklusen)'
+    - 'Glukogene aminosyrer, særlig alanin: nitrogenet fjernes, og karbonskjelettet går inn via pyruvat eller sitronsyresyklusen til oksaloacetat'
+    - 'Glyserol fra spalting av triacylglyserol: går inn via dihydroksyacetonfosfat'
+    - 'Fettsyrer gir acetyl-CoA, og acetyl-CoA kan ikke bli til pyruvat (PDH-reaksjonen er irreversibel)'
+  links:
+    pathways:
+      - gluconeogenesis-from-lactate
+      - gluconeogenesis-from-alanine
+      - gluconeogenesis-from-glycerol
+    reactions: [lactate-dehydrogenase, alanine-aminotransferase, glycerol-kinase]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 3' }
+      - { source: lecture-gluconeogenesis, loc: 's. 6–7' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 30' }
+
+- id: q-gng-where-cost
+  area: area-gluconeogenesis
+  moduleWeek: 14
+  topic: Sted og kostnad
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hvor foregår glukoneogenesen (vev og kompartmenter), hva koster den per glukose, og
+    hvor henter leveren energien fra?
+  keywords:
+    - 'Lever og nyrebark'
+    - 'Begynner i mitokondriet (pyruvatkarboksylase), fortsetter i cytosol, og siste trinn skjer i ER'
+    - 'Oksaloacetat kan ikke krysse mitokondriemembranen: fraktes ut som malat, som også gir NADH i cytosol'
+    - 'Koster 4 ATP + 2 GTP + 2 NADH per glukose (fra to pyruvat)'
+    - 'ATP og NADH kommer fra β-oksidasjon av fettsyrer'
+  links:
+    pathways: [gluconeogenesis]
+    reactions: [pyruvate-carboxylase, malate-export, malate-dehydrogenase-cytosolic]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 2–3' }
+      - { source: lecture-gluconeogenesis, loc: 's. 12' }
+      - { source: lecture-gluconeogenesis, loc: 's. 19–21' }
+      - { source: lecture-gluconeogenesis, loc: 's. 24' }
+
+- id: q-reciprocal-regulation
+  area: area-gluconeogenesis
+  moduleWeek: 14
+  topic: Resiprok regulering
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: >-
+    Forklar hvordan cellen hindrer at glykolysen og glukoneogenesen går for fullt samtidig.
+    Bruk trinnet mellom fruktose-6-fosfat og fruktose-1,6-bisfosfat som eksempel.
+  keywords:
+    - 'Samtidig drift er en substratsyklus (futile cycle) som bare sløser ATP'
+    - 'PFK-1 (glykolysen) og FBPase-1 (glukoneogenesen) reguleres motsatt av de samme signalene'
+    - 'AMP aktiverer PFK-1 og hemmer FBPase-1'
+    - 'Sitrat hemmer PFK-1 og aktiverer FBPase-1'
+    - 'Fruktose-2,6-bisfosfat aktiverer PFK-1 og hemmer FBPase-1'
+    - 'Glukagon senker og insulin øker fruktose-2,6-bisfosfat'
+  links:
+    reactions: [pfk1, fbpase1]
+    pathways: [gluconeogenesis, glycolysis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 14–18' }
+      - { source: lecture-gluconeogenesis, loc: 's. 24' }
+
+- id: q-pfk2-fbpase2
+  area: area-gluconeogenesis
+  moduleWeek: 14
+  topic: PFK-2/FBPase-2
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Forklar mekanismen bak hormonstyringen av fruktose-2,6-bisfosfat: hvilket enzym lager
+    og fjerner stoffet, og hvordan slår glukagon og insulin om på det?
+  keywords:
+    - 'Ett bifunksjonelt enzym: PFK-2-delen lager fruktose-2,6-bisfosfat av fruktose-6-fosfat, FBPase-2-delen fjerner det'
+    - 'Glukagon (lavt blodsukker) → cAMP → proteinkinase A fosforylerer enzymet'
+    - 'Fosforylert: FBPase-2 er aktiv og PFK-2 inaktiv, så fruktose-2,6-bisfosfat faller'
+    - 'Insulin (høyt blodsukker) → proteinfosfatase defosforylerer: PFK-2 er aktiv, og nivået stiger'
+    - 'Følgen ved faste: mindre glykolyse og mer glukoneogenese'
+  links:
+    reactions: [pfk2, fbpase2]
+    pathways: [f26bp-regulation]
+  review:
+    status: draft
+    note: >-
+      Eksamensspørsmålet om fruktose-2,6-bisfosfat som effektor har sagt uttrykkelig at
+      denne mekanismen ikke kreves. Den er likevel forelest, og øves her for seg.
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 16–17' }
+      - { source: lecture-glycolysis, loc: 's. 33' }
+
+- id: q-pyruvate-branch-acetyl-coa
+  area: area-gluconeogenesis
+  moduleWeek: 14
+  topic: Acetyl-CoA og pyruvatets skjebne
+  type: predict
+  points: 3
+  origin: lecture
+  prompt: >-
+    Under faste brenner leveren fettsyrer, og acetyl-CoA hoper seg opp i mitokondriene.
+    Forklar hva det gjør med pyruvatets skjebne.
+  keywords:
+    - 'Acetyl-CoA hemmer PDH-komplekset'
+    - 'Acetyl-CoA aktiverer pyruvatkarboksylase allosterisk'
+    - 'Pyruvat blir til oksaloacetat i stedet for til acetyl-CoA'
+    - 'Oksaloacetat går videre til fosfoenolpyruvat og glukose'
+    - 'Slik spares karbon som kan bli glukose, mens fettsyrene dekker energibehovet'
+  links:
+    reactions: [pyruvate-dehydrogenase, pyruvate-carboxylase]
+    pathways: [gluconeogenesis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 11–12' }
+      - { source: lecture-gluconeogenesis, loc: 's. 20–21' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 30' }
+
+- id: q-cori-cycle
+  area: area-gluconeogenesis
+  moduleWeek: 14
+  topic: Cori-syklusen
+  type: explain
+  points: 3
+  origin: exam-paraphrased
+  prompt: >-
+    Beskriv Cori-syklusen, og hva den koster.
+  keywords:
+    - 'Muskelen lager laktat av glukose ved anaerob glykolyse'
+    - 'Laktat fraktes med blodet til leveren'
+    - 'Leveren lager glukose av laktat ved glukoneogenese, og glukosen går tilbake til muskelen'
+    - 'Glykolysen gir 2 ATP i muskelen, glukoneogenesen koster 6 energirike fosfatbindinger i leveren'
+    - 'Syklusen koster altså energi i alt: byrden flyttes fra muskel til lever'
+  links:
+    pathways: [cori-cycle]
+    reactions: [lactate-dehydrogenase]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 22–23' }
+
+- id: q-liver-blood-glucose
+  area: area-gluconeogenesis
+  moduleWeek: 14
+  topic: Leveren og blodglukosen
+  type: explain
+  points: 4
+  askedRepeatedly: true
+  origin: exam-paraphrased
+  prompt: >-
+    Forklar hvordan leveren bidrar til stabil blodglukose (a) rett etter et måltid, (b)
+    noen timer etter måltidet og gjennom natten, og (c) ved langvarig faste.
+  keywords:
+    - '(a) Insulin: glukose fosforyleres av glukokinase og lagres som glykogen (glykogensyntase aktiv). Glykolysen går'
+    - '(b) Glukagon: glykogenolyse (glykogenfosforylase aktiv), og glukose-6-fosfatase frigir glukose til blodet'
+    - '(c) Glykogenlageret er begrenset: glukoneogenese fra laktat, glyserol og aminosyrer tar over'
+    - 'Glukagon senker fruktose-2,6-bisfosfat: PFK-1 bremses og FBPase-1 slipper til'
+    - 'β-Oksidasjon av fettsyrer gir ATP og NADH til glukoneogenesen'
+    - '(c) Leveren lager ketonlegemer av acetyl-CoA. Hjernen bruker dem og sparer glukose'
+  links:
+    pathways: [glycogenesis, glycogenolysis-liver, gluconeogenesis, ketogenesis]
+    reactions: [hexokinase, glycogen-synthase, glycogen-phosphorylase, glucose-6-phosphatase]
+  review:
+    status: draft
+    note: >-
+      På eksamen hører spørsmålet til integrert metabolisme (moduluke 27). Stikkordene
+      her er det som er forelest til og med moduluke 14, og må utvides når moduluke 27 er
+      forelest.
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 13–14' }
+      - { source: lecture-glycogen-metabolism, loc: 's. 9' }
+      - { source: lecture-glycogen-metabolism, loc: 's. 19–21' }
+      - { source: lecture-gluconeogenesis, loc: 's. 2–7' }
+      - { source: lecture-gluconeogenesis, loc: 's. 16–17' }
+      - { source: lecture-gluconeogenesis, loc: 's. 20–21' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 23' }

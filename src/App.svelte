@@ -6,6 +6,7 @@
   import { formatRoute } from './store/route'
   import KineticsView from './views/KineticsView.svelte'
   import MapView from './views/MapView.svelte'
+  import QuizView from './views/QuizView.svelte'
   import SheetView from './views/SheetView.svelte'
   import ThemeSwitch from './views/ThemeSwitch.svelte'
 
@@ -56,6 +57,9 @@
     if (route.view === 'kinetics') {
       return route.invalid ? `Fant ingen fane «${route.invalid}» i Kinetikk. Viser øvelsene.` : null
     }
+    if (route.view === 'quiz') {
+      return route.invalid ? `Fant ingen fane «${route.invalid}» i Øv. Viser oversikten.` : null
+    }
     const id = route.invalid ?? route.pathway
     if (!id) return null
     const pathway = graph.pathways.get(id)
@@ -78,6 +82,7 @@
       <a href="#/kinetikk" aria-current={app.route.view === 'kinetics' ? 'page' : undefined}>
         Kinetikk
       </a>
+      <a href="#/ov" aria-current={app.route.view === 'quiz' ? 'page' : undefined}>Øv</a>
     </nav>
 
     <p
@@ -120,6 +125,8 @@
       <SheetView {graph} pathwayId={sheetPathwayId} />
     {:else if app.route.view === 'kinetics'}
       <KineticsView {graph} tab={app.route.tab} />
+    {:else if app.route.view === 'quiz'}
+      <QuizView {graph} tab={app.route.tab} />
     {:else}
       <MapView {graph} />
     {/if}

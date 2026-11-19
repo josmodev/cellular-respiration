@@ -32,6 +32,8 @@ Plasseringen bestemmer hvilken type filen leses som. En fil et annet sted under 
 | `content/concepts/*.yaml`                                     | Begrepskort (se «Kinetikk» under)        | liste      |
 | `content/kinetics/modifiers.yaml`                             | Hemmere og aktivatorer                   | liste      |
 | `content/kinetics/exercises.yaml`                             | Oppgavemaler til kinetikkøvelsen         | liste      |
+| `content/questions/areas.yaml`                                | Områdene i «Øv» (se «Øv» under)          | liste      |
+| `content/questions/<navn>.yaml`                               | «Forklar kort»-spørsmål til «Øv»         | liste      |
 
 En listefil er en YAML-liste der hver innføring starter med `- id: ...`. Bruk én fil per område når listen blir lang, for eksempel `content/reactions/glycolysis.yaml` og `content/enzymes/glycolysis.yaml`. Alle metabolitter kan ligge i `content/metabolites.yaml`, siden de deles mellom veier.
 
@@ -493,6 +495,75 @@ Andre felt i malene:
 - `solutionTable` (bare `mm-read`): løsningsstikkordene for tabellvarianten, som ikke kan vise til en kurve.
 - `hints`: hint til flervalgsdelene, vist når svaret er feil. Nøkkelen er id-en til delen (`affinity`, `spontaneous` …). Hintet skal peke på hva man skal se etter, uten å si hva som er riktig. For `type` i `lb-modifier` er teksten en mal med `{choice}` og `{signature}`, som fylles med navnet og `plotSignature` for alternativet som ble valgt. Et hint til en del som ikke finnes, gir feil når innholdet lastes.
 - `review.note` vises under kildene i løsningen. I oppgaver med hemmer eller aktivator vises også notatet til typen fra `modifiers.yaml`. Stikkord som ikke er fra forelesningen, begynner med «Ikke fra forelesning».
+
+## Øv (`content/questions/`)
+
+«Øv» (`#/ov`) har to slags innhold. Det håndskrevne er spørsmålene i eksamensform og områdene de sorteres i. Alt annet («Hva skjer når», «Knutepunkter», «Kort» og «Kartquiz») lages av innholdet til kartet og trenger ingen egne filer: retter du en regulering i `content/reactions/`, er oppgaven rettet. Skjemaet står i [`src/quiz/schema.ts`](../src/quiz/schema.ts), og filene leses i `src/quiz/load.ts`.
+
+### Områder (`content/questions/areas.yaml`)
+
+Et område samler veiene som øves sammen og som vises som én rad i «Hvor står jeg?».
+
+```yaml
+- id: area-glycolysis # * begynner med area-
+  name: { nb: Glykolysen, en: Glycolysis } # *
+  moduleWeek: 13 # * moduluken stoffet foreleses i
+  pathways: [glycolysis, anaerobic-glycolysis] # * veier med innhold (active eller drafted)
+  review: { status: draft } # *
+```
+
+- En vei står i høyst ett område. En vei med innhold som ikke står i noe område, får ingen genererte oppgaver, og `tests/quiz.test.ts` sier fra.
+- En reaksjon som står i veier fra flere områder, hører til det området som står først i filen.
+- Når en ny vei er skrevet, legges den inn her. Det er alt som trengs for at regulering, knutepunkter og kort lages for den.
+
+### Spørsmål (`content/questions/<navn>.yaml`)
+
+```yaml
+- id: q-f26bp-effector # * begynner med q-. Endres aldri: fremdriften henger på id-en
+  area: area-glycolysis # * område-id
+  moduleWeek: 13 # * kan avvike fra områdets uke (integrasjonsspørsmål)
+  topic: Fruktose-2,6-bisfosfat # * kort tema over spørsmålet
+  type: explain # * explain | list | compare | predict | hub
+  points: 4 # * vekttall, hele eller halve
+  askedRepeatedly: true # stilt flere ganger på eksamen
+  origin: exam-paraphrased # * exam-paraphrased | lecture
+  prompt: >- # * med egne ord, aldri ordrett fra en eksamensoppgave
+    Forklar kort ...
+  keywords: # * minst to, i sensorveiledning-stil
+    - 'Aktiverer fosfofruktokinase-1 (PFK-1), så glykolysen går raskere'
+    - text: 'Finnes i brunt fettvev' # et stikkord som ikke står i forelesningene
+      lecture: false
+      note: 'Ikke fra forelesning: lysbildet nevner ikke hvilket vev.' # * når lecture er false
+  notExpected: # bare det sensorveiledningene sier uttrykkelig at ikke kreves
+    - 'Mekanismen bak hormonvirkningen'
+  links: # det spørsmålet handler om. Alle id-ene må finnes
+    pathways: []
+    reactions: [pfk1, fbpase1]
+    enzymes: []
+    metabolites: [fructose-2-6-bisphosphate]
+  review: # *
+    status: draft
+    sources: # * forelesningssidene stikkordene er kontrollert mot
+      - { source: lecture-glycolysis, loc: 's. 17' }
+```
+
+- **Aldri ordrett.** Eksamensoppgaver brukes omskrevet. `origin: exam-paraphrased` sier at spørsmålet bygger på en eksamensoppgave, og `askedRepeatedly` at det er stilt flere ganger (se «Eksamensprofil» i README).
+- **Hvert stikkord skal kunne spores** til en forelesningsside i `review.sources`, eller være merket `lecture: false` med et notat som begynner med «Ikke fra forelesning» og sier hvor det kommer fra.
+- **Skriv «moduluke N».** «uke N» alene gir feil når innholdet lastes, i spørsmål, stikkord og notater.
+- **`notExpected` er ikke en gjetning.** Feltet er for det en sensorveiledning uttrykkelig sier at ikke forventes. Ellers utelates det.
+- `links.reactions` gir «Vis på kartet» etter fasiten for reaksjonene som er tegnet, og `links.pathways` gir lenker til banearket. Lenkene bestemmer også hvilke veier spørsmålet teller for i mestringen.
+- Poengene studenten får, er andelen avkryssede stikkord ganget med `points`, rundet til nærmeste halve. Del derfor ikke ett poeng i mange små stikkord, og slå ikke flere poeng sammen i ett.
+
+### Det som lages av innholdet
+
+| Del           | Laget av                                                                             | Regel som hindrer feil                                                                                                                                                                                                                                                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hva skjer når | `regulation` på reaksjonene                                                          | Fasiten er det innføringene sier. «Påvirkes ikke» påstås bare om et enzym som selv er regulert på samme måte, som ikke har regulatoren (eller motparten, f.eks. ADP for ATP) som regulator eller deltaker, og som ingen tekst nevner sammen med den. Hormoner og andre regulatorer som virker gjennom et mellomledd, får aldri slike rader. |
+| Knutepunkter  | `hub: true`, trinnene i veiene og `junctions`                                        | Bare trinn som faktisk står i en vei, i den retningen veien kjører dem.                                                                                                                                                                                                                                                                     |
+| Kort          | reaksjoner, enzymer (`cofactors`, `subunits`), `flags`, `reversible`, `compartments` | Et kort lages aldri når spørsmålet har mer enn ett svar i innholdet. Enten presiseres det (kompartment, reaksjonsnavn), eller så utelates det.                                                                                                                                                                                              |
+| Kartquiz      | layoutfilene til de aktive veiene                                                    | Bare det som er tegnet.                                                                                                                                                                                                                                                                                                                     |
+
+Reglene står i `src/quiz/regulation.ts`, `hubs.ts` og `cards.ts`, og `tests/quiz.test.ts` kontrollerer dem mot alt som lages.
 
 ## Gjennomgått eksempel: PFK-1
 

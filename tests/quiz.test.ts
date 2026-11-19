@@ -1,0 +1,1457 @@
+// Tester for «Øv»: innholdet under content/questions/, generatorene (regulering,
+// knutepunkter, kort, kartquiz), poengregning, planlegger, dagsmål og rekke, lagring med
+// overgang mellom versjoner, mestring og ruter.
+//
+// Generatorene testes to ganger: mot en oppdiktet fikstur der fasiten er skrevet for hånd,
+// og mot det ekte innholdet, der reglene (ett svar, sikre distraktorer, entydige kort)
+// må holde for alt som lages.
+import { describe, expect, test } from 'vitest'
+import { hasContent, pathwaySteps, productsOf, substratesOf } from '../src/model/graph'
+import { buildFromFiles, loadGraph, type RawFiles } from '../src/model/load'
+import { formatProblem } from '../src/model/problem'
+import { buildAreaIndex } from '../src/quiz/areas'
+import { type Card, equationText, generateCards } from '../src/quiz/cards'
+import {
+  buildCatalog,
+  filterQuestions,
+  inScope,
+  loadCatalog,
+  practiceOrder,
+  questionKey,
+} from '../src/quiz/catalog'
+import { generateHubItems, hubEntriesUpTo, MIN_HUB_ENTRIES } from '../src/quiz/hubs'
+import { classifyQuizFile, loadQuiz, parseQuiz } from '../src/quiz/load'
+import { generateMapPrompts, mapRound, matchesName, normalizeName } from '../src/quiz/mapquiz'
+import {
+  type CatalogItem,
+  correctTwoDaysRunning,
+  itemValue,
+  levelOf,
+  masteryExplanation,
+  masteryOf,
+  milestonesOf,
+  newlyReached,
+  weakestPart,
+} from '../src/quiz/mastery'
+import {
+  dayKey,
+  emptyProgress,
+  exportProgress,
+  lastScore,
+  MAX_HISTORY,
+  parseProgress,
+  type Progress,
+  PROGRESS_VERSION,
+  recordAnswers,
+  recordCard,
+  serializeProgress,
+  shiftDay,
+  streakOf,
+  withSettings,
+} from '../src/quiz/progress'
+import {
+  conditionText,
+  generateRegulationItems,
+  isBroadRegulator,
+  isSafeDistractor,
+  MAX_DISTRACTORS,
+  scoreRow,
+} from '../src/quiz/regulation'
+import {
+  createFsrsScheduler,
+  formatInterval,
+  GRADES,
+  isDue,
+  planSession,
+  returnsThisSession,
+  type SrsState,
+} from '../src/quiz/scheduler'
+import { FIRST_MODULE_WEEK, LAST_MODULE_WEEK } from '../src/quiz/schema'
+import { explainScore, formatPercent, formatPoints } from '../src/quiz/scoring'
+import { hasBareWeek, joinList, mentionsName, sentences, stableShuffle } from '../src/quiz/text'
+import { formatRoute, parseHash, QUIZ_TABS } from '../src/store/route'
+
+/* ---------- fikstur: oppdiktet innhold, ingen ekte biokjemi ---------- */
+
+const review = 'review: { status: draft }'
+
+function reaction(
+  id: string,
+  from: string,
+  to: string,
+  extra: string[] = [],
+  reversible = false,
+  compartment = 'room',
+): string {
+  return [
+    `- id: ${id}`,
+    `  name: { nb: trinn ${id}, en: step ${id} }`,
+    `  enzyme: ${id}-enzyme`,
+    `  compartment: ${compartment}`,
+    '  participants:',
+    `    - { m: ${from}, side: in, role: main }`,
+    `    - { m: ${to}, side: out, role: main }`,
+    `  reversible: ${reversible}`,
+    `  core: { oneLiner: Stoff ${from} blir til stoff ${to}. }`,
+    ...extra,
+    `  ${review}`,
+  ].join('\n')
+}
+
+const FIXTURE: RawFiles = {
+  'content/compartments.yaml': [
+    '- { id: room, name: { nb: rommet, en: the room }, kind: space }',
+    '- { id: attic, name: { nb: loftet, en: the attic }, kind: space }',
+  ].join('\n'),
+  'content/metabolites.yaml': [
+    '- { id: aa, name: { nb: alfastoff, en: alpha }, kind: main }',
+    '- id: bb',
+    '  name: { nb: betastoff, en: beta }',
+    '  kind: main',
+    '  hub: true',
+    '  junctions:',
+    '    - { pathway: later, note: Går videre til en vei som ikke er skrevet ennå. }',
+    '    - { pathway: main-way, note: Står allerede som trinn og skal ikke telles to ganger. }',
+    '- { id: cc, name: { nb: gammastoff, en: gamma }, kind: main }',
+    '- { id: dd, name: { nb: deltastoff, en: delta }, kind: main }',
+    '- { id: xx, name: { nb: iksstoff, en: ex, abbr: XX }, kind: regulator-only }',
+    '- { id: yy, name: { nb: ypsilonstoff, en: why }, kind: regulator-only }',
+    '- { id: hh, name: { nb: hormonet, en: the hormone }, kind: signal }',
+    '- { id: hi, name: { nb: ladet, en: charged, abbr: HI }, kind: currency, pairedWith: lo }',
+    '- { id: lo, name: { nb: brukt, en: spent, abbr: LO }, kind: currency, pairedWith: hi }',
+  ].join('\n'),
+  'content/enzymes.yaml': ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8']
+    .map((id) =>
+      [
+        `- id: ${id}-enzyme`,
+        `  name: { nb: enzym ${id}, en: enzyme ${id} }`,
+        '  kind: enzyme',
+        ...(id === 'r2'
+          ? [
+              '  cofactors:',
+              '    - { name: { nb: hjelper, en: helper }, role: coenzyme, vitamin: B1 }',
+            ]
+          : []),
+        `  ${review}`,
+      ].join('\n'),
+    )
+    .join('\n'),
+  'content/reactions.yaml': [
+    reaction('r1', 'aa', 'bb', [
+      '  flags: [rate-limiting]',
+      '  regulation:',
+      '    - { by: xx, effect: activates, mechanism: allosteric, note: Mer av det som trengs. }',
+      '    - { by: hh, effect: inhibits, mechanism: covalent, tissues: [liver], note: Signal om hvile. }',
+      '    - { by: hi, effect: inhibits, mechanism: allosteric, note: Nok energi. }',
+    ]),
+    reaction(
+      'r2',
+      'bb',
+      'cc',
+      [
+        '  regulation:',
+        '    - { by: yy, effect: inhibits, mechanism: allosteric, note: Bremser når det er nok. }',
+      ],
+      true,
+    ),
+    reaction('r3', 'cc', 'dd', [
+      '  regulation:',
+      '    - by: yy',
+      '      effect: activates',
+      '      mechanism: allosteric',
+      '      note: Virker sammen med iksstoff i dette trinnet.',
+    ]),
+    reaction('r4', 'dd', 'aa', [], true),
+    // iksstoff er med i reaksjonen, så det kan ikke være en distraktor for den.
+    [
+      '- id: r5',
+      '  name: { nb: trinn r5, en: step r5 }',
+      '  enzyme: r5-enzyme',
+      '  compartment: room',
+      '  participants:',
+      '    - { m: aa, side: in, role: main }',
+      '    - { m: xx, side: in, role: co }',
+      '    - { m: dd, side: out, role: main }',
+      '  reversible: false',
+      '  core: { oneLiner: En snarvei. }',
+      '  regulation:',
+      '    - { by: yy, effect: inhibits, mechanism: allosteric, note: Bremser snarveien. }',
+      `  ${review}`,
+    ].join('\n'),
+    // Samme substrat og produkt som r1, annet enzym, samme rom: flertydig.
+    reaction('r6', 'aa', 'bb'),
+    // Samme substrat og produkt som hverandre, men i hvert sitt rom: entydig med rommet.
+    reaction('r7', 'cc', 'aa', [], false, 'room'),
+    reaction('r8', 'cc', 'aa', [], false, 'attic'),
+  ].join('\n'),
+  'content/pathways.yaml': [
+    '- id: main-way',
+    '  name: { nb: hovedveien, en: the main way }',
+    '  status: drafted',
+    '  topology: cycle',
+    '  compartments: [room]',
+    '  steps: [{ reaction: r1 }, { reaction: r2 }, { reaction: r3 }, { reaction: r4 }]',
+    `  ${review}`,
+    '- id: side-way',
+    '  name: { nb: sideveien, en: the side way }',
+    '  status: drafted',
+    '  topology: branched',
+    '  compartments: [room, attic]',
+    '  steps: [{ reaction: r5 }, { reaction: r6 }, { reaction: r7 }, { reaction: r8 }, { reaction: r2, dir: reverse }]',
+    `  ${review}`,
+    '- id: later',
+    '  name: { nb: senere vei, en: later way }',
+    '  status: planned',
+    `  ${review}`,
+  ].join('\n'),
+}
+
+const AREAS = [
+  '- id: area-one',
+  '  name: { nb: Første område, en: First area }',
+  '  moduleWeek: 13',
+  '  pathways: [main-way]',
+  `  ${review}`,
+  '- id: area-two',
+  '  name: { nb: Andre område, en: Second area }',
+  '  moduleWeek: 14',
+  '  pathways: [side-way]',
+  `  ${review}`,
+].join('\n')
+
+function fixture() {
+  const { graph } = buildFromFiles(FIXTURE)
+  const quiz = parseQuiz({ 'content/questions/areas.yaml': AREAS }, graph)
+  const index = buildAreaIndex(graph, quiz.content.areas)
+  return { graph, quiz, index }
+}
+
+function question(lines: string[]): string {
+  return [
+    '- id: q-test',
+    '  area: area-one',
+    '  moduleWeek: 13',
+    '  topic: Et tema',
+    '  type: explain',
+    '  points: 3',
+    '  origin: lecture',
+    '  prompt: Forklar kort.',
+    '  keywords: [første stikkord, andre stikkord]',
+    '  review: { status: draft, sources: [] }',
+    ...lines,
+  ].join('\n')
+}
+
+function problemsFor(yaml: string): string[] {
+  const { graph } = buildFromFiles(FIXTURE)
+  const files = { 'content/questions/areas.yaml': AREAS, 'content/questions/test.yaml': yaml }
+  return parseQuiz(files, graph).problems.map(formatProblem)
+}
+
+/* ---------- innholdet ---------- */
+
+describe('innholdet til Øv', () => {
+  const { content, problems } = loadQuiz()
+  const { graph } = loadGraph()
+
+  test('filene under content/questions leses uten feil', () => {
+    expect(problems.map(formatProblem)).toEqual([])
+  })
+
+  test('minst 45 spørsmål, fordelt på alle områdene', () => {
+    expect(content.questions.length).toBeGreaterThanOrEqual(45)
+    for (const area of content.areas) {
+      const own = content.questions.filter((entry) => entry.area === area.id)
+      expect(own.length, area.id).toBeGreaterThanOrEqual(5)
+    }
+  })
+
+  test('alt er utkast, og ingenting er satt til sjekket', () => {
+    for (const entry of [...content.areas, ...content.questions]) {
+      expect(entry.review.status, entry.id).toBe('draft')
+    }
+  })
+
+  test('hvert spørsmål har moduluke, vekttall, minst to stikkord og en kilde', () => {
+    for (const entry of content.questions) {
+      expect(entry.moduleWeek, entry.id).toBeGreaterThanOrEqual(FIRST_MODULE_WEEK)
+      expect(entry.moduleWeek, entry.id).toBeLessThanOrEqual(LAST_MODULE_WEEK)
+      expect(entry.points, entry.id).toBeGreaterThanOrEqual(1)
+      expect(entry.keywords.length, entry.id).toBeGreaterThanOrEqual(2)
+      expect(entry.review.sources.length, entry.id).toBeGreaterThan(0)
+      for (const ref of entry.review.sources) {
+        expect(graph.sources.has(ref.source), `${entry.id}: ${ref.source}`).toBe(true)
+        // Et sidetall skal alltid stå, ellers kan stikkordene ikke kontrolleres.
+        expect(ref.loc, `${entry.id}: ${ref.source}`).toMatch(/^s\. \d+/)
+      }
+    }
+  })
+
+  test('alle lenkene peker på noe som finnes', () => {
+    for (const entry of content.questions) {
+      for (const id of entry.links.pathways) expect(graph.pathways.has(id), id).toBe(true)
+      for (const id of entry.links.reactions) expect(graph.reactions.has(id), id).toBe(true)
+      for (const id of entry.links.enzymes) expect(graph.enzymes.has(id), id).toBe(true)
+      for (const id of entry.links.metabolites) expect(graph.metabolites.has(id), id).toBe(true)
+    }
+  })
+
+  test('et stikkord som ikke er fra forelesningen, sier hvor det kommer fra', () => {
+    const additions = content.questions.flatMap((entry) =>
+      entry.keywords.filter((keyword) => !keyword.lecture),
+    )
+    expect(additions.length).toBeGreaterThan(0)
+    for (const keyword of additions) expect(keyword.note).toMatch(/^Ikke fra forelesning/)
+  })
+
+  test('spørsmålene som er stilt flere ganger, er merket', () => {
+    const repeated = content.questions.filter((entry) => entry.askedRepeatedly)
+    expect(repeated.length).toBeGreaterThanOrEqual(6)
+    for (const entry of repeated) expect(entry.origin, entry.id).toBe('exam-paraphrased')
+  })
+
+  test('hver vei med innhold står i et område', () => {
+    const index = buildAreaIndex(graph, content.areas)
+    expect(index.unassigned.map((pathway) => pathway.id)).toEqual([])
+  })
+})
+
+describe('validering av spørsmål', () => {
+  test('et gyldig spørsmål gir ingen feil, bortsett fra manglende kilde', () => {
+    expect(problemsFor(question([]))).toEqual([
+      expect.stringContaining('ingen kilde (review.sources)'),
+    ])
+  })
+
+  test('ukjente id-er i lenkene meldes', () => {
+    const found = problemsFor(question(['  links: { reactions: [nope], pathways: [main-way] }']))
+    expect(found.join('\n')).toContain('reaksjonen «nope» finnes ikke')
+    expect(found.join('\n')).not.toContain('main-way')
+  })
+
+  test('ukjent område meldes', () => {
+    const yaml = question([]).replace('area: area-one', 'area: area-nope')
+    expect(problemsFor(yaml).join('\n')).toContain('området «area-nope» finnes ikke')
+  })
+
+  test('«uke N» uten «modul» foran meldes, i spørsmål, stikkord og notat', () => {
+    const inPrompt = question([]).replace('Forklar kort.', 'Forklar stoffet fra uke 13.')
+    expect(problemsFor(inPrompt).join('\n')).toContain('skriv «moduluke N»')
+    const inKeyword = question([]).replace('første stikkord', 'forelest i uke 14')
+    expect(problemsFor(inKeyword).join('\n')).toContain('keywords[0]')
+    const fine = question([]).replace('Forklar kort.', 'Forklar stoffet fra moduluke 13.')
+    expect(problemsFor(fine).join('\n')).not.toContain('skriv «moduluke N»')
+  })
+
+  test('vekttall, stikkord og moduluke kontrolleres av skjemaet', () => {
+    const points = question([]).replace('points: 3', 'points: 0.3')
+    expect(problemsFor(points).join('\n')).toContain('points')
+    const keywords = question([]).replace(
+      'keywords: [første stikkord, andre stikkord]',
+      'keywords: [bare ett]',
+    )
+    expect(problemsFor(keywords).join('\n')).toContain('keywords')
+    const week = question([]).replace('  moduleWeek: 13\n', '')
+    expect(problemsFor(week).join('\n')).toContain('moduleWeek')
+    const late = question([]).replace('moduleWeek: 13', 'moduleWeek: 47')
+    expect(problemsFor(late).join('\n')).toContain('moduluke må være 30 eller tidligere')
+  })
+
+  test('samme stikkord to ganger, og tillegg uten notat, meldes', () => {
+    const twice = question([]).replace('andre stikkord', 'Første stikkord')
+    expect(problemsFor(twice).join('\n')).toContain('samme stikkord står to ganger')
+    const addition = question([]).replace(
+      'keywords: [første stikkord, andre stikkord]',
+      'keywords: [første stikkord, { text: et tillegg, lecture: false }]',
+    )
+    expect(problemsFor(addition).join('\n')).toContain('trenger note')
+  })
+
+  test('id-en må begynne med q- og være unik', () => {
+    const prefix = question([]).replace('id: q-test', 'id: test')
+    expect(problemsFor(prefix).join('\n')).toContain('begynner med «q-»')
+    expect(problemsFor(`${question([])}\n${question([])}`).join('\n')).toContain('allerede brukt')
+    // En id som finnes i innholdet til kartet, er opptatt.
+    const taken = question([]).replace('id: q-test', 'id: r1')
+    expect(problemsFor(taken).join('\n')).toMatch(/begynner med «q-»/)
+  })
+
+  test('områder: ukjent vei, planlagt vei og vei i to områder meldes', () => {
+    const { graph } = buildFromFiles(FIXTURE)
+    const broken = [
+      AREAS,
+      '- id: area-three',
+      '  name: { nb: Tredje, en: Third }',
+      '  moduleWeek: 14',
+      '  pathways: [nope, later, main-way]',
+      `  ${review}`,
+    ].join('\n')
+    const found = parseQuiz({ 'content/questions/areas.yaml': broken }, graph)
+      .problems.map(formatProblem)
+      .join('\n')
+    expect(found).toContain('veien «nope» finnes ikke')
+    expect(found).toContain('bare planlagt')
+    expect(found).toContain('står allerede i area-one')
+  })
+
+  test('filplassering', () => {
+    expect(classifyQuizFile('content/questions/areas.yaml')).toBe('area')
+    expect(classifyQuizFile('/content/questions/glycolysis.yaml')).toBe('question')
+    expect(classifyQuizFile('content/questions/deep/x.yaml')).toBeNull()
+    expect(classifyQuizFile('content/reactions/x.yaml')).toBeNull()
+  })
+})
+
+describe('teksthjelpere', () => {
+  test('hasBareWeek', () => {
+    expect(hasBareWeek('forelest i uke 13')).toBe(true)
+    expect(hasBareWeek('Uke 14 handler om dette')).toBe(true)
+    expect(hasBareWeek('i uken 3')).toBe(true)
+    expect(hasBareWeek('forelest i moduluke 13')).toBe(false)
+    expect(hasBareWeek('Moduluke 14')).toBe(false)
+    expect(hasBareWeek('en uke senere')).toBe(false)
+  })
+
+  test('mentionsName treffer bare hele ord', () => {
+    expect(mentionsName('mye cAMP', 'AMP')).toBe(false)
+    expect(mentionsName('mye AMP i cellen', 'amp')).toBe(true)
+    expect(mentionsName('isositrat', 'sitrat')).toBe(false)
+    expect(mentionsName('ATP-syntasen', 'ATP')).toBe(true)
+  })
+
+  test('setninger, lister og stabil stokking', () => {
+    expect(sentences('Én. To: tre? Fire!')).toEqual(['Én.', 'To:', 'tre?', 'Fire!'])
+    expect(joinList(['a'])).toBe('a')
+    expect(joinList(['a', 'b', 'c'])).toBe('a, b og c')
+    const items = ['a', 'b', 'c', 'd', 'e']
+    expect(stableShuffle(items, (item) => item)).toEqual(stableShuffle(items, (item) => item))
+    expect([...stableShuffle(items, (item) => item)].sort()).toEqual(items)
+  })
+})
+
+/* ---------- Hva skjer når ---------- */
+
+describe('reguleringsoppgaver, fikstur', () => {
+  const { graph, index } = fixture()
+  const items = generateRegulationItems(graph, index)
+  const byId = new Map(items.map((item) => [item.id, item]))
+  const rowsOf = (id: string): Record<string, string> =>
+    Object.fromEntries((byId.get(id)?.rows ?? []).map((row) => [row.reaction.id, row.expected]))
+
+  test('fiksturen ble lest', () => {
+    expect(graph.reactions.size).toBe(8)
+    expect(index.areas.map((area) => area.id)).toEqual(['area-one', 'area-two'])
+  })
+
+  test('en allosterisk regulator får trinnet sitt og bare sikre distraktorer', () => {
+    // r2 er regulert allosterisk og nevner ikke iksstoff: sikker distraktor.
+    // r3 nevner iksstoff i et notat, og r4 er ikke regulert: ingen av dem er med.
+    expect(rowsOf('regitem:xx:area-one')).toEqual({ r1: 'activates', r2: 'none' })
+    // I det andre området er iksstoff med i r5, og r6 til r8 er ikke regulert.
+    expect(byId.has('regitem:xx:area-two')).toBe(false)
+  })
+
+  test('et signal får aldri distraktorer', () => {
+    const hormone = graph.metabolites.get('hh')
+    expect(hormone && isBroadRegulator(graph, hormone)).toBe(true)
+    expect(rowsOf('regitem:hh:area-one')).toEqual({ r1: 'inhibits' })
+    expect(byId.get('regitem:hh:area-one')?.rows[0].tissues).toEqual(['liver'])
+  })
+
+  test('en regulator virker på flere trinn, og oppgaven deles per område', () => {
+    expect(rowsOf('regitem:yy:area-one')).toEqual({ r1: 'none', r2: 'inhibits', r3: 'activates' })
+    expect(rowsOf('regitem:yy:area-two')).toEqual({ r5: 'inhibits' })
+  })
+
+  test('betingelsen formuleres etter hva regulatoren er', () => {
+    const text = (id: string): string => {
+      const item = byId.get(id)
+      return item ? conditionText(item) : ''
+    }
+    expect(text('regitem:hh:area-one')).toBe('hormonet')
+    expect(text('regitem:xx:area-one')).toBe('høy konsentrasjon av iksstoff')
+    expect(text('regitem:hi:area-one')).toBe('høyt forhold HI/LO')
+  })
+
+  test('scoreRow', () => {
+    const row = byId.get('regitem:xx:area-one')?.rows.find((entry) => entry.reaction.id === 'r1')
+    expect(row && scoreRow(row, 'activates')).toBe(1)
+    expect(row && scoreRow(row, 'none')).toBe(0)
+    expect(row && scoreRow(row, undefined)).toBe(0)
+  })
+})
+
+describe('reguleringsoppgaver, ekte innhold', () => {
+  const { graph } = loadGraph()
+  const catalog = loadCatalog()
+  const items = catalog.regulation
+
+  test('samme innhold gir samme oppgaver', () => {
+    const again = generateRegulationItems(graph, catalog.index)
+    expect(again.map((item) => [item.id, item.rows.map((row) => row.key)])).toEqual(
+      items.map((item) => [item.id, item.rows.map((row) => row.key)]),
+    )
+  })
+
+  test('hver rad har nøyaktig ett riktig svar, og hver nøkkel står én gang', () => {
+    expect(items.length).toBeGreaterThan(20)
+    const keys = new Set<string>()
+    for (const item of items) {
+      expect(item.rows.length, item.id).toBeGreaterThan(0)
+      for (const row of item.rows) {
+        expect(keys.has(row.key), row.key).toBe(false)
+        keys.add(row.key)
+        expect(['activates', 'inhibits', 'none']).toContain(row.expected)
+        if (row.expected === 'none') {
+          expect(row.entries, row.key).toEqual([])
+        } else {
+          // Fasiten er det innføringene sier, og de er enige.
+          expect(row.entries.length, row.key).toBeGreaterThan(0)
+          for (const entry of row.entries) {
+            expect(entry.by, row.key).toBe(item.regulator.id)
+            expect(entry.effect, row.key).toBe(row.expected)
+          }
+          // Alle innføringene for regulatoren på reaksjonen er med.
+          const all = row.reaction.regulation.filter((entry) => entry.by === item.regulator.id)
+          expect(row.entries, row.key).toEqual(all)
+        }
+      }
+      // Radene skilles fra hverandre på navn og presisering.
+      const labels = item.rows.map((row) => `${row.label}|${row.sublabel ?? ''}`)
+      expect(new Set(labels).size, item.id).toBe(labels.length)
+    }
+  })
+
+  test('en distraktor er ikke regulert av betingelsen, verken direkte eller i teksten', () => {
+    let distractors = 0
+    for (const item of items) {
+      const own = item.rows.filter((row) => row.expected === 'none')
+      expect(own.length, item.id).toBeLessThanOrEqual(MAX_DISTRACTORS)
+      distractors += own.length
+      const ids = [item.regulator.id, ...(item.pair ? [item.pair.id] : [])]
+      for (const row of own) {
+        expect(isBroadRegulator(graph, item.regulator), row.key).toBe(false)
+        expect(isSafeDistractor(graph, item.regulator, row.reaction), row.key).toBe(true)
+        // Kontrollert uavhengig av isSafeDistractor: ingen av enzymets reaksjoner har
+        // regulatoren (eller motparten) som regulator eller deltaker.
+        for (const sibling of graph.reactions.values()) {
+          if (sibling.enzyme !== row.enzyme.id) continue
+          for (const entry of sibling.regulation) expect(ids, row.key).not.toContain(entry.by)
+          for (const p of sibling.participants) expect(ids, row.key).not.toContain(p.m)
+        }
+        // Samme enzym står ikke også som regulert i oppgaven.
+        const targets = item.rows.filter((other) => other.expected !== 'none')
+        expect(
+          targets.map((other) => other.enzyme.id),
+          row.key,
+        ).not.toContain(row.enzyme.id)
+      }
+    }
+    expect(distractors).toBeGreaterThan(5)
+  })
+
+  test('hormoner og andre brede signaler har ingen distraktorer', () => {
+    for (const item of items) {
+      if (!isBroadRegulator(graph, item.regulator)) continue
+      expect(
+        item.rows.every((row) => row.expected !== 'none'),
+        item.id,
+      ).toBe(true)
+    }
+    for (const id of ['insulin', 'glucagon', 'adrenaline', 'amp', 'calcium', 'atp']) {
+      const regulator = graph.metabolites.get(id)
+      expect(regulator && isBroadRegulator(graph, regulator), id).toBe(true)
+    }
+  })
+
+  test('fasit skrevet uavhengig av generatoren', () => {
+    const expected = (itemId: string, reactionId: string): string | undefined =>
+      items.find((item) => item.id === itemId)?.rows.find((row) => row.reaction.id === reactionId)
+        ?.expected
+    expect(expected('regitem:insulin:area-glycogen', 'glycogen-synthase')).toBe('activates')
+    expect(expected('regitem:insulin:area-glycogen', 'glycogen-phosphorylase')).toBe('inhibits')
+    expect(expected('regitem:glucagon:area-glycogen', 'glycogen-phosphorylase')).toBe('activates')
+    expect(expected('regitem:fructose-2-6-bisphosphate:area-glycolysis', 'pfk1')).toBe('activates')
+    expect(expected('regitem:fructose-2-6-bisphosphate:area-gluconeogenesis', 'fbpase1')).toBe(
+      'inhibits',
+    )
+    expect(expected('regitem:malonyl-coa:area-fat', 'cpt1')).toBe('inhibits')
+    expect(expected('regitem:nadh:area-pdh-tca', 'isocitrate-dehydrogenase')).toBe('inhibits')
+    expect(expected('regitem:acetyl-coa:area-pdh-tca', 'pyruvate-carboxylase')).toBe('activates')
+    expect(expected('regitem:citrate:area-glycolysis', 'pfk1')).toBe('inhibits')
+  })
+})
+
+/* ---------- Knutepunkter ---------- */
+
+describe('knutepunkter', () => {
+  test('fikstur: innganger, utganger og en forgrening som ikke er dekket', () => {
+    const { graph, index } = fixture()
+    const [hub, ...rest] = generateHubItems(graph, index)
+    expect(rest).toEqual([])
+    expect(hub.key).toBe('hub:bb')
+    // r1 og r6 lager betastoff med hvert sitt enzym. r2 går begge veier i hver sin vei.
+    expect(hub.entries.map((entry) => entry.key)).toEqual([
+      'in:r1',
+      'in:r2',
+      'in:r6',
+      'out:r2',
+      'branch:later',
+    ])
+    const out = hub.entries.find((entry) => entry.key === 'out:r2')
+    expect(out?.others.map((other) => other.id)).toEqual(['cc'])
+    expect(out?.pathways.map((pathway) => pathway.id)).toEqual(['main-way'])
+    expect(hub.week).toBe(13)
+    expect(hub.areaIds).toEqual(['area-one', 'area-two'])
+    // Til og med moduluke 13 faller trinnene fra det andre området bort.
+    expect(hubEntriesUpTo(hub, 13).map((entry) => entry.key)).toEqual([
+      'in:r1',
+      'out:r2',
+      'branch:later',
+    ])
+    expect(hubEntriesUpTo(hub, null)).toBe(hub.entries)
+  })
+
+  const { graph } = loadGraph()
+  const catalog = loadCatalog()
+
+  test('ekte innhold: samme oppgaver hver gang, uten duplikater', () => {
+    const again = generateHubItems(graph, catalog.index)
+    expect(again.map((hub) => [hub.key, hub.entries.map((entry) => entry.key)])).toEqual(
+      catalog.hubs.map((hub) => [hub.key, hub.entries.map((entry) => entry.key)]),
+    )
+    for (const hub of catalog.hubs) {
+      expect(hub.metabolite.hub, hub.key).toBe(true)
+      expect(hub.entries.length, hub.key).toBeGreaterThanOrEqual(MIN_HUB_ENTRIES)
+      const keys = hub.entries.map((entry) => entry.key)
+      expect(new Set(keys).size, hub.key).toBe(keys.length)
+      const shown = hub.entries.map(
+        (entry) =>
+          `${entry.direction}|${entry.enzyme?.id ?? entry.pathways[0]?.id}|${entry.others.map((other) => other.id).join('+')}`,
+      )
+      expect(new Set(shown).size, hub.key).toBe(shown.length)
+    }
+  })
+
+  test('ekte innhold: hver inngang og utgang er et trinn i en av veiene som er oppgitt', () => {
+    for (const hub of catalog.hubs) {
+      for (const entry of hub.entries) {
+        if (entry.direction === 'branch') {
+          expect(hub.metabolite.junctions.map((junction) => junction.pathway)).toContain(
+            entry.pathways[0].id,
+          )
+          continue
+        }
+        expect(entry.pathways.length, entry.key).toBeGreaterThan(0)
+        for (const pathway of entry.pathways) {
+          expect(hasContent(pathway), pathway.id).toBe(true)
+          const fits = pathwaySteps(graph, pathway.id).some((step) => {
+            if (step.enzyme?.id !== entry.enzyme?.id) return false
+            const substrates = substratesOf(step.reaction, step.step.dir, 'main').map((p) => p.m)
+            const products = productsOf(step.reaction, step.step.dir, 'main').map((p) => p.m)
+            return entry.direction === 'out'
+              ? substrates.includes(hub.metabolite.id) && !products.includes(hub.metabolite.id)
+              : products.includes(hub.metabolite.id) && !substrates.includes(hub.metabolite.id)
+          })
+          expect(fits, `${entry.key} i ${pathway.id}`).toBe(true)
+        }
+      }
+    }
+  })
+
+  test('ekte innhold: knutepunktene eksamen spør om, med fasit skrevet for hånd', () => {
+    const ways = (id: string): string[] =>
+      (catalog.hubs.find((hub) => hub.key === `hub:${id}`)?.entries ?? []).map(
+        (entry) =>
+          `${entry.direction}:${entry.others.map((other) => other.id).join('+')}:${entry.enzyme?.id ?? ''}`,
+      )
+    expect(catalog.hubs.map((hub) => hub.metabolite.id)).toEqual(
+      expect.arrayContaining([
+        'glucose-6-phosphate',
+        'pyruvate',
+        'acetyl-coa',
+        'oxaloacetate',
+        'alpha-ketoglutarate',
+      ]),
+    )
+    expect(ways('glucose-6-phosphate')).toEqual(
+      expect.arrayContaining([
+        'in:glucose:hexokinase-enzyme',
+        'out:fructose-6-phosphate:phosphoglucose-isomerase-enzyme',
+        'out:glucose:glucose-6-phosphatase-enzyme',
+        'out:glucose-1-phosphate:phosphoglucomutase-enzyme',
+      ]),
+    )
+    expect(ways('pyruvate')).toEqual(
+      expect.arrayContaining([
+        'in:phosphoenolpyruvate:pyruvate-kinase-enzyme',
+        'out:acetyl-coa:pyruvate-dehydrogenase-enzyme',
+        'out:oxaloacetate:pyruvate-carboxylase-enzyme',
+        'out:lactate:lactate-dehydrogenase-enzyme',
+        'in:lactate:lactate-dehydrogenase-enzyme',
+      ]),
+    )
+    expect(ways('acetyl-coa')).toEqual(
+      expect.arrayContaining([
+        'in:pyruvate:pyruvate-dehydrogenase-enzyme',
+        'out:citrate:citrate-synthase-enzyme',
+      ]),
+    )
+  })
+})
+
+/* ---------- Kort ---------- */
+
+describe('kort', () => {
+  const byId = (cards: readonly Card[]): Map<string, Card> =>
+    new Map(cards.map((card) => [card.id, card]))
+
+  test('fikstur: entydighet', () => {
+    const { graph, index } = fixture()
+    const cards = byId(generateCards(graph, index))
+    // r1 og r6: samme ligning, ulikt enzym, samme rom. Ingen av dem får «hvilket enzym».
+    expect(cards.has('card:enzyme-of:r1')).toBe(false)
+    expect(cards.has('card:enzyme-of:r6')).toBe(false)
+    // r7 og r8: samme ligning i hvert sitt rom. Rommet står i spørsmålet.
+    expect(cards.get('card:enzyme-of:r7')?.context).toContain('I rommet')
+    expect(cards.get('card:enzyme-of:r8')?.context).toContain('I loftet')
+    expect(cards.get('card:enzyme-of:r7')?.back).toEqual(['enzym r7 (enzyme r7)'])
+    // Motsatt vei er entydig: hvert enzym har én reaksjon.
+    expect(cards.get('card:reaction-of:r1')?.back[0]).toBe('alfastoff → betastoff')
+    expect(cards.get('card:reaction-of:r2')?.back[0]).toBe('betastoff ⇌ gammastoff')
+  })
+
+  test('fikstur: nøkkeltrinn, kofaktorer og regulering', () => {
+    const { graph, index } = fixture()
+    const cards = byId(generateCards(graph, index))
+    expect(cards.get('card:rate-limiting:main-way')?.back).toEqual([
+      'enzym r1 (enzyme r1): alfastoff → betastoff',
+    ])
+    expect(cards.get('card:irreversible:main-way')?.back).toEqual([
+      'enzym r1 (enzyme r1): alfastoff → betastoff',
+      'enzym r3 (enzyme r3): gammastoff → deltastoff',
+    ])
+    expect(cards.get('card:cofactors:r2-enzyme')?.back).toEqual([
+      'hjelper (helper) – koenzym, fra vitamin B1',
+    ])
+    expect(cards.get('card:vitamin:helper')?.back[0]).toBe('Vitamin B1')
+    expect(cards.get('card:regulators:r1')?.back).toEqual([
+      'Aktiveres av: iksstoff',
+      'Hemmes av: hormonet (lever), ladet',
+    ])
+    expect(cards.get('card:compartment-pathway:side-way')?.back).toEqual(['Rommet og loftet'])
+    // Bare i veien som går gjennom flere rom, spørres det om hvor enzymet sitter.
+    expect(cards.get('card:compartment-enzyme:r8-enzyme')?.back).toEqual(['Loftet'])
+    expect(cards.has('card:compartment-enzyme:r1-enzyme')).toBe(false)
+  })
+
+  const { graph } = loadGraph()
+  const catalog = loadCatalog()
+  const cards = catalog.cards
+
+  test('ekte innhold: deterministisk, med unike id-er', () => {
+    expect(cards.length).toBeGreaterThan(100)
+    const again = generateCards(graph, catalog.index)
+    expect(again.map((card) => [card.id, card.front, card.back])).toEqual(
+      cards.map((card) => [card.id, card.front, card.back]),
+    )
+    const ids = cards.map((card) => card.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const card of cards) {
+      expect(card.id).toMatch(/^card:[a-z-]+:[a-z0-9-]+$/)
+      expect(card.back.length, card.id).toBeGreaterThan(0)
+      expect(card.front.endsWith('?'), card.id).toBe(true)
+      if (card.reactionId) expect(graph.reactions.has(card.reactionId), card.id).toBe(true)
+      if (card.pathwayId) expect(graph.pathways.has(card.pathwayId), card.id).toBe(true)
+    }
+  })
+
+  test('ekte innhold: samme spørsmål har aldri to ulike svar', () => {
+    const answers = new Map<string, string>()
+    for (const card of cards) {
+      const asked = `${card.front}|${card.context ?? ''}`
+      const answer = card.back.join(' / ')
+      const previous = answers.get(asked)
+      expect(previous === undefined || previous === answer, `${card.id}: ${asked}`).toBe(true)
+      answers.set(asked, answer)
+    }
+  })
+
+  test('ekte innhold: «hvilket enzym» har ett svar, og det er reaksjonens enzym', () => {
+    const asked = cards.filter((card) => card.kind === 'enzyme-of')
+    expect(asked.length).toBeGreaterThan(30)
+    for (const card of asked) {
+      const reaction = card.reactionId ? graph.reactions.get(card.reactionId) : undefined
+      const enzyme = reaction?.enzyme ? graph.enzymes.get(reaction.enzyme) : undefined
+      expect(enzyme, card.id).toBeDefined()
+      expect(card.back[0], card.id).toContain(enzyme?.name.nb)
+      // Ingen annen reaksjon med annet enzym har samme ligning i samme kompartment.
+      const equation = reaction ? equationText(graph, reaction) : null
+      for (const other of graph.reactions.values()) {
+        if (!reaction || other.id === reaction.id || other.enzyme === reaction.enzyme) continue
+        if (other.compartment !== reaction.compartment) continue
+        if (!catalog.index.ofReaction.has(other.id)) continue
+        expect(equation === null || equationText(graph, other) !== equation, card.id).toBe(true)
+      }
+    }
+  })
+
+  test('ekte innhold: substratnivåfosforylering gjelder bare trinn som går forover', () => {
+    for (const card of cards.filter((entry) => entry.kind === 'phosphorylation')) {
+      const steps = pathwaySteps(graph, card.pathwayId ?? '').filter(
+        (step) =>
+          step.step.dir === 'forward' &&
+          step.reaction.flags.includes('substrate-level-phosphorylation'),
+      )
+      expect(card.back.length, card.id).toBe(new Set(steps.map((step) => step.reaction.id)).size)
+    }
+    // Glukoneogenesen kjører fosfoglyseratkinase baklengs og bruker ATP der.
+    expect(cards.some((card) => card.id === 'card:phosphorylation:gluconeogenesis')).toBe(false)
+    expect(cards.some((card) => card.id === 'card:phosphorylation:glycolysis')).toBe(true)
+  })
+
+  test('ekte innhold: det eksamen spør om, introduseres først', () => {
+    const priorities = cards.map((card) => card.priority)
+    expect([...priorities].sort((a, b) => a - b)).toEqual(priorities)
+    expect(cards[0].priority).toBe(0)
+    expect(cards[0].area.id).toBe(catalog.index.areas[0].id)
+  })
+})
+
+/* ---------- Kartquiz ---------- */
+
+describe('kartquiz', () => {
+  const { graph } = loadGraph()
+  const catalog = loadCatalog()
+
+  test('bare det som er tegnet på kartet, er med, i begge retninger', () => {
+    const prompts = catalog.mapPrompts
+    expect(prompts.length).toBeGreaterThan(20)
+    expect(generateMapPrompts(graph, catalog.index).map((prompt) => prompt.key)).toEqual(
+      prompts.map((prompt) => prompt.key),
+    )
+    const keys = prompts.map((prompt) => prompt.key)
+    expect(new Set(keys).size).toBe(keys.length)
+    for (const prompt of prompts) {
+      for (const id of prompt.pathwayIds) {
+        expect(graph.pathways.get(id)?.status, prompt.key).toBe('active')
+      }
+      if (prompt.target === 'enzyme') {
+        expect(graph.enzymes.has(prompt.id), prompt.key).toBe(true)
+        expect(prompt.reactionId && graph.reactions.has(prompt.reactionId), prompt.key).toBe(true)
+      } else {
+        expect(graph.metabolites.has(prompt.id), prompt.key).toBe(true)
+      }
+    }
+    expect(prompts.filter((prompt) => prompt.mode === 'find').length).toBe(prompts.length / 2)
+  })
+
+  test('en runde er den samme for samme frø', () => {
+    const prompts = catalog.mapPrompts
+    expect(mapRound(prompts, 7).map((prompt) => prompt.key)).toEqual(
+      mapRound(prompts, 7).map((prompt) => prompt.key),
+    )
+    expect(mapRound(prompts, 7).map((prompt) => prompt.key)).not.toEqual(
+      mapRound(prompts, 8).map((prompt) => prompt.key),
+    )
+  })
+
+  test('navn godtas i alle skrivemåtene innholdet har', () => {
+    const name = {
+      nb: 'fosfofruktokinase-1',
+      en: 'phosphofructokinase-1',
+      abbr: 'PFK-1',
+      aliases: [],
+    }
+    expect(matchesName('PFK-1', name)).toBe(true)
+    expect(matchesName('pfk1', name)).toBe(true)
+    expect(matchesName(' Fosfofruktokinase 1 ', name)).toBe(true)
+    expect(matchesName('phosphofructokinase-1', name)).toBe(true)
+    expect(matchesName('fosfofruktokinase-2', name)).toBe(false)
+    expect(matchesName('', name)).toBe(false)
+    expect(normalizeName('α-Ketoglutarat')).toBe(normalizeName('α-ketoglutarat'))
+  })
+})
+
+/* ---------- poeng ---------- */
+
+describe('poengregning', () => {
+  test('andelen avkrysset ganges med vekttallet og rundes til nærmeste halve', () => {
+    expect(explainScore(4, 6, 4)).toEqual({
+      ticked: 4,
+      total: 6,
+      fraction: 4 / 6,
+      points: 2.5,
+      maxPoints: 4,
+    })
+    expect(explainScore(0, 5, 3).points).toBe(0)
+    expect(explainScore(5, 5, 3).points).toBe(3)
+    expect(explainScore(1, 5, 3).points).toBe(0.5)
+    expect(explainScore(2, 4, 3).points).toBe(1.5)
+  })
+
+  test('tall utenfor området klippes', () => {
+    expect(explainScore(9, 5, 3).fraction).toBe(1)
+    expect(explainScore(-2, 5, 3).fraction).toBe(0)
+    expect(explainScore(2, 0, 3)).toMatchObject({ fraction: 0, points: 0 })
+  })
+
+  test('norsk tallformat', () => {
+    expect(formatPoints(2.5)).toBe('2,5')
+    expect(formatPoints(4)).toBe('4')
+    expect(formatPercent(2 / 3)).toBe('67 %')
+  })
+})
+
+/* ---------- planlegger ---------- */
+
+describe('spredt repetisjon', () => {
+  const scheduler = createFsrsScheduler()
+  const now = new Date(2026, 10, 19, 10, 0, 0)
+
+  test('et nytt kort planlegges etter vurderingen, og Lett venter lengst', () => {
+    const due = Object.fromEntries(
+      GRADES.map((grade) => [grade, new Date(scheduler.grade(undefined, grade, now).due)]),
+    )
+    expect(due.again.getTime()).toBeGreaterThan(now.getTime())
+    expect(due.again.getTime()).toBeLessThanOrEqual(due.hard.getTime())
+    expect(due.hard.getTime()).toBeLessThanOrEqual(due.good.getTime())
+    expect(due.good.getTime()).toBeLessThan(due.easy.getTime())
+    // Lett sender kortet flere dager frem.
+    expect(due.easy.getTime() - now.getTime()).toBeGreaterThan(24 * 60 * 60 * 1000)
+  })
+
+  test('samme svar gir alltid samme plan', () => {
+    expect(scheduler.grade(undefined, 'good', now)).toEqual(scheduler.grade(undefined, 'good', now))
+    const first = scheduler.grade(undefined, 'good', now)
+    const later = new Date(new Date(first.due).getTime() + 60_000)
+    expect(scheduler.grade(first, 'good', later)).toEqual(scheduler.grade(first, 'good', later))
+    expect(createFsrsScheduler().grade(first, 'hard', later)).toEqual(
+      scheduler.grade(first, 'hard', later),
+    )
+  })
+
+  test('intervallene vokser når kortet huskes, og faller når det glemmes', () => {
+    let state: SrsState | undefined
+    let at = now
+    const gaps: number[] = []
+    for (let i = 0; i < 6; i += 1) {
+      state = scheduler.grade(state, 'good', at)
+      gaps.push(new Date(state.due).getTime() - at.getTime())
+      at = new Date(state.due)
+    }
+    expect(state?.phase).toBe('review')
+    expect(gaps[5]).toBeGreaterThan(gaps[3])
+    expect(gaps[3]).toBeGreaterThan(gaps[1])
+    const lapsed = state ? scheduler.grade(state, 'again', at) : undefined
+    expect(lapsed?.lapses).toBe(1)
+    expect(lapsed && new Date(lapsed.due).getTime() - at.getTime()).toBeLessThan(gaps[5])
+  })
+
+  test('tilstanden er ren JSON og overlever lagring', () => {
+    const state = scheduler.grade(undefined, 'good', now)
+    const copy = JSON.parse(JSON.stringify(state)) as SrsState
+    expect(copy).toEqual(state)
+    expect(scheduler.grade(copy, 'good', new Date(copy.due))).toEqual(
+      scheduler.grade(state, 'good', new Date(state.due)),
+    )
+  })
+
+  test('forhåndsvisningen stemmer med det som faktisk planlegges', () => {
+    const preview = scheduler.preview(undefined, now)
+    for (const grade of GRADES) {
+      expect(preview[grade].toISOString()).toBe(scheduler.grade(undefined, grade, now).due)
+    }
+  })
+
+  test('isDue og returnsThisSession', () => {
+    const again = scheduler.grade(undefined, 'again', now)
+    const easy = scheduler.grade(undefined, 'easy', now)
+    expect(isDue(undefined, now)).toBe(false)
+    expect(isDue(again, now)).toBe(false)
+    expect(isDue(again, new Date(again.due))).toBe(true)
+    expect(returnsThisSession(again, now)).toBe(true)
+    expect(returnsThisSession(easy, now)).toBe(false)
+  })
+
+  test('dagens økt: forfalte kort først, og et begrenset antall nye', () => {
+    const cards = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({ id }))
+    const past = (minutes: number): SrsState => ({
+      ...scheduler.grade(undefined, 'good', now),
+      due: new Date(now.getTime() - minutes * 60_000).toISOString(),
+    })
+    const states = { a: past(5), b: past(50), c: scheduler.grade(undefined, 'easy', now) }
+    const plan = planSession(cards, states, now, 2, 0)
+    expect(plan.due.map((card) => card.id)).toEqual(['b', 'a'])
+    expect(plan.fresh.map((card) => card.id)).toEqual(['d', 'e'])
+    expect(plan.waiting).toBe(1)
+    // Nye kort som alt er tatt i dag, teller mot grensen.
+    expect(planSession(cards, states, now, 2, 1).fresh.map((card) => card.id)).toEqual(['d'])
+    expect(planSession(cards, states, now, 2, 5).fresh).toEqual([])
+    expect(planSession(cards, states, now, 0, 0)).toMatchObject({ fresh: [], waiting: 3 })
+  })
+
+  test('intervaller skrives kort', () => {
+    const plus = (minutes: number): Date => new Date(now.getTime() + minutes * 60_000)
+    expect(formatInterval(now, plus(0.5))).toBe('under 1 min')
+    expect(formatInterval(now, plus(10))).toBe('10 min')
+    expect(formatInterval(now, plus(180))).toBe('3 t')
+    expect(formatInterval(now, plus(4 * 24 * 60))).toBe('4 d')
+    expect(formatInterval(now, plus(90 * 24 * 60))).toBe('3 md')
+  })
+})
+
+/* ---------- dagsmål og rekke ---------- */
+
+describe('dagsmål og rekke', () => {
+  const today = new Date(2026, 10, 19, 14, 0, 0)
+
+  /** Fremdrift der `pattern` er dagene frem til og med i dag: ✓ = mål nådd, · = ikke. */
+  function withDays(pattern: string, goal = 10): Progress {
+    const marks = [...pattern.replaceAll(' ', '')]
+    const days: Progress['days'] = {}
+    marks.forEach((mark, index) => {
+      const day = shiftDay(dayKey(today), index - (marks.length - 1))
+      days[day] = { done: mark === '✓' ? goal : 3, newCards: 0, goal }
+    })
+    return { ...withSettings(emptyProgress(), { dailyGoal: goal }), days }
+  }
+
+  test('dager på rad med nådd mål', () => {
+    expect(streakOf(withDays('✓ ✓ ✓'), today)).toMatchObject({ days: 3, metToday: true })
+    expect(streakOf(withDays('· ✓ ✓ ✓'), today).days).toBe(3)
+    expect(streakOf(emptyProgress(), today)).toMatchObject({ days: 0, today: 0, metToday: false })
+  })
+
+  test('i dag regnes ikke som en glipp før dagen er over', () => {
+    expect(streakOf(withDays('✓ ✓ ·'), today)).toMatchObject({
+      days: 2,
+      metToday: false,
+      onGrace: false,
+      today: 3,
+    })
+  })
+
+  test('én glipp tilgis når målet ble nådd dagen før, og telles ikke med', () => {
+    expect(streakOf(withDays('✓ · ✓'), today)).toMatchObject({ days: 2, onGrace: false })
+    expect(streakOf(withDays('✓ ✓ · ✓ ✓'), today).days).toBe(4)
+    // Glippen var i går, og i dag er ikke målet nådd ennå: rekken lever på nåde.
+    expect(streakOf(withDays('✓ · ·'), today)).toMatchObject({ days: 1, onGrace: true })
+  })
+
+  test('to glipper på rad bryter rekken', () => {
+    expect(streakOf(withDays('✓ ✓ · · ✓'), today).days).toBe(1)
+    expect(streakOf(withDays('✓ ✓ · · ·'), today).days).toBe(0)
+    // En glipp tilgis ikke når dagen før den også manglet målet.
+    expect(streakOf(withDays('· · ✓'), today).days).toBe(1)
+  })
+
+  test('flere tilgitte glipper går bra så lenge de ikke står ved siden av hverandre', () => {
+    expect(streakOf(withDays('✓ · ✓ · ✓'), today).days).toBe(3)
+  })
+
+  test('uten dagsmål finnes ingen rekke', () => {
+    const off = withSettings(withDays('✓ ✓ ✓'), { dailyGoal: 0 })
+    expect(streakOf(off, today)).toMatchObject({ goal: 0, days: 0, metToday: false })
+  })
+
+  test('målet som gjaldt den dagen, avgjør, også om målet endres senere', () => {
+    const raised = withSettings(withDays('✓ ✓ ·', 10), { dailyGoal: 50 })
+    expect(streakOf(raised, today).days).toBe(2)
+  })
+
+  test('dagnøkler følger lokal dato og tåler månedsskifte', () => {
+    expect(dayKey(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05')
+    expect(shiftDay('2026-03-01', -1)).toBe('2026-02-28')
+    expect(shiftDay('2026-12-31', 1)).toBe('2027-01-01')
+  })
+})
+
+/* ---------- lagring ---------- */
+
+describe('fremdrift: registrering', () => {
+  const now = new Date(2026, 10, 19, 9, 0, 0)
+
+  test('en besvarelse lagrer resultatet og teller én gang mot dagsmålet', () => {
+    const one = recordAnswers(emptyProgress(), { 'q:q-a': 0.5 }, now)
+    expect(one.results['q:q-a']).toEqual({ n: 1, history: [{ d: '2026-11-19', s: 0.5 }] })
+    expect(one.days['2026-11-19']).toEqual({ done: 1, newCards: 0, goal: 20 })
+    // En reguleringsoppgave har flere rader, men er én besvarelse.
+    const two = recordAnswers(one, { 'reg:x:r1': 1, 'reg:x:r2': 0 }, now)
+    expect(two.days['2026-11-19'].done).toBe(2)
+    expect(lastScore(two, 'reg:x:r1')).toBe(1)
+    expect(lastScore(two, 'reg:x:r2')).toBe(0)
+    expect(lastScore(two, 'reg:x:r3')).toBeUndefined()
+    // Den gamle fremdriften er urørt.
+    expect(one.results['reg:x:r1']).toBeUndefined()
+  })
+
+  test('bare de siste forsøkene huskes', () => {
+    let progress = emptyProgress()
+    for (let i = 0; i < MAX_HISTORY + 4; i += 1) {
+      progress = recordAnswers(progress, { 'q:q-a': i % 2 }, now)
+    }
+    expect(progress.results['q:q-a'].n).toBe(MAX_HISTORY + 4)
+    expect(progress.results['q:q-a'].history).toHaveLength(MAX_HISTORY)
+  })
+
+  test('et kort lagrer plan og resultat, og nye kort telles for dagen', () => {
+    const scheduler = createFsrsScheduler()
+    const state = scheduler.grade(undefined, 'good', now)
+    const one = recordCard(emptyProgress(), 'card:x:y', state, 1, now, true)
+    expect(one.cards['card:x:y']).toEqual(state)
+    expect(one.results['card:x:y'].history).toEqual([{ d: '2026-11-19', s: 1 }])
+    expect(one.days['2026-11-19']).toMatchObject({ done: 1, newCards: 1 })
+    const two = recordCard(one, 'card:x:y', scheduler.grade(state, 'again', now), 0, now, false)
+    expect(two.days['2026-11-19']).toMatchObject({ done: 2, newCards: 1 })
+  })
+})
+
+describe('fremdrift: lesing og overgang mellom versjoner', () => {
+  const now = new Date(2026, 10, 19, 9, 0, 0)
+
+  function sample(): Progress {
+    const scheduler = createFsrsScheduler()
+    let progress = recordAnswers(emptyProgress(), { 'q:q-a': 0.75, 'hub:pyruvate': 0.5 }, now)
+    progress = recordCard(
+      progress,
+      'card:enzyme-of:pfk1',
+      scheduler.grade(undefined, 'good', now),
+      1,
+      now,
+      true,
+    )
+    progress = withSettings(progress, { uptoWeek: 13, area: 'area-glycolysis', dailyGoal: 30 })
+    return { ...progress, milestones: { 'ms:hubs:all': '2026-11-19' } }
+  }
+
+  test('ingenting lagret gir tom fremdrift', () => {
+    expect(parseProgress(null)).toEqual({ progress: emptyProgress(), status: 'empty', dropped: 0 })
+    expect(parseProgress('').status).toBe('empty')
+  })
+
+  test('det som lagres, leses likt tilbake', () => {
+    const progress = sample()
+    expect(parseProgress(serializeProgress(progress))).toEqual({
+      progress,
+      status: 'ok',
+      dropped: 0,
+    })
+  })
+
+  test('eksportfilen leses likt tilbake', () => {
+    const progress = sample()
+    const text = exportProgress(progress, now)
+    expect(JSON.parse(text)).toMatchObject({
+      version: PROGRESS_VERSION,
+      exportedAt: expect.any(String),
+    })
+    expect(parseProgress(text)).toEqual({ progress, status: 'ok', dropped: 0 })
+  })
+
+  test('ulesbar tekst og feil form gir tom fremdrift med status invalid', () => {
+    for (const text of [
+      '{',
+      '[]',
+      '"tekst"',
+      '{"results":{}}',
+      '{"version":"1"}',
+      '{"version":1.5}',
+    ]) {
+      expect(parseProgress(text), text).toEqual({
+        progress: emptyProgress(),
+        status: 'invalid',
+        dropped: 0,
+      })
+    }
+  })
+
+  test('en nyere versjon leses ikke, og meldes som newer', () => {
+    const newer = JSON.stringify({ ...sample(), version: PROGRESS_VERSION + 1 })
+    expect(parseProgress(newer)).toEqual({ progress: emptyProgress(), status: 'newer', dropped: 0 })
+  })
+
+  test('ugyldige innføringer forkastes én og én, resten beholdes', () => {
+    const progress = sample()
+    const damaged = JSON.parse(serializeProgress(progress)) as Record<
+      string,
+      Record<string, unknown>
+    >
+    damaged.results['q:q-b'] = { n: 0, history: [] }
+    damaged.results['uten kolon'] = { n: 1, history: [{ d: '2026-11-19', s: 1 }] }
+    damaged.results['q:q-c'] = { n: 1, history: [{ d: '2026-11-19', s: 7 }] }
+    damaged.cards['card:x:y'] = { due: 'ikke en dato' }
+    damaged.days['i går'] = { done: 1, newCards: 0, goal: 10 }
+    damaged.settings.dailyGoal = -4
+    damaged.settings.uptoWeek = 'tretten'
+    const parsed = parseProgress(JSON.stringify(damaged))
+    expect(parsed.status).toBe('repaired')
+    expect(parsed.dropped).toBe(7)
+    expect(parsed.progress.results).toEqual(progress.results)
+    expect(parsed.progress.cards).toEqual(progress.cards)
+    expect(parsed.progress.days).toEqual(progress.days)
+    // De to ødelagte innstillingene faller tilbake til standarden. Resten står.
+    expect(parsed.progress.settings).toEqual({
+      ...progress.settings,
+      dailyGoal: emptyProgress().settings.dailyGoal,
+      uptoWeek: null,
+    })
+  })
+
+  test('kroken for overgang: en eldre versjon føres frem ett trinn om gangen', () => {
+    // Oppdiktet versjon 0, der resultatene het «scores» og bare hadde siste andel riktig.
+    const old = JSON.stringify({ version: 0, scores: { 'q:q-a': 0.5 }, day: '2026-11-18' })
+    const migrations = {
+      0: (data: Record<string, unknown>) => ({
+        results: Object.fromEntries(
+          Object.entries(data.scores as Record<string, number>).map(([key, s]) => [
+            key,
+            { n: 1, history: [{ d: data.day, s }] },
+          ]),
+        ),
+      }),
+    }
+    const parsed = parseProgress(old, migrations)
+    expect(parsed.status).toBe('migrated')
+    expect(parsed.progress.version).toBe(PROGRESS_VERSION)
+    expect(parsed.progress.results).toEqual({
+      'q:q-a': { n: 1, history: [{ d: '2026-11-18', s: 0.5 }] },
+    })
+    expect(parsed.progress.settings).toEqual(emptyProgress().settings)
+  })
+
+  test('kroken for overgang: flere trinn kjøres i rekkefølge', () => {
+    const calls: number[] = []
+    const migrations = {
+      1: (data: Record<string, unknown>) => {
+        calls.push(1)
+        return { ...data, results: { 'q:q-a': { n: 1, history: [{ d: '2026-11-18', s: 1 }] } } }
+      },
+      2: (data: Record<string, unknown>) => {
+        calls.push(2)
+        return data
+      },
+    }
+    const parsed = parseProgress(JSON.stringify({ version: 1 }), migrations, 3)
+    expect(calls).toEqual([1, 2])
+    expect(parsed.status).toBe('migrated')
+    expect(Object.keys(parsed.progress.results)).toEqual(['q:q-a'])
+  })
+
+  test('kroken for overgang: en versjon uten overgang, eller en som feiler, leses ikke', () => {
+    expect(parseProgress(JSON.stringify({ version: 0 })).status).toBe('invalid')
+    const failing = {
+      0: (): Record<string, unknown> => {
+        throw new Error('ødelagt')
+      },
+    }
+    expect(parseProgress(JSON.stringify({ version: 0 }), failing).status).toBe('invalid')
+  })
+})
+
+/* ---------- mestring ---------- */
+
+describe('mestring', () => {
+  const item = (
+    key: string,
+    part: CatalogItem['part'],
+    extra: Partial<CatalogItem> = {},
+  ): CatalogItem => ({
+    key,
+    part,
+    areaIds: ['area-one'],
+    pathwayIds: [],
+    week: 13,
+    ...extra,
+  })
+  const result = (...scores: number[]) => ({
+    n: scores.length,
+    history: scores.map((s, index) => ({ d: `2026-11-${String(10 + index).padStart(2, '0')}`, s })),
+  })
+
+  test('en oppgave teller snittet av de tre siste forsøkene, og 0 uten forsøk', () => {
+    expect(itemValue(undefined)).toBe(0)
+    expect(itemValue(result(1))).toBe(1)
+    expect(itemValue(result(0, 0, 1, 1, 1))).toBe(1)
+    expect(itemValue(result(1, 0, 0.5))).toBeCloseTo(0.5)
+  })
+
+  test('delene teller likt, uansett hvor mange oppgaver de har', () => {
+    const items = [
+      item('q:a', 'explain'),
+      ...Array.from({ length: 10 }, (_, index) => item(`card:x:${index}`, 'cards')),
+    ]
+    const mastery = masteryOf(items, { 'q:a': result(1) })
+    expect(mastery.parts).toEqual([
+      { part: 'explain', items: 1, tried: 1, value: 1 },
+      { part: 'cards', items: 10, tried: 0, value: 0 },
+    ])
+    expect(mastery.value).toBe(0.5)
+    expect(mastery).toMatchObject({ items: 11, tried: 1, level: 2 })
+    expect(weakestPart(mastery)).toBe('cards')
+    expect(masteryExplanation(mastery)).toContain('Forklar kort: 100 % (1 av 1 prøvd)')
+  })
+
+  test('nivåene', () => {
+    expect(levelOf(0, 0)).toBe(0)
+    expect(levelOf(0, 3)).toBe(1)
+    expect(levelOf(0.39, 3)).toBe(1)
+    expect(levelOf(0.4, 3)).toBe(2)
+    expect(levelOf(0.7, 3)).toBe(3)
+    expect(levelOf(0.9, 3)).toBe(4)
+    expect(masteryOf([], {})).toMatchObject({ value: 0, level: 0, parts: [] })
+    expect(weakestPart(masteryOf([], {}))).toBeNull()
+  })
+
+  test('regulerte enzymer: riktig de to siste dagene det ble øvd', () => {
+    const day = (d: string, s: number) => ({ d, s })
+    const once = { n: 1, history: [day('2026-11-18', 1)] }
+    expect(correctTwoDaysRunning([once])).toBe(false)
+    const twice = { n: 2, history: [day('2026-11-17', 1), day('2026-11-19', 1)] }
+    expect(correctTwoDaysRunning([twice])).toBe(true)
+    // To forsøk samme dag er én dag.
+    const sameDay = { n: 2, history: [day('2026-11-19', 1), day('2026-11-19', 1)] }
+    expect(correctTwoDaysRunning([sameDay])).toBe(false)
+    // En feil på en annen rad med samme enzym samme dag ødelegger dagen.
+    const otherRow = { n: 2, history: [day('2026-11-17', 1), day('2026-11-19', 0)] }
+    expect(correctTwoDaysRunning([twice, otherRow])).toBe(false)
+    // En gammel feil betyr ikke noe når de to siste dagene er riktige.
+    const recovered = {
+      n: 3,
+      history: [day('2026-11-15', 0), day('2026-11-17', 1), day('2026-11-19', 1)],
+    }
+    expect(correctTwoDaysRunning([recovered])).toBe(true)
+  })
+
+  test('milepælene teller studentens egne resultater', () => {
+    const items = [
+      item('q:a', 'explain', { repeated: true }),
+      item('q:b', 'explain'),
+      item('reg:x:r1', 'regulation', { enzymeId: 'e1' }),
+      item('reg:y:r1', 'regulation', { enzymeId: 'e1' }),
+      item('reg:x:r2', 'regulation', { enzymeId: 'e2' }),
+      item('hub:m', 'hubs'),
+      item('card:x:1', 'cards'),
+    ]
+    const areas = [{ id: 'area-one', name: 'første område' }]
+    const none = milestonesOf(items, areas, {})
+    expect(none.map((milestone) => [milestone.id, milestone.done, milestone.total])).toEqual([
+      ['ms:repeated:all', 0, 1],
+      ['ms:regulation:area-one', 0, 2],
+      ['ms:explain:area-one', 0, 2],
+      ['ms:cards:area-one', 0, 1],
+      ['ms:hubs:all', 0, 1],
+    ])
+    expect(none.every((milestone) => !milestone.reached)).toBe(true)
+    expect(none[1].text).toBe(
+      'Alle regulerte enzymer i første område: riktige to øvingsdager på rad',
+    )
+
+    const results = {
+      'q:a': result(0.2, 0.8),
+      'q:b': result(0.5),
+      'reg:x:r1': result(1, 1),
+      'reg:y:r1': result(1, 1),
+      'reg:x:r2': result(1, 0),
+      'hub:m': result(0.75),
+      'card:x:1': result(0.5),
+    }
+    const some = milestonesOf(items, areas, results)
+    expect(some.map((milestone) => [milestone.done, milestone.reached])).toEqual([
+      [1, true],
+      [1, false],
+      [1, false],
+      [0, false],
+      [1, true],
+    ])
+    expect(newlyReached(some, {})).toEqual(['ms:repeated:all', 'ms:hubs:all'])
+    expect(newlyReached(some, { 'ms:hubs:all': '2026-11-01' })).toEqual(['ms:repeated:all'])
+  })
+})
+
+/* ---------- katalog og filtre ---------- */
+
+describe('katalogen', () => {
+  const { graph } = loadGraph()
+  const catalog = loadCatalog()
+
+  test('hver resultatnøkkel står én gang og hører til et område', () => {
+    const keys = catalog.items.map((entry) => entry.key)
+    expect(new Set(keys).size).toBe(keys.length)
+    for (const entry of catalog.items) {
+      expect(entry.areaIds.length, entry.key).toBeGreaterThan(0)
+      for (const id of entry.areaIds) expect(catalog.index.byId.has(id), entry.key).toBe(true)
+      for (const id of entry.pathwayIds) expect(graph.pathways.has(id), entry.key).toBe(true)
+      // Nøkkelen må kunne lagres (se ITEM_KEY i progress.ts).
+      const stored = parseProgress(
+        serializeProgress(recordAnswers(emptyProgress(), { [entry.key]: 1 }, new Date())),
+      )
+      expect(stored.dropped, entry.key).toBe(0)
+    }
+    expect(catalog.weeks).toEqual([...catalog.weeks].sort((a, b) => a - b))
+  })
+
+  test('samme innhold gir samme katalog', () => {
+    const again = buildCatalog(graph, loadQuiz().content)
+    expect(again.items).toEqual(catalog.items)
+  })
+
+  test('filtrene: til og med moduluke, område og stilt flere ganger', () => {
+    const all = { uptoWeek: null, area: null, repeatedOnly: false }
+    expect(filterQuestions(catalog.questions, all)).toHaveLength(catalog.questions.length)
+    const early = filterQuestions(catalog.questions, { ...all, uptoWeek: 13 })
+    expect(early.length).toBeGreaterThan(0)
+    expect(early.every((entry) => entry.moduleWeek <= 13)).toBe(true)
+    const repeated = filterQuestions(catalog.questions, { ...all, repeatedOnly: true })
+    expect(repeated.length).toBeGreaterThan(0)
+    expect(repeated.every((entry) => entry.askedRepeatedly)).toBe(true)
+    const area = filterQuestions(catalog.questions, { ...all, area: 'area-glycogen' })
+    expect(area.every((entry) => entry.area === 'area-glycogen')).toBe(true)
+    expect(inScope({ ...all, uptoWeek: 13 }, 14, ['area-fat'])).toBe(false)
+    expect(inScope({ ...all, area: 'area-fat' }, 14, ['area-fat', 'area-oxphos'])).toBe(true)
+    expect(inScope({ ...all, area: 'area-fat' }, 14, ['area-oxphos'])).toBe(false)
+  })
+
+  test('rekkefølgen: uprøvd først (gjengangere foran), så svakest, så eldst', () => {
+    const entries = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, repeated: id === 'c' }))
+    const day = (d: string, s: number) => ({ history: [{ d, s }] })
+    const results = {
+      a: day('2026-11-19', 0.9),
+      b: day('2026-11-18', 0.2),
+      e: day('2026-11-17', 0.2),
+    }
+    const order = practiceOrder(
+      entries,
+      (entry) => entry.id,
+      results,
+      (entry) => entry.repeated,
+    )
+    expect(order.map((entry) => entry.id)).toEqual(['c', 'd', 'e', 'b', 'a'])
+  })
+
+  test('spørsmålsnøkkelen', () => {
+    expect(questionKey(catalog.questions[0])).toBe(`q:${catalog.questions[0].id}`)
+  })
+})
+
+/* ---------- ruter ---------- */
+
+describe('ruter til Øv', () => {
+  test('#/ov og fanene', () => {
+    expect(parseHash('#/ov')).toEqual({ view: 'quiz', tab: 'oversikt' })
+    expect(parseHash('#/ov/forklar')).toEqual({ view: 'quiz', tab: 'forklar' })
+    expect(parseHash('#/ov/kort?x=1')).toEqual({ view: 'quiz', tab: 'kort' })
+    expect(parseHash('#/ov/tull')).toEqual({ view: 'quiz', tab: 'oversikt', invalid: 'tull' })
+    for (const tab of QUIZ_TABS) {
+      expect(parseHash(formatRoute({ view: 'quiz', tab }))).toEqual({ view: 'quiz', tab })
+    }
+    expect(formatRoute({ view: 'quiz', tab: 'oversikt' })).toBe('#/ov')
+  })
+
+  test('de andre rutene er uendret', () => {
+    expect(parseHash('#/kart')).toEqual({ view: 'map', reaction: null })
+    expect(parseHash('#/r/pfk1')).toEqual({ view: 'map', reaction: 'pfk1' })
+    expect(parseHash('#/ark/glycolysis')).toEqual({ view: 'sheet', pathway: 'glycolysis' })
+    expect(parseHash('#/kinetikk')).toEqual({ view: 'kinetics', tab: 'ovelser' })
+  })
+})

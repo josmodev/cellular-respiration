@@ -1,0 +1,82 @@
+# Områdene i «Øv»: veiene som øves sammen, og som oversikten «Hvor står jeg?» viser.
+#
+# Oppgaver som lages fra innholdet (regulering, knutepunkter, kort), får område og
+# moduluke fra veien reaksjonen står i. En reaksjon som står i veier fra flere områder,
+# hører til det området som står først her. En vei står i høyst ett område.
+#
+# Moduluken er den uken stoffet foreleses i (README, «Pensum og blokkplan»).
+
+- id: area-glycolysis
+  name: { nb: Glykolysen, en: Glycolysis }
+  moduleWeek: 13
+  pathways: [glycolysis, anaerobic-glycolysis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis }
+
+- id: area-pdh-tca
+  name: { nb: PDH og sitronsyresyklusen, en: PDH and the citric acid cycle }
+  moduleWeek: 13
+  pathways: [pyruvate-oxidation, tca-cycle, anaplerosis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle }
+
+- id: area-oxphos
+  name: { nb: Oksidativ fosforylering, en: Oxidative phosphorylation }
+  moduleWeek: 14
+  pathways:
+    - oxphos
+    - oxphos-succinate
+    - atp-synthesis
+    - glycerol-3-phosphate-shuttle
+    - malate-aspartate-shuttle
+    - uncoupling
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain }
+
+- id: area-gluconeogenesis
+  name: { nb: Glukoneogenesen, en: Gluconeogenesis }
+  moduleWeek: 14
+  pathways:
+    - gluconeogenesis
+    - gluconeogenesis-from-lactate
+    - gluconeogenesis-from-alanine
+    - gluconeogenesis-from-glycerol
+    - cori-cycle
+    - f26bp-regulation
+  note: >-
+    Fruktose-2,6-bisfosfat foreleses både i glykolysen (moduluke 13) og i glukoneogenesen
+    (moduluke 14). Reaksjonene som lager og fjerner stoffet, står her.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis }
+
+- id: area-glycogen
+  name: { nb: Glykogenmetabolismen, en: Glycogen metabolism }
+  moduleWeek: 14
+  pathways: [glycogenesis, glycogenolysis, glycogenolysis-liver, glycogen-debranching]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism }
+
+- id: area-fat
+  name: { nb: Fettsyrenedbrytning og ketonlegemer, en: Fatty acid breakdown and ketone bodies }
+  moduleWeek: 14
+  pathways:
+    - fatty-acid-activation
+    - carnitine-shuttle
+    - beta-oxidation
+    - ketogenesis
+    - acetone-formation
+    - ketone-body-utilization
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis }

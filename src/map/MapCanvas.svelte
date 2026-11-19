@@ -1075,10 +1075,16 @@
     const warm = () => {
       if (art && spec) warmLipids(art.membranes, spec)
     }
+    // Avbryterne pakkes inn i egne funksjoner. Kalt som `idle.cancel(...)` uten det får de
+    // feil `this` og kaster «Illegal invocation», og da stopper hele oppryddingen når
+    // kartet forlates, slik at kartet er tomt når man kommer tilbake.
     const idle =
       typeof requestIdleCallback === 'function'
-        ? { id: requestIdleCallback(warm, { timeout: 4000 }), cancel: cancelIdleCallback }
-        : { id: window.setTimeout(warm, 1500), cancel: window.clearTimeout }
+        ? {
+            id: requestIdleCallback(warm, { timeout: 4000 }),
+            cancel: (id: number) => cancelIdleCallback(id),
+          }
+        : { id: window.setTimeout(warm, 1500), cancel: (id: number) => window.clearTimeout(id) }
 
     return () => {
       idle.cancel(idle.id)

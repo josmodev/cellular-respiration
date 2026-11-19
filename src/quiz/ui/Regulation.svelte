@@ -1,0 +1,387 @@
+<!--
+  Hva skjer når …: gitt et hormon, et forhold eller et stoff, avgjør for hvert enzym om
+  det aktiveres, hemmes eller ikke påvirkes. Etter sjekk vises mekanisme, vev og
+  begrunnelse fra innholdet.
+
+  Oppgavene lages av `regulation`-innføringene i content/reactions (src/quiz/regulation.ts).
+-->
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import { SvelteMap } from 'svelte/reactivity'
+  import { MECHANISM_LABELS, tissueLabel } from '../../map/nb'
+  import { reactionOnMap } from '../../model/graph'
+  import { loadGraph } from '../../model/load'
+  import { formatRoute } from '../../store/route'
+  import { type Catalog, inScope, practiceOrder } from '../catalog'
+  import { quizProgress } from '../progress.svelte'
+  import {
+    CONDITION_LABELS,
+    conditionText,
+    type Expected,
+    type RegulationItem,
+    type RegulationRow,
+    scoreRow,
+  } from '../regulation'
+  import { capitalize, joinList } from '../text'
+
+  interface Props {
+    catalog: Catalog
+  }
+
+  let { catalog }: Props = $props()
+
+  const { graph } = loadGraph()
+
+  const CHOICES: { value: Expected; label: string }[] = [
+    { value: 'activates', label: 'aktiveres' },
+    { value: 'inhibits', label: 'hemmes' },
+    { value: 'none', label: 'påvirkes ikke' },
+  ]
+  const EXPECTED_LABELS: Record<Expected, string> = {
+    activates: 'aktiveres',
+    inhibits: 'hemmes',
+    none: 'påvirkes ikke',
+  }
+
+  const settings = $derived(quizProgress.settings)
+  const pool = $derived(
+    catalog.regulation.filter((item) => inScope(settings, item.week, [item.area.id])),
+  )
+
+  /** Resultatet for en hel oppgave: prøvd når alle radene er prøvd, og da snittet av dem. */
+  function itemResults(
+    items: readonly RegulationItem[],
+  ): Record<string, { history: { d: string; s: number }[] }> {
+    const results = quizProgress.current.results
+    const out: Record<string, { history: { d: string; s: number }[] }> = {}
+    for (const item of items) {
+      const lasts = item.rows.map((row) => results[row.key]?.history.at(-1))
+      if (lasts.some((last) => last === undefined)) continue
+      const known = lasts.filter((last) => last !== undefined)
+      const s = known.reduce((sum, last) => sum + last.s, 0) / known.length
+      const d = known.map((last) => last.d).sort()[0]
+      out[item.id] = { history: [{ d, s }] }
+    }
+    return out
+  }
+
+  let queue = $state<RegulationItem[]>([])
+  let at = $state(0)
+
+  function rebuild(): void {
+    queue = practiceOrder(
+      pool,
+      (item) => item.id,
+      untrack(() => itemResults(pool)),
+    )
+    at = 0
+  }
+
+  $effect(() => {
+    void pool
+    untrack(rebuild)
+  })
+
+  const item = $derived(queue[at])
+  const answers = new SvelteMap<string, Expected>()
+  let checked = $state(false)
+
+  $effect(() => {
+    void item?.id
+    untrack(() => {
+      answers.clear()
+      checked = false
+    })
+  })
+
+  const complete = $derived(item ? item.rows.every((row) => answers.has(row.key)) : false)
+  const right = $derived(
+    item ? item.rows.reduce((sum, row) => sum + scoreRow(row, answers.get(row.key)), 0) : 0,
+  )
+
+  function check(): void {
+    if (!item || !complete || checked) return
+    checked = true
+    const scores: Record<string, number> = {}
+    for (const row of item.rows) scores[row.key] = scoreRow(row, answers.get(row.key))
+    quizProgress.answer(scores)
+  }
+
+  function advance(): void {
+    if (at + 1 < queue.length) at += 1
+    else rebuild()
+  }
+
+  function tissuesText(row: RegulationRow): string {
+    return row.tissues.length > 0 ? `i ${joinList(row.tissues.map(tissueLabel))}` : ''
+  }
+
+  /** Linjene som forklarer fasiten for én rad, hentet fra innføringene i innholdet. */
+  function explanation(row: RegulationRow): { head: string; via?: string; note: string }[] {
+    return row.entries.map((entry) => {
+      const where =
+        entry.tissues && entry.tissues.length > 0
+          ? `, ${joinList(entry.tissues.map(tissueLabel))}`
+          : ''
+      return {
+        head: `${capitalize(MECHANISM_LABELS[entry.mechanism])}${where}`,
+        ...(entry.via ? { via: entry.via } : {}),
+        note: entry.note,
+      }
+    })
+  }
+</script>
+
+<section class="ov-task" aria-label="Hva skjer når">
+  <div class="tools ov-muted ov-small">
+    <span>Laget av reguleringen som står i innholdet. Velg for hvert enzym.</span>
+    {#if queue.length > 0}<span>Oppgave {at + 1} av {queue.length}</span>{/if}
+  </div>
+
+  {#if !item}
+    <p class="ov-panel ov-empty">
+      Ingen reguleringsoppgaver i dette utvalget. Velg et annet område eller en senere moduluke.
+    </p>
+  {:else}
+    <article class="ov-panel card">
+      <p class="ov-meta">
+        <span>{item.area.name.nb}</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>Moduluke {item.week}</span>
+        <span class="badge badge-draft" title="Laget av innhold som ikke er kontrollert ennå.">
+          Utkast
+        </span>
+      </p>
+      <p class="ov-topic">{CONDITION_LABELS[item.condition]}</p>
+      <p class="ov-prompt condition">{capitalize(conditionText(item))}</p>
+      <p class="lead">Hva skjer med hvert av disse enzymene?</p>
+
+      <ul class="rows">
+        {#each item.rows as row (row.key)}
+          {@const given = answers.get(row.key)}
+          {@const ok = checked && given === row.expected}
+          <li class="row" class:right={checked && ok} class:wrong={checked && !ok}>
+            <div class="name">
+              <span class="enzyme">{row.label}</span>
+              {#if row.sublabel}<span class="ov-muted ov-small">{row.sublabel}</span>{/if}
+              {#if row.tissues.length > 0}
+                <span class="ov-muted ov-small">{tissuesText(row)}</span>
+              {/if}
+            </div>
+            <div class="choices" role="radiogroup" aria-label={row.label}>
+              {#each CHOICES as choice (choice.value)}
+                <label class="choice" class:picked={given === choice.value}>
+                  <input
+                    type="radio"
+                    name={row.key}
+                    value={choice.value}
+                    checked={given === choice.value}
+                    disabled={checked}
+                    onchange={() => answers.set(row.key, choice.value)}
+                  />
+                  {choice.label}
+                </label>
+              {/each}
+            </div>
+            {#if checked}
+              <div class="feedback">
+                <p class="verdict">
+                  <span class="mark" aria-hidden="true">{ok ? '✓' : '✗'}</span>
+                  {ok ? 'Riktig' : 'Feil'}: {EXPECTED_LABELS[row.expected]}.
+                </p>
+                {#if row.entries.length === 0}
+                  <p class="ov-muted ov-small">
+                    Innholdet har ingen regulering av dette enzymet med {conditionText(item)}.
+                  </p>
+                {:else}
+                  {#each explanation(row) as line, i (i)}
+                    <p class="why">
+                      <strong>{line.head}.</strong>
+                      {line.note}
+                      {#if line.via}<span class="via">{line.via}</span>{/if}
+                    </p>
+                  {/each}
+                {/if}
+                {#if reactionOnMap(graph, row.reaction.id)}
+                  <a
+                    class="ov-small"
+                    href={formatRoute({ view: 'map', reaction: row.reaction.id })}
+                  >
+                    Vis på kartet
+                  </a>
+                {/if}
+              </div>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+
+      {#if !checked}
+        <div class="ov-actions">
+          <button type="button" class="ov-btn primary" disabled={!complete} onclick={check}>
+            Sjekk
+          </button>
+          <button type="button" class="ov-btn quiet" onclick={advance}>Hopp over</button>
+          {#if !complete}
+            <span class="ov-muted ov-small">Velg for alle enzymene først.</span>
+          {/if}
+        </div>
+      {:else}
+        <p class="ov-score" aria-live="polite">
+          <strong>{right} av {item.rows.length}</strong> riktige.
+        </p>
+        <div class="ov-actions">
+          <button type="button" class="ov-btn primary" onclick={advance}>Neste</button>
+        </div>
+      {/if}
+    </article>
+  {/if}
+</section>
+
+<style>
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.3rem 1rem;
+  }
+
+  .card {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .condition {
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .lead {
+    margin: 0;
+  }
+
+  .rows {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0.25rem 0 0.25rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--border);
+    border-left-width: 3px;
+    border-radius: var(--radius);
+  }
+
+  .row.right {
+    border-left-color: var(--activator);
+  }
+
+  .row.wrong {
+    border-left-color: var(--inhibitor);
+  }
+
+  .name {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .enzyme {
+    font-weight: 600;
+  }
+
+  .choices {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.6rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.92rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .choice.picked {
+    background: var(--surface);
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    font-weight: 600;
+  }
+
+  .choice input {
+    margin: 0;
+    accent-color: var(--accent);
+  }
+
+  .feedback {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 0.3rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--border);
+  }
+
+  .feedback p {
+    margin: 0;
+  }
+
+  .verdict {
+    font-weight: 600;
+  }
+
+  .right .mark {
+    color: var(--activator);
+  }
+
+  .wrong .mark {
+    color: var(--inhibitor);
+  }
+
+  .why {
+    font-size: 0.92rem;
+  }
+
+  .via {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 40rem) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Tre like brede valg på én linje. */
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.35fr;
+    }
+
+    .choice {
+      justify-content: center;
+      padding: 0.3rem 0.35rem;
+    }
+  }
+
+  @media (max-width: 40rem), (pointer: coarse) {
+    .choice {
+      min-height: 44px;
+    }
+  }
+</style>

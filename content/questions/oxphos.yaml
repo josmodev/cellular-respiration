@@ -1,0 +1,206 @@
+# «Forklar kort»-spørsmål om elektrontransportkjeden, skytlene og frikopling (moduluke 14).
+
+- id: q-uncoupler-dnp
+  area: area-oxphos
+  moduleWeek: 14
+  topic: Frikopling med DNP
+  type: explain
+  points: 3
+  askedRepeatedly: true
+  origin: exam-paraphrased
+  prompt: >-
+    En frikopler som 2,4-dinitrofenol (DNP) får oksygenforbruket til å øke samtidig som
+    ATP-syntesen faller. Forklar hvorfor.
+  keywords:
+    - 'DNP er fettløselig og frakter H⁺ over den indre mitokondriemembranen, utenom ATP-syntasen'
+    - 'Protongradienten brytes ned'
+    - 'Uten gradient lager ATP-syntasen ikke ATP'
+    - 'Elektrontransporten bremses ikke lenger av gradienten, så elektronflyten og oksygenforbruket øker'
+    - 'Energien frigjøres som varme'
+  links:
+    reactions: [dnp-uncoupling, atp-synthase]
+    pathways: [uncoupling]
+  review:
+    status: draft
+    note: >-
+      Sensorveiledningen skriver «frikopler» og «frikopling». Forelesningen bruker samme
+      ord («regulert frikopling») og «uncoupling agents».
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 29' }
+      - { source: lecture-electron-transport-chain, loc: 's. 34–35' }
+
+- id: q-nadh-shuttles
+  area: area-oxphos
+  moduleWeek: 14
+  topic: NADH-skytlene
+  type: explain
+  points: 4
+  origin: exam-paraphrased
+  prompt: >-
+    NADH fra glykolysen dannes i cytosol. Forklar hvordan det reoksideres uten oksygen og
+    med oksygen, og hvorfor utbyttet med oksygen blir enten ca. 2,5 eller ca. 1,5 ATP per
+    NADH.
+  keywords:
+    - 'Uten oksygen: laktatdehydrogenase reduserer pyruvat til laktat og gir NAD⁺ tilbake'
+    - 'Den indre mitokondriemembranen slipper ikke NADH gjennom, så elektronene må fraktes inn med en skyttel'
+    - 'Malat-aspartat-skyttelen gir NADH i matriks: ca. 2,5 ATP. Særlig aktiv i hjerte og lever'
+    - 'Glyserol-3-fosfat-skyttelen gir elektronene til FAD og videre til koenzym Q: ca. 1,5 ATP. Særlig aktiv i muskel'
+    - 'Elektronene kommer da inn etter kompleks I, så færre protoner pumpes'
+  links:
+    pathways: [glycerol-3-phosphate-shuttle, malate-aspartate-shuttle, anaerobic-glycolysis]
+    reactions: [lactate-dehydrogenase, glycerol-3-phosphate-dehydrogenase-mitochondrial]
+  review:
+    status: draft
+    note: >-
+      Én sensorveiledning sier at elektronene fra glyserol-3-fosfat-skyttelen går «via
+      kompleks II». Forelesningens figur viser at de går rett til koenzym Q, og det er det
+      som står her.
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 31–33' }
+      - { source: lecture-glycolysis, loc: 's. 27' }
+
+- id: q-etc-organisation
+  area: area-oxphos
+  moduleWeek: 14
+  topic: Oppbygningen av elektrontransportkjeden
+  type: explain
+  points: 4
+  origin: exam-paraphrased
+  prompt: >-
+    Gjør kort rede for oppbygningen av elektrontransportkjeden: veien elektronene følger,
+    hvilke komplekser som pumper protoner, og hva som er siste elektronakseptor.
+  keywords:
+    - 'Ligger i den indre mitokondriemembranen'
+    - 'NADH gir elektronene til kompleks I. FADH₂ (suksinat) gir dem til kompleks II'
+    - 'Koenzym Q (ubikinon) frakter elektronene til kompleks III. Fettløselig og bevegelig i membranen'
+    - 'Cytokrom c frakter dem fra kompleks III til kompleks IV'
+    - 'Kompleks IV reduserer O₂ til vann: oksygen er siste elektronakseptor'
+    - 'Kompleks I, III og IV pumper protoner. Kompleks II gjør det ikke'
+  links:
+    pathways: [oxphos, oxphos-succinate]
+    reactions: [complex-i, complex-ii, complex-iii, complex-iv]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 4' }
+      - { source: lecture-electron-transport-chain, loc: 's. 12–14' }
+      - { source: lecture-electron-transport-chain, loc: 's. 17–21' }
+
+- id: q-chemiosmosis
+  area: area-oxphos
+  moduleWeek: 14
+  topic: Den kjemiosmotiske hypotesen
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Forklar hvordan elektrontransporten er koblet til ATP-syntesen.
+  keywords:
+    - 'Elektrontransporten pumper H⁺ ut av matriks til intermembranrommet'
+    - 'Den indre membranen er tett for H⁺, så det bygges opp en gradient'
+    - 'Gradienten har to deler: konsentrasjonsforskjell og elektrisk potensial'
+    - 'Gradienten er drivkraften for ATP-syntesen'
+    - 'H⁺ strømmer tilbake gjennom ATP-syntasen: F₀ er protonkanalen, F₁ lager ATP av ADP og Pi'
+  links:
+    reactions: [atp-synthase]
+    pathways: [oxphos, atp-synthesis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 15' }
+      - { source: lecture-electron-transport-chain, loc: 's. 23–25' }
+
+- id: q-respiratory-control
+  area: area-oxphos
+  moduleWeek: 14
+  topic: Respirasjonskontroll
+  type: predict
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hva skjer med oksygenforbruket i mitokondriene når ADP-nivået stiger, og hvorfor? Hva
+    kalles denne reguleringen?
+  keywords:
+    - 'Respirasjonskontroll: farten styres av ADP-nivået (forholdet ADP/ATP)'
+    - 'Oksygenforbruket øker når ADP tilføres'
+    - 'Elektronene flyter ikke til O₂ uten at ATP skal lages'
+    - 'Når ADP er brukt opp, flater oksygenforbruket ut igjen'
+    - 'Slik tilpasses forbrenningen til cellens ATP-forbruk'
+  links:
+    reactions: [atp-synthase, complex-i, complex-iii, complex-iv]
+    pathways: [oxphos, atp-synthesis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 29' }
+
+- id: q-fadh2-less-atp
+  area: area-oxphos
+  moduleWeek: 14
+  topic: FADH₂ mot NADH
+  type: explain
+  points: 2
+  origin: lecture
+  prompt: >-
+    Hvorfor gir FADH₂ mindre ATP enn NADH?
+  keywords:
+    - 'FADH₂ gir elektronene til kompleks II (suksinatdehydrogenase), som ikke pumper protoner'
+    - 'Elektronene går dermed forbi kompleks I'
+    - 'Færre protoner pumpes per elektronpar'
+    - 'Ca. 1,5 ATP per FADH₂ mot ca. 2,5 per NADH'
+  links:
+    reactions: [complex-ii, complex-i]
+    pathways: [oxphos-succinate]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 18' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 28' }
+
+- id: q-ucp1
+  area: area-oxphos
+  moduleWeek: 14
+  topic: Regulert frikopling
+  type: explain
+  points: 2
+  origin: lecture
+  prompt: >-
+    Hva er regulert frikopling, hvilket protein står for den, og hva blir energien til?
+  keywords:
+    - 'Frikoplingsprotein 1 (UCP-1) i den indre mitokondriemembranen'
+    - 'Slipper H⁺ tilbake til matriks utenom ATP-syntasen'
+    - 'Aktiveres av fettsyrer'
+    - 'Elektrontransporten fortsetter, men det lages ikke ATP'
+    - 'Energien blir til varme'
+    - text: 'Finnes i brunt fettvev'
+      lecture: false
+      note: 'Ikke fra forelesning: lysbildet nevner ikke hvilket vev. Vanlig lærebokstoff.'
+  links:
+    reactions: [ucp1]
+    pathways: [uncoupling]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 34' }
+
+- id: q-mitochondrial-transporters
+  area: area-oxphos
+  moduleWeek: 14
+  topic: ADP og fosfat inn, ATP ut
+  type: explain
+  points: 2
+  origin: lecture
+  prompt: >-
+    ATP lages i matriks, men brukes mest i cytosol. Hvilke to transportører i den indre
+    mitokondriemembranen trengs for at ATP-syntesen skal gå, og hva koster transporten?
+  keywords:
+    - 'ADP/ATP-translokasen: antiport, ATP⁴⁻ ut og ADP³⁻ inn'
+    - 'Fosfattranslokasen: symport, fosfat og H⁺ inn'
+    - 'Begge tapper membranpotensialet (protongradienten), så transporten koster energi'
+  links:
+    reactions: [adp-atp-translocase, phosphate-translocase]
+    pathways: [atp-synthesis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 30' }

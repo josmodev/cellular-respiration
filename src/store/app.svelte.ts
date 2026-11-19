@@ -210,8 +210,8 @@ class AppStore {
       if (route.pathway) this.sheetPathway = route.pathway
       return
     }
-    // Kinetikkvisningen har ingen egen tilstand her: fanen ligger i ruten.
-    if (route.view === 'kinetics') return
+    // Kinetikkvisningen og «Øv» har ingen egen tilstand her: fanen ligger i ruten.
+    if (route.view === 'kinetics' || route.view === 'quiz') return
     // Vår egen navigasjon (select, flyTo) har allerede satt ruten. Da er valget gjort,
     // og kartet står der det skal.
     if (sameRoute(route, previous)) return
