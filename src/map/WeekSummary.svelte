@@ -5,12 +5,15 @@
 
   Props
     summary: WeekSummary    regnet ut i src/map/week.ts
-    compact: boolean        smal skjerm: veiene står som antall til man ber om navnene
+    compact: boolean        liten kartflate: veiene står som antall til man ber om navnene
+    narrow: boolean         smal skjerm: også temaet og notatet står bak «vis veiene» eller
+                            «vis mer», så oppsummeringen ikke tar en tredel av skjermen
     onfit: () => void       «vis området»
 
   Et navn i listen velger veien (detaljpanelet åpnes). Et trinn flyr kartet dit.
 -->
 <script lang="ts">
+  import { weeksOf } from '../derive/moduleWeeks'
   import { weeksLabel, type WeekSummary, type WeekSummaryPathway } from './week'
   import { app } from '../store/app.svelte'
   import { UI, WEEK_UI } from './nb'
@@ -18,10 +21,11 @@
   interface Props {
     summary: WeekSummary
     compact?: boolean
+    narrow?: boolean
     onfit: () => void
   }
 
-  let { summary, compact = false, onfit }: Props = $props()
+  let { summary, compact = false, narrow = false, onfit }: Props = $props()
 
   // Vanlig mellomrom som verdi: malen ville ellers fjernet det mellom to tagger.
   const SPACE = ' '
@@ -61,12 +65,19 @@
   })
   const undrawnRest = $derived(summary.undrawn.length - undrawnShown.length)
 
-  /** «(moduluke 14)» bak en vei som bare er «også» med: hoveduken ligger utenfor valget. */
+  /**
+   * «(moduluke 11 og 13)» bak en vei som bare er «også» med: hoveduken ligger utenfor
+   * valget. Alle ukene står der, som på merket i kartet, så man ser hvorfor veien er med.
+   */
   function home(hit: WeekSummaryPathway): string | null {
-    return hit.secondary && hit.weeks.primary !== null
-      ? WEEK_UI.from(weeksLabel([hit.weeks.primary]))
-      : null
+    return hit.secondary && hit.weeks.primary !== null ? weeksLabel(weeksOf(hit.weeks)) : null
   }
+
+  /** Smal skjerm: temaet og notatet vises først når man ber om det. */
+  const detailsShown = $derived(!narrow || showNames)
+  const hasDetails = $derived(theme !== '' || !!summary.entry?.note)
+  /** Sant når ingenting i valget er tegnet: da viser «vis området» områdene i cellen. */
+  const zonesOnly = $derived(summary.drawn.length === 0 && summary.steps.length === 0)
 </script>
 
 {#snippet pathways(list: readonly WeekSummaryPathway[])}
@@ -85,7 +96,9 @@
 <div class="week-summary" role="status">
   <div class="body">
     <p class="text">
-      <strong>{title}</strong>{#if theme}<span class="theme">{SPACE}· {theme}</span>{/if}
+      <strong>{title}</strong>{#if theme && detailsShown}<span class="theme">
+          {SPACE}· {theme}
+        </span>{/if}
       {#if !showNames && hasPathways}
         <span class="group">
           {WEEK_UI.countDrawn(summary.drawn.length)},
@@ -150,13 +163,18 @@
         </span>
       {/if}
     </p>
-    {#if summary.entry?.note && (showNames || !hasPathways)}
+    {#if summary.entry?.note && detailsShown && (showNames || !hasPathways)}
       <p class="note">{summary.entry.note}</p>
     {/if}
   </div>
   <p class="actions">
     {#if summary.hasArea}
-      <button type="button" class="act" title={WEEK_UI.showAreaTitle} onclick={onfit}>
+      <button
+        type="button"
+        class="act"
+        title={zonesOnly ? WEEK_UI.showAreaCellTitle : WEEK_UI.showAreaTitle}
+        onclick={onfit}
+      >
         {WEEK_UI.showArea}
       </button>
     {/if}
@@ -171,6 +189,15 @@
         onclick={() => (names = !showNames)}
       >
         {showNames ? WEEK_UI.hideNames : WEEK_UI.showNames}
+      </button>
+    {:else if narrow && hasDetails}
+      <button
+        type="button"
+        class="act plain"
+        aria-expanded={showNames}
+        onclick={() => (names = !showNames)}
+      >
+        {showNames ? WEEK_UI.hideDetails : WEEK_UI.showDetails}
       </button>
     {/if}
   </p>

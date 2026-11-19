@@ -1059,7 +1059,7 @@ export function shownCards(zones: readonly ZoneView[], scale: number): ShownCard
 }
 
 /** Største skrift (verdensenheter) på navnet i et område ukevalget fremhever. */
-const ZONE_EMPHASIS_FONT = 130
+export const ZONE_EMPHASIS_FONT = 130
 
 export function buildZoneViews(graph: Graph, map: MapLayout): ZoneView[] {
   const views: ZoneView[] = []

@@ -10,6 +10,12 @@
     brief: boolean   bare ukene, uten valget mellom «bare denne» og «til og med». Brukes
                      når kartflaten er liten (smal skjerm med detaljarket åpent). Ukene
                      før den valgte har fortsatt strek under seg når «til og med» gjelder.
+    oneLine: boolean smal skjerm: hold kontrollen på én linje (se under). Kartet bruker det.
+
+  Med `oneLine` på smal skjerm: når en uke er valgt, står valget mellom «bare» og «t.o.m.»
+  på samme linje som ukene, og ordet «Moduluke» foran ukene viker for det. Brukes over
+  kartet, der oppsummeringen rett under begynner med «Moduluke N». Hver knapp har hele
+  teksten som tittel og aria-label.
 
   Tastatur: hver uke er en knapp (Tab, så Enter eller mellomrom). Et nytt trykk på den
   valgte uken går tilbake til «Alle».
@@ -23,9 +29,10 @@
   interface Props {
     graph: Graph
     brief?: boolean
+    oneLine?: boolean
   }
 
-  let { graph, brief = false }: Props = $props()
+  let { graph, brief = false, oneLine = false }: Props = $props()
 
   const weeks = $derived(weekIndex(graph).weeks)
   const active = $derived(app.week)
@@ -48,7 +55,12 @@
 </script>
 
 {#if weeks.length > 0}
-  <div class="week-control" role="group" aria-label={WEEK_UI.label}>
+  <div
+    class="week-control"
+    class:one-line={oneLine && active !== null && !brief}
+    role="group"
+    aria-label={WEEK_UI.label}
+  >
     <span class="label" aria-hidden="true">{WEEK_UI.label}</span>
     <button
       type="button"
@@ -80,18 +92,20 @@
         <button
           type="button"
           aria-pressed={active.mode === 'only'}
+          aria-label={WEEK_UI.only}
           title={WEEK_UI.onlyTitle}
           onclick={() => setMode('only')}
         >
-          {WEEK_UI.only}
+          <span class="full">{WEEK_UI.only}</span><span class="short">{WEEK_UI.onlyShort}</span>
         </button>
         <button
           type="button"
           aria-pressed={active.mode === 'upto'}
+          aria-label={WEEK_UI.upto}
           title={WEEK_UI.uptoTitle}
           onclick={() => setMode('upto')}
         >
-          {WEEK_UI.upto}
+          <span class="full">{WEEK_UI.upto}</span><span class="short">{WEEK_UI.uptoShort}</span>
         </button>
       </span>
     {/if}
@@ -219,10 +233,28 @@
     box-shadow: inset 0 -2px 0 var(--week);
   }
 
+  .short {
+    display: none;
+  }
+
   @media (max-width: 720px) {
     .label {
       padding-left: 0.3rem;
       font-size: 0.75rem;
+    }
+
+    /* Én linje: ordet foran ukene viker, og valget mellom to står i kort form. */
+    .one-line .label,
+    .one-line .full {
+      display: none;
+    }
+
+    .one-line .short {
+      display: inline;
+    }
+
+    .one-line .modes {
+      margin-left: auto;
     }
 
     .week {

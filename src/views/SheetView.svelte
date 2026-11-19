@@ -102,8 +102,16 @@
   )
   /** Sant når ukevalget ikke treffer noen vei med baneark (en støtteuke, eller en uke uten innhold). */
   const filterEmpty = $derived(app.week !== null && !picker.some((item) => item.inFilter))
+  /** Innføringen for den valgte uken når valget er «bare denne» (lenken til Kinetikk). */
+  const weekEntry = $derived(
+    app.week?.mode === 'only' ? (graph.moduleWeeks.get(app.week.week) ?? null) : null,
+  )
   const sheet = $derived(pathwayId ? buildSheet(graph, pathwayId) : null)
   const groups = $derived(sheet ? groupByPhase(sheet.rows) : [])
+  /** Navnet på veien som vises, slik det står i veivelgeren (uten det engelske i parentes). */
+  const shownName = $derived(
+    pathways.find((pathway) => pathway.id === sheet?.pathwayId)?.name.nb ?? sheet?.title ?? '',
+  )
 
   const hidden: HiddenColumns = $derived({
     equation: app.hidden.metabolites,
@@ -305,7 +313,14 @@
       <div class="week-filter no-print">
         <WeekControl {graph} />
         {#if filterEmpty}
-          <p class="muted" role="status">{WEEK_UI.filterEmpty}</p>
+          <!-- Arket under er fortsatt det man sist så på: si det, så det ikke ser ut som et treff. -->
+          <p class="muted" role="status">
+            {WEEK_UI.filterEmpty}
+            {WEEK_UI.showingAnyway(shownName, weekLabel(sheet.pathwayId))}
+            {#if weekEntry?.link === 'kinetics'}
+              <a href="#/kinetikk">{WEEK_UI.openKinetics}</a>
+            {/if}
+          </p>
         {/if}
       </div>
       <nav class="picker no-print" aria-label="Velg vei">
@@ -329,6 +344,11 @@
           </a>
         {/each}
       </nav>
+      {#if picker.some((item) => item.pathway.status === 'drafted')}
+        <p class="picker-legend muted no-print">
+          <span aria-hidden="true">◌</span> = {OFF_MAP_LABEL}
+        </p>
+      {/if}
     {/if}
 
     <header class="head">
@@ -757,6 +777,12 @@
 
   .week-filter :global(.week-control) {
     box-shadow: none;
+  }
+
+  /* Forklaringen på ◌ i veivelgeren, rett under den. */
+  .picker-legend {
+    margin: -0.35rem 0 0.7rem;
+    font-size: 0.78rem;
   }
 
   /* Moduluken veien hører til: et lite merke etter navnet. */

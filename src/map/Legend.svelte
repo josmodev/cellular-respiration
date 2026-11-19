@@ -608,7 +608,8 @@
     display: flex;
     flex-direction: column;
     gap: 0.7rem;
-    max-height: min(30rem, 62vh);
+    /* --legend-room: høyden som er fri under knapperaden øverst (settes av MapView). */
+    max-height: min(30rem, 62vh, var(--legend-room, 100vh));
     padding: 0.6rem 0.75rem;
     overflow-y: auto;
     border: 1px solid var(--border);

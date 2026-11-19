@@ -11,7 +11,7 @@
   verdensenheter og vokser med kartet, og er bare i DOM-en mens nivået er «atom».
 
   Valg går gjennom `app` (src/store/app.svelte.ts). Komponenten eksporterer funksjoner
-  forelderen kaller: fitContent, fitWorld, fitArea, zoomBy, zoomToStructures, panBy,
+  forelderen kaller: fitContent, fitWorld, fitArea, refit, zoomBy, zoomToStructures, panBy,
   focusOn og keepVisible.
 
   Alt som tilpasses vinduet (veiene, en vei, et trinn), legges i den frie delen av
@@ -99,8 +99,19 @@
     type StationView,
     structureEmphasis,
     targetOf,
+    ZONE_EMPHASIS_FONT,
   } from './view'
-  import { placeTag, weekEdgeStates, weekMarks, weeksLabel, weekTag } from './week'
+  import {
+    litZoneLabel,
+    placeTag,
+    tagBox,
+    type WeekArea,
+    weekEdgeStates,
+    weekMarks,
+    weeksLabel,
+    weekTag,
+    type ZoneLabel,
+  } from './week'
 
   interface Props {
     graph: Graph
@@ -201,8 +212,12 @@
 
   /* ---------- ukevisningen ---------- */
 
-  /** Merket med moduluken på et område eller veikort: skrift, luft og høyde i piksler. */
-  const WEEK_TAG = { font: 9.5, pad: 6, height: 13, lift: 3, inset: 5 } as const
+  /**
+   * Merket med moduluken på et område eller veikort: skrift, luft og høyde i piksler.
+   * `lift` er så langt midten av merket står utenfor kanten: merket ligger over streken,
+   * men går ikke så langt inn at det dekker navnet i et lavt område.
+   */
+  const WEEK_TAG = { font: 9.5, pad: 6, height: 13, lift: 4.5, inset: 5 } as const
 
   /** Hva ukevalget fremhever. Null uten valg: da er ingenting tonet ned. */
   const marks = $derived(weekMarks(graph, map, app.week))
@@ -641,12 +656,44 @@
       const fitted = viewFitting(drawn.box, 1.2, 40, true, drawn.parts)
       if (fitted.k >= CONTENT_MIN_K) {
         goTo(fitted, animate, true, 'inside')
+        remember(() => fitContent(true, initial))
         return
       }
       const pathway = pathwayToFit(initial)
-      if (pathway && focusOn({ kind: 'pathway', id: pathway }, animate)) return
+      if (pathway && focusOn({ kind: 'pathway', id: pathway }, animate)) {
+        remember(() => fitContent(true, initial))
+        return
+      }
     }
     fitWorld(animate)
+  }
+
+  /**
+   * Den siste tilpasningen til vinduet (Tilpass, Hele cellen, «vis området»): visningen
+   * den endte i, og hvordan den gjøres om igjen. Se refit.
+   */
+  let lastFit: { view: View; redo: () => void } | null = null
+
+  function remember(redo: () => void): void {
+    lastFit = { view: settledView(), redo }
+  }
+
+  /**
+   * Gjør den siste tilpasningen om igjen fordi knapperaden øverst har fått en annen høyde
+   * (oppsummeringen for ukevalget kom, gikk eller brakk linjen). Uten dette ville
+   * oppsummeringen lagt seg over de øverste områdene i cellen når en moduluke velges.
+   * Bare når kartet fortsatt står der tilpasningen la det: har man flyttet eller zoomet
+   * selv, røres det ikke.
+   */
+  export function refit(): void {
+    if (!lastFit || !svgEl) return
+    const now = settledView()
+    const { view, redo } = lastFit
+    const untouched =
+      Math.abs(now.x - view.x) < 1 &&
+      Math.abs(now.y - view.y) < 1 &&
+      Math.abs(now.k - view.k) < 1e-3
+    if (untouched) redo()
   }
 
   /**
@@ -658,35 +705,40 @@
     const under = viewFitting(worldBox(), 1.2, 12, false)
     const beside = viewFitting(worldBox(), 1.2, 12, true)
     goTo(beside.k >= under.k * 0.85 ? beside : under, animate, true, 'outside')
+    remember(() => fitWorld())
   }
 
   /** Største skala i nivået «celle», der de reserverte områdene vises. */
   const FAR_MAX_K = LOD_LIMITS.farMid[1] - 0.005
 
   /**
-   * Tilpass kartet til et utvalg veier og trinn («vis området» i ukevisningen).
+   * Tilpass kartet til det et ukevalg markerer («vis området» i ukevisningen, se weekArea).
    *
    * Er noe av det tegnet (en bygget vei, eller et trinn), vises det som er tegnet, i
    * nivået «vei» med stasjoner og navn, så sant det får plass der. Ellers vises alt
    * sammen i nivået «celle», der de reserverte områdene og veikortene står: det gjelder
    * uker der ingenting er tegnet ennå, og uker der det tegnede er spredt over hele cellen.
+   * En vei som ikke er tegnet (`zones`), regnes bare med området sitt, også når noen av
+   * trinnene dens er tegnet som del av en annen vei.
    * Returnerer false når ingenting av utvalget har en plass på kartet.
    */
-  export function fitArea(
-    area: { pathways: readonly string[]; reactions: readonly string[] },
-    animate = true,
-  ): boolean {
+  export function fitArea(area: WeekArea, animate = true): boolean {
     const drawn: Box[] = []
     const parts: Box[] = []
     const reserved: Box[] = []
-    for (const id of area.pathways) {
+    const zoneOf = (id: string) => zones.find((candidate) => candidate.pathway.id === id)
+    for (const id of area.drawn) {
       const boxes = pathwayBoxes({ kind: 'pathway', id })
       if (boxes) {
         drawn.push(boxes.box)
         parts.push(...boxes.parts)
         continue
       }
-      const zone = zones.find((candidate) => candidate.pathway.id === id)
+      const zone = zoneOf(id)
+      if (zone) reserved.push(zone.box)
+    }
+    for (const id of area.zones) {
+      const zone = zoneOf(id)
       if (zone) reserved.push(zone.box)
     }
     for (const id of area.reactions) {
@@ -699,15 +751,18 @@
     const all = unionBox([...drawn, ...reserved])
     if (!all) return false
     const lines = unionBox(drawn)
-    if (lines) {
-      const fitted = viewFitting(lines, 1.1, 40, true, parts)
-      if (fitted.k >= CONTENT_MIN_K) {
-        goTo(fitted, animate, true, 'inside')
-        return true
-      }
+    const fitted = lines ? viewFitting(lines, 1.1, 40, true, parts) : null
+    if (fitted && fitted.k >= CONTENT_MIN_K) {
+      goTo(fitted, animate, true, 'inside')
+    } else {
+      // De reserverte områdene holdes også klar av knappene nederst til høyre. Merket med
+      // moduluken står på overkanten av et område og trenger litt luft over det.
+      const air = (WEEK_TAG.height + WEEK_TAG.lift) / FAR_MAX_K
+      const roomy = { ...all, y: all.y - air, h: all.h + air }
+      const cell = viewFitting(roomy, FAR_MAX_K, 48, true, [...drawn, ...reserved])
+      goTo(cell, animate, true, 'outside')
     }
-    // De reserverte områdene holdes også klar av knappene nederst til høyre.
-    goTo(viewFitting(all, FAR_MAX_K, 48, true, [...drawn, ...reserved]), animate, true, 'outside')
+    remember(() => fitArea(area))
     return true
   }
 
@@ -1350,38 +1405,68 @@
     zones.map((_, index) => cards.find((card) => card.index === index)?.dy ?? 0),
   )
 
-  /** Navnet i et planlagt område vises når det er lesbart og ikke ligger under et veikort. */
   /** Skriften (piksler) navnet i et fremhevet område helst skal ha når hele cellen vises. */
   const ZONE_LIT_FONT = 9
 
+  /** Navnet i hvert område slik området selv har det (uten ukevalg, og utenfor uken). */
+  const plainZoneLabels = $derived(
+    zones.map((zone): ZoneLabel => ({
+      lines: zone.lines,
+      fontSize: zone.fontSize,
+      x: zone.labelAt.x,
+      y: zone.labelAt.y,
+      rotated: zone.rotated,
+      box: zone.labelBox,
+    })),
+  )
+
   /**
-   * Navnet i hvert område slik det tegnes nå: linjene og skriftstørrelsen i
-   * verdensenheter. Et område ukevalget fremhever, får navnet så stort som området har
-   * plass til, og minst ZONE_LIT_FONT piksler så langt det går uten at navnet stikker mer
-   * enn en femdel ut over bredden eller ut over høyden.
+   * Navnet i hvert område slik det tegnes nå. Et område ukevalget fremhever, får navnet så
+   * stort som området har plass til, opptil ZONE_LIT_FONT piksler, og i den delen av
+   * området som ikke ligger under et veikort (litZoneLabel). Null når ingen del er fri.
    */
-  const zoneLabels = $derived.by((): readonly { lines: string[]; fontSize: number }[] => {
+  const zoneLabels = $derived.by((): readonly (ZoneLabel | null)[] => {
     // Uten ukevalg er det navnet slik området selv har det, og ingenting regnes ut.
-    if (!marks) return zones
-    return zones.map((zone, index) => {
-      if (!zoneTags[index]) return zone
-      const { lines, fontSize } = zone.emphasis
-      const [along, across] = zone.rotated ? [zone.box.h, zone.box.w] : [zone.box.w, zone.box.h]
-      const longest = Math.max(...lines.map((line) => [...line].length), 1)
-      const room = Math.min((along * 1.2) / (longest * 0.58), (across * 0.9) / (lines.length * 1.2))
-      return {
-        lines,
-        fontSize: Math.max(fontSize, Math.min(ZONE_LIT_FONT / transform.k, room)),
-      }
-    })
+    if (!marks) return plainZoneLabels
+    return zones.map((zone, index) =>
+      zone.planned && zoneTags[index]
+        ? litZoneLabel(
+            { ...zone, name: zone.pathway.name.nb },
+            cardBoxes,
+            ZONE_LIT_FONT / transform.k,
+            ZONE_MIN_FONT / transform.k,
+            ZONE_EMPHASIS_FONT,
+          )
+        : plainZoneLabels[index],
+    )
   })
 
+  /** Sant når området er fremhevet og navnet i det er stort nok til å leses. */
+  function litLabelShown(index: number): boolean {
+    const label = zoneLabels[index]
+    return (
+      zones[index].planned &&
+      zoneTags[index] !== null &&
+      label !== null &&
+      label.fontSize * transform.k >= ZONE_MIN_FONT
+    )
+  }
+
+  /**
+   * Navnet i et planlagt område vises når det er lesbart og ikke ligger under et veikort.
+   * Navnet i et område utenfor ukevalget viker dessuten for merket til et naboområde.
+   */
   const zoneLabelShown = $derived(
-    zones.map(
-      (zone, index) =>
-        zoneLabels[index].fontSize * transform.k >= ZONE_MIN_FONT &&
-        !cardBoxes.some((card) => boxesOverlap(card, tighter(zone.labelBox))),
-    ),
+    zones.map((zone, index) => {
+      if (marks && zoneTags[index]) return litLabelShown(index)
+      const label = zoneLabels[index]
+      return (
+        label !== null &&
+        label.fontSize * transform.k >= ZONE_MIN_FONT &&
+        !cardBoxes.some((card) => boxesOverlap(card, tighter(zone.labelBox))) &&
+        !tagBoxes.some((tag) => boxesOverlap(tag, tighter(zone.labelBox)))
+      )
+    }),
   )
 
   /**
@@ -1399,8 +1484,11 @@
       const h = zone.labelHeight * fs
       // textWidth er romslig: navnet får stikke litt ut av en smal ramme, som i skissen
       if (w > zone.box.w * 1.5) return false
-      const box = { x: zone.labelAt.x - w / 2, y: zone.labelAt.y - h / 2, w, h }
-      return !cardBoxes.some((card) => boxesOverlap(card, tighter(box)))
+      const box = tighter({ x: zone.labelAt.x - w / 2, y: zone.labelAt.y - h / 2, w, h })
+      return (
+        !cardBoxes.some((card) => boxesOverlap(card, box)) &&
+        !tagBoxes.some((tag) => boxesOverlap(tag, box))
+      )
     })
   })
 
@@ -1425,13 +1513,19 @@
 
   /**
    * Der merket med moduluken står på hvert område og veikort (samme rekkefølge som
-   * `zones`): midten av merket i verdenskoordinater, eller null uten merke. Et veikort har
-   * merket på rammen til kortet, et område på rammen til området. Midt på overkanten når
-   * det er fritt der, ellers en annen plass på rammen (placeTag).
+   * `zones`): midten av merket og flaten det dekker, i verdenskoordinater, eller null uten
+   * merke. Et veikort har merket på rammen til kortet, et område på rammen til området.
+   * Midt på overkanten når det er fritt der, ellers en annen plass på rammen (placeTag).
+   * Merkene legges utenom navnene på rommene, de andre veikortene, navnene i de andre
+   * fremhevede områdene og merkene som alt er plassert, og aldri utenfor kartflaten.
    */
-  const tagAt = $derived.by(() => {
+  const tagPlaces = $derived.by(() => {
+    if (!marks) return zones.map(() => null)
     const fs = farScale(transform.k)
     const lift = WEEK_TAG.lift * fs
+    const names = zones.map((_, index) => (litLabelShown(index) ? zoneLabels[index]?.box : null))
+    const placed: Box[] = []
+    const world = worldBox()
     return zones.map((zone, index) => {
       const tag = zoneTags[index]
       if (!tag) return null
@@ -1444,9 +1538,21 @@
         bottom: box.y + box.h + lift,
       }
       const others = cards.filter((candidate) => candidate.index !== index).map((c) => c.box)
-      return placeTag(frame, size, WEEK_TAG.inset * fs, [...spaceLabelBoxes, ...others])
+      const otherNames = names.filter((name, i): name is Box => i !== index && !!name)
+      const at = placeTag(
+        frame,
+        size,
+        WEEK_TAG.inset * fs,
+        [...spaceLabelBoxes, ...others, ...otherNames, ...placed],
+        world,
+      )
+      const covers = tagBox(at, size)
+      placed.push(covers)
+      return { x: at.x, y: at.y, box: covers }
     })
   })
+  /** Flatene merkene dekker. Navn utenfor ukevalget viker for dem. */
+  const tagBoxes = $derived(tagPlaces.flatMap((place) => (place ? [place.box] : [])))
 
   /* ---------- klikk og tastatur ---------- */
 
@@ -1704,6 +1810,7 @@
       {#each zones as zone, zi (zi)}
         {#if zone.planned}
           {@const tag = zoneTags[zi]}
+          {@const label = zoneLabels[zi]}
           <g
             class="mk-zone"
             class:mk-selected={app.isSelected('pathway', zone.pathway.id)}
@@ -1718,14 +1825,12 @@
               : ''})"
           >
             <rect x={zone.box.x} y={zone.box.y} width={zone.box.w} height={zone.box.h} rx="36" />
-            {#if zoneLabelShown[zi]}
-              <!-- Et område ukevalget fremhever, får navnet så stort som det er plass til. -->
-              {@const label = zoneLabels[zi]}
-              <g
-                transform="translate({zone.labelAt.x} {zone.labelAt.y}) rotate({zone.rotated
-                  ? -90
-                  : 0})"
-              >
+            {#if zoneLabelShown[zi] && label}
+              <!--
+                Et område ukevalget fremhever, får navnet så stort som det er plass til, i
+                den delen som ikke ligger under et veikort.
+              -->
+              <g transform="translate({label.x} {label.y}) rotate({label.rotated ? -90 : 0})">
                 {#each label.lines as line, i (i)}
                   <text
                     y={(i - (label.lines.length - 1) / 2) * label.fontSize * 1.2}
@@ -2014,7 +2119,7 @@
     <g class="lod-far" aria-hidden="true">
       {#each zones as zone, zi (zi)}
         {@const tag = zoneTags[zi]}
-        {@const at = tagAt[zi]}
+        {@const at = tagPlaces[zi]}
         {#if tag && at}
           <g
             class="mk-week-tag"

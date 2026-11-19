@@ -192,7 +192,7 @@
     {#each extraFlags as flag (flag)}
       <li class="dp-tag">{FLAG_LABELS[flag]}</li>
     {/each}
-    {#if weeks}<WeekTags {weeks} />{/if}
+    {#if weeks}<WeekTags {weeks} support={supportWeeks} />{/if}
   </ul>
 </header>
 

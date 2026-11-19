@@ -101,6 +101,37 @@
     return toolbarEl.getBoundingClientRect().bottom - stageEl.getBoundingClientRect().top
   }
 
+  // Knapperaden endrer høyde når oppsummeringen for ukevalget kommer, går eller bryter
+  // linjen. Står kartet tilpasset vinduet (Tilpass, Hele cellen, «vis området»), tilpasses
+  // det på nytt, så oppsummeringen ikke legger seg over de øverste områdene i cellen. Har
+  // man flyttet kartet selv, røres det ikke (se refit i MapCanvas). Når det er bunnarket
+  // på smal skjerm som åpnes eller lukkes, står kartet også i ro: da er det valgte
+  // allerede holdt synlig (keepVisible).
+  $effect(() => {
+    const el = toolbarEl
+    if (!el || typeof ResizeObserver === 'undefined') return
+    let last = { bottom: toolbarBottom(), cramped: untrack(() => cramped) }
+    const observer = new ResizeObserver(() => {
+      const next = { bottom: toolbarBottom(), cramped }
+      const changed = Math.abs(next.bottom - last.bottom) >= 1
+      const sheet = next.cramped !== last.cramped
+      last = next
+      if (changed && !sheet) canvas?.refit()
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  })
+
+  // Tegnforklaringen står nederst til venstre og vokser oppover. Den får aldri bli så høy
+  // at den går opp i knapperaden, oppsummeringen og beskjedene under dem.
+  let stageHeight = $state(0)
+  let stackHeight = $state(0)
+  /** Det under knapperaden som ikke er tegnforklaringens: marger, luft og knappen dens. */
+  const LEGEND_CHROME = 76
+  const legendRoom = $derived(
+    stageHeight > 0 ? Math.max(160, stageHeight - stackHeight - LEGEND_CHROME) : null,
+  )
+
   /** Hva den valgte moduluken inneholder, eller null når alle uker vises. */
   const weekInfo = $derived(app.week ? weekSummary(graph, map, app.week) : null)
 
@@ -297,7 +328,7 @@
 <svelte:window {onkeydown} />
 
 <section class="root" class:has-panel={panelOpen} aria-label={UI.map}>
-  <div class="stage" bind:this={stageEl}>
+  <div class="stage" bind:this={stageEl} bind:clientHeight={stageHeight}>
     {#if empty}
       <p class="empty">{UI.emptyMap}</p>
     {:else}
@@ -314,7 +345,7 @@
         {onmove}
       />
 
-      <div class="toolbar">
+      <div class="toolbar" bind:clientHeight={stackHeight}>
         <div class="top" bind:this={toolbarEl}>
           <div class="bar">
             <div class="group" role="group" aria-label={UI.hideNames}>
@@ -355,7 +386,7 @@
                 </button>
               {/if}
             </div>
-            <WeekControl {graph} brief={cramped} />
+            <WeekControl {graph} brief={cramped} oneLine />
           </div>
           <!--
             Med detaljpanelet åpent er kartflaten smal: da står veiene som antall. På smal
@@ -365,6 +396,7 @@
             <WeekSummary
               summary={weekInfo}
               compact={narrow || panelOpen}
+              {narrow}
               onfit={() => void fitWeek()}
             />
           {/if}
@@ -407,6 +439,7 @@
       <div
         class="corner corner-left"
         class:covered={insetBottom > 0}
+        style:--legend-room={legendRoom === null ? null : `${legendRoom}px`}
         bind:clientWidth={legendWidth}
       >
         <Legend

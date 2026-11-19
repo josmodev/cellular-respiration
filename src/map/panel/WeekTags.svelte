@@ -5,8 +5,13 @@
 
   Tegner bare <li>-elementer, og står derfor inne i listen med de andre merkene (dp-tags).
 
+  Et trinn kan dessuten være markert av en støtteuke uten å høre til den (PFK-1 i moduluke
+  12). Mens den uken er valgt, står «markert i moduluke 12» ved siden av: ellers ville
+  trinnet stått fremhevet på kartet med bare en annen uke i hodet på panelet.
+
   Props
-    weeks: Weeks   regnet ut i src/derive/moduleWeeks.ts
+    weeks: Weeks        regnet ut i src/derive/moduleWeeks.ts
+    support: number[]   støtteukene som markerer et trinn uten at det er forelest der
 -->
 <script lang="ts">
   import type { Weeks } from '../../derive/moduleWeeks'
@@ -16,9 +21,13 @@
 
   interface Props {
     weeks: Weeks
+    support?: readonly number[]
   }
 
-  let { weeks }: Props = $props()
+  let { weeks, support = [] }: Props = $props()
+
+  /** Støtteuken som er valgt nå, når det er den som markerer trinnet. */
+  const marking = $derived(app.week && support.includes(app.week.week) ? app.week.week : null)
 
   const items = $derived([
     ...(weeks.primary === null ? [] : [{ week: weeks.primary, also: false }]),
@@ -45,3 +54,16 @@
     </button>
   </li>
 {/each}
+{#if marking !== null}
+  <li>
+    <button
+      type="button"
+      class="dp-tag dp-tag-week dp-tag-week-also"
+      aria-pressed="true"
+      title="{WEEK_UI.support(weeksLabel([marking]))} {WEEK_UI.unmark}."
+      onclick={() => toggle(marking)}
+    >
+      {WEEK_UI.markedIn(weeksLabel([marking]))}
+    </button>
+  </li>
+{/if}

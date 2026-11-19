@@ -286,10 +286,18 @@ export const WEEK_UI = {
   hideNames: 'skjul veiene',
   showArea: 'vis området',
   showAreaTitle: 'Tilpass kartet til det som er markert',
+  /** Når ingenting i uken er tegnet: da er det områdene i cellen som vises. */
+  showAreaCellTitle: 'Vis cellen med områdene som er markert',
+  /** Smal skjerm: resten av oppsummeringen for en uke uten veier. */
+  showDetails: 'vis mer',
+  hideDetails: 'vis mindre',
+  /** Korte former på smal skjerm. Den fulle teksten står som tittel og aria-label. */
+  onlyShort: 'bare',
+  uptoShort: 't.o.m.',
   openKinetics: 'Åpne Kinetikk',
   also: (weeks: string) => `også ${weeks}`,
-  /** Bak en vei som bare er «også» med i uken: «(fra moduluke 14)». */
-  from: (weeks: string) => `fra ${weeks}`,
+  /** Et trinn en støtteuke markerer, som merke i detaljpanelet: «markert i moduluke 12». */
+  markedIn: (weeks: string) => `markert i ${weeks}`,
   /** Detaljpanelet. */
   heading: 'Moduluke',
   source: 'Kilde',
@@ -306,6 +314,9 @@ export const WEEK_UI = {
   mark: (week: number) => `Marker moduluke ${week} på kartet`,
   unmark: 'Fjern markeringen',
   /** Banearket. */
-  filterEmpty: 'Ingen veier med baneark hører til dette valget.',
+  filterEmpty: 'Ingen baneark for dette valget.',
+  /** «Viser glykolysen (moduluke 13) likevel.» */
+  showingAnyway: (name: string, weeks: string) =>
+    weeks ? `Viser ${name} (${weeks}) likevel.` : `Viser ${name} likevel.`,
   outsideFilter: 'utenfor valget',
 } as const
