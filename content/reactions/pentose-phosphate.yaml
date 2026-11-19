@@ -1,0 +1,475 @@
+# Reaksjonene i pentosefosfatveien: tre i den oksidative fasen (fase 1) og fem i den
+# ikke-oksidative (fase 2).
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Hver reaksjon er skrevet for ETT molekyl gjennom trinnet. Hvor mange ganger hvert
+# trinn går når tre glukose-6-fosfat går gjennom hele veien, står som `times` i
+# content/pathways/pentose-phosphate.yaml.
+#
+# Transketolase katalyserer to ulike reaksjoner og står derfor to ganger
+# (transketolase-1 og transketolase-2), med samme enzym.
+#
+# H⁺: forelesningens figur av den oksidative fasen (s. 10) viser H⁺ fra trinn 1 og
+# trinn 2, og ikke fra trinn 3. Det gir 2 H⁺ for hele fasen, som i foreleserens ligning
+# (s. 9). Slik er det ført her. Figuren på s. 4 skriver «NADPH + H⁺» også på trinn 3 og
+# viser dermed tre H⁺ til sammen.
+#
+# Reversibilitet: forelesningen kaller fase 1 irreversibel og fase 2 reversibel (s. 8),
+# og slik er det ført her. Figuren på s. 10 og 11 tegner likevel alle tre trinnene i
+# fase 1 med likevektspiler. Avviket står i review.note på hver av de tre reaksjonene.
+#
+# Eksamen har spurt om den oksidative fasen, glukose-6-fosfat-dehydrogenase og bruken
+# av NADPH, ikke om trinnene i den ikke-oksidative fasen. Tekstene er vektet etter det.
+#
+# Uthevinger i strukturformlene (structureChange) er lagt inn på de tre trinnene i fase 1
+# og på isomerase- og epimerasetrinnet. De er utledet fra strukturformlene og merket «Ikke
+# fra forelesning». Transketolase og transaldolase har ingen utheving ennå: produktene
+# fruktose-6-fosfat og glyseraldehyd-3-fosfat er tegnet for glykolysen og har ikke tagger
+# for enhetene som flyttes.
+# Sidetall viser til forelesningen «Pentosfosfatshunten» (moduluke 14).
+# deltaG0 er utelatt overalt: forelesningen oppgir ingen ΔG-verdier.
+
+# ---------- fase 1: oksidativ fase ----------
+
+- id: glucose-6-phosphate-dehydrogenase
+  name:
+    nb: oksidasjon av glukose-6-fosfat til 6-fosfoglukonolakton
+    en: oxidation of glucose 6-phosphate to 6-phosphogluconolactone
+  enzyme: glucose-6-phosphate-dehydrogenase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: glucose-6-phosphate, side: in, role: main }
+    - { m: nadp, side: in, role: co }
+    - { m: 6-phosphogluconolactone, side: out, role: main }
+    - { m: nadph, side: out, role: co }
+    - { m: proton, side: out, role: co }
+  reversible: false
+  flags: [rate-limiting]
+  core:
+    oneLiner: >-
+      Glukose-6-fosfat oksideres til 6-fosfoglukonolakton, og NADP⁺ tar opp elektronene
+      og blir til NADPH. Dette er det første, irreversible og hastighetsbegrensende
+      trinnet i pentosefosfatveien.
+    mustKnow:
+      - >-
+        Glukose-6-fosfat-dehydrogenase (G6PD) er det hastighetsbegrensende enzymet i
+        pentosefosfatveien. Trinnet er irreversibelt.
+      - >-
+        Reguleres av forholdet NADPH/NADP⁺. Høyt forhold hemmer enzymet, lavt forhold
+        aktiverer det. Veien går altså når cellen bruker opp NADPH.
+      - >-
+        Danner det første av de to NADPH per glukose-6-fosfat. Elektronene går til
+        NADP⁺, ikke til NAD⁺.
+      - >-
+        Glukose-6-fosfat går inn i pentosefosfatveien når cellen trenger NADPH
+        (reduktiv biosyntese og vern mot reaktive oksygenforbindelser) eller
+        ribose-5-fosfat (nukleotider).
+      - >-
+        Veien går i cytosol, og den verken bruker eller danner ATP. Formålet er NADPH
+        og ribose-5-fosfat.
+      - >-
+        Mest aktiv i vev som lager fettsyrer og steroider: fettvev, lakterende
+        brystkjertel og lever, og binyrer, testikler og ovarier. Også aktiv i røde og
+        hvite blodceller og i celler i linsen og hornhinnen (s. 3 og 22).
+      - >-
+        Røde blodceller har ingen annen måte å lage NADPH på. Uten NADPH kan de ikke
+        holde glutation redusert, og da skader reaktive oksygenforbindelser cellen
+        (s. 15 og 16).
+      - >-
+        Glukose-6-fosfat-dehydrogenasemangel skyldes arvelige mutasjoner i genet G6PD
+        og kan gi hemolytisk anemi når de røde blodcellene utsettes for oksiderende
+        stoffer (s. 16, 17 og 22).
+  explanation: >-
+    Enzymet fjerner to hydrogenatomer fra C1 i glukose-6-fosfat: det som sitter på
+    selve karbonet, og det i OH-gruppen. To elektroner og det ene protonet går til
+    NADP⁺, som blir til NADPH, og det andre protonet frigjøres. Produktet er et
+    lakton, en syklisk ester, så ringen er fortsatt lukket. Reguleringen er enkel: NADPH
+    er produktet, og NADP⁺ er substratet. Bruker cellen mye NADPH, synker forholdet
+    NADPH/NADP⁺, enzymet slipper opp, og mer glukose-6-fosfat sendes inn i veien. Er det
+    nok NADPH, bremses enzymet. Slik lages det ikke mer NADPH enn cellen bruker.
+  regulation:
+    - by: nadph
+      effect: inhibits
+      mechanism: product-inhibition
+      note: >-
+        Høyt forhold NADPH/NADP⁺ betyr at cellen har nok reduksjonskraft. Da bremses
+        det hastighetsbegrensende trinnet.
+    - by: nadp
+      effect: activates
+      mechanism: substrate-availability
+      note: >-
+        Lavt forhold NADPH/NADP⁺ betyr at cellen bruker opp NADPH. Da er det mye NADP⁺,
+        enzymet aktiveres, og veien lager nytt NADPH. Dette er samme signal som
+        hemmingen fra NADPH, sett fra motsatt side. Sensorveiledningen til eksamen våren
+        2026 kaller dette «allosterisk aktivering» av enzymet.
+  structureChange:
+    highlight:
+      glucose-6-phosphate: [c1, o1]
+      6-phosphogluconolactone: [c1, o1]
+    note: >-
+      To H forsvinner ved C1: H-atomet på selve karbonet og H-atomet i OH-gruppen.
+      Oksygenet blir stående, og C1 får en dobbeltbinding til det (C=O). Ringen er
+      fortsatt lukket, så resten av molekylet er uendret.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Forelesningens figur av trinnet (s. 10) farger de samme
+        gruppene: H og OH på C1 i glukose-6-fosfat og C=O i laktonet. Sammenlign med den.
+  review:
+    status: draft
+    sources:
+      - source: lecture-pentose-phosphate-pathway
+        loc: 's. 2, 3, 4, 6, 8, 9, 10, 11, 15, 16, 17 og 22'
+    note: >-
+      Avvik i forelesningen: teksten sier «First, irreversible reaction is rate limiting»
+      (s. 10 og 11) og kaller hele fase 1 irreversibel (s. 8), men lærebokfiguren på de
+      samme lysbildene tegner trinnet med likevektspiler. Her følges teksten. Forelesningen
+      (s. 11) viser forholdet NADPH/NADP⁺ to ganger: lite og grønt med pil mot enzymet
+      (aktiverer), og stort og rødt med butt ende (hemmer). Sammendraget (s. 22) sier at
+      NADPH hemmer enzymet. Ikke fra forelesning: mekanismene som er valgt i `regulation`.
+      Forelesningen sier bare at forholdet regulerer enzymet. Lærebøker beskriver NADPH som
+      kompetitiv hemmer overfor NADP⁺. Sensorveiledningen til eksamen våren 2026 (oppgave
+      18c) bruker en annen betegnelse: lav NADPH/NADP⁺-ratio gir «allosterisk aktivering» av
+      glukose-6-fosfat-dehydrogenase, og høy ratio hemmer enzymet. Bruk gjerne det ordet på
+      eksamen. Forelesningen nevner ingen hormonell regulering av enzymet, og ingen er lagt
+      inn. Ikke fra forelesning: at det er C1 som oksideres, og forklaringen av hvor
+      elektronene og protonene blir av. Figuren på s. 10 viser H og OH på C1 og den nye
+      C=O-gruppen i farge. Avvik i forelesningen: s. 3 lister røde og hvite blodceller og
+      celler i linsen og hornhinnen under overskriften «tissues with active synthesis of FA
+      and steroids». Ikke fra forelesning: røde blodceller lager verken fettsyrer eller
+      steroider, så de passer ikke under den overskriften. Sammendraget (s. 22) fører
+      erytrocyttene for seg («also in»), og s. 16 knytter dem til glutation. Derfor står
+      blodcellene, linsen og hornhinnen for seg her. Forelesningen sier ikke hvorfor veien
+      er aktiv i hvite blodceller, linsen og hornhinnen. For hvite blodceller viser s. 18 at
+      NADPH-oksidase bruker NADPH. Det kliniske (glukose-6-fosfat-dehydrogenasemangel) er
+      bare nevnt i ett punkt her og hører hjemme i et eget klinisk lag: Heinz-legemer,
+      stivere membran og hemolyse (s. 16), rundt 400 millioner mennesker og de utløsende
+      faktorene oksiderende legemidler, hestebønner og infeksjon (s. 17), og kjeden fra
+      mutasjon til hemolytisk anemi (s. 22).
+
+- id: lactonase
+  name:
+    nb: hydrolyse av 6-fosfoglukonolakton til 6-fosfoglukonat
+    en: hydrolysis of 6-phosphogluconolactone to 6-phosphogluconate
+  enzyme: lactonase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: 6-phosphogluconolactone, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: 6-phosphogluconate, side: out, role: main }
+    - { m: proton, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Laktonringen åpnes med vann, og det dannes 6-fosfoglukonat, en åpen kjede med en
+      karboksylgruppe.
+    mustKnow:
+      - >-
+        Andre trinn i den oksidative fasen. Bruker ett vannmolekyl. Det er dette
+        vannmolekylet som står i foreleserens ligning for fasen.
+      - Her dannes ikke NADPH. De to NADPH kommer fra trinnet før og trinnet etter.
+  explanation: >-
+    Et lakton er en ester inne i en ring. Laktonase spalter esterbindingen med vann.
+    Da åpnes ringen, og C1 blir en karboksylgruppe. Karboksylgruppen gir fra seg et
+    proton ved cellens pH, og det er derfor trinnet frigjør H⁺.
+  structureChange:
+    highlight:
+      6-phosphogluconolactone: [lactone]
+      6-phosphogluconate: [carboxylate, o5]
+    note: >-
+      Esterbindingen mellom C1 og ringoksygenet spaltes med vann, og ringen åpnes. C1
+      blir en karboksylatgruppe, og ringoksygenet blir OH-gruppen på C5.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Forelesningens figur av trinnet (s. 10) farger C=O i
+        laktonet og karboksylatgruppen i 6-fosfoglukonat, men ikke ringoksygenet.
+        Sammenlign med den.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 4, 8, 9 og 10' }
+    note: >-
+      Avvik i forelesningen: fase 1 kalles irreversibel (s. 8), men figuren på s. 10
+      tegner trinnet med likevektspiler. Her er trinnet ført som irreversibelt, som i
+      foreleserens tekst. H₂O inn og H⁺ ut står i figurene på s. 4 og 10. Ikke fra
+      forelesning: forklaringen av hvorfor trinnet frigjør H⁺.
+
+- id: 6-phosphogluconate-dehydrogenase
+  name:
+    nb: oksidativ dekarboksylering av 6-fosfoglukonat til ribulose-5-fosfat
+    en: oxidative decarboxylation of 6-phosphogluconate to ribulose 5-phosphate
+  enzyme: 6-phosphogluconate-dehydrogenase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: 6-phosphogluconate, side: in, role: main }
+    - { m: nadp, side: in, role: co }
+    - { m: ribulose-5-phosphate, side: out, role: main }
+    - { m: carbon-dioxide, side: out, role: co }
+    - { m: nadph, side: out, role: co }
+  reversible: false
+  flags: [oxidative-decarboxylation]
+  core:
+    oneLiner: >-
+      6-fosfoglukonat (6 karbon) oksideres og mister ett karbon som CO₂. Det gir
+      ribulose-5-fosfat (5 karbon) og det andre NADPH-molekylet.
+    mustKnow:
+      - >-
+        Oksidativ dekarboksylering: en oksidasjon (NADP⁺ blir til NADPH) og en
+        avspalting av CO₂ i samme trinn.
+      - >-
+        Etter dette trinnet er regnskapet for den oksidative fasen ferdig:
+        glukose-6-fosfat har gitt 2 NADPH, 1 CO₂ og ribulose-5-fosfat.
+      - >-
+        To eksempler på hva NADPH brukes til: syntese av fettsyrer, og
+        glutationreduktase, som holder glutation redusert (s. 6, 12, 15 og 22).
+      - >-
+        Andre forbrukere av NADPH: syntese av kolesterol og steroider, cytokrom
+        P450-monooksygenasene (avgiftning av legemidler og fremmedstoffer),
+        NADPH-oksidase i fagocytter og NO-syntase (s. 6, 18, 19, 20 og 22).
+  explanation: >-
+    Karbonet som forlater molekylet, er karboksylgruppen som ble dannet i de to
+    foregående trinnene, altså det som var C1 i glukose-6-fosfat. Resten av molekylet
+    er en pentose med ketogruppe, ribulose-5-fosfat. Sukkeret er dermed blitt ett
+    karbon kortere, fra heksose til pentose, og det er dette som gir veien navnet.
+  structureChange:
+    highlight:
+      6-phosphogluconate: [leaves-as-co2, oxidised]
+      ribulose-5-phosphate: [carbonyl]
+    note: >-
+      Karboksylatgruppen (C1) forlater molekylet som CO₂. C3, som har H og OH,
+      oksideres og blir ketogruppen på C2 i ribulose-5-fosfat. Karbonene C2–C6 i
+      6-fosfoglukonat er C1–C5 i ribulose-5-fosfat. Oksygenet i ketogruppen er det
+      samme som sto i OH-gruppen på C3. At det er tegnet på den andre siden, betyr
+      ingenting, fordi et karbonylkarbon ikke er noe stereosenter.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi, også at det er C3 som oksideres. Forelesningens figur av
+        trinnet (s. 10) farger bare karboksylatgruppen og CO₂. Sammenlign med den.
+  review:
+    status: draft
+    sources:
+      - {
+          source: lecture-pentose-phosphate-pathway,
+          loc: 's. 2, 4, 5, 6, 8, 9, 10, 12, 15, 18, 19, 20 og 22',
+        }
+    note: >-
+      Avvik i forelesningen: fase 1 kalles irreversibel (s. 8), men figuren på s. 10
+      tegner trinnet med likevektspiler. Her er trinnet ført som irreversibelt, som i
+      foreleserens tekst. H⁺ er ikke med som produkt, slik figuren på s. 10 viser
+      trinnet. Da blir summen for fasen 2 H⁺, som i foreleserens ligning (s. 9).
+      Figuren på s. 4 skriver «NADPH + H⁺» også her. Ikke fra forelesning: betegnelsen
+      «oksidativ dekarboksylering» om trinnet og at CO₂ er det som var C1 i
+      glukose-6-fosfat. Forelesningen kaller fasen oksidativ (s. 8) og viser CO₂ som
+      produkt (s. 5, 9 og 10), og figuren på s. 10 tegner karboksylgruppen og CO₂ i
+      samme farge. Tidligere eksamensoppgaver har bedt om en skisse av hvordan NADPH
+      dannes, uten strukturformler, og to eksempler på bruk.
+
+# ---------- fase 2: ikke-oksidativ fase ----------
+
+- id: ribose-5-phosphate-isomerase
+  name:
+    nb: isomerisering av ribulose-5-fosfat til ribose-5-fosfat
+    en: isomerization of ribulose 5-phosphate to ribose 5-phosphate
+  enzyme: ribose-5-phosphate-isomerase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: ribulose-5-phosphate, side: in, role: main }
+    - { m: ribose-5-phosphate, side: out, role: main }
+  reversible: true
+  core:
+    oneLiner: >-
+      Ribulose-5-fosfat gjøres om til ribose-5-fosfat, pentosen cellen bruker til
+      nukleotider.
+    mustKnow:
+      - >-
+        Ribose-5-fosfat er det andre av de to produktene pentosefosfatveien er til for.
+        Det går til nukleotider og nukleinsyrer (RNA og DNA) og inngår i NAD⁺ og
+        NADP⁺, FAD og koenzym A.
+      - >-
+        Første av de to skjebnene til ribulose-5-fosfat: enten blir det ribose-5-fosfat
+        til nukleotider, eller så gjøres pentosene om til andre sukkere og går tilbake
+        til glykolysen.
+      - Reversibel, som resten av den ikke-oksidative fasen.
+  structureChange:
+    highlight:
+      ribulose-5-phosphate: [c1, o1, carbonyl]
+      ribose-5-phosphate: [carbonyl, c2, o2]
+    note: >-
+      Karbonylgruppen flyttes fra C2 til C1. Ketosen ribulose-5-fosfat blir aldosen
+      ribose-5-fosfat: C1 blir en aldehydgruppe, og C2 får H og OH. Resten av kjeden
+      (C3–C5) er uendret.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur, der de to stoffene
+        står som åpne kjeder (s. 12).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 3, 4, 7, 8 og 12' }
+    note: >-
+      Forelesningen kaller trinnet «Isomerization of Ribulose 5-Phosphate» (s. 12) og
+      navngir ikke enzymet. Eksamen har ikke spurt om trinnene i den ikke-oksidative
+      fasen.
+
+- id: ribulose-5-phosphate-epimerase
+  name:
+    nb: epimerisering av ribulose-5-fosfat til xylulose-5-fosfat
+    en: epimerization of ribulose 5-phosphate to xylulose 5-phosphate
+  enzyme: ribulose-5-phosphate-epimerase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: ribulose-5-phosphate, side: in, role: main }
+    - { m: xylulose-5-phosphate, side: out, role: main }
+  reversible: true
+  core:
+    oneLiner: >-
+      Ribulose-5-fosfat gjøres om til xylulose-5-fosfat, som transketolase trenger som
+      giver av tokarbonenheter.
+    mustKnow:
+      - >-
+        Av tre ribulose-5-fosfat blir to til xylulose-5-fosfat og én til
+        ribose-5-fosfat. Da går regnskapet for den ikke-oksidative fasen opp.
+      - Reversibel.
+  structureChange:
+    highlight:
+      ribulose-5-phosphate: [epimerised]
+      xylulose-5-phosphate: [epimerised]
+    note: >-
+      H og OH på C3 bytter side. Alt annet er likt i de to molekylene.
+    review:
+      status: draft
+      note: >-
+        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
+        og vanlig lærebokkjemi. Sammenlign med forelesningens figur, der OH-gruppen på C3
+        står til høyre i ribulose-5-fosfat og til venstre i xylulose-5-fosfat (s. 12).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 4, 8, 9 og 12' }
+    note: >-
+      Trinnet står bare i figurene. Foreleserens tekst nevner bare isomeriseringen til
+      ribose-5-fosfat (s. 12). Ikke fra forelesning: ordet epimerisering. At
+      xylulose-5-fosfat er giveren i transketolasereaksjonene, står ikke i teksten, men
+      vises med farger i figuren på s. 12. Fordelingen 2 + 1 er lest
+      ut av figuren på s. 8 og 9 og av foreleserens ligning for fase 2. Eksamen har
+      ikke spurt om trinnene i den ikke-oksidative fasen.
+
+- id: transketolase-1
+  name:
+    nb: overføring av to karbon fra xylulose-5-fosfat til ribose-5-fosfat
+    en: transfer of two carbons from xylulose 5-phosphate to ribose 5-phosphate
+  enzyme: transketolase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: xylulose-5-phosphate, side: in, role: main }
+    - { m: ribose-5-phosphate, side: in, role: main }
+    - { m: glyceraldehyde-3-phosphate, side: out, role: main }
+    - { m: sedoheptulose-7-phosphate, side: out, role: main }
+  reversible: true
+  core:
+    oneLiner: >-
+      Transketolase flytter to karbon fra xylulose-5-fosfat til ribose-5-fosfat. To
+      pentoser blir til glyseraldehyd-3-fosfat (3 karbon) og sedoheptulose-7-fosfat
+      (7 karbon).
+    mustKnow:
+      - 'Karbonregnskap: C5 + C5 ⇄ C3 + C7.'
+      - >-
+        Første av de tre reaksjonene som kobler pentosefosfatveien til glykolysen:
+        transketolase, transaldolase, transketolase.
+      - >-
+        Transketolase trenger tiaminpyrofosfat (TPP), som lages fra tiamin
+        (vitamin B1).
+      - Reversibel.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 4, 8, 9 og 12' }
+    note: >-
+      Ikke fra forelesning: tiaminpyrofosfat. Forelesningen nevner ingen kofaktor for
+      transketolase. Hvilket stoff som gir fra seg tokarbonenheten, står ikke i foreleserens
+      tekst, men figuren på s. 12 viser det med farger og pilen «Δ2C»: de to øverste
+      karbonene i xylulose-5-fosfat flyttes til ribose-5-fosfat. Foreleserens tekst gir bare
+      karbonregnskapet (s. 12). Eksamen har ikke spurt om trinnene i den ikke-oksidative
+      fasen.
+
+- id: transaldolase
+  name:
+    nb: overføring av tre karbon fra sedoheptulose-7-fosfat til glyseraldehyd-3-fosfat
+    en: transfer of three carbons from sedoheptulose 7-phosphate to glyceraldehyde 3-phosphate
+  enzyme: transaldolase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: sedoheptulose-7-phosphate, side: in, role: main }
+    - { m: glyceraldehyde-3-phosphate, side: in, role: main }
+    - { m: erythrose-4-phosphate, side: out, role: main }
+    - { m: fructose-6-phosphate, side: out, role: main }
+  reversible: true
+  core:
+    oneLiner: >-
+      Transaldolase flytter tre karbon fra sedoheptulose-7-fosfat til
+      glyseraldehyd-3-fosfat. Det gir erytrose-4-fosfat (4 karbon) og fruktose-6-fosfat
+      (6 karbon).
+    mustKnow:
+      - 'Karbonregnskap: C3 + C7 ⇄ C4 + C6.'
+      - >-
+        Her dannes det første av de to fruktose-6-fosfat, som kan gå rett inn i
+        glykolysen.
+      - Reversibel.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 4, 8, 9 og 12' }
+    note: >-
+      Hvilket stoff som gir fra seg trekarbonenheten, står ikke i foreleserens tekst, men
+      figuren på s. 12 viser det med farger og pilen «Δ3C»: de tre øverste karbonene i
+      sedoheptulose-7-fosfat flyttes til glyseraldehyd-3-fosfat. Foreleserens tekst gir bare
+      karbonregnskapet (s. 12). Eksamen har ikke spurt om trinnene i den ikke-oksidative
+      fasen.
+
+- id: transketolase-2
+  name:
+    nb: overføring av to karbon fra xylulose-5-fosfat til erytrose-4-fosfat
+    en: transfer of two carbons from xylulose 5-phosphate to erythrose 4-phosphate
+  enzyme: transketolase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: xylulose-5-phosphate, side: in, role: main }
+    - { m: erythrose-4-phosphate, side: in, role: main }
+    - { m: fructose-6-phosphate, side: out, role: main }
+    - { m: glyceraldehyde-3-phosphate, side: out, role: main }
+  reversible: true
+  core:
+    oneLiner: >-
+      Transketolase flytter to karbon fra et nytt xylulose-5-fosfat til
+      erytrose-4-fosfat. Det gir fruktose-6-fosfat (6 karbon) og glyseraldehyd-3-fosfat
+      (3 karbon), som begge er mellomprodukter i glykolysen.
+    mustKnow:
+      - 'Karbonregnskap: C4 + C5 ⇄ C6 + C3.'
+      - >-
+        Summen av den ikke-oksidative fasen: 3 ribulose-5-fosfat (15 karbon) blir til
+        2 fruktose-6-fosfat og 1 glyseraldehyd-3-fosfat (12 + 3 karbon).
+      - >-
+        Slik kommer karbonet tilbake til glykolysen når cellen trenger NADPH, men ikke
+        ribose-5-fosfat.
+      - Samme enzym som i den første transketolasereaksjonen, og samme behov for TPP.
+      - Reversibel.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 4, 8, 9 og 12' }
+    note: >-
+      Ikke fra forelesning: tiaminpyrofosfat. Hvilket stoff som gir fra seg
+      tokarbonenheten, står ikke i foreleserens tekst, men figuren på s. 12 viser med
+      farger og pilen «Δ2C» at den kommer fra xylulose-5-fosfat og går til
+      erytrose-4-fosfat. Foreleserens tekst gir karbonregnskapet (s. 12) og ligningen
+      for fase 2 (s. 9). Ikke fra forelesning: formuleringen «når cellen
+      trenger NADPH, men ikke ribose-5-fosfat». Forelesningen sier at ribose-5-fosfat
+      kan gjøres om til mellomprodukter i glykolysen (s. 4), og at fase 2 har to
+      skjebner (s. 8). Eksamen har ikke spurt om trinnene i den ikke-oksidative fasen.

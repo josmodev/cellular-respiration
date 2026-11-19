@@ -1,0 +1,157 @@
+# Glutationdisulfid, oksidert glutation (GSSG): to glutationmolekyler bundet sammen med en
+# disulfidbinding mellom de to cysteinene. Øvre halvdel har samme koordinater som glutathione.yaml;
+# nedre halvdel er den samme kjeden speilet om disulfidbindingen (kilene er snudd, så begge er L).
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 65359.
+
+id: glutathione-disulfide
+projection: skeletal
+drawnAs: 'glutationdisulfid, oksidert glutation (GSSG)'
+note: >-
+  Forelesningen (moduluke 14, pentosefosfatveien) skriver den oksiderte formen bare som
+  «G–S–S–G»; strukturformelen er ikke tegnet der. Her er de to glutationmolekylene tegnet
+  fullt ut, det øverste i samme stilling som GSH og det nederste speilet om disulfidbindingen,
+  slik at det eneste nye er bindingen mellom de to svovelatomene (hvert har mistet sitt H).
+  Glutationreduktase spalter disulfidbindingen med elektroner fra NADPH og gir to GSH.
+  Forkortet tegnes molekylet som «G–S–S–G». Ikke fra forelesning: ladningene er tegnet som ved
+  pH 7 (fire karboksylatgrupper og to –NH₃⁺, netto −2).
+review:
+  status: draft
+
+atoms:
+  - { id: C1E, el: C, x: 0, y: 0, tags: [glutamate, carboxylate] }
+  - { id: O1Ea, el: O, x: -0.87, y: -0.5, tags: [glutamate, carboxylate] }
+  - { id: O1Eb, el: O, x: 0, y: 1, charge: -1, tags: [glutamate, carboxylate] }
+  - { id: C2E, el: C, x: 0.87, y: -0.5, tags: [glutamate] }
+  - { id: N2E, el: N, x: 0.87, y: -1.5, charge: 1, tags: [glutamate, amino] }
+  - { id: C3E, el: C, x: 1.74, y: 0, tags: [glutamate] }
+  - { id: C4E, el: C, x: 2.61, y: -0.5, tags: [glutamate] }
+  - { id: C5E, el: C, x: 3.48, y: 0, tags: [glutamate, peptide-bond] }
+  - { id: O5E, el: O, x: 3.48, y: 1, tags: [glutamate] }
+  - { id: N2C, el: N, x: 4.35, y: -0.5, hSide: up, tags: [cysteine, peptide-bond] }
+  - { id: C2C, el: C, x: 5.22, y: 0, tags: [cysteine] }
+  - { id: C3C, el: C, x: 5.22, y: 1, tags: [cysteine] }
+  - { id: S3C, el: S, x: 6.09, y: 1.5, tags: [cysteine, disulfide] }
+  - { id: C1C, el: C, x: 6.09, y: -0.5, tags: [cysteine, peptide-bond] }
+  - { id: O1C, el: O, x: 6.09, y: -1.5, tags: [cysteine] }
+  - { id: N2G, el: N, x: 6.96, y: 0, hSide: down, tags: [glycine, peptide-bond] }
+  - { id: C2G, el: C, x: 7.83, y: -0.5, tags: [glycine] }
+  - { id: C1G, el: C, x: 8.7, y: 0, tags: [glycine, carboxylate] }
+  - { id: O1Ga, el: O, x: 8.7, y: 1, tags: [glycine, carboxylate] }
+  - { id: O1Gb, el: O, x: 9.57, y: -0.5, charge: -1, tags: [glycine, carboxylate] }
+  - { id: C1E2, el: C, x: 0, y: 4, tags: [glutamate, carboxylate] }
+  - { id: O1E2a, el: O, x: -0.87, y: 4.5, tags: [glutamate, carboxylate] }
+  - { id: O1E2b, el: O, x: 0, y: 3, charge: -1, tags: [glutamate, carboxylate] }
+  - { id: C2E2, el: C, x: 0.87, y: 4.5, tags: [glutamate] }
+  - { id: N2E2, el: N, x: 0.87, y: 5.5, charge: 1, tags: [glutamate, amino] }
+  - { id: C3E2, el: C, x: 1.74, y: 4, tags: [glutamate] }
+  - { id: C4E2, el: C, x: 2.61, y: 4.5, tags: [glutamate] }
+  - { id: C5E2, el: C, x: 3.48, y: 4, tags: [glutamate, peptide-bond] }
+  - { id: O5E2, el: O, x: 3.48, y: 3, tags: [glutamate] }
+  - { id: N2C2, el: N, x: 4.35, y: 4.5, hSide: down, tags: [cysteine, peptide-bond] }
+  - { id: C2C2, el: C, x: 5.22, y: 4, tags: [cysteine] }
+  - { id: C3C2, el: C, x: 5.22, y: 3, tags: [cysteine] }
+  - { id: S3C2, el: S, x: 6.09, y: 2.5, tags: [cysteine, disulfide] }
+  - { id: C1C2, el: C, x: 6.09, y: 4.5, tags: [cysteine, peptide-bond] }
+  - { id: O1C2, el: O, x: 6.09, y: 5.5, tags: [cysteine] }
+  - { id: N2G2, el: N, x: 6.96, y: 4, hSide: up, tags: [glycine, peptide-bond] }
+  - { id: C2G2, el: C, x: 7.83, y: 4.5, tags: [glycine] }
+  - { id: C1G2, el: C, x: 8.7, y: 4, tags: [glycine, carboxylate] }
+  - { id: O1G2a, el: O, x: 8.7, y: 3, tags: [glycine, carboxylate] }
+  - { id: O1G2b, el: O, x: 9.57, y: 4.5, charge: -1, tags: [glycine, carboxylate] }
+
+bonds:
+  - { a: C1E, b: O1Ea, order: 2, tags: [carboxylate] }
+  - { a: C1E, b: O1Eb, tags: [carboxylate] }
+  - { a: C1E, b: C2E }
+  - { a: C2E, b: N2E, stereo: wedge }
+  - { a: C2E, b: C3E }
+  - { a: C3E, b: C4E }
+  - { a: C4E, b: C5E }
+  - { a: C5E, b: O5E, order: 2 }
+  - { a: C5E, b: N2C, tags: [peptide-bond] }
+  - { a: N2C, b: C2C }
+  - { a: C2C, b: C3C, stereo: hash }
+  - { a: C3C, b: S3C }
+  - { a: C2C, b: C1C }
+  - { a: C1C, b: O1C, order: 2 }
+  - { a: C1C, b: N2G, tags: [peptide-bond] }
+  - { a: N2G, b: C2G }
+  - { a: C2G, b: C1G }
+  - { a: C1G, b: O1Ga, order: 2, tags: [carboxylate] }
+  - { a: C1G, b: O1Gb, tags: [carboxylate] }
+  - { a: S3C, b: S3C2, tags: [disulfide] }
+  - { a: C1E2, b: O1E2a, order: 2, tags: [carboxylate] }
+  - { a: C1E2, b: O1E2b, tags: [carboxylate] }
+  - { a: C1E2, b: C2E2 }
+  - { a: C2E2, b: N2E2, stereo: hash }
+  - { a: C2E2, b: C3E2 }
+  - { a: C3E2, b: C4E2 }
+  - { a: C4E2, b: C5E2 }
+  - { a: C5E2, b: O5E2, order: 2 }
+  - { a: C5E2, b: N2C2, tags: [peptide-bond] }
+  - { a: N2C2, b: C2C2 }
+  - { a: C2C2, b: C3C2, stereo: wedge }
+  - { a: C3C2, b: S3C2 }
+  - { a: C2C2, b: C1C2 }
+  - { a: C1C2, b: O1C2, order: 2 }
+  - { a: C1C2, b: N2G2, tags: [peptide-bond] }
+  - { a: N2G2, b: C2G2 }
+  - { a: C2G2, b: C1G2 }
+  - { a: C1G2, b: O1G2a, order: 2, tags: [carboxylate] }
+  - { a: C1G2, b: O1G2b, tags: [carboxylate] }
+
+abbreviations:
+  - id: g
+    # Alt unntatt svovelet: forelesningen skriver glutation som «G–SH» og «G–S–S–G».
+    label: 'G'
+    level: 2
+    at: [4.84, 1.5]
+    atoms:
+      [
+        C1E,
+        O1Ea,
+        O1Eb,
+        C2E,
+        N2E,
+        C3E,
+        C4E,
+        C5E,
+        O5E,
+        N2C,
+        C2C,
+        C3C,
+        C1C,
+        O1C,
+        N2G,
+        C2G,
+        C1G,
+        O1Ga,
+        O1Gb,
+      ]
+  - id: g2
+    # Alt unntatt svovelet: forelesningen skriver glutation som «G–SH» og «G–S–S–G».
+    label: 'G'
+    level: 2
+    at: [4.84, 2.5]
+    atoms:
+      [
+        C1E2,
+        O1E2a,
+        O1E2b,
+        C2E2,
+        N2E2,
+        C3E2,
+        C4E2,
+        C5E2,
+        O5E2,
+        N2C2,
+        C2C2,
+        C3C2,
+        C1C2,
+        O1C2,
+        N2G2,
+        C2G2,
+        C1G2,
+        O1G2a,
+        O1G2b,
+      ]

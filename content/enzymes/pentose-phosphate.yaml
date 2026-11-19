@@ -1,0 +1,183 @@
+# Enzymene i pentosefosfatveien: de tre i den oksidative fasen og de fire i den
+# ikke-oksidative.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Transketolase katalyserer to av reaksjonene i den ikke-oksidative fasen og står
+# derfor én gang her, men to ganger i content/reactions/pentose-phosphate.yaml.
+#
+# EC-numre er utelatt med vilje: de er ikke slått opp. Merkelappene G6PDH, PGLS, PGD,
+# RPE og RPIA står på enzymene i figuren på s. 4 i forelesningen og er lagt inn som
+# aliaser. Gennavn er bare ført opp for glukose-6-fosfat-dehydrogenase, der
+# forelesningen selv skriver «G6PD gene».
+#
+# Sidetall viser til forelesningen «Pentosfosfatshunten» (moduluke 14).
+
+# ---------- fase 1: oksidativ fase ----------
+
+- id: glucose-6-phosphate-dehydrogenase-enzyme
+  name:
+    nb: glukose-6-fosfat-dehydrogenase
+    en: glucose 6-phosphate dehydrogenase
+    abbr: G6PD
+    aliases:
+      - G6PDH
+      - glukose-6-fosfatdehydrogenase
+      - G6P-dehydrogenase
+      - G6P dehydrogenase
+  kind: enzyme
+  genes: [G6PD]
+  cofactors:
+    - name:
+        nb: NADP⁺
+        en: NADP⁺
+      role: coenzyme
+      vitamin: B3
+      note: >-
+        Tar opp elektronene fra glukose-6-fosfat og blir til NADPH. Nikotinamiddelen
+        kommer fra niacin. Ikke fra forelesning: at niacin er vitamin B3.
+  note: >-
+    Det hastighetsbegrensende enzymet i pentosefosfatveien. Katalyserer det første og
+    irreversible trinnet og reguleres av forholdet mellom NADPH og NADP⁺. Arvelig
+    mangel på enzymet (mutasjoner i genet G6PD) rammer de røde blodcellene, som ikke
+    har noen annen måte å lage NADPH på.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 4, 6, 10, 11, 16, 17 og 22' }
+    note: >-
+      Forelesningen skriver «Niacine» ved nikotinamidringen (s. 6). Den nevner ingen
+      isoformer og ingen hormonell regulering av enzymet. Forelesningen bruker både
+      G6PD (s. 17 og 22) og G6PDH (figuren på s. 4).
+
+- id: lactonase-enzyme
+  name:
+    nb: laktonase
+    en: lactonase
+    aliases: [6-fosfoglukonolaktonase, 6-phosphogluconolactonase, PGLS]
+  kind: enzyme
+  note: >-
+    Hydrolyserer laktonringen i 6-fosfoglukonolakton, slik at ringen åpnes og det
+    dannes 6-fosfoglukonat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 4 og 10' }
+    note: >-
+      Forelesningen kaller enzymet «Lactonase» (s. 10). Det fulle navnet
+      6-fosfoglukonolaktonase er lærebøkenes og er ikke fra forelesning.
+
+- id: 6-phosphogluconate-dehydrogenase-enzyme
+  name:
+    nb: 6-fosfoglukonat-dehydrogenase
+    en: 6-phosphogluconate dehydrogenase
+    aliases: [PGD, 6PGD, 6-fosfoglukonatdehydrogenase]
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: NADP⁺
+        en: NADP⁺
+      role: coenzyme
+      vitamin: B3
+      note: >-
+        Tar opp elektronene fra 6-fosfoglukonat og blir til NADPH. Ikke fra forelesning:
+        at niacin er vitamin B3.
+  note: >-
+    Katalyserer den oksidative dekarboksyleringen av 6-fosfoglukonat. Gir det andre
+    NADPH-molekylet, CO₂ og ribulose-5-fosfat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 4, 6 og 10' }
+    note: 'Aliaset 6PGD er ikke fra forelesning. PGD står i figuren på s. 4.'
+
+# ---------- fase 2: ikke-oksidativ fase ----------
+
+- id: ribose-5-phosphate-isomerase-enzyme
+  name:
+    nb: ribose-5-fosfat-isomerase
+    en: ribose 5-phosphate isomerase
+    aliases:
+      - RPIA
+      - ribulose-5-fosfat-isomerase
+      - fosfopentoseisomerase
+      - phosphopentose isomerase
+  kind: enzyme
+  note: >-
+    Gjør ketosen ribulose-5-fosfat om til aldosen ribose-5-fosfat, og omvendt.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 4 og 12' }
+    note: >-
+      Ikke fra forelesning: enzymnavnet. Forelesningen skriver bare «Isomerization of
+      Ribulose 5-Phosphate» (s. 12), og figuren på s. 4 har merkelappen RPIA på
+      enzymet. Navnene her er lærebøkenes.
+
+- id: ribulose-5-phosphate-epimerase-enzyme
+  name:
+    nb: ribulose-5-fosfat-3-epimerase
+    en: ribulose 5-phosphate 3-epimerase
+    aliases:
+      - RPE
+      - ribulose-5-fosfat-epimerase
+      - fosfopentoseepimerase
+      - phosphopentose epimerase
+  kind: enzyme
+  note: >-
+    Gjør ribulose-5-fosfat om til xylulose-5-fosfat, og omvendt. De to er epimerer: de
+    skiller seg bare i hvordan OH-gruppen står på ett karbon (C3).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 4, 8 og 12' }
+    note: >-
+      Ikke fra forelesning: enzymnavnet og at forskjellen sitter på C3. Forelesningen
+      nevner ikke enzymet i teksten. Figuren på s. 4 har merkelappen RPE, og figurene
+      på s. 8 og 12 viser omdannelsen uten enzymnavn.
+
+- id: transketolase-enzyme
+  name:
+    nb: transketolase
+    en: transketolase
+  kind: enzyme
+  cofactors:
+    - name:
+        nb: tiaminpyrofosfat
+        en: thiamine pyrophosphate
+        abbr: TPP
+        aliases: [tiamindifosfat, thiamine diphosphate]
+      role: coenzyme
+      vitamin: B1
+      note: >-
+        Ikke fra forelesning. Forelesningen nevner ingen kofaktor for transketolase.
+        Lærebøker oppgir at enzymet trenger tiaminpyrofosfat, som bærer tokarbonenheten
+        mellom de to sukkerne. TPP lages fra tiamin (vitamin B1) og er samme koenzym
+        som pyruvatdehydrogenasekomplekset bruker.
+  note: >-
+    Flytter en enhet på to karbon fra en ketose til en aldose. Brukes to ganger i den
+    ikke-oksidative fasen: C5 + C5 ⇄ C3 + C7 og C4 + C5 ⇄ C6 + C3. Sammen med
+    transaldolase kobler den pentosefosfatveien til glykolysen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 4, 8 og 12' }
+    note: >-
+      At enheten er på to karbon, står som «Δ2C» i figuren på s. 12. Ikke fra
+      forelesning: at giveren er en ketose og mottakeren en aldose.
+
+- id: transaldolase-enzyme
+  name:
+    nb: transaldolase
+    en: transaldolase
+  kind: enzyme
+  note: >-
+    Flytter en enhet på tre karbon fra sedoheptulose-7-fosfat til
+    glyseraldehyd-3-fosfat: C3 + C7 ⇄ C4 + C6. Trenger ikke tiaminpyrofosfat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 4, 8 og 12' }
+    note: >-
+      At enheten er på tre karbon, står som «Δ3C» i figuren på s. 12. Giver og mottaker
+      står ikke i foreleserens tekst, men figuren på s. 12 viser dem med farger. Ikke
+      fra forelesning: at transaldolase ikke trenger tiaminpyrofosfat.

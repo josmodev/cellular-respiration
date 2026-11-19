@@ -61,6 +61,14 @@
   short: Forelesning «β-oksidasjon og ketogenese», moduluke 14
   note: 'Lokal fil: SkoleForelesninger/Uke 14/betaoxidationketogenesis.pdf (ikke i git).'
 
+- id: lecture-pentose-phosphate-pathway
+  kind: lecture
+  citation: >-
+    Forelesning «Pentosfosfatshunten / The Pentose Phosphate Pathway», Thomas
+    Küntziger, moduluke 14 (Intermediær metabolisme II), høsten 2026.
+  short: Forelesning «Pentosfosfatshunten», moduluke 14
+  note: 'Lokal fil: SkoleForelesninger/Uke 14/pentosephosphatepathway.pdf (ikke i git).'
+
 - id: lecture-enzyme-regulation
   kind: lecture
   citation: >-

@@ -1,7 +1,8 @@
 <!--
   Forhåndsvisning av alle strukturformlene, gruppert (glykolyse, sitronsyresyklus,
-  energibærere, redoks-koenzymer, PDH-koenzymer, regulatorer og aminosyrer), med valg for
-  nummerering, fosfat, karboksylat, forkortingsnivå, utheving og tema. Tre visninger:
+  energibærere, redoks-koenzymer, PDH-koenzymer, regulatorer og aminosyrer,
+  pentosefosfatveien), med valg for nummerering, fosfat, karboksylat, forkortingsnivå,
+  utheving og tema. Tre visninger:
     størrelser  hvert molekyl i fire størrelser (som kartet zoomer)
     nivåer      hvert molekyl på hvert forkortingsnivå, ved siden av hverandre
     galleri     alle molekylene i gruppen i samme målestokk, for å sammenligne par
@@ -27,8 +28,16 @@
   type PhosphateMode = 'full' | 'compact' | 'symbol'
   type View = 'sizes' | 'levels' | 'gallery'
 
-  // Navn hentes fra innholdet der metabolitten finnes; ellers brukes filens egen undertittel.
-  const metabolites = parse(metabolitesRaw) as { id: string; name: { nb: string; en: string } }[]
+  // Navn hentes fra innholdet der metabolitten finnes (content/metabolites.yaml og filene i
+  // content/metabolites/); ellers brukes filens egen undertittel.
+  const moreMetabolitesRaw = import.meta.glob<string>('/content/metabolites/*.{yaml,yml}', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  })
+  const metabolites = [metabolitesRaw, ...Object.values(moreMetabolitesRaw)].flatMap(
+    (raw) => parse(raw) as { id: string; name: { nb: string; en: string } }[],
+  )
   const { structures, problems } = loadStructures()
 
   // Bare rekkefølgen på denne siden. Hva som hører til hvilken vei står i content/.
@@ -93,6 +102,27 @@
       key: 'regulators',
       title: 'Regulatorer og aminosyrer',
       ids: ['fructose-2-6-bisphosphate', 'alanine', 'glutamate', 'aspartate'],
+    },
+    {
+      key: 'ppp',
+      title: 'Pentosefosfatveien',
+      ids: [
+        'glucose-6-phosphate',
+        '6-phosphogluconolactone',
+        '6-phosphogluconate',
+        'ribulose-5-phosphate',
+        'ribose-5-phosphate',
+        'ribose-5-phosphate-furanose',
+        'xylulose-5-phosphate',
+        'sedoheptulose-7-phosphate',
+        'erythrose-4-phosphate',
+        'glyceraldehyde-3-phosphate',
+        'fructose-6-phosphate',
+        'nadp',
+        'nadph',
+        'glutathione',
+        'glutathione-disulfide',
+      ],
     },
   ]
   const grouped = new Set(GROUPS.flatMap((group) => group.ids))

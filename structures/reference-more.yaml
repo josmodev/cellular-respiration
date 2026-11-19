@@ -667,3 +667,216 @@
     charge: -1
     smiles: 'C([C@@H](C(=O)[O-])[NH3+])C(=O)[O-]'
     derivation: 'amino group protonated (+1), 2 carboxyl groups as carboxylate (-2)'
+
+# ---------- Pentose phosphate pathway (moduluke 14) ----------
+# Same source, licence and rules as above. Retrieval date: 2026-11-19 (PUG REST, written by a
+# script from the API responses; raw JSON and SDF saved in the scratch directory).
+# The sugar phosphates are compared with the form that is drawn: the open-chain (keto/aldehydo)
+# records for the Fischer drawings, the 1,5-lactone ring for 6-phosphogluconolactone.
+# `ribose-5-phosphate-furanose` is a second drawing of the metabolite ribose-5-phosphate
+# (alpha-D-ribofuranose 5-phosphate, the ring form shown in the lecture), not a metabolite id.
+
+- id: 6-phosphogluconolactone
+  pubchem:
+    cid: 439452
+    title: '6-Phosphonoglucono-D-lactone'
+    iupacName: '[(2R,3S,4S,5R)-3,4,5-trihydroxy-6-oxooxan-2-yl]methyl dihydrogen phosphate'
+    formula: 'C6H11O9P'
+    charge: 0
+    inchi: 'InChI=1S/C6H11O9P/c7-3-2(1-14-16(11,12)13)15-6(10)5(9)4(3)8/h2-5,7-9H,1H2,(H2,11,12,13)/t2-,3-,4+,5-/m1/s1'
+    inchiKey: 'IJOJIVNDFQSGAB-SQOUGZDYSA-N'
+    smiles: 'C([C@@H]1[C@H]([C@@H]([C@H](C(=O)O1)O)O)O)OP(=O)(O)O'
+    sdf: '6-phosphogluconolactone.sdf'
+  stereocentres: 4
+  doubleBondStereo: 0
+  physiological:
+    formula: 'C6H9O9P'
+    charge: -2
+    smiles: 'C([C@@H]1[C@H]([C@@H]([C@H](C(=O)O1)O)O)O)OP(=O)([O-])[O-]'
+    derivation: '1 phosphate monoester group as dianion; the lactone (cyclic ester) is uncharged'
+
+- id: 6-phosphogluconate
+  pubchem:
+    cid: 91493
+    title: '6-Phosphogluconic Acid'
+    iupacName: '(2R,3S,4R,5R)-2,3,4,5-tetrahydroxy-6-phosphonooxyhexanoic acid'
+    formula: 'C6H13O10P'
+    charge: 0
+    inchi: 'InChI=1S/C6H13O10P/c7-2(1-16-17(13,14)15)3(8)4(9)5(10)6(11)12/h2-5,7-10H,1H2,(H,11,12)(H2,13,14,15)/t2-,3-,4+,5-/m1/s1'
+    inchiKey: 'BIRSGZKFKXLSJQ-SQOUGZDYSA-N'
+    smiles: 'C([C@H]([C@H]([C@@H]([C@H](C(=O)O)O)O)O)O)OP(=O)(O)O'
+    sdf: '6-phosphogluconate.sdf'
+  stereocentres: 4
+  doubleBondStereo: 0
+  physiological:
+    formula: 'C6H10O10P'
+    charge: -3
+    smiles: 'C([C@H]([C@H]([C@@H]([C@H](C(=O)[O-])O)O)O)O)OP(=O)([O-])[O-]'
+    derivation: '1 carboxyl group as carboxylate, 1 phosphate monoester group as dianion'
+
+- id: ribulose-5-phosphate
+  pubchem:
+    cid: 439184
+    title: 'D-Ribulose 5-phosphate'
+    iupacName: '[(2R,3R)-2,3,5-trihydroxy-4-oxopentyl] dihydrogen phosphate'
+    formula: 'C5H11O8P'
+    charge: 0
+    inchi: 'InChI=1S/C5H11O8P/c6-1-3(7)5(9)4(8)2-13-14(10,11)12/h4-6,8-9H,1-2H2,(H2,10,11,12)/t4-,5+/m1/s1'
+    inchiKey: 'FNZLKVNUWIIPSJ-UHNVWZDZSA-N'
+    smiles: 'C([C@H]([C@H](C(=O)CO)O)O)OP(=O)(O)O'
+    sdf: 'ribulose-5-phosphate.sdf'
+  stereocentres: 2
+  doubleBondStereo: 0
+  physiological:
+    formula: 'C5H9O8P'
+    charge: -2
+    smiles: 'C([C@H]([C@H](C(=O)CO)O)O)OP(=O)([O-])[O-]'
+    derivation: '1 phosphate monoester group as dianion'
+
+- id: ribose-5-phosphate
+  pubchem:
+    cid: 77982
+    title: 'Ribose 5-phosphate'
+    iupacName: '[(2R,3R,4R)-2,3,4-trihydroxy-5-oxopentyl] dihydrogen phosphate'
+    formula: 'C5H11O8P'
+    charge: 0
+    inchi: 'InChI=1S/C5H11O8P/c6-1-3(7)5(9)4(8)2-13-14(10,11)12/h1,3-5,7-9H,2H2,(H2,10,11,12)/t3-,4+,5-/m0/s1'
+    inchiKey: 'PPQRONHOSHZGFQ-LMVFSUKVSA-N'
+    smiles: 'C([C@H]([C@H]([C@H](C=O)O)O)O)OP(=O)(O)O'
+    sdf: 'ribose-5-phosphate.sdf'
+  stereocentres: 3
+  doubleBondStereo: 0
+  physiological:
+    formula: 'C5H9O8P'
+    charge: -2
+    smiles: 'C([C@H]([C@H]([C@H](C=O)O)O)O)OP(=O)([O-])[O-]'
+    derivation: '1 phosphate monoester group as dianion'
+
+- id: ribose-5-phosphate-furanose
+  pubchem:
+    cid: 440101
+    title: 'alpha-D-Ribose 5-phosphate'
+    iupacName: '[(2R,3S,4R,5S)-3,4,5-trihydroxyoxolan-2-yl]methyl dihydrogen phosphate'
+    formula: 'C5H11O8P'
+    charge: 0
+    inchi: 'InChI=1S/C5H11O8P/c6-3-2(1-12-14(9,10)11)13-5(8)4(3)7/h2-8H,1H2,(H2,9,10,11)/t2-,3-,4-,5+/m1/s1'
+    inchiKey: 'KTVPXOYAKDPRHY-AIHAYLRMSA-N'
+    smiles: 'C([C@@H]1[C@H]([C@H]([C@H](O1)O)O)O)OP(=O)(O)O'
+    sdf: 'ribose-5-phosphate-furanose.sdf'
+  stereocentres: 4
+  doubleBondStereo: 0
+  physiological:
+    formula: 'C5H9O8P'
+    charge: -2
+    smiles: 'C([C@@H]1[C@H]([C@H]([C@H](O1)O)O)O)OP(=O)([O-])[O-]'
+    derivation: '1 phosphate monoester group as dianion'
+  alternates:
+    - form: beta-anomer
+      note: 'ring form with the anomeric carbon fixed as beta, the configuration ribose has in nucleotides; used for the counter-check (the drawing flipped at C1)'
+      cid: 447634
+      title: 'beta-D-Ribose-5-phosphate'
+      iupacName: '[(2R,3S,4R,5R)-3,4,5-trihydroxyoxolan-2-yl]methyl dihydrogen phosphate'
+      formula: 'C5H11O8P'
+      charge: 0
+      inchi: 'InChI=1S/C5H11O8P/c6-3-2(1-12-14(9,10)11)13-5(8)4(3)7/h2-8H,1H2,(H2,9,10,11)/t2-,3-,4-,5-/m1/s1'
+      inchiKey: 'KTVPXOYAKDPRHY-TXICZTDVSA-N'
+      smiles: 'C([C@@H]1[C@H]([C@H]([C@@H](O1)O)O)O)OP(=O)(O)O'
+      sdf: 'ribose-5-phosphate-furanose.beta-anomer.sdf'
+
+- id: xylulose-5-phosphate
+  pubchem:
+    cid: 439190
+    title: 'D-xylulose 5-phosphate'
+    iupacName: '[(2R,3S)-2,3,5-trihydroxy-4-oxopentyl] dihydrogen phosphate'
+    formula: 'C5H11O8P'
+    charge: 0
+    inchi: 'InChI=1S/C5H11O8P/c6-1-3(7)5(9)4(8)2-13-14(10,11)12/h4-6,8-9H,1-2H2,(H2,10,11,12)/t4-,5-/m1/s1'
+    inchiKey: 'FNZLKVNUWIIPSJ-RFZPGFLSSA-N'
+    smiles: 'C([C@H]([C@@H](C(=O)CO)O)O)OP(=O)(O)O'
+    sdf: 'xylulose-5-phosphate.sdf'
+  stereocentres: 2
+  doubleBondStereo: 0
+  physiological:
+    formula: 'C5H9O8P'
+    charge: -2
+    smiles: 'C([C@H]([C@@H](C(=O)CO)O)O)OP(=O)([O-])[O-]'
+    derivation: '1 phosphate monoester group as dianion'
+
+- id: sedoheptulose-7-phosphate
+  pubchem:
+    cid: 165007
+    title: 'Sedoheptulose, 7-phosphate'
+    iupacName: '[(2R,3R,4R,5S)-2,3,4,5,7-pentahydroxy-6-oxoheptyl] dihydrogen phosphate'
+    formula: 'C7H15O10P'
+    charge: 0
+    inchi: 'InChI=1S/C7H15O10P/c8-1-3(9)5(11)7(13)6(12)4(10)2-17-18(14,15)16/h4-8,10-13H,1-2H2,(H2,14,15,16)/t4-,5-,6-,7+/m1/s1'
+    inchiKey: 'JDTUMPKOJBQPKX-GBNDHIKLSA-N'
+    smiles: 'C([C@H]([C@H]([C@H]([C@@H](C(=O)CO)O)O)O)O)OP(=O)(O)O'
+    sdf: 'sedoheptulose-7-phosphate.sdf'
+  stereocentres: 4
+  doubleBondStereo: 0
+  physiological:
+    formula: 'C7H13O10P'
+    charge: -2
+    smiles: 'C([C@H]([C@H]([C@H]([C@@H](C(=O)CO)O)O)O)O)OP(=O)([O-])[O-]'
+    derivation: '1 phosphate monoester group as dianion'
+
+- id: erythrose-4-phosphate
+  pubchem:
+    cid: 122357
+    title: 'Erythrose, 4-phosphate'
+    iupacName: '[(2R,3R)-2,3-dihydroxy-4-oxobutyl] dihydrogen phosphate'
+    formula: 'C4H9O7P'
+    charge: 0
+    inchi: 'InChI=1S/C4H9O7P/c5-1-3(6)4(7)2-11-12(8,9)10/h1,3-4,6-7H,2H2,(H2,8,9,10)/t3-,4+/m0/s1'
+    inchiKey: 'NGHMDNPXVRFFGS-IUYQGCFVSA-N'
+    smiles: 'C([C@H]([C@H](C=O)O)O)OP(=O)(O)O'
+    sdf: 'erythrose-4-phosphate.sdf'
+  stereocentres: 2
+  doubleBondStereo: 0
+  physiological:
+    formula: 'C4H7O7P'
+    charge: -2
+    smiles: 'C([C@H]([C@H](C=O)O)O)OP(=O)([O-])[O-]'
+    derivation: '1 phosphate monoester group as dianion'
+
+# Glutathione (the lecture draws GSH and writes the oxidised form as G-S-S-G). Zwitterionic
+# pH 7 forms by the rules above: carboxylates -1 each, the glutamate alpha-amino group +1.
+
+- id: glutathione
+  pubchem:
+    cid: 124886
+    title: 'Glutathione'
+    iupacName: '(2S)-2-amino-5-[[(2R)-1-(carboxymethylamino)-1-oxo-3-sulfanylpropan-2-yl]amino]-5-oxopentanoic acid'
+    formula: 'C10H17N3O6S'
+    charge: 0
+    inchi: 'InChI=1S/C10H17N3O6S/c11-5(10(18)19)1-2-7(14)13-6(4-20)9(17)12-3-8(15)16/h5-6,20H,1-4,11H2,(H,12,17)(H,13,14)(H,15,16)(H,18,19)/t5-,6-/m0/s1'
+    inchiKey: 'RWSXRVCMGQZWBV-WDSKDSINSA-N'
+    smiles: 'C(CC(=O)N[C@@H](CS)C(=O)NCC(=O)O)[C@@H](C(=O)O)N'
+    sdf: 'glutathione.sdf'
+  stereocentres: 2
+  doubleBondStereo: 0
+  physiological:
+    formula: 'C10H16N3O6S'
+    charge: -1
+    smiles: 'C(CC(=O)N[C@@H](CS)C(=O)NCC(=O)[O-])[C@@H](C(=O)[O-])[NH3+]'
+    derivation: '2 carboxyl groups as carboxylate, alpha-amino group of glutamate as -NH3(+); thiol neutral (pKa about 9), amides neutral'
+
+- id: glutathione-disulfide
+  pubchem:
+    cid: 65359
+    title: 'Glutathione Disulfide'
+    iupacName: '(2S)-2-amino-5-[[(2R)-3-[[(2R)-2-[[(4S)-4-amino-4-carboxybutanoyl]amino]-3-(carboxymethylamino)-3-oxopropyl]disulfanyl]-1-(carboxymethylamino)-1-oxopropan-2-yl]amino]-5-oxopentanoic acid'
+    formula: 'C20H32N6O12S2'
+    charge: 0
+    inchi: 'InChI=1S/C20H32N6O12S2/c21-9(19(35)36)1-3-13(27)25-11(17(33)23-5-15(29)30)7-39-40-8-12(18(34)24-6-16(31)32)26-14(28)4-2-10(22)20(37)38/h9-12H,1-8,21-22H2,(H,23,33)(H,24,34)(H,25,27)(H,26,28)(H,29,30)(H,31,32)(H,35,36)(H,37,38)/t9-,10-,11-,12-/m0/s1'
+    inchiKey: 'YPZRWBKMTBYPTK-BJDJZHNGSA-N'
+    smiles: 'C(CC(=O)N[C@@H](CSSC[C@@H](C(=O)NCC(=O)O)NC(=O)CC[C@@H](C(=O)O)N)C(=O)NCC(=O)O)[C@@H](C(=O)O)N'
+    sdf: 'glutathione-disulfide.sdf'
+  stereocentres: 4
+  doubleBondStereo: 0
+  physiological:
+    formula: 'C20H30N6O12S2'
+    charge: -2
+    smiles: 'C(CC(=O)N[C@@H](CSSC[C@@H](C(=O)NCC(=O)[O-])NC(=O)CC[C@@H](C(=O)[O-])[NH3+])C(=O)NCC(=O)[O-])[C@@H](C(=O)[O-])[NH3+]'
+    derivation: '4 carboxyl groups as carboxylate, 2 alpha-amino groups as -NH3(+); amides neutral'
