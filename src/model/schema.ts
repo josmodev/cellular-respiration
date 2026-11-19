@@ -512,6 +512,12 @@ export const Pathway = z.strictObject({
    * i en annen. `note` sier hva ukene bygger på, og vises i detaljpanelet.
    */
   moduleWeeks: PathwayModuleWeeks.optional(),
+  /**
+   * Veien er en annen inngang til den samme kjeden som veien det pekes på
+   * (elektrontransportkjeden fra suksinat → oksidativ fosforylering). Fokus på den veien
+   * tar med denne (src/derive/focus.ts). Den andre veien får ikke følge denne veien.
+   */
+  entryTo: Id.optional(),
   review: Review,
 })
 

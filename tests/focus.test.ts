@@ -153,9 +153,17 @@ describe('hvilke veier som kan ha fokus, og området', () => {
     expect(focusScope(graph, map, null, areas)).toBeNull()
   })
 
-  test('elektrontransportkjeden: én vei, og området fra «Øv» kan legges til', () => {
+  test('elektrontransportkjeden: kompleks II-veien følger med, og området kan legges til', () => {
     const scope = focusScope(graph, map, { pathway: 'oxphos', area: false }, areas)
-    expect(scope?.pathways).toEqual(new Set(['oxphos']))
+    // Kompleks II-veien er en annen inngang til samme kjede (entryTo i innholdet).
+    expect(scope?.pathways).toEqual(new Set(['oxphos', 'oxphos-succinate']))
+    const marks = focusMarks(graph, map, scope?.pathways ?? new Set())
+    expect(marks.reactions.has('complex-ii')).toBe(true)
+    const tagged = focusTags(map, focusMeetings(graph, map, marks)).map((tag) => tag.pathway)
+    expect(tagged).not.toContain('oxphos-succinate')
+    // Den andre veien følger ikke kompleks II-veien: der er kompleks I utenfor fokus.
+    const narrow = focusScope(graph, map, { pathway: 'oxphos-succinate', area: false }, areas)
+    expect(narrow?.pathways).toEqual(new Set(['oxphos-succinate']))
     expect(scope?.wide).toBe(false)
     expect(scope?.area?.id).toBe('area-oxphos')
     // Området er gruppen i content/questions/areas.yaml, med bare de tegnede veiene.

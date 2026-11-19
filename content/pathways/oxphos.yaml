@@ -97,6 +97,8 @@
   topology: linear
   compartments: [matrix, imm, ims]
   per: succinate
+  # En annen inngang til den samme kjeden: fokus på oksidativ fosforylering tar med denne.
+  entryTo: oxphos
   steps:
     - reaction: complex-ii
     - reaction: complex-iii

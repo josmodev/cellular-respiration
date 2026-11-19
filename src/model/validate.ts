@@ -276,6 +276,7 @@ export function checkReferences(graph: Graph): Problem[] {
       need(graph.compartments, 'compartment', id, 'pathway', p.id, `compartments[${i}]`)
     })
     if (p.per) need(graph.metabolites, 'metabolite', p.per, 'pathway', p.id, 'per')
+    if (p.entryTo) need(graph.pathways, 'pathway', p.entryTo, 'pathway', p.id, 'entryTo')
     p.steps.forEach((step, i) => {
       need(graph.reactions, 'reaction', step.reaction, 'pathway', p.id, `steps[${i}].reaction`)
     })

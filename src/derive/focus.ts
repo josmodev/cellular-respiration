@@ -9,8 +9,9 @@
 // utvides fra én vei til hele området veien står i.
 //
 // Reglene:
-//   vei i fokus      veien man slo fokus på, eller alle tegnede veier i området når fokus
-//                    er utvidet.
+//   vei i fokus      veien man slo fokus på og de andre inngangene til den (`entryTo` i
+//                    innholdet: kompleks II-veien følger oksidativ fosforylering), eller
+//                    alle tegnede veier i området når fokus er utvidet.
 //   trinn i fokus    trinn (tegnede reaksjoner) som en vei i fokus har, også der trinnet er
 //                    tegnet i en annen vei (malat → oksaloacetat i malat-aspartat-skyttelen
 //                    er tegnet i sitronsyresyklusen).
@@ -45,7 +46,7 @@ export interface FocusScope {
   filter: FocusFilter
   /** Veien man slo fokus på. */
   anchor: string
-  /** Veiene i fokus (bare `anchor`, eller de tegnede veiene i området). */
+  /** Veiene i fokus (`anchor` og inngangene til den, eller de tegnede veiene i området). */
   pathways: ReadonlySet<string>
   /**
    * Området veien står i, når det har flere tegnede veier enn denne, ellers null. Da kan
@@ -137,10 +138,14 @@ export function focusScope(
   const area =
     found && members.length > 1 ? { id: found.id, name: found.name.nb, pathways: members } : null
   const wide = filter.area && area !== null
+  // Andre innganger til den samme kjeden (`entryTo`) følger veien i fokus.
+  const entries = [...graph.pathways.values()]
+    .filter((pathway) => pathway.entryTo === filter.pathway && focusable.has(pathway.id))
+    .map((pathway) => pathway.id)
   return {
     filter,
     anchor: filter.pathway,
-    pathways: new Set(wide && area ? area.pathways : [filter.pathway]),
+    pathways: new Set(wide && area ? [...area.pathways, ...entries] : [filter.pathway, ...entries]),
     area,
     wide,
   }
