@@ -1,0 +1,95 @@
+# Glutation, redusert form (GSH): tripeptidet γ-L-glutamyl-L-cysteinylglysin.
+# Strekformel med samme rekkefølge som forelesningens figur: glutamat til venstre, cystein i
+# midten med SH-gruppen, glysin til høyre. SH-gruppen peker ned her (opp i forelesningens
+# figur), slik at disulfidbindingen i GSSG kan stå mellom de to kjedene. To stereosentre
+# (Cα i glutamat S, Cα i cystein R).
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 124886.
+
+id: glutathione
+projection: skeletal
+drawnAs: 'glutation, redusert form (GSH), γ-L-glutamyl-L-cysteinylglysin'
+note: >-
+  Forelesningen (moduluke 14, pentosefosfatveien) viser glutation som et tripeptid av glutamat,
+  cystein og glysin, med de to peptidbindingene merket og SH-gruppen i cystein uthevet;
+  tegningen her har samme rekkefølge fra venstre mot høyre (glutamat, cystein, glysin).
+  SH-gruppen peker ned her og opp i forelesningens figur; det er samme molekyl. Det er
+  SH-gruppen som gjør jobben: to GSH gir fra seg hvert sitt H til H₂O₂ (glutationperoksidase) og
+  bindes sammen til G–S–S–G, og glutationreduktase bruker NADPH til å lage to GSH igjen.
+  Forkortet tegnes molekylet som «G–SH», slik forelesningen skriver det. Bindingen mellom
+  glutamat og cystein går fra karboksylgruppen i sidekjeden til glutamat (γ-karbonet), ikke fra
+  den ved α-karbonet; derav navnet γ-glutamyl. Ikke fra forelesning: ladningene er tegnet som
+  ved pH 7 (to karboksylatgrupper og én –NH₃⁺, netto −1), og SH-gruppen er uladet.
+review:
+  status: draft
+
+atoms:
+  - { id: C1E, el: C, x: 0, y: 0, tags: [glutamate, carboxylate] }
+  - { id: O1Ea, el: O, x: -0.87, y: -0.5, tags: [glutamate, carboxylate] }
+  - { id: O1Eb, el: O, x: 0, y: 1, charge: -1, tags: [glutamate, carboxylate] }
+  - { id: C2E, el: C, x: 0.87, y: -0.5, tags: [glutamate] }
+  - { id: N2E, el: N, x: 0.87, y: -1.5, charge: 1, tags: [glutamate, amino] }
+  - { id: C3E, el: C, x: 1.74, y: 0, tags: [glutamate] }
+  - { id: C4E, el: C, x: 2.61, y: -0.5, tags: [glutamate] }
+  - { id: C5E, el: C, x: 3.48, y: 0, tags: [glutamate, peptide-bond] }
+  - { id: O5E, el: O, x: 3.48, y: 1, tags: [glutamate] }
+  - { id: N2C, el: N, x: 4.35, y: -0.5, hSide: up, tags: [cysteine, peptide-bond] }
+  - { id: C2C, el: C, x: 5.22, y: 0, tags: [cysteine] }
+  - { id: C3C, el: C, x: 5.22, y: 1, tags: [cysteine] }
+  - { id: S3C, el: S, x: 6.09, y: 1.5, tags: [cysteine, thiol] }
+  - { id: C1C, el: C, x: 6.09, y: -0.5, tags: [cysteine, peptide-bond] }
+  - { id: O1C, el: O, x: 6.09, y: -1.5, tags: [cysteine] }
+  - { id: N2G, el: N, x: 6.96, y: 0, hSide: down, tags: [glycine, peptide-bond] }
+  - { id: C2G, el: C, x: 7.83, y: -0.5, tags: [glycine] }
+  - { id: C1G, el: C, x: 8.7, y: 0, tags: [glycine, carboxylate] }
+  - { id: O1Ga, el: O, x: 8.7, y: 1, tags: [glycine, carboxylate] }
+  - { id: O1Gb, el: O, x: 9.57, y: -0.5, charge: -1, tags: [glycine, carboxylate] }
+
+bonds:
+  - { a: C1E, b: O1Ea, order: 2, tags: [carboxylate] }
+  - { a: C1E, b: O1Eb, tags: [carboxylate] }
+  - { a: C1E, b: C2E }
+  - { a: C2E, b: N2E, stereo: wedge }
+  - { a: C2E, b: C3E }
+  - { a: C3E, b: C4E }
+  - { a: C4E, b: C5E }
+  - { a: C5E, b: O5E, order: 2 }
+  - { a: C5E, b: N2C, tags: [peptide-bond] }
+  - { a: N2C, b: C2C }
+  - { a: C2C, b: C3C, stereo: hash }
+  - { a: C3C, b: S3C }
+  - { a: C2C, b: C1C }
+  - { a: C1C, b: O1C, order: 2 }
+  - { a: C1C, b: N2G, tags: [peptide-bond] }
+  - { a: N2G, b: C2G }
+  - { a: C2G, b: C1G }
+  - { a: C1G, b: O1Ga, order: 2, tags: [carboxylate] }
+  - { a: C1G, b: O1Gb, tags: [carboxylate] }
+
+abbreviations:
+  - id: g
+    # Alt unntatt svovelet: forelesningen skriver glutation som «G–SH» og «G–S–S–G».
+    label: 'G'
+    level: 2
+    at: [4.84, 1.5]
+    atoms:
+      [
+        C1E,
+        O1Ea,
+        O1Eb,
+        C2E,
+        N2E,
+        C3E,
+        C4E,
+        C5E,
+        O5E,
+        N2C,
+        C2C,
+        C3C,
+        C1C,
+        O1C,
+        N2G,
+        C2G,
+        C1G,
+        O1Ga,
+        O1Gb,
+      ]

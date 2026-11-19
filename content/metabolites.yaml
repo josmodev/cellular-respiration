@@ -49,8 +49,10 @@
         glukose-6-fosfat igjen.
     - pathway: pentose-phosphate-pathway
       note: >-
-        Pentosefosfatveien starter fra glukose-6-fosfat og gir NADPH og pentosefosfater
-        til nukleotider.
+        Pentosefosfatveien starter her, med den oksidative fasen. Det
+        hastighetsbegrensende enzymet glukose-6-fosfat-dehydrogenase slipper
+        glukose-6-fosfat inn når forholdet NADPH/NADP⁺ er lavt. Veien gir NADPH og
+        ribose-5-fosfat til nukleotider.
     - pathway: gluconeogenesis
       note: >-
         I lever og nyre kan glukose-6-fosfatase fjerne fosfatgruppen og gi fri glukose.
@@ -66,6 +68,7 @@
     sources:
       - { source: lecture-glycolysis, loc: 's. 4, 11, 12, 30 og 38' }
       - { source: lecture-gluconeogenesis, loc: 's. 19' }
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 3, 10 og 11' }
 
 - id: fructose-6-phosphate
   name:

@@ -1,0 +1,270 @@
+# Pentosefosfatveien. Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Veiene her er skrevet, men ikke tegnet på kartet ennå (status: drafted). De vises i
+# banearket.
+#
+#   pentose-phosphate-oxidative-phase       Fase 1: glukose-6-fosfat til ribulose-5-fosfat,
+#                                           2 NADPH og CO₂. Det eksamen spør om.
+#   pentose-phosphate-non-oxidative-phase   Fase 2: 3 ribulose-5-fosfat til 2 fruktose-6-fosfat
+#                                           og glyseraldehyd-3-fosfat.
+#   pentose-phosphate-pathway               Hele veien, fase 1 og 2 etter hverandre.
+#                                           Foreleserens totalligning, regnet for 3
+#                                           glukose-6-fosfat.
+#
+# De tre veiene deler de samme åtte reaksjonene (content/reactions/pentose-phosphate.yaml).
+# Fasene er skrevet som hver sin vei fordi de har hvert sitt regnskap i forelesningen
+# (s. 9), og fordi eksamen spør om fase 1 for seg.
+#
+# `pentose-phosphate-pathway` sto tidligere som planlagt vei i content/pathways.yaml.
+# Den er flyttet hit med samme id, slik at forgreningene fra glukose-6-fosfat,
+# fruktose-6-fosfat og glyseraldehyd-3-fosfat, stubben i layout/glycolysis.yaml og det
+# reserverte området i layout/world.yaml fortsatt peker riktig.
+#
+# `net` er skrevet for hånd og testes mot summen som regnes ut fra reaksjonene.
+# Sidetall viser til forelesningen «Pentosfosfatshunten» (moduluke 14).
+
+# ---------- fase 1: oksidativ fase ----------
+
+- id: pentose-phosphate-oxidative-phase
+  name:
+    nb: pentosefosfatveien, oksidativ fase
+    en: pentose phosphate pathway, oxidative phase
+    aliases: [oksidativ fase, oxidative phase]
+  status: drafted
+  topology: linear
+  compartments: [cytosol]
+  per: glucose-6-phosphate
+  steps:
+    - reaction: glucose-6-phosphate-dehydrogenase
+      phase: 'Fase 1: oksidativ fase (oxidative phase)'
+    - reaction: lactonase
+      phase: 'Fase 1: oksidativ fase (oxidative phase)'
+    - reaction: 6-phosphogluconate-dehydrogenase
+      phase: 'Fase 1: oksidativ fase (oxidative phase)'
+  net:
+    glucose-6-phosphate: -1
+    ribulose-5-phosphate: 1
+    nadp: -2
+    nadph: 2
+    proton: 2
+    water: -1
+    carbon-dioxide: 1
+  summary: >-
+    Den oksidative fasen er den delen av pentosefosfatveien som lager NADPH. I tre
+    reaksjoner i cytosol blir glukose-6-fosfat (6 karbon) til ribulose-5-fosfat
+    (5 karbon). To av reaksjonene er oksidasjoner der NADP⁺ tar opp elektronene, så det
+    dannes 2 NADPH per glukose-6-fosfat, og ett karbon forlater molekylet som CO₂.
+    Uten strukturformler kan fasen skisseres slik: glukose-6-fosfat blir til
+    6-fosfoglukonolakton (glukose-6-fosfat-dehydrogenase, NADP⁺ til NADPH), som blir
+    til 6-fosfoglukonat (laktonase, H₂O inn), som blir til ribulose-5-fosfat
+    (6-fosfoglukonat-dehydrogenase, NADP⁺ til NADPH og CO₂ ut). Foreleserens ligning
+    for fasen er glukose-6-fosfat + 2 NADP⁺ + H₂O → ribulose-5-fosfat + 2 NADPH +
+    2 H⁺ + CO₂. Fasen er irreversibel, og den verken bruker eller danner ATP. NADPH er
+    cellens reduksjonskraft (reducing power). Det brukes til reduktiv biosyntese
+    (fettsyrer, kolesterol og steroider, nukleotider og nevrotransmittere) og til
+    avgiftning (glutation og cytokrom P450). Ribulose-5-fosfat går videre i den
+    ikke-oksidative fasen, enten til ribose-5-fosfat eller tilbake til glykolysen.
+  regulationSummary: >-
+    Glukose-6-fosfat-dehydrogenase katalyserer det første trinnet og er
+    hastighetsbegrensende. Enzymet reguleres av forholdet NADPH/NADP⁺: høyt forhold
+    hemmer det, lavt forhold aktiverer det. Glukose-6-fosfat går derfor inn i veien når
+    cellen bruker NADPH, for eksempel til fettsyresyntese eller til å holde glutation
+    redusert. Forelesningen nevner ingen hormonell regulering og ingen regulering av de
+    to andre trinnene.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 3, 4, 5, 6, 8, 9, 10, 11 og 22' }
+    note: >-
+      Nettoregnskapet som regnes ut fra trinnene, er nøyaktig foreleserens ligning for fase
+      1 (s. 9). Avvik i forelesningen: fase 1 kalles irreversibel (s. 8), og det første
+      trinnet kalles irreversibelt (s. 10 og 11), men lærebokfiguren på s. 10 og 11 tegner
+      alle tre trinnene med likevektspiler. Her følges teksten, og alle tre trinnene er ført
+      som irreversible. Figuren på s. 4 viser tre H⁺ for fasen (ett per trinn), mens
+      foreleserens ligning (s. 9) og figuren på s. 10 har to. Her følges s. 9 og 10.
+      Tidligere eksamensoppgaver har bedt om en skisse av hvordan NADPH dannes, uten
+      strukturformler, og to eksempler på bruk, og sensorveiledningen kaller trinnet til
+      glukose-6-fosfat-dehydrogenase «det første, hastighetsbegrensende trinnet i PPP». Ikke
+      fra forelesning: eksemplene i reguleringssammendraget på hva cellen bruker NADPH til
+      når veien slås på. Forelesningen sier at forholdet NADPH/NADP⁺ regulerer (s. 11), og
+      lister forbrukerne for seg (s. 6 og 22).
+
+# ---------- fase 2: ikke-oksidativ fase ----------
+
+- id: pentose-phosphate-non-oxidative-phase
+  name:
+    nb: pentosefosfatveien, ikke-oksidativ fase
+    en: pentose phosphate pathway, non-oxidative phase
+    aliases: [ikke-oksidativ fase, non-oxidative phase, nonoxidative phase]
+  status: drafted
+  topology: branched
+  compartments: [cytosol]
+  steps:
+    - reaction: ribose-5-phosphate-isomerase
+      phase: 'Fase 2: ribulose-5-fosfat til ribose-5-fosfat og xylulose-5-fosfat'
+    - reaction: ribulose-5-phosphate-epimerase
+      times: 2
+      phase: 'Fase 2: ribulose-5-fosfat til ribose-5-fosfat og xylulose-5-fosfat'
+    - reaction: transketolase-1
+      phase: 'Fase 2: kobling til glykolysen (transketolase og transaldolase)'
+    - reaction: transaldolase
+      phase: 'Fase 2: kobling til glykolysen (transketolase og transaldolase)'
+    - reaction: transketolase-2
+      phase: 'Fase 2: kobling til glykolysen (transketolase og transaldolase)'
+  net:
+    ribulose-5-phosphate: -3
+    fructose-6-phosphate: 2
+    glyceraldehyde-3-phosphate: 1
+  summary: >-
+    Den ikke-oksidative fasen bygger om pentosene fra fase 1 uten å oksidere noe og
+    uten NADPH, CO₂ eller ATP. Forelesningen gir den to skjebner. Den ene er at
+    ribulose-5-fosfat isomeriseres til ribose-5-fosfat, som går til nukleotider. Den
+    andre er at pentosene gjøres om til sukkere med 3 til 7 karbon og ender som
+    mellomprodukter i glykolysen. Regnskapet her gjelder den andre skjebnen og er
+    regnet for tre ribulose-5-fosfat, slik foreleseren gjør: 3 ribulose-5-fosfat (C5)
+    → 2 fruktose-6-fosfat (C6) + glyseraldehyd-3-fosfat (C3). Av de tre blir én til
+    ribose-5-fosfat og to til xylulose-5-fosfat. Deretter kommer tre reaksjoner som
+    bare flytter karbon mellom sukkerne: transketolase (C5 + C5 ⇄ C3 + C7),
+    transaldolase (C3 + C7 ⇄ C4 + C6) og transketolase igjen (C4 + C5 ⇄ C6 + C3).
+    Transketolase flytter to karbon om gangen og transaldolase tre. Hele fasen er
+    reversibel. Eksamen har ikke spurt om disse trinnene. Det som er verdt å huske, er
+    at fasen kobler pentosefosfatveien til glykolysen ved fruktose-6-fosfat og
+    glyseraldehyd-3-fosfat, at enzymene heter transketolase og transaldolase, og at
+    transketolase trenger tiaminpyrofosfat (TPP, fra vitamin B1).
+  regulationSummary: >-
+    Forelesningen oppgir ingen regulering av den ikke-oksidative fasen. Alle trinnene
+    er reversible. Reguleringen av pentosefosfatveien ligger i fase 1, på
+    glukose-6-fosfat-dehydrogenase.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 4, 8, 9 og 12' }
+    note: >-
+      Nettoregnskapet som regnes ut fra trinnene, er foreleserens ligning for fase 2
+      (s. 9). Veien har ikke `per`, fordi regnskapet gjelder tre ribulose-5-fosfat og
+      ikke ett. Formen er `branched`: ribulose-5-fosfat deler seg i to grener som møtes
+      igjen i den første transketolasereaksjonen. Skjemaet kan ikke vise de to
+      skjebnene som alternativer. Den første skjebnen, ribose-5-fosfat til nukleotider,
+      er derfor bare ett trinn her (isomeriseringen), og produktet brukes videre i
+      veien. Ikke fra forelesning: tiaminpyrofosfat og vitamin B1. Forelesningen
+      nevner ingen kofaktor for transketolase. Ikke fra forelesning: at retningen på en
+      reversibel fase følger hva cellen har mye og lite av. Forelesningen sier bare at
+      fasen er reversibel (s. 8), og at ribose-5-fosfat kan gjøres om til
+      mellomprodukter i glykolysen (s. 4). Figuren på s. 12 viser også at pentosene
+      kan føres helt tilbake til glukose-6-fosfat («transketolase, transaldolase»).
+      Den veien er ikke lagt inn. Fasenavnene etter kolon er mine. Forelesningen
+      skriver «Isomerization of Ribulose 5-Phosphate» og «Three reactions to link the
+      PPP with glycolysis» (s. 12).
+
+# ---------- hele veien (foreleserens totalligning) ----------
+
+- id: pentose-phosphate-pathway
+  name:
+    nb: pentosefosfatveien
+    en: pentose phosphate pathway
+    abbr: PPP
+    aliases:
+      - pentosefosfatshunten
+      - pentose phosphate shunt
+      - pentosfosfatshunten
+      - heksosemonofosfatshunten
+      - hexose monophosphate shunt
+      - HMP-shunten
+      - fosfoglukonatshunten
+      - phosphogluconate shunt
+  status: drafted
+  topology: branched
+  compartments: [cytosol]
+  steps:
+    - reaction: glucose-6-phosphate-dehydrogenase
+      times: 3
+      phase: 'Fase 1: oksidativ fase (oxidative phase)'
+    - reaction: lactonase
+      times: 3
+      phase: 'Fase 1: oksidativ fase (oxidative phase)'
+    - reaction: 6-phosphogluconate-dehydrogenase
+      times: 3
+      phase: 'Fase 1: oksidativ fase (oxidative phase)'
+    - reaction: ribose-5-phosphate-isomerase
+      phase: 'Fase 2: ikke-oksidativ fase (non-oxidative phase)'
+    - reaction: ribulose-5-phosphate-epimerase
+      times: 2
+      phase: 'Fase 2: ikke-oksidativ fase (non-oxidative phase)'
+    - reaction: transketolase-1
+      phase: 'Fase 2: ikke-oksidativ fase (non-oxidative phase)'
+    - reaction: transaldolase
+      phase: 'Fase 2: ikke-oksidativ fase (non-oxidative phase)'
+    - reaction: transketolase-2
+      phase: 'Fase 2: ikke-oksidativ fase (non-oxidative phase)'
+  net:
+    glucose-6-phosphate: -3
+    fructose-6-phosphate: 2
+    glyceraldehyde-3-phosphate: 1
+    nadp: -6
+    nadph: 6
+    proton: 6
+    water: -3
+    carbon-dioxide: 3
+  summary: >-
+    Pentosefosfatveien grener av fra glykolysen ved glukose-6-fosfat og lager to ting
+    cellen trenger: NADPH, som er reduksjonskraft (reducing power), og
+    ribose-5-fosfat til nukleotider. Veien går i cytosol, bruker ikke oksygen, er
+    eksergon og verken bruker eller danner ATP. Den har to faser. Fase 1 er oksidativ
+    og irreversibel: glukose-6-fosfat blir til ribulose-5-fosfat, og det dannes 2 NADPH
+    og 1 CO₂. Fase 2 er ikke-oksidativ og reversibel og har to skjebner. Enten
+    isomeriseres ribulose-5-fosfat til ribose-5-fosfat, eller så bygger transketolase
+    og transaldolase pentosene om til fruktose-6-fosfat og glyseraldehyd-3-fosfat, som
+    går tilbake til glykolysen. Regnskapet her følger foreleserens totalligning og
+    gjelder tre glukose-6-fosfat: 3 glukose-6-fosfat + 6 NADP⁺ + 3 H₂O →
+    2 fruktose-6-fosfat + glyseraldehyd-3-fosfat + 6 NADPH + 6 H⁺ + 3 CO₂. Det må tre
+    til for at karbonet skal gå opp i fase 2: 3 × C5 = 2 × C6 + C3. NADPH brukes til
+    reduktiv biosyntese (fettsyrer, kolesterol og steroider, nukleotider og
+    nevrotransmittere) og til avgiftning (glutation og cytokrom P450). I fagocytter
+    bruker NADPH-oksidase NADPH til å lage superoksid som dreper bakterier, og
+    NO-syntase bruker NADPH når den lager NO. Veien er mest aktiv i vev som lager
+    fettsyrer og steroider: fettvev, lakterende brystkjertel og lever, og binyrer,
+    testikler og ovarier. Den er også aktiv i røde og hvite blodceller og i celler i
+    linsen og hornhinnen. Røde blodceller har ingen annen måte å lage NADPH på, og de
+    trenger NADPH for å holde glutation redusert. Vev med aktiv syntese av fettsyrer og
+    steroider kan i tillegg lage NADPH med malatenzymet (malic enzyme).
+  regulationSummary: >-
+    Glukose-6-fosfat-dehydrogenase, det første og irreversible trinnet, er
+    hastighetsbegrensende. Enzymet reguleres av forholdet NADPH/NADP⁺: høyt forhold
+    hemmer det, lavt forhold aktiverer det. Glukose-6-fosfat går derfor inn i
+    pentosefosfatveien når cellen bruker NADPH. Fase 2 er reversibel, og forelesningen
+    oppgir ingen regulering av den. Forelesningen nevner ingen hormonell regulering av
+    veien.
+  review:
+    status: draft
+    sources:
+      - source: lecture-pentose-phosphate-pathway
+        loc: 's. 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 18, 19, 20 og 22'
+    note: >-
+      Nettoregnskapet som regnes ut fra trinnene, er nøyaktig foreleserens
+      totalligning (s. 9). Veien har ikke `per`, fordi regnskapet gjelder tre
+      glukose-6-fosfat og ikke ett. Trinnene i fase 1 har derfor `times: 3`. Avvik i
+      forelesningen: veien kalles «anaerobic» (s. 4). Det er riktig i den forstand at
+      ingen av reaksjonene bruker O₂, og slik står det i sammendraget her. Lysbildet
+      etter (s. 5) har likevel overskriften «An alternate course for glucose oxidation
+      to pyruvate». Avvik i forelesningen: s. 3 lister røde og hvite blodceller og
+      celler i linsen og hornhinnen under overskriften «tissues with active synthesis
+      of FA and steroids». Her står de for seg. Sammendraget på s. 22 fører
+      erytrocyttene for seg («also in») og nevner binyrebark og gonader der s. 3 har
+      binyre, testikler og ovarier. Forelesningen bruker også navnene «Hexose
+      Monophosphate/Phosphogluconate Shunt» (s. 4) og HMP (s. 16), og tittelen er
+      «Pentosfosfatshunten». Skjemaet har ikke felt for vev på en vei. Vevene står
+      derfor bare i sammendraget og i «må kunne» på første trinn. Skjemaet har heller
+      ikke «må kunne» på en vei, så punktene som gjelder hele veien, står på
+      reaksjonene til glukose-6-fosfat-dehydrogenase og 6-fosfoglukonat-dehydrogenase.
+      Ikke lagt inn som reaksjoner: malatenzymet (s. 13), glutationperoksidase og
+      glutationreduktase (s. 15), NADPH-oksidase (s. 18), NO-syntase (s. 19) og
+      cytokrom P450 (s. 20). De står som tekst på metabolittene NADPH og glutation.
+      Ikke lagt inn: glukose-6-fosfat-dehydrogenasemangel utover ett punkt på første
+      trinn (s. 16, 17 og 22), kronisk granulomatøs sykdom (s. 22) og
+      Warburg-effekten (s. 21). Figuren om Warburg-effekten oppgir omtrent 36 mol ATP
+      per mol glukose ved oksidativ fosforylering. Det tallet er ikke brukt her og bør
+      sammenlignes med tallene i forelesningen om elektrontransportkjeden før det
+      brukes. Ikke fra forelesning og ikke lagt inn: lærebøkenes inndeling i moduser
+      etter om cellen trenger mest NADPH, ribose-5-fosfat eller ATP. Forelesningen gir
+      bare de to skjebnene for fase 2 (s. 8). Figuren på s. 12 viser at pentosene også
+      kan føres tilbake til glukose-6-fosfat. Den veien er ikke lagt inn.

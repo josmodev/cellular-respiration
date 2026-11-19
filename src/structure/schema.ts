@@ -91,6 +91,31 @@ const AtomId = z
  *                          heter `carboxylation-site`
  *   nicotinamide, isoalloxazine, adenine, guanine, ribose, ribitol, thiazolium, pyrimidine,
  *   pantothenate, cysteamine, dithiolane, ureido, thiophane   delene av de store molekylene
+ *
+ * Ordforrådet for pentosefosfatveien (også kontrollert av tests/structures-more.test.ts).
+ * Sukkerfosfatene bruker c1 …, h1 …, o1 …, hydroxyl, carbonyl, carboxylate, ester,
+ * anomeric, ring-oxygen, phosphate og phosphate-4 … -7 som i glykolysen, og i tillegg:
+ *
+ *   lactone                den sykliske esteren i 6-fosfoglukonolakton: C1, karbonyl-O og
+ *                          ringoksygenet, og de to bindingene fra C1 til dem. Bindingen
+ *                          C1–ringoksygen er den laktonase spalter
+ *   leaves-as-co2          som over: C1 (karboksylatgruppen) i 6-fosfoglukonat, som går som CO₂
+ *                          i 6-fosfoglukonat-dehydrogenase-trinnet. Uthev den bare der
+ *   oxidised               som over: C3 med H og OH i 6-fosfoglukonat (blir ketogruppen på C2
+ *                          i ribulose-5-fosfat)
+ *   epimerised             C3 med H og OH i ribulose-5-fosfat og xylulose-5-fosfat: stereosenteret
+ *                          epimerasen snur, og det eneste som skiller de to tegningene
+ *   two-carbon-unit        tokarbonenheten transketolase flytter (C1 og C2 med sine O, og
+ *                          bindingene mellom dem): i giveren xylulose-5-fosfat og i produktet
+ *                          sedoheptulose-7-fosfat. Bindingen som brytes (C2–C3) er ikke merket
+ *   three-carbon-unit      trekarbonenheten transaldolase flytter (C1–C3 med O og H på C3, og
+ *                          bindingene mellom dem) i sedoheptulose-7-fosfat
+ * Fruktose-6-fosfat mottar begge enhetene, men er tegnet som ring i glykolysen og har ikke
+ * disse taggene.
+ *
+ * Glutation (GSH og GSSG): carboxylate, amino, thiol og disulfide som over, og
+ *   glutamate, cysteine, glycine   de tre aminosyrerestene i tripeptidet
+ *   peptide-bond           C og N i de to amidbindingene, og bindingen mellom dem
  */
 const Tag = z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/, 'tag må være kebab-case')
 

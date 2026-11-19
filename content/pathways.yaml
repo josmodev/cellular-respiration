@@ -124,15 +124,6 @@
   status: planned
   review: { status: draft }
 
-- id: pentose-phosphate-pathway
-  name:
-    nb: pentosefosfatveien
-    en: pentose phosphate pathway
-    abbr: PPP
-    aliases: [pentosefosfatshunten, pentose phosphate shunt]
-  status: planned
-  review: { status: draft }
-
 - id: pyruvate-oxidation
   name:
     nb: oksidativ dekarboksylering av pyruvat
