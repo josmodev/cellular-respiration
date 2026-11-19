@@ -97,7 +97,7 @@
     >
       <RailIcon name="minus" />
     </button>
-    <button type="button" class="tool extra" title={RAIL_UI.fitTitle} onclick={onfit}>
+    <button type="button" class="tool" title={RAIL_UI.fitTitle} onclick={onfit}>
       <RailIcon name="fit" />
       <span class="label">{RAIL_UI.fit}</span>
     </button>
@@ -267,6 +267,8 @@
     }
   }
 
+  /* Telefon: + og − viker for fingrene (knip for å zoome). «Tilpass» blir stående, den
+     har ingen annen vei uten tastatur. */
   @media (max-width: 560px) {
     .extra {
       display: none;

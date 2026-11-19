@@ -121,8 +121,6 @@ export const UI = {
   fit: 'Tilpass',
   fitTitle: 'Tilpass veiene til vinduet (0)',
   world: 'Hele cellen',
-  worldTitle: 'Vis hele cellen',
-  hideNames: 'Skjul navn',
   enzymes: 'Enzymer',
   metabolites: 'Metabolitter',
   hideAgain: 'Skjul alle igjen',
@@ -287,21 +285,9 @@ export const WEEK_UI = {
   fewer: 'vis færre',
   nothing: 'Ingenting fra denne moduluken er lagt inn på kartet ennå.',
   nothingUpTo: 'Ingenting til og med denne moduluken er lagt inn på kartet ennå.',
-  countDrawn: (count: number) =>
-    count === 0 ? 'ingen veier tegnet' : count === 1 ? '1 vei tegnet' : `${count} veier tegnet`,
-  countUndrawn: (count: number) => `${count} ikke tegnet ennå`,
-  showNames: 'vis veiene',
-  hideNames: 'skjul veiene',
-  showArea: 'vis området',
   showAreaTitle: 'Tilpass kartet til det som er markert',
   /** Når ingenting i uken er tegnet: da er det områdene i cellen som vises. */
   showAreaCellTitle: 'Vis cellen med områdene som er markert',
-  /** Smal skjerm: resten av oppsummeringen for en uke uten veier. */
-  showDetails: 'vis mer',
-  hideDetails: 'vis mindre',
-  /** Korte former på smal skjerm. Den fulle teksten står som tittel og aria-label. */
-  onlyShort: 'bare',
-  uptoShort: 't.o.m.',
   openKinetics: 'Åpne Kinetikk',
   also: (weeks: string) => `også ${weeks}`,
   /** Et trinn en støtteuke markerer, som merke i detaljpanelet: «markert i moduluke 12». */

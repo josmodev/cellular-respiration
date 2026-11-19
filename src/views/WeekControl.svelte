@@ -1,21 +1,12 @@
 <!--
   «Moduluke»: velg én moduluke, og om bare den eller alt til og med den skal markeres.
-  Brukes over kartet og over veivelgeren i banearket. Valget ligger i `app.week` og står
+  Brukes over veivelgeren i banearket (kartet har «Moduluke» i skinnen, WeekPanel.svelte). Valget ligger i `app.week` og står
   i adressen (?moduluke=13&modus=tom), så det følger med mellom visningene og kan deles.
 
   Moduluke er ukenummeret i blokken (10–30). Kalenderuker vises og regnes aldri.
 
   Props
     graph: Graph     innholdet. Ukene som kan velges og temaene deres regnes ut fra det.
-    brief: boolean   bare ukene, uten valget mellom «bare denne» og «til og med». Brukes
-                     når kartflaten er liten (smal skjerm med detaljarket åpent). Ukene
-                     før den valgte har fortsatt strek under seg når «til og med» gjelder.
-    oneLine: boolean smal skjerm: hold kontrollen på én linje (se under). Kartet bruker det.
-
-  Med `oneLine` på smal skjerm: når en uke er valgt, står valget mellom «bare» og «t.o.m.»
-  på samme linje som ukene, og ordet «Moduluke» foran ukene viker for det. Brukes over
-  kartet, der oppsummeringen rett under begynner med «Moduluke N». Hver knapp har hele
-  teksten som tittel og aria-label.
 
   Tastatur: hver uke er en knapp (Tab, så Enter eller mellomrom). Et nytt trykk på den
   valgte uken går tilbake til «Alle».
@@ -28,11 +19,9 @@
 
   interface Props {
     graph: Graph
-    brief?: boolean
-    oneLine?: boolean
   }
 
-  let { graph, brief = false, oneLine = false }: Props = $props()
+  let { graph }: Props = $props()
 
   const weeks = $derived(weekIndex(graph).weeks)
   const active = $derived(app.week)
@@ -55,12 +44,7 @@
 </script>
 
 {#if weeks.length > 0}
-  <div
-    class="week-control"
-    class:one-line={oneLine && active !== null && !brief}
-    role="group"
-    aria-label={WEEK_UI.label}
-  >
+  <div class="week-control" role="group" aria-label={WEEK_UI.label}>
     <span class="label" aria-hidden="true">{WEEK_UI.label}</span>
     <button
       type="button"
@@ -87,7 +71,7 @@
         </button>
       {/each}
     </span>
-    {#if active && !brief}
+    {#if active}
       <span class="modes" role="group" aria-label={WEEK_UI.modeGroup}>
         <button
           type="button"
@@ -96,7 +80,7 @@
           title={WEEK_UI.onlyTitle}
           onclick={() => setMode('only')}
         >
-          <span class="full">{WEEK_UI.only}</span><span class="short">{WEEK_UI.onlyShort}</span>
+          {WEEK_UI.only}
         </button>
         <button
           type="button"
@@ -105,7 +89,7 @@
           title={WEEK_UI.uptoTitle}
           onclick={() => setMode('upto')}
         >
-          <span class="full">{WEEK_UI.upto}</span><span class="short">{WEEK_UI.uptoShort}</span>
+          {WEEK_UI.upto}
         </button>
       </span>
     {/if}
@@ -233,28 +217,10 @@
     box-shadow: inset 0 -2px 0 var(--week);
   }
 
-  .short {
-    display: none;
-  }
-
   @media (max-width: 720px) {
     .label {
       padding-left: 0.3rem;
       font-size: 0.75rem;
-    }
-
-    /* Én linje: ordet foran ukene viker, og valget mellom to står i kort form. */
-    .one-line .label,
-    .one-line .full {
-      display: none;
-    }
-
-    .one-line .short {
-      display: inline;
-    }
-
-    .one-line .modes {
-      margin-left: auto;
     }
 
     .week {

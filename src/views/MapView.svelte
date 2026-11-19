@@ -34,6 +34,7 @@
   import MapRail from '../map/rail/MapRail.svelte'
   import '../map/rail/rail.css'
   import RailFlyout from '../map/rail/RailFlyout.svelte'
+  import { visibleRects } from '../map/rail/rects'
   import StatusLine, { type StatusChip } from '../map/rail/StatusLine.svelte'
   import { RAIL_UI, type RailTool } from '../map/rail/text'
   import WeekPanel from '../map/rail/WeekPanel.svelte'
@@ -104,8 +105,9 @@
   let flyoutWidth = $state(0)
   let flyoutHeight = $state(0)
   let stageEl = $state<HTMLDivElement>()
+  let stageWidth = $state(0)
   let statusEl = $state<HTMLDivElement>()
-  let loneEl = $state<HTMLButtonElement>()
+  let loneEl = $state<HTMLButtonElement | null>()
 
   /** Åpne panelet til et verktøy, eller lukk det når det allerede står åpent. */
   async function toggleTool(next: RailTool): Promise<void> {
@@ -177,6 +179,15 @@
   const insetLeft = $derived(
     narrow ? 0 : GAP + (railWidth || 62) + GAP + (tool ? (flyoutWidth || 304) + GAP : 0),
   )
+  /**
+   * Statuslinjen trenger litt bredde. Er vinduet smalt og både detaljpanelet og et panel i
+   * skinnen åpne, blir det for lite plass mellom dem: da står den ikke, og merket i skinnen
+   * (for eksempel ukenummeret) viser fortsatt at noe er valgt.
+   */
+  const STATUS_MIN = 200
+  const statusSqueezed = $derived(
+    !narrow && stageWidth > 0 && stageWidth - insetLeft - GAP < STATUS_MIN,
+  )
   /** Det linjen nederst og et åpent ark over den dekker (smal skjerm). */
   const barInset = $derived(
     narrow && barShown
@@ -199,10 +210,7 @@
 
   /** Det som står over kartet nederst: statuslinjen, og knappen over detaljarket. */
   function controlRects(): DOMRect[] {
-    return [statusEl, loneEl]
-      .filter((el): el is HTMLDivElement | HTMLButtonElement => el !== undefined)
-      .map((el) => el.getBoundingClientRect())
-      .filter((rect) => rect.width > 0 && rect.height > 0)
+    return visibleRects([statusEl, loneEl])
   }
 
   // Arket over linjen nederst kom, gikk eller endret høyde: står kartet tilpasset vinduet
@@ -258,7 +266,10 @@
   })
   /** Den stille teksten i statuslinjen: bare når det skjulte ikke er tegnet på nivået. */
   const statusHint = $derived(
-    namesHidden && (hint === UI.namesNeedZoom || hint === UI.enzymesNeedZoom) ? hint : null,
+    (namesHidden && (hint === UI.namesNeedZoom || hint === UI.enzymesNeedZoom)) ||
+      (!namesHidden && app.hidden.structures && hint === UI.structuresNeedZoom)
+      ? hint
+      : null,
   )
 
   /* ---------- statuslinjen og merkene i skinnen ---------- */
@@ -467,6 +478,7 @@
   <div
     class="stage"
     bind:this={stageEl}
+    bind:clientWidth={stageWidth}
     style:--rail-right="{GAP + (railWidth || 62) + GAP}px"
     style:--free-left="{insetLeft}px"
     style:--bar-height="{railHeight || 58}px"
@@ -534,7 +546,7 @@
         </div>
       {/if}
 
-      <div class="status-slot" class:above-quiz={quizInset > 0}>
+      <div class="status-slot" class:above-quiz={quizInset > 0} class:squeezed={statusSqueezed}>
         <div class="status-stack">
           <div class="status-box" bind:this={statusEl}>
             <StatusLine {lod} {chips} hint={statusHint} />
@@ -701,6 +713,11 @@
     display: flex;
     justify-content: center;
     pointer-events: none;
+  }
+
+  /* For lite plass mellom skinnens panel og detaljpanelet (se statusSqueezed). */
+  .status-slot.squeezed {
+    display: none;
   }
 
   /* Quizruten står nederst på smalere skjerm: statuslinjen står over den. */

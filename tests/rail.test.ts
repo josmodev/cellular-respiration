@@ -1,6 +1,7 @@
 // Skinnen, panelene og statuslinjen over kartet (src/map/rail, INTEGRATION.md del 6).
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
+import { visibleRects } from '../src/map/rail/rects'
 import { RAIL_TOOLS, RAIL_UI } from '../src/map/rail/text'
 import { app } from '../src/store/app.svelte'
 
@@ -91,4 +92,33 @@ describe('skinnen', () => {
     const rail = read('src/map/rail/MapRail.svelte')
     expect(rail).toContain("aria-disabled={off ? 'true' : undefined}")
   })
+})
+
+describe('kartet flyr og tilpasser seg med skinnen', () => {
+  test('et element som er tatt ut av siden (null) hoppes over, ikke bare undefined', () => {
+    const rect = (width: number, height: number) =>
+      ({ getBoundingClientRect: () => ({ width, height }) as DOMRect }) as Element
+    // Knappen over detaljarket på mobil blir null når arket lukkes (bind:this)
+    expect(visibleRects([rect(100, 30), null, undefined, rect(0, 0)])).toHaveLength(1)
+    expect(() => visibleRects([null, null])).not.toThrow()
+    const map = read('src/views/MapView.svelte')
+    expect(map).toContain('visibleRects([statusEl, loneEl])')
+  })
+
+  test('i «Moduluke» flyr en tegnet vei kartet dit, en vei som ikke er tegnet, velges bare', () => {
+    const week = read('src/map/rail/WeekPanel.svelte')
+    expect(week).toMatch(
+      /planned\s*\?\s*app\.select\(\{ kind: 'pathway', id: hit\.pathway\.id \}\)\s*:\s*app\.flyTo\(\{ kind: 'pathway', id: hit\.pathway\.id \}\)/,
+    )
+    // et trinn i oppsummeringen flyr også dit
+    expect(week).toContain("app.flyTo({ kind: 'reaction', id: step.reaction.id })")
+  })
+})
+
+test('«Tilpass» står også i linjen på telefon, bare + og − viker', () => {
+  const rail = read('src/map/rail/MapRail.svelte')
+  expect(rail).toContain(
+    '<button type="button" class="tool" title={RAIL_UI.fitTitle} onclick={onfit}>',
+  )
+  expect(rail.match(/class="tool small extra"/g)).toHaveLength(2)
 })

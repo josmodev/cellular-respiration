@@ -1,7 +1,7 @@
 <!--
   Panelet «Moduluke» i skinnen: ukene med tema og antall veier, valget mellom «bare
   denne» og «til og med», og oppsummeringen av det som er valgt (det som før sto i et
-  banner over kartet, src/map/WeekSummary.svelte).
+  banner over kartet).
 
   Props
     graph   innholdet: ukene, temaene og veiene
