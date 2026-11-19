@@ -34,6 +34,7 @@ import {
   freePart,
   litZoneLabel,
   placeTag,
+  routeEmphasis,
   tagBox,
   weekArea,
   weekEdgeStates,
@@ -1714,5 +1715,48 @@ describe('det ekte innholdet: moduluker', () => {
       ...[...real.graph.pathways.values()].map((p) => p.moduleWeeks?.note ?? ''),
     ]
     for (const text of texts) expect(text).not.toMatch(/kalenderuke/i)
+  })
+})
+
+describe('fremhevingen av veiene i nivået «celle» (routeEmphasis)', () => {
+  const { graph } = loadGraph()
+  const index = weekIndex(graph)
+
+  for (const week of [13, 14, 15]) {
+    for (const mode of ['only', 'upto'] as const) {
+      test(`moduluke ${week}, ${mode === 'only' ? 'bare denne uken' : 'til og med'}: samme veier som pathwaysInFilter`, () => {
+        const filter: WeekFilter = { week, mode }
+        const emphasis = routeEmphasis(index, filter)
+        const on = [...emphasis]
+          .filter(([, e]) => e.on)
+          .map(([id]) => id)
+          .sort()
+        const expected = pathwaysInFilter(graph, filter)
+          .map((hit) => hit.pathway.id)
+          .sort()
+        expect(on).toEqual(expected)
+        expect(on.length).toBeGreaterThan(0)
+        for (const [id, e] of emphasis) {
+          if (mode === 'only' || !e.on) expect(e.flagWeek, id).toBeNull()
+          else if (e.flagWeek !== null) {
+            // Flagget står bare på veier fra en tidligere uke, med uken som traff filteret.
+            expect(e.flagWeek, id).toBeLessThan(week)
+            expect(e.flagWeek, id).toBe(matchedWeek(weeksOf(index.pathways.get(id)!), filter))
+          }
+        }
+      })
+    }
+  }
+
+  test('til og med uke 14: veiene fra uke 13 får flagget «uke 13», ukens egne veier ingen flagg', () => {
+    const emphasis = routeEmphasis(index, { week: 14, mode: 'upto' })
+    expect(emphasis.get('glycolysis')).toEqual({ on: true, flagWeek: 13 })
+    expect(emphasis.get('gluconeogenesis')).toEqual({ on: true, flagWeek: null })
+  })
+
+  test('uten filter er alle veiene på, uten flagg', () => {
+    const emphasis = routeEmphasis(index, null)
+    expect(emphasis.size).toBe(graph.pathways.size)
+    for (const e of emphasis.values()) expect(e).toEqual({ on: true, flagWeek: null })
   })
 })

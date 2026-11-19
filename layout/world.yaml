@@ -32,12 +32,37 @@ compartments:
 zones:
   # cytosol: glykolysen og det som grener av vestover fra den, ovenfra og ned
   # Går over plasmamembranen. Navnet står på utsiden, så membranen ikke stryker det over.
-  - { pathway: membrane-transport, rect: [1400, 230, 800, 250], labelAt: [1800, 290] }
-  - { pathway: glycolysis, rect: [1300, 520, 1100, 2400] }
+  - pathway: membrane-transport
+    rect: [1400, 230, 800, 250]
+    labelAt: [1800, 290]
+    family: carb
+    rank: 3
+    # Navnet står i ekstracellulærrommet ved etappen fra blodet, klar av glykolysens navn.
+    hint: { name: { at: [1800, 320], anchor: start, offset: [26, 0] } }
+  - pathway: glycolysis
+    rect: [1300, 520, 1100, 2400]
+    family: carb
+    rank: 1
+    mainline: true
+    # Over glukose, mot øst. På telefonen (trinn 0) midt på linjen.
+    name:
+      at: [1800, 640]
+      anchor: start
+      offset: [12, -22]
+      alt: { at: [1800, 1720], anchor: start, offset: [12, 0], until: 0 }
   # Den østre delen av området er gitt til glukoneogenese fra alanin (nederst i filen).
   # labelAt er der kortet sto før: midt i det opprinnelige området.
-  - { pathway: anaerobic-glycolysis, rect: [1300, 2940, 440, 260], labelAt: [1650, 3070] }
-  - { pathway: galactose-metabolism, rect: [320, 540, 900, 170] }
+  - pathway: anaerobic-glycolysis
+    rect: [1300, 2940, 440, 260]
+    labelAt: [1650, 3070]
+    family: carb
+    rank: 3
+  - pathway: galactose-metabolism
+    rect: [320, 540, 900, 170]
+    family: carb
+    rank: 3
+    # Ingen stubb hit fra en tegnet vei ennå: antydningen går fra glukose-6-fosfat.
+    hint: { from: glucose-6-phosphate, name: { text: galaktose } }
   # Glykogenmetabolismen (moduluke 14): syntesen og nedbrytningen som to motsatte spor
   # mellom glukose-1-fosfat og glykogenkornet, med signalkaskaden mellom sporene. Området var
   # [320, 750, 900, 250] (holdt av til den planlagte veien glycogen-metabolism). Det er
@@ -46,82 +71,202 @@ zones:
   # Glykogenolysen har veikortet. De tre andre veiene ligger i samme område (within). Kortet
   # står i øvre del av området, så det går klar av kortet for reguleringen av
   # fruktose-2,6-bisfosfat når hele cellen vises.
-  - { pathway: glycogenolysis, rect: [180, 720, 1100, 310], labelAt: [650, 760] }
-  - { pathway: glycogenesis, rect: [180, 720, 1100, 310], within: glycogenolysis }
-  - { pathway: glycogen-debranching, rect: [180, 720, 1100, 310], within: glycogenolysis }
-  - { pathway: glycogenolysis-liver, rect: [180, 720, 1100, 310], within: glycogenolysis }
+  - pathway: glycogenolysis
+    rect: [180, 720, 1100, 310]
+    labelAt: [650, 760]
+    family: carb
+    rank: 2
+    name: { text: Glykogen }
+  - pathway: glycogenesis
+    rect: [180, 720, 1100, 310]
+    within: glycogenolysis
+    family: carb
+    rank: 2
+  - pathway: glycogen-debranching
+    rect: [180, 720, 1100, 310]
+    within: glycogenolysis
+    family: carb
+    rank: 2
+  - pathway: glycogenolysis-liver
+    rect: [180, 720, 1100, 310]
+    within: glycogenolysis
+    family: carb
+    rank: 2
   # Avgreningen fortsetter ned i den smale stripen av ledig cytosol vest for området til
   # reguleringen av fruktose-2,6-bisfosfat: et ekstra område for glykogenolysen selv.
-  - { pathway: glycogenolysis, rect: [180, 1030, 140, 210], partOf: glycogenolysis }
+  - pathway: glycogenolysis
+    rect: [180, 1030, 140, 210]
+    partOf: glycogenolysis
+    family: carb
+    rank: 2
   # Kortet står litt under og øst for midten av området: da går det klar av cellens
   # venstre kant og av områdene over og under når hele cellen vises.
-  - { pathway: f26bp-regulation, rect: [320, 1040, 900, 190], labelAt: [1000, 1250] }
-  - { pathway: lipid-synthesis, rect: [320, 1460, 900, 220] }
-  - { pathway: fructose-metabolism, rect: [320, 1720, 900, 190] }
-  - { pathway: 2-3-bpg-shunt, rect: [320, 1950, 900, 190] }
-  - { pathway: amino-acid-metabolism, rect: [320, 2180, 900, 380] }
+  - pathway: f26bp-regulation
+    rect: [320, 1040, 900, 190]
+    labelAt: [1000, 1250]
+    family: carb
+    rank: 3
+    name: { text: 'F2,6BP-regulering' }
+  - { pathway: lipid-synthesis, rect: [320, 1460, 900, 220], family: lipid, rank: 3 }
+  - pathway: fructose-metabolism
+    rect: [320, 1720, 900, 190]
+    family: carb
+    rank: 3
+    hint: { name: { text: fruktose } }
+  - pathway: 2-3-bpg-shunt
+    rect: [320, 1950, 900, 190]
+    family: carb
+    rank: 3
+    hint: { name: { text: '2,3-BPG' } }
+  - pathway: amino-acid-metabolism
+    rect: [320, 2180, 900, 380]
+    family: nitrogen
+    rank: 2
+    hint: { name: { text: aminosyrer } }
   # cytosol, øst for glykolysen. Glukoneogenesen tegnes bare der den går utenom glykolysen:
   # de tre omgåelsene. De sju reversible trinnene er glykolysens egne piler. Kortet står
   # øverst i området, der veien ender, klar av kortene til glykolysen og skytlene.
-  - { pathway: gluconeogenesis, rect: [2420, 520, 460, 2400], labelAt: [2650, 700] }
+  - pathway: gluconeogenesis
+    rect: [2420, 520, 460, 2400]
+    labelAt: [2650, 700]
+    family: carb
+    rank: 2
+    # Midt på returløpet, under oksidativ fosforylering og over PDH-linjen.
+    name: { at: [2700, 2100], anchor: start, offset: [26, 0] }
   # Pentosefosfatveien (moduluke 14), øst for glukose-6-fosfat: den oksidative fasen som én
   # vannrett linje og den ikke-oksidative fasen i forlengelsen av den. Området var
   # [2960, 520, 1500, 700]. Det er utvidet 300 mot øst, inn i den vestre delen av området til
   # fettsyresyntesen: på en vannrett linje trenger navn, enzymnavn og kofaktorbuer mer plass
   # mellom stasjonene. De to fasene ligger i området (within) og har ikke egne veikort.
-  - { pathway: pentose-phosphate-pathway, rect: [2960, 520, 1800, 700] }
+  - { pathway: pentose-phosphate-pathway, rect: [2960, 520, 1800, 700], family: carb, rank: 2 }
   - pathway: pentose-phosphate-oxidative-phase
     rect: [2960, 520, 1800, 700]
     within: pentose-phosphate-pathway
+    family: carb
+    rank: 2
   - pathway: pentose-phosphate-non-oxidative-phase
     rect: [2960, 520, 1800, 700]
     within: pentose-phosphate-pathway
+    family: carb
+    rank: 2
   # Masterplanens område for fettsyresyntesen og sitratskyttelen, i cytosol over
   # mitokondriet: sitrat fra matriks er utgangspunktet. Området var [4600, 520, 1400, 1000].
   # Den vestre delen (180) er gitt til pentosefosfatveien.
-  - { pathway: fatty-acid-synthesis, rect: [4780, 520, 1220, 1000] }
+  - pathway: fatty-acid-synthesis
+    rect: [4780, 520, 1220, 1000]
+    family: lipid
+    rank: 2
+    # Rett opp fra stubben ved sitrat (ikke på skrå gjennom matriks).
+    hint: { via: [[4890, 2868]] }
   # mitokondriet
   # Oksidativ fosforylering: den rette strekningen øverst i den indre membranen, med
   # intermembranrommet over og øverste del av matriks under. Navnet står i matriks, unna
   # membranlinjene. De tre neste er deler av den (within) og har ikke egne veikort:
   # kortet for oksidativ fosforylering er inngangen.
-  - { pathway: oxphos, rect: [3580, 1980, 2260, 660], labelAt: [4700, 2300] }
-  - { pathway: oxphos-succinate, rect: [3760, 2240, 300, 300], within: oxphos }
-  - { pathway: atp-synthesis, rect: [4960, 1980, 640, 660], within: oxphos }
-  - { pathway: uncoupling, rect: [5620, 1980, 220, 660], within: oxphos }
+  - pathway: oxphos
+    rect: [3580, 1980, 2260, 660]
+    labelAt: [4700, 2300]
+    family: energy
+    rank: 1
+    mainline: true
+    # I cytosol over mitokondriet, mellom navnene på ER-lumen, glatt ER og intermembranrommet.
+    # Kompartmentnavnene er så store på trinn 0 og 1 at navnet først får plass fra trinn 2.
+    name:
+      at: [4480, 1900]
+      anchor: middle
+      offset: [0, -36]
+      alt:
+        {
+          at: [4320, 1880],
+          anchor: middle,
+          offset: [0, -47.5],
+          lines: [Oksidativ, fosforylering],
+          until: 2,
+        }
+  - pathway: oxphos-succinate
+    rect: [3760, 2240, 300, 300]
+    within: oxphos
+    family: energy
+    rank: 3
+  - pathway: atp-synthesis
+    rect: [4960, 1980, 640, 660]
+    within: oxphos
+    family: energy
+    rank: 3
+    mainline: true
+  - pathway: uncoupling
+    rect: [5620, 1980, 220, 660]
+    within: oxphos
+    family: energy
+    rank: 3
   # labelAt er der kortet står i nivået «celle»: under navnet på matriks, og så langt fra
   # hverandre at begge kortene vises når hele cellen er i vinduet (midt i ringen for
   # sitronsyresyklusen).
-  - { pathway: pyruvate-oxidation, rect: [3160, 2640, 760, 320], labelAt: [3540, 2870] }
-  - { pathway: tca-cycle, rect: [4000, 2640, 1100, 1200], labelAt: [4560, 3340] }
+  - pathway: pyruvate-oxidation
+    rect: [3160, 2640, 760, 320]
+    labelAt: [3540, 2870]
+    family: energy
+    rank: 2
+    mainline: true
+    # Under linjen i cytosol: i matriks er det for trangt mellom linjen og ledestreken.
+    name:
+      text: PDH-komplekset
+      at: [2600, 2800]
+      anchor: middle
+      offset: [0, 20]
+  - pathway: tca-cycle
+    rect: [4000, 2640, 1100, 1200]
+    labelAt: [4560, 3340]
+    family: energy
+    rank: 1
+    mainline: true
+    name: { lines: [Sitronsyre-, syklusen], fit: ring }
   # Sløyfen i β-oksidasjonen (moduluke 14), inntil den indre membranen på vestveggen. Den
   # øverste delen av masterplanens område er gitt til glukoneogenese fra laktat (nederst i
   # filen); ledestrekene og kopien av acetyl-CoA over sløyfen trenger ikke eget område.
   # Kortet står nederst i matriks, under kortene for oksidativ dekarboksylering og
   # anaplerose, så det ikke skyver dem ut av plassen sin når hele cellen vises (kortet for
   # veien med flest trinn plasseres først).
-  - { pathway: beta-oxidation, rect: [3120, 3680, 880, 440], labelAt: [3560, 4620] }
+  - pathway: beta-oxidation
+    rect: [3120, 3680, 880, 440]
+    labelAt: [3560, 4620]
+    family: lipid
+    rank: 2
+    name: { text: β-oksidasjon }
   # Korridoren mellom PDH og β-oksidasjonen: linjen fra pyruvat til oksaloacetat.
-  - { pathway: anaplerosis, rect: [3160, 2970, 830, 100] }
+  - { pathway: anaplerosis, rect: [3160, 2970, 830, 100], family: energy, rank: 3 }
   # Ketonlegemene (moduluke 14), i matriks øst for sitronsyresyklusen: den østre delen av
   # området mellom ringen og den indre membranen, fra oksidativ fosforylering ned til
   # urinstoffsyklusen. Firkanten med de fire stasjonene står her, og acetonet nederst.
-  - { pathway: ketogenesis, rect: [5440, 2650, 660, 640] }
+  - { pathway: ketogenesis, rect: [5440, 2650, 660, 640], family: lipid, rank: 3 }
   # Øst for sitronsyresyklusen, vest for ketonlegemene, ved stubben fra sitrat. Hemsyntesen
   # starter og slutter i matriks. Den er ikke tegnet ennå, og området er lite: det som var
   # holdt av her, gikk til ketonlegemene.
-  - { pathway: heme-synthesis, rect: [5140, 2920, 280, 260] }
-  - { pathway: urea-cycle, rect: [5250, 3300, 1500, 900], labelAt: [5680, 3750] }
+  - { pathway: heme-synthesis, rect: [5140, 2920, 280, 260], family: nitrogen, rank: 3 }
+  - pathway: urea-cycle
+    rect: [5250, 3300, 1500, 900]
+    labelAt: [5680, 3750]
+    family: nitrogen
+    rank: 2
+    # Under sitronsyreringen, så streken fra fumarat ikke går gjennom ringen.
+    hint: { shape: ring, via: [[4560, 3790]] }
   # Skytlene for cytosolisk NADH, i hjørnet nordvest for mitokondriet og over begge
   # mitokondriemembranene (masterplanens felles område for de to skytlene). De står sist,
   # så veikortene deres viker for kortene til veiene som var her før.
   # Malat-aspartat-skyttelen går i en sløyfe rundt hjørnet. Glyserol-3-fosfat-skyttelen
   # ligger inne i sløyfen (within) og har ikke eget veikort: det er ikke plass til to kort
   # i hjørnet når hele cellen vises.
-  - { pathway: malate-aspartate-shuttle, rect: [2880, 1810, 690, 810], labelAt: [2520, 2130] }
+  - pathway: malate-aspartate-shuttle
+    rect: [2880, 1810, 690, 810]
+    labelAt: [2520, 2130]
+    family: energy
+    rank: 3
+    name: { text: NADH-skytlene }
   - pathway: glycerol-3-phosphate-shuttle
     rect: [2900, 1920, 480, 400]
     within: malate-aspartate-shuttle
+    family: energy
+    rank: 3
 
   # Glukoneogenesen og variantene av den (moduluke 14). Områdene under hører til
   # glukoneogenesen (partOf) og har ikke egne veikort: kortet til glukoneogenesen er
@@ -129,22 +274,32 @@ zones:
   # Trinnet i ER-lumen (glukose-6-fosfatase): et ekstra område for glukoneogenesen selv, på
   # tvers av den utvidede cisternen i det glatte ER-et. Det sto som forslag (proposedZones)
   # i layout/cell.yaml til veien ble tegnet.
-  - { pathway: gluconeogenesis, rect: [3040, 1300, 520, 330], partOf: gluconeogenesis }
+  - pathway: gluconeogenesis
+    rect: [3040, 1300, 520, 330]
+    partOf: gluconeogenesis
+    family: carb
+    rank: 2
   # Glyserol kommer inn ved dihydroksyacetonfosfat, i returløpet til glukoneogenesen.
   - pathway: gluconeogenesis-from-glycerol
     rect: [2440, 1700, 440, 420]
     within: gluconeogenesis
+    family: carb
+    rank: 3
   # Alanin kommer inn ved pyruvat, rett under stasjonen. Området er den østre delen av det
   # som var holdt av til anaerob glykolyse.
   - pathway: gluconeogenesis-from-alanine
     rect: [1760, 2940, 240, 260]
     partOf: gluconeogenesis
+    family: nitrogen
+    rank: 3
   # Laktatveien bruker PEP-karboksykinase i mitokondriet: sporet ligger i matriks under
   # linjen til pyruvatkarboksylase, i stripen som var den øverste delen av området til
   # β-oksidasjonen.
   - pathway: gluconeogenesis-from-lactate
     rect: [3090, 3070, 830, 240]
     partOf: gluconeogenesis
+    family: carb
+    rank: 3
 
   # Nedbrytningen av fettsyrer (moduluke 14): aktiveringen og karnitinskyttelen langs
   # vestveggen av mitokondriet, før β-oksidasjonen i matriks. De hører til β-oksidasjonen
@@ -153,11 +308,68 @@ zones:
   - pathway: fatty-acid-activation
     rect: [2770, 3490, 160, 430]
     partOf: beta-oxidation
+    family: lipid
+    rank: 3
   # Karnitinskyttelen går over begge mitokondriemembranene.
   - pathway: carnitine-shuttle
     rect: [2940, 3460, 400, 220]
     partOf: beta-oxidation
+    family: lipid
+    rank: 3
   # Acetonet grener av fra acetoacetat, inne i området til ketogenesen.
   - pathway: acetone-formation
     rect: [5440, 2650, 660, 640]
     within: ketogenesis
+    family: lipid
+    rank: 3
+
+# ---------- nivået «celle»: veiene som linjer og navn ----------
+#
+# Hvert område har `family` og `rank` (1 hovedvei, 2 vei, 3 sidevei). `mainline` = veien er
+# en del av hovedlinjen fra glukose i blodet til ATP. Linjen, antydningen og plassen til
+# navnet regnes ut i src/derive/far.ts. `name` og `hint` på et område er håndsatte unntak.
+#
+# Familiene er en redaksjonell gruppering for kartet, ikke foreleserens inndeling.
+families:
+  carb: { name: Karbohydrater, letter: K, shape: hex }
+  energy: { name: Energi, letter: E, shape: circle }
+  lipid: { name: Lipider, letter: L, shape: square }
+  nitrogen: { name: Nitrogen, letter: N, shape: diamond }
+  other: { name: Annet, letter: '', shape: none }
+
+# Etappene av hovedlinjen som ikke er reaksjoner (prikket, i hovedlinjens tykkelse).
+# Teksten ved en etappe kommer fra innholdet (`inflow` på veien `route`).
+links:
+  # Glukose fra blodet inn i cellen. Blir et trinn når glukoseopptaket finnes i innholdet.
+  - { id: glut, route: membrane-transport, from: glucose@blood, to: glucose }
+  # Ledestrek fra sitronsyresyklusen til NADH ved kompleks I: ikke en reaksjon.
+  - id: carriers
+    route: oxphos
+    from: isocitrate
+    to: nadh@matrix
+    d: 'M 4828.7 3051.3 C 4990 2890 4960 2610 4700 2590 L 3900 2590 C 3790 2590 3730 2570 3680 2520'
+  # ATP ut av mitokondriet til cytosol.
+  - { id: atp-out, route: atp-synthesis, from: atp@ims, to: atp@cytosol }
+
+# Knutepunktene som har navn når hele cellen vises. De to med `at` er stasjoner bare kartet
+# har: der hovedlinjen begynner (glukose i blodet, i blodbåndet) og der den ender.
+landmarks:
+  glucose@blood:
+    at: [1800, 60]
+    name: glukose i blodet
+    short: glukose
+    label: W
+    role: start
+  glucose-6-phosphate: { minor: true, from: 1 }
+  pyruvate: { label: NW }
+  acetyl-coa: { minor: true, label: E }
+  atp@cytosol:
+    at: [5520, 1640]
+    name: ATP til cellens arbeid
+    short: ATP
+    label: E
+    role: goal
+
+# Blodbåndet over cellen (y fra og til). Boksen «hele cellen» tilpasses tar det med.
+blood: { band: [-240, 180] }
+fit: [0, -175, 7200, 5700]

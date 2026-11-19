@@ -27,3 +27,6 @@ edges:
   fbpase2:
     via: [[120, 70], [520, 70], [660, 40], [940, 40]]
     enzymeAt: 0.2
+
+# Nivået «celle»: én forenklet strek i stedet for alle sporene (se far i src/model/schema.ts).
+far: 'M 1800 1120 L 800 1120'

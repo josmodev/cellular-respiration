@@ -57,3 +57,7 @@ edges:
   # gjennom den østre. Navnet står i matriks, øst for sporet.
   glutamate-aspartate-antiporter:
     protein: { glyph: carrier, at: [276, 380], label: E, labelOffset: [0, 60] }
+
+# Nivået «celle»: én tynn strek fra cytosol inn til starten av kjeden, det skytlene er til for.
+far: 'M 2880 2560 L 3280 2560 C 3460 2560 3560 2520 3680 2520'
+farStyle: quiet

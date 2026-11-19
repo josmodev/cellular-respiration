@@ -154,6 +154,8 @@ export function layoutFileYaml(layout: PathwayLayout, overrides: NodeOverrides):
       ...(p.copy !== undefined ? { copy: p.copy } : {}),
     }))
   }
+  if (layout.far !== undefined) file.far = layout.far
+  if (layout.farStyle !== undefined) file.farStyle = layout.farStyle
 
   const doc = new Document(file)
   // Koordinater og små innføringer (mal, node, kant) på én linje, slik layoutfilene er

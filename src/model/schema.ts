@@ -518,6 +518,17 @@ export const Pathway = z.strictObject({
    * tar med denne (src/derive/focus.ts). Den andre veien får ikke følge denne veien.
    */
   entryTo: Id.optional(),
+  /**
+   * Én kort linje under navnet på kartet når hele cellen vises (bare hovedveiene, rang 1 i
+   * layout/world.yaml). Utelatt = hovedstoffene i nettoregnskapet («glukose → 2 pyruvat»).
+   * Brukes der nettoregnskapet ikke sier det viktigste om veien.
+   */
+  tagline: Nb.optional(),
+  /**
+   * Hvordan det veien bruker, kommer frem til den: står ved den prikkede etappen av
+   * hovedlinjen inn til veien (`links` i layout/world.yaml) når hele cellen vises.
+   */
+  inflow: Nb.optional(),
   review: Review,
 })
 
@@ -595,6 +606,63 @@ export const CompartmentShape = z
     message: 'oppgi enten rect eller path (ikke begge)',
   })
 
+/* ---------- nivået «celle»: veiene som linjer og navn (layout/world.yaml) ---------- */
+
+/**
+ * Familien en vei hører til på kartet: en redaksjonell gruppering for kartet, ikke
+ * foreleserens inndeling.
+ */
+export const RouteFamily = z.enum(['carb', 'energy', 'lipid', 'nitrogen', 'other'])
+
+/** Rang på kartet: 1 hovedvei, 2 vei, 3 sidevei. */
+export const RouteRank = z.union([z.literal(1), z.literal(2), z.literal(3)])
+
+/** Navnetrinnene i nivået «celle» (src/map/lod.ts, nameTier): 0 telefon … 3 stor skjerm. */
+export const NameTier = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)])
+
+export const TextAnchorSchema = z.enum(['start', 'middle', 'end'])
+
+/** Én plassering av et navn: et punkt i verden og en forskyvning i skjermpiksler. */
+const NamePlace = z.strictObject({
+  /** Punktet i verden navnet henger i. */
+  at: Pt,
+  anchor: TextAnchorSchema.default('start'),
+  /** [dx, dy] i skjermpiksler fra punktet til midten av første linje (fast ved all zoom). */
+  offset: Pt.default([0, 0]),
+  /** Linjedeling. Utelatt = én linje. */
+  lines: z.array(Nb).min(1).optional(),
+})
+
+/**
+ * Navnet på en vei i nivået «celle». Alt er valgfritt: uten felt finner
+ * src/derive/far.ts plassen selv. `at` er en håndsatt plassering som prøves først.
+ */
+export const RouteName = z.strictObject({
+  at: Pt.optional(),
+  anchor: TextAnchorSchema.optional(),
+  offset: Pt.optional(),
+  /** Kortnavn. Utelatt = veiens navn i innholdet. */
+  text: Nb.optional(),
+  lines: z.array(Nb).min(1).optional(),
+  /** Navnet står inne i ringen, i tettere skrift. */
+  fit: z.enum(['ring']).optional(),
+  /** Laveste navnetrinn navnet vises på. Utelatt = etter rang. */
+  from: NameTier.optional(),
+  /** En annen plassering for de små trinnene, brukt til og med trinnet `until`. */
+  alt: NamePlace.extend({ until: NameTier }).optional(),
+})
+
+/** En vei som ikke er tegnet ennå: en prikket antydning fra et knutepunkt. */
+export const RouteHint = z.strictObject({
+  /** Stasjonen (nodenøkkel) streken går fra. Utelatt = stasjonen en stubb (`ports`) går fra. */
+  from: NodeKey.optional(),
+  /** Knekkpunkter i verden på vei fra stasjonen, der en rett strek ville krysset noe. */
+  via: z.array(Pt).default([]),
+  /** line = prikket strek, ring = strek og ring, spiral = strek og spiral. Utelatt = etter topologien. */
+  shape: z.enum(['line', 'ring', 'spiral']).optional(),
+  name: NamePlace.partial().extend({ text: Nb.optional() }).optional(),
+})
+
 /** layout/world.yaml */
 export const WorldLayout = z.strictObject({
   /** Verdens størrelse [bredde, høyde], f.eks. [6000, 4000]. */
@@ -636,9 +704,79 @@ export const WorldLayout = z.strictObject({
          * Hovedområdet til en vei står da først i listen.
          */
         partOf: Id.optional(),
+        /** Familien veien hører til på kartet (se `families`). */
+        family: RouteFamily.optional(),
+        /** Rang på kartet: 1 hovedvei, 2 vei, 3 sidevei. */
+        rank: RouteRank.optional(),
+        /** Veien er en del av hovedlinjen fra glukose i blodet til ATP. */
+        mainline: z.boolean().default(false),
+        /** Navnet i nivået «celle» (bare for områdene som har eget navn). */
+        name: RouteName.optional(),
+        /** Antydningen for en vei som ikke er tegnet. */
+        hint: RouteHint.optional(),
       }),
     )
     .default([]),
+  /**
+   * Familiene veiene grupperes i på kartet (nivået «celle»). Når blokken finnes, må hvert
+   * område ha `family` og `rank`.
+   */
+  families: z
+    .partialRecord(
+      RouteFamily,
+      z.strictObject({
+        name: Nb,
+        letter: z.string().max(1),
+        shape: z.enum(['hex', 'circle', 'square', 'diamond', 'none']),
+      }),
+    )
+    .optional(),
+  /**
+   * Etappene av hovedlinjen som ikke er reaksjoner: prikkede streker mellom to stasjoner.
+   * Teksten ved etappen kommer fra innholdet (`inflow` på veien `route`).
+   */
+  links: z
+    .array(
+      z.strictObject({
+        id: Id,
+        /** Veien etappen hører til. */
+        route: Id,
+        from: NodeKey,
+        to: NodeKey,
+        /** Banen i verden. Utelatt = rett strek mellom stasjonene. */
+        d: z.string().min(1).optional(),
+      }),
+    )
+    .default([]),
+  /**
+   * Knutepunkter som har navn når hele cellen vises. Nøkkelen er en stasjon i en vei, eller
+   * en stasjon som bare står her (med `at`): glukose i blodet og ATP til cellens arbeid.
+   */
+  landmarks: z
+    .record(
+      NodeKey,
+      z.strictObject({
+        /** Posisjon i verden, bare for en stasjon ingen vei plasserer. */
+        at: Pt.optional(),
+        /** Stedsnavnet. Utelatt = metabolittens navn. */
+        name: Nb.optional(),
+        /** Kortere navn på det minste trinnet. */
+        short: Nb.optional(),
+        /** Siden navnet står på først. Utelatt = stasjonens egen side. */
+        label: Compass.optional(),
+        /** start = der hovedlinjen begynner, goal = der den ender. */
+        role: z.enum(['start', 'goal']).optional(),
+        /** Navnet vises først fra trinn 1. */
+        minor: z.boolean().default(false),
+        /** Laveste trinn landemerket vises på. */
+        from: NameTier.default(0),
+      }),
+    )
+    .default({}),
+  /** Blodbåndet over cellen: y fra og til i verden. */
+  blood: z.strictObject({ band: z.tuple([z.number(), z.number()]) }).optional(),
+  /** Boksen «hele cellen» tilpasses til. Utelatt = hele verden. */
+  fit: Rect.optional(),
 })
 
 export const LayoutTemplate = z.discriminatedUnion('kind', [
@@ -991,6 +1129,13 @@ export const PathwayLayout = z.strictObject({
   nameAt: Pt.optional(),
   /** Signalkaskaden som ender i trinn i veien, når den tegnes (se CascadeLayout). */
   cascade: CascadeLayout.optional(),
+  /**
+   * Forenklet strek for nivået «celle», SVG-path i VERDENSKOORDINATER. Utelatt = veiens egne
+   * spor (de som ikke er delt med en annen vei). Brukes der sporene blir for urolige.
+   */
+  far: z.string().min(1).optional(),
+  /** quiet = tynn og grå. return = stiplet returløp med pilspiss i enden. */
+  farStyle: z.enum(['quiet', 'return']).optional(),
 })
 
 /* ---------- celletegningen (layout/cell.yaml) ---------- */
@@ -1395,6 +1540,11 @@ export type Compass = z.infer<typeof Compass>
 export type NodeKey = z.infer<typeof NodeKey>
 export type CompartmentShape = z.infer<typeof CompartmentShape>
 export type WorldLayout = z.infer<typeof WorldLayout>
+export type RouteFamily = z.infer<typeof RouteFamily>
+export type RouteRank = z.infer<typeof RouteRank>
+export type NameTier = z.infer<typeof NameTier>
+export type RouteName = z.infer<typeof RouteName>
+export type RouteHint = z.infer<typeof RouteHint>
 export type LayoutTemplate = z.infer<typeof LayoutTemplate>
 export type StructurePlacement = z.infer<typeof StructurePlacement>
 export type NodeLayout = z.infer<typeof NodeLayout>

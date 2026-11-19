@@ -50,6 +50,7 @@ export type ProblemCode =
   | 'source-module-week'
   | 'source-no-module-week'
   | 'module-week-duplicate'
+  | 'far-map'
 
 export interface Problem {
   severity: Severity

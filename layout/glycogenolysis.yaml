@@ -59,3 +59,6 @@ cascade:
     protein-kinase-a>glycogen-synthase: 0.18
     protein-phosphatase-1>glycogen-phosphorylase: 0.383
     phosphorylase-kinase>glycogen-phosphorylase: 0.523
+
+# Nivået «celle»: én forenklet strek i stedet for alle sporene (se far i src/model/schema.ts).
+far: 'M 1800 880 C 1540 880 1540 860 1280 860 L 480 860'

@@ -57,3 +57,6 @@ edges:
     forkAt: 80
     protein:
       { glyph: complex-iv, at: [1200, 0], mark: IV, badge: false, label: N, labelOffset: [0, -78] }
+
+# Nivået «celle»: én forenklet strek i stedet for alle sporene (se far i src/model/schema.ts).
+far: 'M 3680 2520 L 3680 2220 L 5520 2220 L 5520 2040'

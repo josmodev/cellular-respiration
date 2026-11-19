@@ -59,6 +59,10 @@
     glyserol-3-fosfat-skyttelen brukes), 5 fra de to NADH fra oksidativ dekarboksylering
     av pyruvat (2 × 2,5), 3 fra de to FADH₂ fra sitronsyresyklusen (2 × 1,5) og 15 fra de
     seks NADH fra sitronsyresyklusen (6 × 2,5).
+  # Linjen under navnet når hele cellen vises: det sammendraget sier om de to delene.
+  tagline: e⁻ til O₂, ADP til ATP
+  # Ved den prikkede ledestreken fra sitronsyresyklusen til kompleks I når hele cellen vises.
+  inflow: elektronene bæres av NADH og FADH₂
   regulationSummary: >-
     Respirasjonskontroll (respiratory control): farten bestemmes av ADP-nivået, altså
     forholdet [ADP]/[ATP]. Elektronene går ikke fra næringsstoffene til O₂ uten at det

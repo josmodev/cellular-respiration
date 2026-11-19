@@ -100,3 +100,8 @@ ports:
     toPathway: cori-cycle
     at: [740, -70]
     label: til blodet og muskel
+
+# Nivået «celle»: returløpet øst for glykolysen som én stiplet strek med pil oppover. De sju
+# reversible trinnene er glykolysens egne piler, så streken er en forenkling.
+far: 'M 2700 2540 L 2700 1140'
+farStyle: return

@@ -6,7 +6,7 @@
 import { cellArtFor } from '../cell/build'
 import { compareNet, pathwayLedger, reactionLedger } from '../derive/energy'
 import { cascadeModel } from '../derive/cascade'
-import { computeLayout } from '../derive/layout'
+import { computeLayout, pathLength } from '../derive/layout'
 import { citedModuleWeeks } from '../derive/moduleWeeks'
 import {
   type ContentData,
@@ -1565,6 +1565,109 @@ export function checkDrawable(graph: Graph): Problem[] {
   )
 }
 
+/* ---------- nivået «celle»: linjer, navn og landemerker (layout/world.yaml) ---------- */
+
+/**
+ * Feltene for nivået «celle»: familie og rang på hvert område (når `families` finnes),
+ * etappene og landemerkene går mellom stasjoner som finnes, antydninger bare på veier som
+ * ikke er tegnet, og forenklede streker som kan leses. Om navnene får plass, kontrolleres
+ * i layouttesten (src/derive/far.ts).
+ */
+export function checkFarMap(graph: Graph): Problem[] {
+  const problems: Problem[] = []
+  const world = graph.layout.world
+  if (!world) return problems
+  const add = (path: string, message: string) =>
+    problems.push(problem(graph, 'error', 'far-map', 'world', 'world', path, message))
+  const placed = new Set<string>()
+  for (const layout of graph.layout.pathways.values()) {
+    for (const key of placedNodeKeys(layout)) placed.add(key)
+  }
+  const station = (key: string) => placed.has(key) || world.landmarks[key]?.at !== undefined
+
+  if (world.families) {
+    world.zones.forEach((zone, i) => {
+      if (zone.family === undefined)
+        add(`zones[${i}].family`, `området for «${zone.pathway}» mangler family`)
+      else if (!world.families?.[zone.family])
+        add(`zones[${i}].family`, `familien «${zone.family}» står ikke under families`)
+      if (zone.rank === undefined)
+        add(`zones[${i}].rank`, `området for «${zone.pathway}» mangler rank`)
+    })
+  }
+  world.zones.forEach((zone, i) => {
+    const pathway = graph.pathways.get(zone.pathway)
+    if (zone.hint && pathway?.status === 'active') {
+      add(`zones[${i}].hint`, `«${zone.pathway}» er tegnet og skal ikke ha en antydning (hint)`)
+    }
+    if (zone.hint?.from !== undefined && !placed.has(zone.hint.from)) {
+      add(`zones[${i}].hint.from`, `finner ingen stasjon «${zone.hint.from}» på kartet`)
+    }
+    if (zone.name?.fit === 'ring') {
+      const layout = graph.layout.pathways.get(zone.pathway)
+      if (layout?.template.kind !== 'cycle') {
+        add(`zones[${i}].name.fit`, `fit: ring gjelder bare en vei som er tegnet som en ring`)
+      }
+    }
+  })
+  const linkIds = new Set<string>()
+  world.links.forEach((link, i) => {
+    if (linkIds.has(link.id)) add(`links[${i}].id`, `etappen «${link.id}» står to ganger`)
+    linkIds.add(link.id)
+    if (!graph.pathways.has(link.route))
+      add(`links[${i}].route`, `finner ingen vei «${link.route}»`)
+    for (const end of ['from', 'to'] as const) {
+      if (!station(link[end]))
+        add(`links[${i}].${end}`, `finner ingen stasjon «${link[end]}» på kartet`)
+    }
+    if (link.d !== undefined && !parses(link.d))
+      add(`links[${i}].d`, 'banen kan ikke leses (bruk M, L og C)')
+  })
+  for (const [key, entry] of Object.entries(world.landmarks)) {
+    const { id, compartment } = parseNodeKey(key)
+    if (!graph.metabolites.has(id)) add(`landmarks.${key}`, `finner ingen metabolitt «${id}»`)
+    if (placed.has(key) && entry.at) {
+      add(`landmarks.${key}.at`, `«${key}» er en stasjon i en vei og har plassen sin der: fjern at`)
+    }
+    if (!placed.has(key) && !entry.at) {
+      add(`landmarks.${key}`, `«${key}» er ingen stasjon på kartet: oppgi at`)
+    }
+    // Blodet er ikke et kompartment i innholdet, men et bånd i landskapet (`blood`).
+    const blood = compartment === 'blood' && world.blood !== undefined
+    if (compartment && !blood && !graph.compartments.has(compartment)) {
+      add(`landmarks.${key}`, `ukjent kompartment «${compartment}» i nøkkelen «${key}»`)
+    }
+  }
+  const roles = Object.values(world.landmarks).map((entry) => entry.role)
+  for (const role of ['start', 'goal'] as const) {
+    if (roles.filter((r) => r === role).length > 1)
+      add('landmarks', `mer enn ett landemerke har role: ${role}`)
+  }
+  for (const layout of graph.layout.pathways.values()) {
+    if (layout.far !== undefined && !parses(layout.far)) {
+      problems.push(
+        layoutProblem(
+          graph,
+          'error',
+          'far-map',
+          layout,
+          'far',
+          'banen kan ikke leses (bruk M, L og C)',
+        ),
+      )
+    }
+  }
+  return problems
+}
+
+function parses(d: string): boolean {
+  try {
+    return Number.isFinite(pathLength(d))
+  } catch {
+    return false
+  }
+}
+
 /* ---------- celletegningen ---------- */
 
 /**
@@ -1731,6 +1834,7 @@ export function validateGraph(
     ...checkLayoutCoverage(graph),
     ...checkCellArt(graph),
     ...checkModuleWeeks(graph),
+    ...checkFarMap(graph),
   ]
   // Sikkerhetsnett: finnes det allerede feil, forklarer de som regel hvorfor noe ikke tegnes.
   // Advarselen er for tilfellet der alt annet er i orden og et trinn likevel mangler på kartet.

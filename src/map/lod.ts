@@ -275,3 +275,26 @@ export function initialStructureLod(k: number): StructureLod {
   const { compactPhosphate, showNumbers } = structureDetail(structurePixels(k))
   return { compactPhosphate, showNumbers }
 }
+
+/* ---------- navnetrinnene i nivået «celle» ---------- */
+
+/** Navnetrinnet i nivået «celle»: 0 telefon, 1 lite vindu, 2 1280 × 720, 3 1440 × 900. */
+export type NameTierValue = 0 | 1 | 2 | 3
+
+/** Grensene i zoomskala k mellom trinn 0–1, 1–2 og 2–3. */
+export const NAME_TIER_LIMITS = [0.085, 0.1, 0.125] as const
+
+/**
+ * En typisk skala for hvert trinn: hele cellen på en telefon, i et lite vindu, på 1280 × 720
+ * og på 1440 × 900. Navnene plasseres og kontrolleres for overlapp ved disse skalaene
+ * (src/derive/far.ts).
+ */
+export const NAME_TIER_SCALES = [0.055, 0.09, 0.11, 0.137] as const
+
+/** Navnetrinnet ved zoomskala k. Trinnene gjelder bare i nivået «celle». */
+export function nameTier(k: number): NameTierValue {
+  if (k < NAME_TIER_LIMITS[0]) return 0
+  if (k < NAME_TIER_LIMITS[1]) return 1
+  if (k < NAME_TIER_LIMITS[2]) return 2
+  return 3
+}

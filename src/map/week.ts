@@ -163,6 +163,41 @@ export function pathwayEdgeStates(
   return states
 }
 
+/** Hvordan én vei står i nivået «celle» under et ukevalg (routeEmphasis). */
+export interface RouteEmphasis {
+  /** Veien hører til en uke filteret dekker: bånd under linjen, full styrke. */
+  on: boolean
+  /**
+   * «Til og med»: uken veien er fra, når den er tidligere enn den valgte. Står som
+   * «· uke 13» etter navnet. Null ellers (og alltid med «bare denne uken»).
+   */
+  flagWeek: number | null
+}
+
+/**
+ * Fremhevingen av hver vei i nivået «celle» for et ukevalg: vei-id → { on, flagWeek }.
+ * Alle veiene i innholdet er med. Ukene kommer fra `weekIndex` (de samme som
+ * pathwaysInFilter bruker). Uten filter er alt på og ingenting har flagg.
+ */
+export function routeEmphasis(
+  index: WeekIndex,
+  filter: WeekFilter | null,
+): Map<string, RouteEmphasis> {
+  const out = new Map<string, RouteEmphasis>()
+  for (const [id, weeks] of index.pathways) {
+    if (!filter) {
+      out.set(id, { on: true, flagWeek: null })
+      continue
+    }
+    const week = matchedWeek(weeksOf(weeks), filter)
+    out.set(id, {
+      on: week !== null,
+      flagWeek: filter.mode === 'upto' && week !== null && week < filter.week ? week : null,
+    })
+  }
+  return out
+}
+
 /** Merket på et fremhevet veikort eller område: ukene veien hører til. */
 export interface WeekTag {
   /** Alle ukene veien hører til (hoveduken og «også»), stigende. */
