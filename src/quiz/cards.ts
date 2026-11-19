@@ -250,6 +250,14 @@ const CARD_MECHANISMS: Partial<Record<Regulation['mechanism'], string>> = {
 const CARD_VIA: ReadonlySet<Regulation['mechanism']> = new Set(['respiratory-control', 'indirect'])
 
 /** «glukokinase (GK)»: det norske navnet, med forkortelsen når isoenzymet har en. */
+/**
+ * Sant når trinnet regnes som irreversibelt i kortene og i kjernen: `reversible: false` og
+ * ikke transport over en membran (`transport`), som ikke er et trinn i den forstand.
+ */
+export function countsAsIrreversible(reaction: Reaction): boolean {
+  return !reaction.reversible && !reaction.flags.includes('transport')
+}
+
 function isozymeLabel(isozyme: Isozyme): string {
   const { nb, abbr } = isozyme.name
   return abbr && abbr !== nb ? `${nb} (${abbr})` : nb
@@ -486,9 +494,7 @@ export function generateCards(graph: Graph, index: AreaIndex): Card[] {
     const unique = steps.filter(
       (step, at) => steps.findIndex((other) => other.reaction.id === step.reaction.id) === at,
     )
-    const irreversible = unique.filter(
-      (step) => !step.reaction.reversible && !step.reaction.flags.includes('transport'),
-    )
+    const irreversible = unique.filter((step) => countsAsIrreversible(step.reaction))
     if (fresh && irreversible.length > 0 && irreversible.length < unique.length) {
       const isozymes = irreversible.flatMap((step) => {
         const line = step.enzyme ? isozymeLine(step.enzyme) : null

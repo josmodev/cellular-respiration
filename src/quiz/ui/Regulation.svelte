@@ -127,6 +127,8 @@
     checked = true
     const scores: Record<string, number> = {}
     for (const row of item.rows) scores[row.key] = scoreRow(row, answers.get(row.key))
+    // Oppgaven som helhet får også sitt resultat og sin repetisjonstilstand (SPEC 5.2).
+    scores[item.id] = right / item.rows.length
     quizProgress.answer(scores)
     saved = `Lagret. ${todayLine()}`
     await tick()

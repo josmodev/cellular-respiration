@@ -67,6 +67,7 @@ import {
   GRACE_WINDOW_DAYS,
   lastScore,
   MAX_HISTORY,
+  MIGRATIONS,
   parseProgress,
   practiceDaysSinceBackup,
   type Progress,
@@ -2124,13 +2125,25 @@ describe('fremdrift: registrering', () => {
     expect(read.progress.settings.lastBackup).toBeNull()
   })
 
-  test('bare de siste forsøkene huskes', () => {
+  test('bare de siste dagsforsøkene huskes', () => {
+    let progress = emptyProgress()
+    for (let i = 0; i < MAX_HISTORY + 4; i += 1) {
+      progress = recordAnswers(progress, { 'q:q-a': i % 2 }, new Date(2026, 10, 1 + i, 9))
+    }
+    expect(progress.results['q:q-a'].n).toBe(MAX_HISTORY + 4)
+    expect(progress.results['q:q-a'].history).toHaveLength(MAX_HISTORY)
+    expect(progress.results['q:q-a'].history[0].d).toBe('2026-11-05')
+  })
+
+  test('versjon 2: bare det første forsøket hver dag står i historikken', () => {
     let progress = emptyProgress()
     for (let i = 0; i < MAX_HISTORY + 4; i += 1) {
       progress = recordAnswers(progress, { 'q:q-a': i % 2 }, now)
     }
-    expect(progress.results['q:q-a'].n).toBe(MAX_HISTORY + 4)
-    expect(progress.results['q:q-a'].history).toHaveLength(MAX_HISTORY)
+    expect(progress.results['q:q-a']).toEqual({
+      n: MAX_HISTORY + 4,
+      history: [{ d: '2026-11-19', s: 0 }],
+    })
   })
 
   test('et kort lagrer plan og resultat, og nye kort telles for dagen', () => {
@@ -2249,7 +2262,7 @@ describe('fremdrift: lesing og overgang mellom versjoner', () => {
         ),
       }),
     }
-    const parsed = parseProgress(old, migrations)
+    const parsed = parseProgress(old, { migrations: { ...MIGRATIONS, ...migrations } })
     expect(parsed.status).toBe('migrated')
     expect(parsed.progress.version).toBe(PROGRESS_VERSION)
     expect(parsed.progress.results).toEqual({
@@ -2270,7 +2283,7 @@ describe('fremdrift: lesing og overgang mellom versjoner', () => {
         return data
       },
     }
-    const parsed = parseProgress(JSON.stringify({ version: 1 }), migrations, 3)
+    const parsed = parseProgress(JSON.stringify({ version: 1 }), { migrations, currentVersion: 3 })
     expect(calls).toEqual([1, 2])
     expect(parsed.status).toBe('migrated')
     expect(Object.keys(parsed.progress.results)).toEqual(['q:q-a'])
@@ -2283,7 +2296,10 @@ describe('fremdrift: lesing og overgang mellom versjoner', () => {
         throw new Error('ødelagt')
       },
     }
-    expect(parseProgress(JSON.stringify({ version: 0 }), failing).status).toBe('invalid')
+    // En overgang som feiler, meldes for seg: den gamle teksten skal da ikke skrives over.
+    expect(parseProgress(JSON.stringify({ version: 0 }), { migrations: failing }).status).toBe(
+      'migration-failed',
+    )
   })
 })
 

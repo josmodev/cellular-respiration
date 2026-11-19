@@ -4,4 +4,6 @@
 declare module 'node:fs' {
   export function readFileSync(path: URL, encoding: 'utf8'): string
   export function readdirSync(path: URL, options: { recursive: true; encoding: 'utf8' }): string[]
+  /** Brukes bare av tests/stair-print.test.ts (`npm run stair:print`). */
+  export function writeFileSync(path: string, data: string, encoding: 'utf8'): void
 }

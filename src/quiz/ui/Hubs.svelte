@@ -25,7 +25,7 @@
     type HubItem,
     hubOthersText,
     hubPathwaysText,
-    MIN_HUB_ENTRIES,
+    hubPosableUpTo,
     scoredHubEntries,
   } from '../hubs'
   import { quizProgress } from '../progress.svelte'
@@ -44,9 +44,7 @@
   // Med pensumfilter kan det bli for få innganger og utganger igjen til en oppgave.
   const pool = $derived(
     catalog.hubs.filter((hub) => {
-      if (!inScope(settings, hub.week, hub.areaIds)) return false
-      const left = hubEntriesUpTo(hub, settings.uptoWeek)
-      return left.length >= MIN_HUB_ENTRIES && scoredHubEntries(left).length >= 2
+      return inScope(settings, hub.week, hub.areaIds) && hubPosableUpTo(hub, settings.uptoWeek)
     }),
   )
 

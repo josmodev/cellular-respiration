@@ -254,7 +254,18 @@
     input.value = ''
     if (!file) return
     try {
-      message = quizProgress.importText(await file.text()).message
+      const text = await file.text()
+      // Kvitteringen før import erstatter fremdriften (SPEC 5.6).
+      const preview = quizProgress.previewImport(text)
+      if (!preview.ok) {
+        message = preview.message
+        return
+      }
+      if (!window.confirm(preview.message)) {
+        message = 'Importen er avbrutt. Ingenting er endret.'
+        return
+      }
+      message = quizProgress.importText(text).message
     } catch {
       message = 'Filen kunne ikke leses.'
     }

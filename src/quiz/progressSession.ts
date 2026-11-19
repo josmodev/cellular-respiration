@@ -1,0 +1,251 @@
+// Fremdriften i én fane, uten Svelte, slik at den kan testes med en falsk lagring.
+// progress.svelte.ts speiler den i tilstand for grensesnittet.
+//
+//  - To faner: før hver skriving leses det lagrede på nytt. Har en annen fane skrevet siden
+//    sist (teksten er en annen enn den denne fanen sist leste eller skrev), lastes den, og
+//    endringen gjøres på nytt oppå den. En fane som sov og gikk glipp av `storage`-
+//    hendelsen, skriver dermed aldri over det den andre fanen gjorde.
+//  - Import tar vare på det som ligger i lagringen før det erstattes
+//    (`PROGRESS_IMPORT_BACKUP_KEY`). Går ikke kopien, avvises importen.
+//  - Svar samme dag: lagringen har dagsforsøket (det første), men dagens Øv-side viser
+//    siste forsøk og teller `map:find` mot dagsmålet som før. Det holdes i minnet her
+//    (`view`) og lagres aldri. Tas bort med dagens side i Ø7.
+import {
+  type AnswerDetail,
+  checkImport,
+  emptyProgress,
+  exportProgress,
+  type ParseOptions,
+  type ParseStatus,
+  type Progress,
+  PROGRESS_IMPORT_BACKUP_KEY,
+  PROGRESS_STORAGE_KEY,
+  recordAnswers,
+  recordCard,
+  rememberSameDay,
+  type SameDayAttempts,
+  serializeProgress,
+  type Settings,
+  taskCount,
+  withSameDay,
+  withSettings,
+} from './progress'
+import {
+  type Blocked,
+  clearProgress,
+  type KeyValueStorage,
+  loadProgress,
+  readRaw,
+  unblockForImport,
+  writeExact,
+} from './progressStorage'
+import type { SrsState } from './scheduler'
+
+export interface ImportOutcome {
+  ok: boolean
+  message: string
+}
+
+export interface SessionOptions {
+  /** Leses ved hver lesing og import (koblingen oppgave → rader fra innholdet). */
+  parseOptions?: () => ParseOptions
+  /**
+   * Setter dato på milepæler. Får det som skal lagres, og det dagens side viser
+   * (med siste forsøk samme dag), og gir det som skal lagres.
+   */
+  stamp?: (stored: Progress, view: Progress, now: Date) => Progress
+}
+
+export const IMPORT_REFUSED_BACKUP =
+  'Fremdriften som ligger i nettleseren, kunne ikke tas vare på først. Ingenting er endret.'
+export const IMPORT_NOT_SAVED =
+  'Filen er lest inn, men nettleseren tok ikke imot den. Fremdriften gjelder bare til siden lukkes. Ta vare på filen.'
+
+export class ProgressSession {
+  #storage: KeyValueStorage | null
+  #options: SessionOptions
+  #progress: Progress = emptyProgress()
+  #status: ParseStatus = 'empty'
+  #blocked: Blocked | null = null
+  #storageFailed = false
+  /** Teksten denne fanen sist leste fra eller skrev til lagringen. */
+  #lastRaw: string | null = null
+  #sameDay: SameDayAttempts = {}
+
+  constructor(storage: KeyValueStorage | null, options: SessionOptions = {}) {
+    this.#storage = storage
+    this.#options = options
+  }
+
+  /** Det som lagres. */
+  get progress(): Progress {
+    return this.#progress
+  }
+
+  /** Det dagens Øv-side viser: som `progress`, men med siste forsøk samme dag. */
+  get view(): Progress {
+    return withSameDay(this.#progress, this.#sameDay)
+  }
+
+  get status(): ParseStatus {
+    return this.#status
+  }
+
+  get blocked(): Blocked | null {
+    return this.#blocked
+  }
+
+  get storageFailed(): boolean {
+    return this.#storageFailed
+  }
+
+  #parseOptions(): ParseOptions {
+    return this.#options.parseOptions?.() ?? {}
+  }
+
+  /** Leser det lagrede. */
+  load(): void {
+    const outcome = loadProgress(this.#storage, this.#parseOptions())
+    this.#progress = outcome.progress
+    this.#status = outcome.status
+    this.#blocked = outcome.blocked
+    this.#lastRaw = outcome.raw
+    if (outcome.storageFailed) this.#storageFailed = true
+  }
+
+  /** Leser på nytt når en annen fane har skrevet (hendelser, fanen blir synlig igjen). */
+  refresh(): void {
+    const read = readRaw(this.#storage, PROGRESS_STORAGE_KEY)
+    if (!read.ok || read.raw === this.#lastRaw) return
+    this.load()
+  }
+
+  answer(
+    scores: Readonly<Record<string, number>>,
+    now: Date,
+    details: Readonly<Record<string, AnswerDetail>> = {},
+  ): void {
+    this.#commit(now, (progress, sameDay) => {
+      return {
+        next: recordAnswers(progress, scores, now, details, sameDay),
+        sameDay: rememberSameDay(sameDay, scores, now),
+      }
+    })
+  }
+
+  card(cardId: string, state: SrsState, score: number, now: Date, wasNew: boolean): void {
+    this.#commit(now, (progress, sameDay) => ({
+      next: recordCard(progress, cardId, state, score, now, wasNew),
+      sameDay: rememberSameDay(sameDay, { [cardId]: score }, now),
+    }))
+  }
+
+  setSettings(patch: Partial<Settings>, now: Date): void {
+    this.#commit(now, (progress, sameDay) => ({ next: withSettings(progress, patch), sameDay }))
+  }
+
+  /** Sletter all fremdrift og alle innstillinger. Kopiene i nettleseren står. */
+  reset(): boolean {
+    if (!unblockForImport(this.#storage, this.#blocked)) {
+      this.#storageFailed = true
+      return false
+    }
+    this.#progress = emptyProgress()
+    this.#status = 'empty'
+    this.#blocked = null
+    this.#sameDay = {}
+    const cleared = clearProgress(this.#storage)
+    if (cleared) this.#lastRaw = null
+    this.#storageFailed = !cleared
+    return cleared
+  }
+
+  exportText(now: Date): string {
+    return exportProgress(this.#progress, now)
+  }
+
+  /** Kvitteringen før import (SPEC 5.6), eller hvorfor filen ikke kan leses. */
+  previewImport(text: string): ImportOutcome {
+    const checked = checkImport(text, this.#parseOptions())
+    return checked.ok ? { ok: true, message: checked.summary } : checked
+  }
+
+  /**
+   * Erstatter fremdriften med innholdet i en eksportfil. Det som lå i lagringen, kopieres
+   * først til `PROGRESS_IMPORT_BACKUP_KEY`; går ikke det, endres ingenting.
+   */
+  importText(text: string, now: Date): ImportOutcome {
+    const checked = checkImport(text, this.#parseOptions())
+    if (!checked.ok) return checked
+    if (this.#storage) {
+      const read = readRaw(this.#storage, PROGRESS_STORAGE_KEY)
+      if (!read.ok) return { ok: false, message: IMPORT_REFUSED_BACKUP }
+      if (read.raw !== null && !writeExact(this.#storage, PROGRESS_IMPORT_BACKUP_KEY, read.raw)) {
+        return { ok: false, message: IMPORT_REFUSED_BACKUP }
+      }
+    }
+    if (!unblockForImport(this.#storage, this.#blocked)) {
+      return { ok: false, message: IMPORT_REFUSED_BACKUP }
+    }
+    this.#status = 'ok'
+    this.#blocked = null
+    this.#sameDay = {}
+    this.#progress = this.#stamp(checked.parsed.progress, now)
+    if (!this.#write()) return { ok: false, message: IMPORT_NOT_SAVED }
+    const dropped =
+      checked.parsed.dropped > 0
+        ? ` ${checked.parsed.dropped} ugyldige innføringer ble hoppet over.`
+        : ''
+    return {
+      ok: true,
+      message: `Importerte resultater for ${taskCount(this.#progress)} oppgaver og kort.${dropped}`,
+    }
+  }
+
+  /**
+   * Gjør én endring. Er lagringen endret av en annen fane siden sist, lastes den først, og
+   * endringen gjøres oppå den. Er skriving sperret, gjelder endringen bare i minnet.
+   */
+  #commit(
+    now: Date,
+    change: (
+      progress: Progress,
+      sameDay: SameDayAttempts,
+    ) => { next: Progress; sameDay: SameDayAttempts },
+  ): void {
+    if (this.#blocked === null && this.#storage) {
+      const read = readRaw(this.#storage, PROGRESS_STORAGE_KEY)
+      if (!read.ok) {
+        this.#blocked = 'unreadable'
+        this.#storageFailed = true
+      } else if (read.raw !== this.#lastRaw) {
+        this.load()
+      }
+    }
+    const { next, sameDay } = change(this.#progress, this.#sameDay)
+    this.#sameDay = sameDay
+    this.#progress = this.#stamp(next, now)
+    if (this.#blocked === null) this.#write()
+  }
+
+  #stamp(progress: Progress, now: Date): Progress {
+    const stamp = this.#options.stamp
+    return stamp ? stamp(progress, withSameDay(progress, this.#sameDay), now) : progress
+  }
+
+  #write(): boolean {
+    const text = serializeProgress(this.#progress)
+    let saved = false
+    if (this.#storage) {
+      try {
+        this.#storage.setItem(PROGRESS_STORAGE_KEY, text)
+        saved = true
+      } catch {
+        saved = false
+      }
+    }
+    if (saved) this.#lastRaw = text
+    this.#storageFailed = !saved
+    return saved
+  }
+}

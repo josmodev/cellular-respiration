@@ -275,6 +275,18 @@ export function scoredHubEntries(entries: readonly HubEntry[]): HubEntry[] {
   return entries.filter((entry) => entry.counts)
 }
 
+/** Så mange tellende innganger og utganger må være igjen i pensum for at oppgaven stilles. */
+export const MIN_SCORED_HUB_ENTRIES = 2
+
+/**
+ * Sant når knutepunktoppgaven kan stilles med pensum til og med `uptoWeek`: nok innganger og
+ * utganger igjen, og nok av dem tellende. Uken til selve knutepunktet sjekkes ikke her.
+ */
+export function hubPosableUpTo(item: HubItem, uptoWeek: number | null): boolean {
+  const left = hubEntriesUpTo(item, uptoWeek)
+  return left.length >= MIN_HUB_ENTRIES && scoredHubEntries(left).length >= MIN_SCORED_HUB_ENTRIES
+}
+
 /** Sant når veien er med i pensum «til og med `uptoWeek`». En vei uten område er alltid med. */
 function pathwayInPensum(index: AreaIndex, pathway: Pathway, uptoWeek: number | null): boolean {
   const week = index.weekOfPathway.get(pathway.id)

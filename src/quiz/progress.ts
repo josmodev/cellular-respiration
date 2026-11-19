@@ -1,101 +1,100 @@
 // Fremdriften i «Øv» som ren logikk: formatet som lagres, validering når det leses,
 // overgang fra eldre versjoner, og reglene for dagsmål og rekke. Koblingen mot
-// nettleseren ligger i progress.svelte.ts.
+// nettleseren ligger i progressStorage.ts og progress.svelte.ts.
 //
-// Alt ligger i ETT versjonert objekt:
+// Alt ligger i ETT versjonert objekt (versjon 2, SPEC 5.4):
 //
-//   results     siste resultater per oppgave (nøkkel → forsøk med dato og andel riktig)
-//   cards       repetisjonstilstanden per kort (se scheduler.ts)
+//   results     dagsforsøkene per oppgave (nøkkel → ett forsøk per dag med andel riktig)
+//   cards       repetisjonstilstanden per oppgave, for alle oppgavetyper (se scheduler.ts)
+//   stairs      per tema: første dag hvert trinn ble bestått, høyeste runde, «sett» og vist
+//   sets        resultatene per eksamenssett
+//   journey     reisens «Kunne det / Kunne det ikke», uten repetisjon
 //   days        hva som er gjort per dag (antall besvarelser, nye kort, dagsmålet den dagen)
-//   settings    dagsmål, nye kort per dag og filtrene
+//   settings    dagsmål, nye kort per dag, tidsramme og filtrene
 //   milestones  når en milepæl først ble nådd
+//
+// Trinnverdi og tilstand lagres ikke: de regnes ut av `results` og `cards` (stair.ts).
 //
 // Lesingen er tilgivende på innføringsnivå: én ødelagt innføring forkastes, resten
 // beholdes. Et objekt fra en nyere versjon av siden røres ikke.
 import { z } from 'zod'
-import { PHASES, type SrsState } from './scheduler'
+import { dayKey, shiftDay } from './days'
+import { migrateV1ToV2, type MigrationContext } from './progressMigration'
+import {
+  type Attempt,
+  CardState,
+  DAY_KEY,
+  Day,
+  DayLog,
+  firstPerDay,
+  ITEM_KEY,
+  ItemResult,
+  JOURNEY_KEY,
+  type JourneyEntry,
+  JourneyEntry as JourneyEntrySchema,
+  MAX_HISTORY,
+  MAX_SET_RESULTS,
+  PLAIN_ID,
+  type SetResult,
+  SetResults,
+  Settings,
+  StairRecord,
+} from './progressSchema'
+import { type GradeDetail, gradeOf, reviewFamilyOf } from './review'
+import { createTaskScheduler, type Scheduler, type SrsState } from './scheduler'
+import type { Round, StairProgress, StepNo } from './stair'
+
+export { dayKey, shiftDay } from './days'
+export { MAX_HISTORY, MAX_SET_RESULTS } from './progressSchema'
+export type {
+  Attempt,
+  DayLog,
+  ItemResult,
+  JourneyEntry,
+  SetResult,
+  Settings,
+  StairRecord,
+} from './progressSchema'
 
 export const PROGRESS_STORAGE_KEY = 'metabolismekart:ov'
 /** Hit kopieres lagret tekst som ikke kunne leses, før noe skrives over den. */
 export const PROGRESS_BACKUP_KEY = 'metabolismekart:ov:sikkerhetskopi'
-export const PROGRESS_VERSION = 1
-/** Så mange forsøk huskes per oppgave. De eldste glemmes først. */
-export const MAX_HISTORY = 6
+/**
+ * Hit kopieres versjon 1-teksten urørt før første skriving av versjon 2 (SPEC 5.5 punkt 1).
+ * Overskrives aldri.
+ */
+export const PROGRESS_V1_BACKUP_KEY = 'metabolismekart:ov:v1'
+/**
+ * Hit kopieres det som var lagret, før en import erstatter det. Overskrives ved neste
+ * import: da er det forrige innholdet allerede i en fil.
+ */
+export const PROGRESS_IMPORT_BACKUP_KEY = 'metabolismekart:ov:for-import'
+export const PROGRESS_VERSION = 2
 /** Så mange dager huskes. Eldre dager trengs ikke til rekken. */
 export const MAX_DAYS = 400
 
 export const DEFAULT_DAILY_GOAL = 20
 export const DEFAULT_NEW_PER_DAY = 10
+/** Tidsrammen for dagens repetisjon (SPEC 5.3). Samme tall som i stair.ts. */
+export const DEFAULT_MINUTES_PER_DAY = 15
 export const DAILY_GOAL_CHOICES = [0, 10, 20, 30, 50] as const
 export const NEW_PER_DAY_CHOICES = [0, 5, 10, 20] as const
 
 /* ---------- formatet ---------- */
-
-const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
-
-const Attempt = z.strictObject({
-  /** Dagen forsøket ble gjort (lokal dato, ÅÅÅÅ-MM-DD). */
-  d: Day,
-  /** Andel riktig, 0–1. */
-  s: z.number().min(0).max(1),
-})
-
-const ItemResult = z.strictObject({
-  /** Antall forsøk i alt. */
-  n: z.number().int().positive(),
-  /** De siste forsøkene, eldste først. */
-  history: z.array(Attempt).min(1),
-})
-
-const IsoDate = z.string().refine((value) => !Number.isNaN(Date.parse(value)), 'ugyldig dato')
-
-const CardState = z.strictObject({
-  due: IsoDate,
-  stability: z.number().nonnegative(),
-  difficulty: z.number().nonnegative(),
-  scheduledDays: z.number().nonnegative(),
-  reps: z.number().int().nonnegative(),
-  lapses: z.number().int().nonnegative(),
-  learningSteps: z.number().int().nonnegative(),
-  phase: z.enum(PHASES),
-  lastReview: IsoDate.optional(),
-})
-
-const DayLog = z.strictObject({
-  /** Antall besvarelser (oppgaver og kort) den dagen. */
-  done: z.number().int().nonnegative(),
-  /** Nye kort som ble introdusert den dagen. */
-  newCards: z.number().int().nonnegative(),
-  /** Dagsmålet som gjaldt den dagen. 0 = ikke noe mål. */
-  goal: z.number().int().nonnegative(),
-})
-
-const Settings = z.strictObject({
-  /** Besvarelser per dag. 0 = dagsmål og rekke er slått av. */
-  dailyGoal: z.number().int().min(0).max(500),
-  /** Høyst så mange nye kort per dag. */
-  newPerDay: z.number().int().min(0).max(200),
-  /** Pensumfilter: bare stoff til og med denne moduluken. null = alt. */
-  uptoWeek: z.number().int().min(1).max(60).nullable(),
-  /** Bare spørsmål som er stilt flere ganger på eksamen. */
-  repeatedOnly: z.boolean(),
-  /** Områdefilter (id fra content/questions/areas.yaml). null = alle. */
-  area: z.string().min(1).nullable(),
-  /** Dagen fremdriften sist ble eksportert. null = aldri. Til påminnelsen om sikkerhetskopi. */
-  lastBackup: Day.nullable(),
-})
-
-export type Attempt = z.infer<typeof Attempt>
-export type ItemResult = z.infer<typeof ItemResult>
-export type DayLog = z.infer<typeof DayLog>
-export type Settings = z.infer<typeof Settings>
 
 export interface Progress {
   version: typeof PROGRESS_VERSION
   /** Algoritmen `cards` er planlagt med. */
   scheduler: string
   results: Record<string, ItemResult>
+  /** Navnet er beholdt fra versjon 1, men gjelder nå alle oppgavetyper. */
   cards: Record<string, SrsState>
+  /** Tema-id (`area-glycolysis`) → det som ikke kan regnes ut av resultatene. */
+  stairs: Record<string, StairRecord>
+  /** Sett-id → resultatene, eldste først, høyst MAX_SET_RESULTS. */
+  sets: Record<string, SetResult[]>
+  /** `journey:<reise>:<steg>` → siste svar. */
+  journey: Record<string, JourneyEntry>
   days: Record<string, DayLog>
   settings: Settings
   /** Milepæl-id → dagen den først ble nådd. */
@@ -110,6 +109,8 @@ export function defaultSettings(): Settings {
     repeatedOnly: false,
     area: null,
     lastBackup: null,
+    minutesPerDay: DEFAULT_MINUTES_PER_DAY,
+    masteryOnMap: false,
   }
 }
 
@@ -119,56 +120,67 @@ export function emptyProgress(): Progress {
     scheduler: 'fsrs',
     results: {},
     cards: {},
+    stairs: {},
+    sets: {},
+    journey: {},
     days: {},
     settings: defaultSettings(),
     milestones: {},
   }
 }
 
-/* ---------- dager ---------- */
-
-function pad(value: number): string {
-  return String(value).padStart(2, '0')
-}
-
-/** Lokal dato som ÅÅÅÅ-MM-DD. Dagen skifter ved midnatt der studenten er. */
-export function dayKey(date: Date): string {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-}
-
-/** Dagen `offset` dager før (negativ) eller etter (positiv) `day`. */
-export function shiftDay(day: string, offset: number): string {
-  const [year, month, date] = day.split('-').map(Number)
-  // Midt på dagen, så sommertid aldri flytter datoen.
-  return dayKey(new Date(year, month - 1, date + offset, 12))
-}
-
 /* ---------- lesing, validering og overgang mellom versjoner ---------- */
 
 /**
  * Overgang fra én versjon til den neste. Nøkkelen er versjonen dataene HAR, og funksjonen
- * gir dataene slik neste versjon venter dem. Versjon 1 er den første, så listen er tom,
- * men kroken er her og er testet: en ny versjon legger til én funksjon og øker
+ * gir dataene slik neste versjon venter dem. En ny versjon legger til én funksjon og øker
  * PROGRESS_VERSION.
  */
-export type Migration = (data: Record<string, unknown>) => Record<string, unknown>
-export const MIGRATIONS: Readonly<Record<number, Migration>> = {}
+export type Migration = (
+  data: Record<string, unknown>,
+  context: MigrationContext,
+) => Record<string, unknown>
+export const MIGRATIONS: Readonly<Record<number, Migration>> = { 1: migrateV1ToV2 }
+
+/** Planleggeren for oppgavene som ikke er kort (se `createTaskScheduler`). */
+const taskScheduler = createTaskScheduler()
 
 /**
- *   empty     ingenting lagret
- *   ok        lest uten endringer
- *   migrated  lest fra en eldre versjon
- *   repaired  lest, men noen innføringer var ugyldige og er forkastet
- *   newer     lagret av en nyere versjon av siden. Leses ikke, og skal ikke skrives over.
- *   invalid   ikke lesbart i det hele tatt
+ *   empty             ingenting lagret
+ *   ok                lest uten endringer
+ *   migrated          lest fra en eldre versjon
+ *   repaired          lest, men noen innføringer var ugyldige og er forkastet
+ *   newer             lagret av en nyere versjon av siden. Leses ikke, og skal ikke skrives over.
+ *   invalid           ikke lesbart i det hele tatt
+ *   migration-failed  en eldre versjon, men overgangen feilet. Skal ikke skrives over.
  */
-export type ParseStatus = 'empty' | 'ok' | 'migrated' | 'repaired' | 'newer' | 'invalid'
+export type ParseStatus =
+  'empty' | 'ok' | 'migrated' | 'repaired' | 'newer' | 'invalid' | 'migration-failed'
 
 export interface ParseResult {
   progress: Progress
   status: ParseStatus
   /** Antall innføringer som ble forkastet. */
   dropped: number
+  /** Versjonen dataene hadde, når de er ført frem fra en eldre versjon. */
+  migratedFrom?: number
+  /** Seksjoner som hadde feil form i sin helhet (f.eks. `results` som liste). */
+  brokenSections?: readonly string[]
+}
+
+export interface ParseOptions {
+  /** Tidspunktet for en eventuell overgang (spredningen av forfall). Standard: nå. */
+  now?: Date
+  /** Planleggeren historikken spilles gjennom. Standard: FSRS uten korttidstrinn. */
+  scheduler?: Scheduler
+  /**
+   * `regitem`-nøkkel → radnøklene, fra innholdet (SPEC 5.5 punkt 5). `null` = innholdet
+   * kunne ikke leses; da føres versjon 1 ikke over (prøves igjen ved neste lesing).
+   */
+  regulationItems?: ReadonlyMap<string, readonly string[]> | null
+  /** Byttes ut i tester. */
+  migrations?: Readonly<Record<number, Migration>>
+  currentVersion?: number
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -179,38 +191,40 @@ function parseEntries<T>(
   value: unknown,
   schema: z.ZodType<T>,
   keyOk: (key: string) => boolean,
-): { entries: Record<string, T>; dropped: number } {
+): { entries: Record<string, T>; dropped: number; broken: boolean } {
   const entries: Record<string, T> = {}
-  if (value === undefined) return { entries, dropped: 0 }
-  if (!isRecord(value)) return { entries, dropped: 1 }
+  if (value === undefined) return { entries, dropped: 0, broken: false }
+  if (!isRecord(value)) return { entries, dropped: 1, broken: true }
   let dropped = 0
   for (const [key, raw] of Object.entries(value)) {
     const parsed = keyOk(key) ? schema.safeParse(raw) : undefined
     if (parsed?.success) entries[key] = parsed.data
     else dropped += 1
   }
-  return { entries, dropped }
+  return { entries, dropped, broken: false }
 }
 
-const ITEM_KEY = /^[a-z]+:[A-Za-z0-9:@._-]{1,200}$/
-const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
+const itemKey = (key: string): boolean => ITEM_KEY.test(key)
 
 /**
- * Tolker lagret eller importert tekst. Kaster aldri. `migrations` og `currentVersion` kan
- * byttes ut i tester.
+ * Tolker lagret eller importert tekst. Kaster aldri: ugyldig tekst, feil form og en
+ * overgang som feiler gir alle en tom fremdrift med en status som sier hva som skjedde.
  */
 export function parseProgress(
   stored: string | null | undefined,
-  migrations: Readonly<Record<number, Migration>> = MIGRATIONS,
-  currentVersion: number = PROGRESS_VERSION,
+  options: ParseOptions = {},
 ): ParseResult {
+  const migrations = options.migrations ?? MIGRATIONS
+  const currentVersion = options.currentVersion ?? PROGRESS_VERSION
   const empty = emptyProgress()
-  if (stored === null || stored === undefined || stored.trim() === '') {
+  // En fil lagret med BOM av en teksteditor er like god.
+  const text = stored?.replace(/^\uFEFF/, '')
+  if (text === null || text === undefined || text.trim() === '') {
     return { progress: empty, status: 'empty', dropped: 0 }
   }
   let data: unknown
   try {
-    data = JSON.parse(stored)
+    data = JSON.parse(text)
   } catch {
     return { progress: empty, status: 'invalid', dropped: 0 }
   }
@@ -219,29 +233,58 @@ export function parseProgress(
   }
   if (data.version > currentVersion) return { progress: empty, status: 'newer', dropped: 0 }
 
-  let migrated = false
+  const from = data.version
   let current: Record<string, unknown> = data
-  for (let version = data.version; version < currentVersion; version += 1) {
-    const step = migrations[version]
-    // En versjon det ikke finnes noen overgang fra, kan ikke leses.
-    if (!step) return { progress: empty, status: 'invalid', dropped: 0 }
-    try {
-      current = { ...step(current), version: version + 1 }
-    } catch {
-      return { progress: empty, status: 'invalid', dropped: 0 }
+  if (from < currentVersion) {
+    const context: MigrationContext = {
+      now: options.now ?? new Date(),
+      scheduler: options.scheduler ?? taskScheduler,
+      ...(options.regulationItems !== undefined
+        ? { regulationItems: options.regulationItems }
+        : {}),
     }
-    migrated = true
+    for (let version = from; version < currentVersion; version += 1) {
+      const step = migrations[version]
+      // En versjon det ikke finnes noen overgang fra, kan ikke leses.
+      if (!step) return { progress: empty, status: 'invalid', dropped: 0 }
+      try {
+        const next = step(current, context)
+        if (!isRecord(next)) throw new Error('overgangen ga ikke et objekt')
+        current = { ...next, version: version + 1 }
+      } catch {
+        return { progress: empty, status: 'migration-failed', dropped: 0 }
+      }
+    }
   }
 
-  const results = parseEntries(current.results, ItemResult, (key) => ITEM_KEY.test(key))
-  const cards = parseEntries(current.cards, CardState, (key) => ITEM_KEY.test(key))
+  const results = parseEntries(current.results, ItemResult, itemKey)
+  const cards = parseEntries(current.cards, CardState, itemKey)
+  const stairs = parseEntries(current.stairs, StairRecord, (key) => PLAIN_ID.test(key))
+  const sets = parseEntries(current.sets, SetResults, (key) => PLAIN_ID.test(key))
+  const journey = parseEntries(current.journey, JourneyEntrySchema, (key) => JOURNEY_KEY.test(key))
   const days = parseEntries(current.days, DayLog, (key) => DAY_KEY.test(key))
-  const milestones = parseEntries(current.milestones, Day, (key) => ITEM_KEY.test(key))
-  let dropped = results.dropped + cards.dropped + days.dropped + milestones.dropped
+  const milestones = parseEntries(current.milestones, Day, itemKey)
+  let dropped =
+    results.dropped +
+    cards.dropped +
+    stairs.dropped +
+    sets.dropped +
+    journey.dropped +
+    days.dropped +
+    milestones.dropped
 
+  // Ett innslag per dag (dagsforsøket), eldste først, også i en fil som er laget for hånd.
   for (const result of Object.values(results.entries)) {
-    if (result.history.length > MAX_HISTORY) result.history = result.history.slice(-MAX_HISTORY)
+    result.history = firstPerDay(result.history).slice(-MAX_HISTORY)
   }
+  for (const [key, list] of Object.entries(sets.entries)) {
+    if (list.length > MAX_SET_RESULTS) sets.entries[key] = list.slice(-MAX_SET_RESULTS)
+  }
+
+  const sections = { results, cards, stairs, sets, journey, days, milestones }
+  const brokenSections = Object.entries(sections)
+    .filter(([, section]) => section.broken)
+    .map(([name]) => name)
 
   // Innstillingene leses felt for felt: ett ugyldig felt faller tilbake til standarden.
   const settings = defaultSettings()
@@ -255,6 +298,7 @@ export function parseProgress(
     }
   } else if (current.settings !== undefined) {
     dropped += 1
+    brokenSections.push('settings')
   }
 
   const progress: Progress = {
@@ -262,11 +306,21 @@ export function parseProgress(
     scheduler: typeof current.scheduler === 'string' ? current.scheduler : empty.scheduler,
     results: results.entries,
     cards: cards.entries as Record<string, SrsState>,
+    stairs: stairs.entries,
+    sets: sets.entries,
+    journey: journey.entries,
     days: trimDays(days.entries),
     settings,
     milestones: milestones.entries,
   }
-  return { progress, status: dropped > 0 ? 'repaired' : migrated ? 'migrated' : 'ok', dropped }
+  const migrated = from < currentVersion
+  return {
+    progress,
+    status: dropped > 0 ? 'repaired' : migrated ? 'migrated' : 'ok',
+    dropped,
+    ...(migrated ? { migratedFrom: from } : {}),
+    ...(brokenSections.length > 0 ? { brokenSections } : {}),
+  }
 }
 
 function trimDays(days: Record<string, DayLog>): Record<string, DayLog> {
@@ -279,9 +333,96 @@ export function serializeProgress(progress: Progress): string {
   return JSON.stringify(progress)
 }
 
-/** Teksten i eksportfilen: selve fremdriften, lesbart formatert, med tidspunkt. */
+/* ---------- eksport og import ---------- */
+
+/** Teksten i eksportfilen: selve fremdriften (med versjon), lesbart formatert, med tidspunkt. */
 export function exportProgress(progress: Progress, now: Date): string {
   return JSON.stringify({ ...progress, exportedAt: now.toISOString() }, null, 2)
+}
+
+export const IMPORT_MESSAGES = {
+  unreadable: 'Filen kunne ikke leses som fremdrift fra Metabolismekartet.',
+  newer: 'Filen er laget av en nyere versjon av siden og kan ikke leses her.',
+  failed:
+    'Filen er fra en eldre versjon av siden, men kunne ikke føres over til denne. Ingenting er endret.',
+  noProgress: 'Filen inneholder ingen fremdrift. Ingenting er endret.',
+} as const
+
+export type ImportCheck =
+  { ok: true; parsed: ParseResult; summary: string } | { ok: false; message: string }
+
+/** Siste dag det er øvd, ut fra dagsloggen og resultatene. */
+export function lastPracticeDay(progress: Progress): string | null {
+  let last: string | null = null
+  for (const [day, log] of Object.entries(progress.days)) {
+    if (log.done > 0 && (last === null || day > last)) last = day
+  }
+  for (const result of Object.values(progress.results)) {
+    const day = result.history.at(-1)?.d
+    if (day !== undefined && (last === null || day > last)) last = day
+  }
+  return last
+}
+
+/** «18.11.» */
+function shortDate(day: string): string {
+  const [, month, date] = day.split('-').map(Number)
+  return `${date}.${month}.`
+}
+
+/**
+ * Antall oppgaver med minst ett forsøk: repetisjonsoppgavene (kort, navn, `regitem`,
+ * knutepunkt, spørsmål). Radene (`reg:`), `map:find` og oppgaver som bare er vist, telles ikke.
+ */
+export function taskCount(progress: Progress): number {
+  return Object.entries(progress.results).filter(
+    ([key, result]) => reviewFamilyOf(key) !== null && result.history.length > 0,
+  ).length
+}
+
+/** Sant når fremdriften har noe i seg utover innstillingene. */
+function hasProgress(progress: Progress): boolean {
+  return [
+    progress.results,
+    progress.cards,
+    progress.stairs,
+    progress.sets,
+    progress.journey,
+    progress.days,
+  ].some((section) => Object.keys(section).length > 0)
+}
+
+/** Kvitteringen før import erstatter fremdriften (SPEC 5.6). */
+export function importSummary(progress: Progress): string {
+  const count = taskCount(progress)
+  const last = lastPracticeDay(progress)
+  const when = last ? `, sist øvd ${shortDate(last)}` : '.'
+  return `Filen har ${count} oppgaver${when} Erstatt fremdriften på denne enheten?`
+}
+
+/**
+ * Leser en eksportfil uten å ta den i bruk. En fil fra versjon 1 føres frem som ved
+ * lesing fra nettleseren. En fil fra en nyere eller ukjent versjon avvises, og det gjør
+ * også en fil der en hel seksjon har feil form, eller som ikke har noen fremdrift i seg
+ * (f.eks. annen JSON med `"version": 1`): den ville erstattet alt med ingenting.
+ */
+export function checkImport(text: string, options: ParseOptions = {}): ImportCheck {
+  const parsed = parseProgress(text, options)
+  switch (parsed.status) {
+    case 'empty':
+    case 'invalid':
+      return { ok: false, message: IMPORT_MESSAGES.unreadable }
+    case 'newer':
+      return { ok: false, message: IMPORT_MESSAGES.newer }
+    case 'migration-failed':
+      return { ok: false, message: IMPORT_MESSAGES.failed }
+    default:
+      if ((parsed.brokenSections ?? []).length > 0) {
+        return { ok: false, message: IMPORT_MESSAGES.unreadable }
+      }
+      if (!hasProgress(parsed.progress)) return { ok: false, message: IMPORT_MESSAGES.noProgress }
+      return { ok: true, parsed, summary: importSummary(parsed.progress) }
+  }
 }
 
 /* ---------- registrering ---------- */
@@ -292,6 +433,7 @@ function logDay(progress: Progress, now: Date, done: number, newCards: number): 
   return trimDays({
     ...progress.days,
     [day]: {
+      ...previous,
       done: previous.done + done,
       newCards: previous.newCards + newCards,
       // Målet som gjelder når det øves, er målet for dagen.
@@ -300,20 +442,26 @@ function logDay(progress: Progress, now: Date, done: number, newCards: number): 
   })
 }
 
+/**
+ * Resultatet etter ett forsøk. Fra versjon 2 lagres bare dagsforsøket (det første den
+ * dagen) i historikken. Gjentakelser samme dag telles i `n`, men er læring, ikke måling.
+ */
 function withAttempt(
-  progress: Progress,
-  key: string,
+  previous: ItemResult | undefined,
   score: number,
   now: Date,
-): Progress['results'] {
-  const previous = progress.results[key]
-  const attempt: Attempt = { d: dayKey(now), s: Math.min(1, Math.max(0, score)) }
+  fullName = false,
+): ItemResult {
+  const day = dayKey(now)
+  const history = previous?.history ?? []
+  const fresh = !history.some((attempt) => attempt.d === day)
+  const attempt: Attempt = { d: day, s: Math.min(1, Math.max(0, score)) }
+  const full = previous?.full ?? (fullName ? day : undefined)
   return {
-    ...progress.results,
-    [key]: {
-      n: (previous?.n ?? 0) + 1,
-      history: [...(previous?.history ?? []), attempt].slice(-MAX_HISTORY),
-    },
+    ...previous,
+    n: (previous?.n ?? 0) + 1,
+    history: fresh ? [...history, attempt].slice(-MAX_HISTORY) : history,
+    ...(full ? { full } : {}),
   }
 }
 
@@ -323,26 +471,86 @@ export function answeredToday(progress: Progress, key: string, now: Date): boole
   return progress.results[key]?.history.some((attempt) => attempt.d === day) ?? false
 }
 
+/** Det et svar kan si utover andelen riktig. */
+export interface AnswerDetail extends GradeDetail {
+  /** `map:name`: hele navnet ble skrevet. Første dag lagres i `full`. */
+  fullName?: boolean
+}
+
+/**
+ * Svar som ikke står i lagringen, holdt i minnet til dagens Øv-side forsvinner (Ø7):
+ * oppgavenøkkel → siste forsøk. Lagringen har bare dagsforsøket (det første den dagen), og
+ * `map:find` lagres ikke, men dagens side viser «sist» og teller dagsmålet som før.
+ */
+export type SameDayAttempts = Readonly<Record<string, Attempt>>
+
+/** Husker siste forsøk for hver nøkkel i `scores`. Forsøk fra andre dager glemmes. */
+export function rememberSameDay(
+  memory: SameDayAttempts,
+  scores: Readonly<Record<string, number>>,
+  now: Date,
+): Record<string, Attempt> {
+  const day = dayKey(now)
+  const out: Record<string, Attempt> = {}
+  for (const [key, attempt] of Object.entries(memory)) if (attempt.d === day) out[key] = attempt
+  for (const [key, score] of Object.entries(scores)) {
+    out[key] = { d: day, s: Math.min(1, Math.max(0, score)) }
+  }
+  return out
+}
+
+/**
+ * Fremdriften slik dagens Øv-side viser den: der siste lagrede dagsforsøk er fra samme dag
+ * som et forsøk i minnet, står det siste forsøket. Lagres aldri.
+ */
+export function withSameDay(progress: Progress, memory: SameDayAttempts): Progress {
+  let results: Record<string, ItemResult> | null = null
+  for (const [key, attempt] of Object.entries(memory)) {
+    const result = Object.hasOwn(progress.results, key) ? progress.results[key] : undefined
+    const last = result?.history.at(-1)
+    if (!result || !last || last.d !== attempt.d || last.s === attempt.s) continue
+    results ??= { ...progress.results }
+    results[key] = { ...result, history: [...result.history.slice(0, -1), attempt] }
+  }
+  return results ? { ...progress, results } : progress
+}
+
+/** `map:find` lagres ikke fra versjon 2 (SPEC 5.2). */
+function stored(key: string): boolean {
+  return !key.startsWith('map:find:')
+}
+
 /**
  * Ny fremdrift etter én besvarelse. `scores` er oppgavenøkkel → andel riktig (0–1). En
  * oppgave med flere deler (radene i «Hva skjer når») registrerer alle delene, men teller
  * som én besvarelse mot dagsmålet.
  *
  * Dagsmålet teller ulike oppgaver: samme oppgave teller bare første gang den besvares en
- * dag. Alle forsøkene lagres likevel, og teller i mestringen.
+ * dag. Gjentakelsen går til planleggeren: repetisjonsoppgaver (`map:name`, `regitem`, `q`,
+ * `hub`) får ny tilstand i `cards` ved hvert svar (SPEC 5.2 og 5.3). Kort planlegges med
+ * `recordCard`.
  */
 export function recordAnswers(
   progress: Progress,
   scores: Readonly<Record<string, number>>,
   now: Date,
+  details: Readonly<Record<string, AnswerDetail>> = {},
+  sameDay: SameDayAttempts = {},
 ): Progress {
   const keys = Object.keys(scores)
-  const fresh = keys.some((key) => !answeredToday(progress, key, now))
-  let results = progress.results
-  for (const key of keys) {
-    results = withAttempt({ ...progress, results }, key, scores[key], now)
+  const day = dayKey(now)
+  const fresh = keys.some((key) => !answeredToday(progress, key, now) && sameDay[key]?.d !== day)
+  const results = { ...progress.results }
+  const cards = { ...progress.cards }
+  for (const key of keys.filter(stored)) {
+    const detail = details[key] ?? {}
+    results[key] = withAttempt(results[key], scores[key], now, detail.fullName)
+    const family = reviewFamilyOf(key)
+    if (family && family !== 'card') {
+      cards[key] = taskScheduler.grade(cards[key], gradeOf(family, scores[key], detail), now)
+    }
   }
-  return { ...progress, results, days: logDay(progress, now, fresh ? 1 : 0, 0) }
+  return { ...progress, results, cards, days: logDay(progress, now, fresh ? 1 : 0, 0) }
 }
 
 /**
@@ -360,9 +568,37 @@ export function recordCard(
   const fresh = !answeredToday(progress, cardId, now)
   return {
     ...progress,
-    results: withAttempt(progress, cardId, score, now),
+    results: { ...progress.results, [cardId]: withAttempt(progress.results[cardId], score, now) },
     cards: { ...progress.cards, [cardId]: state },
     days: logDay(progress, now, fresh ? 1 : 0, wasNew ? 1 : 0),
+  }
+}
+
+/**
+ * Stikkordene til et spørsmål er vist utenom et forsøk (forhåndstest, løst eksempel).
+ * Lagres som siste dag i `shown` (se `StairResult` i stair.ts).
+ */
+export function recordShown(progress: Progress, key: string, now: Date): Progress {
+  const previous = progress.results[key]
+  return {
+    ...progress,
+    results: {
+      ...progress.results,
+      [key]: { ...(previous ?? { n: 0, history: [] }), shown: dayKey(now) },
+    },
+  }
+}
+
+/** Anslåtte minutter øvd lagt til dagen (SPEC 5.4, `days.min`). */
+export function addMinutes(progress: Progress, minutes: number, now: Date): Progress {
+  const day = dayKey(now)
+  const previous = progress.days[day] ?? { done: 0, newCards: 0, goal: progress.settings.dailyGoal }
+  return {
+    ...progress,
+    days: trimDays({
+      ...progress.days,
+      [day]: { ...previous, min: (previous.min ?? 0) + Math.max(0, minutes) },
+    }),
   }
 }
 
@@ -374,6 +610,104 @@ export function withSettings(progress: Progress, patch: Partial<Settings>): Prog
 export function lastScore(progress: Progress, key: string): number | undefined {
   const history = progress.results[key]?.history
   return history && history.length > 0 ? history[history.length - 1].s : undefined
+}
+
+/* ---------- trapp, sett og reise ---------- */
+
+const ROUND_ORDER: readonly Round[] = ['A', 'B', 'C']
+
+/** Trappen i ett tema. Bare egne nøkler, så `constructor` o.l. er vanlige id-er. */
+function stairOf(progress: Progress, areaId: string): StairRecord | undefined {
+  return Object.hasOwn(progress.stairs, areaId) ? progress.stairs[areaId] : undefined
+}
+
+function withStair(
+  progress: Progress,
+  areaId: string,
+  change: (stair: StairRecord) => StairRecord,
+): Progress {
+  const previous = stairOf(progress, areaId) ?? { passed: {} }
+  return { ...progress, stairs: { ...progress.stairs, [areaId]: change(previous) } }
+}
+
+/** Et trinn er bestått. Bare den første dagen lagres; senere beståtte dager endrer den ikke. */
+export function markStepPassed(
+  progress: Progress,
+  areaId: string,
+  step: StepNo,
+  now: Date,
+): Progress {
+  if (stairOf(progress, areaId)?.passed[step] !== undefined) return progress
+  return withStair(progress, areaId, (stair) => ({
+    ...stair,
+    passed: { ...stair.passed, [step]: dayKey(now) },
+  }))
+}
+
+/** Høyeste runde nådd i trinn 2 eller 3. En lavere runde endrer ingenting. */
+export function markRoundReached(
+  progress: Progress,
+  areaId: string,
+  step: 2 | 3,
+  round: Round,
+): Progress {
+  const previous = stairOf(progress, areaId)?.round?.[step]
+  if (previous && ROUND_ORDER.indexOf(previous) >= ROUND_ORDER.indexOf(round)) return progress
+  return withStair(progress, areaId, (stair) => ({
+    ...stair,
+    round: { ...stair.round, [step]: round },
+  }))
+}
+
+/** «Se veien først» er gjort, eller forhåndstesten er tatt eller hoppet over. */
+export function markStairDay(
+  progress: Progress,
+  areaId: string,
+  field: 'seen' | 'pretest',
+  now: Date,
+): Progress {
+  return withStair(progress, areaId, (stair) => ({ ...stair, [field]: dayKey(now) }))
+}
+
+/** Løst eksempel vist i trinn 3 eller 4. */
+export function markExampleShown(
+  progress: Progress,
+  areaId: string,
+  step: 3 | 4,
+  now: Date,
+): Progress {
+  return withStair(progress, areaId, (stair) => ({
+    ...stair,
+    example: { ...stair.example, [step]: dayKey(now) },
+  }))
+}
+
+/** Et eksamenssett er levert. De eldste resultatene glemmes etter MAX_SET_RESULTS. */
+export function recordSet(
+  progress: Progress,
+  setId: string,
+  result: Omit<SetResult, 'd'>,
+  now: Date,
+): Progress {
+  const entry: SetResult = { d: dayKey(now), ...result }
+  const list = [...(progress.sets[setId] ?? []), entry].slice(-MAX_SET_RESULTS)
+  return { ...progress, sets: { ...progress.sets, [setId]: list } }
+}
+
+/** Svar på et reisesteg (`journey:<reise>:<steg>`). Uten repetisjon. */
+export function recordJourney(progress: Progress, key: string, ok: boolean, now: Date): Progress {
+  return { ...progress, journey: { ...progress.journey, [key]: { d: dayKey(now), ok } } }
+}
+
+/** Det trappen i ett tema regner på (stair.ts), hentet ut av lagringen. */
+export function stairProgressOf(progress: Progress, areaId: string): StairProgress {
+  const passed: Partial<Record<StepNo, string>> = {}
+  const stored = stairOf(progress, areaId)?.passed ?? {}
+  for (const step of [1, 2, 3, 4] as const) {
+    const day = stored[step]
+    if (day !== undefined) passed[step] = day
+  }
+  return { results: progress.results, states: progress.cards, passed }
 }
 
 /* ---------- sikkerhetskopi ---------- */

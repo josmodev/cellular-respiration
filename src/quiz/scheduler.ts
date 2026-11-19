@@ -111,9 +111,19 @@ function fromFsrs(card: FsrsCard): SrsState {
   }
 }
 
+export interface FsrsOptions {
+  /**
+   * Korttidstrinn (læringsfasen med minutter mellom repetisjonene). Standard: på, slik
+   * kortene alltid er planlagt.
+   */
+  shortTerm?: boolean
+}
+
 /** FSRS med standardparametre. `enable_fuzz: false` gjør planen deterministisk. */
-export function createFsrsScheduler(): Scheduler {
-  const engine = fsrs(generatorParameters({ enable_fuzz: false, enable_short_term: true }))
+export function createFsrsScheduler(options: FsrsOptions = {}): Scheduler {
+  const engine = fsrs(
+    generatorParameters({ enable_fuzz: false, enable_short_term: options.shortTerm ?? true }),
+  )
   return {
     id: 'fsrs',
     grade(state, grade, now) {
@@ -126,6 +136,16 @@ export function createFsrsScheduler(): Scheduler {
       return out
     },
   }
+}
+
+/**
+ * Planleggeren for repetisjonsoppgavene som ikke er kort (`map:name`, `regitem`, `hub`, `q`).
+ * Uten korttidstrinn: med dem blir `hard` aldri ferdig med læringsfasen og forfaller igjen
+ * etter minutter, mens SPEC 5.2 krever at `hard` er bestått og forlenger intervallet.
+ * Ny runde samme økt ved feil styres av økten, ikke av planleggeren (SPEC 5.3).
+ */
+export function createTaskScheduler(): Scheduler {
+  return createFsrsScheduler({ shortTerm: false })
 }
 
 /** Sant når kortet skal repeteres nå. Et kort uten tilstand er nytt, ikke forfalt. */

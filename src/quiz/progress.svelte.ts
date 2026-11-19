@@ -1,65 +1,92 @@
 // Fremdriften i «Øv» som tilstand (Svelte 5 runes), lagret i nettleseren under én
-// nøkkel. All logikk ligger i progress.ts. Her er bare koblingen mot localStorage, og den
-// er forsiktig:
+// nøkkel. Logikken ligger i progress.ts, lagringen i progressStorage.ts og fanen i
+// progressSession.ts. Her er bare speilingen til grensesnittet og hendelsene fra nettleseren.
 //
 //  - Lagring kan være slått av eller full. Da gjelder fremdriften til siden lukkes.
 //  - Lagret tekst som ikke kan leses, kopieres til en egen nøkkel før noe skrives over den.
 //  - Er fremdriften lagret av en nyere versjon av siden, skrives det ikke i det hele tatt.
+//  - Versjon 1 føres over til versjon 2 med en urørt kopi først.
+//  - Før hver skriving leses det lagrede på nytt, så to faner ikke skriver over hverandre.
 import { loadCatalog } from './catalog'
 import { milestonesOf, newlyReached } from './mastery'
 import {
+  type AnswerDetail,
   dayKey,
   emptyProgress,
-  exportProgress,
+  type ParseOptions,
   type ParseStatus,
-  parseProgress,
   type Progress,
-  PROGRESS_BACKUP_KEY,
   PROGRESS_STORAGE_KEY,
-  recordAnswers,
-  recordCard,
-  serializeProgress,
   type Settings,
-  withSettings,
 } from './progress'
+import { ProgressSession, type ImportOutcome } from './progressSession'
+import { type Blocked, browserStorage } from './progressStorage'
 import type { Grade, SrsState } from './scheduler'
 import { GRADE_SCORES } from './scheduler'
 
+export type { ImportOutcome } from './progressSession'
+
 const inBrowser = typeof window !== 'undefined'
 
-function readRaw(): string | null {
+/**
+ * Koblingen oppgave → rader for overgangen fra versjon 1 (SPEC 5.5 punkt 5), fra innholdet.
+ * Kan ikke innholdet leses, føres versjon 1 ikke over nå, men ved neste lesing.
+ */
+function parseOptions(): ParseOptions {
   try {
-    return window.localStorage.getItem(PROGRESS_STORAGE_KEY)
+    const items = loadCatalog().regulation
+    return { regulationItems: new Map(items.map((item) => [item.id, item.rows.map((r) => r.key)])) }
   } catch {
-    return null
+    return { regulationItems: null }
   }
 }
 
-export interface ImportOutcome {
-  ok: boolean
-  message: string
+/** Setter dato på milepæler som er nådd for første gang, ut fra det dagens side viser. */
+function stamp(stored: Progress, view: Progress, now: Date): Progress {
+  const catalog = loadCatalog()
+  const areas = catalog.index.areas.map((area) => ({ id: area.id, name: area.name.nb }))
+  const reached = newlyReached(milestonesOf(catalog.items, areas, view.results), stored.milestones)
+  if (reached.length === 0) return stored
+  const milestones = { ...stored.milestones }
+  for (const id of reached) milestones[id] = dayKey(now)
+  return { ...stored, milestones }
 }
 
 class QuizProgressStore {
+  /** Det dagens Øv-side viser (siste forsøk samme dag står; se progressSession.ts). */
   current = $state<Progress>(emptyProgress())
   /** Hvordan det gikk å lese det som var lagret. */
   status = $state<ParseStatus>('empty')
   /** Sant når lagring feilet sist. Fremdriften gjelder da bare til siden lukkes. */
   storageFailed = $state(false)
+  /** Satt når det lagrede ikke skal skrives over (se `Blocked`). */
+  blocked = $state<Blocked | null>(null)
+
+  #session = new ProgressSession(inBrowser ? browserStorage() : null, { parseOptions, stamp })
 
   constructor() {
     if (!inBrowser) return
-    this.#load()
-    // Fremdriften kan endres i en annen fane.
-    window.addEventListener('storage', (event) => {
-      if (event.key !== PROGRESS_STORAGE_KEY && event.key !== null) return
-      this.#load()
-    })
+    this.#session.load()
+    this.#sync()
+    // Fremdriften kan endres i en annen fane. En fane som har sovet, kan ha gått glipp av
+    // hendelsen; derfor leses det også på nytt når fanen blir synlig, og før hver skriving.
+    try {
+      window.addEventListener('storage', (event) => {
+        if (event.key !== PROGRESS_STORAGE_KEY && event.key !== null) return
+        this.#refresh()
+      })
+      window.addEventListener('pageshow', () => this.#refresh())
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') this.#refresh()
+      })
+    } catch {
+      // Uten hendelsene gjelder det denne fanen har, og skrivingen leser likevel på nytt.
+    }
   }
 
-  /** Sant når det som er lagret, kommer fra en nyere versjon av siden og ikke skal røres. */
+  /** Sant når det som er lagret, ikke skal røres (se `blocked`). */
   get readOnly(): boolean {
-    return this.status === 'newer'
+    return this.blocked !== null
   }
 
   get settings(): Settings {
@@ -67,93 +94,58 @@ class QuizProgressStore {
   }
 
   /** Én besvarelse: oppgavenøkkel → andel riktig. */
-  answer(scores: Readonly<Record<string, number>>, now = new Date()): void {
-    this.#set(recordAnswers(this.current, scores, now), now)
+  answer(
+    scores: Readonly<Record<string, number>>,
+    now = new Date(),
+    details: Readonly<Record<string, AnswerDetail>> = {},
+  ): void {
+    this.#session.answer(scores, now, details)
+    this.#sync()
   }
 
   /** Et kort er vurdert. */
   card(cardId: string, state: SrsState, grade: Grade, wasNew: boolean, now = new Date()): void {
-    this.#set(recordCard(this.current, cardId, state, GRADE_SCORES[grade], now, wasNew), now)
+    this.#session.card(cardId, state, GRADE_SCORES[grade], now, wasNew)
+    this.#sync()
   }
 
   setSettings(patch: Partial<Settings>): void {
-    this.#set(withSettings(this.current, patch))
+    this.#session.setSettings(patch, new Date())
+    this.#sync()
   }
 
-  /** Sletter all fremdrift og alle innstillinger. */
+  /** Sletter all fremdrift og alle innstillinger. Kopiene i nettleseren står. */
   reset(): void {
-    this.current = emptyProgress()
-    this.status = 'empty'
-    try {
-      window.localStorage.removeItem(PROGRESS_STORAGE_KEY)
-      this.storageFailed = false
-    } catch {
-      this.storageFailed = true
-    }
+    this.#session.reset()
+    this.#sync()
   }
 
   exportText(now = new Date()): string {
-    return exportProgress(this.current, now)
+    return this.#session.exportText(now)
   }
 
-  /** Erstatter fremdriften med innholdet i en eksportfil. */
-  importText(text: string): ImportOutcome {
-    const parsed = parseProgress(text)
-    if (parsed.status === 'empty' || parsed.status === 'invalid') {
-      return { ok: false, message: 'Filen kunne ikke leses som fremdrift fra Øv.' }
-    }
-    if (parsed.status === 'newer') {
-      return {
-        ok: false,
-        message: 'Filen er laget av en nyere versjon av siden og kan ikke leses her.',
-      }
-    }
-    this.status = 'ok'
-    this.#set(parsed.progress)
-    const count = Object.keys(parsed.progress.results).length
-    const dropped =
-      parsed.dropped > 0 ? ` ${parsed.dropped} ugyldige innføringer ble hoppet over.` : ''
-    return { ok: true, message: `Importerte resultater for ${count} oppgaver og kort.${dropped}` }
+  /** Kvitteringen før import (SPEC 5.6), eller hvorfor filen ikke kan leses. */
+  previewImport(text: string): ImportOutcome {
+    return this.#session.previewImport(text)
   }
 
-  #load(): void {
-    const raw = readRaw()
-    const parsed = parseProgress(raw)
-    this.current = parsed.progress
-    this.status = parsed.status
-    // Ulesbar tekst tas vare på, slik at den ikke går tapt når ny fremdrift lagres.
-    if (parsed.status === 'invalid' && raw !== null) {
-      try {
-        window.localStorage.setItem(PROGRESS_BACKUP_KEY, raw)
-      } catch {
-        // Lagring er full eller slått av. Da finnes det ikke noe sted å legge kopien.
-      }
-    }
+  /** Erstatter fremdriften med innholdet i en eksportfil. Det som lå der, kopieres først. */
+  importText(text: string, now = new Date()): ImportOutcome {
+    const outcome = this.#session.importText(text, now)
+    this.#sync()
+    return outcome
   }
 
-  #set(next: Progress, now = new Date()): void {
-    this.current = this.#stamp(next, now)
-    if (!inBrowser || this.readOnly) return
-    try {
-      window.localStorage.setItem(PROGRESS_STORAGE_KEY, serializeProgress(this.current))
-      this.storageFailed = false
-    } catch {
-      this.storageFailed = true
-    }
+  #refresh(): void {
+    this.#session.refresh()
+    this.#sync()
   }
 
-  /** Setter dato på milepæler som er nådd for første gang. */
-  #stamp(progress: Progress, now: Date): Progress {
-    const catalog = loadCatalog()
-    const areas = catalog.index.areas.map((area) => ({ id: area.id, name: area.name.nb }))
-    const reached = newlyReached(
-      milestonesOf(catalog.items, areas, progress.results),
-      progress.milestones,
-    )
-    if (reached.length === 0) return progress
-    const milestones = { ...progress.milestones }
-    for (const id of reached) milestones[id] = dayKey(now)
-    return { ...progress, milestones }
+  #sync(): void {
+    this.current = this.#session.view
+    this.status = this.#session.status
+    this.blocked = this.#session.blocked
+    this.storageFailed = this.#session.storageFailed
   }
 }
 

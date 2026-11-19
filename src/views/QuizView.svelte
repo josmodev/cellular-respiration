@@ -133,6 +133,15 @@
   })
 
   const storageNotice = $derived.by(() => {
+    if (quizProgress.blocked === 'backup-failed') {
+      return 'Fremdriften i nettleseren kunne ikke kopieres trygt før den ble skrevet over. Den røres ikke, og det du gjør nå, blir ikke lagret. Bruk «Eksporter» i oversikten for å ta vare på det du gjør.'
+    }
+    if (quizProgress.blocked === 'migration-failed') {
+      return 'Fremdriften i nettleseren er fra en eldre versjon av siden og kunne ikke føres over trygt. Den røres ikke, og det du gjør nå, blir ikke lagret. Bruk «Eksporter» i oversikten for å ta vare på det du gjør.'
+    }
+    if (quizProgress.blocked === 'unreadable') {
+      return 'Nettleseren lot ikke siden lese fremdriften. Den røres ikke, og det du gjør nå, blir ikke lagret. Last inn siden på nytt.'
+    }
     if (quizProgress.readOnly) {
       return 'Fremdriften i nettleseren er lagret av en nyere versjon av siden. Den røres ikke, og det du gjør nå, blir ikke lagret.'
     }
