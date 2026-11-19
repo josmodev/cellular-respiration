@@ -9,11 +9,15 @@
 //   branch  en forgrening (`junctions`) til en vei som ikke allerede er dekket av et trinn,
 //           typisk en vei som bare er planlagt. Retningen står i notatet.
 //
+// En forgrening til en vei som bare er planlagt, vises til orientering, men teller ikke i
+// poengene (`counts: false`): stoffet er ikke lagt inn, og kan ikke kreves.
+//
 // Samme reaksjon kan stå to ganger, én gang i hver retning, når ulike veier kjører den
 // hver sin vei (laktatdehydrogenase i anaerob glykolyse og i glukoneogenese fra laktat).
 import { type Graph, hasContent, productsOf, substratesOf } from '../model/graph'
 import type { Enzyme, Metabolite, Pathway, Reaction } from '../model/schema'
 import type { AreaIndex } from './areas'
+import { joinList } from './text'
 
 export type HubDirection = 'in' | 'out' | 'branch'
 
@@ -32,6 +36,8 @@ export interface HubEntry {
   note?: string
   /** Tidligste moduluke blant veiene. Mangler når ingen av dem står i et område. */
   week?: number
+  /** Usant for en forgrening til en vei som bare er planlagt: vises, men teller ikke. */
+  counts: boolean
 }
 
 export interface HubItem {
@@ -88,6 +94,7 @@ export function hubItemFor(graph: Graph, index: AreaIndex, metabolite: Metabolit
           reaction,
           others: metabolitesOf(graph, consumed ? products : substrates, metabolite.id),
           pathways: [],
+          counts: true,
           ...(enzyme ? { enzyme } : {}),
         }
         byKey.set(key, entry)
@@ -110,6 +117,7 @@ export function hubItemFor(graph: Graph, index: AreaIndex, metabolite: Metabolit
       others: [],
       pathways: [pathway],
       note: junction.note,
+      counts: hasContent(pathway),
     })
   }
 
@@ -189,4 +197,41 @@ export function generateHubItems(graph: Graph, index: AreaIndex): HubItem[] {
 export function hubEntriesUpTo(item: HubItem, uptoWeek: number | null): HubEntry[] {
   if (uptoWeek === null) return item.entries
   return item.entries.filter((entry) => entry.week === undefined || entry.week <= uptoWeek)
+}
+
+/** Inngangene og utgangene som teller i poengene. */
+export function scoredHubEntries(entries: readonly HubEntry[]): HubEntry[] {
+  return entries.filter((entry) => entry.counts)
+}
+
+/**
+ * Veiene en inngang eller utgang hører til, skrevet slik man ville sagt det på eksamen:
+ * hovedveien i hvert område, og hvor mange beslektede veier i samme område som bruker det
+ * samme trinnet. «glukoneogenesen (og 4 beslektede veier) og glykogenolysen i lever», ikke
+ * alle variantene ramset opp. Hovedveien er den som står først i områdets liste.
+ */
+export function hubPathwaysText(entry: HubEntry, index: AreaIndex): string {
+  const groups = new Map<string, Pathway[]>()
+  for (const pathway of entry.pathways) {
+    const key = index.ofPathway.get(pathway.id)?.id ?? `-${pathway.id}`
+    groups.set(key, [...(groups.get(key) ?? []), pathway])
+  }
+  const order = (key: string): number => {
+    const at = index.areas.findIndex((area) => area.id === key)
+    return at < 0 ? index.areas.length : at
+  }
+  const parts = [...groups.entries()]
+    .sort((a, b) => order(a[0]) - order(b[0]))
+    .map(([key, pathways]) => {
+      const listed = index.byId.get(key)?.pathways ?? []
+      const rank = (pathway: Pathway): number => {
+        const at = listed.indexOf(pathway.id)
+        return at < 0 ? listed.length : at
+      }
+      const [first, ...rest] = [...pathways].sort((a, b) => rank(a) - rank(b))
+      if (rest.length === 0) return first.name.nb
+      const more = rest.length === 1 ? '1 beslektet vei' : `${rest.length} beslektede veier`
+      return `${first.name.nb} (og ${more})`
+    })
+  return joinList(parts)
 }

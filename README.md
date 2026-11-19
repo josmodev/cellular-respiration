@@ -60,12 +60,13 @@ Kartet skal kunne zoomes og panoreres som et vanlig kart: fra hele cellen med ko
 
 **Øv (utenfor kartet)**
 
-- «Forklar kort»: spørsmål i eksamensform med vekttall og moduluke. Skriv eller tenk gjennom svaret, se stikkordlisten og kryss av det svaret dekket. Poengene er andelen avkrysset ganget med vekttallet. Der sensorveiledningene sier hva som ikke kreves, står det som «forventes ikke».
-- «Hva skjer når …»: gitt et hormon, et forhold (høyt NADH/NAD⁺) eller et stoff, avgjør for hvert enzym om det aktiveres, hemmes eller ikke påvirkes. Oppgavene lages av reguleringen som står i innholdet.
+- «Forklar kort»: spørsmål i eksamensform med vekttall og moduluke. Skriv eller tenk gjennom svaret, se stikkordlisten og kryss av det svaret dekket. Poengene er andelen av det oppgaven krever, ganget med vekttallet: ber oppgaven om to av flere mulige svar, gir to full uttelling, og stikkord oppgaven ikke spør etter, står som «i tillegg» uten å gi trekk. Temaet står først sammen med stikkordene, så det ikke røper svaret. Der sensorveiledningene sier hva som ikke kreves, står det som «forventes ikke».
+- «Hva skjer når …»: gitt et hormon, et forhold (høyt NADH/NAD⁺) eller et stoff, avgjør for hvert enzym om det aktiveres, hemmes eller ikke påvirkes. Oppgavene lages av reguleringen som står i innholdet. Der kildene er uenige, godtas også «påvirkes ikke», og uenigheten står i tilbakemeldingen.
 - «Knutepunkter»: veiene inn til og ut fra et stoff, laget av trinnene i veiene.
-- «Kort»: repetisjonskort laget av innholdet, med spredt repetisjon (FSRS) og «Dagens økt».
+- «Kort»: repetisjonskort laget av innholdet, med spredt repetisjon (FSRS) og «Dagens økt». Bare kort du svarer Igjen eller Vanskelig på, kommer tilbake i samme økt.
 - «Kartquiz»: finn et stoff eller et enzym på kartet, eller si hva det markerte heter.
-- «Hvor står jeg?»: mestring per område, vei og moduluke med svakeste område først, dagsmål, rekke og milepæler. Formelen står på siden. Alt kan slås av, eksporteres og nullstilles.
+- «Hvor står jeg?»: mestring per område, vei og moduluke med svakeste påbegynte område først, dagsmål, rekke og milepæler. Mestringen veier spørsmålene i eksamensform tyngst (40 %), og nivået «god» kan ikke nås uten dem. Reglene står som tekst på siden. Alt kan slås av, eksporteres og nullstilles.
+- Tastatur: Enter viser fasiten og lagrer, 1–9 krysser av stikkord, A alle, N ingen. I «Kort» viser mellomrom svaret, og 1–4 vurderer.
 
 **Energiregnskap og vev**
 

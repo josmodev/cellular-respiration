@@ -30,8 +30,46 @@ export const Area = z.strictObject({
   name: z.strictObject({ nb: Nb, en: Nb }),
   /** Moduluken stoffet foreleses i. */
   moduleWeek: ModuleWeek,
-  /** Vei-id-er (content/pathways). Rekkefølgen bestemmer ikke noe. */
+  /**
+   * Vei-id-er (content/pathways). Rekkefølgen brukes bare til visning: når flere veier i
+   * samme område deler et trinn, nevner «Knutepunkter» den som står først her.
+   */
   pathways: z.array(Id).min(1),
+  /**
+   * Hvordan betingelsen i «Hva skjer når» skrives for en regulator i dette området, når
+   * navnet alene ikke sier hva som menes (regulator-id → tekst). Brukes for enzymene i en
+   * signalkjede: «aktiv proteinkinase A» i stedet for bare «proteinkinase A».
+   */
+  conditions: z.record(Id, Nb).default({}),
+  /**
+   * Reguleringsrader der kildene er uenige, eller der fasiten ikke står i forelesningen.
+   * «Hva skjer når» godtar da også «påvirkes ikke», og viser notatet sammen med fasiten.
+   */
+  contested: z
+    .array(
+      z.strictObject({
+        /** Regulatoren (metabolitt-id). */
+        by: Id,
+        /** Reaksjonen (reaksjons-id). */
+        reaction: Id,
+        /** Hva kildene sier. Vises som «Kildene er uenige: …». */
+        note: Nb,
+      }),
+    )
+    .default([]),
+  /**
+   * Tillegg til kort som lages av innholdet: en linje som legges nederst på baksiden.
+   * Brukes der svaret innholdet gir, trenger en presisering fra forelesning eller eksamen.
+   */
+  cardNotes: z
+    .array(
+      z.strictObject({
+        /** Kortets id, `card:<type>:<id>`. Kortet må finnes og høre til området. */
+        card: z.string().regex(/^card:[a-z-]+:[a-z0-9-]+$/, 'kort-id skrives «card:<type>:<id>»'),
+        note: Nb,
+      }),
+    )
+    .default([]),
   note: Nb.optional(),
   review: Review,
 })
@@ -39,7 +77,9 @@ export const Area = z.strictObject({
 /**
  * Ett stikkord i sensorveiledning-stil. Kortformen er bare teksten. Et stikkord som ikke
  * står i forelesningene, skrives som objekt med `lecture: false` og vises merket
- * «Ikke fra forelesning».
+ * «Ikke fra forelesning». Et stikkord oppgaven ikke spør etter, men som hører med i et
+ * godt svar, får `bonus: true`: det vises under «I tillegg» og gir ikke trekk om det
+ * mangler.
  */
 export const Keyword = z
   .union([
@@ -48,12 +88,14 @@ export const Keyword = z
       text: Nb,
       /** Står stikkordet i forelesningene? */
       lecture: z.boolean().default(true),
+      /** Sant når oppgaven ikke spør etter dette. Teller ikke i poengene. */
+      bonus: z.boolean().default(false),
       /** Hvor et tillegg kommer fra, eller en presisering. Vises under stikkordet. */
       note: Nb.optional(),
     }),
   ])
   .transform((keyword) =>
-    typeof keyword === 'string' ? { text: keyword, lecture: true } : keyword,
+    typeof keyword === 'string' ? { text: keyword, lecture: true, bonus: false } : keyword,
   )
 
 /**
@@ -99,6 +141,11 @@ export const Question = z.strictObject({
   prompt: Nb,
   /** Stikkordene et fullgodt svar inneholder. Studenten krysser av dem svaret dekket. */
   keywords: z.array(Keyword).min(2),
+  /**
+   * Hvor mange av stikkordene som gir full uttelling, når oppgaven ber om et antall
+   * («beskriv to …») og listen har flere gyldige svar. Utelatt = alle (uten `bonus`).
+   */
+  need: z.number().int().min(1).optional(),
   /** Det sensorveiledningene sier uttrykkelig at ikke kreves. */
   notExpected: z.array(Nb).default([]),
   /** Det spørsmålet handler om på kartet. Alle id-ene må finnes. */

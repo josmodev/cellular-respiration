@@ -5,11 +5,25 @@
 # hører til det området som står først her. En vei står i høyst ett område.
 #
 # Moduluken er den uken stoffet foreleses i (README, «Pensum og blokkplan»).
+#
+# Tre valgfrie felt retter på det som lages av innholdet, uten at teksten står i koden:
+#
+#   conditions  hvordan betingelsen i «Hva skjer når» skrives for en regulator
+#   contested   reguleringsrader der kildene er uenige («påvirkes ikke» godtas også, og
+#               notatet står på reguleringskortet for enzymet)
+#   cardNotes   en linje som legges nederst på baksiden av et kort
 
 - id: area-glycolysis
   name: { nb: Glykolysen, en: Glycolysis }
   moduleWeek: 13
   pathways: [glycolysis, anaerobic-glycolysis]
+  contested:
+    - by: adp
+      reaction: pfk1
+      note: >-
+        ADP står som aktivator av PFK-1 i lærebokfigurene forelesningen viser (glykolyse
+        s. 32), men ikke i foreleserens egen punktliste (s. 17), som bare nevner AMP og
+        fruktose-2,6-bisfosfat.
   review:
     status: draft
     sources:
@@ -19,6 +33,19 @@
   name: { nb: PDH og sitronsyresyklusen, en: PDH and the citric acid cycle }
   moduleWeek: 13
   pathways: [pyruvate-oxidation, tca-cycle, anaplerosis]
+  contested:
+    - by: nadh
+      reaction: isocitrate-dehydrogenase
+      note: >-
+        Ikke fra forelesning: figuren på s. 32 viser bare ATP som hemmer av
+        isositratdehydrogenase. At NADH også hemmer den, står i lærebøker og i en eldre
+        sensorveiledning.
+  cardNotes:
+    - card: card:rate-limiting:tca-cycle
+      note: >-
+        Eksamen har også spurt etter «de tre hastighetsbestemmende trinnene»:
+        sitratsyntase, isositratdehydrogenase og α-ketoglutaratdehydrogenase
+        (forelesning s. 32: tre regulerte enzymer).
   review:
     status: draft
     sources:
@@ -49,6 +76,18 @@
     - gluconeogenesis-from-glycerol
     - cori-cycle
     - f26bp-regulation
+  contested:
+    - by: glucagon
+      reaction: pep-carboxykinase
+      note: >-
+        Ikke fra forelesning: forelesningen oppgir ingen regulering av PEP-karboksykinase.
+        Lærebøker oppgir at glukagon øker syntesen av enzymet under faste.
+  cardNotes:
+    - card: card:irreversible:gluconeogenesis
+      note: >-
+        PEP-karboksykinase hører til omvei 1 sammen med pyruvatkarboksylase, selv om
+        reaksjonen i seg selv er reversibel. Forelesningen (s. 8–9) regner derfor fire
+        enzymer i de tre omveiene.
   note: >-
     Fruktose-2,6-bisfosfat foreleses både i glykolysen (moduluke 13) og i glukoneogenesen
     (moduluke 14). Reaksjonene som lager og fjerner stoffet, står her.
@@ -61,6 +100,10 @@
   name: { nb: Glykogenmetabolismen, en: Glycogen metabolism }
   moduleWeek: 14
   pathways: [glycogenesis, glycogenolysis, glycogenolysis-liver, glycogen-debranching]
+  conditions:
+    protein-kinase-a: aktiv proteinkinase A
+    phosphorylase-kinase: aktiv fosforylasekinase
+    protein-phosphatase-1: aktiv proteinfosfatase 1
   review:
     status: draft
     sources:
@@ -76,6 +119,11 @@
     - ketogenesis
     - acetone-formation
     - ketone-body-utilization
+  cardNotes:
+    - card: card:compartment-enzyme:acyl-coa-synthetase-enzyme
+      note: >-
+        Enzymet sitter på cytosolsiden av membranen (og i ER). Aktiveringen regnes derfor
+        som et trinn i cytosol, både i forelesningen (s. 9) og i sensorveiledningen.
   review:
     status: draft
     sources:

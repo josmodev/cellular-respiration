@@ -9,10 +9,10 @@
   askedRepeatedly: true
   origin: exam-paraphrased
   prompt: >-
-    Gjør kort rede for de tre trinnene i nedbrytningen av fettsyrer, og for hvordan
-    nedbrytningen reguleres.
+    En langkjedet fettsyre skal forbrennes i en muskelcelle. Hvilke tre etapper må den
+    gjennom fra cytosol til acetyl-CoA, og hvor og hvordan styres farten?
   keywords:
-    - '1 Aktivering: acyl-CoA-syntetase, fettsyre + CoA + ATP → acyl-CoA + AMP + PPi (to ATP-ekvivalenter)'
+    - '1 Aktivering i cytosol (enzymet sitter på cytosolsiden av den ytre mitokondriemembranen): acyl-CoA-syntetase gjør fettsyren om til acyl-CoA og bruker ATP → AMP + PPi (to ATP-ekvivalenter)'
     - '2 Transport inn i mitokondriet med karnitinskyttelen: CPT-I lager acylkarnitin, translokasen frakter det over den indre membranen, CPT-II gir acyl-CoA tilbake i matriks'
     - '3 β-Oksidasjon i matriks: fire reaksjoner som gjentas (oksidasjon, hydratisering, oksidasjon, tiolyse)'
     - 'Hver runde gir 1 acetyl-CoA, 1 FADH₂ og 1 NADH, og kjeden blir to karbon kortere'
@@ -26,11 +26,12 @@
   review:
     status: draft
     note: >-
-      Sensorveiledningen legger aktiveringen til cytosol og skriver «CAT I»
-      (karnitin-acyltransferase I). Forelesningen sier at acyl-CoA-syntetasen sitter i den ytre
-      mitokondriemembranen og i ER, og bruker både «carnitine acyltransferase I» og «CPT-1».
+      Forelesningen (s. 9) og sensorveiledningen sier begge at aktiveringen skjer i cytosol.
+      S. 10–11 presiserer at acyl-CoA-syntetasen sitter på cytosolsiden av den ytre
+      mitokondriemembranen og i ER. Sensorveiledningen skriver «CAT I»; forelesningen
+      bruker både «carnitine acyltransferase I» og «CPT-1».
     sources:
-      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9–10' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9–11' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 12–14' }
 
 - id: q-malonyl-coa
@@ -47,8 +48,10 @@
     - 'Malonyl-CoA lages av acetyl-CoA (acetyl-CoA-karboksylase) og er byggestein i fettsyresyntesen'
     - 'Malonyl-CoA hemmer karnitin-palmitoyltransferase I (CPT-I)'
     - 'Da kommer ikke langkjedede fettsyrer inn i mitokondriet, og β-oksidasjonen stopper'
-    - 'CPT-I er det viktigste kontrollpunktet for β-oksidasjonen'
-    - 'AMP-aktivert kinase hemmer acetyl-CoA-karboksylase, så malonyl-CoA faller når cellen har lite energi'
+    - text: 'CPT-I er det viktigste kontrollpunktet for β-oksidasjonen'
+      bonus: true
+    - text: 'AMP-aktivert kinase hemmer acetyl-CoA-karboksylase, så malonyl-CoA faller når cellen har lite energi'
+      bonus: true
   links:
     reactions: [cpt1]
     metabolites: [malonyl-coa]
@@ -102,7 +105,7 @@
     - 'ATP spaltes til AMP + PPi, ikke til ADP + Pi'
     - 'Pyrofosfatase spalter PPi til 2 Pi, og det driver reaksjonen fremover'
     - 'To energirike bindinger er brukt: det svarer til 2 ATP-ekvivalenter'
-    - 'Produktet acyl-CoA er en energirik tioester'
+    - { text: 'Produktet acyl-CoA er en energirik tioester', bonus: true }
   links:
     reactions: [acyl-coa-synthetase, pyrophosphatase]
     pathways: [fatty-acid-activation]

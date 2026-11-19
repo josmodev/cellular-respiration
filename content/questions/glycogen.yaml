@@ -9,11 +9,17 @@
   askedRepeatedly: true
   origin: exam-paraphrased
   prompt: >-
-    Forklar hvordan nedbrytningen av glykogen reguleres. Ta med både den hormonelle
-    (kovalente) og den allosteriske reguleringen.
+    Nedbrytningen av glykogen styres både av hormoner og av stoffer i cellen. Forklar
+    begge formene for regulering, og hva som skiller lever og muskel.
   keywords:
     - 'Glykogenfosforylase er det regulerte enzymet'
     - 'Glukagon og adrenalin øker cAMP, som aktiverer proteinkinase A (PKA)'
+    - text: 'Glukagon virker i lever og adrenalin i skjelettmuskel. Begge aktiverer adenylylsyklase, som lager cAMP'
+      lecture: false
+      note: >-
+        Ikke fra forelesning i moduluke 14: hvilket hormon som virker i hvilket vev, og
+        leddet adenylylsyklase, står i sensorveiledningen. Signalveien foreleses i
+        moduluke 26.
     - 'PKA fosforylerer og aktiverer fosforylasekinase, som fosforylerer glykogenfosforylase b til den aktive formen a'
     - 'Insulin virker motsatt: proteinfosfatase 1 defosforylerer og inaktiverer'
     - 'Allosterisk: glukose-6-fosfat og ATP hemmer. AMP aktiverer i muskel. Glukose hemmer i lever'
@@ -23,6 +29,11 @@
     pathways: [glycogenolysis, glycogenolysis-liver]
   review:
     status: draft
+    note: >-
+      Sensorveiledningen skiller mellom glukagon i lever og adrenalin i skjelettmuskel.
+      Forelesningen (s. 20) viser begge hormonene sammen, uten vev. Ikke fra forelesning:
+      at glukagon ikke virker i muskel fordi muskelcellene mangler glukagonreseptoren
+      (lærebokstoff).
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 17' }
       - { source: lecture-glycogen-metabolism, loc: 's. 19–21' }
@@ -39,7 +50,12 @@
     Adrenalin slår på glykogenfosforylase og slår samtidig av glykogensyntase. Forklar
     mekanismen.
   keywords:
-    - 'Adrenalin øker cAMP i cellen'
+    - text: 'Adrenalin binder en G-proteinkoblet reseptor, Gs aktiverer adenylylsyklase, og cAMP øker'
+      lecture: false
+      note: >-
+        Ikke fra forelesning i moduluke 14: forelesningen viser bare adrenalin → cAMP.
+        Leddene mellom reseptor og cAMP foreleses i moduluke 26, men står i
+        sensorveiledningen.
     - 'cAMP aktiverer proteinkinase A (PKA)'
     - 'PKA fosforylerer fosforylasekinase (aktiv), som fosforylerer glykogenfosforylase: b → a, aktiv'
     - 'PKA fosforylerer glykogensyntase: a → b, inaktiv'
@@ -52,9 +68,9 @@
     status: draft
     note: >-
       Leddene mellom hormonet og cAMP (G-proteinkoblet reseptor, G-protein og
-      adenylylsyklase) hører til cellulære signalsystemer i moduluke 26 og er ikke med i
-      stikkordene ennå. Sensorveiledningene bruker både «adenylatsyklase» og
-      «adenylylsyklase».
+      adenylylsyklase) hører til cellulære signalsystemer i moduluke 26, men
+      sensorveiledningen tar dem med, så de står i første stikkord. Sensorveiledningene
+      bruker både «adenylatsyklase» og «adenylylsyklase».
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 19–20' }
 
@@ -73,7 +89,8 @@
     - 'Muskel: brensel til egen ATP-produksjon under aktivitet'
     - 'Leveren har glukose-6-fosfatase og kan frigi fri glukose. Muskelen mangler enzymet'
     - 'I muskelen går glukose-6-fosfat rett inn i glykolysen'
-    - 'Musklene har mest glykogen i alt (ca. 250 g). Leveren har høyest andel av vevsvekten (75–100 g)'
+    - text: 'Musklene har mest glykogen i alt (ca. 250 g). Leveren har høyest andel av vevsvekten (75–100 g)'
+      bonus: true
   links:
     reactions: [glucose-6-phosphatase, glycogen-phosphorylase]
     pathways: [glycogenolysis, glycogenolysis-liver]
@@ -148,7 +165,9 @@
     - 'PP1 defosforylerer glykogenfosforylase (a → b): inaktiv'
     - 'Insulin senker cAMP'
     - 'Insulin øker også mengden glykogensyntase (induksjon av transkripsjonen og mer stabilt mRNA)'
-    - 'Glukose-6-fosfat aktiverer glykogensyntase allosterisk'
+    - text: 'Glukose-6-fosfat aktiverer glykogensyntase allosterisk'
+      bonus: true
+      note: Ikke en virkning av insulin i seg selv, men trekker samme vei etter et måltid.
   links:
     reactions: [glycogen-synthase, glycogen-phosphorylase]
     pathways: [glycogenesis]
@@ -172,8 +191,9 @@
     - '(a) AMP aktiverer fosforylasen i muskel: lav energiladning gir glykogenolyse'
     - '(b) Glukose hemmer fosforylasen i lever: glykogenet spares når blodsukkeret er høyt'
     - '(c) ATP og glukose-6-fosfat hemmer: cellen har nok energi og nok substrat'
-    - 'Glukose-6-fosfat aktiverer samtidig glykogensyntase'
-    - 'Allosterisk regulering virker raskt (sekunder til minutter), uavhengig av hormonene'
+    - { text: 'Glukose-6-fosfat aktiverer samtidig glykogensyntase', bonus: true }
+    - text: 'Allosterisk regulering virker raskt (sekunder til minutter), uavhengig av hormonene'
+      bonus: true
   links:
     reactions: [glycogen-phosphorylase, glycogen-synthase]
   review:
@@ -192,17 +212,20 @@
   prompt: >-
     Et hormon kan endre aktiviteten til et enzym på flere måter. Forklar to av dem, med
     ett eksempel på hver fra karbohydratmetabolismen.
+  need: 2
   keywords:
-    - 'Kovalent modifisering (fosforylering og defosforylering): virker på minutter til timer'
-    - 'Eksempel: glukagon → proteinkinase A fosforylerer glykogensyntase (inaktiv) og leverens pyruvatkinase (mindre aktiv)'
-    - 'Endret enzymmengde (induksjon av transkripsjon, nedbrytning): virker over dager'
-    - 'Eksempel: insulin øker mengden glykogensyntase'
+    - 'Kovalent modifisering (fosforylering og defosforylering), f.eks. glukagon → proteinkinase A fosforylerer glykogensyntase (inaktiv) og leverens pyruvatkinase (mindre aktiv)'
+    - 'Endret enzymmengde (induksjon av transkripsjon, nedbrytning), f.eks. insulin øker mengden glykogensyntase'
     - 'Indirekte via en allosterisk effektor: insulin og glukagon endrer nivået av fruktose-2,6-bisfosfat'
+    - text: 'Tidsskala: kovalent modifisering virker på minutter til timer, endret enzymmengde over dager'
+      bonus: true
   links:
     reactions: [glycogen-synthase, pyruvate-kinase, pfk1]
   review:
     status: draft
-    note: Sensorveiledningen ber om to måter. Her står tre, så to av de tre gir full uttelling.
+    note: >-
+      Sensorveiledningen ber om to måter. Her står tre, så to av de tre gir full uttelling
+      (need: 2). Hvert stikkord er mekanismen sammen med eksempelet.
     sources:
       - { source: lecture-metabolism-overview, loc: 's. 22–24' }
       - { source: lecture-glycogen-metabolism, loc: 's. 20' }

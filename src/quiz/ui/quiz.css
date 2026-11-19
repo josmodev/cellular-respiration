@@ -240,3 +240,69 @@
 .ov-bar.done > span {
   background: var(--checked-text);
 }
+
+/* ---------- kvittering og tastaturhint ---------- */
+
+/* Kvitteringen etter «Lagre og neste». Tom til noe er lagret, så den tar ingen plass. */
+.ov-saved {
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  background: var(--checked-bg);
+  border: 1px solid var(--checked-border);
+  border-radius: var(--radius);
+  color: var(--checked-text);
+  font-size: 0.9rem;
+}
+
+.ov-saved:empty {
+  display: none;
+}
+
+.ov-keys {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+/* Tallet foran et stikkord: tasten som krysser det av. */
+.ov-num {
+  display: inline-block;
+  min-width: 1.3em;
+  margin-right: 0.3em;
+  padding: 0 0.3em;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75em;
+  text-align: center;
+  vertical-align: 0.08em;
+}
+
+/* Uten tastatur er hintene bare støy. */
+@media (pointer: coarse) {
+  .ov-keys,
+  .ov-num {
+    display: none;
+  }
+}
+
+/* ---------- foldbar forklaring ---------- */
+
+.ov-more {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.ov-more summary {
+  cursor: pointer;
+}
+
+.ov-more ul {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 46rem;
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+}

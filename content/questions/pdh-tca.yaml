@@ -13,7 +13,8 @@
     - 'Sitratsyntase: acetyl-CoA + oksaloacetat → sitrat'
     - 'Isositratdehydrogenase: isositrat → α-ketoglutarat (+ CO₂ og NADH)'
     - 'α-Ketoglutaratdehydrogenase: α-ketoglutarat → suksinyl-CoA (+ CO₂ og NADH)'
-    - 'Isositratdehydrogenase og α-ketoglutaratdehydrogenase er de viktigste kontrollpunktene'
+    - text: 'Isositratdehydrogenase og α-ketoglutaratdehydrogenase er de viktigste kontrollpunktene'
+      bonus: true
   notExpected:
     - 'Strukturformler'
   links:
@@ -38,12 +39,20 @@
     forhold NADH/NAD⁺, (b) høyt forhold ADP/ATP, (c) mye suksinyl-CoA og (d) mye
     acetyl-CoA. Begrunn kort.
   keywords:
-    - '(a) Høyt NADH/NAD⁺ hemmer: PDH, sitratsyntase, isositratdehydrogenase og α-ketoglutaratdehydrogenase'
+    - '(a) Høyt NADH/NAD⁺ hemmer: sitratsyntase og α-ketoglutaratdehydrogenase i syklusen, og PDH foran den'
+    - text: '(a) NADH hemmer også isositratdehydrogenase'
+      lecture: false
+      bonus: true
+      note: >-
+        Ikke fra forelesning: figuren på s. 32 viser bare ATP som hemmer av
+        isositratdehydrogenase. Står i lærebøker og i en eldre sensorveiledning.
     - '(b) Høyt ADP/ATP stimulerer: ADP aktiverer sitratsyntase og isositratdehydrogenase, ATP hemmer'
     - '(c) Suksinyl-CoA hemmer α-ketoglutaratdehydrogenase (produkthemming) og sitratsyntase'
-    - '(d) Acetyl-CoA hemmer PDH (produkthemming)'
-    - '(d) Acetyl-CoA aktiverer pyruvatkarboksylase, som gir mer oksaloacetat'
-    - 'Hovedregel: tegn på høy energi (ATP, NADH, sitrat, acetyl-CoA) bremser, tegn på lav energi (AMP, ADP, NAD⁺) stimulerer'
+    - '(d) Acetyl-CoA hemmer PDH (produkthemming). De tre regulerte enzymene i selve syklusen påvirkes ikke direkte'
+    - text: '(d) Acetyl-CoA aktiverer pyruvatkarboksylase, som gir mer oksaloacetat'
+      bonus: true
+    - text: 'Hovedregel: tegn på høy energi (ATP, NADH, sitrat, acetyl-CoA) bremser, tegn på lav energi (AMP, ADP, NAD⁺) stimulerer'
+      bonus: true
   links:
     reactions:
       - pyruvate-dehydrogenase
@@ -54,6 +63,10 @@
     pathways: [tca-cycle, pyruvate-oxidation]
   review:
     status: draft
+    note: >-
+      Sensorveiledningen til en tilsvarende oppgave svarer for acetyl-CoA: ingen virkning
+      på de tre regulerte reaksjonene i syklusen, men acetyl-CoA hemmer PDH. For NADH
+      nevner den sitratsyntase og α-ketoglutaratdehydrogenase.
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 31–32' }
       - { source: lecture-citric-acid-cycle, loc: 's. 35' }
@@ -140,7 +153,7 @@
   moduleWeek: 13
   topic: Anaplerose
   type: explain
-  points: 3
+  points: 2
   origin: exam-paraphrased
   prompt: >-
     Hva menes med anaplerotiske reaksjoner, og hvorfor trengs de? Gi ett eksempel med
@@ -150,8 +163,8 @@
     - 'Mellomprodukter trekkes stadig ut til biosyntese (aminosyrer, hem, fettsyrer, glukose)'
     - 'Uten påfyll stopper syklusen, fordi oksaloacetat mangler til å ta imot acetyl-CoA'
     - 'Pyruvatkarboksylase: pyruvat + HCO₃⁻ + ATP → oksaloacetat + ADP + Pi'
-    - 'Biotin er koenzym'
-    - 'Aktiveres av acetyl-CoA'
+    - { text: 'Biotin er koenzym', bonus: true }
+    - { text: 'Aktiveres av acetyl-CoA', bonus: true }
   links:
     reactions: [pyruvate-carboxylase]
     pathways: [anaplerosis]
@@ -261,7 +274,8 @@
     - '→ oksaloacetat med pyruvatkarboksylase (glukoneogenese og påfyll av sitronsyresyklusen)'
     - '→ laktat med laktatdehydrogenase (anaerobt)'
     - '→ alanin ved transaminering'
-    - 'Acetyl-CoA styrer valget: hemmer PDH og aktiverer pyruvatkarboksylase'
+    - text: 'Acetyl-CoA styrer valget: hemmer PDH og aktiverer pyruvatkarboksylase'
+      bonus: true
   links:
     metabolites: [pyruvate]
     reactions: [pyruvate-dehydrogenase, pyruvate-carboxylase, lactate-dehydrogenase]
@@ -307,6 +321,7 @@
   origin: exam-paraphrased
   prompt: >-
     Beskriv to reaksjoner som danner α-ketoglutarat, med enzymnavn.
+  need: 2
   keywords:
     - 'Isositratdehydrogenase: isositrat + NAD⁺ → α-ketoglutarat + CO₂ + NADH (sitronsyresyklusen)'
     - 'Aspartataminotransferase (AST): glutamat + oksaloacetat ⇌ α-ketoglutarat + aspartat'
@@ -326,8 +341,9 @@
   review:
     status: draft
     note: >-
-      Sensorveiledningen ber om minst to. Stikkordene om transaminering og
-      glutamatdehydrogenase må kontrolleres mot forelesningene i moduluke 15.
+      Sensorveiledningen ber om minst to, så to av de fire gir full uttelling (need: 2).
+      Stikkordene om transaminering og glutamatdehydrogenase må kontrolleres mot
+      forelesningene i moduluke 15.
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 22' }
       - { source: lecture-electron-transport-chain, loc: 's. 33' }

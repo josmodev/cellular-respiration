@@ -2,12 +2,18 @@
 // et spørsmål om noe som står i content/ (et trinn, et enzym, en vei), og svaret er det
 // innholdet sier. Tekstene rundt («Hvilket enzym katalyserer …») er grensesnitt.
 //
-// To regler gjelder alle korttypene:
+// Tre regler gjelder alle korttypene:
 //
 //  - Id-en er deterministisk og bygger på id-ene i innholdet (`card:<type>:<id>`), så
 //    repetisjonsplanen overlever at innholdet endres rundt kortet.
 //  - Et kort lages aldri når spørsmålet har mer enn ett gyldig svar i innholdet. Enten
-//    presiseres spørsmålet (kompartment, reaksjonsnavn), eller så utelates kortet.
+//    presiseres spørsmålet (kompartment, reaksjonsnavn), eller så utelates kortet. Har
+//    enzymet isoenzymer, står de på baksiden, så «glukokinase» er et godkjent svar der
+//    kortet sier «heksokinase».
+//  - To kort har aldri samme forside og samme bakside. Det første beholdes.
+//
+// Der svaret innholdet gir, trenger en presisering fra forelesning eller eksamen, står
+// den i content/questions/areas.yaml (`cardNotes`) og legges nederst på baksiden.
 import {
   type Graph,
   hasContent,
@@ -19,8 +25,8 @@ import {
   substratesOf,
 } from '../model/graph'
 import { tissueLabel } from '../map/nb'
-import { fullName, shortName } from '../model/names'
-import type { Cofactor, Enzyme, Participant, Pathway, Reaction } from '../model/schema'
+import { allNames, fullName, shortName } from '../model/names'
+import type { Cofactor, Enzyme, Participant, Pathway, Reaction, Regulation } from '../model/schema'
 import type { AreaIndex } from './areas'
 import type { Area } from './schema'
 import { capitalize, joinList } from './text'
@@ -170,6 +176,69 @@ function isKeyStep(reaction: Reaction): boolean {
   return !reaction.reversible || reaction.regulation.length > 0 || reaction.flags.length > 0
 }
 
+/**
+ * Mekanismene som står i parentes bak regulatoren på et reguleringskort. Uten dem leses
+ * en virkning gjennom et mellomledd som om regulatoren virket rett på enzymet.
+ */
+const CARD_MECHANISMS: Partial<Record<Regulation['mechanism'], string>> = {
+  'respiratory-control': 'respirasjonskontroll',
+  indirect: 'indirekte',
+  covalent: 'kovalent modifisering',
+  induction: 'induksjon',
+  repression: 'represjon',
+}
+
+/** Mekanismene der kjeden (`via`) også skrives ut på kortet. Kovalente kaskader er for lange. */
+const CARD_VIA: ReadonlySet<Regulation['mechanism']> = new Set(['respiratory-control', 'indirect'])
+
+/** «Isoenzymer av heksokinase: heksokinase I–III (skjelettmuskel, …) og glukokinase (lever, β-celle)». */
+function isozymeLine(enzyme: Enzyme): string | null {
+  // Én oppført isoform er ikke et alternativt svar.
+  if (enzyme.isozymes.length < 2) return null
+  const parts = enzyme.isozymes.map((isozyme) => {
+    const where = isozyme.tissues.map(tissueLabel).join(', ')
+    return where ? `${isozyme.name.nb} (${where})` : isozyme.name.nb
+  })
+  return `Isoenzymer av ${enzyme.name.nb}: ${joinList(parts)}`
+}
+
+/**
+ * Svaret på «hvor i cellen foregår veien?», eller null når spørsmålet ikke har ett svar.
+ *
+ * Stedet er der reaksjonene skjer, ikke alt veien berører. Transporttrinn teller ikke:
+ * en membran som bare krysses, er ikke stedet veien foregår.
+ *
+ *  - Sitter alle trinnene i én og samme membran (elektrontransportkjeden), er svaret
+ *    membranen, og rommene rundt står på en egen linje.
+ *  - Sitter trinnene i flere membraner og ikke i noe rom (karnitinskyttelen), er veien en
+ *    transport, og kortet utelates.
+ *  - Ellers er svaret kompartmentene veien oppgir, uten membraner som bare krysses.
+ */
+function pathwayPlace(graph: Graph, pathway: Pathway, steps: readonly Reaction[]): string[] | null {
+  if (pathway.compartments.length === 0) return null
+  const isMembrane = (id: string): boolean => graph.compartments.get(id)?.kind === 'membrane'
+  const working = steps.filter((reaction) => !reaction.flags.includes('transport'))
+  const rooms = new Set((working.length > 0 ? working : steps).map((r) => r.compartment))
+  const membranes = [...rooms].filter(isMembrane)
+  if (membranes.length === rooms.size && membranes.length > 1) return null
+  if (membranes.length === 1 && rooms.size === 1) {
+    const around = pathway.compartments.filter((id) => id !== membranes[0])
+    return [
+      capitalize(compartmentName(graph, membranes[0])),
+      ...(around.length > 0
+        ? [
+            `Stoffene hentes fra og leveres til: ${joinList(
+              around.map((id) => compartmentName(graph, id)),
+            )}`,
+          ]
+        : []),
+    ]
+  }
+  const places = pathway.compartments.filter((id) => !isMembrane(id) || rooms.has(id))
+  if (places.length === 0) return null
+  return [capitalize(joinList(places.map((id) => compartmentName(graph, id))))]
+}
+
 /* ---------- generatoren ---------- */
 
 /** Alle kortene, i en fast rekkefølge. Samme innhold gir alltid samme kort. */
@@ -222,28 +291,52 @@ export function generateCards(graph: Graph, index: AreaIndex): Card[] {
       (sibling) => sibling.regulation.length > 0,
     )
     const lines: string[] = []
+    // Kjeden frem til enzymet, for regulatorene som ikke virker rett på det.
+    const chains: string[] = []
     for (const effect of ['activates', 'inhibits'] as const) {
-      const parts: string[] = []
+      // Én innføring per regulator, isoform og vev. Virker regulatoren på flere måter
+      // (insulin: kovalent og ved induksjon), står mekanismene sammen.
+      const parts = new Map<string, { name: string; mechanisms: string[]; rest: string[] }>()
       for (const entry of reaction.regulation) {
         if (entry.effect !== effect) continue
         const regulator = graph.metabolites.get(entry.by)
         if (!regulator) continue
-        const details: string[] = []
+        const rest: string[] = []
         const isozyme = entry.isozyme
           ? enzyme.isozymes.find((candidate) => candidate.id === entry.isozyme)
           : undefined
-        if (isozyme) details.push(`bare ${shortName(isozyme.name)}`)
+        if (isozyme) rest.push(`bare ${shortName(isozyme.name)}`)
         if (entry.tissues && entry.tissues.length > 0) {
-          details.push(entry.tissues.map(tissueLabel).join(', '))
+          rest.push(entry.tissues.map(tissueLabel).join(', '))
         }
-        const text = `${regulator.name.nb}${details.length > 0 ? ` (${details.join('; ')})` : ''}`
-        if (!parts.includes(text)) parts.push(text)
+        const key = `${regulator.id}|${rest.join('|')}`
+        const part = parts.get(key) ?? { name: regulator.name.nb, mechanisms: [], rest }
+        const mechanism = CARD_MECHANISMS[entry.mechanism]
+        if (mechanism && !part.mechanisms.includes(mechanism)) part.mechanisms.push(mechanism)
+        parts.set(key, part)
+        if (entry.via && CARD_VIA.has(entry.mechanism)) {
+          const chain = `${capitalize(regulator.name.nb)}: ${entry.via}`
+          if (!chains.includes(chain)) chains.push(chain)
+        }
       }
-      if (parts.length > 0) {
-        lines.push(`${effect === 'activates' ? 'Aktiveres av' : 'Hemmes av'}: ${parts.join(', ')}`)
+      if (parts.size > 0) {
+        const texts = [...parts.values()].map((part) => {
+          const details = [
+            ...(part.mechanisms.length > 0 ? [joinList(part.mechanisms)] : []),
+            ...part.rest,
+          ]
+          return `${part.name}${details.length > 0 ? ` (${details.join('; ')})` : ''}`
+        })
+        lines.push(`${effect === 'activates' ? 'Aktiveres av' : 'Hemmes av'}: ${texts.join(', ')}`)
       }
     }
     if (lines.length === 0) continue
+    lines.push(...chains)
+    // Der kildene er uenige om en regulator (områdefilen, `contested`), står det på kortet.
+    const area = index.ofReaction.get(reaction.id)
+    for (const entry of area?.contested ?? []) {
+      if (entry.reaction === reaction.id) lines.push(entry.note)
+    }
     forReaction(reaction, {
       id: `card:regulators:${reaction.id}`,
       kind: 'regulators',
@@ -256,7 +349,8 @@ export function generateCards(graph: Graph, index: AreaIndex): Card[] {
 
   /* --- nøkkeltrinn per vei --- */
   const seenRate = new Set<string>()
-  const seenIrreversible = new Set<string>()
+  /** Styrende trinn (hastighetsbegrensende eller forpliktende) som alt har gitt et kort. */
+  const claimed = new Set<string>()
   const seenPhosphorylation = new Set<string>()
   for (const pathway of graph.pathways.values()) {
     if (!hasContent(pathway) || !index.ofPathway.has(pathway.id)) continue
@@ -279,24 +373,35 @@ export function generateCards(graph: Graph, index: AreaIndex): Card[] {
       })
     }
 
-    const irreversible = steps.filter(
-      (step, at) =>
-        !step.reaction.reversible &&
-        steps.findIndex((other) => other.reaction.id === step.reaction.id) === at,
+    // «Irreversible trinn» spørres det bare om der forelesningen snakker om det: i veier
+    // med et styrende trinn (hastighetsbegrensende eller forpliktende). Hvert slikt trinn
+    // gir kort for den første veien det står i, så variantene av en vei (anaerob glykolyse,
+    // glukoneogenese fra glyserol, Cori-syklusen) ikke får hvert sitt. Transport over en
+    // membran er ikke et trinn i den forstand og er ikke med i svaret.
+    const steering = steps.filter(
+      (step) =>
+        step.step.dir === 'forward' &&
+        (step.reaction.flags.includes('rate-limiting') ||
+          step.reaction.flags.includes('committed')),
     )
-    const irreversibleKey = irreversible.map((step) => step.reaction.id).join(',')
-    if (
-      steps.length >= 3 &&
-      irreversible.length > 0 &&
-      irreversible.length < steps.length &&
-      !seenIrreversible.has(irreversibleKey)
-    ) {
-      seenIrreversible.add(irreversibleKey)
+    const fresh = steering.some((step) => !claimed.has(step.reaction.id))
+    for (const step of steering) claimed.add(step.reaction.id)
+    const unique = steps.filter(
+      (step, at) => steps.findIndex((other) => other.reaction.id === step.reaction.id) === at,
+    )
+    const irreversible = unique.filter(
+      (step) => !step.reaction.reversible && !step.reaction.flags.includes('transport'),
+    )
+    if (fresh && irreversible.length > 0 && irreversible.length < unique.length) {
+      const isozymes = irreversible.flatMap((step) => {
+        const line = step.enzyme ? isozymeLine(step.enzyme) : null
+        return line ? [line] : []
+      })
       forPathway(pathway, {
         id: `card:irreversible:${pathway.id}`,
         kind: 'irreversible',
         front: `Hvilke trinn i ${pathway.name.nb} er irreversible?`,
-        back: irreversible.map(stepLine),
+        back: [...irreversible.map(stepLine), ...isozymes],
         priority: 0,
       })
     }
@@ -320,12 +425,17 @@ export function generateCards(graph: Graph, index: AreaIndex): Card[] {
       })
     }
 
-    if (pathway.compartments.length > 0) {
+    const where = pathwayPlace(
+      graph,
+      pathway,
+      unique.map((step) => step.reaction),
+    )
+    if (where) {
       forPathway(pathway, {
         id: `card:compartment-pathway:${pathway.id}`,
         kind: 'compartment-pathway',
         front: `Hvor i cellen foregår ${pathway.name.nb}?`,
-        back: [capitalize(joinList(pathway.compartments.map((id) => compartmentName(graph, id))))],
+        back: where,
         priority: 2,
       })
     }
@@ -370,15 +480,44 @@ export function generateCards(graph: Graph, index: AreaIndex): Card[] {
       priority: 1,
     })
   }
+  // To kofaktorer som er et par i innholdet (NAD⁺ og NADH), er samme kofaktor i to
+  // tilstander og får ett kort. Kortet beholder id-en som kommer først alfabetisk.
+  const metaboliteOf = (cofactor: Cofactor): string | undefined => {
+    const names = allNames(cofactor.name)
+    for (const metabolite of graph.metabolites.values()) {
+      if (allNames(metabolite.name).some((name) => names.includes(name))) return metabolite.id
+    }
+    return undefined
+  }
+  const partnerNames = new Map<string, string>()
+  for (const key of [...vitaminOf.keys()].sort()) {
+    const entry = vitaminOf.get(key)
+    if (!entry) continue
+    const own = metaboliteOf(entry.cofactor)
+    const pair = own ? graph.metabolites.get(own)?.pairedWith : undefined
+    if (!pair) continue
+    for (const [otherKey, other] of vitaminOf) {
+      if (otherKey <= key || metaboliteOf(other.cofactor) !== pair) continue
+      for (const vitamin of other.vitamins) entry.vitamins.add(vitamin)
+      for (const enzyme of other.enzymes) {
+        if (!entry.enzymes.includes(enzyme)) entry.enzymes.push(enzyme)
+      }
+      partnerNames.set(key, other.cofactor.name.nb)
+      vitaminOf.delete(otherKey)
+    }
+  }
   for (const [key, entry] of vitaminOf) {
     const [vitamin] = [...entry.vitamins]
     if (entry.vitamins.size !== 1 || !vitamin || key.length === 0) continue
     const reaction = reactions.find((candidate) => candidate.enzyme === entry.enzymes[0].id)
     if (!reaction) continue
+    const partner = partnerNames.get(key)
+    const name = partner ? `${entry.cofactor.name.nb}/${partner}` : fullName(entry.cofactor.name)
     forReaction(reaction, {
       id: `card:vitamin:${key}`,
       kind: 'vitamin',
-      front: `Hvilket vitamin er ${fullName(entry.cofactor.name)} laget av?`,
+      // «Trengs for», ikke «laget av»: biotin er selv vitaminet.
+      front: `Hvilket vitamin trengs for kofaktoren ${name}?`,
       back: [
         `Vitamin ${vitamin}`,
         `Brukes av: ${joinList(entry.enzymes.map((enzyme) => enzyme.name.nb))}`,
@@ -414,7 +553,7 @@ export function generateCards(graph: Graph, index: AreaIndex): Card[] {
         kind: 'enzyme-of',
         front: `${QUESTION_WORDS[enzyme.kind]} ${equation}?`,
         ...(context ? { context } : {}),
-        back: [fullName(enzyme.name)],
+        back: [fullName(enzyme.name), ...[isozymeLine(enzyme)].filter((line) => line !== null)],
         priority: isKeyStep(reaction) ? 1 : 3,
       })
     }
@@ -461,10 +600,29 @@ export function generateCards(graph: Graph, index: AreaIndex): Card[] {
     }
   }
 
+  // To kort med samme forside og samme bakside er ett kort (PEP-karboksykinase i cytosol
+  // og i matriks). Det første beholdes.
+  const seenFaces = new Set<string>()
+  const distinct = cards.filter((card) => {
+    const face = `${card.front}|${card.back.join('|')}`
+    if (seenFaces.has(face)) return false
+    seenFaces.add(face)
+    return true
+  })
+
+  // Tilleggene fra områdefilen legges nederst på baksiden.
+  const byId = new Map(distinct.map((card) => [card.id, card]))
+  for (const area of index.areas) {
+    for (const entry of area.cardNotes) {
+      const card = byId.get(entry.card)
+      if (card && card.area.id === area.id) card.back = [...card.back, entry.note]
+    }
+  }
+
   // Stabil sortering: viktigst først, deretter i den rekkefølgen områdene foreleses, og
   // ellers i den rekkefølgen kortene ble laget.
   const areaOrder = new Map(index.areas.map((area, order) => [area.id, order]))
-  return cards
+  return distinct
     .map((card, order) => ({ card, order, area: areaOrder.get(card.area.id) ?? 0 }))
     .sort((a, b) => a.card.priority - b.card.priority || a.area - b.area || a.order - b.order)
     .map(({ card }) => card)

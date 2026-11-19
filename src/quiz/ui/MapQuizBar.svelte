@@ -173,6 +173,9 @@
         <span class="count">{mapQuiz.at + 1} av {mapQuiz.round.length}</span>
       {/if}
       <span class="right">{mapQuiz.correct} riktige</span>
+      <a class="back" href={formatRoute({ view: 'quiz', tab: 'oversikt' })} onclick={stop}>
+        Tilbake til Øv
+      </a>
       <button type="button" class="close" onclick={stop}>Avslutt</button>
     </header>
 
@@ -184,13 +187,12 @@
           Runden er ferdig: <strong>{mapQuiz.correct} av {mapQuiz.answered}</strong> riktige.
         {/if}
       </p>
+      <p class="hint">Kartquizen teller mot dagsmålet, men ikke i «Hvor står jeg?».</p>
       <div class="actions">
         {#if mapQuiz.round.length > 0}
           <button type="button" class="main" onclick={restart}>Ny runde</button>
         {/if}
-        <a href={formatRoute({ view: 'quiz', tab: 'oversikt' })} onclick={() => mapQuiz.stop()}>
-          Til Øv
-        </a>
+        <a href={formatRoute({ view: 'quiz', tab: 'oversikt' })} onclick={stop}>Tilbake til Øv</a>
       </div>
     {:else if prompt.mode === 'find'}
       <p class="task">
@@ -289,8 +291,9 @@
 
   header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.3rem 0.6rem;
   }
 
   .count,
@@ -298,10 +301,13 @@
     color: var(--text-muted);
     font-size: 0.82rem;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
-  .close {
+  .back {
     margin-left: auto;
+    font-size: 0.86rem;
+    white-space: nowrap;
   }
 
   p {

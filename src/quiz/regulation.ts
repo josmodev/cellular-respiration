@@ -8,6 +8,12 @@
 //
 // Distraktorer er farlige: «påvirkes ikke» er en påstand om noe innholdet ikke sier noe
 // om. Reglene i `isSafeDistractor` er derfor strenge, og en test kontrollerer dem.
+//
+// To ting kommer fra content/questions/areas.yaml og ikke fra reaksjonene:
+//
+//   conditions  hvordan betingelsen skrives for et enzym i en signalkjede («aktiv
+//               proteinkinase A»)
+//   contested   rader der kildene er uenige. Der godtas også «påvirkes ikke».
 import { type Graph, pathwaysOfReaction, reactionsOfEnzyme, regulatedBy } from '../model/graph'
 import { allNames, fullName, shortName } from '../model/names'
 import type { Enzyme, Metabolite, Reaction, Regulation } from '../model/schema'
@@ -34,6 +40,11 @@ export interface RegulationRow {
   tissues: string[]
   /** Innføringene fasiten bygger på. Tom for en distraktor. */
   entries: Regulation[]
+  /**
+   * Satt når kildene er uenige om raden (content/questions/areas.yaml, `contested`):
+   * teksten sier hva de sier. Da godtas også «påvirkes ikke».
+   */
+  contested?: string
 }
 
 /**
@@ -51,6 +62,8 @@ export interface RegulationItem {
   condition: ConditionKind
   /** Motparten i et forhold, f.eks. NAD⁺ for NADH. */
   pair?: Metabolite
+  /** Betingelsen slik området skriver den (`conditions`), når navnet alene ikke er nok. */
+  text?: string
   area: Area
   week: number
   rows: RegulationRow[]
@@ -76,10 +89,53 @@ function mechanismsOf(graph: Graph, regulatorId: string): Set<Regulation['mechan
   return new Set(regulatedBy(graph, regulatorId).map((hit) => hit.regulation.mechanism))
 }
 
+/**
+ * Sant når innholdet knytter `regulator` til et signal (hormon): navnet står i notatet på
+ * et signal, eller i en reguleringsinnføring der et signal er regulatoren. Enten følger
+ * hormonet nivået av stoffet (insulin og glukagon er beskrevet med «høyt» og «lavt
+ * blodsukker», og «blodsukker» er et av navnene på glukose), eller så endrer hormonet
+ * nivået av det (fruktose-2,6-bisfosfat). I begge tilfeller henger stoffet sammen med alt
+ * hormonet styrer, og innholdet lister ikke hele den virkningen.
+ *
+ * Regelen er med vilje raus: den fjerner heller en distraktor for mye enn å påstå
+ * «påvirkes ikke» om noe forelesningen sier påvirkes.
+ */
+function drivesSignal(graph: Graph, regulator: Metabolite): boolean {
+  if (regulator.kind === 'signal') return false
+  const names = allNames(regulator.name)
+  const signals = new Set<string>()
+  for (const metabolite of graph.metabolites.values()) {
+    if (metabolite.kind !== 'signal') continue
+    signals.add(metabolite.id)
+    if (metabolite.note && mentionsAny(metabolite.note, names)) return true
+  }
+  for (const reaction of graph.reactions.values()) {
+    for (const entry of reaction.regulation) {
+      if (!signals.has(entry.by)) continue
+      const texts = [entry.note, ...(entry.via ? [entry.via] : [])]
+      if (texts.some((text) => mentionsAny(text, names))) return true
+    }
+  }
+  return false
+}
+
+const broadCache = new WeakMap<Graph, Map<string, boolean>>()
+
 /** Sant når regulatoren virker bredt, slik at «påvirkes ikke» ikke kan påstås om noe enzym. */
 export function isBroadRegulator(graph: Graph, regulator: Metabolite): boolean {
   if (regulator.kind === 'signal') return true
-  return [...mechanismsOf(graph, regulator.id)].some((mechanism) => BROAD_MECHANISMS.has(mechanism))
+  let cache = broadCache.get(graph)
+  if (!cache) {
+    cache = new Map()
+    broadCache.set(graph, cache)
+  }
+  const known = cache.get(regulator.id)
+  if (known !== undefined) return known
+  const broad =
+    [...mechanismsOf(graph, regulator.id)].some((mechanism) => BROAD_MECHANISMS.has(mechanism)) ||
+    drivesSignal(graph, regulator)
+  cache.set(regulator.id, broad)
+  return broad
 }
 
 function rowKey(regulatorId: string, reactionId: string): string {
@@ -113,9 +169,11 @@ function regulatorNames(graph: Graph, regulator: Metabolite): string[] {
  *
  * Reglene (alle må holde):
  *  1. Regulatoren er ikke et bredt signal: ikke et hormon eller annet signal (`kind:
- *     signal`), og ingen av innføringene dens virker gjennom et mellomledd (kovalent
- *     modifisering, induksjon, represjon, indirekte). Slike regulatorer virker bredt, og
- *     innholdet lister ikke alt de gjør, så «påvirkes ikke» kan ikke påstås.
+ *     signal`), ingen av innføringene dens virker gjennom et mellomledd (kovalent
+ *     modifisering, induksjon, represjon, indirekte), og innholdet sier ikke at et hormon
+ *     følger nivået av den (glukose: «høyt blodsukker» gir insulin). Slike regulatorer
+ *     virker bredt, og innholdet lister ikke alt de gjør, så «påvirkes ikke» kan ikke
+ *     påstås.
  *  2. Reaksjonen er selv regulert og har et enzym, og minst én av reguleringene dens har
  *     en mekanisme regulatoren også bruker (f.eks. allosterisk). Da har innholdet faktisk
  *     listet den typen regulatorer for enzymet, og det er et troverdig alternativ.
@@ -129,6 +187,11 @@ function regulatorNames(graph: Graph, regulator: Metabolite): string[] {
  *  7. I `regulationSummary` for veiene enzymet står i: ingen setning som nevner regulatoren
  *     eller motparten, nevner også enzymet, og ingen slik setning er en generell regel
  *     (en setning som ikke nevner noe enzym i veien).
+ *  8. Regulatoren virker ikke på enzymet ett ledd unna: ingen reaksjon regulatoren (eller
+ *     motparten) styrer, har et hovedsubstrat eller hovedprodukt som selv regulerer
+ *     enzymet. Fruktose-2,6-bisfosfat aktiverer PFK-1, og produktet fruktose-1,6-bisfosfat
+ *     aktiverer pyruvatkinase, så pyruvatkinase er ikke «upåvirket» av
+ *     fruktose-2,6-bisfosfat.
  */
 export function isSafeDistractor(graph: Graph, regulator: Metabolite, reaction: Reaction): boolean {
   if (isBroadRegulator(graph, regulator)) return false
@@ -176,6 +239,20 @@ export function isSafeDistractor(graph: Graph, regulator: Metabolite, reaction: 
         if (!mentionsAny(sentence, pathwayEnzymeNames)) return false
       }
     }
+  }
+
+  // Regel 8: stoffene i trinnene regulatoren styrer, og motpartene deres.
+  const downstream = new Set<string>()
+  for (const hit of [...ids].flatMap((id) => regulatedBy(graph, id))) {
+    for (const participant of hit.reaction.participants) {
+      if (participant.role !== 'main') continue
+      downstream.add(participant.m)
+      const pair = graph.metabolites.get(participant.m)?.pairedWith
+      if (pair) downstream.add(pair)
+    }
+  }
+  for (const sibling of siblings) {
+    if (sibling.regulation.some((entry) => downstream.has(entry.by))) return false
   }
   return true
 }
@@ -253,6 +330,9 @@ export function generateRegulationItems(graph: Graph, index: AreaIndex): Regulat
       const effect = agreedEffect(entries)
       // Uten område kan raden ikke plasseres. Uenige innføringer gir ikke én fasit.
       if (!area || !effect) continue
+      const contested = area.contested.find(
+        (entry) => entry.by === regulatorId && entry.reaction === reactionId,
+      )
       const row: RegulationRow = {
         key: rowKey(regulatorId, reactionId),
         reaction,
@@ -261,6 +341,7 @@ export function generateRegulationItems(graph: Graph, index: AreaIndex): Regulat
         expected: effect,
         tissues: sharedTissues(entries),
         entries,
+        ...(contested ? { contested: contested.note } : {}),
       }
       const rows = targetsByArea.get(area.id) ?? []
       rows.push(row)
@@ -298,6 +379,7 @@ export function generateRegulationItems(graph: Graph, index: AreaIndex): Regulat
         regulator,
         condition,
         ...(pair ? { pair } : {}),
+        ...(regulatorId in area.conditions ? { text: area.conditions[regulatorId] } : {}),
         area,
         week: area.moduleWeek,
         rows: stableShuffle([...targets, ...distractors], (row) => row.key),
@@ -309,8 +391,9 @@ export function generateRegulationItems(graph: Graph, index: AreaIndex): Regulat
 
 /** «høyt forhold NADH/NAD⁺», «høy konsentrasjon av sitrat», «insulin». Bare navn fra innholdet. */
 export function conditionText(
-  item: Pick<RegulationItem, 'regulator' | 'condition' | 'pair'>,
+  item: Pick<RegulationItem, 'regulator' | 'condition' | 'pair' | 'text'>,
 ): string {
+  if (item.text) return item.text
   const name = shortName(item.regulator.name)
   if (item.condition === 'signal') return item.regulator.name.nb
   if (item.condition === 'ratio' && item.pair) {
@@ -326,7 +409,12 @@ export const CONDITION_LABELS: Record<ConditionKind, string> = {
   level: 'Nivå',
 }
 
-/** Fasiten for én rad, som andel riktig (1 eller 0). */
+/**
+ * Fasiten for én rad, som andel riktig (1 eller 0). Der kildene er uenige (`contested`),
+ * er også «påvirkes ikke» riktig.
+ */
 export function scoreRow(row: RegulationRow, answer: Expected | undefined): number {
-  return answer === row.expected ? 1 : 0
+  if (answer === undefined) return 0
+  if (answer === row.expected) return 1
+  return row.contested !== undefined && answer === 'none' ? 1 : 0
 }

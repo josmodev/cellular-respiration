@@ -81,6 +81,8 @@ const Settings = z.strictObject({
   repeatedOnly: z.boolean(),
   /** Områdefilter (id fra content/questions/areas.yaml). null = alle. */
   area: z.string().min(1).nullable(),
+  /** Dagen fremdriften sist ble eksportert. null = aldri. Til påminnelsen om sikkerhetskopi. */
+  lastBackup: Day.nullable(),
 })
 
 export type Attempt = z.infer<typeof Attempt>
@@ -107,6 +109,7 @@ export function defaultSettings(): Settings {
     uptoWeek: null,
     repeatedOnly: false,
     area: null,
+    lastBackup: null,
   }
 }
 
@@ -314,24 +317,38 @@ function withAttempt(
   }
 }
 
+/** Sant når oppgaven alt er besvart den dagen `now` ligger i. */
+export function answeredToday(progress: Progress, key: string, now: Date): boolean {
+  const day = dayKey(now)
+  return progress.results[key]?.history.some((attempt) => attempt.d === day) ?? false
+}
+
 /**
  * Ny fremdrift etter én besvarelse. `scores` er oppgavenøkkel → andel riktig (0–1). En
  * oppgave med flere deler (radene i «Hva skjer når») registrerer alle delene, men teller
  * som én besvarelse mot dagsmålet.
+ *
+ * Dagsmålet teller ulike oppgaver: samme oppgave teller bare første gang den besvares en
+ * dag. Alle forsøkene lagres likevel, og teller i mestringen.
  */
 export function recordAnswers(
   progress: Progress,
   scores: Readonly<Record<string, number>>,
   now: Date,
 ): Progress {
+  const keys = Object.keys(scores)
+  const fresh = keys.some((key) => !answeredToday(progress, key, now))
   let results = progress.results
-  for (const [key, score] of Object.entries(scores)) {
-    results = withAttempt({ ...progress, results }, key, score, now)
+  for (const key of keys) {
+    results = withAttempt({ ...progress, results }, key, scores[key], now)
   }
-  return { ...progress, results, days: logDay(progress, now, 1, 0) }
+  return { ...progress, results, days: logDay(progress, now, fresh ? 1 : 0, 0) }
 }
 
-/** Ny fremdrift etter at et kort er vurdert. `wasNew` = kortet hadde ingen tilstand fra før. */
+/**
+ * Ny fremdrift etter at et kort er vurdert. `wasNew` = kortet hadde ingen tilstand fra før.
+ * Et kort som kommer tilbake samme dag, teller ikke en gang til mot dagsmålet.
+ */
 export function recordCard(
   progress: Progress,
   cardId: string,
@@ -340,11 +357,12 @@ export function recordCard(
   now: Date,
   wasNew: boolean,
 ): Progress {
+  const fresh = !answeredToday(progress, cardId, now)
   return {
     ...progress,
     results: withAttempt(progress, cardId, score, now),
     cards: { ...progress.cards, [cardId]: state },
-    days: logDay(progress, now, 1, wasNew ? 1 : 0),
+    days: logDay(progress, now, fresh ? 1 : 0, wasNew ? 1 : 0),
   }
 }
 
@@ -358,6 +376,22 @@ export function lastScore(progress: Progress, key: string): number | undefined {
   return history && history.length > 0 ? history[history.length - 1].s : undefined
 }
 
+/* ---------- sikkerhetskopi ---------- */
+
+/** Så mange øvingsdager uten eksport før oversikten minner om sikkerhetskopi. */
+export const BACKUP_REMINDER_DAYS = 7
+
+/**
+ * Antall dager det er øvd siden fremdriften sist ble eksportert (eller i alt, når den aldri
+ * er eksportert). Fremdriften ligger bare i nettleseren, så den bør tas vare på.
+ */
+export function practiceDaysSinceBackup(progress: Progress): number {
+  const last = progress.settings.lastBackup
+  return Object.entries(progress.days).filter(
+    ([day, log]) => log.done > 0 && (last === null || day > last),
+  ).length
+}
+
 /* ---------- dagsmål og rekke ---------- */
 
 function goalMet(log: DayLog | undefined): boolean {
@@ -367,7 +401,7 @@ function goalMet(log: DayLog | undefined): boolean {
 export interface Streak {
   /** Dagsmålet nå. 0 = slått av. */
   goal: number
-  /** Besvarelser i dag. */
+  /** Ulike oppgaver og kort besvart i dag. */
   today: number
   metToday: boolean
   /** Antall dager med nådd mål i rekken. Tilgitte dager telles ikke med. */
@@ -376,19 +410,33 @@ export interface Streak {
   onGrace: boolean
 }
 
+/** Høyst én glipp tilgis innenfor så mange dager. */
+export const GRACE_WINDOW_DAYS = 7
+
+/** Regelen for rekken, slik den vises i grensesnittet. Samme regel som `streakOf` følger. */
+export const STREAK_RULES: readonly string[] = [
+  'Rekken teller dagene der du nådde dagsmålet.',
+  `Går du glipp av én dag, står rekken, så lenge du nådde målet dagen før. Den dagen telles ikke med. Høyst én glipp tilgis per ${GRACE_WINDOW_DAYS} dager.`,
+  `To glipper på rad, eller en ny glipp før det er gått ${GRACE_WINDOW_DAYS} dager siden den forrige, og rekken starter på nytt.`,
+  'Dagen i dag regnes ikke som en glipp før den er over.',
+]
+
 /**
- * Rekken: antall dager på rad der dagsmålet er nådd.
+ * Rekken: antall dager med nådd dagsmål, uten brudd.
  *
- * Regelen er tilgivende: ÉN dag uten nådd mål bryter ikke rekken, så lenge målet ble nådd
- * dagen før. To slike dager på rad bryter den. Den tilgitte dagen telles ikke med i
+ * Regelen er tilgivende, men har et budsjett: ÉN dag uten nådd mål bryter ikke rekken, så
+ * lenge målet ble nådd dagen før, og ingen annen glipp er tilgitt de seks dagene etter
+ * (høyst én tilgitt glipp i et hvilket som helst sjudagersvindu). Uten budsjettet ville
+ * annenhver dag holdt rekken i live for alltid. Den tilgitte dagen telles ikke med i
  * tallet. I dag regnes aldri som en glipp før dagen er over.
  *
  * Eksempler (✓ = mål nådd, · = ikke nådd, siste tegn er i dag):
- *   ✓ ✓ ✓      → 3
- *   ✓ ✓ ·      → 2  (dagen er ikke over)
- *   ✓ · ✓      → 2  (glippen i midten er tilgitt)
- *   ✓ · ·      → 1  (i går er tilgitt, i dag er ikke over; onGrace)
- *   ✓ · · ✓    → 1  (to på rad brøt rekken)
+ *   ✓ ✓ ✓        → 3
+ *   ✓ ✓ ·        → 2  (dagen er ikke over)
+ *   ✓ · ✓        → 2  (glippen i midten er tilgitt)
+ *   ✓ · ·        → 1  (i går er tilgitt, i dag er ikke over; onGrace)
+ *   ✓ · · ✓      → 1  (to på rad brøt rekken)
+ *   ✓ · ✓ · ✓    → 2  (den eldste glippen er den andre på sju dager)
  */
 export function streakOf(progress: Progress, now: Date): Streak {
   const goal = progress.settings.dailyGoal
@@ -401,18 +449,18 @@ export function streakOf(progress: Progress, now: Date): Streak {
 
   let days = metToday ? 1 : 0
   let cursor = shiftDay(today, -1)
-  // Glipper på rad rett etter dagen vi ser på (regnet bakover). I dag teller ikke.
-  let misses = 0
+  // Hvor mange dager siden den sist tilgitte glippen (regnet bakover fra i dag).
+  let forgivenAt: number | null = null
   let onGrace = false
-  for (let guard = 0; guard < MAX_DAYS; guard += 1) {
+  for (let back = 1; back <= MAX_DAYS; back += 1) {
     if (goalMet(progress.days[cursor])) {
       days += 1
-      misses = 0
     } else {
-      misses += 1
-      // Tilgitt bare når dagen før glippen nådde målet.
-      if (misses > 1 || !goalMet(progress.days[shiftDay(cursor, -1)])) break
-      if (cursor === shiftDay(today, -1) && !metToday) onGrace = true
+      // Tilgitt bare når dagen før glippen nådde målet, og budsjettet ikke er brukt.
+      if (!goalMet(progress.days[shiftDay(cursor, -1)])) break
+      if (forgivenAt !== null && back - forgivenAt < GRACE_WINDOW_DAYS) break
+      forgivenAt = back
+      if (back === 1 && !metToday) onGrace = true
     }
     cursor = shiftDay(cursor, -1)
   }

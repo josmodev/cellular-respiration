@@ -33,6 +33,8 @@ export interface QuizLoadResult {
 
 type QuizKind = 'area' | 'question'
 
+const BARE_WEEK = 'skriv «moduluke N», ikke bare «uke N» (et ukenummer er alltid en moduluke her)'
+
 const YAML_EXT = /\.ya?ml$/
 const localeError = no().localeError
 
@@ -224,6 +226,40 @@ export function parseQuiz(files: RawFiles, graph?: Graph): QuizLoadResult {
         )
       }
     })
+
+    // Tilleggene til det som lages av innholdet, må peke på noe som finnes.
+    const notes: [path: string, text: string][] = []
+    Object.entries(area.conditions).forEach(([regulatorId, text]) => {
+      const path = `conditions.${regulatorId}`
+      notes.push([path, text])
+      if (graph && !graph.metabolites.has(regulatorId)) {
+        error('unknown-reference', file, entity, `regulatoren «${regulatorId}» finnes ikke`, path)
+      }
+    })
+    area.contested.forEach((entry, index) => {
+      const path = `contested[${index}]`
+      notes.push([`${path}.note`, entry.note])
+      if (!graph) return
+      const reaction = graph.reactions.get(entry.reaction)
+      if (!reaction) {
+        error('unknown-reference', file, entity, `reaksjonen «${entry.reaction}» finnes ikke`, path)
+      } else if (!reaction.regulation.some((regulation) => regulation.by === entry.by)) {
+        error(
+          'unknown-reference',
+          file,
+          entity,
+          `reaksjonen «${entry.reaction}» har ingen regulering med «${entry.by}»`,
+          path,
+        )
+      }
+    })
+    area.cardNotes.forEach((entry, index) => {
+      notes.push([`cardNotes[${index}].note`, entry.note])
+    })
+    if (area.note) notes.push(['note', area.note])
+    for (const [path, text] of notes) {
+      if (hasBareWeek(text)) error('schema', file, entity, BARE_WEEK, path)
+    }
   }
 
   for (const question of content.questions) {
@@ -261,15 +297,7 @@ export function parseQuiz(files: RawFiles, graph?: Graph): QuizLoadResult {
     }
     const texts = questionTexts(question)
     for (const [path, text] of texts) {
-      if (hasBareWeek(text)) {
-        error(
-          'schema',
-          file,
-          entity,
-          'skriv «moduluke N», ikke bare «uke N» (et ukenummer er alltid en moduluke her)',
-          path,
-        )
-      }
+      if (hasBareWeek(text)) error('schema', file, entity, BARE_WEEK, path)
     }
     const keywordTexts = new Set<string>()
     question.keywords.forEach((keyword, index) => {
@@ -288,6 +316,26 @@ export function parseQuiz(files: RawFiles, graph?: Graph): QuizLoadResult {
         )
       }
     })
+    // Poengene regnes av stikkordene som teller (uten `bonus`).
+    const counting = question.keywords.filter((keyword) => !keyword.bonus).length
+    if (counting < 2) {
+      error(
+        'schema',
+        file,
+        entity,
+        'spørsmålet trenger minst to stikkord som teller (uten bonus: true)',
+        'keywords',
+      )
+    }
+    if (question.need !== undefined && question.need >= counting) {
+      error(
+        'schema',
+        file,
+        entity,
+        `need må være lavere enn antall tellende stikkord (${counting}). Utelat need når alle trengs`,
+        'need',
+      )
+    }
     // Stikkord fra forelesningen må kunne kontrolleres: da trengs minst én forelesningsside.
     const needsSource = question.keywords.some((keyword) => keyword.lecture)
     if (needsSource && question.review.sources.length === 0) {

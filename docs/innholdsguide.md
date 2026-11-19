@@ -515,6 +515,28 @@ Et område samler veiene som øves sammen og som vises som én rad i «Hvor stå
 - En vei står i høyst ett område. En vei med innhold som ikke står i noe område, får ingen genererte oppgaver, og `tests/quiz.test.ts` sier fra.
 - En reaksjon som står i veier fra flere områder, hører til det området som står først i filen.
 - Når en ny vei er skrevet, legges den inn her. Det er alt som trengs for at regulering, knutepunkter og kort lages for den.
+- Rekkefølgen i `pathways` brukes bare til visning: deler flere veier i området et trinn, nevner «Knutepunkter» den som står først («glukoneogenesen (og 4 beslektede veier)»).
+
+Tre valgfrie felt retter på det som lages av innholdet. Teksten er biokjemisk innhold og står derfor her, ikke i koden:
+
+```yaml
+- id: area-glycogen
+  # ...
+  conditions: # hvordan betingelsen i «Hva skjer når» skrives for en regulator
+    protein-kinase-a: aktiv proteinkinase A # ellers sto det bare «proteinkinase A»
+  contested: # reguleringsrader der kildene er uenige
+    - by: adp # regulatoren
+      reaction: pfk1 # reaksjonen må ha en regulering med denne regulatoren
+      note: >- # vises i tilbakemeldingen og på reguleringskortet
+        ADP står som aktivator i lærebokfigurene, men ikke i foreleserens punktliste.
+  cardNotes: # en linje nederst på baksiden av et kort
+    - card: card:irreversible:gluconeogenesis # kortet må finnes og høre til området
+      note: >-
+        PEP-karboksykinase hører til omvei 1 sammen med pyruvatkarboksylase.
+```
+
+- `contested` brukes når fasiten innholdet gir, ikke er entydig: forelesningens figurer og punktlister er uenige, eller reguleringen står bare i lærebøker. «Hva skjer når» godtar da også «påvirkes ikke». Begynn notatet med «Ikke fra forelesning» når det er tilfellet.
+- `cardNotes` brukes når svaret innholdet gir, trenger en presisering fra forelesning eller eksamen. Kort-id-ene ser du i testen «tilleggene i områdefilen» eller ved å søke i `src/quiz/cards.ts` etter `card:`.
 
 ### Spørsmål (`content/questions/<navn>.yaml`)
 
@@ -529,11 +551,14 @@ Et område samler veiene som øves sammen og som vises som én rad i «Hvor stå
   origin: exam-paraphrased # * exam-paraphrased | lecture
   prompt: >- # * med egne ord, aldri ordrett fra en eksamensoppgave
     Forklar kort ...
-  keywords: # * minst to, i sensorveiledning-stil
+  need: 2 # bare når oppgaven ber om et antall og listen har flere gyldige svar
+  keywords: # * minst to som teller, i sensorveiledning-stil
     - 'Aktiverer fosfofruktokinase-1 (PFK-1), så glykolysen går raskere'
     - text: 'Finnes i brunt fettvev' # et stikkord som ikke står i forelesningene
       lecture: false
       note: 'Ikke fra forelesning: lysbildet nevner ikke hvilket vev.' # * når lecture er false
+    - text: 'PFK-1 er det viktigste kontrollenzymet' # oppgaven spør ikke etter dette
+      bonus: true
   notExpected: # bare det sensorveiledningene sier uttrykkelig at ikke kreves
     - 'Mekanismen bak hormonvirkningen'
   links: # det spørsmålet handler om. Alle id-ene må finnes
@@ -553,17 +578,24 @@ Et område samler veiene som øves sammen og som vises som én rad i «Hvor stå
 - **`notExpected` er ikke en gjetning.** Feltet er for det en sensorveiledning uttrykkelig sier at ikke forventes. Ellers utelates det.
 - `links.reactions` gir «Vis på kartet» etter fasiten for reaksjonene som er tegnet, og `links.pathways` gir lenker til banearket. Lenkene bestemmer også hvilke veier spørsmålet teller for i mestringen.
 - Poengene studenten får, er andelen avkryssede stikkord ganget med `points`, rundet til nærmeste halve. Del derfor ikke ett poeng i mange små stikkord, og slå ikke flere poeng sammen i ett.
+- **Et stikkord som teller, må være noe oppgaven spør etter.** Et fullgodt eksamenssvar skal gi full uttelling. Stikkord som hører med i et godt svar, men som oppgaven ikke ber om, får `bonus: true`: de vises under «I tillegg» og gir ikke trekk om de mangler.
+- **`need`** brukes når oppgaven ber om et antall («beskriv to reaksjoner») og listen har flere gyldige svar. Da gir `need` avkryssede full uttelling. Skriv hvert stikkord slik at det er et helt svar (mekanismen sammen med eksempelet), ikke en del av ett.
+- **`topic` vises først sammen med stikkordene**, og listen over alle spørsmålene viser bare nummer, område og vekttall. Temaet kan derfor gjerne være presist, men oppgaveteksten må ikke selv røpe et stikkord.
 
 ### Det som lages av innholdet
 
-| Del           | Laget av                                                                             | Regel som hindrer feil                                                                                                                                                                                                                                                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hva skjer når | `regulation` på reaksjonene                                                          | Fasiten er det innføringene sier. «Påvirkes ikke» påstås bare om et enzym som selv er regulert på samme måte, som ikke har regulatoren (eller motparten, f.eks. ADP for ATP) som regulator eller deltaker, og som ingen tekst nevner sammen med den. Hormoner og andre regulatorer som virker gjennom et mellomledd, får aldri slike rader. |
-| Knutepunkter  | `hub: true`, trinnene i veiene og `junctions`                                        | Bare trinn som faktisk står i en vei, i den retningen veien kjører dem.                                                                                                                                                                                                                                                                     |
-| Kort          | reaksjoner, enzymer (`cofactors`, `subunits`), `flags`, `reversible`, `compartments` | Et kort lages aldri når spørsmålet har mer enn ett svar i innholdet. Enten presiseres det (kompartment, reaksjonsnavn), eller så utelates det.                                                                                                                                                                                              |
-| Kartquiz      | layoutfilene til de aktive veiene                                                    | Bare det som er tegnet.                                                                                                                                                                                                                                                                                                                     |
+| Del           | Laget av                                                                                         | Regel som hindrer feil                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hva skjer når | `regulation` på reaksjonene                                                                      | Fasiten er det innføringene sier. «Påvirkes ikke» påstås bare om et enzym som selv er regulert på samme måte, som ikke har regulatoren (eller motparten, f.eks. ADP for ATP) som regulator eller deltaker, som ingen tekst nevner sammen med den, og som ikke reguleres av et stoff i et trinn regulatoren styrer (ett ledd nedenfor). Hormoner, regulatorer som virker gjennom et mellomledd, og stoffer innholdet knytter til et hormon (glukose: «høyt blodsukker»), får aldri slike rader. |
+| Knutepunkter  | `hub: true`, trinnene i veiene og `junctions`                                                    | Bare trinn som faktisk står i en vei, i den retningen veien kjører dem. Forgreninger til veier som bare er planlagt, vises, men teller ikke.                                                                                                                                                                                                                                                                                                                                                   |
+| Kort          | reaksjoner, enzymer (`cofactors`, `subunits`, `isozymes`), `flags`, `reversible`, `compartments` | Et kort lages aldri når spørsmålet har mer enn ett svar i innholdet. Enten presiseres det (kompartment, reaksjonsnavn), eller så utelates det. Isoenzymer står på baksiden. «Irreversible trinn» spørres det bare om i veier med et hastighetsbegrensende eller forpliktende trinn, uten transporttrinn. «Hvor foregår veien» svarer med stedet reaksjonene skjer, ikke membraner som bare krysses.                                                                                            |
+| Kartquiz      | layoutfilene til de aktive veiene                                                                | Bare det som er tegnet.                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 Reglene står i `src/quiz/regulation.ts`, `hubs.ts` og `cards.ts`, og `tests/quiz.test.ts` kontrollerer dem mot alt som lages.
+
+Reglene er med vilje strenge. Følgen er at «påvirkes ikke» sjelden er riktig svar i «Hva skjer når»: det påstås bare der innholdet gir grunnlag for det. Vil du ha flere slike rader, må reguleringen i `content/reactions/` si mer, ikke reglene mindre.
+
+Navnene i `aliases` på en metabolitt teller i disse reglene. Glukose har «blodsukker» og «blodglukose» som alias, og derfor regnes «høyt blodsukker gir insulin» som en tekst om glukose.
 
 ## Gjennomgått eksempel: PFK-1
 

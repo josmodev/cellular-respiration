@@ -3,16 +3,25 @@
   det aktiveres, hemmes eller ikke påvirkes. Etter sjekk vises mekanisme, vev og
   begrunnelse fra innholdet.
 
+  Der kildene er uenige om en rad (content/questions/areas.yaml, `contested`), godtas
+  også «påvirkes ikke», og notatet om uenigheten vises sammen med fasiten.
+
+  Tastatur: Tab går mellom enzymene, piltastene velger, Enter sjekker og går videre.
+
+  Props
+    catalog  alt som kan øves på
+    chips    vis «Utkast» på hver oppgave. Av når alt i Øv er utkast: da står det øverst.
+
   Oppgavene lages av `regulation`-innføringene i content/reactions (src/quiz/regulation.ts).
 -->
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { SvelteMap } from 'svelte/reactivity'
   import { MECHANISM_LABELS, tissueLabel } from '../../map/nb'
   import { reactionOnMap } from '../../model/graph'
   import { loadGraph } from '../../model/load'
   import { formatRoute } from '../../store/route'
-  import { type Catalog, inScope, practiceOrder } from '../catalog'
+  import { type Catalog, inScope, isDraftRegulation, practiceOrder } from '../catalog'
   import { quizProgress } from '../progress.svelte'
   import {
     CONDITION_LABELS,
@@ -23,12 +32,15 @@
     scoreRow,
   } from '../regulation'
   import { capitalize, joinList } from '../text'
+  import { bringIntoView, hasModifier, isActivatable, isTyping } from './keys'
+  import { todayLine } from './today'
 
   interface Props {
     catalog: Catalog
+    chips: boolean
   }
 
-  let { catalog }: Props = $props()
+  let { catalog, chips }: Props = $props()
 
   const { graph } = loadGraph()
 
@@ -85,12 +97,18 @@
   const item = $derived(queue[at])
   const answers = new SvelteMap<string, Expected>()
   let checked = $state(false)
+  /** Kvitteringen etter «Sjekk»: at svaret er lagret, og hvor dagsmålet står. */
+  let saved = $state<string | null>(null)
+
+  let cardBox = $state<HTMLElement>()
+  let nextButton = $state<HTMLButtonElement>()
 
   $effect(() => {
     void item?.id
     untrack(() => {
       answers.clear()
       checked = false
+      saved = null
     })
   })
 
@@ -99,17 +117,31 @@
     item ? item.rows.reduce((sum, row) => sum + scoreRow(row, answers.get(row.key)), 0) : 0,
   )
 
-  function check(): void {
+  async function check(): Promise<void> {
     if (!item || !complete || checked) return
     checked = true
     const scores: Record<string, number> = {}
     for (const row of item.rows) scores[row.key] = scoreRow(row, answers.get(row.key))
     quizProgress.answer(scores)
+    saved = `Lagret. ${todayLine()}`
+    await tick()
+    nextButton?.focus({ preventScroll: true })
   }
 
-  function advance(): void {
+  async function advance(): Promise<void> {
     if (at + 1 < queue.length) at += 1
     else rebuild()
+    await tick()
+    cardBox?.querySelector<HTMLInputElement>('input[type="radio"]')?.focus({ preventScroll: true })
+    bringIntoView(cardBox)
+  }
+
+  function onkeydown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || !item || event.key !== 'Enter') return
+    if (hasModifier(event) || isTyping(event.target) || isActivatable(event.target)) return
+    event.preventDefault()
+    if (checked) void advance()
+    else void check()
   }
 
   function tissuesText(row: RegulationRow): string {
@@ -123,14 +155,28 @@
         entry.tissues && entry.tissues.length > 0
           ? `, ${joinList(entry.tissues.map(tissueLabel))}`
           : ''
+      const label = MECHANISM_LABELS[entry.mechanism]
+      // Begynner notatet med navnet på mekanismen, står det ikke to ganger.
+      const repeats = entry.note.toLocaleLowerCase('nb').startsWith(label.toLocaleLowerCase('nb'))
       return {
-        head: `${capitalize(MECHANISM_LABELS[entry.mechanism])}${where}`,
+        head: repeats && !where ? '' : `${capitalize(label)}${where}`,
         ...(entry.via ? { via: entry.via } : {}),
         note: entry.note,
       }
     })
   }
+
+  /** «Riktig: aktiveres.», eller forklaringen når «påvirkes ikke» er godtatt som riktig. */
+  function verdict(row: RegulationRow, given: Expected | undefined): string {
+    const correct = scoreRow(row, given) === 1
+    if (correct && given !== row.expected) {
+      return `Godtatt: kildene er uenige. Innholdet sier «${EXPECTED_LABELS[row.expected]}».`
+    }
+    return `${correct ? 'Riktig' : 'Feil'}: ${EXPECTED_LABELS[row.expected]}.`
+  }
 </script>
+
+<svelte:window {onkeydown} />
 
 <section class="ov-task" aria-label="Hva skjer når">
   <div class="tools ov-muted ov-small">
@@ -143,14 +189,16 @@
       Ingen reguleringsoppgaver i dette utvalget. Velg et annet område eller en senere moduluke.
     </p>
   {:else}
-    <article class="ov-panel card">
+    <article class="ov-panel card" bind:this={cardBox}>
       <p class="ov-meta">
         <span>{item.area.name.nb}</span>
         <span class="sep" aria-hidden="true">·</span>
         <span>Moduluke {item.week}</span>
-        <span class="badge badge-draft" title="Laget av innhold som ikke er kontrollert ennå.">
-          Utkast
-        </span>
+        {#if chips && isDraftRegulation(item)}
+          <span class="badge badge-draft" title="Laget av innhold som ikke er kontrollert ennå.">
+            Utkast
+          </span>
+        {/if}
       </p>
       <p class="ov-topic">{CONDITION_LABELS[item.condition]}</p>
       <p class="ov-prompt condition">{capitalize(conditionText(item))}</p>
@@ -159,7 +207,7 @@
       <ul class="rows">
         {#each item.rows as row (row.key)}
           {@const given = answers.get(row.key)}
-          {@const ok = checked && given === row.expected}
+          {@const ok = checked && scoreRow(row, given) === 1}
           <li class="row" class:right={checked && ok} class:wrong={checked && !ok}>
             <div class="name">
               <span class="enzyme">{row.label}</span>
@@ -187,8 +235,14 @@
               <div class="feedback">
                 <p class="verdict">
                   <span class="mark" aria-hidden="true">{ok ? '✓' : '✗'}</span>
-                  {ok ? 'Riktig' : 'Feil'}: {EXPECTED_LABELS[row.expected]}.
+                  {verdict(row, given)}
                 </p>
+                {#if row.contested}
+                  <p class="contested ov-small">
+                    <strong>Kildene er uenige.</strong>
+                    {row.contested} Her regnes også «påvirkes ikke» som riktig.
+                  </p>
+                {/if}
                 {#if row.entries.length === 0}
                   <p class="ov-muted ov-small">
                     Innholdet har ingen regulering av dette enzymet med {conditionText(item)}.
@@ -196,7 +250,7 @@
                 {:else}
                   {#each explanation(row) as line, i (i)}
                     <p class="why">
-                      <strong>{line.head}.</strong>
+                      {#if line.head}<strong>{line.head}.</strong>{/if}
                       {line.note}
                       {#if line.via}<span class="via">{line.via}</span>{/if}
                     </p>
@@ -226,12 +280,17 @@
             <span class="ov-muted ov-small">Velg for alle enzymene først.</span>
           {/if}
         </div>
+        <p class="ov-keys">Taster: Tab mellom enzymene · piltaster velger · Enter sjekker</p>
       {:else}
         <p class="ov-score" aria-live="polite">
           <strong>{right} av {item.rows.length}</strong> riktige.
+          <span class="ov-muted ov-small">{saved ?? ''}</span>
         </p>
         <div class="ov-actions">
-          <button type="button" class="ov-btn primary" onclick={advance}>Neste</button>
+          <button type="button" class="ov-btn primary" bind:this={nextButton} onclick={advance}>
+            Neste
+          </button>
+          <span class="ov-keys">Enter går videre</span>
         </div>
       {/if}
     </article>
@@ -291,6 +350,8 @@
   .name {
     display: grid;
     gap: 0.1rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .enzyme {
@@ -356,6 +417,13 @@
     font-size: 0.92rem;
   }
 
+  .contested {
+    padding: 0.35rem 0.6rem;
+    background: var(--surface-2);
+    border-left: 3px solid var(--draft-border);
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+
   .via {
     display: block;
     margin-top: 0.15rem;
@@ -382,6 +450,22 @@
   @media (max-width: 40rem), (pointer: coarse) {
     .choice {
       min-height: 44px;
+    }
+  }
+
+  /* Smaleste telefoner: «påvirkes ikke» får brytes over to linjer i stedet for å stikke ut. */
+  @media (max-width: 23rem) {
+    .choices {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
+      gap: 0.2rem;
+    }
+
+    .choice {
+      gap: 0.25rem;
+      padding: 0.25rem 0.2rem;
+      font-size: 0.86rem;
+      line-height: 1.15;
+      white-space: normal;
     }
   }
 </style>

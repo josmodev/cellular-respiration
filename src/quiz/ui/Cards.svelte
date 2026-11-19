@@ -3,15 +3,25 @@
   begrenset antall nye. Studenten vurderer seg selv etter hvert kort (Igjen, Vanskelig,
   Bra, Lett), og planleggeren bestemmer når kortet kommer igjen.
 
+  Bare «Igjen» og «Vanskelig» tar kortet på nytt i samme økt. «Bra» og «Lett» lar kortet
+  hvile til det forfaller, så en økt med ti nye kort er ti svar, ikke tjue.
+
+  Tastatur: mellomrom eller Enter viser svaret, 1–4 vurderer.
+
+  Props
+    graph    det lastede innholdet
+    catalog  alt som kan øves på
+    chips    vis «Utkast» på hvert kort. Av når alt i Øv er utkast: da står det øverst.
+
   Kortene lages av innholdet (src/quiz/cards.ts). Planleggeren er FSRS (src/quiz/scheduler.ts).
 -->
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
   import type { Graph } from '../../model/graph'
   import { formatRoute } from '../../store/route'
   import { type Card, CARD_KIND_LABELS } from '../cards'
-  import { type Catalog, inScope } from '../catalog'
+  import { type Catalog, inScope, isDraftCard } from '../catalog'
   import { dayKey } from '../progress'
   import { quizProgress } from '../progress.svelte'
   import {
@@ -21,15 +31,21 @@
     GRADE_LABELS,
     GRADES,
     planSession,
-    returnsThisSession,
+    repeatsThisSession,
+    SAME_SESSION_GRADES,
+    SAME_SESSION_MINUTES,
+    upcoming,
   } from '../scheduler'
+  import { bringIntoView } from './keys'
+  import { todayLine } from './today'
 
   interface Props {
     graph: Graph
     catalog: Catalog
+    chips: boolean
   }
 
-  let { graph, catalog }: Props = $props()
+  let { graph, catalog, chips }: Props = $props()
 
   const scheduler = createFsrsScheduler()
   /** Så mange nye kort legges til når man ber om flere etter at økten er ferdig. */
@@ -48,6 +64,9 @@
   const seen = new SvelteSet<string>()
   let plan = $state({ due: 0, fresh: 0, waiting: 0 })
   let now = $state(new Date())
+
+  let grades = $state<HTMLElement>()
+  let front = $state<HTMLElement>()
 
   function introducedToday(): number {
     return quizProgress.current.days[dayKey(new Date())]?.newCards ?? 0
@@ -83,12 +102,15 @@
   const srs = $derived(card ? quizProgress.current.cards[card.id] : undefined)
   const preview = $derived(card && revealed ? scheduler.preview(srs, now) : null)
 
-  function reveal(): void {
+  async function reveal(): Promise<void> {
     now = new Date()
     revealed = true
+    await tick()
+    // Vurderingsknappene står ofte under kanten av vinduet på en telefon.
+    bringIntoView(grades)
   }
 
-  function grade(value: Grade): void {
+  async function grade(value: Grade): Promise<void> {
     if (!card) return
     const moment = new Date()
     const wasNew = srs === undefined
@@ -96,24 +118,32 @@
     quizProgress.card(card.id, next, value, wasNew, moment)
     reviewed += 1
     seen.add(card.id)
-    // Et kort som skal tilbake om få minutter, tas på nytt sist i samme økt.
-    if (returnsThisSession(next, moment)) queue.push(card)
+    if (repeatsThisSession(value, next, moment)) queue.push(card)
     at += 1
     revealed = false
+    now = moment
+    await tick()
+    bringIntoView(front)
   }
 
   function onkeydown(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return
     const target = event.target as HTMLElement | null
-    if (target?.closest('input, textarea, select, button, a')) return
+    if (target?.closest('input, textarea, select, button, a, summary')) return
     if (!card) return
     if (!revealed && (event.key === ' ' || event.key === 'Enter')) {
       event.preventDefault()
-      reveal()
+      void reveal()
     } else if (revealed && ['1', '2', '3', '4'].includes(event.key)) {
       event.preventDefault()
-      grade(GRADES[Number(event.key) - 1])
+      void grade(GRADES[Number(event.key) - 1])
     }
+  }
+
+  /** Teksten under vurderingen: når kortet kommer tilbake. */
+  function whenText(value: Grade, due: Date): string {
+    const soon = due.getTime() - now.getTime() <= SAME_SESSION_MINUTES * 60_000
+    return SAME_SESSION_GRADES.has(value) && soon ? 'i økten' : formatInterval(now, due)
   }
 
   const link = $derived.by(() => {
@@ -134,6 +164,15 @@
   })
 
   const remaining = $derived(Math.max(0, queue.length - at))
+
+  /** Hva som venter av kortene i utvalget når økten er ferdig. */
+  const waiting = $derived(
+    upcoming(
+      pool.map((entry) => entry.id),
+      quizProgress.current.cards,
+      now,
+    ),
+  )
 </script>
 
 <svelte:window {onkeydown} />
@@ -151,19 +190,25 @@
       <span class="ov-muted ov-small">{remaining} igjen</span>
     {/if}
   </div>
+  <p class="ov-muted ov-small rule">
+    Kort du svarer Igjen eller Vanskelig på, kommer tilbake sist i økten. De andre hviler til de
+    forfaller.
+  </p>
 
   {#if card}
     <article class="ov-panel card">
-      <p class="ov-meta">
+      <p class="ov-meta" bind:this={front}>
         <span>{CARD_KIND_LABELS[card.kind]}</span>
         <span class="sep" aria-hidden="true">·</span>
         <span>{card.area.name.nb}</span>
         <span class="sep" aria-hidden="true">·</span>
         <span>Moduluke {card.week}</span>
         {#if srs === undefined}<span class="ov-chip">Nytt</span>{/if}
-        <span class="badge badge-draft" title="Laget av innhold som ikke er kontrollert ennå.">
-          Utkast
-        </span>
+        {#if chips && isDraftCard(graph, card)}
+          <span class="badge badge-draft" title="Laget av innhold som ikke er kontrollert ennå.">
+            Utkast
+          </span>
+        {/if}
       </p>
       <p class="ov-prompt front">{card.front}</p>
       {#if card.context}<p class="context ov-muted">{card.context}</p>{/if}
@@ -173,6 +218,7 @@
           <button type="button" class="ov-btn primary" onclick={reveal}>Vis svar</button>
           <span class="ov-muted ov-small hint">Si svaret høyt eller for deg selv først.</span>
         </div>
+        <p class="ov-keys">Taster: mellomrom viser svaret · 1–4 vurderer</p>
       {:else}
         <div class="back">
           <ul>
@@ -184,12 +230,12 @@
             <a class="ov-small" href={link.href}>{link.label}</a>
           {/if}
         </div>
-        <div class="grades" role="group" aria-label="Hvor godt husket du det?">
+        <div class="grades" role="group" aria-label="Hvor godt husket du det?" bind:this={grades}>
           {#each GRADES as value, index (value)}
             <button type="button" class="ov-btn grade {value}" onclick={() => grade(value)}>
               <span class="grade-label">{GRADE_LABELS[value]}</span>
               {#if preview}
-                <span class="grade-when">{formatInterval(now, preview[value])}</span>
+                <span class="grade-when">{whenText(value, preview[value])}</span>
               {/if}
               <kbd aria-hidden="true">{index + 1}</kbd>
             </button>
@@ -197,7 +243,7 @@
         </div>
         <p class="ov-muted ov-small scale">
           Igjen = husket ikke. Vanskelig = husket med strev. Bra = husket. Lett = husket uten å
-          nøle. Tiden under er når kortet kommer tilbake.
+          nøle. Under står det når kortet kommer tilbake.
         </p>
       {/if}
     </article>
@@ -210,25 +256,65 @@
       <h2 class="ov-h2">
         {reviewed > 0 ? 'Økten er ferdig' : 'Ingen kort å ta akkurat nå'}
       </h2>
-      <p>
-        {#if reviewed > 0}
+      {#if reviewed > 0}
+        <p>
           Du vurderte {seen.size} kort{reviewed > seen.size
-            ? `, ${reviewed - seen.size} av dem kom tilbake i samme økt`
-            : ''}.
+            ? `, og ${reviewed - seen.size} av svarene var kort som kom tilbake i økten`
+            : ''}. {todayLine()}
+        </p>
+      {/if}
+      <p>
+        <strong>Neste repetisjon:</strong>
+        {#if waiting.due > 0}
+          {waiting.due} kort har forfalt og kan tas nå.
         {/if}
+        {#if waiting.today > 0 && waiting.first}
+          {waiting.today} kort forfaller senere i dag, det første om {formatInterval(
+            now,
+            waiting.first,
+          )}.
+        {/if}
+        {#if waiting.tomorrow > 0}
+          {waiting.tomorrow} kort forfaller i morgen.
+        {/if}
+        {#if waiting.due + waiting.today + waiting.tomorrow === 0}
+          {#if waiting.first}
+            Ingen kort forfaller i dag eller i morgen. Det første kommer om {formatInterval(
+              now,
+              waiting.first,
+            )}.
+          {:else}
+            Ingen kort er planlagt ennå.
+          {/if}
+        {/if}
+      </p>
+      <p class="ov-muted ov-small">
+        Et nytt kort regnes som lært når du har svart Bra to ganger, eller Lett én gang.
         {#if plan.waiting > 0}
           {plan.waiting} nye kort venter. Grensen er {settings.newPerDay} nye per dag, og den kan endres
           i oversikten.
         {:else}
-          Alle kortene i utvalget er sett. De kommer tilbake når de forfaller.
+          Alle kortene i utvalget er sett.
         {/if}
       </p>
       <div class="ov-actions">
+        {#if waiting.due > 0}
+          <button type="button" class="ov-btn primary" onclick={() => start()}>
+            Ta de {waiting.due} som har forfalt
+          </button>
+        {:else if waiting.today > 0}
+          <button type="button" class="ov-btn" onclick={() => start()}>
+            Se etter forfalte kort
+          </button>
+        {/if}
         {#if plan.waiting > 0}
           <button type="button" class="ov-btn" onclick={() => start(EXTRA_NEW)}>
             Ta {Math.min(EXTRA_NEW, plan.waiting)} nye kort til
           </button>
         {/if}
+        <a class="ov-btn quiet" href={formatRoute({ view: 'quiz', tab: 'forklar' })}>
+          Ta et spørsmål i eksamensform
+        </a>
         <a class="ov-btn quiet" href={formatRoute({ view: 'quiz', tab: 'oversikt' })}>
           Til oversikten
         </a>
@@ -251,6 +337,10 @@
     flex-wrap: wrap;
     gap: 0.2rem 0.6rem;
     margin: 0;
+  }
+
+  .rule {
+    margin: -0.5rem 0 0;
   }
 
   .card {
@@ -341,9 +431,24 @@
     margin: 0 0 0.75rem;
   }
 
-  @media (max-width: 30rem) {
+  /*
+   * Telefon: vurderingsknappene følger nedre kant av vinduet mens kortet er lengre enn
+   * skjermen, så de alltid er innen rekkevidde.
+   */
+  @media (max-width: 40rem) {
     .grades {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      margin: 0 -0.6rem;
+      padding: 0.5rem 0.6rem;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    /* Tallet ville ligget oppå «Vanskelig» når knappene er smale. */
+    kbd {
+      display: none;
     }
   }
 

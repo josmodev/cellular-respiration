@@ -184,3 +184,57 @@ export const SAME_SESSION_MINUTES = 20
 export function returnsThisSession(state: SrsState, now: Date): boolean {
   return new Date(state.due).getTime() - now.getTime() <= SAME_SESSION_MINUTES * 60_000
 }
+
+/**
+ * Vurderingene som tar kortet på nytt i samme økt. «Bra» og «Lett» gjør det ikke: da ville
+ * ti nye kort blitt tjue svar, de samme ti rett etter hverandre. Et nytt kort som fikk
+ * «Bra», forfaller i stedet om noen minutter og kommer i neste økt.
+ */
+export const SAME_SESSION_GRADES: ReadonlySet<Grade> = new Set<Grade>(['again', 'hard'])
+
+/** Sant når kortet skal legges sist i økten etter denne vurderingen. */
+export function repeatsThisSession(grade: Grade, state: SrsState, now: Date): boolean {
+  return SAME_SESSION_GRADES.has(grade) && returnsThisSession(state, now)
+}
+
+export interface Upcoming {
+  /** Kort som har forfalt nå. */
+  due: number
+  /** Kort som forfaller senere i dag. */
+  today: number
+  /** Kort som forfaller i morgen. */
+  tomorrow: number
+  /** Når det første av de kommende kortene forfaller. */
+  first: Date | null
+}
+
+function sameDay(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  )
+}
+
+/** Hva som venter av kortene i `ids`: forfalt nå, senere i dag og i morgen. */
+export function upcoming(
+  ids: readonly string[],
+  states: Readonly<Record<string, SrsState>>,
+  now: Date,
+): Upcoming {
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12)
+  const out: Upcoming = { due: 0, today: 0, tomorrow: 0, first: null }
+  for (const id of ids) {
+    const state = states[id]
+    if (!state) continue
+    const due = new Date(state.due)
+    if (due.getTime() <= now.getTime()) {
+      out.due += 1
+      continue
+    }
+    if (sameDay(due, now)) out.today += 1
+    else if (sameDay(due, tomorrow)) out.tomorrow += 1
+    if (!out.first || due.getTime() < out.first.getTime()) out.first = due
+  }
+  return out
+}

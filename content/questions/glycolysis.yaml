@@ -125,7 +125,8 @@
     - 'Pyruvatkinase: fosfoenolpyruvat + ADP → pyruvat + ATP'
     - 'Fosfatgruppen overføres direkte fra et energirikt substrat til ADP'
     - 'Trenger verken elektrontransportkjede eller oksygen'
-    - 'Hvert trinn går to ganger per glukose: 4 ATP dannes, 2 er brukt, netto 2'
+    - text: 'Hvert trinn går to ganger per glukose: 4 ATP dannes, 2 er brukt, netto 2'
+      bonus: true
   links:
     reactions: [phosphoglycerate-kinase, pyruvate-kinase]
     pathways: [glycolysis]
