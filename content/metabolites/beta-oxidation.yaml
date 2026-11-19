@@ -23,7 +23,7 @@
     aliases: [FA, fri fettsyre, free fatty acid, FFA, NEFA, langkjedet fettsyre]
   kind: main
   junctions:
-    - pathway: lipid-synthesis
+    - pathway: fatty-acid-synthesis
       note: >-
         Palmitat fra fettsyresyntesen er også en fettsyre. Malonyl-CoA, som dannes når
         fettsyresyntesen går, hemmer CPT-I og hindrer at nylaget palmitat fraktes inn i
@@ -174,7 +174,7 @@
     aliases: [malonylkoenzym A, malonyl-koenzym A, malonyl CoA]
   kind: regulator-only
   junctions:
-    - pathway: lipid-synthesis
+    - pathway: fatty-acid-synthesis
       note: >-
         Dannes fra acetyl-CoA av acetyl-CoA-karboksylase og er byggesteinen
         fettsyresyntasen bruker til å lage palmitat.

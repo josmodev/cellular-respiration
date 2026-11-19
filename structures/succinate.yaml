@@ -1,12 +1,12 @@
-# Succinat (butandioat). Ingen stereosentre; molekylet er symmetrisk.
+# Suksinat (butandioat). Ingen stereosentre; molekylet er symmetrisk.
 # Kontrollert av tests/structures-more.test.ts mot PubChem CID 1110 (ravsyre).
 
 id: succinate
 projection: fischer
-drawnAs: 'succinat, åpen kjede'
+drawnAs: 'suksinat, åpen kjede'
 note: >-
   De to CH₂-gruppene (C2 og C3) mister hvert sitt hydrogen til FAD i
-  succinat-dehydrogenase-trinnet.
+  suksinatdehydrogenase-trinnet.
 review:
   status: draft
 

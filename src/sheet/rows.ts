@@ -249,7 +249,11 @@ export function buildRows(graph: Graph, pathwayId: string): SheetRow[] {
     }
     if (step.phase) row.phase = step.phase
     if (step.note) row.note = step.note
-    if (reaction.deltaG0 !== undefined) row.deltaG0 = reaction.deltaG0
+    // ΔG°′ gjelder reaksjonen slik den er skrevet. Går trinnet baklengs her, snus fortegnet
+    // sammen med ligningen.
+    if (reaction.deltaG0 !== undefined) {
+      row.deltaG0 = step.dir === 'reverse' ? -reaction.deltaG0 : reaction.deltaG0
+    }
     return row
   })
 }

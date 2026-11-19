@@ -262,6 +262,41 @@ export function reactionsOfEnzyme(graph: Graph, enzymeId: string): Reaction[] {
   return indexesOf(graph).byEnzyme.get(enzymeId) ?? []
 }
 
+/**
+ * Reaksjonen et valgt enzym vises som når det katalyserer flere: helst `preferred`
+ * (trinnet enzymet ble valgt på, som står i adressefeltet), ellers den første som er et
+ * trinn i en aktiv vei (tegnet på kartet), ellers den første i innholdet.
+ * Suksinatdehydrogenase står både i sitronsyresyklusen og som kompleks II.
+ */
+export function enzymeReactionIndex(
+  graph: Graph,
+  reactions: readonly Reaction[],
+  preferred: string | null = null,
+): number {
+  const chosen = preferred ? reactions.findIndex((r) => r.id === preferred) : -1
+  if (chosen >= 0) return chosen
+  const drawn = reactions.findIndex((r) => reactionOnMap(graph, r.id))
+  return Math.max(drawn, 0)
+}
+
+/**
+ * Trinnene som hører til et kompartment uten å ligge i en vei der. For en membran er det
+ * trinnene som sitter i den. For et rom er det transporten til og fra det: reaksjoner
+ * med deltakere i minst to forskjellige rom, der dette er ett av dem. En reaksjon som
+ * bare fester deltakerne sine til ett rom med `at` (et membranbundet enzym som
+ * suksinatdehydrogenase, med substrat og produkt i matriks), frakter ingenting.
+ */
+export function compartmentSteps(graph: Graph, compartment: Compartment): Reaction[] {
+  const isSpace = (id: string) => graph.compartments.get(id)?.kind === 'space'
+  return [...graph.reactions.values()].filter((reaction) => {
+    if (compartment.kind === 'membrane') return reaction.compartment === compartment.id
+    const rooms = new Set(
+      reaction.participants.map((p) => p.at ?? reaction.compartment).filter(isSpace),
+    )
+    return rooms.size >= 2 && rooms.has(compartment.id)
+  })
+}
+
 /** Alle reguleringer der `regulatorId` står i `regulation.by`. */
 export function regulatedBy(graph: Graph, regulatorId: string): RegulationHit[] {
   return indexesOf(graph).byRegulator.get(regulatorId) ?? []

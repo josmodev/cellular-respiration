@@ -243,7 +243,7 @@
   junctions:
     - pathway: oxphos-succinate
       note: >-
-        Suksinatdehydrogenase er det samme som kompleks II i elektrontransportkjeden.
+        Suksinatdehydrogenase inngår i kompleks II i elektrontransportkjeden.
         Elektronene fra suksinat går via FADH₂ på enzymet rett til koenzym Q.
   review:
     status: draft
@@ -349,10 +349,10 @@
     status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 35' }
-      - { source: lecture-gluconeogenesis, loc: 's. 9 og 12' }
+      - { source: lecture-gluconeogenesis, loc: 's. 3 og 9' }
     note: >-
       Bikarbonat er ikke deltaker i noen reaksjon her. Foreleserens ligning for
-      pyruvatkarboksylase har HCO₃⁻ (glukoneogenese s. 9, sitronsyresyklus s. 35), mens
+      pyruvatkarboksylase har HCO₃⁻ (glukoneogenese s. 3 og 9, sitronsyresyklus s. 35), mens
       figurene i forelesningen om glukoneogenese (s. 12, 21 og 24) har CO₂. Reaksjonen er
       ført med CO₂, slik at CO₂ går i null mot PEP-karboksykinase i glukoneogenesen og
       summen blir foreleserens totalligning. Innføringen står for at stoffet skal kunne
@@ -422,8 +422,11 @@
   junctions:
     - pathway: oxphos-succinate
       note: >-
-        FADH₂ reoksideres i elektrontransportkjeden. Elektronene går inn ved koenzym Q
-        (kompleks II), forbi kompleks I. Derfor gir FADH₂ mindre ATP enn NADH: kurset
+        FADH₂ reoksideres i elektrontransportkjeden. Elektronene går inn ved koenzym Q,
+        forbi kompleks I. FADH₂ fra sitronsyresyklusen sitter på suksinatdehydrogenase,
+        som hører til kompleks II. FADH₂ på andre enzymer (acyl-CoA-dehydrogenase i
+        β-oksidasjonen og mitokondriell glyserol-3-fosfat-dehydrogenase) leverer også til
+        koenzym Q, men ikke via kompleks II. Derfor gir FADH₂ mindre ATP enn NADH: kurset
         regner 1,5 ATP per FADH₂ mot 2,5 per NADH.
   note: >-
     Redusert form. Bærer to elektroner og to protoner (to hydrogenatomer). Sitter fast

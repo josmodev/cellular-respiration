@@ -128,6 +128,8 @@ export const UI = {
   enzymesNeedZoom: 'Zoom inn for å se enzymene.',
   namesNeedZoom: 'Zoom inn for å se navnene.',
   hideSharedTitle: 'Gjelder også i banearket, og huskes til neste gang.',
+  hideMetabolitesTitle:
+    'Gjelder også i banearket, og huskes til neste gang. Kofaktorene ved buene står alltid, og enzymnavn kan røpe stoffet (suksinatdehydrogenase). Skjul enzymene også for å teste deg selv helt.',
   hiddenName: 'Skjult navn. Klikk for å vise.',
   guardTitle: 'Skjult for selvtest',
   guardStep: 'Dette trinnet har navn som er skjult. Gjett først, og se så om du hadde rett.',
@@ -206,6 +208,8 @@ export const UI = {
   transportHere: 'Transport til og fra',
   reactionsInMembrane: 'Trinn i membranen',
   noCofactors: 'Ingen kofaktorer brukes eller dannes.',
+  cofactorUsedOnly: 'brukes',
+  showDetails: 'Vis detaljer',
   theReaction: 'Reaksjonen',
   theEnzyme: 'Enzymet',
   step: 'trinn',
@@ -226,6 +230,8 @@ export const UI = {
   structureUndrawn: 'Strukturformelen for det som er valgt, er ikke tegnet ennå.',
   structuresNoneHere:
     'Ingen av stoffene i dette utsnittet har strukturformel ennå. Flytt kartet til en vei som har det.',
+  structuresOneEnd:
+    'Trinnet er lengre enn vinduet, så bare den ene strukturformelen er i sikte. Detaljpanelet viser substrat og produkt side om side.',
   structureMissing: 'ikke tegnet ennå',
   structure: 'Strukturformel',
   structureOf: 'Strukturformel for',

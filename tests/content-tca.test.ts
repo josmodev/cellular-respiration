@@ -636,15 +636,31 @@ describe('knutepunkter og forgreninger', () => {
     }
   })
 
-  test('pyruvat har veier til PDH og sitronsyresyklusen, og begge er bygget', () => {
+  test('pyruvat har veier til PDH og anaplerosen, og begge er bygget', () => {
     expect(junctions('pyruvate')).toEqual(
-      expect.arrayContaining(['pyruvate-oxidation', 'tca-cycle']),
+      expect.arrayContaining(['pyruvate-oxidation', 'anaplerosis']),
     )
+    // Pyruvat går ikke rett inn i sitronsyresyklusen: påfyllet er en egen vei.
+    expect(junctions('pyruvate')).not.toContain('tca-cycle')
+    for (const id of ['pyruvate-oxidation', 'anaplerosis']) {
+      expect(graph.pathways.get(id)?.status, id).toBe('active')
+    }
   })
 
-  test('oksaloacetat og acetyl-CoA kan ikke krysse den indre mitokondriemembranen', () => {
+  test('oksaloacetat, acetyl-CoA og NADH kan ikke krysse den indre mitokondriemembranen', () => {
     expect(graph.metabolites.get('oxaloacetate')?.cannotCross).toEqual(['imm'])
     expect(graph.metabolites.get('acetyl-coa')?.cannotCross).toEqual(['imm'])
+    // Forelesningen sier det rett ut for NADH (elektrontransportkjeden s. 31), og det er
+    // grunnen til skytlene. Ingen reaksjon flytter NADH over membranen.
+    const nadh = graph.metabolites.get('nadh')
+    expect(nadh?.cannotCross).toEqual(['imm'])
+    expect(nadh?.review.sources.map((s) => s.source)).toContain('lecture-electron-transport-chain')
+    for (const r of graph.reactions.values()) {
+      const rooms = new Set(
+        r.participants.filter((p) => p.m === 'nadh').map((p) => p.at ?? r.compartment),
+      )
+      expect(rooms.size, r.id).toBeLessThanOrEqual(1)
+    }
   })
 
   test('GTP/GDP og FAD/FADH₂ er konserverte par', () => {

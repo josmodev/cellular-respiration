@@ -253,10 +253,10 @@
       note: >-
         Karboksylering til oksaloacetat (pyruvatkarboksylase) er første trinn i
         glukoneogenesen.
-    - pathway: tca-cycle
+    - pathway: anaplerosis
       note: >-
-        Oksaloacetat fra pyruvatkarboksylase fyller også på mellomproduktene i
-        sitronsyresyklusen.
+        Karboksylering til oksaloacetat (pyruvatkarboksylase) fyller på
+        mellomproduktene i sitronsyresyklusen.
     - pathway: amino-acid-metabolism
       note: >-
         Pyruvat og aminosyren alanin kan gjøres om til hverandre. Slik frakter muskelen
@@ -339,6 +339,7 @@
   kind: currency
   arc: redox
   pairedWith: nad
+  cannotCross: [imm]
   junctions:
     - pathway: oxphos
       note: >-
@@ -346,11 +347,13 @@
         2,5 ATP per NADH som dannes i mitokondriet.
   note: >-
     Redusert form. Skrives ofte NADH + H⁺, fordi ett proton frigjøres når NAD⁺ reduseres.
+    Den indre mitokondriemembranen slipper ikke NADH gjennom. Elektronene fra NADH i
+    cytosol fraktes derfor inn med en skyttel.
   review:
     status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 28' }
-      - { source: lecture-electron-transport-chain, loc: 's. 2 og 17' }
+      - { source: lecture-electron-transport-chain, loc: 's. 2, 17 og 31' }
 
 - id: proton
   name:

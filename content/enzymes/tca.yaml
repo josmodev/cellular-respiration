@@ -350,9 +350,9 @@
         Står som prostetisk gruppe i kompleks II i forelesningen om
         elektrontransportkjeden (s. 18).
   note: >-
-    Samme enzym to steder: trinn 6 i sitronsyresyklusen og kompleks II
-    (suksinat-Q-reduktase) i elektrontransportkjeden. Sitter i den indre
-    mitokondriemembranen. 4 subenheter (SdhA–SdhD i forelesningens figur) og en masse på
+    Suksinatdehydrogenase er trinn 6 i sitronsyresyklusen og inngår i kompleks II
+    (suksinat-Q-reduktase) i elektrontransportkjeden. De to har én felles innføring her.
+    Sitter i den indre mitokondriemembranen. 4 subenheter (SdhA–SdhD i forelesningens figur) og en masse på
     omtrent 140 kDa. Det eneste av de fire kompleksene som ikke flytter protoner over
     membranen.
   review:
@@ -417,9 +417,10 @@
       - { source: lecture-gluconeogenesis, loc: 's. 12 og 21' }
       - { source: lecture-electron-transport-chain, loc: 's. 9, 27 og 33' }
     note: >-
-      Forelesningene skriver bare «Malate dehydrogenase», også på begge sider av
-      membranen i figuren av skyttelen (elektrontransportkjeden s. 33). Navnet her
-      følger forelesningen. «Mitokondriell malatdehydrogenase» står som alias, og formen
+      Forelesningene kaller enzymet i matriks bare «Malate dehydrogenase»
+      (sitronsyresyklus s. 25, elektrontransportkjeden s. 33). Figuren i forelesningen om
+      glukoneogenese (s. 21) skriver «cytosolic malate dehydrogenase» om formen i cytosol
+      og lar enzymet i matriks stå uten navn. Navnet her følger forelesningen. «Mitokondriell malatdehydrogenase» står som alias, og formen
       i cytosol har egen innføring (malate-dehydrogenase-cytosolic-enzyme), fordi en
       reaksjon har ett kompartment. Forkortelsen MDH er ikke fra forelesning.
 

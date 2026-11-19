@@ -47,6 +47,7 @@
     initialStructureLod,
     LABEL_MIN_K,
     labelScale,
+    landedLevel,
     lipidsShown,
     LOD_LIMITS,
     type Lod,
@@ -84,8 +85,10 @@
     drawingBox,
     edgeLabelsBox,
     type EdgeView,
+    emphasisNodes,
     selectionDrawings,
     shownCards,
+    spaceColour,
     type StationView,
     structureEmphasis,
     targetOf,
@@ -198,6 +201,12 @@
         ? structureEmphasis(graph, selectedEnzymeReactions)
         : null,
   )
+  /** Stasjonene uthevingen gjelder: de det valgte trinnet går mellom (se emphasisNodes). */
+  const litNodes = $derived(
+    app.selected?.kind === 'reaction'
+      ? emphasisNodes(edges, [app.selected.id])
+      : emphasisNodes(edges, selectedEnzymeReactions ?? []),
+  )
   const NO_TAGS: readonly string[] = []
 
   /* ---------- zoom og panorering ---------- */
@@ -287,8 +296,13 @@
     // I overgangen mellom to nivåer beholder kartet nivået det kom fra. Med `settle` lander
     // det i stedet i det innerste av de to (`inside`: veiene er tilpasset vinduet og skal
     // stå med stasjoner og navn) eller det ytterste (`outside`: hele cellen med veikortene).
+    // Piltrinnet settes sammen med nivået, ellers kunne kartet stå på nivået «vei» med
+    // pilene i størrelsen for «reaksjon» til neste gang man rører det.
     const land = () => {
-      if (settle) lod = nextLod(settle === 'inside' ? 'mid' : 'far', transform.k)
+      if (!settle) return
+      const landed = landedLevel(settle, step, transform.k)
+      lod = landed.lod
+      step = landed.step
     }
     if (!animate || reducedMotion()) {
       apply(target)
@@ -303,7 +317,7 @@
     goal = { cx: c1.x, cy: c1.y, k: target.k, h: followPanel ? null : h }
     const duration = 520
     const started = performance.now()
-    const step = (now: number) => {
+    const advance = (now: number) => {
       const t = Math.min((now - started) / duration, 1)
       const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
       const k = Math.exp(Math.log(from.k) + (Math.log(target.k) - Math.log(from.k)) * e)
@@ -312,14 +326,14 @@
       const area = viewport()
       apply({ x: area.w / 2 - cx * k, y: (followPanel ? area.h : h) / 2 - cy * k, k })
       if (t < 1) {
-        frame = requestAnimationFrame(step)
+        frame = requestAnimationFrame(advance)
       } else {
         frame = 0
         goal = null
         land()
       }
     }
-    frame = requestAnimationFrame(step)
+    frame = requestAnimationFrame(advance)
   }
 
   /** Visningen kartet står i når en eventuell animasjon er ferdig. */
@@ -351,6 +365,9 @@
 
   /** Høyden knapperaden øverst dekker. Innhold som tilpasses vinduet, starter under den. */
   const TOOLBAR = 60
+  /** Høyden en kort beskjed under knapperaden dekker (MapView), og vinduet den vises i. */
+  const NOTICE = 40
+  const NOTICE_MIN_WIDTH = 721
 
   /**
    * Skalaen starten av en bygget vei vises i når hele veien ikke får plass i vinduet:
@@ -613,29 +630,38 @@
    * Finnes det ingen tegning å lande på, står kartet stille, og svaret sier hvorfor:
    * `undrawn` når det som er valgt ikke har noen strukturformel ennå, `none-here` når
    * ingen stasjon i vinduet har det. Slik ender man aldri i et tomt utsnitt.
+   *
+   * `one-end` betyr at kartet zoomet inn, men at trinnet er lengre enn vinduet: bare
+   * tegningen i den ene enden er i sikte (PDH-trinnet i et vanlig vindu, og de fleste
+   * trinn på en smal skjerm). Forelderen sier da fra om at panelet viser begge.
    */
-  export function zoomToStructures(): 'ok' | 'undrawn' | 'none-here' {
+  export function zoomToStructures(): 'ok' | 'one-end' | 'undrawn' | 'none-here' {
     const selected = app.selected
-    const chosen = selected ? targetOf(graph, map, selected, centre()) : null
+    const chosen = selected ? placeOf(selected) : null
     const own = selected !== null && chosen !== null && !chosen.area
-    if (own && selectionDrawings(stations, edgeViewOf(selected), selected, centre()).length === 0) {
+    if (own && drawingsOf(selected).length === 0) {
       return 'undrawn'
     }
     const ref = own ? selected : nearestDrawing()
-    const target = ref ? targetOf(graph, map, ref, centre()) : null
+    const target = ref ? placeOf(ref) : null
     if (!ref || !target || target.area) return 'none-here'
     const { w, h } = viewport(false)
     /**
      * Største skala på innerste nivå der tegningene (alle, eller bare `only`) får plass
-     * med navn, eller null når de ikke får det. Navnene tar mer plass i verden jo lenger
-     * ut man er, så skalaen finnes i noen runder.
+     * med navn, eller null når de ikke får det. Med `labels` skal også trinnets egne
+     * tekster (trinnummer, enzymnavn, kofaktorer) få plass. Navnene tar mer plass i verden
+     * jo lenger ut man er, så skalaen finnes i noen runder.
      */
-    const fitScale = (only?: readonly string[]): number | null => {
+    const fitScale = (
+      only: readonly string[] | undefined,
+      labels: boolean,
+      top = TOOLBAR,
+    ): number | null => {
       let k = MAX_ZOOM
       for (let round = 0; round < 4; round++) {
-        const all = drawingsBox(ref, k, true, only)
+        const all = drawingsBox(ref, k, true, only, labels)
         if (!all) return null
-        const fit = Math.min((w - 28) / all.w, (h - TOOLBAR - 14) / all.h)
+        const fit = Math.min((w - 28) / all.w, (h - top - 14) / all.h)
         if (fit >= k) break
         if (fit < STRUCTURES_MIN_K) return null
         k = fit * 0.995
@@ -644,20 +670,54 @@
     }
     // Får ikke alle tegningene til trinnet plass helt inne (spaltingen har tre), zoomes det
     // så langt at de får det. Går ikke det heller, vises substratet og produktet på
-    // hovedlinjen, og til slutt bare substratet, i stedet for at noe kuttes midt i.
+    // hovedlinjen. Er trinnet lengre enn vinduet (transporten over membranene, eller en
+    // smal skjerm), vises tegningen i den enden som ligger nærmest trinnummeret, helst
+    // sammen med trinnummeret og enzymnavnet, i stedet for at noe kuttes midt i.
     const edge = edgeViewOf(ref)?.edge
-    const subsets: (readonly string[] | undefined)[] = edge
-      ? [undefined, [edge.from, edge.to], [edge.from]]
-      : [undefined]
-    for (const only of subsets) {
-      const k = fitScale(only)
+    const ends = edge ? endsByBadge(edge) : []
+    const options: { only: readonly string[] | undefined; labels: boolean }[] = edge
+      ? [
+          { only: undefined, labels: true },
+          { only: [edge.from, edge.to], labels: false },
+          { only: [ends[0]], labels: true },
+          { only: [ends[0]], labels: false },
+          { only: [ends[1]], labels: false },
+        ]
+      : [{ only: undefined, labels: true }]
+    for (const { only, labels } of options) {
+      // Vises bare den ene enden, kommer det en beskjed om det under knapperaden (ikke
+      // på smal skjerm). Tegningen legges da under beskjeden, ikke bak den.
+      const oneEnd = only?.length === 1
+      const top = oneEnd && w >= NOTICE_MIN_WIDTH ? TOOLBAR + NOTICE : TOOLBAR
+      const k = fitScale(only, labels, top)
       if (k === null) continue
-      goTo(showDrawings(viewCentredOn(target.x, target.y, k, false), ref, only, false), true)
-      return 'ok'
+      const view = showDrawings(
+        viewCentredOn(target.x, target.y, k, false),
+        ref,
+        only,
+        false,
+        labels,
+      )
+      const box = drawingsBox(ref, k, true, only, labels)
+      const hidden = box ? top - (box.y * k + view.y) : 0
+      goTo(hidden > 0 ? { ...view, y: view.y + hidden } : view, true)
+      return oneEnd ? 'one-end' : 'ok'
     }
     const view = viewCentredOn(target.x, target.y, STRUCTURES_MIN_K, false)
     goTo(showDrawings(view, ref, undefined, false), true)
-    return 'ok'
+    return edge ? 'one-end' : 'ok'
+  }
+
+  /**
+   * Endene av et trinn (nodenøklene til substrat og produkt på hovedlinjen), den som
+   * ligger nærmest trinnummeret først. Står trinnummeret midt på, kommer substratet først.
+   */
+  function endsByBadge(edge: EdgeView['edge']): [string, string] {
+    const distance = (key: string) => {
+      const node = map.nodes.get(key)
+      return node ? Math.hypot(node.x - edge.mid.x, node.y - edge.mid.y) : Infinity
+    }
+    return distance(edge.to) < distance(edge.from) - 1 ? [edge.to, edge.from] : [edge.from, edge.to]
   }
 
   export function panBy(dx: number, dy: number): void {
@@ -696,27 +756,29 @@
   function drawingBoxes(ref: EntityRef, k: number, names = true, only?: readonly string[]): Box[] {
     if (nextLod(lod, k) !== 'atom') return []
     const scale = labelScale(k)
-    return selectionDrawings(stations, edgeViewOf(ref), ref, centre())
+    return drawingsOf(ref)
       .filter((s) => !only || only.includes(s.node.key))
       .map((s) => drawingBox(s, scale, names))
   }
 
   /**
    * Boksen rundt alle tegningene til en innføring ved skala k, med trinnets egne tekster
-   * (trinnummer, enzymnavn og kofaktorer) når hele trinnet er med. Null når det ikke er
-   * noen tegninger å vise (se drawingBoxes).
+   * (trinnummer, enzymnavn og kofaktorer) når `labels` er sann. Uten annen beskjed er de
+   * med når hele trinnet er med. Null når det ikke er noen tegninger å vise (se
+   * drawingBoxes).
    */
   function drawingsBox(
     ref: EntityRef,
     k: number,
     names = true,
     only?: readonly string[],
+    labels = only === undefined,
   ): Box | null {
     const boxes = drawingBoxes(ref, k, names, only)
     if (boxes.length === 0) return null
-    const edgeView = only ? undefined : edgeViewOf(ref)
-    const labels = edgeView ? edgeLabelsBox(edgeView, labelScale(k)) : null
-    if (labels) boxes.push(labels)
+    const edgeView = labels ? edgeViewOf(ref) : undefined
+    const texts = edgeView ? edgeLabelsBox(edgeView, labelScale(k)) : null
+    if (texts) boxes.push(texts)
     return unionBox(boxes)
   }
 
@@ -724,10 +786,16 @@
    * Flytt visningen så tegningene til en innføring synes: helst med navnene, ellers uten,
    * og ikke under knappene nederst til høyre.
    */
-  function showDrawings(view: View, ref: EntityRef, only?: readonly string[], legend = true): View {
+  function showDrawings(
+    view: View,
+    ref: EntityRef,
+    only?: readonly string[],
+    legend = true,
+    labels = only === undefined,
+  ): View {
     const shown = nudgeIntoView(
-      nudgeIntoView(view, drawingsBox(ref, view.k, false, only), legend),
-      drawingsBox(ref, view.k, true, only),
+      nudgeIntoView(view, drawingsBox(ref, view.k, false, only, labels), legend),
+      drawingsBox(ref, view.k, true, only, labels),
       legend,
     )
     return clearControls(shown, ref, only, legend)
@@ -892,7 +960,7 @@
   /** Stasjonen en valgt metabolitt vises på: den nærmeste når metabolitten har flere. */
   function stationOf(ref: EntityRef): StationView | undefined {
     if (ref.kind !== 'metabolite') return undefined
-    const target = targetOf(graph, map, ref, centre())
+    const target = placeOf(ref)
     return target
       ? stations.find((s) => !s.ghost && s.node.x === target.x && s.node.y === target.y)
       : undefined
@@ -914,7 +982,7 @@
 
   /** Visningen en innføring flys til, eller null når den ikke er tegnet på kartet. */
   function flightTo(ref: EntityRef): Flight | null {
-    const target = targetOf(graph, map, ref, centre())
+    const target = placeOf(ref)
     if (!target) return null
     if (target.area) {
       const drawn = pathwayBoxes(ref)
@@ -972,7 +1040,37 @@
    * kartet flyttes bare akkurat nok (keepVisible). Alt annet som velges (lenker i
    * detaljpanelet, tastaturet) kan ligge hvor som helst, og da flys det dit ved behov.
    */
-  let pickedOnMap: EntityRef | null = null
+  let pickedOnMap = $state.raw<(EntityRef & { node?: string }) | null>(null)
+
+  // Når panelet lukkes, er ingenting lenger valgt på kartet. Ellers ville en lenke til
+  // samme stoff senere blitt behandlet som om man nettopp hadde klikket på stasjonen.
+  $effect(() => {
+    if (!app.selected) pickedOnMap = null
+  })
+
+  /**
+   * Nodenøkkelen til stasjonen man klikket på, så lenge den fortsatt er det som er valgt.
+   * En metabolitt med flere stasjoner (pyruvat i cytosol og i matriks) vises da på den,
+   * og ikke på den som tilfeldigvis ligger nærmest midten av vinduet.
+   */
+  function pickedNodeOf(ref: EntityRef): string | undefined {
+    return pickedOnMap?.kind === ref.kind && pickedOnMap.id === ref.id
+      ? pickedOnMap.node
+      : undefined
+  }
+
+  /** Nodenøkkelen til den valgte stasjonen når den er klikket på kartet, ellers null. */
+  const pickedNode = $derived(app.selected ? (pickedNodeOf(app.selected) ?? null) : null)
+
+  /** Stedet på kartet for en innføring (targetOf), med stasjonen man klikket på foretrukket. */
+  function placeOf(ref: EntityRef) {
+    return targetOf(graph, map, ref, centre(), pickedNodeOf(ref))
+  }
+
+  /** Stasjonene med strukturformel som hører til en innføring (selectionDrawings). */
+  function drawingsOf(ref: EntityRef) {
+    return selectionDrawings(stations, edgeViewOf(ref), ref, centre(), pickedNodeOf(ref))
+  }
 
   /**
    * Sørg for at det som er valgt, synes. Er det valgt et annet sted enn på kartet (en
@@ -983,7 +1081,7 @@
    * der det lander, slik at flyturen ikke avbrytes av at panelet åpner seg.
    */
   export function keepVisible(ref: EntityRef): void {
-    const target = targetOf(graph, map, ref, centre())
+    const target = placeOf(ref)
     if (!target || target.area) return
     const { w, h, left } = viewport()
     const settled = settledView()
@@ -1179,8 +1277,12 @@
       }
       // Den blanke ruten for en strukturformel forsvinner når den avsløres. Fokus går da
       // til stasjonen tegningen hører til, som bærer navnet og kan velges.
+      // En metabolitt kan ha flere stasjoner (pyruvat), så stasjonen finnes på nodenøkkelen.
       if (keyboard && group === 'structures') {
-        const station = `.mk-station.mk-has-structure[data-id="${CSS.escape(revealId)}"]`
+        const node = hidden.closest('.mk-structure')?.getAttribute('data-node')
+        const station = node
+          ? `.mk-station[data-node="${CSS.escape(node)}"]`
+          : `.mk-station.mk-has-structure[data-id="${CSS.escape(revealId)}"]`
         void tick().then(() => svgEl.querySelector<SVGElement>(station)?.focus())
       }
       return true
@@ -1193,7 +1295,9 @@
     // står et annet sted på kartet (eller ikke på kartet i det hele tatt). Det regnes
     // derfor ikke som valgt på kartet: kartet flyr til stasjonen når stoffet har en.
     const pointer = el.classList.contains('mk-chip') || el.classList.contains('mk-cofactor-name')
-    pickedOnMap = pointer ? null : { kind, id }
+    // Stasjonen (eller strukturformelen) man klikket på, bærer nodenøkkelen sin.
+    const node = el.getAttribute('data-node') ?? undefined
+    pickedOnMap = pointer ? null : node ? { kind, id, node } : { kind, id }
     // Navnet sto synlig på merket, så panelet skal ikke holde det tilbake som skjult
     // («Skjul navn» gjelder stasjonene; et merke for en skjult stasjon er blankt og
     // avsløres over, med data-reveal).
@@ -1522,7 +1626,11 @@
     <!-- veinavn i nivået «vei», og rundpilen i en syklus -->
     <g>
       {#each pathwayNames as name (name.pathway)}
-        <MapPathwayName {name} selected={app.isSelected('pathway', name.pathway)} />
+        <MapPathwayName
+          {name}
+          selected={app.isSelected('pathway', name.pathway)}
+          halo={spaceColour(graph, map, name.x, name.y)}
+        />
       {/each}
     </g>
 
@@ -1561,9 +1669,11 @@
     <!-- stasjoner -->
     <g>
       {#each stations as view (view.key)}
+        <!-- Klikket man på én av flere stasjoner for samme stoff, er bare den markert. -->
         <MapStation
           {view}
-          selected={app.isSelected('metabolite', view.metabolite.id)}
+          selected={app.isSelected('metabolite', view.metabolite.id) &&
+            (pickedNode === null || view.ghost || pickedNode === view.node.key)}
           nameHidden={app.isHidden('metabolites', view.metabolite.id)}
         />
       {/each}
@@ -1581,17 +1691,20 @@
         {#each stations as view (view.key)}
           {#if view.structure}
             <!-- Heksosens numre er poenget med trinnet som viser dem, så de står alltid. -->
-            {@const originNumbered = emphasis?.originNumbering.has(view.metabolite.id) ?? false}
+            <!-- Uthevingen gjelder bare stasjonene det valgte trinnet går mellom. -->
+            {@const lit = emphasis !== null && litNodes.has(view.node.key)}
+            {@const originNumbered = lit && emphasis.originNumbering.has(view.metabolite.id)}
             <MapStructure
               {view}
               structure={view.structure}
-              selected={app.isSelected('metabolite', view.metabolite.id)}
+              selected={app.isSelected('metabolite', view.metabolite.id) &&
+                (pickedNode === null || pickedNode === view.node.key)}
               nameHidden={app.isHidden('metabolites', view.metabolite.id)}
               structureHidden={app.isHidden('structures', view.metabolite.id)}
               {compactPhosphate}
               showNumbers={showNumbers || originNumbered}
               numbering={originNumbered ? 'origin' : 'own'}
-              highlightTags={emphasis?.tags.get(view.metabolite.id) ?? NO_TAGS}
+              highlightTags={lit ? (emphasis.tags.get(view.metabolite.id) ?? NO_TAGS) : NO_TAGS}
             />
           {/if}
         {/each}

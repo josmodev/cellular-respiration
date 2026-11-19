@@ -113,8 +113,22 @@
   }
 
   const panelOpen = $derived(app.selected !== null)
+
+  /** Høyden på bunnarket når det er slått sammen til overskriften (piksler). */
+  const PEEK_HEIGHT = 92
+  // På smal skjerm dekker bunnarket over halve kartet. Går man til strukturformlene med
+  // arket åpent, slås det sammen til overskriften, så tegningene på kartet får plass over
+  // det. Et trykk på overskriften åpner arket igjen, og et nytt valg åpner det alltid.
+  let sheetPeek = $state(false)
+  $effect(() => {
+    void app.selected?.kind
+    void app.selected?.id
+    sheetPeek = false
+  })
+  const peeking = $derived(narrow && panelOpen && sheetPeek)
+
   // På smal skjerm ligger panelet over nedre del av kartet.
-  const insetBottom = $derived(narrow && panelOpen ? panelHeight : 0)
+  const insetBottom = $derived(narrow && panelOpen ? (peeking ? PEEK_HEIGHT : panelHeight) : 0)
   // Den åpne tegnforklaringen dekker venstre kant. Bredden er et anslag til den er målt.
   const insetLeft = $derived(legendShown && !narrow ? (legendWidth || 250) + 24 : 0)
   const namesHidden = $derived(app.hidden.enzymes || app.hidden.metabolites)
@@ -163,14 +177,26 @@
   }
 
   /** Til strukturformlene, eller ut igjen til nivået «reaksjon» når man allerede er der. */
-  function toggleStructures(): void {
+  async function toggleStructures(): Promise<void> {
     if (lod === 'atom') {
+      sheetPeek = false
       canvas?.zoomTo(1)
       return
+    }
+    if (narrow && panelOpen && !sheetPeek) {
+      sheetPeek = true
+      // Kartet får vite om den nye høyden, og flytter seg etter den (keepVisible), før
+      // det zoomes til tegningene. Ellers ville de to flyturene gått i beina på hverandre.
+      await tick()
+      await tick()
     }
     const result = canvas?.zoomToStructures()
     if (result === 'undrawn') showNotice(UI.structureUndrawn)
     else if (result === 'none-here') showNotice(UI.structuresNoneHere)
+    // På smal skjerm er nesten alle trinn lengre enn vinduet, og beskjeden ville dekket
+    // tegningen. Der sier knappen «Vis detaljer» på det sammenslåtte arket det samme.
+    else if (result === 'one-end' && !narrow) showNotice(UI.structuresOneEnd)
+    else if (result === 'one-end') notice = null
     else notice = null
   }
 
@@ -273,7 +299,7 @@
           <button
             type="button"
             aria-pressed={app.hidden.metabolites}
-            title={UI.hideSharedTitle}
+            title={UI.hideMetabolitesTitle}
             onclick={() => app.toggleHidden('metabolites')}
           >
             {UI.metabolites}
@@ -389,7 +415,7 @@
             class="structures"
             aria-pressed={lod === 'atom'}
             title={lod === 'atom' ? UI.structuresButtonBack : UI.structuresButtonTitle}
-            onclick={toggleStructures}
+            onclick={() => void toggleStructures()}
           >
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
               <path d="M 8 1.6 L 13.6 4.8 V 11.2 L 8 14.4 L 2.4 11.2 V 4.8 Z" />
@@ -402,8 +428,18 @@
   </div>
 
   {#if panelOpen}
-    <div class="panel" bind:clientHeight={panelHeight}>
+    <div
+      class="panel"
+      class:peek={peeking}
+      style:--peek="{PEEK_HEIGHT}px"
+      bind:clientHeight={panelHeight}
+    >
       <DetailPanel {graph} />
+      {#if peeking}
+        <button type="button" class="peek-open" onclick={() => (sheetPeek = false)}>
+          <span>{UI.showDetails}</span>
+        </button>
+      {/if}
     </div>
   {/if}
 </section>
@@ -689,6 +725,43 @@
       border-radius: 14px 14px 0 0;
       box-shadow: 0 -6px 24px rgb(0 0 0 / 18%);
       overflow: hidden;
+    }
+
+    /* Slått sammen til overskriften: resten av arket er skjult til man åpner det igjen. */
+    .panel.peek {
+      height: var(--peek);
+      max-height: var(--peek);
+    }
+
+    .panel.peek :global(.dp-scroll) {
+      overflow: hidden;
+    }
+
+    /* Hele overskriften er knappen som åpner arket. Krysset til høyre er fortsatt fritt. */
+    .peek-open {
+      position: absolute;
+      inset: 0 3rem 0 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 0 0.4rem 0.45rem 0;
+      border: 0;
+      border-radius: 0;
+      background: linear-gradient(transparent 55%, var(--surface) 90%);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .peek-open:hover:not(:disabled) {
+      background: linear-gradient(transparent 55%, var(--surface) 90%);
+    }
+
+    .peek-open span {
+      padding: 0.1rem 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
     }
 
     .group-label {

@@ -8,7 +8,7 @@
   For en metabolitt med strukturformel vises tegningen også da, uten navn og merknad.
 -->
 <script lang="ts">
-  import { type Graph, reactionsOfEnzyme } from '../model/graph'
+  import { enzymeReactionIndex, type Graph, reactionsOfEnzyme } from '../model/graph'
   import { fullName } from '../model/names'
   import { app } from '../store/app.svelte'
   import { getStructure } from '../structure'
@@ -36,17 +36,33 @@
   const selected = $derived(app.selected)
 
   // Et enzym vises som trinnet det katalyserer. Katalyserer det flere, kan man bytte.
-  let reactionIndex = $state(0)
+  let reactionIndex = $state<number | null>(null)
   const enzymeReactions = $derived(
     selected?.kind === 'enzyme' ? reactionsOfEnzyme(graph, selected.id) : [],
   )
 
-  // Nytt valg: første reaksjon, og panelet rullet til toppen.
+  /**
+   * Reaksjonen et enzym åpner på: trinnet det ble valgt på (det står i adressefeltet),
+   * ellers det første som er tegnet på kartet. Leses rett ut, slik at første tegning av
+   * panelet er riktig. `reactionIndex` settes bare når man bytter selv.
+   */
+  const firstReaction = $derived(
+    enzymeReactionIndex(
+      graph,
+      enzymeReactions,
+      app.route.view === 'map' ? app.route.reaction : null,
+    ),
+  )
+  const shownIndex = $derived(
+    Math.min(reactionIndex ?? firstReaction, Math.max(enzymeReactions.length - 1, 0)),
+  )
+
+  // Nytt valg: reaksjonen enzymet ble valgt på, og panelet rullet til toppen.
   let scrollEl = $state<HTMLDivElement>()
   $effect(() => {
     void selected?.kind
     void selected?.id
-    reactionIndex = 0
+    reactionIndex = null
     if (scrollEl) scrollEl.scrollTop = 0
   })
 
@@ -69,7 +85,8 @@
           all.findIndex((other) => other.group === name.group && other.id === name.id) === index,
       )
     if (hidden.length === 0 || reactions.length === 0) return null
-    return { over: stepEyebrow(graph, reactions[0]), text: UI.guardStep, hidden }
+    const shown = selected.kind === 'enzyme' ? reactions[shownIndex] : reactions[0]
+    return { over: stepEyebrow(graph, shown ?? reactions[0]), text: UI.guardStep, hidden }
   })
 
   /** «enzymet og 2 metabolitter» */
@@ -133,7 +150,7 @@
                 <button
                   type="button"
                   class="dp-link"
-                  aria-pressed={i === reactionIndex}
+                  aria-pressed={i === shownIndex}
                   onclick={() => (reactionIndex = i)}
                 >
                   {reaction.name.nb}
@@ -142,11 +159,8 @@
             </p>
           {/if}
           {#if enzymeReactions.length > 0}
-            {#key reactionIndex}
-              <ReactionDetail
-                {graph}
-                reaction={enzymeReactions[Math.min(reactionIndex, enzymeReactions.length - 1)]}
-              />
+            {#key shownIndex}
+              <ReactionDetail {graph} reaction={enzymeReactions[shownIndex]} />
             {/key}
           {:else if enzyme}
             <header class="dp-head">

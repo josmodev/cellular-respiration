@@ -140,7 +140,7 @@
 - id: alpha-ketoglutarate-dehydrogenase-e1
   target: { enzyme: alpha-ketoglutarate-dehydrogenase-enzyme }
   name:
-    nb: E1 i α-ketoglutarat-dehydrogenasekomplekset
+    nb: E1 i α-ketoglutaratdehydrogenasekomplekset
     en: α-ketoglutarate dehydrogenase E1
     abbr: OGDH
     aliases: [2-oksoglutarat-dehydrogenase, 2-oxoglutarate dehydrogenase]
@@ -190,7 +190,7 @@
 - id: alpha-ketoglutarate-dehydrogenase-e2-core
   target: { enzyme: alpha-ketoglutarate-dehydrogenase-enzyme }
   name:
-    nb: kjernen av E2 i α-ketoglutarat-dehydrogenasekomplekset
+    nb: kjernen av E2 i α-ketoglutaratdehydrogenasekomplekset
     en: dihydrolipoyl succinyltransferase E2, core
     abbr: DLST
   components:
@@ -229,7 +229,7 @@
     nb: suksinyl-CoA-syntetase (GTP-dannende)
     en: succinyl-CoA synthetase (GTP-forming)
     abbr: SCS
-    aliases: [succinat-CoA-ligase, succinate-CoA ligase]
+    aliases: [suksinat-CoA-ligase, succinate-CoA ligase]
   components:
     - { label: α-kjeden, gene: SUCLG1, uniprot: P53597, chains: [A] }
     - { label: β-kjeden (GTP-formen), gene: SUCLG2, uniprot: Q96I99, chains: [B] }

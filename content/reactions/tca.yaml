@@ -211,9 +211,12 @@
       tioesterbindingen er ny.
     review:
       status: draft
+      sources:
+        - { source: lecture-citric-acid-cycle, loc: 's. 8' }
       note: >-
-        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
-        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+        Ikke fra forelesning: ordlyden i forklaringen. Uthevingen av karboksylkarbonet
+        som blir CO₂, stemmer med fargemarkeringen i forelesningens figur (s. 8).
+        Figuren markerer hele acetyl-CoA, ikke tioesterbindingen for seg.
   review:
     status: draft
     sources:
@@ -312,9 +315,12 @@
       karbonet med OH-gruppen.
     review:
       status: draft
+      sources:
+        - { source: lecture-citric-acid-cycle, loc: 's. 20' }
       note: >-
-        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
-        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+        Ikke fra forelesning: ordlyden i forklaringen, og uthevingen av karbonylgruppen
+        i oksaloacetat og OH-gruppen i sitrat. Uthevingen av acetylgruppen og armen den
+        blir til i sitrat, stemmer med fargemarkeringen i forelesningens figur (s. 20).
   review:
     status: draft
     sources:
@@ -362,9 +368,12 @@
       i isositrat.
     review:
       status: draft
+      sources:
+        - { source: lecture-citric-acid-cycle, loc: 's. 21' }
       note: >-
-        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
-        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+        Ikke fra forelesning: ordlyden i forklaringen. Uthevingen av OH-gruppen stemmer
+        med fargemarkeringen i forelesningens figur (s. 21), som også markerer
+        hydrogenatomet OH-gruppen bytter plass med.
   review:
     status: draft
     sources:
@@ -444,9 +453,13 @@
       α-ketoglutarat.
     review:
       status: draft
+      sources:
+        - { source: lecture-citric-acid-cycle, loc: 's. 22' }
       note: >-
-        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
-        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+        Ikke fra forelesning: ordlyden i forklaringen, og uthevingen av ketogruppen i
+        α-ketoglutarat. Uthevingen i isositrat stemmer med fargemarkeringen i
+        forelesningens figur (s. 22): karboksylgruppen som blir CO₂, og OH-gruppen og
+        hydrogenatomet som fjernes.
   review:
     status: draft
     sources:
@@ -527,9 +540,12 @@
       i koenzym A: tioesterbindingen er ny.
     review:
       status: draft
+      sources:
+        - { source: lecture-citric-acid-cycle, loc: 's. 23' }
       note: >-
-        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
-        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+        Ikke fra forelesning: ordlyden i forklaringen, og uthevingen av
+        tioesterbindingen i suksinyl-CoA. Uthevingen av karboksylgruppen som blir CO₂,
+        stemmer med fargemarkeringen i forelesningens figur (s. 23).
   review:
     status: draft
     sources:
@@ -581,9 +597,12 @@
       fri karboksylgruppe i suksinat.
     review:
       status: draft
+      sources:
+        - { source: lecture-citric-acid-cycle, loc: 's. 24' }
       note: >-
-        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
-        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+        Ikke fra forelesning: uthevingen og ordlyden i forklaringen. Forelesningens
+        figur av trinnet (s. 24) viser de samme strukturformlene, men uten
+        fargemarkering.
   review:
     status: draft
     sources:
@@ -614,8 +633,7 @@
   core:
     oneLiner: >-
       Suksinat oksideres til fumarat (en dobbeltbinding dannes), og FAD på enzymet
-      reduseres til FADH₂. Enzymet er det samme som kompleks II i
-      elektrontransportkjeden.
+      reduseres til FADH₂. Enzymet er en del av kompleks II i elektrontransportkjeden.
     mustKnow:
       - >-
         Eneste trinn i syklusen som gir FADH₂. De tre andre redoksreaksjonene gir NADH.
@@ -641,9 +659,13 @@
       dannes en dobbeltbinding mellom dem. Dobbeltbindingen i fumarat er trans.
     review:
       status: draft
+      sources:
+        - { source: lecture-citric-acid-cycle, loc: 's. 25' }
       note: >-
-        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
-        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+        Ikke fra forelesning: ordlyden i forklaringen, og at dobbeltbindingen er trans.
+        Forelesningens figur (s. 25) markerer hydrogenatomene som fjernes fra de to
+        karbonene midt i suksinat, og tegner fumarat med karboksylgruppene på hver sin
+        side av dobbeltbindingen.
   review:
     status: draft
     sources:
@@ -693,9 +715,12 @@
       andre et hydrogenatom.
     review:
       status: draft
+      sources:
+        - { source: lecture-citric-acid-cycle, loc: 's. 25' }
       note: >-
-        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
-        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+        Ikke fra forelesning: ordlyden i forklaringen. Uthevingen av OH-gruppen i malat
+        stemmer med fargemarkeringen i forelesningens figur (s. 25), som markerer
+        OH-gruppen og hydrogenatomet fra vann.
   review:
     status: draft
     sources:
@@ -723,8 +748,9 @@
   deltaG0: 29.7
   core:
     oneLiner: >-
-      OH-gruppen i malat oksideres til en karbonylgruppe. Det gir oksaloacetat, som er
-      klart til å ta imot en ny acetylgruppe, og syklusens tredje NADH.
+      Malat oksideres til oksaloacetat i matriks: OH-gruppen blir en karbonylgruppe, og
+      NAD⁺ blir til NADH. Det er siste trinn i sitronsyresyklusen og trinn 3 i
+      malat-aspartat-skyttelen.
     mustKnow:
       - >-
         Gir den tredje NADH i syklusen, og gjendanner oksaloacetat (4 karbon) slik at en
@@ -754,9 +780,11 @@
       CHOH-gruppen i malat oksideres til ketogruppen i oksaloacetat.
     review:
       status: draft
+      sources:
+        - { source: lecture-citric-acid-cycle, loc: 's. 25' }
       note: >-
-        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
-        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+        Ikke fra forelesning: ordlyden i forklaringen. Uthevingen av ketogruppen i
+        oksaloacetat stemmer med fargemarkeringen i forelesningens figur (s. 25).
   review:
     status: draft
     sources:
@@ -856,9 +884,12 @@
       i oksaloacetat.
     review:
       status: draft
+      sources:
+        - { source: lecture-gluconeogenesis, loc: 's. 12' }
       note: >-
-        Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
-        og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
+        Ikke fra forelesning: ordlyden i forklaringen og karbonnumrene. Uthevingen
+        stemmer med fargemarkeringen i figuren i forelesningen om glukoneogenese (s.
+        12): CO₂-gruppen festes til metylkarbonet i pyruvat.
   review:
     status: draft
     sources:

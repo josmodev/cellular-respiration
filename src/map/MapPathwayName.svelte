@@ -15,9 +15,11 @@
   interface Props {
     name: PathwayNameView
     selected: boolean
+    /** Fargen på rommet navnet står i (bak teksten). */
+    halo: string
   }
 
-  let { name, selected }: Props = $props()
+  let { name, selected, halo }: Props = $props()
 
   const spin = $derived(name.spin ? spinPaths(name.spin.clockwise) : null)
 </script>
@@ -25,6 +27,7 @@
 <g
   class="mk-pathway-name"
   class:mk-selected={selected}
+  style:--mk-halo={halo}
   style:transform="translate({name.x}px, {name.y}px) scale(var(--ls))"
   data-kind="pathway"
   data-id={name.pathway}

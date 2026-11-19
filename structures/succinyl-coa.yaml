@@ -1,17 +1,17 @@
-# Succinyl-CoA: succinylgruppen bundet til svovelet i koenzym A med en tioesterbinding.
+# Suksinyl-CoA: suksinylgruppen bundet til svovelet i koenzym A med en tioesterbinding.
 # Kontrollert av tests/structures-more.test.ts mot PubChem CID 92133.
 # CoA-delen har nøyaktig samme koordinater i coenzyme-a, acetyl-coa og succinyl-coa; bare acylgruppen på S skiller dem.
 
 id: succinyl-coa
 projection: skeletal
-drawnAs: 'succinyl-CoA'
+drawnAs: 'suksinyl-CoA'
 note: >-
   Forelesningen skriver bare «CoA-SH» og «S-CoA». Hele molekylet er tegnet etter lærebøkenes
   figur (Lehninger): tiolgruppen ytterst til venstre, så cysteamin og pantotensyre (vitamin
   B₅), de to fosfatgruppene og 3′-fosfoadenosin til høyre. Det er bare svovelatomet som
-  deltar i reaksjonene. Succinylgruppen står over svovelet, i samme rader som
+  deltar i reaksjonene. Suksinylgruppen står over svovelet, i samme rader som
   α-ketoglutarat: tioesteren har tatt plassen til karboksylgruppen som forsvant som CO₂.
-  Forelesningens figur (moduluke 13, succinyl-CoA-syntetase) tegner S-CoA ut til høyre og =O ned.
+  Forelesningens figur (moduluke 13, suksinyl-CoA-syntetase) tegner S-CoA ut til høyre og =O ned.
 review:
   status: draft
 

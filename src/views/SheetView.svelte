@@ -348,8 +348,17 @@
         {/if}
         <!-- Navnene her ville røpet det som er skjult, så listen viker under selvtest. -->
         {#if sheet.crossings.length > 0 && !hidden.equation && !hidden.cofactors}
-          <p class="crossings-label muted">Flyttet mellom kompartmenter (netto):</p>
-          <ul class="ledger" aria-label="Flyttet mellom kompartmenter">
+          <!--
+            Netto i hvert rom, ikke bare det som er fraktet: H⁺ som dannes eller brukes i
+            en reaksjon i rommet, er med i tallet (se pathwayCrossings).
+          -->
+          <p
+            class="crossings-label muted"
+            title="Netto i hvert kompartment for stoffer som krysser en membran. H⁺ som dannes eller brukes i en reaksjon der, er med i tallet."
+          >
+            Netto i hvert kompartment, for det som krysser en membran:
+          </p>
+          <ul class="ledger" aria-label="Netto i hvert kompartment">
             {#each sheet.crossings as c (`${c.id}@${c.at.id}`)}
               <li class:plus={c.amount > 0} class:minus={c.amount < 0} title={c.full}>
                 <span class="amount">{formatSigned(c.amount)}</span>
@@ -842,12 +851,14 @@
   /*
    * Kompartmentet et stoff står i, ved transport over en membran. Linjen kan brytes foran
    * «i matriks», også i et ledd som ellers holdes sammen (kofaktorkolonnen er smal).
+   * Et langt navn («mitokondriematriks») deles med bindestrek ved en stavelse, ikke midt i.
    */
   .at {
     color: var(--text-muted);
     font-size: 0.85em;
     font-style: italic;
     white-space: normal;
+    hyphens: auto;
   }
 
   .arrow {
@@ -1000,7 +1011,7 @@
   }
 
   .c-cof {
-    width: 9.5%;
+    width: 10.5%;
   }
 
   .c-enz {
@@ -1016,7 +1027,7 @@
   }
 
   thead .col-must {
-    width: 20%;
+    width: 19%;
   }
 
   thead .col-source {

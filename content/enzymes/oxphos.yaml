@@ -279,9 +279,11 @@
     status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 33' }
+      - { source: lecture-gluconeogenesis, loc: 's. 21' }
     note: >-
-      Forelesningen skriver bare «Malate dehydrogenase» på begge sider av membranen.
-      Forkortelsen MDH er ikke fra forelesning.
+      Figuren av skyttelen (elektrontransportkjeden s. 33) skriver bare «Malate
+      dehydrogenase» på begge sider av membranen. Forelesningen om glukoneogenese (s. 21)
+      skriver «cytosolic malate dehydrogenase». Forkortelsen MDH er ikke fra forelesning.
 
 # malate-dehydrogenase-enzyme (enzymet i matriks) står i content/enzymes/tca.yaml.
 

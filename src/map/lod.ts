@@ -204,6 +204,22 @@ export function nextArrowStep(previous: ArrowStep, lod: Lod, k: number): ArrowSt
   return previous === 'compact' ? 'compact' : 'mid'
 }
 
+/**
+ * Nivået og piltrinnet kartet lander i etter en tilpasning til vinduet (goTo i
+ * MapCanvas.svelte). I overgangen mellom to nivåer regnes nivået som om man kom innenfra
+ * (`inside`: veiene med stasjoner og navn) eller utenfra (`outside`: hele cellen).
+ * Piltrinnet følger alltid med nivået: lander man på nivået «vei» etter å ha stått på
+ * «reaksjon», skal ikke pilene stå igjen i størrelsen for «reaksjon».
+ */
+export function landedLevel(
+  settle: 'inside' | 'outside',
+  previousStep: ArrowStep,
+  k: number,
+): { lod: Lod; step: ArrowStep } {
+  const lod = nextLod(settle === 'inside' ? 'mid' : 'far', k)
+  return { lod, step: nextArrowStep(previousStep, lod, k) }
+}
+
 /** Trinnet et kart som åpnes rett på skala k skal starte i. */
 export function initialArrowStep(lod: Lod, k: number): ArrowStep {
   return nextArrowStep(k < (COMPACT_LIMIT[0] + COMPACT_LIMIT[1]) / 2 ? 'compact' : 'mid', lod, k)

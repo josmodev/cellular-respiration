@@ -70,6 +70,7 @@ export function layoutFileYaml(layout: PathwayLayout, overrides: NodeOverrides):
     origin: [...layout.origin],
     template: { ...layout.template },
   }
+  if (layout.nameAt) file.nameAt = [...layout.nameAt]
   if (layout.chain.length > 0) file.chain = [...layout.chain]
   if (Object.keys(nodes).length > 0) file.nodes = nodes
   if (Object.keys(edges).length > 0) file.edges = edges

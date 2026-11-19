@@ -64,6 +64,7 @@
   class:mk-lit={highlightTags.length > 0 && !structureHidden}
   data-kind="metabolite"
   data-id={view.metabolite.id}
+  data-node={view.node.key}
 >
   <rect class="mk-structure-hit" x={box.x} y={box.y} width={box.w} height={box.h} rx="6" />
   {#if structureHidden}

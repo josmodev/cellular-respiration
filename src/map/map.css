@@ -1039,6 +1039,24 @@
 }
 
 /*
+ * Mens de enkelte lipidene tegnes, ville hoder og haler skinne gjennom mellom bokstavene
+ * i enzymnavnet på en membran (pyruvatbæreren). Da får navnet en hel plate bak seg i
+ * stedet for en kant rundt hver bokstav.
+ */
+.mk-svg.mk-lipids-on .mk-on-membrane .mk-enzyme-hit {
+  fill: var(--surface);
+  fill-opacity: 0.94;
+  stroke: var(--surface);
+  stroke-opacity: 0.94;
+  stroke-width: 7px;
+  stroke-linejoin: round;
+}
+
+.mk-svg.mk-lipids-on .mk-on-membrane .mk-enzyme text {
+  stroke: none;
+}
+
+/*
  * På en mettet flate (en membran) ville et lyst underlag bare lage en flekk. Der får buen
  * en tynn mørk kant i stedet, og teksten skrives i vanlig tekstfarge.
  */

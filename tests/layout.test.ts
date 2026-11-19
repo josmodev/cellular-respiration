@@ -1331,24 +1331,9 @@ describe('layout/ (det ekte kartet)', () => {
       return structure ? [{ node, structure }] : []
     })
 
-    test('hver stasjon har en strukturformel, bortsett fra dem som venter på en', () => {
-      // Strukturformlene for stoffene i sitronsyresyklusen skrives i et eget spor. Til de
-      // finnes, vises stasjonene bare med navn. Listen krymper etter hvert som filene
-      // kommer (en stasjon som har fått tegning, kan bli stående her uten at testen feiler).
-      const awaiting = new Set([
-        'acetyl-coa',
-        'oxaloacetate',
-        'citrate',
-        'isocitrate',
-        'alpha-ketoglutarate',
-        'succinyl-coa',
-        'succinate',
-        'fumarate',
-        'malate',
-      ])
+    test('hver stasjon i de aktive veiene har en strukturformel', () => {
       const drawn = new Set(drawings.map((d) => d.node.key))
-      const missing = [...map.nodes.values()].filter((node) => !drawn.has(node.key))
-      expect(missing.filter((node) => !awaiting.has(node.metabolite)).map((n) => n.key)).toEqual([])
+      expect([...map.nodes.keys()].filter((key) => !drawn.has(key))).toEqual([])
     })
 
     test.each(scales)('%s: tegninger, navn og alt annet overlapper ikke', (_, scale) => {

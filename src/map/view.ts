@@ -796,6 +796,20 @@ export function structureEmphasis(
   return tags.size > 0 || originNumbering.size > 0 ? { tags, originNumbering } : null
 }
 
+/**
+ * Nodenøklene til stasjonene de valgte reaksjonene går mellom på kartet. Uthevingen i
+ * strukturformlene gjelder bare disse stasjonene: pyruvat har én stasjon i cytosol og én
+ * i matriks, og karboksylgruppen som forlater molekylet i PDH-trinnet, skal ikke lyse
+ * opp i pyruvat i cytosol.
+ */
+export function emphasisNodes(
+  edges: readonly { reaction: { id: string }; edge: { nodes: readonly string[] } }[],
+  reactionIds: Iterable<string>,
+): Set<string> {
+  const ids = new Set(reactionIds)
+  return new Set(edges.filter((e) => ids.has(e.reaction.id)).flatMap((e) => e.edge.nodes))
+}
+
 /* ---------- tegningene som hører til det som er valgt ---------- */
 
 /** En stasjon som har strukturformel. */
@@ -805,13 +819,15 @@ export type DrawnStation = StationView & { structure: StationStructure }
  * Stasjonene med strukturformel som hører til en innføring: for en reaksjon eller et
  * enzym hovedstoffene i trinnet (`edgeView`), for en metabolitt dens egen stasjon. En
  * metabolitt finnes på metabolitt-id, ikke på nodenøkkel, for nøkkelen kan også bære
- * kompartmentet (`pyruvate@matrix`).
+ * kompartmentet (`pyruvate@matrix`). Har metabolitten flere stasjoner, velges den med
+ * nodenøkkel `prefer` (stasjonen man klikket på), ellers den nærmest `near`.
  */
 export function selectionDrawings(
   stations: readonly StationView[],
   edgeView: EdgeView | undefined,
   ref: EntityRef,
   near?: { x: number; y: number },
+  prefer?: string,
 ): DrawnStation[] {
   const wanted = (s: StationView) =>
     edgeView
@@ -824,19 +840,24 @@ export function selectionDrawings(
     drawn.map((s) => s.node),
     ref.id,
     near,
+    prefer,
   )
   return drawn.filter((s) => s.node === node)
 }
 
 /**
- * Stasjonen som velges når en metabolitt har flere: den som ligger nærmest `near`
- * (gjerne midten av vinduet), ellers den som har metabolittens id som nøkkel.
+ * Stasjonen som velges når en metabolitt har flere: den med nøkkel `prefer` (stasjonen
+ * man klikket på) når den er blant dem, ellers den som ligger nærmest `near` (gjerne
+ * midten av vinduet), ellers den som har metabolittens id som nøkkel.
  */
 function nearestNode<T extends Pick<PlacedNode, 'key' | 'x' | 'y'>>(
   nodes: readonly T[],
   id: string,
   near?: { x: number; y: number },
+  prefer?: string,
 ): T | undefined {
+  const preferred = prefer === undefined ? undefined : nodes.find((n) => n.key === prefer)
+  if (preferred) return preferred
   if (nodes.length <= 1 || !near) return nodes.find((n) => n.key === id) ?? nodes[0]
   const distance = (n: T) => Math.hypot(n.x - near.x, n.y - near.y)
   return nodes.reduce((best, n) => (distance(n) < distance(best) ? n : best))
@@ -873,7 +894,7 @@ export function edgeLabelsBox(view: EdgeView, scale: number): Box | null {
 }
 
 /** Fargen på det innerste rommet (ikke membran) som inneholder et punkt på kartet. */
-function spaceColour(graph: Graph, map: MapLayout, x: number, y: number): string {
+export function spaceColour(graph: Graph, map: MapLayout, x: number, y: number): string {
   let id = 'cytosol'
   // Kompartmentene står ytterst først, så det siste som treffer, er det innerste.
   for (const { id: candidate, shape } of map.compartments) {
@@ -1123,13 +1144,15 @@ function areaTarget(box: Box | null): MapTarget | null {
 
 /**
  * Finn stedet på kartet for en valgt innføring, eller null når den ikke er tegnet. Har en
- * metabolitt flere stasjoner, velges den som ligger nærmest `near`.
+ * metabolitt flere stasjoner, velges den med nodenøkkel `prefer` (stasjonen man klikket
+ * på), ellers den som ligger nærmest `near`.
  */
 export function targetOf(
   graph: Graph,
   map: MapLayout,
   ref: EntityRef,
   near?: { x: number; y: number },
+  prefer?: string,
 ): MapTarget | null {
   const edgeTarget = (reactionId: string): MapTarget | null => {
     const edge = map.edges.find((e) => e.reaction === reactionId)
@@ -1150,6 +1173,7 @@ export function targetOf(
         [...map.nodes.values()].filter((n) => n.metabolite === ref.id),
         ref.id,
         near,
+        prefer,
       )
       return node
         ? { x: node.x, y: node.y, box: { x: node.x, y: node.y, w: 0, h: 0 }, area: false }

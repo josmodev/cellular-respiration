@@ -78,7 +78,11 @@ export interface CompartmentAmount {
  * Returnerer bare metabolittene som netto forsvinner i ett kompartment og dukker opp i et
  * annet, altså det som er flyttet over en membran. Et stoff som bare brukes (eller bare
  * dannes) i flere kompartmenter, er ikke flyttet og er ikke med: glukoneogenesen bruker
- * ATP både i matriks og i cytosol uten at ATP krysser membranen. Rekkefølgen er den
+ * ATP både i matriks og i cytosol uten at ATP krysser membranen. Beløpene er netto i
+ * hvert kompartment, ikke bare det som er fraktet: i oksidativ dekarboksylering kommer
+ * det 2 H⁺ til i matriks, 1 med pyruvat gjennom bæreren og 1 fra «NADH + H⁺». I
+ * elektrontransportkjeden forsvinner det på samme måte flere H⁺ fra matriks enn det
+ * dukker opp i intermembranrommet. Rekkefølgen er den
  * stoffene først dukker opp i trinnene, med forbruk før tilvekst for hvert stoff.
  */
 export function pathwayCrossings(graph: Graph, pathwayId: string): CompartmentAmount[] {

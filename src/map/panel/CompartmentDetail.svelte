@@ -1,10 +1,10 @@
 <!--
   Detaljer for ett kompartment: navn, type, hvilke veier som går der, og trinnene som
-  frakter noe til eller fra det (reaksjoner som står i kompartmentet uten at veien gjør
-  det, eller som har en deltaker plassert der med `at`).
+  frakter noe til eller fra det (for en membran: trinnene som sitter i den). Se
+  compartmentSteps i src/model/graph.ts.
 -->
 <script lang="ts">
-  import type { Graph } from '../../model/graph'
+  import { compartmentSteps, type Graph } from '../../model/graph'
   import { fullName } from '../../model/names'
   import type { Compartment } from '../../model/schema'
   import { app } from '../../store/app.svelte'
@@ -22,14 +22,8 @@
   const pathways = $derived(
     [...graph.pathways.values()].filter((p) => p.compartments.includes(compartment.id)),
   )
-  // Trinn som krysser inn i eller ut av kompartmentet, eller som sitter i det (en membran).
-  const crossings = $derived(
-    [...graph.reactions.values()].filter(
-      (r) =>
-        r.participants.some((p) => p.at === compartment.id) ||
-        (compartment.kind === 'membrane' && r.compartment === compartment.id),
-    ),
-  )
+  // Trinn som frakter noe inn i eller ut av rommet, eller som sitter i membranen.
+  const crossings = $derived(compartmentSteps(graph, compartment))
   const separates = $derived(
     (compartment.separates ?? []).map((id) => graph.compartments.get(id)?.name.nb ?? id),
   )

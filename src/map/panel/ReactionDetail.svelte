@@ -211,10 +211,20 @@
         {@render participants(sides.mainOut)}
       </p>
       {#if sides.coIn.length + sides.coOut.length > 0}
+        <!--
+          Brukes et sidestoff uten at noe sidestoff dannes (vann i fumarase), står det som
+          «+ H₂O». En pil uten noe etter seg ville sett ut som en mangel.
+        -->
         <p class="dp-equation-row">
-          {@render participants(sides.coIn)}
-          {@render arrow()}
-          {@render participants(sides.coOut)}
+          {#if sides.coOut.length === 0}
+            <span aria-hidden="true">+</span>
+            {@render participants(sides.coIn)}
+            <span class="dp-muted dp-small">({UI.cofactorUsedOnly})</span>
+          {:else}
+            {@render participants(sides.coIn)}
+            {@render arrow()}
+            {@render participants(sides.coOut)}
+          {/if}
         </p>
       {/if}
     </div>

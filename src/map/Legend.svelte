@@ -606,7 +606,17 @@
     overflow-y: auto;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: var(--surface);
+    /*
+     * Listen er lengre enn ruten på en lav skjerm og rulles. En skygge langs kanten viser
+     * at det står mer over eller under: de to første lagene følger innholdet og dekker
+     * skyggen når man har rullet helt til enden.
+     */
+    background:
+      linear-gradient(var(--surface) 40%, transparent) top / 100% 1.6rem no-repeat local,
+      linear-gradient(transparent, var(--surface) 60%) bottom / 100% 1.6rem no-repeat local,
+      linear-gradient(rgb(0 0 0 / 22%), transparent) top / 100% 0.6rem no-repeat scroll,
+      linear-gradient(transparent, rgb(0 0 0 / 22%)) bottom / 100% 0.6rem no-repeat scroll,
+      var(--surface);
     box-shadow: var(--shadow);
     font-size: 0.78rem;
     line-height: 1.25;

@@ -837,7 +837,11 @@ describe('forgreninger til andre veier', () => {
   })
 
   test('malonyl-CoA peker mot fettsyresyntesen', () => {
-    expect(junctions('malonyl-coa')).toEqual(['lipid-synthesis'])
+    // Samme vei som acetyl-CoA og sitrat peker på (content/metabolites/tca.yaml), ikke
+    // lipidsyntesen vest for DHAP.
+    expect(junctions('malonyl-coa')).toEqual(['fatty-acid-synthesis'])
+    expect(junctions('fatty-acid')).toContain('fatty-acid-synthesis')
+    expect(junctions('acetyl-coa')).toContain('fatty-acid-synthesis')
   })
 
   test('alle forgreningene peker på veier som finnes', () => {

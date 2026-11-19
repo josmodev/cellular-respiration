@@ -98,8 +98,8 @@
     proton: 3
     fadh2: 1
   summary: >-
-    Acetylgruppen i acetyl-CoA (2 karbon) oksideres til to CO₂ i mitokondriematriks.
-    Først settes acetylgruppen på oksaloacetat (4 karbon), og det gir sitrat (6 karbon).
+    For hver acetylgruppe (2 karbon) som går inn i syklusen i mitokondriematriks,
+    forlater to karbon den som CO₂. Først settes acetylgruppen på oksaloacetat (4 karbon), og det gir sitrat (6 karbon).
     Deretter fjernes to karbon som CO₂, og til slutt dannes oksaloacetat på nytt, klart
     for en ny runde. Elektronene som fjernes underveis, fanges opp som 3 NADH og
     1 FADH₂, og ett trinn gir GTP direkte. Syklusen er felles sluttvei for nedbrytningen
@@ -139,6 +139,10 @@
       Fasenavnene er mine, ikke foreleserens. Eksamensoppgaver har kalt alle de tre
       regulerte trinnene hastighetsbestemmende. Foreleseren bruker «rate limiting» bare
       om isositratdehydrogenase (s. 22), og bare det trinnet har merket her.
+      Ikke fra forelesning: de to CO₂ som forlater syklusen i en runde, er ikke de to
+      karbonene fra acetylgruppen som kom inn i samme runde. De kommer fra
+      oksaloacetat-delen av sitrat (jf. figurene på s. 20, 22 og 23). Forelesningen sier
+      bare at to karbon går tapt som CO₂ (s. 18).
 
 - id: anaplerosis
   name:
