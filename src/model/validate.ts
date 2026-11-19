@@ -6,6 +6,7 @@
 import { cellArtFor } from '../cell/build'
 import { compareNet, pathwayLedger, reactionLedger } from '../derive/energy'
 import { computeLayout } from '../derive/layout'
+import { citedModuleWeeks } from '../derive/moduleWeeks'
 import {
   type ContentData,
   type Graph,
@@ -51,6 +52,7 @@ const KIND_NB: Record<Origin['kind'], string> = {
   reaction: 'reaksjon',
   pathway: 'vei',
   fact: 'tilleggsfakta',
+  week: 'moduluke',
   layout: 'layout',
   world: 'layout',
   cell: 'layout',
@@ -1171,6 +1173,121 @@ export function checkCellArt(graph: Graph): Problem[] {
   ]
 }
 
+/* ---------- moduluker ---------- */
+
+/**
+ * Ukevisningen regnes ut fra `moduleWeek` på kildene, så feltet må stemme med det
+ * henvisningen sier:
+ *
+ *   - sier `citation` (eller `short`) «moduluke N», skal `moduleWeek` være N (feil ellers,
+ *     også når feltet mangler eller teksten nevner to forskjellige uker)
+ *   - en forelesning som verken har feltet eller nevner en moduluke, gir en advarsel:
+ *     innholdet som viser til den, havner da ikke i noen uke
+ *
+ * `marks` i content/module-weeks.yaml må peke på kompartmenter som finnes.
+ */
+export function checkModuleWeeks(graph: Graph): Problem[] {
+  const problems: Problem[] = []
+  for (const source of graph.sources.values()) {
+    const cited = citedModuleWeeks(`${source.citation} ${source.short ?? ''}`)
+    if (cited.length > 1) {
+      problems.push(
+        problem(
+          graph,
+          'error',
+          'source-module-week',
+          'source',
+          source.id,
+          'citation',
+          `henvisningen nevner flere moduluker (${cited.join(' og ')}). En kilde hører til én moduluke`,
+        ),
+      )
+    } else if (cited.length === 1 && source.moduleWeek !== cited[0]) {
+      problems.push(
+        problem(
+          graph,
+          'error',
+          'source-module-week',
+          'source',
+          source.id,
+          'moduleWeek',
+          source.moduleWeek === undefined
+            ? `henvisningen sier «moduluke ${cited[0]}», men moduleWeek mangler. Legg til moduleWeek: ${cited[0]}`
+            : `moduleWeek er ${source.moduleWeek}, men henvisningen sier «moduluke ${cited[0]}»`,
+        ),
+      )
+    } else if (cited.length === 0 && source.kind === 'lecture' && source.moduleWeek === undefined) {
+      problems.push(
+        problem(
+          graph,
+          'warning',
+          'source-no-module-week',
+          'source',
+          source.id,
+          'moduleWeek',
+          'forelesningen har ingen moduluke (moduleWeek). Det som viser til den, kommer ikke med i ukevisningen',
+        ),
+      )
+    }
+  }
+  for (const entry of graph.moduleWeeks.values()) {
+    entry.marks?.compartments.forEach((id, i) => {
+      if (graph.compartments.has(id)) return
+      problems.push(
+        problem(
+          graph,
+          'error',
+          'unknown-reference',
+          'week',
+          String(entry.week),
+          `marks.compartments[${i}]`,
+          `ukjent kompartment «${id}»`,
+        ),
+      )
+    })
+    entry.review.sources.forEach((ref, i) => {
+      if (graph.sources.has(ref.source)) return
+      problems.push(
+        problem(
+          graph,
+          'error',
+          'unknown-reference',
+          'week',
+          String(entry.week),
+          `review.sources[${i}].source`,
+          `ukjent kilde «${ref.source}»`,
+        ),
+      )
+    })
+  }
+  return problems
+}
+
+/** Hver moduluke kan bare stå én gang i content/module-weeks.yaml. */
+export function checkUniqueModuleWeeks(data: ContentData): Problem[] {
+  const problems: Problem[] = []
+  const first = new Map<string, Origin>()
+  for (const origin of data.origins) {
+    if (origin.kind !== 'week') continue
+    const seen = first.get(origin.id)
+    if (!seen) {
+      first.set(origin.id, origin)
+      continue
+    }
+    const out: Problem = {
+      severity: 'error',
+      code: 'module-week-duplicate',
+      entity: `week:${origin.id}`,
+      file: origin.file,
+      path: 'week',
+      message: `moduluke ${origin.id} står to ganger (første gang på linje ${seen.line ?? '?'})`,
+    }
+    if (origin.line !== undefined) out.line = origin.line
+    problems.push(out)
+  }
+  return problems
+}
+
 /* ---------- samlet ---------- */
 
 /**
@@ -1199,6 +1316,7 @@ export function validateGraph(
     ...checkLayoutStructureAtoms(graph, atoms),
     ...checkLayoutCoverage(graph),
     ...checkCellArt(graph),
+    ...checkModuleWeeks(graph),
   ]
   // Sikkerhetsnett: finnes det allerede feil, forklarer de som regel hvorfor noe ikke tegnes.
   // Advarselen er for tilfellet der alt annet er i orden og et trinn likevel mangler på kartet.
@@ -1214,5 +1332,9 @@ export function validateAll(
   origins?: StructureOriginIndex,
   atoms?: StructureAtomIndex,
 ): Problem[] {
-  return [...checkUniqueIds(data), ...validateGraph(graph, structures, origins, atoms)]
+  return [
+    ...checkUniqueIds(data),
+    ...checkUniqueModuleWeeks(data),
+    ...validateGraph(graph, structures, origins, atoms),
+  ]
 }

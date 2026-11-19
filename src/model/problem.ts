@@ -40,6 +40,9 @@ export type ProblemCode =
   | 'layout-file-name'
   | 'fact-source'
   | 'cell-art'
+  | 'source-module-week'
+  | 'source-no-module-week'
+  | 'module-week-duplicate'
 
 export interface Problem {
   severity: Severity

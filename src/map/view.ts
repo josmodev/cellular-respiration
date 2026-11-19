@@ -261,6 +261,11 @@ export interface ZoneView {
   labelBox: Box
   lines: string[]
   fontSize: number
+  /**
+   * Navnet slik det står når området er fremhevet av ukevalget («Moduluke»): så stort som
+   * området har plass til, så det kan leses også når hele cellen vises.
+   */
+  emphasis: { lines: string[]; fontSize: number }
   /** Høyt og smalt område: navnet står på høykant. */
   rotated: boolean
   /** Aktiv vei: kort med navn og nettoligning for hovedstoffene, i nivået «celle». */
@@ -1053,6 +1058,9 @@ export function shownCards(zones: readonly ZoneView[], scale: number): ShownCard
   return shown
 }
 
+/** Største skrift (verdensenheter) på navnet i et område ukevalget fremhever. */
+const ZONE_EMPHASIS_FONT = 130
+
 export function buildZoneViews(graph: Graph, map: MapLayout): ZoneView[] {
   const views: ZoneView[] = []
   for (const zone of map.zones) {
@@ -1063,6 +1071,9 @@ export function buildZoneViews(graph: Graph, map: MapLayout): ZoneView[] {
     const fitted = rotated
       ? fitText(pathway.name.nb, zone.box.h, zone.box.w)
       : fitText(pathway.name.nb, zone.box.w, zone.box.h)
+    const emphasis = rotated
+      ? fitText(pathway.name.nb, zone.box.h, zone.box.w, 3, ZONE_EMPHASIS_FONT)
+      : fitText(pathway.name.nb, zone.box.w, zone.box.h, 3, ZONE_EMPHASIS_FONT)
     const title = pathway.name.nb
     const titleLines = cardTitleLines(title)
     const sub = planned ? '' : mainEquation(graph, pathway.id)
@@ -1082,6 +1093,7 @@ export function buildZoneViews(graph: Graph, map: MapLayout): ZoneView[] {
       },
       lines: fitted.lines,
       fontSize: fitted.fontSize,
+      emphasis,
       rotated,
       title,
       sub,

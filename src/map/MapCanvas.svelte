@@ -11,14 +11,19 @@
   verdensenheter og vokser med kartet, og er bare i DOM-en mens nivået er «atom».
 
   Valg går gjennom `app` (src/store/app.svelte.ts). Komponenten eksporterer funksjoner
-  forelderen kaller: fitContent, fitWorld, zoomBy, zoomToStructures, panBy, focusOn og
-  keepVisible.
+  forelderen kaller: fitContent, fitWorld, fitArea, zoomBy, zoomToStructures, panBy,
+  focusOn og keepVisible.
 
   Alt som tilpasses vinduet (veiene, en vei, et trinn), legges i den frie delen av
   kartflaten: under knapperaden øverst, til høyre for en åpen tegnforklaring, over
   bunnarket og klar av knappene nederst til høyre.
 
   Navn som er skjult («Skjul navn») bærer data-reveal: første klikk avslører, neste velger.
+
+  Ukevisningen (`app.week`, se src/map/week.ts): når en moduluke er valgt, tegnes trinnene
+  utenfor uken i pilsystemets nedtonede form, og stasjoner, stubber og veinavn utenfor
+  tones ned (mk-week-dim). Veikort og reserverte områder i uken får ramme og et merke med
+  moduluken (mk-week-lit). Ingenting skjules, og alt kan fortsatt velges.
 -->
 <script lang="ts">
   import { select } from 'd3-selection'
@@ -35,8 +40,10 @@
     portLabelBox,
     stationBox,
     stationLabelBox,
+    textWidth,
     unionBox,
   } from '../derive/layout'
+  import { supportReactions, weekIndex } from '../derive/moduleWeeks'
   import type { Graph } from '../model/graph'
   import { app, type EntityRef, type HideGroup, type SelectableKind } from '../store/app.svelte'
   import {
@@ -93,6 +100,7 @@
     structureEmphasis,
     targetOf,
   } from './view'
+  import { placeTag, weekEdgeStates, weekMarks, weeksLabel, weekTag } from './week'
 
   interface Props {
     graph: Graph
@@ -109,6 +117,12 @@
      * det er plass ved siden av.
      */
     obstacles?: () => DOMRect[]
+    /**
+     * Underkanten av knapperaden øverst (med oppsummeringen for ukevalget), i piksler fra
+     * toppen av kartflaten. Måles når det trengs, som `obstacles`. Innhold som tilpasses
+     * vinduet, legges under den.
+     */
+    toolbarBottom?: () => number
     /** Kalles mens en stasjon dras i layoutmodus, med posisjonen festet til rutenettet. */
     onmove?: (key: string, x: number, y: number) => void
     /** Gjeldende zoomnivå, til forelderen (bind:lod). */
@@ -122,6 +136,7 @@
     insetBottom = 0,
     insetLeft = 0,
     obstacles,
+    toolbarBottom,
     onmove,
     lod = $bindable('mid'),
   }: Props = $props()
@@ -183,7 +198,59 @@
   /** Områder uten egen vei ennå: masterplanens reservasjoner og forslagene på organellene. */
   const cellZones = $derived(cellArt ? buildCellZoneViews(cellLayout) : [])
   const ports = $derived(buildPortViews(graph, map))
-  const edges = $derived(buildEdgeViews(graph, map))
+
+  /* ---------- ukevisningen ---------- */
+
+  /** Merket med moduluken på et område eller veikort: skrift, luft og høyde i piksler. */
+  const WEEK_TAG = { font: 9.5, pad: 6, height: 13, lift: 3, inset: 5 } as const
+
+  /** Hva ukevalget fremhever. Null uten valg: da er ingenting tonet ned. */
+  const marks = $derived(weekMarks(graph, map, app.week))
+  /** Merket på hvert område og veikort (samme rekkefølge som `zones`), eller null. */
+  const zoneTags = $derived.by(() => {
+    const filter = app.week
+    if (!filter) return zones.map(() => null)
+    const index = weekIndex(graph)
+    return zones.map((zone) => {
+      const tag = weekTag(index, zone.pathway.id, filter)
+      if (!tag) return null
+      const text = weeksLabel(tag.weeks)
+      return { text, width: textWidth(text, WEEK_TAG.font) + 2 * WEEK_TAG.pad }
+    })
+  })
+  /** Membrangruppene i celletegningen som ukevalget markerer (plasmamembranen i moduluke 11). */
+  const markedMembranes = $derived(
+    marks && cellLayout
+      ? [...marks.compartments].flatMap((id) => {
+          const group = cellLayout.compartments[id]
+          return group ? [group] : []
+        })
+      : [],
+  )
+  /**
+   * Sant når stasjonen skal tones ned: et ukevalg er aktivt, og ingen fremhevet pil går
+   * hit. Stasjonene det valgte trinnet går mellom, tones aldri ned: det man har valgt,
+   * skal kunne leses, også når det ligger utenfor uken.
+   */
+  function stationDimmed(view: StationView): boolean {
+    if (!marks) return false
+    if (view.ghost) return !marks.metabolites.has(view.metabolite.id)
+    return !marks.nodes.has(view.node.key) && !litNodes.has(view.node.key)
+  }
+
+  // Trinn utenfor ukevalget tegnes i pilsystemets nedtonede form.
+  const edges = $derived(buildEdgeViews(graph, map, weekEdgeStates(map, marks)))
+
+  /**
+   * Trinnene en støtteuke markerer («bare denne»), som punkter i nivået «celle». Der er
+   * pilene for små til at ett fremhevet trinn synes, og uten punktet ville uken sett tom ut.
+   */
+  const weekPins = $derived.by(() => {
+    const filter = app.week
+    if (!filter || filter.mode !== 'only') return []
+    const marked = new Set(supportReactions(graph, filter.week))
+    return edges.filter((view) => marked.has(view.reaction.id))
+  })
   const stations = $derived(buildStationViews(graph, map))
   const pathwayNames = $derived(buildPathwayNames(graph))
 
@@ -363,8 +430,16 @@
     return { x: (left + (w - left) / 2 - view.x) / view.k, y: (h / 2 - view.y) / view.k }
   }
 
-  /** Høyden knapperaden øverst dekker. Innhold som tilpasses vinduet, starter under den. */
-  const TOOLBAR = 60
+  /** Minste høyde knapperaden øverst dekker. Innhold som tilpasses vinduet, starter under den. */
+  const TOOLBAR_MIN = 60
+
+  /**
+   * Høyden knapperaden øverst dekker akkurat nå. Med et ukevalg står oppsummeringen under
+   * knappene, og raden er høyere. Uten måling (eller før forelderen er montert): TOOLBAR_MIN.
+   */
+  function toolbar(): number {
+    return Math.max(TOOLBAR_MIN, Math.ceil((toolbarBottom?.() ?? 0) + 8))
+  }
   /** Høyden en kort beskjed under knapperaden dekker (MapView), og vinduet den vises i. */
   const NOTICE = 40
   const NOTICE_MIN_WIDTH = 721
@@ -441,7 +516,7 @@
     const left = besideLegend ? legend : 0
     // På smal skjerm trengs hver piksel: da får innholdet gå nesten helt ut til kanten.
     const pad = w < 520 ? Math.min(wanted, 10) : wanted
-    const padTop = Math.max(pad + 28, TOOLBAR)
+    const padTop = Math.max(pad + 28, toolbar())
     const fit = (right: number, bottom: number): View => {
       const k = clampK(
         Math.min(
@@ -585,6 +660,57 @@
     goTo(beside.k >= under.k * 0.85 ? beside : under, animate, true, 'outside')
   }
 
+  /** Største skala i nivået «celle», der de reserverte områdene vises. */
+  const FAR_MAX_K = LOD_LIMITS.farMid[1] - 0.005
+
+  /**
+   * Tilpass kartet til et utvalg veier og trinn («vis området» i ukevisningen).
+   *
+   * Er noe av det tegnet (en bygget vei, eller et trinn), vises det som er tegnet, i
+   * nivået «vei» med stasjoner og navn, så sant det får plass der. Ellers vises alt
+   * sammen i nivået «celle», der de reserverte områdene og veikortene står: det gjelder
+   * uker der ingenting er tegnet ennå, og uker der det tegnede er spredt over hele cellen.
+   * Returnerer false når ingenting av utvalget har en plass på kartet.
+   */
+  export function fitArea(
+    area: { pathways: readonly string[]; reactions: readonly string[] },
+    animate = true,
+  ): boolean {
+    const drawn: Box[] = []
+    const parts: Box[] = []
+    const reserved: Box[] = []
+    for (const id of area.pathways) {
+      const boxes = pathwayBoxes({ kind: 'pathway', id })
+      if (boxes) {
+        drawn.push(boxes.box)
+        parts.push(...boxes.parts)
+        continue
+      }
+      const zone = zones.find((candidate) => candidate.pathway.id === id)
+      if (zone) reserved.push(zone.box)
+    }
+    for (const id of area.reactions) {
+      const view = edges.find((edge) => edge.reaction.id === id)
+      if (!view) continue
+      const ends = stepBoxes(view, MID_LABEL_SCALE).ends
+      drawn.push(...ends)
+      parts.push(...ends)
+    }
+    const all = unionBox([...drawn, ...reserved])
+    if (!all) return false
+    const lines = unionBox(drawn)
+    if (lines) {
+      const fitted = viewFitting(lines, 1.1, 40, true, parts)
+      if (fitted.k >= CONTENT_MIN_K) {
+        goTo(fitted, animate, true, 'inside')
+        return true
+      }
+    }
+    // De reserverte områdene holdes også klar av knappene nederst til høyre.
+    goTo(viewFitting(all, FAR_MAX_K, 48, true, [...drawn, ...reserved]), animate, true, 'outside')
+    return true
+  }
+
   export function zoomBy(factor: number): void {
     const { w, h } = viewport()
     const from = settledView()
@@ -655,7 +781,7 @@
     const fitScale = (
       only: readonly string[] | undefined,
       labels: boolean,
-      top = TOOLBAR,
+      top = toolbar(),
     ): number | null => {
       let k = MAX_ZOOM
       for (let round = 0; round < 4; round++) {
@@ -688,7 +814,7 @@
       // Vises bare den ene enden, kommer det en beskjed om det under knapperaden (ikke
       // på smal skjerm). Tegningen legges da under beskjeden, ikke bak den.
       const oneEnd = only?.length === 1
-      const top = oneEnd && w >= NOTICE_MIN_WIDTH ? TOOLBAR + NOTICE : TOOLBAR
+      const top = oneEnd && w >= NOTICE_MIN_WIDTH ? toolbar() + NOTICE : toolbar()
       const k = fitScale(only, labels, top)
       if (k === null) continue
       const view = showDrawings(
@@ -820,8 +946,8 @@
       if (x1 < left + GUTTER) x += left + GUTTER - x1
       else if (x2 > w - GUTTER) x += w - GUTTER - x2
     }
-    if (y2 - y1 <= h - TOOLBAR - GUTTER) {
-      if (y1 < TOOLBAR) y += TOOLBAR - y1
+    if (y2 - y1 <= h - toolbar() - GUTTER) {
+      if (y1 < toolbar()) y += toolbar() - y1
       else if (y2 > h - GUTTER) y += h - GUTTER - y2
     }
     return { x, y, k: view.k }
@@ -865,7 +991,7 @@
     }
     if (dx === 0 && dy === 0) return view
     const roomLeft = all.x * view.k + view.x - dx >= viewport(legend).left + GUTTER
-    const roomUp = all.y * view.k + view.y - dy >= TOOLBAR
+    const roomUp = all.y * view.k + view.y - dy >= toolbar()
     if (roomLeft && (!roomUp || dx <= dy)) return { ...view, x: view.x - dx }
     if (roomUp) return { ...view, y: view.y - dy }
     return view
@@ -997,7 +1123,7 @@
         const centreX = drawn.box.x + drawn.box.w / 2
         // Høy er veien når den fyller det meste av høyden. Da trengs plassen under den til
         // knappene nederst, og veien står fast mot toppen.
-        const tall = drawn.box.h * k > (h - TOOLBAR) * 0.6
+        const tall = drawn.box.h * k > (h - toolbar()) * 0.6
         // Bred er veien først når selve linjen er bredere enn vinduet, ikke bare navnene.
         const wide = target.box.w * k > w - left - 24
         const first = wide ? firstStation(ref.id) : undefined
@@ -1007,8 +1133,8 @@
             ? (first.x <= centreX ? left + edge : w - edge) - first.x * k
             : left + (w - left) / 2 - centreX * k,
           y: tall
-            ? TOOLBAR + 12 - drawn.box.y * k
-            : TOOLBAR + (h - TOOLBAR) / 2 - (drawn.box.y + drawn.box.h / 2) * k,
+            ? toolbar() + 12 - drawn.box.y * k
+            : toolbar() + (h - toolbar()) / 2 - (drawn.box.y + drawn.box.h / 2) * k,
           k,
         }
         // En høy vei står fast mot toppen. En lav vei følger med når bunnarket åpner seg.
@@ -1173,10 +1299,16 @@
     const warm = () => {
       if (art && spec) warmLipids(art.membranes, spec)
     }
+    // Avbestillingen pakkes inn i en funksjon: kalt som idle.cancel(...) ville nettleserens
+    // egen funksjon fått feil `this` og kastet («Illegal invocation»), og resten av
+    // oppryddingen under ville ikke blitt kjørt.
     const idle =
       typeof requestIdleCallback === 'function'
-        ? { id: requestIdleCallback(warm, { timeout: 4000 }), cancel: cancelIdleCallback }
-        : { id: window.setTimeout(warm, 1500), cancel: window.clearTimeout }
+        ? {
+            id: requestIdleCallback(warm, { timeout: 4000 }),
+            cancel: (id: number) => cancelIdleCallback(id),
+          }
+        : { id: window.setTimeout(warm, 1500), cancel: (id: number) => window.clearTimeout(id) }
 
     return () => {
       idle.cancel(idle.id)
@@ -1219,10 +1351,35 @@
   )
 
   /** Navnet i et planlagt område vises når det er lesbart og ikke ligger under et veikort. */
+  /** Skriften (piksler) navnet i et fremhevet område helst skal ha når hele cellen vises. */
+  const ZONE_LIT_FONT = 9
+
+  /**
+   * Navnet i hvert område slik det tegnes nå: linjene og skriftstørrelsen i
+   * verdensenheter. Et område ukevalget fremhever, får navnet så stort som området har
+   * plass til, og minst ZONE_LIT_FONT piksler så langt det går uten at navnet stikker mer
+   * enn en femdel ut over bredden eller ut over høyden.
+   */
+  const zoneLabels = $derived.by((): readonly { lines: string[]; fontSize: number }[] => {
+    // Uten ukevalg er det navnet slik området selv har det, og ingenting regnes ut.
+    if (!marks) return zones
+    return zones.map((zone, index) => {
+      if (!zoneTags[index]) return zone
+      const { lines, fontSize } = zone.emphasis
+      const [along, across] = zone.rotated ? [zone.box.h, zone.box.w] : [zone.box.w, zone.box.h]
+      const longest = Math.max(...lines.map((line) => [...line].length), 1)
+      const room = Math.min((along * 1.2) / (longest * 0.58), (across * 0.9) / (lines.length * 1.2))
+      return {
+        lines,
+        fontSize: Math.max(fontSize, Math.min(ZONE_LIT_FONT / transform.k, room)),
+      }
+    })
+  })
+
   const zoneLabelShown = $derived(
     zones.map(
-      (zone) =>
-        zone.fontSize * transform.k >= ZONE_MIN_FONT &&
+      (zone, index) =>
+        zoneLabels[index].fontSize * transform.k >= ZONE_MIN_FONT &&
         !cardBoxes.some((card) => boxesOverlap(card, tighter(zone.labelBox))),
     ),
   )
@@ -1244,6 +1401,50 @@
       if (w > zone.box.w * 1.5) return false
       const box = { x: zone.labelAt.x - w / 2, y: zone.labelAt.y - h / 2, w, h }
       return !cardBoxes.some((card) => boxesOverlap(card, tighter(box)))
+    })
+  })
+
+  /**
+   * Navnene på rommene, som bokser i verdenskoordinater ved gjeldende zoom. Merkene med
+   * moduluken legges utenom dem. Membrannavnene vises ikke i nivået «celle», der merkene står.
+   */
+  const spaceLabelBoxes = $derived.by((): Box[] => {
+    // Bare merkene bruker boksene. Uten ukevalg regnes de ikke ut mens man zoomer.
+    if (!marks) return []
+    const cs = compartmentScale(transform.k)
+    return compartments
+      .filter((c) => !c.membrane)
+      .map((c) => ({
+        x: c.labelAt[0],
+        y: c.labelAt[1] - 8 * cs,
+        // Store bokstaver med sperring: en god del bredere enn anslaget for vanlig tekst.
+        w: textWidth(c.name.toUpperCase(), 11.5) * 1.22 * cs,
+        h: 16 * cs,
+      }))
+  })
+
+  /**
+   * Der merket med moduluken står på hvert område og veikort (samme rekkefølge som
+   * `zones`): midten av merket i verdenskoordinater, eller null uten merke. Et veikort har
+   * merket på rammen til kortet, et område på rammen til området. Midt på overkanten når
+   * det er fritt der, ellers en annen plass på rammen (placeTag).
+   */
+  const tagAt = $derived.by(() => {
+    const fs = farScale(transform.k)
+    const lift = WEEK_TAG.lift * fs
+    return zones.map((zone, index) => {
+      const tag = zoneTags[index]
+      if (!tag) return null
+      const size = { w: tag.width * fs, h: WEEK_TAG.height * fs }
+      const box = cards.find((candidate) => candidate.index === index)?.box ?? zone.box
+      const frame = {
+        x1: box.x,
+        x2: box.x + box.w,
+        top: box.y - lift,
+        bottom: box.y + box.h + lift,
+      }
+      const others = cards.filter((candidate) => candidate.index !== index).map((c) => c.box)
+      return placeTag(frame, size, WEEK_TAG.inset * fs, [...spaceLabelBoxes, ...others])
     })
   })
 
@@ -1306,8 +1507,12 @@
     if (el.classList.contains('mk-complex')) {
       void tick().then(() => window.dispatchEvent(new CustomEvent(SHOW_SUBUNITS_EVENT)))
     }
-    if (kind === 'pathway' && el.classList.contains('mk-card')) {
-      // Et veikort tar deg inn i veien, ikke bare til panelet.
+    if (
+      (kind === 'pathway' && el.classList.contains('mk-card')) ||
+      el.classList.contains('mk-week-pin')
+    ) {
+      // Et veikort tar deg inn i veien, ikke bare til panelet. Det samme gjør punktet for
+      // et trinn ukevalget markerer i nivået «celle».
       app.flyTo({ kind, id })
     } else if (kind === 'enzyme') {
       // Enzymet velges gjennom trinnet det står på, så lenken i adressefeltet kan deles.
@@ -1422,7 +1627,13 @@
       den: rom fylles og membraner tegnes som bånd langs kanten av rektanglene.
     -->
     {#if cellArt && cellLayout}
-      <CellScenery art={cellArt} spec={cellLayout.membrane} size={map.size} view={lipidView} />
+      <CellScenery
+        art={cellArt}
+        spec={cellLayout.membrane}
+        size={map.size}
+        view={lipidView}
+        marked={markedMembranes}
+      />
     {:else}
       <g class="mk-compartments">
         {#each compartments as c (c.id)}
@@ -1492,26 +1703,33 @@
     <g class="lod-far">
       {#each zones as zone, zi (zi)}
         {#if zone.planned}
+          {@const tag = zoneTags[zi]}
           <g
             class="mk-zone"
             class:mk-selected={app.isSelected('pathway', zone.pathway.id)}
+            class:mk-week-lit={tag !== null}
+            class:mk-week-dim={marks !== null && tag === null}
             data-kind="pathway"
             data-id={zone.pathway.id}
             role="button"
             tabindex="0"
-            aria-label="{zone.pathway.name.nb} ({PATHWAY_STATUS_LABELS[zone.pathway.status]})"
+            aria-label="{zone.pathway.name.nb} ({PATHWAY_STATUS_LABELS[zone.pathway.status]}{tag
+              ? `, ${tag.text}`
+              : ''})"
           >
             <rect x={zone.box.x} y={zone.box.y} width={zone.box.w} height={zone.box.h} rx="36" />
             {#if zoneLabelShown[zi]}
+              <!-- Et område ukevalget fremhever, får navnet så stort som det er plass til. -->
+              {@const label = zoneLabels[zi]}
               <g
                 transform="translate({zone.labelAt.x} {zone.labelAt.y}) rotate({zone.rotated
                   ? -90
                   : 0})"
               >
-                {#each zone.lines as line, i (i)}
+                {#each label.lines as line, i (i)}
                   <text
-                    y={(i - (zone.lines.length - 1) / 2) * zone.fontSize * 1.2}
-                    font-size={zone.fontSize}
+                    y={(i - (label.lines.length - 1) / 2) * label.fontSize * 1.2}
+                    font-size={label.fontSize}
                     text-anchor="middle"
                     dominant-baseline="central"
                   >
@@ -1533,6 +1751,7 @@
           class="mk-compartment-label"
           class:mk-membrane-label={c.membrane}
           class:mk-along={along !== undefined}
+          class:mk-week-lit={marks?.compartments.has(c.id) ?? false}
           class:lod-mid={c.membrane}
           style:--mk-halo={along && c.labelRoom ? `var(--compartment-${c.labelRoom})` : null}
           style:transform={along
@@ -1572,6 +1791,7 @@
         <g
           class="mk-port"
           class:mk-selected={app.isSelected('pathway', p.port.toPathway)}
+          class:mk-week-dim={marks !== null && !marks.pathways.has(p.port.toPathway)}
           style:--mk-halo={p.halo}
           data-kind="pathway"
           data-id={p.port.toPathway}
@@ -1629,6 +1849,7 @@
         <MapPathwayName
           {name}
           selected={app.isSelected('pathway', name.pathway)}
+          dimmed={marks !== null && !marks.pathways.has(name.pathway)}
           halo={spaceColour(graph, map, name.x, name.y)}
         />
       {/each}
@@ -1648,6 +1869,26 @@
           {step}
           beadScale={picked ? labelNow : 0}
         />
+      {/each}
+    </g>
+
+    <!-- trinn en støtteuke markerer, som punkter i nivået «celle» -->
+    <g class="lod-far">
+      {#each weekPins as view (view.reaction.id)}
+        <g
+          class="mk-week-pin"
+          style:transform="translate({view.edge.mid.x}px, {view.edge.mid.y}px) scale(var(--fs))"
+          data-kind="reaction"
+          data-id={view.reaction.id}
+          role="button"
+          tabindex="0"
+          aria-label={app.hidden.enzymes || app.hidden.metabolites
+            ? view.stepLabel
+            : view.ariaLabel}
+        >
+          <circle class="mk-week-pin-halo" r="10" />
+          <circle class="mk-week-pin-dot" r="5" />
+        </g>
       {/each}
     </g>
 
@@ -1675,6 +1916,7 @@
           selected={app.isSelected('metabolite', view.metabolite.id) &&
             (pickedNode === null || view.ghost || pickedNode === view.node.key)}
           nameHidden={app.isHidden('metabolites', view.metabolite.id)}
+          dimmed={stationDimmed(view)}
         />
       {/each}
     </g>
@@ -1701,6 +1943,7 @@
                 (pickedNode === null || pickedNode === view.node.key)}
               nameHidden={app.isHidden('metabolites', view.metabolite.id)}
               structureHidden={app.isHidden('structures', view.metabolite.id)}
+              dimmed={stationDimmed(view)}
               {compactPhosphate}
               showNumbers={showNumbers || originNumbered}
               numbering={originNumbered ? 'origin' : 'own'}
@@ -1718,16 +1961,19 @@
           <!-- Nettoligningen nevner metabolittene, så den skjules sammen med navnene. -->
           {@const sub = app.hidden.metabolites ? '' : zone.sub}
           {@const card = cardMetrics(zone.titleLines.length, sub !== '')}
+          {@const tag = zoneTags[zi]}
           <g
             class="mk-card"
             class:mk-selected={app.isSelected('pathway', zone.pathway.id)}
+            class:mk-week-lit={tag !== null}
+            class:mk-week-dim={marks !== null && tag === null}
             style:transform="translate({zone.labelAt.x}px, {zone.labelAt.y + cardShift[zi]}px)
             scale(var(--fs))"
             data-kind="pathway"
             data-id={zone.pathway.id}
             role="button"
             tabindex="0"
-            aria-label={zone.title}
+            aria-label={tag ? `${zone.title} (${tag.text})` : zone.title}
           >
             <rect
               x={-zone.cardWidth / 2}
@@ -1756,6 +2002,33 @@
                 {sub}
               </text>
             {/if}
+          </g>
+        {/if}
+      {/each}
+    </g>
+
+    <!--
+      Merket med moduluken på veikortene og de reserverte områdene i ukevalget. Tegnes
+      helt til slutt, så et merke aldri havner under naboområdet eller et annet veikort.
+    -->
+    <g class="lod-far" aria-hidden="true">
+      {#each zones as zone, zi (zi)}
+        {@const tag = zoneTags[zi]}
+        {@const at = tagAt[zi]}
+        {#if tag && at}
+          <g
+            class="mk-week-tag"
+            data-pathway={zone.pathway.id}
+            style:transform="translate({at.x}px, {at.y}px) scale(var(--fs))"
+          >
+            <rect
+              x={-tag.width / 2}
+              y={-WEEK_TAG.height / 2}
+              width={tag.width}
+              height={WEEK_TAG.height}
+              rx={WEEK_TAG.height / 2}
+            />
+            <text y="0.5" text-anchor="middle" dominant-baseline="central">{tag.text}</text>
           </g>
         {/if}
       {/each}

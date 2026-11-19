@@ -32,6 +32,7 @@ Plasseringen bestemmer hvilken type filen leses som. En fil et annet sted under 
 | `content/concepts/*.yaml`                                     | Begrepskort (se «Kinetikk» under)        | liste      |
 | `content/kinetics/modifiers.yaml`                             | Hemmere og aktivatorer                   | liste      |
 | `content/kinetics/exercises.yaml`                             | Oppgavemaler til kinetikkøvelsen         | liste      |
+| `content/module-weeks.yaml`                                   | Modulukene (se «Moduluker» under)        | liste      |
 
 En listefil er en YAML-liste der hver innføring starter med `- id: ...`. Bruk én fil per område når listen blir lang, for eksempel `content/reactions/glycolysis.yaml` og `content/enzymes/glycolysis.yaml`. Alle metabolitter kan ligge i `content/metabolites.yaml`, siden de deles mellom veier.
 
@@ -108,11 +109,14 @@ Felt merket med stjerne er påkrevd. Alt annet kan utelates.
   kind: lecture # * textbook | lecture | article | guideline | database
   citation: >- # * forelesningstittel + moduluke, eller forfatter, tittel, utgave og år
     Forelesning «Glykolyse / Glycolysis», ...
+  moduleWeek: 13 # moduluken (10–30). Skal alltid stå på en forelesning
   short: Forelesning «Glykolyse», moduluke 13 # kort navn til tabellene i banearket
   note: 'Lokal fil: SkoleForelesninger/Uke 13/glycolysis.pdf (ikke i git).'
 ```
 
 Forelesnings-PDF-ene ligger bare lokalt og sjekkes aldri inn. Sidetall i `loc` er sidene i PDF-en.
+
+`moduleWeek` er moduluken forelesningen hører til: ukenummeret i blokken, aldri kalenderuken. Ukevisningen på kartet og i banearket regnes ut fra dette feltet, se «Moduluker» under. Tallet må være det samme som «moduluke N» i `citation` (ellers feil: `source-module-week`), og en forelesning uten moduluke gir en advarsel (`source-no-module-week`).
 
 ### Kontrollstatus (`review`, på alle innføringer)
 
@@ -300,6 +304,10 @@ structureChange:
   net: { glucose: -1, pyruvate: 2, atp: 2, ... } # håndskrevet, testes mot utregningen
   summary: ...
   regulationSummary: ...
+  moduleWeeks: # bare der moduluken ikke kan regnes ut fra kildene, se «Moduluker»
+    primary: 14 # *
+    also: [15]
+    note: Hva ukene bygger på, og hva som må bekreftes. # *
   review: { status: draft } # *
 ```
 
@@ -408,6 +416,50 @@ nodes:
 - Blir det for trangt mellom to stasjoner, øk `spacing` i malen heller enn å krympe tegningene. Tegnestørrelsen er felles for hele kartet, slik at alle molekyler har samme målestokk.
 
 `layout/world.yaml` har `size`, `grid`, `compartments` (kompartment-id → `rect: [x, y, bredde, høyde]` med valgfri `radius`, eller `path`) og `zones` (reservert område per vei, med valgfri `labelAt: [x, y]` når navnet ellers ville stått oppå en membran). For en bygget vei er `labelAt` der kortet med veinavnet står når hele cellen vises. Hver bygget vei har alltid et kort. Ville to kort ligget oppå hverandre, står det for veien med flest trinn på plassen sin, og det andre flyttes rett ned (eller opp) til nærmeste ledige plass. Havner et kort langt fra veien sin, flytt det med `labelAt`.
+
+## Moduluker
+
+**Moduluke** er ukenummeret i blokken (10–30). Det er ikke kalenderuken, og ingenting i innholdet eller appen regner om mellom de to. Skriv alltid «moduluke», aldri bare «uke».
+
+«Moduluke» over kartet og over veivelgeren i banearket markerer det som hører til én moduluke («bare denne») eller til og med den («til og med»). Valget står i adressen (`#/kart?moduluke=13&modus=tom`). Hva som hører til hvilken uke, regnes ut fra innholdet (`src/derive/moduleWeeks.ts`). Du skriver det bare ett sted: `moduleWeek` på kilden.
+
+**Slik regnes ukene ut**
+
+- **Reaksjon:** uken til den første forelesningen i `review.sources`. **Hovedkilden står først.** Senere forelesninger tar ofte opp igjen et trinn (glukoneogenesen viser til heksokinase), og de ukene er kryssreferanser: de står i detaljpanelet, men markeres ikke på kartet. Har reaksjonen ingen forelesning som kilde, brukes kildene til enzymet.
+- **Vei:** uken til den første forelesningen i veiens egne `review.sources`. Har veien ingen forelesning som kilde, er det uken flest trinn har (står to likt, den tidligste).
+- **Enzym og metabolitt:** egne kilder, ellers reaksjonene de er med i.
+- En kilde uten `moduleWeek` (lærebok, database) teller ikke.
+
+Skal en reaksjon eller vei høre til en annen uke enn den havner i, flytt riktig forelesning først i `review.sources`.
+
+**Overstyring på en vei (`moduleWeeks`).** Bruk den bare der utregningen ikke kan vite svaret:
+
+- en vei som foreleses i én uke og tas opp igjen i en annen: `primary` er uken den foreleses i, `also` de andre. Veien markeres da i begge, og detaljpanelet viser «også moduluke 15». Trinnene i veien følger med.
+- en planlagt vei (`status: planned`) uten trinn: `primary` gjør at det reserverte området kan markeres.
+
+`note` er påkrevd og sier hva ukene bygger på og hva som må bekreftes (LSB-ark, blokkplan, timeplan). Den vises i detaljpanelet. Sett aldri en uke uten at en kilde, blokkplanen eller et oppgaveark sier det: en vei uten uke markeres ikke, og det er riktigere enn en gjetning. Når en planlagt vei blir skrevet og får forelesninger som kilder, fjernes overstyringen hvis utregningen gir samme svar.
+
+**Modulukene selv (`content/module-weeks.yaml`).** Én innføring per moduluke som skal kunne velges. Filen sier hva uken heter og hvilken rolle den har, ikke hvilke veier som hører til den.
+
+```yaml
+- week: 11 # * moduluke, 10–30
+  title: Membraner og membranfysiologi # * temaet i blokkplanen
+  role: support # * core = har veier på kartet | support = støtteuke uten egne veier
+  note: >- # vises i oppsummeringen. Si fra når uken har lite eller ingenting på kartet
+    Ingen metabolske veier. ...
+  marks: # bare støtteuker: det på kartet som bruker stoffet fra uken
+    compartments: [plasma-membrane] # markeres med en strek langs membranen
+    reactionFlags: [transport] # trinn med et av disse flaggene
+    enzymeKinds: [transporter] # trinn der enzymet er av en av disse typene
+  link: kinetics # en annen visning som dekker uken (bare kinetics finnes)
+  review: { status: draft, note: Hvor tittelen og valgene kommer fra. }
+```
+
+- En uke kan velges når den står her, eller når minst én vei eller reaksjon hører til den.
+- **Støtteuker** (`role: support`) har ingen veier. Et trinn markeres likevel for en støtteuke når `marks` treffer det, eller når kildene til trinnet eller enzymet viser til en forelesning fra uken (PFK-1 viser til forelesningen om enzymregulering i moduluke 12). Det betyr ikke at trinnet er forelest i den uken, og detaljpanelet sier det.
+- Har en uke ingenting på kartet, skal `note` si det rett ut. Appen viser da notatet og markerer ingenting.
+
+**Når nye forelesninger kommer:** legg kilden inn med `moduleWeek`, og list den først i `review.sources` på det som er forelest der. Mer trengs ikke: veiene, trinnene, banearket og oppsummeringen følger etter. Kontroller overstyringene mot timeplanen når den foreligger. De som bygger på LSB-arkene (fettsyrenedbrytningen og ketonlegemene i moduluke 14 og 15), er utkast.
 
 ## Strukturformler (`structures/`)
 

@@ -1,0 +1,255 @@
+// Ukevisningen på kartet: hva som fremheves og hva som tones ned når en moduluke er
+// valgt, og oppsummeringen av hva uken inneholder. Rene funksjoner. Hvilke uker noe
+// hører til, regnes ut i src/derive/moduleWeeks.ts.
+//
+// Reglene for kartet:
+//   trinn (pil)    fremhevet når reaksjonen hører til en uke filteret dekker, eller en
+//                  støtteuke filteret dekker markerer den. Ellers nedtonet (hul pil).
+//   stasjon        fremhevet når minst ett fremhevet trinn går til eller fra den.
+//   vei            (veikort, reservert område, veinavn) fremhevet når veien hører til en
+//                  uke filteret dekker.
+//   stubb          fremhevet når veien den fører til, er det.
+//   kompartment    markert når en støtteuke filteret dekker nevner det (plasmamembranen).
+// Ingenting skjules, og alt kan fortsatt velges.
+import { type Box, boxesOverlap, type MapLayout } from '../derive/layout'
+import {
+  matchedWeek,
+  pathwayInFilter,
+  pathwaysInFilter,
+  reactionInFilter,
+  supportReactions,
+  type WeekFilter,
+  weekIndex,
+  type WeekIndex,
+  weekMatches,
+  type WeekPathway,
+  weeksOf,
+} from '../derive/moduleWeeks'
+import { type Graph, reactionOnMap } from '../model/graph'
+import type { Compartment, ModuleWeek, Reaction } from '../model/schema'
+import type { EdgeState } from './view'
+
+/** Det som er fremhevet på kartet for ett ukevalg. Alt annet er tonet ned. */
+export interface WeekMarks {
+  filter: WeekFilter
+  /** Reaksjons-id-ene som er fremhevet, blant dem som er tegnet på kartet. */
+  reactions: ReadonlySet<string>
+  /** Vei-id-ene som er fremhevet (alle veier, også de som bare har et reservert område). */
+  pathways: ReadonlySet<string>
+  /** Nodenøklene til stasjonene som er fremhevet. */
+  nodes: ReadonlySet<string>
+  /** Metabolitt-id-ene til de fremhevede stasjonene (til de stiplede kopiene). */
+  metabolites: ReadonlySet<string>
+  /** Kompartment-id-ene som er markert. */
+  compartments: ReadonlySet<string>
+}
+
+/** Hva ukevalget fremhever på dette kartet. Null uten filter: da er ingenting tonet ned. */
+export function weekMarks(
+  graph: Graph,
+  map: MapLayout,
+  filter: WeekFilter | null,
+): WeekMarks | null {
+  if (!filter) return null
+  const index = weekIndex(graph)
+  const reactions = new Set<string>()
+  const nodes = new Set<string>()
+  const metabolites = new Set<string>()
+  for (const edge of map.edges) {
+    if (!reactionInFilter(index, edge.reaction, filter)) continue
+    reactions.add(edge.reaction)
+    for (const key of edge.nodes) {
+      nodes.add(key)
+      const node = map.nodes.get(key)
+      if (node) metabolites.add(node.metabolite)
+    }
+  }
+  const pathways = new Set<string>()
+  for (const id of graph.pathways.keys()) {
+    if (pathwayInFilter(index, id, filter)) pathways.add(id)
+  }
+  const compartments = new Set<string>()
+  for (const [id, weeks] of index.compartments) {
+    if (weekMatches(weeks, filter)) compartments.add(id)
+  }
+  return { filter, reactions, pathways, nodes, metabolites, compartments }
+}
+
+const DIMMED: EdgeState = { dimmed: true }
+
+/**
+ * Tilstanden hver pil tegnes i: trinn utenfor ukevalget er nedtonet (pilsystemets hule
+ * form). Tom uten filter. Brukes som `states` i buildEdgeViews.
+ */
+export function weekEdgeStates(map: MapLayout, marks: WeekMarks | null): Map<string, EdgeState> {
+  const states = new Map<string, EdgeState>()
+  if (!marks) return states
+  for (const edge of map.edges) {
+    if (!marks.reactions.has(edge.reaction)) states.set(edge.reaction, DIMMED)
+  }
+  return states
+}
+
+/** Merket på et fremhevet veikort eller område: ukene veien hører til. */
+export interface WeekTag {
+  /** Alle ukene veien hører til (hoveduken og «også»), stigende. */
+  weeks: readonly number[]
+  /** Veien er bare «også» med i ukene filteret dekker: hoveduken ligger utenfor. */
+  secondary: boolean
+}
+
+/** Merket for en vei under et ukevalg, eller null når veien ikke er fremhevet. */
+export function weekTag(index: WeekIndex, pathwayId: string, filter: WeekFilter): WeekTag | null {
+  const weeks = index.pathways.get(pathwayId)
+  if (!weeks) return null
+  const all = weeksOf(weeks)
+  if (matchedWeek(all, filter) === null) return null
+  return {
+    weeks: all,
+    secondary: weeks.primary === null || !weekMatches([weeks.primary], filter),
+  }
+}
+
+/** Hvor på rammen merket står: langs overkanten eller underkanten, midt på eller ved et hjørne. */
+export interface TagPlace {
+  /** Midten av merket. */
+  x: number
+  y: number
+  edge: 'top' | 'bottom'
+  side: 'centre' | 'right' | 'left'
+}
+
+/**
+ * Hvor merket med moduluken står på rammen til et område eller veikort: midt på
+ * overkanten når det er fritt der, ellers ved høyre eller venstre hjørne, og så det samme
+ * langs underkanten. Den første plassen som ikke dekker noe av `obstacles` (navn på
+ * kompartmenter, andre veikort), velges. Er ingen plass fri, står merket midt på overkanten.
+ *
+ * `frame` er rammen: x fra venstre til høyre kant, og y for de to kantene merket kan stå
+ * på (allerede flyttet dit midten av merket skal stå). `size` er merkets bredde og høyde,
+ * og `inset` avstanden fra et hjørne til merket. Alt i samme enheter. Et merke som er
+ * bredere enn rammen, kan bare stå midt på.
+ */
+export function placeTag(
+  frame: { x1: number; x2: number; top: number; bottom: number },
+  size: { w: number; h: number },
+  inset: number,
+  obstacles: readonly Box[],
+): TagPlace {
+  const centre = (frame.x1 + frame.x2) / 2
+  const room = (frame.x2 - frame.x1) / 2 - size.w / 2 - inset
+  const sides: { x: number; side: TagPlace['side'] }[] = [{ x: centre, side: 'centre' }]
+  if (room > 0) {
+    sides.push({ x: centre + room, side: 'right' }, { x: centre - room, side: 'left' })
+  }
+  const candidates: TagPlace[] = (['top', 'bottom'] as const).flatMap((edge) =>
+    sides.map(({ x, side }) => ({ x, y: frame[edge], edge, side })),
+  )
+  const free = candidates.find((candidate) => {
+    const box = {
+      x: candidate.x - size.w / 2,
+      y: candidate.y - size.h / 2,
+      w: size.w,
+      h: size.h,
+    }
+    return !obstacles.some((obstacle) => boxesOverlap(box, obstacle))
+  })
+  return free ?? candidates[0]
+}
+
+/* ---------- oppsummeringen ---------- */
+
+/** Én vei i oppsummeringen. */
+export interface WeekSummaryPathway extends WeekPathway {
+  /** Veien har et reservert område eller er tegnet, så den kan vises på kartet. */
+  onMap: boolean
+}
+
+/** Ett trinn en støtteuke markerer. */
+export interface WeekSummaryStep {
+  reaction: Reaction
+  /** Navnet som vises: enzymet når trinnet har et, ellers reaksjonen. */
+  name: string
+  /** Enzymets id når navnet er et enzymnavn (skjules med «Skjul navn»). */
+  enzymeId: string | null
+}
+
+export interface WeekSummary {
+  filter: WeekFilter
+  /** Innføringen for uken i content/module-weeks.yaml. Bare for «bare denne». */
+  entry: ModuleWeek | null
+  /** Veiene som er tegnet på kartet (status active). */
+  drawn: WeekSummaryPathway[]
+  /** Veiene som ikke er tegnet ennå (drafted og planned). */
+  undrawn: WeekSummaryPathway[]
+  /** Trinn på kartet som en støtteuke markerer. Bare for «bare denne». */
+  steps: WeekSummaryStep[]
+  /** Kompartmentene som er markert. */
+  compartments: Compartment[]
+  /** Sant når noe på kartet kan vises med «vis området». */
+  hasArea: boolean
+}
+
+/**
+ * Hva ukevalget inneholder: veiene som er tegnet, veiene som ikke er tegnet ennå, og for
+ * en støtteuke trinnene og kompartmentene den markerer. En tom oppsummering er et ærlig
+ * svar: uken har ikke noe på kartet.
+ */
+export function weekSummary(graph: Graph, map: MapLayout, filter: WeekFilter): WeekSummary {
+  const marks = weekMarks(graph, map, filter)
+  const zoned = new Set(map.zones.map((zone) => zone.pathway))
+  const drawnPathways = new Set(map.edges.map((edge) => edge.pathway))
+  const hits = pathwaysInFilter(graph, filter).map((hit) => ({
+    ...hit,
+    onMap: zoned.has(hit.pathway.id) || drawnPathways.has(hit.pathway.id),
+  }))
+  const only = filter.mode === 'only'
+  const steps: WeekSummaryStep[] = []
+  if (only) {
+    for (const id of supportReactions(graph, filter.week)) {
+      const reaction = graph.reactions.get(id)
+      if (!reaction || !reactionOnMap(graph, id)) continue
+      const enzyme = reaction.enzyme ? graph.enzymes.get(reaction.enzyme) : undefined
+      steps.push({
+        reaction,
+        name: enzyme?.name.nb ?? reaction.name.nb,
+        enzymeId: enzyme?.id ?? null,
+      })
+    }
+  }
+  const compartments = [...(marks?.compartments ?? [])]
+    .map((id) => graph.compartments.get(id))
+    .filter((c): c is Compartment => c !== undefined)
+  return {
+    filter,
+    entry: only ? (graph.moduleWeeks.get(filter.week) ?? null) : null,
+    drawn: hits.filter((hit) => hit.pathway.status === 'active'),
+    // De som har et område på kartet står først: det er dem man ser markert.
+    undrawn: [
+      ...hits.filter((hit) => hit.pathway.status !== 'active' && hit.onMap),
+      ...hits.filter((hit) => hit.pathway.status !== 'active' && !hit.onMap),
+    ],
+    steps,
+    compartments,
+    hasArea: hits.some((hit) => hit.onMap) || steps.length > 0,
+  }
+}
+
+/** Det «vis området» tilpasser kartet til: veiene med plass på kartet, og de markerte trinnene. */
+export function weekArea(summary: WeekSummary): { pathways: string[]; reactions: string[] } {
+  return {
+    pathways: [...summary.drawn, ...summary.undrawn]
+      .filter((hit) => hit.onMap)
+      .map((hit) => hit.pathway.id),
+    reactions: summary.steps.map((step) => step.reaction.id),
+  }
+}
+
+/* ---------- tekst ---------- */
+
+/** «moduluke 14», «moduluke 14 og 15», «moduluke 11, 13 og 14». */
+export function weeksLabel(weeks: readonly number[]): string {
+  if (weeks.length === 0) return ''
+  if (weeks.length === 1) return `moduluke ${weeks[0]}`
+  return `moduluke ${weeks.slice(0, -1).join(', ')} og ${weeks[weeks.length - 1]}`
+}

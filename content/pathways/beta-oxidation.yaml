@@ -57,6 +57,13 @@
   regulationSummary: >-
     Forelesningen oppgir ingen regulering av aktiveringen. Kontrollpunktet for
     fettsyrenedbrytningen ligger i neste trinn, på CPT-I i karnitinskyttelen.
+  moduleWeeks:
+    primary: 14
+    also: [15]
+    note: >-
+      Bygger på LSB-arkene: β-oksidasjon står i tittelen og stikkordene for moduluke 14,
+      og er stikkord igjen i moduluke 15, som motstykke til fettsyresyntesen. Arkene er
+      eldre utgaver, så dette må bekreftes mot timeplanen.
   review:
     status: draft
     sources:
@@ -112,6 +119,13 @@
     går ikke samtidig. AMP-aktivert proteinkinase (AMPK) hemmer acetyl-CoA-karboksylase,
     slik at lite energi i
     cellen gir mindre malonyl-CoA og mer fettsyreoksidasjon.
+  moduleWeeks:
+    primary: 14
+    also: [15]
+    note: >-
+      Bygger på LSB-arkene: β-oksidasjon står i tittelen og stikkordene for moduluke 14,
+      og er stikkord igjen i moduluke 15, som motstykke til fettsyresyntesen. Arkene er
+      eldre utgaver, så dette må bekreftes mot timeplanen.
   review:
     status: draft
     sources:
@@ -192,6 +206,13 @@
     Farten styres før fettsyren kommer inn i matriks: malonyl-CoA hemmer CPT-I i
     karnitinskyttelen. Veien er dessuten avhengig av at FADH₂ og NADH reoksideres i
     elektrontransportkjeden, altså av oksygen.
+  moduleWeeks:
+    primary: 14
+    also: [15]
+    note: >-
+      Bygger på LSB-arkene: β-oksidasjon står i tittelen og stikkordene for moduluke 14,
+      og er stikkord igjen i moduluke 15, som motstykke til fettsyresyntesen. Arkene er
+      eldre utgaver, så dette må bekreftes mot timeplanen.
   review:
     status: draft
     sources:
@@ -262,6 +283,13 @@
     Forelesningen oppgir ingen regulering av enzymene i ketogenesen. Den viser at
     ketonlegemene stiger i blodet når insulinnivået faller, sammen med frie fettsyrer.
     Ketogenesen følger altså tilgangen på fettsyrer og acetyl-CoA i leveren under faste.
+  moduleWeeks:
+    primary: 14
+    also: [15]
+    note: >-
+      Bygger på LSB-arkene: forelesningen om β-oksidasjon og ketogenese er fra moduluke
+      14, mens ketogenese står som stikkord i moduluke 15. Arkene er eldre utgaver, så
+      dette må bekreftes mot timeplanen.
   review:
     status: draft
     sources:
@@ -357,6 +385,13 @@
   regulationSummary: >-
     Forelesningen oppgir ingen regulering av enzymene. Bruken følger tilbudet:
     ketonlegemene stiger i blodet under faste, og hjernen bruker dem først da.
+  moduleWeeks:
+    primary: 14
+    also: [15]
+    note: >-
+      Bygger på LSB-arkene: forelesningen om β-oksidasjon og ketogenese er fra moduluke
+      14, mens ketogenese står som stikkord i moduluke 15. Arkene er eldre utgaver, så
+      dette må bekreftes mot timeplanen.
   review:
     status: draft
     sources:

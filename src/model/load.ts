@@ -11,6 +11,7 @@
 //   content/reactions.yaml     eller content/reactions/**/*.yaml     liste av Reaction
 //   content/pathways.yaml      eller content/pathways/**/*.yaml      liste av Pathway
 //   content/facts.yaml                                               liste av Fact (tilleggsfakta)
+//   content/module-weeks.yaml                                        liste av ModuleWeek (moduluker)
 //   layout/world.yaml                                                ett WorldLayout-objekt
 //   layout/cell.yaml                                                 ett CellLayout-objekt (celletegningen)
 //   layout/<vei-id>.yaml                                             ett PathwayLayout-objekt
@@ -30,6 +31,7 @@ import {
   Enzyme,
   Fact,
   Metabolite,
+  ModuleWeek,
   Pathway,
   PathwayLayout,
   Reaction,
@@ -59,6 +61,7 @@ export interface LoadResult {
 type FileKind =
   | { type: 'list'; kind: EntityKind }
   | { type: 'facts' }
+  | { type: 'weeks' }
   | { type: 'world' }
   | { type: 'cell' }
   | { type: 'layout' }
@@ -92,6 +95,7 @@ export function classifyFile(path: string): FileKind | null {
   if (parts[0] === 'content') {
     const group = parts.length === 2 ? parts[1].replace(YAML_EXT, '') : parts[1]
     if (parts.length === 2 && group === 'facts') return { type: 'facts' }
+    if (parts.length === 2 && group === 'module-weeks') return { type: 'weeks' }
     if (parts.length > 2 && SEPARATE_GROUPS.has(group)) return { type: 'separate' }
     const kind = CONTENT_GROUPS[group]
     return kind ? { type: 'list', kind } : null
@@ -173,7 +177,7 @@ export function parseContent(files: RawFiles): { data: ContentData; problems: Pr
         code: 'unknown-file',
         file,
         message:
-          'filen hører ikke til noen kjent type. Gyldige plasseringer: content/{sources,compartments,metabolites,enzymes,reactions,pathways}(.yaml eller mappe), content/facts.yaml, layout/world.yaml, layout/cell.yaml og layout/<vei-id>.yaml',
+          'filen hører ikke til noen kjent type. Gyldige plasseringer: content/{sources,compartments,metabolites,enzymes,reactions,pathways}(.yaml eller mappe), content/facts.yaml, content/module-weeks.yaml, layout/world.yaml, layout/cell.yaml og layout/<vei-id>.yaml',
       })
       continue
     }
@@ -199,14 +203,17 @@ export function parseContent(files: RawFiles): { data: ContentData; problems: Pr
     const lineAt = (offset: number | undefined) =>
       offset === undefined ? undefined : lineCounter.linePos(offset).line
 
-    if (fileKind.type === 'list' || fileKind.type === 'facts') {
+    if (fileKind.type === 'list' || fileKind.type === 'facts' || fileKind.type === 'weeks') {
       if (root === null) continue // tom fil eller bare kommentarer
       if (!isSeq(root)) {
         problems.push({
           severity: 'error',
           code: 'wrong-root',
           file,
-          message: 'filen skal være en liste der hver innføring starter med «- id: ...»',
+          message:
+            fileKind.type === 'weeks'
+              ? 'filen skal være en liste der hver innføring starter med «- week: ...»'
+              : 'filen skal være en liste der hver innføring starter med «- id: ...»',
         })
         continue
       }
@@ -217,6 +224,26 @@ export function parseContent(files: RawFiles): { data: ContentData; problems: Pr
       }
       if (fileKind.type === 'facts') {
         addList(Fact, 'fact', data.facts, file, items, lineOf)
+        continue
+      }
+      if (fileKind.type === 'weeks') {
+        // Modulukene har ukenummeret som nøkkel, ikke en id.
+        items.forEach((raw, index) => {
+          const line = lineOf(index)
+          const rawWeek =
+            typeof raw === 'object' && raw !== null && 'week' in raw && typeof raw.week === 'number'
+              ? String(raw.week)
+              : `nr. ${index + 1} i filen`
+          const parsed = ModuleWeek.safeParse(raw, { error: localeError })
+          if (!parsed.success) {
+            problems.push(...schemaProblems(parsed.error, file, line, `week:${rawWeek}`))
+            return
+          }
+          data.moduleWeeks.push(parsed.data)
+          const origin: Origin = { kind: 'week', id: String(parsed.data.week), file }
+          if (line !== undefined) origin.line = line
+          data.origins.push(origin)
+        })
         continue
       }
       switch (fileKind.kind) {

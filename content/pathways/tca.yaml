@@ -206,6 +206,12 @@
     en: fatty acid synthesis
     aliases: [FA synthesis, lipogenese, lipogenesis]
   status: planned
+  moduleWeeks:
+    primary: 15
+    note: >-
+      Bygger på LSB-arket for moduluke 15, der syntese av fettsyrer er stikkord. Ingen av
+      forelesningene som er lest, går gjennom fettsyresyntesen. Må bekreftes mot
+      timeplanen.
   review: { status: draft }
 
 - id: heme-synthesis

@@ -9,6 +9,7 @@
   citation: >-
     Forelesning «Thermodynamics and Kinetics», Sandip Kanse, moduluke 12
     (Proteiner, enzymer, enzymkinetikk), høsten 2026.
+  moduleWeek: 12
   short: Forelesning «Thermodynamics and Kinetics», moduluke 12
   note: 'Lokal fil: SkoleForelesninger/Uke 12/2.-thermodynamic.pdf (ikke i git).'
 
@@ -17,6 +18,7 @@
   citation: >-
     Forelesning «Enzymes + introduction to LSB problem», Sandip Kanse, moduluke 12
     (Proteiner, enzymer, enzymkinetikk), høsten 2026.
+  moduleWeek: 12
   short: Forelesning «Enzymes», moduluke 12
   note: 'Lokal fil: SkoleForelesninger/Uke 12/3_enzymes.pdf (ikke i git).'
 
@@ -25,5 +27,6 @@
   citation: >-
     Forelesning «Enzyme Kinetics», Sandip Kanse, moduluke 12
     (Proteiner, enzymer, enzymkinetikk), høsten 2026.
+  moduleWeek: 12
   short: Forelesning «Enzyme Kinetics», moduluke 12
   note: 'Lokal fil: SkoleForelesninger/Uke 12/4.-enzyme-kinetik.pdf (ikke i git).'

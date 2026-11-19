@@ -35,6 +35,7 @@
 <g
   class="mk-complex lod-near"
   class:mk-selected={selected}
+  class:mk-week-dim={view.dimmed}
   style:--mk-halo={view.halo}
   style:transform="translate({lead.x}px, {lead.y}px) scale(var(--ls))"
   data-kind="reaction"

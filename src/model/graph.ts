@@ -8,6 +8,7 @@ import type {
   Enzyme,
   Fact,
   Metabolite,
+  ModuleWeek,
   Participant,
   Pathway,
   PathwayLayout,
@@ -21,9 +22,12 @@ import type {
 
 /* ---------- data fra lasteren ---------- */
 
-/** Hvor en innføring kommer fra. `layout`, `world` og `cell` er layoutfilene. */
+/**
+ * Hvor en innføring kommer fra. `layout`, `world` og `cell` er layoutfilene. For en
+ * moduluke (`week`) er id-en ukenummeret som tekst.
+ */
 export interface Origin {
-  kind: EntityKind | 'fact' | 'layout' | 'world' | 'cell'
+  kind: EntityKind | 'fact' | 'week' | 'layout' | 'world' | 'cell'
   id: string
   file: string
   /** 1-basert linje der innføringen starter. */
@@ -43,6 +47,8 @@ export interface ContentData {
   pathways: Pathway[]
   /** Tilleggsfakta (content/facts.yaml). */
   facts: Fact[]
+  /** Modulukene slik ukevisningen omtaler dem (content/module-weeks.yaml). */
+  moduleWeeks: ModuleWeek[]
   world: WorldLayout | null
   /** Celletegningen (layout/cell.yaml), eller null når filen ikke finnes. */
   cell: CellLayout | null
@@ -60,6 +66,7 @@ export function emptyData(): ContentData {
     reactions: [],
     pathways: [],
     facts: [],
+    moduleWeeks: [],
     world: null,
     cell: null,
     pathwayLayouts: [],
@@ -78,6 +85,8 @@ export interface Graph {
   pathways: ReadonlyMap<string, Pathway>
   /** Tilleggsfakta som grensesnittet viser (tegnforklaringen). Ikke en del av selve grafen. */
   facts: ReadonlyMap<string, Fact>
+  /** Moduluke → tema, rolle og hva en støtteuke markerer. Tom når filen ikke finnes. */
+  moduleWeeks: ReadonlyMap<number, ModuleWeek>
   layout: {
     /** null til layout/world.yaml finnes. */
     world: WorldLayout | null
@@ -107,6 +116,11 @@ export function buildGraph(data: ContentData): Graph {
     const key = `${origin.kind}:${origin.id}`
     if (!origins.has(key)) origins.set(key, origin)
   }
+  const moduleWeeks = new Map<number, ModuleWeek>()
+  // Første forekomst vinner. Duplikater meldes av checkModuleWeeks.
+  for (const entry of data.moduleWeeks) {
+    if (!moduleWeeks.has(entry.week)) moduleWeeks.set(entry.week, entry)
+  }
   return {
     sources: indexById(data.sources),
     compartments: indexById(data.compartments),
@@ -115,6 +129,7 @@ export function buildGraph(data: ContentData): Graph {
     reactions: indexById(data.reactions),
     pathways: indexById(data.pathways),
     facts: indexById(data.facts),
+    moduleWeeks,
     layout: { world: data.world, cell: data.cell, pathways: layouts },
     origins,
   }

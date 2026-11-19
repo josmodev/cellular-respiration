@@ -7,10 +7,21 @@
 //   #/kinetikk        kinetikkøvelsen (fanen «Øvelser»)
 //   #/kinetikk/<fane> kinetikkøvelsen på fanen ovelser, lekeplass eller begreper
 //
-// Alt annet (også tom hash) gir kartet. En eventuell «?...»-del ignoreres foreløpig.
+// Alt annet (også tom hash) gir kartet.
+//
+// Etter ruten kan ukevalget stå, som gjelder kartet og banearket:
+//
+//   ?moduluke=13            bare moduluke 13
+//   ?moduluke=13&modus=tom  til og med moduluke 13
+//
+// Moduluke er ukenummeret i blokken (10–30), aldri kalenderuke. Et tall utenfor det
+// området, eller noe som ikke er et tall, gir «alle uker».
 //
 // Står det noe etter #/r/ eller #/ark/ som ikke kan være en id, beholdes teksten i
 // `invalid`, slik at appen kan si fra i stedet for å vise kartet uten forklaring.
+
+import type { WeekFilter, WeekMode } from '../derive/moduleWeeks'
+import { MODULE_WEEK_MAX, MODULE_WEEK_MIN } from '../model/schema'
 
 /** Fanene i kinetikkvisningen, slik de står i adressen. */
 export const KINETICS_TABS = ['ovelser', 'lekeplass', 'begreper'] as const
@@ -60,4 +71,55 @@ export function formatRoute(route: Route): string {
 
 export function sameRoute(a: Route, b: Route): boolean {
   return formatRoute(a) === formatRoute(b)
+}
+
+/* ---------- ukevalget ---------- */
+
+const WEEK_PARAM = 'moduluke'
+const MODE_PARAM = 'modus'
+
+/** Modusen slik den står i adressen: «bare» (standard, skrives ikke ut) og «tom» (til og med). */
+const MODE_WORDS: Record<WeekMode, string> = { only: 'bare', upto: 'tom' }
+
+function queryOf(hash: string): URLSearchParams {
+  const at = hash.indexOf('?')
+  return new URLSearchParams(at < 0 ? '' : hash.slice(at + 1))
+}
+
+/** Sant når adressen sier noe om ukevalget, også når det som står der er ugyldig. */
+export function hasWeekQuery(hash: string): boolean {
+  return queryOf(hash).has(WEEK_PARAM)
+}
+
+/** Ukevalget i adressen, eller null (alle uker) når det mangler eller er ugyldig. */
+export function parseWeekQuery(hash: string): WeekFilter | null {
+  const query = queryOf(hash)
+  const raw = query.get(WEEK_PARAM)
+  if (raw === null || !/^\d{1,2}$/.test(raw)) return null
+  const week = Number(raw)
+  if (week < MODULE_WEEK_MIN || week > MODULE_WEEK_MAX) return null
+  return { week, mode: query.get(MODE_PARAM) === MODE_WORDS.upto ? 'upto' : 'only' }
+}
+
+/** «?moduluke=13&modus=tom», eller tom tekst for alle uker. */
+export function formatWeekQuery(filter: WeekFilter | null): string {
+  if (!filter) return ''
+  const mode = filter.mode === 'upto' ? `&${MODE_PARAM}=${MODE_WORDS.upto}` : ''
+  return `?${WEEK_PARAM}=${filter.week}${mode}`
+}
+
+/**
+ * Adressen med ukevalget byttet ut. Ruten foran «?» står urørt, også når den er ugyldig,
+ * og andre parametre beholdes.
+ */
+export function withWeekQuery(hash: string, filter: WeekFilter | null): string {
+  const at = hash.indexOf('?')
+  const path = (at < 0 ? hash : hash.slice(0, at)) || '#/kart'
+  const rest = queryOf(hash)
+  rest.delete(WEEK_PARAM)
+  rest.delete(MODE_PARAM)
+  const other = rest.toString()
+  const week = formatWeekQuery(filter)
+  if (!week) return other ? `${path}?${other}` : path
+  return other ? `${path}${week}&${other}` : `${path}${week}`
 }

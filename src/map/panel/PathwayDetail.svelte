@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
   import { ledgerEntries, pathwayLedger } from '../../derive/energy'
+  import { weekIndex } from '../../derive/moduleWeeks'
   import { type Graph, pathwaySteps } from '../../model/graph'
   import { fullName, shortName } from '../../model/names'
   import type { Pathway } from '../../model/schema'
@@ -14,6 +15,8 @@
   import ReviewFooter from './ReviewFooter.svelte'
   import { hiddenInReaction, metaboliteHidden } from './selftest'
   import Tabs from './Tabs.svelte'
+  import WeekInfo from './WeekInfo.svelte'
+  import WeekTags from './WeekTags.svelte'
 
   interface Props {
     graph: Graph
@@ -30,6 +33,8 @@
   const textHidden = $derived((app.hidden.enzymes || app.hidden.metabolites) && !showText)
 
   const planned = $derived(pathway.status === 'planned')
+  /** Modulukene veien hører til (src/derive/moduleWeeks.ts). */
+  const weeks = $derived(weekIndex(graph).pathways.get(pathway.id))
   const steps = $derived(pathwaySteps(graph, pathway.id))
   const net = $derived(ledgerEntries(graph, pathwayLedger(graph, pathway.id)))
   const used = $derived(net.filter((e) => e.amount < 0))
@@ -87,10 +92,13 @@
           <span class="badge badge-draft">{UI.draft}</span>
         {/if}
       </li>
+      {#if weeks}<WeekTags {weeks} />{/if}
       {#each pathway.compartments as id (id)}
         <li class="dp-tag">{graph.compartments.get(id)?.name.nb ?? id}</li>
       {/each}
     </ul>
+  {:else if weeks && weeks.primary !== null}
+    <ul class="dp-tags"><WeekTags {weeks} /></ul>
   {/if}
 </header>
 
@@ -132,6 +140,7 @@
         {/each}
       </ul>
     {/if}
+    {#if weeks}<WeekInfo {graph} {weeks} />{/if}
   </div>
 {:else}
   <Tabs
@@ -205,6 +214,8 @@
     {:else}
       <p class="dp-muted">{UI.noSummary}</p>
     {/if}
+
+    {#if weeks}<WeekInfo {graph} {weeks} />{/if}
 
     <ReviewFooter {graph} items={[{ review: pathway.review }]} />
   </div>

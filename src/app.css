@@ -132,6 +132,15 @@
   --problem-border: light-dark(#e5a79c, #7a3528);
   --selection: light-dark(#1a6fd0, #6fb1ff);
   --selection-halo: light-dark(rgb(26 111 208 / 22%), rgb(111 177 255 / 28%));
+  /*
+   * Ukevisningen («Moduluke»): rammen og merket på det som hører til den valgte
+   * moduluken. En egen farge, så den ikke forveksles med valg (blå), irreversible trinn
+   * (rød) eller det hastighetsbegrensende trinnet (gul). Merket har alltid tekst og
+   * rammen er heltrukken, så fargen er aldri eneste signal.
+   */
+  --week: light-dark(#a3246c, #f193c6);
+  --week-contrast: light-dark(#ffffff, #26101c);
+  --week-soft: light-dark(rgb(163 36 108 / 9%), rgb(241 147 198 / 14%));
 
   /* ---------- mål ---------- */
   --topbar-height: 44px;

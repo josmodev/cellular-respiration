@@ -497,7 +497,7 @@ describe('laster', () => {
 
   test('tilleggsfakta: «fra forelesning» krever en forelesning som kilde, et tillegg krever et notat', () => {
     const sources = `
-- { id: lecture-one, kind: lecture, citation: Forelesning én }
+- { id: lecture-one, kind: lecture, citation: Forelesning én, moduleWeek: 13 }
 - { id: book, kind: textbook, citation: En lærebok }
 `
     const fact = (rest: string) =>

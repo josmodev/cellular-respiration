@@ -5,7 +5,8 @@
     graph: Graph   hele det lastede innholdet og layouten (src/model/graph.ts). Statisk.
 
   Felles tilstand leses fra `app` (src/store/app.svelte.ts): valgt innføring,
-  ønske om å fly til noe, og «Skjul navn» (enzymer, metabolitter og strukturformler).
+  ønske om å fly til noe, «Skjul navn» (enzymer, metabolitter og strukturformler) og
+  ukevalget («Moduluke», se WeekControl.svelte og src/map/week.ts).
 
   Layoutmodus: `npm run dev` og åpne /?layout=1. Da kan stasjonene dras, og en knapp
   kopierer layout-YAML-en. Finnes bare i utviklingsbygget.
@@ -21,9 +22,12 @@
   import MapCanvas from '../map/MapCanvas.svelte'
   import { UI } from '../map/nb'
   import { buildLegendFacts } from '../map/view'
+  import { weekArea, weekSummary } from '../map/week'
+  import WeekSummary from '../map/WeekSummary.svelte'
   import type { Graph } from '../model/graph'
   import { app } from '../store/app.svelte'
   import { getStructure } from '../structure'
+  import WeekControl from './WeekControl.svelte'
 
   interface Props {
     graph: Graph
@@ -87,6 +91,28 @@
   let legendWidth = $state(0)
   let controlsEl = $state<HTMLDivElement>()
 
+  // Knapperaden øverst, med oppsummeringen for ukevalget under. Kartet måler underkanten
+  // når noe skal tilpasses vinduet, så innholdet ikke havner bak den.
+  let stageEl = $state<HTMLDivElement>()
+  let toolbarEl = $state<HTMLDivElement>()
+
+  function toolbarBottom(): number {
+    if (!stageEl || !toolbarEl) return 0
+    return toolbarEl.getBoundingClientRect().bottom - stageEl.getBoundingClientRect().top
+  }
+
+  /** Hva den valgte moduluken inneholder, eller null når alle uker vises. */
+  const weekInfo = $derived(app.week ? weekSummary(graph, map, app.week) : null)
+
+  /** «vis området»: tilpass kartet til det ukevalget markerer. */
+  async function fitWeek(): Promise<void> {
+    if (!weekInfo) return
+    // Oppsummeringen kan nettopp ha endret høyde. Vent til den er tegnet, så kartet
+    // legges under den.
+    await tick()
+    if (!canvas?.fitArea(weekArea(weekInfo))) canvas?.fitWorld()
+  }
+
   /** Knappene nederst til høyre, slik de står akkurat nå. Skjulte knapper har ingen flate. */
   function controlRects(): DOMRect[] {
     return [...(controlsEl?.children ?? [])]
@@ -113,6 +139,8 @@
   }
 
   const panelOpen = $derived(app.selected !== null)
+  /** Smal skjerm med detaljarket åpent: bare en stripe av kartet synes, og knapperaden må være lav. */
+  const cramped = $derived(narrow && panelOpen)
 
   /** Høyden på bunnarket når det er slått sammen til overskriften (piksler). */
   const PEEK_HEIGHT = 92
@@ -269,7 +297,7 @@
 <svelte:window {onkeydown} />
 
 <section class="root" class:has-panel={panelOpen} aria-label={UI.map}>
-  <div class="stage">
+  <div class="stage" bind:this={stageEl}>
     {#if empty}
       <p class="empty">{UI.emptyMap}</p>
     {:else}
@@ -282,46 +310,63 @@
         {insetBottom}
         {insetLeft}
         obstacles={controlRects}
+        {toolbarBottom}
         {onmove}
       />
 
       <div class="toolbar">
-        <div class="group" role="group" aria-label={UI.hideNames}>
-          <span class="group-label">{UI.hideNames}</span>
-          <button
-            type="button"
-            aria-pressed={app.hidden.enzymes}
-            title={UI.hideSharedTitle}
-            onclick={() => app.toggleHidden('enzymes')}
-          >
-            {UI.enzymes}
-          </button>
-          <button
-            type="button"
-            aria-pressed={app.hidden.metabolites}
-            title={UI.hideMetabolitesTitle}
-            onclick={() => app.toggleHidden('metabolites')}
-          >
-            {UI.metabolites}
-          </button>
-          <span class="divider" aria-hidden="true"></span>
-          <button
-            type="button"
-            aria-pressed={app.hidden.structures}
-            title={UI.hideStructuresTitle}
-            onclick={() => app.toggleHidden('structures')}
-          >
-            {UI.structures}
-          </button>
-          {#if anyHidden}
-            <button
-              type="button"
-              class="plain"
-              disabled={app.revealedCount === 0}
-              onclick={hideAgain}
-            >
-              {UI.hideAgain}
-            </button>
+        <div class="top" bind:this={toolbarEl}>
+          <div class="bar">
+            <div class="group" role="group" aria-label={UI.hideNames}>
+              <span class="group-label">{UI.hideNames}</span>
+              <button
+                type="button"
+                aria-pressed={app.hidden.enzymes}
+                title={UI.hideSharedTitle}
+                onclick={() => app.toggleHidden('enzymes')}
+              >
+                {UI.enzymes}
+              </button>
+              <button
+                type="button"
+                aria-pressed={app.hidden.metabolites}
+                title={UI.hideMetabolitesTitle}
+                onclick={() => app.toggleHidden('metabolites')}
+              >
+                {UI.metabolites}
+              </button>
+              <span class="divider" aria-hidden="true"></span>
+              <button
+                type="button"
+                aria-pressed={app.hidden.structures}
+                title={UI.hideStructuresTitle}
+                onclick={() => app.toggleHidden('structures')}
+              >
+                {UI.structures}
+              </button>
+              {#if anyHidden}
+                <button
+                  type="button"
+                  class="plain"
+                  disabled={app.revealedCount === 0}
+                  onclick={hideAgain}
+                >
+                  {UI.hideAgain}
+                </button>
+              {/if}
+            </div>
+            <WeekControl {graph} brief={cramped} />
+          </div>
+          <!--
+            Med detaljpanelet åpent er kartflaten smal: da står veiene som antall. På smal
+            skjerm med detaljarket åpent er det ikke plass til oppsummeringen i det hele tatt.
+          -->
+          {#if weekInfo && !cramped}
+            <WeekSummary
+              summary={weekInfo}
+              compact={narrow || panelOpen}
+              onfit={() => void fitWeek()}
+            />
           {/if}
         </div>
         {#if anyHidden}
@@ -531,6 +576,31 @@
     align-items: flex-start;
     gap: 0.4rem;
     max-width: calc(100% - 1.5rem);
+    /* Bare knappene og tekstene tar imot klikk. Kartet bak de tomme feltene er fritt. */
+    pointer-events: none;
+  }
+
+  .toolbar :global(.group),
+  .toolbar :global(.week-control),
+  .toolbar :global(.week-summary),
+  .toolbar .hint {
+    pointer-events: auto;
+  }
+
+  /* Knappene og oppsummeringen for ukevalget: det kartet holder seg under (toolbarBottom). */
+  .top {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    max-width: 100%;
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.4rem;
   }
 
   .group {

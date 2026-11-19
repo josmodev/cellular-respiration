@@ -1,0 +1,79 @@
+# Modulukene slik ukevisningen omtaler dem: «Moduluke» på kartet og i banearket.
+#
+# Moduluke er ukenummeret i blokken (10–30), aldri kalenderuke. Filen sier bare hva uken
+# heter og hvilken rolle den har. Hvilke veier og trinn som hører til en uke, står ikke
+# her: det regnes ut fra `moduleWeek` på kildene (content/sources*.yaml) og fra
+# `moduleWeeks` på veiene. Se «Moduluker» i docs/innholdsguide.md.
+#
+# role: core    = uken har metabolske veier på kartet
+# role: support = støtteuke uten egne veier. `marks` sier hva på kartet som bruker stoffet
+#                 fra uken. Det som markeres slik, er ikke forelest i uken.
+#
+# Alt er utkast. Titlene er skrevet av etter blokkplanen i README.md.
+
+- week: 11
+  title: Membraner og membranfysiologi
+  role: support
+  note: >-
+    Ingen metabolske veier. Trinnene som frakter et stoff over en membran, er markert. De
+    er forelest sammen med veiene sine, ikke i moduluke 11, men prinsippene er derfra.
+  marks:
+    compartments: [plasma-membrane]
+    reactionFlags: [transport]
+    enzymeKinds: [transporter]
+  review:
+    status: draft
+    note: >-
+      Tittelen er fra blokkplanen. Hva uken markerer på kartet, er mitt valg: stoffet i
+      uken er membraner og membrantransport, og kartet har ikke egne veier for det ennå.
+
+- week: 12
+  title: Proteiner, enzymer og enzymkinetikk
+  role: support
+  note: >-
+    Ingen metabolske veier. Stoffet står i Kinetikk. På kartet er bare trinn som viser til
+    en forelesning fra uken markert.
+  link: kinetics
+  review:
+    status: draft
+    note: >-
+      Tittelen er fra blokkplanen. Kinetikkøvelsene viser ikke til enzymene på kartet
+      med id, så markeringen bygger bare på kildene til trinnene (review.sources).
+
+- week: 13
+  title: Intermediær metabolisme I
+  role: core
+  review:
+    status: draft
+    note: Tittelen er fra blokkplanen.
+
+- week: 14
+  title: Intermediær metabolisme II
+  role: core
+  review:
+    status: draft
+    note: Tittelen er fra blokkplanen.
+
+- week: 15
+  title: Intermediær metabolisme III
+  role: core
+  note: >-
+    Veiene er ikke skrevet inn ennå, så bare de reserverte områdene er markert. Kolesterol
+    hører også til uken, men har ikke noe område på kartet.
+  review:
+    status: draft
+    note: >-
+      Tittelen er fra blokkplanen. Hvilke veier som hører til uken, bygger på blokkplanen
+      og gjennomgangen av forelesningene, og må bekreftes mot timeplanen.
+
+- week: 16
+  title: Arvestoffet
+  role: core
+  note: >-
+    Bare nukleotidmetabolismen fra uken hører til kartet. Den er ikke lagt inn ennå og har
+    ikke noe område, så ingenting er markert.
+  review:
+    status: draft
+    note: >-
+      Tittelen er fra blokkplanen. At nukleotidmetabolismen foreleses i moduluke 16,
+      bygger på gjennomgangen av forelesningene og må bekreftes mot timeplanen.

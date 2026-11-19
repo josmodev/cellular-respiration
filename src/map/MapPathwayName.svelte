@@ -17,9 +17,11 @@
     selected: boolean
     /** Fargen på rommet navnet står i (bak teksten). */
     halo: string
+    /** Utenfor ukevalget («Moduluke»): tones ned, men kan fortsatt velges. */
+    dimmed?: boolean
   }
 
-  let { name, selected, halo }: Props = $props()
+  let { name, selected, halo, dimmed = false }: Props = $props()
 
   const spin = $derived(name.spin ? spinPaths(name.spin.clockwise) : null)
 </script>
@@ -27,6 +29,7 @@
 <g
   class="mk-pathway-name"
   class:mk-selected={selected}
+  class:mk-week-dim={dimmed}
   style:--mk-halo={halo}
   style:transform="translate({name.x}px, {name.y}px) scale(var(--ls))"
   data-kind="pathway"

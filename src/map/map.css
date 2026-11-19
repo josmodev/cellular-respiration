@@ -545,6 +545,169 @@
   stroke-width: 2.4px;
 }
 
+/* ---------- ukevisningen («Moduluke») ---------- */
+
+/*
+ * Når en moduluke er valgt, tones alt utenfor den ned og det som hører til den får
+ * ramme og merke. Pilene bruker pilsystemets egen nedtonede form (.mk-edge.mk-dimmed).
+ * Ingenting skjules: det nedtonede kan fortsatt velges, og får full styrke igjen mens
+ * det er valgt, har fokus eller pekeren står over det.
+ */
+.mk-station.mk-week-dim,
+.mk-port.mk-week-dim,
+.mk-pathway-name.mk-week-dim,
+.mk-complex.mk-week-dim,
+.mk-structure.mk-week-dim {
+  opacity: 0.4;
+}
+
+.mk-station.mk-week-dim:hover,
+.mk-station.mk-week-dim.mk-selected,
+.mk-station.mk-week-dim:focus-visible,
+.mk-port.mk-week-dim:hover,
+.mk-port.mk-week-dim.mk-selected,
+.mk-port.mk-week-dim:focus-visible,
+.mk-pathway-name.mk-week-dim:hover,
+.mk-pathway-name.mk-week-dim.mk-selected,
+.mk-pathway-name.mk-week-dim:focus-visible,
+.mk-complex.mk-week-dim.mk-selected,
+.mk-structure.mk-week-dim:hover,
+.mk-structure.mk-week-dim.mk-selected {
+  opacity: 1;
+}
+
+/* Reguleringsmerkene på et nedtonet trinn tones ned med det, til trinnet velges. */
+.mk-edge.mk-dimmed:not(.mk-selected) .mk-chip {
+  opacity: 0.45;
+}
+
+/* Reserverte områder utenfor uken: svakere ramme og navn. */
+.mk-zone.mk-week-dim rect {
+  fill-opacity: 0.02;
+  stroke-opacity: 0.3;
+}
+
+.mk-zone.mk-week-dim text {
+  fill-opacity: 0.55;
+}
+
+.mk-zone.mk-week-dim:hover rect,
+.mk-zone.mk-week-dim.mk-selected rect {
+  stroke-opacity: 0.9;
+}
+
+.mk-zone.mk-week-dim:hover text,
+.mk-zone.mk-week-dim.mk-selected text {
+  fill-opacity: 1;
+}
+
+/* Reserverte områder i uken: heltrukken, tykk ramme i ukefargen og et svakt fyll. */
+.mk-zone.mk-week-lit rect {
+  fill: var(--week);
+  fill-opacity: 0.1;
+  stroke: var(--week);
+  stroke-opacity: 1;
+  stroke-width: calc(2.4px * var(--cs));
+  stroke-dasharray: none;
+}
+
+.mk-zone.mk-week-lit text {
+  fill: var(--text);
+}
+
+.mk-zone.mk-week-lit.mk-selected rect {
+  stroke: var(--selection);
+}
+
+/*
+ * Veikort utenfor uken: grå ramme og grå tekst, uten skygge. Kortet er fortsatt tett, så
+ * linjene og områdene bak ikke skinner gjennom.
+ */
+.mk-card.mk-week-dim > rect {
+  fill: var(--compartment-cytosol);
+  stroke: var(--line-muted);
+  stroke-width: 1px;
+  stroke-dasharray: none;
+  filter: none;
+}
+
+.mk-card.mk-week-dim .mk-card-title {
+  fill: var(--text-muted);
+  font-weight: 600;
+}
+
+.mk-card.mk-week-dim .mk-card-sub {
+  fill: var(--line-muted);
+}
+
+.mk-card.mk-week-dim:hover > rect,
+.mk-card.mk-week-dim.mk-selected > rect,
+.mk-card.mk-week-dim:focus-visible > rect {
+  stroke: var(--selection);
+}
+
+/* Veikort i uken: tykk ramme i ukefargen. */
+.mk-card.mk-week-lit > rect {
+  stroke: var(--week);
+  stroke-width: 2.8px;
+}
+
+.mk-card.mk-week-lit.mk-selected > rect {
+  stroke: var(--selection);
+}
+
+/* Merket med moduluken: fylt, med teksten i kontrastfargen. Kan ikke klikkes for seg. */
+.mk-week-tag {
+  pointer-events: none;
+}
+
+.mk-week-tag rect {
+  fill: var(--week);
+  stroke: var(--arrow-paper);
+  stroke-width: 1.2px;
+  filter: none;
+}
+
+.mk-week-tag text {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  fill: var(--week-contrast);
+}
+
+/* Et trinn en støtteuke markerer, i nivået «celle»: et punkt der trinnummeret står. */
+.mk-week-pin-halo {
+  fill: var(--week);
+  fill-opacity: 0.22;
+}
+
+.mk-week-pin-dot {
+  fill: var(--week);
+  stroke: var(--arrow-paper);
+  stroke-width: 1.5px;
+}
+
+.mk-week-pin:hover .mk-week-pin-dot {
+  stroke: var(--selection);
+}
+
+/*
+ * En markert membran (plasmamembranen i moduluke 11): en bred strek i ukefargen bak
+ * membranbåndet (CellScenery), så membranen selv ser ut som før med en kant på hver side.
+ */
+.mk-week-membrane {
+  fill: none;
+  stroke: var(--week);
+  stroke-width: calc(var(--mw, 28px) + 5px * var(--cs));
+  stroke-opacity: 0.6;
+  stroke-linejoin: round;
+}
+
+.mk-compartment-label.mk-week-lit text {
+  fill: var(--week);
+  font-weight: 750;
+}
+
 /* ---------- kanter (reaksjoner): pilsystemet ---------- */
 
 /*

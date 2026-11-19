@@ -33,6 +33,8 @@
     numbering: 'own' | 'origin'
     /** Taggene den valgte reaksjonen uthever i denne tegningen. */
     highlightTags: readonly string[]
+    /** Utenfor ukevalget («Moduluke»): tones ned, men kan fortsatt velges. */
+    dimmed?: boolean
   }
 
   let {
@@ -45,6 +47,7 @@
     showNumbers,
     numbering,
     highlightTags,
+    dimmed = false,
   }: Props = $props()
 
   const place = $derived(structure.placement)
@@ -61,6 +64,7 @@
 <g
   class="mk-structure"
   class:mk-selected={selected}
+  class:mk-week-dim={dimmed}
   class:mk-lit={highlightTags.length > 0 && !structureHidden}
   data-kind="metabolite"
   data-id={view.metabolite.id}

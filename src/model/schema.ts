@@ -66,11 +66,28 @@ export const Review = z
 /** Mangler `review` i YAML, regnes innføringen som utkast uten kilder. */
 const ReviewOrDraft = Review.default({ status: 'draft', sources: [] })
 
+/** Første og siste moduluke i blokken. Moduluke er ukenummeret i blokken, aldri kalenderuke. */
+export const MODULE_WEEK_MIN = 10
+export const MODULE_WEEK_MAX = 30
+
+/** En moduluke: heltall fra 10 til 30. */
+export const ModuleWeekNumber = z
+  .number()
+  .int('moduluke skrives som et heltall')
+  .min(MODULE_WEEK_MIN, `moduluke er et tall fra ${MODULE_WEEK_MIN} til ${MODULE_WEEK_MAX}`)
+  .max(MODULE_WEEK_MAX, `moduluke er et tall fra ${MODULE_WEEK_MIN} til ${MODULE_WEEK_MAX}`)
+
 export const Source = z.strictObject({
   id: Id,
   kind: z.enum(['textbook', 'lecture', 'article', 'guideline', 'database']),
   /** Utgave + kapittel, eller forelesningstittel + moduluke. Aldri selve PDF-en. */
   citation: z.string().min(1),
+  /**
+   * Moduluken forelesningen hører til (10–30). Påkrevd i praksis for `kind: lecture`:
+   * ukevisningen på kartet og i banearket regnes ut fra dette feltet, ikke fra teksten i
+   * `citation`. Valideringen krever at tallet er det samme som «moduluke N» i `citation`.
+   */
+  moduleWeek: ModuleWeekNumber.optional(),
   /** Kort navn til tabeller, f.eks. «Forelesning «Glykolyse», moduluke 13». Utelatt = hele `citation`. */
   short: z.string().min(1).optional(),
   note: Nb.optional(),
@@ -177,17 +194,19 @@ export const Isozyme = z.strictObject({
   properties: Nb,
 })
 
+export const EnzymeKind = z.enum([
+  'enzyme',
+  'multienzyme-complex',
+  'respiratory-complex',
+  'transporter',
+  'uncoupling-protein',
+])
+
 export const Enzyme = z
   .strictObject({
     id: Id,
     name: Name,
-    kind: z.enum([
-      'enzyme',
-      'multienzyme-complex',
-      'respiratory-complex',
-      'transporter',
-      'uncoupling-protein',
-    ]),
+    kind: EnzymeKind,
     /** EC-nummer. Skriv i anførselstegn, og utelat det hvis du ikke er sikker. */
     ec: z.string().min(1).optional(),
     genes: z.array(z.string().min(1)).default([]),
@@ -373,6 +392,31 @@ export const PathwayStatus = z.enum(['active', 'drafted', 'planned'])
 /** Formen på en vei. Se `Pathway.topology`. */
 export const PathwayTopology = z.enum(['linear', 'cycle', 'branched', 'spiral'])
 
+/** Se `Pathway.moduleWeeks`. */
+export const PathwayModuleWeeks = z
+  .strictObject({
+    /** Uken veien først og fremst hører til. */
+    primary: ModuleWeekNumber,
+    /** Andre uker veien også tas opp i (repetisjon, stikkord i en senere uke). */
+    also: z.array(ModuleWeekNumber).default([]),
+    /** Hva ukene bygger på, og hva som må bekreftes. Vises i detaljpanelet. */
+    note: Nb,
+  })
+  .superRefine((weeks, ctx) => {
+    weeks.also.forEach((week, index) => {
+      if (week === weeks.primary || weeks.also.indexOf(week) !== index) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['also', index],
+          message:
+            week === weeks.primary
+              ? `moduluke ${week} står allerede som primary`
+              : `moduluke ${week} står to ganger i also`,
+        })
+      }
+    })
+  })
+
 export const Pathway = z.strictObject({
   id: Id,
   name: Name,
@@ -405,7 +449,48 @@ export const Pathway = z.strictObject({
   net: z.record(Id, z.number()).default({}),
   summary: Nb.optional(),
   regulationSummary: Nb.optional(),
+  /**
+   * Overstyring av modulukene veien hører til. Uten feltet regnes ukene ut fra kildene
+   * til trinnene (src/derive/moduleWeeks.ts). Bruk det bare der utregningen ikke kan vite
+   * svaret: en planlagt vei uten trinn, eller en vei som foreleses i én uke og repeteres
+   * i en annen. `note` sier hva ukene bygger på, og vises i detaljpanelet.
+   */
+  moduleWeeks: PathwayModuleWeeks.optional(),
   review: Review,
+})
+
+/* ---------- moduluker (content/module-weeks.yaml) ---------- */
+
+/**
+ * Én moduluke i blokken, slik ukevisningen omtaler den. Filen er valgfri, og en uke uten
+ * innføring vises bare med nummeret sitt. `marks` er for støtteuker uten egne veier: hva
+ * på kartet uken likevel angår. Det som markeres slik, regnes ikke som forelest i uken.
+ */
+export const ModuleWeek = z.strictObject({
+  week: ModuleWeekNumber,
+  /** Temaet for uken i blokkplanen, f.eks. «Intermediær metabolisme I». */
+  title: Nb,
+  /**
+   * core = uken har metabolske veier på kartet. support = støtteuke: ingen egne veier,
+   * men stoff kartet bygger på (membraner, enzymkinetikk).
+   */
+  role: z.enum(['core', 'support']),
+  /** Vises sammen med oppsummeringen for uken. Si fra om det uken har lite av på kartet. */
+  note: Nb.optional(),
+  /** Støtteuker: det på kartet som bruker stoffet fra uken. */
+  marks: z
+    .strictObject({
+      /** Kompartmenter (som regel membraner) som markeres. */
+      compartments: z.array(Id).default([]),
+      /** Trinn med ett av disse flaggene markeres. */
+      reactionFlags: z.array(ReactionFlag).default([]),
+      /** Trinn der enzymet er av en av disse typene markeres. */
+      enzymeKinds: z.array(EnzymeKind).default([]),
+    })
+    .optional(),
+  /** En annen visning i appen som dekker stoffet fra uken. */
+  link: z.enum(['kinetics']).optional(),
+  review: ReviewOrDraft,
 })
 
 /* ---------- layout (bare geometri; deler kun id-er med innholdet) ---------- */
@@ -1010,6 +1095,8 @@ export type Step = z.infer<typeof Step>
 export type PathwayStatus = z.infer<typeof PathwayStatus>
 export type PathwayTopology = z.infer<typeof PathwayTopology>
 export type Pathway = z.infer<typeof Pathway>
+export type PathwayModuleWeeks = z.infer<typeof PathwayModuleWeeks>
+export type ModuleWeek = z.infer<typeof ModuleWeek>
 export type Pt = z.infer<typeof Pt>
 export type Rect = z.infer<typeof Rect>
 export type Compass = z.infer<typeof Compass>

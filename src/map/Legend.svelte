@@ -356,13 +356,20 @@
             <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
               <g class="mk-edge mk-dimmed"><MapArrow {...reversible} step={STEP} /></g>
             </svg>
-            <span>Inaktivt trinn: bare omrisset står igjen</span>
+            <span>Nedtonet trinn, utenfor moduluken som er valgt: bare omrisset står igjen</span>
           </li>
           <li>
             <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
               <rect class="zone" x="5" y="3" width="34" height="16" rx="4" />
             </svg>
             Planlagt vei
+          </li>
+          <li>
+            <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
+              <rect class="zone week" x="5" y="5" width="34" height="14" rx="4" />
+              <rect class="week-tag" x="12" y="1" width="20" height="7" rx="3.5" />
+            </svg>
+            Hører til moduluken som er valgt: heltrukken ramme og merke
           </li>
           <li>
             <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
@@ -935,6 +942,20 @@
     stroke: var(--compartment-label);
     stroke-opacity: 0.6;
     stroke-dasharray: 3 2.5;
+  }
+
+  /* Et område i den valgte moduluken: heltrukken ramme i ukefargen, med merket på overkanten. */
+  .zone.week {
+    fill: var(--week);
+    fill-opacity: 0.1;
+    stroke: var(--week);
+    stroke-opacity: 1;
+    stroke-width: 1.6;
+    stroke-dasharray: none;
+  }
+
+  .week-tag {
+    fill: var(--week);
   }
 
   .zone.reserved {

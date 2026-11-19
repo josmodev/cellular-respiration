@@ -2,12 +2,17 @@
 #
 # Forelesninger oppgis med tittel og moduluke. Selve PDF-ene ligger lokalt i
 # SkoleForelesninger/ og sjekkes aldri inn. Sidetall i `loc` er sidene i PDF-en.
+#
+# `moduleWeek` er moduluken (ukenummeret i blokken, 10–30, aldri kalenderuken). Den skal
+# stå på hver forelesning og være samme tall som i `citation`: ukevisningen på kartet og
+# i banearket regnes ut fra feltet. Se «Moduluker» i docs/innholdsguide.md.
 
 - id: lecture-glycolysis
   kind: lecture
   citation: >-
     Forelesning «Glykolyse / Glycolysis», Thomas Küntziger, moduluke 13
     (Intermediær metabolisme I), høsten 2026.
+  moduleWeek: 13
   short: Forelesning «Glykolyse», moduluke 13
   note: 'Lokal fil: SkoleForelesninger/Uke 13/glycolysis.pdf (ikke i git).'
 
@@ -17,6 +22,7 @@
     Forelesning «Introduksjon til metabolsk biokjemi / Introduction to the
     Biochemistry of Metabolism», Thomas Küntziger, moduluke 13
     (Intermediær metabolisme I), høsten 2026.
+  moduleWeek: 13
   short: Forelesning «Introduksjon til metabolsk biokjemi», moduluke 13
   note: 'Lokal fil: SkoleForelesninger/Uke 13/oversiktmetabolisme.pdf (ikke i git).'
 
@@ -25,6 +31,7 @@
   citation: >-
     Forelesning «Cellulær energi og ATP / Bioenergetics and ATP», Thomas Küntziger,
     moduluke 13 (Intermediær metabolisme I), høsten 2026.
+  moduleWeek: 13
   short: Forelesning «Cellulær energi og ATP», moduluke 13
   note: 'Lokal fil: SkoleForelesninger/Uke 13/cellularenergyatp.pdf (ikke i git).'
 
@@ -33,6 +40,7 @@
   citation: >-
     Forelesning «Gluconeogenesen / Gluconeogenesis», Thomas Küntziger, moduluke 14
     (Intermediær metabolisme II), høsten 2026.
+  moduleWeek: 14
   short: Forelesning «Gluconeogenesen», moduluke 14
   note: 'Lokal fil: SkoleForelesninger/Uke 14/gluconeogenesis.pdf (ikke i git).'
 
@@ -42,6 +50,7 @@
     Forelesning «Elektrontransportkjeden / Oksydativ fosforylering / Electron Transport
     Chain / Oxidative Phosphorylation», Thomas Küntziger, moduluke 14 (Intermediær
     metabolisme II), høsten 2026.
+  moduleWeek: 14
   short: Forelesning «Elektrontransportkjeden», moduluke 14
   note: 'Lokal fil: SkoleForelesninger/Uke 14/elektrontransportkjeden.pdf (ikke i git).'
 
@@ -50,6 +59,7 @@
   citation: >-
     Forelesning «Glykogenmetabolisme / Glycogen Metabolism», Thomas Küntziger, moduluke
     14 (Intermediær metabolisme II), høsten 2026.
+  moduleWeek: 14
   short: Forelesning «Glykogenmetabolisme», moduluke 14
   note: 'Lokal fil: SkoleForelesninger/Uke 14/glycogenmetabolism.pdf (ikke i git).'
 
@@ -58,6 +68,7 @@
   citation: >-
     Forelesning «β-oksidasjon og ketogenese / β-Oxidation and Ketogenesis», Thomas
     Küntziger, moduluke 14 (Intermediær metabolisme II), høsten 2026.
+  moduleWeek: 14
   short: Forelesning «β-oksidasjon og ketogenese», moduluke 14
   note: 'Lokal fil: SkoleForelesninger/Uke 14/betaoxidationketogenesis.pdf (ikke i git).'
 
@@ -66,6 +77,7 @@
   citation: >-
     Forelesning «Pentosfosfatshunten / The Pentose Phosphate Pathway», Thomas
     Küntziger, moduluke 14 (Intermediær metabolisme II), høsten 2026.
+  moduleWeek: 14
   short: Forelesning «Pentosfosfatshunten», moduluke 14
   note: 'Lokal fil: SkoleForelesninger/Uke 14/pentosephosphatepathway.pdf (ikke i git).'
 
@@ -74,6 +86,7 @@
   citation: >-
     Forelesning «Regulation of Enzyme Activity», Sandip Kanse, moduluke 12
     (Proteiner, enzymer, enzymkinetikk), høsten 2026.
+  moduleWeek: 12
   short: Forelesning «Regulation of Enzyme Activity», moduluke 12
   note: 'Lokal fil: SkoleForelesninger/Uke 12/5.-enzyem-regulation.pdf (ikke i git).'
 # Lærebok: fylles inn av deg, med utgaven du faktisk bruker.

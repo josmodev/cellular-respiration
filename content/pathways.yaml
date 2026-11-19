@@ -122,6 +122,12 @@
     nb: glykogenmetabolismen
     en: glycogen metabolism
   status: planned
+  moduleWeeks:
+    primary: 14
+    note: >-
+      Området står for glykogenmetabolismen samlet. Forelesningen «Glykogenmetabolisme» er
+      fra moduluke 14, og trinnene står i veiene glykogenese og glykogenolyse. Uken er
+      satt her fordi en planlagt vei ikke har trinn å regne den ut fra.
   review: { status: draft }
 
 # pyruvate-oxidation og tca-cycle er bygget og står i content/pathways/tca.yaml.
@@ -132,6 +138,11 @@
     nb: lipidsyntese
     en: lipid synthesis
   status: planned
+  moduleWeeks:
+    primary: 15
+    note: >-
+      Bygger på blokkplanen og gjennomgangen av forelesningene for moduluke 15
+      (lipidmetabolisme). Veien er ikke skrevet ennå. Må bekreftes mot timeplanen.
   review: { status: draft }
 
 - id: 2-3-bpg-shunt
@@ -146,6 +157,11 @@
     nb: aminosyremetabolismen
     en: amino acid metabolism
   status: planned
+  moduleWeeks:
+    primary: 15
+    note: >-
+      Bygger på blokkplanen og gjennomgangen av forelesningene for moduluke 15 (aminosyre-
+      og nitrogenmetabolisme). Veien er ikke skrevet ennå. Må bekreftes mot timeplanen.
   review: { status: draft }
 
 - id: fructose-metabolism
@@ -153,6 +169,12 @@
     nb: fruktosemetabolismen
     en: fructose metabolism
   status: planned
+  moduleWeeks:
+    primary: 13
+    note: >-
+      Bygger på gjennomgangen av forelesningene: fruktose tas opp i forelesningen
+      «Glykolyse» fra moduluke 13. Veien er ikke skrevet ennå, så uken er ikke regnet ut
+      fra trinn. Sjekk mot forelesningen.
   review: { status: draft }
 
 - id: galactose-metabolism
@@ -160,6 +182,12 @@
     nb: galaktosemetabolismen
     en: galactose metabolism
   status: planned
+  moduleWeeks:
+    primary: 13
+    note: >-
+      Bygger på gjennomgangen av forelesningene: galaktose tas opp i forelesningen
+      «Glykolyse» fra moduluke 13. Veien er ikke skrevet ennå, så uken er ikke regnet ut
+      fra trinn. Sjekk mot forelesningen.
   review: { status: draft }
 
 - id: membrane-transport
@@ -167,6 +195,13 @@
     nb: membrantransport
     en: membrane transport
   status: planned
+  moduleWeeks:
+    primary: 11
+    also: [13]
+    note: >-
+      Bygger på blokkplanen og gjennomgangen av forelesningene: membrantransport er temaet
+      i moduluke 11, og glukoseopptaket (GLUT og SGLT) tas opp igjen i forelesningen
+      «Glykolyse» i moduluke 13. Veien er ikke skrevet ennå. Sjekk mot forelesningene.
   review: { status: draft }
 
 # Lagt til sammen med kartet (layout/world.yaml), slik at de reserverte områdene i
@@ -177,4 +212,10 @@
     nb: ureasyklusen
     en: urea cycle
   status: planned
+  moduleWeeks:
+    primary: 15
+    note: >-
+      Bygger på blokkplanen og gjennomgangen av forelesningene for moduluke 15 (aminosyre-
+      og nitrogenmetabolisme med ureasyklus). Veien er ikke skrevet ennå. Må bekreftes mot
+      timeplanen.
   review: { status: draft }

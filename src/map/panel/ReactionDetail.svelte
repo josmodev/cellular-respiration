@@ -5,6 +5,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte'
   import { ledgerEntries, reactionLedger } from '../../derive/energy'
+  import { weekIndex } from '../../derive/moduleWeeks'
   import { type Graph, pathwaysOfReaction, productsOf, substratesOf } from '../../model/graph'
   import { fullName, shortName } from '../../model/names'
   import type { Participant, Reaction, Regulation } from '../../model/schema'
@@ -27,6 +28,8 @@
   import { metaboliteHidden, stepEyebrow } from './selftest'
   import SubunitList from './SubunitList.svelte'
   import Tabs from './Tabs.svelte'
+  import WeekInfo from './WeekInfo.svelte'
+  import WeekTags from './WeekTags.svelte'
 
   interface Props {
     graph: Graph
@@ -62,6 +65,9 @@
   })
 
   const enzyme = $derived(reaction.enzyme ? (graph.enzymes.get(reaction.enzyme) ?? null) : null)
+  /** Modulukene trinnet hører til, og støtteukene som markerer det (src/derive/moduleWeeks.ts). */
+  const weeks = $derived(weekIndex(graph).reactions.get(reaction.id))
+  const supportWeeks = $derived(weekIndex(graph).support.get(reaction.id) ?? [])
   const hits = $derived(
     pathwaysOfReaction(graph, reaction.id).filter((h) => h.pathway.status === 'active'),
   )
@@ -186,6 +192,7 @@
     {#each extraFlags as flag (flag)}
       <li class="dp-tag">{FLAG_LABELS[flag]}</li>
     {/each}
+    {#if weeks}<WeekTags {weeks} />{/if}
   </ul>
 </header>
 
@@ -365,6 +372,8 @@
       </ul>
     {/if}
   {/if}
+
+  {#if weeks}<WeekInfo {graph} {weeks} support={supportWeeks} inherited />{/if}
 
   <ReviewFooter
     {graph}

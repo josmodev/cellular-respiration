@@ -18,9 +18,11 @@
     view: StationView
     selected: boolean
     nameHidden: boolean
+    /** Utenfor ukevalget («Moduluke»): tones ned, men kan fortsatt velges. */
+    dimmed?: boolean
   }
 
-  let { view, selected, nameHidden }: Props = $props()
+  let { view, selected, nameHidden, dimmed = false }: Props = $props()
 
   const node = $derived(view.node)
   const place = $derived(view.placement)
@@ -39,6 +41,7 @@
   class:mk-ghost={view.ghost}
   class:mk-has-structure={view.structure !== null}
   class:mk-selected={selected}
+  class:mk-week-dim={dimmed}
   style:transform="translate({node.x}px, {node.y}px) scale(var(--ls))"
   data-kind="metabolite"
   data-id={view.metabolite.id}

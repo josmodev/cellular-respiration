@@ -253,3 +253,59 @@ export const UI = {
   /** Koenzymene til et enzym eller delenzym, i detaljpanelet. */
   coenzymeWhole: 'Hele molekylet',
 } as const
+
+/**
+ * Tekstene i ukevisningen («Moduluke» på kartet, i banearket og i detaljpanelet).
+ * Moduluke er ukenummeret i blokken. Ordet «uke» står aldri alene her, og ingenting
+ * regnes om til kalenderuker.
+ */
+export const WEEK_UI = {
+  label: 'Moduluke',
+  all: 'Alle',
+  allTitle: 'Alle moduluker: ingenting er tonet ned',
+  week: (week: number) => `Moduluke ${week}`,
+  upTo: (week: number) => `Til og med moduluke ${week}`,
+  modeGroup: 'Hva som markeres',
+  only: 'bare denne',
+  onlyTitle: 'Marker bare det som hører til denne moduluken',
+  upto: 'til og med',
+  uptoTitle: 'Marker alt til og med denne moduluken',
+  supportWeek: 'støtteuke',
+  drawn: 'Tegnet',
+  undrawn: 'Ikke tegnet ennå',
+  marked: 'Markert',
+  stepsOnMap: 'Trinn på kartet',
+  more: (count: number) => `og ${count} til`,
+  fewer: 'vis færre',
+  nothing: 'Ingenting fra denne moduluken er lagt inn på kartet ennå.',
+  nothingUpTo: 'Ingenting til og med denne moduluken er lagt inn på kartet ennå.',
+  countDrawn: (count: number) =>
+    count === 0 ? 'ingen veier tegnet' : count === 1 ? '1 vei tegnet' : `${count} veier tegnet`,
+  countUndrawn: (count: number) => `${count} ikke tegnet ennå`,
+  showNames: 'vis veiene',
+  hideNames: 'skjul veiene',
+  showArea: 'vis området',
+  showAreaTitle: 'Tilpass kartet til det som er markert',
+  openKinetics: 'Åpne Kinetikk',
+  also: (weeks: string) => `også ${weeks}`,
+  /** Bak en vei som bare er «også» med i uken: «(fra moduluke 14)». */
+  from: (weeks: string) => `fra ${weeks}`,
+  /** Detaljpanelet. */
+  heading: 'Moduluke',
+  source: 'Kilde',
+  sourcesPlural: 'Kilder',
+  basisSteps: 'Regnet ut fra kildene til trinnene i veien.',
+  basisEnzyme: 'Regnet ut fra kildene til enzymet.',
+  basisOverride: 'Satt for hånd på veien (moduleWeeks).',
+  basisInherited: 'Trinnet følger veien det står i.',
+  cited: (weeks: string) =>
+    `Kildene viser også til forelesninger fra ${weeks}. Det er kryssreferanser, og markeres ikke på kartet.`,
+  support: (weeks: string) =>
+    `Markeres også for ${weeks} (støtteuke), uten at trinnet er forelest der.`,
+  unknown: 'Ingen av kildene sier hvilken moduluke dette hører til.',
+  mark: (week: number) => `Marker moduluke ${week} på kartet`,
+  unmark: 'Fjern markeringen',
+  /** Banearket. */
+  filterEmpty: 'Ingen veier med baneark hører til dette valget.',
+  outsideFilter: 'utenfor valget',
+} as const

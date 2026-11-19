@@ -109,6 +109,51 @@
   flex: none;
 }
 
+/*
+ * Moduluken en vei eller et trinn hører til. En knapp: et trykk markerer uken på kartet.
+ * «Også»-uker har stiplet kant, så de skiller seg fra hoveduken uten farge.
+ */
+button.dp-tag-week {
+  border-color: var(--week);
+  background: transparent;
+  color: var(--week);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+button.dp-tag-week.dp-tag-week-also {
+  border-style: dashed;
+  font-weight: 500;
+}
+
+button.dp-tag-week:hover {
+  background: var(--week-soft);
+}
+
+button.dp-tag-week[aria-pressed='true'] {
+  border-style: solid;
+  background: var(--week);
+  color: var(--week-contrast);
+}
+
+/* «Moduluke» nederst i panelet: uken, kilden den er regnet ut fra, og forbeholdene. */
+.dp-week {
+  margin-top: 1.2rem;
+  padding: 0.1rem 0 0.1rem 0.7rem;
+  border-left: 3px solid var(--week);
+}
+
+.dp-body .dp-week h3 {
+  margin-top: 0;
+}
+
+.dp-body .dp-week p {
+  margin: 0.3rem 0 0;
+}
+
 /* faner */
 .dp-tabs {
   position: sticky;

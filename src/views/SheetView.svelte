@@ -11,12 +11,19 @@
   En vei med status drafted har innhold, men er ikke tegnet på kartet ennå. Den får et
   eget merke i veivelgeren og i hodet, og trinnene har ingen kartlenke.
 
+  Veivelgeren har samme ukevalg som kartet («Moduluke», WeekControl.svelte): med en
+  moduluke valgt står bare veiene fra den i velgeren, og hver vei har et merke med
+  moduluken sin. Veien som vises, står alltid i velgeren, også når den er utenfor valget.
+
   Radene bygges i src/sheet/rows.ts (rene funksjoner, testet i tests/sheet.test.ts).
   Hva som er skjult for selvtest ligger i `app` (app.hidden og app.isRevealed), slik at
   valget følger med mellom kartet og banearket. Enzym- og metabolittnavn deler nøkler
   med kartet: et navn som er avslørt ett sted, er avslørt begge steder.
 -->
 <script lang="ts">
+  import { pathwayInFilter, weekIndex, weeksOf } from '../derive/moduleWeeks'
+  import { WEEK_UI } from '../map/nb'
+  import { weeksLabel } from '../map/week'
   import { type Graph, sheetPathways } from '../model/graph'
   import {
     COLUMN_LABELS,
@@ -46,6 +53,7 @@
     type Term,
   } from '../sheet/rows'
   import { app, type HideGroup } from '../store/app.svelte'
+  import WeekControl from './WeekControl.svelte'
 
   interface Props {
     graph: Graph
@@ -68,6 +76,32 @@
   }
 
   const pathways = $derived(sheetPathways(graph))
+
+  /* ---------- ukevalget ---------- */
+
+  const weeks = $derived(weekIndex(graph))
+
+  /** «moduluke 14 og 15» for en vei, eller tom tekst når ingen kilde sier hvilken uke. */
+  function weekLabel(pathwayId: string): string {
+    const found = weeks.pathways.get(pathwayId)
+    return found ? weeksLabel(weeksOf(found)) : ''
+  }
+
+  /**
+   * Veiene i velgeren: de som hører til ukevalget, i samme rekkefølge som ellers. Veien
+   * som vises, er alltid med, så man ser hvor man er.
+   */
+  const picker = $derived(
+    pathways
+      .map((pathway) => ({
+        pathway,
+        week: weekLabel(pathway.id),
+        inFilter: pathwayInFilter(weeks, pathway.id, app.week),
+      }))
+      .filter((item) => item.inFilter || item.pathway.id === pathwayId),
+  )
+  /** Sant når ukevalget ikke treffer noen vei med baneark (en støtteuke, eller en uke uten innhold). */
+  const filterEmpty = $derived(app.week !== null && !picker.some((item) => item.inFilter))
   const sheet = $derived(pathwayId ? buildSheet(graph, pathwayId) : null)
   const groups = $derived(sheet ? groupByPhase(sheet.rows) : [])
 
@@ -268,11 +302,18 @@
     <p class="muted">Det er ikke lagt inn noen veier ennå.</p>
   {:else}
     {#if pathways.length > 1}
+      <div class="week-filter no-print">
+        <WeekControl {graph} />
+        {#if filterEmpty}
+          <p class="muted" role="status">{WEEK_UI.filterEmpty}</p>
+        {/if}
+      </div>
       <nav class="picker no-print" aria-label="Velg vei">
-        {#each pathways as p (p.id)}
+        {#each picker as { pathway: p, week, inFilter } (p.id)}
           <a
             href="#/ark/{p.id}"
             class:off-map={p.status === 'drafted'}
+            class:outside={!inFilter}
             aria-current={p.id === sheet.pathwayId ? 'page' : undefined}
             title={p.status === 'drafted' ? OFF_MAP_HINT : undefined}
           >
@@ -280,6 +321,10 @@
                 <span aria-hidden="true">◌</span><span class="sr-only">
                   ({OFF_MAP_LABEL})
                 </span>
+              </span>{/if}{#if week}<span class="week-tag">{week}</span>{/if}{#if !inFilter}<span
+                class="sr-only"
+              >
+                ({WEEK_UI.outsideFilter})
               </span>{/if}
           </a>
         {/each}
@@ -299,6 +344,9 @@
             <span aria-hidden="true">◌</span>
             {OFF_MAP_LABEL}
           </span>
+        {/if}
+        {#if weekLabel(sheet.pathwayId)}
+          <span class="badge badge-week">{weekLabel(sheet.pathwayId)}</span>
         {/if}
       </div>
 
@@ -691,6 +739,49 @@
     background: var(--accent);
     border-color: var(--accent);
     color: var(--accent-contrast);
+  }
+
+  /* Ukevalget står over veivelgeren, med samme knapper som over kartet. */
+  .week-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.9rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .week-filter p {
+    margin: 0;
+    font-size: 0.86rem;
+  }
+
+  .week-filter :global(.week-control) {
+    box-shadow: none;
+  }
+
+  /* Moduluken veien hører til: et lite merke etter navnet. */
+  .week-tag {
+    margin-left: 0.55em;
+    color: var(--week);
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .picker a[aria-current='page'] .week-tag {
+    color: var(--accent-contrast);
+    opacity: 0.85;
+  }
+
+  /* Veien som vises, men som ligger utenfor ukevalget: svakere, så den ikke ser ut som et treff. */
+  .picker a.outside:not([aria-current='page']) {
+    opacity: 0.6;
+  }
+
+  .badge-week {
+    border-color: var(--week);
+    background: transparent;
+    color: var(--week);
   }
 
   /* Veier som ikke er tegnet på kartet ennå: stiplet kant, som de reserverte områdene der. */

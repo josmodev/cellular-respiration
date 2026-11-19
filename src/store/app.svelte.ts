@@ -5,7 +5,16 @@
 // Ingenting her kjenner innholdet: valgt innføring er bare { kind, id }, og visningene
 // slår den opp i grafen selv.
 import { SvelteSet } from 'svelte/reactivity'
-import { formatRoute, parseHash, type Route, sameRoute } from './route'
+import type { WeekFilter } from '../derive/moduleWeeks'
+import {
+  formatRoute,
+  hasWeekQuery,
+  parseHash,
+  parseWeekQuery,
+  type Route,
+  sameRoute,
+  withWeekQuery,
+} from './route'
 
 export type SelectableKind = 'metabolite' | 'enzyme' | 'reaction' | 'pathway' | 'compartment'
 
@@ -85,6 +94,12 @@ class AppStore {
   /** Veien banearket sist viste, slik at lenken «Baneark» går tilbake dit. */
   sheetPathway = $state<string | null>(null)
 
+  /**
+   * Ukevalget («Moduluke» på kartet og i banearket), speilet i adressen som
+   * ?moduluke=13&modus=tom. Null = alle uker. Endres med setWeek().
+   */
+  week = $state<WeekFilter | null>(null)
+
   #seq = 0
 
   constructor() {
@@ -132,6 +147,17 @@ class AppStore {
   showSheet(pathwayId: string | null = null): void {
     if (pathwayId) this.sheetPathway = pathwayId
     this.#go({ view: 'sheet', pathway: pathwayId ?? this.sheetPathway })
+  }
+
+  /* ----- ukevalget ----- */
+
+  /**
+   * Velg en moduluke (eller null for alle). Adressen oppdateres uten en ny innføring i
+   * historikken, så Tilbake-knappen ikke må gjennom hvert ukevalg.
+   */
+  setWeek(filter: WeekFilter | null): void {
+    this.week = filter
+    this.#syncWeekQuery()
   }
 
   /* ----- skjul for selvtest ----- */
@@ -199,13 +225,42 @@ class AppStore {
   #go(route: Route): void {
     if (sameRoute(route, this.route)) return
     this.route = route
-    if (typeof window !== 'undefined') window.location.hash = formatRoute(route)
+    if (typeof window !== 'undefined') {
+      window.location.hash = this.#hashFor(route)
+    }
+  }
+
+  /**
+   * Adressen for en rute, med ukevalget. Kinetikkvisningen har sine egne parametre
+   * (oppgavetype og frø) og bruker ikke ukevalget, så der skrives det ikke inn. Valget
+   * huskes likevel, og står i adressen igjen når man går tilbake til kartet eller banearket.
+   */
+  #hashFor(route: Route): string {
+    const hash = formatRoute(route)
+    return route.view === 'kinetics' ? hash : withWeekQuery(hash, this.week)
+  }
+
+  /** Skriv ukevalget inn i adressen der den står nå, uten å lage en ny innføring i historikken. */
+  #syncWeekQuery(): void {
+    if (typeof window === 'undefined' || this.route.view === 'kinetics') return
+    const hash = withWeekQuery(window.location.hash, this.week)
+    if (hash === window.location.hash) return
+    try {
+      window.history.replaceState(window.history.state, '', hash)
+    } catch {
+      // Historikken kan ikke skrives (innebygd visning). Valget gjelder likevel i appen.
+    }
   }
 
   #applyHash(): void {
     const previous = this.route
     const route = parseHash(window.location.hash)
+    // En adresse som nevner ukevalget, bestemmer det. En lenke inne i appen uten det
+    // (#/ark, #/kinetikk) beholder valget, og adressen får det med igjen.
+    const stated = hasWeekQuery(window.location.hash)
+    if (stated) this.week = parseWeekQuery(window.location.hash)
     this.route = route
+    if (!stated && this.week) this.#syncWeekQuery()
     if (route.view === 'sheet') {
       if (route.pathway) this.sheetPathway = route.pathway
       return

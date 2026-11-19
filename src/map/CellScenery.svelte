@@ -10,6 +10,7 @@
 <script lang="ts">
   import type { MembraneSpec } from '../cell/bilayer'
   import { type CellArt, GLYPHS, MEMBRANE_GROUPS } from '../cell/build'
+  import type { MembraneGroup } from '../model/schema'
   import LipidLayer from './LipidLayer.svelte'
 
   interface Props {
@@ -19,9 +20,14 @@
     size: readonly [number, number]
     /** Synsfeltet i verdensenheter mens lipidene tegnes, ellers null (lipidlaget tegnes ikke). */
     view: readonly [number, number, number, number] | null
+    /**
+     * Membrangruppene ukevalget markerer («Moduluke»): de får en bred strek i ukefargen
+     * bak membranbåndet, så membranen selv tegnes som før.
+     */
+    marked?: readonly MembraneGroup[]
   }
 
-  let { art, spec, size, view }: Props = $props()
+  let { art, spec, size, view, marked = [] }: Props = $props()
 
   /**
    * Proteinene i fire bunker: faste eller plassholdere, og nivået de tegnes fra (lod i
@@ -109,6 +115,11 @@
   <use href="#mk-m-mito-outer" class="mk-cell-ims" />
   <use href="#mk-m-mito-inner" class="mk-cell-matrix" />
   <path class="mk-cell-mtdna lod-mid" d={art.mtDNA} />
+
+  <!-- en membran ukevalget markerer: bred strek bak båndet -->
+  {#each marked as group (group)}
+    <use href="#mk-m-{group}" class="mk-week-membrane" />
+  {/each}
 
   <!-- membranene: bånd (alle nivåer), lys kjerne (fra «vei»), ribosomer, proteiner -->
   {#each MEMBRANE_GROUPS as group (group)}
