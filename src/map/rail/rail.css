@@ -1,0 +1,127 @@
+/*
+ * Felles stil for innholdet i panelene til skinnen (src/map/rail). Klassene har prefikset
+ * rl- så de ikke treffer noe annet. Fargene er tokenene i src/app.css.
+ */
+
+/* Mellomoverskrift i et panel: små, spaserte versaler. */
+.rl-h {
+  margin: 14px 0 5px;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.rl-p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.rl-muted {
+  color: var(--text-muted);
+}
+
+.rl-small {
+  font-size: 12px;
+}
+
+.rl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--paper-edge);
+  border-radius: 8px;
+  background: var(--paper-solid);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.rl-btn:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.rl-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.rl-btn.primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper-solid);
+}
+
+.rl-btn.quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.rl-btn.quiet:hover:not(:disabled) {
+  border-color: transparent;
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* Et navn som ser ut som en lenke og er en knapp. */
+.rl-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.rl-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* To eller tre valg side om side («bare denne | til og med», fargetema). */
+.rl-seg {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--paper-edge);
+  border-radius: 7px;
+}
+
+.rl-seg button {
+  padding: 3px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.rl-seg button + button {
+  border-left: 1px solid var(--paper-rule);
+}
+
+.rl-seg button:hover {
+  color: var(--ink);
+}
+
+.rl-seg button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper-solid);
+  font-weight: 650;
+}
+
+@media (max-width: 720px), (pointer: coarse) {
+  .rl-btn,
+  .rl-seg button {
+    min-height: 40px;
+  }
+}

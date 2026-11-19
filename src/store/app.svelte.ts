@@ -198,6 +198,15 @@ class AppStore {
     return this.#revealed.size
   }
 
+  /** Antall ting som er avslørt i de gitte gruppene (merkene i statuslinjen over kartet). */
+  revealedIn(groups: readonly HideGroup[]): number {
+    let count = 0
+    for (const entry of this.#revealed) {
+      if (groups.some((group) => entry.startsWith(`${group}:`))) count++
+    }
+    return count
+  }
+
   isRevealed(group: HideGroup, key: string): boolean {
     return this.#revealed.has(`${group}:${key}`)
   }

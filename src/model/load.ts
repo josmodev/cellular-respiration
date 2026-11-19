@@ -79,10 +79,15 @@ const CONTENT_GROUPS: Record<string, EntityKind> = {
 
 /**
  * Mapper under content/ som har sin egen laster og sitt eget skjema: begrepskort og
- * kinetikkøvelser leses i src/kinetics/load.ts, og spørsmålene til «Øv» i
- * src/quiz/load.ts. Her hoppes de bare over.
+ * kinetikkøvelser leses i src/kinetics/load.ts, spørsmålene til «Øv» i src/quiz/load.ts,
+ * og reisene («Følg et molekyl») i src/model/journey.ts. Her hoppes de bare over.
  */
-const SEPARATE_GROUPS: ReadonlySet<string> = new Set(['concepts', 'kinetics', 'questions'])
+const SEPARATE_GROUPS: ReadonlySet<string> = new Set([
+  'concepts',
+  'kinetics',
+  'questions',
+  'journeys',
+])
 
 const YAML_EXT = /\.ya?ml$/
 

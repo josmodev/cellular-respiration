@@ -9,6 +9,9 @@
   merkene «Ikke fra forelesning» og «utkast» fra innholdet.
 
   Ved hele cellen (nivået «celle») står delen om cellen øverst. Ellers står pilene øverst.
+
+  Med `embedded` står bare innholdet, uten egen knapp og ramme: panelet «Tegn» i skinnen
+  (src/map/rail) har knappen, rammen og rullingen.
 -->
 <script lang="ts">
   import {
@@ -30,7 +33,9 @@
 
   interface Props {
     open: boolean
-    ontoggle: (open: boolean) => void
+    ontoggle?: (open: boolean) => void
+    /** Bare innholdet, uten knapp og ramme (inne i panelet «Tegn» i skinnen). */
+    embedded?: boolean
     /** Gjeldende zoomnivå: raden for det merkes i delen om cellen. */
     lod?: Lod
     /** Vis delen om celletegningen (kartet har layout/cell.yaml). */
@@ -47,7 +52,14 @@
     sizes: [],
   }
 
-  let { open, ontoggle, lod = 'mid', cell = false, facts = NO_FACTS }: Props = $props()
+  let {
+    open,
+    ontoggle,
+    embedded = false,
+    lod = 'mid',
+    cell = false,
+    facts = NO_FACTS,
+  }: Props = $props()
 
   /**
    * Slik tegnes en membran på hvert zoomnivå. Navnene er de samme som i zoomknappene.
@@ -167,23 +179,25 @@
   {/if}
 {/snippet}
 
-<div class="legend" class:open>
-  <button
-    type="button"
-    class="toggle"
-    aria-expanded={open}
-    aria-controls="mk-legend-list"
-    onclick={() => ontoggle(!open)}
-  >
-    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-      <circle cx="3" cy="3.5" r="1.6" fill="currentColor" />
-      <circle cx="3" cy="10.5" r="1.6" fill="currentColor" />
-      <path d="M 7 3.5 H 13 M 7 10.5 H 13" stroke="currentColor" stroke-width="1.6" />
-    </svg>
-    {UI.legend}
-  </button>
+<div class="legend" class:open class:embedded>
+  {#if !embedded}
+    <button
+      type="button"
+      class="toggle"
+      aria-expanded={open}
+      aria-controls="mk-legend-list"
+      onclick={() => ontoggle?.(!open)}
+    >
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+        <circle cx="3" cy="3.5" r="1.6" fill="currentColor" />
+        <circle cx="3" cy="10.5" r="1.6" fill="currentColor" />
+        <path d="M 7 3.5 H 13 M 7 10.5 H 13" stroke="currentColor" stroke-width="1.6" />
+      </svg>
+      {UI.legend}
+    </button>
+  {/if}
 
-  {#if open}
+  {#if open || embedded}
     <div id="mk-legend-list" class="sheet" class:cell-first={cellFirst} bind:this={sheet}>
       <div class="part">
         {#if cell}<h3>Tegn på kartet</h3>{/if}
@@ -714,6 +728,25 @@
     align-items: flex-start;
     gap: 0.4rem;
     max-width: min(19.5rem, calc(100vw - 5.5rem));
+  }
+
+  /* Inne i panelet «Tegn»: panelet har rammen og rullingen. */
+  .legend.embedded {
+    max-width: none;
+  }
+
+  .embedded .sheet {
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 0.8rem;
+  }
+
+  .embedded li svg.mk-key {
+    --mk-halo: var(--paper-solid);
   }
 
   .toggle {

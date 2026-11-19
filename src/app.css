@@ -157,6 +157,32 @@
 }
 
 /*
+ * Omleggingen (INTEGRATION.md, del 8): papirflatene til kontrollene over kartet (skinnen,
+ * panelene og statuslinjen i src/map/rail), blekket til veinavn og kontroller, og fargene
+ * til reisen og temaene. Ukefargen er appens egen --week over.
+ */
+:root {
+  --paper: light-dark(rgb(252 249 241 / 94%), rgb(27 31 36 / 94%));
+  --paper-solid: light-dark(#fcf9f1, #1b1f24);
+  --paper-2: light-dark(#f3eee1, #242a31);
+  --paper-edge: light-dark(#cdc3ab, #4b4439);
+  --paper-rule: light-dark(#e4dccb, #333941);
+  --paper-shadow: 0 6px 24px light-dark(rgb(60 50 30 / 14%), rgb(0 0 0 / 50%));
+  --ink: light-dark(#22344a, #d3dbe3);
+  --ink-soft: light-dark(#6a7581, #8b96a2);
+  --trail: light-dark(#f4bd3a, #c98f14);
+  --trail-ink: light-dark(#7d5200, #ffd27a);
+  --fam-carb: light-dark(#2f7a9c, #74b4d2);
+  --fam-energy: light-dark(#c05a1c, #e39a6c);
+  --fam-lipid: light-dark(#8f6c00, #d6b24a);
+  --fam-nitrogen: light-dark(#6b4fb0, #ab98e0);
+  --fam-other: light-dark(#77776e, #9a9a90);
+  --blood: light-dark(#f1dcd8, #2b1d1f);
+  --blood-cell: light-dark(#e3b3ad, #4a2a2d);
+  --font-atlas: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+}
+
+/*
  * Eksplisitt valg i temavelgeren (src/store/theme.svelte.ts) settes som data-theme på
  * <html>. Uten attributtet følger siden systemet. Tokenene over bruker light-dark(),
  * som velger verdi etter color-scheme, så det er alt som trengs for å bytte tema.

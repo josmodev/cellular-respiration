@@ -2930,18 +2930,21 @@ describe('grensesnittet til Øv', () => {
     expect(bar).toContain('inset = $bindable(0)')
     expect(bar).not.toContain('top: 5.6rem')
     expect(map).toContain('bind:inset={quizInset}')
-    // Bred skjerm: ruten står øverst til høyre, og knapperaden slutter til venstre for den.
-    expect(map).toContain('class:beside-quiz={besideQuiz}')
-    expect(map).toMatch(
-      /\.toolbar\.beside-quiz \{\s*max-width: calc\(100% - 1\.5rem - 22rem - 0\.75rem\);/,
-    )
+    // Bred skjerm: ruten står øverst til høyre. Kontrollene står i skinnen til venstre og i
+    // statuslinjen nederst (src/map/rail), så de møtes ikke.
+    expect(map).toMatch(/\.rail-slot \{[^}]*top: 12px;[^}]*left: 12px;/)
+    expect(map).toMatch(/\.status-slot \{[^}]*bottom: 10px;/)
     expect(bar).toMatch(/\.mq \{[^}]*width: 22rem;/)
+    // Smalere skjerm: ruten står nederst, og statuslinjen står over den.
+    expect(map).toMatch(/\.status-slot\.above-quiz \{\s*bottom: calc\(var\(--quiz\) \+ 4px\);/)
     // Oppgavene følger pensumvalget i Øv. Viser kartet en annen moduluke, sier ruten det.
     expect(bar).toContain('sameSelection(app.week, pensum)')
     expect(bar).toContain('ikke ukevalget på kartet')
-    // Telefon: «Skjul navn» viker for ruten, som selv styrer hva som er skjult.
     expect(map).toContain('class:above-quiz={quizInset > 0}')
-    expect(map).toMatch(/\.toolbar\.above-quiz \.bar > \.group \{\s*display: none;/)
+    // Telefon: linjen nederst (med «Skjul navn») viker for ruten, som selv styrer hva som
+    // er skjult. Merket «Navn skjult» i statuslinjen står heller ikke i quizen.
+    expect(map).toContain('const barShown = $derived(!narrow || (!panelOpen && quizInset === 0))')
+    expect(map).toContain('groups.length > 0 && !mapQuiz.active')
   })
 
   test('funn: «Kart» i menyen og et bytte av visning avslutter kartquizen', () => {

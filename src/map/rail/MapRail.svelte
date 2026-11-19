@@ -1,0 +1,314 @@
+<!--
+  Skinnen: alle kontrollene til kartet på ett sted. På bred skjerm en smal stripe langs
+  venstre kant, på smal skjerm (≤ 720 px, samme grense som bunnarket for detaljpanelet) en
+  linje nederst. Øverst verktøyene som åpner hvert sitt panel (RailFlyout), under dem zoom,
+  «Tilpass» og «Cellen».
+
+  Props
+    open      verktøyet som har panelet sitt åpent, eller null
+    badges    merker på verktøyene: valgt moduluke, antall skjulte grupper
+    muted     verktøy som er der, men ikke i bruk ennå (Følg)
+    disabled  verktøy som er slått av en stund, med grunnen som tittel («Skjul navn» i
+              kartquizen). Knappen kan fortsatt få fokus, så skjermleseren leser grunnen.
+    ontool    et verktøy er trykket (MapView åpner eller lukker panelet)
+    onzoom    + og −: faktoren
+    onfit     «Tilpass»
+    oncell    «Cellen» (hele cellen)
+
+  Hvert verktøy har aria-expanded og aria-controls mot panelet. focusTool() setter fokus
+  tilbake på knappen når panelet lukkes med Esc.
+-->
+<script lang="ts">
+  import RailIcon from './RailIcon.svelte'
+  import { RAIL_TOOLS, RAIL_UI, type RailTool } from './text'
+
+  interface Props {
+    open: RailTool | null
+    badges?: Partial<Record<RailTool, { text: string; label: string; tone?: 'week' | 'ink' }>>
+    muted?: readonly RailTool[]
+    disabled?: Partial<Record<RailTool, string>>
+    ontool: (tool: RailTool) => void
+    onzoom: (factor: number) => void
+    onfit: () => void
+    oncell: () => void
+  }
+
+  let {
+    open,
+    badges = {},
+    muted = [],
+    disabled = {},
+    ontool,
+    onzoom,
+    onfit,
+    oncell,
+  }: Props = $props()
+
+  const buttons = $state<Partial<Record<RailTool, HTMLButtonElement>>>({})
+
+  export function focusTool(tool: RailTool): void {
+    buttons[tool]?.focus()
+  }
+</script>
+
+<nav class="rail" aria-label={RAIL_UI.rail}>
+  <div class="tools">
+    {#each RAIL_TOOLS as tool (tool)}
+      {@const badge = badges[tool]}
+      {@const off = disabled[tool]}
+      <button
+        type="button"
+        class="tool"
+        class:muted={muted.includes(tool)}
+        aria-expanded={open === tool}
+        aria-controls="mk-rail-{tool}"
+        aria-disabled={off ? 'true' : undefined}
+        title={off ?? RAIL_UI.tools[tool].title}
+        bind:this={buttons[tool]}
+        onclick={() => {
+          if (!off) ontool(tool)
+        }}
+      >
+        <RailIcon name={tool} />
+        <span class="label">{RAIL_UI.tools[tool].label}</span>
+        {#if badge}
+          <i class="badge {badge.tone ?? 'week'}" aria-hidden="true">{badge.text}</i>
+          <span class="visually-hidden">({badge.label})</span>
+        {/if}
+      </button>
+    {/each}
+  </div>
+  <div class="zoom">
+    <button
+      type="button"
+      class="tool small extra"
+      title={RAIL_UI.zoomInTitle}
+      aria-label={RAIL_UI.zoomIn}
+      onclick={() => onzoom(1.4)}
+    >
+      <RailIcon name="plus" />
+    </button>
+    <button
+      type="button"
+      class="tool small extra"
+      title={RAIL_UI.zoomOutTitle}
+      aria-label={RAIL_UI.zoomOut}
+      onclick={() => onzoom(1 / 1.4)}
+    >
+      <RailIcon name="minus" />
+    </button>
+    <button type="button" class="tool extra" title={RAIL_UI.fitTitle} onclick={onfit}>
+      <RailIcon name="fit" />
+      <span class="label">{RAIL_UI.fit}</span>
+    </button>
+    <button type="button" class="tool" title={RAIL_UI.cellTitle} onclick={oncell}>
+      <RailIcon name="cell" />
+      <span class="label">{RAIL_UI.cell}</span>
+    </button>
+  </div>
+</nav>
+
+<style>
+  .rail {
+    display: flex;
+    flex-direction: column;
+    width: 62px;
+    max-height: 100%;
+    overflow-y: auto;
+    scrollbar-width: none;
+    background: var(--paper);
+    border: 1px solid var(--paper-edge);
+    border-radius: 13px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .tools,
+  .zoom {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px;
+  }
+
+  .zoom {
+    border-top: 1px solid var(--paper-rule);
+  }
+
+  .tool {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 46px;
+    padding: 5px 0 4px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .tool.small {
+    min-height: 34px;
+  }
+
+  @media (hover: hover) {
+    .tool:hover {
+      background: color-mix(in oklab, var(--ink) 9%, transparent);
+    }
+  }
+
+  .tool[aria-expanded='true'] {
+    background: var(--ink);
+    color: var(--paper-solid);
+  }
+
+  .tool[aria-disabled='true'] {
+    color: var(--ink-soft);
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  @media (hover: hover) {
+    .tool[aria-disabled='true']:hover {
+      background: transparent;
+    }
+  }
+
+  /* Verktøy som er der, men ikke i bruk ennå: svakere, og panelet sier «kommer snart». */
+  .tool.muted:not([aria-expanded='true']) {
+    color: var(--ink-soft);
+  }
+
+  .label {
+    font-size: 9.5px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .badge {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    border-radius: 8px;
+    background: var(--week);
+    color: var(--week-contrast);
+    font: 700 9.5px/15px var(--font-ui);
+    font-style: normal;
+    text-align: center;
+  }
+
+  .badge.ink {
+    background: var(--ink);
+    color: var(--paper-solid);
+  }
+
+  .tool[aria-expanded='true'] .badge {
+    outline: 1.5px solid var(--paper-solid);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Smal skjerm: en linje nederst. Zoom er med to fingre, så bare «Cellen» står igjen. */
+  @media (max-width: 720px) {
+    .rail {
+      flex-direction: row;
+      width: auto;
+      max-height: none;
+      overflow: visible;
+      border-radius: 15px;
+    }
+
+    .tools,
+    .zoom {
+      flex-direction: row;
+    }
+
+    .tools {
+      flex: 1;
+    }
+
+    .tools .tool {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .zoom {
+      border-top: 0;
+      border-left: 1px solid var(--paper-rule);
+    }
+
+    .tool,
+    .tool.small {
+      min-height: 48px;
+    }
+
+    .zoom .tool {
+      width: 52px;
+    }
+
+    .label {
+      font-size: 10.5px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .extra {
+      display: none;
+    }
+  }
+
+  /*
+   * Svært smal skjerm (320–400 px): like brede knapper gir for lite plass til «Moduluke» og
+   * «Skjul navn». Hver knapp får bredden til navnet sitt, og det som er til overs, deles likt.
+   */
+  @media (max-width: 400px) {
+    .tools,
+    .zoom {
+      gap: 1px;
+      padding: 4px 3px;
+    }
+
+    .tools .tool {
+      flex: 1 1 auto;
+      padding-inline: 3px;
+    }
+
+    .zoom .tool {
+      width: 46px;
+    }
+
+    .label {
+      font-size: 10px;
+      letter-spacing: -0.01em;
+    }
+  }
+
+  @media (max-width: 340px) {
+    .label {
+      font-size: 9.5px;
+      letter-spacing: -0.02em;
+    }
+  }
+
+  @media print {
+    .rail {
+      display: none;
+    }
+  }
+</style>

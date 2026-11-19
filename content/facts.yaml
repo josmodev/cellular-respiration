@@ -137,3 +137,50 @@
   review:
     status: draft
     note: 'Ikke fra forelesning: vanlig læreboktall, ikke kontrollert mot kilde.'
+
+# ---------- omregningstallene i regnskapet («Følg et molekyl») ----------
+#
+# Disse står i forelesningen (lecture: true). Reisen i content/journeys/glucose.yaml peker
+# på dem under `rates` og `ledger`, og regner ATP ut fra dem. Tallene skrives ikke noe
+# annet sted. Forelesningen oppgir ikke hvor mange H⁺ som trengs per ATP, så det brukes
+# ikke.
+
+- id: atp-per-nadh
+  about: ATP per NADH som reoksideres i mitokondriene
+  value: '2,5'
+  lecture: true
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 27' }
+    note: >-
+      Regnskapet for glukose på s. 27, der NADH fra glykolysen regnes med
+      glyserol-3-fosfat-skyttelen (1,5 ATP hver). Samme tall står i sammendraget til
+      oksidativ fosforylering (content/pathways/oxphos.yaml).
+
+- id: atp-per-fadh2
+  about: ATP per FADH₂ (og per QH₂ fra glyserol-3-fosfat-skyttelen)
+  value: '1,5'
+  lecture: true
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 27' }
+    note: >-
+      Elektronene kommer inn ved koenzym Q og går utenom kompleks I. Forelesningen bruker
+      samme tall for NADH fra glykolysen når glyserol-3-fosfat-skyttelen fører elektronene
+      inn som QH₂.
+
+- id: gtp-counted-as-atp
+  about: GTP regnes som ATP i regnskapet
+  text: >-
+    De to GTP fra sitronsyresyklusen (suksinyl-CoA-syntetase) telles med i ATP-summen per
+    glukose.
+  lecture: true
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 27' }
+    note: >-
+      Regnskapet på s. 27 har «2 GTP fra sitronsyresyklusen» som ett av leddene i summen
+      på ca. 30 ATP (se sammendraget i content/pathways/oxphos.yaml).

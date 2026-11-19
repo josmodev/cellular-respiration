@@ -1,12 +1,19 @@
 <!--
-  Kartvisningen: kartet (MapCanvas), knappene over det og detaljpanelet.
+  Kartvisningen: kartet (MapCanvas), kontrollene over det og detaljpanelet.
 
   Props
     graph: Graph   hele det lastede innholdet og layouten (src/model/graph.ts). Statisk.
 
-  Felles tilstand leses fra `app` (src/store/app.svelte.ts): valgt innføring,
-  ønske om å fly til noe, «Skjul navn» (enzymer, metabolitter og strukturformler) og
-  ukevalget («Moduluke», se WeekControl.svelte og src/map/week.ts).
+  Kontrollene (src/map/rail, INTEGRATION.md del 6):
+    - skinnen (MapRail) langs venstre kant: Følg, Moduluke, Skjul navn, Lag og Tegn, så
+      zoom, «Tilpass» og «Cellen». På smal skjerm (≤ 720 px) en linje nederst.
+    - ett panel om gangen (RailFlyout) ved siden av skinnen, eller som et ark over linjen
+      nederst på smal skjerm. Esc lukker panelet, så detaljpanelet.
+    - statuslinjen (StatusLine) nederst i midten: zoomnivået og det som er slått på
+      (moduluke, skjulte navn), som merker som fjernes med ett klikk.
+
+  Felles tilstand leses fra `app` (src/store/app.svelte.ts): valgt innføring, ønske om å
+  fly til noe, «Skjul navn» (enzymer, metabolitter og strukturformler) og ukevalget.
 
   Layoutmodus: `npm run dev` og åpne /?layout=1. Da kan stasjonene dras, og en knapp
   kopierer layout-YAML-en. Finnes bare i utviklingsbygget.
@@ -20,17 +27,25 @@
   import type { Lod } from '../map/lod'
   import '../map/map.css'
   import MapCanvas from '../map/MapCanvas.svelte'
-  import { UI } from '../map/nb'
+  import { UI, WEEK_UI } from '../map/nb'
+  import FollowPanel from '../map/rail/FollowPanel.svelte'
+  import HidePanel from '../map/rail/HidePanel.svelte'
+  import LayerPanel from '../map/rail/LayerPanel.svelte'
+  import MapRail from '../map/rail/MapRail.svelte'
+  import '../map/rail/rail.css'
+  import RailFlyout from '../map/rail/RailFlyout.svelte'
+  import StatusLine, { type StatusChip } from '../map/rail/StatusLine.svelte'
+  import { RAIL_UI, type RailTool } from '../map/rail/text'
+  import WeekPanel from '../map/rail/WeekPanel.svelte'
   import { buildLegendFacts } from '../map/view'
   import { weekArea, weekSummary } from '../map/week'
-  import WeekSummary from '../map/WeekSummary.svelte'
   import type { Graph } from '../model/graph'
+  import { loadJourneys } from '../model/journey'
   // KARTQUIZ-KROK 1 av 3 (src/quiz): ruten som stiller oppgavene, og tilstanden dens.
   import { mapQuiz } from '../quiz/mapQuiz.svelte'
   import MapQuizBar from '../quiz/ui/MapQuizBar.svelte'
   import { app } from '../store/app.svelte'
   import { getStructure } from '../structure'
-  import WeekControl from './WeekControl.svelte'
 
   interface Props {
     graph: Graph
@@ -38,32 +53,8 @@
 
   let { graph }: Props = $props()
 
+  /** Smal skjerm: skinnen blir en linje nederst, panelene og detaljpanelet blir ark. */
   const NARROW = '(max-width: 720px)'
-  const WIDE = '(min-width: 1100px)'
-  const LEGEND_KEY = 'metabolismekart:tegnforklaring'
-
-  // Om tegnforklaringen står åpen huskes i nettleseren. Første gang er den åpen på bred
-  // skjerm. Etter det står den lukket til man åpner den selv, så den ikke dekker kartet.
-  // Kommer man første gang gjennom en lenke til et trinn (#/r/…), er det trinnet man kom
-  // for å se: da står den lukket, og «første gang» spares til man åpner kartet uten lenke.
-  function readLegendOpen(deepLink: boolean): boolean | null {
-    try {
-      const stored = window.localStorage.getItem(LEGEND_KEY)
-      if (stored === null && !deepLink) window.localStorage.setItem(LEGEND_KEY, '0')
-      return stored === null ? null : stored === '1'
-    } catch {
-      return null
-    }
-  }
-
-  function setLegendOpen(open: boolean): void {
-    legendOpen = open
-    try {
-      window.localStorage.setItem(LEGEND_KEY, open ? '1' : '0')
-    } catch {
-      // Lagring er slått av. Valget gjelder da bare til siden lastes på nytt.
-    }
-  }
 
   const layoutMode =
     import.meta.env.DEV &&
@@ -84,6 +75,8 @@
     [...map.nodes.values()].some((node) => getStructure(node.metabolite) !== undefined),
   )
   const yamlText = $derived(layoutMode ? layoutYaml(graph, moved) : '')
+  /** Reisene («Følg et molekyl») som er lagt inn. Panelet «Følg» lister dem. */
+  const journeys = $derived(loadJourneys(graph).journeys)
 
   const inBrowser = typeof window !== 'undefined'
 
@@ -91,93 +84,48 @@
   let lod = $state<Lod>('mid')
   // Settes før kartet tegnes første gang, slik at det tilpasses riktig flate med en gang.
   let narrow = $state(inBrowser && window.matchMedia(NARROW).matches)
-  const deepLinked = app.route.view === 'map' && app.route.reaction !== null
-  let legendOpen = $state(
-    inBrowser
-      ? (readLegendOpen(deepLinked) ?? (!deepLinked && window.matchMedia(WIDE).matches))
-      : false,
-  )
   let panelHeight = $state(0)
-  let legendWidth = $state(0)
-  let controlsEl = $state<HTMLDivElement>()
 
-  // Knapperaden øverst, med oppsummeringen for ukevalget under. Kartet måler underkanten
-  // når noe skal tilpasses vinduet, så innholdet ikke havner bak den.
+  onMount(() => {
+    const query = window.matchMedia(NARROW)
+    const onChange = () => (narrow = query.matches)
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  })
+
+  /* ---------- skinnen og panelet ---------- */
+
+  let rail = $state<MapRail>()
+  let flyout = $state<RailFlyout>()
+  /** Verktøyet som har panelet sitt åpent, eller null. */
+  let tool = $state<RailTool | null>(null)
+  let railWidth = $state(0)
+  let railHeight = $state(0)
+  let flyoutWidth = $state(0)
+  let flyoutHeight = $state(0)
   let stageEl = $state<HTMLDivElement>()
-  let toolbarEl = $state<HTMLDivElement>()
+  let statusEl = $state<HTMLDivElement>()
+  let loneEl = $state<HTMLButtonElement>()
 
-  function toolbarBottom(): number {
-    if (!stageEl || !toolbarEl) return 0
-    return toolbarEl.getBoundingClientRect().bottom - stageEl.getBoundingClientRect().top
-  }
-
-  // Knapperaden endrer høyde når oppsummeringen for ukevalget kommer, går eller bryter
-  // linjen. Står kartet tilpasset vinduet (Tilpass, Hele cellen, «vis området»), tilpasses
-  // det på nytt, så oppsummeringen ikke legger seg over de øverste områdene i cellen. Har
-  // man flyttet kartet selv, røres det ikke (se refit i MapCanvas). Når det er bunnarket
-  // på smal skjerm som åpnes eller lukkes, står kartet også i ro: da er det valgte
-  // allerede holdt synlig (keepVisible).
-  $effect(() => {
-    const el = toolbarEl
-    if (!el || typeof ResizeObserver === 'undefined') return
-    let last = { bottom: toolbarBottom(), cramped: untrack(() => cramped) }
-    const observer = new ResizeObserver(() => {
-      const next = { bottom: toolbarBottom(), cramped }
-      const changed = Math.abs(next.bottom - last.bottom) >= 1
-      const sheet = next.cramped !== last.cramped
-      last = next
-      if (changed && !sheet) canvas?.refit()
-    })
-    observer.observe(el)
-    return () => observer.disconnect()
-  })
-
-  // Tegnforklaringen står nederst til venstre og vokser oppover. Den får aldri bli så høy
-  // at den går opp i knapperaden, oppsummeringen og beskjedene under dem.
-  let stageHeight = $state(0)
-  let stackHeight = $state(0)
-  /** Det under knapperaden som ikke er tegnforklaringens: marger, luft og knappen dens. */
-  const LEGEND_CHROME = 76
-  const legendRoom = $derived(
-    stageHeight > 0 ? Math.max(160, stageHeight - stackHeight - LEGEND_CHROME) : null,
-  )
-
-  /** Hva den valgte moduluken inneholder, eller null når alle uker vises. */
-  const weekInfo = $derived(app.week ? weekSummary(graph, map, app.week) : null)
-
-  /** «vis området»: tilpass kartet til det ukevalget markerer. */
-  async function fitWeek(): Promise<void> {
-    if (!weekInfo) return
-    // Oppsummeringen kan nettopp ha endret høyde. Vent til den er tegnet, så kartet
-    // legges under den.
+  /** Åpne panelet til et verktøy, eller lukk det når det allerede står åpent. */
+  async function toggleTool(next: RailTool): Promise<void> {
+    if (tool === next) {
+      tool = null
+      return
+    }
+    tool = next
     await tick()
-    if (!canvas?.fitArea(weekArea(weekInfo))) canvas?.fitWorld()
+    flyout?.focusHeading()
   }
 
-  /** Knappene nederst til høyre, slik de står akkurat nå. Skjulte knapper har ingen flate. */
-  function controlRects(): DOMRect[] {
-    return [...(controlsEl?.children ?? [])]
-      .map((child) => child.getBoundingClientRect())
-      .filter((rect) => rect.width > 0 && rect.height > 0)
+  /** Lukk panelet og sett fokus tilbake på verktøyet det hørte til. */
+  function closeTool(): void {
+    const was = tool
+    tool = null
+    if (was) void tick().then(() => rail?.focusTool(was))
   }
 
-  // På innerste nivå står strukturformlene tett, og en åpen tegnforklaring ville dekket
-  // noen av dem. Den slås derfor sammen når man kommer dit, og åpnes igjen når man går ut.
-  // Åpner man den selv der inne, blir den stående. Det lagrede valget endres ikke.
-  let legendYields = $state(false)
-  let wasAtom = false
-  $effect(() => {
-    const atom = lod === 'atom'
-    if (atom === wasAtom) return
-    wasAtom = atom
-    legendYields = atom
-  })
-  const legendShown = $derived(legendOpen && !legendYields)
-
-  function toggleLegend(open: boolean): void {
-    legendYields = false
-    setLegendOpen(open)
-  }
+  /* ---------- quizen og detaljpanelet ---------- */
 
   // KARTQUIZ-KROK 2 av 3: detaljpanelet ville vist svaret, så det holdes lukket i quizen.
   const panelOpen = $derived(app.selected !== null && !mapQuiz.active)
@@ -186,10 +134,25 @@
    * 0 når den står øverst til høyre, eller quizen ikke er i gang.
    */
   let quizInset = $state(0)
-  /** Quizruten står øverst til høyre: knapperaden må slutte til venstre for den. */
-  const besideQuiz = $derived(mapQuiz.active && quizInset === 0)
-  /** Smal skjerm med detaljarket åpent: bare en stripe av kartet synes, og knapperaden må være lav. */
+  /** Smal skjerm med detaljarket åpent: bare en stripe av kartet synes. */
   const cramped = $derived(narrow && panelOpen)
+  /**
+   * Linjen nederst på smal skjerm viker for detaljarket og for quizruten, som begge står
+   * nederst. Knappen til strukturformlene blir stående over detaljarket.
+   */
+  const barShown = $derived(!narrow || (!panelOpen && quizInset === 0))
+
+  // På smal skjerm er det plass til ett ark om gangen. Velges noe på kartet (eller i
+  // panelet), lukkes panelet, så detaljarket synes. Det samme når quizruten kommer.
+  $effect(() => {
+    if (narrow && (panelOpen || quizInset > 0)) untrack(() => (tool = null))
+  })
+
+  // I kartquizen styrer quizen hvilke navn som er skjult. «Skjul navn» er slått av i skinnen
+  // (bryterne ville vist svarene), og står panelet åpent når quizen starter, lukkes det.
+  $effect(() => {
+    if (mapQuiz.active) untrack(() => tool === 'hide' && (tool = null))
+  })
 
   /** Høyden på bunnarket når det er slått sammen til overskriften (piksler). */
   const PEEK_HEIGHT = 92
@@ -204,28 +167,58 @@
   })
   const peeking = $derived(narrow && panelOpen && sheetPeek)
 
-  // På smal skjerm ligger panelet over nedre del av kartet. Quizruten gjør det samme når
-  // den står nederst (panelet er lukket i quizen, så de to er aldri fremme samtidig).
-  const insetBottom = $derived(
-    narrow && panelOpen ? (peeking ? PEEK_HEIGHT : panelHeight) : quizInset,
-  )
-  // Den åpne tegnforklaringen dekker venstre kant. Bredden er et anslag til den er målt.
-  const insetLeft = $derived(legendShown && !narrow ? (legendWidth || 250) + 24 : 0)
-  const namesHidden = $derived(app.hidden.enzymes || app.hidden.metabolites)
-  const anyHidden = $derived(namesHidden || app.hidden.structures)
-  // Det som er skjult, må være tegnet på gjeldende nivå for at man skal kunne klikke på det.
-  const hint = $derived.by(() => {
-    if (!namesHidden) return lod === 'atom' ? UI.hiddenStructureHint : UI.structuresNeedZoom
-    if (lod === 'far') return UI.namesNeedZoom
-    if (app.hidden.enzymes && !app.hidden.metabolites && lod === 'mid') return UI.enzymesNeedZoom
-    return UI.hiddenHint
-  })
+  /* ---------- den frie delen av kartflaten ---------- */
 
-  onMount(() => {
-    const query = window.matchMedia(NARROW)
-    const onChange = () => (narrow = query.matches)
-    query.addEventListener('change', onChange)
-    return () => query.removeEventListener('change', onChange)
+  const GAP = 12
+  /** Luft mellom linjen nederst og kanten, og mellom linjen og et ark over den. */
+  const BAR_GAP = 8
+
+  /** Kanten skinnen og et åpent panel dekker til venstre (bred skjerm). */
+  const insetLeft = $derived(
+    narrow ? 0 : GAP + (railWidth || 62) + GAP + (tool ? (flyoutWidth || 304) + GAP : 0),
+  )
+  /** Det linjen nederst og et åpent ark over den dekker (smal skjerm). */
+  const barInset = $derived(
+    narrow && barShown
+      ? BAR_GAP + (railHeight || 58) + (tool ? BAR_GAP + flyoutHeight : 0) + BAR_GAP
+      : 0,
+  )
+  // På smal skjerm ligger detaljarket over nedre del av kartet. Quizruten gjør det samme
+  // når den står nederst (panelet er lukket i quizen, så de to er aldri fremme samtidig).
+  const insetBottom = $derived(
+    narrow && panelOpen ? (peeking ? PEEK_HEIGHT : panelHeight) : Math.max(quizInset, barInset),
+  )
+
+  /** Underkanten av det som står øverst på kartet: merkene i statuslinjen på smal skjerm. */
+  function toolbarBottom(): number {
+    if (!narrow || !stageEl || !statusEl) return 0
+    const rect = statusEl.getBoundingClientRect()
+    if (rect.height === 0) return 0
+    return rect.bottom - stageEl.getBoundingClientRect().top
+  }
+
+  /** Det som står over kartet nederst: statuslinjen, og knappen over detaljarket. */
+  function controlRects(): DOMRect[] {
+    return [statusEl, loneEl]
+      .filter((el): el is HTMLDivElement | HTMLButtonElement => el !== undefined)
+      .map((el) => el.getBoundingClientRect())
+      .filter((rect) => rect.width > 0 && rect.height > 0)
+  }
+
+  // Arket over linjen nederst kom, gikk eller endret høyde: står kartet tilpasset vinduet
+  // (Tilpass, Cellen, «Vis ukens veier»), tilpasses det på nytt til flaten over arket. Har
+  // man flyttet kartet selv, røres det ikke (se refit i MapCanvas). Detaljarket står
+  // utenfor: da er det valgte allerede holdt synlig (keepVisible).
+  let lastInset: { inset: number; top: boolean } | null = null
+  $effect(() => {
+    const inset = barInset
+    const top = narrow && chips.length > 0
+    untrack(() => {
+      if (lastInset !== null && (Math.abs(inset - lastInset.inset) >= 1 || top !== lastInset.top)) {
+        void tick().then(() => canvas?.refit())
+      }
+      lastInset = { inset, top }
+    })
   })
 
   // Når noe velges, eller bunnarket endrer høyde, flyttes kartet akkurat nok til at det
@@ -239,11 +232,91 @@
     })
   })
 
-  function hideAgain(): void {
-    app.resetRevealed('enzymes')
-    app.resetRevealed('metabolites')
-    app.resetRevealed('structures')
+  /* ---------- moduluken ---------- */
+
+  /** Hva den valgte moduluken inneholder, eller null når alle uker vises. */
+  const weekInfo = $derived(app.week ? weekSummary(graph, map, app.week) : null)
+
+  /** «Vis ukens veier»: tilpass kartet til det ukevalget markerer. */
+  async function fitWeek(): Promise<void> {
+    if (!weekInfo) return
+    // På smal skjerm dekker arket kartet: det lukkes først, så kartet får hele flaten.
+    if (narrow) tool = null
+    await tick()
+    if (!canvas?.fitArea(weekArea(weekInfo))) canvas?.fitWorld()
   }
+
+  /* ---------- skjul navn ---------- */
+
+  const namesHidden = $derived(app.hidden.enzymes || app.hidden.metabolites)
+  // Det som er skjult, må være tegnet på gjeldende nivå for at man skal kunne klikke på det.
+  const hint = $derived.by(() => {
+    if (!namesHidden) return lod === 'atom' ? UI.hiddenStructureHint : UI.structuresNeedZoom
+    if (lod === 'far') return UI.namesNeedZoom
+    if (app.hidden.enzymes && !app.hidden.metabolites && lod === 'mid') return UI.enzymesNeedZoom
+    return UI.hiddenHint
+  })
+  /** Den stille teksten i statuslinjen: bare når det skjulte ikke er tegnet på nivået. */
+  const statusHint = $derived(
+    namesHidden && (hint === UI.namesNeedZoom || hint === UI.enzymesNeedZoom) ? hint : null,
+  )
+
+  /* ---------- statuslinjen og merkene i skinnen ---------- */
+
+  const chips = $derived.by((): StatusChip[] => {
+    const out: StatusChip[] = []
+    const week = app.week
+    if (week) {
+      out.push({
+        id: 'week',
+        label: week.mode === 'only' ? WEEK_UI.week(week.week) : WEEK_UI.upTo(week.week),
+        tone: 'week',
+        onremove: () => app.setWeek(null),
+      })
+    }
+    // I kartquizen er det quizen som skjuler navnene. Merket ville latt studenten vise dem.
+    const groups = (['metabolites', 'enzymes'] as const).filter((group) => app.hidden[group])
+    if (groups.length > 0 && !mapQuiz.active) {
+      out.push({
+        id: 'names',
+        label: RAIL_UI.namesHidden(
+          groups.map((group) => RAIL_UI.groupWords[group]).join(', '),
+          app.revealedIn(groups),
+        ),
+        title: hint,
+        onremove: () => {
+          for (const group of groups) app.setHidden(group, false)
+        },
+      })
+    }
+    if (app.hidden.structures) {
+      out.push({
+        id: 'structures',
+        label: RAIL_UI.structuresHidden(app.revealedIn(['structures'])),
+        onremove: () => app.setHidden('structures', false),
+      })
+    }
+    return out
+  })
+
+  const badges = $derived.by(() => {
+    const out: Partial<Record<RailTool, { text: string; label: string; tone?: 'week' | 'ink' }>> =
+      {}
+    if (app.week)
+      out.week = { text: String(app.week.week), label: RAIL_UI.weekBadge(app.week.week) }
+    const hidden = (['metabolites', 'enzymes', 'structures'] as const).filter((g) => app.hidden[g])
+    // I kartquizen er knappen slått av (quizen skjuler navnene selv), og merket ville villedet.
+    if (hidden.length > 0 && !mapQuiz.active) {
+      out.hide = {
+        text: String(hidden.length),
+        label: RAIL_UI.hiddenBadge(hidden.length),
+        tone: 'ink',
+      }
+    }
+    return out
+  })
+
+  /* ---------- strukturformlene ---------- */
 
   // En kort beskjed over kartet, for eksempel når det ikke finnes noen strukturformel å
   // zoome til. Forsvinner av seg selv.
@@ -256,12 +329,29 @@
     noticeTimer = setTimeout(() => (notice = null), 6000)
   }
 
+  // På innerste nivå står strukturformlene tett, og en åpen tegnforklaring ville dekket
+  // noen av dem. Den lukkes derfor når man kommer dit. Åpner man den selv der inne, blir
+  // den stående.
+  let wasAtom = false
+  $effect(() => {
+    const atom = lod === 'atom'
+    if (atom === wasAtom) return
+    wasAtom = atom
+    if (atom) untrack(() => tool === 'legend' && (tool = null))
+  })
+
   /** Til strukturformlene, eller ut igjen til nivået «reaksjon» når man allerede er der. */
   async function toggleStructures(): Promise<void> {
     if (lod === 'atom') {
       sheetPeek = false
       canvas?.zoomTo(1)
       return
+    }
+    // På smal skjerm dekker arket kartet: det lukkes før det zoomes.
+    if (narrow && tool) {
+      tool = null
+      await tick()
+      await tick()
     }
     if (narrow && panelOpen && !sheetPeek) {
       sheetPeek = true
@@ -276,15 +366,16 @@
     // På smal skjerm er nesten alle trinn lengre enn vinduet, og beskjeden ville dekket
     // tegningen. Der sier knappen «Vis detaljer» på det sammenslåtte arket det samme.
     else if (result === 'one-end' && !narrow) showNotice(UI.structuresOneEnd)
-    else if (result === 'one-end') notice = null
     else notice = null
   }
+
+  /* ---------- tastatur ---------- */
 
   function onkeydown(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return
     const target = event.target as HTMLElement | null
     if (target?.closest('input, textarea, select, [contenteditable]')) return
-    const inPanel = target?.closest('.dp-panel') !== null && target !== null
+    const inPanel = target !== null && target.closest('.dp-panel, .flyout-slot') !== null
     const step = 90
     switch (event.key) {
       case '+':
@@ -296,9 +387,31 @@
         canvas?.zoomBy(1 / 1.4)
         break
       case '0':
+      case 't':
+      case 'T':
         canvas?.fitContent()
         break
+      case 'c':
+      case 'C':
+        canvas?.fitWorld()
+        break
+      case 'm':
+      case 'M':
+        void toggleTool('week')
+        break
+      case 'l':
+      case 'L':
+        void toggleTool('layers')
+        break
+      case 'f':
+      case 'F':
+        void toggleTool('follow')
+        break
       case 'Escape':
+        if (tool) {
+          closeTool()
+          break
+        }
         if (!app.selected) return
         app.select(null)
         break
@@ -323,6 +436,8 @@
     }
     event.preventDefault()
   }
+
+  /* ---------- layoutmodus ---------- */
 
   function onmove(key: string, x: number, y: number): void {
     moved[key] = [x, y]
@@ -349,10 +464,87 @@
 <svelte:window {onkeydown} />
 
 <section class="root" class:has-panel={panelOpen} aria-label={UI.map}>
-  <div class="stage" bind:this={stageEl} bind:clientHeight={stageHeight}>
+  <div
+    class="stage"
+    bind:this={stageEl}
+    style:--rail-right="{GAP + (railWidth || 62) + GAP}px"
+    style:--free-left="{insetLeft}px"
+    style:--bar-height="{railHeight || 58}px"
+    style:--quiz="{quizInset}px"
+  >
     {#if empty}
       <p class="empty">{UI.emptyMap}</p>
     {:else}
+      <!--
+        Kontrollene står før kartet, så Tab kommer til skinnen og panelet før stasjonene.
+        De ligger over kartet med z-index, så rekkefølgen her endrer ikke tegningen.
+      -->
+      {#if barShown}
+        <div class="rail-slot" bind:offsetWidth={railWidth} bind:offsetHeight={railHeight}>
+          <MapRail
+            bind:this={rail}
+            open={tool}
+            {badges}
+            muted={['follow']}
+            disabled={mapQuiz.active ? { hide: RAIL_UI.hideInQuiz } : {}}
+            ontool={(next) => void toggleTool(next)}
+            onzoom={(factor) => canvas?.zoomBy(factor)}
+            onfit={() => canvas?.fitContent()}
+            oncell={() => canvas?.fitWorld()}
+          />
+        </div>
+      {/if}
+
+      {#if tool && barShown}
+        <div class="flyout-slot" bind:offsetWidth={flyoutWidth} bind:offsetHeight={flyoutHeight}>
+          <RailFlyout
+            bind:this={flyout}
+            {tool}
+            title={RAIL_UI.headings[tool]}
+            key={tool === 'legend'}
+            onclose={closeTool}
+          >
+            {#if tool === 'follow'}
+              <FollowPanel {journeys} />
+            {:else if tool === 'week'}
+              <WeekPanel {graph} {map} onfit={() => void fitWeek()} />
+            {:else if tool === 'hide'}
+              <HidePanel {hint} />
+            {:else if tool === 'layers'}
+              <LayerPanel
+                {hasStructures}
+                atAtom={lod === 'atom'}
+                {narrow}
+                onstructures={() => void toggleStructures()}
+              />
+            {:else}
+              <Legend open embedded {lod} cell={map.cell !== null} facts={cellFacts} />
+            {/if}
+          </RailFlyout>
+        </div>
+      {/if}
+
+      <!--
+        En kort beskjed (strukturformlene) står øverst i midten, der kartet holder av plass
+        til den når det zoomer til strukturformlene. På smal skjerm står den under merkene.
+      -->
+      {#if notice && !narrow}
+        <div class="notice-slot">
+          <p class="notice" role="status">{notice}</p>
+        </div>
+      {/if}
+
+      <div class="status-slot" class:above-quiz={quizInset > 0}>
+        <div class="status-stack">
+          <div class="status-box" bind:this={statusEl}>
+            <StatusLine {lod} {chips} hint={statusHint} />
+          </div>
+          {#if notice && narrow}
+            <p class="notice" role="status">{notice}</p>
+          {/if}
+        </div>
+      </div>
+
       <MapCanvas
         bind:this={canvas}
         bind:lod
@@ -366,77 +558,30 @@
         {onmove}
       />
 
-      <div
-        class="toolbar"
-        class:beside-quiz={besideQuiz}
-        class:above-quiz={quizInset > 0}
-        bind:clientHeight={stackHeight}
-      >
-        <div class="top" bind:this={toolbarEl}>
-          <div class="bar">
-            <div class="group" role="group" aria-label={UI.hideNames}>
-              <span class="group-label">{UI.hideNames}</span>
-              <button
-                type="button"
-                aria-pressed={app.hidden.enzymes}
-                title={UI.hideSharedTitle}
-                onclick={() => app.toggleHidden('enzymes')}
-              >
-                {UI.enzymes}
-              </button>
-              <button
-                type="button"
-                aria-pressed={app.hidden.metabolites}
-                title={UI.hideMetabolitesTitle}
-                onclick={() => app.toggleHidden('metabolites')}
-              >
-                {UI.metabolites}
-              </button>
-              <span class="divider" aria-hidden="true"></span>
-              <button
-                type="button"
-                aria-pressed={app.hidden.structures}
-                title={UI.hideStructuresTitle}
-                onclick={() => app.toggleHidden('structures')}
-              >
-                {UI.structures}
-              </button>
-              {#if anyHidden}
-                <button
-                  type="button"
-                  class="plain"
-                  disabled={app.revealedCount === 0}
-                  onclick={hideAgain}
-                >
-                  {UI.hideAgain}
-                </button>
-              {/if}
-            </div>
-            <WeekControl {graph} brief={cramped} oneLine />
-          </div>
-          <!--
-            Med detaljpanelet åpent er kartflaten smal: da står veiene som antall. På smal
-            skjerm med detaljarket åpent er det ikke plass til oppsummeringen i det hele tatt.
-          -->
-          {#if weekInfo && !cramped}
-            <WeekSummary
-              summary={weekInfo}
-              compact={narrow || panelOpen}
-              {narrow}
-              onfit={() => void fitWeek()}
-            />
-          {/if}
-        </div>
-        {#if anyHidden}
-          <p class="hint" role="status">{hint}</p>
-        {/if}
-        {#if notice}
-          <p class="hint notice" role="status">{notice}</p>
-        {/if}
-      </div>
-
       <!-- KARTQUIZ-KROK 3 av 3: tegner ingenting når quizen ikke er i gang. -->
       <MapQuizBar {graph} bind:inset={quizInset} />
+
+      <!--
+        Smal skjerm med detaljarket åpent: linjen nederst er borte. Knappen til
+        strukturformlene blir stående rett over arket, slik at man kommer til tegningene på
+        kartet uten å lukke arket og miste det som er valgt.
+      -->
+      {#if cramped && hasStructures}
+        <button
+          type="button"
+          class="lone"
+          bind:this={loneEl}
+          style:--sheet="{insetBottom}px"
+          aria-pressed={lod === 'atom'}
+          title={lod === 'atom' ? UI.structuresButtonBack : UI.structuresButtonTitle}
+          onclick={() => void toggleStructures()}
+        >
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M 8 1.6 L 13.6 4.8 V 11.2 L 8 14.4 L 2.4 11.2 V 4.8 Z" />
+          </svg>
+          {UI.structuresButton}
+        </button>
+      {/if}
 
       {#if layoutMode}
         <div class="layout-bar">
@@ -459,78 +604,6 @@
           {/if}
         </div>
       {/if}
-
-      <!--
-        På smal skjerm dekker bunnarket nedre halvdel: da skjules hjørneknappene. Bare
-        knappen til strukturformlene blir stående, rett over arket, slik at man kommer til
-        tegningene på kartet uten å lukke arket og miste det som er valgt.
-      -->
-      <div
-        class="corner corner-left"
-        class:covered={insetBottom > 0}
-        style:--legend-room={legendRoom === null ? null : `${legendRoom}px`}
-        bind:clientWidth={legendWidth}
-      >
-        <Legend
-          open={legendShown}
-          ontoggle={toggleLegend}
-          {lod}
-          cell={map.cell !== null}
-          facts={cellFacts}
-        />
-      </div>
-
-      <div
-        class="corner corner-right"
-        class:covered={insetBottom > 0}
-        style:--sheet="{insetBottom}px"
-        bind:this={controlsEl}
-      >
-        <div class="zoom" role="group" aria-label="Zoom">
-          <button
-            type="button"
-            class="square"
-            title={UI.zoomInTitle}
-            aria-label={UI.zoomIn}
-            onclick={() => canvas?.zoomBy(1.4)}
-          >
-            +
-          </button>
-          <button
-            type="button"
-            class="square"
-            title={UI.zoomOut}
-            aria-label={UI.zoomOut}
-            onclick={() => canvas?.zoomBy(1 / 1.4)}
-          >
-            −
-          </button>
-        </div>
-        <button type="button" title={UI.fitTitle} onclick={() => canvas?.fitContent()}>
-          {UI.fit}
-        </button>
-        <button type="button" title={UI.worldTitle} onclick={() => canvas?.fitWorld()}>
-          {UI.world}
-        </button>
-        <!--
-          Den bredeste knappen står nederst, inntil kanten. Strukturformlene står til høyre
-          for linjen, og øverst i raden ville den dekket den nederste av dem.
-        -->
-        {#if hasStructures}
-          <button
-            type="button"
-            class="structures"
-            aria-pressed={lod === 'atom'}
-            title={lod === 'atom' ? UI.structuresButtonBack : UI.structuresButtonTitle}
-            onclick={() => void toggleStructures()}
-          >
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-              <path d="M 8 1.6 L 13.6 4.8 V 11.2 L 8 14.4 L 2.4 11.2 V 4.8 Z" />
-            </svg>
-            {UI.structuresButton}
-          </button>
-        {/if}
-      </div>
     {/if}
   </div>
 
@@ -596,216 +669,114 @@
     text-align: center;
   }
 
-  /* ---------- knapper over kartet ---------- */
+  /* ---------- skinnen, panelet og statuslinjen ---------- */
 
-  button {
-    padding: 0.35rem 0.7rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
+  .rail-slot {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 4;
+    display: flex;
+    max-height: calc(100% - 24px);
+  }
+
+  .flyout-slot {
+    position: absolute;
+    top: 12px;
+    left: var(--rail-right);
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    /* Statuslinjen nederst skal ikke havne under panelet. */
+    max-height: calc(100% - 12px - 56px);
+  }
+
+  /* Statuslinjen står midt i den frie delen av flaten, til høyre for skinnen og panelet. */
+  .status-slot {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    left: var(--free-left);
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  /* Quizruten står nederst på smalere skjerm: statuslinjen står over den. */
+  .status-slot.above-quiz {
+    bottom: calc(var(--quiz) + 4px);
+  }
+
+  .status-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .notice-slot {
+    position: absolute;
+    top: 14px;
+    right: 12px;
+    left: var(--free-left);
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .status-box,
+  .notice {
+    pointer-events: auto;
+  }
+
+  .status-box {
+    max-width: 100%;
+  }
+
+  .notice {
+    margin: 0;
+    padding: 4px 12px;
+    border: 1px solid var(--draft-border);
+    border-radius: 12px;
+    background: var(--draft-bg);
+    color: var(--draft-text);
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  .lone {
+    position: absolute;
+    right: 12px;
+    bottom: calc(var(--sheet, 0px) + 8px);
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--paper-edge);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
     font-size: 0.86rem;
     font-weight: 600;
     cursor: pointer;
   }
 
-  button:hover:not(:disabled) {
-    background: var(--surface-2);
+  .lone[aria-pressed='true'] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper-solid);
   }
 
-  button:disabled {
-    color: var(--text-muted);
-    cursor: default;
-    opacity: 0.6;
-  }
-
-  button[aria-pressed='true'] {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--accent-contrast);
-  }
-
-  button[aria-pressed='true']:hover {
-    background: var(--accent);
-    filter: brightness(1.1);
-  }
-
-  .toolbar {
-    position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.4rem;
-    max-width: calc(100% - 1.5rem);
-    /* Bare knappene og tekstene tar imot klikk. Kartet bak de tomme feltene er fritt. */
-    pointer-events: none;
-  }
-
-  /*
-   * Quizruten står øverst til høyre (22rem bred, src/quiz/ui/MapQuizBar.svelte). Raden
-   * slutter til venstre for den, så ukevalget og oppsummeringen brytes i stedet for å
-   * havne under ruten.
-   */
-  @media (min-width: 1001px) {
-    .toolbar.beside-quiz {
-      max-width: calc(100% - 1.5rem - 22rem - 0.75rem);
-    }
-  }
-
-  .toolbar :global(.group),
-  .toolbar :global(.week-control),
-  .toolbar :global(.week-summary),
-  .toolbar .hint {
-    pointer-events: auto;
-  }
-
-  /* Knappene og oppsummeringen for ukevalget: det kartet holder seg under (toolbarBottom). */
-  .top {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.4rem;
-    max-width: 100%;
-  }
-
-  .bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 0.4rem;
-  }
-
-  .group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.3rem;
-    border: 1px solid var(--border);
-    border-radius: calc(var(--radius) + 3px);
-    background: var(--surface);
-    box-shadow: var(--shadow);
-  }
-
-  .group-label {
-    padding: 0 0.4rem 0 0.45rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--text-muted);
-  }
-
-  .group button {
-    padding: 0.25rem 0.6rem;
-  }
-
-  .group .plain {
-    border-color: transparent;
-    font-weight: 500;
-  }
-
-  /* Skiller navnene fra strukturformlene, som ikke er et navn. */
-  .divider {
-    align-self: stretch;
-    width: 1px;
-    margin: 0.15rem 0.1rem;
-    background: var(--border);
-  }
-
-  .hint {
-    margin: 0;
-    padding: 0.25rem 0.6rem;
-    border-radius: var(--radius);
-    background: var(--surface);
-    box-shadow: var(--shadow);
-    font-size: 0.8rem;
-    color: var(--text-muted);
-  }
-
-  .notice {
-    border: 1px solid var(--draft-border);
-    background: var(--draft-bg);
-    color: var(--draft-text);
-  }
-
-  .corner {
-    position: absolute;
-    bottom: 0.75rem;
-    display: flex;
-    gap: 0.4rem;
-  }
-
-  .corner.covered {
-    display: none;
-  }
-
-  /* Over bunnarket står bare knappen til strukturformlene igjen. */
-  .corner-right.covered {
-    display: flex;
-    bottom: calc(var(--sheet, 0px) + 0.5rem);
-  }
-
-  .corner-right.covered > :not(.structures) {
-    display: none;
-  }
-
-  .corner-left {
-    left: 0.75rem;
-  }
-
-  .corner-right {
-    right: 0.75rem;
-    flex-direction: column;
-    align-items: flex-end;
-    /* Bare knappene tar imot klikk. Kartet bak de tomme feltene mellom dem er fritt. */
-    pointer-events: none;
-  }
-
-  .corner-right > :global(*) {
-    pointer-events: auto;
-  }
-
-  .corner-right > button,
-  .zoom {
-    box-shadow: var(--shadow);
-  }
-
-  .structures {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .structures svg {
+  .lone svg {
     fill: none;
     stroke: currentColor;
     stroke-width: 1.5;
     stroke-linejoin: round;
-  }
-
-  .zoom {
-    display: flex;
-    flex-direction: column;
-    border-radius: var(--radius);
-  }
-
-  .square {
-    width: 2.25rem;
-    height: 2.25rem;
-    padding: 0;
-    font-size: 1.2rem;
-    line-height: 1;
-  }
-
-  .zoom .square:first-child {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-  }
-
-  .zoom .square:last-child {
-    margin-top: -1px;
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
   }
 
   /* ---------- layoutmodus ---------- */
@@ -814,6 +785,7 @@
     position: absolute;
     top: 0.75rem;
     right: 0.75rem;
+    z-index: 4;
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
@@ -839,7 +811,19 @@
   }
 
   .layout-bar button {
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
     color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .layout-bar button:disabled {
+    cursor: default;
+    opacity: 0.6;
   }
 
   .layout-bar textarea {
@@ -848,7 +832,7 @@
     font-size: 0.72rem;
   }
 
-  /* ---------- smal skjerm: panelet blir et bunnark ---------- */
+  /* ---------- smal skjerm: linje nederst, ark over den, merkene øverst ---------- */
 
   @media (max-width: 720px) {
     .root,
@@ -857,11 +841,42 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
+    .rail-slot {
+      top: auto;
+      right: 8px;
+      bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      left: 8px;
+      display: block;
+      max-height: none;
+    }
+
+    .flyout-slot {
+      top: auto;
+      right: 8px;
+      bottom: calc(var(--bar-height) + 16px + env(safe-area-inset-bottom, 0px));
+      left: 8px;
+      max-height: 45%;
+    }
+
+    .status-slot,
+    .status-slot.above-quiz {
+      top: 8px;
+      right: 8px;
+      bottom: auto;
+      left: 8px;
+      justify-content: flex-start;
+    }
+
+    .status-stack {
+      align-items: flex-start;
+    }
+
     .panel {
       position: absolute;
       right: 0;
       bottom: 0;
       left: 0;
+      z-index: 5;
       max-height: 56%;
       border-top: 1px solid var(--border);
       border-left: 0;
@@ -894,10 +909,7 @@
       font-size: 0.8rem;
       font-weight: 600;
       color: var(--accent);
-    }
-
-    .peek-open:hover:not(:disabled) {
-      background: linear-gradient(transparent 55%, var(--surface) 90%);
+      cursor: pointer;
     }
 
     .peek-open span {
@@ -905,22 +917,6 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       background: var(--surface);
-    }
-
-    .group-label {
-      display: none;
-    }
-
-    /*
-     * Quizruten står nederst og styrer selv hvilke navn som er skjult. Knappene for det
-     * viker, så det blir kart igjen mellom ukevalget og ruten.
-     */
-    .toolbar.above-quiz .bar > .group {
-      display: none;
-    }
-
-    .corner-right > button {
-      padding: 0.3rem 0.55rem;
     }
   }
 </style>
