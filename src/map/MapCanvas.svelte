@@ -75,6 +75,8 @@
   import { warmLipids } from './LipidLayer.svelte'
   import { complexBox, SHOW_SUBUNITS_EVENT } from './complex'
   import { blockToFit, boxGap, type FitPathway, fitUnits, type FitUnit } from './fit'
+  import { buildCascadeViews, cascadeShown } from './cascade'
+  import MapCascade from './MapCascade.svelte'
   import MapComplex from './MapComplex.svelte'
   import MapEdge from './MapEdge.svelte'
   import MapPathwayName from './MapPathwayName.svelte'
@@ -281,6 +283,17 @@
     return focus.size > 0 ? focus : weekEdgeStates(map, marks)
   })
   const edges = $derived(buildEdgeViews(graph, map, edgeStates))
+  /** Signalkaskadene (src/map/cascade.ts). Tones ned når alle trinnene de ender i, er det. */
+  const cascades = $derived(buildCascadeViews(graph, map))
+  // Kaskaden vises fra litt inne i nivået «reaksjon» (se cascadeShown). Forrige svar huskes
+  // utenfor, så grensen har slakk og kaskaden ikke blinker.
+  let cascadeWas = false
+  const cascadeOn = $derived.by(() => {
+    cascadeWas = lod !== 'far' && lod !== 'mid' && cascadeShown(cascadeWas, transform.k)
+    return cascadeWas
+  })
+  const cascadeDimmed = (steps: readonly string[]) =>
+    steps.every((id) => edgeStates.get(id)?.dimmed ?? false)
 
   /**
    * Trinnene en støtteuke markerer («bare denne»), som punkter i nivået «celle». Der er
@@ -1062,7 +1075,12 @@
 
   /** Kanten en reaksjon eller et enzym er tegnet som. */
   function edgeViewOf(ref: EntityRef): EdgeView | undefined {
-    if (ref.kind === 'reaction') return edges.find((e) => e.reaction.id === ref.id)
+    if (ref.kind === 'reaction') {
+      // Et vedheng til en kofaktorbue (pyrofosfatase) vises med trinnet det henger på.
+      return edges.find(
+        (e) => e.reaction.id === ref.id || e.pendants.some((p) => p.reaction.id === ref.id),
+      )
+    }
     if (ref.kind === 'enzyme') {
       // Et enzym med flere tegnede reaksjoner (suksinatdehydrogenase på ringen og som
       // kompleks II): trinnet det ble valgt på, ellers det panelet åpner på.
@@ -2214,6 +2232,15 @@
         />
       {/each}
     </g>
+
+    <!-- signalkaskader: leddene og pilene inn til enzymene, fra nivået «reaksjon» -->
+    {#if cascadeOn}
+      <g transition:fade={{ duration: reducedMotion() ? 0 : 180 }}>
+        {#each cascades as view (view.owner)}
+          <MapCascade {view} dimmed={cascadeDimmed(view.steps)} />
+        {/each}
+      </g>
+    {/if}
 
     <!-- trinn en støtteuke markerer, som punkter i nivået «celle» -->
     <g class="lod-far">

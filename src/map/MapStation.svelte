@@ -9,8 +9,14 @@
 -->
 <svelte:options namespace="svg" />
 
+<script lang="ts" module>
+  import { granuleArt } from './granule'
+  // Figuren er lik for alle korn og regnes ut én gang.
+  const GRANULE_ART = granuleArt()
+</script>
+
 <script lang="ts">
-  import { GLYPH } from '../derive/layout'
+  import { GLYPH, GRANULE } from '../derive/layout'
   import { UI } from './nb'
   import type { StationView } from './view'
 
@@ -25,6 +31,8 @@
   let { view, selected, nameHidden, dimmed = false }: Props = $props()
 
   const node = $derived(view.node)
+  // Et korn (glykogen) tegnes som en figur. Den er lik for alle korn og regnes ut én gang.
+  const granule = $derived(node.glyph === 'granule' && !view.ghost ? GRANULE_ART : null)
   const place = $derived(view.placement)
   // Der forkortelsen står ved stasjonen, er også den blanke etiketten kort.
   const hiddenWidth = $derived(node.short ? GLYPH.hiddenShortWidth : GLYPH.hiddenWidth)
@@ -40,11 +48,12 @@
 <g
   class="mk-station lod-mid"
   class:mk-hub={node.hub}
+  class:mk-granule={granule !== null}
   class:mk-ghost={view.ghost}
   class:mk-has-structure={view.structure !== null}
   class:mk-selected={selected}
   class:mk-week-dim={dimmed}
-  style:transform="translate({node.x}px, {node.y}px) scale(var(--ls))"
+  style:transform="translate({node.x}px, {node.y}px)"
   data-kind="metabolite"
   data-id={view.metabolite.id}
   data-node={view.ghost ? undefined : node.key}
@@ -55,13 +64,40 @@
   aria-label={nameHidden ? UI.hiddenMetabolite : view.name}
   aria-pressed={selected}
 >
-  <circle class="mk-station-halo" r={view.radius + 7} />
-  <circle class="mk-station-hit" r="17" />
-  <circle class="mk-station-dot" r={view.radius} />
-  {#if node.hub}
-    <circle class="mk-station-core" r={view.radius - 5} />
+  {#if granule}
+    <!--
+      Glykogenkornet, i verdensenheter: det vokser med kartet. Kjeder av glukoseenheter
+      forgrener seg ut fra proteinet i midten. De ytterste enhetene (sekskantene) er
+      endene, der enzymene setter på og spalter av.
+    -->
+    <circle class="mk-station-halo" r={GRANULE.radius + 6} />
+    <circle class="mk-station-hit" r={GRANULE.radius} />
+    <circle class="mk-station-dot" r={GRANULE.radius} />
+    <g class="mk-granule-art" aria-hidden="true">
+      <path class="mk-granule-bonds" d={granule.bonds} />
+      {#each granule.units as unit, i (i)}
+        <circle class="mk-granule-unit" cx={unit.x} cy={unit.y} r={granule.unit} />
+      {/each}
+      {#each granule.branches as branch, i (i)}
+        <circle class="mk-granule-branch" cx={branch.x} cy={branch.y} r={granule.unit * 1.35} />
+      {/each}
+      <path class="mk-granule-ends" d={granule.ends} />
+      <circle class="mk-granule-core" r={granule.core} />
+    </g>
+  {:else}
+    <g style:transform="scale(var(--ls))">
+      <circle class="mk-station-halo" r={view.radius + 7} />
+      <circle class="mk-station-hit" r="17" />
+      <circle class="mk-station-dot" r={view.radius} />
+      {#if node.hub}
+        <circle class="mk-station-core" r={view.radius - 5} />
+      {/if}
+    </g>
   {/if}
-  <g class="mk-station-label">
+  <g
+    class="mk-station-label"
+    style:transform="translate({place.wx ?? 0}px, {place.wy ?? 0}px) scale(var(--ls))"
+  >
     {#if nameHidden}
       <rect
         class="mk-hidden-pill"

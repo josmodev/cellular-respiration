@@ -54,6 +54,7 @@ Skissen er ikke i målestokk. Glykolysen står lenger til venstre og mitokondrie
 - **Glukoneogenesen tegnes bare der den går utenom glykolysen**, som tre «øyne» slik forelesningens figur av de to veiene viser dem. De sju reversible trinnene er glykolysens egne piler, og tegnes ikke en gang til: velges glukoneogenesen (eller moduluke 14), peker det store pilhodet på dem oppover, og heksokinase, PFK-1 og pyruvatkinase står nedtonet. Omgåelsene står i returløpet øst for glykolysen, mellom stiplede kopier av glykolysens stasjoner i samme høyde som stasjonene: FBPase-1 ved siden av PFK-1 med reguleringsmerkene mellom de to sporene, og PEP-karboksykinase i høyde med fosfoenolpyruvat. Glukose-6-fosfatase står i ER-lumen, i den utvidede cisternen i det glatte ER-et. Bygget.
 - **Omgåelsen av pyruvatkinase går gjennom mitokondriet.** Pyruvat går inn på linjen til PDH, og pyruvatkarboksylase er linjen som alt er tegnet som anaplerose. Malat kommer ut igjen gjennom en egen transportør rett under den i malat-aspartat-skyttelen, til skyttelens stasjon for malat i cytosol. De to malatdehydrogenasene er tegnet på ringen og i skyttelen, og står i glukoneogenesen som prikkede streker med veiens egne trinnummer. Laktatveien (PEP-karboksykinase i mitokondriet) ligger i matriks under linjen til pyruvatkarboksylase, og fosfoenolpyruvat kommer ut under linjen der pyruvat går inn.
 - **Inngangene:** laktat er pilen fra anaerob glykolyse (baklengs), alanin kommer inn til pyruvat rett nedenfra, og glyserol kommer inn ved dihydroksyacetonfosfat i returløpet. Organsamspillet (Cori-syklusen og glukose-alanin-syklusen) tegnes ikke i cellen: det står som stubber, «fra muskel» ved laktat og alanin og «til blodet og muskel» ved glukosen som forlater ER.
+- **Glykogenmetabolismen står vest for glukose-6-fosfat** som to motsatte spor mellom glukose-1-fosfat og glykogenkornet, slik forelesningens figurer viser dem: syntesen øverst mot vest (fosfoglukomutase, UDP-glukose-pyrofosforylase, glykogensyntase), nedbrytningen nederst mot øst (glykogenfosforylase). Fosfoglukomutase er ett trinn, brukt begge veier. Glykogenet er stasjonen, tegnet som et korn av forgrenede kjeder. Mellom sporene står signalkaskaden: glukagon og adrenalin → cAMP → proteinkinase A → fosforylasekinase → glykogenfosforylase a, proteinkinase A → glykogensyntase b, og insulin → proteinfosfatase 1 → motsatt. Merkene på enzymene er de allosteriske effektorene. Forgreningen og avgreningen går fra kornet til en kopi av glykogen vest for det, og avgreningen ender i glukose i stripen vest for reguleringen av fruktose-2,6-bisfosfat. Leverens glykogenolyse ender i glukose-6-fosfatase i ER-lumen, glukoneogenesens trinn. Bygget.
 - **Reguleringen av fruktose-2,6-bisfosfat** står vest for fruktose-6-fosfat: de to halvdelene av PFK-2/FBPase-2 er to piler i et «øye» mellom fruktose-6-fosfat og fruktose-2,6-bisfosfat, med insulin og glukagon som reguleringsmerker på hver av dem. Virkningen på PFK-1 og FBPase-1 står som reguleringsmerker der. Bygget.
 - **Sitronsyresyklusen er en ring** midt i matriks. PDH ligger ved inngangen i vest, β-oksidasjonen under PDH, og begge ender i acetyl-CoA på vestsiden av ringen.
 - **Ureasyklusen ligger på tvers av mitokondriemembranene** nede til høyre, med én halvdel i matriks og én i cytosol.
@@ -62,44 +63,48 @@ Skissen er ikke i målestokk. Glykolysen står lenger til venstre og mitokondrie
 
 Rektangler er `[x, y, bredde, høyde]` i verdenskoordinater, slik de står i `layout/world.yaml`.
 
-| Vei (id)                        | Område                     | Hvor                                                        |
-| ------------------------------- | -------------------------- | ----------------------------------------------------------- |
-| `membrane-transport`            | `[1400, 230, 800, 250]`    | På tvers av plasmamembranen, rett over glukose              |
-| `glycolysis`                    | `[1300, 520, 1100, 2400]`  | Loddrett i cytosol. Bygget                                  |
-| `anaerobic-glycolysis`          | `[1300, 2940, 440, 260]`   | Laktat, sørvest for pyruvat. Bygget                         |
-| `gluconeogenesis`               | `[2420, 520, 460, 2400]`   | Returløp langs østsiden av glykolysen: omgåelsene. Bygget   |
-| `gluconeogenesis` (ekstra)      | `[3040, 1300, 520, 330]`   | Glukose-6-fosfatase, på tvers av en cisterne i glatt ER     |
-| `gluconeogenesis-from-glycerol` | `[2440, 1700, 440, 420]`   | Glyserol inn ved DHAP, inne i returløpet. Bygget            |
-| `gluconeogenesis-from-alanine`  | `[1760, 2940, 240, 260]`   | Alanin, rett under pyruvat. Bygget                          |
-| `gluconeogenesis-from-lactate`  | `[3090, 3070, 830, 240]`   | PEP-karboksykinase i matriks, under anaplerosen. Bygget     |
-| `galactose-metabolism`          | `[320, 540, 900, 170]`     | Øverst i vest, inn mot glukose-6-fosfat                     |
-| `glycogen-metabolism`           | `[320, 750, 900, 250]`     | Vest for glukose-6-fosfat                                   |
-| `f26bp-regulation`              | `[320, 1040, 900, 190]`    | Vest for fruktose-6-fosfat. Bygget                          |
-| `lipid-synthesis`               | `[320, 1460, 900, 220]`    | Vest for dihydroksyacetonfosfat                             |
-| `fructose-metabolism`           | `[320, 1720, 900, 190]`    | Sørvest for triosene                                        |
-| `2-3-bpg-shunt`                 | `[320, 1950, 900, 190]`    | Vest for 1,3-bisfosfoglyserat og 3-fosfoglyserat            |
-| `amino-acid-metabolism`         | `[320, 2180, 900, 380]`    | Vest for nedre del av glykolysen                            |
-| `pentose-phosphate-pathway`     | `[2960, 520, 1500, 700]`   | Øst for glukose-6-fosfat                                    |
-| `oxphos`                        | `[3580, 1980, 2260, 660]`  | Den rette strekningen øverst i den indre membranen. Bygget  |
-| `oxphos-succinate`              | `[3760, 2240, 300, 300]`   | Kompleks II, inne i `oxphos`. Bygget                        |
-| `atp-synthesis`                 | `[4960, 1980, 640, 660]`   | ATP-syntasen og translokasene, inne i `oxphos`. Bygget      |
-| `uncoupling`                    | `[5620, 1980, 220, 660]`   | UCP-1 og 2,4-dinitrofenol, østligst i `oxphos`. Bygget      |
-| `malate-aspartate-shuttle`      | `[2880, 1810, 690, 810]`   | Rundt det nordvestre hjørnet av mitokondriet. Bygget        |
-| `glycerol-3-phosphate-shuttle`  | `[2900, 1920, 480, 400]`   | Inne i sløyfen til malat-aspartat-skyttelen. Bygget         |
-| `pyruvate-oxidation`            | `[3160, 2640, 760, 320]`   | I matriks, rett innenfor der pyruvat kommer inn. Bygget     |
-| `tca-cycle`                     | `[4000, 2640, 1100, 1200]` | Ring midt i matriks. Bygget                                 |
-| `beta-oxidation`                | `[3160, 3320, 760, 800]`   | I matriks, under PDH og sporet til laktatveien              |
-| `urea-cycle`                    | `[5250, 3300, 1500, 900]`  | På tvers av membranene nede til høyre                       |
-| `anaplerosis`                   | `[3160, 2970, 830, 100]`   | Korridoren mellom PDH og β-oksidasjonen. Bygget             |
-| `fatty-acid-synthesis`          | `[4600, 520, 1400, 1000]`  | I cytosol over mitokondriet. Sitratskyttelen skal ligge her |
-| `ketogenesis`                   | `[5200, 2680, 800, 260]`   | Ketonlegemene, i matriks øst for sitronsyresyklusen         |
-| `heme-synthesis`                | `[5200, 2960, 620, 260]`   | I matriks øst for sitronsyresyklusen, under ketonlegemene   |
+| Vei (id)                                                       | Område                     | Hvor                                                             |
+| -------------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------- |
+| `membrane-transport`                                           | `[1400, 230, 800, 250]`    | På tvers av plasmamembranen, rett over glukose                   |
+| `glycolysis`                                                   | `[1300, 520, 1100, 2400]`  | Loddrett i cytosol. Bygget                                       |
+| `anaerobic-glycolysis`                                         | `[1300, 2940, 440, 260]`   | Laktat, sørvest for pyruvat. Bygget                              |
+| `gluconeogenesis`                                              | `[2420, 520, 460, 2400]`   | Returløp langs østsiden av glykolysen: omgåelsene. Bygget        |
+| `gluconeogenesis` (ekstra)                                     | `[3040, 1300, 520, 330]`   | Glukose-6-fosfatase, på tvers av en cisterne i glatt ER          |
+| `gluconeogenesis-from-glycerol`                                | `[2440, 1700, 440, 420]`   | Glyserol inn ved DHAP, inne i returløpet. Bygget                 |
+| `gluconeogenesis-from-alanine`                                 | `[1760, 2940, 240, 260]`   | Alanin, rett under pyruvat. Bygget                               |
+| `gluconeogenesis-from-lactate`                                 | `[3090, 3070, 830, 240]`   | PEP-karboksykinase i matriks, under anaplerosen. Bygget          |
+| `galactose-metabolism`                                         | `[320, 540, 900, 170]`     | Øverst i vest, inn mot glukose-6-fosfat                          |
+| `glycogenolysis`                                               | `[180, 720, 1100, 310]`    | Vest for glukose-6-fosfat: hele glykogenmetabolismen. Bygget     |
+| `glycogenesis`, `glycogen-debranching`, `glycogenolysis-liver` | samme (`within`)           | Inne i området til glykogenolysen. Bygget                        |
+| `glycogenolysis` (ekstra)                                      | `[180, 1030, 140, 210]`    | Stripen vest for `f26bp-regulation`: avgreningen ender i glukose |
+| `f26bp-regulation`                                             | `[320, 1040, 900, 190]`    | Vest for fruktose-6-fosfat. Bygget                               |
+| `lipid-synthesis`                                              | `[320, 1460, 900, 220]`    | Vest for dihydroksyacetonfosfat                                  |
+| `fructose-metabolism`                                          | `[320, 1720, 900, 190]`    | Sørvest for triosene                                             |
+| `2-3-bpg-shunt`                                                | `[320, 1950, 900, 190]`    | Vest for 1,3-bisfosfoglyserat og 3-fosfoglyserat                 |
+| `amino-acid-metabolism`                                        | `[320, 2180, 900, 380]`    | Vest for nedre del av glykolysen                                 |
+| `pentose-phosphate-pathway`                                    | `[2960, 520, 1500, 700]`   | Øst for glukose-6-fosfat                                         |
+| `oxphos`                                                       | `[3580, 1980, 2260, 660]`  | Den rette strekningen øverst i den indre membranen. Bygget       |
+| `oxphos-succinate`                                             | `[3760, 2240, 300, 300]`   | Kompleks II, inne i `oxphos`. Bygget                             |
+| `atp-synthesis`                                                | `[4960, 1980, 640, 660]`   | ATP-syntasen og translokasene, inne i `oxphos`. Bygget           |
+| `uncoupling`                                                   | `[5620, 1980, 220, 660]`   | UCP-1 og 2,4-dinitrofenol, østligst i `oxphos`. Bygget           |
+| `malate-aspartate-shuttle`                                     | `[2880, 1810, 690, 810]`   | Rundt det nordvestre hjørnet av mitokondriet. Bygget             |
+| `glycerol-3-phosphate-shuttle`                                 | `[2900, 1920, 480, 400]`   | Inne i sløyfen til malat-aspartat-skyttelen. Bygget              |
+| `pyruvate-oxidation`                                           | `[3160, 2640, 760, 320]`   | I matriks, rett innenfor der pyruvat kommer inn. Bygget          |
+| `tca-cycle`                                                    | `[4000, 2640, 1100, 1200]` | Ring midt i matriks. Bygget                                      |
+| `beta-oxidation`                                               | `[3160, 3320, 760, 800]`   | I matriks, under PDH og sporet til laktatveien                   |
+| `urea-cycle`                                                   | `[5250, 3300, 1500, 900]`  | På tvers av membranene nede til høyre                            |
+| `anaplerosis`                                                  | `[3160, 2970, 830, 100]`   | Korridoren mellom PDH og β-oksidasjonen. Bygget                  |
+| `fatty-acid-synthesis`                                         | `[4600, 520, 1400, 1000]`  | I cytosol over mitokondriet. Sitratskyttelen skal ligge her      |
+| `ketogenesis`                                                  | `[5200, 2680, 800, 260]`   | Ketonlegemene, i matriks øst for sitronsyresyklusen              |
+| `heme-synthesis`                                               | `[5200, 2960, 620, 260]`   | I matriks øst for sitronsyresyklusen, under ketonlegemene        |
 
 `pyruvate-oxidation`, `tca-cycle` og `anaplerosis` er bygget. De fire siste radene kom med sitronsyresyklusen. Fettsyresyntesen og ketonlegemene var holdt av uten id (se under) og ble soner da veiene fikk id. Området for ketonlegemene var `[5200, 2560, 800, 640]`. Den nederste delen av det er gitt til hemsyntesen, som ikke var med i den første planen, og de øverste 120 enhetene til oksidativ fosforylering (strukturformlene under ATP-syntasen og navnet på matriks).
 
 Oksidativ fosforylering og skytlene kom med moduluke 14. Området for `oxphos` var `[3400, 2100, 2600, 340]`, en stripe over membranen. Det er nå hele intermembranrommet over den rette strekningen og øverste del av matriks, og begynner der den rette strekningen begynner. De tre delene av den (`within: oxphos` i `world.yaml`) og glyserol-3-fosfat-skyttelen (`within: malate-aspartate-shuttle`) er delområder: de ligger inne i området til en større vei og har ikke eget veikort når hele cellen vises. Skytlene var holdt av uten id som `[2560, 2000, 600, 500]`. De ble lagt litt lenger øst, helt inntil mitokondriet, fordi korridoren vest for x = 2880 er holdt av til glukoneogenesen.
 
 Glukoneogenesen kom også med moduluke 14. Returløpet ligger i området som var holdt av til det. Tre av områdene rundt ga fra seg plass: den østre delen av området til anaerob glykolyse (x 1760–2000, der ingenting sto) ble området for alanin, de øverste 240 enhetene av området til β-oksidasjonen ble sporet til laktatveien, og forslaget på det glatte ER-et ble et ekstra område for glukoneogenesen selv. Områdene til variantene og det ekstra området hører til glukoneogenesen (`partOf` i `world.yaml`, eller `within` for glyserol, som ligger inne i returløpet) og har ikke egne veikort: kortet til glukoneogenesen er inngangen. Stubben «til glukoneogenesen» ved oksaloacetat på ringen står som før: veien fortsetter fra stiplede kopier av oksaloacetat ved vestveggen, og stubben er inngangen dit.
+
+Glykogenmetabolismen kom også med moduluke 14. Området var `[320, 750, 900, 250]`, holdt av til den planlagte samleveien `glycogen-metabolism`, som er tatt ut: de fire veiene som er skrevet (glykogensyntesen, glykogenolysen, avgreningen og glykogenolysen i lever), har tatt det over. Det var for lite til to spor med en signalkaskade mellom seg, og er utvidet inn i ledig cytosol på tre kanter: 140 mot vest (mot plasmamembranen), 60 mot øst (korridoren mot glykolysen) og 30 opp og ned (luken mot galaktose og reguleringen av fruktose-2,6-bisfosfat). I tillegg har glykogenolysen et ekstra område (`partOf`) i den smale stripen vest for reguleringen av fruktose-2,6-bisfosfat, der avgreningen ender i glukose. Ingen andre områder flyttet seg. Stubben «til glykogen» ved glukose-6-fosfat er borte: der går det nå ekte linjer.
 
 Områder som er holdt av, men som ikke har fått id ennå (de står derfor ikke i `world.yaml`):
 

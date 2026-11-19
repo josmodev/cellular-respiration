@@ -39,12 +39,8 @@ ports:
   # Enden står et stykke innenfor plasmamembranen, så teksten ikke havner oppå den.
   # dir: in = stubben fører inn til stasjonen (pilspissen står ved stasjonen).
   - { from: glucose, toPathway: membrane-transport, at: [0, -170], label: fra blodet, dir: in }
-  - {
-      from: glucose-6-phosphate,
-      toPathway: glycogen-metabolism,
-      at: [-360, 240],
-      label: til glykogen,
-    }
+  # Fra glukose-6-fosfat går en ekte linje vestover til glukose-1-fosfat og glykogenet:
+  # layout/glycogenesis.yaml. Stubben «til glykogen» som sto her, er borte.
   - from: glucose-6-phosphate
     toPathway: pentose-phosphate-pathway
     at: [460, 240]

@@ -1524,6 +1524,12 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         'gluconeogenesis-from-glycerol',
         'gluconeogenesis-from-lactate',
         'glycerol-3-phosphate-shuttle',
+        // Glykogenmetabolismen: syntesen, avgreningen og leverens vei ligger i området til
+        // glykogenolysen (within), og glykogenolysen har et ekstra område (partOf).
+        'glycogen-debranching',
+        'glycogenesis',
+        'glycogenolysis',
+        'glycogenolysis-liver',
         'oxphos-succinate',
         'uncoupling',
       ])

@@ -420,7 +420,14 @@ describe('tekst og kontrollstatus', () => {
     // PDH, sitronsyresyklusen og anaplerosen er bygget (tests/content-tca.test.ts), og
     // glukoneogenesen (tests/layout-gluconeogenesis.test.ts). Resten er enten bare navn
     // (planned) eller skrevet uten å være tegnet (drafted).
-    const built = ['pyruvate-oxidation', 'tca-cycle', 'anaplerosis', 'gluconeogenesis']
+    const built = [
+      'pyruvate-oxidation',
+      'tca-cycle',
+      'anaplerosis',
+      'gluconeogenesis',
+      'glycogenesis',
+      'glycogenolysis',
+    ]
     const junctions = (id: string) =>
       (graph.metabolites.get(id)?.junctions ?? []).map((j) => j.pathway)
     // Glykogen står som de to veiene som er skrevet (glykogensyntesen og glykogenolysen),

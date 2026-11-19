@@ -5,6 +5,7 @@
 // irreversibelt og hva en vei skal gi netto, står i YAML-filene.
 import { cellArtFor } from '../cell/build'
 import { compareNet, pathwayLedger, reactionLedger } from '../derive/energy'
+import { cascadeModel } from '../derive/cascade'
 import { computeLayout } from '../derive/layout'
 import { citedModuleWeeks } from '../derive/moduleWeeks'
 import {
@@ -232,6 +233,23 @@ export function checkReferences(graph: Graph): Problem[] {
     const enzyme = r.enzyme ? graph.enzymes.get(r.enzyme) : undefined
     r.regulation.forEach((reg, i) => {
       need(graph.metabolites, 'metabolite', reg.by, 'reaction', r.id, `regulation[${i}].by`)
+      // `through` peker på en annen regulator som selv regulerer samme enzym (en kjede).
+      if (
+        reg.through !== undefined &&
+        (reg.through === reg.by || !r.regulation.some((other) => other.by === reg.through))
+      ) {
+        problems.push(
+          problem(
+            graph,
+            'error',
+            'unknown-reference',
+            'reaction',
+            r.id,
+            `regulation[${i}].through`,
+            `through: «${reg.through}» må være en annen regulator med en regulering av samme enzym i listen`,
+          ),
+        )
+      }
       if (reg.isozyme && enzyme && !enzyme.isozymes.some((iso) => iso.id === reg.isozyme)) {
         problems.push(
           problem(
@@ -726,6 +744,17 @@ export function checkLayoutCoverage(graph: Graph): Problem[] {
     )
   }
 
+  // Trinn der kofaktorbuen kan flyttes langs sporet (arcAt) selv om enzymet ikke sitter i en
+  // membran: plassen ved trinnummeret trengs til pilene fra en signalkaskade, eller til et
+  // vedheng som henger på buen.
+  const arcMovable = new Set<string>()
+  for (const layout of layouts) {
+    for (const id of layout.cascade?.steps ?? []) arcMovable.add(id)
+    for (const edge of Object.values(layout.edges)) {
+      if (edge.pendantOf) arcMovable.add(edge.pendantOf)
+    }
+  }
+
   for (const layout of layouts) {
     const pathway = graph.pathways.get(layout.pathway)
     if (!pathway) continue // meldt av checkReferences
@@ -976,7 +1005,12 @@ export function checkLayoutCoverage(graph: Graph): Problem[] {
           ),
         )
       }
-      if (edge.arcAt !== undefined && !edge.protein && reaction.enzyme !== null) {
+      if (
+        edge.arcAt !== undefined &&
+        !edge.protein &&
+        reaction.enzyme !== null &&
+        !arcMovable.has(reactionId)
+      ) {
         problems.push(
           layoutProblem(
             graph,
@@ -984,7 +1018,7 @@ export function checkLayoutCoverage(graph: Graph): Problem[] {
             'layout-protein',
             layout,
             `edges.${reactionId}.arcAt`,
-            'arcAt brukes bare sammen med protein, eller på et trinn uten enzym. Flytt trinnummeret (og buen med det) med enzymeAt',
+            'arcAt brukes bare sammen med protein, på et trinn uten enzym, eller der plassen ved trinnummeret trengs til pilene fra en signalkaskade eller et vedheng (pendantOf). Flytt ellers trinnummeret (og buen med det) med enzymeAt',
           ),
         )
       }
@@ -1071,10 +1105,192 @@ export function checkLayoutCoverage(graph: Graph): Problem[] {
       }
     })
 
+    // En kopi som bare noen trinn bruker (`steps`), må nevne trinn i veien, eller i en vei
+    // som låner veiens kopier (`ghostsFrom`).
+    const borrowers = layouts
+      .filter((other) => other.ghostsFrom === layout.pathway)
+      .flatMap((other) => graph.pathways.get(other.pathway)?.steps.map((s) => s.reaction) ?? [])
+    layout.ghosts.forEach((ghost, i) => {
+      ghost.steps?.forEach((reactionId, j) => {
+        if (stepReactions.has(reactionId) || borrowers.includes(reactionId)) return
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'unknown-reference',
+            layout,
+            `ghosts[${i}].steps[${j}]`,
+            `«${reactionId}» er ikke et trinn i veien «${pathway.id}»`,
+          ),
+        )
+      })
+    })
+
+    // toCopy er for et trinn der hovedstoffet er det samme på begge sider, og veien må ha
+    // en kopi av stasjonen trinnet kan gå til.
+    for (const [reactionId, edge] of Object.entries(layout.edges)) {
+      if (!edge.toCopy) continue
+      const reaction = graph.reactions.get(reactionId)
+      if (!reaction) continue
+      const mains = reaction.participants.filter((p) => p.role === 'main')
+      const same = mains.find(
+        (p) => p.side === 'in' && mains.some((q) => q.side === 'out' && q.m === p.m),
+      )
+      const reason = !same
+        ? `toCopy er for et trinn der hovedstoffet er det samme på begge sider, og «${reactionId}» har ikke det`
+        : ![
+              ...layout.ghosts,
+              ...(layout.ghostsFrom
+                ? (graph.layout.pathways.get(layout.ghostsFrom)?.ghosts ?? [])
+                : []),
+            ].some(
+              (g) =>
+                parseNodeKey(g.node).id === same.m &&
+                (g.steps === undefined || g.steps.includes(reactionId)),
+            )
+          ? `«${reactionId}» skal gå til en kopi av «${same.m}», men veien har ingen kopi (ghosts) trinnet kan bruke`
+          : null
+      if (reason) {
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'unknown-reference',
+            layout,
+            `edges.${reactionId}.toCopy`,
+            reason,
+          ),
+        )
+      }
+    }
+
+    // Signalkaskaden: trinnene er trinn i veien, og hvert ledd innholdet gir, har en plass.
+    if (layout.cascade) {
+      const cascade = layout.cascade
+      // Trinnene er tegnede trinn: i veien selv eller i en annen aktiv vei (kaskaden for
+      // glykogen ender i både glykogensyntase og glykogenfosforylase).
+      cascade.steps.forEach((reactionId, i) => {
+        const drawnSomewhere = [...graph.pathways.values()].some(
+          (other) =>
+            other.status === 'active' && other.steps.some((step) => step.reaction === reactionId),
+        )
+        if (drawnSomewhere) return
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'layout-cascade',
+            layout,
+            `cascade.steps[${i}]`,
+            `«${reactionId}» er ikke et trinn i noen tegnet vei`,
+          ),
+        )
+      })
+      const model = cascadeModel(graph, cascade.steps)
+      for (const conflict of model.conflicts) {
+        problems.push(layoutProblem(graph, 'error', 'layout-cascade', layout, 'cascade', conflict))
+      }
+      for (const id of model.nodes) {
+        if (cascade.nodes[id]) continue
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'layout-cascade',
+            layout,
+            'cascade.nodes',
+            `leddet «${id}» er med i kaskaden, men har ingen plass under cascade.nodes`,
+          ),
+        )
+      }
+      for (const id of Object.keys(cascade.nodes)) {
+        if (model.nodes.includes(id)) continue
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'layout-cascade',
+            layout,
+            `cascade.nodes.${id}`,
+            `«${id}» er ikke et ledd i kaskaden (ingen regulering av trinnene virker gjennom eller via det)`,
+          ),
+        )
+      }
+      for (const key of [...Object.keys(cascade.targets), ...Object.keys(cascade.via)]) {
+        const [from, reactionId] = key.includes('>') ? key.split('>') : [undefined, key]
+        const known =
+          cascade.steps.includes(reactionId) &&
+          (from === undefined ||
+            model.targets.some((t) => t.from === from && t.reaction === reactionId))
+        if (known) continue
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'layout-cascade',
+            layout,
+            `cascade.${key.includes('>') ? 'via' : 'targets'}.${key}`,
+            key.includes('>')
+              ? `«${key}» er ingen pil fra et ledd til et trinn i kaskaden. Skriv «ledd>reaksjon»`
+              : `«${key}» er ikke et av trinnene i cascade.steps`,
+          ),
+        )
+      }
+    }
+
+    // Et vedheng (`pendantOf`) henger på kofaktorbuen til et tegnet trinn, og hovedsubstratet
+    // er et sidestoff det trinnet danner eller bruker.
+    const pendantSteps = new Set<string>()
+    for (const [reactionId, edge] of Object.entries(layout.edges)) {
+      const hostId = edge.pendantOf
+      if (hostId === undefined) continue
+      pendantSteps.add(reactionId)
+      const reaction = graph.reactions.get(reactionId)
+      const host = graph.reactions.get(hostId)
+      const hostDrawn = [...graph.pathways.values()].some(
+        (other) =>
+          other.status === 'active' &&
+          other.steps.some((step) => step.reaction === hostId) &&
+          !graph.layout.pathways.get(other.id)?.edges[hostId]?.pendantOf,
+      )
+      const fed =
+        reaction?.participants
+          .filter((p) => p.role === 'main' && p.side === 'in')
+          .some((p) => host?.participants.some((q) => q.role === 'co' && q.m === p.m)) ?? false
+      const reason = !host
+        ? `pendantOf: «${hostId}» er ingen reaksjon`
+        : !hostDrawn
+          ? `pendantOf: «${edge.pendantOf}» er ikke et tegnet trinn`
+          : !fed
+            ? `hovedsubstratet i «${reactionId}» er ikke et sidestoff i «${edge.pendantOf}», så trinnet kan ikke henge på buen der`
+            : null
+      if (reason) {
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'layout-pendant',
+            layout,
+            `edges.${reactionId}.pendantOf`,
+            reason,
+          ),
+        )
+      }
+    }
+
     // vei → layout: hvert hovedstoff har en node (her, som ghost, eller plassert av en annen vei)
     if (!checkUsage || membraneRow) continue
     const local = new Set([...placed, ...ghostKeys].map((key) => parseNodeKey(key).id))
+    // Hovedstoffene i et vedheng står ved buen, ikke som stasjoner.
+    const drawnMains = new Set<string>()
+    for (const { reaction } of pathwaySteps(graph, pathway.id)) {
+      if (pendantSteps.has(reaction.id)) continue
+      for (const p of reaction.participants) {
+        if (p.role === 'main') drawnMains.add(p.m)
+      }
+    }
     for (const id of mains) {
+      if (!drawnMains.has(id)) continue
       if (local.has(id) || placedMetabolites.has(id)) continue
       problems.push(
         layoutProblem(

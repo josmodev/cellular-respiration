@@ -202,9 +202,14 @@ Andre felt: `enzymeBound` (sitter fast på enzymet, tegnes aldri fritt), `cannot
       tissues: [liver] # vevs-id-er: liver, skeletal-muscle, heart, brain, erythrocyte, adipose ...
       properties: Hva som skiller denne isoformen (Km, Vmax, regulering).
   subunits: [] # for komplekser: { id, name, cofactors, sharedWith, note }
+  forms: # to former ved kovalent regulering, slik kilden navngir dem
+    - { label: a, phosphorylated: true, active: true }
+    - { label: b, phosphorylated: false, active: false }
   note: ...
   review: { status: draft } # *
 ```
+
+**Former (`forms`).** For et enzym som veksler mellom en fosforylert og en ikke-fosforylert form (glykogenfosforylase a og b, glykogensyntase a og b). Den ene formen er aktiv og den andre inaktiv, den ene har fosfatgruppe og den andre ikke. Kartet bruker formene i signalkaskaden: en pil fra en kinase eller fosfatase ender i formen enzymet får, med hel ring for den aktive formen, stiplet for den inaktive og et lite P-merke på den fosforylerte.
 
 **Strukturformel ved et koenzym** (`structures` på en kofaktor, også under `subunits`). Id-ene er strukturfiler (`structures/<id>.yaml`, eller et alias i en av dem), og tegningene står ved koenzymet i detaljpanelet: TPP ved E1, lipoamid og CoA ved E2, FAD og NAD⁺ ved E3 i PDH-komplekset.
 
@@ -255,6 +260,7 @@ regulation:
     mechanism: allosteric # * allosteric | covalent | induction | repression | product-inhibition
     #   | substrate-availability | sequestration | respiratory-control | indirect
     via: ... # kjeden frem til enzymet, for hormoner
+    through: camp # leddet regulatoren virker gjennom (en annen regulator i samme liste)
     tissues: [liver] # utelatt = overalt der enzymet finnes
     isozyme: glucokinase # gjelder bare én isoform
     note: Signal om lav energiladning. # * hvorfor, med egne ord
@@ -263,6 +269,10 @@ regulation:
 Skriv påstander med vev eller isoform når de ikke gjelder overalt.
 
 Bruk `mechanism: indirect` når regulatoren ikke virker på enzymet selv, men endrer mengden av en annen regulator. Insulin og glukagon binder for eksempel ikke til PFK-1: de styrer nivået av fruktose-2,6-bisfosfat, som er den allosteriske effektoren. Skriv kjeden i `via`.
+
+**Signalkjeder (`through`).** Der kilden tegner kjeden ledd for ledd (glukagon → cAMP → proteinkinase A → fosforylasekinase → glykogenfosforylase), står hvert ledd som sin egen regulering, og `through` sier hvilket ledd det virker gjennom. Leddet `through` peker på, må selv ha en regulering av samme enzym i listen. Fortegnet på hvert ledd regnes ut: virker to ledd likt på enzymet, aktiverer det første det neste (glukagon øker cAMP). Kartet tegner kjeden som en signalkaskade ved enzymene (`cascade` i layouten, se under), og bare reguleringene som verken er med i en kjede eller er enden av en (de allosteriske), står som merker på enzymet. Banearket og detaljpanelet viser alle reguleringene som før.
+
+**Vev på kartet.** Kartet tegner en levercelle (`tissue: liver` i `layout/world.yaml`). Et merke for en regulering som bare gjelder i andre vev, får vevet i parentes: «AMP (skjelettmuskel)» på glykogenfosforylase.
 
 **Utheving i strukturformlene** (`structureChange`). Sier hvilke atomer og bindinger trinnet endrer. Når trinnet er valgt på kartets innerste zoomnivå, lyser de opp på tegningene av substrat og produkt. Detaljpanelet viser de samme tegningene under «Strukturer», med samme utheving og samme karbonnumre (`numbering`), og `note` står under dem.
 
@@ -446,6 +456,35 @@ shared: [malate-dehydrogenase]
 - En kopi har ingen strukturformel. Med `structure` på kopien (samme felt som på en node, gjerne bare `{ side: E }`) tegnes formelen ved kopien også. Bruk det der et trinn går mellom to kopier, så substrat og produkt kan sammenlignes der trinnet er tegnet (omgåelsene i glukoneogenesen). Uthevingen fra `structureChange` gjelder da kopiene trinnet går mellom, ikke stasjonene de er kopier av.
 
 **To veier på samme spor.** En reaksjon tegnes én gang. Glukoneogenesen bruker sju av glykolysens trinn baklengs (`dir: reverse` i veien), og de er glykolysens piler. Når en tegnet vei er valgt, tegnes trinnene dens i den retningen veien går (det store pilhodet snur), og alle andre trinn nedtonet. Det samme skjer når en moduluke er valgt: et trinn fra en annen uke er fremhevet når en tegnet vei i uken bruker det, og peker den veien den veien går. Går to veier hver sin vei på samme trinn, tegnes det med to like hoder.
+
+**Kopier for noen trinn, og trinn med samme stoff på begge sider.**
+
+- `steps: [reaksjons-id, ...]` på en kopi: bare disse trinnene bruker kopien. De andre trinnene i veien går til selve stasjonen. Trinn i en vei som låner kopiene (`ghostsFrom`), kan også stå her.
+- `toCopy: true` på et trinn der hovedstoffet er det samme på begge sider (forgreningsenzymet: glykogen → glykogen): trinnet går fra stasjonen til veiens kopi (eller kopien den låner), i stedet for i en sløyfe tilbake til stasjonen. Forgreningen og transferasen i avgreningen går slik fra glykogenkornet til én felles kopi av glykogen, og glukosidasen derfra til glukose.
+
+**Vedheng til en kofaktorbue (`pendantOf`).** Et trinn der både substrat og produkt er sidestoffer (pyrofosfatase: PPᵢ + H₂O → 2 Pᵢ), tegnes uten stasjoner: det henger på buen til trinnet som danner substratet, på linjen under teksten «PPᵢ», med eget trinnummer og enzymnavn. Hovedsubstratet må være et sidestoff i trinnet det henger på (`layout-pendant`). Et klikk på vedhenget velger trinnet, og en lenke dit viser trinnet det henger på.
+
+**Glykogenkornet (`glyph: granule` på en node).** Stasjonen tegnes som et korn av forgrenede kjeder i verdensenheter: figuren vokser med kartet, og pilene stopper ved kanten av den på alle zoomnivåer (`GRANULE` i `src/derive/layout.ts`). Navnet står utenfor kanten. Helt ute i nivået «vei» står kornet uten navn, som kopiene.
+
+**Trinnummeret på sporet (`badgeAside: false`).** I nivået «vei» står vanlige trinnummer ved siden av sporet. Der den siden er opptatt (trinnummeret til et naboområde), blir nummeret stående på sporet, som romben på et hastighetsbegrensende trinn.
+
+**Signalkaskaden (`cascade`).**
+
+```yaml
+cascade:
+  steps: [glycogen-phosphorylase, glycogen-synthase] # trinnene kjeden ender i
+  nodes: # midten på hvert ledd, lokale koordinater
+    camp: [495, 50]
+    protein-kinase-a: [383, -24]
+  targets: # hvor langs sporet pilen inn til enzymet ender (0–1)
+    protein-kinase-a>glycogen-synthase: 0.18 # «ledd>reaksjon», eller bare reaksjons-id
+  via: {} # knekkpunkter på en pil, med samme nøkkel
+```
+
+- Leddene og pilene kommer fra `through` i innholdet. Layouten sier bare hvor leddene står. Et ledd uten plass, eller en plass for noe som ikke er et ledd, gir `layout-cascade`.
+- Pilene har samme tegn som reguleringsmerkene: pilspiss og + aktiverer, tverrstrek og ⊣ hemmer. Pilen inn til et enzym med `forms` ender i formen enzymet får, som et merke på sporet.
+- Kaskaden står i verdensenheter og vises fra zoom 1 (litt inne i nivået «reaksjon», `CASCADE_LIMITS` i `src/map/cascade.ts`). Under det er det trangt for teksten.
+- `arcAt` kan flytte kofaktorbuen på trinnene kaskaden ender i, og på trinnet et vedheng henger på: der trengs plassen ved trinnummeret.
 
 **Trange stasjoner (`crowd`).** Der tre pilhoder møtes i én stasjon, tegnes alle litt mindre. `crowd: false` på en kant holder hodene til det trinnet utenfor tellingen. Bruk det bare der et nytt trinn kommer inn fra en side ingen andre hoder står på, så hodene som sto der fra før, ikke endrer størrelse (alanin inn til pyruvat nedenfra).
 
@@ -974,6 +1013,8 @@ En vei er ferdig når alt dette er på plass:
 | `layout-file-name`                         | Layoutfilen heter noe annet enn veien den inneholder.                                         |
 | `layout-edge-skipped` (advarsel)           | Et trinn tegnes ikke på kartet fordi et hovedstoff mangler node.                              |
 | `layout-protein`                           | `protein` på et trinn som ikke sitter i en membran, eller `arcAt` på et vanlig enzymtrinn.    |
+| `layout-cascade`                           | Et ledd i signalkaskaden mangler plass, eller kaskaden nevner noe som ikke er et ledd.        |
+| `layout-pendant`                           | `pendantOf` peker på et trinn som ikke er tegnet, eller som ikke danner substratet.           |
 | `layout-lead`                              | En ledestrek (`leads`) starter eller ender et ukjent sted, eller stoffet dannes ikke i veien. |
 | `layout-shared`                            | Et trinn under `shared` er ikke et trinn i veien, eller ingen annen tegnet vei tegner det.    |
 | `zone-within`                              | Et delområde (`within`) ligger ikke inne i området sitt, eller `partOf` peker feil.           |

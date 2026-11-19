@@ -78,6 +78,8 @@ import {
   arcClearanceOf,
   arcParticipants,
   badgeBox,
+  chipRegulations,
+  pendantBoxes,
   buildEdgeViews,
   buildStationViews,
   drawingBox,
@@ -852,7 +854,8 @@ describe('layout/ (det ekte kartet)', () => {
             GLYPH.hiddenHeight,
           ),
         })
-      } else {
+      } else if (!(step === 'compact' && node.glyph === 'granule')) {
+        // Helt ute i nivået «vei» står glykogenkornet uten navn (map.css).
         out.push({ what: `navn ${node.key}`, box: stationLabelBox(node, text, scale) })
       }
     }
@@ -893,7 +896,9 @@ describe('layout/ (det ekte kartet)', () => {
       }
       if (pathwayStep.enzyme) {
         const text = enzymeText(pathwayStep.enzyme)
-        const chips = pathwayStep.reaction.regulation.map((r) => chipWidth(chipLabel(graph, r)))
+        const chips = chipRegulations(map, pathwayStep.reaction).map((r) =>
+          chipWidth(chipLabel(graph, r)),
+        )
         const block = enzymeBlock(
           edge.normal,
           enzymeLineWidths(text.lines, text.name),
@@ -910,8 +915,12 @@ describe('layout/ (det ekte kartet)', () => {
       const beside = arcParticipants(graph, pathwayStep, false)
       const inText = participantsText(graph, beside.used)
       const outText = participantsText(graph, beside.made)
-      cofactorBoxes(edge, inText, outText, scale, arcClearance(rate)).forEach((box, i) =>
+      cofactorBoxes(edge, inText, outText, scale, arcClearanceOf(view)).forEach((box, i) =>
         out.push({ what: `kofaktor ${edge.reaction} ${i}`, box }),
+      )
+      // Et trinn som henger på buen (pyrofosfatase), står på linjen under teksten.
+      pendantBoxes(view, scale).forEach((box, i) =>
+        out.push({ what: `vedheng ${edge.reaction} ${i}`, box }),
       )
     }
     return out
@@ -1098,21 +1107,40 @@ describe('layout/ (det ekte kartet)', () => {
         if (!boxesOverlap(map.zones[i].box, map.zones[j].box)) continue
         // Et delområde (`within`) ligger helt inne i området til veien det er en del av.
         const [a, b] = [map.zones[i], map.zones[j]]
-        const inside = (inner: typeof a, outer: typeof a) =>
-          inner.within === outer.pathway &&
+        const contains = (inner: typeof a, outer: typeof a) =>
           inner.box.x >= outer.box.x &&
           inner.box.y >= outer.box.y &&
           inner.box.x + inner.box.w <= outer.box.x + outer.box.w &&
           inner.box.y + inner.box.h <= outer.box.y + outer.box.h
-        if (!inside(a, b) && !inside(b, a)) found.push(`${a.pathway} × ${b.pathway}`)
+        const inside = (inner: typeof a, outer: typeof a) =>
+          inner.within === outer.pathway && contains(inner, outer)
+        // To delområder av samme vei (veiene i glykogenmetabolismen) kan dele plass, så
+        // lenge begge ligger inne i området til den veien.
+        const parent = map.zones.find((z) => z.pathway === a.within && !z.within && !z.partOf)
+        const siblings =
+          a.within !== undefined &&
+          a.within === b.within &&
+          parent !== undefined &&
+          contains(a, parent) &&
+          contains(b, parent)
+        if (!inside(a, b) && !inside(b, a) && !siblings) found.push(`${a.pathway} × ${b.pathway}`)
       }
     }
     expect(found).toEqual([])
   })
 
   test('hvert hovedstoff i hver aktive vei har en posisjon', () => {
+    // Et trinn som henger på kofaktorbuen til et annet (pyrofosfatase under PPᵢ), har
+    // ingen stasjoner: hovedstoffene står som tekst ved buen.
+    const pendants = new Set(map.pendants.map((p) => p.reaction))
     for (const pathway of activePathways(graph)) {
+      const drawnMains = new Set(
+        pathwaySteps(graph, pathway.id)
+          .filter((s) => !pendants.has(s.reaction.id))
+          .flatMap((s) => s.reaction.participants.filter((p) => p.role === 'main').map((p) => p.m)),
+      )
       for (const id of pathwayMetabolites(graph, pathway.id, 'main')) {
+        if (!drawnMains.has(id)) continue
         // En stasjon for stoffet (nøkkelen kan bære kompartmentet: `nadh@matrix`), eller
         // veiens egen stiplede kopi av en stasjon som står i en annen vei.
         const node =
@@ -1127,7 +1155,9 @@ describe('layout/ (det ekte kartet)', () => {
   test('hver reaksjon i hver aktive vei er tegnet nøyaktig én gang', () => {
     expect(map.skipped).toEqual([])
     const wanted = new Set(activePathways(graph).flatMap((p) => p.steps.map((s) => s.reaction)))
-    expect(map.edges.map((e) => e.reaction).sort()).toEqual([...wanted].sort())
+    expect(
+      [...map.edges.map((e) => e.reaction), ...map.pendants.map((p) => p.reaction)].sort(),
+    ).toEqual([...wanted].sort())
   })
 
   test('stasjonene står på rutenettet og inne i sitt reserverte område', () => {
@@ -1412,12 +1442,17 @@ describe('layout/ (det ekte kartet)', () => {
       const drawn = new Set(drawings.map((d) => d.node.key))
       // Unntak: elektronbærerne i membranen, oksygen og H⁺ er ikke tegnet som
       // strukturformler (ingen filer under structures/). Stasjonene står da med navnet sitt.
+      // Glykogen er en polymer: kornet er tegnet som figur, ikke som strukturformel.
+      // Glukose-1-fosfat og UDP-glukose har ingen tegning ennå (ingen filer under structures/).
       expect([...map.nodes.keys()].filter((key) => !drawn.has(key)).sort()).toEqual([
         'cytochrome-c-reduced@ims',
+        'glucose-1-phosphate',
+        'glycogen',
         'oxygen@matrix',
         'proton@ims',
         'proton@matrix',
         'ubiquinol@imm',
+        'udp-glucose',
       ])
     })
 

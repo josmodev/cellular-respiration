@@ -22,6 +22,7 @@ import {
   trimWorld,
   visibleRange,
 } from '../derive/arrows'
+import { cascadeEntries } from '../derive/cascade'
 import { ledgerEntries, pathwayLedger } from '../derive/energy'
 import type { GlyphShape } from '../cell/build'
 import { PROTEIN_GLYPHS } from '../cell/proteins'
@@ -54,11 +55,14 @@ import {
   lanePath,
   linkBadgePoint,
   type MapLayout,
+  nodeLift,
+  nodeRadius,
   type PlacedEdge,
   type PlacedFlow,
   type PlacedGhost,
   type PlacedLead,
   type PlacedNode,
+  type PlacedPendant,
   type PlacedPort,
   type PlacedProtein,
   type Point,
@@ -72,6 +76,7 @@ import {
   structureBoxPlacement,
   type StructurePlacement,
   structurePlacement,
+  type TextAnchor,
   textWidth,
   unionBox,
 } from '../derive/layout'
@@ -187,6 +192,8 @@ export interface HeadView {
   offset: number
   /** Hodet tilbake på et trinn der retningen må være umiskjennelig: lite og blekt. */
   faint?: boolean
+  /** Så langt ut (verdensenheter) hodet i tillegg står, ved en stasjon som er en figur (kornet). */
+  lift?: number
 }
 
 /** Fargefamilien til en kofaktorbue. */
@@ -215,12 +222,54 @@ export interface ProteinView {
   flows: FlowView[]
 }
 
+/**
+ * Et trinn som henger på kofaktorbuen til dette trinnet (se PlacedPendant): på linjen under
+ * teksten for det som dannes («PPᵢ») står trinnummeret, resten av reaksjonen («+ H₂O →
+ * 2 Pᵢ») og enzymnavnet. Alt i etikettenheter fra buens anker.
+ */
+export interface PendantView {
+  pendant: PlacedPendant
+  reaction: Reaction
+  enzyme: Enzyme | null
+  /** «+ H₂O → 2 Pᵢ». */
+  text: string
+  anchor: TextAnchor
+  /** Der teksten forankres, og midten av linjen. */
+  textX: number
+  lineY: number
+  /** Midten av trinnummeret foran teksten. */
+  badge: Point
+  /** Enzymnavnet etter teksten på samme linje, eller null. */
+  name: { text: string; x: number; y: number } | null
+  /** Boksen rundt det hele (etikettenheter fra buens anker). */
+  box: Box
+  ariaLabel: string
+  stepLabel: string
+}
+
+/** Mål på et vedheng til en kofaktorbue (etikettenheter). */
+export const PENDANT = {
+  badgeRadius: 7.5,
+  gap: 4,
+  /** Fra midten av teksten over til midten av linjen. */
+  line: 17.5,
+  /** Høyden linjen holder av (som en tekstlinje ved buen). */
+  height: 14.5,
+  font: 11.5,
+  nameFont: 11,
+} as const
+
 export interface EdgeView {
   edge: PlacedEdge
   reaction: Reaction
   enzyme: Enzyme | null
   irreversible: boolean
   rateLimiting: boolean
+  /**
+   * Trinnummeret flyttes ut til siden av sporet i nivået «vei». Usant for romben på et
+   * hastighetsbegrensende trinn og der layouten sier `badgeAside: false`.
+   */
+  badgeAside: boolean
   /** Trinnet går flere ganger per enhet: tegnes som dobbeltspor. */
   multiple: boolean
   flow: Flow
@@ -228,6 +277,9 @@ export interface EdgeView {
   /** Radius (etikettenheter) på stasjonene i hver ende av hovedsporet. */
   fromRadius: number
   toRadius: number
+  /** Radius i verdensenheter på en stasjon som er en figur (kornet), ellers 0. */
+  fromLift: number
+  toLift: number
   /** Hovedsporet først, så grenene i samme rekkefølge som edge.branches. */
   shafts: ShaftView[]
   heads: HeadView[]
@@ -267,6 +319,8 @@ export interface EdgeView {
   ariaLabel: string
   /** «Trinn 3», for når navn er skjult og reaksjonsnavnet ville røpe dem. */
   stepLabel: string
+  /** Trinn som henger på kofaktorbuen her (pyrofosfatase under PPᵢ). */
+  pendants: PendantView[]
 }
 
 /** Strukturformelen ved en stasjon på innerste zoomnivå. */
@@ -368,7 +422,7 @@ export interface CompartmentView {
 }
 
 function radiusOf(node: PlacedNode | undefined): number {
-  return node?.hub ? GLYPH.hubRadius : GLYPH.stationRadius
+  return node ? nodeRadius(node) : GLYPH.stationRadius
 }
 
 /* ---------- pilene: skaft og hoder ---------- */
@@ -434,8 +488,9 @@ function arrowParts(
   edge: PlacedEdge,
   ends: readonly HeadEnd[],
   kinds: { irreversible: boolean; multiple: boolean; flow: Flow },
-  radius: (node: string) => number,
+  radius: (node: string, x: number, y: number) => number,
   crowd: ReadonlyMap<string, number>,
+  lift: (node: string, x: number, y: number) => number = () => 0,
 ): { shafts: ShaftView[]; heads: HeadView[] } {
   const paths = [
     { d: edge.d, length: edge.length, own: [0, edge.length] as const },
@@ -459,8 +514,9 @@ function arrowParts(
       (kinds.flow === 'none' ? CROWDED_FACTOR : 1) *
       (faint ? FAINT_RETURN_FACTOR : 1)
     const kind = headKind(kinds.irreversible, kinds.multiple, end.role)
-    const offset = radius(end.node) + (crowded ? CROWDED_GAP : HEAD_GAP)
-    const trim = headTrim(kind, offset, factor)
+    const offset = radius(end.node, end.x, end.y) + (crowded ? CROWDED_GAP : HEAD_GAP)
+    const raised = lift(end.node, end.x, end.y)
+    const trim = headTrim(kind, offset, factor, raised)
     trims[end.shaft][end.end] = trim
     const { d } = paths[end.shaft]
     const aim = (step: ArrowStep) =>
@@ -469,7 +525,16 @@ function arrowParts(
     const angle = Object.fromEntries(
       ARROW_STEPS.map((step) => [step, fixed ?? aim(step)]),
     ) as Record<ArrowStep, number>
-    heads.push({ x: end.x, y: end.y, angle, kind, factor, offset, ...(faint ? { faint } : {}) })
+    heads.push({
+      x: end.x,
+      y: end.y,
+      angle,
+      kind,
+      factor,
+      offset,
+      ...(faint ? { faint } : {}),
+      ...(raised ? { lift: raised } : {}),
+    })
   }
   // En gren deler den ene enden med hovedsporet og kuttes likt der.
   edge.branches.forEach((branch, i) => {
@@ -523,16 +588,20 @@ export function badgeBox(view: EdgeView, step: ArrowStep, ls: number): Box {
   let { x, y } = view.edge.mid
   if (!wide && view.centreBadge) {
     const trunk = view.shafts[0]
-    const clear = (trim: EndTrim, node: number) => ({ ...trim, r: trim.r || node + HEAD_GAP })
+    const clear = (trim: EndTrim, node: number, lift: number) => ({
+      ...trim,
+      r: trim.r || node + HEAD_GAP,
+      w: trim.w || lift,
+    })
     const shift =
-      (trimWorld(clear(trunk.start, view.fromRadius), step, ls) -
-        trimWorld(clear(trunk.end, view.toRadius), step, ls)) /
+      (trimWorld(clear(trunk.start, view.fromRadius, view.fromLift), step, ls) -
+        trimWorld(clear(trunk.end, view.toRadius, view.toLift), step, ls)) /
       2
     const angle = (view.edge.mid.angle * Math.PI) / 180
     x += Math.cos(angle) * shift
     y += Math.sin(angle) * shift
   }
-  if (!view.rateLimiting) {
+  if (view.badgeAside) {
     const side = badgeSide(view.irreversible, view.multiple, step) * ls
     x += view.edge.normal.x * side
     y += view.edge.normal.y * side
@@ -554,7 +623,8 @@ export function headTriangle(
   const scale = STEP_SCALE[step].hs * head.factor * ls
   const angle = (head.angle[step] * Math.PI) / 180
   const along = { x: Math.cos(angle), y: Math.sin(angle) }
-  const tip = { x: head.x - along.x * head.offset * ls, y: head.y - along.y * head.offset * ls }
+  const reach = head.offset * ls + (head.lift ?? 0)
+  const tip = { x: head.x - along.x * reach, y: head.y - along.y * reach }
   const back = { x: tip.x - along.x * L * scale, y: tip.y - along.y * L * scale }
   const side = { x: -along.y * H * scale, y: along.x * H * scale }
   return [
@@ -756,6 +826,83 @@ export function quizStations(graph: Graph, map: MapLayout): Set<string> {
   return ids
 }
 
+/**
+ * Reguleringene som står som merker på enzymet. Er trinnet med i en signalkaskade på kartet,
+ * tegner kaskaden leddene i kjeden og pilene inn til enzymet (src/derive/cascade.ts), og
+ * bare resten (de allosteriske effektorene) står som merker.
+ */
+export function chipRegulations(map: MapLayout, reaction: Reaction): Regulation[] {
+  if (!map.cascades.some((c) => c.steps.includes(reaction.id))) return reaction.regulation
+  const drawn = cascadeEntries(reaction)
+  return reaction.regulation.filter((_, i) => !drawn.has(i))
+}
+
+/**
+ * Vedhengene til trinnet `host` (se PendantView). Står under (eller over) teksten for det
+ * som dannes ved kofaktorbuen, bort fra sporet, med samme forankring som den teksten.
+ */
+function pendantViews(
+  graph: Graph,
+  map: MapLayout,
+  host: PlacedEdge,
+  arc: CofactorArc | null,
+): PendantView[] {
+  const views: PendantView[] = []
+  if (!arc) return views
+  // Linjen står like under (eller over) teksten for det buen danner, bort fra sporet.
+  const below = arc.outLabel.dy >= 0 ? 1 : -1
+  let lineY = arc.outLabel.dy + below * PENDANT.line
+  for (const pendant of map.pendants.filter((p) => p.host === host.reaction)) {
+    const step = pathwaySteps(graph, pendant.pathway).find(
+      (s) => s.reaction.id === pendant.reaction,
+    )
+    if (!step) continue
+    const used = participantsText(graph, step.coSubstrates)
+    const made = participantsText(graph, [...step.products, ...step.coProducts])
+    const text = `${used ? `+ ${used} ` : ''}→ ${made}`
+    const enzyme = step.enzyme
+    const nameText = enzyme ? enzymeText(enzyme).lines.join(' ') : null
+    const width = textWidth(text, PENDANT.font)
+    const nameWidth = nameText ? PENDANT.gap * 2 + textWidth(nameText, PENDANT.nameFont) : 0
+    const lead = 2 * PENDANT.badgeRadius + PENDANT.gap
+    const total = lead + width + nameWidth
+    // Linjen er forankret som teksten over: mot buen, og bort fra den.
+    const anchor = arc.outLabel.anchor
+    const x = arc.outLabel.dx
+    const left = anchor === 'start' ? x : anchor === 'end' ? x - total : x - total / 2
+    views.push({
+      pendant,
+      reaction: step.reaction,
+      enzyme,
+      text,
+      anchor: 'start',
+      textX: round3(left + lead),
+      lineY: round3(lineY),
+      badge: { x: round3(left + PENDANT.badgeRadius), y: round3(lineY) },
+      name: nameText
+        ? { text: nameText, x: round3(left + lead + width + PENDANT.gap * 2), y: round3(lineY) }
+        : null,
+      box: { x: left, y: lineY - PENDANT.height / 2, w: total, h: PENDANT.height },
+      ariaLabel: `Trinn ${pendant.number}: ${step.reaction.name.nb}`,
+      stepLabel: `Trinn ${pendant.number}`,
+    })
+    lineY += below * PENDANT.line
+  }
+  return views
+}
+
+const round3 = (v: number) => Math.round(v * 1000) / 1000
+
+/** Boksene rundt vedhengene til et trinn, i verdenskoordinater ved etikettskala `scale`. */
+export function pendantBoxes(view: EdgeView, scale: number): Box[] {
+  return view.pendants.map((p) => ({
+    x: view.arcAnchor.x + p.box.x * scale,
+    y: view.arcAnchor.y + p.box.y * scale,
+    w: p.box.w * scale,
+    h: p.box.h * scale,
+  }))
+}
+
 export function buildEdgeViews(
   graph: Graph,
   map: MapLayout,
@@ -763,9 +910,23 @@ export function buildEdgeViews(
 ): EdgeView[] {
   const views: EdgeView[] = []
   const stationIds = quizStations(graph, map)
-  // En ende kan være veiens egen kopi (ghost) av stasjonen: den har samme nøkkel, så
-  // radien slås opp på metabolitten, som er den samme for stasjonen og kopien.
-  const radius = (key: string) => radiusOf(map.nodes.get(key))
+  // En ende kan være veiens egen kopi (ghost) av stasjonen: den har samme nøkkel. Kopien
+  // er en vanlig ring (eller et knutepunkt) også der stasjonen er tegnet som en figur, så
+  // radien regnes ut fra stasjonen bare når enden står der stasjonen står.
+  const atStation = (key: string, x: number, y: number) => {
+    const node = map.nodes.get(key)
+    return node && node.x === x && node.y === y ? node : undefined
+  }
+  const radius = (key: string, x: number, y: number) => {
+    const node = map.nodes.get(key)
+    if (node && !atStation(key, x, y)) return radiusOf({ ...node, glyph: undefined })
+    return radiusOf(node)
+  }
+  // En stasjon som er en figur i verdensenheter (kornet): hodet står i tillegg så langt ut.
+  const lift = (key: string, x: number, y: number) => {
+    const node = atStation(key, x, y)
+    return node ? nodeLift(node) : 0
+  }
 
   // Først hvor alle hodene står, så vi vet hvilke stasjoner som er trange.
   const planned = map.edges.flatMap((edge) => {
@@ -788,7 +949,8 @@ export function buildEdgeViews(
     const rateLimiting = reaction.flags.includes('rate-limiting')
     const multiple = edge.times !== 1
     const { lines, name: nameLines } = enzyme ? enzymeText(enzyme) : { lines: [], name: 0 }
-    const labels = reaction.regulation.map((r) => chipLabel(graph, r))
+    const regulations = chipRegulations(map, reaction)
+    const labels = regulations.map((r) => chipLabel(graph, r))
     const block =
       lines.length > 0
         ? enzymeBlock(
@@ -803,7 +965,7 @@ export function buildEdgeViews(
     const chips: ChipView[] = []
     block?.chipRows.forEach((row, r) => {
       for (const chip of row) {
-        const regulation = reaction.regulation[chip.index]
+        const regulation = regulations[chip.index]
         const regulator = graph.metabolites.get(regulation.by)
         chips.push({
           by: regulation.by,
@@ -846,17 +1008,21 @@ export function buildEdgeViews(
       enzyme,
       irreversible,
       rateLimiting,
+      badgeAside: !rateLimiting && edge.badgeAside,
       multiple,
       flow,
       dimmed: states.get(edge.reaction)?.dimmed ?? false,
-      fromRadius: radius(edge.from),
-      toRadius: radius(edge.to),
+      fromRadius: radius(edge.from, edge.start.x, edge.start.y),
+      toRadius: radius(edge.to, edge.end.x, edge.end.y),
+      fromLift: lift(edge.from, edge.start.x, edge.start.y),
+      toLift: lift(edge.to, edge.end.x, edge.end.y),
       ...arrowParts(
         edge,
         ends,
         { irreversible, multiple, flow },
         radius,
         edge.crowds ? crowd : NO_CROWD,
+        lift,
       ),
       outline: [edge.d, ...edge.branches.map((b) => b.d)].join(' '),
       // Bare der trinnummeret står midt på et vanlig spor. Ellers er plassen valgt for hånd.
@@ -890,7 +1056,10 @@ export function buildEdgeViews(
       outParts: parts(beside.made),
       ariaLabel: `Trinn ${edge.number}: ${reaction.name.nb}`,
       stepLabel: `Trinn ${edge.number}`,
+      pendants: [],
     })
+    const made = views[views.length - 1]
+    made.pendants = pendantViews(graph, map, edge, made.arc)
   }
   return views
 }
@@ -1510,7 +1679,9 @@ export function targetOf(
   prefer?: string,
 ): MapTarget | null {
   const edgeTarget = (reactionId: string): MapTarget | null => {
-    const edge = map.edges.find((e) => e.reaction === reactionId)
+    // Et vedheng til en kofaktorbue står ved trinnet det henger på.
+    const host = map.pendants.find((p) => p.reaction === reactionId)?.host ?? reactionId
+    const edge = map.edges.find((e) => e.reaction === host)
     return edge ? { x: edge.mid.x, y: edge.mid.y, box: edge.box, area: false } : null
   }
   switch (ref.kind) {

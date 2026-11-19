@@ -788,8 +788,8 @@
  * uten at banen regnes ut på nytt.
  */
 .mk-trim {
-  --ta: calc((var(--ra) + var(--ha) * var(--hs)) * var(--ls));
-  --tb: calc((var(--rb) + var(--hb) * var(--hs)) * var(--ls));
+  --ta: calc(var(--wa, 0) + (var(--ra) + var(--ha) * var(--hs)) * var(--ls));
+  --tb: calc(var(--wb, 0) + (var(--rb) + var(--hb) * var(--hs)) * var(--ls));
   stroke-dasharray: max(0px, calc((var(--len) - var(--ta) - var(--tb)) * 1px))
     calc((var(--len) + 50) * 1px);
   stroke-dashoffset: calc(var(--ta) * -1px);
@@ -904,7 +904,8 @@
 .mk-svg[data-step='compact'] .mk-badge.mk-badge-centre,
 .mk-svg[data-step='mid'] .mk-badge.mk-badge-centre {
   --shift: calc(
-    ((var(--ra) + var(--ha) * var(--hs)) - (var(--rb) + var(--hb) * var(--hs))) / 2 * var(--ls)
+    (var(--wa, 0) - var(--wb, 0)) / 2 +
+      ((var(--ra) + var(--ha) * var(--hs)) - (var(--rb) + var(--hb) * var(--hs))) / 2 * var(--ls)
   );
 }
 
@@ -915,8 +916,8 @@
  * src/derive/arrows.ts regner ut det samme). Romben på det hastighetsbegrensende trinnet
  * blir stående på sporet. Fra nivået «reaksjon» står alle merkene på sporet.
  */
-.mk-svg[data-step='compact'] .mk-badge:not(.mk-rate-limiting),
-.mk-svg[data-step='mid'] .mk-badge:not(.mk-rate-limiting) {
+.mk-svg[data-step='compact'] .mk-badge.mk-badge-aside,
+.mk-svg[data-step='mid'] .mk-badge.mk-badge-aside {
   --side: calc((var(--w) * var(--ws) / 2 + 11 * var(--bs) + 7) * var(--ls));
 }
 
@@ -1132,6 +1133,195 @@
 
 .mk-chip:hover rect {
   fill: var(--surface-2);
+}
+
+/* ---------- signalkaskade ---------- */
+
+/*
+ * Leddene i en signalkaskade (hormon, cAMP, kinaser, fosfatase) og pilene mellom dem, i
+ * samme tegn som reguleringsmerkene: + og pilspiss aktiverer, ⊣ og tverrstrek hemmer.
+ * Fargen gjentar tegnet. Formmerket ved enzymet: hel ring for aktiv form, stiplet for inaktiv.
+ */
+.mk-cascade-arrow {
+  --k: var(--activator);
+}
+
+.mk-cascade-arrow.mk-inhibits {
+  --k: var(--inhibitor);
+}
+
+.mk-cascade-under {
+  fill: none;
+  stroke: var(--mk-halo);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.mk-cascade-line {
+  fill: none;
+  stroke: var(--k);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+.mk-cascade-head {
+  fill: var(--k);
+}
+
+.mk-cascade-bar {
+  fill: none;
+  stroke: var(--k);
+  stroke-width: 3px;
+  stroke-linecap: round;
+}
+
+.mk-cascade-disc {
+  fill: var(--k);
+  stroke: var(--mk-halo);
+  stroke-width: 1.5px;
+}
+
+.mk-cascade-glyph {
+  fill: none;
+  stroke: var(--arrow-paper);
+  stroke-width: 2px;
+  stroke-linecap: round;
+}
+
+.mk-cascade-node {
+  cursor: pointer;
+}
+
+.mk-cascade-node rect {
+  fill: var(--arrow-paper);
+  stroke: var(--station-stroke);
+  stroke-width: 1.5px;
+}
+
+.mk-cascade-node:hover rect,
+.mk-cascade-node.mk-selected rect {
+  fill: var(--surface-2);
+}
+
+.mk-cascade-node.mk-selected rect {
+  stroke: var(--selection);
+  stroke-width: 2.5px;
+}
+
+.mk-cascade-node text {
+  font-size: 11px;
+  font-weight: 650;
+  fill: var(--station-text);
+}
+
+.mk-cascade-token circle {
+  fill: var(--arrow-paper);
+  stroke: var(--enzyme);
+  stroke-width: 1.6px;
+  stroke-dasharray: 3px 2.4px;
+}
+
+.mk-cascade-token.mk-active circle {
+  stroke-width: 2.4px;
+  stroke-dasharray: none;
+}
+
+.mk-cascade-token text {
+  font-size: 12px;
+  font-weight: 700;
+  font-style: italic;
+  fill: var(--enzyme);
+}
+
+.mk-cascade-token .mk-cascade-phospho circle {
+  fill: var(--enzyme);
+  stroke: var(--mk-halo);
+  stroke-width: 1.2px;
+  stroke-dasharray: none;
+}
+
+.mk-cascade-token .mk-cascade-phospho text {
+  font-size: 7.5px;
+  font-style: normal;
+  font-weight: 800;
+  fill: var(--arrow-paper);
+}
+
+.mk-cascade.mk-week-dim {
+  opacity: 0.35;
+}
+
+/* ---------- vedheng til en kofaktorbue ---------- */
+
+/*
+ * Et trinn som henger på buen (pyrofosfatase under PPᵢ): et lite, fylt trinnummer i buens
+ * farge, resten av reaksjonen og enzymnavnet. Underordnet buen, som buen er underordnet pilen.
+ */
+.mk-pendant {
+  --k: var(--cofactor);
+  cursor: pointer;
+}
+
+.mk-pendant.mk-cofactor-energy {
+  --k: var(--cofactor-energy);
+}
+
+.mk-pendant.mk-cofactor-redox {
+  --k: var(--cofactor-redox);
+}
+
+.mk-edge.mk-dimmed .mk-pendant {
+  --k: var(--text-muted);
+}
+
+.mk-pendant-hit {
+  fill: transparent;
+}
+
+.mk-pendant-badge {
+  fill: var(--k);
+  stroke: var(--mk-halo);
+  stroke-width: 1.5px;
+}
+
+.mk-pendant-number {
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--arrow-paper);
+}
+
+.mk-pendant-text,
+.mk-pendant-name {
+  font-size: 11.5px;
+  font-weight: 650;
+  fill: var(--k);
+  paint-order: stroke fill;
+  stroke: var(--mk-halo);
+  stroke-width: 3.2px;
+  stroke-linejoin: round;
+}
+
+.mk-pendant-name {
+  font-size: 11px;
+  font-weight: 450;
+  fill: var(--enzyme);
+}
+
+.mk-edge.mk-dimmed .mk-pendant-name {
+  fill: var(--text-muted);
+}
+
+.mk-pendant:hover .mk-pendant-text,
+.mk-pendant.mk-selected .mk-pendant-text {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 2.5px;
+}
+
+.mk-pendant.mk-selected .mk-pendant-badge {
+  stroke: var(--selection);
+  stroke-width: 2.5px;
 }
 
 /* ---------- kofaktorbuer ---------- */
@@ -1401,6 +1591,51 @@
   stroke: var(--selection);
 }
 
+/*
+ * Glykogenkornet: en stasjon tegnet i verdensenheter, med kjedene inni. Ringen er
+ * stasjonens egen, så valg og pekeren viser seg som på andre stasjoner. Strekene holdes
+ * omtrent like tykke på skjermen (--ls). Endene (der enzymene virker) er fylte sekskanter.
+ */
+.mk-station.mk-granule .mk-station-dot {
+  fill: var(--station-hub-fill);
+  stroke-width: calc(2.4px * var(--ls));
+}
+
+.mk-station.mk-granule .mk-station-halo {
+  stroke: none;
+}
+
+.mk-granule-bonds {
+  fill: none;
+  stroke: var(--station-stroke);
+  stroke-width: calc(1px * var(--ls));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+}
+
+.mk-granule-unit {
+  fill: var(--station-stroke);
+}
+
+.mk-granule-branch {
+  fill: var(--station-hub-fill);
+  stroke: var(--station-stroke);
+  stroke-width: calc(0.9px * var(--ls));
+}
+
+.mk-granule-ends {
+  fill: var(--station-stroke);
+  stroke: var(--station-hub-fill);
+  stroke-width: 0.5px;
+}
+
+.mk-granule-core {
+  fill: var(--enzyme);
+  stroke: var(--station-hub-fill);
+  stroke-width: 1px;
+}
+
 .mk-station-name {
   font-size: 13.5px;
   font-weight: 620;
@@ -1428,9 +1663,11 @@
 
 /*
  * Helt ute i nivået «vei» står stasjonene tett. Der står en stiplet kopi uten navn: navnet
- * står ved stasjonen den er en kopi av.
+ * står ved stasjonen den er en kopi av. Glykogenkornet står også uten navn der: figuren er
+ * gjenkjennelig, og navnet kommer tilbake på neste trinn.
  */
-.mk-svg[data-step='compact'] .mk-station.mk-ghost .mk-station-label {
+.mk-svg[data-step='compact'] .mk-station.mk-ghost .mk-station-label,
+.mk-svg[data-step='compact'] .mk-station.mk-granule .mk-station-label {
   display: none;
 }
 

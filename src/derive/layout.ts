@@ -80,6 +80,8 @@ export interface PlacedNode {
    * stasjonen. Da gjelder ikke `structureOffset`, og siden bestemmer bare navnets stilling.
    */
   structureAtom?: { id: string; dx: number; dy: number }
+  /** Stasjonen tegnes som en figur (`glyph` i layouten), ikke som en ring. */
+  glyph?: 'granule'
 }
 
 export interface PlacedGhost extends PlacedNode {
@@ -87,6 +89,43 @@ export interface PlacedGhost extends PlacedNode {
   index: number
   /** Strukturformelen tegnes også ved kopien (`structure` på kopien i layouten). */
   withStructure: boolean
+  /** Bare disse trinnene bruker kopien (`steps` i layouten). Utelatt = alle. */
+  steps?: readonly string[]
+}
+
+/**
+ * Et trinn som tegnes som et vedheng til kofaktorbuen på et annet trinn (`pendantOf` i
+ * layouten): pyrofosfatase under «PPᵢ» ved UDP-glukose-pyrofosforylase. Det har ingen
+ * egne stasjoner og ingen egen bane. Kartet tegner det ved buen til trinnet det henger på.
+ */
+export interface PlacedPendant {
+  reaction: string
+  /** Veien trinnet er tegnet for, og trinnummeret der. */
+  pathway: string
+  number: number
+  /** Trinnet det henger på (reaksjons-id). */
+  host: string
+}
+
+/**
+ * En signalkaskade (`cascade` i layouten): leddene der de står, og punktene på sporene der
+ * pilene inn til enzymene ender. Hva som er ledd og hvilke piler som finnes, kommer fra
+ * innholdet (src/derive/cascade.ts). Alt i verdenskoordinater.
+ */
+export interface PlacedCascade {
+  /** Veien som har kaskaden i layouten sin. */
+  owner: string
+  /** Trinnene kaskaden ender i (reaksjons-id-er). */
+  steps: string[]
+  /** Midten på hvert ledd (metabolitt-id → punkt). */
+  nodes: ReadonlyMap<string, Point>
+  /**
+   * Der pilene inn til hvert trinn ender: punktet på sporet, med sporets retning. Nøkkelen
+   * er reaksjons-id-en, eller «ledd>reaksjon» for en pil med eget punkt.
+   */
+  targets: ReadonlyMap<string, Anchor>
+  /** Knekkpunkter på pilen fra et ledd til et trinn, med nøkkelen «ledd>reaksjon». */
+  via: ReadonlyMap<string, Point[]>
 }
 
 /** Nøkkelen en stiplet kopi tegnes under: eier og løpenummer skiller kopiene av samme node. */
@@ -226,6 +265,8 @@ export interface PlacedEdge {
   crowds: boolean
   /** Sant når hodet tilbake tegnes lite og blekt (`returnHead: faint` i layouten). */
   faintReturn: boolean
+  /** Usant når trinnummeret blir på sporet i nivået «vei» (`badgeAside: false` i layouten). */
+  badgeAside: boolean
   /** Omsluttende boks rundt nodene og kopiene kanten berører. */
   box: Box
   /**
@@ -345,6 +386,10 @@ export interface MapLayout {
   box: Box | null
   /** Reaksjoner i aktive veier som ikke kunne tegnes fordi et hovedstoff mangler node. */
   skipped: string[]
+  /** Signalkaskadene (se PlacedCascade). */
+  cascades: PlacedCascade[]
+  /** Trinn som henger på kofaktorbuen til et annet trinn (se PlacedPendant). */
+  pendants: PlacedPendant[]
 }
 
 /** Flyttede noder i layoutmodus: nodenøkkel → verdensposisjon. */
@@ -403,6 +448,27 @@ export const GLYPH = {
   hiddenShortWidth: 60,
   hiddenHeight: 18,
 } as const
+
+/**
+ * En stasjon som tegnes som et glykogenkorn (`glyph: granule`). Kornet er en figur i
+ * VERDENSENHETER, som strukturformlene: den vokser med kartet, så kjedene kommer frem når
+ * man zoomer inn. Pilene stopper ved kanten av den, og navnet står utenfor.
+ */
+export const GRANULE = { radius: 34 } as const
+
+/**
+ * Radien på stasjonsmerket, i etikettenheter: vanlig ring eller knutepunkt. Et korn har
+ * ingen radius i etikettenheter: hele radien er i verdensenheter (nodeLift).
+ */
+export function nodeRadius(node: Pick<PlacedNode, 'hub'> & { glyph?: 'granule' }): number {
+  if (node.glyph === 'granule') return 0
+  return node.hub ? GLYPH.hubRadius : GLYPH.stationRadius
+}
+
+/** Radien på en stasjon som er en figur i verdensenheter (et korn), ellers 0. */
+export function nodeLift(node: { glyph?: 'granule' }): number {
+  return node.glyph === 'granule' ? GRANULE.radius : 0
+}
 
 /**
  * Strukturformlene på innerste zoomnivå. I motsetning til tegnene over er de tegnet i
@@ -1155,6 +1221,8 @@ const DEFAULT_EDGE: EdgeLayout = {
   forkAt: 135,
   crowd: true,
   returnHead: 'normal',
+  toCopy: false,
+  badgeAside: true,
 }
 
 /**
@@ -1228,6 +1296,7 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         short: layout.nodes[key]?.short ?? false,
         hub: isHub(graph, id),
         ...structureDefaults(layout.nodes[key]),
+        ...(layout.nodes[key]?.glyph ? { glyph: layout.nodes[key]?.glyph } : {}),
       })
     }
 
@@ -1246,6 +1315,7 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         ...structureDefaults({ label: ghost.label, structure: ghost.structure }),
         index,
         withStructure: ghost.structure !== undefined,
+        ...(ghost.steps ? { steps: [...ghost.steps] } : {}),
       })
     })
   }
@@ -1281,6 +1351,7 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
     cell,
   }
   const edges: PlacedEdge[] = []
+  const pendants: PlacedPendant[] = []
   const skipped: string[] = []
   const drawn = new Set<string>()
 
@@ -1293,13 +1364,17 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
     pathwayId: string,
     metaboliteId: string,
     compartment: string,
+    reactionId?: string,
   ): PlacedNode | undefined => {
-    // Veiens egne kopier først, så kopiene til veien den låner fra (`ghostsFrom`).
+    // Veiens egne kopier først, så kopiene til veien den låner fra (`ghostsFrom`). En kopi
+    // som bare noen trinn bruker (`steps`), hoppes over for de andre.
     const lender = graph.layout.pathways.get(pathwayId)?.ghostsFrom
     const owners = lender ? [pathwayId, lender] : [pathwayId]
+    const usable = (g: PlacedGhost) =>
+      g.steps === undefined || (reactionId !== undefined && g.steps.includes(reactionId))
     for (const key of [`${metaboliteId}@${compartment}`, metaboliteId]) {
       for (const owner of owners) {
-        const ghost = ghosts.find((g) => g.owner === owner && g.key === key)
+        const ghost = ghosts.find((g) => g.owner === owner && g.key === key && usable(g))
         if (ghost) return ghost
       }
       const node = nodes.get(key)
@@ -1346,7 +1421,8 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
       // Det gjelder uansett hvilken av veiene som står først i innholdet. Med `sharedJoins`
       // holder det at den ene enden er en kopi: den andre er da stasjonen selv.
       if (layout.shared.includes(reaction.id)) {
-        const place = (p: Participant) => nodeFor(pathway.id, p.m, p.at ?? reaction.compartment)
+        const place = (p: Participant) =>
+          nodeFor(pathway.id, p.m, p.at ?? reaction.compartment, reaction.id)
         const joins = layout.sharedJoins.includes(reaction.id)
         const to = step.products[0] ? place(step.products[0]) : undefined
         let badge = true
@@ -1375,9 +1451,43 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
       previousTimes = times
       if (drawn.has(reaction.id)) continue
 
-      const resolve = (m: string, at?: string) => nodeFor(pathway.id, m, at ?? reaction.compartment)
-      const substrates = step.substrates.map((p) => resolve(p.m, p.at))
-      const products = step.products.map((p) => resolve(p.m, p.at))
+      // Et vedheng til kofaktorbuen på et annet trinn har verken stasjoner eller bane.
+      const host = layout.edges[reaction.id]?.pendantOf
+      if (host !== undefined) {
+        pendants.push({ reaction: reaction.id, pathway: pathway.id, number: step.number, host })
+        drawn.add(reaction.id)
+        continue
+      }
+      const resolve = (m: string, at?: string) =>
+        nodeFor(pathway.id, m, at ?? reaction.compartment, reaction.id)
+      let substrates = step.substrates.map((p) => resolve(p.m, p.at))
+      let products = step.products.map((p) => resolve(p.m, p.at))
+      const edgeLayout = layout.edges[reaction.id] ?? DEFAULT_EDGE
+      // Samme hovedstoff på begge sider (forgreningsenzymet): fra stasjonen til veiens kopi.
+      if (edgeLayout.toCopy) {
+        const same = step.substrates.find((p) => step.products.some((q) => q.m === p.m))
+        // Veiens egen kopi, eller kopien til veien den låner fra (`ghostsFrom`).
+        const lender = layout.ghostsFrom
+        const copy = same
+          ? [pathway.id, ...(lender ? [lender] : [])]
+              .map((owner) =>
+                ghosts.find(
+                  (g) =>
+                    g.owner === owner &&
+                    g.metabolite === same.m &&
+                    (g.steps === undefined || g.steps.includes(reaction.id)),
+                ),
+              )
+              .find((g) => g !== undefined)
+          : undefined
+        const station = same
+          ? (nodes.get(`${same.m}@${same.at ?? reaction.compartment}`) ?? nodes.get(same.m))
+          : undefined
+        if (copy && station) {
+          substrates = [station]
+          products = [copy]
+        }
+      }
       if (
         substrates.length === 0 ||
         products.length === 0 ||
@@ -1404,7 +1514,6 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         }
       }
 
-      const edgeLayout = layout.edges[reaction.id] ?? DEFAULT_EDGE
       // Mellom to naboer på ringen i en `cycle`-mal følger sporet sirkelen, så sant
       // layouten ikke ber om en annen rute.
       const circle =
@@ -1522,6 +1631,7 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         ghostEnds: [...new Set(touched.filter(isGhost).map(ghostViewKey))],
         crowds: edgeLayout.crowd,
         faintReturn: edgeLayout.returnHead === 'faint',
+        badgeAside: edgeLayout.badgeAside,
         box: boxOfPoints(touched),
         extent:
           unionBox([
@@ -1578,6 +1688,49 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
     }
   }
 
+  /* --- signalkaskader --- */
+  const cascades: PlacedCascade[] = []
+  for (const layout of layouts) {
+    const spec = layout.cascade
+    if (
+      !spec ||
+      !graph.pathways.get(layout.pathway) ||
+      !activePathways(graph).some((p) => p.id === layout.pathway)
+    ) {
+      continue
+    }
+    const [ox, oy] = layout.origin
+    // Punktet på sporet der pilene inn til hvert trinn ender: for trinnet som helhet, og
+    // for hver pil som har sitt eget («ledd>reaksjon»).
+    const targets = new Map<string, Anchor>()
+    const anchorOn = (reactionId: string, at: number | undefined): Anchor | undefined => {
+      const edge = edges.find((e) => e.reaction === reactionId)
+      if (!edge) return undefined
+      return at === undefined ? edge.mid : pointAlong(parsePath(edge.d), at)
+    }
+    for (const reactionId of spec.steps) {
+      const anchor = anchorOn(reactionId, spec.targets[reactionId])
+      if (anchor) targets.set(reactionId, anchor)
+    }
+    for (const [key, at] of Object.entries(spec.targets)) {
+      if (!key.includes('>')) continue
+      const anchor = anchorOn(key.split('>')[1], at)
+      if (anchor) targets.set(key, anchor)
+    }
+    cascades.push({
+      owner: layout.pathway,
+      steps: [...spec.steps],
+      nodes: new Map(Object.entries(spec.nodes).map(([id, [x, y]]) => [id, pt(ox + x, oy + y)])),
+      targets,
+      via: new Map(
+        Object.entries(spec.via).map(([key, points]) => [
+          key,
+          points.map(([x, y]) => pt(ox + x, oy + y)),
+        ]),
+      ),
+    })
+  }
+
   return {
     size: world ? [world.size[0], world.size[1]] : [0, 0],
     grid: world?.grid ?? 20,
@@ -1586,6 +1739,8 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
     edges,
     links,
     leads,
+    cascades,
+    pendants,
     ports,
     compartments: world
       ? Object.entries(world.compartments).map(([id, shape]) => ({ id, shape }))
@@ -1615,6 +1770,12 @@ export interface LabelPlacement {
   dx: number
   dy: number
   anchor: TextAnchor
+  /**
+   * Forskyvning i verdensenheter før etikettenhetene: kanten av en stasjon som er en figur
+   * i verdensenheter (glykogenkornet). Utelatt = 0.
+   */
+  wx?: number
+  wy?: number
 }
 
 /**
@@ -1622,15 +1783,22 @@ export interface LabelPlacement {
  * `labelOffset` fra layouten flytter navnet fra standardplassen på den siden.
  */
 export function stationLabelPlacement(
-  node: Pick<PlacedNode, 'label' | 'hub'> & Partial<Pick<PlacedNode, 'labelOffset'>>,
+  node: Pick<PlacedNode, 'label' | 'hub'> & Partial<Pick<PlacedNode, 'labelOffset' | 'glyph'>>,
 ): LabelPlacement {
-  const reach = (node.hub ? GLYPH.hubRadius : GLYPH.stationRadius) + GLYPH.labelGap
+  const reach = nodeRadius(node) + GLYPH.labelGap
   const lift = reach + 5
   const [ox, oy] = node.labelOffset ?? NO_OFFSET
+  // En figur i verdensenheter (kornet): navnet flyttes ut til kanten av den først.
+  const world = nodeLift(node)
+  const diagonal = node.label.length === 2 ? Math.SQRT1_2 : 1
+  const wx = world * diagonal * (node.label.includes('E') ? 1 : node.label.includes('W') ? -1 : 0)
+  const wy =
+    world * diagonal * (node.label.startsWith('S') ? 1 : node.label.startsWith('N') ? -1 : 0)
   const at = (dx: number, dy: number, anchor: TextAnchor): LabelPlacement => ({
     dx: dx + ox,
     dy: dy + oy,
     anchor,
+    ...(world > 0 ? { wx: round(wx), wy: round(wy) } : {}),
   })
   switch (node.label) {
     case 'E':
@@ -1666,8 +1834,8 @@ function anchoredBox(
         ? placement.dx - width
         : placement.dx - width / 2
   return {
-    x: at.x + left * scale,
-    y: at.y + (placement.dy - height / 2) * scale,
+    x: at.x + (placement.wx ?? 0) + left * scale,
+    y: at.y + (placement.wy ?? 0) + (placement.dy - height / 2) * scale,
     w: width * scale,
     h: height * scale,
   }
@@ -1681,7 +1849,7 @@ export function stationLabelBox(node: PlacedNode, text: string, scale: number): 
 
 /** Boksen rundt selve stasjonsmerket. */
 export function stationBox(node: PlacedNode, scale: number): Box {
-  const r = (node.hub ? GLYPH.hubRadius : GLYPH.stationRadius) * scale
+  const r = nodeRadius(node) * scale + nodeLift(node)
   return { x: node.x - r, y: node.y - r, w: 2 * r, h: 2 * r }
 }
 

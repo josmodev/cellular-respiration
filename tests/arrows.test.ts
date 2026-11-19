@@ -240,7 +240,7 @@ describe('pilhoder', () => {
 describe('kutt ved stasjonen', () => {
   test('skaftet kuttes ved halsen på hodet, og ikke der det ikke står noe hode', () => {
     const trim = headTrim('forward', 6.5 + HEAD_GAP)
-    expect(trim).toEqual({ r: 9.5, h: 19, hc: 19 })
+    expect(trim).toEqual({ r: 9.5, h: 19, hc: 19, w: 0 })
     expect(headReach('forward')).toBe(19)
     expect(headReach('forward', CROWDED_FACTOR)).toBeCloseTo(19 * CROWDED_FACTOR)
     expect(trimLabel(trim, 'near')).toBe(9.5 + 19)
@@ -667,11 +667,13 @@ describe('pilene på det ekte kartet', () => {
     expect(eastward?.port.dir).toBe('out')
     expect(eastward?.angle).toBe(0)
     expect(eastward?.halo).toContain('--compartment-matrix')
-    const glycogen = ports.find((p) => p.port.toPathway === 'glycogen-metabolism')
-    expect(glycogen?.angle).toBe(180)
-    expect(glycogen?.halo).toContain('--compartment-cytosol')
+    // En stubb som fører ut, vestover fra dihydroksyacetonfosfat i cytosol. (Stubben til
+    // glykogen sto her før glykogenmetabolismen ble tegnet.)
+    const westward = ports.find((p) => p.port.toPathway === 'lipid-synthesis')
+    expect(westward?.angle).toBe(180)
+    expect(westward?.halo).toContain('--compartment-cytosol')
     // Rammen med teksten står etter pilspissen, på bortsiden av stubben.
-    expect(glycogen?.pill.x).toBeLessThan(-(glycogen?.pill.w ?? 0))
+    expect(westward?.pill.x).toBeLessThan(-(westward?.pill.w ?? 0))
     expect(eastward?.pill.x).toBeGreaterThan(0)
     // Retningen følger med når layouten skrives ut igjen i layoutmodus.
     const layout = graph.layout.pathways.get('glycolysis')

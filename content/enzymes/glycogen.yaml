@@ -54,6 +54,10 @@
     nb: glykogensyntase
     en: glycogen synthase
   kind: enzyme
+  # Figuren på s. 20: glykogensyntase a uten fosfatgruppe er aktiv, b med fosfatgruppe inaktiv.
+  forms:
+    - { label: a, phosphorylated: false, active: true }
+    - { label: b, phosphorylated: true, active: false }
   note: >-
     Finnes i to former. Glykogensyntase a er uten fosfatgruppe og er den aktive formen.
     Glykogensyntase b er fosforylert og inaktiv. Det er altså motsatt av
@@ -90,6 +94,10 @@
     en: glycogen phosphorylase
     aliases: [fosforylase, phosphorylase]
   kind: enzyme
+  # Figuren på s. 20: glykogenfosforylase a med fosfatgruppe er aktiv, b uten inaktiv.
+  forms:
+    - { label: b, phosphorylated: false, active: false }
+    - { label: a, phosphorylated: true, active: true }
   note: >-
     Finnes i to former. Glykogenfosforylase b er uten fosfatgruppe og er den inaktive
     formen. Glykogenfosforylase a er fosforylert og aktiv. Enzymet arbeider bare fra de

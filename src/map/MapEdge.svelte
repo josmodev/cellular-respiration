@@ -36,7 +36,7 @@
   import { app } from '../store/app.svelte'
   import MapArrow from './MapArrow.svelte'
   import { EFFECT_LABELS, UI } from './nb'
-  import { beadPaths, type ChipView, type CofactorPartView, type EdgeView } from './view'
+  import { beadPaths, type ChipView, type CofactorPartView, type EdgeView, PENDANT } from './view'
 
   interface Props {
     view: EdgeView
@@ -73,11 +73,13 @@
   const badgeStyle = $derived.by(() => {
     const trunk = view.shafts[0]
     const clear = (r: number, node: number) => (r > 0 ? r : node + HEAD_GAP)
+    const lift = (w: number, node: number) => (w > 0 ? w : node)
     return (
       `--x:${edge.mid.x};--y:${edge.mid.y};--tx:${tangent.x};--ty:${tangent.y};` +
       `--nx:${edge.normal.x};--ny:${edge.normal.y};` +
       `--ra:${clear(trunk.start.r, view.fromRadius)};--ha:${trimHead(trunk.start, step)};` +
-      `--rb:${clear(trunk.end.r, view.toRadius)};--hb:${trimHead(trunk.end, step)}`
+      `--rb:${clear(trunk.end.r, view.toRadius)};--hb:${trimHead(trunk.end, step)};` +
+      `--wa:${lift(trunk.start.w, view.fromLift)};--wb:${lift(trunk.end.w, view.toLift)}`
     )
   })
 
@@ -321,6 +323,65 @@
   {/if}
 
   <!--
+    Trinn som henger på kofaktorbuen (pyrofosfatase under PPᵢ): trinnummeret, resten av
+    reaksjonen og enzymnavnet under teksten for det buen danner. Hele vedhenget velger trinnet.
+  -->
+  {#each view.pendants as p (p.reaction.id)}
+    {@const chosen = app.isSelected('reaction', p.reaction.id)}
+    {@const hidden = p.enzyme ? app.isHidden('enzymes', p.enzyme.id) : false}
+    <g
+      class="mk-pendant mk-cofactor-{view.arcKind} lod-near"
+      class:mk-selected={chosen}
+      style:transform={glyph(view.arcAnchor.x, view.arcAnchor.y)}
+      data-kind="reaction"
+      data-id={p.reaction.id}
+      role="button"
+      tabindex="0"
+      aria-label={app.hidden.enzymes || app.hidden.metabolites ? p.stepLabel : p.ariaLabel}
+      aria-pressed={chosen}
+    >
+      <rect class="mk-pendant-hit" x={p.box.x} y={p.box.y} width={p.box.w} height={p.box.h} />
+      <circle class="mk-pendant-badge" cx={p.badge.x} cy={p.badge.y} r={PENDANT.badgeRadius} />
+      <text
+        class="mk-pendant-number"
+        x={p.badge.x}
+        y={p.badge.y + 0.5}
+        text-anchor="middle"
+        dominant-baseline="central"
+      >
+        {p.pendant.number}
+      </text>
+      <text
+        class="mk-pendant-text"
+        x={p.textX}
+        y={p.lineY}
+        text-anchor={p.anchor}
+        dominant-baseline="central"
+      >
+        {p.text}
+      </text>
+      {#if p.name && p.enzyme}
+        {#if hidden}
+          <rect
+            class="mk-hidden-pill"
+            data-reveal={p.enzyme.id}
+            data-reveal-group="enzymes"
+            x={p.name.x}
+            y={p.name.y - (GLYPH.hiddenHeight - 2) / 2}
+            width={GLYPH.hiddenShortWidth}
+            height={GLYPH.hiddenHeight - 2}
+            rx={(GLYPH.hiddenHeight - 2) / 2}
+          />
+        {:else}
+          <text class="mk-pendant-name" x={p.name.x} y={p.name.y} dominant-baseline="central">
+            {p.name.text}
+          </text>
+        {/if}
+      {/if}
+    </g>
+  {/each}
+
+  <!--
     Trinnummer: åpen sirkel på et reversibelt trinn, fylt på et irreversibelt, og rombe med
     ring på det hastighetsbegrensende. I nivået «vei» står vanlige trinnummer ved siden av
     sporet (map.css), og romben står uten ring (og er mindre på det mest utzoomede trinnet).
@@ -329,6 +390,7 @@
     <g
       class="mk-badge lod-mid"
       class:mk-rate-limiting={view.rateLimiting}
+      class:mk-badge-aside={view.badgeAside}
       class:mk-badge-centre={view.centreBadge}
       style={badgeStyle}
       role="button"

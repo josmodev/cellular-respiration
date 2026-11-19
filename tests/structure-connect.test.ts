@@ -307,7 +307,9 @@ describe('sidestoffene ved kofaktorbuen kan velges hver for seg', () => {
         if (!getStructure(part.id)) undrawn.add(part.id)
       }
     }
-    expect([...undrawn].sort()).toEqual(['2-4-dinitrophenol', 'proton'])
+    // Fra glykogenmetabolismen: UTP, UDP og pyrofosfat har ingen tegning ennå (ingen filer
+    // under structures/).
+    expect([...undrawn].sort()).toEqual(['2-4-dinitrophenol', 'ppi', 'proton', 'udp', 'utp'])
     for (const id of ['atp', 'adp', 'nad', 'nadh', 'fad', 'fadh2', 'gtp', 'gdp', 'coa', 'pi']) {
       expect(getStructure(id), id).toBeDefined()
     }

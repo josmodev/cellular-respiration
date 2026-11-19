@@ -101,10 +101,10 @@ describe('glykogen: innholdet er gyldig', () => {
     for (const id of METABOLITES) expect(graph.metabolites.get(id)?.review.status, id).toBe('draft')
   })
 
-  test('veiene er skrevet, men ikke tegnet på kartet (drafted)', () => {
-    for (const id of PATHWAYS) expect(graph.pathways.get(id)?.status, id).toBe('drafted')
-    // Det reserverte området og forgreningen fra glukose-6-fosfat peker fortsatt hit.
-    expect(graph.pathways.get('glycogen-metabolism')?.status).toBe('planned')
+  test('veiene er tegnet på kartet (active), og den planlagte samleveien er tatt ut', () => {
+    for (const id of PATHWAYS) expect(graph.pathways.get(id)?.status, id).toBe('active')
+    // Området til den planlagte veien glycogen-metabolism er tatt over av de fire veiene.
+    expect(graph.pathways.has('glycogen-metabolism')).toBe(false)
   })
 
   test('hver reaksjon, hvert enzym og hver vei viser til glykogenforelesningen med side', () => {

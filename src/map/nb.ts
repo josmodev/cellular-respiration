@@ -112,6 +112,8 @@ export function tissueLabel(id: string): string {
 
 export const UI = {
   map: 'Kart',
+  /** Signalkaskaden ved glykogenenzymene (src/map/MapCascade.svelte). */
+  cascade: 'Signalkaskade',
   emptyMap: 'Det er ikke lagt inn noen layout ennå, så kartet er tomt.',
   zoomIn: 'Zoom inn',
   zoomInTitle: 'Zoom inn (+). Helt inne vises strukturformlene.',

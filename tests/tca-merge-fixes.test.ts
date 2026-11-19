@@ -79,8 +79,8 @@ describe('suksinatdehydrogenase har to reaksjoner, og panelet åpner på den som
     expect(enzymeReactionIndex(graph, [], null)).toBe(0)
     const other = reactions.filter((r) => r.id === 'complex-ii')
     expect(enzymeReactionIndex(graph, other)).toBe(0)
-    // Glykogenfosforylase hører til glykogenolysen, som ikke er tegnet ennå.
-    const undrawn = reactionsOfEnzyme(graph, 'glycogen-phosphorylase-enzyme')
+    // Glukose-6-fosfat-dehydrogenase hører til pentosefosfatveien, som ikke er tegnet ennå.
+    const undrawn = reactionsOfEnzyme(graph, 'glucose-6-phosphate-dehydrogenase-enzyme')
     expect(undrawn.length).toBeGreaterThan(0)
     expect(undrawn.some((r) => reactionOnMap(graph, r.id))).toBe(false)
     expect(enzymeReactionIndex(graph, undrawn)).toBe(0)
@@ -197,7 +197,7 @@ describe('uthevingen i strukturformlene følger stasjonene, ikke metabolitt-id-e
       'ghost:oxphos-succinate:1:fumarate',
     ])
     expect(emphasisNodes(edgeViews, ['complex-ii']).has('succinate')).toBe(false)
-    expect(emphasisNodes(edgeViews, ['glycogen-phosphorylase']).size).toBe(0)
+    expect(emphasisNodes(edgeViews, ['glucose-6-phosphate-dehydrogenase']).size).toBe(0)
     expect(emphasisNodes(edgeViews, []).size).toBe(0)
   })
 

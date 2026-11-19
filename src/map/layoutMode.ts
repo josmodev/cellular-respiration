@@ -15,6 +15,7 @@ function cleanNode(node: NodeLayout): Record<string, unknown> {
   if (node.short) out.short = true
   const structure = cleanStructure(node)
   if (structure) out.structure = structure
+  if (node.glyph) out.glyph = node.glyph
   return out
 }
 
@@ -42,6 +43,9 @@ function cleanEdge(edge: EdgeLayout): Record<string, unknown> {
   if (edge.arcAt !== undefined) out.arcAt = edge.arcAt
   if (!edge.crowd) out.crowd = false
   if (edge.returnHead !== 'normal') out.returnHead = edge.returnHead
+  if (edge.toCopy) out.toCopy = true
+  if (!edge.badgeAside) out.badgeAside = false
+  if (edge.pendantOf) out.pendantOf = edge.pendantOf
   if (edge.protein) {
     const { glyph, at, mark, badge, label, labelOffset, flip } = edge.protein
     out.protein = {
@@ -77,6 +81,7 @@ export function layoutFileYaml(layout: PathwayLayout, overrides: NodeOverrides):
       ...(labelOffset ? { labelOffset: [...labelOffset] } : {}),
       ...(layout.nodes[key]?.short ? { short: true } : {}),
       ...(structure ? { structure } : {}),
+      ...(layout.nodes[key]?.glyph ? { glyph: layout.nodes[key]?.glyph } : {}),
     }
   }
   const edges: Record<string, Record<string, unknown>> = {}
@@ -104,6 +109,7 @@ export function layoutFileYaml(layout: PathwayLayout, overrides: NodeOverrides):
         ...(g.label !== 'E' ? { label: g.label } : {}),
         ...(g.short ? { short: true } : {}),
         ...(g.labelOffset ? { labelOffset: [...g.labelOffset] } : {}),
+        ...(g.steps ? { steps: [...g.steps] } : {}),
         ...(structure ? { structure } : {}),
       }
     })
@@ -120,6 +126,21 @@ export function layoutFileYaml(layout: PathwayLayout, overrides: NodeOverrides):
       ...(lead.label ? { label: true } : {}),
       ...(lead.labelAt !== 0.5 ? { labelAt: lead.labelAt } : {}),
     }))
+  }
+  if (layout.cascade) {
+    const { steps, nodes: at, targets, via } = layout.cascade
+    file.cascade = {
+      steps: [...steps],
+      nodes: Object.fromEntries(Object.entries(at).map(([id, p]) => [id, [...p]])),
+      ...(Object.keys(targets).length > 0 ? { targets: { ...targets } } : {}),
+      ...(Object.keys(via).length > 0
+        ? {
+            via: Object.fromEntries(
+              Object.entries(via).map(([id, points]) => [id, points.map((p) => [...p])]),
+            ),
+          }
+        : {}),
+    }
   }
   if (layout.ports.length > 0) {
     file.ports = layout.ports.map((p) => ({

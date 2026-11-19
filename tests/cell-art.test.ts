@@ -331,7 +331,11 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     glycolysis: { in: 'cytosol' },
     'anaerobic-glycolysis': { in: 'cytosol' },
     'galactose-metabolism': { in: 'cytosol' },
-    'glycogen-metabolism': { in: 'cytosol' },
+    // Glykogenmetabolismen: fire veier i samme område (de tre siste within glykogenolysen).
+    glycogenolysis: { in: 'cytosol' },
+    glycogenesis: { in: 'cytosol' },
+    'glycogen-debranching': { in: 'cytosol' },
+    'glycogenolysis-liver': { in: 'cytosol' },
     'f26bp-regulation': { in: 'cytosol' },
     'lipid-synthesis': { in: 'cytosol' },
     'fructose-metabolism': { in: 'cytosol' },
@@ -373,8 +377,10 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
    * Ekstra områder for en vei som alt har et hovedområde (`partOf` veien selv): trinnet i
    * ER-lumen i glukoneogenesen ligger på tvers av en cisterne i det glatte ER-et.
    */
-  const EXTRA: Record<string, { crosses: MembraneGroup[] }> = {
+  const EXTRA: Record<string, { in?: 'cytosol'; crosses?: MembraneGroup[] }> = {
     gluconeogenesis: { crosses: ['er'] },
+    // Stripen vest for reguleringen av fruktose-2,6-bisfosfat, der avgreningen ender i glukose.
+    glycogenolysis: { in: 'cytosol' },
   }
   const isExtra = (z: (typeof map.zones)[number]) => z.partOf === z.pathway
   const areas: Area[] = [
@@ -431,7 +437,10 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     )
     // Området for glukose-6-fosfatase på det glatte ER-et sto som forslag i cell.yaml. Det
     // er nå et ekstra område for glukoneogenesen, på samme sted.
+    // Glykogenolysen har også et ekstra område: stripen vest for reguleringen av
+    // fruktose-2,6-bisfosfat, der avgreningen ender i glukose.
     expect(map.zones.filter(isExtra).map((z) => [z.box.x, z.box.y, z.box.w, z.box.h])).toEqual([
+      [180, 1030, 140, 210],
       [3040, 1300, 520, 330],
     ])
     expect(cell.proposedZones.map((z) => z.id)).toEqual(['peroxisomal-oxidation'])
@@ -443,7 +452,13 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       'anaerobic-glycolysis': [1300, 2940, 440, 260],
       'gluconeogenesis-from-alanine': [1760, 2940, 240, 260],
       'galactose-metabolism': [320, 540, 900, 170],
-      'glycogen-metabolism': [320, 750, 900, 250],
+      // Området holdt av til den planlagte veien glycogen-metabolism var [320, 750, 900, 250].
+      // Det er utvidet inn i ledig cytosol og tatt over av de fire veiene i
+      // glykogenmetabolismen (moduluke 14). Ingen andre områder flyttet seg.
+      glycogenolysis: [180, 720, 1100, 310],
+      glycogenesis: [180, 720, 1100, 310],
+      'glycogen-debranching': [180, 720, 1100, 310],
+      'glycogenolysis-liver': [180, 720, 1100, 310],
       'f26bp-regulation': [320, 1040, 900, 190],
       'lipid-synthesis': [320, 1460, 900, 220],
       'fructose-metabolism': [320, 1720, 900, 190],

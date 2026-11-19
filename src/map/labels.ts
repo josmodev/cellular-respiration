@@ -5,7 +5,7 @@ import { shortName } from '../model/names'
 import type { Enzyme, Metabolite, Participant, Regulation } from '../model/schema'
 import { type BlockRing, GLYPH, isStraight, type PlacedEdge, textWidth } from '../derive/layout'
 import { NEAR_LABEL_SCALE } from './lod'
-import { formatCoefficient } from './nb'
+import { formatCoefficient, tissueLabel } from './nb'
 
 /**
  * Stasjonsnavnet: norsk navn, og forkortelsen som vises i tillegg på nærmeste nivå. Med
@@ -124,7 +124,13 @@ export function participantParts(
 /** Navnet på regulatoren i et reguleringsmerke. */
 export function chipLabel(graph: Graph, regulation: Regulation): string {
   const metabolite = graph.metabolites.get(regulation.by)
-  return metabolite ? shortName(metabolite.name) : regulation.by
+  const name = metabolite ? shortName(metabolite.name) : regulation.by
+  // Kartet tegner én celletype (`tissue` i layout/world.yaml). En regulering som bare gjelder
+  // i andre vev (AMP på glykogenfosforylase i muskel), får vevet i parentes.
+  const here = graph.layout.world?.tissue
+  const tissues = regulation.tissues
+  if (here === undefined || tissues === undefined || tissues.includes(here)) return name
+  return `${name} (${tissues.map(tissueLabel).join(', ')})`
 }
 
 /**

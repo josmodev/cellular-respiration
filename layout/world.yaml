@@ -11,6 +11,9 @@
 
 size: [7200, 5700]
 grid: 20
+# Cellen kartet tegner, er en levercelle (hepatocytt). En regulering som bare gjelder i andre
+# vev (AMP på glykogenfosforylase i muskel), får vevet i parentes på kartet.
+tissue: liver
 
 compartments:
   extracellular: { rect: [0, 0, 7200, 5700], labelAt: [320, 150] }
@@ -33,7 +36,21 @@ zones:
   # labelAt er der kortet sto før: midt i det opprinnelige området.
   - { pathway: anaerobic-glycolysis, rect: [1300, 2940, 440, 260], labelAt: [1650, 3070] }
   - { pathway: galactose-metabolism, rect: [320, 540, 900, 170] }
-  - { pathway: glycogen-metabolism, rect: [320, 750, 900, 250] }
+  # Glykogenmetabolismen (moduluke 14): syntesen og nedbrytningen som to motsatte spor
+  # mellom glukose-1-fosfat og glykogenkornet, med signalkaskaden mellom sporene. Området var
+  # [320, 750, 900, 250] (holdt av til den planlagte veien glycogen-metabolism). Det er
+  # utvidet inn i ledig cytosol på tre kanter: 140 mot vest (mot plasmamembranen), 60 mot øst
+  # (korridoren mot glykolysen) og 30 opp og ned (luken mot områdene over og under).
+  # Glykogenolysen har veikortet. De tre andre veiene ligger i samme område (within). Kortet
+  # står i øvre del av området, så det går klar av kortet for reguleringen av
+  # fruktose-2,6-bisfosfat når hele cellen vises.
+  - { pathway: glycogenolysis, rect: [180, 720, 1100, 310], labelAt: [650, 760] }
+  - { pathway: glycogenesis, rect: [180, 720, 1100, 310], within: glycogenolysis }
+  - { pathway: glycogen-debranching, rect: [180, 720, 1100, 310], within: glycogenolysis }
+  - { pathway: glycogenolysis-liver, rect: [180, 720, 1100, 310], within: glycogenolysis }
+  # Avgreningen fortsetter ned i den smale stripen av ledig cytosol vest for området til
+  # reguleringen av fruktose-2,6-bisfosfat: et ekstra område for glykogenolysen selv.
+  - { pathway: glycogenolysis, rect: [180, 1030, 140, 210], partOf: glycogenolysis }
   # Kortet står litt under og øst for midten av området: da går det klar av cellens
   # venstre kant og av områdene over og under når hele cellen vises.
   - { pathway: f26bp-regulation, rect: [320, 1040, 900, 190], labelAt: [1000, 1250] }

@@ -1,0 +1,61 @@
+# Glykogenolysen, og rammen for hele glykogenmetabolismen (moduluke 14). Som i
+# forelesningens figurer står syntesen og nedbrytningen som to motsatte spor mellom
+# glukose-1-fosfat og glykogenet, med reguleringen mellom sporene:
+#
+#   UDP-glukose ◄── G1P ◄─(fosfoglukomutase)─► glukose-6-fosfat (glykolysen)
+#        │ glykogensyntase  ╲
+#   [glykogenkornet]        ╲   øverst: syntesen, mot vest (layout/glycogenesis.yaml)
+#        │ glykogenfosforylase   nederst: nedbrytningen, mot øst (her)
+#        └────────────────────► G1P
+#
+# Glykogenet er stasjonen, tegnet som et korn (glyph: granule). G1P står i østspissen,
+# litt over glukose-6-fosfat, så sporet nedenfra kommer inn over pilene til
+# reguleringen av fruktose-2,6-bisfosfat.
+#
+# Signalkaskaden (cascade) står mellom sporene. Leddene og pilene kommer fra reguleringen
+# i innholdet (`through`): hormonene øverst til høyre, cAMP, proteinkinase A og
+# fosforylasekinase, Ca²⁺, og insulin med proteinfosfatase 1 lengst vest. Pilene inn til
+# enzymene ender i formen enzymet får (a eller b), som et merke på sporet. Merkene på
+# enzymene er de allosteriske effektorene.
+#
+# Kofaktorbuen for fosforylasen (Pᵢ) er flyttet øst for trinnummeret (arcAt): ved
+# trinnummeret kommer pilen fra proteinfosfatase 1.
+#
+# origin er glykogenkornet.
+
+pathway: glycogenolysis
+origin: [480, 880]
+template: { kind: free }
+
+nodes:
+  # Navnet står under kornet, litt til venstre: over og til høyre går sporene.
+  glycogen: { at: [0, 0], label: S, labelOffset: [-14, 22], glyph: granule }
+  # Forkortelsen ved stasjonen: det er trangt i spissen. Navnet står under, klar av
+  # pilhodet fra fosfoglukomutase.
+  glucose-1-phosphate: { at: [800, -20], label: SE, short: true, labelOffset: [0, 6] }
+
+edges:
+  # Under kaskaden, og opp til G1P så sent at sporet går klar av navnet til PFK-2/FBPase-2.
+  glycogen-phosphorylase:
+    via: [[100, 95], [440, 95], [700, 0]]
+    enzymeAt: 0.2
+    arcAt: 0.28
+
+cascade:
+  steps: [glycogen-phosphorylase, glycogen-synthase]
+  nodes:
+    # øverst
+    protein-phosphatase-1: [245, -24]
+    insulin: [313, -24]
+    protein-kinase-a: [383, -24]
+    adrenaline: [453, -24]
+    glucagon: [527, -24]
+    # nederst
+    calcium: [320, 50]
+    phosphorylase-kinase: [410, 50]
+    camp: [495, 50]
+  targets:
+    protein-phosphatase-1>glycogen-synthase: 0.37
+    protein-kinase-a>glycogen-synthase: 0.18
+    protein-phosphatase-1>glycogen-phosphorylase: 0.383
+    phosphorylase-kinase>glycogen-phosphorylase: 0.523

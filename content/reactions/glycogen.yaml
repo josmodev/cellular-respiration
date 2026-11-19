@@ -15,6 +15,11 @@
 # (G-proteinkoblet reseptor, Gs, adenylylsyklase) står ikke i glykogenforelesningen og
 # er merket som tillegg.
 #
+# `through` sier hvilket ledd en regulering virker gjennom (glukagon gjennom cAMP, cAMP
+# gjennom proteinkinase A), slik figuren på s. 20 tegner kjeden. Kartet tegner kjeden som
+# en signalkaskade ved de to enzymene, og bare de allosteriske effektorene som merker på
+# enzymet. Kjeden er den samme som i `via`-tekstene.
+#
 # Glukose-6-fosfatase, som leveren bruker for å frigjøre glukose, står sammen med
 # glukoneogenesen (content/reactions/gluconeogenesis.yaml).
 
@@ -182,6 +187,7 @@
     - by: insulin
       effect: activates
       mechanism: covalent
+      through: protein-phosphatase-1
       via: >-
         Insulin → proteinfosfatase 1 (PP1) → PP1 fjerner fosfatgruppen fra
         glykogensyntase b, som blir til den aktive formen a. Insulin senker også
@@ -209,6 +215,7 @@
     - by: camp
       effect: inhibits
       mechanism: covalent
+      through: protein-kinase-a
       via: >-
         cAMP → aktiverer proteinkinase A (PKA) → PKA fosforylerer glykogensyntase a til
         den inaktive formen b.
@@ -218,6 +225,7 @@
     - by: glucagon
       effect: inhibits
       mechanism: covalent
+      through: camp
       tissues: [liver]
       via: >-
         Glukagon binder en G-proteinkoblet reseptor → Gs-proteinet aktiveres (GDP byttes
@@ -228,6 +236,7 @@
     - by: adrenaline
       effect: inhibits
       mechanism: covalent
+      through: camp
       tissues: [liver, skeletal-muscle]
       via: >-
         Adrenalin binder en G-proteinkoblet reseptor → Gs-proteinet aktiveres (GDP byttes
@@ -354,6 +363,7 @@
     - by: glucagon
       effect: activates
       mechanism: covalent
+      through: camp
       tissues: [liver]
       via: >-
         Glukagon binder en G-proteinkoblet reseptor → Gs-proteinet aktiveres (GDP byttes
@@ -365,6 +375,7 @@
     - by: adrenaline
       effect: activates
       mechanism: covalent
+      through: camp
       tissues: [liver, skeletal-muscle]
       via: >-
         Adrenalin binder en G-proteinkoblet reseptor → Gs-proteinet aktiveres (GDP byttes
@@ -377,6 +388,7 @@
     - by: camp
       effect: activates
       mechanism: covalent
+      through: protein-kinase-a
       via: >-
         cAMP → aktiverer proteinkinase A (PKA) → PKA fosforylerer og aktiverer
         fosforylasekinase → fosforylasekinase fosforylerer glykogenfosforylase b til a.
@@ -385,6 +397,7 @@
     - by: protein-kinase-a
       effect: activates
       mechanism: covalent
+      through: phosphorylase-kinase
       via: >-
         Proteinkinase A fosforylerer og aktiverer fosforylasekinase, som så fosforylerer
         glykogenfosforylase b til a.
@@ -400,6 +413,7 @@
     - by: calcium
       effect: activates
       mechanism: covalent
+      through: phosphorylase-kinase
       via: >-
         Ca²⁺ aktiverer fosforylasekinase, som fosforylerer glykogenfosforylase b til a.
       note: >-
@@ -415,6 +429,7 @@
     - by: insulin
       effect: inhibits
       mechanism: covalent
+      through: protein-phosphatase-1
       via: >-
         Insulin → proteinfosfatase 1 (PP1) → PP1 fjerner fosfatgruppen fra
         glykogenfosforylase a, som går tilbake til den inaktive formen b. Insulin senker

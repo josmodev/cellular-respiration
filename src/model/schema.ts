@@ -194,6 +194,20 @@ export const Isozyme = z.strictObject({
   properties: Nb,
 })
 
+/**
+ * En av to former et enzym veksler mellom ved kovalent regulering (fosforylering), slik
+ * forelesningen navngir dem: glykogenfosforylase a og b. Kartet bruker formene til å vise
+ * hva en kinase eller en fosfatase gjør med enzymet i en signalkaskade.
+ */
+export const EnzymeForm = z.strictObject({
+  /** Merket forelesningen bruker, f.eks. «a» eller «b». */
+  label: z.string().min(1).max(3),
+  /** Formen bærer en fosfatgruppe. */
+  phosphorylated: z.boolean(),
+  /** Formen er den aktive. */
+  active: z.boolean(),
+})
+
 export const EnzymeKind = z.enum([
   'enzyme',
   'multienzyme-complex',
@@ -213,11 +227,31 @@ export const Enzyme = z
     cofactors: z.array(Cofactor).default([]),
     subunits: z.array(Subunit).default([]),
     isozymes: z.array(Isozyme).default([]),
+    /**
+     * De to formene enzymet veksler mellom ved fosforylering: én aktiv og én inaktiv, og
+     * én med og én uten fosfatgruppe. Utelatt = enzymet reguleres ikke slik (eller kilden
+     * navngir ikke formene).
+     */
+    forms: z.array(EnzymeForm).length(2).optional(),
     note: Nb.optional(),
     review: Review,
   })
   // Isoform- og subenhet-id-er er nøkler innenfor enzymet og må være unike der.
   .superRefine((enzyme, ctx) => {
+    const forms = enzyme.forms
+    if (
+      forms &&
+      (forms[0].active === forms[1].active ||
+        forms[0].phosphorylated === forms[1].phosphorylated ||
+        forms[0].label === forms[1].label)
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['forms'],
+        message:
+          'forms er to former med hvert sitt merke: én aktiv og én inaktiv, og én med og én uten fosfatgruppe',
+      })
+    }
     for (const field of ['isozymes', 'subunits'] as const) {
       const seen = new Set<string>()
       enzyme[field].forEach((item, index) => {
@@ -260,6 +294,15 @@ export const Regulation = z.strictObject({
   tissues: z.array(Id).optional(),
   /** Gjelder bare én isoform (id fra enzymets `isozymes`). */
   isozyme: Id.optional(),
+  /**
+   * Leddet regulatoren virker gjennom: en annen regulator (metabolitt-id) som selv står
+   * med en regulering av samme enzym i samme liste. Glukagon virker gjennom cAMP, cAMP
+   * gjennom proteinkinase A, og proteinkinase A gjennom fosforylasekinase. Kjeden tegnes
+   * da som en signalkaskade på kartet (`cascade` i layouten), og fortegnet på hvert ledd
+   * regnes ut av de to reguleringene: samme virkning på enzymet betyr at det første
+   * leddet aktiverer det neste. Uten feltet virker regulatoren rett på enzymet.
+   */
+  through: Id.optional(),
   note: Nb,
 })
 
@@ -552,6 +595,11 @@ export const WorldLayout = z.strictObject({
    */
   compartments: z.record(Id, CompartmentShape).default({}),
   /** Reservert område for hver vei, også de som ikke er bygget. */
+  /**
+   * Celletypen kartet tegner (vevs-id, som i `regulation.tissues`). En regulering som bare
+   * gjelder i andre vev, merkes med vevet på kartet.
+   */
+  tissue: Id.optional(),
   zones: z
     .array(
       z.strictObject({
@@ -665,6 +713,11 @@ export const NodeLayout = z.strictObject({
   short: z.boolean().optional(),
   /** Plassering av strukturformelen på innerste zoomnivå. */
   structure: StructurePlacement.optional(),
+  /**
+   * Stasjonen tegnes som en figur i stedet for en ring. `granule` = et glykogenkorn:
+   * en stor rund figur av forgrenede kjeder, som pilene stopper ved kanten av.
+   */
+  glyph: z.enum(['granule']).optional(),
 })
 
 /**
@@ -732,8 +785,10 @@ export const EdgeLayout = z.strictObject({
   /** Enzymet sitter i en membran og tegnes der. Trinnummeret står da der sporet passerer tegnet. */
   protein: EdgeProtein.optional(),
   /**
-   * Bare med `protein` eller på et trinn uten enzym: hvor langs sporet kofaktorbuen står
-   * (0 = ved substratet, 1 = ved produktet). Utelatt = ved trinnummeret.
+   * Hvor langs sporet kofaktorbuen står (0 = ved substratet, 1 = ved produktet). Utelatt =
+   * ved trinnummeret. Bare med `protein`, på et trinn uten enzym, eller der plassen ved
+   * trinnummeret trengs til noe annet: pilene fra en signalkaskade (`cascade`) eller et
+   * vedheng som henger på buen (`pendantOf`).
    */
   arcAt: z.number().min(0).max(1).optional(),
   /**
@@ -751,6 +806,49 @@ export const EdgeLayout = z.strictObject({
    * ingen skal lese det som at enzymet lager begge stoffene.
    */
   returnHead: z.enum(['normal', 'faint']).default('normal'),
+  /**
+   * Bare for et trinn der hovedstoffet er det samme på begge sider (forgreningsenzymet:
+   * glykogen → glykogen): trinnet går fra stasjonen til veiens egen stiplede kopi av den,
+   * i stedet for i en sløyfe tilbake til stasjonen.
+   */
+  toCopy: z.boolean().default(false),
+  /**
+   * Usant = trinnummeret blir stående på sporet også i nivået «vei», der vanlige trinnummer
+   * ellers flyttes ut til siden (som romben på et hastighetsbegrensende trinn). Brukes der
+   * siden er opptatt av et naboområde (UDP-glukose-pyrofosforylase over reguleringen av
+   * fruktose-2,6-bisfosfat).
+   */
+  badgeAside: z.boolean().default(true),
+  /**
+   * Trinnet tegnes som et vedheng til kofaktorbuen på et annet trinn (reaksjons-id), uten
+   * egne stasjoner: hovedsubstratet er et sidestoff som det andre trinnet danner, og
+   * produktet er også et sidestoff. Pyrofosfatase henger slik under PPᵢ fra
+   * UDP-glukose-pyrofosforylase: «PPᵢ», og under den «+ H₂O → 2 Pᵢ».
+   */
+  pendantOf: Id.optional(),
+})
+
+/**
+ * En signalkaskade: reguleringene som virker gjennom et annet ledd (`through` i
+ * innholdet), tegnet som merker med piler mellom seg, ved siden av enzymene de ender i.
+ * Leddene og pilene mellom dem kommer fra innholdet. Layouten sier bare hvor hvert ledd står.
+ */
+export const CascadeLayout = z.strictObject({
+  /** Trinnene (reaksjons-id-er) kaskaden ender i. Reguleringene deres tegnes. */
+  steps: z.array(Id).min(1),
+  /** LOKAL plassering av midten på hvert ledd (metabolitt-id → [x, y]). */
+  nodes: z.record(Id, Pt),
+  /**
+   * Hvor langs hvert trinn pilene fra kaskaden ender (0 = ved substratet, 1 = ved
+   * produktet). Nøkkelen er reaksjons-id-en (alle pilene inn til trinnet), eller
+   * «ledd>reaksjon» for én pil. Utelatt = ved trinnummeret.
+   */
+  targets: z.record(z.string(), z.number().min(0).max(1)).default({}),
+  /**
+   * Knekkpunkter (LOKALE) på pilen fra et ledd til et trinn, som «ledd>reaksjon». Brukes
+   * der pilen ellers ville gått gjennom et annet ledd.
+   */
+  via: z.record(z.string(), z.array(Pt)).default({}),
 })
 
 /** layout/<vei-id>.yaml */
@@ -776,6 +874,12 @@ export const PathwayLayout = z.strictObject({
         short: z.boolean().optional(),
         /** Finjustering av navnet (som `labelOffset` på en node). */
         labelOffset: Pt.optional(),
+        /**
+         * Bare disse trinnene (reaksjons-id-er) bruker kopien. Utelatt = alle trinnene i
+         * veien som har stoffet. Brukes der veien har en kopi bare til ett trinn
+         * (forgreningsenzymet), og de andre trinnene skal gå til selve stasjonen.
+         */
+        steps: z.array(Id).optional(),
         /**
          * Tegn strukturformelen ved kopien på innerste zoomnivå, plassert som for en node.
          * Uten feltet har en kopi ingen tegning: den står ved stasjonen kopien er av.
@@ -849,6 +953,8 @@ export const PathwayLayout = z.strictObject({
    * Utelatt = navnet står midt i ringen for en `cycle`-mal, og vises ellers ikke.
    */
   nameAt: Pt.optional(),
+  /** Signalkaskaden som ender i trinn i veien, når den tegnes (se CascadeLayout). */
+  cascade: CascadeLayout.optional(),
 })
 
 /* ---------- celletegningen (layout/cell.yaml) ---------- */
@@ -1235,6 +1341,7 @@ export type Cofactor = z.infer<typeof Cofactor>
 export type Subunit = z.infer<typeof Subunit>
 export type Isozyme = z.infer<typeof Isozyme>
 export type Enzyme = z.infer<typeof Enzyme>
+export type EnzymeForm = z.infer<typeof EnzymeForm>
 export type Regulation = z.infer<typeof Regulation>
 export type Participant = z.infer<typeof Participant>
 export type ReactionFlag = z.infer<typeof ReactionFlag>
@@ -1256,6 +1363,7 @@ export type LayoutTemplate = z.infer<typeof LayoutTemplate>
 export type StructurePlacement = z.infer<typeof StructurePlacement>
 export type NodeLayout = z.infer<typeof NodeLayout>
 export type EdgeLayout = z.infer<typeof EdgeLayout>
+export type CascadeLayout = z.infer<typeof CascadeLayout>
 export type EdgeProtein = z.infer<typeof EdgeProtein>
 export type ProteinGlyph = z.infer<typeof ProteinGlyph>
 export type PathwayLayout = z.infer<typeof PathwayLayout>

@@ -117,18 +117,8 @@
 
 # ---------- planlagte veier (ingen trinn ennå) ----------
 
-- id: glycogen-metabolism
-  name:
-    nb: glykogenmetabolismen
-    en: glycogen metabolism
-  status: planned
-  moduleWeeks:
-    primary: 14
-    note: >-
-      Området står for glykogenmetabolismen samlet. Forelesningen «Glykogenmetabolisme» er
-      fra moduluke 14, og trinnene står i veiene glykogenese og glykogenolyse. Uken er
-      satt her fordi en planlagt vei ikke har trinn å regne den ut fra.
-  review: { status: draft }
+# glycogen-metabolism var en planlagt vei for hele glykogenmetabolismen. Den er tatt ut nå
+# som glykogensyntesen og glykogenolysen er tegnet (content/pathways/glycogen.yaml).
 
 # pyruvate-oxidation og tca-cycle er bygget og står i content/pathways/tca.yaml.
 # pentose-phosphate-pathway er skrevet og står i content/pathways/pentose-phosphate.yaml.

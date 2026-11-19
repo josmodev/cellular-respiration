@@ -1409,7 +1409,6 @@ describe('det ekte innholdet: moduluker', () => {
     // lipid-synthesis, amino-acid-metabolism, urea-cycle og fatty-acid-synthesis er skrevet
     // (moduluke 15) og kontrolleres i testen «veiene fra moduluke 15» under.
     const expected: Record<string, number[]> = {
-      'glycogen-metabolism': [14],
       '2-3-bpg-shunt': [],
       'fructose-metabolism': [13],
       'galactose-metabolism': [13],
@@ -1441,7 +1440,6 @@ describe('det ekte innholdet: moduluker', () => {
       'fatty-acid-synthesis',
       'fructose-metabolism',
       'galactose-metabolism',
-      'glycogen-metabolism',
       'ketogenesis',
       'ketone-body-utilization',
       'membrane-transport',
@@ -1502,7 +1500,9 @@ describe('det ekte innholdet: moduluker', () => {
     // omgåelsene, inngangene for alanin og glyserol, og PFK-2/FBPase-2).
     expect(inWeek(13).size + inWeek(14).size).toBe(drawn.length)
     expect(inWeek(13).size).toBe(22)
-    expect(inWeek(14).size).toBe(26)
+    // 26 fra glukoneogenesen, oksidativ fosforylering og skytlene, og 7 fra
+    // glykogenmetabolismen (pyrofosfatase henger på buen og er ikke en egen kant).
+    expect(inWeek(14).size).toBe(33)
     for (const id of ['fbpase1', 'glucose-6-phosphatase', 'pep-carboxykinase', 'pfk2']) {
       expect(inWeek(14).has(id), id).toBe(true)
     }
@@ -1591,6 +1591,10 @@ describe('det ekte innholdet: moduluker', () => {
       'gluconeogenesis-from-alanine',
       'gluconeogenesis-from-glycerol',
       'f26bp-regulation',
+      'glycogenesis',
+      'glycogenolysis',
+      'glycogenolysis-liver',
+      'glycogen-debranching',
       'oxphos',
       'oxphos-succinate',
       'atp-synthesis',
@@ -1599,7 +1603,6 @@ describe('det ekte innholdet: moduluker', () => {
       'uncoupling',
     ])
     expect(week14.undrawn.filter((hit) => hit.onMap).map((hit) => hit.pathway.id)).toEqual([
-      'glycogen-metabolism',
       'beta-oxidation',
       'ketogenesis',
       'pentose-phosphate-pathway',
@@ -1654,8 +1657,8 @@ describe('det ekte innholdet: moduluker', () => {
   test('«vis området»: en vei som ikke er tegnet, står bare med området sitt', () => {
     const realMap = computeLayout(real.graph)
     // Det tegnede i moduluke 14 er glukoneogenesen (som nå er tegnet, og bruker trinn fra
-    // glykolysen baklengs), oksidativ fosforylering og skytlene. Glykogen står bare med
-    // området sitt, også om veien deler trinn med en som er tegnet.
+    // glykolysen baklengs), glykogenmetabolismen, oksidativ fosforylering og skytlene.
+    // Pentosefosfatveien står bare med området sitt.
     const week14 = weekArea(weekSummary(real.graph, realMap, only(14)))
     expect(week14.drawn).toEqual(
       expect.arrayContaining([
@@ -1664,13 +1667,12 @@ describe('det ekte innholdet: moduluker', () => {
         'oxphos',
         'atp-synthesis',
         'malate-aspartate-shuttle',
+        'glycogenesis',
+        'glycogenolysis',
       ]),
     )
-    expect(week14.drawn).not.toContain('glycogen-metabolism')
     expect(week14.reactions).toEqual([])
-    expect(week14.zones).toEqual(
-      expect.arrayContaining(['glycogen-metabolism', 'pentose-phosphate-pathway']),
-    )
+    expect(week14.zones).toEqual(expect.arrayContaining(['pentose-phosphate-pathway']))
     expect(week14.zones).not.toContain('gluconeogenesis')
     expect(week14.zones).not.toContain('oxphos')
     const week13 = weekArea(weekSummary(real.graph, realMap, only(13)))

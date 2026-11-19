@@ -1,0 +1,50 @@
+# Glykogensyntesen: det øvre sporet i glykogenmetabolismen, fra glukose-6-fosfat via
+# glukose-1-fosfat og UDP-glukose til glykogenkornet (layout/glycogenolysis.yaml).
+#
+# Fosfoglukomutase er ett trinn som brukes begge veier: det tegnes her, fra
+# glukose-6-fosfat i glykolysen til G1P, og glykogenolysen bruker det baklengs. Hodene ved
+# glukose-6-fosfat telles ikke med (crowd: false), så glykolysens pilhoder er som før.
+#
+# Pyrofosfatase har ingen stasjoner: trinnet henger på kofaktorbuen til
+# UDP-glukose-pyrofosforylase, under «PPᵢ» (pendantOf). Buen står over spissen ved G1P
+# (arcAt), der det er plass til vedhenget.
+#
+# Forgreningsenzymet går fra kornet til en stiplet kopi av glykogen vest for det
+# (toCopy). Avgreningen bruker samme kopi (layout/glycogen-debranching.yaml).
+#
+# origin er UDP-glukose.
+
+pathway: glycogenesis
+origin: [920, 820]
+template: { kind: free }
+
+nodes:
+  # Navnet litt høyt, klar av pilhodet som kommer inn fra øst.
+  udp-glucose: { at: [0, 0], label: N, labelOffset: [0, -6] }
+
+ghosts:
+  # Kopien er glykogenet etter at kjedene er omorganisert: en ny gren (forgreningsenzymet),
+  # eller en gren som er flyttet bort (transferasen i avgreningsenzymet). Glukosidasen går
+  # derfra til fri glukose. Bare disse trinnene bruker kopien (steps).
+  - node: glycogen
+    at: [-700, 0]
+    label: W
+    steps: [glycogen-branching, debranching-transferase, debranching-glucosidase]
+
+edges:
+  phosphoglucomutase: { side: left, crowd: false, route: arc }
+  # Navnet i spissen mellom sporene, buen og vedhenget over spissen. Trinnummeret blir på
+  # sporet i nivået «vei» (badgeAside): ved siden av står trinnummeret til PFK-2.
+  udp-glucose-pyrophosphorylase:
+    via: [[270, 0]]
+    enzymeAt: 0.51
+    arcAt: 0.18
+    side: left
+    badgeAside: false
+  pyrophosphatase: { pendantOf: udp-glucose-pyrophosphorylase }
+  # Kofaktorbuen (UDP) står ved kornet (arcAt): ved trinnummeret kommer pilene fra kaskaden.
+  glycogen-synthase:
+    via: [[-360, 0]]
+    enzymeAt: 0.58
+    arcAt: 0.82
+  glycogen-branching: { toCopy: true, via: [[-595, -10]], corner: 70, enzymeAt: 0.45 }

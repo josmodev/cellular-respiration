@@ -252,13 +252,21 @@ export interface EndTrim {
   h: number
   /** Det samme på det mest utzoomede trinnet, der noen hoder er kortere. */
   hc: number
+  /**
+   * Det som i tillegg kuttes i verdensenheter: radien på en stasjon som er tegnet som en
+   * figur som vokser med kartet (glykogenkornet). 0 for vanlige stasjoner.
+   */
+  w: number
 }
 
-export const NO_TRIM: EndTrim = { r: 0, h: 0, hc: 0 }
+export const NO_TRIM: EndTrim = { r: 0, h: 0, hc: 0, w: 0 }
 
-/** Kuttet for ett hode som står `r` etikettenheter fra stasjonens midtpunkt. */
-export function headTrim(kind: HeadKind, r: number, factor = 1): EndTrim {
-  return { r, h: headReach(kind, factor), hc: headReach(kind, factor, 'compact') }
+/**
+ * Kuttet for ett hode som står `r` etikettenheter fra stasjonens midtpunkt, pluss `w`
+ * verdensenheter der stasjonen er en figur som vokser med kartet.
+ */
+export function headTrim(kind: HeadKind, r: number, factor = 1, w = 0): EndTrim {
+  return { r, h: headReach(kind, factor), hc: headReach(kind, factor, 'compact'), w }
 }
 
 /** Hodets rekkevidde i en ende på et gitt trinn (hodeenheter × factor). */
@@ -271,9 +279,9 @@ export function trimLabel(trim: EndTrim, step: ArrowStep): number {
   return trim.r + trimHead(trim, step) * STEP_SCALE[step].hs
 }
 
-/** Det samme i verdensenheter, ved etikettskala `ls`. */
+/** Det samme i verdensenheter, ved etikettskala `ls` (med det som alltid kuttes i verden). */
 export function trimWorld(trim: EndTrim, step: ArrowStep, ls: number): number {
-  return trimLabel(trim, step) * ls
+  return trim.w + trimLabel(trim, step) * ls
 }
 
 /** Den synlige delen av et skaft: [fra, til] i verdensenheter langs banen. */

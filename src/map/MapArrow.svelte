@@ -36,13 +36,17 @@
   // Hodets rekkevidde følger trinnet (noen hoder er kortere helt ute), så den settes herfra.
   const trim = (s: ShaftView) =>
     `--len:${s.length};--ra:${s.start.r};--ha:${trimHead(s.start, step)};` +
-    `--rb:${s.end.r};--hb:${trimHead(s.end, step)}`
+    `--rb:${s.end.r};--hb:${trimHead(s.end, step)}` +
+    (s.start.w || s.end.w ? `;--wa:${s.start.w};--wb:${s.end.w}` : '')
 
   // Pilspissen står `offset` etikettenheter fra stasjonens midtpunkt, og hodet skaleres
   // med hodeskalaen (og en fast faktor der hodene står trangt).
+  // Står hodet ved en stasjon som er en figur som vokser med kartet (glykogenkornet),
+  // flyttes det i tillegg `lift` verdensenheter ut.
   const place = (h: HeadView) =>
-    `translate(${h.x}px, ${h.y}px) rotate(${h.angle[step]}deg) scale(var(--ls)) ` +
-    `translate(${-h.offset}px, 0) scale(calc(var(--hs) * ${h.factor}))`
+    `translate(${h.x}px, ${h.y}px) rotate(${h.angle[step]}deg) ` +
+    (h.lift ? `translate(${-h.lift}px, 0) ` : '') +
+    `scale(var(--ls)) translate(${-h.offset}px, 0) scale(calc(var(--hs) * ${h.factor}))`
 </script>
 
 <path class="mk-edge-halo lod-mid" d={outline} />

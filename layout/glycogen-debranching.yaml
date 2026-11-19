@@ -1,0 +1,21 @@
+# Avgrening av glykogen: transferasen flytter en kort kjedebit bort fra et forgreningspunkt
+# (kornet → kopien av glykogen, i en bue under forgreningsenzymet), og glukosidasen
+# spalter den siste glukoseenheten av som fri glukose (kopien → glukose, ned i stripen
+# vest for reguleringen av fruktose-2,6-bisfosfat). Kopien av glykogen er glykogensyntesens
+# (ghostsFrom).
+#
+# origin er glykogenkornet.
+
+pathway: glycogen-debranching
+origin: [480, 880]
+template: { kind: free }
+
+ghostsFrom: glycogenesis
+
+ghosts:
+  - { node: glucose, at: [-260, 280], label: E }
+
+edges:
+  debranching-transferase:
+    { toCopy: true, via: [[-145, -5]], corner: 70, enzymeAt: 0.5, side: left }
+  debranching-glucosidase: { side: left, enzymeAt: 0.43, badgeAside: false }

@@ -40,6 +40,8 @@ export type ProblemCode =
   | 'layout-shared'
   | 'layout-lead'
   | 'layout-protein'
+  | 'layout-cascade'
+  | 'layout-pendant'
   | 'zone-within'
   | 'driven-by'
   | 'layout-file-name'

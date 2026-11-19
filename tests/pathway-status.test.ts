@@ -847,8 +847,13 @@ describe('content/: fellesfilene for de neste veiene', () => {
   })
 
   test('veiene områdene skal ta over, finnes fra før med disse id-ene', () => {
-    for (const id of ['oxphos', 'gluconeogenesis', 'glycogen-metabolism', 'beta-oxidation']) {
+    for (const id of ['oxphos', 'gluconeogenesis', 'beta-oxidation']) {
       expect(graph.pathways.has(id), id).toBe(true)
     }
+    // Glykogen: området til den planlagte samleveien glycogen-metabolism er tatt over av
+    // de fire veiene som er tegnet (glykogensyntesen, glykogenolysen, avgreningen og
+    // glykogenolysen i lever), og samleveien er tatt ut.
+    expect(graph.pathways.has('glycogen-metabolism')).toBe(false)
+    expect(graph.pathways.get('glycogenolysis')?.status).toBe('active')
   })
 })

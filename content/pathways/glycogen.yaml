@@ -1,8 +1,8 @@
 # Veiene i glykogenmetabolismen. Alt er utkast (draft) til du selv har kontrollert det.
 #
-# Veiene er skrevet, men ikke tegnet på kartet ennå (status: drafted). Det reserverte
-# området på kartet tilhører fortsatt «glycogen-metabolism» i content/pathways.yaml,
-# som står som planlagt.
+# Veiene er tegnet på kartet (moduluke 14): layout/glycogenolysis.yaml og filene ved
+# siden av. Det reserverte området tilhørte den planlagte veien «glycogen-metabolism»,
+# som er tatt ut: de fire veiene her har overtatt området (layout/world.yaml).
 #
 # Glykogen er en polymer, så alle regnskapene gjelder ÉN glukoseenhet. Syntese og
 # nedbrytning er skrevet som hver sin vei, fordi de bruker hvert sitt sett enzymer og
@@ -21,7 +21,7 @@
     nb: glykogensyntesen
     en: glycogenesis
     aliases: [glykogenese, glykogensyntese, glycogen synthesis]
-  status: drafted
+  status: active
   topology: branched
   compartments: [cytosol]
   per: glucose-6-phosphate
@@ -95,7 +95,7 @@
     nb: glykogenolysen
     en: glycogenolysis
     aliases: [glykogenolyse, glykogennedbrytning, nedbrytning av glykogen, glycogen breakdown]
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol]
   per: glycogen
@@ -151,7 +151,7 @@
       - hepatisk glykogenolyse
       - hepatic glycogenolysis
       - glykogen til blodglukose
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol, er-lumen]
   per: glycogen
@@ -202,7 +202,7 @@
     nb: avgrening av glykogen
     en: debranching of glycogen
     aliases: [fjerning av forgreningspunkter, removal of branches]
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol]
   per: glycogen
