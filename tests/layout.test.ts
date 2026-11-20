@@ -1448,10 +1448,13 @@ describe('layout/ (det ekte kartet)', () => {
       // Glukose-1-fosfat og UDP-glukose har ingen tegning ennå (ingen filer under structures/).
       // Det samme gjelder fettsyren, acyl-CoA og mellomproduktene i β-oksidasjonen (de har en
       // vilkårlig lang kjede), acylkarnitin og ketonlegemene (moduluke 14). HMG-CoA har en.
+      // Serin, treonin og α-ketobutyrat (direkte deaminering, moduluke 15) har ingen tegning
+      // ennå.
       expect([...map.nodes.keys()].filter((key) => !drawn.has(key)).sort()).toEqual([
         'acetoacetate',
         'acetoacetyl-coa',
         'acetone',
+        'alpha-ketobutyrate',
         'beta-hydroxyacyl-coa',
         'beta-hydroxybutyrate',
         'beta-ketoacyl-coa',
@@ -1467,6 +1470,8 @@ describe('layout/ (det ekte kartet)', () => {
         'oxygen@matrix',
         'proton@ims',
         'proton@matrix',
+        'serine',
+        'threonine',
         'ubiquinol@imm',
         'udp-glucose',
       ])

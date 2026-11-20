@@ -334,7 +334,6 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     'lipid-synthesis': { in: 'cytosol' },
     'fructose-metabolism': { in: 'cytosol' },
     '2-3-bpg-shunt': { in: 'cytosol' },
-    'amino-acid-metabolism': { in: 'cytosol' },
     gluconeogenesis: { in: 'cytosol' },
     // Variantene av glukoneogenesen: glyserol og alanin kommer inn i cytosol, og laktatveien
     // har PEP-karboksykinase i matriks.
@@ -366,7 +365,15 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     ketogenesis: { in: 'matrix' },
     'acetone-formation': { in: 'matrix' },
     'heme-synthesis': { in: 'matrix' },
+    // Nitrogenet (moduluke 15): glutamatdehydrogenase og NH₄⁺ i matriks øst for ringen,
+    // direkte deaminering i cytosol over peroksisomet (partOf aminosyremetabolismen), og
+    // ureasyklusen over østveggen av mitokondriet. Shunten og ureasyntesen fra glutamat
+    // ligger i området til ureasyklusen (within).
+    'amino-acid-metabolism': { in: 'matrix' },
+    'direct-deamination': { in: 'cytosol' },
     'urea-cycle': { crosses: ['mito-outer', 'mito-inner'] },
+    'aspartate-argininosuccinate-shunt': { crosses: ['mito-outer', 'mito-inner'] },
+    'urea-synthesis-from-glutamate': { crosses: ['mito-outer', 'mito-inner'] },
   }
 
   interface Area {
@@ -379,10 +386,14 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
    * Ekstra områder for en vei som alt har et hovedområde (`partOf` veien selv): trinnet i
    * ER-lumen i glukoneogenesen ligger på tvers av en cisterne i det glatte ER-et.
    */
-  const EXTRA: Record<string, { in?: 'cytosol'; crosses?: MembraneGroup[] }> = {
+  const EXTRA: Record<string, { in?: 'cytosol' | 'matrix'; crosses?: MembraneGroup[] }> = {
     gluconeogenesis: { crosses: ['er'] },
     // Stripen vest for reguleringen av fruktose-2,6-bisfosfat, der avgreningen ender i glukose.
     glycogenolysis: { in: 'cytosol' },
+    // Ureasyklusens matriks-del og karbamylfosfat, og glutamat over sløyfen i
+    // aminosyremetabolismen: alle i matriks, vest for den indre membranen.
+    'urea-cycle': { in: 'matrix' },
+    'amino-acid-metabolism': { in: 'matrix' },
   }
   const isExtra = (z: (typeof map.zones)[number]) => z.partOf === z.pathway
   const areas: Area[] = [
@@ -424,25 +435,38 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
   })
 
   test('hver vei i world.yaml har en plass i tabellen over rom og membraner', () => {
+    // En vei kan ha flere ekstra områder (partOf veien selv): ureasyklusen har to. Hver vei
+    // står én gang i tabellen over ekstra områder.
     const main = map.zones.filter((z) => !isExtra(z))
     expect(main.map((z) => z.pathway).sort()).toEqual(Object.keys(ZONES).sort())
     // Hvert ekstra område hører til en vei som har et hovedområde, og står i sin egen tabell.
+    // Ureasyklusen har to ekstra områder (matriks-delen og karbamylfosfat), begge i matriks.
     const extra = map.zones.filter(isExtra)
-    expect(extra.map((z) => z.pathway).sort()).toEqual(Object.keys(EXTRA).sort())
+    expect([...new Set(extra.map((z) => z.pathway))].sort()).toEqual(Object.keys(EXTRA).sort())
     for (const zone of extra) expect(main.some((z) => z.pathway === zone.pathway)).toBe(true)
   })
 
   test('verden har vokst nedover, og ingen sone har flyttet seg', () => {
     expect(map.size).toEqual([7200, 5700])
-    const rects = Object.fromEntries(
-      map.zones.flatMap((z, i) => (isExtra(z) ? [] : [[z.pathway, zoneRects[i]]])),
-    )
+    // Et andre område for samme vei står som «vei (2)».
+    const rects: Record<string, Rect> = {}
+    map.zones.forEach((z, i) => {
+      if (isExtra(z)) return
+      let key = z.pathway
+      for (let n = 2; key in rects; n++) key = `${z.pathway} (${n})`
+      rects[key] = zoneRects[i]
+    })
     // Området for glukose-6-fosfatase på det glatte ER-et sto som forslag i cell.yaml. Det
     // er nå et ekstra område for glukoneogenesen, på samme sted.
     // Glykogenolysen har også et ekstra område: stripen vest for reguleringen av
     // fruktose-2,6-bisfosfat, der avgreningen ender i glukose.
+    // Moduluke 15: aminosyremetabolismen har et ekstra område for glutamat, og ureasyklusen
+    // to i matriks (sløyfens matriks-del og karbamylfosfat vest for den).
     expect(map.zones.filter(isExtra).map((z) => [z.box.x, z.box.y, z.box.w, z.box.h])).toEqual([
       [180, 1030, 140, 210],
+      [5680, 3295, 380, 200],
+      [5680, 3500, 380, 640],
+      [5300, 3700, 380, 440],
       [3040, 1300, 520, 330],
     ])
     expect(cell.proposedZones.map((z) => z.id)).toEqual(['peroxisomal-oxidation'])
@@ -467,7 +491,13 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       'lipid-synthesis': [320, 1460, 900, 220],
       'fructose-metabolism': [320, 1720, 900, 190],
       '2-3-bpg-shunt': [320, 1950, 900, 190],
-      'amino-acid-metabolism': [320, 2180, 900, 380],
+      // Aminosyremetabolismen (moduluke 15) var [320, 2180, 900, 380] i cytosol vest for
+      // glykolysen, der antydningen «aminosyrer» sto. Den er flyttet til matriks øst for
+      // α-ketoglutarat, der glutamatdehydrogenase er tegnet, med et andre område for glutamat
+      // over ureasyklusen. Den direkte deamineringen står i cytosol under linjen fra pyruvat,
+      // over peroksisomet, og hører til aminosyremetabolismen (partOf).
+      'amino-acid-metabolism': [5110, 3295, 570, 300],
+      'direct-deamination': [2020, 2930, 860, 210],
       gluconeogenesis: [2420, 520, 460, 2400],
       // Inne i returløpet til glukoneogenesen (within).
       'gluconeogenesis-from-glycerol': [2440, 1700, 440, 420],
@@ -498,7 +528,13 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       'fatty-acid-activation': [2770, 3490, 160, 430],
       'carnitine-shuttle': [2940, 3460, 400, 220],
       'gluconeogenesis-from-lactate': [3090, 3070, 830, 240],
-      'urea-cycle': [5250, 3300, 1500, 900],
+      // Ureasyklusen (moduluke 15) var [5250, 3300, 1500, 900]. Den er tegnet som en sløyfe
+      // over østveggen av mitokondriet: hovedområdet er cytosol-delen over membranene, og
+      // matriks-delen og karbamylfosfat er ekstra områder (over). Shunten og ureasyntesen fra
+      // glutamat ligger i området (within).
+      'urea-cycle': [6080, 3295, 960, 845],
+      'aspartate-argininosuccinate-shunt': [6080, 3295, 960, 845],
+      'urea-synthesis-from-glutamate': [6080, 3295, 960, 845],
       // Kom med sitronsyresyklusen. De to første er masterplanens områder, som sto som
       // `reserved` i cell.yaml til veiene fikk id (ketonlegemene ga fra seg den nederste
       // delen til hemsyntesen). De to siste er nye.
@@ -511,7 +547,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       // ved stubben fra sitrat. Acetonet ligger i området til ketogenesen (within).
       ketogenesis: [5440, 2650, 660, 640],
       'acetone-formation': [5440, 2650, 660, 640],
-      'heme-synthesis': [5140, 2920, 280, 260],
+      // Hemsyntesen (ikke tegnet) lå over sporet til glutamatdehydrogenase ([5140, 2920, 280,
+      // 260]). Den ligger nå mellom ringen og karbamylfosfat (moduluke 15).
+      'heme-synthesis': [5120, 3600, 160, 100],
       anaplerosis: [3160, 2970, 830, 100],
     })
   })
@@ -1059,6 +1097,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     // navnet på pyruvatoksidasjonen får plass mellom det og linjen fra pyruvat i nivået
     // «celle». Lengden, lipidene, rutene og klaringene under er avlest etter den endringen.
     //
+    // Moduluke 15 (aminosyrer og ureasyklusen): de nye områdene holder tre frie ribosomer
+    // borte (117 før). Selve tegningen er uendret.
+    //
     // Slår denne testen feil etter en bevisst endring i layout/cell.yaml (for eksempel når
     // GLUT-plassholderen fjernes fordi membrantransporten er bygget): se over tegningen i
     // nettleseren, og skriv så inn de nye tallene her.
@@ -1117,7 +1158,7 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       mitoOuter: [2949, 1880, 6256, 4770],
       mitoInner: [3061, 2215, 6143, 4658],
       boundRibosomes: 358,
-      freeRibosomes: 117,
+      freeRibosomes: 114,
       clearance: {
         oxphos: 4,
         'beta-oxidation': 12,

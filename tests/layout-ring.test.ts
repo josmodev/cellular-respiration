@@ -734,6 +734,17 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
           )
           continue
         }
+        // α-Ketoglutarat har en ekte forbindelse: glutamatdehydrogenase i
+        // aminosyremetabolismen kommer inn fra øst (moduluke 15).
+        if (hub.key === 'alpha-ketoglutarate') {
+          expect(ports, hub.key).toEqual([])
+          expect(
+            map.edges.some(
+              (e) => e.to === 'alpha-ketoglutarate' && e.pathway === 'amino-acid-metabolism',
+            ),
+          ).toBe(true)
+          continue
+        }
         expect(ports.length, hub.key).toBeGreaterThan(0)
         // Stubben peker på en forgrening innholdet har lagt inn på stoffet.
         const junctions = graph.metabolites.get(hub.metabolite)?.junctions.map((j) => j.pathway)
@@ -743,8 +754,13 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
 
     test('stubbene peker utover og krysser aldri ringen', () => {
       const ports = map.ports.filter((p) => p.owner === 'tca-cycle')
-      // Stubbene «til ketogenese» og «fra β-oksidasjon» er erstattet av ekte forbindelser.
-      expect(ports.length).toBeGreaterThanOrEqual(4)
+      // Stubbene «til ketogenese», «fra β-oksidasjon» og «til og fra aminosyrer» er erstattet
+      // av ekte forbindelser. Igjen står fettsyresyntesen, glukoneogenesen og hemsyntesen.
+      expect(ports.map((p) => p.toPathway).sort()).toEqual([
+        'fatty-acid-synthesis',
+        'gluconeogenesis',
+        'heme-synthesis',
+      ])
       for (const port of ports) {
         const what = `${port.from} → ${port.toPathway}`
         const points = samplePath(`M ${port.x1} ${port.y1} L ${port.x2} ${port.y2}`)
@@ -1491,8 +1507,15 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         // Acetonet ligger i området til ketogenesen (within), og aktiveringen og
         // karnitinskyttelen hører til β-oksidasjonen (partOf).
         'acetone-formation',
+        // Aminosyremetabolismen har et ekstra område (glutamat), og den direkte deamineringen
+        // hører til den (partOf). Ureasyklusen har to ekstra områder (matriks-delen og
+        // karbamylfosfat), og shunten og ureasyntesen fra glutamat ligger i området (within).
+        // Moduluke 15.
+        'amino-acid-metabolism',
+        'aspartate-argininosuccinate-shunt',
         'atp-synthesis',
         'carnitine-shuttle',
+        'direct-deamination',
         'fatty-acid-activation',
         'gluconeogenesis',
         'gluconeogenesis-from-alanine',
@@ -1510,6 +1533,9 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         'pentose-phosphate-non-oxidative-phase',
         'pentose-phosphate-oxidative-phase',
         'uncoupling',
+        'urea-cycle',
+        'urea-cycle',
+        'urea-synthesis-from-glutamate',
       ])
       expect(built).toEqual(expect.arrayContaining(['gluconeogenesis', 'f26bp-regulation']))
       expect(built).toEqual(expect.arrayContaining(['malate-aspartate-shuttle', 'oxphos']))

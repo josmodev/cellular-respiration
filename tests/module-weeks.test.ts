@@ -1157,6 +1157,16 @@ describe('det ekte innholdet: moduluker', () => {
   })
 
   test('veiene fra moduluke 15 er skrevet, og uken regnes ut fra forelesningene', () => {
+    // Aminosyrene og ureasyklusen er tegnet (active). Glutamintransporten og
+    // glukose-alanin-syklusen går mellom organer og tegnes ikke i levercellen. Lipidene og
+    // kolesterol er skrevet, men ikke tegnet ennå (drafted).
+    const drawn = [
+      'amino-acid-metabolism',
+      'direct-deamination',
+      'urea-cycle',
+      'aspartate-argininosuccinate-shunt',
+      'urea-synthesis-from-glutamate',
+    ]
     for (const id of [
       'amino-acid-metabolism',
       'direct-deamination',
@@ -1177,7 +1187,7 @@ describe('det ekte innholdet: moduluker', () => {
       const weeks = weeksFor(id)
       expect([weeks.primary, weeks.also, weeks.basis], id).toEqual([15, [], 'sources'])
       expect(weeks.sources[0].moduleWeek, id).toBe(15)
-      expect(pathway(real.graph, id).status, id).toBe('drafted')
+      expect(pathway(real.graph, id).status, id).toBe(drawn.includes(id) ? 'active' : 'drafted')
       // Overstyringen fra da veien var planlagt, er fjernet: utregningen gir samme svar.
       expect(pathway(real.graph, id).moduleWeeks, id).toBeUndefined()
     }
@@ -1308,10 +1318,13 @@ describe('det ekte innholdet: moduluker', () => {
     const drawn = realMap.edges.map((edge) => edge.reaction)
     const inWeek = (week: number) =>
       new Set(drawn.filter((id) => index.reactions.get(id)?.primary === week))
-    // Alt som er tegnet, er forelest i moduluke 13 (glykolysen, PDH, sitronsyresyklusen)
-    // eller 14 (oksidativ fosforylering, skytlene, og glukoneogenesens egne trinn: de tre
-    // omgåelsene, inngangene for alanin og glyserol, og PFK-2/FBPase-2).
-    expect(inWeek(13).size + inWeek(14).size).toBe(drawn.length)
+    // Alt som er tegnet, er forelest i moduluke 13 (glykolysen, PDH, sitronsyresyklusen),
+    // 14 (oksidativ fosforylering, skytlene, og glukoneogenesens egne trinn: de tre
+    // omgåelsene, inngangene for alanin og glyserol, og PFK-2/FBPase-2) eller 15
+    // (glutamatdehydrogenase, direkte deaminering av serin og treonin, og de sju trinnene i
+    // ureasyklusen).
+    expect(inWeek(13).size + inWeek(14).size + inWeek(15).size).toBe(drawn.length)
+    expect(inWeek(15).size).toBe(10)
     // 22, og glukoseopptaket (membrantransporten, forelest i glykolyseforelesningen).
     expect(inWeek(13).size).toBe(23)
     // 26 fra glukoneogenesen, oksidativ fosforylering og skytlene, 7 fra
@@ -1327,7 +1340,7 @@ describe('det ekte innholdet: moduluker', () => {
     const week13 = weekMarks(real.graph, realMap, only(13))
     expect(week13?.reactions).toEqual(inWeek(13))
     expect([...(week13?.borrowed ?? [])]).toEqual([])
-    expect(weekEdgeStates(realMap, week13).size).toBe(inWeek(14).size)
+    expect(weekEdgeStates(realMap, week13).size).toBe(inWeek(14).size + inWeek(15).size)
     // Moduluke 14: ukens egne trinn, og trinnene fra moduluke 13 som de TEGNEDE veiene i
     // uken bruker. Glukoneogenesen kjører glykolysens reversible trinn baklengs, og da
     // tegnes de fremhevet med det store pilhodet oppover. De tre irreversible trinnene i
@@ -1360,7 +1373,9 @@ describe('det ekte innholdet: moduluker', () => {
     // pilen er tegnet (pyruvatkarboksylase går som tegnet og trenger ingen).
     const states14 = weekEdgeStates(realMap, week14)
     const dimmed14 = [...states14].filter(([, state]) => state.dimmed).map(([id]) => id)
-    expect(dimmed14).toHaveLength(inWeek(13).size - 10)
+    // De nedtonede: trinnene fra moduluke 13 som veiene i uken ikke låner, og alt fra moduluke
+    // 15.
+    expect(dimmed14).toHaveLength(inWeek(13).size - 10 + inWeek(15).size)
     expect(states14.get('enolase')).toEqual({ flow: 'reverse' })
     expect(states14.get('malate-dehydrogenase')).toEqual({ flow: 'none' })
     expect(states14.has('pyruvate-carboxylase')).toBe(false)
@@ -1369,16 +1384,19 @@ describe('det ekte innholdet: moduluker', () => {
     // Støtteukene. Moduluke 12: ett trinn. Moduluke 11: alt som frakter noe over en
     // membran, som nå er pyruvatbæreren, translokasene, skyttelens transportører,
     // frikoplingen, transporten av malat og fosfoenolpyruvat ut av matriks i
-    // glukoneogenesen, translokasen i karnitinskyttelen og glukoseopptaket (GLUT).
+    // glukoneogenesen, translokasen i karnitinskyttelen, glukoseopptaket (GLUT) og
+    // transporten av citrullin og ornitin i ureasyklusen.
     expect([...(weekMarks(real.graph, realMap, only(12))?.reactions ?? [])]).toEqual(['pfk1'])
     expect([...(weekMarks(real.graph, realMap, only(11))?.reactions ?? [])].sort()).toEqual([
       'adp-atp-translocase',
       'carnitine-acylcarnitine-translocase',
+      'citrulline-export',
       'dnp-uncoupling',
       'glucose-uptake',
       'glutamate-aspartate-antiporter',
       'malate-alpha-ketoglutarate-antiporter',
       'malate-export',
+      'ornithine-import',
       'pep-export',
       'phosphate-translocase',
       'pyruvate-carrier',
@@ -1436,29 +1454,36 @@ describe('det ekte innholdet: moduluker', () => {
     // står som stubber ved laktat («fra muskel») og ved glukosen i ER-lumen.
     expect(week14.undrawn.find((hit) => hit.pathway.id === 'cori-cycle')?.onMap).toBe(false)
     const week15 = weekSummary(real.graph, realMap, only(15))
-    // Veiene fra moduluke 15 er skrevet, men ingen av dem er tegnet. Fire av de seksten har
-    // et reservert område på kartet. Det som er tegnet i uken, er nedbrytningen av fettsyrer
-    // og ketogenesen, som hører til moduluke 14 og er stikkord igjen i 15 (also).
+    // Aminosyrene og ureasyklusen er tegnet (fem veier). I tillegg står nedbrytningen av
+    // fettsyrer og ketogenesen, som hører til moduluke 14 og er stikkord igjen i 15 (also).
     expect(week15.drawn.map((hit) => [hit.pathway.id, hit.secondary])).toEqual([
+      ['amino-acid-metabolism', false],
+      ['direct-deamination', false],
+      ['urea-cycle', false],
+      ['aspartate-argininosuccinate-shunt', false],
+      ['urea-synthesis-from-glutamate', false],
       ['fatty-acid-activation', true],
       ['carnitine-shuttle', true],
       ['beta-oxidation', true],
       ['ketogenesis', true],
     ])
+    // Elleve er skrevet, men ikke tegnet: lipidene, kolesterol, og de to veiene mellom
+    // organene (glutamintransporten og glukose-alanin-syklusen). To av dem har et reservert
+    // område på kartet.
     expect(week15.undrawn.filter((hit) => !hit.secondary).map((hit) => hit.pathway.id)).toEqual(
       expect.arrayContaining([
         'lipid-synthesis',
-        'amino-acid-metabolism',
-        'urea-cycle',
+        'glutamine-nitrogen-transport',
+        'glucose-alanine-cycle',
         'fatty-acid-synthesis',
         'lipolysis',
         'cholesterol-synthesis',
       ]),
     )
-    expect(week15.undrawn.filter((hit) => !hit.secondary)).toHaveLength(16)
+    expect(week15.undrawn.filter((hit) => !hit.secondary)).toHaveLength(11)
     expect(
       week15.undrawn.filter((hit) => !hit.secondary && hit.onMap).map((hit) => hit.pathway.id),
-    ).toEqual(['amino-acid-metabolism', 'urea-cycle', 'lipid-synthesis', 'fatty-acid-synthesis'])
+    ).toEqual(['lipid-synthesis', 'fatty-acid-synthesis'])
     // Bruken av ketonlegemer skjer i andre vev og tegnes ikke i levercellen: den er bare
     // stubben fra β-hydroksybutyrat.
     expect(
@@ -1468,7 +1493,11 @@ describe('det ekte innholdet: moduluker', () => {
     expect(week12.steps.map((step) => step.reaction.id)).toEqual(['pfk1'])
     expect([week12.drawn.length, week12.undrawn.length]).toEqual([0, 0])
     const week11 = weekSummary(real.graph, realMap, only(11))
+    // Transporten av citrullin ut og ornitin inn i ureasyklusen (moduluke 15) markeres også i
+    // moduluke 11 som transport.
     expect(week11.steps.map((step) => step.reaction.id)).toEqual([
+      'citrulline-export',
+      'ornithine-import',
       'carnitine-acylcarnitine-translocase',
       'malate-export',
       'pep-export',
@@ -1511,11 +1540,13 @@ describe('det ekte innholdet: moduluker', () => {
     )
     expect(week14.reactions).toEqual([])
     expect(week14.zones).toEqual([])
-    // I moduluke 15 er ureasyklusen skrevet, men ikke tegnet: den står med området sitt.
+    // I moduluke 15 er lipidsyntesen skrevet, men ikke tegnet: den står med området sitt.
+    // Ureasyklusen er tegnet og står ikke bare med området.
     const week15 = weekArea(weekSummary(real.graph, realMap, only(15)))
-    expect(week15.zones).toEqual(expect.arrayContaining(['urea-cycle']))
+    expect(week15.zones).toEqual(expect.arrayContaining(['lipid-synthesis']))
     expect(week15.zones).not.toContain('beta-oxidation')
-    expect(week15.drawn).not.toContain('urea-cycle')
+    expect(week15.zones).not.toContain('urea-cycle')
+    expect(week15.drawn).toContain('urea-cycle')
     const week13 = weekArea(weekSummary(real.graph, realMap, only(13)))
     expect(week13.drawn).toEqual(expect.arrayContaining(['glycolysis', 'tca-cycle']))
     // Membrantransporten er tegnet nå (glukoseopptaket) og står ikke bare med området sitt.

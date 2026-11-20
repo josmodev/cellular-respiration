@@ -132,7 +132,7 @@
   status: planned
   review: { status: draft }
 
-# amino-acid-metabolism og urea-cycle er skrevet (drafted) og står i
+# amino-acid-metabolism og urea-cycle er tegnet (active) og står i
 # content/pathways/amino-acids.yaml.
 
 - id: fructose-metabolism

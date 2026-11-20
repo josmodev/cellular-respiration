@@ -882,6 +882,12 @@
    */
   const CONTENT_MIN_K = LOD_LIMITS.farMid[0] + 0.005
 
+  /**
+   * Så mye mindre enn CONTENT_MIN_K skalaen for en vei i fokus kan være, og veien likevel vises
+   * samlet (midt i bildet på CONTENT_MIN_K) i stedet for bare starten av den.
+   */
+  const FOCUS_NEARLY = 0.9
+
   /** Den byggede veien som ligger nærmest et punkt, eller den første når punktet mangler. */
   function pathwayNear(point: { x: number; y: number } | null): string | null {
     interface Candidate {
@@ -951,6 +957,13 @@
     )[0]
   }
 
+  /** Sant når boksen (verden) står helt innenfor den frie delen av flaten i visningen. */
+  function inSafeArea(view: View, box: Box): boolean {
+    const s = safeArea()
+    const px = onScreen(box, view)
+    return px.x1 >= s.l && px.y1 >= s.t && px.x2 <= s.r && px.y2 <= s.b
+  }
+
   /**
    * Tilpass det ukevalget har tegnet, til vinduet. Får alt plass samlet, vises alt. Ellers
    * vises den største sammenhengende blokken av ukens veier som får plass (blockAround i
@@ -965,13 +978,17 @@
     animate: boolean,
     initial: boolean,
     extra: readonly Box[] = [],
+    borrowed = false,
   ): boolean {
     // Bare veier som er tegnet selv. En vei som ikke er tegnet, deler gjerne trinn med en
-    // som er det, og ville ellers dratt den med seg.
+    // som er det, og ville ellers dratt den med seg. Med `borrowed` (veiene i fokus) tas
+    // også en vei uten egne streker med: shunten og ureasyntesen fra glutamat er tegnet
+    // bare med trinn fra andre veier, og rammen regnes da fra stasjonene til trinnene dens
+    // (pathwayBoxes).
     const drawnHere = new Set(map.edges.map((edge) => edge.pathway))
     const found: FitPathway[] = []
     for (const id of pathways) {
-      if (!drawnHere.has(id)) continue
+      if (!borrowed && !drawnHere.has(id)) continue
       const boxes = pathwayBoxes({ kind: 'pathway', id })
       if (boxes) found.push({ id, ...boxes })
     }
@@ -989,14 +1006,40 @@
     const fits = (block: readonly FitUnit[]) => (viewOf(block)?.k ?? 0) >= CONTENT_MIN_K
     const whole = viewOf(found)
     if (!whole) return false
-    const withExtra =
-      extra.length > 0 ? viewOf([...found, ...extra.map((box) => ({ box, parts: [box] }))]) : null
+    const extras = extra.map((box) => ({ box, parts: [box] }))
+    const withExtra = extras.length > 0 ? viewOf([...found, ...extras]) : null
     if (withExtra && withExtra.k >= CONTENT_MIN_K) {
       goTo(withExtra, animate, true, 'inside')
       return true
     }
     if (whole.k >= CONTENT_MIN_K) {
       goTo(whole, animate, true, 'inside')
+      return true
+    }
+    // Fokus: ingen trinn i fokus havner utenfor bildet. Får ikke stasjonene i fokus plass på
+    // den minste skalaen der stasjonene vises (aminosyremetabolismen på en telefon, fra
+    // alanin i cytosol til glutamat i matriks), zoomes kartet heller lenger ut, så alle
+    // trinnene står i bildet.
+    const stations = borrowed && focusArea ? viewFitting(focusArea, 1.1, 40, true) : null
+    if (stations && focusArea && stations.k < CONTENT_MIN_K) {
+      const all = viewOf([...found, { box: focusArea, parts: [focusArea] }, ...extras]) ?? whole
+      goTo(all, animate, true, 'inside')
+      return true
+    }
+    // Veien i fokus er bare litt for bred (ureasyklusen med navnene på en telefon): midten av
+    // den på den minste skalaen der stasjonene vises, så hele sløyfen står i bildet og bare
+    // kanten av navnene ytterst kan havne utenfor. Ellers ville kartet vist starten av veien.
+    if (borrowed && found.length === 1 && whole.k >= CONTENT_MIN_K * FOCUS_NEARLY) {
+      const box = found[0].box
+      const centred = viewCentredOn(box.x + box.w / 2, box.y + box.h / 2, CONTENT_MIN_K, true)
+      if (!focusArea || inSafeArea(centred, focusArea)) {
+        goTo(centred, animate, true, 'inside')
+        return true
+      }
+    }
+    // Ellers alle stasjonene i fokus, så nært som mulig, i stedet for bare starten av veien.
+    if (stations) {
+      goTo(stations, animate, true, 'inside')
       return true
     }
     const units = fitUnits(found, zoneParent)
@@ -1023,7 +1066,7 @@
     // Med fokus på: veiene i fokus, på samme måte som ukens veier.
     // Merkene «fra …» skal ikke havne under skinnen, panelet eller linjen nederst.
     const tags = placedFocusTags.map((placed) => placed.box)
-    if (inFocus && fitWeekContent(inFocus.pathways, animate, initial, tags)) {
+    if (inFocus && fitWeekContent(inFocus.pathways, animate, initial, tags, true)) {
       remember(() => fitContent(true, initial))
       return
     }
@@ -2239,6 +2282,31 @@
    * ned, kan dekkes når det ikke er plass ellers. Bare det som står nær en stasjon med
    * merke, er med.
    */
+  /** Avstanden mellom punktene langs et spor når det gjøres om til bokser (etikettenheter). */
+  const TRACK_STEP = 8
+  /** Halv bredde på et spor og på et pilhode, og lengden på hodet (etikettenheter). */
+  const TRACK_HALF = { line: 3, head: 7, headLength: 18 }
+
+  /**
+   * Små bokser langs sporene til et trinn (hovedspor og grener), litt bredere ved endene der
+   * pilhodene står. Brukes så merkene ved stasjonene i fokus går klar av dem.
+   */
+  function trackBoxes(view: EdgeView, scale: number): Box[] {
+    const out: Box[] = []
+    const step = TRACK_STEP * scale
+    for (const shaft of view.shafts) {
+      const walk = pathWalker(shaft.d)
+      const ends = TRACK_HALF.headLength * scale
+      for (let at = 0; at <= walk.length; at += step) {
+        const p = walk.at(at)
+        const atEnd = at < ends || walk.length - at < ends
+        const r = (atEnd ? TRACK_HALF.head : TRACK_HALF.line) * scale
+        out.push({ x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r })
+      }
+    }
+    return out
+  }
+
   function focusObstacles(scale: number, inputs: readonly FocusTagInput[]): FocusObstacles {
     const reach = 360 * scale
     const near = (x: number, y: number) =>
@@ -2247,9 +2315,10 @@
     const soft: Box[] = []
     for (const s of stations) {
       if (!near(s.node.x, s.node.y)) continue
+      // Navnene dekkes heller ikke når stasjonen er tonet ned: et merke over «isositrat» eller
+      // «suksinyl-CoA» leses som at navnet mangler.
       const [ring, label] = namedStationBoxes(s, scale)
-      hard.push(ring)
-      ;(stationDimmed(s) ? soft : hard).push(label)
+      hard.push(ring, label)
       if (lod === 'atom' && s.structure) hard.push(s.structure.placement.box)
     }
     for (const view of edges) {
@@ -2262,12 +2331,25 @@
         lod === 'mid'
           ? [badge, ...(view.protein ? proteinBoxes(view.protein, scale, false) : [])]
           : edgeLabelBoxes(view, scale)
-      ;(view.dimmed ? soft : hard).push(...boxes)
+      // Trinnumrene dekkes heller ikke når trinnet er tonet ned.
+      hard.push(...boxes)
+      // Sporene og pilhodene: et merke skal ikke ligge over et spor eller et hode i fokus
+      // (merket ved α-ketoglutarat la seg over hodet til glutamatdehydrogenase). Spor som er
+      // tonet ned, kan dekkes, men det koster.
+      ;(view.dimmed ? soft : hard).push(...trackBoxes(view, scale))
     }
     for (const p of ports) {
       if (!near(p.port.x2, p.port.y2)) continue
-      const lit = ownedInFocus(inFocus, map, p.port.owner, p.port.from)
-      ;(lit ? hard : soft).push(portLabelBox(p.port, scale))
+      // Heller ikke rammene til stubbene som er tonet ned («til hemsyntese» ved siden av
+      // merket ved NH₄⁺).
+      hard.push(portLabelBox(p.port, scale))
+      // Og selve streken (prikket), som et spor.
+      const walk = pathWalker(`M ${p.port.x1} ${p.port.y1} L ${p.port.x2} ${p.port.y2}`)
+      const r = TRACK_HALF.line * scale
+      for (let at = 0; at <= walk.length; at += TRACK_STEP * scale) {
+        const q = walk.at(at)
+        hard.push({ x: q.x - r, y: q.y - r, w: 2 * r, h: 2 * r })
+      }
     }
     for (const name of pathwayNames) {
       if (near(name.x, name.y)) hard.push(pathwayNameBox(name, scale, lod === 'mid'))

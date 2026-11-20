@@ -1,0 +1,87 @@
+# Ureasyklusen (moduluke 15): en sløyfe over østveggen av mitokondriet, med matriks i vest og
+# cytosol i øst. Den er speilbildet av forelesningens figur (matriks ligger til venstre her),
+# og går mot klokka: ornitin i matriks øverst til venstre, ned til citrullin, ut over
+# membranene langs bunnen, østover til argininosuksinat, opp til arginin og vestover langs
+# toppen til ornitin i cytosol, som går inn igjen over membranene. Membranene krysses rett og
+# vannrett, som pyruvat og malat.
+#
+# Karbamylfosfat dannes fra NH₄⁺ (layout/amino-acid-metabolism.yaml) og løper inn på
+# sporet til ornitintranskarbamylase fra vest. Aspartat og fumarat er stiplede kopier med
+# «gå til»: aspartat er stasjonen i malat-aspartat-skyttelen, og fumarat er ringens stasjon.
+# Slik viser kartet koblingen til sitronsyresyklusen («Krebs' tosykkel»), som forelesningen
+# gjør det: fumarat → malat → oksaloacetat → aspartat. Det er ingen strek mellom kopien og
+# ringen: forelesningen tegner ikke at fumarat krysser membranene, og innholdet har ingen
+# slik transport.
+#
+# Kjeden (chain) sier bare hvilke stasjoner som er naboer i sløyfen, så hovedsporet går
+# rundt sløyfen: ornitin → citrullin (ikke karbamylfosfat → citrullin) og arginin → ornitin
+# (ikke arginin → urea). Alle stasjonene har egen plass (at).
+#
+# origin er ornitin i matriks.
+
+pathway: urea-cycle
+origin: [5960, 3600]
+template: { kind: free }
+
+chain:
+  - ornithine@matrix
+  - citrulline@matrix
+  - citrulline@cytosol
+  - argininosuccinate
+  - arginine
+  - ornithine@cytosol
+
+# Sløyfen er lav og bred: på innerste nivå skal tegningene av substrat og produkt på et
+# loddrett trinn få plass i samme vindu. Tegningene på de loddrette sidene står derfor ved
+# siden av stasjonene, ikke over og under.
+#
+# Navnene står utenfor sløyfen, på den siden der ingen pilhoder kommer inn. Inne i sløyfen
+# står trinnumrene til ornitintranskarbamylase, arginase og argininosuksinatlyase.
+# Argininosuksinatsyntetase har trinnummeret på sporet (badgeAside: false), og aspartat løper
+# inn ovenfra like etter citrullin. Navnet på argininosuksinat står et stykke ned og mot vest:
+# navnet på citrullin står i samme høyde som stasjonen.
+nodes:
+  ornithine@matrix: { at: [0, 0], label: W, structure: { side: W } }
+  citrulline@matrix: { at: [0, 240], label: SW, structure: { side: W, offset: [0, 20] } }
+  # Rett under NH₄⁺.
+  carbamoyl-phosphate: { at: [-420, 200], label: W }
+  citrulline@cytosol:
+    { at: [400, 240], label: S, labelOffset: [2, 3], structure: { side: S, offset: [12, 8] } }
+  argininosuccinate:
+    { at: [800, 240], label: S, labelOffset: [-6, 24], structure: { side: E, offset: [0, -10] } }
+  arginine: { at: [800, 0], label: N, structure: { side: E, offset: [0, -4] } }
+  ornithine@cytosol: { at: [400, 0], label: N, labelOffset: [-10, -3] }
+  urea: { at: [560, -240], label: N, structure: { side: W } }
+
+ghosts:
+  - { node: aspartate@cytosol, at: [420, 140], label: W }
+  # Navnet over kopien: øst for den er det trangt mot cellemembranen.
+  - { node: fumarate, at: [1020, 90], label: N }
+
+edges:
+  ornithine-transcarbamoylase: { side: left, forkAt: 175 }
+  # Navnet på bæreren står i matriks, ved siden av membranen og ikke oppå den.
+  citrulline-export:
+    protein: { glyph: carrier, at: [180, 240], label: S, labelOffset: [-110, 0] }
+  argininosuccinate-synthetase: { side: right, forkAt: 360, forkBadge: 120, badgeAside: false }
+  argininosuccinate-lyase: { side: left, forkAt: 150 }
+  arginase: { side: left, forkAt: 200 }
+  ornithine-import:
+    protein: { glyph: carrier, at: [180, 0], label: N, labelOffset: [-110, 0] }
+
+# Urea sendes ut i blodet og skilles ut av nyrene (sammendraget av ureasyklusen i
+# content/pathways/amino-acids.yaml; forelesningen s. 13 og 17). Teksten på stubben gjentar
+# bare det, og tests/layout-nitrogen.test.ts kontrollerer at sammendraget sier det.
+# Glutamintransporten er veien som dekker nitrogentransporten mellom organene.
+ports:
+  - {
+      from: urea,
+      toPathway: glutamine-nitrogen-transport,
+      at: [720, -240],
+      label: til blodet og nyrene,
+    }
+
+# Nivået «celle»: sløyfen som en lukket, avrundet firkant over østveggen av mitokondriet. Den
+# vestre siden står litt øst for stasjonene i matriks: vest for den står navnet på
+# ureasyklusen på små skjermer (layout/world.yaml).
+far: 'M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660'

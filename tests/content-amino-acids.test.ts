@@ -192,8 +192,14 @@ describe('aminosyremetabolismen: innholdet er gyldig', () => {
     for (const id of Object.keys(OWN_METABOLITES)) expect(graph.metabolites.has(id), id).toBe(true)
   })
 
-  test('veiene er skrevet, men ikke tegnet på kartet (drafted)', () => {
-    for (const id of OWN_PATHWAYS) expect(graph.pathways.get(id)?.status, id).toBe('drafted')
+  test('fem av veiene er tegnet på kartet, to går mellom organer og er bare skrevet', () => {
+    // Glutamintransporten og glukose-alanin-syklusen går mellom vevene (glutaminsyntetase i
+    // de fleste vev, glukose-alanin-syklusen mellom muskel og lever). Kartet tegner én
+    // levercelle, så de står som stubber («fra glutamin», «fra muskel»).
+    const drafted = ['glutamine-nitrogen-transport', 'glucose-alanine-cycle']
+    for (const id of OWN_PATHWAYS) {
+      expect(graph.pathways.get(id)?.status, id).toBe(drafted.includes(id) ? 'drafted' : 'active')
+    }
   })
 
   test('de to veiene som var planlagt, er flyttet til områdets egen fil', () => {

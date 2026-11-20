@@ -1,0 +1,54 @@
+# Aminosyremetabolismen (moduluke 15): oksidativ deaminering i matriks, øst for
+# α-ketoglutarat i sitronsyresyklusen. Glutamatdehydrogenase går fra glutamat vestover til
+# ringens egen stasjon for α-ketoglutarat (erstatter stubben «til og fra aminosyrer»), og
+# grener ned til NH₄⁺, som karbamylfosfatsyntetase I i ureasyklusen tar videre
+# (layout/urea-cycle.yaml).
+#
+# Transamineringene er tegnet fra før: ALT (alanin → pyruvat) i glukoneogenese fra alanin og
+# AST i malat-aspartat-skyttelen. De er delte trinn her. Uten `shared` ville veien tegnet dem
+# selv, fordi innholdsfilen kommer før de andre (se src/derive/layout.ts).
+#
+# Nøklene har @matrix: ammonium finnes også i cytosol (direkte deaminering,
+# layout/direct-deamination.yaml), og glutamat i cytosol er et annet sted.
+#
+# origin er glutamat.
+
+pathway: amino-acid-metabolism
+origin: [5760, 3320]
+template: { kind: free }
+
+nodes:
+  # Navnet og tegningen står under stasjonen, mot øst: over er det trangt mellom acetonet og
+  # sporet, og området til ketonlegemene slutter like over.
+  glutamate@matrix: { at: [0, 0], label: SE }
+  # Rett under der grenen deler seg fra sporet, øst for rammen «til hemsyntese».
+  # Karbamylfosfatsyntetase I går rett ned derfra (layout/urea-cycle.yaml).
+  ammonium@matrix: { at: [-220, 180], label: E, short: true }
+
+edges:
+  # Trinnummeret står på sporet: over sporet er navnene på α-ketoglutarat og acetoacetat,
+  # under er grenen til NH₄⁺. Grenen deler seg et godt stykke fra glutamat (forkAt), og
+  # trinnummeret (med «×n») og kofaktorbuen under det står midt på den felles delen
+  # (forkBadge): klar av pilhodet ved glutamat og av delingspunktet, så buen og navnene på
+  # kofaktorene går klar av grenen ned til NH₄⁺.
+  glutamate-dehydrogenase: { badgeAside: false, forkAt: 220, forkBadge: 90 }
+
+shared:
+  - alanine-aminotransferase
+  - aspartate-aminotransferase-mitochondrial
+
+ports:
+  # Glutaminase i leveren (glutamintransporten) er ikke tegnet: veien går mellom organer.
+  # Stubben kommer inn fra nordvest, under sporet til glutamatdehydrogenase og over rammen
+  # «til hemsyntese».
+  - from: ammonium@matrix
+    toPathway: glutamine-nitrogen-transport
+    at: [-420, 100]
+    label: fra glutamin
+    dir: in
+
+# Nivået «celle»: en strek østover fra α-ketoglutarat til glutamat, der navnet «aminosyrer»
+# står. Uten `far` ville også den direkte deamineringen (en del av veien, layout/world.yaml)
+# blitt tegnet som en liten figur i cytosol, der den står i veien for navnet på
+# pyruvatoksidasjonen.
+far: 'M 4940 3320 L 5760 3320'

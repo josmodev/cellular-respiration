@@ -1,8 +1,10 @@
 # Aminosyre- og nitrogenmetabolismen (moduluke 15). Alt er utkast (draft) til du selv
 # har kontrollert det mot kilden.
 #
-# Veiene her er skrevet, men ikke tegnet på kartet ennå (status: drafted). De vises i
-# banearket.
+# Fem av veiene er tegnet på kartet (status: active, layout/<vei-id>.yaml). Glutamintransporten
+# og glukose-alanin-syklusen går mellom organer og tegnes ikke i levercellen (status:
+# drafted). De står som stubber («fra glutamin» ved NH₄⁺ og «fra muskel» ved alanin) og
+# vises i banearket.
 #
 #   amino-acid-metabolism              Aminogruppen fjernes: transaminering (ALT og AST)
 #                                      og oksidativ deaminering.
@@ -14,7 +16,7 @@
 #   urea-synthesis-from-glutamate      Ureasyklusen med begge nitrogenatomene fra glutamat.
 #
 # amino-acid-metabolism og urea-cycle sto før som planlagte veier i
-# content/pathways.yaml og har reserverte områder på kartet (layout/world.yaml).
+# content/pathways.yaml og hadde reserverte områder på kartet (layout/world.yaml).
 #
 # Veiene deler reaksjoner. Transamineringene (alanine-aminotransferase og
 # aspartate-aminotransferase-mitochondrial) står sammen med glukoneogenesen og
@@ -40,7 +42,7 @@
       - amino acid catabolism
       - transaminering og oksidativ deaminering
       - transamination and oxidative deamination
-  status: drafted
+  status: active
   topology: branched
   compartments: [cytosol, matrix]
   steps:
@@ -147,7 +149,7 @@
     nb: direkte deaminering av serin og treonin
     en: direct deamination of serine and threonine
     aliases: [ikke-oksidativ deaminering, non-oxidative deamination]
-  status: drafted
+  status: active
   topology: branched
   compartments: [cytosol]
   steps:
@@ -387,7 +389,7 @@
     nb: ureasyklusen
     en: urea cycle
     aliases: [ornitinsyklusen, ornithine cycle, urinstoffsyklusen, Krebs-Henseleit-syklusen]
-  status: drafted
+  status: active
   topology: branched
   compartments: [matrix, imm, cytosol]
   per: urea
@@ -468,7 +470,7 @@
     nb: aspartat-argininosuksinat-shunten
     en: aspartate-argininosuccinate shunt
     aliases: [regenerering av aspartat, aspartate regeneration]
-  status: drafted
+  status: active
   topology: linear
   compartments: [matrix]
   per: aspartate
@@ -534,7 +536,7 @@
       - urea cycle with nitrogen supply
       - Krebs' tosykkel
       - Krebs bicycle
-  status: drafted
+  status: active
   topology: branched
   compartments: [matrix, imm, cytosol]
   per: urea

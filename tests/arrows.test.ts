@@ -608,12 +608,14 @@ describe('pilene på det ekte kartet', () => {
     // variantene av den (de går to ganger per glukose helt fra starten). I β-oksidasjonen
     // står «×7» på første trinn i runden og «×6» på tiolasen (den siste runden går én gang).
     // I pentosefosfatveien står «×2» på epimerasen: to av tre ribulose-5-fosfat blir til
-    // xylulose-5-fosfat.
+    // xylulose-5-fosfat. Glutamatdehydrogenase går to ganger i aminosyremetabolismen: én
+    // gang for glutamatet fra ALT og én for glutamatet fra AST.
     const first = views.filter((v) => v.edge.showTimes)
     expect(first.map((v) => v.reaction.id).sort()).toEqual([
       'acyl-coa-dehydrogenase',
       'alanine-aminotransferase',
       'gapdh',
+      'glutamate-dehydrogenase',
       'glycerol-kinase',
       'malate-export',
       'ribulose-5-phosphate-epimerase',
@@ -659,19 +661,29 @@ describe('pilene på det ekte kartet', () => {
     const inward = ports.filter((p) => p.port.dir === 'in').map((p) => p.port.toPathway)
     // Laktat og alanin kommer med blodet fra muskelen: stubbene er de to halvdelene av
     // organsamspillet (Cori-syklusen og glukose-alanin-syklusen), som ikke tegnes i cellen.
-    // Stubben «fra blodet» til glukose er borte: glukoseopptaket (GLUT) er tegnet.
-    expect(inward.sort()).toEqual(['cori-cycle', 'fructose-metabolism', 'glucose-alanine-cycle'])
+    // Stubben «fra blodet» til glukose er borte: glukoseopptaket (GLUT) er tegnet. Glutamin
+    // kommer til leveren fra andre vev, og glutaminase frigjør NH₄⁺ i matriks (glutamintransporten
+    // tegnes ikke i cellen).
+    expect(inward.sort()).toEqual([
+      'cori-cycle',
+      'fructose-metabolism',
+      'glucose-alanine-cycle',
+      'glutamine-nitrogen-transport',
+    ])
     expect(ports.some((p) => p.port.toPathway === 'membrane-transport')).toBe(false)
     // Stubben fra pyruvat til PDH er borte: der går det nå en ekte linje inn i mitokondriet.
     expect(ports.some((p) => p.port.toPathway === 'pyruvate-oxidation')).toBe(false)
-    // En stubb som fører ut, østover fra α-ketoglutarat i matriks.
-    const eastward = ports.find(
-      (p) => p.port.toPathway === 'amino-acid-metabolism' && p.port.x1 > 4000,
-    )
-    expect(eastward?.port.from).toBe('alpha-ketoglutarate')
+    // En stubb som fører ut, østover fra urea i cytosol. (Stubben fra α-ketoglutarat til
+    // aminosyrene sto her før aminosyremetabolismen ble tegnet.)
+    const eastward = ports.find((p) => p.port.from === 'urea')
+    expect(eastward?.port.toPathway).toBe('glutamine-nitrogen-transport')
     expect(eastward?.port.dir).toBe('out')
     expect(eastward?.angle).toBe(0)
-    expect(eastward?.halo).toContain('--compartment-matrix')
+    expect(eastward?.halo).toContain('--compartment-cytosol')
+    // En stubb som fører inn, til NH₄⁺ i matriks: spissen står i matriks.
+    const inMatrix = ports.find((p) => p.port.from === 'ammonium@matrix')
+    expect(inMatrix?.port.dir).toBe('in')
+    expect(inMatrix?.halo).toContain('--compartment-matrix')
     // En stubb som fører ut, vestover fra dihydroksyacetonfosfat i cytosol. (Stubben til
     // glykogen sto her før glykogenmetabolismen ble tegnet.)
     const westward = ports.find((p) => p.port.toPathway === 'lipid-synthesis')

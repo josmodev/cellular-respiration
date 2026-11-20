@@ -37,7 +37,9 @@ nodes:
   # C5 står i samme høyde som karbonylkarbonet i acetyl-CoA (sitrat ligger 140 lavere).
   citrate: { label: N, structure: { atom: C5, atomAt: [-6, -187] } }
   isocitrate: { label: NE }
-  alpha-ketoglutarate: { label: NE }
+  # Navnet og tegningen står litt høyere: glutamatdehydrogenase kommer inn vannrett fra øst
+  # (layout/amino-acid-metabolism.yaml), og pilhodet der skal gå klar av dem.
+  alpha-ketoglutarate: { label: NE, labelOffset: [0, -5], structure: { offset: [0, -16] } }
   succinyl-coa: { label: SE }
   # Navnet (og tegningen) står litt lavere, klar av pilhodene som møtes i stasjonen fra
   # hver side.
@@ -63,12 +65,11 @@ ports:
   # inn som en prikket ledestrek (layout/beta-oxidation.yaml). Stubbene «til ketogenese» og
   # «fra β-oksidasjon» som sto her, er borte.
   - { from: citrate, toPathway: fatty-acid-synthesis, at: [330, -452], label: til fettsyresyntese }
+  # Aminosyremetabolismen er tegnet: glutamatdehydrogenase kommer inn til α-ketoglutarat fra
+  # øst (layout/amino-acid-metabolism.yaml). Stubben «til og fra aminosyrer» er borte.
   # Glukoneogenesen er tegnet, men ikke herfra: den fortsetter fra stiplede kopier av
   # oksaloacetat ved vestveggen (layout/gluconeogenesis.yaml og
   # layout/gluconeogenesis-from-lactate.yaml). Stubben står som før og er inngangen dit.
   - { from: oxaloacetate, toPathway: gluconeogenesis, at: [-500, -180], label: til glukoneogenesen }
-  - from: alpha-ketoglutarate
-    toPathway: amino-acid-metabolism
-    at: [600, 0]
-    label: til og fra aminosyrer
-  - { from: succinyl-coa, toPathway: heme-synthesis, at: [500, 260], label: til hemsyntese }
+  # Kort, så rammen går klar av NH₄⁺ og karbamylfosfatsyntetase I øst for den (moduluke 15).
+  - { from: succinyl-coa, toPathway: heme-synthesis, at: [420, 260], label: til hemsyntese }

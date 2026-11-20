@@ -30,9 +30,9 @@ compartments:
   # Nederst til venstre i matriks, under navnene på sitronsyresyklusen og β-oksidasjonen:
   # øverst i matriks går kjeden, ledestreken og linjene fra acetyl-CoA.
   matrix: { rect: [3100, 2220, 3000, 2420], labelAt: [3240, 4540] }
-  # Navnet på den indre membranen står på østveggen under stubben fra β-hydroksybutyrat
-  # og acetonet (layout/ketogenesis.yaml): stubben går ut over membranene ved y 2760.
-  imm: { rect: [3100, 2220, 3000, 2420], labelAt: [6140, 3700], labelSide: -1 }
+  # Navnet på den indre membranen står på østveggen mellom stubben til muskel, hjerte og
+  # hjerne (y ca. 3060) og ureasyklusen, som krysser membranene ved y 3500 og 3980.
+  imm: { rect: [3100, 2220, 3000, 2420], labelAt: [6140, 2520], labelSide: -1 }
   # Lumen i den utvidede cisternen i det glatte ER-et (layout/cell.yaml), der
   # glukose-6-fosfatase virker. Navnet står under cisternen, i cytosol.
   # nameFrom: mid = navnet vises først fra nivået «vei». Når hele cellen vises, trenger navnet
@@ -142,11 +142,6 @@ zones:
     family: carb
     rank: 3
     hint: { name: { text: '2,3-BPG' } }
-  - pathway: amino-acid-metabolism
-    rect: [320, 2180, 900, 380]
-    family: nitrogen
-    rank: 2
-    hint: { name: { text: aminosyrer } }
   # cytosol, øst for glykolysen. Glukoneogenesen tegnes bare der den går utenom glykolysen:
   # de tre omgåelsene. De sju reversible trinnene er glykolysens egne piler.
   - pathway: gluconeogenesis
@@ -282,20 +277,100 @@ zones:
   # området mellom ringen og den indre membranen, fra oksidativ fosforylering ned til
   # urinstoffsyklusen. Firkanten med de fire stasjonene står her, og acetonet nederst.
   - { pathway: ketogenesis, rect: [5440, 2650, 660, 640], family: lipid, rank: 3 }
-  # Øst for sitronsyresyklusen, vest for ketonlegemene, ved stubben fra sitrat. Hemsyntesen
-  # starter og slutter i matriks. Den er ikke tegnet ennå, og området er lite: det som var
-  # holdt av her, gikk til ketonlegemene.
-  - { pathway: heme-synthesis, rect: [5140, 2920, 280, 260], family: nitrogen, rank: 3 }
+  # Hemsyntesen starter og slutter i matriks. Den er ikke tegnet ennå: antydningen går fra
+  # stubben «til hemsyntese» ved suksinyl-CoA (layout/tca-cycle.yaml), sørøst for ringen.
+  # Området lå øst for ringen ([5140, 2920, 280, 260]), der glutamatdehydrogenase står nå
+  # (moduluke 15). Det ligger nå mellom ringen og karbamylfosfat.
+  #
+  # Navnet har standardtrinnet for planlagte veier (trinn 2), men på trinn 2 tar navnet
+  # «aminosyrer» plassen under streken til glutamat, og src/derive/far.ts viser det fra
+  # trinn 3. Det står under antydningen, klar av streken til glutamat og av navnet på
+  # sitronsyresyklusen (`hint.name`). Plassen gjelder også når veien er fremhevet på trinn
+  # 2. På trinn 1 er det bare plass til ett av navnene «aminosyrer» og «hemsyntese» mellom
+  # ringen og ureasløyfen, og aminosyrene er forelest. Plassen for en fremhevet hemsyntese på
+  # trinn 1 står derfor under navnet på sitronsyresyklusen (`alt`). Den vises ikke i dag:
+  # hemsyntesen hører ikke til noen moduluke og kan ikke få fokus.
+  - pathway: heme-synthesis
+    rect: [5120, 3600, 160, 100]
+    family: nitrogen
+    rank: 3
+    name: { alt: { at: [4700, 4250], anchor: start, from: 1, until: 1 } }
+    hint: { name: { at: [5055, 3700], anchor: start } }
+
+  # Nitrogenet (moduluke 15). Glutamatdehydrogenase og NH₄⁺ i matriks øst for
+  # α-ketoglutarat, under ketonlegemene (layout/amino-acid-metabolism.yaml). Området var
+  # [320, 2180, 900, 380] i cytosol vest for glykolysen, der antydningen «aminosyrer» sto.
+  # Glutamat står lenger øst, over ureasyklusen, i et ekstra område. I nivået «celle» er
+  # veien en sidevei med en strek østover fra α-ketoglutarat til glutamat (`far` i
+  # layout/amino-acid-metabolism.yaml), og navnet «aminosyrer» står ved streken.
+  - pathway: amino-acid-metabolism
+    rect: [5110, 3295, 570, 300]
+    family: nitrogen
+    rank: 3
+    name: { text: aminosyrer }
+  - pathway: amino-acid-metabolism
+    rect: [5680, 3295, 380, 200]
+    partOf: amino-acid-metabolism
+    family: nitrogen
+    rank: 3
+  # Direkte deaminering av serin og treonin: en liten figur i cytosol under linjen fra pyruvat
+  # og over peroksisomet. Den er en del av aminosyremetabolismen (partOf) og har ikke egen
+  # linje eller eget navn i nivået «celle».
+  - pathway: direct-deamination
+    rect: [2020, 2930, 860, 210]
+    partOf: amino-acid-metabolism
+    family: nitrogen
+    rank: 3
+  # Ureasyklusen: sløyfen over østveggen av mitokondriet (layout/urea-cycle.yaml), med
+  # matriks i vest og cytosol i øst. Området var [5250, 3300, 1500, 900] med en antydning.
+  # Hovedområdet er cytosol-delen (med urea over sløyfen), og matriks-delen under glutamat er
+  # et ekstra område.
   - pathway: urea-cycle
-    rect: [5250, 3300, 1500, 900]
+    rect: [6080, 3295, 960, 845]
     family: nitrogen
     rank: 2
-    # Under sitronsyreringen, så streken fra fumarat ikke går gjennom ringen. Ringen går over
-    # mitokondriemembranene. Navnet står under den, i matriks, klar av membranene.
-    hint:
-      shape: ring
-      via: [[4560, 3790]]
-      name: { at: [5800, 4002], anchor: end, offset: [0, 22] }
+    # Rett under sløyfen, i cytosol øst for membranene, så navnet leses som navnet på den.
+    # Fra trinn 1 (rang 2, ukens forelesningsstoff). På trinn 2 på to linjer: på én linje går
+    # det ut over cellemembranen. På trinn 1 er det heller ikke plass til «syklusen» mellom
+    # mitokondriet og cellemembranen (familietegnet foran tar resten), og der står det
+    # «urea-/syklus».
+    name:
+      at: [6420, 3840]
+      anchor: start
+      offset: [0, 14]
+      alt:
+        - { at: [6540, 3840], anchor: start, offset: [0, 14], lines: [urea-, syklus], until: 1 }
+        - {
+            at: [6480, 3840],
+            anchor: start,
+            offset: [0, 14],
+            lines: [urea-, syklusen],
+            from: 2,
+            until: 2,
+          }
+  - pathway: urea-cycle
+    rect: [5680, 3500, 380, 640]
+    partOf: urea-cycle
+    family: nitrogen
+    rank: 2
+  # Karbamylfosfat, under NH₄⁺ og vest for sløyfen.
+  - pathway: urea-cycle
+    rect: [5300, 3700, 380, 440]
+    partOf: urea-cycle
+    family: nitrogen
+    rank: 2
+  # Shunten og ureasyntesen fra glutamat har ingen egne streker: alt er tegnet av
+  # ureasyklusen, aminosyremetabolismen, sitronsyresyklusen og malat-aspartat-skyttelen.
+  - pathway: aspartate-argininosuccinate-shunt
+    rect: [6080, 3295, 960, 845]
+    within: urea-cycle
+    family: nitrogen
+    rank: 3
+  - pathway: urea-synthesis-from-glutamate
+    rect: [6080, 3295, 960, 845]
+    within: urea-cycle
+    family: nitrogen
+    rank: 3
   # Skytlene for cytosolisk NADH, i hjørnet nordvest for mitokondriet og over begge
   # mitokondriemembranene (masterplanens felles område for de to skytlene).
   # Malat-aspartat-skyttelen går i en sløyfe rundt hjørnet. Glyserol-3-fosfat-skyttelen

@@ -419,8 +419,8 @@ describe('tekst og kontrollstatus', () => {
   test('forgreningene fra glukose-6-fosfat og pyruvat peker på veier som finnes', () => {
     // PDH, sitronsyresyklusen og anaplerosen er bygget (tests/content-tca.test.ts),
     // glukoneogenesen (tests/layout-gluconeogenesis.test.ts), glykogenmetabolismen og
-    // pentosefosfatveien. Resten er enten bare navn (planned) eller skrevet uten å være
-    // tegnet (drafted).
+    // pentosefosfatveien, og aminosyremetabolismen (moduluke 15). Resten er enten bare navn
+    // (planned) eller skrevet uten å være tegnet (drafted).
     const built = [
       'pyruvate-oxidation',
       'tca-cycle',
@@ -429,6 +429,7 @@ describe('tekst og kontrollstatus', () => {
       'glycogenesis',
       'glycogenolysis',
       'pentose-phosphate-pathway',
+      'amino-acid-metabolism',
     ]
     const junctions = (id: string) =>
       (graph.metabolites.get(id)?.junctions ?? []).map((j) => j.pathway)

@@ -1,0 +1,43 @@
+# Direkte deaminering av serin og treonin (moduluke 15): en liten figur i cytosol under
+# linjen fra pyruvat til mitokondriet og over peroksisomet. Pyruvat har allerede fem spor
+# (fra PEP, til laktat, fra alanin, til mitokondriet og omgåelsen i glukoneogenesen), og
+# navnet står på sørøstsiden der et nytt spor måtte komme inn. Serindehydratase går derfor
+# til en stiplet kopi av pyruvat i området, med «gå til» stasjonen.
+#
+# Treonin → α-ketobutyrat er en rad øverst, med grenen ned til NH₄⁺. Serin står nederst til
+# høyre, og hovedsporet til serindehydratase går skrått opp til en stiplet kopi av pyruvat
+# (karbonskjelettet), med NH₄⁺ som gren, slik forelesningen tegner begge trinnene (hovedpil
+# til ketosyren, NH₃ som sidepil). Pyruvat er en kopi med «gå til»: stasjonen har allerede fem
+# spor, og navnet står på sørøstsiden der et nytt spor måtte komme inn. Navnet på kopien står
+# over den, klar av pilhodet som kommer inn fra sørøst. Serin og treonin står med
+# forkortelsen på nivået «vei» (short: mid): det er trangt mellom pyruvat, alanin og
+# peroksisomet. To rader med NH₄⁺ mellom (som i forelesningen) er prøvd: radene står for tett
+# til at navnet på NH₄⁺ får plass på nivået «vei».
+#
+# Nøkkelen er ammonium@cytosol: NH₄⁺ i matriks er stasjonen til glutamatdehydrogenase.
+#
+# origin er NH₄⁺.
+
+pathway: direct-deamination
+origin: [2440, 3100]
+template: { kind: free }
+
+nodes:
+  ammonium@cytosol:
+    {
+      at: [0, 0],
+      label: W,
+      labelOffset: [-4, 6],
+      short: true,
+      structure: { side: SW, offset: [0, -8] },
+    }
+  threonine: { at: [-260, -160], label: S, short: mid }
+  alpha-ketobutyrate: { at: [180, -160], label: N, labelOffset: [16, -4] }
+  serine: { at: [360, 0], label: S, short: mid }
+
+ghosts:
+  - { node: pyruvate, at: [60, -70], label: N, labelOffset: [-12, 0] }
+
+edges:
+  threonine-dehydratase: { side: left, forkAt: 180 }
+  serine-dehydratase: { side: right, forkAt: 120 }

@@ -17,7 +17,8 @@ Sist oppdatert 19.11.2026 kl. 13.00. Kartet følger moduluke 14.
 | Elektrontransportkjeden og NADH-skytlene (moduluke 14)        | `████████████████████` | På kartet                                              |
 | Glukoneogenese og fruktose-2,6-bisfosfat (moduluke 14)        | `████████████████████` | På kartet                                              |
 | Glykogen, β-oksidasjon, ketonlegemer, pentosefosfatveien (14) | `████████░░░░░░░░░░░░` | Innhold ferdig, tegnes nå                              |
-| Aminosyrer og ureasyklus, lipider, kolesterol (moduluke 15)   | `████████░░░░░░░░░░░░` | Innhold ferdig, ikke tegnet                            |
+| Aminosyrer og ureasyklus (moduluke 15)                        | `████████████████░░░░` | På kartet (utkast)                                     |
+| Lipider og kolesterol (moduluke 15)                           | `████████░░░░░░░░░░░░` | Innhold ferdig, ikke tegnet                            |
 | Strukturformler                                               | `████████████████░░░░` | Over 70 molekyler tegnet, ikke alle koblet til kartet  |
 | 3D-proteiner                                                  | `████████████░░░░░░░░` | Glykolyse, PDH, sitronsyresyklus, deler av kjeden      |
 | Markering etter moduluke                                      | `████████████████████` | Ferdig                                                 |

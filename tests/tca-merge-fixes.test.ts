@@ -79,8 +79,9 @@ describe('suksinatdehydrogenase har to reaksjoner, og panelet åpner på den som
     expect(enzymeReactionIndex(graph, [], null)).toBe(0)
     const other = reactions.filter((r) => r.id === 'complex-ii')
     expect(enzymeReactionIndex(graph, other)).toBe(0)
-    // Glutamatdehydrogenase hører til aminosyremetabolismen, som ikke er tegnet ennå.
-    const undrawn = reactionsOfEnzyme(graph, 'glutamate-dehydrogenase-enzyme')
+    // Glutaminsyntetase hører til glutamintransporten, som går mellom vevene og ikke tegnes i
+    // levercellen. (Glutamatdehydrogenase sto her til aminosyremetabolismen ble tegnet.)
+    const undrawn = reactionsOfEnzyme(graph, 'glutamine-synthetase-enzyme')
     expect(undrawn.length).toBeGreaterThan(0)
     expect(undrawn.some((r) => reactionOnMap(graph, r.id))).toBe(false)
     expect(enzymeReactionIndex(graph, undrawn)).toBe(0)
@@ -197,7 +198,7 @@ describe('uthevingen i strukturformlene følger stasjonene, ikke metabolitt-id-e
       'ghost:oxphos-succinate:1:fumarate',
     ])
     expect(emphasisNodes(edgeViews, ['complex-ii']).has('succinate')).toBe(false)
-    expect(emphasisNodes(edgeViews, ['glutamate-dehydrogenase']).size).toBe(0)
+    expect(emphasisNodes(edgeViews, ['glutamine-synthetase']).size).toBe(0)
     expect(emphasisNodes(edgeViews, []).size).toBe(0)
   })
 

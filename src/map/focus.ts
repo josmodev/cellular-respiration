@@ -198,8 +198,9 @@ const TURNS = [0, 28, -28, 56, -56, 90, -90, 125, -125, 160, -160, 180] as const
 const REACH = [0, 1.4, 2.8] as const
 
 /**
- * Det merkene går utenom. `hard` dekkes aldri: stasjonene, og navn og trinnummer i fokus.
- * `soft` (navn og trinnummer som er tonet ned) kan dekkes, men det koster (SOFT_COST).
+ * Det merkene går utenom. `hard` dekkes aldri: stasjonene, navn, trinnummer, rammene til
+ * stubbene, og sporene og pilhodene i fokus. `soft` (spor som er tonet ned) kan dekkes, men
+ * det koster (SOFT_COST).
  */
 export interface FocusObstacles {
   hard: readonly Box[]

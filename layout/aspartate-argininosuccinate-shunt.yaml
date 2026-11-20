@@ -1,0 +1,13 @@
+# Tegnes uten egne streker: alle trinnene er tegnet av andre veier. Fumarase og
+# malatdehydrogenase står på sitronsyreringen, aspartataminotransferase i malat-aspartat-
+# skyttelen. Området ligger i
+# ureasyklusens område (within) i layout/world.yaml.
+
+pathway: aspartate-argininosuccinate-shunt
+origin: [5960, 3500]
+template: { kind: free }
+
+shared:
+  - fumarase
+  - malate-dehydrogenase
+  - aspartate-aminotransferase-mitochondrial

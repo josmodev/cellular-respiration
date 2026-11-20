@@ -764,7 +764,9 @@ describe('oksidativ fosforylering og skytlene på det ekte kartet', () => {
     expect(FAINT_RETURN_FACTOR).toBeLessThan(0.8)
     // Skaftet kuttes etter det mindre hodet, så det ikke blir et hull mellom skaft og hode.
     expect(view.shafts[0].start.h).toBeCloseTo(headReach('return', FAINT_RETURN_FACTOR))
-    // Ingen andre trinn på kartet har et blekt hode.
+    // Ingen andre trinn på kartet har et blekt hode. (Argininosuksinatlyase, som figurene
+    // tegner énveis, har det heller ikke: at forelesningen tegner et reversibelt trinn
+    // énveis, står i panelet, som for de andre trinnene med reversibleInLecture: false.)
     expect(map.edges.filter((e) => e.faintReturn).map((e) => e.reaction)).toEqual(['complex-ii'])
     // Velges en vei der trinnet ikke har noen nettoretning, er de to hodene like, som ellers.
     const still = buildEdgeViews(
@@ -1120,14 +1122,17 @@ describe('oksidativ fosforylering og skytlene på det ekte kartet', () => {
     // to transportørene glukoneogenesen tegner der (malat og fosfoenolpyruvat ut), og
     // translokasen i karnitinskyttelen. Aktiveringen av fettsyrer og CPT-I sitter i den ytre
     // membranen, og CPT-II er perifert på matrikssiden. GLUT sitter i plasmamembranen.
+    // Ureasyklusen frakter citrullin ut og ornitin inn gjennom den indre membranen.
     const others = map.edges.filter((e) => e.protein && !PATHWAYS.includes(e.pathway))
     expect(others.map((e) => e.reaction).sort()).toEqual([
       'acyl-coa-synthetase',
       'carnitine-acylcarnitine-translocase',
+      'citrulline-export',
       'cpt1',
       'cpt2',
       'glucose-uptake',
       'malate-export',
+      'ornithine-import',
       'pep-export',
     ])
     const innerThrough = others.filter(
@@ -1135,7 +1140,9 @@ describe('oksidativ fosforylering og skytlene på det ekte kartet', () => {
     )
     expect(innerThrough.map((e) => e.reaction).sort()).toEqual([
       'carnitine-acylcarnitine-translocase',
+      'citrulline-export',
       'malate-export',
+      'ornithine-import',
       'pep-export',
     ])
     expect(cuts).toHaveLength(through.length + 2 + innerThrough.length)

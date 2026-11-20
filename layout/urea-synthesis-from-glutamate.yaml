@@ -1,0 +1,14 @@
+# Tegnes uten egne streker: alle trinnene er tegnet av andre veier. Fumarase og
+# malatdehydrogenase står på sitronsyreringen, aspartataminotransferase i malat-aspartat-
+# skyttelen, og glutamatdehydrogenase og ureasyklusen i
+# layout/amino-acid-metabolism.yaml og layout/urea-cycle.yaml. Området ligger i
+# ureasyklusens område (within) i layout/world.yaml.
+
+pathway: urea-synthesis-from-glutamate
+origin: [5960, 3500]
+template: { kind: free }
+
+shared:
+  - fumarase
+  - malate-dehydrogenase
+  - aspartate-aminotransferase-mitochondrial

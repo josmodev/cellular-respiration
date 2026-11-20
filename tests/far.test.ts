@@ -168,8 +168,17 @@ describe('fjernlinjene og antydningene', () => {
   })
 
   test('hver vei med område som ikke er tegnet, har en antydning som starter i en stasjon', () => {
+    // Moduluke 15: aminosyrene og ureasyklusen er tegnet. Igjen står galaktose, fruktose,
+    // 2,3-BPG, lipidsyntesen, fettsyresyntesen og hemsyntesen.
     const planned = far.routes.filter((route) => route.status === 'planned')
-    expect(planned.length).toBeGreaterThan(5)
+    expect(planned.map((route) => route.pathway).sort()).toEqual([
+      '2-3-bpg-shunt',
+      'fatty-acid-synthesis',
+      'fructose-metabolism',
+      'galactose-metabolism',
+      'heme-synthesis',
+      'lipid-synthesis',
+    ])
     for (const route of planned) {
       expect(route.hint, route.pathway).not.toBeNull()
       const node = map.nodes.get(route.hint!.from)
