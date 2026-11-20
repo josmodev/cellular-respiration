@@ -260,6 +260,14 @@ describe('regnskapet', () => {
       expect(atpTerms(glucose, expanded).map((t) => t.amount)).toEqual(
         atpTerms(glucose, whole).map((t) => t.amount),
       )
+      // Midt i veien: de to NADH fra cytosol er underveis (regnet med i «Verdt»), og det
+      // står i trinnet. Siste trinn i veien har ikke noe underveis.
+      const inner = expanded.steps.filter((step) => step.entry.sub)
+      for (const step of inner.slice(0, -1)) {
+        expect(step.underway).toEqual({ count: 2, carrier: 'nadh@cytosol' })
+      }
+      expect(last.underway).toBeNull()
+      expect(at(whole.steps, 'shuttle-run').underway).toBeNull()
     }
   })
 

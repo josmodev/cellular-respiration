@@ -57,6 +57,12 @@
      * uansett zoom (map/journey/journeyMap.css).
      */
     now?: boolean
+    /**
+     * «Spør meg først» venter på svaret for dette trinnet: enzymnavnet står blankt og
+     * kofaktorbuen er borte. Ikke en avsløringsknapp som ved «Skjul navn»: svaret vises i
+     * reiseloggen.
+     */
+    blank?: boolean
   }
 
   let {
@@ -67,6 +73,7 @@
     step,
     beadScale = 0,
     now = false,
+    blank = false,
   }: Props = $props()
 
   const edge = $derived(view.edge)
@@ -114,7 +121,7 @@
 
   // Mens navn er skjult, ville reaksjonsnavnet i etiketten røpe dem.
   const badgeLabel = $derived(
-    app.hidden.enzymes || app.hidden.metabolites ? view.stepLabel : view.ariaLabel,
+    blank || app.hidden.enzymes || app.hidden.metabolites ? view.stepLabel : view.ariaLabel,
   )
 
   /** Et reguleringsmerke for et stoff som også er en stasjon, skjules sammen med stasjonsnavnet. */
@@ -214,7 +221,7 @@
           <path class:mk-arm={shape.cls === 'arm'} d={shape.d} />
         {/each}
       </g>
-      {#if protein.mark && !nameHidden}
+      {#if protein.mark && !nameHidden && !blank}
         <text
           class="mk-mprotein-mark"
           x={protein.mark.x}
@@ -240,8 +247,9 @@
         {@render body()}
       </g>
     {/if}
+    <!-- Også mens «Spør meg først» venter (blank): antallet H⁺ er en del av svaret. -->
     {#each view.protein.flows as f, i (i)}
-      {@const masked = f.station && app.isHidden('metabolites', f.flow.metabolite)}
+      {@const masked = blank || (f.station && app.isHidden('metabolites', f.flow.metabolite))}
       <g class="mk-flow lod-mid" role="img" aria-label={masked ? UI.hiddenName : f.label}>
         <line
           class="mk-flow-under"
@@ -313,7 +321,7 @@
   {/if}
 
   <!-- kofaktorbue: inn ved prikken, ut ved pilspissen -->
-  {#if view.arc && arcShape}
+  {#if view.arc && arcShape && !blank}
     <g
       class="mk-cofactor mk-cofactor-{view.arcKind} lod-near"
       style:transform={glyph(view.arcAnchor.x, view.arcAnchor.y)}
@@ -432,7 +440,17 @@
   <!-- enzymnavn og reguleringsmerker -->
   {#if view.enzyme && view.block}
     <g class="lod-near" style:transform={glyph(view.blockAt.x, view.blockAt.y)}>
-      {#if nameHidden}
+      {#if blank && !nameHidden}
+        <rect
+          class="mk-hidden-pill mk-recall-pill"
+          aria-hidden="true"
+          x={hiddenX}
+          y={view.block.lineY[0] - 1.5}
+          width={GLYPH.hiddenWidth}
+          height={GLYPH.hiddenHeight}
+          rx={GLYPH.hiddenHeight / 2}
+        />
+      {:else if nameHidden}
         <rect
           class="mk-hidden-pill"
           data-reveal={view.enzyme.id}
@@ -490,7 +508,8 @@
           {/each}
         </g>
       {/if}
-      {#each view.chips as chip, i (i)}
+      <!-- Reguleringen er en del av svaret mens «Spør meg først» venter. -->
+      {#each blank ? [] : view.chips as chip, i (i)}
         {@const masked = chipHidden(chip)}
         <g
           class="mk-chip mk-{chip.effect}"

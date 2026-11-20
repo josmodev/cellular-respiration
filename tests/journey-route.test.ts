@@ -1,6 +1,7 @@
 // Reisen i adressen til kartet: ?reise=glucose&steg=pfk1&valg=oxygen:aerobic,shuttle:g3p
 import { describe, expect, test } from 'vitest'
 import {
+  formatChoiceParam,
   formatChoices,
   type JourneyQuery,
   hasJourneyQuery,
@@ -89,5 +90,41 @@ describe('reisen i adressen', () => {
       withJourneyQuery('#/kart', AT_PFK1),
     )
     expect(formatChoices({})).toBe('')
+  })
+
+  test('brytere og «Spør meg først»: i valg og spor=1, rundtur og sammenligning', () => {
+    const stepped: JourneyQuery = {
+      id: 'glucose',
+      step: 'shuttle-run/malate-dehydrogenase-cytosolic',
+      choices: { oxygen: 'aerobic', shuttle: 'ma' },
+      expand: ['shuttle-steps'],
+      recall: true,
+    }
+    const hash = withJourneyQuery('#/kart?moduluke=14', stepped)
+    expect(hash).toBe(
+      '#/kart?moduluke=14&reise=glucose&steg=shuttle-run/malate-dehydrogenase-cytosolic&valg=oxygen:aerobic,shuttle:ma,shuttle-steps&spor=1',
+    )
+    expect(parseJourneyQuery(hash)).toEqual(stepped)
+    expect(sameJourneyQuery(parseJourneyQuery(hash), stepped)).toBe(true)
+    // Kodet skråstrek leses også.
+    expect(
+      parseJourneyQuery('#/kart?reise=glucose&steg=shuttle-run%2Fmalate-dehydrogenase-cytosolic')
+        ?.step,
+    ).toBe('shuttle-run/malate-dehydrogenase-cytosolic')
+    // Av: står ikke i adressen.
+    expect(withJourneyQuery('#/kart', { ...AT_PFK1, expand: [], recall: false })).toBe(
+      withJourneyQuery('#/kart', AT_PFK1),
+    )
+    expect(sameJourneyQuery(AT_PFK1, { ...AT_PFK1, recall: true })).toBe(false)
+    expect(sameJourneyQuery(AT_PFK1, { ...AT_PFK1, expand: ['shuttle-steps'] })).toBe(false)
+    expect(sameJourneyQuery(AT_PFK1, { ...AT_PFK1, expand: [], recall: false })).toBe(true)
+    // Bare spor=1 er «Spør meg først»; trinn med to skråstreker eller rare tegn gir første.
+    expect(parseJourneyQuery('#/kart?reise=glucose&spor=ja')?.recall).toBeUndefined()
+    expect(parseJourneyQuery('#/kart?reise=glucose&steg=a/b/c')?.step).toBeNull()
+    expect(parseJourneyQuery('#/kart?reise=glucose&steg=a/B')?.step).toBeNull()
+    expect(formatChoiceParam({ oxygen: 'aerobic' }, ['shuttle-steps'])).toBe(
+      'oxygen:aerobic,shuttle-steps',
+    )
+    expect(formatChoiceParam({}, ['shuttle-steps'])).toBe('shuttle-steps')
   })
 })

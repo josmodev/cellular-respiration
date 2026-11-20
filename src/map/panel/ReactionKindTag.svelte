@@ -1,7 +1,9 @@
 <!--
   Merket for hva slags trinn en reaksjon er: reversibel (⇌), irreversibel (→, rødt),
   transport over membranen, eller drevet av en gradient (ATP-syntasen). Transportører og
-  ATP-syntasen får ikke «irreversibel» (INTEGRATION.md 7.4). Et listeelement i .dp-tags.
+  ATP-syntasen får ikke «irreversibel» (INTEGRATION.md 7.4). Står det i innholdet at
+  reversibiliteten ikke er fra forelesningene (`reversibleInLecture: false`), merkes det.
+  Et listeelement i .dp-tags.
 -->
 <script lang="ts">
   import type { Graph } from '../../model/graph'
@@ -29,6 +31,9 @@
   {#if kind === 'reversible' || kind === 'irreversible'}
     <span aria-hidden="true">{kind === 'reversible' ? '⇌' : '→'}</span>
     {kind === 'reversible' ? UI.reversible : UI.irreversible}
+    {#if reaction.reversibleInLecture === false}
+      <span class="badge badge-addition">{UI.notFromLecture}</span>
+    {/if}
   {:else if kind === 'transport'}
     {UI.transportTag}
   {:else}

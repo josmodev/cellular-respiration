@@ -45,6 +45,7 @@
     - { m: pyruvate, side: out, role: main, at: matrix }
     - { m: proton, side: out, role: co, at: matrix }
   reversible: false
+  reversibleInLecture: false
   flags: [transport]
   core:
     oneLiner: >-

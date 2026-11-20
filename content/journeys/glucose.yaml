@@ -224,7 +224,7 @@ stages:
         token: e⁻
         preset: g3p
         frame: [[2700, 1760], [4140, 2700]]
-        framePhone: [[2760, 1780], [3800, 2660]]
+        framePhone: [[2860, 1780], [3900, 2660]]
         title: 'NADH fra glykolysen: hvilken skyttel?'
         text: >-
           De to NADH fra glykolysen ligger i cytosol, og den indre mitokondriemembranen
@@ -237,7 +237,9 @@ stages:
             hint: forelesningens regnskap
             pathway: glycerol-3-phosphate-shuttle
             preview: glycerol-3-phosphate-dehydrogenase-mitochondrial
-            signAt: [3040, 2100]
+            # Skiltet står til høyre for DHAP, over membranen: over stasjonen for
+            # glyserol-3-fosfat dekket det skyttelens piler.
+            signAt: [3330, 2080]
           - id: ma
             label: Malat-aspartat-skyttelen
             sub: NADH dannes på nytt i matriks
@@ -252,6 +254,21 @@ stages:
         expand: shuttle-steps
         token: e⁻
         frame: [[2760, 1780], [4140, 2700]]
+        # Vist steg for steg. Markøren viser e⁻ så lenge elektronene bæres av skyttelens
+        # stoff (glyserol-3-fosfat, malat), og går langs ledestreken til det trinnet leverer
+        # (endAt): QH₂ til koenzym Q, NADH i matriks (reaksjonene i content/reactions/oxphos.yaml
+        # og tca.yaml). På vei tilbake til cytosol (aspartat, oksaloacetat) følger den
+        # karbonskjelettet (token: false), ikke elektronene. Kameraet rammer inn hele
+        # sløyfen på returen. `know` på trinn 3 setter punktet om skyttelen først: kortet er
+        # reaksjonen fra sitronsyresyklusen.
+        inner:
+          glycerol-3-phosphate-dehydrogenase-mitochondrial: { endAt: ubiquinol@imm }
+          malate-dehydrogenase: { endAt: nadh@matrix, know: [3, 2, 0] }
+          aspartate-aminotransferase-mitochondrial:
+            { token: false, frame: [[2780, 1740], [3760, 2680]] }
+          glutamate-aspartate-antiporter: { token: false, frame: [[2780, 1740], [3760, 2680]] }
+          aspartate-aminotransferase-cytosolic:
+            { token: false, frame: [[2780, 1740], [3760, 2680]] }
       - reaction: complex-i
         account: false
         per: [nadh@matrix]

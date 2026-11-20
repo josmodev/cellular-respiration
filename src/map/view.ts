@@ -1394,6 +1394,11 @@ export interface LinkView {
   label: string
   /** Uten veinavn, når de er skjult («Skjul navn» → Veinavn): «Trinn 3: …». */
   plainLabel: string
+  /**
+   * Uten navn på reaksjonen: «Trinn 3». Når enzymer eller metabolitter er skjult, og mens
+   * «Spør meg først» venter på svaret for samme reaksjon (navnet ville røpe svaret).
+   */
+  stepLabel: string
 }
 
 export function buildLinkViews(graph: Graph, map: MapLayout): LinkView[] {
@@ -1410,6 +1415,7 @@ export function buildLinkViews(graph: Graph, map: MapLayout): LinkView[] {
         `Trinn ${link.number} i ${owner?.name.nb ?? link.owner}: ${reaction?.name.nb ?? link.reaction}` +
         (where ? `. Tegnet i ${where}.` : ''),
       plainLabel: `Trinn ${link.number}: ${reaction?.name.nb ?? link.reaction}`,
+      stepLabel: `Trinn ${link.number}`,
     }
   })
 }

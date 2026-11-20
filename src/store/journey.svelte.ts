@@ -9,6 +9,13 @@
 //
 // Til kartlagene (spor, markør, etappetall): `entry`, `reaction`, `pathway` og `route` sier
 // hvor man er og hvor reisen går. Ingenting her kjenner kartet.
+//
+// Steg 6 (INTEGRATION.md §7.6, §7.8): bryterne (`expand`, skyttelen steg for steg) står i
+// `valg` sammen med valgene, og «Spør meg først» som `spor=1`. Begge huskes også med
+// trinnet. Om svaret er vist (`revealed`), om avspillingen går (`playing`) og farten
+// (`speed`) gjelder bare denne økten. Avspillingen pauses når studenten selv går til et
+// annet trinn, velger eller forlater reisen; tidtakeren står i kartet (MapView), som kaller
+// `autoAdvance()`.
 import { untrack } from 'svelte'
 import {
   checksFor,
@@ -26,9 +33,20 @@ import {
   type StepRun,
 } from '../derive/journey'
 import type { Graph } from '../model/graph'
-import { choicesOf, type Journey, loadJourneys } from '../model/journey'
+import {
+  asksFirst,
+  nextSpeed,
+  playDelay,
+  type PlaySpeed,
+  playStopsAt,
+  stepAfterSwitch,
+  switchOf,
+  switchSet,
+  withMember,
+} from '../derive/journeyPlay'
+import { choicesOf, type Journey, loadJourneys, switchesOf } from '../model/journey'
 import { app } from './app.svelte'
-import { formatChoices, type JourneyQuery } from './route'
+import { formatChoiceParam, type JourneyQuery } from './route'
 
 /** Nøkkelen i nettleseren for «Fortsett fra steg n». */
 export const JOURNEY_STORAGE_KEY = 'kart-reise'
@@ -38,6 +56,10 @@ export interface SavedJourney {
   id: string
   step: string
   choices: Record<string, string>
+  /** Bryterne som var slått på (skyttelen steg for steg). Utelatt: ingen. */
+  expand?: string[]
+  /** «Spør meg først» var på. */
+  recall?: boolean
 }
 
 /** Det lageret trenger av localStorage. */
@@ -63,7 +85,7 @@ function readSaved(storage: JourneyStorage | null): SavedJourney | null {
   try {
     const raw: unknown = JSON.parse(storage.getItem(JOURNEY_STORAGE_KEY) ?? 'null')
     if (!raw || typeof raw !== 'object') return null
-    const { id, step, choices } = raw as Record<string, unknown>
+    const { id, step, choices, expand, recall } = raw as Record<string, unknown>
     if (typeof id !== 'string' || typeof step !== 'string') return null
     const clean: Record<string, string> = {}
     if (choices && typeof choices === 'object') {
@@ -71,7 +93,13 @@ function readSaved(storage: JourneyStorage | null): SavedJourney | null {
         if (typeof value === 'string') clean[key] = value
       }
     }
-    return { id, step, choices: clean }
+    const saved: SavedJourney = { id, step, choices: clean }
+    const switches = Array.isArray(expand)
+      ? expand.filter((value): value is string => typeof value === 'string')
+      : []
+    if (switches.length > 0) saved.expand = switches
+    if (recall === true) saved.recall = true
+    return saved
   } catch {
     // Lagring er slått av eller innholdet er ugyldig. Da er det ingenting å fortsette fra.
     return null
@@ -84,6 +112,26 @@ function browserStorage(): JourneyStorage | null {
   } catch {
     return null
   }
+}
+
+/** Bare brytere reisen har, i reisens rekkefølge. */
+function validExpand(journey: Journey, expand: readonly string[] | undefined): string[] {
+  if (!expand || expand.length === 0) return []
+  return switchesOf(journey).filter((id) => expand.includes(id))
+}
+
+/** Posisjonen med bryterne og «Spør meg først» bare når de er på (adressen er kortere da). */
+function positionOf(
+  id: string,
+  step: string | null,
+  choices: Record<string, string>,
+  expand: readonly string[],
+  recall: boolean,
+): JourneyQuery {
+  const out: JourneyQuery = { id, step, choices }
+  if (expand.length > 0) out.expand = [...expand]
+  if (recall) out.recall = true
+  return out
 }
 
 /** Bare valg reisen har, med alternativer den har. */
@@ -114,6 +162,19 @@ export class JourneyStore {
 
   /** Bunnarket på smal skjerm. */
   sheet = $state<SheetSize>('normal')
+
+  /** Avspillingen går (Space eller spill-knappen). */
+  playing = $state(false)
+
+  /** Farten avspillingen går med (0,75× 1× 1,5× 2×). */
+  speed = $state<PlaySpeed>(1)
+
+  /** Trinnet avspillingen sist gikk til, og trinnet kartet sist meldte (observe). */
+  #auto: string | null = null
+  #seen: string | null = null
+
+  /** Trinnene der svaret er vist i denne økten («Spør meg først»). */
+  #revealed = $state.raw<ReadonlySet<string>>(switchSet())
 
   constructor(options: JourneyStoreOptions) {
     this.#read = options.read
@@ -163,7 +224,12 @@ export class JourneyStore {
   readonly #choicesKey = $derived.by((): string => {
     const def = this.def
     const position = this.#read()
-    return def && position ? `${def.id}|${formatChoices(validChoices(def, position.choices))}` : ''
+    if (!def || !position) return ''
+    const valg = formatChoiceParam(
+      validChoices(def, position.choices),
+      validExpand(def, position.expand),
+    )
+    return `${def.id}|${valg}`
   })
 
   /** Valgene som er gjort (bare de reisen har). Samme objekt til valgene endres. */
@@ -176,10 +242,29 @@ export class JourneyStore {
     })
   })
 
-  /** Reisen som en flat liste trinn med valgene som gjelder. */
+  /** Bryterne som er slått på (bare de reisen har). Samme liste til de endres. */
+  readonly expand = $derived.by((): readonly string[] => {
+    if (!this.#choicesKey) return []
+    return untrack(() => {
+      const def = this.def
+      return def ? validExpand(def, this.#read()?.expand) : []
+    })
+  })
+
+  /** Sant når bryteren er slått på. */
+  expanded(switchId: string): boolean {
+    return this.expand.includes(switchId)
+  }
+
+  /** «Spør meg først» er på. */
+  get recall(): boolean {
+    return this.def !== null && this.#read()?.recall === true
+  }
+
+  /** Reisen som en flat liste trinn med valgene og bryterne som gjelder. */
   readonly route = $derived.by((): RouteEntry[] => {
     const def = this.def
-    return def && this.#graph ? routeOf(this.#graph, def, this.choices) : []
+    return def && this.#graph ? routeOf(this.#graph, def, this.choices, switchSet(this.expand)) : []
   })
 
   /** Regnskapet langs ruten. */
@@ -198,7 +283,14 @@ export class JourneyStore {
   /** Trinnet man står på. Et ukjent trinn (eller intet) gir det første. */
   readonly index = $derived.by((): number => {
     const step = this.#read()?.step
-    const at = step ? this.route.findIndex((entry) => entry.id === step) : -1
+    if (!step) return 0
+    let at = this.route.findIndex((entry) => entry.id === step)
+    if (at < 0) {
+      // En lenke til veien som ett trinn mens den vises steg for steg (eller til et trinn i
+      // veien mens den er ett trinn): samme sted i reisen.
+      const owner = step.split('/')[0]
+      at = this.route.findIndex((entry) => entry.id === owner || entry.sub?.parent.id === owner)
+    }
     return Math.max(0, at)
   })
 
@@ -213,6 +305,26 @@ export class JourneyStore {
 
   get stepRun(): StepRun | null {
     return this.result.steps[this.index] ?? null
+  }
+
+  /**
+   * «Spør meg først» venter på svaret: trinnet er en reaksjon, og svaret er ikke vist. Da
+   * viser kortet spørsmålene, kartet holder navnene tilbake, og regnskapet står som før
+   * trinnet.
+   */
+  get asking(): boolean {
+    const id = this.stepId
+    return this.recall && id !== null && asksFirst(this.entry) && !this.#revealed.has(id)
+  }
+
+  /** Indeksen regnskapet og markøren viser: trinnet før mens spørsmålet venter. */
+  get shownIndex(): number {
+    return this.asking ? this.index - 1 : this.index
+  }
+
+  /** Regnskapet slik det skal vises: før trinnet mens spørsmålet venter. */
+  get shownRun(): StepRun | null {
+    return this.result.steps[this.shownIndex] ?? null
   }
 
   /** Reaksjonen trinnet står for (5b: stasjonen og kanten på kartet), eller null. */
@@ -256,7 +368,7 @@ export class JourneyStore {
   get normalized(): JourneyQuery | null {
     const def = this.def
     if (!def) return null
-    return { id: def.id, step: this.stepId, choices: { ...this.choices } }
+    return positionOf(def.id, this.stepId, { ...this.choices }, this.expand, this.recall)
   }
 
   /** «Fortsett fra steg n»: trinnet det huskede står på, regnet med de huskede valgene. */
@@ -264,9 +376,128 @@ export class JourneyStore {
     const saved = this.saved
     const def = this.#journeys.find((journey) => journey.id === journeyId)
     if (!saved || saved.id !== journeyId || !def || !this.#graph) return null
-    const route = routeOf(this.#graph, def, validChoices(def, saved.choices))
+    const expand = switchSet(validExpand(def, saved.expand))
+    const route = routeOf(this.#graph, def, validChoices(def, saved.choices), expand)
     const at = route.findIndex((entry) => entry.id === saved.step)
     return at < 0 ? null : at + 1
+  }
+
+  /* ----- spør meg først ----- */
+
+  /** Slå «Spør meg først» av eller på. Påslått spørres det på nytt fra trinnet man står på. */
+  setRecall(on: boolean): void {
+    const def = this.def
+    if (!def) return
+    if (on) this.#revealed = switchSet()
+    this.#go(positionOf(def.id, this.stepId, { ...this.choices }, this.expand, on))
+  }
+
+  /** Vis svaret på trinnet man står på («Vis svaret» eller Enter). */
+  reveal(): void {
+    const id = this.stepId
+    if (!id || !this.asking) return
+    this.#revealed = withMember(this.#revealed, id)
+  }
+
+  /* ----- skyttelen steg for steg ----- */
+
+  /** Bryteren for trinnet man står på (veien som ett trinn, eller et trinn i den), eller null. */
+  get switchHere(): string | null {
+    return switchOf(this.entry)
+  }
+
+  /**
+   * Slå en bryter av eller på. Står man på veien, går man til dens første trinn (på), eller
+   * fra et trinn i veien til veien som ett trinn (av). Regnskapet til slutt er det samme.
+   */
+  setExpand(switchId: string, on: boolean): void {
+    const def = this.def
+    const graph = this.#graph
+    if (!def || !graph || !switchesOf(def).includes(switchId)) return
+    if (this.expanded(switchId) === on) return
+    this.playing = false
+    const expand = on
+      ? switchesOf(def).filter((id) => id === switchId || this.expand.includes(id))
+      : this.expand.filter((id) => id !== switchId)
+    const route = routeOf(graph, def, this.choices, switchSet(expand))
+    const step = stepAfterSwitch(this.entry, route, on)
+    this.#go(positionOf(def.id, step, { ...this.choices }, expand, this.recall))
+  }
+
+  /* ----- avspilling ----- */
+
+  /** Sant når avspillingen kan starte her: ikke på siste trinn eller ved et valg som venter. */
+  get canPlay(): boolean {
+    return this.active && !playStopsAt(this.route, this.index, (id) => this.made(id))
+  }
+
+  play(): void {
+    if (!this.canPlay) return
+    this.#seen = this.stepId
+    this.#auto = this.stepId
+    this.playing = true
+  }
+
+  pause(): void {
+    this.playing = false
+  }
+
+  /**
+   * Kartet lukkes (studenten går til en annen visning). Reisen står i adressen og huskes,
+   * men avspillingen stopper, så den ikke går videre av seg selv når kartet åpnes igjen.
+   */
+  release(): void {
+    this.pause()
+  }
+
+  togglePlay(): void {
+    if (this.playing) this.pause()
+    else this.play()
+  }
+
+  /** Neste fart (0,75× → 1× → 1,5× → 2× → 0,75×). */
+  cycleSpeed(): void {
+    this.speed = nextSpeed(this.speed)
+  }
+
+  /**
+   * Hvor lenge avspillingen står på trinnet: 2,4 s pluss 0,17 s per ord i setningen kortet
+   * viser (reaksjonens kortsetning, eller trinnets egen tekst), delt på farten.
+   */
+  get playDelay(): number {
+    const entry = this.entry
+    const graph = this.#graph
+    let text: string | null = null
+    const reaction = entry ? reactionOf(entry) : null
+    if (reaction && graph) text = graph.reactions.get(reaction)?.core.oneLiner ?? null
+    else if (entry?.step && 'text' in entry.step) text = entry.step.text ?? null
+    else if (this.pathway && graph) text = graph.pathways.get(this.pathway)?.summary ?? null
+    return playDelay(text, this.speed)
+  }
+
+  /**
+   * Ett steg fra avspillingen. Den stopper ved et veivalg som ikke er tatt og på siste trinn,
+   * og venter (uten å stoppe) mens «Spør meg først» venter på svaret.
+   */
+  autoAdvance(): void {
+    if (!this.playing || this.asking) return
+    if (playStopsAt(this.route, this.index, (id) => this.made(id))) {
+      this.playing = false
+      return
+    }
+    this.#goIndex(this.index + 1)
+    this.#auto = this.stepId
+    if (playStopsAt(this.route, this.index, (id) => this.made(id))) this.playing = false
+  }
+
+  /**
+   * Kartet melder trinnet det viser. Kom man dit på annen måte enn med avspillingen (adressen
+   * ble endret, nettleserens tilbake-knapp), pauses avspillingen, som når studenten går selv.
+   */
+  observe(): void {
+    const id = this.stepId
+    if (id !== this.#seen && this.playing && id !== this.#auto) this.playing = false
+    this.#seen = id
   }
 
   /* ----- å gå ----- */
@@ -277,7 +508,11 @@ export class JourneyStore {
     if (!def || !this.#graph) return
     const first = routeOf(this.#graph, def, {})[0]
     this.left = false
-    this.#go({ id: def.id, step: first?.id ?? null, choices: {} })
+    this.playing = false
+    this.#revealed = switchSet()
+    // «Spør meg først» er en vane, ikke en del av ruten: den følger med til en ny reise.
+    const recall = this.recall || this.saved?.recall === true
+    this.#go(positionOf(def.id, first?.id ?? null, {}, [], recall))
   }
 
   /** Fortsett der reisen sist ble forlatt. */
@@ -288,15 +523,29 @@ export class JourneyStore {
       return
     }
     this.left = false
-    this.#go({ id: saved.id, step: saved.step, choices: { ...saved.choices } })
+    this.playing = false
+    this.#go(
+      positionOf(
+        saved.id,
+        saved.step,
+        { ...saved.choices },
+        saved.expand ?? [],
+        saved.recall === true,
+      ),
+    )
   }
 
   /** Gå til trinn nummer `index` i ruten (begrenset til ruten). */
   go(index: number): void {
+    this.playing = false
+    this.#goIndex(index)
+  }
+
+  #goIndex(index: number): void {
     const def = this.def
     if (!def || this.route.length === 0) return
     const at = Math.min(Math.max(0, Math.round(index)), this.route.length - 1)
-    this.#go({ id: def.id, step: this.route[at].id, choices: { ...this.choices } })
+    this.#go(positionOf(def.id, this.route[at].id, { ...this.choices }, this.expand, this.recall))
   }
 
   /** Gå til trinnet med denne id-en, om det står i ruten. Returnerer false ellers. */
@@ -312,6 +561,7 @@ export class JourneyStore {
    * «Neste» bekrefter det. Neste er aldri sperret.
    */
   next(): void {
+    this.playing = false
     const def = this.def
     const entry = this.entry
     if (!def || !entry) return
@@ -349,12 +599,13 @@ export class JourneyStore {
     if (!def || !graph) return
     const choice = choicesOf(def).find((candidate) => candidate.id === choiceId)
     if (!choice?.options.some((option) => option.id === optionId)) return
+    this.playing = false
     const choices = { ...this.choices, [choiceId]: optionId }
-    const route = routeOf(graph, def, choices)
+    const route = routeOf(graph, def, choices, switchSet(this.expand))
     const here = this.stepId
     const at = route.findIndex((entry) => entry.id === here)
     const target = advance && at >= 0 ? Math.min(at + 1, route.length - 1) : Math.max(at, 0)
-    this.#go({ id: def.id, step: route[target]?.id ?? null, choices })
+    this.#go(positionOf(def.id, route[target]?.id ?? null, choices, this.expand, this.recall))
   }
 
   /** Bytt alternativ og bli stående på slutten av den nye ruten («Bytt skyttel»). */
@@ -362,14 +613,16 @@ export class JourneyStore {
     const def = this.def
     const graph = this.#graph
     if (!def || !graph) return
+    this.playing = false
     const choices = { ...this.choices, [choiceId]: optionId }
-    const route = routeOf(graph, def, choices)
-    this.#go({ id: def.id, step: route.at(-1)?.id ?? null, choices })
+    const route = routeOf(graph, def, choices, switchSet(this.expand))
+    this.#go(positionOf(def.id, route.at(-1)?.id ?? null, choices, this.expand, this.recall))
   }
 
   /** Forlat reisen. Trinnet og valgene huskes. */
   leave(): void {
     if (!this.def) return
+    this.playing = false
     // Også en reise som ble åpnet fra en lenke, huskes der den ble forlatt.
     this.#remember(this.normalized)
     this.left = true
@@ -394,7 +647,9 @@ export class JourneyStore {
     if (
       fixed &&
       (fixed.step !== position.step ||
-        formatChoices(fixed.choices) !== formatChoices(position.choices))
+        formatChoiceParam(fixed.choices, fixed.expand) !==
+          formatChoiceParam(position.choices, position.expand) ||
+        !!fixed.recall !== !!position.recall)
     ) {
       this.#write(fixed)
     }
@@ -408,6 +663,8 @@ export class JourneyStore {
   #remember(position: JourneyQuery | null): void {
     if (!position?.step) return
     const saved: SavedJourney = { id: position.id, step: position.step, choices: position.choices }
+    if (position.expand && position.expand.length > 0) saved.expand = [...position.expand]
+    if (position.recall) saved.recall = true
     this.saved = saved
     try {
       this.#storage?.setItem(JOURNEY_STORAGE_KEY, JSON.stringify(saved))

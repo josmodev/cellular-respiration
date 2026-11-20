@@ -236,6 +236,8 @@
     onpick?: (ref: EntityRef) => boolean
     /** Sant når markøren i reisen står utenfor den frie delen av flaten (bind:markerAway). */
     markerAway?: boolean
+    /** Studenten drar, zoomer eller klikker i kartet selv (avspillingen i reisen pauses). */
+    onusermove?: () => void
   }
 
   let {
@@ -255,6 +257,7 @@
     onjourney,
     onpick,
     markerAway = $bindable(false),
+    onusermove,
   }: Props = $props()
 
   let svgEl: SVGSVGElement
@@ -551,7 +554,10 @@
     })
     .on('start', (event: D3ZoomEvent<SVGSVGElement, unknown>) => {
       if (event.sourceEvent?.type === 'mousedown') grabbing = true
-      if (event.sourceEvent) cancelAnimation()
+      if (event.sourceEvent) {
+        cancelAnimation()
+        onusermove?.()
+      }
     })
     .on('zoom', (event: D3ZoomEvent<SVGSVGElement, unknown>) => {
       const t = event.transform
@@ -1293,8 +1299,11 @@
     markerFrame = requestAnimationFrame(step)
   }
 
-  /** Stedet markøren står for trinnet man er på, eller null uten reise. */
-  const tripPlace = $derived(trip ? (trip.paths[trip.index]?.to ?? null) : null)
+  /**
+   * Stedet markøren står for trinnet man er på (eller ved substratet, trinnet før, mens «Spør
+   * meg først» venter), eller null uten reise.
+   */
+  const tripPlace = $derived(trip ? (trip.paths[trip.markerIndex]?.to ?? null) : null)
   const markerPoint = $derived(tripPlace ? (markerAnim ?? tripPlace) : null)
 
   // «Tilbake til molekylet»: markøren står utenfor den frie delen av flaten (man har
@@ -2242,11 +2251,28 @@
   const tripEdge = $derived(
     trip?.reaction ? edges.find((view) => view.reaction.id === trip?.reaction) : undefined,
   )
+  /** Kanten for trinnet markøren står ved (trinnet før mens spørsmålet venter). */
+  const markerEdge = $derived.by(() => {
+    const reaction = trip ? trip.paths[trip.markerIndex]?.reaction : null
+    return reaction ? edges.find((view) => view.reaction.id === reaction) : undefined
+  })
+  /** Retningen markøren står fra stasjonen: bort fra navnet, kanten og enzymnavnet. */
+  const markerDirection = $derived.by(() => {
+    if (!trip || !tripPlace) return null
+    const path = trip.paths[trip.markerIndex]
+    const name = markerEdge?.enzyme && markerEdge.block ? markerEdge.blockAt : undefined
+    return markerSide(tripPlace.label, path?.from, tripPlace, name)
+  })
+  /** «Spør meg først» venter: kanten og stasjonene der navnene står blanke. */
+  const maskedReaction = $derived(trip?.mask?.reaction ?? null)
+  const maskedNodes = $derived(new Set(trip?.mask?.nodes ?? []))
+  const maskedGhosts = $derived(new Set(trip?.mask?.ghosts ?? []))
+  const maskedPathways = $derived(new Set(trip?.mask?.pathways ?? []))
   /** Navnet ved trinnet man står på i nivået «celle», der pilene ikke er tegnet. */
   const tripName = $derived.by(() => {
     const view = tripEdge
     if (!view || !view.enzyme) return null
-    const hidden = app.isHidden('enzymes', view.enzyme.id)
+    const hidden = app.isHidden('enzymes', view.enzyme.id) || maskedReaction === view.reaction.id
     const text = view.enzyme.name.abbr ?? view.lines[0] ?? view.enzyme.name.nb
     const { mid, normal } = view.edge
     return { x: mid.x, y: mid.y, normal, text, hidden }
@@ -2587,7 +2613,13 @@
           data-id={link.reaction}
           role="button"
           tabindex="0"
-          aria-label={app.hidden.routes ? link.plainLabel : link.label}
+          aria-label={maskedReaction === link.reaction ||
+          app.hidden.enzymes ||
+          app.hidden.metabolites
+            ? link.stepLabel
+            : app.hidden.routes
+              ? link.plainLabel
+              : link.label}
         >
           <line
             class="mk-port-dots"
@@ -2673,6 +2705,7 @@
           focused={inFocus !== null && inFocus.pathways.has(name.pathway)}
           halo={spaceColour(graph, map, name.x, name.y)}
           blank={app.isHidden('routes', name.pathway)}
+          held={maskedPathways.has(name.pathway)}
         />
       {/each}
     </g>
@@ -2691,6 +2724,7 @@
           {step}
           beadScale={picked ? labelNow : 0}
           now={trip !== null && trip.reaction === view.reaction.id}
+          blank={maskedReaction === view.reaction.id}
         />
       {/each}
     </g>
@@ -2733,7 +2767,8 @@
             glyph={view.complex}
             selected={app.isSelected('reaction', view.reaction.id) ||
               (selectedEnzymeReactions?.has(view.reaction.id) ?? false)}
-            nameHidden={app.isHidden('enzymes', view.enzyme.id)}
+            nameHidden={app.isHidden('enzymes', view.enzyme.id) ||
+              maskedReaction === view.reaction.id}
           />
         {/if}
       {/each}
@@ -2748,6 +2783,7 @@
           selected={app.isSelected('metabolite', view.metabolite.id) &&
             (pickedNode === null || view.ghost || pickedNode === view.node.key)}
           nameHidden={app.isHidden('metabolites', view.metabolite.id)}
+          blank={maskedNodes.has(view.node.key) || (view.ghost && maskedGhosts.has(view.key))}
           dimmed={stationDimmed(view)}
         />
       {/each}
@@ -2872,12 +2908,8 @@
               {/if}
             </g>
           {/if}
-          {#if markerPoint && tripPlace}
-            <JourneyMarker
-              at={markerPoint}
-              side={markerSide(tripPlace.label, trip.paths[trip.index]?.from, tripPlace)}
-              face={trip.marker}
-            />
+          {#if markerPoint && tripPlace && markerDirection}
+            <JourneyMarker at={markerPoint} side={markerDirection} face={trip.marker} />
           {/if}
         {:else}
           <StartFlag flags={startFlags} />

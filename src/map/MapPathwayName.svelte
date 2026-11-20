@@ -27,9 +27,24 @@
     focused?: boolean
     /** Navnet er skjult for selvtest: en strek står på plassen. */
     blank?: boolean
+    /**
+     * «Spør meg først» holder navnet tilbake til svaret er vist: streken står, men et klikk
+     * avslører ingenting (svaret vises i reiseloggen).
+     */
+    held?: boolean
   }
 
-  let { name, selected, halo, dimmed = false, focused = false, blank = false }: Props = $props()
+  let {
+    name,
+    selected,
+    halo,
+    dimmed = false,
+    focused = false,
+    blank = false,
+    held = false,
+  }: Props = $props()
+
+  const empty = $derived(blank || held)
 
   const half = $derived(textWidth(name.text, PATHWAY_NAME.font) / 2)
 
@@ -49,7 +64,7 @@
   data-reveal-group={blank ? 'routes' : undefined}
   role="button"
   tabindex="0"
-  aria-label={blank ? UI.hiddenRoute : FOCUS_UI.nameLabel(name.text)}
+  aria-label={blank ? UI.hiddenRoute : held ? UI.hiddenStep : FOCUS_UI.nameLabel(name.text)}
   aria-current={focused ? 'true' : undefined}
 >
   {#if spin}
@@ -58,7 +73,7 @@
       <path class="mk-pathway-spin-head" d={spin.head} />
     </g>
   {/if}
-  {#if blank}
+  {#if empty}
     <rect
       class="mk-pathway-name-hit"
       x={-half - 4}

@@ -271,6 +271,7 @@
     - { m: glycogen, side: in, role: main }
     - { m: glycogen, side: out, role: main }
   reversible: false
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Forgreningsenzymet klipper av en bit fra enden av en lang α-1,4-kjede og fester
@@ -530,6 +531,7 @@
     - { m: water, side: in, role: co }
     - { m: glucose, side: out, role: main }
   reversible: false
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Glukosidaseaktiviteten til avgreningsenzymet spalter α-1,6-bindingen i

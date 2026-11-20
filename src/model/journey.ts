@@ -139,6 +139,28 @@ const ChoiceStep = z.strictObject({
 })
 
 /**
+ * Et trinn i en vei vist steg for steg (`inner` på et `pathway`-trinn): det som er annerledes
+ * enn for veien som ett trinn. Nøkkelen er reaksjons-id-en i veien.
+ */
+export const JourneyInnerStep = z.strictObject({
+  /**
+   * Hva markøren viser her. Uten feltet: veitrinnets `token`. `false`: karbontallet til
+   * stoffet markøren står ved (`carbons` i innholdet), der det som følges ikke er elektronene
+   * lenger (aspartat tilbake til cytosol).
+   */
+  token: z.union([z.string().min(1), z.literal(false)]).optional(),
+  /**
+   * Stasjonen markøren går videre til langs veiens ledestrek (leads i layouten), der det
+   * trinnet leverer, går videre: NADH i matriks, QH₂ til koenzym Q.
+   */
+  endAt: NodeKey.optional(),
+  /** Hvilke «må kunne»-punkter som står først (indekser), som på et reaksjonstrinn. */
+  know: z.array(z.number().int().nonnegative()).optional(),
+  frame: Frame.optional(),
+  framePhone: Frame.optional(),
+})
+
+/**
  * En hel vei som ett trinn: veien alternativet i valget `from` peker på, kjørt én gang
  * per `per`-bærer. Med bryteren `expand` slått på står veiens egne trinn i stedet.
  */
@@ -148,6 +170,8 @@ const PathwayStep = z.strictObject({
   from: Id,
   per: NodeKey,
   expand: Id.optional(),
+  /** Det som er annerledes for enkelte av veiens trinn når de vises steg for steg. */
+  inner: z.record(Id, JourneyInnerStep).optional(),
   ...StepCommon,
 })
 
@@ -240,6 +264,7 @@ export const Journey = z.strictObject({
 })
 
 export type JourneyOption = z.infer<typeof JourneyOption>
+export type JourneyInnerStep = z.infer<typeof JourneyInnerStep>
 export type JourneyStep = z.infer<typeof JourneyStep>
 export type JourneyReactionStep = z.infer<typeof JourneyReactionStep>
 export type JourneyStage = z.infer<typeof JourneyStage>
@@ -252,6 +277,22 @@ export type PathwayStep = Extract<JourneyStep, { kind: 'pathway' }>
 /** Trinnets id: reaksjons-id-en, eller trinnets egen id. */
 export function stepId(step: JourneyStep): string {
   return 'reaction' in step ? (step.id ?? step.reaction) : step.id
+}
+
+/**
+ * Bryterne reisen har (`expand` på et `pathway`-trinn): slått på står veiens egne trinn i
+ * stedet for veien som ett trinn. I rekkefølgen de står i reisen.
+ */
+export function switchesOf(journey: Journey): string[] {
+  const out: string[] = []
+  for (const stage of journey.stages) {
+    for (const step of stage.steps) {
+      if ('kind' in step && step.kind === 'pathway' && step.expand && !out.includes(step.expand)) {
+        out.push(step.expand)
+      }
+    }
+  }
+  return out
 }
 
 /** Alle veivalgene i reisen, i rekkefølge. */
@@ -447,6 +488,25 @@ export function checkJourney(journey: Journey, graph: Graph): { path: string; me
             add(`${path}.from`, `alle alternativene i «${step.from}» må ha en vei (pathway)`)
           }
           if (step.expand) switches.add(step.expand)
+          // `inner` nevner bare reaksjoner i en av veiene valget kan gi.
+          if (step.inner) {
+            const reactions = new Set(
+              (choice?.options ?? []).flatMap((option) =>
+                (graph.pathways.get(option.pathway ?? '')?.steps ?? []).map((s) => s.reaction),
+              ),
+            )
+            for (const [id, inner] of Object.entries(step.inner)) {
+              const at = `${path}.inner.${id}`
+              if (!reactions.has(id)) add(at, `«${id}» er ikke et trinn i veiene valget gir`)
+              if (inner.endAt) metabolite(`${at}.endAt`, inner.endAt)
+              const known = graph.reactions.get(id)?.core?.mustKnow.length
+              inner.know?.forEach((index, i) => {
+                if (known !== undefined && index >= known) {
+                  add(`${at}.know[${i}]`, `reaksjonen har bare ${known} «må kunne»-punkter`)
+                }
+              })
+            }
+          }
           break
         }
       }

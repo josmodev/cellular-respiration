@@ -499,6 +499,7 @@
     - { m: amp, side: out, role: co }
     - { m: ppi, side: out, role: co }
   reversible: false
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Citrullin kobles sammen med aspartat til argininosuksinat. Aminogruppen i
@@ -604,6 +605,7 @@
     - { m: urea, side: out, role: main }
     - { m: ornithine, side: out, role: main }
   reversible: false
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Arginin spaltes med vann til urea og ornitin. Urea forlater syklusen, og ornitin

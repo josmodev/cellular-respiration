@@ -11,7 +11,7 @@
 // landemerkene), karbontallet fra `carbons` på metabolitten, og ×n fra regnskapsmotoren
 // (src/derive/journey.ts).
 import type { Graph } from '../model/graph'
-import type { Journey, JourneyStep } from '../model/journey'
+import type { Journey, JourneyInnerStep, JourneyStep } from '../model/journey'
 import type { Compass } from '../model/schema'
 import type { FarLayout } from './far'
 import type { FocusMarks } from './focus'
@@ -29,6 +29,8 @@ import {
   ghostViewKey,
   type MapLayout,
   type PlacedEdge,
+  type PlacedGhost,
+  type PlacedLink,
   type Point,
   reversePath,
 } from './layout'
@@ -68,6 +70,16 @@ export interface StepPath {
   pathways: string[]
   nodes: string[]
   links: string[]
+  /**
+   * De stiplede kopiene (ghosts) i endene av trinnet, som tegnenøkler (ghostViewKey) med
+   * plassen sin. «Spør meg først» blanker navnene deres som stasjonenes.
+   */
+  ghosts?: GhostEnd[]
+}
+
+/** En stiplet kopi i enden av et trinn: tegnenøkkelen og der den står. */
+export interface GhostEnd extends Point {
+  view: string
 }
 
 const STATION_SIDE: Compass = 'E'
@@ -121,6 +133,91 @@ function startOf(d: string): Point | null {
   return match ? { x: Number(match[1]), y: Number(match[2]) } : null
 }
 
+const near = (a: Point, b: Point, within = 1) => Math.hypot(a.x - b.x, a.y - b.y) < within
+
+function ghostEnd(ghost: PlacedGhost): GhostEnd {
+  return { view: ghostViewKey(ghost), x: ghost.x, y: ghost.y }
+}
+
+/**
+ * Et trinn veien deler med en annen vei (`shared` i layouten: malat → oksaloacetat i
+ * malat-aspartat-skyttelen er trinn 8 i sitronsyresyklusen). Vist steg for steg går
+ * markøren langs den prikkede streken mellom veiens egne kopier, ikke inn i den andre veien.
+ */
+function sharedStep(map: MapLayout, id: string, link: PlacedLink, pathway: string): StepPath {
+  const ghostAt = (p: Point) =>
+    map.ghosts.find((ghost) => ghost.owner === pathway && near(ghost, p))
+  const from: Point = { x: link.x1, y: link.y1 }
+  const end: Point = { x: link.x2, y: link.y2 }
+  const product = ghostAt(end)
+  const substrate = ghostAt(from)
+  return {
+    id,
+    d: `M ${from.x} ${from.y} L ${end.x} ${end.y}`,
+    from,
+    to: { key: product?.key ?? '', x: end.x, y: end.y, label: product?.label ?? STATION_SIDE },
+    frame: [from, end],
+    reaction: link.reaction,
+    reactions: [link.reaction],
+    pathways: [pathway],
+    nodes: [],
+    links: [],
+    ghosts: [substrate, product].flatMap((ghost) => (ghost ? [ghostEnd(ghost)] : [])),
+  }
+}
+
+/**
+ * Markøren går videre langs veiens ledestrek til stasjonen der det trinnet leverer, går
+ * videre (`endAt` i reisefilen: NADH i matriks, QH₂ til koenzym Q). Banen går langs grenen
+ * eller den delen av en delt strek som ledestreken starter fra, så markøren ikke hopper. Det
+ * resten av trinnet går gjennom, står i `branches`.
+ */
+function deliverTo(
+  graph: Graph,
+  map: MapLayout,
+  far: FarLayout,
+  path: StepPath,
+  pathway: string,
+  endAt: string,
+  edge: PlacedEdge | undefined,
+  shared: boolean,
+): StepPath {
+  const target = placeOf(graph, map, far, endAt)
+  const lead = map.leads.find(
+    (candidate) => candidate.owner === pathway && target && candidate.to === target.key,
+  )
+  if (!lead || !target) return path
+  const onward = reversePath(lead.d)
+  const start = startOf(onward)
+  if (!start) return path
+  const parts = [path.d, path.branches ?? ''].filter((d) => d !== '')
+  let d = `${path.d} ${onward}`
+  let rest = parts.slice(1)
+  const branch = edge?.branches.find((candidate) => near(candidate.at, start, 2))
+  if (branch) {
+    // Grenen starter ved substratet og følger hovedsporet før den svinger ut.
+    d = `${branch.d} ${onward}`
+    rest = [edge?.d ?? '', ...(edge?.branches ?? []).filter((b) => b !== branch).map((b) => b.d)]
+  } else if (shared) {
+    // En delt strek: ledestreken starter ved trinnummeret på streken.
+    d = `M ${path.from.x} ${path.from.y} L ${start.x} ${start.y} ${onward}`
+    rest = [path.d]
+  }
+  return {
+    ...path,
+    d,
+    branches: rest.filter((part) => part !== '').join(' '),
+    to: target,
+    frame: [...path.frame, target],
+    nodes: [...path.nodes, target.key],
+  }
+}
+
+/** Det reisefilen sier om et trinn i en vei vist steg for steg, eller null. */
+export function innerOf(entry: RouteEntry): JourneyInnerStep | null {
+  return entry.sub?.inner ?? null
+}
+
 /**
  * Banene for hvert trinn i ruten. Et trinn uten bane (start, veivalg, regnskapet) står ved
  * stasjonen i `at`, og markøren står der. Et trinn kartet ikke kan plassere, står der
@@ -139,6 +236,17 @@ export function stepPaths(
   const place = (key: string) => placeOf(graph, map, far, key)
   const farLines = far.routes.map((route) => route.d).filter((d) => d !== '')
   const onFar = (d: string) => (farLines.some((line) => line.includes(d)) ? d : '')
+  // En sidevei som er én linje i nivået «celle» (NADH-skyttlene): hele linjen hører til sporet
+  // når reisen går gjennom veien, ikke bare de kantene som tilfeldigvis er en del av den (de
+  // ville stått som en kort gul stubbe).
+  const sideLine = (pathway: string | null): string | null => {
+    if (!pathway) return null
+    const route = far.routes.find(
+      (candidate) =>
+        !candidate.mainline && candidate.d !== '' && candidate.members.includes(pathway),
+    )
+    return route ? route.d : null
+  }
   const out: StepPath[] = []
   let last: JourneyPlace | null = null
 
@@ -148,7 +256,17 @@ export function stepPaths(
     const reaction = reactionOf(entry)
     let path: StepPath | null = null
 
-    if (reaction) {
+    const sub = entry.sub
+    const sharedLink =
+      sub && reaction && edges.get(reaction)?.pathway !== sub.pathway
+        ? map.links.find(
+            (link) => link.owner === sub.pathway && link.reaction === reaction && link.badge,
+          )
+        : undefined
+    if (sub && sharedLink) {
+      path = sharedStep(map, entry.id, sharedLink, sub.pathway)
+      path.farD = sideLine(sub.pathway) ?? ''
+    } else if (reaction) {
       const edge = edges.get(reaction)
       if (edge) {
         let d = edge.d
@@ -174,9 +292,11 @@ export function stepPaths(
             id: entry.id,
             d,
             branches: edge.branches.map((branch) => branch.d).join(' '),
-            farD: [onFar(edge.d), ...edge.branches.map((branch) => onFar(branch.d)), link?.d ?? '']
-              .filter((part) => part !== '')
-              .join(' '),
+            farD:
+              (entry.sub ? sideLine(entry.sub.pathway) : null) ??
+              [onFar(edge.d), ...edge.branches.map((branch) => onFar(branch.d)), link?.d ?? '']
+                .filter((part) => part !== '')
+                .join(' '),
             from: { x: edge.start.x, y: edge.start.y },
             to,
             frame,
@@ -185,6 +305,9 @@ export function stepPaths(
             pathways,
             nodes,
             links: linkIds,
+            ghosts: map.ghosts
+              .filter((ghost) => edge.ghostEnds.includes(ghostViewKey(ghost)))
+              .map(ghostEnd),
           }
         }
       }
@@ -226,10 +349,12 @@ export function stepPaths(
         path = {
           id: entry.id,
           d: d.join(' '),
-          farD: own
-            .map((edge) => onFar(edge.d))
-            .filter((part) => part !== '')
-            .join(' '),
+          farD:
+            sideLine(pathway) ??
+            own
+              .map((edge) => onFar(edge.d))
+              .filter((part) => part !== '')
+              .join(' '),
           from: { x: first.start.x, y: first.start.y },
           to,
           frame: [...own.flatMap((edge) => [edge.start, edge.end]), ...(leadEnd ? [leadEnd] : [])],
@@ -256,6 +381,12 @@ export function stepPaths(
           links: [],
         }
       }
+    }
+
+    const endAt = sub?.inner?.endAt
+    if (path && sub && endAt) {
+      const edge = sharedLink || !reaction ? undefined : edges.get(reaction)
+      path = deliverTo(graph, map, far, path, sub.pathway, endAt, edge, !!sharedLink)
     }
 
     if (!path) {
@@ -424,11 +555,12 @@ export const CAMERA_K = { max: 0.6, atom: 1.32, summary: 0.2, min: 0.05 } as con
 /** Boksen kameraet rammer inn for et trinn, og zoomtaket (INTEGRATION.md §7.7). */
 export function stepCamera(
   path: StepPath,
-  step: JourneyStep | null,
+  step: JourneyStep | JourneyInnerStep | null,
   phone: boolean,
 ): { box: Box; maxK: number; minK: number } {
   const summary = !!step && 'kind' in step && step.kind === 'summary'
-  const maxK = summary ? CAMERA_K.summary : step?.zoom === 'atom' ? CAMERA_K.atom : CAMERA_K.max
+  const atom = !!step && 'zoom' in step && step.zoom === 'atom'
+  const maxK = summary ? CAMERA_K.summary : atom ? CAMERA_K.atom : CAMERA_K.max
   const frame = step ? (phone && step.framePhone) || step.frame : undefined
   if (frame) {
     const [[x1, y1], [x2, y2]] = frame
@@ -474,7 +606,12 @@ export function markerOf(
 ): MarkerFace {
   const run = result.steps[index]
   const step = run?.entry.step ?? null
-  const token = step && 'token' in step ? step.token : undefined
+  // Et trinn i en vei vist steg for steg viser det reisefilen sier om trinnet (`inner`), ellers
+  // det veien som ett trinn viser (e⁻). `token: false` gir karbontallet.
+  const inner = run?.entry.sub?.inner?.token
+  const owner = step ?? run?.entry.sub?.parent ?? null
+  const token =
+    inner === false ? undefined : (inner ?? (owner && 'token' in owner ? owner.token : undefined))
   if (token) return { text: token, count: null }
   const metabolite = path?.to.key.split('@')[0]
   const carbons = metabolite ? graph.metabolites.get(metabolite)?.carbons : undefined
@@ -520,29 +657,77 @@ function opposite(label: Compass): Point {
  * Retningen markøren står fra stasjonen: motsatt av siden navnet står på. Med `from` (der
  * trinnets kant begynner) unngås også kanten markøren kom langs, for der står enzymnavnet
  * og trinnummeret: peker den vanlige siden inn mot kanten, velges en side på tvers som
- * verken peker mot stasjonens navn eller kanten.
+ * verken peker mot stasjonens navn eller kanten. Med `avoid` (der enzymnavnet faktisk står,
+ * f.eks. ved kompleks II, der navnet står over enden og ikke langs kanten) unngås også det.
  */
-export function markerSide(label: Compass, from?: Point, at?: Point): Point {
+export function markerSide(label: Compass, from?: Point, at?: Point, avoid?: Point): Point {
   const plain = opposite(label)
-  if (!from || !at) return plain
-  const dx = from.x - at.x
-  const dy = from.y - at.y
-  const length = Math.hypot(dx, dy)
-  if (length < 1) return plain
-  const toward = (p: Point) => (p.x * dx + p.y * dy) / length
-  if (toward(plain) <= 0.3) return plain
-  const name = COMPASS[label]
+  if (!at || (!from && !avoid)) return plain
+  const unit = (p: Point | undefined): Point | null => {
+    if (!p) return null
+    const dx = p.x - at.x
+    const dy = p.y - at.y
+    const length = Math.hypot(dx, dy)
+    return length < 1 ? null : { x: dx / length, y: dy / length }
+  }
+  const edge = unit(from)
+  const name = unit(avoid)
+  if (!edge && !name) return plain
+  const dot = (a: Point, b: Point | null) => (b ? a.x * b.x + a.y * b.y : 0)
+  // Hvor mye en side peker mot det som skal unngås: kanten og enzymnavnet.
+  const cost = (p: Point) => Math.max(0, dot(p, edge)) + Math.max(0, dot(p, name))
+  if (cost(plain) <= 0.3) return plain
+  const station = COMPASS[label]
   const candidates: Point[] = [
     { x: 0, y: -1 },
     { x: 0, y: 1 },
     { x: -1, y: 0 },
     { x: 1, y: 0 },
-  ].filter((p) => p.x * name.x + p.y * name.y <= 0.01)
+  ].filter((p) => p.x * station.x + p.y * station.y <= 0.01)
   let best = plain
   for (const candidate of candidates) {
-    if (toward(candidate) < toward(best) - 0.01) best = candidate
+    if (cost(candidate) < cost(best) - 0.01) best = candidate
   }
   return best
+}
+
+/** Det «Spør meg først» holder tilbake på kartet: enzymnavnet og buen ved kanten, og produktene. */
+export interface RecallMask {
+  /** Kanten (reaksjons-id) der enzymnavnet og kofaktorbuen står blanke. */
+  reaction: string | null
+  /** Stasjonene med blankt navn: det trinnet går til, ikke stasjonen markøren venter ved. */
+  nodes: string[]
+  /** De stiplede kopiene med blankt navn (tegnenøkler): de i produktenden av trinnet. */
+  ghosts: string[]
+  /**
+   * Veiene med blankt navn på kartet: veien trinnet går i, og veiene ruten først når etter
+   * det. Navnet ville svare på «Hva skjer nå?» eller røpe produktet («oksidativ
+   * dekarboksylering av pyruvat» ved pyruvatkinase). Veier ruten alt har gått gjennom, står.
+   */
+  pathways: string[]
+}
+
+/**
+ * Det som står blankt mens spørsmålet for trinnet `index` venter. Markøren venter ved
+ * stasjonen forrige trinn endte i (substratet), så den er ikke blank.
+ */
+export function recallMask(paths: readonly StepPath[], index: number): RecallMask | null {
+  const path = paths[index]
+  if (!path) return null
+  const before = paths[index - 1]?.to
+  const waitsAt = before?.key
+  const walked = new Set(paths.slice(0, index).flatMap((p) => p.pathways))
+  // Kopien markøren venter ved, og kopien trinnet starter fra (substratet), står med navn.
+  const shown = (ghost: GhostEnd) =>
+    near(ghost, path.from, 2) || (!!before && near(ghost, before, 2))
+  return {
+    reaction: path.reaction,
+    nodes: [...new Set(path.nodes)].filter((key) => key !== waitsAt),
+    ghosts: (path.ghosts ?? []).filter((ghost) => !shown(ghost)).map((ghost) => ghost.view),
+    pathways: [...new Set(paths.slice(index).flatMap((p) => p.pathways))].filter(
+      (id) => !walked.has(id),
+    ),
+  }
 }
 
 /** Alt kartet tegner for reisen som pågår. */
@@ -555,8 +740,15 @@ export interface TripScene {
   signs: ChoiceSign[]
   stages: StageMark[]
   marker: MarkerFace
+  /**
+   * Trinnet markøren står ved: trinnet man er på, eller trinnet før mens «Spør meg først»
+   * venter på svaret (markøren venter ved substratet).
+   */
+  markerIndex: number
   /** Kanten for trinnet man står på: enzymnavnet og buen vises uansett zoom. Null uten. */
   reaction: string | null
+  /** Det som står blankt mens spørsmålet venter, eller null. */
+  mask: RecallMask | null
 }
 
 /** «Følg glukosen» ved landemerket reisen starter fra (`flag` i reisefilen). */

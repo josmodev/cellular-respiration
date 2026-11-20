@@ -61,13 +61,32 @@
     if (dragging === event.pointerId) dragging = null
   }
 
+  // Trykk og dra med finger på hele stripen. Lytterne settes her og ikke som attributter: stripen
+  // er ingen kontroll i seg selv (knappene og glidebryteren er det), bare en større flate å
+  // treffe for fingeren.
+  let stripEl = $state<HTMLDivElement>()
+  $effect(() => {
+    const el = stripEl
+    if (!el) return
+    el.addEventListener('pointerdown', onpointerdown)
+    el.addEventListener('pointermove', onpointermove)
+    el.addEventListener('pointerup', onpointerup)
+    el.addEventListener('pointercancel', onpointerup)
+    return () => {
+      el.removeEventListener('pointerdown', onpointerdown)
+      el.removeEventListener('pointermove', onpointermove)
+      el.removeEventListener('pointerup', onpointerup)
+      el.removeEventListener('pointercancel', onpointerup)
+    }
+  })
+
   function isChoice(i: number): boolean {
     const step = route[i]?.step
     return !!step && 'kind' in step && step.kind === 'choice'
   }
 </script>
 
-<div class="jt" {onpointerdown} {onpointermove} {onpointerup} onpointercancel={onpointerup}>
+<div class="jt" bind:this={stripEl}>
   <div class="jt-line" aria-hidden="true" bind:this={lineEl}>
     {#each segments as segment (segment.stage.id)}
       {@const current = index >= segment.start && index < segment.start + segment.count}

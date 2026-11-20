@@ -30,6 +30,7 @@ import {
   choicesOf,
   factNumber,
   type Journey,
+  type JourneyInnerStep,
   type JourneyStage,
   type JourneyStep,
   type LedgerRow,
@@ -60,6 +61,8 @@ export interface SubStep {
   times: number
   /** Første trinn i veien: her telles bærerne. */
   first: boolean
+  /** Det reisefilen sier om trinnet (`inner` på veitrinnet), eller null. */
+  inner: JourneyInnerStep | null
 }
 
 export interface RouteEntry {
@@ -133,6 +136,7 @@ export function routeOf(
                 dir: inner.dir,
                 times: inner.times,
                 first: index === 0,
+                inner: step.inner?.[inner.reaction] ?? null,
               },
               provisional,
             })
@@ -196,6 +200,11 @@ export interface StepRun {
   pool: Record<string, number>
   /** «Verdt N ATP»: ATP så langt pluss de åpne bærerne regnet om. */
   worth: number
+  /**
+   * Midt i en vei vist steg for steg (skyttelen): bærerne veien går for, som er underveis
+   * og regnet med i `worth` med veiens verdi, men ikke står i cellene. Ellers null.
+   */
+  underway: { count: number; carrier: string } | null
 }
 
 export interface JourneyRun {
@@ -448,8 +457,12 @@ export function run(
   const stalled: string[] = []
   // Et utvidet veitrinn: bærerne telles ved første trinn og gjelder for resten.
   const expanded = new Map<string, { n: number; from: Map<string, number> }>()
+  // «Verdt N ATP» før en utvidet vei begynte. Inne i veien er bærerne midt i skyttelen (G3P,
+  // malat) ikke bærere ennå, så verdien står stille til veien er gått, som den gjør når veien
+  // er ett trinn.
+  const heldWorth = new Map<string, number>()
 
-  for (const entry of route) {
+  route.forEach((entry, position) => {
     const before = totalsOf(books, rows)
     const terms: PostTerm[] = []
     const cash: CashTerm[] = []
@@ -459,6 +472,12 @@ export function run(
 
     if (entry.sub) {
       const sub = entry.sub
+      if (sub.first || !heldWorth.has(sub.parent.id)) {
+        heldWorth.set(
+          sub.parent.id,
+          steps.at(-1)?.worth ?? worthOf(books, rows, atpRow.key, values),
+        )
+      }
       let state = expanded.get(sub.parent.id)
       if (!state || sub.first) {
         state = { n: books.count(sub.parent.per), from: books.sourcesOf(sub.parent.per) }
@@ -528,6 +547,7 @@ export function run(
     const totals = totalsOf(books, rows)
     const delta: Record<string, number> = {}
     for (const row of rows) delta[row.key] = round(totals[row.key] - before[row.key])
+    const inside = entry.sub !== null && route[position + 1]?.sub?.parent.id === entry.sub.parent.id
     steps.push({
       entry,
       times,
@@ -538,9 +558,19 @@ export function run(
       totals,
       amounts: books.snapshot(),
       pool: books.pool(),
-      worth: worthOf(books, rows, atpRow.key, values),
+      worth:
+        inside && entry.sub
+          ? (heldWorth.get(entry.sub.parent.id) ?? 0)
+          : worthOf(books, rows, atpRow.key, values),
+      underway:
+        inside && entry.sub
+          ? {
+              count: expanded.get(entry.sub.parent.id)?.n ?? 0,
+              carrier: entry.sub.parent.per,
+            }
+          : null,
     })
-  }
+  })
   return { steps, totals: totalsOf(books, rows), stalled }
 }
 

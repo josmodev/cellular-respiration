@@ -231,6 +231,7 @@
     - { m: 5-pyrophosphomevalonate, side: out, role: main }
     - { m: adp, side: out, role: co, n: 2 }
   reversible: false
+  reversibleInLecture: false
   core:
     oneLiner: >-
       To kinaser etter hverandre setter hver sin fosfatgruppe fra ATP på mevalonat.
@@ -263,6 +264,7 @@
     - { m: adp, side: out, role: co }
     - { m: pi, side: out, role: co }
   reversible: false
+  reversibleInLecture: false
   core:
     oneLiner: >-
       5-pyrofosfomevalonat (6 karbon) mister ett karbon som CO₂ og blir til
@@ -546,6 +548,7 @@
     - { m: cholesteryl-ester, side: out, role: main, at: cytosol }
     - { m: coa, side: out, role: co, at: cytosol }
   reversible: false
+  reversibleInLecture: false
   core:
     oneLiner: >-
       ACAT (acyl-CoA-kolesterol-acyltransferase) flytter en fettsyre fra acyl-CoA til

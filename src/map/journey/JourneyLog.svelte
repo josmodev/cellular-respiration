@@ -7,7 +7,12 @@
   de andre trinnene sin egen tekst fra reisefilen, merket som reisens tekst.
 
   Ved nytt steg tar kortets overskrift fokus (tabindex="-1"), så en skjermleser leser
-  steget. Tastaturet (← → Home End, 1–9, A/B, Esc) styres fra kartet (MapView).
+  steget. Tastaturet (← → Home End, 1–9, A/B, mellomrom, Enter, Esc) styres fra kartet
+  (MapView).
+
+  Nederst: Forrige, spill/pause og farten, bryteren «Spør meg først» og Neste. Med «Spør meg
+  først» på viser et reaksjonstrinn spørsmålene (JourneyQuestion) til svaret vises. En vei
+  som ett steg (skyttelen) kan vises steg for steg, og tilbake.
 
   På smal skjerm er loggen et bunnark med tre høyder (journey.sheet): vanlig, helt opp og
   «titt», der bare tittelen, tidslinjen, regnskapscellene og Forrige/Neste står.
@@ -29,10 +34,15 @@
     wholePathwayInRoute,
   } from '../../derive/journey'
   import type { Graph } from '../../model/graph'
+  import { app } from '../../store/app.svelte'
   import { journey } from '../../store/journey.svelte'
-  import { formatChoices } from '../../store/route'
+  import { formatChoiceParam } from '../../store/route'
+  import { FOCUS_UI, UI } from '../nb'
   import ReviewFooter from '../panel/ReviewFooter.svelte'
+  import { guardedEnzymeName } from './guard'
   import JourneyLedger from './JourneyLedger.svelte'
+  import JourneyQuestion from './JourneyQuestion.svelte'
+  import { recallQuestionsFor } from './questions'
   import JourneyReactionCard from './JourneyReactionCard.svelte'
   import JourneySummary from './JourneySummary.svelte'
   import JourneyTextTag from './JourneyTextTag.svelte'
@@ -56,6 +66,8 @@
   const total = $derived(journey.route.length)
   const stepRun = $derived(journey.stepRun)
   const peek = $derived(narrow && journey.sheet === 'peek')
+  /** Veivalg på telefon i vanlig høyde: kompakte kort, så begge alternativene synes. */
+  const compactChoice = $derived(narrow && journey.sheet !== 'full')
   const per = $derived(
     def ? (graph.metabolites.get(def.start.metabolite)?.name.nb ?? def.start.metabolite) : '',
   )
@@ -98,11 +110,13 @@
     const [metabolite, compartment] = step.per.split('@')
     return {
       pathway,
-      steps: pathway.steps.map((s) => {
-        const r = graph.reactions.get(s.reaction)
-        const enzyme = r?.enzyme ? graph.enzymes.get(r.enzyme) : undefined
-        return { id: s.reaction, name: enzyme?.name.nb ?? r?.name.nb ?? s.reaction }
-      }),
+      name: app.isHidden('routes', pathway.id) ? FOCUS_UI.hiddenName : pathway.name.nb,
+      expand: step.expand ?? null,
+      // Navnene holdes tilbake med «Skjul navn» som på reaksjonskortet.
+      steps: pathway.steps.map((s, i) => ({
+        id: s.reaction,
+        name: guardedEnzymeName(graph, s.reaction, false, `${UI.stepTitle} ${i + 1}`),
+      })),
       worth:
         value === undefined
           ? null
@@ -114,9 +128,58 @@
     }
   })
 
+  /**
+   * Sammendraget til veien holdes tilbake med «Skjul navn» (veien, enzymene eller stoffene),
+   * som i veikortet i detaljpanelet (PathwayDetail). «Vis teksten likevel» gjelder trinnet.
+   */
+  let showSummary = $state(false)
+  $effect(() => {
+    void journey.stepId
+    showSummary = false
+  })
+  const summaryHidden = $derived(
+    !showSummary &&
+      !!pathwayStep &&
+      (app.hidden.enzymes ||
+        app.hidden.metabolites ||
+        app.isHidden('routes', pathwayStep.pathway.id)),
+  )
+
   const kicker = $derived.by(() => {
     if (!step || !('kind' in step)) return ''
     return JOURNEY_UI.kinds[step.kind]
+  })
+
+  /** Sant når hele veien trinnet tegnes i, står i ruten («trinn n av m»). */
+  const numbered = $derived(
+    !!def &&
+      !!journey.pathway &&
+      wholePathwayInRoute(graph, def, journey.choices, journey.route, journey.pathway),
+  )
+
+  /**
+   * Kickeren på spørsmålskortet: bare plassen i veien («Trinn 3 av 10»). Veiens navn ville
+   * svare på «Hva skjer nå?» (oksidativ dekarboksylering av pyruvat).
+   */
+  const questionKicker = $derived.by(() => {
+    const id = journey.pathway
+    const route = id ? graph.pathways.get(id) : undefined
+    if (!route || !reaction || !numbered) return ''
+    const at = route.steps.findIndex((s) => s.reaction === reaction.id)
+    return at < 0 ? '' : JOURNEY_UI.recallStep(at + 1, route.steps.length)
+  })
+
+  /** Et trinn i en vei vist steg for steg: veien og bryteren som viser den som ett steg. */
+  const expandedFrom = $derived.by(() => {
+    const sub = entry?.sub
+    if (!sub || !sub.parent.expand) return null
+    const pathway = graph.pathways.get(sub.pathway)
+    const name = !pathway
+      ? sub.pathway
+      : app.isHidden('routes', pathway.id)
+        ? FOCUS_UI.hiddenName
+        : pathway.name.nb
+    return { name, expand: sub.parent.expand }
   })
 
   /* ---------- fokus og rulling ved nytt steg ---------- */
@@ -127,8 +190,12 @@
   $effect(() => {
     // Også et nytt valg på samme trinn («Bytt skyttel» i sluttkortet) gir et nytt kort: da
     // er knappen man trykket på, borte, og fokus skal ikke falle til body.
-    const id = `${journey.stepId}|${formatChoices(journey.choices)}`
+    // «Vis svaret» bytter også kort: fokus går til overskriften i kortet med svaret.
+    const place = `${journey.stepId}|${formatChoiceParam(journey.choices, journey.expand)}`
+    const id = `${place}|${journey.asking}`
     if (id === lastStep) return
+    // Bare spørsmålet byttet, på samme trinn: «Vis svaret», eller bryteren «Spør meg først».
+    const askingOnly = lastStep !== null && lastStep.startsWith(`${place}|`)
     lastStep = id
     void tick().then(() => {
       if (scrollEl) scrollEl.scrollTop = 0
@@ -136,6 +203,8 @@
       // Ikke ta fokus fra et felt man skriver i, eller fra glidebryteren man drar i.
       const active = document.activeElement
       if (active instanceof HTMLInputElement && active.type === 'range') return
+      // Slo studenten bryteren av eller på, blir fokus stående på bryteren i bunnlinjen.
+      if (askingOnly && active instanceof HTMLElement && active.closest('[role="switch"]')) return
       heading?.focus({ preventScroll: true })
     })
   })
@@ -231,21 +300,43 @@
     {#if !peek}
       <div class="jg-body" bind:this={scrollEl}>
         <article class="jg-card" aria-live="off">
-          {#if reaction}
+          {#if expandedFrom}
+            <p class="jx-bar">
+              <span>{JOURNEY_UI.expandedFrom(expandedFrom.name)}</span>
+              <button
+                type="button"
+                class="jr-btn jx-btn"
+                title={JOURNEY_UI.expandOffTitle}
+                onclick={() => journey.setExpand(expandedFrom.expand, false)}
+              >
+                {JOURNEY_UI.expandOff}
+              </button>
+            </p>
+          {/if}
+          {#if reaction && journey.asking}
+            {@const reactionStep = step && 'reaction' in step ? step : null}
+            <JourneyQuestion
+              kicker={questionKicker}
+              questions={recallQuestionsFor(reaction)}
+              ask={reactionStep?.ask ?? null}
+              {lecture}
+              waiting={journey.playing}
+              headingId={HEADING_ID}
+              onreveal={() => journey.reveal()}
+            />
+          {:else if reaction}
             {@const reactionStep = step && 'reaction' in step ? step : null}
             <JourneyReactionCard
               {graph}
               {reaction}
               pathway={journey.pathway}
-              numbered={!!def &&
-                !!journey.pathway &&
-                wholePathwayInRoute(graph, def, journey.choices, journey.route, journey.pathway)}
+              {numbered}
               times={reactionStep && !reactionStep.account ? 1 : (stepRun?.times ?? 1)}
               {per}
               carrier={reactionStep && !reactionStep.account
                 ? (reactionStep.carrier ?? null)
                 : null}
-              know={reactionStep?.know}
+              know={reactionStep?.know ?? entry?.sub?.inner?.know}
               aside={reactionStep?.aside ?? null}
               {lecture}
               doubled={reactionStep?.account ? doublingAt(journey.result, index) : null}
@@ -263,7 +354,12 @@
               {#if choice.text && !narrow}
                 <p class="dp-lead">{choice.text}</p>
               {/if}
-              <div class="jc-opts" role="group" aria-label={JOURNEY_UI.choiceGroup}>
+              <div
+                class="jc-opts"
+                class:compact={compactChoice}
+                role="group"
+                aria-label={JOURNEY_UI.choiceGroup}
+              >
                 {#each choice.options as option, i (option.id)}
                   {@const on = journey.optionOf(choice.id) === option.id}
                   {@const made = journey.made(choice.id)}
@@ -284,13 +380,19 @@
                         </span>
                       {/if}
                     </span>
-                    {#if option.sub}<span class="jc-sub">{option.sub}</span>{/if}
-                    {#if option.hint}<span class="jc-hint">{option.hint}</span>{/if}
+                    {#if option.sub && !compactChoice}<span class="jc-sub">{option.sub}</span>{/if}
+                    {#if option.hint && !compactChoice}<span class="jc-hint">
+                        {option.hint}
+                      </span>{/if}
                     {#if sum}
                       <span class="jc-total">
-                        {JOURNEY_UI.optionTotal(formatAmount(sum.total), per)}
+                        {compactChoice
+                          ? JOURNEY_UI.optionTotalShort(formatAmount(sum.total))
+                          : JOURNEY_UI.optionTotal(formatAmount(sum.total), per)}
                         {#if totalLecture(def, journey.choices, choice.id, option.id) === false}
-                          <span class="jr-src jr-not-lecture">{JOURNEY_UI.notLectureNumber}</span>
+                          <span class="jr-src jr-not-lecture">
+                            {compactChoice ? JOURNEY_UI.notLecture : JOURNEY_UI.notLectureNumber}
+                          </span>
                         {/if}
                       </span>
                     {/if}
@@ -309,7 +411,7 @@
             <header class="jr-head">
               <p class="jr-kicker">{kicker}</p>
               <h2 id={HEADING_ID} tabindex="-1">
-                {pathwayStep.pathway.name.nb}
+                {pathwayStep.name}
                 {#if (stepRun?.times ?? 1) > 1}
                   <span class="jr-times">
                     {JOURNEY_UI.times(formatAmount(stepRun?.times ?? 1))}
@@ -318,7 +420,15 @@
               </h2>
             </header>
             <div class="jr-body">
-              {#if pathwayStep.pathway.summary}
+              {#if pathwayStep.pathway.summary && summaryHidden}
+                <!-- «Skjul navn»: sammendraget nevner veien og stoffene, som i veikortet. -->
+                <p class="dp-muted">
+                  {UI.hiddenSummary}
+                  <button type="button" class="dp-link" onclick={() => (showSummary = true)}>
+                    {UI.showAnyway}
+                  </button>
+                </p>
+              {:else if pathwayStep.pathway.summary}
                 <p class="dp-lead">{pathwayStep.pathway.summary}</p>
               {/if}
               {#if pathwayStep.worth}<p>{pathwayStep.worth}</p>{/if}
@@ -328,6 +438,19 @@
                   <li>{s.name}</li>
                 {/each}
               </ol>
+              {#if pathwayStep.expand}
+                {@const expand = pathwayStep.expand}
+                <p>
+                  <button
+                    type="button"
+                    class="jr-btn jx-btn"
+                    title={JOURNEY_UI.expandOnTitle}
+                    onclick={() => journey.setExpand(expand, true)}
+                  >
+                    {JOURNEY_UI.expandOn}
+                  </button>
+                </p>
+              {/if}
               <ReviewFooter {graph} items={[{ review: pathwayStep.pathway.review }]} />
             </div>
           {:else if step && 'kind' in step && (step.kind === 'place' || step.kind === 'transport')}
@@ -364,7 +487,8 @@
       På telefon er cellene smale ved et veivalg (bare tallene), så alternativene får plass, og
       ved sluttregnskapet står de ikke: kortet sier det samme, større.
     -->
-    {#if !(narrow && summaryStep && !peek)}
+    <!-- Mens «Spør meg først» venter på telefon, trenger spørsmålet og «Vis svaret» plassen. -->
+    {#if !(narrow && (summaryStep || journey.asking) && !peek)}
       <JourneyLedger
         {graph}
         compact={peek || (narrow && !!choice)}
@@ -375,16 +499,64 @@
     <footer class="jg-nav">
       <button
         type="button"
-        class="jr-btn"
+        class="jr-btn jg-prev"
         title={JOURNEY_UI.prevTitle}
+        aria-label={narrow ? JOURNEY_UI.prev : undefined}
         disabled={index === 0}
         onclick={() => journey.prev()}
       >
-        ← {JOURNEY_UI.prev}
+        ←{#if !narrow}&nbsp;{JOURNEY_UI.prev}{/if}
       </button>
+      <div class="jg-play">
+        <button
+          type="button"
+          class="jr-btn jg-playbtn"
+          class:on={journey.playing}
+          aria-label={journey.playing ? JOURNEY_UI.pause : JOURNEY_UI.play}
+          title={journey.playing
+            ? JOURNEY_UI.pauseTitle
+            : journey.canPlay
+              ? JOURNEY_UI.playTitle
+              : JOURNEY_UI.playBlocked}
+          disabled={!journey.playing && !journey.canPlay}
+          onclick={() => journey.togglePlay()}
+        >
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            {#if journey.playing}
+              <path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" />
+            {:else}
+              <path d="M4.5 2.2 13.5 8l-9 5.8z" />
+            {/if}
+          </svg>
+          {#if !narrow}<span>{journey.playing ? JOURNEY_UI.pause : JOURNEY_UI.play}</span>{/if}
+        </button>
+        <button
+          type="button"
+          class="jr-btn jg-speed"
+          aria-label={JOURNEY_UI.speedLabel(journey.speed)}
+          title={JOURNEY_UI.speedTitle}
+          onclick={() => journey.cycleSpeed()}
+        >
+          {JOURNEY_UI.speed(journey.speed)}
+        </button>
+      </div>
       <button
         type="button"
-        class="jr-btn primary"
+        class="jg-recall"
+        role="switch"
+        aria-checked={journey.recall}
+        title={JOURNEY_UI.recallTitle}
+        onclick={() => journey.setRecall(!journey.recall)}
+      >
+        <span class="jg-switch" aria-hidden="true"></span>
+        {JOURNEY_UI.recall}
+      </button>
+      <span class="visually-hidden" role="status">
+        {journey.playing ? JOURNEY_UI.playing : ''}
+      </span>
+      <button
+        type="button"
+        class="jr-btn primary jg-next"
         title={choice && !journey.made(choice.id)
           ? JOURNEY_UI.nextChoiceTitle
           : JOURNEY_UI.nextTitle}

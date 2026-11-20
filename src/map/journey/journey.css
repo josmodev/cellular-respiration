@@ -765,11 +765,19 @@
   white-space: nowrap;
 }
 
-/* ---------- Forrige og Neste ---------- */
+/* ---------- Forrige, avspilling, «Spør meg først» og Neste ---------- */
 
+/*
+ * Bredt panel: avspillingen og bryteren på første rad, Forrige og Neste på andre. Telefon:
+ * alt på én rad (nederst i filen).
+ */
 .jg-nav {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'play recall recall'
+    'prev . next';
+  align-items: center;
   gap: 8px;
   padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--paper-rule);
@@ -778,6 +786,150 @@
 
 .jg-nav .jr-btn {
   min-height: 38px;
+}
+
+.jg-prev {
+  grid-area: prev;
+  justify-self: start;
+}
+
+.jg-next {
+  grid-area: next;
+  justify-self: end;
+}
+
+.jg-play {
+  display: flex;
+  grid-area: play;
+  gap: 6px;
+}
+
+.jg-playbtn.on {
+  border-color: var(--trail-ink);
+  background: color-mix(in oklab, var(--trail) 22%, var(--paper-solid));
+}
+
+.jg-playbtn svg {
+  fill: currentColor;
+}
+
+.jg-speed {
+  min-width: 3.2rem;
+  padding-inline: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.jg-recall {
+  display: inline-flex;
+  grid-area: recall;
+  justify-self: end;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 38px;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.jg-recall:hover {
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+
+/* Bryteren: et spor med en knott. Av/på står også i aria-checked, og knotten flytter seg. */
+.jg-switch {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 18px;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 999px;
+  background: var(--paper-solid);
+  transition: background 0.15s;
+}
+
+.jg-switch::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: var(--text-muted);
+  content: '';
+  transition: transform 0.15s;
+}
+
+.jg-recall[aria-checked='true'] .jg-switch {
+  border-color: var(--trail-ink);
+  background: var(--trail);
+}
+
+.jg-recall[aria-checked='true'] .jg-switch::after {
+  background: var(--ink);
+  transform: translateX(12px);
+}
+
+/* ---------- «Spør meg først» ---------- */
+
+.jq-tag {
+  margin-right: 0.5em;
+  padding: 0 0.45em;
+  border-radius: 4px;
+  background: var(--trail);
+  color: #2b1d00;
+  letter-spacing: 0.06em;
+}
+
+.jq-list {
+  margin: 0.2rem 0 0.6rem;
+  padding-left: 1.2rem;
+  font: 600 1.02rem/1.45 var(--font-atlas);
+  color: var(--ink);
+}
+
+.jq-own {
+  margin: 0 0 0.8rem;
+}
+
+.jq-act {
+  margin: 0.4rem 0;
+}
+
+.jq-reveal kbd {
+  padding: 0 0.35em;
+  border: 1px solid color-mix(in oklab, var(--paper-solid) 50%, transparent);
+  border-radius: 4px;
+  font: 600 0.72rem/1.4 var(--font-ui);
+  opacity: 0.85;
+}
+
+/* ---------- skyttelen steg for steg ---------- */
+
+.jx-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin: 10px 16px 0;
+  padding: 6px 8px 6px 10px;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--trail) 14%, var(--paper-solid));
+  font-size: 0.82rem;
+  color: var(--trail-ink);
+}
+
+.jx-btn {
+  min-height: 30px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.84rem;
 }
 
 /* ---------- bunnark på smal skjerm ---------- */
@@ -850,8 +1002,103 @@
     max-height: none;
   }
 
-  .jg-nav .jr-btn {
+  .jg-nav {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: 'prev play recall next';
+    gap: 6px;
+    padding-inline: 10px;
+  }
+
+  .jg-nav .jr-btn,
+  .jg-recall {
     min-height: 44px;
+  }
+
+  .jg-prev,
+  .jg-playbtn {
+    min-width: 44px;
+    padding-inline: 0.5rem;
+  }
+
+  .jg-recall {
+    padding: 0 0.2rem;
+    font-size: 0.8rem;
+  }
+
+  /*
+   * Veivalg på telefon: kompakte kort, så begge alternativene synes i arket i vanlig høyde
+   * uten å rulle. Undertekst og hint står når arket er trukket helt opp.
+   */
+  .jc-opts.compact {
+    gap: 5px;
+    margin-top: 0;
+  }
+
+  .jc-opts.compact .jc-opt {
+    align-items: center;
+    padding: 5px 10px;
+  }
+
+  .jc-opts.compact .jc-label {
+    line-height: 1.2;
+  }
+
+  .jc-opts.compact .jc-key {
+    grid-row: span 2;
+  }
+
+  .jc-opts.compact .jc-label {
+    font-size: 0.98rem;
+  }
+
+  .jc-opts.compact .jc-total {
+    font-size: 0.78rem;
+  }
+
+  .jg.sheet-normal .jr-head:has(+ .jr-body .jc-opts) .jr-kicker {
+    display: none;
+  }
+
+  /*
+   * Under valgkortene fortsetter teksten i rullefeltet. Litt luft under kortene, og en fade
+   * mot regnskapet, så det synes at teksten fortsetter og ikke er klippet av.
+   */
+  .jc-opts.compact {
+    margin-bottom: 8px;
+  }
+
+  .jg.sheet-normal .jg-body:has(.jc-opts.compact) {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
+  }
+
+  .jx-bar {
+    margin-inline: 12px;
+  }
+
+  /*
+   * Spørsmålene som en tett, stablet liste med punkttegn (som på bred skjerm), så «Vis
+   * svaret» synes i arket uten å rulle.
+   */
+  .jq-list {
+    margin: 0 0 0.35rem;
+    padding-left: 1.1rem;
+    font-size: 0.92rem;
+    line-height: 1.3;
+  }
+
+  /* Fingerflatene i kortet er minst 44 px høye (INTEGRATION.md §7.9). */
+  .jq-reveal,
+  .jx-btn {
+    min-height: 44px;
+  }
+
+  .jq-own {
+    margin-bottom: 0.4rem;
+    font-size: 0.92rem;
+  }
+
+  .jq-act {
+    margin: 0.2rem 0;
   }
 
   .jt-tick {
@@ -861,7 +1108,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .jl-cell,
-  .jg-size svg {
+  .jg-size svg,
+  .jg-switch,
+  .jg-switch::after {
     transition: none;
   }
 

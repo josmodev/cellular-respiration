@@ -303,4 +303,18 @@ describe('reisefilen mot kartet', () => {
       'stages[0].steps[1].link',
     )
   })
+
+  test('`inner` på skyttelen nevner bare trinn i skyttlene, og «må kunne» som finnes', () => {
+    expect(checkJourney(glucose, graph)).toEqual([])
+    const broken = structuredClone(glucose)
+    const stage = broken.stages.findIndex((s) => s.id === 'chain')
+    const at = broken.stages[stage].steps.findIndex((s) => 'kind' in s && s.kind === 'pathway')
+    const step = broken.stages[stage].steps[at]
+    if (!('kind' in step) || step.kind !== 'pathway') throw new Error('ventet shuttle-run')
+    step.inner = { ...step.inner, pfk1: { token: false }, 'malate-dehydrogenase': { know: [99] } }
+    const paths = checkJourney(broken, graph).map((problem) => problem.path)
+    const base = `stages[${stage}].steps[${at}].inner`
+    expect(paths).toContain(`${base}.pfk1`)
+    expect(paths).toContain(`${base}.malate-dehydrogenase.know[0]`)
+  })
 })

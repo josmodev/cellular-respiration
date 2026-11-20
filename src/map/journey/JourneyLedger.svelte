@@ -6,6 +6,10 @@
 
   Alle tall kommer fra src/derive/journey.ts. Ingenting regnes ut her.
 
+  Mens «Spør meg først» venter på svaret (journey.asking), står regnskapet som før trinnet,
+  uten endring og uten «Dette steget». Navnene ved trinnene (H⁺ per bærer, regnestykket)
+  holdes tilbake med «Skjul navn» som på reaksjonskortet (guard.ts).
+
   Props
     graph    innholdet
     compact  bare cellene, uten småskrift (bunnarket slått sammen på telefon)
@@ -31,6 +35,7 @@
   import type { Graph } from '../../model/graph'
   import { choicesOf } from '../../model/journey'
   import { journey } from '../../store/journey.svelte'
+  import { guardedEnzymeName } from './guard'
   import JourneyRates from './JourneyRates.svelte'
   import { JOURNEY_UI } from './text'
 
@@ -43,9 +48,11 @@
   let { graph, compact = false, part = 'all' }: Props = $props()
 
   const def = $derived(journey.def)
-  const index = $derived(journey.index)
+  /** Mens spørsmålet venter, vises regnskapet fra trinnet før. */
+  const holding = $derived(journey.asking)
+  const index = $derived(journey.shownIndex)
   const result = $derived(journey.result)
-  const step = $derived(journey.stepRun)
+  const step = $derived(journey.shownRun)
   const entry = $derived(journey.entry)
   const per = $derived(
     def ? (graph.metabolites.get(def.start.metabolite)?.name.nb ?? def.start.metabolite) : '',
@@ -54,7 +61,8 @@
 
   function compartmentName(id: string | null): string {
     if (!id) return ''
-    return graph.compartments.get(id)?.name.nb ?? id
+    const compartment = graph.compartments.get(id)
+    return compartment?.short ?? compartment?.name.nb ?? id
   }
 
   function splitText(part: SplitPart): string {
@@ -79,7 +87,7 @@
         key: row.key,
         head: row.head ?? row.label,
         value,
-        delta: step.delta[row.key] ?? 0,
+        delta: holding ? 0 : (step.delta[row.key] ?? 0),
         small,
       }
     })
@@ -87,7 +95,7 @@
 
   /** Leddene i dette steget. I en hel vei sier kompartmentet hvor bæreren er. */
   const isPathwayStep = $derived(
-    !!entry?.step && 'kind' in entry.step && entry.step.kind === 'pathway',
+    !!entry?.sub || (!!entry?.step && 'kind' in entry.step && entry.step.kind === 'pathway'),
   )
 
   function termText(term: PostTerm): string {
@@ -114,20 +122,27 @@
     const name = shortName(graph, def.pumped.metabolite)
     return {
       carrier: reactionStep.carrier,
-      terms: terms.map((term) => {
-        const reaction = graph.reactions.get(term.reaction)
-        const enzyme = reaction?.enzyme ? graph.enzymes.get(reaction.enzyme) : undefined
-        return {
-          count: term.count,
-          who: enzyme?.name.abbr ?? enzyme?.name.nb ?? reaction?.name.nb ?? term.reaction,
-        }
-      }),
+      terms: terms.map((term) => ({
+        count: term.count,
+        who: guardedEnzymeName(graph, term.reaction),
+      })),
       sum: terms.reduce((sum, term) => sum + term.count, 0),
       pumped: JOURNEY_UI.pumpedTo(name, compartmentName(def.pumped.to)),
     }
   })
 
   const worth = $derived(def && step ? worthNote(graph, def, journey.choices, step) : null)
+  /**
+   * Midt i skyttelen vist steg for steg: elektronparene som er underveis («2 NADH i cytosol
+   * er underveis …»), så «Verdt» kan forstås ut fra det som vises.
+   */
+  const underwayText = $derived.by(() => {
+    const away = step?.underway
+    if (!away || away.count <= 0) return ''
+    const [metabolite, compartment] = away.carrier.split('@')
+    const where = compartment ? ` i ${compartmentName(compartment)}` : ''
+    return JOURNEY_UI.underway(formatAmount(away.count), `${shortName(graph, metabolite)}${where}`)
+  })
 
   /** «NADH i cytosol regnet med glyserol-3-fosfat-skyttelen til du velger». */
   const provisionalText = $derived.by(() => {
@@ -148,11 +163,7 @@
   const mathCash = $derived(mergeCash(math.cash))
   const checks = $derived(journey.checksAt(index))
 
-  function enzymeShort(reactionId: string): string {
-    const reaction = graph.reactions.get(reactionId)
-    const enzyme = reaction?.enzyme ? graph.enzymes.get(reaction.enzyme) : undefined
-    return enzyme?.name.abbr ?? enzyme?.name.nb ?? reaction?.name.nb ?? reactionId
-  }
+  const enzymeShort = (reactionId: string) => guardedEnzymeName(graph, reactionId)
 
   const reactionStep = $derived(
     !!entry && (!!entry.sub || (!!entry.step && 'reaction' in entry.step)),
@@ -162,7 +173,7 @@
   )
 </script>
 
-{#if part !== 'notes' || (step && !summary)}
+{#if part !== 'notes' || (step && !summary) || holding}
   <section
     class="jl"
     class:jl-notes={part === 'notes'}
@@ -186,7 +197,9 @@
       </div>
     {/if}
 
-    {#if part !== 'cells' && !compact && step && !summary}
+    {#if part !== 'cells' && !compact && holding}
+      <p class="jl-math jl-muted">{JOURNEY_UI.ledgerHolds}</p>
+    {:else if part !== 'cells' && !compact && step && !summary}
       {#if step.terms.length > 0 || cash.length > 0}
         <p class="jl-math">
           <b>{JOURNEY_UI.thisStep}</b>
@@ -225,6 +238,7 @@
           {JOURNEY_UI.worth} <b>{formatAmount(worth.worth)} {atpName}</b>
           {JOURNEY_UI.worthTail}
           {#if provisionalText}<span class="jl-muted">{provisionalText}</span>{/if}
+          {#if underwayText}<span class="jl-muted">{underwayText}</span>{/if}
         </p>
       {:else if (step.totals[def?.ledger[0].key ?? ''] ?? 0) < 0}
         <p class="jl-worth">

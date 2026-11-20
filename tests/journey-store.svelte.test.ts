@@ -226,3 +226,209 @@ describe('reisen gjennom lageret', () => {
     expect(store.pathway).toBe('oxphos-succinate')
   })
 })
+
+describe('steg 6: «Spør meg først», skyttelen steg for steg og avspilling', () => {
+  test('«Spør meg først»: kortet spør, regnskapet holder, og «Vis svaret» viser trinnet', () => {
+    const { store, position, storage } = makeStore()
+    store.start('glucose')
+    expect(store.recall).toBe(false)
+    store.setRecall(true)
+    expect(position()?.recall).toBe(true)
+    // Stedet (start) spørres det ikke om.
+    expect(store.asking).toBe(false)
+    store.goTo('hexokinase')
+    store.goTo('pfk1')
+    expect(store.asking).toBe(true)
+    // Regnskapet står som etter heksokinase til svaret er vist.
+    expect(store.shownIndex).toBe(store.index - 1)
+    expect(store.shownRun?.totals.atp).toBe(-1)
+    expect(store.stepRun?.totals.atp).toBe(-2)
+    store.reveal()
+    expect(store.asking).toBe(false)
+    expect(store.shownRun?.totals.atp).toBe(-2)
+    // Svaret som er vist, står til økten er over: tilbake og fram spør ikke igjen.
+    store.prev()
+    store.next()
+    expect(store.stepId).toBe('pfk1')
+    expect(store.asking).toBe(false)
+    // Huskes med trinnet.
+    expect(JSON.parse(storage.data.get(JOURNEY_STORAGE_KEY)!).recall).toBe(true)
+    // Av: ingen spørsmål.
+    store.next()
+    expect(store.asking).toBe(true)
+    store.setRecall(false)
+    expect(store.asking).toBe(false)
+    expect(position()?.recall).toBeUndefined()
+  })
+
+  test('«Spør meg først» følger med til en ny reise og når reisen fortsettes', () => {
+    const { store, storage } = makeStore()
+    store.start('glucose')
+    store.setRecall(true)
+    store.goTo('aldolase')
+    store.leave()
+    const again = makeStore(storage)
+    again.store.resume('glucose')
+    expect(again.store.stepId).toBe('aldolase')
+    expect(again.store.recall).toBe(true)
+    expect(again.store.asking).toBe(true)
+    again.store.start('glucose')
+    expect(again.store.recall).toBe(true)
+  })
+
+  test('skyttelen steg for steg: inn og ut, i adressen, og samme sluttsum', () => {
+    for (const [option, total] of [
+      ['g3p', 30],
+      ['ma', 32],
+    ] as const) {
+      const { store, position } = makeStore()
+      store.start('glucose')
+      store.goTo('oxygen')
+      store.choose('oxygen', 'aerobic')
+      store.goTo('shuttle')
+      store.choose('shuttle', option)
+      expect(store.stepId).toBe('shuttle-run')
+      expect(store.switchHere).toBe('shuttle-steps')
+      const length = store.route.length
+      store.setExpand('shuttle-steps', true)
+      expect(position()?.expand).toEqual(['shuttle-steps'])
+      expect(store.entry?.sub?.first).toBe(true)
+      expect(store.stepId).toMatch(/^shuttle-run\//)
+      const inner = store.route.filter((entry) => entry.sub).length
+      expect(store.route.length).toBe(length - 1 + inner)
+      expect(store.result.totals.atp).toBe(total)
+      // Neste går gjennom veiens trinn, og så videre i kjeden.
+      for (let i = 0; i < inner; i++) store.next()
+      expect(store.stepId).toBe('complex-i')
+      // Tilbake inn i veien og av: man står på veien som ett trinn.
+      store.prev()
+      expect(store.entry?.sub).not.toBeNull()
+      store.setExpand('shuttle-steps', false)
+      expect(store.stepId).toBe('shuttle-run')
+      expect(position()?.expand).toBeUndefined()
+      expect(store.result.totals.atp).toBe(total)
+    }
+  })
+
+  test('en lenke til veien mens den vises steg for steg (og omvendt) gir samme sted', () => {
+    const at = (step: string, expand?: string[]) =>
+      makeStore(memoryStorage(), {
+        id: 'glucose',
+        step,
+        choices: { oxygen: 'aerobic', shuttle: 'ma' },
+        ...(expand ? { expand } : {}),
+      }).store
+    const stepped = at('shuttle-run', ['shuttle-steps'])
+    expect(stepped.entry?.sub?.first).toBe(true)
+    const whole = at('shuttle-run/malate-dehydrogenase-cytosolic')
+    expect(whole.stepId).toBe('shuttle-run')
+    // Ukjente brytere fjernes.
+    const odd = at('pfk1', ['tull'])
+    expect(odd.expand).toEqual([])
+    expect(odd.normalized?.expand).toBeUndefined()
+  })
+
+  test('avspilling: går, stopper ved veivalget og til slutt, og pauses av studenten', () => {
+    const { store } = makeStore()
+    store.start('glucose')
+    expect(store.canPlay).toBe(true)
+    store.play()
+    expect(store.playing).toBe(true)
+    let guard = 0
+    while (store.playing && guard++ < 50) store.autoAdvance()
+    expect(store.stepId).toBe('oxygen')
+    expect(store.playing).toBe(false)
+    expect(store.canPlay).toBe(false)
+    store.play()
+    expect(store.playing).toBe(false)
+    // Studenten velger: avspillingen kan gå videre.
+    store.choose('oxygen', 'anaerobic', false)
+    expect(store.canPlay).toBe(true)
+    store.play()
+    while (store.playing && guard++ < 100) store.autoAdvance()
+    expect(store.stepId).toBe('sum-anaerobic')
+    expect(store.index).toBe(store.route.length - 1)
+    expect(store.canPlay).toBe(false)
+    // Studenten går selv: pause.
+    store.go(2)
+    store.play()
+    store.next()
+    expect(store.playing).toBe(false)
+    store.play()
+    store.goToSegment(1)
+    expect(store.playing).toBe(false)
+    store.play()
+    store.togglePlay()
+    expect(store.playing).toBe(false)
+    store.play()
+    store.leave()
+    expect(store.playing).toBe(false)
+  })
+
+  test('avspilling: et trinn som ikke kom fra avspillingen (adressen), pauser', () => {
+    let position = $state<JourneyQuery | null>(null)
+    const store = new JourneyStore({
+      read: () => position,
+      write: (next) => (position = next),
+      storage: memoryStorage(),
+    })
+    store.attach(graph, journeys)
+    store.start('glucose')
+    store.play()
+    store.autoAdvance()
+    store.observe()
+    expect(store.stepId).toBe('glut')
+    expect(store.playing).toBe(true)
+    // Adressen endres utenfra (tilbake-knappen).
+    position = { id: 'glucose', step: 'pfk1', choices: {} }
+    store.observe()
+    expect(store.playing).toBe(false)
+  })
+
+  test('avspilling: kartet lukkes (en annen visning), og reisen står stille når det åpnes igjen', () => {
+    const { store, position } = makeStore()
+    store.start('glucose')
+    store.goTo('hexokinase')
+    store.play()
+    expect(store.playing).toBe(true)
+    // MapView avmonteres (#/ark): reisen står i adressen, men avspillingen stopper.
+    store.release()
+    expect(store.playing).toBe(false)
+    expect(position()?.step).toBe('hexokinase')
+    // Tidtakeren som eventuelt fyrer etterpå, flytter ikke reisen.
+    store.autoAdvance()
+    store.observe()
+    expect(store.stepId).toBe('hexokinase')
+  })
+
+  test('avspilling med «Spør meg først»: venter på svaret, uten å stoppe', () => {
+    const { store } = makeStore()
+    store.start('glucose')
+    store.setRecall(true)
+    store.goTo('hexokinase')
+    expect(store.asking).toBe(true)
+    store.play()
+    store.autoAdvance()
+    expect(store.stepId).toBe('hexokinase')
+    expect(store.playing).toBe(true)
+    store.reveal()
+    store.autoAdvance()
+    expect(store.stepId).toBe('phosphoglucose-isomerase')
+    expect(store.asking).toBe(true)
+    expect(store.playing).toBe(true)
+  })
+
+  test('farten og ventetiden', () => {
+    const { store } = makeStore()
+    store.start('glucose')
+    store.goTo('pfk1')
+    const slow = store.playDelay
+    expect(slow).toBeGreaterThan(2400)
+    store.cycleSpeed()
+    expect(store.speed).toBe(1.5)
+    expect(store.playDelay).toBe(Math.round((slow * 1) / 1.5))
+    store.cycleSpeed()
+    store.cycleSpeed()
+    expect(store.speed).toBe(0.75)
+  })
+})

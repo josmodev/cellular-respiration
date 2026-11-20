@@ -25,6 +25,54 @@ export const JOURNEY_UI = {
   nextChoiceTitle: 'Neste: går videre med det forhåndsvalgte (→)',
   back: 'Tilbake til reisen',
 
+  /* ----- avspilling ----- */
+  play: 'Spill av',
+  pause: 'Pause',
+  playTitle: 'Spill av: går videre av seg selv og stopper ved veivalg og til slutt (mellomrom)',
+  pauseTitle: 'Pause avspillingen (mellomrom)',
+  playBlocked: 'Avspillingen stopper her: velg først, eller gå videre med Neste',
+  /** Farten med desimalkomma: «0,75×». */
+  speed: (n: number) => `${String(n).replace('.', ',')}×`,
+  speedTitle: 'Farten på avspillingen. Trykk for å bytte (0,75×, 1×, 1,5×, 2×).',
+  speedLabel: (n: number) => `Fart ${String(n).replace('.', ',')} ganger`,
+  playWaits: 'Avspillingen venter til du har sett svaret.',
+  playing: 'Avspillingen går',
+  paused: 'Avspillingen er stoppet',
+
+  /* ----- spør meg først ----- */
+  recall: 'Spør meg først',
+  recallTitle:
+    'Spør meg først: kortet stiller spørsmålene før enzym, ligning og regnskap vises. Svar i hodet, og trykk «Vis svaret» (Enter).',
+  recallKicker: 'Spør meg først',
+  /**
+   * Spørsmålene for et reaksjonstrinn (INTEGRATION.md §7.6). Hvilke som stilles, avgjøres
+   * av feltene i reaksjonen (questions.ts). Trinnets egen `ask` kommer i tillegg.
+   */
+  recallQuestions: {
+    what: 'Hva skjer nå?',
+    enzyme: 'Hvilket enzym?',
+    transporter: 'Hvilken transportør?',
+    change: 'Hva forbrukes og dannes?',
+    moved: 'Hva fraktes, og hvilken vei?',
+    reversible: 'Reversibelt eller irreversibelt?',
+  },
+  /** Kickeren på spørsmålskortet: bare plassen i veien, uten veiens navn. */
+  recallStep: (n: number, m: number) => `Trinn\u00a0${n}\u00a0av\u00a0${m}`,
+  recallOwn: 'Fra reisen:',
+  recallFrom: (name: string) => `Fra ${name}`,
+  reveal: 'Vis svaret',
+  revealTitle: 'Vis enzym, ligning og regnskap for steget (Enter)',
+  ledgerHolds: 'Regnskapet venter til du har sett svaret.',
+
+  /* ----- skyttelen steg for steg ----- */
+  expandOn: 'Vis steg for steg',
+  expandOnTitle:
+    'Vis veiens egne trinn som egne steg i reisen. Regnskapet til slutt blir det samme.',
+  expandOff: 'Vis som ett steg',
+  expandOffTitle: 'Vis veien som ett steg igjen. Regnskapet til slutt blir det samme.',
+  /** Ved et trinn i en vei vist steg for steg. */
+  expandedFrom: (pathway: string) => `Trinn i ${pathway}, vist steg for steg`,
+
   /* ----- kortet ----- */
   kinds: {
     choice: 'Veivalg',
@@ -62,6 +110,8 @@ export const JOURNEY_UI = {
     'Neste går videre med det forhåndsvalgte. Velger du selv (knappene, A eller B), går reisen videre langs den veien. Du kan gå tilbake hit og velge på nytt.',
   choiceMade: 'Valgt. Du kan gå tilbake hit og velge på nytt.',
   optionTotal: (n: string, per: string) => `gir ${n} ATP per ${per}`,
+  /** På telefon, i det kompakte valgkortet. */
+  optionTotalShort: (n: string) => `gir ${n} ATP`,
 
   /* ----- regnskapet ----- */
   ledger: (per: string) => `Regnskap per ${per}`,
@@ -72,6 +122,9 @@ export const JOURNEY_UI = {
   settledAll: 'gjort om til ATP',
   worth: 'Verdt',
   worthTail: 'når bærerne er gjort om til ATP',
+  /** Midt i skyttelen vist steg for steg: verdien følger ikke av cellene alene. */
+  underway: (n: string, carrier: string) =>
+    `Det ${n} ${carrier} ble til, er underveis i veien. Det er regnet med i verdien, men står ikke i cellene.`,
   worthProvisional: (carrier: string, option: string) =>
     `(${carrier} regnet med ${option} til du velger)`,
   invested: 'Investert så langt:',

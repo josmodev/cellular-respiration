@@ -117,11 +117,12 @@ function queryOf(hash: string): URLSearchParams {
 }
 
 /**
- * Parametrene som tekst. Kolon og komma står som de er («valg=oxygen:aerobic,shuttle:g3p»):
- * verdiene er id-er, så de trenger ingen koding, og adressen blir lesbar.
+ * Parametrene som tekst. Kolon, komma og skråstrek står som de er
+ * («valg=oxygen:aerobic,shuttle:g3p», «steg=shuttle-run/malate-dehydrogenase»): verdiene er
+ * id-er, så de trenger ingen koding, og adressen blir lesbar.
  */
 function queryText(params: URLSearchParams): string {
-  return params.toString().replace(/%3A/gi, ':').replace(/%2C/gi, ',')
+  return params.toString().replace(/%3A/gi, ':').replace(/%2C/gi, ',').replace(/%2F/gi, '/')
 }
 
 /** Sant når adressen sier noe om ukevalget, også når det som står der er ugyldig. */
@@ -281,22 +282,34 @@ export function familyQueryFor(hash: string, route: Route, family: FamilyChoice 
 
 // «Følg et molekyl» står i adressen til kartet, i samme stil som fokus og tema:
 //
-//   ?reise=glucose&steg=pfk1&valg=oxygen:aerobic,shuttle:g3p
+//   ?reise=glucose&steg=pfk1&valg=oxygen:aerobic,shuttle:g3p,shuttle-steps&spor=1
 //
 // `steg` er trinnets id (reaksjons-id-en eller trinnets egen id), ikke et nummer, så en lenke
-// overlever at reisen endres. `valg` er valgene som er gjort, som «valg:alternativ». Om
-// reisen, trinnet og valgene finnes, avgjør reisen selv (src/store/journey.svelte.ts): her
-// sjekkes bare at det kan være id-er. Bare kartet har reisen (usesJourneyQuery).
+// overlever at reisen endres. Et trinn i en vei som vises steg for steg, har id-en
+// «<veitrinnet>/<reaksjonen>» (shuttle-run/malate-dehydrogenase). `valg` er valgene som er
+// gjort, som «valg:alternativ», og brytere som er slått på (`expand` i reisefilen), som bare
+// id-en. `spor=1` er «Spør meg først». Om reisen, trinnet, valgene og bryterne finnes,
+// avgjør reisen selv (src/store/journey.svelte.ts): her sjekkes bare at det kan være id-er.
+// Bare kartet har reisen (usesJourneyQuery).
 
 const JOURNEY_PARAM = 'reise'
 const STEP_PARAM = 'steg'
 const CHOICES_PARAM = 'valg'
+const RECALL_PARAM = 'spor'
 
-/** Hvor man er i en reise: reisen, trinnet (null = første) og valgene som er gjort. */
+/** Et trinn: en id, eller «veitrinn/reaksjon» for et trinn i en vei vist steg for steg. */
+const STEP_ID = /^[a-z0-9]+(-[a-z0-9]+)*(\/[a-z0-9]+(-[a-z0-9]+)*)?$/
+
+/**
+ * Hvor man er i en reise: reisen, trinnet (null = første) og valgene som er gjort. `expand`
+ * er bryterne som er slått på, `recall` «Spør meg først». Begge utelates når de er av.
+ */
 export interface JourneyQuery {
   id: string
   step: string | null
   choices: Record<string, string>
+  expand?: readonly string[]
+  recall?: boolean
 }
 
 /** Sant når reisen hører hjemme i adressen til ruten: bare kartet. */
@@ -311,7 +324,7 @@ export function hasJourneyQuery(hash: string): boolean {
 
 /**
  * Reisen i adressen, eller null når den mangler eller ikke kan være en id. Et trinn som
- * ikke kan være en id, gir første trinn. Valg som ikke kan være id-er, hoppes over.
+ * ikke kan være en id, gir første trinn. Valg og brytere som ikke kan være id-er, hoppes over.
  */
 export function parseJourneyQuery(hash: string): JourneyQuery | null {
   const query = queryOf(hash)
@@ -319,11 +332,24 @@ export function parseJourneyQuery(hash: string): JourneyQuery | null {
   if (id === null || !ID.test(id)) return null
   const step = query.get(STEP_PARAM)
   const choices: Record<string, string> = {}
+  const expand: string[] = []
   for (const pair of (query.get(CHOICES_PARAM) ?? '').split(',')) {
     const [key, value, ...rest] = pair.split(':')
-    if (rest.length === 0 && key && value && ID.test(key) && ID.test(value)) choices[key] = value
+    if (rest.length > 0 || !key || !ID.test(key)) continue
+    if (value === undefined) {
+      if (!expand.includes(key)) expand.push(key)
+    } else if (value && ID.test(value)) {
+      choices[key] = value
+    }
   }
-  return { id, step: step !== null && ID.test(step) ? step : null, choices }
+  const out: JourneyQuery = {
+    id,
+    step: step !== null && STEP_ID.test(step) ? step : null,
+    choices,
+  }
+  if (expand.length > 0) out.expand = expand
+  if (query.get(RECALL_PARAM) === '1') out.recall = true
+  return out
 }
 
 /** «oxygen:aerobic,shuttle:g3p» i den rekkefølgen valgene står. */
@@ -331,6 +357,14 @@ export function formatChoices(choices: Readonly<Record<string, string>>): string
   return Object.entries(choices)
     .map(([key, value]) => `${key}:${value}`)
     .join(',')
+}
+
+/** Valgene og bryterne slik de står i `valg`: «oxygen:aerobic,shuttle:g3p,shuttle-steps». */
+export function formatChoiceParam(
+  choices: Readonly<Record<string, string>>,
+  expand: readonly string[] = [],
+): string {
+  return [formatChoices(choices), ...expand].filter((part) => part !== '').join(',')
 }
 
 /**
@@ -344,11 +378,13 @@ export function withJourneyQuery(hash: string, journey: JourneyQuery | null): st
   rest.delete(JOURNEY_PARAM)
   rest.delete(STEP_PARAM)
   rest.delete(CHOICES_PARAM)
+  rest.delete(RECALL_PARAM)
   if (journey) {
     rest.set(JOURNEY_PARAM, journey.id)
     if (journey.step) rest.set(STEP_PARAM, journey.step)
-    const choices = formatChoices(journey.choices)
+    const choices = formatChoiceParam(journey.choices, journey.expand)
     if (choices) rest.set(CHOICES_PARAM, choices)
+    if (journey.recall) rest.set(RECALL_PARAM, '1')
   }
   const query = queryText(rest)
   return query ? `${path}?${query}` : path
@@ -366,5 +402,10 @@ export function journeyQueryFor(hash: string, route: Route, journey: JourneyQuer
 /** Sant når to posisjoner i en reise er like. */
 export function sameJourneyQuery(a: JourneyQuery | null, b: JourneyQuery | null): boolean {
   if (a === null || b === null) return a === b
-  return a.id === b.id && a.step === b.step && formatChoices(a.choices) === formatChoices(b.choices)
+  return (
+    a.id === b.id &&
+    a.step === b.step &&
+    formatChoiceParam(a.choices, a.expand) === formatChoiceParam(b.choices, b.expand) &&
+    !!a.recall === !!b.recall
+  )
 }

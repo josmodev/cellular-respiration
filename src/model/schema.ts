@@ -105,6 +105,8 @@ export const Compartment = z.strictObject({
   /** Bare for membraner: [ytre side, indre side]. */
   separates: z.tuple([Id, Id]).optional(),
   organelle: z.enum(['mitochondrion', 'er', 'peroxisome', 'nucleus']).optional(),
+  /** Kort navn der plassen er liten (regnskapet i reisen: «8 matriks»). Utelatt: `name.nb`. */
+  short: Nb.optional(),
   note: Nb.optional(),
   review: ReviewOrDraft,
 })
@@ -395,6 +397,13 @@ export const Reaction = z.strictObject({
   compartment: Id,
   participants: z.array(Participant).min(2),
   reversible: z.boolean(),
+  /**
+   * `false`: om reaksjonen er reversibel eller ikke, står ikke i forelesningene (`reversible`
+   * er satt ut fra figuren eller retningen elektronene går). Merket for reversibilitet
+   * får da «Ikke fra forelesning», og «Spør meg først» spør ikke om det. Uten feltet er
+   * det ikke avgjort. Begrunnelsen står i review.note.
+   */
+  reversibleInLecture: z.literal(false).optional(),
   flags: z.array(ReactionFlag).default([]),
   /** ΔG°′ i kJ/mol. Utelates hvis tallet ikke er hentet fra en kilde. */
   deltaG0: z.number().optional(),

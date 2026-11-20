@@ -58,6 +58,7 @@
 
 - id: matrix
   name: { nb: mitokondriematriks, en: mitochondrial matrix }
+  short: matriks
   kind: space
   parent: ims
   organelle: mitochondrion

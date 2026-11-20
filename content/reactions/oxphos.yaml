@@ -44,6 +44,7 @@
     - { m: ubiquinol, side: out, role: main, at: imm }
     - { m: proton, side: out, role: co, n: 4, at: ims }
   reversible: false
+  reversibleInLecture: false
   flags: [proton-pumping]
   core:
     oneLiner: >-
@@ -171,6 +172,7 @@
     - { m: cytochrome-c-reduced, side: out, role: main, n: 2, at: ims }
     - { m: proton, side: out, role: co, n: 4, at: ims }
   reversible: false
+  reversibleInLecture: false
   flags: [proton-pumping]
   core:
     oneLiner: >-
@@ -235,6 +237,7 @@
     - { m: water, side: out, role: main, at: matrix }
     - { m: proton, side: out, role: co, n: 2, at: ims }
   reversible: false
+  reversibleInLecture: false
   flags: [proton-pumping]
   core:
     oneLiner: >-
@@ -305,6 +308,7 @@
     - { m: atp, side: out, role: main, at: matrix }
     - { m: water, side: out, role: co, at: matrix }
   reversible: false
+  reversibleInLecture: false
   # Protonstrømmen som driver enzymet: tegnes som en pil gjennom ATP-syntasen uten tall,
   # og er ikke med i regnskapet (forelesningen oppgir ikke hvor mange H⁺ per ATP).
   drivenBy:
@@ -375,6 +379,7 @@
     - { m: atp, side: out, role: main, at: ims }
     - { m: adp, side: out, role: co, at: matrix }
   reversible: false
+  reversibleInLecture: false
   flags: [transport]
   core:
     oneLiner: >-
@@ -413,6 +418,7 @@
     - { m: pi, side: out, role: main, at: matrix }
     - { m: proton, side: out, role: co, at: matrix }
   reversible: false
+  reversibleInLecture: false
   flags: [transport]
   core:
     oneLiner: >-
@@ -455,6 +461,7 @@
     - { m: glycerol-3-phosphate, side: out, role: main }
     - { m: nad, side: out, role: co }
   reversible: true
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Dihydroksyacetonfosfat (DHAP) tar imot elektronene fra NADH i cytosol og blir til
@@ -497,6 +504,7 @@
     - { m: dihydroxyacetone-phosphate, side: out, role: main, at: cytosol }
     - { m: ubiquinol, side: out, role: main, at: imm }
   reversible: false
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Enzymet sitter på utsiden av den indre mitokondriemembranen. Det oksiderer

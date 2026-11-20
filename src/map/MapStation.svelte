@@ -24,11 +24,19 @@
     view: StationView
     selected: boolean
     nameHidden: boolean
+    /**
+     * «Spør meg først» venter på svaret, og stasjonen er det trinnet danner: navnet står
+     * blankt, men er ingen avsløringsknapp (svaret vises i reiseloggen).
+     */
+    blank?: boolean
     /** Utenfor ukevalget («Moduluke»): tones ned, men kan fortsatt velges. */
     dimmed?: boolean
   }
 
-  let { view, selected, nameHidden, dimmed = false }: Props = $props()
+  let { view, selected, nameHidden, blank = false, dimmed = false }: Props = $props()
+
+  /** Navnet står blankt: skjult med «Skjul navn», eller holdt tilbake av spørsmålet. */
+  const empty = $derived(nameHidden || blank)
 
   const node = $derived(view.node)
   // Et korn (glykogen) tegnes som en figur. Den er lik for alle korn og regnes ut én gang.
@@ -61,7 +69,7 @@
   data-reveal-group="metabolites"
   role="button"
   tabindex="0"
-  aria-label={nameHidden ? UI.hiddenMetabolite : view.name}
+  aria-label={nameHidden ? UI.hiddenMetabolite : blank ? UI.hiddenStep : view.name}
   aria-pressed={selected}
 >
   {#if granule}
@@ -98,7 +106,7 @@
     class="mk-station-label"
     style:transform="translate({place.wx ?? 0}px, {place.wy ?? 0}px) scale(var(--ls))"
   >
-    {#if nameHidden}
+    {#if empty}
       <rect
         class="mk-hidden-pill"
         class:lod-near={view.midName !== null}

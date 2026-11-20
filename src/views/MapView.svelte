@@ -39,9 +39,11 @@
   import { stageSegments } from '../derive/journey'
   import {
     choiceSigns,
+    innerOf,
     type JourneyAction,
     markerOf,
     placeOf,
+    recallMask,
     routeMarks,
     type StartFlag,
     stageMarks,
@@ -563,6 +565,10 @@
     if (!def || tripPaths.length === 0 || mapQuiz.active) return null
     const index = Math.min(journey.index, tripPaths.length - 1)
     const entry = journey.route[index]
+    // «Spør meg først» venter: markøren står ved substratet (der forrige trinn endte) og viser
+    // det den viste der, og navnene ved trinnet står blanke til svaret er vist.
+    const asking = journey.asking && index > 0
+    const markerIndex = asking ? index - 1 : index
     return {
       paths: tripPaths,
       index,
@@ -570,8 +576,16 @@
       trail: trailOf(tripPaths, index),
       signs: choiceSigns(map, def, journey.choices, entry?.step ?? null),
       stages: stageMarks(stageSegments(journey.route), index),
-      marker: markerOf(graph, journey.result, index, tripPaths[index], JOURNEY_MAP_UI.carbons),
+      marker: markerOf(
+        graph,
+        journey.result,
+        markerIndex,
+        tripPaths[markerIndex],
+        JOURNEY_MAP_UI.carbons,
+      ),
+      markerIndex,
       reaction: tripPaths[index]?.reaction ?? null,
+      mask: asking ? recallMask(tripPaths, index) : null,
     }
   })
 
@@ -597,9 +611,59 @@
     const path = tripPaths[index]
     const entry = journey.route[index]
     if (!path || !entry || !canvas) return
-    const camera = stepCamera(path, entry.step, narrow)
+    const camera = stepCamera(path, entry.step ?? innerOf(entry), narrow)
     const duration = canvas.flyToBox(camera.box, camera.maxK, camera.minK, instant)
-    canvas.moveMarker(walk ? path.d : '', Math.max(duration, 800))
+    // Mens spørsmålet venter, står markøren ved substratet. Den går når svaret vises.
+    canvas.moveMarker(walk && !journey.asking ? path.d : '', Math.max(duration, 800))
+  }
+
+  // «Vis svaret»: markøren går langs trinnets bane fra substratet til produktet.
+  let wasAsking = false
+  let askedStep: string | null = null
+  $effect(() => {
+    const asking = journey.asking
+    const id = journey.stepId
+    untrack(() => {
+      if (wasAsking && !asking && id === askedStep && canvas) {
+        const path = tripPaths[journey.index]
+        if (path) canvas.moveMarker(path.d, 900)
+      }
+      wasAsking = asking
+      askedStep = id
+    })
+  })
+
+  /* ---------- avspilling (INTEGRATION.md §7.6) ---------- */
+
+  // Ett steg om gangen: venter 2,4 s + 0,17 s per ord i kortets setning, delt på farten.
+  // Mens «Spør meg først» venter på svaret, står tidtakeren stille.
+  $effect(() => {
+    if (!journey.active || !journey.playing || journey.asking) return
+    void journey.stepId
+    const delay = journey.playDelay
+    const timer = setTimeout(() => journey.autoAdvance(), delay)
+    return () => clearTimeout(timer)
+  })
+
+  // Kartet lukkes (en annen visning): avspillingen stopper og går ikke videre av seg selv
+  // når studenten kommer tilbake.
+  onMount(() => () => journey.release())
+
+  // Et nytt trinn som ikke kom fra avspillingen (adressen, tilbake-knappen): pause.
+  $effect(() => {
+    void journey.stepId
+    untrack(() => journey.observe())
+  })
+
+  // Studenten åpner en detalj, starter kartquizen eller drar i kartet: avspillingen pauses.
+  $effect(() => {
+    if ((app.selected !== null || mapQuiz.active) && untrack(() => journey.playing)) {
+      journey.pause()
+    }
+  })
+
+  function onUserMove(): void {
+    if (journey.playing) journey.pause()
   }
 
   let flownStep: string | null = null
@@ -722,7 +786,17 @@
     const step = journey.entry?.step
     const choice = step && 'kind' in step && step.kind === 'choice' ? step : null
     const key = event.key
-    if (key === 'ArrowRight') journey.next()
+    // Mellomrom og Enter på en knapp (også kartets role="button") er knappens egne.
+    const target = event.target as HTMLElement | null
+    const onControl =
+      target?.closest?.('button, [role="button"], [role="switch"], a, summary') != null
+    if (key === ' ' || key === 'Spacebar') {
+      if (onControl) return false
+      journey.togglePlay()
+    } else if (key === 'Enter') {
+      if (onControl || !journey.asking) return false
+      journey.reveal()
+    } else if (key === 'ArrowRight') journey.next()
     else if (key === 'ArrowLeft') journey.prev()
     else if (key === 'Home') journey.go(0)
     else if (key === 'End') journey.go(journey.route.length - 1)
@@ -955,6 +1029,7 @@
         trip={tripScene}
         {startFlags}
         onjourney={onJourneyAction}
+        onusermove={onUserMove}
         onpick={pickOnRoute}
         bind:markerAway
         obstacles={controlRects}
@@ -1181,6 +1256,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+    /* Bare på smal skjerm: fingerflaten er minst 44 px høy (INTEGRATION.md §7.9). */
+    min-height: 44px;
     padding: 0.3rem 0.65rem;
     border: 1px solid var(--paper-edge);
     border-radius: 10px;

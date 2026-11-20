@@ -96,7 +96,16 @@ describe('trinnene en vei deler med en annen vei', () => {
       expect(view.plainLabel).toMatch(/^Trinn \d+: /)
       for (const name of names) expect(view.plainLabel, view.reaction).not.toContain(name)
     }
-    expect(canvas).toContain('aria-label={app.hidden.routes ? link.plainLabel : link.label}')
+    expect(canvas).toMatch(/app\.hidden\.routes\s*\?\s*link\.plainLabel\s*:\s*link\.label/)
+  })
+
+  test('uten navn på reaksjonen («Trinn n»): skjulte navn, og mens spørsmålet venter', () => {
+    const names = [...graph.reactions.values()].map((r) => r.name.nb)
+    for (const view of buildLinkViews(graph, map)) {
+      expect(view.stepLabel).toMatch(/^Trinn \d+$/)
+      for (const name of names) expect(view.stepLabel).not.toContain(name)
+    }
+    expect(canvas).toMatch(/maskedReaction === link\.reaction \|\|[\s\S]{0,80}\? link\.stepLabel/)
   })
 })
 
