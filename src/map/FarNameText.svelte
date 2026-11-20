@@ -13,6 +13,8 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
+  import type { FamilyInfo } from '../model/schema'
+  import FamilyGlyph from './FamilyGlyph.svelte'
   import { type FarPlaceView, tierClasses } from './farView'
   import { FAR_UI } from './nb'
 
@@ -27,16 +29,21 @@
      * stoffnavnene er skjult («Skjul navn», kartquizen).
      */
     noSub?: boolean
+    /**
+     * Familietegnet ved navnet (sideveier og planlagte veier), der plasseringen har plass
+     * til det (FarNamePlace.glyph). Skjules sammen med navnet.
+     */
+    family?: { id: string; info: FamilyInfo } | null
   }
 
-  let { view, flag = null, blank = false, noSub = false }: Props = $props()
+  let { view, flag = null, blank = false, noSub = false, family = null }: Props = $props()
 
   const p = $derived(view.place)
   /**
-   * Ukeflagget står bare der plasseringen er kontrollert med det (flagRoom). En fremhevet
-   * vei som bare fikk plass uten, står uten flagg.
+   * Ukeflagget står alltid når veien har et: et navn uten flagg leses som den valgte uken.
+   * Plassene er kontrollert med flagget (FarNamePlace.flagRoom, se testene i far.test.ts).
    */
-  const week = $derived(p.flagRoom ? flag : null)
+  const week = $derived(flag)
   /** Streken for et skjult navn: fra ankeret og ut over teksten, midt i linjene. */
   const line = $derived.by(() => {
     const x0 = p.box.x
@@ -65,6 +72,9 @@
   {#if blank}
     <line class="mk-far-blank" x1={line.x1} y1={line.y} x2={line.x2} y2={line.y} />
   {:else}
+    {#if family && p.glyph}
+      <FamilyGlyph family={family.id} info={family.info} x={p.glyph.dx} y={p.glyph.dy} />
+    {/if}
     {#each p.lines as text, i (i)}
       <text
         class="mk-far-text"
@@ -78,7 +88,7 @@
         {text}{#if week !== null && p.flag.on === 'name' && i === p.lines.length - 1}<tspan
             class="mk-far-flag"
           >
-            {FAR_UI.flag(week)}
+            {p.flag.short ? FAR_UI.flagShort(week) : FAR_UI.flag(week)}
           </tspan>{/if}
       </text>
     {/each}

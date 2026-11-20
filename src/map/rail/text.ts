@@ -66,13 +66,31 @@ export const RAIL_UI = {
   revealed: (count: number) => (count === 1 ? '1 navn er vist' : `${count} er vist`),
 
   /* ----- Lag ----- */
+  familyHeading: 'Fremhev tema',
+  familyOn: (name: string) => `Fremhev ${`${name}`.toLowerCase()}: resten av kartet tones ned`,
+  familyOff: (name: string) => `Slå av temaet ${`${name}`.toLowerCase()}`,
+  /** Én setning om at familiene ikke er foreleserens inndeling. */
+  familyNote: 'Inndelingen i tema er laget for oversiktens skyld. Den er ikke fra forelesningene.',
+  familyWithWeek: 'Med en moduluke valgt fremheves temaets veier fra uken.',
+  familyWithFocus:
+    'Med fokus på en vei står bare det som er både i fokus og i temaet med full styrke.',
+  showHeading: 'Vis på kartet',
+  planned: 'Planlagte veier',
+  plannedSub: 'prikket: ikke tegnet ennå',
+  plannedTitle:
+    'Vis eller skjul antydningene for veiene som ikke er tegnet ennå (hele cellen). En fremhevet eller valgt vei står likevel.',
+  cellNames: 'Navn i cellen',
+  cellNamesSub: 'organeller og rom',
+  cellNamesTitle: 'Vis eller skjul navnene på organellene og rommene i celletegningen',
+  /** Merket ved «Lag» når lag er slått av (bryteren huskes i nettleseren). */
+  layersOffBadge: (count: number) =>
+    count === 1 ? '1 lag er slått av' : `${count} lag er slått av`,
   structuresHeading: 'Strukturformler',
   toStructures: 'Zoom inn til strukturformlene her',
   fromStructures: 'Zoom ut fra strukturformlene',
   structuresText:
     'Strukturformlene står ved stasjonene på innerste nivå. Knappen zoomer dit, med det som er valgt i midten.',
   noStructures: 'Ingen stoffer har strukturformel ennå.',
-  layersLater: 'Fremheving av tema og valg av hva som tegnes kommer når kartet tegnes om.',
   theme: 'Fargetema',
 
   /* ----- statuslinjen ----- */
@@ -83,6 +101,8 @@ export const RAIL_UI = {
   remove: (label: string) => `Fjern: ${label}`,
   namesHidden: (groups: string, shown = 0) =>
     `Navn skjult: ${groups}${shown > 0 ? ` (${shown} vist)` : ''}`,
+  /** Merket for et fremhevet tema: «Tema: lipider». */
+  familyChip: (name: string) => `Tema: ${`${name}`.toLowerCase()}`,
   structuresHidden: (shown = 0) => `Strukturformler skjult${shown > 0 ? ` (${shown} vist)` : ''}`,
   /** Tittelen på «Skjul navn» i skinnen mens kartquizen går. */
   hideInQuiz: 'Navnene styres av quizen mens den går',

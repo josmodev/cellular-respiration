@@ -347,7 +347,9 @@ labels:
   # Høyrestilt vest for linjen til β-oksidasjonen (x 2780), som går ned langs ru ER-et.
   - { text: ru ER, at: [2740, 3800], kind: organelle, lod: far, anchor: end, minor: true }
   - { text: glatt ER, at: [4010, 1222], kind: organelle, lod: far, minor: true }
-  - { text: Golgi-apparatet, at: [3690, 5478], kind: organelle, lod: far, minor: true }
+  # Under Golgi-stabelen, men klar av cellemembranen også når navnet er stort i verden (k 0,1):
+  # testen «organellnavnene står ikke på cellemembranen» i tests/far.test.ts.
+  - { text: Golgi-apparatet, at: [3800, 5405], kind: organelle, lod: far, minor: true }
   - { text: lysosom, at: [6640, 2570], kind: organelle, lod: far, minor: true }
   - { text: peroksisom, at: [2165, 3480], kind: organelle, lod: far, anchor: end, minor: true }
   - { text: 'mitokondrie (omtrent riktig størrelse)', at: [6500, 1050], kind: part, lod: mid }

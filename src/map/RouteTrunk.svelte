@@ -1,6 +1,7 @@
 <!--
   Én tegnet vei i nivået «celle» (src/derive/far.ts): én linje med lys kant mot
-  bakgrunnen, og et bredt bånd under når veien er fremhevet av ukevalget. Hovedlinjen er
+  bakgrunnen, og et bredt bånd under når veien er fremhevet av ukevalget eller et tema
+  (båndet får da temaets farge, far.css). Hovedlinjen er
   tykkest, en sidevei tynnest. Et returløp (glukoneogenesen) er stiplet med et hode i enden,
   og en stille linje (skytlene, kjeden) er tynn og grå.
 

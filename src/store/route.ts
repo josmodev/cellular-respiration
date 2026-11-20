@@ -9,7 +9,8 @@
 //   #/ov              «Øv»: oversikten «Hvor står jeg?»
 //   #/ov/<fane>       «Øv» på fanen forklar, regulering, knutepunkter eller kort
 //
-// Alt annet (også tom hash) gir kartet.
+// Alt annet (også tom hash) gir kartet. Kartet har i tillegg fokus (?fokus=…) og et
+// fremhevet tema (?tema=…), se nederst.
 //
 // Etter ruten kan ukevalget stå, som gjelder kartet og banearket:
 //
@@ -212,4 +213,58 @@ export function withFocusQuery(hash: string, filter: FocusFilter | null): string
   }
   const query = rest.toString()
   return query ? `${path}?${query}` : path
+}
+
+/* ---------- fremhevet tema ---------- */
+
+// «Fremhev tema» i panelet «Lag» står i adressen til kartet, i samme stil som fokus:
+//
+//   ?tema=lipid       veiene i familien «lipid» er fremhevet (familie-id fra layout/world.yaml)
+//
+// Bare kartet har tema (usesFamilyQuery). Familiene er de fire som kan velges; «other» og
+// alt annet gir ingen fremheving.
+
+const FAMILY_PARAM = 'tema'
+
+/** Familiene som kan fremheves. */
+export const FAMILY_CHOICES = ['carb', 'energy', 'lipid', 'nitrogen'] as const
+export type FamilyChoice = (typeof FAMILY_CHOICES)[number]
+
+/** Sant når temaet hører hjemme i adressen til ruten: bare kartet. */
+export function usesFamilyQuery(route: Route): boolean {
+  return route.view === 'map'
+}
+
+/** Sant når adressen sier noe om temaet, også når det som står der er ugyldig. */
+export function hasFamilyQuery(hash: string): boolean {
+  return queryOf(hash).has(FAMILY_PARAM)
+}
+
+/** Temaet i adressen, eller null når det mangler eller ikke er en familie som kan velges. */
+export function parseFamilyQuery(hash: string): FamilyChoice | null {
+  const raw = queryOf(hash).get(FAMILY_PARAM)
+  return FAMILY_CHOICES.find((family) => family === raw) ?? null
+}
+
+/**
+ * Adressen med temaet byttet ut. Ruten foran «?» og de andre parametrene står urørt. Temaet
+ * står sist.
+ */
+export function withFamilyQuery(hash: string, family: FamilyChoice | null): string {
+  const at = hash.indexOf('?')
+  const path = (at < 0 ? hash : hash.slice(0, at)) || '#/kart'
+  const rest = queryOf(hash)
+  rest.delete(FAMILY_PARAM)
+  if (family) rest.set(FAMILY_PARAM, family)
+  const query = rest.toString()
+  return query ? `${path}?${query}` : path
+}
+
+/**
+ * Adressen slik den skal stå for en rute med et tema: med temaet på kartet, og uten ellers
+ * (banearket), der temaet ikke gjelder. Et ugyldig tema skrives bort.
+ */
+export function familyQueryFor(hash: string, route: Route, family: FamilyChoice | null): string {
+  if (usesFamilyQuery(route)) return withFamilyQuery(hash, family)
+  return hasFamilyQuery(hash) ? withFamilyQuery(hash, null) : hash
 }

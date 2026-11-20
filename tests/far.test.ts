@@ -1,5 +1,6 @@
 // Tester for nivået «celle» uten bokser (src/derive/far.ts): fjernlinjene, antydningene,
 // hovedlinjen, landemerkene og navneplasseringen, mot den ekte layouten.
+import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import {
   ART_TIERS,
@@ -11,6 +12,7 @@ import {
   type FarName,
   type FarTier,
   mainlineChain,
+  membraneObstacles,
   takenBox,
   worldBox,
 } from '../src/derive/far'
@@ -326,13 +328,19 @@ describe('navneplasseringen', () => {
         }
       }
     }
+    // Glukose-6-fosfat står under linjen (label: SW i world.yaml), så antydningen til
+    // galaktosen kan gå opp fra glukose-1-fosfat uten å krysse navnet. Linjen til
+    // F2,6BP-reguleringen tegnes der bare når den er fremhevet på trinn 1 og 2.
+    // Pyruvatoksidasjon står under pyruvat på trinn 1 som på trinn 2: mellom pyruvat og den
+    // ytre membranen er det ikke plass når navnet er stort i verden, og membranene er en
+    // hard grense for alle navn (se «navnene og membranene»).
     expect([...onLine].sort()).toEqual([
       'trinn 0: oxphos på pentose-phosphate-pathway',
-      'trinn 0: tca-cycle på beta-oxidation',
       'trinn 1: acetyl-coa på anaplerosis',
-      'trinn 1: glycogenolysis på f26bp-regulation',
+      'trinn 1: glucose-6-phosphate på f26bp-regulation',
       'trinn 1: pyruvate-oxidation på anaerobic-glycolysis',
       'trinn 2: acetyl-coa på anaplerosis',
+      'trinn 2: glucose-6-phosphate på f26bp-regulation',
       'trinn 2: pyruvate-oxidation på anaerobic-glycolysis',
     ])
   })
@@ -477,6 +485,227 @@ describe('en fremhevet vei (moduluke eller fokus) får navnet sitt fra trinn 1',
           return place ? [{ id: name.id, box: worldBox(place, takenBox(place), k) }] : []
         })
         expectOffLines(tier, k, lit, drawn)
+      }
+    }
+  })
+})
+
+describe('ukeflagget med «til og med» (steg 3, rest a)', () => {
+  // Et fremhevet navn uten flagg leses som den valgte uken. Plassene til fremhevede veier har
+  // derfor alltid plass til flagget: etter navnet, på en egen linje under, eller kort («· 13»).
+  test('på trinn 2 og 3 (1280 × 720 og 1440 × 900) har hver plass plass til flagget', () => {
+    for (const name of names()) {
+      for (const tier of [2, 3] as const) {
+        const place = name.places[tier] ?? name.lit[tier]
+        if (place) expect(place.flagRoom, `${name.id} på trinn ${tier}`).toBe(true)
+      }
+    }
+  })
+
+  test('på trinn 1 (små vinduer) mangler bare én, og der står flagget likevel under navnet', () => {
+    // NADH-skytlene i hjørnet nordvest for mitokondriet: flagget står under navnet uten at
+    // plassen er kontrollert med det. Listen skal ikke vokse.
+    const without = names()
+      .filter((name) => name.lit[1] && !name.lit[1].flagRoom)
+      .map((name) => name.id)
+    expect(without.sort()).toEqual(['malate-aspartate-shuttle'])
+    for (const id of without) {
+      const place = names().find((name) => name.id === id)!.lit[1]!
+      expect(place.flag.on).toBe('line')
+    }
+  })
+
+  test('anaerob glykolyse og anaplerosen ved 1280 × 720 har flagg (funnet i steg 2b)', () => {
+    for (const id of ['anaerobic-glycolysis', 'anaplerosis']) {
+      const name = far.routes.find((r) => r.pathway === id)!.name!
+      const place = name.places[2] ?? name.lit[2]
+      expect(place, id).not.toBeNull()
+      expect(place!.flagRoom, id).toBe(true)
+    }
+  })
+
+  test('flagget vises alltid når veien har et (ingen fremhevet vei uten flagg)', () => {
+    const text = readFileSync(new URL('../src/map/FarNameText.svelte', import.meta.url), 'utf8')
+    expect(text).toContain('const week = $derived(flag)')
+    expect(text).not.toMatch(/flagRoom \? flag/)
+  })
+
+  test('boksen med flagget rommer flagget i den formen det står i', () => {
+    for (const name of names()) {
+      for (const place of [...name.places, ...name.lit]) {
+        if (!place || !place.flagRoom || name.kind === 'landmark') continue
+        if (place.flag.on === 'line') {
+          // Flagget under navnet: på en egen linje, eller i stedet for undertittelen (rang 1).
+          expect(place.flagBox.h, name.id).toBeGreaterThanOrEqual(place.box.h)
+          expect(place.flag.dy).toBeGreaterThan(place.dy)
+        } else {
+          expect(place.flagBox.w, name.id).toBeGreaterThan(place.box.w)
+        }
+      }
+    }
+  })
+})
+
+describe('navnene og membranene (steg 3, rest e)', () => {
+  const membranes = membraneObstacles(graph)
+  /** Navnene (uten flagg) som krysser en membran ved skala k. */
+  const crossing = (k: number) => {
+    const tier = nameTier(k)
+    const out = new Set<string>()
+    for (const name of names()) {
+      const place = name.places[tier]
+      if (!place) continue
+      const box = worldBox(place, place.box, k)
+      for (const o of membranes) {
+        if (boxesOverlap(o.box, box)) out.add(`${name.id} × ${o.label}`)
+      }
+    }
+    return [...out].sort()
+  }
+
+  test('cellemembranen, den ytre membranen og omrisset av matriks er med', () => {
+    const labels = new Set(membranes.map((o) => o.label))
+    expect([...labels].sort()).toEqual([
+      'membranen cellemembranen',
+      'membranen matriks',
+      'membranen mitokondriet',
+    ])
+  })
+
+  test('telefonen: ingen navn stikker ut over cellemembranen (GLYKOLYSEN ved vestveggen)', () => {
+    // Hele cellen på en telefon som er 390 piksler bred.
+    const k = (390 - 20) / far.fit!.w
+    expect(crossing(k)).toEqual([])
+    expect(crossing(PHONE_MIN_K)).toEqual([])
+    const glycolysis = far.routes.find((r) => r.pathway === 'glycolysis')!.name!.places[0]!
+    expect(glycolysis.lines).toHaveLength(1)
+  })
+
+  test('1280 × 720 og 1440 × 900: bare navnet på oksidativ fosforylering, i intermembranrommet', () => {
+    // Navnet står håndsatt i intermembranrommet over kjeden (world.yaml). Rommet er smalere
+    // enn navnet med glorie, så det berører den ytre membranen. Alle andre går klar.
+    for (const k of [0.106, NAME_TIER_SCALES[2], 0.1315, NAME_TIER_SCALES[3]]) {
+      expect(crossing(k), `skala ${k}`).toEqual(['oxphos × membranen mitokondriet'])
+    }
+  })
+
+  test('på alle skalaene trinnene sjekkes ved, også de fremhevede plassene: bare overMembrane', () => {
+    // Også håndsatte plasser og valgte sider går klar av membranene. Unntaket står i
+    // world.yaml (overMembrane) med en begrunnelse: oksidativ fosforylering på trinn 2 og 3.
+    const allowed = new Set(['oxphos'])
+    for (const tier of FAR_TIERS) {
+      for (const k of NAME_TIER_CHECKS[tier]) {
+        for (const name of names()) {
+          for (const place of [name.places[tier], name.lit[tier]]) {
+            if (!place) continue
+            const box = worldBox(place, place.box, k)
+            const hit = membranes.find((o) => boxesOverlap(o.box, box))
+            if (hit && allowed.has(name.id) && tier >= 2) continue
+            expect(hit?.label, `${name.id} på trinn ${tier}, skala ${k}`).toBeUndefined()
+          }
+        }
+      }
+    }
+    const zone = world.zones.find((z) => z.pathway === 'oxphos')!
+    expect(zone.name?.overMembrane).toBe(true)
+    const others = world.zones.filter((z) => z.pathway !== 'oxphos')
+    for (const z of others) expect(z.name?.overMembrane, z.pathway).toBeUndefined()
+  })
+
+  test('organellnavnene i celletegningen står ikke på cellemembranen (GOLGI-APPARATET)', () => {
+    // Navnene i layout/cell.yaml er håndsatt i verden, men tegnes i fast skjermstørrelse, så de
+    // vokser i verden når kartet er lite. Kontrollert på alle skalaene trinnene sjekkes ved.
+    const wall = membranes.filter((o) => o.label.endsWith('cellemembranen'))
+    const scales = [...new Set([...NAME_TIER_CHECKS.flat(), 0.106, 0.1315, 0.175])]
+    for (const k of scales) {
+      for (const label of cellLabelBoxes(graph, map, k)) {
+        if (!label.label.startsWith('cellenavn')) continue
+        const hit = wall.find((o) => boxesOverlap(o.box, label.box))
+        expect(hit, `${label.label} ved skala ${k}`).toBeUndefined()
+      }
+    }
+  })
+
+  test('ketogenesen og membrantransporten går klar av membranene (funnet i steg 2b)', () => {
+    for (const k of [0.106, 0.1315]) {
+      const tier = nameTier(k)
+      for (const id of ['ketogenesis', 'membrane-transport']) {
+        const place = far.routes.find((r) => r.pathway === id)!.name!.places[tier]!
+        const box = worldBox(place, place.box, k)
+        const hit = membranes.find((o) => boxesOverlap(o.box, box))
+        expect(hit?.label, `${id} ved skala ${k}`).toBeUndefined()
+      }
+    }
+    // Membrantransporten står i ekstracellulærrommet, over cellen.
+    const transport = far.routes.find((r) => r.pathway === 'membrane-transport')!.name!.places[3]!
+    expect(worldBox(transport, transport.box, 0.1315).y + transport.box.h / 0.1315).toBeLessThan(
+      Math.min(
+        ...membranes
+          .filter((o) => o.label.endsWith('cellemembranen'))
+          .map((o) => o.box.y + o.box.h),
+      ),
+    )
+  })
+})
+
+describe('fjernlinjene for ketogenesen og β-oksidasjonen (steg 3, rest f)', () => {
+  /** Største retningsendring mellom to punkter 20 verdensenheter fra hverandre (grader). */
+  const sharpest = (d: string) => {
+    let max = 0
+    for (const part of d.split(/(?=M)/)) {
+      const path = part.trim()
+      if (path === '') continue
+      const length = pathLength(path)
+      let previous: number | null = null
+      for (let s = 0; s <= length; s += 20) {
+        const angle = pathAnchor(path, s).angle
+        if (previous !== null) {
+          const turn = Math.abs(angle - previous) % 360
+          max = Math.max(max, Math.min(turn, 360 - turn))
+        }
+        previous = angle
+      }
+    }
+    return max
+  }
+
+  test('ketogenesen går ut fra acetyl-CoA, der den grener av, uten skarpe hjørner', () => {
+    const route = far.routes.find((r) => r.pathway === 'ketogenesis')!
+    const acetyl = map.nodes.get('acetyl-coa')!
+    expect(pathAnchor(route.d, 0)).toMatchObject({ x: acetyl.x, y: acetyl.y })
+    expect(route.d.split(/(?=M)/).filter((p) => p.trim()).length).toBe(1)
+    expect(sharpest(route.d)).toBeLessThan(45)
+  })
+
+  test('β-oksidasjonen går fra fettsyren i cytosol til acyl-CoA i matriks, uten trappetrinn', () => {
+    const route = far.routes.find((r) => r.pathway === 'beta-oxidation')!
+    const start = map.nodes.get('fatty-acid')!
+    const end = map.nodes.get('fatty-acyl-coa@matrix')!
+    expect(pathAnchor(route.d, 0)).toMatchObject({ x: start.x, y: start.y })
+    const last = pathAnchor(route.d, pathLength(route.d))
+    expect(Math.hypot(last.x - end.x, last.y - end.y)).toBeLessThan(1)
+    expect(sharpest(route.d)).toBeLessThan(45)
+  })
+})
+
+describe('antydningen for galaktosen (steg 3, rest g)', () => {
+  test('går fra glukose-1-fosfat i glykogenområdet, der galaktosen kommer inn', () => {
+    // Sammendraget av forelesningen i moduluke 13: galaktosen kommer inn som glukose-1-fosfat.
+    const route = far.routes.find((r) => r.pathway === 'galactose-metabolism')!
+    expect(route.status).toBe('planned')
+    expect(route.hint?.from).toBe('glucose-1-phosphate')
+    const g1p = map.nodes.get('glucose-1-phosphate')!
+    expect(route.hint?.start).toEqual({ x: g1p.x, y: g1p.y })
+    // Navnet vises fra 1280 × 720, og antydningen krysser ikke navnet på glukose-6-fosfat
+    // (det står under linjen).
+    expect(route.name?.from).toBe(2)
+    const g6p = far.landmarks.find((l) => l.key === 'glucose-6-phosphate')!.name
+    for (const tier of [2, 3] as const) {
+      const k = NAME_TIER_SCALES[tier]
+      const box = worldBox(g6p.places[tier]!, g6p.places[tier]!.box, k)
+      for (const p of pointsOf(route.hint!.d)) {
+        const inside = p.x > box.x && p.x < box.x + box.w && p.y > box.y && p.y < box.y + box.h
+        expect(inside, `trinn ${tier}`).toBe(false)
       }
     }
   })

@@ -19,14 +19,16 @@
   går, er fokus slått av, så det ikke røper svar.
 
   Felles tilstand leses fra `app` (src/store/app.svelte.ts): valgt innføring, ønske om å
-  fly til noe, «Skjul navn» (enzymer, metabolitter og strukturformler) og ukevalget.
+  fly til noe, «Skjul navn» (enzymer, metabolitter og strukturformler), ukevalget og temaet
+  («Fremhev tema» i panelet «Lag», merket «Tema: lipider» i statuslinjen).
 
   Layoutmodus: `npm run dev` og åpne /?layout=1. Da kan stasjonene dras, og en knapp
   kopierer layout-YAML-en. Finnes bare i utviklingsbygget.
 -->
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte'
-  import { focusChoices, focusScope } from '../derive/focus'
+  import { focusChoices, focusFamily, focusScope } from '../derive/focus'
+  import { weekIndex } from '../derive/moduleWeeks'
   import { computeLayout } from '../derive/layout'
   import DetailPanel from '../map/DetailPanel.svelte'
   import { layoutYaml } from '../map/layoutMode'
@@ -34,7 +36,7 @@
   import type { Lod } from '../map/lod'
   import '../map/map.css'
   import MapCanvas from '../map/MapCanvas.svelte'
-  import { FOCUS_UI, UI, WEEK_UI } from '../map/nb'
+  import { FAR_UI, FOCUS_UI, UI, WEEK_UI } from '../map/nb'
   import FollowPanel from '../map/rail/FollowPanel.svelte'
   import HidePanel from '../map/rail/HidePanel.svelte'
   import LayerPanel from '../map/rail/LayerPanel.svelte'
@@ -46,7 +48,8 @@
   import { RAIL_UI, type RailTool } from '../map/rail/text'
   import WeekPanel from '../map/rail/WeekPanel.svelte'
   import { buildLegendFacts } from '../map/view'
-  import { weekArea, weekSummary } from '../map/week'
+  import { emphasisMiss, pathwayFamilies } from '../map/family'
+  import { routeEmphasis, weekArea, weekSummary } from '../map/week'
   import type { Graph } from '../model/graph'
   import { loadJourneys } from '../model/journey'
   // KARTQUIZ-KROK 1 av 3 (src/quiz): ruten som stiller oppgavene, og tilstanden dens.
@@ -297,12 +300,24 @@
     if (app.hidden.enzymes && !app.hidden.metabolites && lod === 'mid') return UI.enzymesNeedZoom
     return UI.hiddenHint
   })
+  /**
+   * Fokus sammen med et tema eller en moduluke: full styrke har bare det som er med i begge
+   * (src/map/family.ts, src/map/focus.ts). Faller veien i fokus helt utenfor, er hele kartet
+   * tonet ned, og statuslinjen sier hvorfor, så fokusmerket ikke står uten å synes.
+   */
+  const focusMiss = $derived.by(() => {
+    if (!focus || (!app.family && !app.week)) return null
+    const week = app.week ? routeEmphasis(weekIndex(graph), app.week) : null
+    return emphasisMiss(pathwayFamilies(graph), focusFamily(map, focus.pathways), app.family, week)
+  })
   /** Den stille teksten i statuslinjen: bare når det skjulte ikke er tegnet på nivået. */
   const statusHint = $derived(
-    (namesHidden && (hint === UI.namesNeedZoom || hint === UI.enzymesNeedZoom)) ||
-      (!namesHidden && app.hidden.structures && hint === UI.structuresNeedZoom)
-      ? hint
-      : null,
+    focusMiss
+      ? FOCUS_UI.outside(FAR_UI.outsideOf(focusMiss.week, focusMiss.family))
+      : (namesHidden && (hint === UI.namesNeedZoom || hint === UI.enzymesNeedZoom)) ||
+          (!namesHidden && app.hidden.structures && hint === UI.structuresNeedZoom)
+        ? hint
+        : null,
   )
 
   /* ---------- statuslinjen og merkene i skinnen ---------- */
@@ -346,6 +361,14 @@
         onremove: () => app.setWeek(null),
       })
     }
+    const family = app.family ? graph.layout.world?.families?.[app.family] : undefined
+    if (family) {
+      out.push({
+        id: 'family',
+        label: RAIL_UI.familyChip(family.name),
+        onremove: () => app.setFamily(null),
+      })
+    }
     // I kartquizen er det quizen som skjuler navnene. Merket ville latt studenten vise dem.
     const groups = (['metabolites', 'enzymes', 'routes'] as const).filter(
       (group) => app.hidden[group],
@@ -381,6 +404,14 @@
     const hidden = (['metabolites', 'enzymes', 'routes', 'structures'] as const).filter(
       (g) => app.hidden[g],
     )
+    // Et lag som er slått av, huskes til neste økt. Merket viser at kartet ikke viser alt.
+    if (app.layersOff.length > 0) {
+      out.layers = {
+        text: String(app.layersOff.length),
+        label: RAIL_UI.layersOffBadge(app.layersOff.length),
+        tone: 'ink',
+      }
+    }
     // I kartquizen er knappen slått av (quizen skjuler navnene selv), og merket ville villedet.
     if (hidden.length > 0 && !mapQuiz.active) {
       out.hide = {
@@ -594,13 +625,21 @@
               <HidePanel {hint} />
             {:else if tool === 'layers'}
               <LayerPanel
+                families={graph.layout.world?.families}
                 {hasStructures}
                 atAtom={lod === 'atom'}
                 {narrow}
                 onstructures={() => void toggleStructures()}
               />
             {:else}
-              <Legend open embedded {lod} cell={map.cell !== null} facts={cellFacts} />
+              <Legend
+                open
+                embedded
+                {lod}
+                cell={map.cell !== null}
+                facts={cellFacts}
+                families={graph.layout.world?.families}
+              />
             {/if}
           </RailFlyout>
         </div>

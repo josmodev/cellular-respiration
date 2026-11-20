@@ -171,6 +171,24 @@
   stroke-width: 13px;
 }
 
+/*
+ * «Fremhev tema»: samme bånd i familiens farge (--band settes på kartet). Med tema og
+ * moduluke samtidig viser båndet temaet; moduluken demper videre (src/map/family.ts).
+ */
+.mk-svg[data-emph='family'] .mk-route-band {
+  stroke: var(--band);
+  stroke-opacity: 0.3;
+}
+
+/*
+ * Laget «Planlagte veier» er slått av: antydningene og navnene deres er borte i nivået «celle».
+ * En planlagt vei som er fremhevet (moduluken, temaet), i fokus eller valgt, står likevel:
+ * det fremhevede tegnes på alle trinn (INTEGRATION.md §2 og §4).
+ */
+.mk-svg.mk-no-planned :is(.mk-hint, .mk-far-planned):not(.mk-week-on, .mk-forced, .mk-selected) {
+  display: none;
+}
+
 .mk-far-dim {
   opacity: 0.3;
 }
@@ -267,6 +285,26 @@
 .mk-landmark:focus-visible .mk-far-hit {
   stroke: var(--focus-ring);
   stroke-width: 2px;
+}
+
+/*
+ * Familietegnet ved navnet (FamilyGlyph): formen med glorie-fyll og strek i familiens farge,
+ * bokstaven i samme farge. Bokstav og form skiller familiene, ikke bare fargen.
+ */
+.mk-fam-glyph path {
+  fill: var(--mk-halo, var(--paper-solid));
+  stroke: var(--fam);
+  stroke-width: 1.3px;
+}
+
+.mk-fam-glyph text {
+  font-size: 7.5px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+  fill: var(--fam);
+  stroke: none;
 }
 
 /* Skjult («Skjul navn»): en strek på navnets plass. Veinavn i blekket, stoffnavn tynnere. */

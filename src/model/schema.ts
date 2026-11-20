@@ -640,6 +640,12 @@ const NamePlace = z.strictObject({
   offset: Pt.default([0, 0]),
   /** Linjedeling. Utelatt = én linje. */
   lines: z.array(Nb).min(1).optional(),
+  /**
+   * Plasseringen får berøre en membran (src/derive/far.ts, membraneObstacles). Ellers går
+   * også en håndsatt plassering klar av dem. Bare der rommet er smalere enn navnet, med en
+   * kommentar om hvorfor.
+   */
+  overMembrane: z.boolean().optional(),
 })
 
 /** En plassering for noen av navnetrinnene (RouteName.alt). */
@@ -663,6 +669,8 @@ export const RouteName = z.strictObject({
   /** Kortnavn. Utelatt = veiens navn i innholdet. */
   text: Nb.optional(),
   lines: z.array(Nb).min(1).optional(),
+  /** Plasseringen i `at` får berøre en membran (som NamePlace.overMembrane). */
+  overMembrane: z.boolean().optional(),
   /** Navnet står inne i ringen, i tettere skrift. */
   fit: z.enum(['ring']).optional(),
   /** Laveste navnetrinn navnet vises på. Utelatt = etter rang. */
@@ -1571,6 +1579,8 @@ export type NodeKey = z.infer<typeof NodeKey>
 export type CompartmentShape = z.infer<typeof CompartmentShape>
 export type WorldLayout = z.infer<typeof WorldLayout>
 export type RouteFamily = z.infer<typeof RouteFamily>
+/** Én familie under `families` i layout/world.yaml: navnet, bokstaven og formen i tegnet. */
+export type FamilyInfo = NonNullable<NonNullable<WorldLayout['families']>[RouteFamily]>
 export type RouteRank = z.infer<typeof RouteRank>
 export type NameTier = z.infer<typeof NameTier>
 export type RouteName = z.infer<typeof RouteName>

@@ -49,6 +49,7 @@ leads:
 
 # Nivået «celle»: én forenklet strek i stedet for alle sporene (se far i src/model/schema.ts):
 # fra fettsyren i cytosol, gjennom aktiveringen og karnitinskyttelen, inn til acyl-CoA i
-# matriks, der sløyfen begynner. Ingen sløyfe og ingen grener: under ringen står navnet på
-# sitronsyresyklusen på de små trinnene.
-far: 'M 2780 3900 L 2780 3560 C 2780 3520 2800 3500 2840 3500 L 2960 3500 C 3000 3500 3020 3520 3020 3560 L 3020 3640 C 3020 3670 3030 3680 3060 3680 L 3260 3680 L 3480 3860'
+# matriks, der sløyfen begynner. Myke buer i stedet for trappetrinn, i samme rekkefølge som
+# sporene. Ingen sløyfe og ingen grener: under ringen står navnet på sitronsyresyklusen på de
+# små trinnene.
+far: 'M 2780 3900 L 2780 3600 C 2780 3540 2820 3500 2880 3500 C 2960 3500 3000 3540 3020 3600 C 3040 3660 3080 3680 3160 3680 L 3260 3680 C 3360 3680 3420 3760 3480 3860'

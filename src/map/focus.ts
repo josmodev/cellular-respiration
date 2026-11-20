@@ -14,7 +14,7 @@ import {
 } from '../derive/layout'
 import { FOCUS_UI } from './nb'
 import type { EdgeState, Flow } from './view'
-import type { WeekMarks } from './week'
+import type { MapMarks } from './week'
 
 const DIMMED: EdgeState = { dimmed: true }
 
@@ -27,7 +27,7 @@ const DIMMED: EdgeState = { dimmed: true }
 export function combinedEdgeStates(
   map: MapLayout,
   focus: FocusMarks | null,
-  week: WeekMarks | null,
+  week: MapMarks | null,
 ): Map<string, EdgeState> {
   const states = new Map<string, EdgeState>()
   if (!focus && !week) return states

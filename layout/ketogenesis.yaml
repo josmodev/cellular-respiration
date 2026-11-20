@@ -48,6 +48,8 @@ ports:
     label: til muskel, hjerte og hjerne
 
 # Nivået «celle»: én forenklet strek i stedet for alle sporene (se far i src/model/schema.ts):
-# fra acetyl-CoA rundt toppen av ringen til acetoacetyl-CoA, ned til HMG-CoA og bort til
-# acetoacetat. Grenene til β-hydroksybutyrat og aceton er ikke med.
-far: 'M 4240 2800 L 4240 2700 C 4240 2660 4240 2660 4280 2660 L 4660 2660 C 4700 2660 4700 2660 4728.3 2688.3 L 4811.7 2771.7 C 4840 2800 4840 2800 4880 2800 L 5620 2800 L 5620 3040 L 5940 3040'
+# rett opp fra acetyl-CoA, der tiolasen begynner, og i en rolig bue østover over toppen av ringen
+# til acetoacetyl-CoA, så ned til HMG-CoA og bort til acetoacetat, med runde hjørner. Slik leses
+# den som en vei som grener av ved acetyl-CoA. Navnet på acetyl-CoA står øst for stasjonen, under
+# buen. Grenene til β-hydroksybutyrat og aceton er ikke med.
+far: 'M 4240 2800 C 4240 2700 4300 2660 4420 2660 L 5400 2660 C 5560 2660 5620 2720 5620 2830 L 5620 2990 C 5620 3020 5640 3040 5670 3040 L 5940 3040'

@@ -8,15 +8,20 @@ import { SvelteSet } from 'svelte/reactivity'
 import type { FocusFilter } from '../derive/focus'
 import type { WeekFilter } from '../derive/moduleWeeks'
 import {
+  familyQueryFor,
+  type FamilyChoice,
   formatRoute,
   focusQueryFor,
+  hasFamilyQuery,
   hasFocusQuery,
   hasWeekQuery,
+  parseFamilyQuery,
   parseFocusQuery,
   parseHash,
   parseWeekQuery,
   type Route,
   sameRoute,
+  usesFamilyQuery,
   usesFocusQuery,
   usesWeekQuery,
   withWeekQuery,
@@ -58,6 +63,25 @@ export interface FocusRequest {
 }
 
 const HIDE_STORAGE_KEY = 'metabolismekart:skjult'
+const LAYERS_STORAGE_KEY = 'metabolismekart:lag'
+
+/**
+ * Lagene som kan slås av i panelet «Lag». `planned` er antydningene for veier som ikke er
+ * tegnet, `cellnames` navnene på organellene og rommene i celletegningen.
+ */
+export const MAP_LAYERS = ['planned', 'cellnames'] as const
+export type MapLayer = (typeof MAP_LAYERS)[number]
+
+/** Lagene som var slått av sist. Alt står på når ingenting er lagret. */
+function readLayersOff(): MapLayer[] {
+  try {
+    const stored: unknown = JSON.parse(window.localStorage.getItem(LAYERS_STORAGE_KEY) ?? '[]')
+    if (Array.isArray(stored)) return MAP_LAYERS.filter((layer) => stored.includes(layer))
+  } catch {
+    // Lagring er slått av eller innholdet er ugyldig. Da står alle lagene på.
+  }
+  return []
+}
 
 function noneHidden(): Record<HideGroup, boolean> {
   return {
@@ -123,6 +147,15 @@ class AppStore {
    */
   focusFromAddress = $state(0)
 
+  /**
+   * Familien som er fremhevet («Fremhev tema» i panelet «Lag»), speilet i adressen som
+   * ?tema=lipid. Null = ingen. Endres med setFamily().
+   */
+  family = $state<FamilyChoice | null>(null)
+
+  /** Lagene som er slått av i panelet «Lag». Huskes i nettleseren, ikke i adressen. */
+  layersOff = $state<MapLayer[]>([])
+
   #seq = 0
   /** Sant etter første lesing av adressen (da tilpasser kartet seg når det monteres). */
   #ready = false
@@ -130,6 +163,7 @@ class AppStore {
   constructor() {
     if (typeof window === 'undefined') return
     this.hidden = readHidden()
+    this.layersOff = readLayersOff()
     this.#applyHash()
     this.#ready = true
     window.addEventListener('hashchange', () => this.#applyHash())
@@ -195,6 +229,33 @@ class AppStore {
   setFocus(filter: FocusFilter | null): void {
     this.focus = filter
     this.#syncQuery()
+  }
+
+  /* ----- tema og lag ----- */
+
+  /**
+   * Fremhev veiene i en familie (eller ingen med null). Som ukevalget oppdateres adressen
+   * uten en ny innføring i historikken.
+   */
+  setFamily(family: FamilyChoice | null): void {
+    this.family = family
+    this.#syncQuery()
+  }
+
+  /** Sant når laget står på (alle lag står på til de slås av). */
+  layerOn(layer: MapLayer): boolean {
+    return !this.layersOff.includes(layer)
+  }
+
+  setLayer(layer: MapLayer, on: boolean): void {
+    this.layersOff = on
+      ? this.layersOff.filter((l) => l !== layer)
+      : [...new Set([...this.layersOff, layer])]
+    try {
+      window.localStorage.setItem(LAYERS_STORAGE_KEY, JSON.stringify(this.layersOff))
+    } catch {
+      // Lagring er slått av. Valget gjelder da bare til siden lastes på nytt.
+    }
   }
 
   /* ----- skjul for selvtest ----- */
@@ -286,7 +347,7 @@ class AppStore {
   #hashFor(route: Route): string {
     const hash = formatRoute(route)
     const week = usesWeekQuery(route) ? withWeekQuery(hash, this.week) : hash
-    return focusQueryFor(week, route, this.focus)
+    return familyQueryFor(focusQueryFor(week, route, this.focus), route, this.family)
   }
 
   /**
@@ -298,6 +359,7 @@ class AppStore {
     let hash = window.location.hash
     if (usesWeekQuery(this.route)) hash = withWeekQuery(hash, this.week)
     hash = focusQueryFor(hash, this.route, this.focus)
+    hash = familyQueryFor(hash, this.route, this.family)
     if (hash === window.location.hash) return
     try {
       window.history.replaceState(window.history.state, '', hash)
@@ -330,15 +392,21 @@ class AppStore {
         }
       }
     }
+    // Temaet som fokus: bare på kartet, og en lenke til banearket fjerner det ikke.
+    const familyStated = hasFamilyQuery(window.location.hash)
+    if (familyStated && usesFamilyQuery(route)) this.family = parseFamilyQuery(window.location.hash)
     this.route = route
     // En adresse med fokus som ikke gjelder der (banearket) eller er skrevet annerledes enn
     // appen skriver den (ugyldig `utvid`), rettes.
     const hash = window.location.hash
     const focusStale = focusStated && focusQueryFor(hash, route, this.focus) !== hash
+    const familyStale = familyStated && familyQueryFor(hash, route, this.family) !== hash
     if (
       (!stated && this.week) ||
       (!focusStated && this.focus && usesFocusQuery(route)) ||
-      focusStale
+      (!familyStated && this.family && usesFamilyQuery(route)) ||
+      focusStale ||
+      familyStale
     ) {
       this.#syncQuery()
     }

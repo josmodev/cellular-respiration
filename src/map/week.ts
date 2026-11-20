@@ -33,9 +33,11 @@ import { type Graph, reactionOnMap } from '../model/graph'
 import type { Compartment, ModuleWeek, Reaction } from '../model/schema'
 import type { EdgeState, Flow } from './view'
 
-/** Det som er fremhevet på kartet for ett ukevalg. Alt annet er tonet ned. */
-export interface WeekMarks {
-  filter: WeekFilter
+/**
+ * Det som er fremhevet på kartet: for et ukevalg (WeekMarks), et tema (src/map/family.ts)
+ * eller begge (combineMarks). Alt annet er tonet ned.
+ */
+export interface MapMarks {
   /** Reaksjons-id-ene som er fremhevet, blant dem som er tegnet på kartet. */
   reactions: ReadonlySet<string>
   /** Vei-id-ene som er fremhevet (alle veier, også de som bare har et reservert område). */
@@ -51,6 +53,11 @@ export interface WeekMarks {
    * `reactions`): reaksjons-id → retningen pilen tegnes i.
    */
   borrowed: ReadonlyMap<string, Flow>
+}
+
+/** Det som er fremhevet på kartet for ett ukevalg. Alt annet er tonet ned. */
+export interface WeekMarks extends MapMarks {
+  filter: WeekFilter
 }
 
 /**
@@ -125,7 +132,7 @@ const DIMMED: EdgeState = { dimmed: true }
  * form), og et trinn fra en annen uke som en tegnet vei i ukevalget bruker, tegnes i den
  * veiens retning. Tom uten filter. Brukes som `states` i buildEdgeViews.
  */
-export function weekEdgeStates(map: MapLayout, marks: WeekMarks | null): Map<string, EdgeState> {
+export function weekEdgeStates(map: MapLayout, marks: MapMarks | null): Map<string, EdgeState> {
   const states = new Map<string, EdgeState>()
   if (!marks) return states
   for (const edge of map.edges) {

@@ -1669,6 +1669,17 @@
   fill: var(--text-muted);
 }
 
+/* «Skjul navn» → Veinavn: teksten i stubben er en strek. Et klikk viser den. */
+.mk-port-blank {
+  stroke: var(--text-muted);
+  stroke-width: 1.6px;
+  stroke-linecap: round;
+}
+
+.mk-port.mk-blank:hover .mk-port-blank {
+  stroke: var(--selection);
+}
+
 .mk-port:hover .mk-port-dots,
 .mk-port.mk-selected .mk-port-dots,
 .mk-port:hover .mk-port-chevron,
@@ -1744,4 +1755,21 @@
 
 .mk-cascade-token.mk-lit circle {
   filter: drop-shadow(0 0 2.5px var(--selection));
+}
+
+/*
+ * Laget «Navn i cellen» er slått av (panelet «Lag»): navnene på organellene, delene av dem og
+ * rommene er borte. Proteinnavnene og forklaringene ved lipidlaget står (de styres av
+ * «Skjul navn» → Enzymer), og veinavnene er et eget lag.
+ */
+.mk-svg.mk-no-cellnames
+  :is(
+    .mk-cell-label-organelle,
+    .mk-cell-label-part,
+    .mk-cell-leader-organelle,
+    .mk-cell-leader-part,
+    .mk-compartment-label,
+    .mk-blood-label
+  ) {
+  display: none;
 }

@@ -41,7 +41,7 @@
     {@const lod = LOD_CLASS[label.lod]}
     {#if label.leader}
       <line
-        class="mk-cell-leader {lod}"
+        class="mk-cell-leader mk-cell-leader-{label.kind} {lod}"
         class:mk-week-dim={dimmed(label.x, label.y)}
         x1={label.leader.x1}
         y1={label.leader.y1}
@@ -49,7 +49,7 @@
         y2={label.leader.y2.toFixed(1)}
       />
       <g
-        class={lod}
+        class="mk-cell-leader-{label.kind} {lod}"
         class:mk-week-dim={dimmed(label.x, label.y)}
         style:transform="translate({label.leader.x2.toFixed(1)}px, {label.leader.y2.toFixed(1)}px)
         scale(var(--cs))"

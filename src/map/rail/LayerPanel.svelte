@@ -1,30 +1,98 @@
 <!--
-  Panelet «Lag» i skinnen. Foreløpig bare strukturformlene: knappen som zoomer inn til dem
-  (og ut igjen). Fremheving av tema og valg av hva som tegnes, kommer når kartet tegnes om
-  (INTEGRATION.md, etappe 2 og 3). På smal skjerm står fargetemaet også her.
+  Panelet «Lag» i skinnen (INTEGRATION.md §6.1):
+    - Fremhev tema: fire familieknapper, én om gangen. Et nytt klikk på den som er valgt,
+      slår temaet av. Veiene i familien fremheves med samme mekanisme som moduluken (bånd
+      under linjen i familiens farge, resten tonet ned), og temaet står i adressen
+      (?tema=lipid). Familiene er en redaksjonell gruppering: det står under knappene.
+    - Vis på kartet: bryterne «Planlagte veier» (antydningene og navnene deres i nivået
+      «celle») og «Navn i cellen» (organellene og rommene i celletegningen). Huskes i
+      nettleseren.
+    - Strukturformlene: knappen som zoomer inn til dem (og ut igjen).
+  På smal skjerm står fargetemaet også her.
 
   Props
+    families        familiene fra layout/world.yaml (navn, bokstav og form)
     hasStructures   minst én stasjon har en strukturformel
     atAtom          kartet står på innerste nivå, der strukturformlene er
     narrow          smal skjerm: vis fargetemaet
     onstructures    knappen til strukturformlene
 -->
 <script lang="ts">
+  import type { WorldLayout } from '../../model/schema'
+  import { app } from '../../store/app.svelte'
+  import { FAMILY_CHOICES } from '../../store/route'
   import { theme } from '../../store/theme.svelte'
   import { THEME_CHOICES, THEME_LABELS } from '../../store/theme'
+  import FamilyGlyph from '../FamilyGlyph.svelte'
+  import RailSwitch from './RailSwitch.svelte'
   import { RAIL_UI } from './text'
 
   interface Props {
+    families: WorldLayout['families']
     hasStructures: boolean
     atAtom: boolean
     narrow: boolean
     onstructures: () => void
   }
 
-  let { hasStructures, atAtom, narrow, onstructures }: Props = $props()
+  let { families, hasStructures, atAtom, narrow, onstructures }: Props = $props()
+
+  /** Familiene som kan fremheves, i fast rekkefølge, bare de som står i world.yaml. */
+  const choices = $derived(
+    FAMILY_CHOICES.flatMap((id) => {
+      const info = families?.[id]
+      return info ? [{ id, info }] : []
+    }),
+  )
 </script>
 
-<h3 class="rl-h first">{RAIL_UI.structuresHeading}</h3>
+{#if choices.length > 0}
+  <h3 class="rl-h first">{RAIL_UI.familyHeading}</h3>
+  <div class="fams" role="group" aria-label={RAIL_UI.familyHeading}>
+    {#each choices as { id, info } (id)}
+      <button
+        type="button"
+        class="fam"
+        style:--fam="var(--fam-{id})"
+        aria-pressed={app.family === id}
+        title={app.family === id ? RAIL_UI.familyOff(info.name) : RAIL_UI.familyOn(info.name)}
+        onclick={() => app.setFamily(app.family === id ? null : id)}
+      >
+        <svg viewBox="-8 -8 16 16" width="16" height="16" aria-hidden="true">
+          <FamilyGlyph family={id} {info} />
+        </svg>
+        {info.name}
+      </button>
+    {/each}
+  </div>
+  <p class="rl-p rl-muted rl-small note">{RAIL_UI.familyNote}</p>
+  {#if app.week}
+    <p class="rl-p rl-muted rl-small">{RAIL_UI.familyWithWeek}</p>
+  {/if}
+  {#if app.focus}
+    <p class="rl-p rl-muted rl-small">{RAIL_UI.familyWithFocus}</p>
+  {/if}
+{/if}
+
+<h3 class="rl-h">{RAIL_UI.showHeading}</h3>
+<div class="toggles">
+  <RailSwitch
+    on={app.layerOn('planned')}
+    label={RAIL_UI.planned}
+    sub={RAIL_UI.plannedSub}
+    title={RAIL_UI.plannedTitle}
+    onchange={(on) => app.setLayer('planned', on)}
+  />
+  <RailSwitch
+    on={app.layerOn('cellnames')}
+    label={RAIL_UI.cellNames}
+    sub={RAIL_UI.cellNamesSub}
+    title={RAIL_UI.cellNamesTitle}
+    onchange={(on) => app.setLayer('cellnames', on)}
+  />
+</div>
+
+<h3 class="rl-h">{RAIL_UI.structuresHeading}</h3>
 {#if hasStructures}
   <p class="rl-p">
     <button type="button" class="rl-btn" aria-pressed={atAtom} onclick={onstructures}>
@@ -54,11 +122,51 @@
   </div>
 {/if}
 
-<p class="rl-p rl-muted rl-small later">{RAIL_UI.layersLater}</p>
-
 <style>
   .first {
     margin-top: 4px;
+  }
+
+  .fams {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .fam {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 10px 2px 5px;
+    border: 1px solid var(--paper-edge);
+    border-radius: 12px;
+    background: var(--paper-solid);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .fam:hover {
+    border-color: var(--fam);
+  }
+
+  .fam[aria-pressed='true'] {
+    border-color: var(--fam);
+    box-shadow: inset 0 0 0 1.5px var(--fam);
+  }
+
+  .fam svg {
+    overflow: visible;
+    --mk-halo: var(--paper-solid);
+  }
+
+  .note {
+    margin-top: 7px;
+  }
+
+  .toggles {
+    margin: 0 -8px;
   }
 
   .rl-btn svg {
@@ -73,9 +181,9 @@
     box-shadow: inset 0 0 0 1px var(--ink);
   }
 
-  .later {
-    margin: 14px 0 0;
-    padding-top: 8px;
-    border-top: 1px solid var(--paper-rule);
+  @media (max-width: 720px), (pointer: coarse) {
+    .fam {
+      min-height: 36px;
+    }
   }
 </style>

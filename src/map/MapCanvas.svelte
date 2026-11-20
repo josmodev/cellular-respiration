@@ -67,7 +67,7 @@
     type FocusScope,
     focusTags,
   } from '../derive/focus'
-  import { type FarLayout, farLayout } from '../derive/far'
+  import { type FarLayout, farLayout, type FarRoute, hasFamilyGlyph } from '../derive/far'
   import { supportReactions, weekIndex } from '../derive/moduleWeeks'
   import { enzymeReactionIndex, type Graph } from '../model/graph'
   import { app, type EntityRef, type HideGroup, type SelectableKind } from '../store/app.svelte'
@@ -107,7 +107,22 @@
   import MapStation from './MapStation.svelte'
   import MapStructure from './MapStructure.svelte'
   import './far.css'
-  import { farLinkState, farNameScale, farPlaces, farState, haloAt, PLAIN_STATE } from './farView'
+  import {
+    combineMarks,
+    emphasisMiss,
+    familyEmphasis,
+    familyMarks,
+    pathwayFamilies,
+  } from './family'
+  import {
+    farLinkState,
+    farNameScale,
+    farPlaces,
+    farState,
+    haloAt,
+    linkReveal,
+    PLAIN_STATE,
+  } from './farView'
   import MapLandmark from './MapLandmark.svelte'
   import { FAR_UI, FOCUS_UI, PATHWAY_STATUS_LABELS, UI } from './nb'
   import RouteHint from './RouteHint.svelte'
@@ -265,8 +280,17 @@
 
   /* ---------- ukevisningen ---------- */
 
-  /** Hva ukevalget fremhever. Null uten valg: da er ingenting tonet ned. */
-  const marks = $derived(weekMarks(graph, map, app.week))
+  /**
+   * Hva ukevalget og temaet («Fremhev tema» i panelet «Lag») fremhever, sammen: det som er
+   * fremhevet av begge (src/map/family.ts). Null uten noen av dem: da er ingenting tonet ned.
+   */
+  const marks = $derived(
+    combineMarks(
+      map,
+      weekMarks(graph, map, app.week),
+      app.family ? familyMarks(graph, map, app.family) : null,
+    ),
+  )
   /** Membrangruppene i celletegningen som ukevalget markerer (plasmamembranen i moduluke 11). */
   const markedMembranes = $derived(
     marks && cellLayout
@@ -374,8 +398,13 @@
       landmarks: new Map(far.landmarks.map((lm) => [lm.key, farPlaces(lm.name, halo)])),
     }
   })
-  /** Fremhevingen av hver vei under ukevalget (routeEmphasis), eller null uten valg. */
-  const weekEmphasis = $derived(app.week ? routeEmphasis(weekIndex(graph), app.week) : null)
+  /**
+   * Fremhevingen av hver vei under ukevalget og temaet (routeEmphasis, familyEmphasis), eller
+   * null uten noen av dem.
+   */
+  const weekOnly = $derived(app.week ? routeEmphasis(weekIndex(graph), app.week) : null)
+  const weekEmphasis = $derived(familyEmphasis(graph, app.family, weekOnly))
+  const routeFamilies = $derived(pathwayFamilies(graph))
   /** Hvordan hver vei står: fremhevet, nedtonet, tvunget frem (farState). */
   const farStates = $derived(
     new Map(
@@ -409,7 +438,8 @@
     return !viaLink
   }
   /** Navnet som står på et veinavn, til skjermlesere. */
-  function routeLabel(pathway: string, drawn: boolean): string {
+  function routeLabel(route: FarRoute): string {
+    const pathway = route.pathway
     if (app.isHidden('routes', pathway)) return UI.hiddenRoute
     const entry = graph.pathways.get(pathway)
     const name = entry?.name.nb ?? pathway
@@ -417,12 +447,23 @@
     // «til og med»), ellers den valgte uken når veien er fremhevet.
     const state = farStates.get(pathway)
     const week = state?.flagWeek ?? (state?.week && app.week ? app.week.week : null)
-    const outside = app.week !== null && state?.week === false
-    if (!drawn) {
+    // Det veien faktisk faller utenfor: temaet, ukevalget eller begge (samme regel som båndet).
+    const miss = emphasisMiss(routeFamilies, route.members, app.family, weekOnly)
+    const outside = miss ? FAR_UI.outsideOf(miss.week, miss.family) : null
+    // Temaet står i etiketten der familietegnet står ved navnet (tegnet er aria-hidden), og
+    // for en vei som er fremhevet av temaet.
+    const info = graph.layout.world?.families?.[route.family]
+    const family =
+      info &&
+      ((route.name !== null && hasFamilyGlyph(route.name.kind, route.mainline)) ||
+        (app.family === route.family && state?.week))
+        ? info.name
+        : null
+    if (route.status !== 'drawn') {
       const status = entry ? PATHWAY_STATUS_LABELS[entry.status] : ''
-      return FAR_UI.plannedLabel(name, status, week, outside)
+      return FAR_UI.plannedLabel(name, status, week, outside, family)
     }
-    return FAR_UI.routeLabel(name, week, outside)
+    return FAR_UI.routeLabel(name, week, outside, family)
   }
   /** Kompartmentnavn som viker på de små trinnene (nameFrom i layout/world.yaml). */
   const nameFromOf = $derived(new Map(map.compartments.map((c) => [c.id, c.shape.nameFrom])))
@@ -978,6 +1019,9 @@
    * ikke dekker cellekjernen og veiene til venstre. Bare når det ville gjort cellen
    * merkbart mindre (smalt vindu), får kartet gå under tegnforklaringen i stedet.
    */
+  /** Så nær toppen (piksler) boksen «hele cellen» kan løftes, se fitWorld. */
+  const LIFT_TOP = 4
+
   export function fitWorld(animate = true): void {
     // Hele cellen står klar av statuslinjen nederst og knappene (controlAreas), som i
     // prototypen, så sant navnetrinnet ikke blir mindre av det: ved 1280 × 720 ville cellen
@@ -986,7 +1030,25 @@
     const clear = (besideLegend: boolean): View => {
       const plain = viewFitting(box, 1.2, 12, besideLegend)
       const free = viewFitting(box, 1.2, 12, besideLegend, [box])
-      return nameTier(free.k) === nameTier(plain.k) ? free : plain
+      return nameTier(free.k) === nameTier(plain.k) ? free : lifted(plain)
+    }
+    /**
+     * Uten å bli mindre: cellen løftes så langt luften over den tillater, så statuslinjen
+     * ikke dekker den nedre kanten (1280 × 720). Toppen av blodbåndet kan da gå under
+     * kanten øverst, som i prototypen.
+     */
+    const lifted = (view: View): View => {
+      const screen = onScreen(box, view)
+      let over = 0
+      for (const a of controlAreas()) {
+        // Bare det som ligger over den nedre delen av cellen (statuslinjen nederst).
+        const low = a.y1 > (screen.y1 + screen.y2) / 2
+        if (low && a.x1 < screen.x2 && a.x2 > screen.x1 && a.y1 < screen.y2) {
+          over = Math.max(over, screen.y2 - a.y1)
+        }
+      }
+      const room = Math.max(screen.y1 - LIFT_TOP, 0)
+      return over === 0 ? view : { ...view, y: view.y - Math.min(over, room) }
     }
     const under = clear(false)
     const beside = clear(true)
@@ -1712,6 +1774,10 @@
       const group: HideGroup =
         named === 'enzymes' || named === 'structures' || named === 'routes' ? named : 'metabolites'
       app.reveal(group, revealId)
+      // En etappe av hovedlinjen avslører også navnet på veien den står i (RouteLink).
+      for (const also of hidden.getAttribute('data-reveal-also')?.split(' ') ?? []) {
+        if (also !== '' && also !== revealId) app.reveal(group, also)
+      }
       // Den blanke enzymetiketten byttes ut med navnet. Fokus følger med dit, ellers
       // måtte en tastaturbruker begynne fra toppen etter hver avsløring.
       const edge = hidden.closest('.mk-edge')
@@ -1866,8 +1932,10 @@
   const focusTagInputs = $derived.by((): FocusTagInput[] => {
     if (!inFocus) return []
     return focusTags(map, focusMeetings(graph, map, inFocus)).flatMap((tag) => {
-      const name = graph.pathways.get(tag.pathway)?.name.nb
-      if (!name) return []
+      const known = graph.pathways.get(tag.pathway)?.name.nb
+      if (!known) return []
+      // Med veinavnene skjult står «fra skjult vei», som i merket i statuslinjen.
+      const name = app.isHidden('routes', tag.pathway) ? FOCUS_UI.hiddenName : known
       const station = stations.find((s) => !s.ghost && s.node.key === tag.node)
       return [
         {
@@ -1953,6 +2021,9 @@
   data-lod={lod}
   data-step={step}
   data-tier={tier}
+  data-emph={app.family ? 'family' : app.week ? 'week' : undefined}
+  class:mk-no-planned={!app.layerOn('planned')}
+  class:mk-no-cellnames={!app.layerOn('cellnames')}
   width="100%"
   height="100%"
   role="group"
@@ -1962,6 +2033,7 @@
   style:--ws={scales.ws}
   style:--bs={scales.bs}
   style:--nk={nameScale}
+  style:--band={app.family ? `var(--fam-${app.family})` : null}
   style:--cs={compartmentScale(styleK)}
   style:--mw="{membraneWidth(styleK, cellLayout?.membrane).toFixed(2)}px"
   style:--mc="{membraneCore(styleK, cellLayout?.membrane).toFixed(2)}px"
@@ -2102,12 +2174,16 @@
         {/if}
       {/each}
       {#each far.links as link (link.id)}
-        {@const owner = far.routes.find((route) => route.members.includes(link.route))?.pathway}
+        <!--
+          Et klikk velger veien etappen hører til (link.route). Er navnet på den eller på
+          eieren skjult, avslører første klikk begge (linkReveal), så neste klikk velger veien
+          uten at panelet holder navnet tilbake: to klikk for hver etappe.
+        -->
         <RouteLink
           {link}
           state={linkStates.get(link.id) ?? PLAIN_STATE}
           label={FAR_UI.linkLabel(link.text)}
-          blank={owner && app.isHidden('routes', owner) ? owner : null}
+          blank={linkReveal(link, far.routes, (id) => app.isHidden('routes', id))}
         />
       {/each}
       <!-- Membranproteinene (kompleks I–IV, ATP-syntase, bærerne) har verdensstørrelse. -->
@@ -2143,11 +2219,12 @@
             {route}
             places={farViews.routes.get(route.pathway) ?? []}
             state={farStates.get(route.pathway) ?? PLAIN_STATE}
-            label={routeLabel(route.pathway, route.status === 'drawn')}
+            label={routeLabel(route)}
             selected={app.isSelected('pathway', route.pathway)}
             focused={inFocus !== null && route.members.some((id) => inFocus?.pathways.has(id))}
             blank={app.isHidden('routes', route.pathway)}
             noSub={app.hidden.metabolites}
+            family={graph.layout.world?.families?.[route.family] ?? null}
           />
         {/if}
       {/each}
@@ -2160,17 +2237,24 @@
     <g class="lod-mid">
       {#each ports as p, i (i)}
         {@const inward = p.port.dir === 'in'}
+        <!-- Stubbens tekst nevner veien den fører til: skjult med «Skjul navn» → Veinavn. -->
+        {@const blank = app.isHidden('routes', p.port.toPathway)}
         <g
           class="mk-port"
+          class:mk-blank={blank}
           class:mk-selected={app.isSelected('pathway', p.port.toPathway)}
           class:mk-week-dim={(marks !== null && !marks.pathways.has(p.port.toPathway)) ||
             !ownedInFocus(inFocus, map, p.port.owner, p.port.from)}
           style:--mk-halo={p.halo}
           data-kind="pathway"
           data-id={p.port.toPathway}
+          data-reveal={blank ? p.port.toPathway : undefined}
+          data-reveal-group={blank ? 'routes' : undefined}
           role="button"
           tabindex="0"
-          aria-label="{p.port.label}: {p.pathway?.name.nb ?? p.port.toPathway}"
+          aria-label={blank
+            ? UI.hiddenRoute
+            : `${p.port.label}: ${p.pathway?.name.nb ?? p.port.toPathway}`}
         >
           <!--
             Prikkene telles fra pilspissen (--skip etikettenheter fra starten av streken),
@@ -2203,14 +2287,25 @@
               height={GLYPH.portPillHeight}
               rx={GLYPH.portPillHeight / 2}
             />
-            <text
-              x={p.pill.x + p.pill.w / 2}
-              y={p.placement.dy + 0.5}
-              text-anchor="middle"
-              dominant-baseline="central"
-            >
-              {p.port.label}
-            </text>
+            {#if blank}
+              <!-- Skjult: en strek midt i ruten, i tekstens bredde. -->
+              <line
+                class="mk-port-blank"
+                x1={p.pill.x + GLYPH.portPillPad}
+                y1={p.placement.dy}
+                x2={p.pill.x + p.pill.w - GLYPH.portPillPad}
+                y2={p.placement.dy}
+              />
+            {:else}
+              <text
+                x={p.pill.x + p.pill.w / 2}
+                y={p.placement.dy + 0.5}
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                {p.port.label}
+              </text>
+            {/if}
           </g>
         </g>
       {/each}
@@ -2233,7 +2328,7 @@
           data-id={link.reaction}
           role="button"
           tabindex="0"
-          aria-label={link.label}
+          aria-label={app.hidden.routes ? link.plainLabel : link.label}
         >
           <line
             class="mk-port-dots"
@@ -2438,7 +2533,9 @@
     {#if placedFocusTags.length > 0}
       <g class="mk-focus-tags">
         {#each placedFocusTags as placed (placed.tag.key)}
-          {@const name = graph.pathways.get(placed.tag.pathway)?.name.nb ?? placed.tag.pathway}
+          {@const name = app.isHidden('routes', placed.tag.pathway)
+            ? FOCUS_UI.hiddenName
+            : (graph.pathways.get(placed.tag.pathway)?.name.nb ?? placed.tag.pathway)}
           <g
             class="mk-focus-tag"
             style:--mk-halo={spaceColour(graph, map, placed.x, placed.y)}

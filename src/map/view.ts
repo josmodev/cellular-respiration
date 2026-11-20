@@ -1392,6 +1392,8 @@ export interface LinkView {
   mid: Point
   /** «Trinn 3 i malat-aspartat-skyttelen: … Tegnet i sitronsyresyklusen.» */
   label: string
+  /** Uten veinavn, når de er skjult («Skjul navn» → Veinavn): «Trinn 3: …». */
+  plainLabel: string
 }
 
 export function buildLinkViews(graph: Graph, map: MapLayout): LinkView[] {
@@ -1407,6 +1409,7 @@ export function buildLinkViews(graph: Graph, map: MapLayout): LinkView[] {
       label:
         `Trinn ${link.number} i ${owner?.name.nb ?? link.owner}: ${reaction?.name.nb ?? link.reaction}` +
         (where ? `. Tegnet i ${where}.` : ''),
+      plainLabel: `Trinn ${link.number}: ${reaction?.name.nb ?? link.reaction}`,
     }
   })
 }

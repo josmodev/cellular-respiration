@@ -47,7 +47,7 @@ describe('skinnen', () => {
     expect(map).not.toContain('WeekControl')
     expect(map).not.toContain('<WeekSummary')
     // Tegnforklaringen har innholdet sitt, uten egen knapp og ramme
-    expect(map).toContain('<Legend open embedded')
+    expect(map).toMatch(/<Legend\s+open\s+embedded/)
     // de tre krokene til kartquizen står der fortsatt
     expect(map.match(/KARTQUIZ-KROK [123] av 3/g)).toHaveLength(3)
   })

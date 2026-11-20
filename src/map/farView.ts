@@ -174,3 +174,19 @@ export function farLinkState(
   const owner = routes.find((route) => route.members.includes(link.route))
   return farState(owner?.members ?? [link.route], emphasis, focus, map)
 }
+
+/**
+ * Veiene et klikk på en etappe avslører når veinavnene er skjult («Skjul navn» → Veinavn):
+ * veien etappen hører til (den klikket velger) og veien den står i (eieren), uten dobbelt.
+ * Null når ingen av navnene er skjult. Slik krever hver etappe like mange klikk: ett som
+ * avslører, og ett som velger veien uten at panelet holder navnet tilbake.
+ */
+export function linkReveal(
+  link: Pick<FarLink, 'route'>,
+  routes: readonly Pick<FarRoute, 'pathway' | 'members'>[],
+  hidden: (pathway: string) => boolean,
+): string[] | null {
+  const owner = routes.find((route) => route.members.includes(link.route))?.pathway ?? link.route
+  const ids = [...new Set([link.route, owner])]
+  return ids.some(hidden) ? ids : null
+}

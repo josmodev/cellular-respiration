@@ -23,8 +23,10 @@
     TIMES_PILL,
   } from '../derive/arrows'
   import { cofactorArc, FLOW } from '../derive/layout'
-  import type { Fact } from '../model/schema'
+  import type { Fact, WorldLayout } from '../model/schema'
+  import { FAMILY_CHOICES } from '../store/route'
   import { CASCADE } from './cascade'
+  import FamilyGlyph from './FamilyGlyph.svelte'
   import { granuleArt } from './granule'
   import type { Lod } from './lod'
   import MapArrow from './MapArrow.svelte'
@@ -42,6 +44,8 @@
     cell?: boolean
     /** Tilleggsfakta fra content/facts.yaml som delen om cellen viser. */
     facts?: LegendFacts
+    /** Familiene fra layout/world.yaml: radene for familietegnene. */
+    families?: WorldLayout['families']
   }
 
   const NO_FACTS: LegendFacts = {
@@ -59,7 +63,16 @@
     lod = 'mid',
     cell = false,
     facts = NO_FACTS,
+    families = undefined,
   }: Props = $props()
+
+  /** Familietegnene i tegnforklaringen, i samme rekkefølge som temaknappene i panelet «Lag». */
+  const familyRows = $derived(
+    FAMILY_CHOICES.flatMap((id) => {
+      const info = families?.[id]
+      return info && info.shape !== 'none' ? [{ id, info }] : []
+    }),
+  )
 
   /**
    * Slik tegnes en membran på hvert zoomnivå. Navnene er de samme som i zoomknappene.
@@ -504,36 +517,6 @@
           </li>
           <li>
             <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
-              <path class="far-casing main" d="M 4 11 H 26" />
-              <path class="far-line main" d="M 4 11 H 26" />
-              <circle class="far-landmark" cx="34" cy="11" r="5" />
-              <circle class="far-landmark-core" cx="34" cy="11" r="1.8" />
-            </svg>
-            Hele cellen: hver vei er én linje, og hovedlinjen er tykkest. Ringene er knutepunkter.
-          </li>
-          <li>
-            <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
-              <path class="far-hint" d="M 4 11 H 40" />
-            </svg>
-            Tynn, prikket strek: vei som ikke er tegnet ennå
-          </li>
-          <li>
-            <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
-              <path class="far-link-casing" d="M 5 11 H 39" />
-              <path class="far-link" d="M 5 11 H 39" />
-            </svg>
-            Tykk, prikket strek i hovedlinjen: en etappe som ikke er en reaksjon (en transport, eller
-            en ledestrek som viser hvor stoffet går)
-          </li>
-          <li>
-            <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
-              <path class="far-band" d="M 6 11 H 38" />
-              <path class="far-line" d="M 6 11 H 38" />
-            </svg>
-            Hører til moduluken som er valgt: bånd under linjen, resten nedtonet
-          </li>
-          <li>
-            <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
               <path class="bond" d="M 14 4 H 26 L 31 11 L 26 18 H 14 L 9 11 Z" />
               <path class="bond" d="M 31 11 H 36" />
               <text class="atom" x="40" y="11.5" text-anchor="middle" dominant-baseline="central">
@@ -580,6 +563,71 @@
             </div>
             <span>Kontrollstripe: de samme pilene på hver bakgrunnsfarge i cellen</span>
           </li>
+        </ul>
+      </div>
+      <!--
+        Hele cellen: veiene, etappene og fremhevingen (moduluke, tema). Står øverst når hele
+        cellen vises (som i prototypen), ellers etter tegnene for nivået «vei» og innover.
+      -->
+      <div class="part far-part">
+        <h3>Hele cellen: veiene</h3>
+        <ul>
+          <li>
+            <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
+              <path class="far-casing main" d="M 4 11 H 26" />
+              <path class="far-line main" d="M 4 11 H 26" />
+              <circle class="far-landmark" cx="34" cy="11" r="5" />
+              <circle class="far-landmark-core" cx="34" cy="11" r="1.8" />
+            </svg>
+            Hele cellen: hver vei er én linje, og hovedlinjen er tykkest. Ringene er knutepunkter.
+          </li>
+          <li>
+            <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
+              <path class="far-hint" d="M 4 11 H 40" />
+            </svg>
+            Tynn, prikket strek: vei som ikke er tegnet ennå
+          </li>
+          <li>
+            <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
+              <path class="far-link-casing" d="M 5 11 H 39" />
+              <path class="far-link" d="M 5 11 H 39" />
+            </svg>
+            Tykk, prikket strek i hovedlinjen: en etappe som ikke er en reaksjon (en transport, eller
+            en ledestrek som viser hvor stoffet går)
+          </li>
+          <li>
+            <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
+              <path class="far-band" d="M 6 11 H 38" />
+              <path class="far-line" d="M 6 11 H 38" />
+            </svg>
+            Hører til moduluken som er valgt: bånd under linjen, resten nedtonet. Med «til og med» står
+            uken etter navnet når veien er fra en tidligere uke («· uke 13»).
+          </li>
+          {#if familyRows.length > 0}
+            <li>
+              <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
+                <path class="far-band family" d="M 6 11 H 38" />
+                <path class="far-line" d="M 6 11 H 38" />
+              </svg>
+              Fremhevet tema (panelet «Lag»): samme bånd i temaets farge
+            </li>
+            <li class="families">
+              <span class="families-head">Tegnet ved navnet på en sidevei sier temaet:</span>
+              <ul class="family-key">
+                {#each familyRows as { id, info } (id)}
+                  <li>
+                    <svg viewBox="-8 -8 16 16" width="18" height="18" aria-hidden="true">
+                      <FamilyGlyph family={id} {info} />
+                    </svg>
+                    {info.name}
+                  </li>
+                {/each}
+              </ul>
+              <span class="families-note">
+                Inndelingen i tema er for oversiktens skyld, ikke fra forelesningene.
+              </span>
+            </li>
+          {/if}
         </ul>
       </div>
       {#if cell}
@@ -824,7 +872,14 @@
     margin-top: 0;
   }
 
-  /* Ved hele cellen er det cellen man ser på: da står den delen øverst. */
+  /*
+   * Ved hele cellen er det cellen man ser på: da står veiene i hele cellen øverst, så
+   * delen om membranen og cellen, og tegnene for de indre nivåene til slutt.
+   */
+  .sheet.cell-first .far-part {
+    order: -2;
+  }
+
   .sheet.cell-first .cell-part {
     order: -1;
   }
@@ -1156,8 +1211,9 @@
   }
 
   .far-hint {
+    /* Litt kraftigere enn på kartet (1,6 px), så prikkene synes i den lille nøkkelen. */
     stroke: var(--ink-soft);
-    stroke-width: 1.6;
+    stroke-width: 2.4;
     stroke-dasharray: 0.1 4.6;
   }
 
@@ -1176,6 +1232,42 @@
     stroke: var(--week);
     stroke-opacity: 0.26;
     stroke-width: 13;
+  }
+
+  .far-band.family {
+    stroke: var(--fam-lipid);
+    stroke-opacity: 0.3;
+  }
+
+  .families {
+    display: block;
+  }
+
+  .family-key {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+    margin: 5px 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .family-key li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .family-key svg {
+    flex: none;
+    overflow: visible;
+    --mk-halo: var(--paper-solid);
+  }
+
+  .families-note {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.92em;
   }
 
   .far-landmark {

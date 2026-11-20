@@ -15,6 +15,7 @@
 
 <script lang="ts">
   import { FAR_TIERS, type FarRoute } from '../derive/far'
+  import type { FamilyInfo } from '../model/schema'
   import FarNameText from './FarNameText.svelte'
   import { type FarPlaceView, type FarState, tierClasses } from './farView'
 
@@ -30,6 +31,8 @@
     focused?: boolean
     /** Stoffnavnene er skjult: undertittelen, som nevner stoffene, utelates. */
     noSub?: boolean
+    /** Familien veien hører til (layout/world.yaml, families): tegnet ved navnet. */
+    family?: FamilyInfo | null
   }
 
   let {
@@ -41,6 +44,7 @@
     blank = false,
     focused = false,
     noSub = false,
+    family = null,
   }: Props = $props()
 
   const name = $derived(route.name)
@@ -85,7 +89,13 @@
     aria-current={focused ? 'true' : undefined}
   >
     {#each places as view, i (i)}
-      <FarNameText {view} flag={state.flagWeek} {blank} {noSub} />
+      <FarNameText
+        {view}
+        flag={state.flagWeek}
+        {blank}
+        {noSub}
+        family={family ? { id: route.family, info: family } : null}
+      />
     {/each}
   </g>
 {/if}

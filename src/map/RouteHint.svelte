@@ -2,7 +2,8 @@
   En vei som ikke er tegnet ennå, i nivået «celle»: en prikket strek fra knutepunktet den
   går fra, og en ring eller spiral for en syklus (src/derive/far.ts, FarHint). Aldri en
   boks. Prikkene står i familiens farge blandet inn i det dempede blekket. Fremhevet av
-  ukevalget får streken båndet under seg, som en tegnet vei.
+  ukevalget eller et tema får streken båndet under seg, som en tegnet vei. Bryteren
+  «Planlagte veier» i panelet «Lag» skjuler den (far.css).
 
   Streken vises fra trinnet der navnet vises (mk-show-t0 …), og på alle trinn når veien er
   fremhevet. Et klikk velger veien (data-kind/data-id, fanges av MapCanvas).

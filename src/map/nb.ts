@@ -356,23 +356,58 @@ export const FOCUS_UI = {
   focusOff: 'Slå av fokus',
   /** Raden over detaljene for et trinn eller stoff: veiene det står i. */
   focusRow: 'Fokus',
+  /**
+   * I statuslinjen når veien i fokus er tonet ned av temaet eller moduluken: med begge på
+   * står bare det som er med i begge med full styrke. `outside` er FAR_UI.outsideOf.
+   */
+  outside: (outside: string) =>
+    `Veien i fokus er utenfor ${outside} og er derfor tonet ned. Fjern ett av merkene.`,
 } as const
+
+/** Parentesen etter et veinavn til skjermlesere: «(tema lipider, moduluke 14)». */
+function routeNotes(
+  first: string[],
+  week: number | null,
+  outside: string | null,
+  family: string | null,
+): string {
+  const notes = first.filter((note) => note !== '')
+  if (family) notes.push(`tema ${family.toLowerCase()}`)
+  if (week !== null) notes.push(`moduluke ${week}`)
+  else if (outside) notes.push(`utenfor ${outside}`)
+  return notes.length > 0 ? ` (${notes.join(', ')})` : ''
+}
 
 /** Nivået «celle»: veinavnene, landemerkene og ukeflagget (src/map/RouteName.svelte m.fl.). */
 export const FAR_UI = {
   /** Ukeflagget etter navnet med «til og med»: veien er fra en tidligere moduluke. */
   flag: (week: number) => ` · uke ${week}`,
-  /** Det samme på egen linje under et hovedveinavn. */
+  /** Det samme på egen linje under navnet. */
   flagLine: (week: number) => `uke ${week}`,
+  /** Kort, der det lange ikke får plass etter navnet. */
+  flagShort: (week: number) => ` · ${week}`,
   /**
    * Et tegnet veinavn, til skjermlesere. `week` er uken veien er fremhevet for (flagget, eller
-   * den valgte uken), `outside` at et ukevalg er på og veien er tonet ned.
+   * den valgte uken), `outside` det veien er tonet ned av («ukevalget», «temaet») eller null,
+   * `family` navnet på temaet veien hører til (det familietegnet ved navnet viser), eller null.
    */
-  routeLabel: (name: string, week: number | null, outside = false) =>
-    `${name}${week !== null ? ` (moduluke ${week})` : outside ? ' (utenfor ukevalget)' : ''}: fly til veien og slå på fokus.`,
+  routeLabel: (
+    name: string,
+    week: number | null,
+    outside: string | null = null,
+    family: string | null = null,
+  ) => `${name}${routeNotes([], week, outside, family)}: fly til veien og slå på fokus.`,
   /** Et veinavn for en vei som ikke er tegnet ennå. */
-  plannedLabel: (name: string, status: string, week: number | null = null, outside = false) =>
-    `${name} (${status}${week !== null ? `, moduluke ${week}` : outside ? ', utenfor ukevalget' : ''}). Vis detaljer.`,
+  plannedLabel: (
+    name: string,
+    status: string,
+    week: number | null = null,
+    outside: string | null = null,
+    family: string | null = null,
+  ) => `${name}${routeNotes([status], week, outside, family)}. Vis detaljer.`,
+  /** Det en vei kan være tonet ned av, i «utenfor …». */
+  outsideOf: (week: boolean, family: boolean) =>
+    week && family ? 'temaet og ukevalget' : family ? 'temaet' : 'ukevalget',
   /** Et landemerke, til skjermlesere. */
   landmarkLabel: (name: string) => `${name}. Vis detaljer.`,
   /**
