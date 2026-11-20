@@ -196,11 +196,6 @@ export const GLYPHS: Record<MembraneProteinKind, { half: number; shapes: GlyphSh
       { d: 'M-10 36Q-10 23 0 23Q10 23 10 36Q0 29 -10 36Z' },
     ],
   },
-  // GLUT: to halvdeler med en åpning som vender ut (vekslende tilgang)
-  glut: {
-    half: 25,
-    shapes: [{ d: 'M-24 22H-9L-2 -4V-22H-24Z' }, { d: 'M24 22H9L2 -4V-22H24Z' }],
-  },
   // V-ATPase: hodet (V1) står på cytosolsiden
   vatpase: {
     half: 17,

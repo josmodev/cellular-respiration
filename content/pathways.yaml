@@ -165,12 +165,25 @@
   name:
     nb: membrantransport
     en: membrane transport
-  status: planned
+  status: active
+  compartments: [plasma-membrane]
+  per: glucose
+  steps:
+    - { reaction: glucose-uptake }
+  summary: >-
+    Glukose fra blodet tas opp i cellen gjennom en glukosetransportør (GLUT) i
+    plasmamembranen, ved fasilitert diffusjon langs konsentrasjonsgradienten. Foreløpig er
+    dette det eneste transporttrinnet over plasmamembranen på kartet.
   moduleWeeks:
-    primary: 11
-    also: [13]
+    primary: 13
     note: >-
-      Bygger på blokkplanen og gjennomgangen av forelesningene: membrantransport er temaet
-      i moduluke 11, og glukoseopptaket (GLUT og SGLT) tas opp igjen i forelesningen
-      «Glykolyse» i moduluke 13. Veien er ikke skrevet ennå. Sjekk mot forelesningene.
-  review: { status: draft }
+      Bygger på forelesningene: glukoseopptaket (GLUT og SGLT) er forelest som en del av
+      glykolysen i moduluke 13 (s. 10 og 12). Prinsippene (fasilitert diffusjon,
+      bærerproteiner) er fra membrantransporten i moduluke 11. Den er en støtteuke uten egne
+      veier, og trinnet markeres der fordi det frakter glukose over en membran. Bare
+      glukoseopptaket gjennom GLUT er lagt inn. SGLT og Na⁺/K⁺-ATPasen er ikke det.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 10' }
+      - { source: lecture-membrane-transport-2, loc: 's. 20 og 22' }

@@ -23,7 +23,14 @@
 - id: area-glycolysis
   name: { nb: Glykolysen, en: Glycolysis }
   moduleWeek: 13
-  pathways: [glycolysis, anaerobic-glycolysis]
+  # Membrantransporten er bare glukoseopptaket (GLUT), som glykolyseforelesningen tar opp
+  # (s. 10 og 12). Kortene om transportøren lages av innholdet.
+  pathways: [glycolysis, anaerobic-glycolysis, membrane-transport]
+  omitCards:
+    - card: card:compartment-pathway:membrane-transport
+      reason: >-
+        Membrantransport skjer i alle membraner. «Plasmamembranen» er bare svaret for det
+        ene trinnet kartet har (glukoseopptaket), og kortet ville lært noe feil.
   contested:
     - by: adp
       reaction: pfk1

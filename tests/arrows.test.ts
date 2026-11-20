@@ -659,12 +659,9 @@ describe('pilene på det ekte kartet', () => {
     const inward = ports.filter((p) => p.port.dir === 'in').map((p) => p.port.toPathway)
     // Laktat og alanin kommer med blodet fra muskelen: stubbene er de to halvdelene av
     // organsamspillet (Cori-syklusen og glukose-alanin-syklusen), som ikke tegnes i cellen.
-    expect(inward.sort()).toEqual([
-      'cori-cycle',
-      'fructose-metabolism',
-      'glucose-alanine-cycle',
-      'membrane-transport',
-    ])
+    // Stubben «fra blodet» til glukose er borte: glukoseopptaket (GLUT) er tegnet.
+    expect(inward.sort()).toEqual(['cori-cycle', 'fructose-metabolism', 'glucose-alanine-cycle'])
+    expect(ports.some((p) => p.port.toPathway === 'membrane-transport')).toBe(false)
     // Stubben fra pyruvat til PDH er borte: der går det nå en ekte linje inn i mitokondriet.
     expect(ports.some((p) => p.port.toPathway === 'pyruvate-oxidation')).toBe(false)
     // En stubb som fører ut, østover fra α-ketoglutarat i matriks.
@@ -687,7 +684,8 @@ describe('pilene på det ekte kartet', () => {
     const layout = graph.layout.pathways.get('glycolysis')
     if (!layout) throw new Error('glykolysen har ingen layout')
     const yaml = layoutFileYaml(layout, {})
-    expect(yaml.match(/dir: in/g)).toHaveLength(2)
+    // Én stubb inn (fra fruktose). Den fra blodet er borte (glukoseopptaket er tegnet).
+    expect(yaml.match(/dir: in/g)).toHaveLength(1)
     expect(yaml).not.toContain('dir: out')
     expect(yaml).not.toContain('forkAt')
   })

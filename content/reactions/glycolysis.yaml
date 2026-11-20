@@ -704,6 +704,7 @@
     - { m: lactate, side: out, role: main }
     - { m: nad, side: out, role: co }
   reversible: true
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Pyruvat reduseres til laktat mens NADH oksideres til NAD⁺. Slik får glykolysen
@@ -740,5 +741,7 @@
       - { source: lecture-gluconeogenesis, loc: 's. 6 og 22' }
     note: >-
       Figuren i forelesningen (s. 27) er tegnet i retningen laktat til pyruvat. Her er
-      reaksjonen skrevet i retningen pyruvat til laktat, som er den som danner NAD⁺ på
-      nytt. Forelesningen oppgir ingen ΔG°′.
+      reaksjonen skrevet i retningen pyruvat til laktat, som er den som danner NAD⁺ på nytt.
+      Forelesningen oppgir ingen ΔG°′. Forelesningen sier ikke med ord om trinnet er
+      reversibelt. Figuren (s. 27) tegner det med likevektspiler, og det er ført som reversibelt
+      etter figuren.

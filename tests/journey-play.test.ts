@@ -69,7 +69,9 @@ describe('hvor avspillingen stopper, og hva som spørres om', () => {
     expect(asked).toContain('pfk1')
     expect(asked).toContain('complex-i')
     expect(asked).toContain('shuttle-run/glycerol-3-phosphate-dehydrogenase-cytosolic')
-    for (const id of ['start', 'glut', 'oxygen', 'carriers', 'shuttle', 'sum-aerobic']) {
+    // Glukoseopptaket er et vanlig reaksjonstrinn (GLUT) og spørres om som de andre.
+    expect(asked).toContain('glut')
+    for (const id of ['start', 'oxygen', 'carriers', 'shuttle', 'sum-aerobic']) {
       expect(asked).not.toContain(id)
     }
     // Veien som ett trinn spørres ikke om: den er en oversikt, ikke ett enzym.

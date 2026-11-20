@@ -1410,6 +1410,8 @@ describe('kort', () => {
       'card:compartment-pathway:direct-deamination',
       'card:compartment-pathway:glucose-alanine-cycle',
       'card:compartment-pathway:glutamine-nitrogen-transport',
+      // Membrantransport skjer i alle membraner, ikke bare i plasmamembranen.
+      'card:compartment-pathway:membrane-transport',
       // Delreaksjonene i fettsyresyntasen er læreboktillegg.
       'card:enzyme-of:fatty-acid-synthase-elongation',
       'card:enzyme-of:fatty-acid-synthase-priming',

@@ -140,8 +140,12 @@
     const away = step?.underway
     if (!away || away.count <= 0) return ''
     const [metabolite, compartment] = away.carrier.split('@')
-    const where = compartment ? ` i ${compartmentName(compartment)}` : ''
-    return JOURNEY_UI.underway(formatAmount(away.count), `${shortName(graph, metabolite)}${where}`)
+    return JOURNEY_UI.underway(
+      formatAmount(away.count),
+      shortName(graph, metabolite),
+      compartment ? compartmentName(compartment) : '',
+      graph.pathways.get(away.pathway)?.name.nb ?? away.pathway,
+    )
   })
 
   /** «NADH i cytosol regnet med glyserol-3-fosfat-skyttelen til du velger». */
@@ -237,8 +241,8 @@
         <p class="jl-worth">
           {JOURNEY_UI.worth} <b>{formatAmount(worth.worth)} {atpName}</b>
           {JOURNEY_UI.worthTail}
-          {#if provisionalText}<span class="jl-muted">{provisionalText}</span>{/if}
-          {#if underwayText}<span class="jl-muted">{underwayText}</span>{/if}
+          {#if provisionalText}<span class="jl-muted jl-note">{provisionalText}</span>{/if}
+          {#if underwayText}<span class="jl-muted jl-note">{underwayText}</span>{/if}
         </p>
       {:else if (step.totals[def?.ledger[0].key ?? ''] ?? 0) < 0}
         <p class="jl-worth">

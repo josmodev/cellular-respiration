@@ -202,9 +202,12 @@ export interface StepRun {
   worth: number
   /**
    * Midt i en vei vist steg for steg (skyttelen): bærerne veien går for, som er underveis
-   * og regnet med i `worth` med veiens verdi, men ikke står i cellene. Ellers null.
+   * og regnet med i `worth` med veiens verdi, men ikke står i cellene. Bare så lenge de
+   * faktisk mangler i cellene: fra trinnet som tar dem (NADH i cytosol oksideres) til
+   * trinnet som leverer nye (NADH i matriks, QH₂). `pathway` er veien de går gjennom.
+   * Ellers null.
    */
-  underway: { count: number; carrier: string } | null
+  underway: { count: number; carrier: string; pathway: string } | null
 }
 
 export interface JourneyRun {
@@ -456,7 +459,13 @@ export function run(
   const steps: StepRun[] = []
   const stalled: string[] = []
   // Et utvidet veitrinn: bærerne telles ved første trinn og gjelder for resten.
-  const expanded = new Map<string, { n: number; from: Map<string, number> }>()
+  // `start` er radene før veien begynte: det som mangler i bærerradene siden da, er underveis.
+  const expanded = new Map<
+    string,
+    { n: number; from: Map<string, number>; start: Record<string, number> }
+  >()
+  // Radene som gjøres om til ATP (bærerne): de med et omregningstall.
+  const carrierRows = rows.filter((row) => row.key in journey.rates)
   // «Verdt N ATP» før en utvidet vei begynte. Inne i veien er bærerne midt i skyttelen (G3P,
   // malat) ikke bærere ennå, så verdien står stille til veien er gått, som den gjør når veien
   // er ett trinn.
@@ -480,7 +489,11 @@ export function run(
       }
       let state = expanded.get(sub.parent.id)
       if (!state || sub.first) {
-        state = { n: books.count(sub.parent.per), from: books.sourcesOf(sub.parent.per) }
+        state = {
+          n: books.count(sub.parent.per),
+          from: books.sourcesOf(sub.parent.per),
+          start: before,
+        }
         expanded.set(sub.parent.id, state)
       }
       const reaction = graph.reactions.get(sub.reaction)
@@ -548,6 +561,12 @@ export function run(
     const delta: Record<string, number> = {}
     for (const row of rows) delta[row.key] = round(totals[row.key] - before[row.key])
     const inside = entry.sub !== null && route[position + 1]?.sub?.parent.id === entry.sub.parent.id
+    // Bærerne som er tatt og ikke levert igjen: summen av bærerradene har gått ned siden veien
+    // begynte (malat-aspartat trinn 1–2, glyserol-3-fosfat trinn 1).
+    const state = entry.sub ? expanded.get(entry.sub.parent.id) : undefined
+    const missing = state
+      ? round(carrierRows.reduce((sum, row) => sum + state.start[row.key] - totals[row.key], 0))
+      : 0
     steps.push({
       entry,
       times,
@@ -563,11 +582,8 @@ export function run(
           ? (heldWorth.get(entry.sub.parent.id) ?? 0)
           : worthOf(books, rows, atpRow.key, values),
       underway:
-        inside && entry.sub
-          ? {
-              count: expanded.get(entry.sub.parent.id)?.n ?? 0,
-              carrier: entry.sub.parent.per,
-            }
+        entry.sub && missing > EPSILON
+          ? { count: missing, carrier: entry.sub.parent.per, pathway: entry.sub.pathway }
           : null,
     })
   })

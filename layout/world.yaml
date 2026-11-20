@@ -42,13 +42,16 @@ compartments:
 zones:
   # cytosol: glykolysen og det som grener av vestover fra den, ovenfra og ned
   # Går over plasmamembranen. Navnet står på utsiden, så membranen ikke stryker det over.
+  # Området går opp i blodbåndet (det slutter ved y = 180), så tegningen av glukose ved
+  # stasjonen i ekstracellulærvæsken får plass.
   - pathway: membrane-transport
-    rect: [1400, 230, 800, 250]
+    rect: [1400, 170, 800, 310]
     family: carb
     rank: 3
+    mainline: true
     # Navnet står i ekstracellulærrommet ved etappen fra blodet, mellom blodbåndet og
     # cellen, klar av glykolysens navn og av cellemembranen.
-    hint: { name: { at: [1800, 215], anchor: start, offset: [40, 0] } }
+    name: { at: [1800, 215], anchor: start, offset: [40, 0] }
   - pathway: glycolysis
     rect: [1300, 520, 1100, 2400]
     family: carb
@@ -382,8 +385,9 @@ families:
 # rad i tegnforklaringen). Teksten til en etappe (title og skjermleser) kommer fra innholdet
 # (`inflow` på veien `route`). Uten den sier etiketten bare at etappen ikke er en reaksjon.
 links:
-  # Glukose fra blodet inn i cellen. Blir et trinn når glukoseopptaket finnes i innholdet.
-  - { id: glut, route: membrane-transport, from: glucose@blood, to: glucose }
+  # Glukose fra blodet ut til cellen. Selve opptaket gjennom GLUT er et trinn
+  # (layout/membrane-transport.yaml) fra glukose i ekstracellulærvæsken.
+  - { id: glut, route: membrane-transport, from: glucose@blood, to: glucose@extracellular }
   # Ledestrek fra sitronsyresyklusen til NADH ved kompleks I: ikke en reaksjon.
   - id: carriers
     route: oxphos

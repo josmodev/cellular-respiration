@@ -114,11 +114,16 @@ stages:
     expect(result.problems.map((problem) => problem.path)).toEqual(['id'])
   })
 
-  test('glukoseopptaket er et transporttrinn som venter på en reaksjon', () => {
+  test('glukoseopptaket er et vanlig reaksjonstrinn (steg 7), og ingen trinn venter lenger', () => {
     const glut = glucose.stages[0].steps.find((step) => stepId(step) === 'glut')
-    expect(glut && 'kind' in glut && glut.kind).toBe('transport')
-    expect(glut && 'awaits' in glut && glut.awaits).toBe('glucose-uptake')
-    expect(graph.reactions.has('glucose-uptake')).toBe(false)
+    expect(glut && 'reaction' in glut && glut.reaction).toBe('glucose-uptake')
+    expect(glut && 'reaction' in glut && glut.fromLink).toBe('glut')
+    expect(graph.reactions.has('glucose-uptake')).toBe(true)
+    // Feltet `awaits` (en transport som venter på å bli en reaksjon) er fjernet fra skjemaet.
+    const text =
+      'id: glucose\ntitle: T\nstart: { metabolite: glucose, count: 1 }\nledger: [{ key: atp, label: ATP, from: [atp] }]\nrates: {}\nstages: [{ id: a, title: A, short: A, steps: [{ id: t, kind: transport, title: T, awaits: glucose-uptake }] }]\n'
+    const result = parseJourneys({ 'content/journeys/glucose.yaml': text }, graph)
+    expect(JSON.stringify(result.problems)).toMatch(/awaits/)
   })
 })
 
@@ -260,11 +265,22 @@ describe('regnskapet', () => {
       expect(atpTerms(glucose, expanded).map((t) => t.amount)).toEqual(
         atpTerms(glucose, whole).map((t) => t.amount),
       )
-      // Midt i veien: de to NADH fra cytosol er underveis (regnet med i «Verdt»), og det
-      // står i trinnet. Siste trinn i veien har ikke noe underveis.
+      // Midt i veien: de to NADH fra cytosol er underveis (regnet med i «Verdt») bare så
+      // lenge de mangler i cellene, fra trinnet som oksiderer dem til trinnet som leverer
+      // nye bærere. Etter leveringen er ingenting underveis.
       const inner = expanded.steps.filter((step) => step.entry.sub)
-      for (const step of inner.slice(0, -1)) {
-        expect(step.underway).toEqual({ count: 2, carrier: 'nadh@cytosol' })
+      const pathway = choices === G3P ? 'glycerol-3-phosphate-shuttle' : 'malate-aspartate-shuttle'
+      const away = inner.filter((step) => step.underway !== null).map((step) => step.entry.id)
+      expect(away).toEqual(
+        choices === G3P
+          ? ['shuttle-run/glycerol-3-phosphate-dehydrogenase-cytosolic']
+          : [
+              'shuttle-run/malate-dehydrogenase-cytosolic',
+              'shuttle-run/malate-alpha-ketoglutarate-antiporter',
+            ],
+      )
+      for (const step of inner.filter((s) => s.underway !== null)) {
+        expect(step.underway).toEqual({ count: 2, carrier: 'nadh@cytosol', pathway })
       }
       expect(last.underway).toBeNull()
       expect(at(whole.steps, 'shuttle-run').underway).toBeNull()

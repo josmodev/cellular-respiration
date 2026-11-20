@@ -29,8 +29,9 @@
       - { source: lecture-glycolysis, loc: 's. 2, 10 og 12' }
       - { source: lecture-gluconeogenesis, loc: 's. 19' }
     note: >-
-      Selve opptaket (GLUT og SGLT) er ikke lagt inn som reaksjon ennå, bare som
-      forgrening til membrantransport.
+      Opptaket gjennom GLUT er lagt inn som reaksjon (opptak av glukose gjennom GLUT, i
+      veien membrantransport). SGLT er ikke lagt inn som reaksjon. Forgreningen til
+      membrantransport står likevel, fordi den også nevner SGLT.
 
 - id: glucose-6-phosphate
   name:

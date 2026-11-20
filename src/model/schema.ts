@@ -398,10 +398,21 @@ export const Reaction = z.strictObject({
   participants: z.array(Participant).min(2),
   reversible: z.boolean(),
   /**
-   * `false`: om reaksjonen er reversibel eller ikke, står ikke i forelesningene (`reversible`
-   * er satt ut fra figuren eller retningen elektronene går). Merket for reversibilitet
-   * får da «Ikke fra forelesning», og «Spør meg først» spør ikke om det. Uten feltet er
-   * det ikke avgjort. Begrunnelsen står i review.note.
+   * `false`: forelesningen sier ikke med ord om reaksjonen er reversibel. `reversible` er da
+   * satt ut fra piler i en figur, ΔG i en tabell, resten av veien, retningen elektronene
+   * går eller lærebøker. Merket for reversibilitet får «Ikke fra forelesning», og «Spør meg
+   * først» spør ikke om det. Begrunnelsen står i review.note.
+   *
+   * Feltet mangler bare når forelesningen sier det med ord: i teksten på lysbildet
+   * («Irreversible», «Reversible»), med ord i en figur, eller om en hel fase eller skyttel
+   * trinnet hører til (fase 2 i pentosefosfatveien, malat-aspartat-skyttelen). En pil eller
+   * en ΔG alene er ikke nok. tests/reversible-in-lecture.test.ts har listen over trinnene
+   * uten feltet, med sidetall, og krever at alle andre har det.
+   *
+   * Merket og spørsmålet gjelder bare reaksjoner med reactionKind reversible eller
+   * irreversible. På en transport (flagget transport) eller et trinn med drivenBy viser
+   * merket «transport» eller «drevet av», og feltet har ingen synlig virkning der. Det er
+   * likevel satt etter samme regel, så det stemmer om merket en gang viser retningen.
    */
   reversibleInLecture: z.literal(false).optional(),
   flags: z.array(ReactionFlag).default([]),
@@ -1204,14 +1215,7 @@ export const MembraneGroup = z.enum([
 const CellLod = z.enum(['far', 'mid', 'near', 'atom'])
 
 /** Skjematiske membranproteiner. Formene står i src/cell/build.ts (GLYPHS). */
-export const MembraneProteinKind = z.enum([
-  'channel',
-  'porin',
-  'carrier',
-  'receptor',
-  'glut',
-  'vatpase',
-])
+export const MembraneProteinKind = z.enum(['channel', 'porin', 'carrier', 'receptor', 'vatpase'])
 
 /** Rommet et område skal ligge i (kontrolleres av tests/cell-art.test.ts). */
 const CellRegion = z.enum(['cytosol', 'matrix', 'peroxisome'])

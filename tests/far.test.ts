@@ -112,8 +112,11 @@ describe('dataene for nivået «celle» (layout/world.yaml)', () => {
   })
 
   test('hovedlinjen henger sammen fra glukose i blodet til ATP når etappene tas med', () => {
+    // Glukoseopptaket (GLUT) er et tegnet trinn: etappen glut går fra blodet til glukose i
+    // ekstracellulærvæsken, og membrantransporten tar den inn til glykolysen.
     expect(far.mainline).toEqual([
       'glut',
+      'membrane-transport',
       'glycolysis',
       'pyruvate-oxidation',
       'tca-cycle',

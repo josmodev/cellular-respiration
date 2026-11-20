@@ -113,6 +113,7 @@
     - { m: fumarate, side: out, role: main, at: matrix }
     - { m: ubiquinol, side: out, role: main, at: imm }
   reversible: true
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Kompleks II oksiderer suksinat til fumarat og gir de to elektronene til koenzym Q,
@@ -150,7 +151,7 @@
       Reversibel: tabellen på s. 7 gir E₀′ = 0,031 V for fumarat/suksinat og 0,045 V for
       ubikinon/ubikinol, altså nesten samme potensial, og forelesningen om
       sitronsyresyklusen (moduluke 13, s. 26) oppgir ΔG ≈ 0 for suksinatdehydrogenase.
-      Forelesningen sier det ikke med ord. I denne veien går trinnet forover. For de andre
+      Forelesningen sier ikke med ord at trinnet er reversibelt. I denne veien går trinnet forover. For de andre
       FAD-enzymene viser figuren på s. 15 bare en pil til koenzym Q, ikke veien dit.
       Sitronsyresyklusen har sin egen reaksjon for samme enzym (oksidasjon av suksinat til fumarat): suksinat + FAD → fumarat + FADH₂, slik forelesningen om
       sitronsyresyklusen skriver trinnet (s. 25). De to reaksjonene deler ett enzym (suksinatdehydrogenase). De er ikke to halvreaksjoner: denne er hele
@@ -745,6 +746,7 @@
     - { m: proton, side: in, role: main, at: ims }
     - { m: proton, side: out, role: main, at: matrix }
   reversible: false
+  reversibleInLecture: false
   flags: [uncoupling, transport]
   core:
     oneLiner: >-
@@ -776,12 +778,13 @@
     note: >-
       Forelesningen (s. 34) sier bare at fettsyrer aktiverer UCP-1-kanalen, ikke hvordan.
       Mekanismen står som allosterisk fordi skjemaet krever en mekanisme. Det er ikke fra
-      forelesning. Fettsyren er det samme stoffet som i fettsyrenedbrytningen.
-      Forelesningen kaller utsiden «lumen» på s. 34. Den nevner ikke hvilket vev UCP-1
-      finnes i. Ikke fra forelesning: lærebøker plasserer UCP-1 i brunt fettvev. Ikke fra
-      forelesning: at respirasjonen øker. S. 34 viser bare at elektrontransporten
-      fortsetter, og økningen følger av respirasjonskontrollen (s. 29). Antallet H⁺ er
-      satt til 1 for å vise retningen. Det er ikke et tall fra forelesningen.
+      forelesning. Fettsyren er det samme stoffet som i fettsyrenedbrytningen. Forelesningen
+      kaller utsiden «lumen» på s. 34. Den nevner ikke hvilket vev UCP-1 finnes i. Ikke fra
+      forelesning: lærebøker plasserer UCP-1 i brunt fettvev. Ikke fra forelesning: at
+      respirasjonen øker. S. 34 viser bare at elektrontransporten fortsetter, og økningen følger
+      av respirasjonskontrollen (s. 29). Antallet H⁺ er satt til 1 for å vise retningen. Det er
+      ikke et tall fra forelesningen. Forelesningen sier ikke om transporten er reversibel. Den
+      er ført som énveis, med H⁺ inn i matriks.
 
 - id: dnp-uncoupling
   name:
@@ -795,6 +798,7 @@
     - { m: proton, side: out, role: main, at: matrix }
     - { m: 2-4-dinitrophenol, side: out, role: co, at: imm }
   reversible: false
+  reversibleInLecture: false
   flags: [uncoupling, transport]
   core:
     oneLiner: >-
@@ -821,10 +825,11 @@
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 29, 35 og 36' }
     note: >-
-      DNP er et lite molekyl, ikke et enzym, så trinnet står uten enzym. DNP står på begge sider av ligningen
-      fordi det ikke brukes opp. Antallet H⁺ er satt til 1 for å vise retningen. Det er
-      ikke et tall fra forelesningen. Ikke fra forelesning: at respirasjonen øker.
+      DNP er et lite molekyl, ikke et enzym, så trinnet står uten enzym. DNP står på begge sider
+      av ligningen fordi det ikke brukes opp. Antallet H⁺ er satt til 1 for å vise retningen.
+      Det er ikke et tall fra forelesningen. Ikke fra forelesning: at respirasjonen øker.
       Forelesningen (s. 35) sier at gradienten forsvinner, at det ikke dannes ATP, og at
-      energien blir til varme. Økningen følger av respirasjonskontrollen (s. 29) og er
-      svaret eksamen forventer. Ikke fra forelesning: sammenligningen med en hemmer i
-      siste punkt. Forelesningen (s. 36) sier bare hvor hemmerne blokkerer.
+      energien blir til varme. Økningen følger av respirasjonskontrollen (s. 29) og er svaret
+      eksamen forventer. Ikke fra forelesning: sammenligningen med en hemmer i siste punkt.
+      Forelesningen (s. 36) sier bare hvor hemmerne blokkerer. Forelesningen sier ikke om
+      transporten er reversibel. Den er ført som énveis, med H⁺ inn i matriks.

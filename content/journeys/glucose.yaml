@@ -15,20 +15,18 @@
 # elektrontransportkjeden s. 27. 32 er appens egen utregning (`lecture: false`).
 #
 # Et trinn med `reaction` henter navn, enzym, ligning, «må kunne» og regulering fra
-# reaksjonen. Trinn uten reaksjon (start, glukoseopptaket, veivalgene, elektronene,
-# regnskapet) har sin egen tekst, og den er et utkast som ikke er kontrollert mot
-# forelesningene.
-#
-# Glukoseopptaket (GLUT) er ikke en reaksjon i innholdet ennå. Trinnet står som en
-# transport med `awaits: glucose-uptake`, og blir et vanlig reaksjonstrinn når reaksjonen
-# er lagt inn (kontrollen i src/model/journey.ts sier fra når den finnes).
+# reaksjonen, også glukoseopptaket (glucose-uptake). Trinn uten reaksjon (start,
+# veivalgene, elektronene, regnskapet) har sin egen tekst.
 #
 # Valgene: studenten velger selv, men ett alternativ står valgt til da (`preset`), så
 # «Neste» alltid går videre. Ved pyruvat er det «med oksygen». Ved skyttelen er det
 # forelesningens regnskap (glyserol-3-fosfat, ca. 30 ATP).
 #
-# `lecture: false` på et trinn merker trinnets egne tekster «Ikke fra forelesning». Feltet
-# er ikke satt noe sted ennå: det avgjøres når tekstene er lest mot forelesningene.
+# `lecture` på et trinn sier om trinnets egne tekster (text, points, note, aside, ask,
+# alternativene) står i forelesningene. Tekstene er lest mot forelesningene i steg 7:
+# `lecture: true` der alt har belegg (kilden står i en kommentar ved trinnet), `false` der
+# noe ikke har det. Trinn uten egne tekster har ikke feltet. Spørsmålene (`ask`) er lest
+# som påstander om at svaret står i forelesningen.
 #
 # Kamerafeltene (mark, frame, framePhone, zoom, signAt, signBelow) er verdenskoordinater fra
 # prototypen. `link` og `thenLink` er etappene i layout/world.yaml (links) markøren går
@@ -85,21 +83,27 @@ stages:
         at: glucose@blood
         frame: [[900, -120], [2700, 900]]
         title: Glukose i blodet
+        # Glukose har seks karbon (sitronsyresyklusen s. 6), og spørsmålet har svar i
+        # glykolyse s. 10. Men at glukosen «kommer med blodet til cellen» som utgangspunkt,
+        # er reisens egen fortelling.
+        lecture: false
         text: >-
           Vi følger ett glukosemolekyl med seks karbonatomer. Det kommer med blodet til
           cellen. Alt som føres i regnskapet, er per dette ene molekylet.
         ask: Hvordan kommer glukose over plasmamembranen?
-      - id: glut
-        kind: transport
-        awaits: glucose-uptake
-        link: glut
+      # Kortet er reaksjonen (content/reactions/membrane-transport.yaml). Markøren kommer
+      # langs etappen fra blodet (glut) og går så gjennom GLUT i membranen. Trinnet het `glut`
+      # før opptaket ble en reaksjon, og beholder id-en, så lenker (steg=glut) og lagret
+      # posisjon virker.
+      - reaction: glucose-uptake
+        id: glut
+        fromLink: glut
         zoom: atom
         frame: [[1500, 66], [2100, 670]]
-        title: Over plasmamembranen
-        enzyme: GLUT (glukosetransportør)
-        text: >-
-          Glukose går over plasmamembranen gjennom en glukosetransportør (GLUT), med
-          fasilitert diffusjon langs glukosegradienten.
+        # Fasilitert diffusjon følger konsentrasjonsgradienten (membrantransport time 2
+        # s. 22). ATP nevnes først for aktiv transport (s. 23), og primær aktiv transport er
+        # den som bruker ATP.
+        lecture: true
         ask: Brukes det ATP her?
 
   - id: invest
@@ -109,11 +113,15 @@ stages:
     pathway: glycolysis
     mark: [1800, 760]
     steps:
+      # Glukokinase (heksokinase IV) er den dominerende formen («predominant») i lever og
+      # β-celler: glykolyse s. 13.
       - reaction: hexokinase
-        aside: I levercellen er det glukokinase (heksokinase IV) som gjør dette trinnet.
+        lecture: true
+        aside: I levercellen er det hovedsakelig glukokinase (heksokinase IV) som gjør dette trinnet.
       - reaction: phosphoglucose-isomerase
-      - { reaction: pfk1, ask: Hva hemmer og hva aktiverer dette trinnet? }
-      - { reaction: aldolase, ask: Hvor mange karbon har hvert produkt? }
+      # Spørsmålene: glykolyse s. 17 (PFK-1) og s. 18 (aldolase).
+      - { reaction: pfk1, lecture: true, ask: Hva hemmer og hva aktiverer dette trinnet? }
+      - { reaction: aldolase, lecture: true, ask: Hvor mange karbon har hvert produkt? }
       - reaction: triose-phosphate-isomerase
 
   - id: payoff
@@ -123,11 +131,12 @@ stages:
     pathway: glycolysis
     mark: [1800, 1720]
     steps:
-      - { reaction: gapdh, ask: Hvilken kofaktor reduseres her? }
+      # Spørsmålene: glykolyse s. 23 (GAPDH) og s. 7 (ATP så langt).
+      - { reaction: gapdh, lecture: true, ask: Hvilken kofaktor reduseres her? }
       - reaction: phosphoglycerate-kinase
       - reaction: phosphoglycerate-mutase
       - reaction: enolase
-      - { reaction: pyruvate-kinase, ask: Hvor mange ATP er brukt og dannet til nå? }
+      - { reaction: pyruvate-kinase, lecture: true, ask: Hvor mange ATP er brukt og dannet til nå? }
 
   - id: fork
     title: Veivalg ved pyruvat
@@ -140,9 +149,16 @@ stages:
         frame: [[1380, 2600], [3440, 3120]]
         framePhone: [[1380, 2680], [2500, 3100]]
         title: 'Pyruvat: hvor går veien videre?'
+        # Glykolyse s. 7, 27 og 28: med oksygen reoksideres NADH ved oksidativ fosforylering,
+        # uten oksygen danner laktatdehydrogenase NAD⁺ på nytt. Elektronene fra NADH, ikke
+        # NADH selv, fraktes inn i mitokondriet: elektrontransportkjeden s. 31 og 32. Pyruvat
+        # inn i mitokondriet: sitronsyresyklusen s. 8. O₂ som siste elektronmottaker:
+        # elektrontransportkjeden s. 2.
+        lecture: true
         text: >-
-          Glykolysen er ferdig. NADH fra trinn 6 må bli til NAD⁺ igjen, ellers stopper
-          glykolysen. Hvor elektronene havner, avgjør resten av reisen.
+          Glykolysen er ferdig. NADH fra trinn 6 gjøres om til NAD⁺ igjen. Med oksygen
+          skjer det ved oksidativ fosforylering: elektronene fraktes inn i mitokondriet. Uten
+          oksygen skjer det når pyruvat blir til laktat.
         options:
           - id: aerobic
             label: Med oksygen
@@ -189,12 +205,18 @@ stages:
     pathway: tca-cycle
     mark: [4691, 2963]
     steps:
-      - { reaction: citrate-synthase, ask: 'Hvor mange karbon har sitrat, og hvor kom de fra?' }
+      # Spørsmålene: sitronsyresyklusen s. 18 (C2 + C4 → C6), s. 22 (CO₂) og s. 25
+      # (FAD), elektrontransportkjeden s. 18 (suksinatdehydrogenase er en del av kompleks II)
+      # og s. 12 (kjeden sitter i den indre mitokondriemembranen).
+      - reaction: citrate-synthase
+        lecture: true
+        ask: 'Hvor mange karbon har sitrat, og hvor kom de fra?'
       - reaction: aconitase
-      - { reaction: isocitrate-dehydrogenase, ask: Hva forlater molekylet her? }
+      - { reaction: isocitrate-dehydrogenase, lecture: true, ask: Hva forlater molekylet her? }
       - reaction: alpha-ketoglutarate-dehydrogenase
       - reaction: succinyl-coa-synthetase
       - reaction: succinate-dehydrogenase
+        lecture: true
         ask: 'Hvilken kofaktor tar elektronene, og hvor sitter enzymet?'
       - reaction: fumarase
       - reaction: malate-dehydrogenase
@@ -212,6 +234,11 @@ stages:
         token: e⁻
         frame: [[2760, 1760], [5300, 3760]]
         title: Karbonene er gjort opp. Elektronene er igjen.
+        # Seks karbon inn og CO₂ ut: sitronsyresyklusen s. 6 og 19. Elektronene går til
+        # koenzymene og brukes til å lage ATP (s. 18 og 28), og NADH og FADH₂ går til
+        # elektrontransportkjeden (elektrontransportkjeden s. 2, 3 og 15). Den indre
+        # mitokondriemembranen: elektrontransportkjeden s. 9 og 12.
+        lecture: true
         text: >-
           Regnskapet viser like mange CO₂ som glukosen hadde karbon. Energien ligger nå i
           elektronene som NADH og FADH₂ bærer. Herfra følger vi elektronene til den indre
@@ -226,6 +253,11 @@ stages:
         frame: [[2700, 1760], [4140, 2700]]
         framePhone: [[2860, 1780], [3900, 2660]]
         title: 'NADH fra glykolysen: hvilken skyttel?'
+        # Elektrontransportkjeden s. 31 (membranen slipper ikke NADH gjennom), s. 32 (elektronene
+        # til koenzym Q, 1,5 ATP, svært aktiv i muskelceller), s. 33 (NADH i matriks, 2,5 ATP,
+        # svært aktiv i hjerte og lever) og s. 27 (regnskapet på 30 bruker
+        # glyserol-3-fosfat-skyttelen).
+        lecture: true
         text: >-
           De to NADH fra glykolysen ligger i cytosol, og den indre mitokondriemembranen
           slipper ikke NADH gjennom. Elektronene må fraktes inn med en skyttel, og valget
@@ -234,7 +266,7 @@ stages:
           - id: g3p
             label: Glyserol-3-fosfat-skyttelen
             sub: elektronene leveres til koenzym Q, etter kompleks I
-            hint: forelesningens regnskap
+            hint: forelesningens regnskap, svært aktiv i muskel
             pathway: glycerol-3-phosphate-shuttle
             preview: glycerol-3-phosphate-dehydrogenase-mitochondrial
             # Skiltet står til høyre for DHAP, over membranen: over stasjonen for
@@ -269,7 +301,9 @@ stages:
           glutamate-aspartate-antiporter: { token: false, frame: [[2780, 1740], [3760, 2680]] }
           aspartate-aminotransferase-cytosolic:
             { token: false, frame: [[2780, 1740], [3760, 2680]] }
+      # Spørsmålene: elektrontransportkjeden s. 17 (4 H⁺, koenzym Q) og s. 2 (O₂).
       - reaction: complex-i
+        lecture: true
         account: false
         per: [nadh@matrix]
         carrier: NADH
@@ -281,6 +315,7 @@ stages:
         carrier: NADH
         token: e⁻
       - reaction: complex-iv
+        lecture: true
         account: false
         per: [nadh@matrix, fadh2, ubiquinol@imm]
         carrier: NADH
@@ -326,10 +361,20 @@ stages:
 review:
   status: draft
   sources:
-    - { source: lecture-electron-transport-chain, loc: 's. 27' }
-    - { source: lecture-glycolysis, loc: 's. 7 og 26' }
+    - source: lecture-electron-transport-chain
+      loc: 's. 2, 3, 9, 12, 15, 17, 18, 27, 31, 32 og 33'
+    - { source: lecture-glycolysis, loc: 's. 7, 10, 13, 17, 18, 23, 26, 27 og 28' }
+    - { source: lecture-citric-acid-cycle, loc: 's. 6, 8, 18, 19, 22, 25, 28 og 29' }
+    - { source: lecture-membrane-transport-2, loc: 's. 20, 22 og 23' }
   note: >-
-    Rekkefølgen følger forelesningenes vei fra glukose til ATP. Tekstene i trinnene uten
-    reaksjon (start, glukoseopptaket, veivalgene, elektronene, regnskapet) og setningen ved
-    heksokinase er reisens egne utkast og ikke kontrollert mot forelesningene. Malat-aspartat-
-    skyttelen gir 32 ATP i appens utregning. Forelesningen regner aldri ut det tallet.
+    Rekkefølgen følger forelesningenes vei fra glukose til ATP. Reisens egne tekster er
+    lest mot forelesningene i steg 7, og kilden for hvert trinn står i en kommentar ved
+    trinnet. Teksten ved veivalget ved pyruvat er rettet: den sa at glykolysen stopper uten
+    NAD⁺, og senere at NADH «må» gjøres om i elektrontransportkjeden. Ingen av delene står
+    i forelesningen. Nå sier den det forelesningen sier: NADH reoksideres ved oksidativ
+    fosforylering (glykolyse s. 7, 27 og 28), og det er elektronene, ikke NADH, som
+    fraktes inn i mitokondriet (elektrontransportkjeden s. 31 og 32). Overskriftene på etappene og trinnene er reisens egne og ikke
+    fagstoff. Ikke fra forelesning: at glukosen «kommer med blodet til cellen» som
+    utgangspunkt for reisen, og at reisen går gjennom en levercelle (kartets valg).
+    Malat-aspartat-skyttelen gir 32 ATP i appens utregning. Forelesningen regner aldri ut
+    det tallet.

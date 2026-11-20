@@ -84,9 +84,18 @@ describe('banene på kartet', () => {
     const { paths } = scene(ROUTES.g3p)
     const start = paths[0]
     expect(start.to.key).toBe('glucose@blood')
+    // Glukoseopptaket er reaksjonen: etappen fra blodet (fromLink) og så GLUT-trinnet.
     const glut = paths.find((path) => path.id === 'glut')!
+    expect(glut.reaction).toBe('glucose-uptake')
     expect(glut.links).toEqual(['glut'])
     expect(glut.to.key).toBe('glucose')
+    expect(glut.nodes).toEqual(expect.arrayContaining(['glucose@blood', 'glucose@extracellular']))
+    // Markøren starter i blodet, der forrige trinn sluttet, og banen går helt til glukose i
+    // cytosol.
+    expect(glut.from.x).toBeCloseTo(start.to.x, 0)
+    expect(glut.from.y).toBeCloseTo(start.to.y, 0)
+    const end = pathWalker(glut.d).at(Infinity)
+    expect(Math.hypot(end.x - glut.to.x, end.y - glut.to.y)).toBeLessThan(1)
     const out = paths.find((path) => path.id === 'adp-atp-translocase')!
     expect(out.links).toEqual(['atp-out'])
     expect(out.to.key).toBe('atp@cytosol')
@@ -297,11 +306,15 @@ describe('reisefilen mot kartet', () => {
   test('en etappe som ikke står i layout/world.yaml, gir en feil', () => {
     const broken = structuredClone(glucose)
     const step = broken.stages[0].steps[1]
-    if (!('kind' in step) || step.kind !== 'transport') throw new Error('ventet glut')
-    step.link = 'finnes-ikke'
-    expect(checkJourney(broken, graph).map((problem) => problem.path)).toContain(
-      'stages[0].steps[1].link',
-    )
+    if (!('reaction' in step)) throw new Error('ventet glucose-uptake')
+    step.fromLink = 'finnes-ikke'
+    const chain = broken.stages.findIndex((s) => s.id === 'chain')
+    const carriers = broken.stages[chain].steps[0]
+    if (!('kind' in carriers) || carriers.kind !== 'transport') throw new Error('ventet carriers')
+    carriers.link = 'finnes-ikke'
+    const paths = checkJourney(broken, graph).map((problem) => problem.path)
+    expect(paths).toContain('stages[0].steps[1].fromLink')
+    expect(paths).toContain(`stages[${chain}].steps[0].link`)
   })
 
   test('`inner` på skyttelen nevner bare trinn i skyttlene, og «må kunne» som finnes', () => {

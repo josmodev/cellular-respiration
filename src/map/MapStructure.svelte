@@ -9,6 +9,8 @@
                          og stasjonen ved siden av bærer den nøytrale etiketten.
     strukturer skjult    tegningen er en blank rute som avsløres med et klikk
                          («tegn molekylet selv»).
+    holdt tilbake        «Spør meg først» venter (`blank`): både navnet og tegningen er
+                         blanke, uten avsløringsknapp. Tegningen ville røpe svaret.
 
   Klikk fanges av MapCanvas via data-kind/data-id og data-reveal.
 -->
@@ -35,6 +37,11 @@
     highlightTags: readonly string[]
     /** Utenfor ukevalget («Moduluke»): tones ned, men kan fortsatt velges. */
     dimmed?: boolean
+    /**
+     * Holdt tilbake av spørsmålet i «Spør meg først»: navn og tegning står blanke, men er
+     * ingen avsløringsknapp (svaret vises i reiseloggen).
+     */
+    blank?: boolean
   }
 
   let {
@@ -48,6 +55,7 @@
     numbering,
     highlightTags,
     dimmed = false,
+    blank = false,
   }: Props = $props()
 
   const place = $derived(structure.placement)
@@ -71,7 +79,11 @@
   data-node={view.ghost ? undefined : view.node.key}
 >
   <rect class="mk-structure-hit" x={box.x} y={box.y} width={box.w} height={box.h} rx="6" />
-  {#if structureHidden}
+  {#if blank}
+    <g class="mk-structure-blank mk-structure-held" aria-hidden="true">
+      <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="6" />
+    </g>
+  {:else if structureHidden}
     <g
       class="mk-structure-blank"
       data-reveal={view.metabolite.id}
@@ -115,7 +127,16 @@
     style:transform="translate({place.caption.x}px, {place.caption.y}px) scale(var(--ls))"
     aria-hidden="true"
   >
-    {#if nameHidden}
+    {#if blank}
+      <rect
+        class="mk-hidden-pill"
+        x={pillX}
+        y={-GLYPH.hiddenHeight}
+        width={GLYPH.hiddenWidth}
+        height={GLYPH.hiddenHeight}
+        rx={GLYPH.hiddenHeight / 2}
+      />
+    {:else if nameHidden}
       <rect
         class="mk-hidden-pill"
         data-reveal={view.metabolite.id}

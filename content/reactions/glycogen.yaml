@@ -35,6 +35,7 @@
     - { m: glucose-1-phosphate, side: in, role: main }
     - { m: glucose-6-phosphate, side: out, role: main }
   reversible: true
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Fosfatgruppen flyttes mellom C1 og C6, slik at glukose-1-fosfat fra glykogen blir
@@ -54,9 +55,10 @@
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 9, 10, 11, 15 og 17' }
     note: >-
-      Forelesningen tegner trinnet med dobbeltpil (s. 10 og 15) og nevner ingen
-      regulering av det. Ikke fra forelesning: at fosfatgruppen flyttes mellom C1 og C6
-      er lest ut av navnene på substrat og produkt. Mekanismen er ikke gjennomgått.
+      Forelesningen tegner trinnet med dobbeltpil (s. 10 og 15) og nevner ingen regulering av
+      det. Ikke fra forelesning: at fosfatgruppen flyttes mellom C1 og C6 er lest ut av navnene
+      på substrat og produkt. Mekanismen er ikke gjennomgått. Forelesningen sier ikke med ord om
+      trinnet er reversibelt. Det reversible bygger bare på dobbeltpilen i figurene.
 
 # ---------- glykogensyntesen (glykogenesen) ----------
 
@@ -72,6 +74,7 @@
     - { m: udp-glucose, side: out, role: main }
     - { m: ppi, side: out, role: co }
   reversible: true
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Glukose-1-fosfat kobles til UTP og blir til UDP-glukose, den aktiverte formen av
@@ -90,9 +93,10 @@
       - { source: lecture-glycogen-metabolism, loc: 's. 10, 11 og 15' }
     note: >-
       Figuren på s. 11 tegner reaksjonen med likevektspil, og den er derfor lagt inn som
-      reversibel. Figurene på s. 10 og 15 tegner den med pil én vei. Figuren på s. 10
-      kaller produktet «Glucose-UDP» og viser pyrofosfatet som allerede spaltet til to
-      fosfat.
+      reversibel. Figurene på s. 10 og 15 tegner den med pil én vei. Figuren på s. 10 kaller
+      produktet «Glucose-UDP» og viser pyrofosfatet som allerede spaltet til to fosfat.
+      Forelesningen sier ikke med ord om reaksjonen er reversibel. Det reversible bygger bare på
+      likevektspilen i figuren på s. 11.
 
 # Deles med aktiveringen av fettsyrer (content/pathways/beta-oxidation.yaml bruker den
 # også). Tekstene er derfor skrevet uten å forutsette glykogen.
@@ -107,6 +111,7 @@
     - { m: water, side: in, role: co }
     - { m: pi, side: out, role: main, n: 2 }
   reversible: false
+  reversibleInLecture: false
   deltaG0: -19
   core:
     oneLiner: >-
@@ -126,14 +131,15 @@
       - { source: lecture-glycogen-metabolism, loc: 's. 10 og 15' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 10' }
     note: >-
-      Reaksjonen deles av glykogensyntesen og aktiveringen av fettsyrer.
-      Glykogenforelesningen viser den bare i figurene: «Pyrophosphatase» med vann inn og
-      2 Pᵢ ut på s. 15, og to fosfat ut på s. 10. Forelesningen om β-oksidasjon (s. 10)
-      sier at spaltingen av pyrofosfat driver aktiveringen av fettsyrer fremover, tegner
-      reaksjonen med pil én vei og oppgir ΔG′° = −19 kJ/mol. Ikke fra forelesning: at det
-      samme gjelder dannelsen av UDP-glukose. Det står ikke i glykogenforelesningen, men
-      er vanlig lærebokstoff. Reaksjonen er lagt til cytosol. Ingen av forelesningene
-      oppgir kompartment for den.
+      Reaksjonen deles av glykogensyntesen og aktiveringen av fettsyrer. Glykogenforelesningen
+      viser den bare i figurene: «Pyrophosphatase» med vann inn og 2 Pᵢ ut på s. 15, og to
+      fosfat ut på s. 10. Forelesningen om β-oksidasjon (s. 10) sier at spaltingen av pyrofosfat
+      driver aktiveringen av fettsyrer fremover, tegner reaksjonen med pil én vei og oppgir ΔG′°
+      = −19 kJ/mol. Ikke fra forelesning: at det samme gjelder dannelsen av UDP-glukose. Det
+      står ikke i glykogenforelesningen, men er vanlig lærebokstoff. Reaksjonen er lagt til
+      cytosol. Ingen av forelesningene oppgir kompartment for den. Ingen av forelesningene sier
+      med ord om reaksjonen er reversibel. Den er ført som irreversibel etter pilen og ΔG′° i
+      forelesningen om β-oksidasjon (s. 10).
 
 - id: glycogen-synthase
   name:
@@ -493,6 +499,7 @@
     - { m: glycogen, side: in, role: main }
     - { m: glycogen, side: out, role: main }
   reversible: false
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Transferaseaktiviteten til avgreningsenzymet flytter den korte kjedebiten som står

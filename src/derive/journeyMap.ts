@@ -276,6 +276,18 @@ export function stepPaths(
         const linkIds: string[] = []
         const pathways = [edge.pathway]
         if (pathway) pathways.push(pathway)
+        let from: Point = { x: edge.start.x, y: edge.start.y }
+        const before = step && 'reaction' in step ? step.fromLink : undefined
+        const lead = before ? links.get(before) : undefined
+        if (lead) {
+          // Etappen før reaksjonen (glukose fra blodet ut til cellen): markøren starter der.
+          d = `${lead.d} ${d}`
+          from = place(lead.from) ?? startOf(lead.d) ?? from
+          linkIds.push(lead.id)
+          pathways.push(lead.route)
+          nodes.push(lead.from, lead.to)
+          frame.push(from)
+        }
         const then = step && 'reaction' in step ? step.thenLink : undefined
         const link = then ? links.get(then) : undefined
         if (link) {
@@ -294,10 +306,15 @@ export function stepPaths(
             branches: edge.branches.map((branch) => branch.d).join(' '),
             farD:
               (entry.sub ? sideLine(entry.sub.pathway) : null) ??
-              [onFar(edge.d), ...edge.branches.map((branch) => onFar(branch.d)), link?.d ?? '']
+              [
+                lead?.d ?? '',
+                onFar(edge.d),
+                ...edge.branches.map((branch) => onFar(branch.d)),
+                link?.d ?? '',
+              ]
                 .filter((part) => part !== '')
                 .join(' '),
-            from: { x: edge.start.x, y: edge.start.y },
+            from,
             to,
             frame,
             reaction,
@@ -517,6 +534,29 @@ export function choiceSigns(
   })
 }
 
+/**
+ * Der markøren venter mens «Spør meg først» venter på svaret. Som regel står den der trinnet
+ * før sluttet, og da gir funksjonen null. Bare når det stedet ligger utenfor bildet kameraet
+ * rammer inn for trinnet (`box`, fra stepCamera), venter markøren ved starten av trinnets
+ * bane, så den står i bildet: ATP-syntasen etter kompleks IV eller II, og kompleks II etter
+ * kompleks IV. Begynner banen et annet sted enn der trinnet før sluttet, men inne i bildet
+ * (triosefosfatisomerase, sitratsyntase, kompleks I), står markøren der den sto.
+ */
+export function waitingPlace(
+  map: MapLayout,
+  previous: StepPath | undefined,
+  current: StepPath | undefined,
+  box: Box,
+): JourneyPlace | null {
+  if (!previous || !current || current.d === '') return null
+  if (near(previous.to, current.from, 2)) return null
+  const { x, y } = previous.to
+  if (x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h) return null
+  const station = [...map.nodes.values(), ...map.ghosts].find((node) => near(node, current.from, 2))
+  if (station) return { key: station.key, x: station.x, y: station.y, label: station.label }
+  return { ...previous.to, x: current.from.x, y: current.from.y }
+}
+
 /** Etappenummeret på kartet (`mark` i reisefilen). */
 export interface StageMark extends Point {
   stage: string
@@ -606,12 +646,7 @@ export function markerOf(
 ): MarkerFace {
   const run = result.steps[index]
   const step = run?.entry.step ?? null
-  // Et trinn i en vei vist steg for steg viser det reisefilen sier om trinnet (`inner`), ellers
-  // det veien som ett trinn viser (e⁻). `token: false` gir karbontallet.
-  const inner = run?.entry.sub?.inner?.token
-  const owner = step ?? run?.entry.sub?.parent ?? null
-  const token =
-    inner === false ? undefined : (inner ?? (owner && 'token' in owner ? owner.token : undefined))
+  const token = markerToken(result, index)
   if (token) return { text: token, count: null }
   const metabolite = path?.to.key.split('@')[0]
   const carbons = metabolite ? graph.metabolites.get(metabolite)?.carbons : undefined
@@ -623,6 +658,19 @@ export function markerOf(
   // som kortet sier «× 2» ved) og ved pyruvat i veivalget.
   const pool = Object.values(run.pool)
   return { text, count: pool.length === 1 && pool[0] > 1 ? pool[0] : null }
+}
+
+/**
+ * Tegnet markøren viser ved trinnet `index` (e⁻, H⁺, ATP), eller undefined når den viser
+ * karbontallet. Et trinn i en vei vist steg for steg viser det reisefilen sier om trinnet
+ * (`inner`), ellers det veien som ett trinn viser (e⁻). `token: false` gir karbontallet.
+ */
+export function markerToken(result: JourneyRun, index: number): string | undefined {
+  const run = result.steps[index]
+  const inner = run?.entry.sub?.inner?.token
+  const owner = run?.entry.step ?? run?.entry.sub?.parent ?? null
+  if (inner === false) return undefined
+  return inner ?? (owner && 'token' in owner ? owner.token : undefined)
 }
 
 const COMPASS: Record<Compass, Point> = {
@@ -709,20 +757,25 @@ export interface RecallMask {
 
 /**
  * Det som står blankt mens spørsmålet for trinnet `index` venter. Markøren venter ved
- * stasjonen forrige trinn endte i (substratet), så den er ikke blank.
+ * stasjonen forrige trinn endte i (substratet), eller ved `waitsAt` når den er flyttet
+ * (waitingPlace). Den stasjonen er ikke blank.
  */
-export function recallMask(paths: readonly StepPath[], index: number): RecallMask | null {
+export function recallMask(
+  paths: readonly StepPath[],
+  index: number,
+  waitsAt: JourneyPlace | null = null,
+): RecallMask | null {
   const path = paths[index]
   if (!path) return null
-  const before = paths[index - 1]?.to
-  const waitsAt = before?.key
+  const before = waitsAt ?? paths[index - 1]?.to
+  const waitKey = before?.key
   const walked = new Set(paths.slice(0, index).flatMap((p) => p.pathways))
   // Kopien markøren venter ved, og kopien trinnet starter fra (substratet), står med navn.
   const shown = (ghost: GhostEnd) =>
     near(ghost, path.from, 2) || (!!before && near(ghost, before, 2))
   return {
     reaction: path.reaction,
-    nodes: [...new Set(path.nodes)].filter((key) => key !== waitsAt),
+    nodes: [...new Set(path.nodes)].filter((key) => key !== waitKey),
     ghosts: (path.ghosts ?? []).filter((ghost) => !shown(ghost)).map((ghost) => ghost.view),
     pathways: [...new Set(paths.slice(index).flatMap((p) => p.pathways))].filter(
       (id) => !walked.has(id),
@@ -745,6 +798,11 @@ export interface TripScene {
    * venter på svaret (markøren venter ved substratet).
    */
   markerIndex: number
+  /**
+   * Der markøren venter mens «Spør meg først» venter (waitingPlace), når det ikke er der
+   * trinnet før sluttet. Ellers null: markøren står ved enden av trinnet `markerIndex`.
+   */
+  markerAt: JourneyPlace | null
   /** Kanten for trinnet man står på: enzymnavnet og buen vises uansett zoom. Null uten. */
   reaction: string | null
   /** Det som står blankt mens spørsmålet venter, eller null. */

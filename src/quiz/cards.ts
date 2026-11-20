@@ -199,6 +199,14 @@ const QUESTION_WORDS: Record<Enzyme['kind'], string> = {
   'uncoupling-protein': 'Hvilket protein står for',
 }
 
+/** «Hvilket trinn …»: et enzym katalyserer, en transportør eller et protein står for. */
+function stepQuestion(enzyme: Enzyme): string {
+  const name = fullName(enzyme.name)
+  return enzyme.kind === 'transporter' || enzyme.kind === 'uncoupling-protein'
+    ? `Hvilket trinn står ${name} for?`
+    : `Hvilket trinn katalyserer ${name}?`
+}
+
 function compartmentName(graph: Graph, id: string): string {
   return graph.compartments.get(id)?.name.nb ?? id
 }
@@ -271,7 +279,9 @@ function isozymeLine(enzyme: Enzyme): string | null {
     const where = isozyme.tissues.map(tissueLabel).join(', ')
     return where ? `${isozyme.name.nb} (${where})` : isozyme.name.nb
   })
-  return `Isoenzymer av ${enzyme.name.nb}: ${joinList(parts)}`
+  // En transportør katalyserer ikke: formene er isoformer, ikke isoenzymer.
+  const word = enzyme.kind === 'transporter' ? 'Isoformer' : 'Isoenzymer'
+  return `${word} av ${enzyme.name.nb}: ${joinList(parts)}`
 }
 
 /**
@@ -504,7 +514,14 @@ export function generateCards(graph: Graph, index: AreaIndex): Card[] {
         id: `card:irreversible:${pathway.id}`,
         kind: 'irreversible',
         front: `Hvilke trinn i ${pathway.name.nb} er irreversible?`,
-        back: [...irreversible.map(stepLine), ...isozymes],
+        // Sier ikke forelesningen med ord at trinnet er irreversibelt, merkes linjen.
+        back: [
+          ...irreversible.map(
+            (step) =>
+              `${stepLine(step)}${step.reaction.reversibleInLecture === false ? NOT_LECTURED : ''}`,
+          ),
+          ...isozymes,
+        ],
         priority: 0,
       })
     }
@@ -685,7 +702,7 @@ export function generateCards(graph: Graph, index: AreaIndex): Card[] {
       forReaction(reaction, {
         id: `card:reaction-of:${reaction.id}`,
         kind: 'reaction-of',
-        front: `Hvilket trinn katalyserer ${fullName(enzyme.name)}?`,
+        front: stepQuestion(enzyme),
         back: [equation, ...(where ? [where] : [])],
         priority: isKeyStep(reaction) ? 2 : 4,
       })

@@ -42,6 +42,7 @@
     innerOf,
     type JourneyAction,
     markerOf,
+    markerToken,
     placeOf,
     recallMask,
     routeMarks,
@@ -51,6 +52,7 @@
     stepPaths,
     trailOf,
     type TripScene,
+    waitingPlace,
   } from '../derive/journeyMap'
   import { computeLayout } from '../derive/layout'
   import DetailPanel from '../map/DetailPanel.svelte'
@@ -569,6 +571,16 @@
     // det den viste der, og navnene ved trinnet står blanke til svaret er vist.
     const asking = journey.asking && index > 0
     const markerIndex = asking ? index - 1 : index
+    // Ligger enden av trinnet før utenfor bildet kameraet rammer inn (ATP-syntasen etter
+    // kompleks IV eller II), venter markøren ved starten av trinnet. Viser trinnet et tegn
+    // (H⁺, e⁻), viser markøren det. Ellers beholder den det den viste ved trinnet før.
+    const camera =
+      asking && entry ? stepCamera(tripPaths[index], entry.step ?? innerOf(entry), narrow) : null
+    const markerAt = camera
+      ? waitingPlace(map, tripPaths[index - 1], tripPaths[index], camera.box)
+      : null
+    const ahead = markerAt !== null && markerToken(journey.result, index) !== undefined
+    const facePath = ahead ? { ...tripPaths[index], to: markerAt } : tripPaths[markerIndex]
     return {
       paths: tripPaths,
       index,
@@ -579,13 +591,14 @@
       marker: markerOf(
         graph,
         journey.result,
-        markerIndex,
-        tripPaths[markerIndex],
+        ahead ? index : markerIndex,
+        facePath,
         JOURNEY_MAP_UI.carbons,
       ),
       markerIndex,
+      markerAt,
       reaction: tripPaths[index]?.reaction ?? null,
-      mask: asking ? recallMask(tripPaths, index) : null,
+      mask: asking ? recallMask(tripPaths, index, markerAt) : null,
     }
   })
 

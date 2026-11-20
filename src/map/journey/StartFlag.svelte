@@ -18,8 +18,13 @@
   let { flags }: Props = $props()
 
   const FONT = 11.5
-  /** Luft fra landemerket til flagget, og fra kanten til teksten (piksler). */
-  const GAP = 15
+  /**
+   * Luft fra landemerket til flagget, og fra kanten til teksten (piksler). Flagget står
+   * midt over landemerket: til høyre dekket det veinavnet og navnet på blodet, og i den
+   * utzoomede cellen overskriften over oksidativ fosforylering.
+   */
+  const GAP = 12
+  const HEIGHT = 25
   const TEXT_X = 26
 </script>
 
@@ -34,8 +39,15 @@
       tabindex="0"
       aria-label={JOURNEY_MAP_UI.startFlag(flag.text)}
     >
-      <g transform="translate({GAP} 0)">
-        <rect class="mk-start-pill" x="0" y="-12.5" width={w} height="25" rx="12.5" />
+      <g transform="translate({-w / 2} {-GAP - HEIGHT / 2})">
+        <rect
+          class="mk-start-pill"
+          x="0"
+          y={-HEIGHT / 2}
+          width={w}
+          height={HEIGHT}
+          rx={HEIGHT / 2}
+        />
         <path class="mk-start-play" d="M11 -5.2V5.2L19.5 0Z" />
         <text x={TEXT_X} y="0.5" dominant-baseline="central">{flag.text}</text>
       </g>

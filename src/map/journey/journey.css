@@ -597,6 +597,12 @@
   color: var(--text-muted);
 }
 
+/* Merknadene under «Verdt N ATP …» står på egen linje. */
+.jl-worth .jl-note {
+  display: block;
+  margin-top: 3px;
+}
+
 .jl-more {
   margin: 6px 0 2px;
 }
@@ -1034,8 +1040,10 @@
     margin-top: 0;
   }
 
+  /* Fingerflaten er minst 44 px høy også kompakt (INTEGRATION.md §7.9). */
   .jc-opts.compact .jc-opt {
     align-items: center;
+    min-height: 44px;
     padding: 5px 10px;
   }
 
@@ -1088,7 +1096,8 @@
 
   /* Fingerflatene i kortet er minst 44 px høye (INTEGRATION.md §7.9). */
   .jq-reveal,
-  .jx-btn {
+  .jx-btn,
+  .js-other .jr-btn {
     min-height: 44px;
   }
 

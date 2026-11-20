@@ -36,9 +36,8 @@ edges:
   triose-phosphate-isomerase: { enzymeAt: 0.4 }
 
 ports:
-  # Enden står et stykke innenfor plasmamembranen, så teksten ikke havner oppå den.
-  # dir: in = stubben fører inn til stasjonen (pilspissen står ved stasjonen).
-  - { from: glucose, toPathway: membrane-transport, at: [0, -170], label: fra blodet, dir: in }
+  # Glukose fra blodet kommer inn gjennom GLUT: en ekte linje, layout/membrane-transport.yaml.
+  # Stubben «fra blodet» som sto her, er borte.
   # Fra glukose-6-fosfat går en ekte linje vestover til glukose-1-fosfat og glykogenet:
   # layout/glycogenesis.yaml. Stubben «til glykogen» som sto her, er borte.
   # Østover går en ekte linje til pentosefosfatveien (første trinn,

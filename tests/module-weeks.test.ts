@@ -1220,11 +1220,12 @@ describe('det ekte innholdet: moduluker', () => {
     // noen har tatt stilling til den.
     // lipid-synthesis, amino-acid-metabolism, urea-cycle og fatty-acid-synthesis er skrevet
     // (moduluke 15) og kontrolleres i testen «veiene fra moduluke 15» under.
+    // membrane-transport er tegnet (glukoseopptaket) og kontrolleres i «glukoseopptaket»
+    // under.
     const expected: Record<string, number[]> = {
       '2-3-bpg-shunt': [],
       'fructose-metabolism': [13],
       'galactose-metabolism': [13],
-      'membrane-transport': [11, 13],
       'heme-synthesis': [],
     }
     const planned = [...real.graph.pathways.values()].filter((p) => p.status === 'planned')
@@ -1311,7 +1312,8 @@ describe('det ekte innholdet: moduluker', () => {
     // eller 14 (oksidativ fosforylering, skytlene, og glukoneogenesens egne trinn: de tre
     // omgåelsene, inngangene for alanin og glyserol, og PFK-2/FBPase-2).
     expect(inWeek(13).size + inWeek(14).size).toBe(drawn.length)
-    expect(inWeek(13).size).toBe(22)
+    // 22, og glukoseopptaket (membrantransporten, forelest i glykolyseforelesningen).
+    expect(inWeek(13).size).toBe(23)
     // 26 fra glukoneogenesen, oksidativ fosforylering og skytlene, 7 fra
     // glykogenmetabolismen (pyrofosfatase henger på buen og er ikke en egen kant), 14 fra
     // nedbrytningen av fettsyrer og ketonlegemene: aktiveringen (1), karnitinskyttelen (3),
@@ -1367,12 +1369,13 @@ describe('det ekte innholdet: moduluker', () => {
     // Støtteukene. Moduluke 12: ett trinn. Moduluke 11: alt som frakter noe over en
     // membran, som nå er pyruvatbæreren, translokasene, skyttelens transportører,
     // frikoplingen, transporten av malat og fosfoenolpyruvat ut av matriks i
-    // glukoneogenesen, og translokasen i karnitinskyttelen.
+    // glukoneogenesen, translokasen i karnitinskyttelen og glukoseopptaket (GLUT).
     expect([...(weekMarks(real.graph, realMap, only(12))?.reactions ?? [])]).toEqual(['pfk1'])
     expect([...(weekMarks(real.graph, realMap, only(11))?.reactions ?? [])].sort()).toEqual([
       'adp-atp-translocase',
       'carnitine-acylcarnitine-translocase',
       'dnp-uncoupling',
+      'glucose-uptake',
       'glutamate-aspartate-antiporter',
       'malate-alpha-ketoglutarate-antiporter',
       'malate-export',
@@ -1389,6 +1392,7 @@ describe('det ekte innholdet: moduluker', () => {
     expect(week13.drawn.map((hit) => hit.pathway.id)).toEqual([
       'glycolysis',
       'anaerobic-glycolysis',
+      'membrane-transport',
       'pyruvate-oxidation',
       'tca-cycle',
       'anaplerosis',
@@ -1396,7 +1400,6 @@ describe('det ekte innholdet: moduluker', () => {
     expect(week13.undrawn.map((hit) => [hit.pathway.id, hit.secondary])).toEqual([
       ['fructose-metabolism', false],
       ['galactose-metabolism', false],
-      ['membrane-transport', true],
     ])
     const week14 = weekSummary(real.graph, realMap, only(14))
     // Glukoneogenesen med variantene sine og reguleringen av fruktose-2,6-bisfosfat er
@@ -1469,6 +1472,7 @@ describe('det ekte innholdet: moduluker', () => {
       'carnitine-acylcarnitine-translocase',
       'malate-export',
       'pep-export',
+      'glucose-uptake',
       'adp-atp-translocase',
       'phosphate-translocase',
       'malate-alpha-ketoglutarate-antiporter',
@@ -1477,7 +1481,9 @@ describe('det ekte innholdet: moduluker', () => {
       'dnp-uncoupling',
       'pyruvate-carrier',
     ])
-    expect(week11.undrawn.map((hit) => hit.pathway.id)).toEqual(['membrane-transport'])
+    // Membrantransporten er tegnet (glukoseopptaket) og hører til moduluke 13, der
+    // glukoseopptaket er forelest. Trinnet markeres i moduluke 11 som transport.
+    expect(week11.undrawn.map((hit) => hit.pathway.id)).toEqual([])
     expect(week11.compartments.map((c) => c.id)).toEqual(['plasma-membrane'])
     // Moduluke 16 har ingenting på kartet, og innholdet sier det rett ut.
     const week16 = weekSummary(real.graph, realMap, only(16))
@@ -1512,8 +1518,9 @@ describe('det ekte innholdet: moduluker', () => {
     expect(week15.drawn).not.toContain('urea-cycle')
     const week13 = weekArea(weekSummary(real.graph, realMap, only(13)))
     expect(week13.drawn).toEqual(expect.arrayContaining(['glycolysis', 'tca-cycle']))
-    expect(week13.zones).toEqual(expect.arrayContaining(['membrane-transport']))
-    expect(week13.drawn).not.toContain('membrane-transport')
+    // Membrantransporten er tegnet nå (glukoseopptaket) og står ikke bare med området sitt.
+    expect(week13.drawn).toEqual(expect.arrayContaining(['membrane-transport']))
+    expect(week13.zones).not.toContain('membrane-transport')
   })
 
   test('ingen tekst om moduluker nevner kalenderuker', () => {

@@ -50,6 +50,7 @@
     - { m: nadh, side: out, role: co }
     - { m: proton, side: out, role: co }
   reversible: true
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Glutamat oksideres og mister aminogruppen som fritt ammonium (NH₄⁺).
@@ -112,19 +113,19 @@
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 6, 7, 9, 14, 21, 22 og 29' }
     note: >-
-      Figuren (s. 9, 21 og 22) viser glutamat + NAD⁺ → α-ketoglutarat + NADH + NH₃, uten
-      H₂O og uten H⁺. Her er ammoniakken skrevet som NH₄⁺ (se toppen av filen). H₂O og
-      H⁺ er tatt med for at ligningen skal være balansert, og NADH er skrevet «NADH +
-      H⁺» slik foreleseren gjør i sitronsyresyklusen. Ikke fra forelesning: at vann
-      inngår. Reguleringen: forelesningen sier bare at enzymet aktiveres av lav
-      energiladning, og nevner forholdene GTP/GDP og ATP/ADP (s. 9). De fire
-      reguleringsinnføringene er min utlegning av den setningen. Ikke fra forelesning:
-      mekanismen (allosterisk) og hvilke av nukleotidene som faktisk binder enzymet.
-      Lærebøker oppgir ADP som aktivator og GTP som hemmer. «Omtrent 5 ATP» for 2 NADH
-      (s. 22) er foreleserens tall og forutsetter 2,5 ATP per NADH. Appen regner det
-      ikke ut. Forelesningen (s. 29) kaller gruppen «five-carbon a.a.». Det er glutamat,
-      glutamin og prolin som har fem karbon. Histidin og arginin har seks, men brytes
-      ned til glutamat.
+      Figuren (s. 9, 21 og 22) viser glutamat + NAD⁺ → α-ketoglutarat + NADH + NH₃, uten H₂O og
+      uten H⁺. Her er ammoniakken skrevet som NH₄⁺ (se toppen av filen). H₂O og H⁺ er tatt med
+      for at ligningen skal være balansert, og NADH er skrevet «NADH + H⁺» slik foreleseren gjør
+      i sitronsyresyklusen. Ikke fra forelesning: at vann inngår. Reguleringen: forelesningen
+      sier bare at enzymet aktiveres av lav energiladning, og nevner forholdene GTP/GDP og
+      ATP/ADP (s. 9). De fire reguleringsinnføringene er min utlegning av den setningen. Ikke
+      fra forelesning: mekanismen (allosterisk) og hvilke av nukleotidene som faktisk binder
+      enzymet. Lærebøker oppgir ADP som aktivator og GTP som hemmer. «Omtrent 5 ATP» for 2 NADH
+      (s. 22) er foreleserens tall og forutsetter 2,5 ATP per NADH. Appen regner det ikke ut.
+      Forelesningen (s. 29) kaller gruppen «five-carbon a.a.». Det er glutamat, glutamin og
+      prolin som har fem karbon. Histidin og arginin har seks, men brytes ned til glutamat. Ikke
+      fra forelesning: at trinnet er reversibelt. Forelesningen sier ikke med ord om det er
+      reversibelt.
 
 # ---------- direkte deaminering ----------
 
@@ -139,6 +140,7 @@
     - { m: pyruvate, side: out, role: main }
     - { m: ammonium, side: out, role: main }
   reversible: false
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Serin mister aminogruppen direkte, uten transaminering. Produktene er pyruvat og
@@ -185,6 +187,7 @@
     - { m: alpha-ketobutyrate, side: out, role: main }
     - { m: ammonium, side: out, role: main }
   reversible: false
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Treonin mister aminogruppen direkte, uten transaminering. Produktene er
@@ -239,6 +242,7 @@
     - { m: adp, side: out, role: co }
     - { m: pi, side: out, role: co }
   reversible: false
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Fritt ammonium bindes til glutamat som en amidgruppe, og det dannes glutamin.
@@ -281,6 +285,7 @@
     - { m: glutamate, side: out, role: main }
     - { m: ammonium, side: out, role: main }
   reversible: false
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Amidgruppen i glutamin spaltes av med vann. Produktene er glutamat og fritt
@@ -325,6 +330,7 @@
     - { m: adp, side: out, role: co, n: 2 }
     - { m: pi, side: out, role: co }
   reversible: false
+  reversibleInLecture: false
   flags: [rate-limiting]
   core:
     oneLiner: >-
@@ -425,6 +431,7 @@
     - { m: citrulline, side: out, role: main }
     - { m: pi, side: out, role: co }
   reversible: false
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Karbamylgruppen flyttes fra karbamylfosfat til ornitin. Det gir citrullin, og
@@ -463,6 +470,7 @@
     - { m: citrulline, side: in, role: main, at: matrix }
     - { m: citrulline, side: out, role: main, at: cytosol }
   reversible: false
+  reversibleInLecture: false
   flags: [transport]
   core:
     oneLiner: >-
@@ -565,6 +573,7 @@
     - { m: arginine, side: out, role: main }
     - { m: fumarate, side: out, role: main }
   reversible: true
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Argininosuksinat spaltes til arginin og fumarat. Nitrogenet fra aspartat blir
@@ -640,6 +649,7 @@
     - { m: ornithine, side: in, role: main, at: cytosol }
     - { m: ornithine, side: out, role: main, at: matrix }
   reversible: false
+  reversibleInLecture: false
   flags: [transport]
   core:
     oneLiner: >-

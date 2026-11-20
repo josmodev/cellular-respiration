@@ -191,6 +191,23 @@ describe('reisen gjennom lageret', () => {
     expect(store.savedStepNumber('glucose')).toBe(8)
   })
 
+  test('GLUT-trinnet heter fortsatt glut: gamle lenker og lagret posisjon virker', () => {
+    // En lenke fra før glukoseopptaket ble en reaksjon (steg=glut).
+    const linked = makeStore(memoryStorage(), { id: 'glucose', step: 'glut', choices: {} })
+    expect(linked.store.stepId).toBe('glut')
+    expect(linked.store.index).toBe(1)
+    expect(linked.position()).toEqual({ id: 'glucose', step: 'glut', choices: {} })
+    // Lagret posisjon på GLUT-trinnet: «Fortsett fra steg 2».
+    const saved = makeStore(
+      memoryStorage({
+        [JOURNEY_STORAGE_KEY]: JSON.stringify({ id: 'glucose', step: 'glut', choices: {} }),
+      }),
+    )
+    expect(saved.store.savedStepNumber('glucose')).toBe(2)
+    saved.store.resume('glucose')
+    expect(saved.store.stepId).toBe('glut')
+  })
+
   test('ødelagt eller manglende lagring: ingenting å fortsette fra, og ingen feil', () => {
     const broken = makeStore(memoryStorage({ [JOURNEY_STORAGE_KEY]: '{ikke json' }))
     expect(broken.store.saved).toBeNull()

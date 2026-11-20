@@ -35,6 +35,7 @@
     - { m: amp, side: out, role: co, at: cytosol }
     - { m: ppi, side: out, role: co, at: cytosol }
   reversible: true
+  reversibleInLecture: false
   deltaG0: -15
   core:
     oneLiner: >-
@@ -75,16 +76,17 @@
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 10, 11 og 15' }
     note: >-
-      Forelesningens tabell (s. 15) skriver at «2 molecules of ATP» brukes, mens
-      mekanismen på s. 10 viser ett ATP som blir til AMP + 2 Pᵢ. Her følger
-      støkiometrien mekanismen (1 ATP inn, AMP og PPᵢ ut), og «2 ATP» står i teksten som
-      forelesningens tellemåte. Trinnet er ført som reversibelt fordi figuren på s. 10
-      tegner begge delreaksjonene med dobbel pil. Oversiktsfiguren på s. 9 og
-      oppsummeringen på s. 10 har enkel pil, og sammen med pyrofosfatasen går
-      aktiveringen bare én vei. Forelesningen er ikke helt entydig om kortkjedede
-      fettsyrer: s. 9 sier at de aktiveres i matriks, s. 10 at de «enter without
-      activation». Kompartmentet er satt til ytre mitokondriemembran med alle stoffene i
-      cytosol (s. 11). At enzymet også finnes i ER (s. 10), er ikke modellert.
+      Forelesningens tabell (s. 15) skriver at «2 molecules of ATP» brukes, mens mekanismen på
+      s. 10 viser ett ATP som blir til AMP + 2 Pᵢ. Her følger støkiometrien mekanismen (1 ATP
+      inn, AMP og PPᵢ ut), og «2 ATP» står i teksten som forelesningens tellemåte. Trinnet er
+      ført som reversibelt fordi figuren på s. 10 tegner begge delreaksjonene med dobbel pil.
+      Oversiktsfiguren på s. 9 og oppsummeringen på s. 10 har enkel pil, og sammen med
+      pyrofosfatasen går aktiveringen bare én vei. Forelesningen er ikke helt entydig om
+      kortkjedede fettsyrer: s. 9 sier at de aktiveres i matriks, s. 10 at de «enter without
+      activation». Kompartmentet er satt til ytre mitokondriemembran med alle stoffene i cytosol
+      (s. 11). At enzymet også finnes i ER (s. 10), er ikke modellert. Forelesningen sier ikke
+      med ord om trinnet er reversibelt. Det reversible bygger bare på dobbeltpilen i figuren på
+      s. 10.
 
 # ---------- trinn 2: karnitinskyttelen ----------
 
@@ -100,6 +102,7 @@
     - { m: fatty-acyl-carnitine, side: out, role: main, at: ims }
     - { m: coa, side: out, role: co, at: cytosol }
   reversible: true
+  reversibleInLecture: false
   flags: [rate-limiting]
   core:
     oneLiner: >-
@@ -189,6 +192,7 @@
     - { m: fatty-acyl-carnitine, side: out, role: main, at: matrix }
     - { m: carnitine, side: out, role: co, at: ims }
   reversible: true
+  reversibleInLecture: false
   flags: [transport]
   core:
     oneLiner: >-
@@ -228,6 +232,7 @@
     - { m: fatty-acyl-coa, side: out, role: main, at: matrix }
     - { m: carnitine, side: out, role: co, at: matrix }
   reversible: true
+  reversibleInLecture: false
   core:
     oneLiner: >-
       CPT-II (også kalt CAT II) på matrikssiden av den indre mitokondriemembranen
@@ -270,6 +275,7 @@
     - { m: enoyl-coa, side: out, role: main }
     - { m: fadh2, side: out, role: co }
   reversible: false
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Første reaksjon i hver runde av β-oksidasjonen: acyl-CoA oksideres
@@ -299,13 +305,12 @@
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 14, 15, 16 og 17' }
       - { source: lecture-electron-transport-chain, loc: 's. 15' }
     note: >-
-      Trinnet er ført som énveis fordi figurene på s. 9 og 14 har enkle piler.
-      Forelesningen om elektrontransportkjeden (s. 15) viser «fatty-acyl CoA DH» som
-      leverer elektroner til koenzym Q, uten å forklare veien dit. Ikke fra
-      forelesning: at elektronene går fra enzymet til koenzym Q via egne
-      overføringsproteiner. Det er ikke lagt inn. Peroksisomene og tilleggsenzymene for
-      umettede fettsyrer (s. 16) står bare som tekst, fordi forelesningen ikke gir
-      reaksjonene.
+      Trinnet er ført som énveis fordi figurene på s. 9 og 14 har enkle piler. Forelesningen om
+      elektrontransportkjeden (s. 15) viser «fatty-acyl CoA DH» som leverer elektroner til
+      koenzym Q, uten å forklare veien dit. Ikke fra forelesning: at elektronene går fra enzymet
+      til koenzym Q via egne overføringsproteiner. Det er ikke lagt inn. Peroksisomene og
+      tilleggsenzymene for umettede fettsyrer (s. 16) står bare som tekst, fordi forelesningen
+      ikke gir reaksjonene. Forelesningen sier ikke med ord om trinnet er reversibelt.
 
 - id: enoyl-coa-hydratase
   name:
@@ -318,6 +323,7 @@
     - { m: water, side: in, role: co }
     - { m: beta-hydroxyacyl-coa, side: out, role: main }
   reversible: true
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Andre reaksjon i runden: vann legges til dobbeltbindingen (hydratisering), og det
@@ -347,6 +353,7 @@
     - { m: nadh, side: out, role: co }
     - { m: proton, side: out, role: co }
   reversible: true
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Tredje reaksjon i runden: OH-gruppen på β-karbonet oksideres til en ketogruppe.
@@ -382,6 +389,7 @@
     - { m: fatty-acyl-coa, side: out, role: main }
     - { m: acetyl-coa, side: out, role: main }
   reversible: true
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Fjerde reaksjon i runden: et nytt koenzym A spalter bindingen mellom α- og
@@ -410,8 +418,8 @@
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 14, 15 og 16' }
     note: >-
       Den forkortede acyl-CoA som kommer ut, er ført som samme stoff (acyl-CoA) som den som gikk inn i runden, fordi stoffet er generisk. Trinnet er ført som reversibelt. Ikke fra
-      forelesning: figurene på s. 9 og 14 har enkel pil, som viser hvilken vei
-      reaksjonen går i veien. Tiolasetrinnet i ketogenesen og i bruken av ketonlegemer
+      forelesning: at trinnet er reversibelt. Figurene på s. 9 og 14 har enkel pil, som
+      viser hvilken vei reaksjonen går i veien. Tiolasetrinnet i ketogenesen og i bruken av ketonlegemer
       (s. 21 og 22) er tegnet med dobbel pil og står som egen reaksjon (tiolasetrinnet i ketogenesen), og lærebøker beskriver tiolasereaksjonen som
       reversibel.
 
@@ -426,6 +434,7 @@
     - { m: coa, side: in, role: co }
     - { m: acetyl-coa, side: out, role: main, n: 2 }
   reversible: true
+  reversibleInLecture: false
   core:
     oneLiner: >-
       I den siste runden er det bare fire karbon igjen. Tiolysen gir da to acetyl-CoA i
@@ -441,14 +450,17 @@
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 14 og 15' }
     note: >-
-      Samme enzym og samme kjemi som tiolasetrinnet i de andre rundene. Den står som egen reaksjon
-      fordi mellomproduktene er generiske: uten den ville regnskapet for sju runder gitt
-      sju acetyl-CoA og en «kortere acyl-CoA» til overs. Figuren på s. 14 viser at C4
-      ender som to acetyl-CoA. Ikke fra forelesning: at β-ketoacyl-CoA i siste runde er
-      acetoacetyl-CoA, det samme stoffet som i ketogenesen. Reaksjonen er altså kjemisk den samme som tiolasetrinnet i ketogenesen, men er skrevet med det generiske stoffet
-      for at regnskapet for β-oksidasjonen skal gå opp. Trinnet er ført som reversibelt, som tiolasetrinnet i ketogenesen: det er samme enzym og samme reaksjon
-      (acetoacetyl-CoA + CoA ⇌ 2 acetyl-CoA), som forelesningen tegner med dobbel pil
-      på s. 21 og 22.
+      Samme enzym og samme kjemi som tiolasetrinnet i de andre rundene. Den står som egen
+      reaksjon fordi mellomproduktene er generiske: uten den ville regnskapet for sju runder
+      gitt sju acetyl-CoA og en «kortere acyl-CoA» til overs. Figuren på s. 14 viser at C4 ender
+      som to acetyl-CoA. Ikke fra forelesning: at β-ketoacyl-CoA i siste runde er
+      acetoacetyl-CoA, det samme stoffet som i ketogenesen. Reaksjonen er altså kjemisk den
+      samme som tiolasetrinnet i ketogenesen, men er skrevet med det generiske stoffet for at
+      regnskapet for β-oksidasjonen skal gå opp. Trinnet er ført som reversibelt, som
+      tiolasetrinnet i ketogenesen: det er samme enzym og samme reaksjon (acetoacetyl-CoA + CoA
+      ⇌ 2 acetyl-CoA), som forelesningen tegner med dobbel pil på s. 21 og 22. Forelesningen
+      sier ikke med ord om trinnet er reversibelt. Det reversible bygger bare på dobbeltpilen i
+      figurene.
 
 # ---------- ketonlegemer: dannelse i leveren og bruk i andre vev (matriks) ----------
 
@@ -463,6 +475,7 @@
     - { m: coa, side: in, role: co }
     - { m: acetyl-coa, side: out, role: main, n: 2 }
   reversible: true
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Tiolase spalter acetoacetyl-CoA med koenzym A til to acetyl-CoA. Slik ender
@@ -479,8 +492,9 @@
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21 og 22' }
     note: >-
-      Skrevet i retningen den går når ketonlegemer brukes (s. 22). Ketogenesen (s. 21)
-      bruker den baklengs. Begge figurene tegner trinnet med dobbel pil.
+      Skrevet i retningen den går når ketonlegemer brukes (s. 22). Ketogenesen (s. 21) bruker
+      den baklengs. Begge figurene tegner trinnet med dobbel pil. Forelesningen sier ikke med
+      ord om trinnet er reversibelt. Det reversible bygger bare på dobbeltpilen i figurene.
 
 - id: hmg-coa-synthase
   name:
@@ -547,6 +561,7 @@
     - { m: acetoacetate, side: out, role: main }
     - { m: acetyl-coa, side: out, role: co }
   reversible: false
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Tredje trinn i ketogenesen: HMG-CoA spaltes til acetoacetat, som er det første
@@ -562,6 +577,9 @@
     status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19 og 21' }
+    note: >-
+      Forelesningen sier ikke med ord om trinnet er reversibelt. Det er ført som énveis fordi
+      figuren på s. 21 har enkel pil.
 
 - id: acetoacetate-decarboxylase
   name:
@@ -574,6 +592,7 @@
     - { m: acetone, side: out, role: main }
     - { m: carbon-dioxide, side: out, role: co }
   reversible: false
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Acetoacetat mister CO₂ og blir til aceton, det tredje ketonlegemet.
@@ -587,11 +606,12 @@
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19 og 21' }
     note: >-
-      Avvik mellom forelesning og lærebok: forelesningen (s. 21) tegner reaksjonen med
-      enzymet «acetoacetate decarboxylase», mens lærebøker oftest beskriver den som
-      spontan hos mennesker. Forelesningen er fulgt. Figuren viser ikke noe H⁺, så det
-      er ikke tatt med, selv om ladningene ellers ikke går opp. Ikke fra forelesning: at
-      reaksjonen skjer i matriks. Forelesningen sier bare at ketogenesen skjer der.
+      Avvik mellom forelesning og lærebok: forelesningen (s. 21) tegner reaksjonen med enzymet
+      «acetoacetate decarboxylase», mens lærebøker oftest beskriver den som spontan hos
+      mennesker. Forelesningen er fulgt. Figuren viser ikke noe H⁺, så det er ikke tatt med,
+      selv om ladningene ellers ikke går opp. Ikke fra forelesning: at reaksjonen skjer i
+      matriks. Forelesningen sier bare at ketogenesen skjer der. Forelesningen sier ikke med ord
+      om trinnet er reversibelt. Det er ført som énveis fordi figuren på s. 21 har enkel pil.
 
 - id: beta-hydroxybutyrate-dehydrogenase
   name:
@@ -606,6 +626,7 @@
     - { m: nadh, side: out, role: co }
     - { m: proton, side: out, role: co }
   reversible: true
+  reversibleInLecture: false
   core:
     oneLiner: >-
       β-hydroksybutyrat oksideres til acetoacetat mens NAD⁺ blir til NADH. Det er første
@@ -624,12 +645,13 @@
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21 og 22' }
     note: >-
-      Skrevet i retningen den går når ketonlegemer brukes (s. 22). Ketogenesen (s. 21)
-      bruker den baklengs. Begge figurene har dobbel pil. Avvik fra forelesningens
-      figur: på s. 21 står «NADH» inn og «NAD⁺ + H⁺» ut, altså H⁺ på samme side som
-      NAD⁺. På s. 22 står bare «NAD» og «NADH». Her står H⁺ sammen med NADH, som i
-      forelesningens figur av β-oksidasjonen (s. 14) og i glykolysen. Ellers går ikke
-      ladningene opp. Kontroller dette mot læreboka.
+      Skrevet i retningen den går når ketonlegemer brukes (s. 22). Ketogenesen (s. 21) bruker
+      den baklengs. Begge figurene har dobbel pil. Avvik fra forelesningens figur: på s. 21 står
+      «NADH» inn og «NAD⁺ + H⁺» ut, altså H⁺ på samme side som NAD⁺. På s. 22 står bare «NAD» og
+      «NADH». Her står H⁺ sammen med NADH, som i forelesningens figur av β-oksidasjonen (s. 14)
+      og i glykolysen. Ellers går ikke ladningene opp. Kontroller dette mot læreboka.
+      Forelesningen sier ikke med ord om trinnet er reversibelt. Det reversible bygger bare på
+      dobbeltpilen i figurene.
 
 - id: beta-ketoacyl-coa-transferase
   name:
@@ -643,6 +665,7 @@
     - { m: acetoacetyl-coa, side: out, role: main }
     - { m: succinate, side: out, role: co }
   reversible: false
+  reversibleInLecture: false
   core:
     oneLiner: >-
       Acetoacetat får koenzym A fra suksinyl-CoA og blir til acetoacetyl-CoA. Suksinyl-CoA
@@ -664,12 +687,13 @@
       - { source: lecture-metabolism-overview, loc: 's. 13' }
     note: >-
       Forelesningens vevstabell (oversiktsforelesningen s. 13, samme tabell som s. 7 i
-      forelesningen om β-oksidasjon) gir «KB oxidation»: lever –, muskel +++, hjerne +++
-      ved faste, nyre –, fettvev +, erytrocytter –. Hjertet er ikke en kolonne i
-      tabellen, men nevnes på s. 19. Ikke fra forelesning: at leveren ikke bruker
-      ketonlegemer fordi den mangler dette enzymet. Forelesningen gir ingen begrunnelse.
-      Trinnet er ført som énveis fordi figuren på s. 22 har enkel pil på dette trinnet
-      og dobbel pil på de to andre trinnene i samme figur. Lærebøker beskriver
-      reaksjonen som reversibel. I den rendrede
-      PDF-en viser s. 7 bare de to første radene i vevstabellen. Resten av radene ligger
-      i tekstlaget.
+      forelesningen om β-oksidasjon) gir «KB oxidation»: lever –, muskel +++, hjerne +++ ved
+      faste, nyre –, fettvev +, erytrocytter –. Hjertet er ikke en kolonne i tabellen, men
+      nevnes på s. 19. Ikke fra forelesning: at leveren ikke bruker ketonlegemer fordi den
+      mangler dette enzymet. Forelesningen gir ingen begrunnelse. Trinnet er ført som énveis
+      fordi figuren på s. 22 har enkel pil på dette trinnet og dobbel pil på de to andre
+      trinnene i samme figur. Lærebøker beskriver reaksjonen som reversibel. I den rendrede
+      PDF-en viser s. 7 bare de to første radene i vevstabellen. Resten av radene ligger i
+      tekstlaget. Ikke fra forelesning: at trinnet er irreversibelt. Forelesningen sier ikke med
+      ord om det er reversibelt, bare figuren har enkel pil, og lærebøker beskriver reaksjonen
+      som reversibel.

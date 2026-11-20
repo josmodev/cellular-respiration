@@ -1303,7 +1303,9 @@
    * Stedet markøren står for trinnet man er på (eller ved substratet, trinnet før, mens «Spør
    * meg først» venter), eller null uten reise.
    */
-  const tripPlace = $derived(trip ? (trip.paths[trip.markerIndex]?.to ?? null) : null)
+  const tripPlace = $derived(
+    trip ? (trip.markerAt ?? trip.paths[trip.markerIndex]?.to ?? null) : null,
+  )
   const markerPoint = $derived(tripPlace ? (markerAnim ?? tripPlace) : null)
 
   // «Tilbake til molekylet»: markøren står utenfor den frie delen av flaten (man har
@@ -2259,8 +2261,10 @@
   /** Retningen markøren står fra stasjonen: bort fra navnet, kanten og enzymnavnet. */
   const markerDirection = $derived.by(() => {
     if (!trip || !tripPlace) return null
-    const path = trip.paths[trip.markerIndex]
-    const name = markerEdge?.enzyme && markerEdge.block ? markerEdge.blockAt : undefined
+    // Venter markøren ved starten av trinnet (waitingPlace), kom den ikke langs noen kant.
+    const path = trip.markerAt ? undefined : trip.paths[trip.markerIndex]
+    const name =
+      !trip.markerAt && markerEdge?.enzyme && markerEdge.block ? markerEdge.blockAt : undefined
     return markerSide(tripPlace.label, path?.from, tripPlace, name)
   })
   /** «Spør meg først» venter: kanten og stasjonene der navnene står blanke. */
@@ -2816,6 +2820,7 @@
               showNumbers={showNumbers || originNumbered}
               numbering={originNumbered ? 'origin' : 'own'}
               highlightTags={lit ? (emphasis.tags.get(view.metabolite.id) ?? NO_TAGS) : NO_TAGS}
+              blank={maskedNodes.has(view.node.key) || (view.ghost && maskedGhosts.has(view.key))}
             />
           {/if}
         {/each}

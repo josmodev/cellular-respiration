@@ -563,13 +563,13 @@ describe('glukoneogenesen på det ekte kartet', () => {
       }
       // Stubbene fra glykolysen er de samme, bortsett fra den til reguleringen av
       // fruktose-2,6-bisfosfat, den til glykogen og den til pentosefosfatveien: der går det
-      // nå ekte linjer.
+      // nå ekte linjer. Stubben «fra blodet» til glukose er også borte: glukoseopptaket er
+      // tegnet (layout/membrane-transport.yaml).
       expect(
         map.ports
           .filter((p) => p.owner === 'glycolysis')
           .map((p) => [p.from, p.toPathway, p.x2, p.y2]),
       ).toEqual([
-        ['glucose', 'membrane-transport', 1800, 470],
         ['dihydroxyacetone-phosphate', 'lipid-synthesis', 1160, 1600],
         ['dihydroxyacetone-phosphate', 'fructose-metabolism', 1330, 1720],
         ['1-3-bisphosphoglycerate', '2-3-bpg-shunt', 1440, 1840],

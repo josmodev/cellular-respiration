@@ -1,0 +1,68 @@
+# Membrantransport som kartet tegner: glukoseopptaket over plasmamembranen.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Glukoseopptaket (GLUT og SGLT) er forelest i glykolyseforelesningen i moduluke 13 (s. 10
+# og 12), som derfor står først i kildene. Prinsippene for membrantransport er fra moduluke
+# 11 (støtteuke).
+
+- id: glucose-uptake
+  name:
+    nb: opptak av glukose gjennom GLUT
+    en: glucose uptake through GLUT
+  enzyme: glucose-transporter
+  compartment: plasma-membrane
+  participants:
+    - { m: glucose, side: in, role: main, at: extracellular }
+    - { m: glucose, side: out, role: main, at: cytosol }
+  reversible: true
+  reversibleInLecture: false
+  flags: [transport]
+  core:
+    oneLiner: >-
+      Glukose går fra ekstracellulærvæsken inn i cytosol gjennom en glukosetransportør
+      (GLUT). Det er fasilitert diffusjon (facilitated diffusion): passiv transport langs
+      konsentrasjonsgradienten, uten ATP.
+    mustKnow:
+      - >-
+        Glukose er et stort, uladet og polart molekyl og kommer så å si ikke gjennom
+        lipidlaget. Den trenger et bærerprotein.
+      - >-
+        Fasilitert diffusjon er passiv: transporten følger konsentrasjonsgradienten for
+        glukose og bruker ikke ATP.
+      - >-
+        SGLT er noe annet: sekundær aktiv transport, der glukose fraktes sammen med Na⁺
+        (symport) og Na⁺-gradienten gir energien.
+      - >-
+        Bærerproteinet er aldri åpent mot begge sider samtidig. Det skifter form
+        (konformasjon) for å frakte glukosen over.
+      - >-
+        Transporten kan mettes (Vmax), og Km (affiniteten) varierer mellom transportører
+        som frakter samme stoff.
+      - >-
+        Inne i cellen blir glukosen fosforylert av heksokinase (i leveren hovedsakelig
+        glukokinase). Glukose-6-fosfat slipper ikke ut gjennom membranen, så glukosen er
+        fanget i cellen.
+  explanation: >-
+    Forelesningene nevner tre glukosetransportører ved navn: GLUT1 (i figuren av
+    transportsyklusen og i blod-hjerne-barrieren), GLUT-2 (i figuren av glukokinase) og
+    GLUT4 (i figuren av fasilitert diffusjon). Forelesningen om fettmetabolismen (moduluke
+    15) kaller GLUT4 den insulinavhengige transportøren i fettceller. Kartet viser en
+    levercelle, men forelesningen sier ikke hvilken GLUT levercellen bruker.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 10, 11, 12 og 14' }
+      - { source: lecture-membrane-transport-2, loc: 's. 5, 20, 21, 22, 23, 24, 25, 29 og 31' }
+      - { source: lecture-membrane-transport-1, loc: 's. 7 og 11' }
+      - { source: lecture-lipid-metabolism, loc: 's. 8 og 15' }
+    note: >-
+      Forelesningen sier ikke om transporten er reversibel. Den er ført som reversibel
+      fordi fasilitert diffusjon er passiv og følger konsentrasjonsgradienten (time 2,
+      s. 22), slik at retningen avhenger av hvor det er mest glukose. Skrevet i
+      opptaksretningen, slik glykolyseforelesningen tegner den (s. 10). At glukose-6-fosfat
+      ikke slipper ut, står på s. 12 i forelesningen om glykolyse. At det er heksokinase
+      som fosforylerer, står på s. 11, og at glukokinase er den dominerende formen i leveren
+      («predominant»), på s. 13. Ikke fra forelesning: at GLUT2 er transportøren i
+      levercellen. GLUT-2 står bare i figuren av glukokinase (s. 14), uten celletype, så
+      kortet nevner ikke en bestemt GLUT for levercellen. Kartet setter ekstracellulærvæsken
+      på utsiden. Veien fra blodet ut i vevsvæsken er ikke et eget trinn.

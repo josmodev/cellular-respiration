@@ -1,0 +1,60 @@
+# Transportørene i plasmamembranen som kartet tegner: glukosetransportøren (GLUT).
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# Gennavn og EC-numre er utelatt med vilje: de er ikke slått opp.
+
+- id: glucose-transporter
+  name:
+    nb: glukosetransportør
+    en: glucose transporter
+    abbr: GLUT
+    aliases: [glukosetransportørene, glucose transporters, GLUT-transportør]
+  kind: transporter
+  isozymes:
+    - id: glut1
+      name:
+        nb: GLUT1
+        en: GLUT1
+      tissues: []
+      properties: >-
+        Forelesningen om glykolyse viser transportsyklusen med GLUT1 (s. 12). Forelesningen
+        om diffusjon viser GLUT1 i endotelcellen i en kapillær i netthinnen, der
+        endotelcellen er blod-hjerne-barrieren (time 1, s. 11).
+    - id: glut2
+      name:
+        nb: GLUT2
+        en: GLUT2
+        aliases: [GLUT-2]
+      tissues: []
+      properties: >-
+        I figuren av glukokinase (glykolyse s. 14) kommer glukosen inn i cellen gjennom
+        GLUT-2. Glukokinase finnes i lever og i β-cellene i pankreas (s. 13).
+    - id: glut4
+      name:
+        nb: GLUT4
+        en: GLUT4
+        aliases: [GLUT 4]
+      tissues: [adipose]
+      properties: >-
+        I fettceller er glukoseopptaket gjennom GLUT4 avhengig av insulin
+        (fettmetabolisme s. 8 og 15, moduluke 15). Figuren av fasilitert diffusjon i forelesningen om
+        membrantransport viser GLUT4 (time 2, s. 22).
+  note: >-
+    Bærerprotein i plasmamembranen som frakter glukose ved fasilitert diffusjon: passivt,
+    langs konsentrasjonsgradienten og uten ATP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 10, 12 og 14' }
+      - { source: lecture-membrane-transport-2, loc: 's. 20, 21 og 22' }
+      - { source: lecture-membrane-transport-1, loc: 's. 11' }
+      - { source: lecture-lipid-metabolism, loc: 's. 8 og 15' }
+    note: >-
+      Forelesningene nevner GLUT1, GLUT-2 og GLUT4, men gir ingen oversikt over hvilke vev
+      som har hvilken. GLUT-2 står bare i figuren av glukokinase (glykolyse s. 14), og
+      figuren sier ikke hvilken celle det er. At det er GLUT2 som tar opp glukose i
+      levercellen kartet viser, er derfor lest ut av figuren og ikke sagt i forelesningen.
+      Vevet er ikke satt på GLUT2. Ikke fra forelesning: at GLUT4 i skjelettmuskel også
+      styres av insulin. Forelesningen (fettmetabolisme s. 8 og 15) sier det bare om
+      fettceller. Hvordan insulin øker opptaket (GLUT4 flyttes ut til membranen), er ikke
+      gjennomgått og står ikke her.

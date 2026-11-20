@@ -447,7 +447,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     ])
     expect(cell.proposedZones.map((z) => z.id)).toEqual(['peroxisomal-oxidation'])
     expect(rects).toEqual({
-      'membrane-transport': [1400, 230, 800, 250],
+      // Gikk fra y 230 med høyde 250. Utvidet opp mot blodbåndet da glukoseopptaket ble
+      // tegnet (stasjonen for glukose i ekstracellulærvæsken med tegningen).
+      'membrane-transport': [1400, 170, 800, 310],
       glycolysis: [1300, 520, 1100, 2400],
       // Den østre delen (x 1760–2000) er gitt til glukoneogenese fra alanin. Laktat og
       // veikortet står der de sto.
@@ -712,23 +714,10 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       expect(P.p[1]).toBeCloseTo(2220, 0)
       expect(P.n[1]).toBeLessThan(-0.99)
     }
-    // GLUT (så lenge den er en plassholder her) står i plasmamembranen over glukose, med
-    // åpningen ut av cellen
-    const glut = art.proteins.find((P) => P.kind === 'glut')
-    if (glut) {
-      expect(glut.p[1]).toBeCloseTo(358, 0)
-      expect(glut.n[1]).toBeLessThan(-0.99)
-      expect(Math.abs(glut.p[0] - 1800)).toBeLessThan(8)
-    }
   })
 
-  test('nivået et protein tegnes fra: plassholdere fra «vei», faste fra «reaksjon», GLUT fra «reaksjon»', () => {
-    for (const P of art.proteins) {
-      if (P.kind === 'glut') continue
-      expect(P.lod, P.kind).toBe(P.placeholder ? 'mid' : 'near')
-    }
-    // Lenger ute enn «reaksjon» står merket «fra blodet» oppå GLUT-plassholderen.
-    for (const P of art.proteins.filter((p) => p.kind === 'glut')) expect(P.lod).toBe('near')
+  test('nivået et protein tegnes fra: plassholdere fra «vei», faste fra «reaksjon»', () => {
+    for (const P of art.proteins) expect(P.lod, P.kind).toBe(P.placeholder ? 'mid' : 'near')
   })
 
   test('proteinformene følger membrantykkelsen i cell.yaml', () => {
@@ -1138,7 +1127,8 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
         'peroxisomal-oxidation': 28,
       },
       minRadius: 15.1,
-      lipids: 39941,
+      // 39941 med plassholderen for GLUT. Bæreren for glukoseopptaket er smalere.
+      lipids: 39961,
       tiles: 242,
       largestTile: 622,
     })

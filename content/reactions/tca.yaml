@@ -255,6 +255,7 @@
     - { m: citrate, side: out, role: main }
     - { m: coa, side: out, role: co }
   reversible: false
+  reversibleInLecture: false
   deltaG0: -32.2
   core:
     oneLiner: >-
@@ -330,9 +331,11 @@
     note: >-
       ΔG°′: −32,2 kJ/mol på lysbildet for trinnet (s. 20), −31,5 i tabellen (s. 26).
       Regulatorene er lest ut av figuren på s. 32, som ikke oppgir mekanisme. Ikke fra
-      forelesning: at NADH, suksinyl-CoA, ATP og ADP virker allosterisk, og forklaringen
-      om at det er tioesterbindingen som driver trinnet (forelesningen oppgir
-      hydrolyseenergien på s. 12, men kobler den ikke til dette trinnet).
+      forelesning: at NADH, suksinyl-CoA, ATP og ADP virker allosterisk, og forklaringen om at
+      det er tioesterbindingen som driver trinnet (forelesningen oppgir hydrolyseenergien på s.
+      12, men kobler den ikke til dette trinnet). Forelesningen sier ikke med ord om trinnet er
+      reversibelt. Det er ført som irreversibelt fordi figuren har enveispil og tabellen på s.
+      26 oppgir ΔG i cellen som negativ («Negative»).
 
 # ---------- trinn 2 ----------
 
@@ -346,6 +349,7 @@
     - { m: citrate, side: in, role: main }
     - { m: isocitrate, side: out, role: main }
   reversible: true
+  reversibleInLecture: false
   deltaG0: 13.3
   core:
     oneLiner: >-
@@ -380,9 +384,10 @@
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 21 og 26' }
     note: >-
-      ΔG°′: 13,3 kJ/mol på lysbildet for trinnet (s. 21), «ca. 5» i tabellen (s. 26).
-      Vannet som spaltes av og legges til igjen, går i null og står derfor ikke blant
-      deltakerne.
+      ΔG°′: 13,3 kJ/mol på lysbildet for trinnet (s. 21), «ca. 5» i tabellen (s. 26). Vannet som
+      spaltes av og legges til igjen, går i null og står derfor ikke blant deltakerne.
+      Forelesningen sier ikke med ord om trinnet er reversibelt. Det er ført som reversibelt
+      fordi figuren har dobbeltpil og tabellen på s. 26 oppgir ΔG i cellen som omtrent null.
 
 # ---------- trinn 3 ----------
 
@@ -400,6 +405,7 @@
     - { m: nadh, side: out, role: co }
     - { m: proton, side: out, role: co }
   reversible: false
+  reversibleInLecture: false
   flags: [rate-limiting, oxidative-decarboxylation]
   deltaG0: -21
   core:
@@ -466,15 +472,16 @@
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 19, 22, 26 og 32' }
     note: >-
-      Figuren på s. 22 skriver NAD(P)⁺ og NAD(P)H og tegner likevektspiler. Her er
-      trinnet ført med NAD⁺ og som irreversibelt, i tråd med totalligningen (s. 19) og
-      tabellen på s. 26, der ΔG i cellen er «negative». ΔG°′ (−21 kJ/mol) er tabellens
-      tall. Lysbildet for trinnet oppgir ingen. Regulatorene er lest ut av figuren på
-      s. 32, som ikke oppgir mekanisme. Ikke fra forelesning: at ATP, ADP og Ca²⁺ virker
-      allosterisk, og NADH som hemmer av akkurat dette enzymet (se notatet på
-      reguleringen). Eksamensoppgaver har kalt alle de tre regulerte trinnene i syklusen
-      hastighetsbestemmende. Her har bare dette trinnet merket, fordi det er det eneste
-      foreleseren kaller «rate limiting» (s. 22).
+      Figuren på s. 22 skriver NAD(P)⁺ og NAD(P)H og tegner likevektspiler. Her er trinnet ført
+      med NAD⁺ og som irreversibelt, i tråd med totalligningen (s. 19) og tabellen på s. 26, der
+      ΔG i cellen er «negative». ΔG°′ (−21 kJ/mol) er tabellens tall. Lysbildet for trinnet
+      oppgir ingen. Regulatorene er lest ut av figuren på s. 32, som ikke oppgir mekanisme. Ikke
+      fra forelesning: at ATP, ADP og Ca²⁺ virker allosterisk, og NADH som hemmer av akkurat
+      dette enzymet (se notatet på reguleringen). Eksamensoppgaver har kalt alle de tre
+      regulerte trinnene i syklusen hastighetsbestemmende. Her har bare dette trinnet merket,
+      fordi det er det eneste foreleseren kaller «rate limiting» (s. 22). Forelesningen sier
+      ikke med ord om trinnet er reversibelt. Det irreversible bygger bare på tabellen på s. 26
+      (ΔG i cellen «Negative»).
 
 # ---------- trinn 4 ----------
 
@@ -573,6 +580,7 @@
     - { m: gtp, side: out, role: co }
     - { m: coa, side: out, role: co }
   reversible: true
+  reversibleInLecture: false
   flags: [substrate-level-phosphorylation]
   deltaG0: -2.9
   core:
@@ -609,12 +617,13 @@
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 6, 19, 24, 26, 28 og 32' }
     note: >-
-      ΔG°′: −2,9 kJ/mol på lysbildet for trinnet (s. 24), −2,1 i tabellen (s. 26). GTP
-      eller ATP: foreleserens egne ligninger og s. 24 har GTP fra GDP. Oversiktsfigurene
-      på s. 6 og 19 tegner ATP fra ADP, og figuren på s. 32 skriver «GTP (ATP)». Ikke fra
-      forelesning: lærebøker oppgir at det finnes to former av enzymet, én som bruker
-      GDP og én som bruker ADP, og at det er energien i tioesterbindingen som driver
-      dannelsen av GTP.
+      ΔG°′: −2,9 kJ/mol på lysbildet for trinnet (s. 24), −2,1 i tabellen (s. 26). GTP eller
+      ATP: foreleserens egne ligninger og s. 24 har GTP fra GDP. Oversiktsfigurene på s. 6 og 19
+      tegner ATP fra ADP, og figuren på s. 32 skriver «GTP (ATP)». Ikke fra forelesning:
+      lærebøker oppgir at det finnes to former av enzymet, én som bruker GDP og én som bruker
+      ADP, og at det er energien i tioesterbindingen som driver dannelsen av GTP. Forelesningen
+      sier ikke med ord om trinnet er reversibelt. Det er ført som reversibelt fordi figuren har
+      dobbeltpil og tabellen på s. 26 oppgir ΔG i cellen som omtrent null.
 
 # ---------- trinn 6 ----------
 
@@ -630,6 +639,7 @@
     - { m: fumarate, side: out, role: main, at: matrix }
     - { m: fadh2, side: out, role: co }
   reversible: true
+  reversibleInLecture: false
   deltaG0: 6
   core:
     oneLiner: >-
@@ -673,11 +683,12 @@
       - { source: lecture-citric-acid-cycle, loc: 's. 25, 26 og 28' }
       - { source: lecture-electron-transport-chain, loc: 's. 10, 15 og 18' }
     note: >-
-      ΔG°′ (+6 kJ/mol) er tabellens tall (s. 26). Figuren på s. 25 tegner en enveispil,
-      men tabellen oppgir ΔG i cellen som omtrent null, så trinnet er ført som
-      reversibelt. Reaksjonen er plassert i den indre mitokondriemembranen fordi
-      enzymet sitter der (elektrontransportkjeden s. 15 og 18), mens suksinat og fumarat
-      er plassert i matriks.
+      ΔG°′ (+6 kJ/mol) er tabellens tall (s. 26). Figuren på s. 25 tegner en enveispil, men
+      tabellen oppgir ΔG i cellen som omtrent null, så trinnet er ført som reversibelt.
+      Reaksjonen er plassert i den indre mitokondriemembranen fordi enzymet sitter der
+      (elektrontransportkjeden s. 15 og 18), mens suksinat og fumarat er plassert i matriks.
+      Forelesningen sier ikke med ord om trinnet er reversibelt. Det reversible bygger bare på
+      tabellen på s. 26.
 
 # ---------- trinn 7 ----------
 
@@ -692,6 +703,7 @@
     - { m: water, side: in, role: co }
     - { m: malate, side: out, role: main }
   reversible: true
+  reversibleInLecture: false
   deltaG0: -3.4
   core:
     oneLiner: >-
@@ -727,9 +739,10 @@
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 25 og 26' }
     note: >-
-      ΔG°′ (−3,4 kJ/mol) er tabellens tall (s. 26). Figuren på s. 25 tegner en
-      enveispil, men tabellen oppgir ΔG i cellen som omtrent null, så trinnet er ført som
-      reversibelt.
+      ΔG°′ (−3,4 kJ/mol) er tabellens tall (s. 26). Figuren på s. 25 tegner en enveispil, men
+      tabellen oppgir ΔG i cellen som omtrent null, så trinnet er ført som reversibelt.
+      Forelesningen sier ikke med ord om trinnet er reversibelt. Det reversible bygger bare på
+      tabellen på s. 26.
 
 # ---------- trinn 8 ----------
 

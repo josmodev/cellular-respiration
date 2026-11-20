@@ -256,16 +256,14 @@ centrosome: { c: [2985, 4850], halo: 125, microtubules: [[2856, 3640], [3085, 54
 ribosomes: { free: 64, polysomes: 9, r: 10.5, seed: 42, clearance: 40 }
 
 # Membranproteiner. near = omtrentlig sted (festes til nærmeste punkt på membranen).
-# placeholder = stiplet plassholder som fjernes når veien som eier proteinet, er bygget:
-#   GLUT (og navnet «GLUT (glukosetransportør)» under labels) når membrane-transport bygges.
-#   Kompleks I-IV og ATP-syntase sto her til oksidativ fosforylering ble bygget. De tegnes
-#   nå av veiene selv (`protein` i layout/oxphos.yaml og filene ved siden av).
+# placeholder = stiplet plassholder som fjernes når veien som eier proteinet, er bygget.
+#   GLUT, kompleks I-IV og ATP-syntase sto her til veiene deres ble bygget. De tegnes nå av
+#   veiene selv (`protein` i layout/membrane-transport.yaml, layout/oxphos.yaml og filene
+#   ved siden av).
 # lod = groveste nivå proteinet tegnes på (standard: mid for plassholdere, near for resten).
-#   GLUT tegnes først fra near: lenger ute står merket «fra blodet» oppå den.
 # label = navn ved proteinet. Det skjules sammen med enzymnavnene («Skjul navn»).
 # Formene (GLYPHS i src/cell/build.ts) er tegnet for thickness 28 og skaleres med thickness.
 proteins:
-  - { membrane: plasma, near: [1800, 358], kind: glut, placeholder: true, lod: near }
   - { membrane: plasma, near: [760, 340], kind: channel }
   - { membrane: plasma, near: [2700, 335], kind: carrier }
   - { membrane: plasma, near: [3260, 322], kind: receptor }
@@ -445,15 +443,6 @@ labels:
       kind: callout,
       lod: atom,
       anchor: start,
-    }
-  - {
-      text: 'GLUT (glukosetransportør)',
-      at: [1836, 322],
-      kind: callout,
-      lod: near,
-      anchor: start,
-      halo: extracellular,
-      hide: enzymes,
     }
 
 # Tilleggsfakta som vises sammen med tegningen: id-er i content/facts.yaml. Teksten og tallene

@@ -72,6 +72,11 @@ export const JourneyReactionStep = z.strictObject({
   carrier: z.string().min(1).optional(),
   /** Bærere som gjøres om til ATP her: `rate` er en nøkkel i reisens `rates`. */
   settle: z.array(z.strictObject({ carrier: NodeKey, rate: Id })).optional(),
+  /**
+   * Markøren kommer langs en etappe (links i layout/world.yaml) før reaksjonen: glukose fra
+   * blodet ut til cellen, før opptaket gjennom GLUT.
+   */
+  fromLink: Id.optional(),
   /** Markøren går videre langs en etappe (links i layout/world.yaml) etter reaksjonen. */
   thenLink: Id.optional(),
   ...StepCommon,
@@ -90,14 +95,13 @@ const PlaceStep = z.strictObject({
 })
 
 /**
- * En transport som ennå ikke er en reaksjon i innholdet (glukoseopptaket). `awaits` er
- * id-en reaksjonen skal få. Trinnet fører ingenting i regnskapet.
+ * En transport uten egen reaksjon i innholdet: elektronene fra sitronsyresyklusen til
+ * kjeden (`carriers`). Trinnet fører ingenting i regnskapet.
  */
 const TransportStep = z.strictObject({
   id: Id,
   kind: z.literal('transport'),
   title: Nb,
-  awaits: Id.optional(),
   enzyme: Nb.optional(),
   text: Nb.optional(),
   points: z.array(Nb).default([]),
@@ -439,6 +443,7 @@ export function checkJourney(journey: Journey, graph: Graph): { path: string; me
       if ('reaction' in step) {
         reaction(`${path}.reaction`, step.reaction)
         pathway(`${path}.pathway`, step.pathway)
+        link(`${path}.fromLink`, step.fromLink)
         link(`${path}.thenLink`, step.thenLink)
         step.per?.forEach((key, i) => metabolite(`${path}.per[${i}]`, key))
         step.settle?.forEach((entry, i) => {
@@ -462,9 +467,6 @@ export function checkJourney(journey: Journey, graph: Graph): { path: string; me
           break
         case 'transport':
           link(`${path}.link`, step.link)
-          if (step.awaits && graph.reactions.has(step.awaits)) {
-            add(`${path}.awaits`, `reaksjonen «${step.awaits}» finnes nå. Bruk reaction i stedet`)
-          }
           break
         case 'choice': {
           metabolite(`${path}.at`, step.at)

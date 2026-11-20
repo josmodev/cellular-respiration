@@ -48,7 +48,7 @@ import {
 } from '../src/model/graph'
 import { buildFromFiles, loadGraph, type RawFiles } from '../src/model/load'
 import { errorsOf, formatProblem } from '../src/model/problem'
-import { ProteinGlyph } from '../src/model/schema'
+import { MembraneProteinKind, ProteinGlyph } from '../src/model/schema'
 
 /* ---------- oppdiktet innhold ---------- */
 
@@ -617,8 +617,11 @@ describe('oksidativ fosforylering og skytlene på det ekte kartet', () => {
     }
   })
 
-  test('plassholderne for kompleksene er borte fra celletegningen, GLUT står igjen', () => {
-    expect(cell.proteins.filter((p) => p.placeholder).map((p) => p.kind)).toEqual(['glut'])
+  test('plassholderne for kompleksene og GLUT er borte fra celletegningen', () => {
+    // GLUT tegnes av glukoseopptaket (layout/membrane-transport.yaml).
+    expect(cell.proteins.filter((p) => p.placeholder).map((p) => p.kind)).toEqual([])
+    // Formen for plassholderen er fjernet fra skjemaet, så den kan ikke komme tilbake.
+    expect(MembraneProteinKind.options).not.toContain('glut' as never)
     expect(art.proteins.filter((p) => p.membrane === 'mito-inner').map((p) => p.kind)).toEqual([
       'carrier',
       'carrier',
@@ -1116,13 +1119,14 @@ describe('oksidativ fosforylering og skytlene på det ekte kartet', () => {
     // De to bærerne celletegningen selv har i den indre membranen, er med som før, og de
     // to transportørene glukoneogenesen tegner der (malat og fosfoenolpyruvat ut), og
     // translokasen i karnitinskyttelen. Aktiveringen av fettsyrer og CPT-I sitter i den ytre
-    // membranen, og CPT-II er perifert på matrikssiden.
+    // membranen, og CPT-II er perifert på matrikssiden. GLUT sitter i plasmamembranen.
     const others = map.edges.filter((e) => e.protein && !PATHWAYS.includes(e.pathway))
     expect(others.map((e) => e.reaction).sort()).toEqual([
       'acyl-coa-synthetase',
       'carnitine-acylcarnitine-translocase',
       'cpt1',
       'cpt2',
+      'glucose-uptake',
       'malate-export',
       'pep-export',
     ])

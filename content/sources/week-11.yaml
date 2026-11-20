@@ -1,0 +1,22 @@
+# Kilder for moduluke 11 (membraner og membranfysiologi), brukt av glukoseopptaket
+# (content/reactions/membrane-transport.yaml).
+#
+# Sidetall i `loc` er sidene i PDF-en. PDF-ene ligger lokalt og sjekkes aldri inn.
+
+- id: lecture-membrane-transport-1
+  kind: lecture
+  citation: >-
+    Forelesning «Diffusjon over cellemembraner» (membrantransport, time 1), Johanne Egge
+    Rinholm, moduluke 11 (Membraner og membranfysiologi).
+  moduleWeek: 11
+  short: Forelesning «Diffusjon over cellemembraner», moduluke 11
+  note: 'Lokal fil: SkoleForelesninger/Uke 11/time1_membrantransport_jer-v26.pdf (ikke i git).'
+
+- id: lecture-membrane-transport-2
+  kind: lecture
+  citation: >-
+    Forelesning «Transport over cellemembraner II» (membrantransport, time 2), Johanne
+    Egge Rinholm, moduluke 11 (Membraner og membranfysiologi).
+  moduleWeek: 11
+  short: Forelesning «Transport over cellemembraner II», moduluke 11
+  note: 'Lokal fil: SkoleForelesninger/Uke 11/time2_membrantransport-jer-v26.pdf (ikke i git).'

@@ -300,7 +300,11 @@
     {#if !peek}
       <div class="jg-body" bind:this={scrollEl}>
         <article class="jg-card" aria-live="off">
-          {#if expandedFrom}
+          <!--
+            Mens «Spør meg først» venter på telefon, står ikke linjen om veien: spørsmålet og
+            «Vis svaret» trenger plassen. Den kommer tilbake med svaret.
+          -->
+          {#if expandedFrom && !(narrow && journey.asking)}
             <p class="jx-bar">
               <span>{JOURNEY_UI.expandedFrom(expandedFrom.name)}</span>
               <button

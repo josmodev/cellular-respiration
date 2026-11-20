@@ -121,10 +121,17 @@ export const JOURNEY_UI = {
   settledPart: 'fra bærerne',
   settledAll: 'gjort om til ATP',
   worth: 'Verdt',
-  worthTail: 'når bærerne er gjort om til ATP',
-  /** Midt i skyttelen vist steg for steg: verdien følger ikke av cellene alene. */
-  underway: (n: string, carrier: string) =>
-    `Det ${n} ${carrier} ble til, er underveis i veien. Det er regnet med i verdien, men står ikke i cellene.`,
+  worthTail: 'når bærerne er gjort om til ATP.',
+  /**
+   * Midt i skyttelen vist steg for steg, mens bærerne mangler i cellene: verdien følger
+   * ikke av cellene alene. «De 2 NADH fra cytosol er underveis i malat-aspartat-skyttelen.»
+   */
+  underway: (n: string, carrier: string, place: string, pathway: string) => {
+    const what = `${carrier}${place ? ` fra ${place}` : ''}`
+    return n === '1'
+      ? `Det ene ${what} er underveis i ${pathway}. Det er regnet med i verdien, men står ikke i cellene ennå.`
+      : `De ${n} ${what} er underveis i ${pathway}. De er regnet med i verdien, men står ikke i cellene ennå.`
+  },
   worthProvisional: (carrier: string, option: string) =>
     `(${carrier} regnet med ${option} til du velger)`,
   invested: 'Investert så langt:',

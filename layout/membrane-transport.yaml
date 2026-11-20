@@ -1,0 +1,22 @@
+# Glukoseopptaket: glukose i ekstracellulærvæsken over cellen går gjennom GLUT i
+# plasmamembranen og inn til glukose i cytosol, øverst i glykolysen (plassert av
+# layout/glycolysis.yaml). Loddrett linje, og trinnet ligger der reisens GLUT-stopp sto.
+#
+# origin er glukose i cytosol. Plasmamembranen (layout/cell.yaml) krysser linjen ved
+# y = 358, altså −282 her.
+
+pathway: membrane-transport
+origin: [1800, 640]
+template: { kind: free }
+
+nodes:
+  # Mellom blodbåndet (ned til y = 180) og membranen. Navnet står mot vest: mot øst står
+  # navnet på veien når hele cellen vises.
+  glucose@extracellular: { at: [0, -400], label: W }
+
+edges:
+  # Bæreren sitter i membranen. Etappen fra glukose i blodet (links i layout/world.yaml)
+  # ender ved stasjonen over den.
+  glucose-uptake:
+    # Navnet står litt over membranen, i ekstracellulærvæsken, så lipidene ikke går gjennom det.
+    protein: { glyph: carrier, at: [0, -282], label: E, labelOffset: [4, -34] }
