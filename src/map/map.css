@@ -533,8 +533,8 @@
 }
 
 .mk-focus-tag-pill {
+  /* Helt dekkende, så merket leses også der det krysser en nedtonet strek. */
   fill: var(--arrow-paper);
-  fill-opacity: 0.94;
   stroke: var(--port);
   stroke-width: 1px;
   stroke-dasharray: 2.5px 2px;

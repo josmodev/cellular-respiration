@@ -87,6 +87,11 @@ export interface SheetRow {
   cofactorsOut: Term[]
   enzyme: { id: string; label: string } | null
   reversible: boolean
+  /**
+   * `false`: innholdet sier at forelesningen ikke oppgir reversibiliteten
+   * (`reversibleInLecture: false`). Merket får da «Ikke fra forelesning», som på kartet.
+   */
+  reversibleInLecture: boolean
   rateLimiting: boolean
   flags: ReactionFlag[]
   /** ΔG°′ i kJ/mol, bare der innholdet oppgir det. */
@@ -227,6 +232,7 @@ export function buildRows(graph: Graph, pathwayId: string): SheetRow[] {
       cofactorsOut: terms(graph, s.coProducts),
       enzyme: enzyme ? { id: enzyme.id, label: fullName(enzyme.name) } : null,
       reversible: reaction.reversible,
+      reversibleInLecture: reaction.reversibleInLecture !== false,
       rateLimiting: reaction.flags.includes('rate-limiting'),
       flags: [...reaction.flags],
       activators: regulation.filter((r) => r.effect === 'activates'),

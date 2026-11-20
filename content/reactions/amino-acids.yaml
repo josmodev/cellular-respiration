@@ -50,7 +50,6 @@
     - { m: nadh, side: out, role: co }
     - { m: proton, side: out, role: co }
   reversible: true
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Glutamat oksideres og mister aminogruppen som fritt ammonium (NH₄⁺).
@@ -113,19 +112,20 @@
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 6, 7, 9, 14, 21, 22 og 29' }
     note: >-
-      Figuren (s. 9, 21 og 22) viser glutamat + NAD⁺ → α-ketoglutarat + NADH + NH₃, uten H₂O og
-      uten H⁺. Her er ammoniakken skrevet som NH₄⁺ (se toppen av filen). H₂O og H⁺ er tatt med
-      for at ligningen skal være balansert, og NADH er skrevet «NADH + H⁺» slik foreleseren gjør
-      i sitronsyresyklusen. Ikke fra forelesning: at vann inngår. Reguleringen: forelesningen
-      sier bare at enzymet aktiveres av lav energiladning, og nevner forholdene GTP/GDP og
-      ATP/ADP (s. 9). De fire reguleringsinnføringene er min utlegning av den setningen. Ikke
-      fra forelesning: mekanismen (allosterisk) og hvilke av nukleotidene som faktisk binder
-      enzymet. Lærebøker oppgir ADP som aktivator og GTP som hemmer. «Omtrent 5 ATP» for 2 NADH
-      (s. 22) er foreleserens tall og forutsetter 2,5 ATP per NADH. Appen regner det ikke ut.
-      Forelesningen (s. 29) kaller gruppen «five-carbon a.a.». Det er glutamat, glutamin og
-      prolin som har fem karbon. Histidin og arginin har seks, men brytes ned til glutamat. Ikke
-      fra forelesning: at trinnet er reversibelt. Forelesningen sier ikke med ord om det er
-      reversibelt.
+      Figuren (s. 9, 21 og 22) viser glutamat + NAD⁺ → α-ketoglutarat + NADH + NH₃, uten H₂O
+      og uten H⁺. Her er ammoniakken skrevet som NH₄⁺ (se toppen av filen). H₂O og H⁺ er tatt
+      med for at ligningen skal være balansert, og NADH er skrevet «NADH + H⁺» slik
+      foreleseren gjør i sitronsyresyklusen. Ikke fra forelesning: at vann inngår.
+      Reguleringen: forelesningen sier bare at enzymet aktiveres av lav energiladning, og
+      nevner forholdene GTP/GDP og ATP/ADP (s. 9). De fire reguleringsinnføringene er min
+      utlegning av den setningen. Ikke fra forelesning: mekanismen (allosterisk) og hvilke av
+      nukleotidene som faktisk binder enzymet. Lærebøker oppgir ADP som aktivator og GTP som
+      hemmer. «Omtrent 5 ATP» for 2 NADH (s. 22) er foreleserens tall og forutsetter 2,5 ATP
+      per NADH. Appen regner det ikke ut. Forelesningen (s. 29) kaller gruppen «five-carbon
+      a.a.». Det er glutamat, glutamin og prolin som har fem karbon. Histidin og arginin har
+      seks, men brytes ned til glutamat. Reversibelt: figuren på s. 9 tegner reaksjonen med
+      piler begge veier (med NAD⁺ mot α-ketoglutarat, med NADPH tilbake til glutamat). Figuren
+      på s. 14 viser bare retningen mot ammonium i leveren.
 
 # ---------- direkte deaminering ----------
 
@@ -140,7 +140,6 @@
     - { m: pyruvate, side: out, role: main }
     - { m: ammonium, side: out, role: main }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Serin mister aminogruppen direkte, uten transaminering. Produktene er pyruvat og
@@ -168,13 +167,13 @@
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 10, 25 og 27' }
     note: >-
-      Figuren på s. 10 viser to steg: serin → aminoakrylat + H₂O, og aminoakrylat + H₂O
-      → pyruvat + NH₃. Vannet går i null og er ikke ført som deltaker. Ikke fra
-      forelesning: kompartmentet (satt til cytosol) og at reaksjonen er irreversibel.
-      Forelesningen tegner enveispiler og oppgir verken kompartment eller vev.
-      Forelesningen skriver «Serine hydratase» på s. 27. Den sier at treonin kommer inn
-      ved pyruvat «via Aminocetone» (s. 27), mens figuren på samme side tegner veien via
-      2-amino-3-ketobutyrat til glysin.
+      Figuren på s. 10 viser to steg: serin → aminoakrylat + H₂O, og aminoakrylat + H₂O →
+      pyruvat + NH₃. Vannet går i null og er ikke ført som deltaker. Ikke fra forelesning:
+      kompartmentet (satt til cytosol). Forelesningen oppgir verken kompartment eller vev.
+      Irreversibel: figuren på s. 10 tegner begge stegene med enveispil. Forelesningen skriver
+      «Serine hydratase» på s. 27. Den sier at treonin kommer inn ved pyruvat «via
+      Aminocetone» (s. 27), mens figuren på samme side tegner veien via 2-amino-3-ketobutyrat
+      til glysin.
 
 - id: threonine-dehydratase
   name:
@@ -187,7 +186,6 @@
     - { m: alpha-ketobutyrate, side: out, role: main }
     - { m: ammonium, side: out, role: main }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Treonin mister aminogruppen direkte, uten transaminering. Produktene er
@@ -215,16 +213,15 @@
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 10, 25, 30, 31 og 33' }
     note: >-
-      Ikke fra forelesning: kompartmentet (satt til cytosol) og at reaksjonen er
-      irreversibel. Forelesningen tegner en enveispil og oppgir verken kompartment eller
-      vev. Figuren på s. 10 kaller enzymet «Threonine deaminase». Figuren på s. 25
-      fører treonin opp tre steder: ved pyruvat, ved suksinyl-CoA og ved acetyl-CoA,
-      så treonin er både glukogen og ketogen. Trinnene fra
-      α-ketobutyrat til suksinyl-CoA (s. 30 og 31) og den aktiverte metylsyklusen
-      (s. 31, 32 og 33) er ikke lagt inn som reaksjoner. De står bare som punkter her,
-      fordi α-ketobutyrat er stedet der de to veiene møtes. Forelesningen (s. 31) nevner
-      «Noradrenaline from Adrenaline» som eksempel på metylering med SAM. Figuren på
-      s. 38 viser det motsatt vei, noradrenalin til adrenalin, som er det riktige.
+      Ikke fra forelesning: kompartmentet (satt til cytosol). Forelesningen oppgir verken
+      kompartment eller vev. Irreversibel: figuren på s. 10 tegner trinnet med enveispil.
+      Figuren på s. 10 kaller enzymet «Threonine deaminase». Figuren på s. 25 fører treonin
+      opp tre steder: ved pyruvat, ved suksinyl-CoA og ved acetyl-CoA, så treonin er både
+      glukogen og ketogen. Trinnene fra α-ketobutyrat til suksinyl-CoA (s. 30 og 31) og den
+      aktiverte metylsyklusen (s. 31, 32 og 33) er ikke lagt inn som reaksjoner. De står bare
+      som punkter her, fordi α-ketobutyrat er stedet der de to veiene møtes. Forelesningen (s.
+      31) nevner «Noradrenaline from Adrenaline» som eksempel på metylering med SAM. Figuren
+      på s. 38 viser det motsatt vei, noradrenalin til adrenalin, som er det riktige.
 
 # ---------- glutamin: transportform for ammoniakk ----------
 
@@ -242,7 +239,6 @@
     - { m: adp, side: out, role: co }
     - { m: pi, side: out, role: co }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Fritt ammonium bindes til glutamat som en amidgruppe, og det dannes glutamin.
@@ -266,12 +262,11 @@
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 13 og 14' }
     note: >-
-      Den øverste figuren på s. 14 viser glutamat + NH₃ + ATP → glutamin + ADP + Pᵢ.
-      Den nederste viser i tillegg H₂O blant produktene. Vann er ikke ført som deltaker
-      her. Ikke fra forelesning: kompartmentet (satt til cytosol) og at reaksjonen er
-      irreversibel. Forelesningen tegner enveispiler og oppgir ikke kompartment. At
-      glutamin bærer to nitrogenatomer, står ikke på lysbildene, men følger av
-      reaksjonen.
+      Den øverste figuren på s. 14 viser glutamat + NH₃ + ATP → glutamin + ADP + Pᵢ. Den
+      nederste viser i tillegg H₂O blant produktene. Vann er ikke ført som deltaker her. Ikke
+      fra forelesning: kompartmentet (satt til cytosol). Forelesningen oppgir ikke
+      kompartment. Irreversibel: begge figurene på s. 14 tegner trinnet med enveispil. At
+      glutamin bærer to nitrogenatomer, står ikke på lysbildene, men følger av reaksjonen.
 
 - id: glutaminase
   name:
@@ -285,7 +280,6 @@
     - { m: glutamate, side: out, role: main }
     - { m: ammonium, side: out, role: main }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Amidgruppen i glutamin spaltes av med vann. Produktene er glutamat og fritt
@@ -309,10 +303,10 @@
       - { source: lecture-amino-acid-metabolism, loc: 's. 2, 13, 14 og 29' }
     note: >-
       Ikke fra forelesning: kompartmentet (satt til mitokondriematriks, der lærebøker
-      plasserer glutaminase) og at reaksjonen er irreversibel. Forelesningen tegner
-      enveispiler og oppgir ikke kompartment. Forelesningen nevner bare glutaminase i
-      leveren. Ikke fra forelesning: glutaminase i nyrene, der ammoniumet skilles ut i
-      urinen og bidrar til syre-base-reguleringen.
+      plasserer glutaminase). Forelesningen oppgir ikke kompartment. Irreversibel: teksten og
+      figuren på s. 14 tegner trinnet med enveispil. Forelesningen nevner bare glutaminase i
+      leveren. Ikke fra forelesning: glutaminase i nyrene, der ammoniumet skilles ut i urinen
+      og bidrar til syre-base-reguleringen.
 
 # ---------- ureasyklusen ----------
 
@@ -330,7 +324,6 @@
     - { m: adp, side: out, role: co, n: 2 }
     - { m: pi, side: out, role: co }
   reversible: false
-  reversibleInLecture: false
   flags: [rate-limiting]
   core:
     oneLiner: >-
@@ -404,20 +397,19 @@
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 17, 18, 19, 21 og 23' }
     note: >-
-      Figuren på s. 18 og 23 viser NH₃ + bikarbonat + 2 ATP → karbamylfosfat + 2 ADP +
-      Pᵢ. Figuren på s. 19 viser CO₂ + NH₃ + 2 ATP → karbamylfosfat + 2 ADP + Pᵢ + 3 H⁺,
-      figuren på s. 17 CO₂ + NH₄⁺, og totalligningen på s. 21 CO₂ og NH₄⁺. Her er
-      reaksjonen ført med NH₄⁺ og CO₂ og uten H⁺ og H₂O, slik at summen av trinnene blir
-      foreleserens totalligning. Bikarbonat står i teksten, fordi eksamen spør etter
-      det. Forelesningen kaller trinnet «rate-limiting step» (s. 18 og 23). Den sier
-      ikke at det er irreversibelt, men tegner enveispil. Den kaller bindingen i
-      karbamylfosfat en «phosphoanhydride bond» (se notatet på metabolitten). At
-      enzymet har et absolutt krav om N-acetylglutamat, står i figuren på s. 19. At
-      arginin stimulerer syntasen, står i figuren på s. 23. Figuren viser også en
-      hydrolase som spalter N-acetylglutamat til glutamat og acetat. Den er ikke lagt
-      inn. Ikke fra forelesning: at det er akkurat glutamatdehydrogenase og glutaminase
-      som leverer ammoniumet til dette trinnet. Forelesningen viser begge som kilder til
-      NH₄⁺ i leveren (s. 14).
+      Figuren på s. 18 og 23 viser NH₃ + bikarbonat + 2 ATP → karbamylfosfat + 2 ADP + Pᵢ.
+      Figuren på s. 19 viser CO₂ + NH₃ + 2 ATP → karbamylfosfat + 2 ADP + Pᵢ + 3 H⁺, figuren
+      på s. 17 CO₂ + NH₄⁺, og totalligningen på s. 21 CO₂ og NH₄⁺. Her er reaksjonen ført med
+      NH₄⁺ og CO₂ og uten H⁺ og H₂O, slik at summen av trinnene blir foreleserens
+      totalligning. Bikarbonat står i teksten, fordi eksamen spør etter det. Forelesningen
+      kaller trinnet «rate-limiting step» (s. 18 og 23). Irreversibel: figurene på s. 18 og 19
+      tegner trinnet med enveispil. Den kaller bindingen i karbamylfosfat en «phosphoanhydride
+      bond» (se notatet på metabolitten). At enzymet har et absolutt krav om N-acetylglutamat,
+      står i figuren på s. 19. At arginin stimulerer syntasen, står i figuren på s. 23.
+      Figuren viser også en hydrolase som spalter N-acetylglutamat til glutamat og acetat. Den
+      er ikke lagt inn. Ikke fra forelesning: at det er akkurat glutamatdehydrogenase og
+      glutaminase som leverer ammoniumet til dette trinnet. Forelesningen viser begge som
+      kilder til NH₄⁺ i leveren (s. 14).
 
 - id: ornithine-transcarbamoylase
   name:
@@ -431,7 +423,6 @@
     - { m: citrulline, side: out, role: main }
     - { m: pi, side: out, role: co }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Karbamylgruppen flyttes fra karbamylfosfat til ornitin. Det gir citrullin, og
@@ -456,9 +447,9 @@
     note: >-
       Enzymet er bare navngitt i figuren på s. 19. Sammenligningen med oksaloacetat i
       sitronsyresyklusen er min, ikke foreleserens. Ikke fra forelesning: at det er den
-      energirike bindingen i karbamylfosfat som driver dette trinnet. Forelesningen
-      sier bare at bindingen er energirik (s. 18). Forelesningen sier ikke om trinnet er
-      reversibelt, og tegner enveispil.
+      energirike bindingen i karbamylfosfat som driver dette trinnet. Forelesningen sier bare
+      at bindingen er energirik (s. 18). Irreversibel: figuren på s. 19 tegner trinnet med
+      enveispil.
 
 - id: citrulline-export
   name:
@@ -470,7 +461,6 @@
     - { m: citrulline, side: in, role: main, at: matrix }
     - { m: citrulline, side: out, role: main, at: cytosol }
   reversible: false
-  reversibleInLecture: false
   flags: [transport]
   core:
     oneLiner: >-
@@ -488,10 +478,9 @@
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 17 og 19' }
     note: >-
-      Forelesningen navngir ikke transportøren og sier ikke om transporten er
-      reversibel. Den er ført som énveis her, slik figuren på s. 19 tegner den.
-      Citrullin er satt til cytosol på utsiden. Veien gjennom intermembranrommet og den
-      ytre membranen er ikke lagt inn.
+      Forelesningen navngir ikke transportøren. Énveis: figuren på s. 19 tegner transporten
+      med enveispil. Citrullin er satt til cytosol på utsiden. Veien gjennom
+      intermembranrommet og den ytre membranen er ikke lagt inn.
 
 - id: argininosuccinate-synthetase
   name:
@@ -507,7 +496,6 @@
     - { m: amp, side: out, role: co }
     - { m: ppi, side: out, role: co }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Citrullin kobles sammen med aspartat til argininosuksinat. Aminogruppen i
@@ -556,11 +544,10 @@
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 17, 19, 20 og 21' }
     note: >-
-      Lysbildet på s. 21 skriver «Arginosuccinate synthetase (PPi)» og regner 4 ATP for
-      hele syklusen. Tellemåten (AMP + PPᵢ = 2 ATP) er ikke skrevet ut på lysbildet, men
-      følger av totalligningen på samme side (3 ATP inn, 2 ADP + AMP ut). Forelesningen
-      sier ikke om trinnet er reversibelt. Det er ført som énveis, slik figuren på
-      s. 19 tegner det.
+      Lysbildet på s. 21 skriver «Arginosuccinate synthetase (PPi)» og regner 4 ATP for hele
+      syklusen. Tellemåten (AMP + PPᵢ = 2 ATP) er ikke skrevet ut på lysbildet, men følger av
+      totalligningen på samme side (3 ATP inn, 2 ADP + AMP ut). Irreversibel: figuren på s. 19
+      tegner trinnet med enveispil.
 
 - id: argininosuccinate-lyase
   name:
@@ -597,7 +584,9 @@
       - { source: lecture-amino-acid-metabolism, loc: 's. 17, 19, 20, 22 og 28' }
     note: >-
       Enzymet er bare navngitt i figuren på s. 19. Forelesningen sier ikke om trinnet er
-      reversibelt, og figurene tegner pilene i syklusens retning. Ikke fra forelesning:
+      reversibelt, og figurene tegner pilene i syklusens retning: s. 19 tegner trinnet med
+      enveispil, og «Simplified Urea Cycle» på s. 17 har også bare enveispil, i strid med at
+      trinnet er ført som reversibelt. Ikke fra forelesning:
       trinnet er ført som reversibelt, fordi lærebøker regner spaltingen av
       argininosuksinat som det eneste reversible trinnet i ureasyklusen. Kontroller det
       mot boka.
@@ -614,7 +603,6 @@
     - { m: urea, side: out, role: main }
     - { m: ornithine, side: out, role: main }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Arginin spaltes med vann til urea og ornitin. Urea forlater syklusen, og ornitin
@@ -637,7 +625,7 @@
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 12, 13, 17, 19 og 21' }
     note: >-
-      Forelesningen sier ikke om trinnet er reversibelt, og tegner enveispil.
+      Irreversibel: figuren på s. 19 tegner trinnet med enveispil.
 
 - id: ornithine-import
   name:
@@ -649,7 +637,6 @@
     - { m: ornithine, side: in, role: main, at: cytosol }
     - { m: ornithine, side: out, role: main, at: matrix }
   reversible: false
-  reversibleInLecture: false
   flags: [transport]
   core:
     oneLiner: >-
@@ -667,7 +654,6 @@
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 17 og 19' }
     note: >-
-      Forelesningen navngir ikke transportøren og sier ikke om transporten er
-      reversibel. Den er ført som énveis her, slik figuren på s. 19 tegner den. Ornitin
-      er satt til cytosol på utsiden. Veien gjennom intermembranrommet og den ytre
-      membranen er ikke lagt inn.
+      Forelesningen navngir ikke transportøren. Énveis: figuren på s. 19 tegner transporten
+      med enveispil. Ornitin er satt til cytosol på utsiden. Veien gjennom intermembranrommet
+      og den ytre membranen er ikke lagt inn.

@@ -39,7 +39,6 @@
     - { m: acetoacetyl-coa, side: out, role: main }
     - { m: coa, side: out, role: co }
   reversible: true
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Første trinn i kolesterolsyntesen: tiolase kobler to acetyl-CoA til
@@ -59,12 +58,11 @@
       - { source: lecture-cholesterol-metabolism, loc: 's. 8, 9 og 10' }
     note: >-
       Skrevet i synteseretningen, fordi cytosolutgaven bare brukes der. Forelesningen skriver
-      bare «Thiolase» og sier ikke uttrykkelig at dette trinnet går i cytosol. Det følger av at
-      veien går i cytosol og glatt ER (s. 8) og at HMG-CoA-syntasen til kolesterol er den
-      cytosoliske (s. 9). Ikke fra forelesning: hvordan acetyl-CoA kommer ut av mitokondriet til
-      cytosol (som sitrat). Det står ikke i denne forelesningen. Ikke fra forelesning: at
-      trinnet er reversibelt. Forelesningen om kolesterol sier ikke med ord om det er
-      reversibelt. Det er ført som tiolasetrinnet i ketogenesen.
+      bare «Thiolase» og sier ikke uttrykkelig at dette trinnet går i cytosol. Det følger av
+      at veien går i cytosol og glatt ER (s. 8) og at HMG-CoA-syntasen til kolesterol er den
+      cytosoliske (s. 9). Ikke fra forelesning: hvordan acetyl-CoA kommer ut av mitokondriet
+      til cytosol (som sitrat). Det står ikke i denne forelesningen. Reversibelt: figuren på
+      s. 9 tegner tiolasetrinnet med dobbeltpil.
 
 - id: hmg-coa-synthase-cytosolic
   name:
@@ -233,7 +231,6 @@
     - { m: 5-pyrophosphomevalonate, side: out, role: main }
     - { m: adp, side: out, role: co, n: 2 }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       To kinaser etter hverandre setter hver sin fosfatgruppe fra ATP på mevalonat.
@@ -247,9 +244,9 @@
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 13 og 14' }
     note: >-
-      To enzymtrinn som forelesningens figur tegner som ett trinn («Kinases», trinn
-      [1]). Mellomproduktet med én fosfatgruppe er ikke vist og ikke lagt inn.
-      Forelesningen sier ikke om trinnet er reversibelt. Figuren har enkle piler, og trinnet er ført som énveis. Ikke fra forelesning: at trinnet går i cytosol.
+      To enzymtrinn som forelesningens figur tegner som ett trinn («Kinases», trinn [1]).
+      Mellomproduktet med én fosfatgruppe er ikke vist og ikke lagt inn. Irreversibel: figuren
+      på s. 13 tegner trinnet med enkle piler. Ikke fra forelesning: at trinnet går i cytosol.
       Forelesningen sier bare «cytosol + smooth ER» om hele veien (s. 8).
 
 - id: pyrophosphomevalonate-decarboxylase
@@ -266,7 +263,6 @@
     - { m: adp, side: out, role: co }
     - { m: pi, side: out, role: co }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       5-pyrofosfomevalonat (6 karbon) mister ett karbon som CO₂ og blir til
@@ -283,8 +279,9 @@
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 13 og 14' }
     note: >-
-      Forelesningen sier ikke om trinnet er reversibelt. Figuren har enkel pil, og trinnet er ført som énveis. Ikke fra forelesning: at trinnet går i cytosol.
-      Forelesningen sier bare «cytosol + smooth ER» om hele veien (s. 8).
+      Irreversibel: figuren på s. 13 tegner trinnet med enkel pil. Ikke fra forelesning: at
+      trinnet går i cytosol. Forelesningen sier bare «cytosol + smooth ER» om hele veien (s.
+      8).
 
 - id: isopentenyl-pyrophosphate-isomerase
   name:
@@ -296,7 +293,6 @@
     - { m: isopentenyl-pyrophosphate, side: in, role: main }
     - { m: dimethylallyl-pyrophosphate, side: out, role: main }
   reversible: true
-  reversibleInLecture: false
   core:
     oneLiner: >-
       En isomerase flytter dobbeltbindingen i isopentenylpyrofosfat (IPP), slik at det
@@ -311,10 +307,10 @@
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 8 og 13' }
     note: >-
-      Ikke fra forelesning: at trinnet går i cytosol. Forelesningen sier bare «cytosol + smooth
-      ER» om hele veien (s. 8). At to av seks IPP isomeriseres, står ikke på lysbildene. Det
-      følger av støkiometrien i figuren på s. 13. Ikke fra forelesning: at trinnet er
-      reversibelt. Forelesningen sier ikke med ord om det er reversibelt.
+      Ikke fra forelesning: at trinnet går i cytosol. Forelesningen sier bare «cytosol +
+      smooth ER» om hele veien (s. 8). At to av seks IPP isomeriseres, står ikke på
+      lysbildene. Det følger av støkiometrien i figuren på s. 13. Reversibelt: figuren på s.
+      13 tegner trinn [3] med piler begge veier.
 
 # ---------- kjeden bygges: 5 + 5 = 10, 10 + 5 = 15, 15 + 15 = 30 ----------
 
@@ -330,7 +326,6 @@
     - { m: geranyl-pyrophosphate, side: out, role: main }
     - { m: ppi, side: out, role: co }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       En transferase kobler dimetylallylpyrofosfat (5 karbon) og isopentenylpyrofosfat
@@ -345,10 +340,11 @@
       - { source: lecture-cholesterol-metabolism, loc: 's. 13' }
     note: >-
       Forelesningens figur kaller enzymet «Transferase» (trinn [4]). Ikke fra forelesning: at
-      trinnet går i cytosol. Forelesningen sier bare «cytosol + smooth ER» om hele veien (s. 8).
-      Forelesningen viser ikke at pyrofosfatet spaltes videre til to fosfat, og det trinnet
-      (pyrophosphatase) er ikke lagt inn i veien. Ikke fra forelesning: at trinnet er
-      irreversibelt. Forelesningen sier ikke med ord om det er reversibelt.
+      trinnet går i cytosol. Forelesningen sier bare «cytosol + smooth ER» om hele veien (s.
+      8). Forelesningen viser ikke at pyrofosfatet spaltes videre til to fosfat, og det
+      trinnet (pyrophosphatase) er ikke lagt inn i veien. Irreversibel: figuren på s. 13 sier
+      med ord at pyrofosfatet som spaltes av i de fire kondensasjonstrinnene, gjør reaksjonene
+      irreversible, og tegner trinnet med enkel pil.
 
 - id: prenyltransferase-farnesyl
   name:
@@ -362,7 +358,6 @@
     - { m: farnesyl-pyrophosphate, side: out, role: main }
     - { m: ppi, side: out, role: co }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Samme type transferase kobler enda en isopentenylpyrofosfat på geranylpyrofosfat
@@ -381,10 +376,10 @@
       - { source: lecture-cholesterol-metabolism, loc: 's. 8, 13 og 16' }
     note: >-
       Forelesningens figur kaller enzymet «Transferase» (trinn [5]). Ikke fra forelesning: at
-      trinnet går i cytosol. Forelesningen sier bare «cytosol + smooth ER» om hele veien (s. 8).
-      De andre veiene fra farnesylpyrofosfat (s. 16) er ikke lagt inn som reaksjoner. Ikke fra
-      forelesning: at trinnet er irreversibelt. Forelesningen sier ikke med ord om det er
-      reversibelt.
+      trinnet går i cytosol. Forelesningen sier bare «cytosol + smooth ER» om hele veien (s.
+      8). De andre veiene fra farnesylpyrofosfat (s. 16) er ikke lagt inn som reaksjoner.
+      Irreversibel: figuren på s. 13 sier med ord at pyrofosfatet som spaltes av i de fire
+      kondensasjonstrinnene, gjør reaksjonene irreversible, og tegner trinnet med enkel pil.
 
 - id: squalene-synthase
   name:
@@ -400,7 +395,6 @@
     - { m: ppi, side: out, role: co, n: 2, at: cytosol }
     - { m: nadp, side: out, role: co, at: cytosol }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Skvalensyntase kobler to farnesylpyrofosfat (15 karbon hver) til skvalen (30
@@ -419,10 +413,11 @@
     note: >-
       Ikke fra forelesning: at skvalensyntase sitter i ER-membranen. Forelesningen sier bare
       «cytosol + smooth ER» om hele veien (s. 8). Plasseringen er vanlig lærebokstoff, men er
-      ikke slått opp i en kilde her og må kontrolleres. Forelesningens «four condensation steps»
-      (s. 13) er de fire stedene pyrofosfat spaltes av: ett i hvert av trinnene [4] og [5] og to
-      her. Ikke fra forelesning: at trinnet er irreversibelt. Forelesningen sier ikke med ord om
-      det er reversibelt.
+      ikke slått opp i en kilde her og må kontrolleres. Forelesningens «four condensation
+      steps» (s. 13) er de fire stedene pyrofosfat spaltes av: ett i hvert av trinnene [4] og
+      [5] og to her. Irreversibel: figuren på s. 13 sier med ord at pyrofosfatet som spaltes
+      av i de fire kondensasjonstrinnene, gjør reaksjonene irreversible, og tegner trinnet med
+      enkel pil.
 
 # ---------- fra skvalen til kolesterol ----------
 
@@ -441,7 +436,6 @@
     - { m: water, side: out, role: co, at: cytosol }
     - { m: nadp, side: out, role: co, at: cytosol }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Skvalenmonooksygenase setter inn ett oksygenatom fra O₂ med NADPH som
@@ -463,8 +457,7 @@
       mellomproduktet er et epoksid og at ringslutningen gjøres av et eget enzym (en syklase),
       at enzymet sitter i ER-membranen, og forklaringen av hvor de to oksygenatomene ender
       (figuren viser bare O₂ inn og H₂O ut). Forelesningen sier bare «cytosol + smooth ER» om
-      hele veien (s. 8). Ikke fra forelesning: at trinnet er irreversibelt. Forelesningen sier
-      ikke med ord om det er reversibelt.
+      hele veien (s. 8). Irreversibel: figuren på s. 13 tegner trinnet med enkle piler.
 
 - id: lanosterol-to-cholesterol
   name:
@@ -479,7 +472,6 @@
     - { m: cholesterol, side: out, role: main, at: cytosol }
     - { m: nadp, side: out, role: co, n: 2, at: cytosol }
   reversible: false
-  reversibleInLecture: false
   skipChecks:
     which: [carbon]
     reason: >-
@@ -506,13 +498,12 @@
       lysbildet om energikostnaden (s. 14) regner 2 NADPH som «not shown», og de er lagt hit
       fordi dette er de eneste trinnene figuren ikke viser kofaktorer for. Forelesningen sier
       ikke hvilke trinn de 2 NADPH hører til. H⁺ er ført sammen med NADPH (2 H⁺), slik
-      forelesningen ellers alltid skriver «NADPH + H⁺» (s. 11, 13 og 18). Ikke fra forelesning:
-      lærebøker oppgir langt flere trinn her, med mer NADPH og med O₂, og de tre karbonatomene
-      er tre metylgrupper (to på C4 og én på C14) som oksideres bort og forlater molekylet som
-      CO₂ og maursyre (formiat). Det er ikke lagt inn. Ikke fra forelesning: at enzymene sitter
-      i ER-membranen. Forelesningen sier bare «cytosol + smooth ER» om hele veien (s. 8). Ikke
-      fra forelesning: at trinnene er irreversible. Forelesningen sier ikke med ord om de er
-      reversible.
+      forelesningen ellers alltid skriver «NADPH + H⁺» (s. 11, 13 og 18). Ikke fra
+      forelesning: lærebøker oppgir langt flere trinn her, med mer NADPH og med O₂, og de tre
+      karbonatomene er tre metylgrupper (to på C4 og én på C14) som oksideres bort og forlater
+      molekylet som CO₂ og maursyre (formiat). Det er ikke lagt inn. Ikke fra forelesning: at
+      enzymene sitter i ER-membranen. Forelesningen sier bare «cytosol + smooth ER» om hele
+      veien (s. 8). Irreversible: figuren på s. 13 tegner trinn [8] med tre enkle piler.
 
 # ---------- opptak fra kosten og forestring ----------
 
@@ -526,7 +517,6 @@
     - { m: cholesterol, side: in, role: main, at: extracellular }
     - { m: cholesterol, side: out, role: main, at: cytosol }
   reversible: false
-  reversibleInLecture: false
   flags: [transport]
   core:
     oneLiner: >-
@@ -545,12 +535,12 @@
       - { source: lecture-cholesterol-metabolism, loc: 's. 7' }
     note: >-
       Dette skjer i tarmcellen, ikke i levercellen som kartet viser. Tarmlumen er lagt inn som
-      ekstracellulærrommet. Skjemaet har ingen mekanisme for hemming med legemiddel, så ezetimib
-      står bare i teksten og ikke som regulator. Figuren på s. 7 viser også ABCG5/ABCG8, som
-      frakter kolesterol tilbake til tarmlumen. Forelesningen omtaler det ikke i teksten, og det
-      er ikke lagt inn. Forelesningen oppgir ikke hva som driver transporten. Trinnet er ført
-      som énveis fordi forelesningen bare omtaler opptak. Forelesningen sier ikke om transporten
-      er reversibel.
+      ekstracellulærrommet. Skjemaet har ingen mekanisme for hemming med legemiddel, så
+      ezetimib står bare i teksten og ikke som regulator. Figuren på s. 7 viser også
+      ABCG5/ABCG8, som frakter kolesterol tilbake til tarmlumen. Forelesningen omtaler det
+      ikke i teksten, og det er ikke lagt inn. Forelesningen oppgir ikke hva som driver
+      transporten. Énveis: figuren på s. 7 tegner opptaket fra tarmlumen inn i cellen med
+      enveispil, og teksten omtaler bare opptak.
 
 - id: acat
   name:
@@ -564,7 +554,6 @@
     - { m: cholesteryl-ester, side: out, role: main, at: cytosol }
     - { m: coa, side: out, role: co, at: cytosol }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       ACAT (acyl-CoA-kolesterol-acyltransferase) flytter en fettsyre fra acyl-CoA til
@@ -585,10 +574,10 @@
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 6 og 7' }
     note: >-
-      Figuren på s. 7 tegner ACAT2 ved ER i tarmcellen. Ikke fra forelesning: at ACAT
-      sitter i ER-membranen. Forelesningen sier ikke om trinnet er reversibelt. Figuren på s. 6 har enkel pil, og trinnet er ført som énveis. Forelesningen oppgir ingen
-      regulering av enzymet. Karbonsjekken kjøres ikke, fordi fettsyren er generisk
-      (antall karbonatomer er ikke oppgitt for acyl-CoA og kolesterolester).
+      Figuren på s. 7 tegner ACAT2 ved ER i tarmcellen. Ikke fra forelesning: at ACAT sitter i
+      ER-membranen. Irreversibel: figuren på s. 6 tegner trinnet med enkel pil. Forelesningen
+      oppgir ingen regulering av enzymet. Karbonsjekken kjøres ikke, fordi fettsyren er
+      generisk (antall karbonatomer er ikke oppgitt for acyl-CoA og kolesterolester).
 
 # ---------- nedbrytning: første trinn på veien til gallesyrer ----------
 
@@ -607,7 +596,6 @@
     - { m: water, side: out, role: co, at: cytosol }
     - { m: nadp, side: out, role: co, at: cytosol }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Første trinn på veien fra kolesterol til gallesyrer: kolesterol-7α-hydroksylase
@@ -640,14 +628,13 @@
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 17 og 18' }
     note: >-
-      Forelesningens figur (s. 18) viser bare et hemmetegn fra «Bile acids» og sier ikke hvordan
-      hemmingen skjer. Ikke fra forelesning: at hemmingen går på genuttrykket (mechanism:
-      repression). Det er vanlig lærebokstoff, men er ikke slått opp i en kilde her og må
-      kontrolleres. Ikke fra forelesning: at enzymet sitter i ER-membranen, og at lærebøker
-      regner dette som det hastighetsbegrensende trinnet i gallesyresyntesen. Det er ikke
-      flagget her. Trinnene fra 7α-hydroksykolesterol til kolsyre og kenodeoksykolsyre er ikke
-      vist i forelesningen og er ikke lagt inn. Ikke fra forelesning: det meste av gallesyrene
-      tas opp igjen i tarmen og går tilbake til leveren (enterohepatisk kretsløp). Bare en liten
-      del tapes med avføringen. Forelesningen skriver bare «Excretion in feces» (s. 18). Ikke
-      fra forelesning: at trinnet er irreversibelt. Forelesningen sier ikke med ord om det er
-      reversibelt.
+      Forelesningens figur (s. 18) viser bare et hemmetegn fra «Bile acids» og sier ikke
+      hvordan hemmingen skjer. Ikke fra forelesning: at hemmingen går på genuttrykket
+      (mechanism: repression). Det er vanlig lærebokstoff, men er ikke slått opp i en kilde
+      her og må kontrolleres. Ikke fra forelesning: at enzymet sitter i ER-membranen, og at
+      lærebøker regner dette som det hastighetsbegrensende trinnet i gallesyresyntesen. Det er
+      ikke flagget her. Trinnene fra 7α-hydroksykolesterol til kolsyre og kenodeoksykolsyre er
+      ikke vist i forelesningen og er ikke lagt inn. Ikke fra forelesning: det meste av
+      gallesyrene tas opp igjen i tarmen og går tilbake til leveren (enterohepatisk kretsløp).
+      Bare en liten del tapes med avføringen. Forelesningen skriver bare «Excretion in feces»
+      (s. 18). Irreversibel: figuren på s. 18 tegner trinnet med enkel pil.

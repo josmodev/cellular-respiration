@@ -39,7 +39,6 @@
     - { m: lysophosphatidic-acid, side: out, role: main, at: er-membrane }
     - { m: coa, side: out, role: co, at: cytosol }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       En acyltransferase flytter en fettsyre fra acyl-CoA over på glyserol-3-fosfat, og
@@ -68,9 +67,8 @@
     note: >-
       Ikke fra forelesning: at lipidene står i ER-membranen og de vannløselige stoffene i
       cytosol. Forelesningen sier bare at lipidsyntesen skjer i glatt ER (s. 4). Hvilken
-      OH-gruppe som får den første fettsyren, er lest ut av figuren på s. 9. Ikke fra
-      forelesning: at trinnet er irreversibelt. Forelesningen sier ikke med ord om det er
-      reversibelt.
+      OH-gruppe som får den første fettsyren, er lest ut av figuren på s. 9. Irreversibel:
+      figuren på s. 9 tegner trinnet med enveispil.
 
 - id: lysophosphatidic-acid-acyltransferase
   name:
@@ -84,7 +82,6 @@
     - { m: phosphatidic-acid, side: out, role: main, at: er-membrane }
     - { m: coa, side: out, role: co, at: cytosol }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       En ny acyltransferase setter fettsyre nummer to på lysofosfatidat. Produktet er
@@ -102,13 +99,13 @@
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 9, 17 og 18' }
     note: >-
-      Veiskillet følger forelesningens figur (s. 18). Ikke fra forelesning: lærebøker beskriver
-      at fosfatidylkolin og fosfatidyletanolamin hos mennesker hovedsakelig lages av
-      diacylglyserol og CDP-kolin eller CDP-etanolamin, altså etter at fosfatgruppen er fjernet,
-      mens veien over CDP-diacylglyserol gir fosfatidylinositol, fosfatidylglyserol og
-      kardiolipin. Diacylglyserol er dermed forløper for både lagerfett og de vanligste
-      fosfolipidene. Kontroller mot boka. Ikke fra forelesning: at trinnet er irreversibelt.
-      Forelesningen sier ikke med ord om det er reversibelt.
+      Veiskillet følger forelesningens figur (s. 18). Ikke fra forelesning: lærebøker
+      beskriver at fosfatidylkolin og fosfatidyletanolamin hos mennesker hovedsakelig lages av
+      diacylglyserol og CDP-kolin eller CDP-etanolamin, altså etter at fosfatgruppen er
+      fjernet, mens veien over CDP-diacylglyserol gir fosfatidylinositol, fosfatidylglyserol
+      og kardiolipin. Diacylglyserol er dermed forløper for både lagerfett og de vanligste
+      fosfolipidene. Kontroller mot boka. Irreversibel: figuren på s. 9 tegner trinnet med
+      enveispil.
 
 - id: phosphatidic-acid-phosphatase
   name:
@@ -122,7 +119,6 @@
     - { m: diacylglycerol, side: out, role: main, at: er-membrane }
     - { m: pi, side: out, role: co, at: cytosol }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       En fosfatase spalter fosfatgruppen av fosfatidat med vann, og det dannes
@@ -139,8 +135,7 @@
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 9 og 18' }
     note: >-
-      Ikke fra forelesning: at trinnet er irreversibelt. Forelesningen sier ikke med ord om det
-      er reversibelt.
+      Irreversibel: figuren på s. 9 tegner trinnet med enveispil.
 
 - id: diacylglycerol-acyltransferase
   name:
@@ -154,7 +149,6 @@
     - { m: triacylglycerol, side: out, role: main, at: er-membrane }
     - { m: coa, side: out, role: co, at: cytosol }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Den siste acyltransferasen setter fettsyre nummer tre på diacylglyserol. Produktet
@@ -181,8 +175,7 @@
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 5, 6, 9, 11 og 18' }
     note: >-
-      Ikke fra forelesning: at trinnet er irreversibelt. Forelesningen sier ikke med ord om det
-      er reversibelt.
+      Irreversibel: figuren på s. 9 tegner trinnet med enveispil.
 
 # ---------- lipolyse (fettvev) ----------
 
@@ -198,7 +191,6 @@
     - { m: diacylglycerol, side: out, role: main }
     - { m: fatty-acid, side: out, role: main }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       ATGL spalter den første fettsyren fra lagret triacylglyserol i fettcellen, og det
@@ -225,8 +217,8 @@
       ligger i cytoplasma (s. 6). Perilipin og CGI-58 står bare i figurene på s. 14 og er ikke
       lagt inn som regulering. Forelesningen sier at hormonsensitiv lipase også kan spalte
       triacylglyserol (s. 14), og figuren på s. 15 tegner bare HSL. Her følger trinnet figuren
-      på s. 13, der ATGL tar det første trinnet. Ikke fra forelesning: at trinnet er
-      irreversibelt. Forelesningen sier ikke med ord om det er reversibelt.
+      på s. 13, der ATGL tar det første trinnet. Irreversibel: figuren på s. 13 tegner trinnet
+      med enveispil.
 
 - id: hormone-sensitive-lipase
   name:
@@ -240,7 +232,6 @@
     - { m: monoacylglycerol, side: out, role: main }
     - { m: fatty-acid, side: out, role: main }
   reversible: false
-  reversibleInLecture: false
   flags: [rate-limiting]
   core:
     oneLiner: >-
@@ -323,15 +314,14 @@
       - { source: lecture-lipid-metabolism, loc: 's. 12, 13, 14 og 15' }
     note: >-
       Merket hastighetsbegrensende følger forelesningen (s. 14). Ikke fra forelesning: nyere
-      lærebøker legger ofte det hastighetsbegrensende trinnet til ATGL, som tar første trinn, og
-      lar HSL først og fremst spalte diacylglyserol. Kontroller mot din utgave. Trinnet er
-      skrevet som diacylglyserol → monoacylglyserol etter figuren på s. 13. At HSL også spalter
-      triacylglyserol, og at fosforyleringen bare påvirker den aktiviteten (s. 14), står i
-      teksten og er ikke en egen reaksjon. Insulinkjeden over PKB og PDE3B står bare i figuren
-      på s. 14. Sammenligningen med glykogensyntase og setningen om at fettvevet styres av
-      blodglukosen, er egne formuleringer av s. 15 og spørsmål 4 i LSB-oppgaven for moduluke 15.
-      Ikke fra forelesning: at trinnet er irreversibelt. Forelesningen sier ikke med ord om det
-      er reversibelt.
+      lærebøker legger ofte det hastighetsbegrensende trinnet til ATGL, som tar første trinn,
+      og lar HSL først og fremst spalte diacylglyserol. Kontroller mot din utgave. Trinnet er
+      skrevet som diacylglyserol → monoacylglyserol etter figuren på s. 13. At HSL også
+      spalter triacylglyserol, og at fosforyleringen bare påvirker den aktiviteten (s. 14),
+      står i teksten og er ikke en egen reaksjon. Insulinkjeden over PKB og PDE3B står bare i
+      figuren på s. 14. Sammenligningen med glykogensyntase og setningen om at fettvevet
+      styres av blodglukosen, er egne formuleringer av s. 15 og spørsmål 4 i LSB-oppgaven for
+      moduluke 15. Irreversibel: figuren på s. 13 tegner trinnet med enveispil.
 
 - id: monoacylglycerol-lipase
   name:
@@ -345,7 +335,6 @@
     - { m: glycerol, side: out, role: main }
     - { m: fatty-acid, side: out, role: main }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Monoacylglyserollipase spalter den siste fettsyren fra glyserol. Da er
@@ -362,8 +351,8 @@
       - { source: lecture-lipid-metabolism, loc: 's. 8, 12, 13 og 14' }
     note: >-
       At fettvevet mangler glyserolkinase, følger av at forelesningen kaller glyserolkinase en
-      ekstra vei som bare leveren har (s. 8 og 11). Ikke fra forelesning: at trinnet er
-      irreversibelt. Forelesningen sier ikke med ord om det er reversibelt.
+      ekstra vei som bare leveren har (s. 8 og 11). Irreversibel: figuren på s. 13 tegner
+      trinnet med enveispil.
 
 # ---------- acetylgrupper ut av mitokondriet ----------
 
@@ -377,7 +366,6 @@
     - { m: citrate, side: in, role: main, at: matrix }
     - { m: citrate, side: out, role: main, at: cytosol }
   reversible: true
-  reversibleInLecture: false
   flags: [transport]
   core:
     oneLiner: >-
@@ -398,11 +386,11 @@
     note: >-
       Forelesningen om sitronsyresyklusen (moduluke 13, s. 20) sier at sitrat også fraktes ut
       til cytoplasma for syntese av fettsyrer. Oversiktsfiguren (s. 3, samme figur i flere
-      forelesninger) viser pilen. Ikke fra forelesning: at acetyl-CoA ikke kan krysse membranen,
-      at sitrat sendes ut ved energioverskudd, og at transportøren bytter sitrat mot malat.
-      Byttet mot malat er ikke lagt inn i støkiometrien. Passasjen gjennom den ytre membranen er
-      ikke et eget trinn. Trinnet er ført som reversibelt fordi pilen i figuren ser ut til å ha
-      to hoder. Det er usikkert lest. Forelesningen sier ikke om transporten er reversibel.
+      forelesninger) viser pilen. Ikke fra forelesning: at acetyl-CoA ikke kan krysse
+      membranen, at sitrat sendes ut ved energioverskudd, og at transportøren bytter sitrat
+      mot malat. Byttet mot malat er ikke lagt inn i støkiometrien. Passasjen gjennom den ytre
+      membranen er ikke et eget trinn. Reversibel: oversiktsfiguren (s. 3 i forelesningen om
+      lipidmetabolisme) tegner transporten med dobbeltpil.
 
 - id: atp-citrate-lyase
   name:
@@ -419,7 +407,6 @@
     - { m: adp, side: out, role: co }
     - { m: pi, side: out, role: co }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       ATP-sitratlyase spalter sitrat i cytosol til acetyl-CoA og oksaloacetat. Slik får
@@ -440,12 +427,12 @@
       - { source: lecture-lipid-metabolism, loc: 's. 3' }
       - { source: lecture-metabolism-overview, loc: 's. 4' }
     note: >-
-      Oversiktsfiguren viser sitrat → oksaloacetat + acetyl-CoA med enzymnavnet, og malatenzymet
-      (malat → pyruvat, NADP⁺ → NADPH). Ikke fra forelesning: støkiometrien med ATP og koenzym
-      A, og hvordan oksaloacetatet kommer tilbake til mitokondriet. Malatenzymet er forelest
-      sammen med pentosefosfatveien (moduluke 14) og er ikke lagt inn som reaksjon her. Ikke fra
-      forelesning: at trinnet er irreversibelt. Forelesningen sier ikke med ord om det er
-      reversibelt.
+      Oversiktsfiguren viser sitrat → oksaloacetat + acetyl-CoA med enzymnavnet, og
+      malatenzymet (malat → pyruvat, NADP⁺ → NADPH). Ikke fra forelesning: støkiometrien med
+      ATP og koenzym A, og hvordan oksaloacetatet kommer tilbake til mitokondriet.
+      Malatenzymet er forelest sammen med pentosefosfatveien (moduluke 14) og er ikke lagt inn
+      som reaksjon her. Irreversibel: oversiktsfiguren (s. 3 i forelesningen om
+      lipidmetabolisme) tegner trinnet med enveispiler.
 
 # ---------- fettsyresyntesen (cytosol) ----------
 
@@ -463,7 +450,6 @@
     - { m: adp, side: out, role: co }
     - { m: pi, side: out, role: co }
   reversible: false
-  reversibleInLecture: false
   flags: [rate-limiting, committed]
   core:
     oneLiner: >-
@@ -539,14 +525,15 @@
       enzymet, malonyl-CoA går til fettsyresyntasen og hemmer CPT-I (moduluke 14, s. 13).
       Fettsyresyntese skjer i cytosol og mest i lever (moduluke 13, s. 13 til 15: vevstabellen
       gir lever +++ og hjerne og fettvev +. Den samme tabellen i forelesningen om
-      sitronsyresyklusen, s. 7, gir hjerne −). Biotin er koenzym for karboksyleringer (moduluke
-      13, s. 20). Ikke fra forelesning: støkiometrien med CO₂ og ATP, at dette er det
-      hastighetsbegrensende og forpliktende trinnet (flaggene), at syntesen går i mett tilstand
-      med høyt insulin, og reguleringen med sitrat, acyl-CoA, insulin og glukagon. Dette er
-      lærebokstoff og må kontrolleres mot boka. LSB-oppgaven for moduluke 15 anbefaler kapittel
-      16 i Lippincott til temaet. CO₂ er skrevet som karbondioksid, på samme måte som for
-      pyruvatkarboksylase. Substratet er egentlig bikarbonat. Ikke fra forelesning: at trinnet
-      er irreversibelt. Forelesningen sier ikke med ord om det er reversibelt.
+      sitronsyresyklusen, s. 7, gir hjerne −). Biotin er koenzym for karboksyleringer
+      (moduluke 13, s. 20). Ikke fra forelesning: støkiometrien med CO₂ og ATP, at dette er
+      det hastighetsbegrensende og forpliktende trinnet (flaggene), at syntesen går i mett
+      tilstand med høyt insulin, og reguleringen med sitrat, acyl-CoA, insulin og glukagon.
+      Dette er lærebokstoff og må kontrolleres mot boka. LSB-oppgaven for moduluke 15
+      anbefaler kapittel 16 i Lippincott til temaet. CO₂ er skrevet som karbondioksid, på
+      samme måte som for pyruvatkarboksylase. Substratet er egentlig bikarbonat. Irreversibel:
+      figuren på s. 13 i forelesningen om β-oksidasjon (moduluke 14) tegner trinnet med
+      enveispil.
 
 - id: fatty-acid-synthase-priming
   name:
@@ -577,8 +564,9 @@
       Ikke fra forelesning: forelesningen viser fettsyresyntasen bare som én boks mellom
       malonyl-CoA og palmitat. Delingen i start, runder og avspalting er læreboktillegg, lagt
       inn så regnskapet for palmitat kan regnes ut. Eksamen spør ikke om trinnene i
-      fettsyresyntasen. Ikke fra forelesning: at trinnet er irreversibelt. Forelesningen sier
-      ikke med ord om det er reversibelt.
+      fettsyresyntasen. Ikke fra forelesning: at trinnet er irreversibelt. Forelesningen
+      tegner ikke dette trinnet. Den tegner bare hele syntasen, med to enveispiler (malonyl-CoA
+      → fettsyresyntase → palmitat, β-oksidasjon s. 13).
 
 - id: fatty-acid-synthase-elongation
   name:
@@ -623,14 +611,15 @@
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 6, 13 og 22' }
     note: >-
       Ikke fra forelesning: støkiometrien per runde og de fire delreaksjonene. Forelesningen
-      viser bare malonyl-CoA → fettsyresyntase → palmitat. Protonene er ført som «NADPH + H⁺» (2
-      H⁺ per runde, 14 per palmitat), med CO₂ og ikke bikarbonat i acetyl-CoA-karboksylase.
+      viser bare malonyl-CoA → fettsyresyntase → palmitat. Protonene er ført som «NADPH + H⁺»
+      (2 H⁺ per runde, 14 per palmitat), med CO₂ og ikke bikarbonat i acetyl-CoA-karboksylase.
       Lærebøker som skriver bikarbonat, får et annet antall H⁺ i totalligningen. At
-      fettsyresyntesen bruker NADPH, og at NADPH lages i pentosefosfatveien og av malatenzymet,
-      er forelest i moduluke 14 (pentosefosfatveien: forbrukerne av NADPH på s. 6 og 22,
-      malatenzymet på s. 13). Samme stoff (acyl-ACP) står på begge sider fordi kjeden er
-      generisk. Ikke fra forelesning: at trinnet er irreversibelt. Forelesningen sier ikke med
-      ord om det er reversibelt.
+      fettsyresyntesen bruker NADPH, og at NADPH lages i pentosefosfatveien og av
+      malatenzymet, er forelest i moduluke 14 (pentosefosfatveien: forbrukerne av NADPH på s.
+      6 og 22, malatenzymet på s. 13). Samme stoff (acyl-ACP) står på begge sider fordi kjeden
+      er generisk. Ikke fra forelesning: at trinnet er irreversibelt. Forelesningen tegner
+      ikke dette trinnet. Den tegner bare hele syntasen, med to enveispiler (malonyl-CoA →
+      fettsyresyntase → palmitat, β-oksidasjon s. 13).
 
 - id: fatty-acid-synthase-release
   name:
@@ -660,7 +649,8 @@
     note: >-
       Ikke fra forelesning: at palmitat spaltes av med vann (tioesterase). Forelesningen viser
       bare at palmitat er produktet av fettsyresyntasen. Ikke fra forelesning: at trinnet er
-      irreversibelt. Forelesningen sier ikke med ord om det er reversibelt.
+      irreversibelt. Forelesningen tegner ikke dette trinnet. Den tegner bare hele syntasen,
+      med to enveispiler (malonyl-CoA → fettsyresyntase → palmitat, β-oksidasjon s. 13).
 
 # ---------- syntese av glyserofosfolipider (glatt ER) ----------
 
@@ -676,7 +666,6 @@
     - { m: cdp-diacylglycerol, side: out, role: main, at: er-membrane }
     - { m: ppi, side: out, role: co, at: cytosol }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Fosfatidat aktiveres ved at CMP fra CTP kobles til fosfatgruppen. Det dannes
@@ -693,8 +682,7 @@
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 16, 17, 18 og 19' }
     note: >-
-      Ikke fra forelesning: at trinnet er irreversibelt. Forelesningen sier ikke med ord om det
-      er reversibelt.
+      Irreversibel: figuren på s. 19 tegner trinnet med enveispil.
 
 - id: phosphatidylserine-synthase
   name:
@@ -708,7 +696,6 @@
     - { m: phosphatidylserine, side: out, role: main, at: er-membrane }
     - { m: cmp, side: out, role: co, at: cytosol }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       OH-gruppen i serin angriper det aktiverte fosfatidatet. Det dannes en
@@ -722,10 +709,10 @@
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 17, 18 og 19' }
     note: >-
-      Reaksjonen følger forelesningens figur (s. 19). Ikke fra forelesning: lærebøker beskriver
-      at fosfatidylserin hos pattedyr lages ved at serin byttes inn for hodegruppen i et ferdig
-      fosfolipid. Kontroller mot boka. Ikke fra forelesning: at trinnet er irreversibelt.
-      Forelesningen sier ikke med ord om det er reversibelt.
+      Reaksjonen følger forelesningens figur (s. 19). Ikke fra forelesning: lærebøker
+      beskriver at fosfatidylserin hos pattedyr lages ved at serin byttes inn for hodegruppen
+      i et ferdig fosfolipid. Kontroller mot boka. Irreversibel: figuren på s. 19 tegner
+      trinnet med enveispil.
 
 - id: phosphatidylserine-decarboxylase
   name:
@@ -739,7 +726,6 @@
     - { m: phosphatidylethanolamine, side: out, role: main, at: er-membrane }
     - { m: carbon-dioxide, side: out, role: co, at: cytosol }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Karboksylgruppen på serin spaltes av som CO₂. Hodegruppen blir da etanolamin, og
@@ -753,10 +739,10 @@
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 20' }
     note: >-
-      Forelesningen oppgir ikke kompartment for omdanningen. Reaksjonen er lagt til ER-membranen
-      sammen med resten av fosfolipidsyntesen (s. 18). Ikke fra forelesning: lærebøker legger
-      dette enzymet til mitokondriet. Kontroller mot boka. Ikke fra forelesning: at trinnet er
-      irreversibelt. Forelesningen sier ikke med ord om det er reversibelt.
+      Forelesningen oppgir ikke kompartment for omdanningen. Reaksjonen er lagt til
+      ER-membranen sammen med resten av fosfolipidsyntesen (s. 18). Ikke fra forelesning:
+      lærebøker legger dette enzymet til mitokondriet. Kontroller mot boka. Irreversibel:
+      figuren på s. 20 tegner trinnet med enveispil.
 
 - id: phosphatidylethanolamine-n-methyltransferase
   name:
@@ -769,7 +755,6 @@
     - { m: phosphatidylcholine, side: out, role: main, at: er-membrane }
     - { m: proton, side: out, role: co, n: 3, at: cytosol }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Tre metylgrupper settes på aminogruppen i etanolamin, og hodegruppen blir kolin.
@@ -791,5 +776,4 @@
       fra. Ikke fra forelesning: at giveren er S-adenosylmetionin (SAM). Giveren er ikke lagt
       inn som deltaker, fordi SAM ikke finnes som metabolitt i dette området. Spørsmål 2 i
       LSB-oppgaven for moduluke 15 handler om metyleringsreaksjoner, metionin og B-vitaminer.
-      Ikke fra forelesning: at trinnet er irreversibelt. Forelesningen sier ikke med ord om det
-      er reversibelt.
+      Irreversibel: figuren på s. 20 tegner trinnet med enveispil.

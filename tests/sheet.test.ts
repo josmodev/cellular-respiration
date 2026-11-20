@@ -355,3 +355,24 @@ describe('tallformat', () => {
     expect(formatDeltaG(1.7)).toBe('+1,7 kJ/mol')
   })
 })
+
+describe('merket «Ikke fra forelesning» på reversibiliteten', () => {
+  // Sitratsyntase: enveispil i forelesningen (s. 20). Isocitratdehydrogenase: figuren har
+  // likevektspiler, i strid med innholdet. Suksinatdehydrogenase og fumarase: enveispil, i
+  // strid med innholdet. Feltet i raden følger `reversibleInLecture` i innholdet.
+  const tca = buildRows(graph, 'tca-cycle')
+  const inLecture = (id: string) => tca.find((r) => r.reactionId === id)?.reversibleInLecture
+
+  test('raden har feltet fra innholdet', () => {
+    expect(inLecture('citrate-synthase')).toBe(true)
+    expect(inLecture('aconitase')).toBe(true)
+    expect(inLecture('alpha-ketoglutarate-dehydrogenase')).toBe(true)
+    expect(inLecture('isocitrate-dehydrogenase')).toBe(false)
+    expect(inLecture('succinate-dehydrogenase')).toBe(false)
+    expect(inLecture('fumarase')).toBe(false)
+  })
+
+  test('alle glykolysetrinnene er fra forelesningen', () => {
+    expect(rows.every((r) => r.reversibleInLecture)).toBe(true)
+  })
+})

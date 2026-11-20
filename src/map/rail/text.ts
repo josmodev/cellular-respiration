@@ -2,7 +2,7 @@
 // fagstoff: navnene på veier, moduluker og stoffer kommer fra innholdet.
 
 /** Verktøyene i skinnen. Hvert av dem åpner sitt panel. */
-export const RAIL_TOOLS = ['follow', 'week', 'hide', 'layers', 'legend'] as const
+export const RAIL_TOOLS = ['follow', 'week', 'focus', 'hide', 'layers', 'legend'] as const
 export type RailTool = (typeof RAIL_TOOLS)[number]
 
 export const RAIL_UI = {
@@ -10,6 +10,7 @@ export const RAIL_UI = {
   tools: {
     follow: { label: 'Følg', title: 'Følg et molekyl gjennom kartet (F)' },
     week: { label: 'Moduluke', title: 'Marker veiene fra en moduluke (M)' },
+    focus: { label: 'Fokus', title: 'Fokus på én vei: resten av kartet tones ned (V)' },
     hide: { label: 'Skjul navn', title: 'Skjul navn og test deg selv' },
     layers: { label: 'Lag', title: 'Velg hva kartet viser (L)' },
     legend: { label: 'Tegn', title: 'Tegnforklaring' },
@@ -17,6 +18,7 @@ export const RAIL_UI = {
   headings: {
     follow: 'Følg et molekyl',
     week: 'Moduluke',
+    focus: 'Fokus på én vei',
     hide: 'Skjul navn',
     layers: 'Lag',
     legend: 'Tegnforklaring',
@@ -60,6 +62,26 @@ export const RAIL_UI = {
   clearWeekTitle: 'Fjern markeringen: alle moduluker',
   showWeekArea: 'Vis ukens veier',
 
+  /* ----- Fokus ----- */
+  focusIntro:
+    'Veien du velger, står i full styrke, og resten av kartet tones ned. Merker viser hvor andre veier kommer inn.',
+  focusList: 'Veier på kartet',
+  focusNone: 'Ingen',
+  focusNoneTitle: 'Slå av fokus: hele kartet i full styrke',
+  /** Over listen når navnet på veien i fokus er skjult: listen merker ikke valget. */
+  focusHiddenPick: 'En vei har fokus, men veinavnene er skjult, så valget er ikke merket her.',
+  /** Overskriften over veiene som ikke står i noe område i «Øv». */
+  focusOther: 'Andre veier',
+  /** Under listen: hva kartet gjør når veien ikke står i bildet (showFocus i MapCanvas). */
+  focusCamera:
+    'Står veien utenfor bildet, flytter kartet seg dit. På nivåene reaksjon og atom blir det stående på samme nivå.',
+  focusKeys:
+    'Tastatur: V åpner denne listen, og Esc slår av fokus. Et klikk på et veinavn på kartet slår også på fokus.',
+  /** Tittelen på «Fokus» i skinnen mens kartquizen går. */
+  focusInQuiz: 'Fokus er slått av mens kartquizen går',
+  /** Tittelen på «Fokus» i skinnen mens en reise pågår. */
+  focusInJourney: 'Reisen toner ned kartet selv. Fokus venter til du går ut av reisen.',
+
   /* ----- Skjul navn ----- */
   hideIntro: 'Navnene blir til streker. Klikk på en strek for å se svaret.',
   hideGroups: 'Hva som skjules',
@@ -101,6 +123,8 @@ export const RAIL_UI = {
     'Strukturformlene står ved stasjonene på innerste nivå. Knappen zoomer dit, med det som er valgt i midten.',
   noStructures: 'Ingen stoffer har strukturformel ennå.',
   theme: 'Fargetema',
+  /** Knappen i «Lag» på telefon, der «Tegn» ikke står i linjen nederst. */
+  legendOpen: 'Tegnforklaring',
 
   /* ----- statuslinjen ----- */
   status: 'Status for kartet',

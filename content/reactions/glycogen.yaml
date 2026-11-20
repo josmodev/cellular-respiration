@@ -35,7 +35,6 @@
     - { m: glucose-1-phosphate, side: in, role: main }
     - { m: glucose-6-phosphate, side: out, role: main }
   reversible: true
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Fosfatgruppen flyttes mellom C1 og C6, slik at glukose-1-fosfat fra glykogen blir
@@ -56,9 +55,10 @@
       - { source: lecture-glycogen-metabolism, loc: 's. 9, 10, 11, 15 og 17' }
     note: >-
       Forelesningen tegner trinnet med dobbeltpil (s. 10 og 15) og nevner ingen regulering av
-      det. Ikke fra forelesning: at fosfatgruppen flyttes mellom C1 og C6 er lest ut av navnene
-      på substrat og produkt. Mekanismen er ikke gjennomgått. Forelesningen sier ikke med ord om
-      trinnet er reversibelt. Det reversible bygger bare på dobbeltpilen i figurene.
+      det. Ikke fra forelesning: at fosfatgruppen flyttes mellom C1 og C6 er lest ut av
+      navnene på substrat og produkt. Mekanismen er ikke gjennomgått. Reversibelt:
+      dobbeltpilen i figurene på s. 10 og 15. Tekstlinjen på s. 11 skriver «Glucose
+      6-Phosphate → Glucose 1-Phosphate» med enveispil, i retningen glykogensyntesen går.
 
 # ---------- glykogensyntesen (glykogenesen) ----------
 
@@ -74,7 +74,6 @@
     - { m: udp-glucose, side: out, role: main }
     - { m: ppi, side: out, role: co }
   reversible: true
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Glukose-1-fosfat kobles til UTP og blir til UDP-glukose, den aktiverte formen av
@@ -95,8 +94,8 @@
       Figuren på s. 11 tegner reaksjonen med likevektspil, og den er derfor lagt inn som
       reversibel. Figurene på s. 10 og 15 tegner den med pil én vei. Figuren på s. 10 kaller
       produktet «Glucose-UDP» og viser pyrofosfatet som allerede spaltet til to fosfat.
-      Forelesningen sier ikke med ord om reaksjonen er reversibel. Det reversible bygger bare på
-      likevektspilen i figuren på s. 11.
+      Reversibel: likevektspilen i figuren på s. 11. Pilene én vei på s. 10 og 15 viser
+      retningen i glykogensyntesen.
 
 # Deles med aktiveringen av fettsyrer (content/pathways/beta-oxidation.yaml bruker den
 # også). Tekstene er derfor skrevet uten å forutsette glykogen.
@@ -111,7 +110,6 @@
     - { m: water, side: in, role: co }
     - { m: pi, side: out, role: main, n: 2 }
   reversible: false
-  reversibleInLecture: false
   deltaG0: -19
   core:
     oneLiner: >-
@@ -133,13 +131,13 @@
     note: >-
       Reaksjonen deles av glykogensyntesen og aktiveringen av fettsyrer. Glykogenforelesningen
       viser den bare i figurene: «Pyrophosphatase» med vann inn og 2 Pᵢ ut på s. 15, og to
-      fosfat ut på s. 10. Forelesningen om β-oksidasjon (s. 10) sier at spaltingen av pyrofosfat
-      driver aktiveringen av fettsyrer fremover, tegner reaksjonen med pil én vei og oppgir ΔG′°
-      = −19 kJ/mol. Ikke fra forelesning: at det samme gjelder dannelsen av UDP-glukose. Det
-      står ikke i glykogenforelesningen, men er vanlig lærebokstoff. Reaksjonen er lagt til
-      cytosol. Ingen av forelesningene oppgir kompartment for den. Ingen av forelesningene sier
-      med ord om reaksjonen er reversibel. Den er ført som irreversibel etter pilen og ΔG′° i
-      forelesningen om β-oksidasjon (s. 10).
+      fosfat ut på s. 10. Forelesningen om β-oksidasjon (s. 10) sier at spaltingen av
+      pyrofosfat driver aktiveringen av fettsyrer fremover, tegner reaksjonen med pil én vei
+      og oppgir ΔG′° = −19 kJ/mol. Ikke fra forelesning: at det samme gjelder dannelsen av
+      UDP-glukose. Det står ikke i glykogenforelesningen, men er vanlig lærebokstoff.
+      Reaksjonen er lagt til cytosol. Ingen av forelesningene oppgir kompartment for den.
+      Irreversibel: figuren på s. 15 i glykogenforelesningen og figuren på s. 10 i
+      forelesningen om β-oksidasjon tegner reaksjonen med enveispil.
 
 - id: glycogen-synthase
   name:
@@ -277,7 +275,6 @@
     - { m: glycogen, side: in, role: main }
     - { m: glycogen, side: out, role: main }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Forgreningsenzymet klipper av en bit fra enden av en lang α-1,4-kjede og fester
@@ -302,10 +299,9 @@
       - { source: lecture-glycogen-metabolism, loc: 's. 7, 14 og 15' }
     note: >-
       Glykogen står på begge sider med samme antall, fordi trinnet bare omorganiserer
-      polymeren. I figuren på s. 14 flyttes en bit på sju glukoseenheter. Forelesningen
-      sier ikke om reaksjonen er reversibel. Den er lagt inn som irreversibel, siden
-      figurene har pil én vei og nedbrytningen bruker et annet enzym. Enzymet kalles
-      også amylo-α(1→4)→α(1→6)-transglukosidase (s. 14).
+      polymeren. I figuren på s. 14 flyttes en bit på sju glukoseenheter. Irreversibel:
+      figurene på s. 14 og 15 tegner trinnet med pil én vei, og nedbrytningen bruker et annet
+      enzym. Enzymet kalles også amylo-α(1→4)→α(1→6)-transglukosidase (s. 14).
 
 # ---------- glykogenolysen ----------
 
@@ -499,7 +495,6 @@
     - { m: glycogen, side: in, role: main }
     - { m: glycogen, side: out, role: main }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Transferaseaktiviteten til avgreningsenzymet flytter den korte kjedebiten som står
@@ -522,9 +517,8 @@
     note: >-
       Glykogen står på begge sider med samme antall, fordi trinnet bare omorganiserer
       polymeren. I figuren på s. 18 står fire glukoseenheter igjen på grenen etter
-      glykogenfosforylase, og transferasen flytter tre av dem. Forelesningen sier ikke
-      om reaksjonen er reversibel. Den er lagt inn som irreversibel, siden figuren har
-      pil én vei.
+      glykogenfosforylase, og transferasen flytter tre av dem. Irreversibel: figuren på s. 18
+      tegner trinnet med pil én vei.
 
 - id: debranching-glucosidase
   name:
@@ -538,7 +532,6 @@
     - { m: water, side: in, role: co }
     - { m: glucose, side: out, role: main }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Glukosidaseaktiviteten til avgreningsenzymet spalter α-1,6-bindingen i
@@ -561,8 +554,7 @@
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 17 og 18' }
     note: >-
-      Forelesningen sier ikke om reaksjonen er reversibel. Den er lagt inn som
-      irreversibel, siden det er en hydrolyse og figuren på s. 18 har pil én vei.
-      Forelesningen oppgir ikke hvor stor andel av glukoseenhetene som sitter i
-      forgreningspunkter. I figuren på s. 18 frigjøres åtte glukose-1-fosfat før ett
-      forgreningspunkt fjernes, men det er bare ett eksempel og ikke et forholdstall.
+      Irreversibel: figuren på s. 18 tegner hydrolysen med pil én vei. Forelesningen oppgir
+      ikke hvor stor andel av glukoseenhetene som sitter i forgreningspunkter. I figuren på s.
+      18 frigjøres åtte glukose-1-fosfat før ett forgreningspunkt fjernes, men det er bare ett
+      eksempel og ikke et forholdstall.

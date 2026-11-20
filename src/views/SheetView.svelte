@@ -22,7 +22,7 @@
 -->
 <script lang="ts">
   import { pathwayInFilter, weekIndex, weeksOf } from '../derive/moduleWeeks'
-  import { WEEK_UI } from '../map/nb'
+  import { UI, WEEK_UI } from '../map/nb'
   import { weeksLabel } from '../map/week'
   import { type Graph, sheetPathways } from '../model/graph'
   import {
@@ -577,6 +577,9 @@
                   <li class="mark" class:mark-irreversible={!row.reversible}>
                     <span aria-hidden="true">{row.reversible ? '⇌' : '→'}</span>
                     {row.reversible ? 'reversibel' : 'irreversibel'}
+                    {#if !row.reversibleInLecture}
+                      <span class="badge badge-addition">{UI.notFromLecture}</span>
+                    {/if}
                   </li>
                   {#each row.flags as flag (flag)}
                     <li class="mark" class:mark-rate={flag === 'rate-limiting'}>

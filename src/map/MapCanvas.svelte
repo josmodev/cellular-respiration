@@ -69,6 +69,7 @@
     focusMeetings,
     type FocusScope,
     focusTags,
+    pickedFocus,
   } from '../derive/focus'
   import { type FarLayout, farLayout, type FarRoute, hasFamilyGlyph } from '../derive/far'
   import {
@@ -156,6 +157,7 @@
     linkInFocus,
     ownedInFocus,
     pathwayInFocus,
+    focusCamera,
     placeFocusTags,
     stationOutOfFocus,
   } from './focus'
@@ -955,12 +957,14 @@
    * src/map/fit.ts): i moduluke 14 på en liten skjerm er det elektrontransportkjeden med
    * skytlene, og ikke glykolysen, som ikke hører til uken. Får ingen blokk plass, vises
    * starten av veien man står ved, som når man velger veien. Returnerer false når uken ikke
-   * har tegnet noe.
+   * har tegnet noe. `extra` er flater som helst skal med når alt får plass samlet (merkene
+   * «fra …» rundt veien i fokus), men som slippes når de alene gjør at det ikke får plass.
    */
   function fitWeekContent(
     pathways: ReadonlySet<string>,
     animate: boolean,
     initial: boolean,
+    extra: readonly Box[] = [],
   ): boolean {
     // Bare veier som er tegnet selv. En vei som ikke er tegnet, deler gjerne trinn med en
     // som er det, og ville ellers dratt den med seg.
@@ -985,6 +989,12 @@
     const fits = (block: readonly FitUnit[]) => (viewOf(block)?.k ?? 0) >= CONTENT_MIN_K
     const whole = viewOf(found)
     if (!whole) return false
+    const withExtra =
+      extra.length > 0 ? viewOf([...found, ...extra.map((box) => ({ box, parts: [box] }))]) : null
+    if (withExtra && withExtra.k >= CONTENT_MIN_K) {
+      goTo(withExtra, animate, true, 'inside')
+      return true
+    }
     if (whole.k >= CONTENT_MIN_K) {
       goTo(whole, animate, true, 'inside')
       return true
@@ -1011,7 +1021,9 @@
    */
   export function fitContent(animate = true, initial = false): void {
     // Med fokus på: veiene i fokus, på samme måte som ukens veier.
-    if (inFocus && fitWeekContent(inFocus.pathways, animate, initial)) {
+    // Merkene «fra …» skal ikke havne under skinnen, panelet eller linjen nederst.
+    const tags = placedFocusTags.map((placed) => placed.box)
+    if (inFocus && fitWeekContent(inFocus.pathways, animate, initial, tags)) {
       remember(() => fitContent(true, initial))
       return
     }
@@ -1036,6 +1048,29 @@
       }
     }
     fitWorld(animate)
+  }
+
+  /**
+   * Fokus er nettopp slått på fra knappen «Fokus» i skinnen (focusCamera): står det meste
+   * av veien i den frie delen av kartflaten, blir kartet stående. Ellers flyttes det til
+   * veien. På nivåene «reaksjon» og «atom» beholdes skalaen, så man blir på nivået man
+   * står på. Lenger ute tilpasses kartet til veien (som «Tilpass»).
+   */
+  export function showFocus(): void {
+    if (!svgEl || !inFocus) return
+    const s = safeArea()
+    const rect = { x0: s.l, y0: s.t, x1: s.r, y1: s.b }
+    const view = settledView()
+    const keepScale = lod === 'near' || lod === 'atom'
+    const plan = focusCamera(map, inFocus, view, rect, keepScale)
+    if (plan.move === 'fit') fitContent(true)
+    else if (plan.move === 'pan') {
+      // goTo regner midten av hele flaten; den frie flaten kan ligge skjevt (panel, linje).
+      const { w, h } = viewport()
+      const dx = (s.l + s.r) / 2 - w / 2
+      const dy = (s.t + s.b) / 2 - h / 2
+      goTo({ x: w / 2 + dx - plan.x * view.k, y: h / 2 + dy - plan.y * view.k, k: view.k }, true)
+    }
   }
 
   /**
@@ -2082,8 +2117,7 @@
       (el.classList.contains('mk-pathway-name') || drawnRoute) &&
       focusable.has(id)
     ) {
-      const wide = focus?.wide === true && (focus.area?.pathways.includes(id) ?? false)
-      app.setFocus({ pathway: id, area: wide })
+      app.setFocus(pickedFocus(focus, id))
     }
     if (drawnRoute || el.classList.contains('mk-week-pin')) {
       // Punktet for et trinn ukevalget markerer i nivået «celle» tar deg også inn.

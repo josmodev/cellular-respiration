@@ -536,8 +536,11 @@
     status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 9 og 25' }
+      - { source: lecture-gluconeogenesis, loc: 's. 8' }
     note: >-
-      Forelesningen oppgir ingen ΔG°′ for dette trinnet.
+      Forelesningen oppgir ingen ΔG°′ for dette trinnet. Reversibelt: glukoneogeneseforelesningen
+      (s. 8) sier at alle trinnene utenom de tre omkjøringene er reverseringer av glykolysetrinn,
+      og figuren i glykolyseforelesningen (s. 25) tegner trinnet med likevektspil.
 
 # ---------- trinn 9 ----------
 
@@ -578,8 +581,11 @@
     status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 3, 9 og 25' }
+      - { source: lecture-gluconeogenesis, loc: 's. 8' }
     note: >-
-      Forelesningen oppgir ingen ΔG°′ for dette trinnet.
+      Forelesningen oppgir ingen ΔG°′ for dette trinnet. Reversibelt: glukoneogeneseforelesningen
+      (s. 8) sier at alle trinnene utenom de tre omkjøringene er reverseringer av glykolysetrinn,
+      og figuren i glykolyseforelesningen (s. 25) tegner trinnet med likevektspil.
 
 # ---------- trinn 10 ----------
 
@@ -704,7 +710,6 @@
     - { m: lactate, side: out, role: main }
     - { m: nad, side: out, role: co }
   reversible: true
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Pyruvat reduseres til laktat mens NADH oksideres til NAD⁺. Slik får glykolysen
@@ -742,6 +747,5 @@
     note: >-
       Figuren i forelesningen (s. 27) er tegnet i retningen laktat til pyruvat. Her er
       reaksjonen skrevet i retningen pyruvat til laktat, som er den som danner NAD⁺ på nytt.
-      Forelesningen oppgir ingen ΔG°′. Forelesningen sier ikke med ord om trinnet er
-      reversibelt. Figuren (s. 27) tegner det med likevektspiler, og det er ført som reversibelt
-      etter figuren.
+      Forelesningen oppgir ingen ΔG°′. Reversibelt: figuren på s. 27 tegner trinnet med
+      likevektspiler, og det samme gjør figuren på s. 6 i forelesningen om glukoneogenesen.

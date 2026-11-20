@@ -280,3 +280,84 @@ export function placeFocusTags(
   }
   return placed
 }
+
+/** En flate på skjermen, i piksler. */
+export interface ScreenRect {
+  x0: number
+  y0: number
+  x1: number
+  y1: number
+}
+
+/** Hva kameraet gjør når fokus slås på fra knappen «Fokus» i skinnen (focusCamera). */
+export type FocusCamera =
+  | { move: 'stay' }
+  /** Tilpass kartet til veien (som «Tilpass»). */
+  | { move: 'fit' }
+  /** Bli på samme skala, og la verdenspunktet (x, y) stå midt i den frie flaten. */
+  | { move: 'pan'; x: number; y: number }
+
+/**
+ * Hvor kameraet skal når fokus slås på fra knappen «Fokus» i skinnen, med visningen
+ * `view` og den frie flaten `rect` (piksler).
+ *
+ * - Står minst halvparten av stasjonene i fokus i flaten, og minst to når veien har flere,
+ *   blir kartet stående.
+ * - Ellers, med `keepScale` (nivåene «reaksjon» og «atom», der hele veien sjelden får plass):
+ *   kartet panoreres på samme skala dit flest mulig av stasjonene står i flaten, og blant
+ *   like gode steder til det som ligger nærmest. Står noe av veien i bildet, letes det bare
+ *   i nærheten. Får hele veien plass, står den midt i flaten.
+ * - Ellers tilpasses kartet til veien.
+ */
+export function focusCamera(
+  map: MapLayout,
+  focus: FocusMarks | null,
+  view: { x: number; y: number; k: number },
+  rect: ScreenRect,
+  keepScale: boolean,
+): FocusCamera {
+  if (!focus) return { move: 'stay' }
+  const points: { x: number; y: number }[] = []
+  for (const key of focus.nodes) {
+    const node = map.nodes.get(key)
+    if (node) points.push({ x: node.x, y: node.y })
+  }
+  if (points.length === 0) return { move: 'stay' }
+  const k = view.k
+  // Den frie flaten i verdenskoordinater, sett fra et midtpunkt.
+  const halfW = (rect.x1 - rect.x0) / 2 / k
+  const halfH = (rect.y1 - rect.y0) / 2 / k
+  const centre = {
+    x: ((rect.x0 + rect.x1) / 2 - view.x) / k,
+    y: ((rect.y0 + rect.y1) / 2 - view.y) / k,
+  }
+  const seen = (c: { x: number; y: number }, share = 1) =>
+    points.filter(
+      (p) => Math.abs(p.x - c.x) <= halfW * share && Math.abs(p.y - c.y) <= halfH * share,
+    ).length
+  const visible = seen(centre)
+  if (visible * 2 >= points.length && visible >= Math.min(2, points.length)) return { move: 'stay' }
+  if (!keepScale) return { move: 'fit' }
+  const x0 = Math.min(...points.map((p) => p.x))
+  const x1 = Math.max(...points.map((p) => p.x))
+  const y0 = Math.min(...points.map((p) => p.y))
+  const y1 = Math.max(...points.map((p) => p.y))
+  // Litt luft, så stasjonene og navnene deres ikke står helt i kanten.
+  const MARGIN = 0.8
+  if (x1 - x0 <= 2 * halfW * MARGIN && y1 - y0 <= 2 * halfH * MARGIN)
+    return { move: 'pan', x: (x0 + x1) / 2, y: (y0 + y1) / 2 }
+  // Står noe av veien i bildet, flyttes kartet bare et lite stykke: til en stasjon innen
+  // omtrent én skjermbredde, så man ikke havner i den andre enden av en lang vei.
+  const reach = 2 * Math.hypot(halfW, halfH)
+  const close = points.filter((p) => Math.hypot(p.x - centre.x, p.y - centre.y) <= reach)
+  const candidates = visible > 0 && close.length > 0 ? close : points
+  let best = { x: centre.x, y: centre.y, count: -1, distance: Infinity }
+  for (const p of candidates) {
+    // Et nytt utsnitt teller bare stasjonene godt innenfor kanten, så de står med navnet.
+    const count = seen(p, MARGIN)
+    const distance = Math.hypot(p.x - centre.x, p.y - centre.y)
+    if (count > best.count || (count === best.count && distance < best.distance))
+      best = { x: p.x, y: p.y, count, distance }
+  }
+  return { move: 'pan', x: best.x, y: best.y }
+}

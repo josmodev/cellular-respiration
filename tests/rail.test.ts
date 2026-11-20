@@ -1,8 +1,11 @@
 // Skinnen, panelene og statuslinjen over kartet (src/map/rail, INTEGRATION.md del 6).
 import { readFileSync } from 'node:fs'
+import { render } from 'svelte/server'
 import { describe, expect, test } from 'vitest'
+import { blockedTools } from '../src/map/rail/blocked'
 import { visibleRects } from '../src/map/rail/rects'
-import { RAIL_TOOLS, RAIL_UI } from '../src/map/rail/text'
+import MapRail from '../src/map/rail/MapRail.svelte'
+import { RAIL_TOOLS, RAIL_UI, type RailTool } from '../src/map/rail/text'
 import { app } from '../src/store/app.svelte'
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -17,10 +20,11 @@ function texts(value: unknown): string[] {
 
 describe('skinnen', () => {
   test('verktøyene står i godkjent rekkefølge, og hvert har knapp og overskrift', () => {
-    expect(RAIL_TOOLS).toEqual(['follow', 'week', 'hide', 'layers', 'legend'])
+    expect(RAIL_TOOLS).toEqual(['follow', 'week', 'focus', 'hide', 'layers', 'legend'])
     expect(RAIL_TOOLS.map((tool) => RAIL_UI.tools[tool].label)).toEqual([
       'Følg',
       'Moduluke',
+      'Fokus',
       'Skjul navn',
       'Lag',
       'Tegn',
@@ -60,9 +64,21 @@ describe('skinnen', () => {
   })
 
   test('panelet åpnes med aria-expanded, og Esc lukker det før detaljpanelet', () => {
+    const noop = () => {}
+    const props = { ontool: noop, onzoom: noop, onfit: noop, oncell: noop }
+    const expanded = (open: RailTool | null) =>
+      [
+        ...render(MapRail, { props: { ...props, open } }).body.matchAll(
+          /<button[^>]*aria-expanded="true"[^>]*aria-controls="mk-rail-([a-z]+)"/g,
+        ),
+      ].map((m) => m[1])
+    for (const tool of RAIL_TOOLS) expect(expanded(tool)).toEqual([tool])
+    expect(expanded(null)).toEqual([])
+    // På telefon (≤ 560 px) står «Tegn» ikke i linjen, og «Lag» står som åpen for
+    // tegnforklaringen (MediaQuery; på tjenersiden er den av).
     const rail = read('src/map/rail/MapRail.svelte')
-    expect(rail).toContain('aria-expanded={open === tool}')
-    expect(rail).toContain('aria-controls="mk-rail-{tool}"')
+    expect(rail).toContain("tool === 'layers' && open === 'legend' && legendInLayers.current")
+    expect(rail).toContain('aria-expanded={open === owner(tool)}')
     const map = read('src/views/MapView.svelte')
     expect(map).toMatch(/case 'Escape':\s*if \(tool\) \{\s*closeTool\(\)/)
   })
@@ -86,11 +102,19 @@ describe('skinnen', () => {
     expect(app.revealedIn(['metabolites', 'enzymes', 'structures'])).toBe(0)
   })
 
-  test('«Skjul navn» og «Følg» er slått av i skinnen mens kartquizen går', () => {
-    const map = read('src/views/MapView.svelte').replace(/\s+/g, ' ')
-    expect(map).toContain(
-      'disabled={mapQuiz.active ? { hide: RAIL_UI.hideInQuiz, follow: RAIL_UI.followInQuiz } : {}}',
+  test('«Skjul navn», «Følg» og «Fokus» er slått av i skinnen mens kartquizen går', () => {
+    expect(blockedTools({ quiz: true, journey: false })).toEqual({
+      hide: RAIL_UI.hideInQuiz,
+      follow: RAIL_UI.followInQuiz,
+      focus: RAIL_UI.focusInQuiz,
+    })
+    // Quizen går foran: en reise i adressen mens quizen går, endrer ikke svaret.
+    expect(blockedTools({ quiz: true, journey: true })).toEqual(
+      blockedTools({ quiz: true, journey: false }),
     )
+    const map = read('src/views/MapView.svelte')
+    expect(map).toContain('blockedTools({ quiz: mapQuiz.active, journey: journey.active })')
+    expect(map).toContain('disabled={blocked}')
     const rail = read('src/map/rail/MapRail.svelte')
     expect(rail).toContain("aria-disabled={off ? 'true' : undefined}")
   })

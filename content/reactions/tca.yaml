@@ -45,7 +45,6 @@
     - { m: pyruvate, side: out, role: main, at: matrix }
     - { m: proton, side: out, role: co, at: matrix }
   reversible: false
-  reversibleInLecture: false
   flags: [transport]
   core:
     oneLiner: >-
@@ -71,10 +70,10 @@
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 8 og 9' }
     note: >-
-      Forelesningen sier ikke om transporten er reversibel. Den er ført som énveis her,
-      slik figuren på s. 8 tegner den. Figuren viser også en «alternative pathway» for
-      pyruvat over membranen, som ikke er lagt inn. Ikke fra forelesning: tolkningen at
-      protongradienten driver transporten. Figuren viser bare at H⁺ følger med.
+      Énveis: figuren på s. 8 tegner transporten med enveispil. Figuren viser også en
+      «alternative pathway» for pyruvat over membranen, som ikke er lagt inn. Ikke fra
+      forelesning: tolkningen at protongradienten driver transporten. Figuren viser bare at H⁺
+      følger med.
 
 # ---------- PDH-komplekset ----------
 
@@ -255,7 +254,6 @@
     - { m: citrate, side: out, role: main }
     - { m: coa, side: out, role: co }
   reversible: false
-  reversibleInLecture: false
   deltaG0: -32.2
   core:
     oneLiner: >-
@@ -332,10 +330,9 @@
       ΔG°′: −32,2 kJ/mol på lysbildet for trinnet (s. 20), −31,5 i tabellen (s. 26).
       Regulatorene er lest ut av figuren på s. 32, som ikke oppgir mekanisme. Ikke fra
       forelesning: at NADH, suksinyl-CoA, ATP og ADP virker allosterisk, og forklaringen om at
-      det er tioesterbindingen som driver trinnet (forelesningen oppgir hydrolyseenergien på s.
-      12, men kobler den ikke til dette trinnet). Forelesningen sier ikke med ord om trinnet er
-      reversibelt. Det er ført som irreversibelt fordi figuren har enveispil og tabellen på s.
-      26 oppgir ΔG i cellen som negativ («Negative»).
+      det er tioesterbindingen som driver trinnet (forelesningen oppgir hydrolyseenergien på
+      s. 12, men kobler den ikke til dette trinnet). Irreversibel: figuren på s. 20 tegner
+      trinnet med enveispil. Tabellen på s. 26 oppgir ΔG i cellen som negativ («Negative»).
 
 # ---------- trinn 2 ----------
 
@@ -349,7 +346,6 @@
     - { m: citrate, side: in, role: main }
     - { m: isocitrate, side: out, role: main }
   reversible: true
-  reversibleInLecture: false
   deltaG0: 13.3
   core:
     oneLiner: >-
@@ -384,10 +380,10 @@
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 21 og 26' }
     note: >-
-      ΔG°′: 13,3 kJ/mol på lysbildet for trinnet (s. 21), «ca. 5» i tabellen (s. 26). Vannet som
-      spaltes av og legges til igjen, går i null og står derfor ikke blant deltakerne.
-      Forelesningen sier ikke med ord om trinnet er reversibelt. Det er ført som reversibelt
-      fordi figuren har dobbeltpil og tabellen på s. 26 oppgir ΔG i cellen som omtrent null.
+      ΔG°′: 13,3 kJ/mol på lysbildet for trinnet (s. 21), «ca. 5» i tabellen (s. 26). Vannet
+      som spaltes av og legges til igjen, går i null og står derfor ikke blant deltakerne.
+      Reversibelt: figuren på s. 21 tegner begge delstegene med dobbeltpil, og tabellen på s.
+      26 oppgir ΔG i cellen som omtrent null.
 
 # ---------- trinn 3 ----------
 
@@ -580,7 +576,6 @@
     - { m: gtp, side: out, role: co }
     - { m: coa, side: out, role: co }
   reversible: true
-  reversibleInLecture: false
   flags: [substrate-level-phosphorylation]
   deltaG0: -2.9
   core:
@@ -618,12 +613,12 @@
       - { source: lecture-citric-acid-cycle, loc: 's. 6, 19, 24, 26, 28 og 32' }
     note: >-
       ΔG°′: −2,9 kJ/mol på lysbildet for trinnet (s. 24), −2,1 i tabellen (s. 26). GTP eller
-      ATP: foreleserens egne ligninger og s. 24 har GTP fra GDP. Oversiktsfigurene på s. 6 og 19
-      tegner ATP fra ADP, og figuren på s. 32 skriver «GTP (ATP)». Ikke fra forelesning:
+      ATP: foreleserens egne ligninger og s. 24 har GTP fra GDP. Oversiktsfigurene på s. 6 og
+      19 tegner ATP fra ADP, og figuren på s. 32 skriver «GTP (ATP)». Ikke fra forelesning:
       lærebøker oppgir at det finnes to former av enzymet, én som bruker GDP og én som bruker
-      ADP, og at det er energien i tioesterbindingen som driver dannelsen av GTP. Forelesningen
-      sier ikke med ord om trinnet er reversibelt. Det er ført som reversibelt fordi figuren har
-      dobbeltpil og tabellen på s. 26 oppgir ΔG i cellen som omtrent null.
+      ADP, og at det er energien i tioesterbindingen som driver dannelsen av GTP. Reversibelt:
+      figuren på s. 24 tegner trinnet med dobbeltpil, og tabellen på s. 26 oppgir ΔG i cellen
+      som omtrent null.
 
 # ---------- trinn 6 ----------
 
@@ -818,6 +813,10 @@
       At malat gir NADH i sitronsyresyklusen, står også i regnskapet i forelesningen om
       elektrontransportkjeden (s. 27). Ikke fra forelesning: forklaringen om at
       reaksjonen går fremover fordi sitratsyntase holder mengden oksaloacetat lav.
+      Reversibiliteten regnes som fra forelesningen fordi ordet «Reversible» står om hele
+      skyttelen (elektrontransportkjeden s. 33). Ingen figur tegner trinnet med dobbeltpil:
+      sitronsyresyklusen s. 25 og skyttelfiguren på s. 33 har enveispil mot oksaloacetat, og
+      glukoneogenese s. 12 og 21 har enveispil mot malat.
 
 # ---------- anaplerose ----------
 

@@ -56,13 +56,14 @@
       - { source: lecture-membrane-transport-1, loc: 's. 7 og 11' }
       - { source: lecture-lipid-metabolism, loc: 's. 8 og 15' }
     note: >-
-      Forelesningen sier ikke om transporten er reversibel. Den er ført som reversibel
-      fordi fasilitert diffusjon er passiv og følger konsentrasjonsgradienten (time 2,
-      s. 22), slik at retningen avhenger av hvor det er mest glukose. Skrevet i
-      opptaksretningen, slik glykolyseforelesningen tegner den (s. 10). At glukose-6-fosfat
-      ikke slipper ut, står på s. 12 i forelesningen om glykolyse. At det er heksokinase
-      som fosforylerer, står på s. 11, og at glukokinase er den dominerende formen i leveren
-      («predominant»), på s. 13. Ikke fra forelesning: at GLUT2 er transportøren i
-      levercellen. GLUT-2 står bare i figuren av glukokinase (s. 14), uten celletype, så
-      kortet nevner ikke en bestemt GLUT for levercellen. Kartet setter ekstracellulærvæsken
-      på utsiden. Veien fra blodet ut i vevsvæsken er ikke et eget trinn.
+      Forelesningen sier ikke om transporten er reversibel. Figurene (glykolyse s. 10, time 2
+      s. 22) tegner opptaket med pil én vei, langs gradienten. Den er ført som reversibel
+      fordi fasilitert diffusjon er passiv og følger konsentrasjonsgradienten (time 2, s. 22),
+      slik at retningen avhenger av hvor det er mest glukose. Skrevet i opptaksretningen, slik
+      glykolyseforelesningen tegner den (s. 10). At glukose-6-fosfat ikke slipper ut, står på
+      s. 12 i forelesningen om glykolyse. At det er heksokinase som fosforylerer, står på s.
+      11, og at glukokinase er den dominerende formen i leveren («predominant»), på s. 13.
+      Ikke fra forelesning: at GLUT2 er transportøren i levercellen. GLUT-2 står bare i
+      figuren av glukokinase (s. 14), uten celletype, så kortet nevner ikke en bestemt GLUT
+      for levercellen. Kartet setter ekstracellulærvæsken på utsiden. Veien fra blodet ut i
+      vevsvæsken er ikke et eget trinn.

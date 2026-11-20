@@ -39,7 +39,7 @@ describe('spørsmålene følger innholdet', () => {
   })
 
   test('reversibiliteten står ikke i forelesningen: spørres ikke om', () => {
-    for (const id of ['complex-i', 'glycerol-3-phosphate-dehydrogenase-mitochondrial']) {
+    for (const id of ['complex-ii', 'isocitrate-dehydrogenase']) {
       expect(graph.reactions.get(id)!.reversibleInLecture).toBe(false)
       expect(questions(id)).toEqual([Q.what, Q.enzyme, Q.change])
     }

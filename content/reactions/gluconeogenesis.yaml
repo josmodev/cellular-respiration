@@ -73,7 +73,8 @@
       annet stoff er ikke lagt inn, fordi forelesningen ikke sier hva malat byttes mot på vei
       ut. Malat er satt til cytosol på utsiden. Veien gjennom intermembranrommet og den ytre
       membranen er ikke lagt inn. Glukoneogeneseforelesningen sier ikke om transporten er
-      reversibel. At skyttelen kalles reversibel, gjelder malat på vei inn i bytte mot
+      reversibel, og pilen er enveis (hvit pil ut av mitokondriet på s. 12, blå pil opp i
+      cytosol på s. 21), i strid med at transporten er ført som reversibel. At skyttelen kalles reversibel, gjelder malat på vei inn i bytte mot
       α-ketoglutarat, ikke denne transporten.
 
 - id: pep-carboxykinase
@@ -107,8 +108,8 @@
         Skjer i cytosol i veien fra pyruvat. Oksaloacetat kommer da ut av mitokondriet
         som malat.
       - >-
-        I glukoneogenesen går reaksjonen bare mot fosfoenolpyruvat (énveispil i figuren,
-        s. 3). Omgåelsen som helhet er irreversibel fordi pyruvatkarboksylase er det.
+        I glukoneogenesen går reaksjonen bare mot fosfoenolpyruvat (énveispil i figurene,
+        s. 8, 9, 12, 21 og 24). Omgåelsen som helhet er irreversibel fordi pyruvatkarboksylase er det.
         PEP-karboksykinase selv er reversibel: forelesningen om sitronsyresyklusen
         (s. 35) viser den motsatt vei, fosfoenolpyruvat + CO₂ + GDP ⇌ oksaloacetat +
         GTP, som anaplerotisk reaksjon i hjerte og skjelettmuskel.
@@ -147,17 +148,21 @@
       - { source: lecture-citric-acid-cycle, loc: 's. 35' }
     note: >-
       Avvik: foreleserens ligning på s. 9 har «+ Pᵢ» på produktsiden (OAA + GTP → PEP + CO₂ +
-      GDP + Pᵢ). Figuren på samme lysbilde og figurene på s. 3, 12 og 24 viser bare GDP og CO₂,
-      og fosfatgruppen fra GTP sitter i fosfoenolpyruvat. Her følges figurene, uten Pᵢ. Figuren
-      på s. 12 kaller reaksjonen en oksidativ dekarboksylering. Det er ordlyden i
+      GDP + Pᵢ). Figuren på samme lysbilde og figurene på s. 3, 12 og 24 viser bare GDP og
+      CO₂, og fosfatgruppen fra GTP sitter i fosfoenolpyruvat. Her følges figurene, uten Pᵢ.
+      Figuren på s. 12 kaller reaksjonen en oksidativ dekarboksylering. Det er ordlyden i
       lærebokfiguren, og reaksjonen har ingen oksidasjon. Forelesningen om sitronsyresyklusen
       (moduluke 13, s. 35) lister samme enzym som anaplerotisk reaksjon i motsatt retning i
       hjerte og skjelettmuskel, tegnet med likevektspiler. Trinnet er derfor ført som
-      reversibelt, selv om glukoneogeneseforelesningen tegner trinnet med énveispil i veien (s.
-      3). Ingen vei i appen bruker reaksjonen baklengs. Ikke fra forelesning: reguleringen med
-      glukagon. Ingen av forelesningene sier med ord om trinnet er reversibelt.
-      Glukoneogeneseforelesningen regner det som en av omkjøringene (bypass) av de irreversible
-      trinnene i glykolysen (s. 8), men sier ikke at omkjøringen selv er irreversibel.
+      reversibelt. Ingen vei i appen bruker reaksjonen baklengs. Ikke fra forelesning:
+      reguleringen med glukagon. Ingen av forelesningene sier med ord om trinnet er
+      reversibelt. Pilene i glukoneogeneseforelesningen spriker: oppsummeringsfiguren på s. 3
+      tegner trinnet med dobbeltpil (som de reversible trinnene, mens pyruvatkarboksylase,
+      FBPase og glukose-6-fosfatase har enkel pil), mens figurene og ligningen på s. 8, 9, 12, 21
+      og 24 tegner det med enveispil. Glukoneogeneseforelesningen regner det dessuten som en av
+      omkjøringene (bypass) av de irreversible trinnene i glykolysen (s. 8). Etter regelen for
+      omkjøringer betyr det at forelesningen regner trinnet som irreversibelt, i strid med
+      innholdet. Avviket er ikke rettet, og merket viser «Ikke fra forelesning».
 
 - id: pep-carboxykinase-mitochondrial
   name:
@@ -211,7 +216,9 @@
       Foreleserens egen tekst nevner ikke utgaven i mitokondriet. Figuren viser bare CO₂ som
       biprodukt. GTP og GDP er ført som for utgaven i cytosol. Trinnet er ført som reversibelt,
       som utgaven i cytosol (forelesningen om sitronsyresyklusen, moduluke 13, s. 35, tegner
-      PEP-karboksykinase med likevektspiler). Figuren på s. 21 tegner én pil. Ikke fra
+      PEP-karboksykinase med likevektspiler). Figuren på s. 21 tegner trinnet med enveispil,
+      i strid med at det er ført som reversibelt, og det er en del av omkjøringen av
+      pyruvatkinase (s. 8). Derfor er reversibiliteten merket «Ikke fra forelesning». Ikke fra
       forelesning: begrunnelsen med NADH-behovet i cytosol er lest ut av figuren og er vanlig
       lærebokstoff. Ingen av forelesningene sier med ord om trinnet er reversibelt.
 
@@ -225,7 +232,6 @@
     - { m: phosphoenolpyruvate, side: in, role: main, at: matrix }
     - { m: phosphoenolpyruvate, side: out, role: main, at: cytosol }
   reversible: false
-  reversibleInLecture: false
   flags: [transport]
   core:
     oneLiner: >-
@@ -240,8 +246,8 @@
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 21' }
     note: >-
-      Forelesningen navngir ikke transportøren og sier ikke om transporten er
-      reversibel. Den er ført som énveis her, slik figuren på s. 21 tegner den.
+      Forelesningen navngir ikke transportøren. Énveis: figuren på s. 21 tegner transporten
+      med enveispil.
 
 # ---------- omgåelse 2 ----------
 
@@ -257,7 +263,6 @@
     - { m: fructose-6-phosphate, side: out, role: main }
     - { m: pi, side: out, role: co }
   reversible: false
-  reversibleInLecture: false
   flags: [rate-limiting]
   core:
     oneLiner: >-
@@ -357,14 +362,14 @@
       - { source: lecture-gluconeogenesis, loc: 's. 3, 8, 15, 16, 17, 18 og 24' }
     note: >-
       Forelesningen sier «most important control enzyme» (s. 18) og «major control site for
-      gluconeogenesis». Flagget rate-limiting er satt på samme grunnlag som for PFK-1, men ordet
-      «rate-limiting» står ikke på lysbildet. Sitrat som aktivator står i figuren på s. 15 og
-      18. Insulin og glukagon står som indirekte regulatorer, fordi de virker gjennom nivået av
-      fruktose-2,6-bisfosfat (s. 16 og 17). Ikke fra forelesning: at hormonstyringen er satt til
-      lever (lysbildene nevner ikke vev, men figuren på s. 8 gjelder lever), og begrunnelsene
-      for hvorfor AMP og sitrat virker som de gjør. Forelesningen sier ikke med ord om trinnet
-      er reversibelt. Den kaller det en av de tre omkjøringene (bypass) av de irreversible
-      trinnene i glykolysen (s. 8), og det er ført som irreversibelt etter det.
+      gluconeogenesis». Flagget rate-limiting er satt på samme grunnlag som for PFK-1, men
+      ordet «rate-limiting» står ikke på lysbildet. Sitrat som aktivator står i figuren på s.
+      15 og 18. Insulin og glukagon står som indirekte regulatorer, fordi de virker gjennom
+      nivået av fruktose-2,6-bisfosfat (s. 16 og 17). Ikke fra forelesning: at hormonstyringen
+      er satt til lever (lysbildene nevner ikke vev, men figuren på s. 8 gjelder lever), og
+      begrunnelsene for hvorfor AMP og sitrat virker som de gjør. Irreversibel: trinnet er en
+      av de tre omkjøringene (bypass) av de irreversible trinnene i glykolysen (s. 8), og
+      figuren på s. 8 tegner det med enveispil.
 
 # ---------- omgåelse 3 ----------
 
@@ -380,7 +385,6 @@
     - { m: glucose, side: out, role: main }
     - { m: pi, side: out, role: co }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Glukose-6-fosfat mister fosfatgruppen ved hydrolyse og blir til fri glukose, som
@@ -418,13 +422,12 @@
       - { source: lecture-gluconeogenesis, loc: 's. 3, 8, 19, 22 og 24' }
     note: >-
       Forelesningen oppgir ingen regulering av dette enzymet. Ikke fra forelesning: at enzymet
-      sitter i ER-membranen med det aktive setet mot lumen (forelesningen sier bare «ER lumen»),
-      og at glukose-6-fosfat må fraktes inn i ER og glukose og Pᵢ ut igjen. Disse
-      transporttrinnene er ikke lagt inn. At muskel mangler enzymet, er sagt med forelesningens
-      «only present in liver and kidney cells». Noen lærebøker nevner i tillegg tynntarmen.
-      Forelesningen sier ikke med ord om trinnet er reversibelt. Den kaller det en av de tre
-      omkjøringene (bypass) av de irreversible trinnene i glykolysen (s. 8), og det er ført som
-      irreversibelt etter det.
+      sitter i ER-membranen med det aktive setet mot lumen (forelesningen sier bare «ER
+      lumen»), og at glukose-6-fosfat må fraktes inn i ER og glukose og Pᵢ ut igjen. Disse
+      transporttrinnene er ikke lagt inn. At muskel mangler enzymet, er sagt med
+      forelesningens «only present in liver and kidney cells». Noen lærebøker nevner i tillegg
+      tynntarmen. Irreversibel: trinnet er en av de tre omkjøringene (bypass) av de
+      irreversible trinnene i glykolysen (s. 8), og figuren på s. 8 tegner det med enveispil.
 
 # ---------- styring av fruktose-2,6-bisfosfat ----------
 
@@ -440,7 +443,6 @@
     - { m: fructose-2-6-bisphosphate, side: out, role: main }
     - { m: adp, side: out, role: co }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       PFK-2-delen av det bifunksjonelle enzymet setter en fosfatgruppe på karbon 2 i
@@ -507,12 +509,11 @@
       - { source: lecture-gluconeogenesis, loc: 's. 8, 16 og 17' }
       - { source: lecture-glycolysis, loc: 's. 33' }
     note: >-
-      Figuren på s. 17 viser ATP til ADP og ikke H⁺, så H⁺ er ikke tatt med.
-      Forelesningen oppgir ikke om reaksjonen er reversibel. Den er ført som
-      irreversibel, slik figuren tegner den. Ikke fra forelesning: at hormonstyringen
-      er satt til lever. Tidligere eksamensoppgaver har sagt uttrykkelig at mekanismen
-      bak PFK-2/FBPase-2 ikke kreves, bare at insulin øker og glukagon senker nivået
-      av fruktose-2,6-bisfosfat.
+      Figuren på s. 17 viser ATP til ADP og ikke H⁺, så H⁺ er ikke tatt med. Irreversibel:
+      figuren på s. 17 tegner reaksjonen med enveispil. Ikke fra forelesning: at
+      hormonstyringen er satt til lever. Tidligere eksamensoppgaver har sagt uttrykkelig at
+      mekanismen bak PFK-2/FBPase-2 ikke kreves, bare at insulin øker og glukagon senker
+      nivået av fruktose-2,6-bisfosfat.
 
 - id: fbpase2
   name:
@@ -526,7 +527,6 @@
     - { m: fructose-6-phosphate, side: out, role: main }
     - { m: pi, side: out, role: co }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       FBPase-2-delen av det bifunksjonelle enzymet fjerner fosfatgruppen på karbon 2 i
@@ -589,8 +589,7 @@
       - { source: lecture-gluconeogenesis, loc: 's. 8, 16 og 17' }
       - { source: lecture-glycolysis, loc: 's. 33' }
     note: >-
-      Forelesningen oppgir ikke om reaksjonen er reversibel. Den er ført som
-      irreversibel, slik figuren på s. 17 tegner den. Ikke fra forelesning: at
+      Irreversibel: figuren på s. 17 tegner reaksjonen med enveispil. Ikke fra forelesning: at
       hormonstyringen er satt til lever.
 
 # ---------- innganger: alanin og glyserol ----------
@@ -607,7 +606,6 @@
     - { m: pyruvate, side: out, role: main }
     - { m: glutamate, side: out, role: co }
   reversible: true
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Aminogruppen flyttes fra alanin til α-ketoglutarat. Alanin blir til pyruvat, som
@@ -653,12 +651,11 @@
     note: >-
       Figuren i forelesningen om glukoneogenese (s. 7) er tegnet i retningen α-ketoglutarat +
       alanin til glutamat + pyruvat, med likevektspiler. Figuren på s. 22 viser at muskelen
-      lager alanin fra pyruvat, men navngir ikke enzymet. Forelesningen om aminosyremetabolismen
-      (moduluke 15) bruker forkortelsen ALT (s. 8), sier at transaminering skjer i cytosol (s.
-      7), og viser alaninaminotransferase i begge retninger i glukose-alanin-syklusen (s. 14 og
-      15). Ingen av forelesningene sier med ord om trinnet er reversibelt. Det reversible bygger
-      på likevektspilene i figuren (s. 7) og på at aminosyreforelesningen tegner enzymet i begge
-      retninger.
+      lager alanin fra pyruvat, men navngir ikke enzymet. Forelesningen om
+      aminosyremetabolismen (moduluke 15) bruker forkortelsen ALT (s. 8), sier at
+      transaminering skjer i cytosol (s. 7), og viser alaninaminotransferase i begge retninger
+      i glukose-alanin-syklusen (s. 14 og 15). Reversibelt: figuren på s. 7 tegner trinnet med
+      likevektspiler, og aminosyreforelesningen tegner enzymet i begge retninger.
 
 - id: glycerol-kinase
   name:
@@ -672,7 +669,6 @@
     - { m: glycerol-3-phosphate, side: out, role: main }
     - { m: adp, side: out, role: co }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Glyserol får en fosfatgruppe fra ATP og blir til glyserol-3-fosfat. Det er første
@@ -707,11 +703,10 @@
       - { source: lecture-gluconeogenesis, loc: 's. 3 og 6' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 16' }
     note: >-
-      Forelesningens figur (s. 6) skriver «glycerol phosphate» og viser ATP til ADP
-      uten H⁺. Forelesningen oppgir ikke om reaksjonen er reversibel. Den er ført som
-      irreversibel, slik figuren tegner den. Ikke fra forelesning: at reaksjonen er
-      satt til cytosol. Forelesningen (s. 6) sier «NOT Fatty acids!» uten begrunnelse.
-      Ikke fra forelesning: begrunnelsen (pyruvatdehydrogenase er irreversibel, og de to
-      karbonene i acetyl-CoA tilsvarer de to CO₂ som forlater sitronsyresyklusen).
+      Forelesningens figur (s. 6) skriver «glycerol phosphate» og viser ATP til ADP uten H⁺.
+      Irreversibel: figuren på s. 6 tegner reaksjonen med enveispil. Ikke fra forelesning: at
+      reaksjonen er satt til cytosol. Forelesningen (s. 6) sier «NOT Fatty acids!» uten
+      begrunnelse. Ikke fra forelesning: begrunnelsen (pyruvatdehydrogenase er irreversibel,
+      og de to karbonene i acetyl-CoA tilsvarer de to CO₂ som forlater sitronsyresyklusen).
       Unntak: propionyl-CoA fra fettsyrer med odde antall karbon går via suksinyl-CoA inn i
       sitronsyresyklusen (β-oksidasjonsforelesningen, s. 16) og kan gi glukose.

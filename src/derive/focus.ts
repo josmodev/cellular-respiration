@@ -57,6 +57,17 @@ export interface FocusScope {
   wide: boolean
 }
 
+/**
+ * Fokus etter at en vei er valgt (klikk på veinavnet på kartet eller i panelet «Fokus»). Er
+ * fokus utvidet til et område veien står i, forblir det utvidet.
+ */
+export function pickedFocus(scope: FocusScope | null, pathway: string): FocusFilter {
+  return {
+    pathway,
+    area: scope?.wide === true && (scope.area?.pathways.includes(pathway) ?? false),
+  }
+}
+
 /** Det som er i fokus på kartet. Alt annet tones ned. */
 export interface FocusMarks {
   pathways: ReadonlySet<string>
@@ -406,4 +417,39 @@ export function focusChoices(
     if (pathway.steps.some((step) => reactions.has(step.reaction))) out.push(pathway.id)
   }
   return out
+}
+
+/** Én gruppe i listen over veier fokus kan slås på for (knappen «Fokus» i skinnen). */
+export interface FocusMenuGroup {
+  /** Område-id-en, eller null for veiene som ikke står i noe område. */
+  area: string | null
+  /** Navnet på området, eller null for restgruppen (grensesnittet gir den navn). */
+  name: string | null
+  /** Veiene i gruppen som kan ha fokus, i rekkefølgen området (ellers innholdet) har dem. */
+  pathways: string[]
+}
+
+/**
+ * Veiene fokus kan slås på for, gruppert etter områdene i «Øv» (samme gruppering som
+ * «hele området» i fokus). Områdene står i filrekkefølge, og et område uten tegnede veier
+ * er utelatt. Tegnede veier som ikke står i noe område, kommer sist, i
+ * innholdsrekkefølge. Hver vei står én gang.
+ */
+export function focusMenu(
+  graph: Graph,
+  map: MapLayout,
+  areas: readonly FocusAreaInput[],
+): FocusMenuGroup[] {
+  const focusable = focusablePathways(graph, map)
+  const placed = new Set<string>()
+  const groups: FocusMenuGroup[] = []
+  for (const area of areas) {
+    const pathways = area.pathways.filter((id) => focusable.has(id) && !placed.has(id))
+    if (pathways.length === 0) continue
+    for (const id of pathways) placed.add(id)
+    groups.push({ area: area.id, name: area.name.nb, pathways })
+  }
+  const rest = [...graph.pathways.keys()].filter((id) => focusable.has(id) && !placed.has(id))
+  if (rest.length > 0) groups.push({ area: null, name: null, pathways: rest })
+  return groups
 }

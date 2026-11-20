@@ -5,15 +5,17 @@
     graph: Graph   hele det lastede innholdet og layouten (src/model/graph.ts). Statisk.
 
   Kontrollene (src/map/rail, INTEGRATION.md del 6):
-    - skinnen (MapRail) langs venstre kant: Følg, Moduluke, Skjul navn, Lag og Tegn, så
+    - skinnen (MapRail) langs venstre kant: Følg, Moduluke, Fokus, Skjul navn, Lag og Tegn, så
       zoom, «Tilpass» og «Cellen». På smal skjerm (≤ 720 px) en linje nederst.
     - ett panel om gangen (RailFlyout) ved siden av skinnen, eller som et ark over linjen
       nederst på smal skjerm. Esc lukker panelet, så detaljpanelet.
     - statuslinjen (StatusLine) nederst i midten: zoomnivået og det som er slått på
       (moduluke, fokus, skjulte navn), som merker som fjernes med ett klikk.
 
-  Fokus (src/derive/focus.ts): slås på med et klikk på et veinavn på kartet, med knappene
-  øverst i detaljpanelet, eller fra et merke «fra …» på kartet. Merket «Fokus: …» i
+  Fokus (src/derive/focus.ts): slås på fra «Fokus» i skinnen (V), som lister veiene på
+  kartet, med et klikk på et veinavn på kartet, med knappene øverst i detaljpanelet, eller
+  fra et merke «fra …» på kartet. Under en reise er «Fokus» slått av: reisen toner ned
+  kartet selv. Merket «Fokus: …» i
   statuslinjen slår det av (Esc gjør det samme når ingenting annet er åpent), og har en
   knapp som utvider fokus til hele området veien står i (områdene i «Øv»). Mens kartquizen
   går, er fokus slått av, så det ikke røper svar.
@@ -33,7 +35,7 @@
 -->
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte'
-  import { focusChoices, focusFamily, focusScope } from '../derive/focus'
+  import { focusChoices, focusFamily, focusMenu, focusScope, pickedFocus } from '../derive/focus'
   import { weekIndex } from '../derive/moduleWeeks'
   import { farLayout } from '../derive/far'
   import { stageSegments } from '../derive/journey'
@@ -62,6 +64,8 @@
   import '../map/map.css'
   import MapCanvas from '../map/MapCanvas.svelte'
   import { FAR_UI, FOCUS_UI, UI, WEEK_UI } from '../map/nb'
+  import { blockedTools, openTool } from '../map/rail/blocked'
+  import FocusPanel from '../map/rail/FocusPanel.svelte'
   import FollowPanel from '../map/rail/FollowPanel.svelte'
   import HidePanel from '../map/rail/HidePanel.svelte'
   import LayerPanel from '../map/rail/LayerPanel.svelte'
@@ -204,8 +208,18 @@
     if (!mapQuiz.active) return
     const trip = journey.active
     untrack(() => {
-      if (tool === 'hide' || tool === 'follow') tool = null
       if (trip) journey.leave()
+    })
+  })
+
+  /** Verktøyene i skinnen som er slått av nå (kartquizen, en reise), med grunnen. */
+  const blocked = $derived(blockedTools({ quiz: mapQuiz.active, journey: journey.active }))
+  // Slås et verktøy av mens panelet står åpent (quizen starter, eller en reise starter eller
+  // står i adressen mens «Fokus» er åpent), lukkes panelet, så det ikke virker i mellomtiden.
+  $effect(() => {
+    const off = blocked
+    untrack(() => {
+      tool = openTool(tool, off)
     })
   })
 
@@ -330,6 +344,33 @@
 
   /** Navnet merket i statuslinjen og knappene viser for en vei. */
   const pathwayName = (id: string) => graph.pathways.get(id)?.name.nb ?? id
+
+  /**
+   * Veiene i panelet «Fokus», gruppert etter områdene i «Øv» (focusMenu). Regnes ut bare
+   * mens panelet står åpent.
+   */
+  const focusGroups = $derived(
+    tool === 'focus' ? focusMenu(graph, map, loadQuiz().content.areas) : [],
+  )
+
+  /**
+   * En vei er valgt i panelet «Fokus» (eller «Ingen»). Kartet flyttes bare når det meste av
+   * veien ikke står i bildet (showFocus). På smal skjerm dekker panelet kartet, så det
+   * lukkes, også etter «Ingen».
+   */
+  async function pickFocus(pathway: string | null): Promise<void> {
+    // Under kartquizen og en reise er fokus slått av, og panelet lukket (se `blocked`).
+    if (blocked.focus) return
+    if (narrow) closeTool()
+    if (pathway === null) {
+      app.setFocus(null)
+      return
+    }
+    app.setFocus(pickedFocus(focus, pathway))
+    await tick()
+    await tick()
+    canvas?.showFocus()
+  }
 
   /* ---------- skjul navn ---------- */
 
@@ -867,8 +908,14 @@
         break
       case 'f':
       case 'F':
-        if (mapQuiz.active) return
+        if (blocked.follow) return
         void toggleTool('follow')
+        break
+      case 'v':
+      case 'V':
+        // Under kartquizen og en reise er fokus slått av (knappen i skinnen likeså).
+        if (blocked.focus) return
+        void toggleTool('focus')
         break
       case 'Escape':
         if (tool) {
@@ -959,10 +1006,8 @@
             bind:this={rail}
             open={tool}
             {badges}
-            live={journey.active ? ['follow'] : []}
-            disabled={mapQuiz.active
-              ? { hide: RAIL_UI.hideInQuiz, follow: RAIL_UI.followInQuiz }
-              : {}}
+            live={journey.active ? ['follow'] : focus ? ['focus'] : []}
+            disabled={blocked}
             ontool={(next) => void toggleTool(next)}
             onzoom={(factor) => canvas?.zoomBy(factor)}
             onfit={fitOrFind}
@@ -982,6 +1027,15 @@
           >
             {#if tool === 'follow'}
               <FollowPanel {journeys} onstart={onJourneyStart} />
+            {:else if tool === 'focus'}
+              <FocusPanel
+                groups={focusGroups}
+                nameOf={pathwayName}
+                current={focus?.anchor ?? null}
+                wide={focus?.wide ?? false}
+                masked={focus ? app.isHidden('routes', focus.anchor) : false}
+                onpick={(pathway) => void pickFocus(pathway)}
+              />
             {:else if tool === 'week'}
               <WeekPanel {graph} {map} onfit={() => void fitWeek()} />
             {:else if tool === 'hide'}
@@ -993,6 +1047,7 @@
                 atAtom={lod === 'atom'}
                 {narrow}
                 onstructures={() => void toggleStructures()}
+                onlegend={() => void toggleTool('legend')}
               />
             {:else}
               <Legend

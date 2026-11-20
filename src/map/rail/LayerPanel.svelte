@@ -16,6 +16,8 @@
     atAtom          kartet står på innerste nivå, der strukturformlene er
     narrow          smal skjerm: vis fargetemaet
     onstructures    knappen til strukturformlene
+    onlegend        knappen «Tegnforklaring», som bare står på telefon (der «Tegn» ikke står
+                    i linjen nederst)
 -->
 <script lang="ts">
   import type { WorldLayout } from '../../model/schema'
@@ -33,9 +35,10 @@
     atAtom: boolean
     narrow: boolean
     onstructures: () => void
+    onlegend?: () => void
   }
 
-  let { families, hasStructures, atAtom, narrow, onstructures }: Props = $props()
+  let { families, hasStructures, atAtom, narrow, onstructures, onlegend }: Props = $props()
 
   /** Familiene som kan fremheves, i fast rekkefølge, bare de som står i world.yaml. */
   const choices = $derived(
@@ -105,6 +108,12 @@
   <p class="rl-p rl-muted rl-small">{RAIL_UI.structuresText}</p>
 {:else}
   <p class="rl-p rl-muted">{RAIL_UI.noStructures}</p>
+{/if}
+
+{#if onlegend}
+  <p class="rl-p phone-only">
+    <button type="button" class="rl-btn" onclick={onlegend}>{RAIL_UI.legendOpen}</button>
+  </p>
 {/if}
 
 {#if narrow}
@@ -179,6 +188,18 @@
   .rl-btn[aria-pressed='true'] {
     border-color: var(--ink);
     box-shadow: inset 0 0 0 1px var(--ink);
+  }
+
+  /* «Tegn» står ikke i linjen nederst på telefon (MapRail): tegnforklaringen åpnes her. */
+  .phone-only {
+    display: none;
+  }
+
+  @media (max-width: 560px) {
+    .phone-only {
+      display: block;
+      margin-top: 12px;
+    }
   }
 
   @media (max-width: 720px), (pointer: coarse) {

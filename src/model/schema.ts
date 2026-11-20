@@ -398,16 +398,27 @@ export const Reaction = z.strictObject({
   participants: z.array(Participant).min(2),
   reversible: z.boolean(),
   /**
-   * `false`: forelesningen sier ikke med ord om reaksjonen er reversibel. `reversible` er da
-   * satt ut fra piler i en figur, ΔG i en tabell, resten av veien, retningen elektronene
-   * går eller lærebøker. Merket for reversibilitet får «Ikke fra forelesning», og «Spør meg
-   * først» spør ikke om det. Begrunnelsen står i review.note.
+   * `false`: forelesningen oppgir ikke om reaksjonen er reversibel. `reversible` er da satt
+   * ut fra ΔG i en tabell, resten av veien, retningen elektronene går eller lærebøker, eller
+   * forelesningens pil er i strid med `reversible`. Merket for reversibilitet får «Ikke fra
+   * forelesning», og «Spør meg først» spør ikke om det. Begrunnelsen står i review.note.
    *
-   * Feltet mangler bare når forelesningen sier det med ord: i teksten på lysbildet
-   * («Irreversible», «Reversible»), med ord i en figur, eller om en hel fase eller skyttel
-   * trinnet hører til (fase 2 i pentosefosfatveien, malat-aspartat-skyttelen). En pil eller
-   * en ΔG alene er ikke nok. tests/reversible-in-lecture.test.ts har listen over trinnene
-   * uten feltet, med sidetall, og krever at alle andre har det.
+   * Feltet mangler når forelesningen oppgir retningen på én av tre måter (studentens
+   * avgjørelse 20.11.2026, «piler og bypass teller»):
+   * 1. med ord: i teksten på lysbildet («Irreversible», «Reversible»), med ord i en figur,
+   *    eller om en hel fase eller skyttel trinnet hører til (fase 2 i pentosefosfatveien,
+   *    malat-aspartat-skyttelen);
+   * 2. med pil: en figur eller en ligning på et lysbilde tegner trinnet med enveispil eller
+   *    dobbeltpil (likevektspil, eller piler begge veier), og det stemmer med `reversible`;
+   * 3. som omkjøring: trinnet er en av omkjøringene (bypass) i glukoneogeneseforelesningen,
+   *    eller glykolysetrinnet en omkjøring går rundt. Begge er da irreversible.
+   * ΔG i en tabell alene teller ikke, og lærebøker alene teller ikke. Tegner forelesningen
+   * pilen i strid med `reversible`, beholdes feltet, og avviket står i notatet.
+   * Slik regelen er brukt når kildene spriker (til studentens avgjørelse): ord og omkjøring
+   * går foran piler, og blant pilene er det nok at én figur som tegner selve trinnet,
+   * stemmer med `reversible`. En pil for et annet trinn med samme kjemi teller ikke.
+   * tests/reversible-in-lecture.test.ts har listen over trinnene uten feltet, med belegg og
+   * sidetall, og krever at alle andre har det.
    *
    * Merket og spørsmålet gjelder bare reaksjoner med reactionKind reversible eller
    * irreversible. På en transport (flagget transport) eller et trinn med drivenBy viser

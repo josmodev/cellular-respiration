@@ -44,7 +44,6 @@
     - { m: ubiquinol, side: out, role: main, at: imm }
     - { m: proton, side: out, role: co, n: 4, at: ims }
   reversible: false
-  reversibleInLecture: false
   flags: [proton-pumping]
   core:
     oneLiner: >-
@@ -93,13 +92,13 @@
         }
     note: >-
       Forelesningens ligning (s. 17) er NADH + Q + 5 H⁺ (matrix) → NAD⁺ + QH₂ + 4 H⁺
-      (cytosol). Utsiden står her som intermembranrommet, slik figuren på s. 17 merker
-      den (figuren på s. 15 skriver «intramembrane space»). Forklaringen av det femte H⁺ er lest ut av figuren på s. 17, der 2 H⁺
-      tas opp når QH₂ dannes og ett H⁺ frigjøres sammen med NAD⁺. Forelesningen sier ikke
-      uttrykkelig at trinnet er irreversibelt. Det er satt slik fordi elektronene går
-      «nedstrøms» mot O₂ (s. 37). Ikke fra forelesning: forklaringen under reguleringen på hvordan ADP-nivået virker tilbake på kompleksene gjennom
-      protongradienten. Forelesningen (s. 29) sier bare at ADP-nivået styrer, og viser at
-      O₂-forbruket stiger når ADP tilsettes.
+      (cytosol). Utsiden står her som intermembranrommet, slik figuren på s. 17 merker den
+      (figuren på s. 15 skriver «intramembrane space»). Forklaringen av det femte H⁺ er lest
+      ut av figuren på s. 17, der 2 H⁺ tas opp når QH₂ dannes og ett H⁺ frigjøres sammen med
+      NAD⁺. Irreversibel: ligningen på s. 17 har enveispil, og elektronene går «nedstrøms» mot
+      O₂ (s. 37). Ikke fra forelesning: forklaringen under reguleringen på hvordan ADP-nivået
+      virker tilbake på kompleksene gjennom protongradienten. Forelesningen (s. 29) sier bare
+      at ADP-nivået styrer, og viser at O₂-forbruket stiger når ADP tilsettes.
 
 - id: complex-ii
   name:
@@ -144,18 +143,20 @@
       - { source: lecture-electron-transport-chain, loc: 's. 7, 10, 12, 15, 18 og 27' }
       - { source: lecture-citric-acid-cycle, loc: 's. 25 og 26' }
     note: >-
-      Forelesningen skriver ingen samlet ligning for kompleks II. Ligningen her (suksinat
-      + Q → fumarat + QH₂) er satt sammen av figuren på s. 18 (suksinat til fumarat med
-      FAD til FADH₂) og flytskjemaet på s. 12 (suksinat-Q-reduktase leverer til Q). FAD og
-      FADH₂ står ikke som deltakere, fordi de er bundet til enzymet og går i null.
-      Reversibel: tabellen på s. 7 gir E₀′ = 0,031 V for fumarat/suksinat og 0,045 V for
-      ubikinon/ubikinol, altså nesten samme potensial, og forelesningen om
-      sitronsyresyklusen (moduluke 13, s. 26) oppgir ΔG ≈ 0 for suksinatdehydrogenase.
-      Forelesningen sier ikke med ord at trinnet er reversibelt. I denne veien går trinnet forover. For de andre
-      FAD-enzymene viser figuren på s. 15 bare en pil til koenzym Q, ikke veien dit.
-      Sitronsyresyklusen har sin egen reaksjon for samme enzym (oksidasjon av suksinat til fumarat): suksinat + FAD → fumarat + FADH₂, slik forelesningen om
-      sitronsyresyklusen skriver trinnet (s. 25). De to reaksjonene deler ett enzym (suksinatdehydrogenase). De er ikke to halvreaksjoner: denne er hele
-      reaksjonen fram til koenzym Q, den andre stopper ved FADH₂ på enzymet. Halvdelen
+      Forelesningen skriver ingen samlet ligning for kompleks II. Ligningen her (suksinat + Q
+      → fumarat + QH₂) er satt sammen av figuren på s. 18 (suksinat til fumarat med FAD til
+      FADH₂) og flytskjemaet på s. 12 (suksinat-Q-reduktase leverer til Q). FAD og FADH₂ står
+      ikke som deltakere, fordi de er bundet til enzymet og går i null. Reversibel: tabellen
+      på s. 7 gir E₀′ = 0,031 V for fumarat/suksinat og 0,045 V for ubikinon/ubikinol, altså
+      nesten samme potensial, og forelesningen om sitronsyresyklusen (moduluke 13, s. 26)
+      oppgir ΔG ≈ 0 for suksinatdehydrogenase. Forelesningen sier ikke med ord at trinnet er
+      reversibelt, og figuren på s. 18 tegner suksinat til fumarat med enveispil, i strid med
+      innholdet. I denne veien går trinnet forover. For de andre FAD-enzymene viser figuren på
+      s. 15 bare en pil til koenzym Q, ikke veien dit. Sitronsyresyklusen har sin egen
+      reaksjon for samme enzym (oksidasjon av suksinat til fumarat): suksinat + FAD → fumarat
+      + FADH₂, slik forelesningen om sitronsyresyklusen skriver trinnet (s. 25). De to
+      reaksjonene deler ett enzym (suksinatdehydrogenase). De er ikke to halvreaksjoner: denne
+      er hele reaksjonen fram til koenzym Q, den andre stopper ved FADH₂ på enzymet. Halvdelen
       FADH₂ + Q → FAD + QH₂ er ikke lagt inn som egen reaksjon, fordi forelesningen ikke
       skriver den.
 
@@ -173,7 +174,6 @@
     - { m: cytochrome-c-reduced, side: out, role: main, n: 2, at: ims }
     - { m: proton, side: out, role: co, n: 4, at: ims }
   reversible: false
-  reversibleInLecture: false
   flags: [proton-pumping]
   core:
     oneLiner: >-
@@ -216,13 +216,12 @@
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 12, 13, 14, 15, 20, 29 og 36' }
     note: >-
-      Forelesningens ligning (s. 20) er QH₂ + 2 Cyt c (ox) + 2 H⁺ (matrix) → Q + 2 Cyt c
-      (red) + 4 H⁺ (cytosol). Utsiden står her som intermembranrommet. Cytokrom c er
-      plassert i intermembranrommet etter figuren på s. 15. Forelesningen sier ikke
-      uttrykkelig at trinnet er irreversibelt. Ikke fra forelesning: at hvert cytokrom c
-      bærer ett elektron (forelesningen viser bare 2 Cyt c per QH₂), at koenzym Q er
-      fettløselig, og forklaringen under reguleringen. Q-syklusen er ikke med i forelesningen og er
-      ikke lagt inn.
+      Forelesningens ligning (s. 20) er QH₂ + 2 Cyt c (ox) + 2 H⁺ (matrix) → Q + 2 Cyt c (red)
+      + 4 H⁺ (cytosol). Utsiden står her som intermembranrommet. Cytokrom c er plassert i
+      intermembranrommet etter figuren på s. 15. Irreversibel: ligningen på s. 20 har
+      enveispil. Ikke fra forelesning: at hvert cytokrom c bærer ett elektron (forelesningen
+      viser bare 2 Cyt c per QH₂), at koenzym Q er fettløselig, og forklaringen under
+      reguleringen. Q-syklusen er ikke med i forelesningen og er ikke lagt inn.
 
 - id: complex-iv
   name:
@@ -238,7 +237,6 @@
     - { m: water, side: out, role: main, at: matrix }
     - { m: proton, side: out, role: co, n: 2, at: ims }
   reversible: false
-  reversibleInLecture: false
   flags: [proton-pumping]
   core:
     oneLiner: >-
@@ -284,16 +282,14 @@
       - { source: lecture-electron-transport-chain, loc: 's. 2, 4, 6, 12, 15, 21, 22, 29 og 36' }
       - { source: lecture-glycolysis, loc: 's. 27' }
     note: >-
-      Forelesningens ligning (s. 21) er 2 Cyt c (red) + 4 H⁺ (matrix) + ½ O₂ → 2 Cyt c
-      (ox) + 2 H⁺ (cytosol) + H₂O. Utsiden står her som intermembranrommet. O₂ og vann er
-      plassert i matriks etter figurene på s. 4 og 15. At to av de fire H⁺ fra matriks går
-      med til vann, følger av halvreaksjonen på s. 6 (½ O₂ + 2 H⁺ + 2 e⁻ → H₂O).
-      Forelesningen sier ikke
-      uttrykkelig at trinnet er irreversibelt. Ikke fra forelesning: forklaringen under reguleringen,
-      og setningen om hva som skjer uten O₂. Den er satt sammen av at O₂ er siste
-      elektronmottaker (s. 2) og at laktatdehydrogenase danner NAD⁺ på nytt i anaerobe
-      celler (forelesningen om glykolyse, s. 27). Superoksiddismutase og katalase er ikke
-      lagt inn som egne reaksjoner.
+      Forelesningens ligning (s. 21) er 2 Cyt c (red) + 4 H⁺ (matrix) + ½ O₂ → 2 Cyt c (ox) +
+      2 H⁺ (cytosol) + H₂O. Utsiden står her som intermembranrommet. O₂ og vann er plassert i
+      matriks etter figurene på s. 4 og 15. At to av de fire H⁺ fra matriks går med til vann,
+      følger av halvreaksjonen på s. 6 (½ O₂ + 2 H⁺ + 2 e⁻ → H₂O). Irreversibel: ligningen på
+      s. 21 har enveispil. Ikke fra forelesning: forklaringen under reguleringen, og setningen
+      om hva som skjer uten O₂. Den er satt sammen av at O₂ er siste elektronmottaker (s. 2)
+      og at laktatdehydrogenase danner NAD⁺ på nytt i anaerobe celler (forelesningen om
+      glykolyse, s. 27). Superoksiddismutase og katalase er ikke lagt inn som egne reaksjoner.
 
 # ---------- ATP-syntese og transport over den indre membranen ----------
 
@@ -309,7 +305,6 @@
     - { m: atp, side: out, role: main, at: matrix }
     - { m: water, side: out, role: co, at: matrix }
   reversible: false
-  reversibleInLecture: false
   # Protonstrømmen som driver enzymet: tegnes som en pil gjennom ATP-syntasen uten tall,
   # og er ikke med i regnskapet (forelesningen oppgir ikke hvor mange H⁺ per ATP).
   drivenBy:
@@ -357,16 +352,15 @@
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 23, 24, 26, 29, 34 og 35' }
     note: >-
-      Ligningen er skrevet som på s. 26 (ADP + Pᵢ → ATP + H₂O). S. 24 skriver
-      F₁-reaksjonen med ladninger og uten vann: ADP³⁻ + HPO₄²⁻ + H⁺ → ATP⁴⁻. Dette H⁺
-      er ikke tatt med, for at det ikke skal forveksles med protonene som strømmer
-      gjennom F₀. Protonstrømmen gjennom F₀ lar seg ikke skrive inn uten et tall, og
-      forelesningen gir ikke noe tall. Forelesningen kaller utsiden «lumen» på s. 24 og
-      34. Forelesningen sier ikke om reaksjonen er reversibel. Ikke fra forelesning:
-      lærebøker oppgir at enzymet kan gå baklengs og spalte ATP. Ikke fra forelesning: at
-      O₂-forbruket øker ved frikopling. S. 34 viser at elektrontransporten fortsetter
-      mens ATP-dannelsen stopper, og økningen følger av respirasjonskontrollen (s. 29).
-      Det er dette svaret eksamen forventer.
+      Ligningen er skrevet som på s. 26 (ADP + Pᵢ → ATP + H₂O). S. 24 skriver F₁-reaksjonen
+      med ladninger og uten vann: ADP³⁻ + HPO₄²⁻ + H⁺ → ATP⁴⁻. Dette H⁺ er ikke tatt med, for
+      at det ikke skal forveksles med protonene som strømmer gjennom F₀. Protonstrømmen
+      gjennom F₀ lar seg ikke skrive inn uten et tall, og forelesningen gir ikke noe tall.
+      Forelesningen kaller utsiden «lumen» på s. 24 og 34. Irreversibel: ligningen på s. 26
+      har enveispil. Ikke fra forelesning: lærebøker oppgir at enzymet kan gå baklengs og
+      spalte ATP. Ikke fra forelesning: at O₂-forbruket øker ved frikopling. S. 34 viser at
+      elektrontransporten fortsetter mens ATP-dannelsen stopper, og økningen følger av
+      respirasjonskontrollen (s. 29). Det er dette svaret eksamen forventer.
 
 - id: adp-atp-translocase
   name:
@@ -380,7 +374,6 @@
     - { m: atp, side: out, role: main, at: ims }
     - { m: adp, side: out, role: co, at: matrix }
   reversible: false
-  reversibleInLecture: false
   flags: [transport]
   core:
     oneLiner: >-
@@ -400,11 +393,10 @@
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 29 og 30' }
     note: >-
-      ADP og ATP på utsiden er plassert i intermembranrommet, slik figuren på s. 30
-      merker det. Skjemaet har ikke noe felt for ladning, så ATP⁴⁻ og ADP³⁻ står bare i
-      teksten. Forelesningen sier ikke om transporten er reversibel. Den er satt som
-      irreversibel i den retningen figuren viser. Ikke fra forelesning: at ATP brukes
-      mest utenfor mitokondriene, og at ytre mitokondriemembran slipper ATP og ADP
+      ADP og ATP på utsiden er plassert i intermembranrommet, slik figuren på s. 30 merker
+      det. Skjemaet har ikke noe felt for ladning, så ATP⁴⁻ og ADP³⁻ står bare i teksten.
+      Énveis: figuren på s. 30 tegner byttet med enveispiler. Ikke fra forelesning: at ATP
+      brukes mest utenfor mitokondriene, og at ytre mitokondriemembran slipper ATP og ADP
       gjennom.
 
 - id: phosphate-translocase
@@ -419,7 +411,6 @@
     - { m: pi, side: out, role: main, at: matrix }
     - { m: proton, side: out, role: co, at: matrix }
   reversible: false
-  reversibleInLecture: false
   flags: [transport]
   core:
     oneLiner: >-
@@ -440,12 +431,11 @@
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 30' }
     note: >-
-      Fosfat og H⁺ på utsiden er plassert i intermembranrommet, slik figuren på s. 30
-      merker det. Forelesningen sier ikke om transporten er reversibel. Den er satt som
-      irreversibel i den retningen figuren viser. Ikke fra forelesning: lærebøker regner
-      symporten av H₂PO₄⁻ og H⁺ som elektrisk nøytral, slik at den bruker av forskjellen i
-      H⁺-konsentrasjon og ikke av det elektriske potensialet. Forelesningen (s. 30) sier
-      «diminishes the membrane potential», og teksten følger forelesningen.
+      Fosfat og H⁺ på utsiden er plassert i intermembranrommet, slik figuren på s. 30 merker
+      det. Énveis: figuren på s. 30 tegner transporten med enveispiler. Ikke fra forelesning:
+      lærebøker regner symporten av H₂PO₄⁻ og H⁺ som elektrisk nøytral, slik at den bruker av
+      forskjellen i H⁺-konsentrasjon og ikke av det elektriske potensialet. Forelesningen (s.
+      30) sier «diminishes the membrane potential», og teksten følger forelesningen.
 
 # ---------- glyserol-3-fosfat-skyttelen ----------
 
@@ -491,7 +481,10 @@
       reaksjon motsatt vei (glyserolfosfat + NAD⁺ → dihydroksyacetonfosfat + NADH + H⁺)
       og kaller enzymet «Glycerol phosphate dehydrogenase». Forelesningen sier ikke
       uttrykkelig at reaksjonen er reversibel. Den er satt som reversibel fordi de to
-      forelesningene tegner den i hver sin retning.
+      forelesningene tegner den i hver sin retning. Hver av figurene (elektrontransportkjeden
+      s. 32 og glukoneogenese s. 6) tegner trinnet med enveispil, i strid med at det er ført
+      som reversibelt, og ingen tegner dobbeltpil. Derfor er reversibiliteten merket «Ikke fra
+      forelesning».
 
 - id: glycerol-3-phosphate-dehydrogenase-mitochondrial
   name:
@@ -505,7 +498,6 @@
     - { m: dihydroxyacetone-phosphate, side: out, role: main, at: cytosol }
     - { m: ubiquinol, side: out, role: main, at: imm }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Enzymet sitter på utsiden av den indre mitokondriemembranen. Det oksiderer
@@ -530,12 +522,11 @@
       - { source: lecture-electron-transport-chain, loc: 's. 15, 31 og 32' }
     note: >-
       Forelesningen skriver ingen ligning. Ligningen her (glyserol-3-fosfat + Q →
-      dihydroksyacetonfosfat + QH₂) er lest ut av figuren på s. 32 (FAD til FADH₂ til UQ
-      til kompleks III). FAD og FADH₂ står ikke som deltakere, fordi de er bundet til
-      enzymet og går i null. Glyserol-3-fosfat og dihydroksyacetonfosfat står i cytosol,
-      fordi figuren ikke merker utsiden og teksten snakker om cytosolisk NADH. Ikke fra
-      forelesning: at trinnet er irreversibelt. Forelesningen sier bare at
-      malat-aspartat-skyttelen er reversibel (s. 33), og sier ingenting om denne.
+      dihydroksyacetonfosfat + QH₂) er lest ut av figuren på s. 32 (FAD til FADH₂ til UQ til
+      kompleks III). FAD og FADH₂ står ikke som deltakere, fordi de er bundet til enzymet og
+      går i null. Glyserol-3-fosfat og dihydroksyacetonfosfat står i cytosol, fordi figuren
+      ikke merker utsiden og teksten snakker om cytosolisk NADH. Irreversibel: figuren på s.
+      32 tegner trinnet med enveispil.
 
 # ---------- malat-aspartat-skyttelen ----------
 
@@ -746,7 +737,6 @@
     - { m: proton, side: in, role: main, at: ims }
     - { m: proton, side: out, role: main, at: matrix }
   reversible: false
-  reversibleInLecture: false
   flags: [uncoupling, transport]
   core:
     oneLiner: >-
@@ -781,10 +771,10 @@
       forelesning. Fettsyren er det samme stoffet som i fettsyrenedbrytningen. Forelesningen
       kaller utsiden «lumen» på s. 34. Den nevner ikke hvilket vev UCP-1 finnes i. Ikke fra
       forelesning: lærebøker plasserer UCP-1 i brunt fettvev. Ikke fra forelesning: at
-      respirasjonen øker. S. 34 viser bare at elektrontransporten fortsetter, og økningen følger
-      av respirasjonskontrollen (s. 29). Antallet H⁺ er satt til 1 for å vise retningen. Det er
-      ikke et tall fra forelesningen. Forelesningen sier ikke om transporten er reversibel. Den
-      er ført som énveis, med H⁺ inn i matriks.
+      respirasjonen øker. S. 34 viser bare at elektrontransporten fortsetter, og økningen
+      følger av respirasjonskontrollen (s. 29). Antallet H⁺ er satt til 1 for å vise
+      retningen. Det er ikke et tall fra forelesningen. Énveis: figuren på s. 34 tegner H⁺
+      gjennom UCP-1 inn i matriks med enveispil.
 
 - id: dnp-uncoupling
   name:
@@ -825,11 +815,16 @@
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 29, 35 og 36' }
     note: >-
-      DNP er et lite molekyl, ikke et enzym, så trinnet står uten enzym. DNP står på begge sider
-      av ligningen fordi det ikke brukes opp. Antallet H⁺ er satt til 1 for å vise retningen.
-      Det er ikke et tall fra forelesningen. Ikke fra forelesning: at respirasjonen øker.
-      Forelesningen (s. 35) sier at gradienten forsvinner, at det ikke dannes ATP, og at
+      DNP er et lite molekyl, ikke et enzym, så trinnet står uten enzym. DNP står på begge
+      sider av ligningen fordi det ikke brukes opp. Antallet H⁺ er satt til 1 for å vise
+      retningen. Det er ikke et tall fra forelesningen. Ikke fra forelesning: at respirasjonen
+      øker. Forelesningen (s. 35) sier at gradienten forsvinner, at det ikke dannes ATP, og at
       energien blir til varme. Økningen følger av respirasjonskontrollen (s. 29) og er svaret
       eksamen forventer. Ikke fra forelesning: sammenligningen med en hemmer i siste punkt.
       Forelesningen (s. 36) sier bare hvor hemmerne blokkerer. Forelesningen sier ikke om
-      transporten er reversibel. Den er ført som énveis, med H⁺ inn i matriks.
+      transporten er reversibel. Figuren på s. 35 tegner DNP over membranen med dobbeltpil,
+      protoneringen (DNP⁻ → DNP) i intermembranrommet og avprotoneringen (DNP → DNP⁻) i
+      matriks med enveispiler, og har ingen egen pil for H⁺ (den eneste pilen for H⁺ i figuren
+      hører til UCP). Øverst på siden står DNPH ⇌ DNP⁻ med likevektspil. Pilene gir
+      derfor ikke et entydig svar. Den er ført som énveis, med H⁺ inn i matriks, som
+      protoneringspilene til sammen viser.

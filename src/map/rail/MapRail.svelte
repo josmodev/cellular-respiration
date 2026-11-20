@@ -20,6 +20,7 @@
   tilbake på knappen når panelet lukkes med Esc.
 -->
 <script lang="ts">
+  import { MediaQuery } from 'svelte/reactivity'
   import RailIcon from './RailIcon.svelte'
   import { RAIL_TOOLS, RAIL_UI, type RailTool } from './text'
 
@@ -49,8 +50,24 @@
 
   const buttons = $state<Partial<Record<RailTool, HTMLButtonElement>>>({})
 
+  /** På telefon står «Tegn» ikke i linjen (samme grense som `.wide-only` under). */
+  const legendInLayers = new MediaQuery('max-width: 560px')
+
+  /**
+   * Knappen som hører til et panel. Tegnforklaringen åpnes fra «Lag» på telefon: da står
+   * «Lag» som åpen, og et trykk på den lukker tegnforklaringen.
+   */
+  const owner = (tool: RailTool): RailTool =>
+    tool === 'layers' && open === 'legend' && legendInLayers.current ? 'legend' : tool
+
+  /**
+   * Sett fokus på knappen til et verktøy. På telefon står «Tegn» ikke i linjen (den åpnes
+   * fra panelet «Lag»): da går fokus til «Lag».
+   */
   export function focusTool(tool: RailTool): void {
-    buttons[tool]?.focus()
+    const button = buttons[tool]
+    if (button && button.getClientRects().length > 0) button.focus()
+    else if (tool === 'legend') buttons.layers?.focus()
   }
 </script>
 
@@ -64,13 +81,14 @@
         class="tool"
         class:muted={muted.includes(tool)}
         class:live={live.includes(tool)}
-        aria-expanded={open === tool}
-        aria-controls="mk-rail-{tool}"
+        class:wide-only={tool === 'legend'}
+        aria-expanded={open === owner(tool)}
+        aria-controls="mk-rail-{owner(tool)}"
         aria-disabled={off ? 'true' : undefined}
         title={off ?? RAIL_UI.tools[tool].title}
         bind:this={buttons[tool]}
         onclick={() => {
-          if (!off) ontool(tool)
+          if (!off) ontool(owner(tool))
         }}
       >
         <RailIcon name={tool} />
@@ -279,9 +297,11 @@
   }
 
   /* Telefon: + og − viker for fingrene (knip for å zoome). «Tilpass» blir stående, den
-     har ingen annen vei uten tastatur. */
+     har ingen annen vei uten tastatur. «Tegn» viker for at knappene skal være minst 44 px
+     brede: tegnforklaringen åpnes fra panelet «Lag». */
   @media (max-width: 560px) {
-    .extra {
+    .extra,
+    .wide-only {
       display: none;
     }
   }
@@ -303,12 +323,20 @@
     }
 
     .zoom .tool {
-      width: 46px;
+      width: 44px;
     }
 
     .label {
       font-size: 10px;
       letter-spacing: -0.01em;
+    }
+  }
+
+  /* Telefon fra 360 px: hver knapp er minst 44 px bred (trykkflate). Under det er det ikke
+     plass til alle, og knappene deler bredden som før. */
+  @media (min-width: 360px) and (max-width: 560px) {
+    .tools .tool {
+      min-width: 44px;
     }
   }
 

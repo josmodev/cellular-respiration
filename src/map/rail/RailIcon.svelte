@@ -17,6 +17,10 @@
   {:else if name === 'week'}
     <rect x="3" y="4.5" width="14" height="12.5" rx="2" />
     <path d="M3 8.5H17M7 2.8V6M13 2.8V6" />
+  {:else if name === 'focus'}
+    <circle cx="10" cy="10" r="6.5" />
+    <circle cx="10" cy="10" r="2.2" fill="currentColor" />
+    <path d="M10 1.5V3.5M10 16.5V18.5M1.5 10H3.5M16.5 10H18.5" />
   {:else if name === 'hide'}
     <path d="M2.5 10s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5Z" />
     <circle cx="10" cy="10" r="2.3" />
