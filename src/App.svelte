@@ -36,10 +36,15 @@
   })
 
   // Lenken til kartet beholder en valgt reaksjon, så den ikke mistes når man bytter visning.
+  // Under en økt (også på pause) og mens en øktmaske står, peker den til #/kart: reaksjons-
+  // id-en er ofte det engelske enzymnavnet og ville røpe svaret (SPEC §2.0).
   const mapHref = $derived(
     formatRoute({
       view: 'map',
-      reaction: app.selected?.kind === 'reaction' ? app.selected.id : null,
+      reaction:
+        app.selected?.kind === 'reaction' && practice.session === null && app.mask === null
+          ? app.selected.id
+          : null,
     }),
   )
 

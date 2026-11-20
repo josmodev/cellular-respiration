@@ -31,11 +31,14 @@
   i statuslinjen.
 
   Øving (src/quiz/practice.svelte.ts, SPEC.md §2–3): «Øv» i skinnen (Ø eller O) viser
-  trappen for temaet i fokus og starter trinn 2. Mens økten går, står oppgavelinjen
-  (RecallTask) nederst i kartet over statuslinjen, masken skjuler det oppgaven spør om, og
-  statuslinjen har merket «Øv: … ×». Lukkes økten uten å avsluttes (Esc), står «Fortsett
-  øvingen →». Reisen og økten går aldri samtidig: den ene settes på pause når den andre
-  starter. Adressen #/kart?ov=<tema>&trinn=2 starter en økt (src/quiz/practiceLink.ts).
+  trappen for temaet i fokus og starter trinn 1, 2 og 3. Mens økten går, står oppgavelinjen
+  (CardTask for trinn 1 og trinn 3 runde C, RecallTask for trinn 2, RegTask for trinn 3
+  runde A og B, med ringer og tegn ved enzymene på kartet) nederst i kartet, masken
+  skjuler det oppgaven spør om, og statuslinjen har merket «Øv: … ×». Lukkes økten uten å
+  avsluttes (Esc), står «Fortsett øvingen →». Reisen og økten går aldri samtidig: den ene
+  settes på pause når den andre starter. Første gang i et tema kan «Se veien først» åpne
+  reisen på riktig etappe (økten venter på pause). Adressen #/kart?ov=<tema>&trinn=1
+  starter en økt (src/quiz/practiceLink.ts).
 
   Layoutmodus: `npm run dev` og åpne /?layout=1. Da kan stasjonene dras, og en knapp
   kopierer layout-YAML-en. Finnes bare i utviklingsbygget.
@@ -100,7 +103,11 @@
   import { loadJourneys } from '../model/journey'
   // ØVING-KROK 1 av 3 (src/quiz): oppgavelinjen, panelet i skinnen og tilstanden til økten.
   import { practice } from '../quiz/practice.svelte'
+  import CardTask from '../quiz/ui/CardTask.svelte'
   import RecallTask from '../quiz/ui/RecallTask.svelte'
+  import RegTask from '../quiz/ui/RegTask.svelte'
+  import type { MapPin } from '../map/pins'
+  import { step3CardView } from '../quiz/regTask'
   import PracticePanel from '../map/rail/PracticePanel.svelte'
   import {
     draftChip,
@@ -111,17 +118,31 @@
   } from '../map/rail/chips'
   import { everythingDraft, loadCatalog } from '../quiz/catalog'
   import { loadQuiz } from '../quiz/load'
-  import { maskFor, recipeOf, withHidden, withShown } from '../quiz/mask'
+  import { cardView } from '../quiz/cardTask'
+  import { type MaskKey, maskFor, recipeOf, withHidden, withShown } from '../quiz/mask'
   import { recipeMask, resolveFor } from '../quiz/maskIndex'
   import { parseMaskLink, withoutMaskLink } from '../quiz/maskLink'
   import { stationIn, themePathways } from '../quiz/practiceContext'
   import { hasPracticeParams, parsePracticeLink, withoutPracticeLink } from '../quiz/practiceLink'
-  import { buildRound, MAP_STEPS, offeredRound, stairOfArea } from '../quiz/practiceStart'
+  import {
+    buildCardRound,
+    buildRound,
+    buildStep3Round,
+    isFirstVisit,
+    journeyStageFor,
+    MAP_STEPS,
+    offeredRound,
+    offeredStep3Round,
+    stairOfArea,
+    walkPathwayOf,
+    walkStops,
+  } from '../quiz/practiceStart'
   import { PRACTICE_UI } from '../quiz/practiceText'
   import { quizProgress } from '../quiz/progress.svelte'
   import { isDue } from '../quiz/scheduler'
-  import { chunkFinished, postpone } from '../quiz/session'
-  import { buildStairs, type Round } from '../quiz/stair'
+  import { chunkFinished, currentItem, postpone, skipIntro } from '../quiz/session'
+  import { stairProgressOf } from '../quiz/progress'
+  import { buildStairs, continueStep, type Round, stairStatus, type StepNo } from '../quiz/stair'
   import { app } from '../store/app.svelte'
   import { journey } from '../store/journey.svelte'
   import { getStructure } from '../structure'
@@ -323,15 +344,28 @@
   })
 
   // Når noe velges, eller bunnarket endrer høyde, flyttes kartet akkurat nok til at det
-  // valgte ikke havner under panelet.
+  // valgte ikke havner under panelet. Unntak: et kompartmentkort i trinn 1 har zoomet ut
+  // etter svaret (oppgavelinjen blir høyere av baksiden, og kartet skal ikke fly tilbake).
   $effect(() => {
     const ref = app.selected
     void insetBottom
     if (!ref) return
     untrack(() => {
+      if (zoomedOutFor !== null && zoomedOutFor === practiceItemId()) return
       void tick().then(() => canvas?.keepVisible(ref))
     })
   })
+
+  /** Trinn 1, kompartmentkortet som står, har zoomet ut (se over). */
+  let zoomedOutFor: string | null = null
+  function practiceItemId(): string | null {
+    const session = practice.session
+    return session ? `${session.seed}:${session.at}` : null
+  }
+  function zoomOutForAnswer(): void {
+    zoomedOutFor = practiceItemId()
+    canvas?.fitWorld()
+  }
 
   /* ---------- moduluken ---------- */
 
@@ -478,7 +512,7 @@
     const theme = app.mask?.mask.theme.join(',') ?? ''
     untrack(() => {
       if (app.mask && journey.active) journey.leave()
-      if (theme !== '' && theme !== lastMaskTheme) void tick().then(fitMaskTheme)
+      if (theme !== '' && theme !== lastMaskTheme) void tick().then(() => fitMaskTheme())
       lastMaskTheme = theme
     })
   })
@@ -523,27 +557,124 @@
     )
   })
 
+  /** Er trinnet eller veien tegnet på kartet? (Trinn 1: kort uten mål på kartet.) */
+  const drawnPathways = $derived(focusablePathways(graph, map))
+  function drawnRef(ref: EntityRef): boolean {
+    if (ref.kind === 'reaction') return stepNumbers.has(ref.id)
+    if (ref.kind === 'pathway') return drawnPathways.has(ref.id)
+    return false
+  }
+
   /**
-   * Start en runde i trinn 2. Reisen settes på pause, panelet lukkes, og en maske fra
-   * adressen (kontrollinngangen) fjernes. Sant når runden startet.
+   * Start en runde i et trinn i kartet (trinn 1, 2 og 3). Trinn 2 og 3 uten runde: runden som
+   * tilbys. Trinn 1 første gang i temaet: valget «Se veien først» / «Start trinn 1»
+   * (SPEC 2.1). `extraNew`: trinn 1 og trinn 3 runde C, så mange nye kort utenom
+   * dagsgrensen. Reisen settes på
+   * pause, panelet lukkes, og en maske fra adressen (kontrollinngangen) fjernes. Sant når
+   * runden startet.
    */
-  function startPractice(areaId: string, round: Round): boolean {
-    const session = buildRound(stairs, quizProgress.saved, areaId, round, new Date(), Date.now())
+  function startPractice(
+    areaId: string,
+    step: StepNo,
+    round: Round | null = null,
+    extraNew?: number,
+  ): boolean {
+    const now = new Date()
+    const stair = stairOfArea(stairs, areaId)
+    const first =
+      step === 1 && extraNew === undefined && stair !== undefined
+        ? isFirstVisit(stair, quizProgress.saved) && seeFirstOf(areaId) !== null
+        : false
+    const session =
+      step === 1
+        ? buildCardRound(stairs, quizProgress.saved, areaId, now, Date.now(), {
+            ...(extraNew !== undefined ? { extraNew } : {}),
+            intro: first ? { kind: 'choose' } : null,
+          })
+        : step === 2
+          ? buildRound(
+              stairs,
+              quizProgress.saved,
+              areaId,
+              round ?? offeredRound(quizProgress.saved, areaId),
+              now,
+              Date.now(),
+            )
+          : step === 3 && stair
+            ? buildStep3Round(
+                stairs,
+                catalog,
+                quizProgress.saved,
+                areaId,
+                round ?? offeredStep3Round(stair, quizProgress.saved, now),
+                now,
+                Date.now(),
+                extraNew !== undefined ? { extraNew } : {},
+              )
+            : null
     if (!session) {
       showNotice(PRACTICE_UI.empty)
       return false
     }
     if (maskFromLink) clearMask()
     if (journey.active) journey.leave()
+    // Utsnittet før økten huskes, så kartet står som før når den avsluttes. En ny runde i en
+    // økt som går (eller står på pause), beholder det første.
+    if (!practice.session) viewBeforePractice = canvas?.viewNow() ?? null
     app.select(null)
     tool = null
+    introJourney = false
     practice.start(session)
     return true
+  }
+
+  /** Kartutsnittet da økten startet (SPEC 2.0: «Kartet og «Skjul navn» blir som før»). */
+  let viewBeforePractice: { x: number; y: number; k: number } | null = null
+
+  /* ---------- første gang i et tema: se veien først (SPEC 2.1) ---------- */
+
+  /**
+   * «Se veien først» for temaet: reiseetappen som dekker en av temaets veier, ellers turen
+   * langs temaets tegnede trinn. Null når ingen av delene finnes.
+   */
+  function seeFirstOf(areaId: string): {
+    journey: { journey: string; step: string } | null
+    stops: string[]
+    pathway: string | null
+  } | null {
+    const stair = stairOfArea(stairs, areaId)
+    if (!stair) return null
+    const pathways = themePathways(graph, catalog, stair.area, quizProgress.settings.uptoWeek)
+    const stage = journeyStageFor(graph, journeys, pathways)
+    const drawnStep = (id: string) => stepNumbers.has(id)
+    const stops = walkStops(graph, pathways, drawnStep)
+    const pathway = walkPathwayOf(graph, pathways, drawnStep)
+    return stage || stops.length > 0 ? { journey: stage, stops, pathway } : null
+  }
+  const seeFirst = $derived(practice.session?.intro ? seeFirstOf(practice.session.areaId) : null)
+  /**
+   * «Se veien først» åpnet reisen. Oppgaven som står, er ikke vist ennå, så den flyttes
+   * ikke bakerst når økten fortsetter (se noteExposed).
+   */
+  let introJourney = false
+
+  function openIntroJourney(): void {
+    const session = practice.session
+    const stage = seeFirst?.journey
+    if (!session || !stage) return
+    introJourney = true
+    practice.update(skipIntro(session))
+    journey.start(stage.journey)
+    journey.goTo(stage.step)
+    tool = null
   }
 
   function endPractice(): void {
     practice.end()
     app.select(null)
+    const view = viewBeforePractice
+    viewBeforePractice = null
+    if (view) void tick().then(() => canvas?.restoreView(view))
   }
 
   /** Lukk økten uten å avslutte (Esc, ×): «Fortsett øvingen →» står igjen. */
@@ -568,6 +699,7 @@
     tool = null
     if (practice.exposed && practice.session) practice.update(postpone(practice.session))
     practice.exposed = false
+    introJourney = false
     practice.resume()
   }
 
@@ -584,7 +716,8 @@
    */
   function noteExposed(): void {
     const session = practice.session
-    if (session && session.phase.kind === 'ask' && !chunkFinished(session)) {
+    if (introJourney || !session || session.intro !== null) return
+    if (session.phase.kind !== 'feedback' && !chunkFinished(session)) {
       practice.exposed = true
     }
   }
@@ -595,18 +728,59 @@
   // oppgaven som venter. Den tas bort når økten avsluttes, når en reise starter, og når
   // adressen setter en egen maske.
   let practiceMaskKey = ''
+  /** Trinn 1: kortet som står (hva kartet markerer og skjuler), eller null. */
+  const cardsById = new Map(catalog.cards.map((card) => [card.id, card]))
+  const practiceCard = $derived.by(
+    (): {
+      asked: readonly MaskKey[]
+      shown: readonly MaskKey[]
+      hideRegions?: boolean
+    } | null => {
+      const session = practice.session
+      if (!session || session.intro !== null) return null
+      const cardStep = session.step === 1 || (session.step === 3 && session.round === 'C')
+      if (!cardStep) return null
+      const item = currentItem(session)
+      const card = item ? cardsById.get(item.key) : undefined
+      if (!card) return null
+      // Trinn 3 runde C: kofaktorbuen er skjult på kort om kofaktorer (src/quiz/regTask.ts).
+      if (session.step === 3)
+        return { asked: step3CardView(graph, card, drawnRef).asked, shown: [] }
+      return cardView(graph, card, drawnRef)
+    },
+  )
+  /**
+   * Trinn 1, kompartmentkort: kompartmentnavnene er svaret og står blanke til «Vis svar»
+   * (også mens økten står på pause med oppgaven ubesvart).
+   */
+  const regionsHidden = $derived(
+    (practiceCard?.hideRegions ?? false) &&
+      practice.session?.phase.kind === 'ask' &&
+      !journey.active &&
+      !maskFromLink,
+  )
+  /** Trinn 3 runde A og B: merkene ved enzymene (RegTask setter dem). */
+  let regPins = $state<MapPin[]>([])
+  const regTaskShown = $derived(practice.session?.step === 3 && practice.session.round !== 'C')
   $effect(() => {
     const session = practice.session && !journey.active && !maskFromLink ? practice.session : null
     const theme = session ? practiceTheme : []
     const names = session ? (session.chunks[session.chunk]?.names ?? 'enzymes') : 'enzymes'
     const recipe = session ? recipeOf(session.step, session.round) : null
-    const key = recipe && theme.length > 0 ? `${recipe}|${names}|${theme.join(',')}` : ''
+    // Trinn 1: navnet kortet spør om, er blankt til «Vis svar» (src/quiz/cardTask.ts).
+    const card = session ? practiceCard : null
+    const asked = card?.asked ?? []
+    const shown = card?.shown ?? []
+    const key =
+      recipe && theme.length > 0
+        ? `${recipe}|${names}|${theme.join(',')}|${asked.join(',')}|${shown.join(',')}`
+        : ''
     untrack(() => {
       if (key === practiceMaskKey) return
       const had = practiceMaskKey !== ''
       practiceMaskKey = key
       if (recipe && key) {
-        app.setMask(recipeMask(graph, recipe, theme, { names }))
+        app.setMask(recipeMask(graph, recipe, theme, { names, asked, shown }))
         return
       }
       if (had && practice.session) noteExposed()
@@ -665,13 +839,19 @@
       return
     }
     pickedArea = link.areaId
-    const step = link.step ?? 2
+    // Uten trinn: «Fortsett» (SPEC 2.6), som i panelet.
+    const step =
+      link.step ??
+      continueStep(
+        stairStatus(stair, stairProgressOf(quizProgress.saved, stair.area.id), new Date()),
+      ) ??
+      2
     if (link.stepInvalid || !MAP_STEPS.includes(step)) {
       showNotice(link.stepInvalid ? PRACTICE_UI.notBuilt.badStep : PRACTICE_UI.notBuilt.step)
       void openPracticeTool()
       return
     }
-    startPractice(link.areaId, offeredRound(quizProgress.saved, link.areaId))
+    startPractice(link.areaId, step)
   }
 
   async function openPracticeTool(): Promise<void> {
@@ -707,15 +887,33 @@
    * Kartet flyr til temaet når masken kommer. Under en økt i runde B og C flyr kartet til
    * målet selv (RecallTask), og i runde A til temaet på et nivå der etikettene vises.
    */
-  function fitMaskTheme(): void {
+  function fitMaskTheme(names: 'enzymes' | 'metabolites' | null = null): void {
     const session = practice.active ? practice.session : null
     if (!session) {
       canvas?.fitContent()
       return
     }
-    if (session.round !== 'A') return
+    if (session.step === 2 && session.round !== 'A') return
+    // Trinn 3 runde A og B: oppgavelinjen viser ringene eller temaet selv (RegTask).
+    if (session.step === 3 && session.round !== 'C') return
+    // Runde A: på et nivå der de blanke etikettene for navnetypen i bolken vises.
+    const kind =
+      names ?? (session.step === 2 ? (session.chunks[session.chunk]?.names ?? 'enzymes') : null)
     const theme = app.mask?.mask.theme ?? []
-    if (!canvas?.fitTheme(theme)) canvas?.fitContent()
+    if (!canvas?.fitTheme(theme, kind)) canvas?.fitContent()
+  }
+
+  /**
+   * Temaets veier i den frie flaten (trinn 3 runde B: kartet skal ikke peke ut svaret). I
+   * runde B på et nivå der enzymnavnene står (SPEC 2.4: «Navnene står»), så du kan klikke
+   * på et navn uten å prøve navnene fra trinn 2. Får ikke temaet plass der, står øverste del
+   * av første vei, og du panorerer selv.
+   */
+  function fitPracticeTheme(): void {
+    const theme = app.mask?.mask.theme ?? practiceTheme
+    const session = practice.session
+    const names = session?.step === 3 && session.round === 'B' ? 'enzymes' : null
+    if (!canvas?.fitTheme(theme, names)) canvas?.fitContent()
   }
 
   /* ---------- skjul navn ---------- */
@@ -1437,7 +1635,7 @@
                 due={dueCount}
                 paused={practice.paused && practice.session !== null}
                 onpick={(id) => (pickedArea = id)}
-                onstart={(id, round) => void startPractice(id, round)}
+                onstart={(id, step, round) => void startPractice(id, step, round)}
                 onresume={resumePractice}
               />
             {:else if tool === 'focus'}
@@ -1510,6 +1708,8 @@
         {insetBottom}
         {insetLeft}
         focus={app.mask ? maskFocus : focus}
+        pins={taskShown && regTaskShown ? regPins : []}
+        hideRegionNames={regionsHidden}
         focusEnabled={!practice.active && !journey.active && !app.mask}
         trip={tripScene}
         {startFlags}
@@ -1536,7 +1736,56 @@
       {/if}
 
       <!-- ØVING-KROK 3 av 3: oppgavelinjen, bare mens en økt går. -->
-      {#if taskShown}
+      {#if taskShown && regTaskShown}
+        <RegTask
+          {graph}
+          {stairs}
+          theme={practiceTheme}
+          drawn={(id) => stepNumbers.has(id)}
+          bottom={taskBottom}
+          bind:inset={taskInset}
+          bind:pins={regPins}
+          onround={(id, round) => void startPractice(id, 3, round)}
+          onfit={() => fitPracticeTheme()}
+          onfitreactions={(ids) => {
+            if (!canvas?.fitReactions(ids)) fitPracticeTheme()
+          }}
+          onclose={pausePractice}
+          onescape={escapePractice}
+          onend={endPractice}
+        />
+      {:else if taskShown && (practice.session?.step === 1 || practice.session?.step === 3)}
+        <CardTask
+          {graph}
+          {stairs}
+          drawn={drawnRef}
+          journey={seeFirst?.journey ?? null}
+          journeyName={journeys.find((def) => def.id === seeFirst?.journey?.journey)?.title ?? ''}
+          stops={seeFirst?.stops ?? []}
+          walkPathway={seeFirst?.pathway ?? null}
+          {stepNumbers}
+          bottom={taskBottom}
+          bind:inset={taskInset}
+          onstart={(id, step) => void startPractice(id, step)}
+          onround={(id, round) => void startPractice(id, 3, round)}
+          onmore={(count) => {
+            const session = practice.session
+            if (!session) return
+            if (session.step === 3) void startPractice(session.areaId, 3, 'C', count)
+            else void startPractice(session.areaId, 1, null, count)
+          }}
+          onjourney={openIntroJourney}
+          onfit={() => fitMaskTheme()}
+          onzoomout={zoomOutForAnswer}
+          onfitpathway={(id) => {
+            zoomedOutFor = practiceItemId()
+            if (!canvas?.fitTheme([id], null)) canvas?.fitContent()
+          }}
+          onclose={pausePractice}
+          onescape={escapePractice}
+          onend={endPractice}
+        />
+      {:else if taskShown}
         <RecallTask
           {graph}
           {stairs}
@@ -1544,8 +1793,10 @@
           stationOf={(id) => stationIn(map, id, practiceTheme)}
           bottom={taskBottom}
           bind:inset={taskInset}
-          onstart={(id, round) => void startPractice(id, round)}
-          onfit={fitMaskTheme}
+          onstart={(id, round) => void startPractice(id, 2, round)}
+          onstepone={(id) => void startPractice(id, 1)}
+          onstep={(id, step) => void startPractice(id, step)}
+          onfit={(names) => fitMaskTheme(names)}
           onclose={pausePractice}
           onescape={escapePractice}
           onend={endPractice}

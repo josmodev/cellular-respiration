@@ -1,10 +1,11 @@
 <!--
   Panelet «Øv» i skinnen (SPEC.md §3.1): trappen for temaet i fokus, «du er her», «Fortsett»
-  og start av trinn 2 med rundevalg. Temaet i fokus er veien som er valgt på kartet, ellers
-  temaet du sist øvde på (MapView avgjør, «Bytt tema» endrer det).
+  og start av trinn 1, 2 og 3 (trinn 2 og 3 med rundevalg) i kartet. Temaet i fokus er veien
+  som er valgt på kartet, ellers temaet du sist øvde på (MapView avgjør, «Bytt tema» endrer
+  det).
 
-  Bare trinn 2 øves i kartet ennå. Trinn 1, 3 og 4 vises i trappen med tilstanden sin, og
-  lenker til Øv-siden, der de fortsatt øves. Panelet lover ikke noe som ikke finnes: dagens
+  Trinn 1–3 øves i kartet (MAP_STEPS). Trinn 4 vises i trappen med tilstanden sin, og lenker
+  til Øv-siden, der det fortsatt øves. Panelet lover ikke noe som ikke finnes: dagens
   repetisjon står bare som et antall forfalte oppgaver.
 
   Props
@@ -14,12 +15,12 @@
     due       antall oppgaver som har forfalt
     paused    en økt står på pause
     onpick    «Bytt tema»
-    onstart   start en runde i trinn 2 (tema, runde)
+    onstart   start et trinn i kartet (tema, trinn, runde: trinn 2 og 3, ellers null)
     onresume  «Fortsett øvingen»
 -->
 <script lang="ts">
-  import { offeredRound, stairOfArea } from '../../quiz/practiceStart'
-  import { PRACTICE_UI, percentText, ROUND_NAMES } from '../../quiz/practiceText'
+  import { MAP_STEPS, offeredRound, offeredStep3Round, stairOfArea } from '../../quiz/practiceStart'
+  import { PRACTICE_UI, percentText, roundNamesOf } from '../../quiz/practiceText'
   import { type Progress, stairProgressOf } from '../../quiz/progress'
   import {
     continueStep,
@@ -40,14 +41,35 @@
     due: number
     paused: boolean
     onpick: (areaId: string) => void
-    onstart: (areaId: string, round: Round) => void
+    onstart: (areaId: string, step: StepNo, round: Round | null) => void
     onresume: () => void
   }
 
   let { stairs, progress, areaId, due, paused, onpick, onstart, onresume }: Props = $props()
 
   /** Trinnene som ikke er i kartet ennå, og fanen på Øv-siden der de øves nå. */
-  const ELSEWHERE: Partial<Record<StepNo, QuizTab>> = { 1: 'kort', 3: 'regulering', 4: 'forklar' }
+  const ELSEWHERE: Partial<Record<StepNo, QuizTab>> = { 4: 'forklar' }
+
+  /**
+   * Kan trinnet startes i kartet? Trinn 1 og 3 når temaet har oppgaver i trinnet (også med
+   * strek: «for få oppgaver» tar bare bort kravet om bestått, SPEC 6.3, og et tema som ikke
+   * er tegnet, har trinn 1 og 3 uten kartmål). Trinn 2 når det ikke har strek.
+   */
+  function inMapOf(status: StepStatus): boolean {
+    if (!MAP_STEPS.includes(status.step) || !stair) return false
+    if (status.step === 1 || status.step === 3) return stair.steps[status.step - 1].tasks.length > 0
+    return status.state !== 'na'
+  }
+
+  /** Runden som tilbys i et trinn med runder, ellers null. */
+  function roundOf(step: StepNo): Round | null {
+    return step === 2 ? round : step === 3 ? round3 : null
+  }
+
+  function start(step: StepNo): void {
+    if (!stair) return
+    onstart(stair.area.id, step, roundOf(step))
+  }
 
   const open = $derived(stairs.areas.filter((stair) => stair.open))
   const stair = $derived(areaId ? stairOfArea(stairs, areaId) : undefined)
@@ -56,9 +78,15 @@
   )
   const here = $derived(continueStep(statuses))
   const round = $derived(stair ? offeredRound(progress, stair.area.id) : 'A')
+  const round3 = $derived<Round>(stair ? offeredStep3Round(stair, progress, new Date()) : 'A')
   const reached = $derived(
     stair && Object.hasOwn(progress.stairs, stair.area.id)
       ? progress.stairs[stair.area.id].round?.['2']
+      : undefined,
+  )
+  const reached3 = $derived(
+    stair && Object.hasOwn(progress.stairs, stair.area.id)
+      ? progress.stairs[stair.area.id].round?.['3']
       : undefined,
   )
   const weeks = $derived(
@@ -74,12 +102,19 @@
       const keys = PRACTICE_UI.keyQuestions(total - status.missingKeyQuestions.length, total)
       return status.state === 'none' ? keys : `${percentText(status.value)} · ${keys}`
     }
-    if (status.state === 'none' && !(status.step === 2 && reached)) {
+    if (status.step === 1) {
+      return status.state === 'none' ? PRACTICE_UI.stepState.none : percentText(status.value)
+    }
+    if (
+      status.state === 'none' &&
+      !(status.step === 2 && reached) &&
+      !(status.step === 3 && reached3)
+    ) {
       return PRACTICE_UI.stepState.none
     }
-    if (status.step === 1) return `${percentText(status.value)} · ${PRACTICE_UI.selfRated}`
-    if (status.step === 2) {
-      return `${percentText(status.value)} · ${PRACTICE_UI.roundReached(round)}`
+    if (status.step === 2 || status.step === 3) {
+      const offered = status.step === 2 ? round : round3
+      return `${percentText(status.value)} · ${PRACTICE_UI.roundReached(offered)}`
     }
     return percentText(status.value)
   }
@@ -127,7 +162,7 @@
   <ol class="stair" aria-label={PRACTICE_UI.stairLabel(stair.area.name.nb)}>
     {#each statuses as status (status.step)}
       {@const cur = status.step === here}
-      {@const inMap = status.step === 2 && status.state !== 'na'}
+      {@const inMap = inMapOf(status)}
       {@const label = `Trinn ${status.step} ${STEP_NAMES[status.step]}, ${PRACTICE_UI.stepState[status.state]}${cur ? `, ${PRACTICE_UI.here}` : ''}`}
       <li class:cur>
         {#snippet row()}
@@ -158,6 +193,8 @@
             {#if cur}<span class="here">{PRACTICE_UI.here}</span>{/if}
             {#if !inMap && status.state !== 'na'}
               <small>{PRACTICE_UI.notInMap}</small>
+            {:else if status.step === 1}
+              <small title={PRACTICE_UI.selfRatedTitle}>{PRACTICE_UI.selfRated}</small>
             {/if}
           </span>
           <span class="v">{rightText(status)}</span>
@@ -166,8 +203,10 @@
           <button
             type="button"
             class="step"
-            aria-label="{label}. Start runde {round}."
-            onclick={() => stair && onstart(stair.area.id, round)}
+            aria-label={roundOf(status.step)
+              ? `${label}. Start runde ${roundOf(status.step)}.`
+              : `${label}. Start.`}
+            onclick={() => start(status.step)}
           >
             {@render row()}
           </button>
@@ -184,17 +223,24 @@
           </a>
         {/if}
         {#if cur}<p class="link2">{PRACTICE_UI.stepLinks[status.step]}</p>{/if}
-        {#if status.step === 2 && status.state !== 'na'}
-          <div class="rounds" role="group" aria-label={PRACTICE_UI.roundsHeading}>
-            {#each STEP_ROUNDS[2] as letter (letter)}
+        {#if (status.step === 2 && status.state !== 'na') || (status.step === 3 && inMap)}
+          {@const names = roundNamesOf(status.step)}
+          {@const offered = roundOf(status.step)}
+          <div
+            class="rounds"
+            role="group"
+            aria-label={status.step === 2 ? PRACTICE_UI.roundsHeading : PRACTICE_UI.roundsHeading3}
+          >
+            {#each STEP_ROUNDS[status.step] as letter (letter)}
+              {@const counts = status.step === 2 ? letter === 'C' : letter !== 'A'}
               <button
                 type="button"
-                class:on={letter === round}
-                aria-current={letter === round ? 'step' : undefined}
-                onclick={() => stair && onstart(stair.area.id, letter)}
+                class:on={letter === offered}
+                aria-current={letter === offered ? 'step' : undefined}
+                onclick={() => stair && onstart(stair.area.id, status.step, letter)}
               >
                 {letter}
-                {ROUND_NAMES[letter]}{letter === 'C' ? ` ${PRACTICE_UI.roundCounts}` : ''}
+                {names[letter]}{counts ? ` ${PRACTICE_UI.roundCounts}` : ''}
               </button>
             {/each}
           </div>
@@ -203,14 +249,13 @@
     {/each}
   </ol>
   <p class="rl-p rl-muted rl-small round-help">{PRACTICE_UI.roundHelp}</p>
+  <p class="rl-p rl-muted rl-small round-help">{PRACTICE_UI.roundHelp3}</p>
 
-  {#if here === 2}
-    <button
-      type="button"
-      class="rl-btn primary wide"
-      onclick={() => stair && onstart(stair.area.id, round)}
-    >
-      {PRACTICE_UI.continueStep(2, STEP_NAMES[2])}
+  {#if here !== null && inMapOf(statuses[here - 1])}
+    <button type="button" class="rl-btn primary wide" onclick={() => start(here)}>
+      {statuses[here - 1]?.state === 'none'
+        ? PRACTICE_UI.startStep(here, STEP_NAMES[here])
+        : PRACTICE_UI.continueStep(here, STEP_NAMES[here])}
     </button>
   {:else if here !== null}
     <a class="rl-btn primary wide" href={hrefFor(here)} title={PRACTICE_UI.notInMapTitle}>

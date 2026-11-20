@@ -15,6 +15,7 @@
   Props
     label     navnet på regionen (skjermleser)
     where     hvor du er, som tekst
+    whereShort  hvor du er på telefon («Trinn 3 · A»), så oppgaven får plassen. Uten den: `where`
     position  «7 av 12», «kommer igjen» eller null
     step      trinnet (miniatyrtrappen)
     passed    trinnene som er bestått (miniatyrtrappen)
@@ -32,6 +33,7 @@
   interface Props {
     label: string
     where: string
+    whereShort?: string
     position: string | null
     step: StepNo
     passed?: readonly StepNo[]
@@ -50,6 +52,7 @@
   let {
     label,
     where,
+    whereShort,
     position,
     step,
     passed = [],
@@ -129,7 +132,9 @@
       {/each}
     </span>
     <h2 class="where" tabindex="-1" bind:this={heading}>
-      {where}{#if position}<span class="pos">{` · ${position}`}</span>{/if}
+      {#if whereShort}<span class="long">{where}</span><span class="short">
+          {whereShort}
+        </span>{:else}{where}{/if}{#if position}<span class="pos">{` · ${position}`}</span>{/if}
     </h2>
     <button
       type="button"
@@ -239,6 +244,10 @@
     white-space: nowrap;
   }
 
+  .short {
+    display: none;
+  }
+
   .x {
     display: grid;
     flex: none;
@@ -300,6 +309,14 @@
     .x {
       width: 40px;
       height: 40px;
+    }
+
+    .long {
+      display: none;
+    }
+
+    .short {
+      display: inline;
     }
   }
 

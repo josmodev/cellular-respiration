@@ -190,6 +190,7 @@
     weekEdgeStates,
     weekMarks,
   } from './week'
+  import type { MapPin } from './pins'
 
   interface Props {
     graph: Graph
@@ -242,6 +243,16 @@
     markerAway?: boolean
     /** Studenten drar, zoomer eller klikker i kartet selv (avspillingen i reisen pauses). */
     onusermove?: () => void
+    /**
+     * Øvingens merker ved enzymene (trinn 3: ringene og tegnene, src/map/pins.ts). Tegnes ved
+     * trinnummeret, på motsatt side av enzymnavnet. Et klikk meldes som et klikk på pilen.
+     */
+    pins?: readonly MapPin[]
+    /**
+     * Øving (trinn 1, kompartmentkort): navnene på kompartmentene og organellene er svaret og
+     * står blanke til «Vis svar». Klikkflatene står.
+     */
+    hideRegionNames?: boolean
   }
 
   let {
@@ -262,6 +273,8 @@
     onpick,
     markerAway = $bindable(false),
     onusermove,
+    pins = [],
+    hideRegionNames = false,
   }: Props = $props()
 
   let svgEl: SVGSVGElement
@@ -690,6 +703,16 @@
     frame = requestAnimationFrame(advance)
   }
 
+  /** Visningen nå (når en eventuell animasjon er ferdig), til å gå tilbake til (restoreView). */
+  export function viewNow(): View | null {
+    return svgEl ? settledView() : null
+  }
+
+  /** Tilbake til en visning fra viewNow (øvingen er avsluttet: kartet står som før). */
+  export function restoreView(view: View): void {
+    if (svgEl) goTo(view, true)
+  }
+
   /** Visningen kartet står i når en eventuell animasjon er ferdig. */
   function settledView(): View {
     if (!goal) return { ...transform }
@@ -1113,16 +1136,51 @@
   }
 
   /**
-   * Øving (trinn 2 runde A): temaets veier midt i den frie flaten, på nivået «vei» eller
-   * nærmere, så de blanke etikettene vises. Får ikke hele temaet plass der, står midten av
-   * det i bildet; studenten panorerer selv (det ville røpe svaret å fly til målet). Sant
+   * Øving: temaets veier i den frie flaten, på et nivå der de blanke etikettene for
+   * navnetypen vises (`names`): stoffnavnene fra nivået «vei», enzymnavnene først på nivået
+   * «reaksjon» (trinn 2 runde A). Får ikke hele temaet plass der, står øverste del av første
+   * vei i bildet; studenten panorerer selv (det ville røpe
+   * svaret å fly til målet). Uten `names`: hele temaet, på nivået «vei» eller nærmere. Sant
    * når det fantes noe å vise.
    */
-  export function fitTheme(pathways: readonly string[]): boolean {
-    const boxes = pathways.flatMap((id) => pathwayBoxes({ kind: 'pathway', id })?.box ?? [])
-    const box = unionBox(boxes)
+  export function fitTheme(
+    pathways: readonly string[],
+    names: 'enzymes' | 'metabolites' | null = null,
+  ): boolean {
+    const found = pathways.flatMap((id) => pathwayBoxes({ kind: 'pathway', id }) ?? [])
+    const box = unionBox(found.map((entry) => entry.box))
     if (!box) return false
-    flyToBox(box, 1.1, LOD_LIMITS.farMid[1] * 1.15)
+    const minK = names === 'enzymes' ? LOD_LIMITS.midNear[1] * 1.08 : LOD_LIMITS.farMid[1] * 1.15
+    const s = safeArea()
+    const sw = Math.max(80, s.r - s.l)
+    const sh = Math.max(80, s.b - s.t)
+    const fit = Math.min(sw / Math.max(box.w, 1), sh / Math.max(box.h, 1))
+    if (fit >= minK || names === null) {
+      flyToBox(box, Math.max(1.1, minK), minK)
+      return true
+    }
+    // For stort: øverste del av første vei, så mye som flaten rommer på nivået.
+    const part = found[0].box
+    const h = Math.min(part.h, sh / minK)
+    const w = Math.min(part.w, sw / minK)
+    flyToBox({ x: part.x + (part.w - w) / 2, y: part.y, w, h }, minK, minK)
+    return true
+  }
+
+  /**
+   * Øving (trinn 3): trinnene `reactions` i den frie flaten, på et nivå der stasjonene og
+   * merkene ved enzymene vises, og nærmere når det er plass. Sant når noe av det er tegnet.
+   */
+  export function fitReactions(reactions: readonly string[]): boolean {
+    const parts = reactions.flatMap((id) => {
+      const view = edges.find((edge) => edge.reaction.id === id)
+      return view ? stepBoxes(view, MID_LABEL_SCALE).ends : []
+    })
+    const box = unionBox(parts)
+    if (!box) return false
+    const pad = 60
+    const minK = LOD_LIMITS.farMid[1] * 1.15
+    flyToBox({ x: box.x - pad, y: box.y - pad, w: box.w + 2 * pad, h: box.h + 2 * pad }, 1.1, minK)
     return true
   }
 
@@ -2128,10 +2186,12 @@
       const named = blankEl?.getAttribute('data-reveal-group')
       const id = blankEl?.getAttribute('data-reveal') ?? picked?.getAttribute('data-id')
       if (!id) return target.closest('[data-focus-to]') !== null
+      const reaction = target.closest('.mk-edge')?.getAttribute('data-id')
       app.noteMaskClick({
         group: blankEl ? ((named as MaskGroup | null) ?? 'metabolites') : null,
         kind: pickedKind && KINDS.includes(pickedKind) ? pickedKind : null,
         id,
+        ...(reaction ? { reaction } : {}),
       })
       return true
     }
@@ -2290,6 +2350,36 @@
 
   const scales = $derived(STEP_SCALE[step])
   const labelNow = $derived(labelScale(transform.k))
+
+  /**
+   * Så langt fra trinnummeret merkene ved enzymet står (etikettenheter), på kofaktorsiden og
+   * utenfor kofaktorbuen.
+   */
+  const PIN_OFFSET = 58
+  const placedPins = $derived.by(() => {
+    if (pins.length === 0) return []
+    return pins.flatMap((pin) => {
+      const view = edges.find((edge) => edge.reaction.id === pin.reaction)
+      if (!view) return []
+      const { mid, normal } = view.edge
+      return [
+        {
+          pin,
+          x: mid.x - normal.x * PIN_OFFSET * labelNow,
+          y: mid.y - normal.y * PIN_OFFSET * labelNow,
+          // Tegnet står på motsatt side av ledestreken når streken går mot høyre.
+          left: normal.x > 0.3,
+          // Ledestreken til trinnummeret, i merkets egne enheter (fra ringen til nummeret).
+          lead: {
+            x1: normal.x * 12,
+            y1: normal.y * 12,
+            x2: normal.x * (PIN_OFFSET - GLYPH.badgeRadius - 2),
+            y2: normal.y * (PIN_OFFSET - GLYPH.badgeRadius - 2),
+          },
+        },
+      ]
+    })
+  })
   /**
    * Zoomen variablene på <svg> regnes fra: i nivået «celle» i trinn på 2,5 % (samme trinn
    * som --nk), ellers den nøyaktige. En endret variabel på <svg> koster en ny stilberegning
@@ -2601,10 +2691,16 @@
           data-id={c.id}
           role="button"
           tabindex="0"
-          aria-label="{c.membrane ? 'Membran' : 'Kompartment'}: {c.name}"
+          aria-label={hideRegionNames
+            ? c.membrane
+              ? 'Membran'
+              : 'Kompartment'
+            : `${c.membrane ? 'Membran' : 'Kompartment'}: ${c.name}`}
           aria-pressed={app.isSelected('compartment', c.id)}
         >
-          {#if along}
+          {#if hideRegionNames}
+            <!-- Øving: navnet er svaret på kortet, og står blankt til «Vis svar». -->
+          {:else if along}
             <!-- Navnet følger membranen og står like utenfor eller innenfor den. -->
             <text text-anchor="middle" y={along.baseline}>{c.name}</text>
           {:else}
@@ -2617,7 +2713,7 @@
     </g>
 
     <!-- navnet på blodbåndet (layout/world.yaml): som et kompartmentnavn, kan ikke velges -->
-    {#if graph.layout.world?.blood?.name && graph.layout.world.blood.labelAt}
+    {#if graph.layout.world?.blood?.name && graph.layout.world.blood.labelAt && !hideRegionNames}
       {@const blood = graph.layout.world.blood}
       <g
         class="mk-blood-label"
@@ -2629,7 +2725,7 @@
     {/if}
 
     <!-- navn på organeller og deler av dem: pynt, kan ikke velges -->
-    {#if cellArt}
+    {#if cellArt && !hideRegionNames}
       <CellLabels labels={cellArt.labels} enzymesHidden={app.blanking('enzymes')} lit={focusArea} />
     {/if}
 
@@ -2996,6 +3092,7 @@
               (selectedEnzymeReactions?.has(view.reaction.id) ?? false)}
             nameHidden={app.isHidden('enzymes', view.enzyme.id) ||
               maskedReaction === view.reaction.id}
+            cofactorsHidden={app.isHidden('cofactors', view.reaction.id)}
           />
         {/if}
       {/each}
@@ -3097,6 +3194,56 @@
               rx={FOCUS_TAG.height / 2}
             />
             <text y="0.5" text-anchor="middle" dominant-baseline="central">{placed.text}</text>
+          </g>
+        {/each}
+      </g>
+    {/if}
+
+    <!--
+      Øvingens merker ved enzymene (trinn 3): nummererte ringer og tegnet som er valgt. Et
+      klikk meldes som et klikk på pilen (data-kind="reaction").
+    -->
+    {#if placedPins.length > 0}
+      <g class="mk-pins">
+        {#each placedPins as placed (placed.pin.reaction)}
+          <g
+            class="mk-pin mk-pin-{placed.pin.tone}"
+            style:transform="translate({placed.x}px, {placed.y}px) scale(var(--ls))"
+            data-kind="reaction"
+            data-id={placed.pin.reaction}
+            role="button"
+            tabindex="0"
+            aria-label={placed.pin.label}
+          >
+            <line
+              class="mk-pin-lead"
+              x1={placed.lead.x1}
+              y1={placed.lead.y1}
+              x2={placed.lead.x2}
+              y2={placed.lead.y2}
+            />
+            {#if placed.pin.number}
+              <circle class="mk-pin-ring" r="11" />
+              <text class="mk-pin-number" text-anchor="middle" dominant-baseline="central">
+                {placed.pin.number}
+              </text>
+            {/if}
+            {#if placed.pin.sign || placed.pin.verdict}
+              {@const width = Math.max(
+                22,
+                10 + 9 * [...(placed.pin.sign + placed.pin.verdict)].length,
+              )}
+              {@const x = !placed.pin.number ? -width / 2 : placed.left ? -14 - width : 14}
+              <rect class="mk-pin-tag" {x} y="-10" {width} height="20" rx="10" />
+              <text
+                class="mk-pin-sign"
+                x={x + width / 2}
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                {placed.pin.sign}{placed.pin.verdict}
+              </text>
+            {/if}
           </g>
         {/each}
       </g>

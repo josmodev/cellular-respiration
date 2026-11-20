@@ -221,6 +221,11 @@ export interface RecipeOptions {
   names?: 'enzymes' | 'metabolites'
   /** Trinn 1 og 3: målene kortet spør om. */
   asked?: readonly MaskKey[]
+  /**
+   * Unntak: mål som står selv om masken ellers ville skjult dem, f.eks. enzymnavnet kortet
+   * nevner i spørsmålet, når navnet nevner et stoff som er skjult (hovedregelen).
+   */
+  shown?: readonly MaskKey[]
 }
 
 /** Masken for en oppskrift. Ø3–Ø6 velger bare oppskrift. */
@@ -228,6 +233,15 @@ export function maskFor(
   recipe: MaskRecipe,
   theme: readonly string[],
   options: RecipeOptions = {},
+): SessionMask {
+  const mask = baseMask(recipe, theme, options)
+  return options.shown?.length ? withShown(mask, options.shown) : mask
+}
+
+function baseMask(
+  recipe: MaskRecipe,
+  theme: readonly string[],
+  options: RecipeOptions,
 ): SessionMask {
   switch (recipe) {
     case 'stage-1':

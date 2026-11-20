@@ -909,13 +909,17 @@ describe('funnene fra Ø3', () => {
     )
   })
 
-  test('transportører spørres som transportører, og «Anbefalt neste» er en lenke', () => {
+  test('transportører spørres som transportører, og «Anbefalt neste» er en lenke (Ø4: til trinn 1 i kartet)', () => {
     const transporter = known.find((t) => t.enzymeKind === 'transporter')
     expect(transporter).toBeDefined()
     const task = read('src/quiz/ui/RecallTask.svelte')
     expect(task).toContain("target?.enzymeKind === 'transporter'")
     expect(PRACTICE_UI.namePromptTransporter).toContain('transportøren')
-    expect(task).toMatch(/PRACTICE_UI\.recommended\}\s*<a href=\{stepOneHref\}/)
+    // Ø4: trinn 1 er i kartet, så lenken starter trinn 1 der i stedet for å gå til Øv-siden.
+    expect(task).toMatch(
+      /PRACTICE_UI\.recommended\}[\s\S]{0,300}onclick=\{\(\) => onstepone\?\.\(session\.areaId\)\}/,
+    )
+    expect(task).not.toContain('stepOneHref')
   })
 
   test('«Kart» står som valgt mens øvingen går på kartet', () => {

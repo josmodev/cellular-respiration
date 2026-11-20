@@ -23,6 +23,8 @@
     bottom       avstanden fra linjen til kartets underkant
     inset        (bindes) hvor mye av kartets nedre kant linjen dekker
     onstart      start en runde (tema, runde): MapView gjør resten (reisen på pause osv.)
+    onstepone    «Anbefalt neste: … trinn 1»: start trinn 1 i temaet
+    onstep       «Trinn 3 →» i oppsummeringen (bare når trinn 2 nettopp passerte 60 %)
     onclose      lukk uten å avslutte («Fortsett øvingen →»)
     onend        avslutt økten
 -->
@@ -53,7 +55,6 @@
   } from '../practiceContext'
   import { stairOfArea } from '../practiceStart'
   import { displayName, PRACTICE_UI, ROUND_NAMES } from '../practiceText'
-  import { formatRoute } from '../../store/route'
   import { stairProgressOf } from '../progress'
   import { quizProgress } from '../progress.svelte'
   import {
@@ -72,6 +73,7 @@
     type Session,
   } from '../session'
   import {
+    READY_THRESHOLD,
     type Round,
     roundAfter,
     stairStatus,
@@ -92,8 +94,12 @@
     bottom?: number
     inset?: number
     onstart: (areaId: string, round: Round) => void
+    /** «Anbefalt neste»: start trinn 1 i temaet (kartet). */
+    onstepone?: (areaId: string) => void
+    /** «Trinn 3 →» i oppsummeringen (SPEC 2.0): start trinnet i kartet. */
+    onstep?: (areaId: string, step: StepNo) => void
     /** Runde A, ny bolk: kartet viser temaet igjen (det ville røpe svaret å fly til målet). */
-    onfit?: () => void
+    onfit?: (names: 'enzymes' | 'metabolites') => void
     onclose: () => void
     /** Esc i linjen (lukker «Les mer» først). Uten den: som `onclose`. */
     onescape?: () => void
@@ -108,6 +114,8 @@
     bottom = 0,
     inset = $bindable(0),
     onstart,
+    onstepone,
+    onstep,
     onfit,
     onclose,
     onescape,
@@ -125,8 +133,15 @@
   let missNote = $state(false)
 
   const session = $derived(practice.session as Session)
-  /** Oppgaven som står, uten pausen: kladden hører til den. */
-  const itemId = $derived(`${session.seed}:${session.round}:${session.chunk}:${session.at}`)
+  /** Runden (trinn 2 har alltid en). */
+  const round = $derived<Round>(session.round ?? 'C')
+  /**
+   * Oppgaven som står: kladden hører til den, ikke til plassen i bolken. En oppgave som
+   * flyttes bakerst (session.postpone), tar kladden med seg.
+   */
+  const itemId = $derived(
+    `${session.seed}:${round}:${session.chunk}:${currentItem(session)?.key ?? ''}:${currentItem(session)?.repeat ?? false}`,
+  )
   /**
    * Det som er skrevet, men ikke sendt. Linjen fjernes når økten settes på pause (og på
    * telefon når et ark ligger over den), så kladden tas vare på i practice og hentes igjen.
@@ -156,7 +171,7 @@
   const target = $derived(item ? targets.get(item.key) : undefined)
   const phase = $derived(session.phase)
   const finished = $derived(chunkFinished(session))
-  const counting = $derived(countsInRound(2, session.round))
+  const counting = $derived(countsInRound(2, round))
   const names = $derived(chunkNames(session))
 
   const progress = $derived(quizProgress.saved)
@@ -169,7 +184,7 @@
   const status2 = $derived(statuses[1])
 
   const areaName = $derived(stair?.area.name.nb ?? '')
-  const where = $derived(PRACTICE_UI.where(areaName, 2, STEP_NAMES[2], session.round))
+  const where = $derived(PRACTICE_UI.where(areaName, 2, STEP_NAMES[2], round))
   const positionText = $derived.by(() => {
     if (finished) return null
     const place = position(session)
@@ -216,15 +231,14 @@
 
   // Ny oppgave: overskriften tar fokus, skrivefeltet tømmes, og kartet markerer målet og
   // flyr dit (runde B og C). I runde A er ingenting markert: det er det du skal finne.
-  const itemKey = $derived(
-    `${session.seed}:${session.round}:${session.chunk}:${session.at}:${practice.active}`,
-  )
+  const itemKey = $derived(`${itemId}:${session.at}:${practice.active}`)
   $effect(() => {
     void itemKey
     untrack(() => {
       if (session.phase.kind !== 'ask' || session.phase.tries > 0) return
       if (itemId !== typedFor) {
-        typed = ''
+        // Kladden hører til oppgaven: en oppgave som ble flyttet bakerst, får sin igjen.
+        typed = practice.takeDraft(itemId)
         typedFor = itemId
       }
       pullNote = null
@@ -232,9 +246,9 @@
       app.setMaskPanel(false)
       if (finished) {
         app.select(null)
-      } else if (session.round === 'A') {
+      } else if (round === 'A') {
         app.select(null)
-        if (session.at === 0) void tick().then(() => onfit?.())
+        if (session.at === 0) void tick().then(() => onfit?.(names))
       } else {
         flyToTarget(task)
       }
@@ -301,7 +315,7 @@
     if (!click || click.seq === lastClick) return
     lastClick = click.seq
     untrack(() => {
-      if (session.round !== 'A' || session.phase.kind !== 'ask' || !task?.targetId) return
+      if (round !== 'A' || session.phase.kind !== 'ask' || !task?.targetId) return
       const wanted = groupOf(task)
       let id: string | null = null
       if (wanted === 'enzymes') {
@@ -322,16 +336,16 @@
     if (session.phase.kind !== 'feedback' || !task) return
     const wrong = session.phase.outcome.score === 0
     // Runde C skjuler navnet igjen etter hvert svar. I A og B står bare de riktige.
-    if (session.round === 'C' || wrong) hide(task)
+    if (round === 'C' || wrong) hide(task)
     const moved = advance(session)
-    if (chunkFinished(moved) && !hasNextChunk(moved)) roundDone(moved.round)
+    if (chunkFinished(moved) && !hasNextChunk(moved)) roundDone(round)
     practice.update(moved)
   }
 
   /** Runden er ferdig: høyeste runde nådd, og (runde C) bestått når kravene holder. */
-  function roundDone(round: Round): void {
+  function roundDone(done: Round): void {
     if (!stair) return
-    const reached = roundAfter(2, round)
+    const reached = roundAfter(2, done)
     if (reached) quizProgress.reachRound(stair.area.id, 2, reached)
     if (!counting) return
     const now = new Date()
@@ -368,11 +382,11 @@
     switch (feedback.outcome.kind) {
       case 'correct':
       case 'abbreviated':
-        return session.round === 'A' ? PRACTICE_UI.correctFind : PRACTICE_UI.correct
+        return round === 'A' ? PRACTICE_UI.correctFind : PRACTICE_UI.correct
       case 'isozyme':
         return PRACTICE_UI.isozyme
       case 'hinted':
-        return session.round === 'A'
+        return round === 'A'
           ? PRACTICE_UI.hintedFind
           : counting
             ? PRACTICE_UI.hinted
@@ -380,7 +394,7 @@
       case 'near':
         return counting ? PRACTICE_UI.near : PRACTICE_UI.nearFree
       case 'wrong':
-        return session.round === 'A' ? PRACTICE_UI.wrongFind : PRACTICE_UI.wrong
+        return round === 'A' ? PRACTICE_UI.wrongFind : PRACTICE_UI.wrong
       case 'dontknow':
         return PRACTICE_UI.dontKnowShown
     }
@@ -403,7 +417,6 @@
       return name ? [displayName(name)] : []
     }),
   )
-  const stepOneHref = formatRoute({ view: 'quiz', tab: 'kort' })
   const exam = $derived(
     task ? examQuestionFor(catalog, task.reactionId, quizProgress.settings.uptoWeek) : null,
   )
@@ -411,7 +424,7 @@
   const mustKnow = $derived(task ? mustKnowLine(graph, task) : null)
   const footText = $derived.by(() => {
     if (!feedback) return ''
-    if (!counting) return PRACTICE_UI.footNotCounting(session.round)
+    if (!counting) return PRACTICE_UI.footNotCounting(round)
     if (feedback.outcome.score === 0) return PRACTICE_UI.footWrong
     return feedback.outcome.abbreviated ? PRACTICE_UI.footCountsHard : PRACTICE_UI.footCounts
   })
@@ -420,7 +433,11 @@
 
   const tally = $derived(roundTally(session))
   const chunkCount = $derived(chunkTally(session))
-  const nextRoundLetter = $derived(roundAfter(2, session.round))
+  const nextRoundLetter = $derived(roundAfter(2, round))
+  /** Trinn 2 passerte nettopp 60 % (SPEC 2.0): «Trinn 3 →» står som tredje knapp. */
+  const crossed = $derived(
+    counting && session.valueBefore < READY_THRESHOLD && (status2?.value ?? 0) >= READY_THRESHOLD,
+  )
 </script>
 
 <TaskBar
@@ -437,15 +454,15 @@
   {onkey}
 >
   <div class="rounds" role="group" aria-label={PRACTICE_UI.rounds}>
-    {#each STEP_ROUNDS[2] as round (round)}
+    {#each STEP_ROUNDS[2] as letter (letter)}
       <button
         type="button"
-        class:on={round === session.round}
-        aria-current={round === session.round ? 'step' : undefined}
-        onclick={() => onstart(session.areaId, round)}
+        class:on={letter === round}
+        aria-current={letter === round ? 'step' : undefined}
+        onclick={() => onstart(session.areaId, letter)}
       >
-        {round}
-        {ROUND_NAMES[round]}{round === 'C' ? ` ${PRACTICE_UI.roundCounts}` : ''}
+        {letter}
+        {ROUND_NAMES[letter]}{letter === 'C' ? ` ${PRACTICE_UI.roundCounts}` : ''}
       </button>
     {/each}
   </div>
@@ -462,7 +479,7 @@
           )}
         </p>
       {:else if !counting}
-        <p class="big">{PRACTICE_UI.summaryRound(session.round, tally.correct, tally.total)}</p>
+        <p class="big">{PRACTICE_UI.summaryRound(round, tally.correct, tally.total)}</p>
       {:else}
         <p class="big">
           {PRACTICE_UI.summaryCounting(
@@ -486,8 +503,8 @@
       {/if}
     </div>
   {:else if item && task && target}
-    {#if session.round === 'A'}
-      <p class="bq">
+    {#if round === 'A'}
+      <p class="bq" class:answered={phase.kind === 'feedback'}>
         {PRACTICE_UI.findPrompt(answerText)}
         {#if phase.kind === 'ask'}<small>{PRACTICE_UI.findHint[names]}</small>{/if}
       </p>
@@ -503,8 +520,20 @@
         </div>
       {/if}
     {:else}
-      <p class="bq">{namePrompt}</p>
+      <p
+        class="bq"
+        class:again={phase.kind === 'ask' && phase.tries > 0}
+        class:answered={phase.kind === 'feedback'}
+      >
+        {namePrompt}
+      </p>
       {#if phase.kind === 'ask'}
+        {#if phase.tries > 0}
+          <p class="retry" role="status">
+            {phase.confusion ?? PRACTICE_UI.wrongFirst}
+            {PRACTICE_UI.hint(hintLetter(target.name), counting)}
+          </p>
+        {/if}
         <form class="ans" onsubmit={submit}>
           <input
             type="text"
@@ -522,15 +551,9 @@
             {PRACTICE_UI.dontKnow}
           </button>
         </form>
-        {#if phase.tries > 0}
-          <p class="retry" role="status">
-            {phase.confusion ?? PRACTICE_UI.wrongFirst}
-            {PRACTICE_UI.hint(hintLetter(target.name), counting)}
-          </p>
-        {/if}
         <button
           type="button"
-          class="link small"
+          class="link small show-target"
           title={PRACTICE_UI.showTargetTitle}
           onclick={() => flyToTarget(task)}
         >
@@ -555,7 +578,11 @@
           <p class="rep">
             {#if pullNote === 'pulled'}{PRACTICE_UI.pulled}{:else}
               {PRACTICE_UI.recommended}
-              <a href={stepOneHref} onclick={onclose}>{PRACTICE_UI.recommendedLink}</a>
+              {#if onstepone}
+                <button type="button" class="link" onclick={() => onstepone?.(session.areaId)}>
+                  {PRACTICE_UI.recommendedLink}
+                </button>
+              {/if}
             {/if}
           </p>
         {/if}
@@ -580,14 +607,14 @@
           bind:this={nextButton}
           onclick={() => practice.update(nextChunk(session))}
         >
-          {session.round === 'A'
+          {round === 'A'
             ? PRACTICE_UI.nextChunkNames[session.chunks[session.chunk + 1].names]
             : PRACTICE_UI.nextChunk} →
         </button>
         <span class="grow"></span>
         <button type="button" class="btn" onclick={onend}>{PRACTICE_UI.done}</button>
       {:else}
-        {#if !counting && nextRoundLetter && nextRoundLetter !== session.round}
+        {#if !counting && nextRoundLetter && nextRoundLetter !== round}
           <button
             type="button"
             class="btn primary"
@@ -597,13 +624,23 @@
             {PRACTICE_UI.toRound(nextRoundLetter)}
           </button>
         {/if}
-        <button type="button" class="btn" onclick={() => onstart(session.areaId, session.round)}>
+        <button type="button" class="btn" onclick={() => onstart(session.areaId, round)}>
           {PRACTICE_UI.again}
         </button>
         <span class="grow"></span>
-        <button type="button" class="btn" class:primary={counting} onclick={onend}>
+        <button type="button" class="btn" class:primary={counting && !crossed} onclick={onend}>
           {PRACTICE_UI.done}
         </button>
+        {#if crossed && onstep}
+          <button
+            type="button"
+            class="btn primary"
+            bind:this={nextButton}
+            onclick={() => onstep?.(session.areaId, 3)}
+          >
+            {PRACTICE_UI.toStep(3)}
+          </button>
+        {/if}
       {/if}
     {:else if feedback}
       <span class="grow foot-note">{footText}</span>
@@ -696,7 +733,7 @@
   }
 
   .retry {
-    margin-top: 5px;
+    margin: 0 0 5px;
     color: var(--inhibitor);
     font-size: 12.5px;
   }
@@ -841,9 +878,31 @@
       display: none;
     }
 
+    /* Svarlinjen og hintet skal alltid synes uten rulling (linjen er høyst 30 % av høyden):
+       spørsmålet kortes til to linjer, og etter første bom og etter svar viker det for
+       hintet og tilbakemeldingen. «Vis målet» viker også: kartet har alt flydd til målet. */
     .bq {
+      display: -webkit-box;
       margin: 4px 0 5px;
+      overflow: hidden;
       font-size: 14.5px;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+
+    .bq small {
+      display: none;
+    }
+
+    .bq.again,
+    .bq.answered,
+    .show-target {
+      display: none;
+    }
+
+    .retry {
+      margin: 2px 0 4px;
     }
 
     .btn,

@@ -30,8 +30,11 @@ class PracticeStore {
    * en annen visning). Oppgaven flyttes da bakerst når økten fortsetter (session.postpone).
    */
   exposed = $state(false)
-  /** Det som var skrevet, men ikke sendt, og oppgaven det hører til. */
-  #draft: { item: string; text: string } | null = null
+  /**
+   * Det som var skrevet, men ikke sendt, per oppgave (SPEC 2.0: kladden hører til oppgaven).
+   * En oppgave som flyttes bakerst, tar kladden med seg, og en annen oppgave får den aldri.
+   */
+  #drafts = new Map<string, string>()
   /** Temaet du sist øvde på, eller null. */
   lastArea = $state<string | null>(typeof window === 'undefined' ? null : readLastArea())
 
@@ -45,7 +48,7 @@ class PracticeStore {
     this.session = session
     this.paused = false
     this.exposed = false
-    this.#draft = null
+    this.#drafts.clear()
     this.#remember(session.areaId)
   }
 
@@ -69,19 +72,23 @@ class PracticeStore {
     this.session = null
     this.paused = false
     this.exposed = false
-    this.#draft = null
+    this.#drafts.clear()
   }
 
-  /** Ta vare på kladden når oppgavelinjen fjernes (pause, et ark over den på telefon). */
+  /**
+   * Ta vare på kladden til en oppgave når oppgavelinjen fjernes (pause, et ark over den på
+   * telefon). `item` er oppgavens egen id i økten (nøkkelen, og om den er en gjentakelse).
+   */
   keepDraft(item: string, text: string): void {
-    this.#draft = this.session !== null && text !== '' ? { item, text } : null
+    if (this.session === null || text === '') this.#drafts.delete(item)
+    else this.#drafts.set(item, text)
   }
 
   /** Kladden til oppgaven, eller tom tekst. Den gis bare én gang. */
   takeDraft(item: string): string {
-    const draft = this.#draft
-    this.#draft = null
-    return draft?.item === item ? draft.text : ''
+    const text = this.#drafts.get(item) ?? ''
+    this.#drafts.delete(item)
+    return text
   }
 
   #remember(areaId: string): void {

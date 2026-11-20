@@ -7,7 +7,9 @@
   Vises på nivået «reaksjon» og innover. Et klikk velger trinnet (fanges av MapCanvas via
   data-kind/data-id). Trinnummeret og enzymnavnet i MapEdge er det som kan nås med
   tastatur, så tegnet her er ikke et eget tastaturstopp. Er enzymnavnet skjult for
-  selvtest, står cellene tomme: delenzymene ville røpet hvilket enzym det er.
+  selvtest, står cellene tomme: delenzymene ville røpet hvilket enzym det er. Er
+  kofaktorbuen skjult (en øvingsmaske, `cofactors`), står ikke koenzymene ved delenzymene
+  heller: de er svaret på et kort om kofaktorer.
 -->
 <svelte:options namespace="svg" />
 
@@ -22,13 +24,19 @@
     selected: boolean
     /** Enzymnavnet er skjult («Skjul navn») og ikke avslørt. */
     nameHidden: boolean
+    /** Kofaktorene er skjult (øvingsmasken, gruppen `cofactors`). */
+    cofactorsHidden?: boolean
   }
 
-  let { view, glyph, selected, nameHidden }: Props = $props()
+  let { view, glyph, selected, nameHidden, cofactorsHidden = false }: Props = $props()
 
   const lead = $derived(view.edge.lead)
   const label = $derived(
-    nameHidden || !view.enzyme ? view.stepLabel : `${view.enzyme.name.nb}: ${complexText(glyph)}`,
+    nameHidden || !view.enzyme
+      ? view.stepLabel
+      : cofactorsHidden
+        ? view.enzyme.name.nb
+        : `${view.enzyme.name.nb}: ${complexText(glyph)}`,
   )
 </script>
 
@@ -72,7 +80,7 @@
       >
         {unit.label}
       </text>
-      {#each unit.cofactors as cofactor, row (row)}
+      {#each cofactorsHidden ? [] : unit.cofactors as cofactor, row (row)}
         <text
           class="mk-complex-cofactor"
           x={unit.x + unit.w / 2}

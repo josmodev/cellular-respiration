@@ -16,7 +16,9 @@ import {
   dayKey,
   emptyProgress,
   exportProgress,
+  markExampleShown,
   markRoundReached,
+  markStairDay,
   markStepPassed,
   type ParseOptions,
   type ParseStatus,
@@ -28,6 +30,7 @@ import {
   recordAnswers,
   recordCard,
   recordPractice,
+  regradeTask,
   rememberSameDay,
   type SameDayAttempts,
   serializeProgress,
@@ -36,6 +39,7 @@ import {
   withSameDay,
   withSettings,
 } from './progress'
+import type { GradeDetail, ReviewFamily } from './review'
 import {
   type Blocked,
   clearProgress,
@@ -174,6 +178,22 @@ export class ProgressSession {
     }))
   }
 
+  /** «Se veien først» er gjort, eller forhåndstesten tatt (`stairs[tema].seen`/`pretest`). */
+  markDay(areaId: string, field: 'seen' | 'pretest', now: Date): void {
+    this.#commit(now, (progress, sameDay) => ({
+      next: markStairDay(progress, areaId, field, now),
+      sameDay,
+    }))
+  }
+
+  /** Det løste eksempelet i trinn 3 eller 4 er vist (`stairs[tema].example`). */
+  markExample(areaId: string, step: 3 | 4, now: Date): void {
+    this.#commit(now, (progress, sameDay) => ({
+      next: markExampleShown(progress, areaId, step, now),
+      sameDay,
+    }))
+  }
+
   /** Et trinn er bestått (første dag lagres). */
   passStep(areaId: string, step: StepNo, now: Date): void {
     this.#commit(now, (progress, sameDay) => ({
@@ -183,6 +203,21 @@ export class ProgressSession {
   }
 
   /** Hent frem oppgaver lavere i trappen (SPEC 2.7). Gir nøklene som ble hentet frem. */
+  /** Vurderingen av en oppgave som er lagret i dag, gjøres om (se regradeTask). */
+  regrade(
+    key: string,
+    before: SrsState | undefined,
+    family: ReviewFamily,
+    score: number,
+    detail: GradeDetail,
+    at: Date,
+  ): void {
+    this.#commit(at, (progress, sameDay) => ({
+      next: regradeTask(progress, key, before, family, score, detail, at),
+      sameDay,
+    }))
+  }
+
   pullForward(keys: readonly string[], now: Date): string[] {
     let pulled: string[] = []
     this.#commit(now, (progress, sameDay) => {

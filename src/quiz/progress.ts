@@ -40,7 +40,7 @@ import {
   Settings,
   StairRecord,
 } from './progressSchema'
-import { type GradeDetail, gradeOf, reviewFamilyOf } from './review'
+import { type GradeDetail, gradeOf, type ReviewFamily, reviewFamilyOf } from './review'
 import { createTaskScheduler, type Scheduler, type SrsState } from './scheduler'
 import type { Round, StairProgress, StepNo } from './stair'
 
@@ -551,6 +551,29 @@ export function recordAnswers(
     }
   }
   return { ...progress, results, cards, days: logDay(progress, now, fresh ? 1 : 0, 0) }
+}
+
+/**
+ * Vurderingen av en oppgave som alt er lagret i dag, gjøres om (trinn 3 runde B): svaret ble
+ * lagret ved «Svar» uten begrunnelsen (`hard`), og «Hadde den» gjør det til `good`. Tilstanden
+ * regnes fra den som gjaldt før svaret (`before`), på samme tidspunkt (`at`), så det blir ett
+ * forsøk, ikke to. Resultathistorikken røres ikke (andelen riktige rader er den samme).
+ */
+export function regradeTask(
+  progress: Progress,
+  key: string,
+  before: SrsState | undefined,
+  family: ReviewFamily,
+  score: number,
+  detail: GradeDetail,
+  at: Date,
+): Progress {
+  if (family === 'card') return progress
+  const cards = {
+    ...progress.cards,
+    [key]: taskScheduler.grade(before, gradeOf(family, score, detail), at),
+  }
+  return { ...progress, cards }
 }
 
 /** Nøkkelen et øvingssvar (runde A og B i trinn 2) huskes under i dagens minne. */

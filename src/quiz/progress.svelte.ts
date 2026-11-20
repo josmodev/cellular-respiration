@@ -21,6 +21,7 @@ import {
 } from './progress'
 import { ProgressSession, type ImportOutcome, type ResetOutcome } from './progressSession'
 import { type Blocked, browserStorage, type KeyValueStorage } from './progressStorage'
+import type { GradeDetail, ReviewFamily } from './review'
 import type { Grade, SrsState } from './scheduler'
 import type { Round, StepNo } from './stair'
 import { GRADE_SCORES } from './scheduler'
@@ -147,9 +148,37 @@ class QuizProgressStore {
     this.#sync()
   }
 
+  /** «Se veien først» er gjort (`seen`), eller forhåndstesten tatt (`pretest`). */
+  markDay(areaId: string, field: 'seen' | 'pretest', now = new Date()): void {
+    this.#session.markDay(areaId, field, now)
+    this.#sync()
+  }
+
+  /** Det løste eksempelet i trinn 3 eller 4 er vist (`stairs[tema].example`). */
+  markExample(areaId: string, step: 3 | 4, now = new Date()): void {
+    this.#session.markExample(areaId, step, now)
+    this.#sync()
+  }
+
   /** Et trinn er bestått. Bare første dag lagres. */
   passStep(areaId: string, step: StepNo, now = new Date()): void {
     this.#session.passStep(areaId, step, now)
+    this.#sync()
+  }
+
+  /**
+   * Vurderingen av en oppgave som alt er lagret i dag, gjøres om (trinn 3 runde B: «Hadde
+   * den» etter at svaret ble lagret ved «Svar»). `before` er tilstanden før svaret.
+   */
+  regrade(
+    key: string,
+    before: SrsState | undefined,
+    family: ReviewFamily,
+    score: number,
+    detail: GradeDetail,
+    at: Date,
+  ): void {
+    this.#session.regrade(key, before, family, score, detail, at)
     this.#sync()
   }
 

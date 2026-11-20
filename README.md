@@ -8,26 +8,26 @@ Kartet skal kunne zoomes og panoreres som et vanlig kart: fra hele cellen med ko
 
 Sist oppdatert 19.11.2026 kl. 13.00. Kartet følger moduluke 14.
 
-| Del                                                           | Fremdrift              | Status                                                |
-| ------------------------------------------------------------- | ---------------------- | ----------------------------------------------------- |
-| Plan, forelesninger og eksamensprofil                         | `████████████████████` | Ferdig                                                |
-| Illustrert levercelle, piler, tema                            | `████████████████████` | Ferdig                                                |
-| Glykolyse (moduluke 13)                                       | `████████████████████` | På kartet                                             |
-| PDH, sitronsyresyklus, anaplerose (moduluke 13)               | `████████████████████` | På kartet                                             |
-| Elektrontransportkjeden og NADH-skytlene (moduluke 14)        | `████████████████████` | På kartet                                             |
-| Glukoneogenese og fruktose-2,6-bisfosfat (moduluke 14)        | `████████████████████` | På kartet                                             |
-| Glykogen, β-oksidasjon, ketonlegemer, pentosefosfatveien (14) | `████████░░░░░░░░░░░░` | Innhold ferdig, tegnes nå                             |
-| Aminosyrer og ureasyklus (moduluke 15)                        | `████████████████░░░░` | På kartet (utkast)                                    |
-| Lipider og kolesterol (moduluke 15)                           | `████████░░░░░░░░░░░░` | Innhold ferdig, ikke tegnet                           |
-| Strukturformler                                               | `████████████████░░░░` | Over 70 molekyler tegnet, ikke alle koblet til kartet |
-| 3D-proteiner                                                  | `████████████░░░░░░░░` | Glykolyse, PDH, sitronsyresyklus, deler av kjeden     |
-| Markering etter moduluke                                      | `████████████████████` | Ferdig                                                |
-| Baneark                                                       | `████████████████████` | Alle skrevne veier                                    |
-| Kinetikkøvelse                                                | `████████████████████` | Ferdig                                                |
-| Quizen «Øv»                                                   | `████████████████░░░░` | Ferdig til og med moduluke 15, trinn 2 i kartet (Ø3)  |
-| Ny organisering av kartet og «Følg et molekyl»                | `████░░░░░░░░░░░░░░░░` | Designforslag under arbeid                            |
-| Innhold kontrollert mot kilde av studenten                    | `░░░░░░░░░░░░░░░░░░░░` | 0 av ca. 415 innføringer sjekket                      |
-| Senere moduluker (16–29) og hosting                           | `░░░░░░░░░░░░░░░░░░░░` | Ikke startet                                          |
+| Del                                                           | Fremdrift              | Status                                                 |
+| ------------------------------------------------------------- | ---------------------- | ------------------------------------------------------ |
+| Plan, forelesninger og eksamensprofil                         | `████████████████████` | Ferdig                                                 |
+| Illustrert levercelle, piler, tema                            | `████████████████████` | Ferdig                                                 |
+| Glykolyse (moduluke 13)                                       | `████████████████████` | På kartet                                              |
+| PDH, sitronsyresyklus, anaplerose (moduluke 13)               | `████████████████████` | På kartet                                              |
+| Elektrontransportkjeden og NADH-skytlene (moduluke 14)        | `████████████████████` | På kartet                                              |
+| Glukoneogenese og fruktose-2,6-bisfosfat (moduluke 14)        | `████████████████████` | På kartet                                              |
+| Glykogen, β-oksidasjon, ketonlegemer, pentosefosfatveien (14) | `████████░░░░░░░░░░░░` | Innhold ferdig, tegnes nå                              |
+| Aminosyrer og ureasyklus (moduluke 15)                        | `████████████████░░░░` | På kartet (utkast)                                     |
+| Lipider og kolesterol (moduluke 15)                           | `████████░░░░░░░░░░░░` | Innhold ferdig, ikke tegnet                            |
+| Strukturformler                                               | `████████████████░░░░` | Over 70 molekyler tegnet, ikke alle koblet til kartet  |
+| 3D-proteiner                                                  | `████████████░░░░░░░░` | Glykolyse, PDH, sitronsyresyklus, deler av kjeden      |
+| Markering etter moduluke                                      | `████████████████████` | Ferdig                                                 |
+| Baneark                                                       | `████████████████████` | Alle skrevne veier                                     |
+| Kinetikkøvelse                                                | `████████████████████` | Ferdig                                                 |
+| Quizen «Øv»                                                   | `████████████████░░░░` | Ferdig til og med moduluke 15, trinn 1–3 i kartet (Ø5) |
+| Ny organisering av kartet og «Følg et molekyl»                | `████░░░░░░░░░░░░░░░░` | Designforslag under arbeid                             |
+| Innhold kontrollert mot kilde av studenten                    | `░░░░░░░░░░░░░░░░░░░░` | 0 av ca. 415 innføringer sjekket                       |
+| Senere moduluker (16–29) og hosting                           | `░░░░░░░░░░░░░░░░░░░░` | Ikke startet                                           |
 
 Stolpene er skjønnsmessige anslag, ikke målinger. Alt innhold er merket «utkast» til det er kontrollert mot kilde.
 
@@ -109,7 +109,7 @@ Slik skal tallene leses:
 - «Forklar kort»: spørsmål i eksamensform med vekttall og moduluke. Skriv eller tenk gjennom svaret, se stikkordlisten og kryss av det svaret dekket. Poengene er andelen av det oppgaven krever, ganget med vekttallet: ber oppgaven om to av flere mulige svar, gir to full uttelling, og stikkord oppgaven ikke spør etter, står som «i tillegg» uten å gi trekk. Temaet står først sammen med stikkordene, så det ikke røper svaret. Der sensorveiledningene sier hva som ikke kreves, står det som «forventes ikke».
 - «Hva skjer når …»: gitt et hormon, et forhold (høyt NADH/NAD⁺) eller et stoff, avgjør for hvert enzym om det aktiveres, hemmes eller ikke påvirkes. Oppgavene lages av reguleringen som står i innholdet. Der kildene er uenige, godtas også «påvirkes ikke», og uenigheten står i tilbakemeldingen.
 - «Knutepunkter»: veiene inn til og ut fra et stoff, laget av trinnene i veiene.
-- «Kort»: repetisjonskort laget av innholdet, med spredt repetisjon (FSRS) og «Dagens økt». Bare kort du svarer Igjen eller Vanskelig på, kommer tilbake i samme økt.
+- «Kort»: repetisjonskort laget av innholdet, med spredt repetisjon (FSRS) og «Dagens økt». Bare kort du svarer Igjen eller Vanskelig på, kommer tilbake i samme økt. Navnekortene øves også i kartet som trinn 1 (samme nøkler og samme repetisjonsplan).
 - «Gjenkall på kartet» (trinn 2): erstatter kartquizen. Øves i selve kartet med verktøyet «Øv» (se «Øving i kartet» under). Oversikten lenker dit per tema.
 - «Hvor står jeg?»: mestring per område, vei og moduluke med svakeste påbegynte område først, dagsmål, rekke og milepæler. Mestringen veier spørsmålene i eksamensform tyngst (40 %), og nivået «god» kan ikke nås uten dem. Reglene står som tekst på siden. Alt kan slås av, eksporteres og nullstilles.
 - Tastatur: Enter viser fasiten og lagrer, 1–9 krysser av stikkord, A alle, N ingen. I «Kort» viser mellomrom svaret, og 1–4 vurderer.
@@ -381,20 +381,42 @@ npm run check   # lint, typesjekk, tester og bygg
 
 Lenker: `#/kart` er kartet, `#/ark/glycolysis` er banearket, og `#/r/pfk1` går rett til ett trinn. `#/kinetikk` er kinetikkøvelsen, med fanene `#/kinetikk/lekeplass` og `#/kinetikk/begreper`. `#/ov` er «Øv», med fanene `#/ov/forklar`, `#/ov/regulering`, `#/ov/knutepunkter` og `#/ov/kort`.
 
-### Øving i kartet (trinn 2)
+### Øving i kartet (trinn 1–3)
 
-Verktøyet «Øv» i skinnen (tast Ø eller O) viser trappen for temaet i fokus: veien som er valgt på kartet, ellers temaet du sist øvde på. Bare trinn 2 «Gjenkall på kartet» øves i kartet ennå. Trinn 1, 3 og 4 står i trappen med tilstanden sin og lenker til Øv-siden, der de fortsatt øves (SPEC-etappene Ø4–Ø6).
+Verktøyet «Øv» i skinnen (tast Ø eller O) viser trappen for temaet i fokus: veien som er valgt på kartet, ellers temaet du sist øvde på. Trinn 1 «Kjenn igjen», trinn 2 «Gjenkall på kartet» og trinn 3 «Forstå» øves i kartet. Trinn 4 står i trappen med tilstanden sin og lenker til Øv-siden, der det fortsatt øves (SPEC-etappe Ø6).
+
+Trinn 1 (navnekortene fra `src/quiz/cards.ts`, uendret):
+
+- Kortene går langs veien med kjernen først: forfalte, så nye inntil dagens grense for nye kort (som på kortsiden). «Hvilket enzym» kommer før «hvilket trinn», så et kort ikke står rett etter kortet som har det som svar. Kort som er sett og ikke har forfalt, hviler.
+- Kartet markerer stedet og skjuler det kortet spør om: enzymnavnet på pilen (`enzyme-of`), stoffene i trinnet (`reaction-of`). I en transport er stoffet som flyttes, svaret og skjules. På kompartmentkort er navnene på kompartmentene blanke til svaret, og kartet zoomer ut til hele cellen etter svaret. Kort uten noe på kartet sier «ikke tegnet på kartet». Det «Vis svar» fylte inn, skjules igjen når kortet er vurdert.
+- «Vis svar» (Enter) fyller inn svaret på kartet og viser baksiden (isoenzymer og merknader fra `areas.yaml`) med kilde og linjen om eksamensspørsmål. Vitaminkort viser ingen sidehenvisning, fordi innholdet ikke har noen kilde for koblingen til vitaminet. Vurder deg selv: Husket ikke · Usikker · Husket (1–3). «Husket ikke» kommer igjen sist i økten. Trinnet er egenvurdert.
+- Første gang i et tema: «Se veien først» åpner reisen der temaets etappe begynner (glykolysen), eller går langs temaets hovedvei (den første tegnede) i veiens retning: ligningen, fasen og veiens eget notat for trinnet, ellers én linje fra «Kjernen». Et baklengs trinn uten notat får ingen linje. Det lagres bare som «sett». «Prøv et eksamensspørsmål først» kommer med trinn 4 i høyre panel.
+
+Trinn 2:
 
 - Runde A «Finn»: navnet står i oppgavelinjen, og du klikker på riktig blanke etikett. Én navnetype om gangen (enzymer, så stoffer).
 - Runde B «Navngi langs veien»: kartet markerer ett mål, og du skriver navnet. Hele veien, i bolker på inntil 12. Riktige svar blir stående.
 - Runde C «Navngi blandet»: som B, men stokket, og navnet skjules igjen etter hvert svar. Bare runde C lagres (`map:name:…`) og kommer igjen senere. A og B teller bare i dagstelleren.
 - Oppgavelinjen står nederst i kartet over statuslinjen. Enter svarer og går videre, Esc lukker økten, og statuslinjen viser «Fortsett øvingen →». Reisen og økten går aldri samtidig. Masken står også mens økten er på pause (merket «Navn skjult for øvingen ×» avslutter den), og det som var skrevet, står i feltet når økten fortsetter. Tar en reise eller en annen visning kartet mens en oppgave venter, flyttes oppgaven bakerst. Under en maske står adressen på `#/kart`, aldri `#/r/<id>`, fordi id-en kan røpe enzymnavnet.
-- Adressen `#/kart?ov=area-glycolysis&trinn=2` starter en økt. `ov=idag`, `ov=knutepunkter` og `ov=sett:<id>` sier at de ikke er bygget ennå, og åpner panelet.
-- Logikken er ren og testet: `src/quiz/session.ts` (økten), `src/quiz/nameCheck.ts` (rettingen), `src/quiz/practiceStart.ts`, `src/quiz/practiceContext.ts` og `src/quiz/practiceLink.ts`.
+- Adressen `#/kart?ov=area-glycolysis&trinn=2` starter en økt (`trinn=1` og `trinn=3` de trinnene, uten trinn det «Fortsett» peker på). `ov=idag`, `ov=knutepunkter` og `ov=sett:<id>` sier at de ikke er bygget ennå, og åpner panelet.
+- Etter runde C, når trinnet nettopp passerte 60 %, tilbyr oppsummeringen «Trinn 3 →».
+
+Trinn 3 («Hva skjer når» fra `src/quiz/regulation.ts` og kortene om regulering og egenskaper, uendret):
+
+- Runde A «Med ringer»: kartet setter nummererte ringer ved enzymene oppgaven gjelder, og du velger + aktiveres, ⊣ hemmes eller – påvirkes ikke per ring. Valget står ved enzymet. Et enzym som ikke er tegnet, står som rad uten ring. Runde A teller ikke.
+- Runde B «Uten ringer»: samme betingelse. Du klikker enzymene som påvirkes (en pil eller et enzymnavn, eller fra listen over enzymene i temaet) og setter + eller ⊣. Kartet står på nivået der enzymnavnene vises. Ikke funnet og feil tegn er feil. Et klikk på et trinn som ikke er rad i oppgaven, teller verken for eller mot; har innholdet en innføring for regulatoren der (et trinn fra et annet område), står fasiten derfra. Lagres som `regitem:…` (og radene som `reg:…`) ved «Svar», uten begrunnelsen. Eksempeloppgaven stilles ikke samme dag som den ble vist.
+- Etter «Svar» står én linje per rad med forklaringen ett trykk unna. Så spør linjen «Hvorfor?» om én rad (styrende trinn først, ikke en omstridt rad når det finnes andre): tenk, trykk «Vis», og vurder deg selv (Hadde den ikke · Delvis · Hadde den, 1–3), eller hopp over. Alt riktig uten begrunnelsen gir «usikker» i repetisjonsplanen; «Hadde den» gjør det samme forsøket om til «husket». Sier trinnets notat at noe ikke er fra forelesningen (mekanisme, vev), står det i forklaringen med merket «tillegg».
+- Der kildene er uenige (`contested` i `areas.yaml`), godtas også «påvirkes ikke» og «ikke klikket», og notatet står med merket «tillegg». Rader med `induction` eller `repression` får «mengden enzym øker/synker».
+- En rad med feil i runde B henter frem reguleringskortet for trinnet (høyst to) når du har møtt det, ellers står det som anbefaling.
+- Første gang i trinnet vises én oppgave løst (ringer, tegn og forklaringer), og den vurderes ikke.
+- Runde C «Kort»: kortene om regulering, hastighetsbegrensende og irreversible trinn, substratnivåfosforylering, kofaktorer og vitaminer, som i trinn 1. Kartet markerer veien, enzymet eller trinnet, og «Vis svar» avslører merkene, fargen, reguleringen eller kofaktorbuen. Substratnivåfosforylering er et kort om en vei: kartet markerer veien og avslører ingenting (avvik fra SPEC 2.4, som sier «enzymet er markert»). Notater fra `contested` på reguleringskortene står med «tillegg» og regulatoren de gjelder. Et reguleringskort hviler den dagen trinnet var med i en «Hva skjer når»-oppgave.
+- Etter runde A tilbys B, og etter B den tellende runden som har noe å gjøre (B når en oppgave har forfalt eller ikke er tatt, ellers C).
+
+- Logikken er ren og testet: `src/quiz/session.ts` (økten), `src/quiz/nameCheck.ts` (rettingen), `src/quiz/cardTask.ts` (trinn 1 på kartet), `src/quiz/regTask.ts` (trinn 3), `src/quiz/practiceStart.ts`, `src/quiz/practiceContext.ts` og `src/quiz/practiceLink.ts`.
 
 ### Kartmasker (midlertidig kontrollinngang)
 
-Øvingen skjuler deler av kartet med en øktmaske (`src/quiz/mask.ts`, SPEC §2.0). Verktøyet «Øv» setter maskene for trinn 2 selv. Kontrollinngangen under står igjen til trinn 1, 3 og 4 og eksamenssettene er bygget, fordi den er eneste måte å se de maskene på.
+Øvingen skjuler deler av kartet med en øktmaske (`src/quiz/mask.ts`, SPEC §2.0). Verktøyet «Øv» setter maskene for trinn 1–3 selv. Kontrollinngangen under står igjen til trinn 4 og eksamenssettene er bygget, fordi den er eneste måte å se de maskene på.
 
 - `#/kart?maske=trinn2c&maskeveier=glycolysis`: oppskriften (`trinn1`, `trinn2a`, `trinn2b`, `trinn2c`, `trinn3`, `trinn4`, `eksamen`) og temaets veier, kommaseparert. Et område fra «Øv» (`area-glycolysis`) gir veiene sine.
 - Valgfritt: `maskenavn=stoffer` eller `enzymer` (trinn 2 runde A), `maskeskjul=enzymes:hexokinase-enzyme` (tillegg) og `maskevis=routes:glycolysis` (unntak), som `gruppe:id` kommaseparert. Nøkkelen er id-en i gruppen: enzymet heter `hexokinase-enzyme`, `hexokinase` er reaksjonen. En ukjent id skjuler ingenting, og konsollen advarer om den under utvikling.

@@ -130,6 +130,11 @@ export function sourceLine(
     const metabolite = task.targetId ? graph.metabolites.get(task.targetId) : undefined
     if (metabolite) reviews.push(metabolite.review)
   }
+  return sourceOf(graph, reviews)
+}
+
+/** Kildelinjen for innføringene, i rekkefølge (se sourceLine). Null uten kilde. */
+export function sourceOf(graph: Graph, reviews: readonly Review[]): string | null {
   const refs = reviews.flatMap((review) => review.sources)
   const ref: SourceRef | undefined = refs.find((candidate) => candidate.loc) ?? refs[0]
   if (!ref) return null
@@ -187,4 +192,19 @@ export function pullKeysFor(task: Pick<StairTask, 'key' | 'reactionId'>): string
   return task.key.includes(':enzyme:') && task.reactionId
     ? [`card:enzyme-of:${task.reactionId}`]
     : []
+}
+
+/**
+ * Setningene i et notat fra innholdet som sier at noe ikke er fra forelesningen («Ikke fra
+ * forelesning: at hormonstyringen er satt til lever, …»). Teksten er innholdets egen og
+ * vises med merket «tillegg» ved fasiten den kan gjelde (CLAUDE.md: «Merk det som tillegg»).
+ * En setning slutter ved punktum (eller ? !) fulgt av stor bokstav eller slutten av notatet,
+ * så «s. 17» ikke kutter den.
+ */
+export function notLecturedParts(note: string | undefined): string[] {
+  if (!note) return []
+  const text = note.replace(/\s+/g, ' ').trim()
+  return [...text.matchAll(/Ikke fra forelesning\b(?:.*?[.!?](?=\s+[\p{Lu}«(]|\s*$)|.*$)/gsu)].map(
+    (match) => match[0],
+  )
 }

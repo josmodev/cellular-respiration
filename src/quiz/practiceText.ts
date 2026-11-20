@@ -23,12 +23,26 @@ export const ROUND_NAMES: Record<Round, string> = {
   C: 'Navngi blandet',
 }
 
+/** Rundene i trinn 3 «Forstå» (SPEC 2.4). */
+export const STEP3_ROUND_NAMES: Record<Round, string> = {
+  A: 'Med ringer',
+  B: 'Uten ringer',
+  C: 'Kort',
+}
+
+/** Rundenavnene i et trinn med runder (trinn 2 og 3). */
+export function roundNamesOf(step: StepNo): Record<Round, string> {
+  return step === 3 ? STEP3_ROUND_NAMES : ROUND_NAMES
+}
+
 export const PRACTICE_UI = {
   /* ----- oppgavelinjen ----- */
   bar: 'Oppgavelinjen',
   /** «Glykolysen · 2 Gjenkall på kartet · runde C». */
   where: (area: string, step: StepNo, stepName: string, round: Round | null) =>
     `${area} · ${step} ${stepName}${round ? ` · runde ${round}` : ''}`,
+  /** Hodet på telefon (SPEC §7): «Trinn 3 · A», så oppgaven får plassen. */
+  whereShort: (step: StepNo, round: Round | null) => `Trinn ${step}${round ? ` · ${round}` : ''}`,
   position: (at: number, of: number) => `${at} av ${of}`,
   repeatPosition: 'kommer igjen',
   close: 'Lukk økten',
@@ -93,8 +107,8 @@ export const PRACTICE_UI = {
   readMore: 'Les mer',
   readMoreTitle: 'Åpne detaljpanelet for målet',
   pulled: 'Lagt til i dagens repetisjon: navnekortet for dette trinnet (trinn 1).',
-  recommended: 'Anbefalt neste: navnekortet for dette trinnet i trinn 1',
-  recommendedLink: 'på Øv-siden →',
+  recommended: 'Anbefalt neste: navnekortet for dette trinnet i trinn 1.',
+  recommendedLink: 'Trinn 1 →',
   next: 'Neste',
   footCounts: 'Teller',
   footCountsHard: 'Riktig, men bare forkortelse · usikker',
@@ -126,8 +140,171 @@ export const PRACTICE_UI = {
   done: 'Ferdig',
   empty: 'Det er ingenting å spørre om i denne runden i pensum hittil.',
 
+  /* ----- trinn 1 «Kjenn igjen» (SPEC 2.2) ----- */
+  selfRated: 'egenvurdert',
+  selfRatedTitle:
+    'Trinn 1 er egenvurdert: du sier selv om du husket. Den automatiske kontrollen av de samme navnene kommer i trinn 2.',
+  showAnswer: 'Vis svar',
+  thinkFirst: 'Tenk svaret først.',
+  notOnMap: 'ikke tegnet på kartet',
+  notOnMapLine: 'Ikke tegnet på kartet: svar uten kartet. Kartet viser temaets veier.',
+  themeNotDrawn: 'Ikke tegnet på kartet: svar uten kartet. Temaet er ikke tegnet ennå.',
+  markedOnMap: {
+    'enzyme-of': 'Pilen er markert på kartet.',
+    'reaction-of': 'Enzymet er markert på kartet.',
+    'compartment-enzyme': 'Enzymet er markert. Svar før kartet zoomer ut.',
+    'compartment-pathway': 'Veien er markert. Svar før kartet zoomer ut.',
+    regulators: 'Enzymet er markert. Reguleringen ved det er skjult til du viser svaret.',
+    'rate-limiting': 'Veien er markert. Merkene for trinnene er skjult til du viser svaret.',
+    irreversible: 'Veien er markert. Fargen for trinnene er skjult til du viser svaret.',
+    phosphorylation: 'Veien er markert.',
+    cofactors: 'Trinnet er markert. Kofaktorbuen er skjult til du viser svaret.',
+    vitamin: 'Trinnet er markert. Kofaktorbuen er skjult til du viser svaret.',
+  } as Record<string, string>,
+  grades: 'Hvor godt husket du det?',
+  gradeLabels: { again: 'Husket ikke', hard: 'Usikker', good: 'Husket' },
+  gradeTitles: {
+    again: 'Husket ikke (1). Kortet kommer igjen sist i økten.',
+    hard: 'Usikker (2): husket med strev.',
+    good: 'Husket (3).',
+  },
+  cardSummary: (good: number, total: number, before: number, after: number, step: StepNo = 1) =>
+    `${good} av ${total} husket. Trinn ${step}: ${percentText(before)} → ${percentText(after)}.`,
+  cardSummaryMissing:
+    'Kortene kommer igjen når de forfaller. Trinnet er bestått når kjernekortene sitter, også dagen etter.',
+  cardSummaryMissing3:
+    'Kortene kommer igjen når de forfaller. Trinnet er bestått når oppgavene sitter, også dagen etter.',
+  nothingDue: 'Ingen kort i trinn 1 har forfalt.',
+  nothingDue3: 'Ingen kort i trinn 3 har forfalt.',
+  newWaiting: (count: number) =>
+    count === 1 ? 'Ett nytt kort venter.' : `${count} nye kort venter.`,
+  newLimitReached: (perDay: number) =>
+    `Dagens grense på ${perDay} nye kort er nådd. Du kan ta flere selv.`,
+  allSeen: 'Alle kortene i trinnet er sett. De kommer tilbake når de forfaller.',
+  moreNew: (count: number) => `Ta ${count} nye kort til`,
+  toStep: (step: StepNo) => `Trinn ${step} →`,
+
+  /* ----- trinn 3 «Forstå» (SPEC 2.4) ----- */
+  /** Betingelsen for et signal uten egen ordlyd i områdefilen: «Signal: glukagon». */
+  signalCondition: (name: string) => `Signal: ${name}`,
+  promptA: (condition: string) => `${condition}. Hva skjer med enzymene?`,
+  promptB: (condition: string) =>
+    `${condition}. Klikk på enzymene i temaet som påvirkes, og sett tegn.`,
+  ringHint: 'Ringene på kartet viser enzymene oppgaven gjelder. Velg for hvert.',
+  clickHint: 'Klikk på en pil eller et enzymnavn i temaet. Kartet viser ingen ringer.',
+  noRings: 'Ingen av enzymene er tegnet på kartet ennå, så radene står uten ring. Velg for hvert.',
+  themeNotOnMap: 'Temaet er ikke tegnet på kartet ennå. Velg enzymene som påvirkes, i listen.',
+  signLabels: { activates: 'aktiveres', inhibits: 'hemmes', none: 'påvirkes ikke' },
+  signTitles: {
+    activates: '+ aktiveres',
+    inhibits: '⊣ hemmes',
+    none: '– påvirkes ikke',
+  },
+  rowNotDrawn: 'ikke tegnet på kartet',
+  rowOf: (at: number, of: number) => `Rad ${at} av ${of}`,
+  prevRow: 'Forrige rad',
+  nextRow: 'Neste rad',
+  chooseAll: 'Velg for alle radene først.',
+  picked: 'Du har valgt',
+  nonePicked: 'Ingen enzymer valgt ennå.',
+  remove: 'Ta bort',
+  removeTitle: (name: string) => `Ta bort ${name}`,
+  listShow: 'Velg fra liste',
+  listHide: 'Skjul listen',
+  listLabel: 'Enzymene i temaet',
+  clickMiss: 'Klikk på et enzym: en pil eller et enzymnavn.',
+  outsideTheme: 'Det enzymet er ikke i temaet.',
+  needSign: 'Sett + eller ⊣ på alle du har valgt.',
+  check: 'Svar',
+  givenSign: (word: string) => `du valgte «${word}»`,
+  notFound: 'ikke funnet',
+  acceptedContested: 'Godtatt: kildene er uenige.',
+  acceptedNotLectured: 'Godtatt: fasiten står ikke i forelesningen.',
+  contestedLead: 'Kildene er uenige.',
+  /** Hvilken regulator et notat fra `contested` gjelder (reguleringskortene i runde C). */
+  contestedAbout: (regulators: readonly string[]) => `Om ${regulators.join(', ')}:`,
+  reservationTitle:
+    'Innholdet sier selv at dette ikke er fra forelesningen (notatet på trinnet). Det kan gjelde mekanismen eller vevet i fasiten.',
+  /** Merket på kartet etter retting når raden er feil (skjermleseren). */
+  pinWrong: (expected: string, given: string | null) =>
+    given
+      ? `riktig er «${expected}», du valgte «${given}»`
+      : `riktig er «${expected}», ikke funnet`,
+  /** Et klikk i runde B på et trinn som hører til et annet område, der innholdet har en innføring. */
+  extraElsewhere: (area: string | null, effect: string | null) =>
+    `Ikke en del av denne oppgaven${area ? `: innholdet fører trinnet under «${area}»` : ''}${
+      effect ? `, der det ${effect}` : ''
+    }. Teller verken for eller mot.`,
+  confirmEmpty: 'Du har ikke valgt noen enzymer. Trykk Svar igjen for å rette likevel.',
+  noSourceNone: 'Innholdet fører ingen regulering her, så det er ingen kilde å vise.',
+  addition: 'tillegg',
+  additionTitle:
+    'Står i content/questions/areas.yaml som omstridt: kildene er uenige, eller forelesningen sier det ikke.',
+  extraRow: 'Ingen innføring for denne i innholdet. Teller verken for eller mot.',
+  explain: 'Forklaring',
+  explainNarrow: 'Hvorfor?',
+  noNote: 'Innholdet har ingen forklaring ført for denne raden.',
+  noRegulation: (condition: string) =>
+    `Innholdet har ingen regulering av dette enzymet med ${condition}.`,
+  whyPrompt: (regulator: string, enzyme: string) =>
+    `Hvorfor virker ${regulator} slik på ${enzyme}?`,
+  whyThink: 'Tenk, så trykk Vis.',
+  whyShow: 'Vis',
+  whyGradesLabel: 'Hadde du begrunnelsen?',
+  whyGrades: { missed: 'Hadde den ikke', partly: 'Delvis', had: 'Hadde den' },
+  whyGradeTitles: {
+    missed: 'Hadde den ikke (1).',
+    partly: 'Delvis (2).',
+    had: 'Hadde den (3).',
+  },
+  whyNeeded: 'Svaret er lagret. Tenk gjennom begrunnelsen.',
+  /** Runde A teller ikke: ingenting lagres. */
+  whyNeededFree: 'Tenk gjennom begrunnelsen.',
+  whySkip: 'Hopp over',
+  whySkipTitle: 'Gå videre uten å vurdere begrunnelsen. Svaret står lagret uten den.',
+  whySkipped: 'Hoppet over: teller som uten begrunnelsen.',
+  whyRated: (grade: string) => `Din vurdering: ${grade}.`,
+  footRegCounts: 'Teller · alt riktig med begrunnelse',
+  footRegHard: 'Teller · alt riktig, men begrunnelsen manglet · usikker',
+  footRegWrong: 'Feil · kommer igjen sist i økten',
+  pulledReg: (names: string) => `Lagt til i dagens repetisjon: reguleringen av ${names}.`,
+  recommendedReg: (names: string) => `Anbefalt neste: reguleringskortet for ${names} i runde C.`,
+  exampleWhere: 'løst eksempel',
+  exampleLead: 'Løst eksempel: slik ser et svar ut. Det vurderes ikke.',
+  exampleWhyLead: 'Etter retting spør linjen alltid «Hvorfor?» om én rad, for eksempel:',
+  exampleWhyAnswer:
+    'Svaret er forklaringen under raden over. Du tenker først, trykker Vis og sier selv om du hadde den.',
+  exampleStart: (round: Round) => `Start runde ${round} →`,
+  exampleEmpty: 'Det var den eneste oppgaven i runden. Den stilles neste gang.',
+  summaryRoundA: (correct: number, total: number) =>
+    `Runde A ferdig: ${correct} av ${total} helt riktige. Runde B og C er de som teller.`,
+  summaryMissing3:
+    'Oppgavene kommer igjen når de forfaller. Trinnet er bestått når du klarer dem en annen dag.',
+  toStep4: 'Trinn 4 →',
+  toStep4Title: 'Trinn 4 er ikke flyttet inn i kartet ennå. Lenken går til Øv-siden.',
+
+  /* ----- første gang i et tema (SPEC 2.1) ----- */
+  introLead: (area: string) => `Første gang i ${area}:`,
+  introSeeFirst: 'Se veien først',
+  introSeeJourneyTitle: (journey: string) =>
+    `Åpner reisen «${journey}» der veien begynner. Det vurderes ikke.`,
+  introSeeWalkTitle:
+    'Kartet går langs veien trinn for trinn med alle navn synlige. Det vurderes ikke.',
+  introStart: 'Start trinn 1',
+  introNote: 'Første gang er det lurt å se veien før du øver på den.',
+  walkWhere: (area: string) => `${area} · Se veien først`,
+  walkPosition: (at: number, of: number) => `trinn ${at} av ${of}`,
+  walkNote: 'Bare å se på. Det vurderes ikke.',
+  walkNoLine: 'Ingen kort oppsummering er ført for dette trinnet ennå.',
+  walkNoLineReverse:
+    'Trinnet går baklengs her. Innholdet har ingen kort oppsummering for denne retningen ennå.',
+  /** Trinnummeret på pilen er et annet når veien låner trinnet fra en annen vei. */
+  walkMapNumber: (number: number) => `Pilen har nummer ${number} på kartet.`,
+  walkPrev: 'Forrige',
+  walkNext: 'Neste',
+
   /* ----- Øv-panelet i skinnen ----- */
-  todayLabel: 'I dag',
+  todayLabel: 'I dag:',
   todayDue: (count: number) =>
     count === 0
       ? 'Ingen oppgaver har forfalt.'
@@ -149,7 +326,6 @@ export const PRACTICE_UI = {
   },
   notDrawn: 'ikke tegnet ennå',
   tooFew: 'for få oppgaver',
-  selfRated: 'egenvurdert',
   roundReached: (round: Round) => `runde ${round}`,
   keyQuestions: (proven: number, total: number) => `${proven} av ${total} nøkkelspørsmål`,
   notInMap: 'Øves foreløpig på Øv-siden',
@@ -162,13 +338,17 @@ export const PRACTICE_UI = {
     4: 'Slik spør eksamen.',
   } satisfies Record<StepNo, string>,
   continueStep: (step: StepNo, name: string) => `Fortsett trinn ${step}: ${name}`,
+  /** Hovedknappen før noe er gjort i trinnet. */
+  startStep: (step: StepNo, name: string) => `Start trinn ${step}: ${name}`,
   continueElsewhere: (step: StepNo, name: string) =>
     `Fortsett trinn ${step}: ${name} på Øv-siden →`,
   allPassed: 'Alle trinnene i temaet er bestått.',
   startRound: 'Start runde',
   roundsHeading: 'Trinn 2: velg runde',
+  roundsHeading3: 'Trinn 3: velg runde',
   roundHelp:
     'Rundene tilbys i rekkefølge, men du kan hoppe til neste selv. Bare runde C teller og kommer igjen senere.',
+  roundHelp3: 'I trinn 3 teller runde B og C. Runde A har ringer ved enzymene og er bare øving.',
   switchTheme: 'Bytt tema',
   overview: 'Oversikt og innstillinger →',
   noThemes: 'Ingen temaer i pensum hittil.',

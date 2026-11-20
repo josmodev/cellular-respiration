@@ -9,13 +9,28 @@
 //     navnetype om gangen (masken skjuler bare den), også i bolker.
 //   - Feil kommer igjen sist i økten. Gjentakelsen teller ikke i oppsummeringen.
 //
+// Trinn 1 (SPEC 2.2) har ingen runder (`round` er null). Kortene ordnes langs veien med
+// kjernen først: forfalte, så nye (inntil dagens grense for nye kort, som på dagens kortside).
+// En oppgave går fra «ask» til «shown» («Vis svar»), og vurderingen (Husket ikke · Usikker ·
+// Husket) går rett videre. «Husket ikke» kommer igjen sist i økten, én gang.
+//
+// Første gang i et tema (SPEC 2.1) har økten et `intro`: valget mellom å se veien først og å
+// starte trinn 1, og (uten reise) turen langs veien.
+//
+// Trinn 3 (SPEC 2.4): runde A og B er «Hva skjer når». En oppgave går fra «ask» til
+// «checked» («Svar» retter alle radene), og «Hvorfor?» må vurderes før økten går videre.
+// Første gang i trinnet vises én oppgave løst (`intro` med `example`). Runde C er kortene,
+// som i trinn 1.
+//
 // Hva som lagres, avgjøres ikke her (se `countsInRound` og practice.svelte.ts).
 import type { NameOutcome } from './nameCheck'
+import type { Expected } from './regulation'
 import { isDue } from './scheduler'
 import {
   COUNTING_ROUNDS,
   type Round,
   SESSION_TASKS,
+  STEP_ROUNDS,
   type StairProgress,
   type StairStep,
   type StairTask,
@@ -39,15 +54,53 @@ export interface Chunk {
   names: NameKind
 }
 
-/** Der oppgaven som står, er. */
+/** Egenvurderingen av «Hvorfor?» i trinn 3 (SPEC 2.4): Hadde den ikke · Delvis · Hadde den. */
+export const WHY_GRADES = ['missed', 'partly', 'had'] as const
+export type WhyGrade = (typeof WHY_GRADES)[number]
+
+/**
+ * «Hvorfor?» etter retting: spørsmålet står (`ask`), forklaringen er vist, vurdert, eller
+ * hoppet over (`skipped`: teller som uten begrunnelsen).
+ */
+export type WhyState = 'ask' | 'shown' | WhyGrade | 'skipped'
+
+/**
+ * Der oppgaven som står, er. `shown`: trinn 1 og trinn 3 runde C, svaret er vist og venter på
+ * vurdering. `checked`: trinn 3 runde A og B, rettet (`score` er andelen riktige rader,
+ * `answers` tegnene som ble satt per reaksjon), og «Hvorfor?» går.
+ */
 export type ItemPhase =
   | { kind: 'ask'; tries: 0 | 1; confusion: string | null }
+  | { kind: 'shown' }
   | { kind: 'feedback'; outcome: NameOutcome; given: string | null }
+  | {
+      kind: 'checked'
+      score: number
+      answers: Readonly<Record<string, Expected>>
+      why: WhyState
+    }
+
+/**
+ * Før oppgavene: første gang i et tema (SPEC 2.1) står valget (`choose`), eller turen langs
+ * veien går (`walk`: trinnene, reaksjons-id-er i veiens rekkefølge, og trinnet kartet står
+ * på). Trinn 3 første gang: én oppgave vises løst (`example`, SPEC 2.4) og vurderes ikke.
+ */
+export type Intro =
+  | { kind: 'choose' }
+  | { kind: 'walk'; stops: readonly string[]; at: number }
+  | { kind: 'example'; key: string }
+
+/** Vurderingene i trinn 1 (SPEC 2.2): Husket ikke · Usikker · Husket. «Lett» brukes ikke. */
+export const CARD_GRADES = ['again', 'hard', 'good'] as const
+export type CardGrade = (typeof CARD_GRADES)[number]
 
 export interface Session {
   areaId: string
   step: StepNo
-  round: Round
+  /** Runden, eller null i trinn uten runder (trinn 1). */
+  round: Round | null
+  /** Første gang i temaet (SPEC 2.1), før oppgavene. Null ellers. */
+  intro: Intro | null
   /** Alle bolkene i runden. Runde C har én. */
   chunks: Chunk[]
   /** Bolken som går. */
@@ -173,24 +226,30 @@ export function planRound(
 
 const ASK: ItemPhase = { kind: 'ask', tries: 0, confusion: null }
 
-/** En ny runde. Null når runden ikke har noen oppgaver. */
+/**
+ * En ny runde. Null når runden ikke har noen oppgaver, unntatt med `allowEmpty` (trinn 1:
+ * oppsummeringen sier da at ingenting har forfalt og tilbyr nye kort).
+ */
 export function startSession(options: {
   areaId: string
   step: StepNo
-  round: Round
+  round: Round | null
   chunks: Chunk[]
   valueBefore: number
   seed: number
+  intro?: Intro | null
+  allowEmpty?: boolean
 }): Session | null {
   const first = options.chunks[0]
-  if (!first || first.keys.length === 0) return null
+  if ((!first || first.keys.length === 0) && !options.allowEmpty) return null
   return {
     areaId: options.areaId,
     step: options.step,
     round: options.round,
-    chunks: options.chunks,
+    intro: options.intro ?? null,
+    chunks: first ? options.chunks : [{ keys: [], names: 'enzymes' }],
     chunk: 0,
-    items: first.keys.map((key) => ({ key, repeat: false })),
+    items: (first?.keys ?? []).map((key) => ({ key, repeat: false })),
     at: 0,
     phase: ASK,
     first: {},
@@ -251,9 +310,12 @@ export function answer(session: Session, outcome: NameOutcome, given: string | n
   return next
 }
 
-/** Neste oppgave (eller oppsummeringen når bolken er ferdig). */
+/**
+ * Neste oppgave (eller oppsummeringen når bolken er ferdig). I trinn 3 runde A og B først når
+ * «Hvorfor?» er vurdert (den er obligatorisk, SPEC 2.4).
+ */
 export function advance(session: Session): Session {
-  if (session.phase.kind !== 'feedback') return session
+  if (session.phase.kind !== 'feedback' && !whyDone(session)) return session
   return { ...session, at: session.at + 1, phase: ASK }
 }
 
@@ -305,9 +367,199 @@ export function roundTally(session: Session): Tally {
   return { correct: values.filter(Boolean).length, total: values.length }
 }
 
-/** Teller runden i trinnverdien og får forfallsdato? (Trinn 2: bare runde C.) */
-export function countsInRound(step: StepNo, round: Round): boolean {
+/**
+ * Teller runden i trinnverdien og får forfallsdato? Trinn 2: bare runde C. Trinn uten runder
+ * (1 og 4) teller alltid.
+ */
+export function countsInRound(step: StepNo, round: Round | null): boolean {
+  if (round === null) return STEP_ROUNDS[step].length === 0
   return COUNTING_ROUNDS[step].includes(round)
+}
+
+/* ---------- trinn 1: kortene ---------- */
+
+/**
+ * Navnekortene i rekkefølge innen kjernen og resten: alle «hvilket enzym» langs veien, så
+ * alle «hvilket trinn», så kompartmentene. Ellers ville «Hvilket trinn katalyserer
+ * heksokinase?» komme rett etter kortet som har det som svar.
+ */
+const CARD_FAMILY_ORDER = ['card:enzyme-of:', 'card:reaction-of:', 'card:compartment-']
+
+export function cardFamilyRank(key: string): number {
+  const at = CARD_FAMILY_ORDER.findIndex((prefix) => key.startsWith(prefix))
+  return at < 0 ? CARD_FAMILY_ORDER.length : at
+}
+
+/** Valg for `planCards`: trinn 3 runde C tar andre kort, en annen rekkefølge og søskenregelen. */
+export interface CardPlanOptions {
+  /** Kortene det velges blant. Standard: alle oppgavene i trinnet (trinn 1). */
+  tasks?: readonly StairTask[]
+  /** Rekkefølgen på korttypene. Standard: cardFamilyRank (trinn 1). */
+  rank?: (key: string) => number
+  /** Kort som hviler i dag (søskenregelen, SPEC 5.2). */
+  skip?: ReadonlySet<string>
+}
+
+/**
+ * Kortene i en økt i trinn 1 (SPEC 2.2, 5.3), langs veien med kjernen først (rekkefølgen i
+ * trinnet, innen hver kortfamilie, se cardFamilyRank): først de forfalte, så nye inntil
+ * `newRoom` (dagens grense for nye kort minus det som alt er tatt i dag), til sammen inntil
+ * SESSION_TASKS. Kort som er sett og ikke har forfalt, hviler (som på dagens kortside): ingen
+ * forfallsbølge av kort som er tatt for tidlig. Trinn 3 runde C bruker samme plan med
+ * `options` (kortene i runden, rekkefølgen og søskenregelen).
+ */
+export function planCards(
+  step: StairStep,
+  progress: StairProgress,
+  now: Date,
+  newRoom: number,
+  options: CardPlanOptions = {},
+): { keys: string[]; waitingNew: number } {
+  const rank = options.rank ?? cardFamilyRank
+  const pool = (options.tasks ?? step.tasks).filter((task) => !options.skip?.has(task.key))
+  const coreFirst = (list: StairTask[]) =>
+    [...list.filter((task) => task.core), ...list.filter((task) => !task.core)]
+      .map((task, order) => ({ task, order, family: rank(task.key) }))
+      .sort(
+        (a, b) =>
+          Number(b.task.core) - Number(a.task.core) || a.family - b.family || a.order - b.order,
+      )
+      .map(({ task }) => task)
+  const due = coreFirst(
+    pool.filter((task) => {
+      const state = progress.states[task.key]
+      return state !== undefined && isDue(state, now)
+    }),
+  )
+  const unseen = coreFirst(pool.filter((task) => progress.states[task.key] === undefined))
+  const room = Math.max(0, Math.min(Math.floor(newRoom), SESSION_TASKS - due.length))
+  const fresh = unseen.slice(0, room)
+  const keys = [...due, ...fresh].slice(0, SESSION_TASKS).map((task) => task.key)
+  return { keys, waitingNew: unseen.length - fresh.length }
+}
+
+/** «Vis svar» (trinn 1): svaret står, og vurderingen venter. */
+export function showAnswer(session: Session): Session {
+  if (!currentItem(session) || session.phase.kind !== 'ask') return session
+  return { ...session, phase: { kind: 'shown' } }
+}
+
+/**
+ * Kortet er vurdert (trinn 1): første vurdering huskes til oppsummeringen («Husket» teller
+ * som husket), «Husket ikke» kommer igjen sist i økten én gang, og neste kort står.
+ */
+export function rateCard(session: Session, grade: CardGrade): Session {
+  const item = currentItem(session)
+  if (!item || session.phase.kind !== 'shown') return session
+  const first = item.repeat || item.key in session.first
+  return {
+    ...session,
+    first: first ? session.first : { ...session.first, [item.key]: grade === 'good' },
+    items:
+      grade === 'again' && !item.repeat
+        ? [...session.items, { key: item.key, repeat: true }]
+        : session.items,
+    at: session.at + 1,
+    phase: ASK,
+  }
+}
+
+/* ---------- trinn 3: «Hva skjer når» i runde A og B ---------- */
+
+/**
+ * Oppgavene i runde A eller B i trinn 3 (SPEC 2.4, 2.0): forfalte først, så nye, så de
+ * svakeste, i trinnets rekkefølge (regulatorer på styrende trinn først), inntil
+ * SESSION_TASKS. `exclude`: oppgaven som vises løst først (løst eksempel), og ikke stilles i
+ * samme runde.
+ */
+export function planRegRound(
+  step: StairStep,
+  round: 'A' | 'B',
+  progress: StairProgress,
+  now: Date,
+  seed: number,
+  exclude: string | null = null,
+): string[] {
+  const tasks = (step.rounds[round] ?? []).filter((task) => task.key !== exclude)
+  return orderForSession(tasks, progress, now, seed, false)
+    .slice(0, SESSION_TASKS)
+    .map((task) => task.key)
+}
+
+/**
+ * Oppgaven er rettet (runde A og B): første forsøk huskes til oppsummeringen (alt riktig =
+ * riktig), en feil kommer igjen sist i økten én gang, og «Hvorfor?» står.
+ */
+export function checkItem(
+  session: Session,
+  score: number,
+  answers: Readonly<Record<string, Expected>>,
+): Session {
+  const item = currentItem(session)
+  if (!item || session.phase.kind !== 'ask') return session
+  const correct = score >= 1
+  const first = item.repeat || item.key in session.first
+  return {
+    ...session,
+    phase: { kind: 'checked', score, answers: { ...answers }, why: 'ask' },
+    first: first ? session.first : { ...session.first, [item.key]: correct },
+    items:
+      correct || item.repeat ? session.items : [...session.items, { key: item.key, repeat: true }],
+  }
+}
+
+/** «Vis» i «Hvorfor?»: forklaringen fra innholdet står, og egenvurderingen venter. */
+export function showWhy(session: Session): Session {
+  const phase = session.phase
+  if (phase.kind !== 'checked' || phase.why !== 'ask') return session
+  return { ...session, phase: { ...phase, why: 'shown' } }
+}
+
+/** «Hvorfor?» er vurdert (Hadde den ikke · Delvis · Hadde den). Da kan økten gå videre. */
+export function rateWhy(session: Session, grade: WhyGrade): Session {
+  const phase = session.phase
+  if (phase.kind !== 'checked' || phase.why !== 'shown') return session
+  return { ...session, phase: { ...phase, why: grade } }
+}
+
+/**
+ * «Hopp over» i «Hvorfor?»: økten kan gå videre uten vurdering. Svaret er alt lagret uten
+ * begrunnelsen (alt riktig gir `hard`).
+ */
+export function skipWhy(session: Session): Session {
+  const phase = session.phase
+  if (phase.kind !== 'checked' || (phase.why !== 'ask' && phase.why !== 'shown')) return session
+  return { ...session, phase: { ...phase, why: 'skipped' } }
+}
+
+/** Sant når oppgaven er rettet og «Hvorfor?» er vurdert eller hoppet over. */
+export function whyDone(session: Session): boolean {
+  const phase = session.phase
+  return (
+    phase.kind === 'checked' &&
+    (phase.why === 'skipped' || (WHY_GRADES as readonly string[]).includes(phase.why))
+  )
+}
+
+/* ---------- første gang i temaet ---------- */
+
+/** «Se veien først» uten reise: turen langs veien begynner ved første trinn. */
+export function beginWalk(session: Session, stops: readonly string[]): Session {
+  if (stops.length === 0) return session
+  return { ...session, intro: { kind: 'walk', stops: [...stops], at: 0 } }
+}
+
+/** Til et trinn på turen (begrenset til turen). */
+export function walkTo(session: Session, at: number): Session {
+  const intro = session.intro
+  if (intro?.kind !== 'walk') return session
+  const next = Math.max(0, Math.min(intro.stops.length - 1, Math.round(at)))
+  return { ...session, intro: { ...intro, at: next } }
+}
+
+/** «Start trinn 1» (eller turen er ferdig): oppgavene står. */
+export function skipIntro(session: Session): Session {
+  return session.intro === null ? session : { ...session, intro: null }
 }
 
 /** Plassen i bolken som tekst-tall: «7 av 12», eller null for en gjentakelse. */

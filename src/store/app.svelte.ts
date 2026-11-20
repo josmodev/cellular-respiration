@@ -80,6 +80,8 @@ export interface MaskClick {
   /** Hva som ble klikket (data-kind), når det kan velges. */
   kind: SelectableKind | null
   id: string
+  /** Pilen klikket hørte til (et enzymnavn står ved én pil), når det var en. */
+  reaction?: string
   seq: number
 }
 

@@ -576,6 +576,76 @@
   outline: none;
 }
 
+/*
+ * Øvingens merker ved enzymene (trinn 3, src/map/pins.ts): en nummerert ring og tegnet som er
+ * valgt, i nøytral blekkfarge. Etter retting står ✓ eller ✗ i tillegg, så farge aldri er
+ * eneste signal.
+ */
+.mk-pin {
+  cursor: pointer;
+}
+
+/* Fylt blekk med papirtall: skiller seg fra trinnumrene (åpne ringer) på pilene. */
+.mk-pin-lead {
+  stroke: var(--ink);
+  stroke-width: 1.4px;
+  stroke-dasharray: 2 2.5;
+}
+
+.mk-pin-ring {
+  fill: var(--ink);
+  stroke: var(--arrow-paper);
+  stroke-width: 2px;
+}
+
+.mk-pin-number {
+  fill: var(--arrow-paper);
+  font: 800 12.5px var(--font-ui);
+}
+
+.mk-pin-tag {
+  fill: var(--arrow-paper);
+  stroke: var(--ink);
+  stroke-width: 1.6px;
+}
+
+.mk-pin-sign {
+  fill: var(--ink);
+  font: 800 13px var(--font-ui);
+}
+
+/* Raden som er i fokus i linjen: en glorie rundt ringen. */
+.mk-pin-active .mk-pin-ring {
+  stroke: var(--selection);
+  stroke-width: 4px;
+}
+
+.mk-pin-right .mk-pin-tag {
+  stroke: var(--activator);
+}
+
+.mk-pin-right .mk-pin-sign {
+  fill: var(--activator);
+}
+
+.mk-pin-wrong .mk-pin-tag {
+  stroke: var(--inhibitor);
+  stroke-dasharray: 3 2;
+}
+
+.mk-pin-wrong .mk-pin-sign {
+  fill: var(--inhibitor);
+}
+
+.mk-pin:hover .mk-pin-ring,
+.mk-pin:focus-visible .mk-pin-ring {
+  stroke: var(--selection);
+}
+
+.mk-pin:focus-visible {
+  outline: none;
+}
+
 /* Et trinn en støtteuke markerer, i nivået «celle»: et punkt der trinnummeret står. */
 .mk-week-pin-halo {
   fill: var(--week);
