@@ -93,6 +93,8 @@ export type NameGroup = Extract<HideGroup, 'enzymes' | 'metabolites'>
 export interface FocusRequest {
   ref: EntityRef
   seq: number
+  /** Stasjonen (nodenøkkel) når et stoff står flere steder: øvingen ber om den i temaet. */
+  node?: string
 }
 
 const HIDE_STORAGE_KEY = 'metabolismekart:skjult'
@@ -243,10 +245,13 @@ class AppStore {
     this.#go({ view: 'map', reaction: ref?.kind === 'reaction' ? ref.id : reactionId })
   }
 
-  /** Bytt til kartet, velg innføringen og be kartet fly dit. */
-  flyTo(ref: EntityRef): void {
+  /**
+   * Bytt til kartet, velg innføringen og be kartet fly dit. `node` velger stasjonen når et
+   * stoff står flere steder (pyruvat i cytosol og i matriks).
+   */
+  flyTo(ref: EntityRef, node?: string): void {
     this.selected = ref
-    this.#requestFocus(ref)
+    this.#requestFocus(ref, node)
     this.#go({ view: 'map', reaction: ref.kind === 'reaction' ? ref.id : null })
   }
 
@@ -340,6 +345,15 @@ class AppStore {
     this.maskClick = null
     this.maskPanel = false
     this.mask = mask
+    // En reaksjon i adressen (#/r/<id>) kan røpe et skjult enzymnavn: kartet går til #/kart.
+    if (mask && this.route.view === 'map' && this.route.reaction !== null) {
+      this.#go({ view: 'map', reaction: null })
+    }
+  }
+
+  /** Slå detaljpanelet under masken på («Les mer» etter svar) eller av (neste oppgave). */
+  setMaskPanel(on: boolean): void {
+    this.maskPanel = on
   }
 
   /** Avslører et klikk på en blank etikett navnet? Ja uten maske («Skjul navn»). */
@@ -414,6 +428,11 @@ class AppStore {
     this.#shown.add(`${group}:${key}`)
   }
 
+  /** Skjul én ting som er avslørt, igjen (øvingen: et feil svar i runde B skjules til neste gang). */
+  conceal(group: MaskGroup, key: string): void {
+    this.#shown.delete(`${group}:${key}`)
+  }
+
   /** Skjul det som er avslørt igjen: i én gruppe, eller i alle. */
   resetRevealed(group?: MaskGroup): void {
     const shown = this.#shown
@@ -469,12 +488,18 @@ class AppStore {
     }
   }
 
-  #requestFocus(ref: EntityRef): void {
+  #requestFocus(ref: EntityRef, node?: string): void {
     this.#seq += 1
-    this.focusRequest = { ref, seq: this.#seq }
+    this.focusRequest = node ? { ref, seq: this.#seq, node } : { ref, seq: this.#seq }
   }
 
-  #go(route: Route): void {
+  #go(wanted: Route): void {
+    // Under en øktmaske står kartet på #/kart: reaksjons-id-en i #/r/<id> er ofte det
+    // engelske enzymnavnet, og adressefeltet ville røpe svaret (SPEC §2.0, hovedregelen).
+    const route: Route =
+      this.mask && wanted.view === 'map' && wanted.reaction !== null
+        ? { view: 'map', reaction: null }
+        : wanted
     if (sameRoute(route, this.route)) return
     this.route = route
     if (typeof window !== 'undefined') {

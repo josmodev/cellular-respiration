@@ -5,7 +5,7 @@
     graph: Graph   hele det lastede innholdet og layouten (src/model/graph.ts). Statisk.
 
   Kontrollene (src/map/rail, INTEGRATION.md del 6):
-    - skinnen (MapRail) langs venstre kant: Følg, Moduluke, Fokus, Skjul navn, Lag og Tegn, så
+    - skinnen (MapRail) langs venstre kant: Følg, Øv, Moduluke, Fokus, Skjul navn, Lag og Tegn, så
       zoom, «Tilpass» og «Cellen». På smal skjerm (≤ 720 px) en linje nederst.
     - ett panel om gangen (RailFlyout) ved siden av skinnen, eller som et ark over linjen
       nederst på smal skjerm. Esc lukker panelet, så detaljpanelet.
@@ -17,7 +17,7 @@
   fra et merke «fra …» på kartet. Under en reise er «Fokus» slått av: reisen toner ned
   kartet selv. Merket «Fokus: …» i
   statuslinjen slår det av (Esc gjør det samme når ingenting annet er åpent), og har en
-  knapp som utvider fokus til hele området veien står i (områdene i «Øv»). Mens kartquizen
+  knapp som utvider fokus til hele området veien står i (områdene i «Øv»). Mens en økt
   går, er fokus slått av, så det ikke røper svar.
 
   Felles tilstand leses fra `app` (src/store/app.svelte.ts): valgt innføring, ønske om å
@@ -29,6 +29,13 @@
   steg, og tastene ← → Home End 1–9 A B styrer reisen. Esc lukker først en detalj som er
   åpnet fra kartet, så forlates reisen. Er reisen forlatt, står «Fortsett reisen · steg n →»
   i statuslinjen.
+
+  Øving (src/quiz/practice.svelte.ts, SPEC.md §2–3): «Øv» i skinnen (Ø eller O) viser
+  trappen for temaet i fokus og starter trinn 2. Mens økten går, står oppgavelinjen
+  (RecallTask) nederst i kartet over statuslinjen, masken skjuler det oppgaven spør om, og
+  statuslinjen har merket «Øv: … ×». Lukkes økten uten å avsluttes (Esc), står «Fortsett
+  øvingen →». Reisen og økten går aldri samtidig: den ene settes på pause når den andre
+  starter. Adressen #/kart?ov=<tema>&trinn=2 starter en økt (src/quiz/practiceLink.ts).
 
   Layoutmodus: `npm run dev` og åpne /?layout=1. Da kan stasjonene dras, og en knapp
   kopierer layout-YAML-en. Finnes bare i utviklingsbygget.
@@ -81,7 +88,7 @@
   import '../map/rail/rail.css'
   import RailFlyout from '../map/rail/RailFlyout.svelte'
   import { visibleRects } from '../map/rail/rects'
-  import StatusLine, { type StatusChip } from '../map/rail/StatusLine.svelte'
+  import StatusLine from '../map/rail/StatusLine.svelte'
   import { RAIL_UI, type RailTool } from '../map/rail/text'
   import WeekPanel from '../map/rail/WeekPanel.svelte'
   import { buildLegendFacts } from '../map/view'
@@ -91,13 +98,30 @@
   import { type Graph, reactionsOfEnzyme } from '../model/graph'
   import type { EntityRef } from '../store/app.svelte'
   import { loadJourneys } from '../model/journey'
-  // KARTQUIZ-KROK 1 av 3 (src/quiz): ruten som stiller oppgavene, og tilstanden dens.
-  import { mapQuiz } from '../quiz/mapQuiz.svelte'
-  import MapQuizBar from '../quiz/ui/MapQuizBar.svelte'
+  // ØVING-KROK 1 av 3 (src/quiz): oppgavelinjen, panelet i skinnen og tilstanden til økten.
+  import { practice } from '../quiz/practice.svelte'
+  import RecallTask from '../quiz/ui/RecallTask.svelte'
+  import PracticePanel from '../map/rail/PracticePanel.svelte'
+  import {
+    draftChip,
+    journeyChip,
+    pausedMaskChip,
+    practiceChip,
+    type StatusChip,
+  } from '../map/rail/chips'
+  import { everythingDraft, loadCatalog } from '../quiz/catalog'
   import { loadQuiz } from '../quiz/load'
-  import { maskFor, withHidden, withShown } from '../quiz/mask'
-  import { resolveFor } from '../quiz/maskIndex'
+  import { maskFor, recipeOf, withHidden, withShown } from '../quiz/mask'
+  import { recipeMask, resolveFor } from '../quiz/maskIndex'
   import { parseMaskLink, withoutMaskLink } from '../quiz/maskLink'
+  import { stationIn, themePathways } from '../quiz/practiceContext'
+  import { hasPracticeParams, parsePracticeLink, withoutPracticeLink } from '../quiz/practiceLink'
+  import { buildRound, MAP_STEPS, offeredRound, stairOfArea } from '../quiz/practiceStart'
+  import { PRACTICE_UI } from '../quiz/practiceText'
+  import { quizProgress } from '../quiz/progress.svelte'
+  import { isDue } from '../quiz/scheduler'
+  import { chunkFinished, postpone } from '../quiz/session'
+  import { buildStairs, type Round } from '../quiz/stair'
   import { app } from '../store/app.svelte'
   import { journey } from '../store/journey.svelte'
   import { getStructure } from '../structure'
@@ -183,55 +207,38 @@
     if (was) void tick().then(() => rail?.focusTool(was))
   }
 
-  /* ---------- quizen og detaljpanelet ---------- */
+  /* ---------- øvingen og detaljpanelet ---------- */
 
-  // KARTQUIZ-KROK 2 av 3: detaljpanelet ville vist svaret, så det holdes lukket i quizen.
-  // Mens en reise pågår, står reiseloggen i panelet (DetailPanel i modusen «reise»).
-  // Under en øktmaske åpnes det heller ikke (panelet ville vist det masken skjuler), før
-  // øvingen slipper det til etter svar («Les mer», app.maskPanel).
+  // ØVING-KROK 2 av 3: under en økt holdes detaljpanelet lukket (det ville vist svaret), til
+  // øvingen slipper det til etter svar («Les mer», app.maskPanel). Mens en reise pågår,
+  // står reiseloggen i panelet (DetailPanel i modusen «reise»).
   const panelOpen = $derived(
-    (app.selected !== null || journey.active) &&
-      !mapQuiz.active &&
-      (app.mask === null || app.maskPanel),
+    (app.selected !== null || journey.active) && (app.mask === null || app.maskPanel),
   )
   /** Reiseloggen står i panelet (ikke en detalj som er åpnet fra kartet). */
-  const journeyLog = $derived(journey.active && app.selected === null && !mapQuiz.active)
-  /**
-   * Hvor mye av kartets nedre kant quizruten dekker når den står nederst (smalere skjerm).
-   * 0 når den står øverst til høyre, eller quizen ikke er i gang.
-   */
-  let quizInset = $state(0)
+  const journeyLog = $derived(journey.active && app.selected === null && !practice.active)
+  /** Hvor mye av kartets nedre kant oppgavelinjen dekker (0 uten økt). */
+  let taskInset = $state(0)
   /** Smal skjerm med detaljarket åpent: bare en stripe av kartet synes. */
   const cramped = $derived(narrow && panelOpen)
   /**
-   * Linjen nederst på smal skjerm viker for detaljarket og for quizruten, som begge står
-   * nederst. Knappen til strukturformlene blir stående over detaljarket.
+   * Linjen nederst på smal skjerm viker for detaljarket, som står nederst. Knappen til
+   * strukturformlene blir stående over detaljarket. Oppgavelinjen står over skinnelinjen.
    */
-  const barShown = $derived(!narrow || (!panelOpen && quizInset === 0))
+  const barShown = $derived(!narrow || !panelOpen)
 
   // På smal skjerm er det plass til ett ark om gangen. Velges noe på kartet (eller i
-  // panelet), lukkes panelet, så detaljarket synes. Det samme når quizruten kommer.
+  // panelet), lukkes panelet, så detaljarket synes.
   $effect(() => {
-    if (narrow && (panelOpen || quizInset > 0)) untrack(() => (tool = null))
+    if (narrow && panelOpen) untrack(() => (tool = null))
   })
 
-  // I kartquizen styrer quizen hvilke navn som er skjult. «Skjul navn» er slått av i skinnen
-  // (bryterne ville vist svarene), og står panelet åpent når quizen starter, lukkes det.
-  // Reisen og quizen går ikke samtidig: quizen skjuler panelet og sporet, så en reise bak
-  // den kunne bare styres i blinde. Starter quizen (eller står en reise i adressen mens den
-  // går), forlates reisen. Trinnet huskes, og merket «Fortsett reisen» kommer når quizen er
-  // ferdig. «Følg» er slått av i skinnen så lenge.
-  $effect(() => {
-    if (!mapQuiz.active) return
-    const trip = journey.active
-    untrack(() => {
-      if (trip) journey.leave()
-    })
-  })
-
-  /** Verktøyene i skinnen som er slått av nå (kartquizen, en reise, en maske), med grunnen. */
+  /** Verktøyene i skinnen som er slått av nå (en økt, en reise, en maske), med grunnen. */
   const blocked = $derived(
-    maskBlocked(blockedTools({ quiz: mapQuiz.active, journey: journey.active }), app.mask !== null),
+    maskBlocked(
+      blockedTools({ quiz: practice.active, journey: journey.active }),
+      app.mask !== null,
+    ),
   )
   // Slås et verktøy av mens panelet står åpent (quizen starter, eller en reise starter eller
   // står i adressen mens «Fokus» er åpent), lukkes panelet, så det ikke virker i mellomtiden.
@@ -280,10 +287,10 @@
       ? BAR_GAP + (railHeight || 58) + (tool ? BAR_GAP + flyoutHeight : 0) + BAR_GAP
       : 0,
   )
-  // På smal skjerm ligger detaljarket over nedre del av kartet. Quizruten gjør det samme
-  // når den står nederst (panelet er lukket i quizen, så de to er aldri fremme samtidig).
+  // På smal skjerm ligger detaljarket over nedre del av kartet. Oppgavelinjen dekker kanten
+  // nederst mens en økt går (over statuslinjen, eller over skinnelinjen på smal skjerm).
   const insetBottom = $derived(
-    narrow && panelOpen ? (peeking ? PEEK_HEIGHT : panelHeight) : Math.max(quizInset, barInset),
+    narrow && panelOpen ? (peeking ? PEEK_HEIGHT : panelHeight) : Math.max(taskInset, barInset),
   )
 
   /** Underkanten av det som står øverst på kartet: merkene i statuslinjen på smal skjerm. */
@@ -348,17 +355,17 @@
    */
   const areas = $derived(app.focus ? loadQuiz().content.areas : [])
   /**
-   * Veiene i fokus, eller null. Mens kartquizen går, er fokus av: nedtoningen og merkene
+   * Veiene i fokus, eller null. Mens en økt går, er fokus av: nedtoningen og merkene
    * ville vist hvor svaret står.
    */
-  const focus = $derived(mapQuiz.active ? null : focusScope(graph, map, app.focus, areas))
+  const focus = $derived(practice.active ? null : focusScope(graph, map, app.focus, areas))
   /** Veiene man kan slå fokus på fra det som er valgt (raden øverst i detaljpanelet). */
   const choices = $derived(app.selected ? focusChoices(graph, map, app.selected) : [])
 
   // En adresse med en vei som ikke finnes eller ikke er tegnet, gir ingen fokus. Da fjernes
   // den fra adressen også, så den ikke står der uten å gjøre noe.
   $effect(() => {
-    if (app.focus && !mapQuiz.active && !focus) untrack(() => app.setFocus(null))
+    if (app.focus && !practice.active && !focus) untrack(() => app.setFocus(null))
   })
 
   /** Navnet merket i statuslinjen og knappene viser for en vei. */
@@ -378,7 +385,7 @@
    * lukkes, også etter «Ingen».
    */
   async function pickFocus(pathway: string | null): Promise<void> {
-    // Under kartquizen og en reise er fokus slått av, og panelet lukket (se `blocked`).
+    // Under en økt og en reise er fokus slått av, og panelet lukket (se `blocked`).
     if (blocked.focus) return
     if (narrow) closeTool()
     if (pathway === null) {
@@ -412,6 +419,8 @@
       ),
     ].filter((id) => graph.pathways.has(id))
     if (pathways.length === 0) return
+    // Adressen ber om en maske: en økt som går, settes på pause (de deler kartet).
+    practice.pause()
     let mask = maskFor(link.recipe, pathways, link.options)
     if (link.options.asked?.length) mask = withHidden(mask, link.options.asked)
     if (link.show.length > 0) mask = withShown(mask, link.show)
@@ -419,7 +428,7 @@
     maskFromLink = true
   }
   /** Masken står fordi adressen ba om det (og fjernes når adressen ikke gjør det lenger). */
-  let maskFromLink = false
+  let maskFromLink = $state(false)
   if (inBrowser) untrack(maskFromAddress)
   onMount(() => {
     window.addEventListener('hashchange', maskFromAddress)
@@ -469,10 +478,245 @@
     const theme = app.mask?.mask.theme.join(',') ?? ''
     untrack(() => {
       if (app.mask && journey.active) journey.leave()
-      if (theme !== '' && theme !== lastMaskTheme) void tick().then(() => canvas?.fitContent())
+      if (theme !== '' && theme !== lastMaskTheme) void tick().then(fitMaskTheme)
       lastMaskTheme = theme
     })
   })
+
+  /* ---------- øvingen (src/quiz/practice.svelte.ts) ---------- */
+
+  const catalog = loadCatalog()
+  /** Trappen i pensum hittil. Regnes ut på nytt når pensumvalget endres. */
+  const stairs = $derived(buildStairs(graph, catalog, quizProgress.settings.uptoWeek))
+  /** Trinnummeret kartet viser per reaksjon (til «Det er trinn 7, …»). */
+  const stepNumbers = $derived(new Map(map.edges.map((edge) => [edge.reaction, edge.number])))
+  /** Oppgaver som har forfalt i pensum hittil (merket ved «Øv»). */
+  const dueCount = $derived.by(() => {
+    const now = new Date()
+    const states = quizProgress.saved.cards
+    let count = 0
+    for (const key of stairs.tasks.keys()) {
+      if (Object.hasOwn(states, key) && isDue(states[key], now)) count += 1
+    }
+    return count
+  })
+  /** «Bytt tema» i panelet. Null: temaet følger det som er valgt på kartet. */
+  let pickedArea = $state<string | null>(null)
+  /**
+   * Temaet i fokus i panelet (SPEC 3.1): «Bytt tema», ellers veien som er valgt på kartet,
+   * ellers økten eller temaet du sist øvde på, ellers det første temaet i pensum hittil.
+   */
+  const practiceArea = $derived.by((): string | null => {
+    const open = stairs.areas.filter((stair) => stair.open)
+    const known = (id: string | null | undefined) =>
+      id && open.some((stair) => stair.area.id === id) ? id : null
+    const selectedPathway = app.selected?.kind === 'pathway' ? app.selected.id : null
+    const ofSelected = selectedPathway ? catalog.index.ofPathway.get(selectedPathway)?.id : null
+    return (
+      known(pickedArea) ??
+      known(ofSelected) ??
+      known(practice.session?.areaId) ??
+      known(practice.lastArea) ??
+      open.find((stair) => stair.steps[1].unavailable === null)?.area.id ??
+      open[0]?.area.id ??
+      null
+    )
+  })
+
+  /**
+   * Start en runde i trinn 2. Reisen settes på pause, panelet lukkes, og en maske fra
+   * adressen (kontrollinngangen) fjernes. Sant når runden startet.
+   */
+  function startPractice(areaId: string, round: Round): boolean {
+    const session = buildRound(stairs, quizProgress.saved, areaId, round, new Date(), Date.now())
+    if (!session) {
+      showNotice(PRACTICE_UI.empty)
+      return false
+    }
+    if (maskFromLink) clearMask()
+    if (journey.active) journey.leave()
+    app.select(null)
+    tool = null
+    practice.start(session)
+    return true
+  }
+
+  function endPractice(): void {
+    practice.end()
+    app.select(null)
+  }
+
+  /** Lukk økten uten å avslutte (Esc, ×): «Fortsett øvingen →» står igjen. */
+  function pausePractice(): void {
+    practice.pause()
+    app.select(null)
+  }
+
+  /** Esc under en økt: «Les mer» lukkes først, så lukkes økten (med «Fortsett»). */
+  function escapePractice(): void {
+    if (app.maskPanel && app.selected) app.setMaskPanel(false)
+    else pausePractice()
+  }
+
+  /**
+   * «Fortsett øvingen →». En maske fra adressen (kontrollinngangen) fjernes, som når en runde
+   * starter. Viste kartet navnene mens oppgaven sto (practice.exposed), flyttes den bakerst.
+   */
+  function resumePractice(): void {
+    if (maskFromLink) clearMask()
+    if (journey.active) journey.leave()
+    tool = null
+    if (practice.exposed && practice.session) practice.update(postpone(practice.session))
+    practice.exposed = false
+    practice.resume()
+  }
+
+  /** Temaets veier i pensum hittil for økten (også på pause), eller ingen. */
+  const practiceTheme = $derived.by((): string[] => {
+    const session = practice.session
+    const stair = session ? stairOfArea(stairs, session.areaId) : undefined
+    return stair ? themePathways(graph, catalog, stair.area, quizProgress.settings.uptoWeek) : []
+  })
+
+  /**
+   * Viser kartet navnene nå, mens en oppgave i økten venter på svar? Da flyttes den bakerst
+   * når økten fortsetter (en reise, en annen visning eller en maske fra adressen tok kartet).
+   */
+  function noteExposed(): void {
+    const session = practice.session
+    if (session && session.phase.kind === 'ask' && !chunkFinished(session)) {
+      practice.exposed = true
+    }
+  }
+
+  // Masken for økten: oppskriften for runden (runde A: navnetypen i bolken) over temaets
+  // veier i pensum hittil. Byttes bare når den endres, så det som er fylt inn, står. Masken
+  // står også mens økten er på pause (Esc, ×-lukk): ellers ville kartet vise svaret på
+  // oppgaven som venter. Den tas bort når økten avsluttes, når en reise starter, og når
+  // adressen setter en egen maske.
+  let practiceMaskKey = ''
+  $effect(() => {
+    const session = practice.session && !journey.active && !maskFromLink ? practice.session : null
+    const theme = session ? practiceTheme : []
+    const names = session ? (session.chunks[session.chunk]?.names ?? 'enzymes') : 'enzymes'
+    const recipe = session ? recipeOf(session.step, session.round) : null
+    const key = recipe && theme.length > 0 ? `${recipe}|${names}|${theme.join(',')}` : ''
+    untrack(() => {
+      if (key === practiceMaskKey) return
+      const had = practiceMaskKey !== ''
+      practiceMaskKey = key
+      if (recipe && key) {
+        app.setMask(recipeMask(graph, recipe, theme, { names }))
+        return
+      }
+      if (had && practice.session) noteExposed()
+      if (had && !maskFromLink) app.setMask(null)
+    })
+  })
+
+  // Reisen og økten går aldri samtidig (SPEC 2.0). Starter en reise (panelet «Følg», en
+  // adresse med ?reise=, merket «Fortsett reisen»), settes økten på pause.
+  $effect(() => {
+    if (!journey.active) return
+    untrack(() => {
+      if (practice.active) practice.pause()
+    })
+  })
+
+  /** Merket «Fortsett reisen»: en økt som går, settes på pause først. */
+  function resumeJourney(): void {
+    if (practice.active) pausePractice()
+    journey.resume()
+  }
+
+  /**
+   * Adressen #/kart?ov=<tema>&trinn=2 (src/quiz/practiceLink.ts): starter en økt, eller sier
+   * hva som ikke finnes ennå og åpner panelet. Parametrene tas ut av adressen igjen.
+   */
+  function practiceFromAddress(): void {
+    if (!hasPracticeParams(window.location.hash)) return
+    const link = parsePracticeLink(window.location.hash)
+    const hash = withoutPracticeLink(window.location.hash)
+    try {
+      window.history.replaceState(window.history.state, '', hash)
+    } catch {
+      // Historikken kan ikke skrives (innebygd visning). Økten starter likevel.
+    }
+    if (!link) {
+      showNotice(PRACTICE_UI.notBuilt.area)
+      void openPracticeTool()
+      return
+    }
+    if (link.kind !== 'area') {
+      showNotice(
+        link.kind === 'today'
+          ? PRACTICE_UI.notBuilt.today
+          : link.kind === 'hubs'
+            ? PRACTICE_UI.notBuilt.hubs
+            : PRACTICE_UI.notBuilt.set,
+      )
+      void openPracticeTool()
+      return
+    }
+    const stair = stairOfArea(stairs, link.areaId)
+    if (!stair) {
+      showNotice(PRACTICE_UI.notBuilt.area)
+      void openPracticeTool()
+      return
+    }
+    pickedArea = link.areaId
+    const step = link.step ?? 2
+    if (link.stepInvalid || !MAP_STEPS.includes(step)) {
+      showNotice(link.stepInvalid ? PRACTICE_UI.notBuilt.badStep : PRACTICE_UI.notBuilt.step)
+      void openPracticeTool()
+      return
+    }
+    startPractice(link.areaId, offeredRound(quizProgress.saved, link.areaId))
+  }
+
+  async function openPracticeTool(): Promise<void> {
+    if (tool === 'practice') return
+    await toggleTool('practice')
+  }
+
+  onMount(() => {
+    // Første lesing venter til kartet er tegnet (masken og flyturen trenger det).
+    void tick().then(practiceFromAddress)
+    window.addEventListener('hashchange', practiceFromAddress)
+    return () => {
+      window.removeEventListener('hashchange', practiceFromAddress)
+      // Kartet lukkes (en annen visning): økten settes på pause, og masken tas bort.
+      practice.pause()
+      if (app.mask && !maskFromLink) noteExposed()
+      if (!maskFromLink) app.setMask(null)
+    }
+  })
+
+  /** Hvor oppgavelinjen står over kartets underkant: over statuslinjen, eller skinnelinjen. */
+  let statusHeight = $state(0)
+  const taskBottom = $derived(
+    narrow ? (barShown ? BAR_GAP + (railHeight || 58) + 4 : 0) : 10 + (statusHeight || 26) + 8,
+  )
+  /** Oppgavelinjen står: en økt går, og (smal skjerm) ingen ark ligger over den. */
+  const taskShown = $derived(practice.active && !(narrow && (tool !== null || panelOpen)))
+  $effect(() => {
+    if (!taskShown) taskInset = 0
+  })
+
+  /**
+   * Kartet flyr til temaet når masken kommer. Under en økt i runde B og C flyr kartet til
+   * målet selv (RecallTask), og i runde A til temaet på et nivå der etikettene vises.
+   */
+  function fitMaskTheme(): void {
+    const session = practice.active ? practice.session : null
+    if (!session) {
+      canvas?.fitContent()
+      return
+    }
+    if (session.round !== 'A') return
+    const theme = app.mask?.mask.theme ?? []
+    if (!canvas?.fitTheme(theme)) canvas?.fitContent()
+  }
 
   /* ---------- skjul navn ---------- */
 
@@ -503,7 +747,7 @@
   const statusHint = $derived(
     app.mask
       ? null
-      : journey.active && !mapQuiz.active && (app.week || app.family || app.focus)
+      : journey.active && (app.week || app.family || app.focus)
         ? JOURNEY_MAP_UI.othersWait
         : focusMiss
           ? FOCUS_UI.outside(FAR_UI.outsideOf(focusMiss.week, focusMiss.family))
@@ -520,7 +764,23 @@
     // Øktmasken: merket nevner bare oppskriften, ikke temaet (veinavnet kan være skjult).
     // Mens den står, er fokus og «Skjul navn» satt til side, og merkene deres står ikke.
     const mask = app.mask?.mask
-    if (mask) {
+    // Økten: «Øv: Glykolysen · trinn 2 ×», eller «Fortsett øvingen →» når den er lukket.
+    const session = practice.session
+    const sessionArea = session ? stairOfArea(stairs, session.areaId)?.area.name.nb : undefined
+    const practiced = practiceChip({
+      session: session && sessionArea ? { area: sessionArea, step: session.step } : null,
+      paused: practice.paused,
+      onend: endPractice,
+      onresume: resumePractice,
+    })
+    if (practiced) out.push(practiced)
+    // På pause står masken (kartet ville ellers vise svaret på oppgaven som venter). Merket
+    // sier hvorfor navnene er skjult, og × avslutter økten.
+    if (practice.paused && practice.session && mask && !maskFromLink) {
+      out.push(pausedMaskChip(endPractice))
+    }
+    // Kontrollinngangen til maskene (maskLink.ts): merket nevner bare oppskriften.
+    if (mask && maskFromLink) {
       out.push({
         id: 'mask',
         label: RAIL_UI.maskChip(RAIL_UI.maskRecipes[mask.recipe]),
@@ -529,21 +789,15 @@
         onremove: clearMask,
       })
     }
-    // En reise som er forlatt i denne økten: merket tar en tilbake dit.
+    // En reise som er forlatt i denne økten: merket tar en tilbake dit (og setter en økt
+    // som går, på pause først: de to går aldri samtidig).
     const resumeAt =
-      !journey.active && !mapQuiz.active && journey.left && journey.saved
+      !journey.active && journey.left && journey.saved
         ? journey.savedStepNumber(journey.saved.id)
         : null
-    if (resumeAt !== null) {
-      out.push({
-        id: 'journey',
-        label: RAIL_UI.followChip(resumeAt),
-        tone: 'journey',
-        title: RAIL_UI.followChipTitle,
-        go: true,
-        onremove: () => journey.resume(),
-      })
-    }
+    if (resumeAt !== null) out.push(journeyChip(resumeAt, resumeJourney))
+    // Ett merke «utkast» mens en økt går, så lenge alt innhold er utkast (SPEC 2.0).
+    if (practice.active && allDraft) out.push(draftChip())
     if (focus && !mask) {
       // Med veinavnene skjult skal merket ikke røpe navnet på veien i fokus (eller området,
       // som ofte heter det samme).
@@ -590,11 +844,11 @@
         onremove: () => app.setFamily(null),
       })
     }
-    // I kartquizen er det quizen som skjuler navnene. Merket ville latt studenten vise dem.
+    // Under en økt er det masken som skjuler navnene. Merket ville latt studenten vise dem.
     const groups = (['metabolites', 'enzymes', 'routes'] as const).filter(
       (group) => app.hidden[group],
     )
-    if (groups.length > 0 && !mapQuiz.active && !mask) {
+    if (groups.length > 0 && !practice.active && !mask) {
       out.push({
         id: 'names',
         label: RAIL_UI.namesHidden(
@@ -617,9 +871,19 @@
     return out
   })
 
+  /** Alt innhold er utkast (merket «utkast» under en økt). Regnes ut én gang. */
+  const allDraft = everythingDraft(
+    untrack(() => graph),
+    catalog,
+  )
+
   const badges = $derived.by(() => {
     const out: Partial<Record<RailTool, { text: string; label: string; tone?: 'week' | 'ink' }>> =
       {}
+    // Antall oppgaver som har forfalt (tomt når det er 0).
+    if (dueCount > 0) {
+      out.practice = { text: String(dueCount), label: RAIL_UI.practiceBadge(dueCount), tone: 'ink' }
+    }
     if (app.week && !app.mask)
       out.week = { text: String(app.week.week), label: RAIL_UI.weekBadge(app.week.week) }
     const hidden = (['metabolites', 'enzymes', 'routes', 'structures'] as const).filter(
@@ -633,8 +897,8 @@
         tone: 'ink',
       }
     }
-    // I kartquizen er knappen slått av (quizen skjuler navnene selv), og merket ville villedet.
-    if (hidden.length > 0 && !mapQuiz.active && !app.mask) {
+    // Under en økt er knappen slått av (masken skjuler navnene selv), og merket ville villedet.
+    if (hidden.length > 0 && !practice.active && !app.mask) {
       out.hide = {
         text: String(hidden.length),
         label: RAIL_UI.hiddenBadge(hidden.length),
@@ -719,10 +983,10 @@
   )
   const tripMarks = $derived(routeMarks(map, tripPaths))
 
-  /** Alt kartet tegner for reisen, eller null. Mens kartquizen går, står ingenting. */
+  /** Alt kartet tegner for reisen, eller null. Mens en økt går, står ingenting. */
   const tripScene = $derived.by((): TripScene | null => {
     const def = journey.def
-    if (!def || tripPaths.length === 0 || mapQuiz.active) return null
+    if (!def || tripPaths.length === 0 || practice.active) return null
     const index = Math.min(journey.index, tripPaths.length - 1)
     const entry = journey.route[index]
     // «Spør meg først» venter: markøren står ved substratet (der forrige trinn endte) og viser
@@ -763,7 +1027,7 @@
   /** «Følg glukosen» ved landemerket reisen starter fra. Ikke under en reise eller i quizen. */
   const startFlags = $derived.by((): StartFlag[] => {
     // Under en øktmaske heller ikke: «Følg glukosen» nevner stoffet.
-    if (journey.active || mapQuiz.active || app.mask) return []
+    if (journey.active || practice.active || app.mask) return []
     return journeys.flatMap((def) => {
       const at = def.flag ? placeOf(graph, map, far, def.flag.at) : null
       return def.flag && at ? [{ journey: def.id, text: def.flag.text, x: at.x, y: at.y }] : []
@@ -827,9 +1091,9 @@
     untrack(() => journey.observe())
   })
 
-  // Studenten åpner en detalj, starter kartquizen eller drar i kartet: avspillingen pauses.
+  // Studenten åpner en detalj, starter en økt eller drar i kartet: avspillingen pauses.
   $effect(() => {
-    if ((app.selected !== null || mapQuiz.active) && untrack(() => journey.playing)) {
+    if ((app.selected !== null || practice.active) && untrack(() => journey.playing)) {
       journey.pause()
     }
   })
@@ -891,7 +1155,7 @@
     void tick().then(() => {
       // Panelet fokus sto i, er borte: fokus går til «Følg» i skinnen, ikke til body.
       const lost = !document.activeElement || document.activeElement === document.body
-      if (lost && !mapQuiz.active) rail?.focusTool('follow')
+      if (lost && !practice.active) rail?.focusTool('follow')
       if (!canvas) return
       if (canvas.level() === 'far') canvas.fitWorld()
       else canvas.keepCentre()
@@ -918,7 +1182,7 @@
 
   /** Et klikk på kartet under reisen: et trinn på ruten går dit, uten å velge noe. */
   function pickOnRoute(ref: EntityRef): boolean {
-    if (!journey.active || mapQuiz.active) return false
+    if (!journey.active || practice.active) return false
     const at = routeIndexOf(ref)
     if (at < 0) return false
     app.select(null)
@@ -954,7 +1218,7 @@
 
   /** Tastene til reisen. Sant når tasten ble brukt. */
   function journeyKey(event: KeyboardEvent): boolean {
-    if (!journey.active || app.selected || mapQuiz.active) return false
+    if (!journey.active || app.selected || practice.active) return false
     const step = journey.entry?.step
     const choice = step && 'kind' in step && step.kind === 'choice' ? step : null
     const key = event.key
@@ -1032,17 +1296,29 @@
         break
       case 'v':
       case 'V':
-        // Under kartquizen og en reise er fokus slått av (knappen i skinnen likeså).
+        // Under en økt og en reise er fokus slått av (knappen i skinnen likeså).
         if (blocked.focus) return
         void toggleTool('focus')
+        break
+      case 'ø':
+      case 'Ø':
+      case 'o':
+      case 'O':
+        if (blocked.practice) return
+        void toggleTool('practice')
         break
       case 'Escape':
         if (tool) {
           closeTool()
           break
         }
-        // Først lukkes detaljpanelet (under en reise: tilbake til reisen), så forlates
-        // reisen, så slås fokus av.
+        // Først lukkes detaljpanelet (under en reise: tilbake til reisen), så lukkes en økt
+        // (med «Fortsett øvingen»), så forlates reisen, så slås fokus av. Under en økt er det
+        // markerte målet ikke et åpent panel: det står til «Les mer» er åpnet.
+        if (practice.active) {
+          escapePractice()
+          break
+        }
         if (app.selected) {
           app.select(null)
           break
@@ -1111,7 +1387,7 @@
     style:--rail-right="{GAP + (railWidth || 62) + GAP}px"
     style:--free-left="{insetLeft}px"
     style:--bar-height="{railHeight || 58}px"
-    style:--quiz="{quizInset}px"
+    style:--task="{taskShown ? taskInset : 0}px"
   >
     {#if empty}
       <p class="empty">{UI.emptyMap}</p>
@@ -1126,7 +1402,13 @@
             bind:this={rail}
             open={tool}
             {badges}
-            live={journey.active ? ['follow'] : focus ? ['focus'] : []}
+            live={journey.active
+              ? ['follow']
+              : practice.active
+                ? ['practice']
+                : focus
+                  ? ['focus']
+                  : []}
             disabled={blocked}
             ontool={(next) => void toggleTool(next)}
             onzoom={(factor) => canvas?.zoomBy(factor)}
@@ -1147,6 +1429,17 @@
           >
             {#if tool === 'follow'}
               <FollowPanel {journeys} onstart={onJourneyStart} />
+            {:else if tool === 'practice'}
+              <PracticePanel
+                {stairs}
+                progress={quizProgress.saved}
+                areaId={practiceArea}
+                due={dueCount}
+                paused={practice.paused && practice.session !== null}
+                onpick={(id) => (pickedArea = id)}
+                onstart={(id, round) => void startPractice(id, round)}
+                onresume={resumePractice}
+              />
             {:else if tool === 'focus'}
               <FocusPanel
                 groups={focusGroups}
@@ -1193,9 +1486,13 @@
         </div>
       {/if}
 
-      <div class="status-slot" class:above-quiz={quizInset > 0} class:squeezed={statusSqueezed}>
+      <div
+        class="status-slot"
+        class:above-task={narrow && taskShown && taskInset > 0}
+        class:squeezed={statusSqueezed}
+      >
         <div class="status-stack">
-          <div class="status-box" bind:this={statusEl}>
+          <div class="status-box" bind:this={statusEl} bind:offsetHeight={statusHeight}>
             <StatusLine {lod} {chips} hint={statusHint} />
           </div>
           {#if notice && narrow}
@@ -1213,7 +1510,7 @@
         {insetBottom}
         {insetLeft}
         focus={app.mask ? maskFocus : focus}
-        focusEnabled={!mapQuiz.active && !journey.active && !app.mask}
+        focusEnabled={!practice.active && !journey.active && !app.mask}
         trip={tripScene}
         {startFlags}
         onjourney={onJourneyAction}
@@ -1238,8 +1535,22 @@
         </button>
       {/if}
 
-      <!-- KARTQUIZ-KROK 3 av 3: tegner ingenting når quizen ikke er i gang. -->
-      <MapQuizBar {graph} bind:inset={quizInset} />
+      <!-- ØVING-KROK 3 av 3: oppgavelinjen, bare mens en økt går. -->
+      {#if taskShown}
+        <RecallTask
+          {graph}
+          {stairs}
+          {stepNumbers}
+          stationOf={(id) => stationIn(map, id, practiceTheme)}
+          bottom={taskBottom}
+          bind:inset={taskInset}
+          onstart={(id, round) => void startPractice(id, round)}
+          onfit={fitMaskTheme}
+          onclose={pausePractice}
+          onescape={escapePractice}
+          onend={endPractice}
+        />
+      {/if}
 
       <!--
         Smal skjerm med detaljarket åpent: linjen nederst er borte. Knappen til
@@ -1389,11 +1700,6 @@
   /* For lite plass mellom skinnens panel og detaljpanelet (se statusSqueezed). */
   .status-slot.squeezed {
     display: none;
-  }
-
-  /* Quizruten står nederst på smalere skjerm: statuslinjen står over den. */
-  .status-slot.above-quiz {
-    bottom: calc(var(--quiz) + 4px);
   }
 
   .status-stack {
@@ -1571,13 +1877,18 @@
       max-height: 45%;
     }
 
-    .status-slot,
-    .status-slot.above-quiz {
+    .status-slot {
       top: 8px;
       right: 8px;
       bottom: auto;
       left: 8px;
       justify-content: flex-start;
+    }
+
+    /* Under en økt står merkene over oppgavelinjen, ikke oppe i kartet (SPEC 7). */
+    .status-slot.above-task {
+      top: auto;
+      bottom: calc(var(--task) + 6px);
     }
 
     .status-stack {

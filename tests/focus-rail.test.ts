@@ -229,8 +229,11 @@ describe('knappen «Fokus» i skinnen', () => {
     expect(cases.filter((key) => key === 'v')).toHaveLength(2)
   })
 
-  test('har gul ring mens fokus er på, og reisen har ringen når den pågår', () => {
-    expect(view).toContain("live={journey.active ? ['follow'] : focus ? ['focus'] : []}")
+  test('har gul ring mens fokus er på, og reisen (eller en økt) har ringen når den pågår', () => {
+    const live = view.match(/live=\{([^}]*)\}/)?.[1].replace(/\s+/g, ' ')
+    expect(live).toBe(
+      "journey.active ? ['follow'] : practice.active ? ['practice'] : focus ? ['focus'] : []",
+    )
   })
 
   test('på telefon lukker både et valg og «Ingen» panelet', () => {

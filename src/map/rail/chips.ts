@@ -1,0 +1,105 @@
+// Merkene i statuslinjen (StatusLine.svelte). To typer:
+//
+//   fjern   «Moduluke 14 ×», «Øv: Glykolysen · trinn 2 ×»: et klikk fjerner det merket viser
+//   gå      «Fortsett reisen · steg 11 →», «Fortsett øvingen →»: et klikk tar deg tilbake
+//
+// «Gå»-merket deles av reisen og øvingen (SPEC.md §2.0), så de ser og oppfører seg likt.
+// Rene funksjoner, så reglene kan testes uten nettleser.
+import { PRACTICE_UI } from '../../quiz/practiceText'
+import type { StepNo } from '../../quiz/stair'
+import { RAIL_UI } from './text'
+
+export interface StatusChip {
+  id: string
+  label: string
+  tone?: 'week' | 'focus' | 'plain' | 'journey' | 'practice'
+  title?: string
+  /** Til skjermlesere, når «Fjern: …» ikke sier hva klikket gjør. */
+  ariaLabel?: string
+  /** Et klikk fjerner merket, eller gjør det merket sier (`go`). */
+  onremove: () => void
+  /** Merket er en vei tilbake («Fortsett reisen · steg 11 →»): uten ×. */
+  go?: boolean
+  /** Merket er bare til opplysning («utkast»): ingen knapp. */
+  info?: boolean
+  /** En knapp ved siden av merket, som endrer det i stedet for å fjerne det. */
+  action?: { label: string; title: string; onclick: () => void }
+}
+
+/** Et «gå»-merke: teksten slutter med →, og et klikk tar deg tilbake dit. */
+export function goChip(
+  id: string,
+  label: string,
+  title: string,
+  tone: StatusChip['tone'],
+  onclick: () => void,
+): StatusChip {
+  return { id, label, title, tone, go: true, onremove: onclick }
+}
+
+/** «Fortsett reisen · steg 11 →». */
+export function journeyChip(step: number, onclick: () => void): StatusChip {
+  return goChip('journey', RAIL_UI.followChip(step), RAIL_UI.followChipTitle, 'journey', onclick)
+}
+
+export interface PracticeChipState {
+  /** Temaet og trinnet til økten, eller null uten økt. */
+  session: { area: string; step: StepNo } | null
+  /** Økten er lukket uten å avsluttes. */
+  paused: boolean
+  /** × på «Øv: …»: avslutt økten. */
+  onend: () => void
+  /** «Fortsett øvingen →». */
+  onresume: () => void
+}
+
+/**
+ * Merket for øvingen: «Øv: Glykolysen · trinn 2 ×» mens økten går, «Fortsett øvingen →»
+ * når den er lukket uten å avsluttes. Ingenting uten økt.
+ */
+export function practiceChip(state: PracticeChipState): StatusChip | null {
+  if (!state.session) return null
+  if (state.paused) {
+    return goChip(
+      'practice',
+      PRACTICE_UI.resumeChip,
+      PRACTICE_UI.resumeChipTitle,
+      'practice',
+      state.onresume,
+    )
+  }
+  return {
+    id: 'practice',
+    label: PRACTICE_UI.chip(state.session.area, state.session.step),
+    title: PRACTICE_UI.chipTitle,
+    ariaLabel: PRACTICE_UI.chipEnd(state.session.area, state.session.step),
+    tone: 'practice',
+    onremove: state.onend,
+  }
+}
+
+/**
+ * «Navn skjult for øvingen ×» mens økten står på pause: masken står, så kartet ikke viser
+ * svaret på oppgaven som venter. × avslutter økten, og navnene kommer tilbake.
+ */
+export function pausedMaskChip(onend: () => void): StatusChip {
+  return {
+    id: 'practice-mask',
+    label: PRACTICE_UI.pausedMaskChip,
+    title: PRACTICE_UI.pausedMaskChipTitle,
+    ariaLabel: PRACTICE_UI.pausedMaskChipTitle,
+    tone: 'practice',
+    onremove: onend,
+  }
+}
+
+/** «utkast»: ett merke for alt, så lenge alt innhold er utkast (SPEC 2.0). */
+export function draftChip(): StatusChip {
+  return {
+    id: 'draft',
+    label: PRACTICE_UI.draftChip,
+    title: PRACTICE_UI.draftChipTitle,
+    info: true,
+    onremove: () => {},
+  }
+}

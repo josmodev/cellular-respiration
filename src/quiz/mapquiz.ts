@@ -109,14 +109,32 @@ export function mapRound(prompts: readonly MapPrompt[], seed: number): MapPrompt
   return stableShuffle(prompts, (prompt) => `${seed}:${prompt.key}`)
 }
 
+/**
+ * Greske bokstaver og navnene deres skrives likt (α = alfa = alpha), så «alfa-ketoglutarat»
+ * godtas der innholdet skriver «α-ketoglutarat». De fleste tastaturer har ikke α.
+ */
+const GREEK: readonly (readonly [RegExp, string])[] = [
+  [/α|alpha/g, 'alfa'],
+  [/β/g, 'beta'],
+  [/γ/g, 'gamma'],
+  [/δ|Δ/g, 'delta'],
+  [/ω/g, 'omega'],
+]
+
 /** Fjerner forskjeller som ikke betyr noe når et navn skrives inn. */
 export function normalizeName(text: string): string {
-  return text
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLocaleLowerCase('nb')
-    .replace(/[⁺+]/g, '+')
-    .replace(/[\s\-‐‑–—_.,'’()]/g, '')
+  let out = text.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('nb')
+  for (const [pattern, spelled] of GREEK) out = out.replace(pattern, spelled)
+  return out.replace(/[⁺+]/g, '+').replace(/[\s\-‐‑–—_.,'’()]/g, '')
+}
+
+/** Navnet på en gresk bokstav som studenten kan skrive («alfa» for α), ellers null. */
+export function spelledGreek(letter: string): string | null {
+  for (const [pattern, spelled] of GREEK) {
+    pattern.lastIndex = 0
+    if (pattern.test(letter.toLocaleLowerCase('nb'))) return spelled
+  }
+  return null
 }
 
 /** Sant når `answer` er en av skrivemåtene innholdet godtar for navnet. */

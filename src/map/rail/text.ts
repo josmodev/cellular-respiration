@@ -3,13 +3,22 @@
 import type { MaskRecipe } from '../../quiz/mask'
 
 /** Verktøyene i skinnen. Hvert av dem åpner sitt panel. */
-export const RAIL_TOOLS = ['follow', 'week', 'focus', 'hide', 'layers', 'legend'] as const
+export const RAIL_TOOLS = [
+  'follow',
+  'practice',
+  'week',
+  'focus',
+  'hide',
+  'layers',
+  'legend',
+] as const
 export type RailTool = (typeof RAIL_TOOLS)[number]
 
 export const RAIL_UI = {
   rail: 'Kartverktøy',
   tools: {
     follow: { label: 'Følg', title: 'Følg et molekyl gjennom kartet (F)' },
+    practice: { label: 'Øv', title: 'Øv på et tema i kartet (Ø eller O)' },
     week: { label: 'Moduluke', title: 'Marker veiene fra en moduluke (M)' },
     focus: { label: 'Fokus', title: 'Fokus på én vei: resten av kartet tones ned (V)' },
     hide: { label: 'Skjul navn', title: 'Skjul navn og test deg selv' },
@@ -18,6 +27,7 @@ export const RAIL_UI = {
   } satisfies Record<RailTool, { label: string; title: string }>,
   headings: {
     follow: 'Følg et molekyl',
+    practice: 'Øv',
     week: 'Moduluke',
     focus: 'Fokus på én vei',
     hide: 'Skjul navn',
@@ -34,6 +44,9 @@ export const RAIL_UI = {
   cellTitle: 'Hele cellen (C)',
   close: 'Lukk',
   closeTitle: 'Lukk (Esc)',
+  /** Merket ved «Øv»: antall oppgaver som har forfalt. */
+  practiceBadge: (count: number) =>
+    count === 1 ? '1 oppgave har forfalt' : `${count} oppgaver har forfalt`,
   /** Antallet som er skjult, på merket ved «Skjul navn». */
   hiddenBadge: (count: number) => `${count} skjult`,
   weekBadge: (week: number) => `moduluke ${week} er valgt`,
@@ -78,8 +91,8 @@ export const RAIL_UI = {
     'Står veien utenfor bildet, flytter kartet seg dit. På nivåene reaksjon og atom blir det stående på samme nivå.',
   focusKeys:
     'Tastatur: V åpner denne listen, og Esc slår av fokus. Et klikk på et veinavn på kartet slår også på fokus.',
-  /** Tittelen på «Fokus» i skinnen mens kartquizen går. */
-  focusInQuiz: 'Fokus er slått av mens kartquizen går',
+  /** Tittelen på «Fokus» i skinnen mens en økt går. */
+  focusInQuiz: 'Fokus er slått av mens du øver',
   /** Tittelen på «Fokus» i skinnen mens en reise pågår. */
   focusInJourney: 'Reisen toner ned kartet selv. Fokus venter til du går ut av reisen.',
 
@@ -138,10 +151,10 @@ export const RAIL_UI = {
   /** Merket for et fremhevet tema: «Tema: lipider». */
   familyChip: (name: string) => `Tema: ${`${name}`.toLowerCase()}`,
   structuresHidden: (shown = 0) => `Strukturformler skjult${shown > 0 ? ` (${shown} vist)` : ''}`,
-  /** Tittelen på «Skjul navn» i skinnen mens kartquizen går. */
-  hideInQuiz: 'Navnene styres av quizen mens den går',
-  /** Tittelen på «Følg» i skinnen mens kartquizen går. */
-  followInQuiz: 'Reisen venter til quizen er ferdig',
+  /** Tittelen på «Skjul navn» i skinnen mens en økt går. */
+  hideInQuiz: 'Navnene styres av øvingen mens den går',
+  /** Tittelen på «Følg» i skinnen mens en økt går. */
+  followInQuiz: 'Reisen venter til øvingen er ferdig',
   /* ----- øktmasken (etappe Ø2) ----- */
   /** Tittelen på «Skjul navn» i skinnen mens en øktmaske står. */
   hideInMask: 'Skjul navn er slått av mens du øver. Øvingen styrer hva som er skjult.',

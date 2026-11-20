@@ -275,8 +275,13 @@
     <!-- Også mens «Spør meg først» venter (blank): antallet H⁺ er en del av svaret. -->
     <!-- Under en maske er pilene tvers gjennom en del av kofaktorbuen (borte i nøytral strek). -->
     {#each neutral ? [] : view.protein.flows as f, i (i)}
+      <!-- Under en maske blankes stoffet også når det ikke er en stasjon (en regulator som ADP
+           ved translokasen), og når teksten nevner noe masken skjuler. -->
       {@const masked =
-        blank || arcHidden || (f.station && app.isHidden('metabolites', f.flow.metabolite))}
+        blank ||
+        arcHidden ||
+        ((f.station || app.mask !== null) && app.isHidden('metabolites', f.flow.metabolite)) ||
+        app.mentionsHidden(f.label)}
       <g
         class="mk-flow lod-mid"
         role="img"

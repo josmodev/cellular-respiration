@@ -3,8 +3,9 @@
   import { hasContent, reviewCounts, sheetPathways } from './model/graph'
   import { loadGraph } from './model/load'
   import { errorsOf, formatProblem } from './model/problem'
-  // Kartquizen (src/quiz) går på kartet, men hører til «Øv»: fanen følger den.
-  import { mapQuiz } from './quiz/mapQuiz.svelte'
+  // Øvingen går på kartet (SPEC §2.0): «Kart» står som valgt mens den går, og et bytte av
+  // visning setter den på pause.
+  import { practice } from './quiz/practice.svelte'
   import { app } from './store/app.svelte'
   import { formatRoute } from './store/route'
   import KineticsView from './views/KineticsView.svelte'
@@ -50,23 +51,16 @@
     }),
   )
 
-  // Kartquizen avsluttes når man forlater kartet (Baneark, Kinetikk, Øv), og når man
-  // klikker «Kart» mens den står der. Ellers ville den stått og ventet neste gang kartet
-  // åpnes, med navnene skjult og «Øv» markert i menyen.
+  // En økt i kartet settes på pause når man forlater kartet (Baneark, Kinetikk, Øv): masken
+  // følger kartet, og merket «Fortsett øvingen →» står når man kommer tilbake.
   let lastView = untrack(() => app.route.view)
   $effect(() => {
     const view = app.route.view
     untrack(() => {
-      if (lastView === 'map' && view !== 'map' && mapQuiz.active) mapQuiz.stop()
+      if (lastView === 'map' && view !== 'map' && practice.active) practice.pause()
       lastView = view
     })
   })
-
-  function leaveMapQuiz(): void {
-    if (!mapQuiz.active) return
-    mapQuiz.stop()
-    app.select(null)
-  }
 
   // Lenker som ikke fører noe sted, skal si fra i stedet for å vise noe annet uten forklaring.
   const notice = $derived.by(() => {
@@ -98,25 +92,12 @@
     <a class="brand" href="#/kart">Metabolismekart</a>
 
     <nav aria-label="Visning">
-      <a
-        href={mapHref}
-        aria-current={app.route.view === 'map' && !mapQuiz.active ? 'page' : undefined}
-        onclick={leaveMapQuiz}
-      >
-        Kart
-      </a>
+      <a href={mapHref} aria-current={app.route.view === 'map' ? 'page' : undefined}> Kart </a>
       <a href={sheetHref} aria-current={app.route.view === 'sheet' ? 'page' : undefined}>Baneark</a>
       <a href="#/kinetikk" aria-current={app.route.view === 'kinetics' ? 'page' : undefined}>
         Kinetikk
       </a>
-      <a
-        href="#/ov"
-        aria-current={app.route.view === 'quiz' || (app.route.view === 'map' && mapQuiz.active)
-          ? 'page'
-          : undefined}
-      >
-        Øv
-      </a>
+      <a href="#/ov" aria-current={app.route.view === 'quiz' ? 'page' : undefined}> Øv </a>
     </nav>
 
     <p

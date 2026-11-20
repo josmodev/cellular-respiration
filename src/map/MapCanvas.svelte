@@ -1113,6 +1113,20 @@
   }
 
   /**
+   * Øving (trinn 2 runde A): temaets veier midt i den frie flaten, på nivået «vei» eller
+   * nærmere, så de blanke etikettene vises. Får ikke hele temaet plass der, står midten av
+   * det i bildet; studenten panorerer selv (det ville røpe svaret å fly til målet). Sant
+   * når det fantes noe å vise.
+   */
+  export function fitTheme(pathways: readonly string[]): boolean {
+    const boxes = pathways.flatMap((id) => pathwayBoxes({ kind: 'pathway', id })?.box ?? [])
+    const box = unionBox(boxes)
+    if (!box) return false
+    flyToBox(box, 1.1, LOD_LIMITS.farMid[1] * 1.15)
+    return true
+  }
+
+  /**
    * Fokus er nettopp slått på fra knappen «Fokus» i skinnen (focusCamera): står det meste
    * av veien i den frie delen av kartflaten, blir kartet stående. Ellers flyttes det til
    * veien. På nivåene «reaksjon» og «atom» beholdes skalaen, så man blir på nivået man
@@ -2077,6 +2091,8 @@
     const request = app.focusRequest
     if (!request || request.seq === lastFocusSeq || !svgEl) return
     lastFocusSeq = request.seq
+    // En bestemt stasjon (øvingen): den regnes som valgt der, som etter et klikk på den.
+    if (request.node) pickedOnMap = { ...request.ref, node: request.node }
     focusOn(request.ref, true)
   })
 
@@ -2913,6 +2929,7 @@
           halo={spaceColour(graph, map, name.x, name.y)}
           blank={app.isHidden('routes', name.pathway)}
           held={maskedPathways.has(name.pathway)}
+          focusable={focusEnabled}
         />
       {/each}
     </g>

@@ -361,6 +361,8 @@ export const FOCUS_UI = {
   areaName: (name: string) => `${name} (område)`,
   /** Veinavnet på kartet, til skjermlesere. */
   nameLabel: (name: string) => `Vei: ${name}. Klikk for fokus på veien.`,
+  /** Veinavnet når fokus er slått av (under en økt eller en reise). */
+  namePlain: (name: string) => `Vei: ${name}.`,
   chipTitle: 'Slå av fokus (Esc)',
   /** Navnet på veien i fokus når veinavnene er skjult («Skjul navn» → Veinavn). */
   hiddenName: 'skjult vei',

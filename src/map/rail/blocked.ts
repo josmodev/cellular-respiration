@@ -3,7 +3,7 @@
 // verktøyet slås av, og til å avvise et valg i et slikt panel.
 import { RAIL_UI, type RailTool } from './text'
 
-/** Det som slår av verktøy: kartquizen og en reise. */
+/** Det som slår av verktøy: en øvingsøkt (`quiz`, tidligere kartquizen) og en reise. */
 export interface RailMode {
   quiz: boolean
   journey: boolean
@@ -11,7 +11,7 @@ export interface RailMode {
 
 /**
  * Verktøyene som er slått av, med grunnen (tittelen på knappen).
- * - Kartquizen: «Skjul navn» (quizen styrer navnene), «Følg» (reisen forlates) og «Fokus»
+ * - En økt: «Skjul navn» (øvingen styrer navnene), «Følg» (reisen settes på pause) og «Fokus»
  *   (nedtoningen ville vist hvor svaret står).
  * - En reise: «Fokus». Reisen toner ned kartet selv, og fokus venter til reisen forlates.
  */

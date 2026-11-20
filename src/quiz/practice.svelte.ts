@@ -1,0 +1,97 @@
+// Øvingsøkten i kartet som tilstand (Svelte 5 runes). Logikken ligger i session.ts, og
+// grensesnittet i src/quiz/ui/RecallTask.svelte (oppgavelinjen) og
+// src/map/rail/PracticePanel.svelte (verktøyet «Øv»). MapView setter masken og pauser
+// reisen ut fra tilstanden her.
+//
+//   session  økten, eller null. Byttes ut helt (ren tilstand fra session.ts).
+//   paused   økten er lukket uten å avsluttes: «Fortsett øvingen →» i statuslinjen.
+//
+// Økten lagres ikke: den varer til siden lukkes. Det som teller, lagres underveis av
+// progress.svelte.ts. Temaet du sist øvde på, huskes i nettleseren (per enhet, i
+// try/catch), så Øv-panelet kan åpne der neste gang.
+import type { Session } from './session'
+
+const LAST_AREA_KEY = 'metabolismekart:ov:sist-tema'
+
+function readLastArea(): string | null {
+  try {
+    const value = window.localStorage.getItem(LAST_AREA_KEY)
+    return value && /^[a-z0-9-]+$/.test(value) ? value : null
+  } catch {
+    return null
+  }
+}
+
+class PracticeStore {
+  session = $state.raw<Session | null>(null)
+  paused = $state(false)
+  /**
+   * Kartet viste navnene mens oppgaven sto (masken ble tatt bort under pausen: en reise,
+   * en annen visning). Oppgaven flyttes da bakerst når økten fortsetter (session.postpone).
+   */
+  exposed = $state(false)
+  /** Det som var skrevet, men ikke sendt, og oppgaven det hører til. */
+  #draft: { item: string; text: string } | null = null
+  /** Temaet du sist øvde på, eller null. */
+  lastArea = $state<string | null>(typeof window === 'undefined' ? null : readLastArea())
+
+  /** En økt står på kartet nå (ikke på pause). */
+  get active(): boolean {
+    return this.session !== null && !this.paused
+  }
+
+  /** Start en ny økt (en ny runde eller bolk). En økt som sto på pause, erstattes. */
+  start(session: Session): void {
+    this.session = session
+    this.paused = false
+    this.exposed = false
+    this.#draft = null
+    this.#remember(session.areaId)
+  }
+
+  /** Bytt ut økten (svar, neste oppgave, neste bolk). */
+  update(session: Session): void {
+    if (this.session === null) return
+    this.session = session
+  }
+
+  /** Lukk uten å avslutte: merket «Fortsett øvingen →» står igjen. */
+  pause(): void {
+    if (this.session !== null) this.paused = true
+  }
+
+  resume(): void {
+    if (this.session !== null) this.paused = false
+  }
+
+  /** Avslutt økten. */
+  end(): void {
+    this.session = null
+    this.paused = false
+    this.exposed = false
+    this.#draft = null
+  }
+
+  /** Ta vare på kladden når oppgavelinjen fjernes (pause, et ark over den på telefon). */
+  keepDraft(item: string, text: string): void {
+    this.#draft = this.session !== null && text !== '' ? { item, text } : null
+  }
+
+  /** Kladden til oppgaven, eller tom tekst. Den gis bare én gang. */
+  takeDraft(item: string): string {
+    const draft = this.#draft
+    this.#draft = null
+    return draft?.item === item ? draft.text : ''
+  }
+
+  #remember(areaId: string): void {
+    this.lastArea = areaId
+    try {
+      window.localStorage.setItem(LAST_AREA_KEY, areaId)
+    } catch {
+      // Lagring er slått av. Temaet huskes da bare til siden lukkes.
+    }
+  }
+}
+
+export const practice = new PracticeStore()

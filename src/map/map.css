@@ -1797,3 +1797,38 @@
   ) {
   display: none;
 }
+
+/*
+ * Målet i en øvingsøkt (masken står): det markerte trinnet eller stoffet må synes på avstand,
+ * ikke bare som den lyse ringen et vanlig valg har. En tydelig ring i valgfargen som pulserer
+ * sakte (står stille med redusert bevegelse).
+ */
+.mk-mask-on .mk-station.mk-selected .mk-station-halo {
+  stroke: var(--selection);
+  stroke-width: calc(3px * var(--ls));
+  animation: mk-target-pulse 1.6s ease-in-out infinite;
+}
+
+.mk-mask-on .mk-edge.mk-selected .mk-edge-halo {
+  stroke: var(--selection);
+  stroke-opacity: 0.35;
+  animation: mk-target-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes mk-target-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-mask-on .mk-station.mk-selected .mk-station-halo,
+  .mk-mask-on .mk-edge.mk-selected .mk-edge-halo {
+    animation: none;
+  }
+}

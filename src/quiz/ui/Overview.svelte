@@ -1,6 +1,6 @@
 <!--
   Oversikten i «Øv»: dagens mål og rekke, innstillinger med sikkerhetskopi, «Hvor står
-  jeg?» med svakeste påbegynte område først, kartquiz og milepæler.
+  jeg?» med svakeste påbegynte område først, lenker til trinn 2 i kartet og milepæler.
 
   Alt regnes ut av studentens egne resultater (src/quiz/mastery.ts og progress.ts).
   Ingenting her er pynt: ingen lyder, ingen animasjoner, og alt kan slås av og nullstilles.
@@ -9,13 +9,11 @@
   svevetekst: den når verken berøringsskjerm eller tastatur.
 -->
 <script lang="ts">
-  import { activePathways, type Graph } from '../../model/graph'
-  import { app } from '../../store/app.svelte'
+  import { type Graph } from '../../model/graph'
   import { formatRoute, type QuizTab } from '../../store/route'
   import { inPensum } from '../areas'
   import { areasUpTo, type Catalog, inScope, pathwaysOfArea } from '../catalog'
-  import { mapQuiz } from '../mapQuiz.svelte'
-  import { mapRound } from '../mapquiz'
+  import { formatPracticeLink } from '../practiceLink'
   import {
     LEVEL_LABELS,
     type Mastery,
@@ -197,24 +195,15 @@
     return `${Number(date)}.${Number(month)}.${year}`
   }
 
-  /* ---------- kartquiz ---------- */
+  /* ---------- trinn 2 i kartet ---------- */
 
-  const mapPrompts = $derived(
-    catalog.mapPrompts.filter(
-      (prompt) => prompt.week === undefined || inPensum(prompt.week, settings.uptoWeek),
+  // Den gamle kartquizen er erstattet av trinn 2 «Gjenkall på kartet» i kartet (Ø3). Her
+  // står bare lenkene inn dit, per tema i pensum hittil som har en tegnet vei.
+  const mapAreas = $derived(
+    areasUpTo(catalog, settings.uptoWeek).filter((area) =>
+      pathwaysOfArea(graph, area).some((pathway) => pathway.status === 'active'),
     ),
   )
-  const hasMap = $derived(activePathways(graph).length > 0 && mapPrompts.length > 0)
-
-  function startMapQuiz(mode: 'find' | 'name'): void {
-    const round = mapRound(
-      mapPrompts.filter((prompt) => prompt.mode === mode),
-      Date.now(),
-    )
-    mapQuiz.start(mode, round.slice(0, 15))
-    app.select(null)
-    app.showMap()
-  }
 
   /* ---------- innstillinger og sikkerhetskopi ---------- */
 
@@ -322,7 +311,7 @@
           <ul>
             <li>
               Dagsmålet teller alt du svarer på: spørsmål, reguleringsoppgaver, knutepunkter, kort
-              og kartquiz. Samme oppgave eller kort teller én gang per dag.
+              og trinn 2 i kartet. Samme oppgave eller kort teller én gang per dag.
             </li>
             {#each STREAK_RULES as rule (rule)}
               <li>{rule}</li>
@@ -545,21 +534,20 @@
     </details>
   </section>
 
-  {#if hasMap}
-    <section class="ov-panel" aria-label="Kartquiz">
-      <h2 class="ov-h2">Kartquiz</h2>
+  {#if mapAreas.length > 0}
+    <section class="ov-panel" aria-label="Gjenkall på kartet">
+      <h2 class="ov-h2">Gjenkall på kartet (trinn 2)</h2>
       <p class="ov-small">
-        Øv på hvor ting ligger. Quizen går på selve kartet, med navnene skjult. En runde er 15
-        oppgaver. Den teller mot dagsmålet, men ikke i «Hvor står jeg?».
+        Navnene øves nå i selve kartet, med verktøyet «Øv» i skinnen. Runde A og B er øving med
+        støtte. Bare runde C teller og kommer igjen senere.
       </p>
-      <div class="ov-actions">
-        <button type="button" class="ov-btn" onclick={() => startMapQuiz('find')}>
-          Finn på kartet
-        </button>
-        <button type="button" class="ov-btn" onclick={() => startMapQuiz('name')}>
-          Hva heter det markerte?
-        </button>
-      </div>
+      <ul class="ov-actions map-areas" role="list">
+        {#each mapAreas as area (area.id)}
+          <li>
+            <a class="ov-btn" href={formatPracticeLink(area.id, 2)}>{area.name.nb}</a>
+          </li>
+        {/each}
+      </ul>
     </section>
   {/if}
 
@@ -1010,5 +998,11 @@
     .fields select {
       min-height: 44px;
     }
+  }
+
+  .map-areas {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
   }
 </style>

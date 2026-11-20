@@ -553,6 +553,50 @@ export function recordAnswers(
   return { ...progress, results, cards, days: logDay(progress, now, fresh ? 1 : 0, 0) }
 }
 
+/** Nøkkelen et øvingssvar (runde A og B i trinn 2) huskes under i dagens minne. */
+export function practiceMemoryKey(key: string): string {
+  return `practice:${key}`
+}
+
+/**
+ * Øving med støtte (trinn 2 runde A og B, SPEC 2.3): ingenting lagres som resultat og
+ * ingenting planlegges. Bare dagstelleren øker, én gang per oppgave og dag (dagens minne
+ * husker hva som er øvd, se `practiceMemoryKey`).
+ */
+export function recordPractice(
+  progress: Progress,
+  keys: readonly string[],
+  now: Date,
+  sameDay: SameDayAttempts = {},
+): Progress {
+  const day = dayKey(now)
+  const fresh = keys.some((key) => sameDay[practiceMemoryKey(key)]?.d !== day)
+  if (!fresh) return progress
+  return { ...progress, days: logDay(progress, now, 1, 0) }
+}
+
+/**
+ * En feil i et høyere trinn henter frem oppgaver lavere i trappen (SPEC 2.7): de settes
+ * forfalt nå, men bare når de er møtt før (har repetisjonstilstand). Gir nøklene som ble
+ * hentet frem; resten er ikke møtt og kan bare anbefales.
+ */
+export function pullForward(
+  progress: Progress,
+  keys: readonly string[],
+  now: Date,
+): { progress: Progress; pulled: string[] } {
+  const cards = { ...progress.cards }
+  const pulled: string[] = []
+  for (const key of keys) {
+    const state = Object.hasOwn(cards, key) ? cards[key] : undefined
+    if (!state) continue
+    pulled.push(key)
+    if (new Date(state.due).getTime() <= now.getTime()) continue
+    cards[key] = { ...state, due: now.toISOString() }
+  }
+  return pulled.length > 0 ? { progress: { ...progress, cards }, pulled } : { progress, pulled }
+}
+
 /**
  * Ny fremdrift etter at et kort er vurdert. `wasNew` = kortet hadde ingen tilstand fra før.
  * Et kort som kommer tilbake samme dag, teller ikke en gang til mot dagsmålet.

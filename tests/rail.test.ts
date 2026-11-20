@@ -20,9 +20,11 @@ function texts(value: unknown): string[] {
 
 describe('skinnen', () => {
   test('verktøyene står i godkjent rekkefølge, og hvert har knapp og overskrift', () => {
-    expect(RAIL_TOOLS).toEqual(['follow', 'week', 'focus', 'hide', 'layers', 'legend'])
+    // «Øv» står rett etter «Følg» (SPEC.md §3.1, etappe Ø3).
+    expect(RAIL_TOOLS).toEqual(['follow', 'practice', 'week', 'focus', 'hide', 'layers', 'legend'])
     expect(RAIL_TOOLS.map((tool) => RAIL_UI.tools[tool].label)).toEqual([
       'Følg',
+      'Øv',
       'Moduluke',
       'Fokus',
       'Skjul navn',
@@ -52,8 +54,9 @@ describe('skinnen', () => {
     expect(map).not.toContain('<WeekSummary')
     // Tegnforklaringen har innholdet sitt, uten egen knapp og ramme
     expect(map).toMatch(/<Legend\s+open\s+embedded/)
-    // de tre krokene til kartquizen står der fortsatt
-    expect(map.match(/KARTQUIZ-KROK [123] av 3/g)).toHaveLength(3)
+    // de tre krokene til øvingen (som erstattet kartquizen i Ø3) står der
+    expect(map.match(/ØVING-KROK [123] av 3/g)).toHaveLength(3)
+    expect(map).not.toContain('mapQuiz')
   })
 
   test('kontrollene står før kartet, så Tab kommer til skinnen før stasjonene', () => {
@@ -102,7 +105,7 @@ describe('skinnen', () => {
     expect(app.revealedIn(['metabolites', 'enzymes', 'structures'])).toBe(0)
   })
 
-  test('«Skjul navn», «Følg» og «Fokus» er slått av i skinnen mens kartquizen går', () => {
+  test('«Skjul navn», «Følg» og «Fokus» er slått av i skinnen mens en økt går', () => {
     expect(blockedTools({ quiz: true, journey: false })).toEqual({
       hide: RAIL_UI.hideInQuiz,
       follow: RAIL_UI.followInQuiz,
@@ -113,7 +116,7 @@ describe('skinnen', () => {
       blockedTools({ quiz: true, journey: false }),
     )
     const map = read('src/views/MapView.svelte')
-    expect(map).toContain('blockedTools({ quiz: mapQuiz.active, journey: journey.active })')
+    expect(map).toContain('blockedTools({ quiz: practice.active, journey: journey.active })')
     expect(map).toContain('disabled={blocked}')
     const rail = read('src/map/rail/MapRail.svelte')
     expect(rail).toContain("aria-disabled={off ? 'true' : undefined}")

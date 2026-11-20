@@ -2939,36 +2939,37 @@ describe('grensesnittet til Øv', () => {
     expect(MASTERY_RULES.join(' ')).toContain('40 % «Forklar kort»')
   })
 
-  test('funn: quizruten på kartet dekker ikke ukevalget', () => {
-    const bar = read('src/quiz/ui/MapQuizBar.svelte')
+  test('funn: oppgavelinjen står nederst over statuslinjen og melder høyden sin (Ø3)', () => {
+    // Kartquizruten er erstattet av oppgavelinjen (SPEC 2.0): nederst i kartet, rett over
+    // statuslinjen, med høyden som inset, så kartet holder målet over den.
+    const bar = read('src/quiz/ui/TaskBar.svelte')
     const map = read('src/views/MapView.svelte')
-    // Smalere skjerm: ruten står nederst og melder høyden sin, så hjørneknappene viker.
-    expect(bar).toContain("const DOCK = '(max-width: 1000px)'")
-    expect(bar).toContain('@media (max-width: 1000px)')
     expect(bar).toContain('inset = $bindable(0)')
-    expect(bar).not.toContain('top: 5.6rem')
-    expect(map).toContain('bind:inset={quizInset}')
-    // Bred skjerm: ruten står øverst til høyre. Kontrollene står i skinnen til venstre og i
-    // statuslinjen nederst (src/map/rail), så de møtes ikke.
+    expect(bar).toMatch(/\.tb \{[^}]*bottom: var\(--tb-bottom\);/)
+    expect(bar).toMatch(/\.tb \{[^}]*max-height: 40%;/)
+    expect(bar).toMatch(/\.tb \{[^}]*width: min\(560px/)
+    expect(bar).toMatch(/@media \(max-width: 720px\) \{\s*\.tb \{[^}]*max-height: 30%;/)
+    // «Neste» står i foten, utenfor delen som ruller.
+    expect(bar).toMatch(/\.tb-body \{[^}]*overflow-y: auto;/)
+    expect(bar).toMatch(/\.tb-foot \{[^}]*flex: none;/)
+    expect(map).toContain('bind:inset={taskInset}')
+    expect(map).toContain('Math.max(taskInset, barInset)')
+    // Kontrollene står i skinnen til venstre og i statuslinjen nederst (src/map/rail).
     expect(map).toMatch(/\.rail-slot \{[^}]*top: 12px;[^}]*left: 12px;/)
     expect(map).toMatch(/\.status-slot \{[^}]*bottom: 10px;/)
-    expect(bar).toMatch(/\.mq \{[^}]*width: 22rem;/)
-    // Smalere skjerm: ruten står nederst, og statuslinjen står over den.
-    expect(map).toMatch(/\.status-slot\.above-quiz \{\s*bottom: calc\(var\(--quiz\) \+ 4px\);/)
-    // Oppgavene følger pensumvalget i Øv. Viser kartet en annen moduluke, sier ruten det.
-    expect(bar).toContain('sameSelection(app.week, pensum)')
-    expect(bar).toContain('ikke ukevalget på kartet')
-    expect(map).toContain('class:above-quiz={quizInset > 0}')
-    // Telefon: linjen nederst (med «Skjul navn») viker for ruten, som selv styrer hva som
-    // er skjult. Merket «Navn skjult» i statuslinjen står heller ikke i quizen.
-    expect(map).toContain('const barShown = $derived(!narrow || (!panelOpen && quizInset === 0))')
-    expect(map).toContain('groups.length > 0 && !mapQuiz.active')
+    // Telefon: merkene står over oppgavelinjen, ikke oppe i kartet (SPEC 7).
+    expect(map).toMatch(
+      /\.status-slot\.above-task \{\s*top: auto;\s*bottom: calc\(var\(--task\) \+ 6px\);/,
+    )
+    // Merket «Navn skjult» står ikke under en økt (masken styrer navnene).
+    expect(map).toContain('groups.length > 0 && !practice.active && !mask')
   })
 
-  test('funn: «Kart» i menyen og et bytte av visning avslutter kartquizen', () => {
+  test('funn: et bytte av visning setter økten i kartet på pause', () => {
     const shell = read('src/App.svelte')
-    expect(shell).toContain('onclick={leaveMapQuiz}')
-    expect(shell).toContain("lastView === 'map' && view !== 'map' && mapQuiz.active")
+    expect(shell).toContain("lastView === 'map' && view !== 'map' && practice.active")
+    expect(shell).toContain('practice.pause()')
+    expect(shell).not.toContain('mapQuiz')
   })
 
   test('funn: koblingen til kartets ukevalg står alltid på sin egen linje', () => {

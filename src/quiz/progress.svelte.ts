@@ -22,6 +22,7 @@ import {
 import { ProgressSession, type ImportOutcome, type ResetOutcome } from './progressSession'
 import { type Blocked, browserStorage, type KeyValueStorage } from './progressStorage'
 import type { Grade, SrsState } from './scheduler'
+import type { Round, StepNo } from './stair'
 import { GRADE_SCORES } from './scheduler'
 
 export type { ImportOutcome, ResetOutcome } from './progressSession'
@@ -60,6 +61,11 @@ export interface StoreOptions {
 class QuizProgressStore {
   /** Det dagens Øv-side viser (siste forsøk samme dag står; se progressSession.ts). */
   current = $state<Progress>(emptyProgress())
+  /**
+   * Det som er lagret: dagsforsøket (det første den dagen) står, ikke siste forsøk. Trappen
+   * i kartet regner på dette (SPEC 2.6: bare dagsforsøk teller).
+   */
+  saved = $state.raw<Progress>(emptyProgress())
   /**
    * Innstillingene. Egen tilstand som bare byttes når innholdet endres: fanene bygger køen
    * på nytt når `settings` får ny identitet, og et svar skal ikke gjøre det.
@@ -129,6 +135,31 @@ class QuizProgressStore {
     return state
   }
 
+  /** Øving med støtte (trinn 2 runde A og B): bare dagstelleren øker. Ingen resultater. */
+  practice(keys: readonly string[], now = new Date()): void {
+    this.#session.practice(keys, now)
+    this.#sync()
+  }
+
+  /** Høyeste runde nådd i trinn 2 eller 3 (`stairs[tema].round`). */
+  reachRound(areaId: string, step: 2 | 3, round: Round, now = new Date()): void {
+    this.#session.reachRound(areaId, step, round, now)
+    this.#sync()
+  }
+
+  /** Et trinn er bestått. Bare første dag lagres. */
+  passStep(areaId: string, step: StepNo, now = new Date()): void {
+    this.#session.passStep(areaId, step, now)
+    this.#sync()
+  }
+
+  /** Hent frem oppgaver lavere i trappen (SPEC 2.7). Gir nøklene som ble hentet frem. */
+  pullForward(keys: readonly string[], now = new Date()): string[] {
+    const pulled = this.#session.pullForward(keys, now)
+    this.#sync()
+    return pulled
+  }
+
   setSettings(patch: Partial<Settings>): void {
     this.#session.setSettings(patch, new Date())
     this.#sync()
@@ -172,6 +203,7 @@ class QuizProgressStore {
   #sync(): void {
     const view = this.#session.view
     this.current = view
+    this.saved = this.#session.progress
     if (JSON.stringify(view.settings) !== JSON.stringify(this.settings)) {
       this.settings = view.settings
     }

@@ -1,0 +1,872 @@
+<!--
+  Trinn 2 «Gjenkall på kartet» i oppgavelinjen (SPEC.md §2.3):
+
+    A  Finn               navnet står i linjen, og du klikker på riktig blanke etikett
+    B  Navngi langs veien  kartet markerer ett mål, og du skriver navnet. Riktige blir stående.
+    C  Navngi blandet      som B, men navnet skjules igjen etter hvert svar. Bare C teller.
+
+  Logikken ligger i src/quiz/session.ts (økten) og src/quiz/nameCheck.ts (rettingen). Her er
+  bare koblingen til kartet (app) og til lagringen (quizProgress):
+
+    - masken settes av MapView ut fra økten. Når masken byttes, fylles det som står, inn igjen.
+    - runde A leser klikket på kartet (app.maskClick)
+    - etter retting fylles navnet inn (app.reveal), og kartet flyr så målet ligger i det
+      frie området over linjen (app.flyTo, med linjens høyde som `inset`)
+    - bare runde C lagres som resultat (`map:name:…`) og får forfall. A og B øker bare
+      dagstelleren (quizProgress.practice).
+
+  Props
+    graph        innholdet
+    stairs       trappen i pensum hittil (stair.ts)
+    stepNumbers  reaksjons-id → trinnummeret kartet viser (til «Det er trinn 7, …»)
+    stationOf    stasjonen i temaet for et stoff (kartet flyr dit, ikke til en annen kopi)
+    bottom       avstanden fra linjen til kartets underkant
+    inset        (bindes) hvor mye av kartets nedre kant linjen dekker
+    onstart      start en runde (tema, runde): MapView gjør resten (reisen på pause osv.)
+    onclose      lukk uten å avslutte («Fortsett øvingen →»)
+    onend        avslutt økten
+-->
+<script lang="ts">
+  import { onDestroy, tick, untrack } from 'svelte'
+  import type { Graph } from '../../model/graph'
+  import { app } from '../../store/app.svelte'
+  import { loadCatalog } from '../catalog'
+  import {
+    checkName,
+    dontKnow,
+    gradeClick,
+    gradeName,
+    hintLetter,
+    type NameOutcome,
+    type NameTarget,
+  } from '../nameCheck'
+  import { practice } from '../practice.svelte'
+  import {
+    allNameTargets,
+    examQuestionFor,
+    groupOf,
+    mustKnowLine,
+    nameTargets,
+    pullKeysFor,
+    refOf,
+    sourceLine,
+  } from '../practiceContext'
+  import { stairOfArea } from '../practiceStart'
+  import { displayName, PRACTICE_UI, ROUND_NAMES } from '../practiceText'
+  import { formatRoute } from '../../store/route'
+  import { stairProgressOf } from '../progress'
+  import { quizProgress } from '../progress.svelte'
+  import {
+    advance,
+    answer,
+    chunkFinished,
+    chunkNames,
+    chunkTally,
+    countsInRound,
+    currentItem,
+    hasNextChunk,
+    nextChunk,
+    position,
+    retry,
+    roundTally,
+    type Session,
+  } from '../session'
+  import {
+    type Round,
+    roundAfter,
+    stairStatus,
+    STEP_NAMES,
+    STEP_ROUNDS,
+    type Stairs,
+    type StairTask,
+    type StepNo,
+  } from '../stair'
+  import TaskBar from './TaskBar.svelte'
+
+  interface Props {
+    graph: Graph
+    stairs: Stairs
+    stepNumbers: ReadonlyMap<string, number>
+    /** Stasjonen i temaet for et stoff (et stoff kan stå flere steder på kartet). */
+    stationOf?: (metabolite: string) => string | undefined
+    bottom?: number
+    inset?: number
+    onstart: (areaId: string, round: Round) => void
+    /** Runde A, ny bolk: kartet viser temaet igjen (det ville røpe svaret å fly til målet). */
+    onfit?: () => void
+    onclose: () => void
+    /** Esc i linjen (lukker «Les mer» først). Uten den: som `onclose`. */
+    onescape?: () => void
+    onend: () => void
+  }
+
+  let {
+    graph,
+    stairs,
+    stepNumbers,
+    stationOf = () => undefined,
+    bottom = 0,
+    inset = $bindable(0),
+    onstart,
+    onfit,
+    onclose,
+    onescape,
+    onend,
+  }: Props = $props()
+
+  const catalog = loadCatalog()
+
+  let bar = $state<TaskBar>()
+  let input = $state<HTMLInputElement>()
+  let nextButton = $state<HTMLButtonElement>()
+  /** Feil navn i runde C: navnekortet er hentet frem (eller bare anbefalt). */
+  let pullNote = $state<'pulled' | 'recommended' | null>(null)
+  /** Runde A: et klikk som ikke traff noe som kan være svaret («Klikk på en blank etikett»). */
+  let missNote = $state(false)
+
+  const session = $derived(practice.session as Session)
+  /** Oppgaven som står, uten pausen: kladden hører til den. */
+  const itemId = $derived(`${session.seed}:${session.round}:${session.chunk}:${session.at}`)
+  /**
+   * Det som er skrevet, men ikke sendt. Linjen fjernes når økten settes på pause (og på
+   * telefon når et ark ligger over den), så kladden tas vare på i practice og hentes igjen.
+   */
+  let typedFor = untrack(() => itemId)
+  let typed = $state(untrack(() => practice.takeDraft(itemId)))
+  onDestroy(() => practice.keepDraft(typedFor, typed))
+  const stair = $derived(stairOfArea(stairs, session.areaId))
+  const step2 = $derived(stair?.steps[1])
+  const tasks = $derived(
+    new Map(
+      STEP_ROUNDS[2].flatMap((round) =>
+        (step2?.rounds[round] ?? []).map((task): [string, StairTask] => [task.key, task]),
+      ),
+    ),
+  )
+  const targets = $derived(
+    stair ? nameTargets(graph, stair, stepNumbers) : new Map<string, NameTarget>(),
+  )
+  /** De andre navnene i temaet, til forvekslingen: stoffene og enzymene langs veien. */
+  const others = $derived((step2?.rounds.B ?? []).flatMap((task) => targets.get(task.key) ?? []))
+  /** Alle navnene i innholdet: et navn utenfor temaet er en forveksling, aldri «nesten». */
+  const known = $derived(allNameTargets(graph))
+
+  const item = $derived(currentItem(session))
+  const task = $derived(item ? tasks.get(item.key) : undefined)
+  const target = $derived(item ? targets.get(item.key) : undefined)
+  const phase = $derived(session.phase)
+  const finished = $derived(chunkFinished(session))
+  const counting = $derived(countsInRound(2, session.round))
+  const names = $derived(chunkNames(session))
+
+  const progress = $derived(quizProgress.saved)
+  const statuses = $derived(
+    stair ? stairStatus(stair, stairProgressOf(progress, stair.area.id), new Date()) : [],
+  )
+  const passedSteps = $derived(
+    statuses.filter((status) => status.state === 'passed').map((status) => status.step),
+  )
+  const status2 = $derived(statuses[1])
+
+  const areaName = $derived(stair?.area.name.nb ?? '')
+  const where = $derived(PRACTICE_UI.where(areaName, 2, STEP_NAMES[2], session.round))
+  const positionText = $derived.by(() => {
+    if (finished) return null
+    const place = position(session)
+    const chunkText =
+      session.chunks.length > 1 ? ` · bolk ${session.chunk + 1} av ${session.chunks.length}` : ''
+    return (
+      (place ? PRACTICE_UI.position(place.at, place.of) : PRACTICE_UI.repeatPosition) + chunkText
+    )
+  })
+
+  /* ---------- kartet ---------- */
+
+  function show(entry: StairTask): void {
+    if (!entry.targetId) return
+    const group = groupOf(entry)
+    app.reveal(group, entry.targetId)
+    if (group === 'metabolites') app.reveal('structures', entry.targetId)
+  }
+
+  function hide(entry: StairTask): void {
+    if (!entry.targetId) return
+    const group = groupOf(entry)
+    app.conceal(group, entry.targetId)
+    if (group === 'metabolites') app.conceal('structures', entry.targetId)
+  }
+
+  function flyToTarget(entry: StairTask | undefined): void {
+    const ref = entry ? refOf(entry) : null
+    if (ref) app.flyTo(ref, ref.kind === 'metabolite' ? stationOf(ref.id) : undefined)
+  }
+
+  // Masken kom eller ble byttet (ny bolk, fortsatt etter pause): det som står fylt inn i
+  // runden, og svaret som vises, fylles inn igjen.
+  $effect(() => {
+    void app.mask
+    untrack(() => {
+      for (const key of session.filled) {
+        const entry = tasks.get(key)
+        if (entry) show(entry)
+      }
+      if (session.phase.kind === 'feedback' && task) show(task)
+    })
+  })
+
+  // Ny oppgave: overskriften tar fokus, skrivefeltet tømmes, og kartet markerer målet og
+  // flyr dit (runde B og C). I runde A er ingenting markert: det er det du skal finne.
+  const itemKey = $derived(
+    `${session.seed}:${session.round}:${session.chunk}:${session.at}:${practice.active}`,
+  )
+  $effect(() => {
+    void itemKey
+    untrack(() => {
+      if (session.phase.kind !== 'ask' || session.phase.tries > 0) return
+      if (itemId !== typedFor) {
+        typed = ''
+        typedFor = itemId
+      }
+      pullNote = null
+      missNote = false
+      app.setMaskPanel(false)
+      if (finished) {
+        app.select(null)
+      } else if (session.round === 'A') {
+        app.select(null)
+        if (session.at === 0) void tick().then(() => onfit?.())
+      } else {
+        flyToTarget(task)
+      }
+      void tick().then(() => bar?.focusHeading())
+    })
+  })
+
+  /* ---------- svar ---------- */
+
+  function finish(outcome: NameOutcome, given: string | null): void {
+    if (!item || !task || session.phase.kind !== 'ask') return
+    const now = new Date()
+    if (counting) {
+      quizProgress.answer({ [item.key]: outcome.score }, now, {
+        [item.key]: { abbreviated: outcome.abbreviated, fullName: outcome.fullName },
+      })
+      // SPEC 2.7: feil navn henter frem navnekortet for trinnet, når det er møtt før.
+      if (outcome.score === 0 && !item.repeat) {
+        const keys = pullKeysFor(task).filter((key) => stairs.tasks.has(key))
+        if (keys.length > 0) {
+          pullNote = quizProgress.pullForward(keys, now).length > 0 ? 'pulled' : 'recommended'
+        }
+      }
+    } else if (!item.repeat) {
+      quizProgress.practice([item.key], now)
+    }
+    practice.update(answer(session, outcome, given))
+    show(task)
+    flyToTarget(task)
+    void tick().then(() => nextButton?.focus({ preventScroll: true }))
+  }
+
+  function confusionText(other: NameTarget | null): string | null {
+    if (!other) return null
+    return other.target === 'enzyme' && other.step !== undefined
+      ? PRACTICE_UI.confusionStep(other.step, displayName(other.name))
+      : PRACTICE_UI.confusionName(displayName(other.name))
+  }
+
+  function submit(event: SubmitEvent): void {
+    event.preventDefault()
+    if (!item || !task || !target || session.phase.kind !== 'ask') return
+    const verdict = checkName(typed, target, others, known)
+    const graded = gradeName(verdict, {
+      tries: session.phase.tries,
+      coreEnzyme: task.core && target.target === 'enzyme',
+      fullBefore: progress.results[item.key]?.full !== undefined,
+    })
+    if (graded.done) {
+      finish(graded.outcome, typed)
+      return
+    }
+    if ('empty' in graded) return
+    practice.update(retry(session, confusionText(graded.confusion)))
+    typed = ''
+    void tick().then(() => input?.focus())
+  }
+
+  // Runde A: et klikk på kartet (blank etikett, trinn eller stasjon). Et klikk fra før linjen
+  // ble montert (før pausen, eller før et ark på telefon lå over den), er alt rettet.
+  let lastClick = untrack(() => app.maskClick?.seq ?? 0)
+  $effect(() => {
+    const click = app.maskClick
+    if (!click || click.seq === lastClick) return
+    lastClick = click.seq
+    untrack(() => {
+      if (session.round !== 'A' || session.phase.kind !== 'ask' || !task?.targetId) return
+      const wanted = groupOf(task)
+      let id: string | null = null
+      if (wanted === 'enzymes') {
+        if (click.group === 'enzymes' || click.kind === 'enzyme') id = click.id
+        else if (click.kind === 'reaction') id = graph.reactions.get(click.id)?.enzyme ?? null
+      } else if (click.group === 'metabolites' || click.kind === 'metabolite') {
+        id = click.id
+      }
+      missNote = id === null
+      if (id === null) return
+      const graded = gradeClick(id === task.targetId, session.phase.tries)
+      if (graded.done) finish(graded.outcome, null)
+      else practice.update(retry(session, null))
+    })
+  })
+
+  function next(): void {
+    if (session.phase.kind !== 'feedback' || !task) return
+    const wrong = session.phase.outcome.score === 0
+    // Runde C skjuler navnet igjen etter hvert svar. I A og B står bare de riktige.
+    if (session.round === 'C' || wrong) hide(task)
+    const moved = advance(session)
+    if (chunkFinished(moved) && !hasNextChunk(moved)) roundDone(moved.round)
+    practice.update(moved)
+  }
+
+  /** Runden er ferdig: høyeste runde nådd, og (runde C) bestått når kravene holder. */
+  function roundDone(round: Round): void {
+    if (!stair) return
+    const reached = roundAfter(2, round)
+    if (reached) quizProgress.reachRound(stair.area.id, 2, reached)
+    if (!counting) return
+    const now = new Date()
+    const own = stairProgressOf(quizProgress.saved, stair.area.id)
+    const after = stairStatus(stair, own, now)[1]
+    if (after?.passesNow) quizProgress.passStep(stair.area.id, 2, now)
+  }
+
+  function readMore(): void {
+    if (!task || !refOf(task)) return
+    flyToTarget(task)
+    app.setMaskPanel(true)
+  }
+
+  /** Skriving mens overskriften (eller noe annet i linjen) har fokus, går til skrivefeltet. */
+  function onkey(event: KeyboardEvent): boolean {
+    if (!input || event.target === input || event.ctrlKey || event.metaKey || event.altKey) {
+      return false
+    }
+    if (event.key.length !== 1 || event.key === ' ') return false
+    const tag = (event.target as HTMLElement | null)?.tagName
+    if (tag === 'BUTTON' || tag === 'INPUT') return false
+    typed += event.key
+    input.focus()
+    return true
+  }
+
+  /* ---------- tilbakemeldingen ---------- */
+
+  const feedback = $derived(phase.kind === 'feedback' ? phase : null)
+  const answerText = $derived(target ? displayName(target.name) : '')
+  const lead = $derived.by(() => {
+    if (!feedback) return ''
+    switch (feedback.outcome.kind) {
+      case 'correct':
+      case 'abbreviated':
+        return session.round === 'A' ? PRACTICE_UI.correctFind : PRACTICE_UI.correct
+      case 'isozyme':
+        return PRACTICE_UI.isozyme
+      case 'hinted':
+        return session.round === 'A'
+          ? PRACTICE_UI.hintedFind
+          : counting
+            ? PRACTICE_UI.hinted
+            : PRACTICE_UI.hintedFree
+      case 'near':
+        return counting ? PRACTICE_UI.near : PRACTICE_UI.nearFree
+      case 'wrong':
+        return session.round === 'A' ? PRACTICE_UI.wrongFind : PRACTICE_UI.wrong
+      case 'dontknow':
+        return PRACTICE_UI.dontKnowShown
+    }
+  })
+  const ok = $derived(
+    feedback?.outcome.score === 1 || (!counting && feedback?.outcome.kind === 'hinted'),
+  )
+  /** Spørsmålet i runde B og C: en transportør spørres som transportør (enzymtypen). */
+  const namePrompt = $derived.by(() => {
+    if (!task) return ''
+    if (groupOf(task) !== 'enzymes') return PRACTICE_UI.namePrompt.metabolites
+    if (target?.enzymeKind === 'transporter') return PRACTICE_UI.namePromptTransporter
+    if (target?.enzymeKind === 'uncoupling-protein') return PRACTICE_UI.namePromptProtein
+    return PRACTICE_UI.namePrompt.enzymes
+  })
+  /** Kjerneenzymene som mangler hele navnet (oppsummeringen nevner dem). */
+  const missingNames = $derived(
+    (status2?.missingFullNames ?? []).flatMap((key) => {
+      const name = targets.get(key)?.name
+      return name ? [displayName(name)] : []
+    }),
+  )
+  const stepOneHref = formatRoute({ view: 'quiz', tab: 'kort' })
+  const exam = $derived(
+    task ? examQuestionFor(catalog, task.reactionId, quizProgress.settings.uptoWeek) : null,
+  )
+  const source = $derived(task ? sourceLine(graph, task) : null)
+  const mustKnow = $derived(task ? mustKnowLine(graph, task) : null)
+  const footText = $derived.by(() => {
+    if (!feedback) return ''
+    if (!counting) return PRACTICE_UI.footNotCounting(session.round)
+    if (feedback.outcome.score === 0) return PRACTICE_UI.footWrong
+    return feedback.outcome.abbreviated ? PRACTICE_UI.footCountsHard : PRACTICE_UI.footCounts
+  })
+
+  /* ---------- oppsummeringen ---------- */
+
+  const tally = $derived(roundTally(session))
+  const chunkCount = $derived(chunkTally(session))
+  const nextRoundLetter = $derived(roundAfter(2, session.round))
+</script>
+
+<TaskBar
+  bind:this={bar}
+  bind:inset
+  label={PRACTICE_UI.bar}
+  {where}
+  position={finished ? null : positionText}
+  step={2 as StepNo}
+  passed={passedSteps}
+  {bottom}
+  {onclose}
+  {onescape}
+  {onkey}
+>
+  <div class="rounds" role="group" aria-label={PRACTICE_UI.rounds}>
+    {#each STEP_ROUNDS[2] as round (round)}
+      <button
+        type="button"
+        class:on={round === session.round}
+        aria-current={round === session.round ? 'step' : undefined}
+        onclick={() => onstart(session.areaId, round)}
+      >
+        {round}
+        {ROUND_NAMES[round]}{round === 'C' ? ` ${PRACTICE_UI.roundCounts}` : ''}
+      </button>
+    {/each}
+  </div>
+
+  {#if finished}
+    <div class="sum" role="status">
+      {#if hasNextChunk(session)}
+        <p class="big">
+          {PRACTICE_UI.summaryChunk(
+            session.chunk + 1,
+            session.chunks.length,
+            chunkCount.correct,
+            chunkCount.total,
+          )}
+        </p>
+      {:else if !counting}
+        <p class="big">{PRACTICE_UI.summaryRound(session.round, tally.correct, tally.total)}</p>
+      {:else}
+        <p class="big">
+          {PRACTICE_UI.summaryCounting(
+            tally.correct,
+            tally.total,
+            2,
+            session.valueBefore,
+            status2?.value ?? 0,
+          )}
+        </p>
+        {#if status2?.state === 'passed'}
+          <p>{PRACTICE_UI.summaryPassed(2)}</p>
+        {:else}
+          <p>{PRACTICE_UI.summaryMissing}</p>
+          {#if (status2?.missingFullNames.length ?? 0) > 0}
+            <p>
+              {PRACTICE_UI.summaryFullNames(status2?.missingFullNames.length ?? 0, missingNames)}
+            </p>
+          {/if}
+        {/if}
+      {/if}
+    </div>
+  {:else if item && task && target}
+    {#if session.round === 'A'}
+      <p class="bq">
+        {PRACTICE_UI.findPrompt(answerText)}
+        {#if phase.kind === 'ask'}<small>{PRACTICE_UI.findHint[names]}</small>{/if}
+      </p>
+      {#if phase.kind === 'ask'}
+        <div class="ans">
+          <span class="retry-line" role="status">
+            {#if phase.tries > 0}<span class="bad">{PRACTICE_UI.findMissed}</span>
+            {:else if missNote}<span class="muted">{PRACTICE_UI.findNoTarget}</span>{/if}
+          </span>
+          <button type="button" class="btn quiet" onclick={() => finish(dontKnow(), null)}>
+            {PRACTICE_UI.dontKnow}
+          </button>
+        </div>
+      {/if}
+    {:else}
+      <p class="bq">{namePrompt}</p>
+      {#if phase.kind === 'ask'}
+        <form class="ans" onsubmit={submit}>
+          <input
+            type="text"
+            bind:this={input}
+            bind:value={typed}
+            aria-label={PRACTICE_UI.nameField}
+            placeholder={PRACTICE_UI.namePlaceholder}
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+          />
+          <button type="submit" class="btn primary">{PRACTICE_UI.submit}</button>
+          <button type="button" class="btn quiet" onclick={() => finish(dontKnow(), typed || null)}>
+            {PRACTICE_UI.dontKnow}
+          </button>
+        </form>
+        {#if phase.tries > 0}
+          <p class="retry" role="status">
+            {phase.confusion ?? PRACTICE_UI.wrongFirst}
+            {PRACTICE_UI.hint(hintLetter(target.name), counting)}
+          </p>
+        {/if}
+        <button
+          type="button"
+          class="link small"
+          title={PRACTICE_UI.showTargetTitle}
+          onclick={() => flyToTarget(task)}
+        >
+          {PRACTICE_UI.showTarget}
+        </button>
+      {/if}
+    {/if}
+
+    {#if feedback}
+      <div class="fb" role="status">
+        <p class="line">
+          <span class:ok class:bad={!ok}>{lead}</span>
+          <b>{answerText}</b>.
+          {#if feedback.outcome.abbreviated && counting}{PRACTICE_UI.writeFull}{/if}
+        </p>
+        {#if feedback.given && (feedback.outcome.kind === 'wrong' || feedback.outcome.kind === 'dontknow')}
+          <p class="sub">{PRACTICE_UI.youWrote(feedback.given)}</p>
+        {/if}
+        {#if mustKnow}<p class="must" title={mustKnow}>{mustKnow}</p>{/if}
+        {#if exam}<p class="up">{PRACTICE_UI.examLine(exam.askedRepeatedly, exam.points)}</p>{/if}
+        {#if pullNote}
+          <p class="rep">
+            {#if pullNote === 'pulled'}{PRACTICE_UI.pulled}{:else}
+              {PRACTICE_UI.recommended}
+              <a href={stepOneHref} onclick={onclose}>{PRACTICE_UI.recommendedLink}</a>
+            {/if}
+          </p>
+        {/if}
+        <p class="src">
+          <span>{source ?? PRACTICE_UI.noSource}</span>
+          <button type="button" class="link" title={PRACTICE_UI.readMoreTitle} onclick={readMore}>
+            {PRACTICE_UI.readMore}
+          </button>
+        </p>
+      </div>
+    {/if}
+  {:else}
+    <p class="bq">{PRACTICE_UI.empty}</p>
+  {/if}
+
+  {#snippet foot()}
+    {#if finished}
+      {#if hasNextChunk(session)}
+        <button
+          type="button"
+          class="btn primary"
+          bind:this={nextButton}
+          onclick={() => practice.update(nextChunk(session))}
+        >
+          {session.round === 'A'
+            ? PRACTICE_UI.nextChunkNames[session.chunks[session.chunk + 1].names]
+            : PRACTICE_UI.nextChunk} →
+        </button>
+        <span class="grow"></span>
+        <button type="button" class="btn" onclick={onend}>{PRACTICE_UI.done}</button>
+      {:else}
+        {#if !counting && nextRoundLetter && nextRoundLetter !== session.round}
+          <button
+            type="button"
+            class="btn primary"
+            bind:this={nextButton}
+            onclick={() => onstart(session.areaId, nextRoundLetter)}
+          >
+            {PRACTICE_UI.toRound(nextRoundLetter)}
+          </button>
+        {/if}
+        <button type="button" class="btn" onclick={() => onstart(session.areaId, session.round)}>
+          {PRACTICE_UI.again}
+        </button>
+        <span class="grow"></span>
+        <button type="button" class="btn" class:primary={counting} onclick={onend}>
+          {PRACTICE_UI.done}
+        </button>
+      {/if}
+    {:else if feedback}
+      <span class="grow foot-note">{footText}</span>
+      <button type="button" class="btn primary" bind:this={nextButton} onclick={next}>
+        {PRACTICE_UI.next} → <kbd>Enter</kbd>
+      </button>
+    {/if}
+  {/snippet}
+</TaskBar>
+
+<style>
+  p {
+    margin: 0;
+  }
+
+  .rounds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 6px 0 0;
+  }
+
+  .rounds button {
+    padding: 0 7px;
+    border: 1px solid var(--paper-rule);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    line-height: 18px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .rounds button:hover {
+    border-color: var(--ink-soft);
+  }
+
+  .rounds button.on {
+    border-color: var(--ink);
+    color: var(--ink);
+    font-weight: 650;
+  }
+
+  .bq {
+    margin: 6px 0 7px;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .bq small {
+    display: block;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .ans {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ans input {
+    flex: 1;
+    min-width: 150px;
+    padding: 6px 9px;
+    border: 1px solid var(--paper-edge);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  .ans input:focus {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 0;
+  }
+
+  .retry-line {
+    flex: 1;
+    font-size: 12.5px;
+  }
+
+  .muted {
+    color: var(--text-muted);
+  }
+
+  .retry {
+    margin-top: 5px;
+    color: var(--inhibitor);
+    font-size: 12.5px;
+  }
+
+  .btn {
+    padding: 4px 11px;
+    border: 1px solid var(--paper-edge);
+    border-radius: 8px;
+    background: var(--paper-solid);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .btn:hover {
+    border-color: var(--ink);
+  }
+
+  .btn.primary {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper-solid);
+  }
+
+  .btn.quiet {
+    background: transparent;
+  }
+
+  kbd {
+    padding: 0 4px;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    font: 10.5px var(--font-ui);
+    opacity: 0.6;
+  }
+
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+
+  .link.small {
+    margin-top: 4px;
+  }
+
+  .fb {
+    margin-top: 2px;
+    padding-top: 6px;
+    border-top: 1px solid var(--paper-rule);
+    font-size: 13.5px;
+  }
+
+  .fb .line {
+    margin-bottom: 3px;
+  }
+
+  .ok {
+    color: var(--activator);
+    font-weight: 700;
+  }
+
+  .bad {
+    color: var(--inhibitor);
+    font-weight: 700;
+  }
+
+  .sub,
+  .must,
+  .up,
+  .src {
+    color: var(--text-muted);
+    font-size: 12.5px;
+  }
+
+  .must {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .up::before {
+    content: '↑ ';
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  .rep {
+    margin: 4px 0 2px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: var(--draft-bg);
+    color: var(--draft-text);
+    font-size: 12.5px;
+  }
+
+  .src {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    margin-top: 3px;
+    font-size: 11.5px;
+  }
+
+  .sum {
+    font-size: 14px;
+  }
+
+  .sum p {
+    margin: 0 0 4px;
+  }
+
+  .sum .big {
+    margin: 6px 0 4px;
+    color: var(--ink);
+    font: 600 16px/1.3 var(--font-atlas);
+  }
+
+  .grow {
+    flex: 1;
+  }
+
+  .foot-note {
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  /* Telefon: rundevalget står ikke i linjen, så oppgaven og oppsummeringen får plassen (30 %
+     av høyden). Knappene ville ellers vært for små til fingre (SPEC §7). Neste runde står i
+     foten («Runde C →», «En runde til»), og alle rundene i Øv-panelet. */
+  @media (max-width: 720px) {
+    .rounds {
+      display: none;
+    }
+
+    .bq {
+      margin: 4px 0 5px;
+      font-size: 14.5px;
+    }
+
+    .btn,
+    .ans input {
+      min-height: 40px;
+    }
+
+    /* Tilbakemeldingen: riktig svar og kilden med «Les mer» først, resten under. */
+    .fb {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fb .line {
+      order: -2;
+    }
+
+    .fb .src {
+      order: -1;
+    }
+
+    kbd {
+      display: none;
+    }
+  }
+</style>

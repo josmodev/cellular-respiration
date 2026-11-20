@@ -34,6 +34,8 @@
      * avslører ingenting (svaret vises i reiseloggen).
      */
     held?: boolean
+    /** Et klikk slår på fokus (av under en økt og en reise): etiketten sier det bare da. */
+    focusable?: boolean
   }
 
   let {
@@ -44,6 +46,7 @@
     focused = false,
     blank = false,
     held = false,
+    focusable = true,
   }: Props = $props()
 
   const empty = $derived(blank || held)
@@ -75,7 +78,9 @@
     ? blankAria(UI.hiddenRoute, app.clickReveals)
     : held
       ? UI.hiddenStep
-      : FOCUS_UI.nameLabel(name.text)}
+      : focusable
+        ? FOCUS_UI.nameLabel(name.text)
+        : FOCUS_UI.namePlain(name.text)}
   aria-current={focused ? 'true' : undefined}
 >
   {#if spin}

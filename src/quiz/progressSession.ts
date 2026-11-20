@@ -16,13 +16,18 @@ import {
   dayKey,
   emptyProgress,
   exportProgress,
+  markRoundReached,
+  markStepPassed,
   type ParseOptions,
   type ParseStatus,
   type Progress,
   PROGRESS_IMPORT_BACKUP_KEY,
   PROGRESS_STORAGE_KEY,
+  practiceMemoryKey,
+  pullForward,
   recordAnswers,
   recordCard,
+  recordPractice,
   rememberSameDay,
   type SameDayAttempts,
   serializeProgress,
@@ -41,6 +46,7 @@ import {
   writeExact,
 } from './progressStorage'
 import type { SrsState } from './scheduler'
+import type { Round, StepNo } from './stair'
 
 export interface ImportOutcome {
   ok: boolean
@@ -146,6 +152,45 @@ export class ProgressSession {
         sameDay: rememberSameDay(sameDay, scores, now),
       }
     })
+  }
+
+  /** Øving med støtte (trinn 2 runde A og B): bare dagstelleren, se `recordPractice`. */
+  practice(keys: readonly string[], now: Date): void {
+    this.#commit(now, (progress, sameDay) => ({
+      next: recordPractice(progress, keys, now, sameDay),
+      sameDay: rememberSameDay(
+        sameDay,
+        Object.fromEntries(keys.map((key) => [practiceMemoryKey(key), 1])),
+        now,
+      ),
+    }))
+  }
+
+  /** Høyeste runde nådd i trinn 2 eller 3 (`stairs[tema].round`). */
+  reachRound(areaId: string, step: 2 | 3, round: Round, now: Date): void {
+    this.#commit(now, (progress, sameDay) => ({
+      next: markRoundReached(progress, areaId, step, round),
+      sameDay,
+    }))
+  }
+
+  /** Et trinn er bestått (første dag lagres). */
+  passStep(areaId: string, step: StepNo, now: Date): void {
+    this.#commit(now, (progress, sameDay) => ({
+      next: markStepPassed(progress, areaId, step, now),
+      sameDay,
+    }))
+  }
+
+  /** Hent frem oppgaver lavere i trappen (SPEC 2.7). Gir nøklene som ble hentet frem. */
+  pullForward(keys: readonly string[], now: Date): string[] {
+    let pulled: string[] = []
+    this.#commit(now, (progress, sameDay) => {
+      const outcome = pullForward(progress, keys, now)
+      pulled = outcome.pulled
+      return { next: outcome.progress, sameDay }
+    })
+    return pulled
   }
 
   /**

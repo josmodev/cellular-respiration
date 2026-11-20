@@ -14,6 +14,9 @@
     <circle cx="5" cy="15.5" r="1.8" />
     <circle cx="15" cy="4.5" r="1.8" />
     <path d="M6.8 15.5H12a3 3 0 0 0 0-6H8a2.5 2.5 0 0 1 0-5h5.2" />
+  {:else if name === 'practice'}
+    <path d="M3 16.5H7V12.5H11V8.5H15V4.5H17.5" />
+    <path d="M3 16.5H17.5" opacity="0.45" />
   {:else if name === 'week'}
     <rect x="3" y="4.5" width="14" height="12.5" rx="2" />
     <path d="M3 8.5H17M7 2.8V6M13 2.8V6" />

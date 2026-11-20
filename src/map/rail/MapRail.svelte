@@ -10,7 +10,7 @@
     muted     verktøy som er der, men ikke i bruk ennå
     live      verktøy med noe gående (Følg mens en reise pågår): gul ring
     disabled  verktøy som er slått av en stund, med grunnen som tittel («Skjul navn» i
-              kartquizen). Knappen kan fortsatt få fokus, så skjermleseren leser grunnen.
+              en økt). Knappen kan fortsatt få fokus, så skjermleseren leser grunnen.
     ontool    et verktøy er trykket (MapView åpner eller lukker panelet)
     onzoom    + og −: faktoren
     onfit     «Tilpass»
@@ -304,6 +304,21 @@
     .wide-only {
       display: none;
     }
+
+    /* Med «Øv» i linjen er det ikke plass til navnene på «Tilpass» og «Cellen»: de står
+       som ikoner (navnet er der for skjermlesere og som tittel). */
+    .zoom .tool {
+      width: 40px;
+    }
+
+    .zoom .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   /*
@@ -323,18 +338,18 @@
     }
 
     .zoom .tool {
-      width: 44px;
+      width: 38px;
     }
 
     .label {
-      font-size: 10px;
-      letter-spacing: -0.01em;
+      font-size: 9px;
+      letter-spacing: -0.02em;
     }
   }
 
-  /* Telefon fra 360 px: hver knapp er minst 44 px bred (trykkflate). Under det er det ikke
-     plass til alle, og knappene deler bredden som før. */
-  @media (min-width: 360px) and (max-width: 560px) {
+  /* Telefon fra 380 px: hver knapp er minst 44 px bred (trykkflate). Under det er det ikke
+     plass til alle sju (med «Øv»), og knappene deler bredden som før. */
+  @media (min-width: 380px) and (max-width: 560px) {
     .tools .tool {
       min-width: 44px;
     }
@@ -342,8 +357,8 @@
 
   @media (max-width: 340px) {
     .label {
-      font-size: 9.5px;
-      letter-spacing: -0.02em;
+      font-size: 8.5px;
+      letter-spacing: -0.03em;
     }
   }
 
