@@ -901,6 +901,35 @@ export function pathAnchor(d: string, distance: number): Anchor {
 }
 
 /**
+ * En bane som kan gås langs mange ganger (markøren i «Følg et molekyl»): banen leses én
+ * gang, og `at` gir punktet `distance` verdensenheter fra starten. Uten nettleser og uten
+ * getPointAtLength. En bane med flere delbaner (flere M) hopper mellom dem.
+ */
+export function pathWalker(d: string): { length: number; at: (distance: number) => Anchor } {
+  const segments = d.trim() === '' ? [] : parsePath(d)
+  const length = segmentsLength(segments)
+  return {
+    length,
+    at: (distance) => pointAtDistance(segments, Math.min(Math.max(distance, 0), length)),
+  }
+}
+
+/** Den samme banen gått baklengs (en ledestrek er lagret fra stasjonen og bakover). */
+export function reversePath(d: string): string {
+  const segments = d.trim() === '' ? [] : parsePath(d)
+  if (segments.length === 0) return ''
+  const reversed: Segment[] = segments
+    .slice()
+    .reverse()
+    .map((s) =>
+      s.kind === 'L'
+        ? { kind: 'L', p0: s.p1, p1: s.p0 }
+        : { kind: 'C', p0: s.p1, c1: s.c2, c2: s.c1, p1: s.p0 },
+    )
+  return pathData(reversed)
+}
+
+/**
  * Retningen et pilhode i enden av en bane skal peke (grader, reiseretning inn mot
  * stasjonen i den enden): langs korden fra punktet `reach` verdensenheter inne på banen
  * til endepunktet. På en rett bane er det banens egen retning. På en buet bane følger

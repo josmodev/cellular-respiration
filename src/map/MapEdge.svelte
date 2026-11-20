@@ -52,9 +52,22 @@
      * vandrer langs det, er det eneste i pilen som regnes ut på nytt mens man zoomer.
      */
     beadScale?: number
+    /**
+     * Trinnet man står på i en reise («Følg et molekyl»): enzymnavnet og kofaktorbuen vises
+     * uansett zoom (map/journey/journeyMap.css).
+     */
+    now?: boolean
   }
 
-  let { view, selected, enzymeSelected, nameHidden, step, beadScale = 0 }: Props = $props()
+  let {
+    view,
+    selected,
+    enzymeSelected,
+    nameHidden,
+    step,
+    beadScale = 0,
+    now = false,
+  }: Props = $props()
 
   const edge = $derived(view.edge)
   const glyph = (x: number, y: number) => `translate(${x}px, ${y}px) scale(var(--ls))`
@@ -171,6 +184,7 @@
   class:mk-double={view.multiple}
   class:mk-selected={selected || enzymeSelected}
   class:mk-dimmed={view.dimmed}
+  class:mk-now={now}
   class:mk-flow-reverse={view.flow === 'reverse'}
   class:mk-flow-none={view.flow === 'none'}
   class:mk-on-membrane={view.onMembrane}

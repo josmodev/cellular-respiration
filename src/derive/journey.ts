@@ -153,6 +153,8 @@ export function routeOf(
 /** Et ledd i «Dette steget»: «+1 NADH × 2 = +2». */
 export interface PostTerm {
   row: string
+  /** Reaksjonen som førte leddet. */
+  reaction: string
   metabolite: string
   compartment: string
   /** Per gang reaksjonen går (fortegn: + dannet, − brukt). */
@@ -213,6 +215,13 @@ export function ratesOf(graph: Graph, journey: Journey): Record<string, number> 
   }
   return out
 }
+
+/**
+ * Kompartmentet ATP fra `settle` føres i («atp@settle»), så det kan skilles fra ATP dannet
+ * i trinnene. Og kompartmentet startmolekylet står i før første trinn.
+ */
+export const SETTLED = 'settle'
+const START = 'start'
 
 function keyOf(metabolite: string, compartment: string): string {
   return `${metabolite}@${compartment}`
@@ -343,7 +352,15 @@ function postReaction(
     books.post(keyOf(p.m, compartment), amount, source)
     const row = rowOf(rows, p.m)
     if (row && amount !== 0) {
-      terms.push({ row: row.key, metabolite: p.m, compartment, perRun, times, amount })
+      terms.push({
+        row: row.key,
+        reaction: reaction.id,
+        metabolite: p.m,
+        compartment,
+        perRun,
+        times,
+        amount,
+      })
     }
   }
 }
@@ -426,7 +443,7 @@ export function run(
   const values = carrierValues(graph, journey, choices, rates)
   const books = new Books()
   books.mains.add(journey.start.metabolite)
-  books.post(keyOf(journey.start.metabolite, 'start'), journey.start.count, 'start')
+  books.post(keyOf(journey.start.metabolite, START), journey.start.count, START)
   const steps: StepRun[] = []
   const stalled: string[] = []
   // Et utvidet veitrinn: bærerne telles ved første trinn og gjelder for resten.
@@ -472,7 +489,7 @@ export function run(
             if (count <= EPSILON) continue
             const amount = round(count * rate)
             books.post(key, -count, source)
-            books.post(keyOf(atpRow.from[0], 'settle'), amount, source)
+            books.post(keyOf(atpRow.from[0], SETTLED), amount, source)
             cash.push({
               carrier: key,
               metabolite,
@@ -607,6 +624,8 @@ export interface CheckResult {
   expect: number
   value: number
   ok: boolean
+  /** Fra kontrollen i reisefilen: false når tallet ikke står i forelesningene. */
+  lecture?: boolean
 }
 
 /** Regn ut én kontroll i reisefilen. */
@@ -649,8 +668,32 @@ export function runChecks(graph: Graph, journey: Journey): CheckResult[] {
       expect: check.expect,
       value,
       ok: Math.abs(value - check.expect) < 1e-6,
+      lecture: check.lecture,
     }
   })
+}
+
+/**
+ * Om summen for hele reisen med disse valgene står i forelesningene: `lecture` på
+ * kontrollen med samme valg (`total`), eller undefined når ingen kontroll sier noe. Med
+ * `choiceId` og `optionId` gjelder det summen om det alternativet ble valgt. Valg som ikke
+ * er gjort, regnes med det forhåndsvalgte.
+ */
+export function totalLecture(
+  journey: Journey,
+  choices: Choices,
+  choiceId?: string,
+  optionId?: string,
+): boolean | undefined {
+  const next: Choices = choiceId && optionId ? { ...choices, [choiceId]: optionId } : choices
+  const check = journey.checks.find(
+    (candidate) =>
+      candidate.total &&
+      Object.entries(candidate.total).every(
+        ([key, value]) => chosenOption(journey, next, key) === value,
+      ),
+  )
+  return check?.lecture
 }
 
 /* ---------- tekstene grensesnittet skriver ---------- */
@@ -692,4 +735,467 @@ export function sumText(total: number, amounts: readonly number[]): string {
     i === 0 ? formatAmount(amount) : `${amount < 0 ? '−' : '+'} ${formatAmount(Math.abs(amount))}`,
   )
   return `${formatAmount(total)} = ${parts.join(' ')}`
+}
+
+/* ---------- det reiseloggen viser ---------- */
+
+/** Bærerne gjort om i ett trinn, slått sammen per stoff og kompartment: «8 NADH × 2,5 = +20». */
+export function mergeCash(cash: readonly CashTerm[]): CashTerm[] {
+  const out: CashTerm[] = []
+  for (const term of cash) {
+    const same = out.find((other) => other.carrier === term.carrier && other.rate === term.rate)
+    if (same) {
+      same.count = round(same.count + term.count)
+      same.amount = round(same.amount + term.amount)
+    } else {
+      out.push({ ...term })
+    }
+  }
+  return out
+}
+
+/** En del av tallet i en regnskapsrad: «2 GTP», «8 matriks», eller det ATP-syntasen ga. */
+export interface SplitPart {
+  /** Stoffet, når raden deles etter stoff (ATP og GTP, FADH₂ og QH₂). */
+  metabolite: string | null
+  /** Kompartmentet, når raden deles etter kompartment (NADH i cytosol og i matriks). */
+  compartment: string | null
+  /** Sant for ATP fra bærerne som er gjort om (`settle`). */
+  settled: boolean
+  amount: number
+}
+
+/**
+ * Småskriften under tallet i en regnskapsrad. En rad med flere stoffer deles etter stoff
+ * (2 ATP + 2 GTP), og ATP fra `settle` står for seg. En rad med ett stoff deles etter
+ * kompartment, men bare når stoffet er i mer enn ett kompartment et sted i reisen (NADH:
+ * 2 cytosol · 8 matriks). Deler som er null, står ikke. Ellers er listen tom.
+ */
+export function rowSplit(
+  journey: Journey,
+  result: JourneyRun,
+  step: StepRun,
+  rowKey: string,
+): SplitPart[] {
+  const row = journey.ledger.find((candidate) => candidate.key === rowKey)
+  if (!row) return []
+  const entries = Object.entries(step.amounts)
+    .map(([key, amount]) => ({ key, amount, parts: splitKey(key) }))
+    .filter(({ parts }) => row.from.includes(parts[0]))
+  const out: SplitPart[] = []
+  const add = (part: Omit<SplitPart, 'amount'>, amount: number) => {
+    const same = out.find(
+      (other) =>
+        other.metabolite === part.metabolite &&
+        other.compartment === part.compartment &&
+        other.settled === part.settled,
+    )
+    if (same) same.amount = round(same.amount + amount)
+    else out.push({ ...part, amount: round(amount) })
+  }
+  if (row.from.length > 1) {
+    for (const { amount, parts } of entries) {
+      const settled = parts[1] === SETTLED
+      add({ metabolite: settled ? null : parts[0], compartment: null, settled }, amount)
+    }
+    // Rekkefølgen i raden (ATP før GTP), og det som er gjort om sist.
+    out.sort(
+      (a, b) =>
+        Number(a.settled) - Number(b.settled) ||
+        row.from.indexOf(a.metabolite ?? '') - row.from.indexOf(b.metabolite ?? ''),
+    )
+    const shown = out.filter((part) => part.amount !== 0)
+    return shown.length > 1 ? shown : []
+  }
+  const places = new Set<string>()
+  for (const later of result.steps) {
+    for (const key of Object.keys(later.amounts)) {
+      const [metabolite, compartment] = splitKey(key)
+      if (metabolite === row.from[0] && compartment && compartment !== SETTLED) {
+        places.add(compartment)
+      }
+    }
+  }
+  if (places.size < 2) return []
+  for (const { amount, parts } of entries) {
+    add({ metabolite: null, compartment: parts[1], settled: false }, amount)
+  }
+  // I rekkefølgen kompartmentene først dukker opp i reisen (cytosol før matriks).
+  const order = [...places]
+  return out
+    .filter((part) => part.amount !== 0)
+    .sort((a, b) => order.indexOf(a.compartment ?? '') - order.indexOf(b.compartment ?? ''))
+}
+
+/** Sant når raden har hatt bærere som er gjort om til ATP til og med dette trinnet. */
+export function rowSettled(
+  journey: Journey,
+  result: JourneyRun,
+  index: number,
+  rowKey: string,
+): boolean {
+  const row = journey.ledger.find((candidate) => candidate.key === rowKey)
+  if (!row) return false
+  return result.steps
+    .slice(0, index + 1)
+    .some((step) => step.cash.some((cash) => row.from.includes(cash.metabolite)))
+}
+
+/**
+ * Når et reaksjonstrinn gjør bassenget om fra ett til flere like molekyler: «× 2: to G3P i
+ * omløp». Bare trinn som føres i regnskapet, så en hel vei (skyttelen) ikke regnes med.
+ */
+export function doublingAt(
+  result: JourneyRun,
+  index: number,
+): { metabolite: string; count: number } | null {
+  const step = result.steps[index]
+  const own = step?.entry.step
+  if (!step || !own || !('reaction' in own) || !own.account) return null
+  const now = Object.entries(step.pool)
+  if (now.length !== 1 || now[0][1] <= 1) return null
+  const before = index > 0 ? Object.entries(result.steps[index - 1].pool) : []
+  if (before.length === 1 && before[0][1] > 1) return null
+  return { metabolite: now[0][0], count: now[0][1] }
+}
+
+/** «Verdt N ATP», og om noen åpne bærere er regnet med et valg som ikke er gjort ennå. */
+export interface WorthNote {
+  worth: number
+  /** Sant når det finnes bærere som ennå ikke er gjort om. */
+  open: boolean
+  /** Valget og alternativet de er regnet med, når valget ikke er gjort. */
+  provisional: { choice: string; option: string } | null
+}
+
+export function worthNote(
+  graph: Graph,
+  journey: Journey,
+  choices: Choices,
+  step: StepRun,
+): WorthNote {
+  const rates = ratesOf(graph, journey)
+  const values = carrierValues(graph, journey, choices, rates)
+  const open = Object.entries(step.amounts).filter(
+    ([key, amount]) => amount > 0 && values.some((rule) => matches(key, rule.pattern)),
+  )
+  let provisional: WorthNote['provisional'] = null
+  for (const stage of journey.stages) {
+    for (const candidate of stage.steps) {
+      if (!('kind' in candidate) || candidate.kind !== 'pathway') continue
+      if (!open.some(([key]) => matches(key, candidate.per))) continue
+      if (made(journey, choices, candidate.from)) continue
+      const option = chosenOption(journey, choices, candidate.from)
+      if (option) provisional = { choice: candidate.from, option }
+    }
+  }
+  return { worth: step.worth, open: open.length > 0, provisional }
+}
+
+/** Ett ledd i «Vis regnestykket så langt»: «+1 × 2 GAPDH». */
+export interface MathTerm {
+  reaction: string
+  metabolite: string
+  perRun: number
+  times: number
+  amount: number
+}
+
+export interface MathStage {
+  stage: JourneyStage
+  rows: { row: LedgerRow; terms: MathTerm[]; sum: number }[]
+}
+
+/**
+ * Regnestykket til og med trinnet `upto`: ett ledd per reaksjon og stoff med gangetallet,
+ * gruppert etter etappe og rad, og bærerne som er gjort om.
+ */
+export function mathSoFar(
+  journey: Journey,
+  result: JourneyRun,
+  upto: number,
+): { stages: MathStage[]; cash: CashTerm[] } {
+  const steps = result.steps.slice(0, Math.max(0, upto + 1))
+  const stages: MathStage[] = []
+  for (const stage of journey.stages) {
+    const mine = steps.filter((step) => step.entry.stage.id === stage.id)
+    const rows: MathStage['rows'] = []
+    for (const row of journey.ledger) {
+      const terms: MathTerm[] = []
+      for (const step of mine) {
+        for (const term of step.terms) {
+          if (term.row !== row.key) continue
+          const same = terms.find(
+            (other) =>
+              other.reaction === term.reaction &&
+              other.metabolite === term.metabolite &&
+              other.perRun === term.perRun &&
+              other.times === term.times,
+          )
+          if (same) same.amount = round(same.amount + term.amount)
+          else
+            terms.push({
+              reaction: term.reaction,
+              metabolite: term.metabolite,
+              perRun: term.perRun,
+              times: term.times,
+              amount: term.amount,
+            })
+        }
+      }
+      if (terms.length === 0) continue
+      rows.push({ row, terms, sum: round(terms.reduce((sum, term) => sum + term.amount, 0)) })
+    }
+    if (rows.length > 0) stages.push({ stage, rows })
+  }
+  return { stages, cash: steps.flatMap((step) => step.cash) }
+}
+
+/** En rad i tabellen til slutt: hvor ATP kom fra. */
+export interface SourceRow {
+  kind: 'direct' | 'cash'
+  /** Etappen (direkte) eller kilden bærerne kom fra («PDH», «sitronsyresyklusen»). */
+  stage: JourneyStage | null
+  source: string
+  /** Stoffet som ga ATP (atp, gtp), eller bæreren som ble gjort om. */
+  metabolite: string
+  /** Direkte: leddene etappen førte (−1, −1). Bærere: antall og omregningstallet. */
+  amounts: number[]
+  count: number
+  rate: number
+  /** Veien bærerne gikk gjennom før de ble gjort om (skyttelen), eller null. */
+  via: string | null
+  amount: number
+}
+
+/**
+ * Tabellen etter kilde: først det etappene ga direkte (én rad per etappe og stoff), så
+ * bærerne som er gjort om, slått sammen per kilde og bærer. Summen av `amount` er ATP til
+ * slutt.
+ */
+export function sourceRows(
+  journey: Journey,
+  result: JourneyRun,
+  choices: Choices = {},
+): SourceRow[] {
+  const atpRow = atpRowOf(journey)
+  const out: SourceRow[] = []
+  for (const stage of journey.stages) {
+    const byMetabolite = new Map<string, number[]>()
+    for (const step of result.steps) {
+      if (step.entry.stage.id !== stage.id) continue
+      for (const term of step.terms) {
+        if (term.row !== atpRow.key) continue
+        const list = byMetabolite.get(term.metabolite) ?? []
+        list.push(term.amount)
+        byMetabolite.set(term.metabolite, list)
+      }
+    }
+    for (const [metabolite, amounts] of byMetabolite) {
+      const amount = round(amounts.reduce((a, b) => a + b, 0))
+      if (amount === 0) continue
+      out.push({
+        kind: 'direct',
+        stage,
+        source: stage.source ?? stage.title,
+        metabolite,
+        amounts,
+        count: 0,
+        rate: 0,
+        via: null,
+        amount,
+      })
+    }
+  }
+  // Veien en bærer gikk gjennom før den ble gjort om: et veitrinn (skyttelen) som dannet
+  // den av bærere fra en kilde («2 QH₂ fra glykolysen, via glyserol-3-fosfat-skyttelen»).
+  const vias: { pathway: string; made: Set<string>; sources: Set<string> }[] = []
+  for (const step of result.steps) {
+    const owner = step.entry.step ?? step.entry.sub?.parent ?? null
+    if (!owner || !('kind' in owner) || owner.kind !== 'pathway') continue
+    const pathway = pathwayOfEntry(journey, choices, step.entry)
+    if (!pathway) continue
+    let via = vias.find((candidate) => candidate.pathway === pathway)
+    if (!via) {
+      const sources = new Set<string>()
+      for (const earlier of result.steps) {
+        if (earlier.entry.step === owner || earlier.entry.sub?.parent === owner) continue
+        for (const term of earlier.terms) {
+          if (term.amount > 0 && matches(keyOf(term.metabolite, term.compartment), owner.per)) {
+            sources.add(earlier.entry.stage.source ?? earlier.entry.stage.title)
+          }
+        }
+      }
+      via = { pathway, made: new Set(), sources }
+      vias.push(via)
+    }
+    for (const term of step.terms) {
+      if (term.amount > 0) via.made.add(keyOf(term.metabolite, term.compartment))
+    }
+  }
+  const viaOf = (cash: CashTerm): string | null =>
+    vias.find((via) => via.made.has(cash.carrier) && via.sources.has(cash.source))?.pathway ?? null
+  for (const step of result.steps) {
+    for (const cash of step.cash) {
+      const same = out.find(
+        (row) =>
+          row.kind === 'cash' &&
+          row.source === cash.source &&
+          row.metabolite === cash.metabolite &&
+          row.rate === cash.rate &&
+          row.via === viaOf(cash),
+      )
+      if (same) {
+        same.count = round(same.count + cash.count)
+        same.amount = round(same.amount + cash.amount)
+        continue
+      }
+      out.push({
+        kind: 'cash',
+        stage: null,
+        source: cash.source,
+        metabolite: cash.metabolite,
+        amounts: [],
+        count: cash.count,
+        rate: cash.rate,
+        via: viaOf(cash),
+        amount: cash.amount,
+      })
+    }
+  }
+  return out
+}
+
+/** ATP til slutt for hvert alternativ i et valg, med de andre valgene som de står. */
+export function optionTotals(
+  graph: Graph,
+  journey: Journey,
+  choices: Choices,
+  choiceId: string,
+): { option: string; total: number }[] {
+  const choice = choicesOf(journey).find((candidate) => candidate.id === choiceId)
+  if (!choice) return []
+  const atpRow = atpRowOf(journey)
+  return choice.options.map((option) => {
+    const next = { ...choices, [choiceId]: option.id }
+    const result = run(graph, journey, routeOf(graph, journey, next), next)
+    return { option: option.id, total: result.totals[atpRow.key] }
+  })
+}
+
+/**
+ * Kontrollene som hører til der reisen er: de med `stages` når alle etappene er gått (til
+ * og med `upto`), og de med `total` når den ruten ender i samme sluttregnskap som denne.
+ */
+export function checksFor(
+  graph: Graph,
+  journey: Journey,
+  route: readonly RouteEntry[],
+  upto: number,
+  checks: readonly CheckResult[] = runChecks(graph, journey),
+): CheckResult[] {
+  const end = route.at(-1)?.id
+  return checks.filter((result) => {
+    const check = journey.checks.find((candidate) => candidate.id === result.id)
+    if (!check) return false
+    if (check.total) {
+      if (upto < route.length - 1) return false
+      return routeOf(graph, journey, check.total).at(-1)?.id === end
+    }
+    const stages = check.stages ?? []
+    if (stages.length === 0) return false
+    return stages.every((stage) => {
+      let last = -1
+      route.forEach((entry, i) => {
+        if (entry.stage.id === stage) last = i
+      })
+      return last >= 0 && last <= upto
+    })
+  })
+}
+
+/** Et felt i tidslinjen: en etappe med ett merke per trinn. */
+export interface StageSegment {
+  stage: JourneyStage
+  /** Indeksen til etappens første trinn i ruten. */
+  start: number
+  count: number
+  /** `choice`: etappen er bare et valg. `summary`: bare regnskapet. Ellers en vanlig etappe. */
+  kind: 'stage' | 'choice' | 'summary'
+  /** Etappenummeret for vanlige etapper (1, 2, 3 …), ellers null. */
+  number: number | null
+  /** Avhenger av et valg som ikke er gjort ennå (vises stiplet). */
+  provisional: boolean
+}
+
+export function stageSegments(route: readonly RouteEntry[]): StageSegment[] {
+  const out: StageSegment[] = []
+  let number = 0
+  route.forEach((entry, index) => {
+    const last = out.at(-1)
+    if (last && last.stage.id === entry.stage.id) {
+      last.count += 1
+      last.provisional ||= entry.provisional
+      return
+    }
+    out.push({
+      stage: entry.stage,
+      start: index,
+      count: 1,
+      kind: 'stage',
+      number: null,
+      provisional: entry.provisional,
+    })
+  })
+  for (const segment of out) {
+    const kinds = route
+      .slice(segment.start, segment.start + segment.count)
+      .map((entry) => (entry.step && 'kind' in entry.step ? entry.step.kind : 'reaction'))
+    if (kinds.every((kind) => kind === 'choice')) segment.kind = 'choice'
+    else if (kinds.every((kind) => kind === 'summary')) segment.kind = 'summary'
+    else segment.number = ++number
+  }
+  return out
+}
+
+/**
+ * Sant når hvert trinn i veien står i ruten, tegnet i den veien. Da kan kortet si «trinn n
+ * av m». Viser reisen bare noen av trinnene (fosfattranslokasen i ATP-syntesen er ikke
+ * med, kompleks II står alene i veien fra suksinat), ville tellingen hoppe over trinn.
+ */
+export function wholePathwayInRoute(
+  graph: Graph,
+  journey: Journey,
+  choices: Choices,
+  route: readonly RouteEntry[],
+  pathwayId: string,
+): boolean {
+  const pathway = graph.pathways.get(pathwayId)
+  if (!pathway || pathway.steps.length === 0) return false
+  const shown = new Set(
+    route
+      .filter((entry) => pathwayOfEntry(journey, choices, entry) === pathwayId)
+      .map(reactionOf)
+      .filter((id): id is string => id !== null),
+  )
+  return pathway.steps.every((step) => shown.has(step.reaction))
+}
+
+/** Reaksjonen et trinn i ruten står for, eller null (sted, valg, hel vei, regnskapet). */
+export function reactionOf(entry: RouteEntry): string | null {
+  if (entry.sub) return entry.sub.reaction
+  return entry.step && 'reaction' in entry.step ? entry.step.reaction : null
+}
+
+/** Veien trinnet tegnes i: trinnets egen, ellers etappens (eller veien i et utvidet trinn). */
+export function pathwayOfEntry(
+  journey: Journey,
+  choices: Choices,
+  entry: RouteEntry,
+): string | null {
+  if (entry.sub) return entry.sub.pathway
+  const step = entry.step
+  if (step && 'reaction' in step && step.pathway) return step.pathway
+  if (step && 'kind' in step && step.kind === 'pathway') return pathwayOf(journey, choices, step)
+  return entry.stage.pathway ?? null
 }

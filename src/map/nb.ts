@@ -22,9 +22,33 @@ export function formatSigned(value: number): string {
   return `${value < 0 ? '−' : '+'}${formatNumber(Math.abs(value))}`
 }
 
-/** Støkiometrisk koeffisient foran et navn: utelates når den er 1. */
+/** Halve som brøk: ½, 1½. Ellers som tall med desimalkomma. */
+export function formatFraction(value: number): string {
+  const whole = Math.trunc(value)
+  if (Math.abs(value - whole - 0.5) < 1e-9 && value > 0) return `${whole === 0 ? '' : whole}½`
+  return formatNumber(value)
+}
+
+/** Støkiometrisk koeffisient foran et navn: utelates når den er 1, halve som brøk («½ O₂»). */
 export function formatCoefficient(value: number): string {
-  return value === 1 ? '' : `${formatNumber(value)} `
+  return value === 1 ? '' : `${formatFraction(value)} `
+}
+
+/**
+ * Hva slags trinn en reaksjon er, for merket øverst i kortet. En transportør og et enzym
+ * som drives av en gradient (ATP-syntasen) får ikke merket «irreversibel»: pilen i figuren
+ * sier noe om retningen der, ikke om kjemien.
+ */
+export type ReactionKind = 'transport' | 'driven' | 'reversible' | 'irreversible'
+
+export function reactionKind(reaction: {
+  flags: readonly ReactionFlag[]
+  drivenBy: readonly unknown[]
+  reversible: boolean
+}): ReactionKind {
+  if (reaction.flags.includes('transport')) return 'transport'
+  if (reaction.drivenBy.length > 0) return 'driven'
+  return reaction.reversible ? 'reversible' : 'irreversible'
 }
 
 export const FLAG_LABELS: Record<ReactionFlag, string> = {
@@ -178,6 +202,10 @@ export const UI = {
   perPass: 'Per molekyl gjennom trinnet',
   reversible: 'reversibel',
   irreversible: 'irreversibel',
+  /** Merket for en transportør (flagget transport). */
+  transportTag: 'transport over membranen',
+  /** Merket for et enzym som drives av en gradient: «drives av H⁺-gradienten». */
+  drivenTag: (name: string) => `drives av ${name}-gradienten`,
   regulators: 'Regulatorer',
   isozymes: 'Isoenzymer',
   noRegulation: 'Ingen regulering er lagt inn for dette trinnet.',

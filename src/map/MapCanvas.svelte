@@ -44,6 +44,7 @@
   fokus.
 -->
 <script lang="ts">
+  import { interpolateZoom } from 'd3-interpolate'
   import { select } from 'd3-selection'
   import { type D3ZoomEvent, zoom, zoomIdentity } from 'd3-zoom'
   import { onMount, tick } from 'svelte'
@@ -55,6 +56,8 @@
     GLYPH,
     isStraight,
     type MapLayout,
+    pathWalker,
+    type Point,
     portLabelBox,
     stationBox,
     stationLabelBox,
@@ -68,6 +71,13 @@
     focusTags,
   } from '../derive/focus'
   import { type FarLayout, farLayout, type FarRoute, hasFamilyGlyph } from '../derive/far'
+  import {
+    type JourneyAction,
+    journeyActionOf,
+    markerSide,
+    type StartFlag as StartFlagView,
+    type TripScene,
+  } from '../derive/journeyMap'
   import { supportReactions, weekIndex } from '../derive/moduleWeeks'
   import { enzymeReactionIndex, type Graph } from '../model/graph'
   import { app, type EntityRef, type HideGroup, type SelectableKind } from '../store/app.svelte'
@@ -124,6 +134,12 @@
     PLAIN_STATE,
   } from './farView'
   import MapLandmark from './MapLandmark.svelte'
+  import JourneyFlags from './journey/JourneyFlags.svelte'
+  import './journey/journeyMap.css'
+  import JourneyMarker from './journey/JourneyMarker.svelte'
+  import JourneyStageMarks from './journey/JourneyStageMarks.svelte'
+  import JourneyTrail from './journey/JourneyTrail.svelte'
+  import StartFlag from './journey/StartFlag.svelte'
   import { FAR_UI, FOCUS_UI, PATHWAY_STATUS_LABELS, UI } from './nb'
   import RouteHint from './RouteHint.svelte'
   import RouteLink from './RouteLink.svelte'
@@ -203,6 +219,23 @@
     focus?: FocusScope | null
     /** Usant mens kartquizen går: da slår et klikk på et veinavn ikke på fokus. */
     focusEnabled?: boolean
+    /**
+     * Reisen som pågår («Følg et molekyl», src/derive/journeyMap.ts), eller null. Mens den
+     * pågår, overstyrer den visningen: alt utenfor ruten tones ned (som fokus), og
+     * moduluken, temaet og fokus står urørt i adressen og gjelder igjen når reisen forlates.
+     */
+    trip?: TripScene | null
+    /** Startflaggene («Følg glukosen»). Tom når de ikke skal vises (reise, kartquiz). */
+    startFlags?: readonly StartFlagView[]
+    /** Et klikk på et startflagg, et etappetall eller et skilt ved et veivalg. */
+    onjourney?: (action: JourneyAction) => void
+    /**
+     * Et klikk på en reaksjon eller et enzym på kartet. Svarer forelderen sant, er klikket
+     * tatt (et trinn på ruten i reisen), og ingenting velges.
+     */
+    onpick?: (ref: EntityRef) => boolean
+    /** Sant når markøren i reisen står utenfor den frie delen av flaten (bind:markerAway). */
+    markerAway?: boolean
   }
 
   let {
@@ -217,6 +250,11 @@
     lod = $bindable('mid'),
     focus = null,
     focusEnabled = true,
+    trip = null,
+    startFlags = [],
+    onjourney,
+    onpick,
+    markerAway = $bindable(false),
   }: Props = $props()
 
   let svgEl: SVGSVGElement
@@ -285,11 +323,13 @@
    * fremhevet av begge (src/map/family.ts). Null uten noen av dem: da er ingenting tonet ned.
    */
   const marks = $derived(
-    combineMarks(
-      map,
-      weekMarks(graph, map, app.week),
-      app.family ? familyMarks(graph, map, app.family) : null,
-    ),
+    trip
+      ? null
+      : combineMarks(
+          map,
+          weekMarks(graph, map, app.week),
+          app.family ? familyMarks(graph, map, app.family) : null,
+        ),
   )
   /** Membrangruppene i celletegningen som ukevalget markerer (plasmamembranen i moduluke 11). */
   const markedMembranes = $derived(
@@ -319,8 +359,13 @@
 
   /* ---------- fokus ---------- */
 
-  /** Det som er i fokus (src/derive/focus.ts), eller null uten fokus. */
-  const inFocus = $derived(focus ? focusMarks(graph, map, focus.pathways) : null)
+  /**
+   * Det som er i fokus (src/derive/focus.ts), eller null uten fokus. Mens en reise pågår, er
+   * det ruten: den tones ned på samme måte, og fokus gjelder igjen når reisen forlates.
+   */
+  const inFocus = $derived(
+    trip ? trip.marks : focus ? focusMarks(graph, map, focus.pathways) : null,
+  )
   /** Veiene fokus kan slås på for (et klikk på veinavnet). */
   const focusable = $derived(focusablePathways(graph, map))
   /** Sant når en vei (pilene, navnet, linjen i nivået «celle») tones ned av fokus. */
@@ -364,7 +409,7 @@
    */
   const weekPins = $derived.by(() => {
     const filter = app.week
-    if (!filter || filter.mode !== 'only') return []
+    if (!filter || filter.mode !== 'only' || trip) return []
     const marked = new Set(supportReactions(graph, filter.week))
     return edges.filter((view) => marked.has(view.reaction.id))
   })
@@ -402,8 +447,8 @@
    * Fremhevingen av hver vei under ukevalget og temaet (routeEmphasis, familyEmphasis), eller
    * null uten noen av dem.
    */
-  const weekOnly = $derived(app.week ? routeEmphasis(weekIndex(graph), app.week) : null)
-  const weekEmphasis = $derived(familyEmphasis(graph, app.family, weekOnly))
+  const weekOnly = $derived(app.week && !trip ? routeEmphasis(weekIndex(graph), app.week) : null)
+  const weekEmphasis = $derived(familyEmphasis(graph, trip ? null : app.family, weekOnly))
   const routeFamilies = $derived(pathwayFamilies(graph))
   /** Hvordan hver vei står: fremhevet, nedtonet, tvunget frem (farState). */
   const farStates = $derived(
@@ -448,7 +493,7 @@
     const state = farStates.get(pathway)
     const week = state?.flagWeek ?? (state?.week && app.week ? app.week.week : null)
     // Det veien faktisk faller utenfor: temaet, ukevalget eller begge (samme regel som båndet).
-    const miss = emphasisMiss(routeFamilies, route.members, app.family, weekOnly)
+    const miss = trip ? null : emphasisMiss(routeFamilies, route.members, app.family, weekOnly)
     const outside = miss ? FAR_UI.outsideOf(miss.week, miss.family) : null
     // Temaet står i etiketten der familietegnet står ved navnet (tegnet er aria-hidden), og
     // for en vei som er fremhevet av temaet.
@@ -555,6 +600,7 @@
     if (frame) cancelAnimationFrame(frame)
     frame = 0
     goal = null
+    flying = false
   }
 
   function reducedMotion(): boolean {
@@ -1109,6 +1155,180 @@
     }
     remember(() => fitArea(area))
     return true
+  }
+
+  /**
+   * Vis en boks i verdenskoordinater (`frame` i en reise: [[x1, y1], [x2, y2]]) i den frie
+   * delen av kartflaten, med skala høyst `maxK`.
+   */
+  export function fitFrame(
+    frame: readonly [readonly [number, number], readonly [number, number]],
+    maxK = 0.6,
+    animate = true,
+  ): void {
+    const [[x1, y1], [x2, y2]] = frame
+    const box: Box = {
+      x: Math.min(x1, x2),
+      y: Math.min(y1, y2),
+      w: Math.abs(x2 - x1),
+      h: Math.abs(y2 - y1),
+    }
+    goTo(viewFitting(box, maxK, 24, true), animate, true, null)
+  }
+
+  /* ---------- reisen: kameraet og markøren (INTEGRATION.md §7.7) ---------- */
+
+  /** Varigheten på en flytur i reisen (ms): kort hopp tar minst, lange hopp høyst. */
+  const FLIGHT_MIN = 700
+  const FLIGHT_MAX = 1900
+
+  /** Sant mens kameraet flyr i reisen (da står ikke «Tilbake til molekylet»). */
+  let flying = $state(false)
+
+  /**
+   * Den frie delen av kartflaten (piksler): under knapperaden øverst, til høyre for skinnen
+   * og et åpent panel, over bunnarket og statuslinjen nederst.
+   */
+  function safeArea(): { l: number; t: number; r: number; b: number } {
+    const { w, left } = viewport()
+    // Høyden over bunnarket uten nedre grense: med arket helt oppe på telefon er det bare
+    // en stripe igjen, og da skal steget stå i stripen, ikke under arket.
+    const h = svgEl.getBoundingClientRect().height - insetBottom
+    const small = w < 520
+    const side = small ? 6 : 12
+    let t = toolbar()
+    let b = h - (small ? 10 : 44)
+    if (b - t < 100) {
+      t = Math.min(t, 8)
+      b = Math.max(h - 8, t + 40)
+    }
+    return { l: left + side, t, r: w - side, b }
+  }
+
+  /**
+   * Fly til en boks i verdenskoordinater, midt i den frie delen av flaten, med skala mellom
+   * `minK` og `maxK`. Flyturen følger d3.interpolateZoom (van Wijk og Nuij): et langt hopp
+   * trekker seg ut først, så man ser hvor det går. Uten animasjon (`instant`, eller
+   * prefers-reduced-motion) hopper kartet dit. Gir varigheten tilbake (ms), 0 for et hopp.
+   */
+  export function flyToBox(box: Box, maxK: number, minK = MIN_ZOOM, instant = false): number {
+    if (!svgEl) return 0
+    const s = safeArea()
+    const sw = Math.max(80, s.r - s.l)
+    const sh = Math.max(80, s.b - s.t)
+    const fit = Math.min(sw / Math.max(box.w, 1), sh / Math.max(box.h, 1))
+    const k = clampK(Math.min(maxK, Math.max(minK, fit)))
+    const cx = box.x + box.w / 2
+    const cy = box.y + box.h / 2
+    const scx = (s.l + s.r) / 2
+    const scy = (s.t + s.b) / 2
+    const target: View = { x: scx - cx * k, y: scy - cy * k, k }
+    cancelAnimation()
+    if (instant || reducedMotion()) {
+      apply(target)
+      return 0
+    }
+    const from = { ...transform }
+    const curve = interpolateZoom(
+      [(scx - from.x) / from.k, (scy - from.y) / from.k, sw / from.k],
+      [cx, cy, sw / k],
+    )
+    const duration = Math.min(FLIGHT_MAX, Math.max(FLIGHT_MIN, curve.duration * 0.9))
+    const { w, h } = viewport()
+    goal = { cx: (w / 2 - target.x) / k, cy: (h / 2 - target.y) / k, k, h: null }
+    flying = true
+    const started = performance.now()
+    const advance = (now: number) => {
+      const t = Math.min((now - started) / duration, 1)
+      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+      const [ux, uy, width] = curve(e)
+      const kk = sw / width
+      apply({ x: scx - ux * kk, y: scy - uy * kk, k: kk })
+      if (t < 1) {
+        frame = requestAnimationFrame(advance)
+      } else {
+        frame = 0
+        goal = null
+        flying = false
+      }
+    }
+    frame = requestAnimationFrame(advance)
+    return duration
+  }
+
+  /** Der markøren står mens den går langs et trinn, eller null når den står ved stasjonen. */
+  let markerAnim = $state.raw<Point | null>(null)
+  let markerFrame = 0
+
+  function stopMarker(): void {
+    if (markerFrame) cancelAnimationFrame(markerFrame)
+    markerFrame = 0
+    markerAnim = null
+  }
+
+  /**
+   * La markøren gå langs banen `d` (trinnets egen kant) på `duration` ms, mens kameraet
+   * flyr. Punktene regnes fra layouten (pathWalker), ikke fra DOM-en. Uten bane, uten tid
+   * eller med prefers-reduced-motion settes den rett ved stasjonen.
+   */
+  export function moveMarker(d: string, duration: number): void {
+    stopMarker()
+    if (d === '' || duration <= 0 || reducedMotion()) return
+    const walker = pathWalker(d)
+    if (walker.length <= 0) return
+    const started = performance.now()
+    const step = (now: number) => {
+      const t = Math.min((now - started) / duration, 1)
+      const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
+      const p = walker.at(walker.length * e)
+      markerAnim = { x: p.x, y: p.y }
+      if (t < 1) markerFrame = requestAnimationFrame(step)
+      else {
+        markerFrame = 0
+        markerAnim = null
+      }
+    }
+    const start = walker.at(0)
+    markerAnim = { x: start.x, y: start.y }
+    markerFrame = requestAnimationFrame(step)
+  }
+
+  /** Stedet markøren står for trinnet man er på, eller null uten reise. */
+  const tripPlace = $derived(trip ? (trip.paths[trip.index]?.to ?? null) : null)
+  const markerPoint = $derived(tripPlace ? (markerAnim ?? tripPlace) : null)
+
+  // «Tilbake til molekylet»: markøren står utenfor den frie delen av flaten (man har
+  // panorert eller zoomet bort), og kameraet er ikke på vei dit. Regnes fra målt flate og
+  // transformen, uten å lese DOM-en for hvert bilde.
+  $effect(() => {
+    const p = tripPlace
+    if (!p || flying || surface.w === 0) {
+      markerAway = false
+      return
+    }
+    const { x, y, k } = transform
+    const left = surface.w - insetLeft >= 320 ? insetLeft : 0
+    const sx = p.x * k + x
+    const sy = p.y * k + y
+    const bottom = Math.max(surface.h - insetBottom, 120)
+    markerAway = sx < left - 10 || sx > surface.w + 10 || sy < -10 || sy > bottom + 10
+  })
+
+  /**
+   * Kartflaten ble bredere eller smalere (panelet til reisen ble lukket): flytt kartet så det
+   * som sto midt i den frie delen, står der fortsatt. Brukes når reisen forlates.
+   */
+  export function keepCentre(): void {
+    if (!svgEl || surface.w === 0) return
+    const rect = svgEl.getBoundingClientRect()
+    const dx = (rect.width - surface.w) / 2
+    if (Math.abs(dx) < 1) return
+    goTo({ x: transform.x + dx, y: transform.y, k: transform.k }, true)
+  }
+
+  /** Navnet på nivået, til forelderen (Tilpass under reisen bruker det). */
+  export function level(): Lod {
+    return lod
   }
 
   export function zoomBy(factor: number): void {
@@ -1729,6 +1949,7 @@
       idle.cancel(idle.id)
       resized.disconnect()
       cancelAnimation()
+      stopMarker()
       selection.on('.zoom', null)
     }
   })
@@ -1767,6 +1988,13 @@
    */
   function activate(target: EventTarget | null, keyboard = false): boolean {
     if (!(target instanceof Element)) return false
+    // Reisen: startflagget, et etappetall eller et skilt ved et veivalg.
+    const journeyEl = target.closest('[data-journey]')
+    if (journeyEl) {
+      const action = journeyActionOf(journeyEl.getAttribute('data-journey'))
+      if (action) onjourney?.(action)
+      return true
+    }
     const hidden = target.closest('[data-reveal]')
     const revealId = hidden?.getAttribute('data-reveal')
     if (hidden && revealId) {
@@ -1813,6 +2041,8 @@
     const kind = el?.getAttribute('data-kind') as SelectableKind | null | undefined
     const id = el?.getAttribute('data-id')
     if (!el || !kind || !id || !KINDS.includes(kind)) return false
+    // Under en reise går et klikk på et trinn på ruten dit i reisen, uten å velge noe.
+    if ((kind === 'reaction' || kind === 'enzyme') && onpick?.({ kind, id })) return true
     // Et reguleringsmerke eller et sidestoff ved en kofaktorbue peker på et stoff som
     // står et annet sted på kartet (eller ikke på kartet i det hele tatt). Det regnes
     // derfor ikke som valgt på kartet: kartet flyr til stasjonen når stoffet har en.
@@ -1922,15 +2152,18 @@
   /**
    * Zoomen variablene på <svg> regnes fra: i nivået «celle» i trinn på 2,5 % (samme trinn
    * som --nk), ellers den nøyaktige. En endret variabel på <svg> koster en ny stilberegning
-   * for hele treet, så i nivået «celle» skal de bare endres når trinnet skifter.
+   * for hele treet, så i nivået «celle» skal de bare endres når trinnet skifter. Det samme
+   * gjelder mens kameraet flyr i en reise (flyToBox): da endres zoomen i hvert bilde i over
+   * ett sekund, og trinnene på 2,5 % synes ikke mens kartet er i bevegelse.
    */
-  const styleK = $derived(lod === 'far' ? 1 / nameScale : transform.k)
+  const styleK = $derived(lod === 'far' || flying ? 1 / nameScale : transform.k)
 
   /* ---------- merkene der andre veier møter veien i fokus ---------- */
 
   /** Merkene som skal plasseres, med teksten og stasjonen de står ved. */
   const focusTagInputs = $derived.by((): FocusTagInput[] => {
-    if (!inFocus) return []
+    // Under en reise er «fokus» ruten selv: da står ingen merker for veiene som møter den.
+    if (!inFocus || trip) return []
     return focusTags(map, focusMeetings(graph, map, inFocus)).flatMap((tag) => {
       const known = graph.pathways.get(tag.pathway)?.name.nb
       if (!known) return []
@@ -2001,6 +2234,24 @@
    * Merkene slik de står nå. Ingen i nivået «celle», der de ikke kan leses, og ingen i
    * layoutmodus.
    */
+  /* ---------- reisen på kartet ---------- */
+
+  /** Verdensenheter per skjermpiksel for reisens lag (--jk), i samme trinn som stilen ellers. */
+  const journeyScale = $derived(1 / styleK)
+  /** Kanten for trinnet man står på, når det er en tegnet reaksjon. */
+  const tripEdge = $derived(
+    trip?.reaction ? edges.find((view) => view.reaction.id === trip?.reaction) : undefined,
+  )
+  /** Navnet ved trinnet man står på i nivået «celle», der pilene ikke er tegnet. */
+  const tripName = $derived.by(() => {
+    const view = tripEdge
+    if (!view || !view.enzyme) return null
+    const hidden = app.isHidden('enzymes', view.enzyme.id)
+    const text = view.enzyme.name.abbr ?? view.lines[0] ?? view.enzyme.name.nb
+    const { mid, normal } = view.edge
+    return { x: mid.x, y: mid.y, normal, text, hidden }
+  })
+
   const placedFocusTags = $derived.by(() => {
     if (focusTagInputs.length === 0 || lod === 'far' || layoutMode) return []
     const scale = Math.exp(focusScaleStep * FOCUS_SCALE_STEP)
@@ -2017,11 +2268,12 @@
   class:mk-structures-leaving={structuresLeaving}
   class:mk-tiny={transform.k < TINY_K}
   class:mk-lipids-on={lipidView !== null}
-  class:mk-focus-on={inFocus !== null}
+  class:mk-focus-on={inFocus !== null && !trip}
+  class:mk-trip={trip !== null}
   data-lod={lod}
   data-step={step}
   data-tier={tier}
-  data-emph={app.family ? 'family' : app.week ? 'week' : undefined}
+  data-emph={trip ? undefined : app.family ? 'family' : app.week ? 'week' : undefined}
   class:mk-no-planned={!app.layerOn('planned')}
   class:mk-no-cellnames={!app.layerOn('cellnames')}
   width="100%"
@@ -2033,7 +2285,7 @@
   style:--ws={scales.ws}
   style:--bs={scales.bs}
   style:--nk={nameScale}
-  style:--band={app.family ? `var(--fam-${app.family})` : null}
+  style:--band={app.family && !trip ? `var(--fam-${app.family})` : null}
   style:--cs={compartmentScale(styleK)}
   style:--mw="{membraneWidth(styleK, cellLayout?.membrane).toFixed(2)}px"
   style:--mc="{membraneCore(styleK, cellLayout?.membrane).toFixed(2)}px"
@@ -2145,6 +2397,13 @@
     <!-- navn på organeller og deler av dem: pynt, kan ikke velges -->
     {#if cellArt}
       <CellLabels labels={cellArt.labels} enzymesHidden={app.hidden.enzymes} lit={focusArea} />
+    {/if}
+
+    <!-- Reisen: sporet under linjene (tilbakelagt, gjeldende steg, resten, veivalgene). -->
+    {#if trip}
+      <g style:--jk={journeyScale}>
+        <JourneyTrail trail={trip.trail} signs={trip.signs} />
+      </g>
     {/if}
 
     <!--
@@ -2431,6 +2690,7 @@
           nameHidden={view.enzyme ? app.isHidden('enzymes', view.enzyme.id) : false}
           {step}
           beadScale={picked ? labelNow : 0}
+          now={trip !== null && trip.reaction === view.reaction.id}
         />
       {/each}
     </g>
@@ -2574,6 +2834,54 @@
             <text y="0.5" text-anchor="middle" dominant-baseline="central">{placed.text}</text>
           </g>
         {/each}
+      </g>
+    {/if}
+
+    <!--
+      Reisen over kartet: etappetallene, skiltene ved et veivalg, navnet på trinnet i nivået
+      «celle» og markøren. Startflagget står når ingen reise pågår.
+    -->
+    {#if trip || startFlags.length > 0}
+      <g class="mk-journey" style:--jk={journeyScale}>
+        {#if trip}
+          <JourneyStageMarks marks={trip.stages} />
+          <JourneyFlags signs={trip.signs} />
+          {#if tripName}
+            {@const right = tripName.normal.x >= 0}
+            <g
+              class="mk-trip-name lod-far"
+              style:transform="translate({tripName.x}px, {tripName.y}px) scale(var(--jk))"
+              aria-hidden="true"
+            >
+              {#if tripName.hidden}
+                <line
+                  class="mk-trip-name-blank"
+                  x1={right ? 12 : -52}
+                  y1="0"
+                  x2={right ? 52 : -12}
+                  y2="0"
+                />
+              {:else}
+                <text
+                  x={right ? 12 : -12}
+                  text-anchor={right ? 'start' : 'end'}
+                  dominant-baseline="central"
+                >
+                  {tripName.text}
+                </text>
+              {/if}
+            </g>
+          {/if}
+          {#if markerPoint && tripPlace}
+            <JourneyMarker
+              at={markerPoint}
+              side={markerSide(tripPlace.label, trip.paths[trip.index]?.from, tripPlace)}
+              face={trip.marker}
+            />
+          {/if}
+        {:else}
+          <StartFlag flags={startFlags} />
+        {/if}
       </g>
     {/if}
   </g>

@@ -14,15 +14,21 @@ import {
   focusQueryFor,
   hasFamilyQuery,
   hasFocusQuery,
+  hasJourneyQuery,
   hasWeekQuery,
+  type JourneyQuery,
+  journeyQueryFor,
+  parseJourneyQuery,
   parseFamilyQuery,
   parseFocusQuery,
   parseHash,
   parseWeekQuery,
   type Route,
+  sameJourneyQuery,
   sameRoute,
   usesFamilyQuery,
   usesFocusQuery,
+  usesJourneyQuery,
   usesWeekQuery,
   withWeekQuery,
 } from './route'
@@ -153,6 +159,13 @@ class AppStore {
    */
   family = $state<FamilyChoice | null>(null)
 
+  /**
+   * Hvor man er i reisen «Følg et molekyl» (reise, trinn og valg), speilet i adressen som
+   * ?reise=glucose&steg=pfk1&valg=oxygen:aerobic. Null = ingen reise på kartet. Endres med
+   * setTrip(). Tilstanden og regnskapet ligger i src/store/journey.svelte.ts, som leser dette.
+   */
+  trip = $state<JourneyQuery | null>(null)
+
   /** Lagene som er slått av i panelet «Lag». Huskes i nettleseren, ikke i adressen. */
   layersOff = $state<MapLayer[]>([])
 
@@ -239,6 +252,17 @@ class AppStore {
    */
   setFamily(family: FamilyChoice | null): void {
     this.family = family
+    this.#syncQuery()
+  }
+
+  /**
+   * Sett hvor man er i reisen (eller null når den forlates). Som ukevalget oppdateres
+   * adressen uten en ny innføring i historikken, så Tilbake-knappen ikke må gjennom hvert
+   * trinn.
+   */
+  setTrip(trip: JourneyQuery | null): void {
+    if (sameJourneyQuery(trip, this.trip)) return
+    this.trip = trip
     this.#syncQuery()
   }
 
@@ -347,7 +371,8 @@ class AppStore {
   #hashFor(route: Route): string {
     const hash = formatRoute(route)
     const week = usesWeekQuery(route) ? withWeekQuery(hash, this.week) : hash
-    return familyQueryFor(focusQueryFor(week, route, this.focus), route, this.family)
+    const family = familyQueryFor(focusQueryFor(week, route, this.focus), route, this.family)
+    return journeyQueryFor(family, route, this.trip)
   }
 
   /**
@@ -360,6 +385,7 @@ class AppStore {
     if (usesWeekQuery(this.route)) hash = withWeekQuery(hash, this.week)
     hash = focusQueryFor(hash, this.route, this.focus)
     hash = familyQueryFor(hash, this.route, this.family)
+    hash = journeyQueryFor(hash, this.route, this.trip)
     if (hash === window.location.hash) return
     try {
       window.history.replaceState(window.history.state, '', hash)
@@ -395,18 +421,24 @@ class AppStore {
     // Temaet som fokus: bare på kartet, og en lenke til banearket fjerner det ikke.
     const familyStated = hasFamilyQuery(window.location.hash)
     if (familyStated && usesFamilyQuery(route)) this.family = parseFamilyQuery(window.location.hash)
+    // Reisen som temaet. En adresse uten reisen (en lenke inne i appen) beholder den.
+    const tripStated = hasJourneyQuery(window.location.hash)
+    if (tripStated && usesJourneyQuery(route)) this.trip = parseJourneyQuery(window.location.hash)
     this.route = route
     // En adresse med fokus som ikke gjelder der (banearket) eller er skrevet annerledes enn
     // appen skriver den (ugyldig `utvid`), rettes.
     const hash = window.location.hash
     const focusStale = focusStated && focusQueryFor(hash, route, this.focus) !== hash
     const familyStale = familyStated && familyQueryFor(hash, route, this.family) !== hash
+    const tripStale = tripStated && journeyQueryFor(hash, route, this.trip) !== hash
     if (
       (!stated && this.week) ||
       (!focusStated && this.focus && usesFocusQuery(route)) ||
       (!familyStated && this.family && usesFamilyQuery(route)) ||
+      (!tripStated && this.trip && usesJourneyQuery(route)) ||
       focusStale ||
-      familyStale
+      familyStale ||
+      tripStale
     ) {
       this.#syncQuery()
     }

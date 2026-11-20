@@ -5,16 +5,31 @@ import {
   atpTerms,
   cashTermText,
   carrierValues,
+  checksFor,
   type Choices,
+  doublingAt,
+  mathSoFar,
+  mergeCash,
+  optionTotals,
+  pathwayOfEntry,
   postTermText,
   protonTerms,
   ratesOf,
+  reactionOf,
   routeOf,
+  rowSettled,
+  rowSplit,
   run,
   runChecks,
+  sourceRows,
+  stageSegments,
   type StepRun,
   sumText,
+  totalLecture,
+  wholePathwayInRoute,
+  worthNote,
 } from '../src/derive/journey'
+import { formatCoefficient, reactionKind } from '../src/map/nb'
 import { loadJourneys, parseJourneys, stepId } from '../src/model/journey'
 import { loadGraph } from '../src/model/load'
 
@@ -324,5 +339,262 @@ describe('regnskapet', () => {
     expect(fadh2).toEqual([0, 4, 2])
     expect(sumText(10, nadh)).toBe('10 = 4 + 4 + 2')
     expect(sumText(6, fadh2)).toBe('6 = 0 + 4 + 2')
+  })
+})
+
+describe('det reiseloggen viser', () => {
+  const indexOf = (steps: readonly StepRun[], id: string) =>
+    steps.findIndex((step) => step.entry.id === id)
+
+  test('«Dette steget» ved ATP-syntasen: bærerne slått sammen, 8 NADH × 2,5 = +20', () => {
+    const synthase = at(walk(G3P).steps, 'atp-synthase')
+    expect(mergeCash(synthase.cash).map((cash) => cashTermText(graph, cash))).toEqual([
+      '8 NADH × 2,5 = +20',
+      '2 FADH₂ × 1,5 = +3',
+      '2 QH₂ × 1,5 = +3',
+    ])
+    // de opprinnelige leddene er urørt
+    expect(synthase.cash).toHaveLength(4)
+  })
+
+  test('hvert ledd vet hvilken reaksjon det kom fra', () => {
+    const gapdh = at(walk(G3P).steps, 'gapdh')
+    expect(gapdh.terms.every((term) => term.reaction === 'gapdh')).toBe(true)
+  })
+
+  test('småskriften i cellene: 2 ATP + 2 GTP, 2 cytosol · 8 matriks, 2 FADH₂ + 2 QH₂', () => {
+    const result = walk(G3P)
+    const split = (id: string, row: string) =>
+      rowSplit(glucose, result, at(result.steps, id), row).map((part) => [
+        part.metabolite ?? part.compartment ?? (part.settled ? 'settled' : ''),
+        part.amount,
+      ])
+    expect(split('malate-dehydrogenase', 'atp')).toEqual([
+      ['atp', 2],
+      ['gtp', 2],
+    ])
+    expect(split('malate-dehydrogenase', 'nadh')).toEqual([
+      ['cytosol', 2],
+      ['matrix', 8],
+    ])
+    // NADH bare i cytosol: én del, uten nullen for matriks
+    expect(split('gapdh', 'nadh')).toEqual([['cytosol', 2]])
+    expect(split('shuttle-run', 'fadh2')).toEqual([
+      ['fadh2', 2],
+      ['ubiquinol', 2],
+    ])
+    // ett stoff i bare ett kompartment (CO₂): ingen småskrift
+    expect(split('malate-dehydrogenase', 'co2')).toEqual([])
+    // ved ATP-syntasen: det trinnene ga, og det bærerne ga
+    expect(split('atp-synthase', 'atp')).toEqual([
+      ['atp', 2],
+      ['gtp', 2],
+      ['settled', 26],
+    ])
+    expect(rowSettled(glucose, result, indexOf(result.steps, 'atp-synthase'), 'nadh')).toBe(true)
+    expect(rowSettled(glucose, result, indexOf(result.steps, 'complex-iv'), 'nadh')).toBe(false)
+  })
+
+  test('× 2 vises der bassenget blir to like molekyler: ved triosefosfatisomerase', () => {
+    const result = walk(G3P)
+    const doubled = result.steps
+      .map((_, i) => [result.steps[i].entry.id, doublingAt(result, i)] as const)
+      .filter(([, d]) => d !== null)
+    expect(doubled).toEqual([
+      ['triose-phosphate-isomerase', { metabolite: 'glyceraldehyde-3-phosphate', count: 2 }],
+    ])
+  })
+
+  test('«Verdt N ATP»: åpne bærere, og NADH i cytosol regnet med skyttelen til man velger', () => {
+    const before = walk({ oxygen: 'aerobic' })
+    const note = worthNote(
+      graph,
+      glucose,
+      { oxygen: 'aerobic' },
+      at(before.steps, 'pyruvate-kinase'),
+    )
+    expect(note).toEqual({
+      worth: 5,
+      open: true,
+      provisional: { choice: 'shuttle', option: 'g3p' },
+    })
+    const chosen = worthNote(graph, glucose, G3P, at(walk(G3P).steps, 'pyruvate-kinase'))
+    expect(chosen.provisional).toBeNull()
+    expect(worthNote(graph, glucose, G3P, at(walk(G3P).steps, 'pfk1')).open).toBe(false)
+    expect(worthNote(graph, glucose, G3P, at(walk(G3P).steps, 'sum-aerobic')).open).toBe(false)
+  })
+
+  test('regnestykket så langt: ett ledd per enzym med gangetall, gruppert etter etappe', () => {
+    const result = walk(G3P)
+    const math = mathSoFar(glucose, result, indexOf(result.steps, 'pyruvate-kinase'))
+    expect(math.stages.map((group) => group.stage.id)).toEqual(['invest', 'payoff'])
+    const atp = (stage: number) =>
+      math.stages[stage].rows
+        .find((row) => row.row.key === 'atp')
+        ?.terms.map((t) => [t.reaction, t.perRun, t.times])
+    expect(atp(0)).toEqual([
+      ['hexokinase', -1, 1],
+      ['pfk1', -1, 1],
+    ])
+    expect(atp(1)).toEqual([
+      ['phosphoglycerate-kinase', 1, 2],
+      ['pyruvate-kinase', 1, 2],
+    ])
+    expect(math.stages[1].rows.map((row) => [row.row.key, row.sum])).toEqual([
+      ['atp', 4],
+      ['nadh', 2],
+    ])
+    expect(math.cash).toEqual([])
+    const all = mathSoFar(glucose, result, result.steps.length - 1)
+    expect(all.cash.reduce((sum, cash) => sum + cash.amount, 0)).toBe(26)
+  })
+
+  test('tabellen etter kilde: 30 = −2 + 4 + 2 + 5 + 15 + 3 + 3, med skyttelen nevnt', () => {
+    const result = walk(G3P)
+    const rows = sourceRows(glucose, result, G3P)
+    expect(rows.map((row) => [row.kind, row.source, row.metabolite, row.amount, row.via])).toEqual([
+      ['direct', 'glykolysen', 'atp', -2, null],
+      ['direct', 'glykolysen', 'atp', 4, null],
+      ['direct', 'sitronsyresyklusen', 'gtp', 2, null],
+      ['cash', 'PDH', 'nadh', 5, null],
+      ['cash', 'sitronsyresyklusen', 'nadh', 15, null],
+      ['cash', 'sitronsyresyklusen', 'fadh2', 3, null],
+      ['cash', 'glykolysen', 'ubiquinol', 3, 'glycerol-3-phosphate-shuttle'],
+    ])
+    expect(rows.map((row) => row.stage?.id ?? null).slice(0, 3)).toEqual([
+      'invest',
+      'payoff',
+      'tca',
+    ])
+    expect(rows[0].amounts).toEqual([-1, -1])
+    expect(rows.reduce((sum, row) => sum + row.amount, 0)).toBe(30)
+    const ma = walk(MA)
+    const maRows = sourceRows(glucose, ma, MA)
+    expect(
+      maRows.filter((row) => row.via).map((row) => [row.source, row.metabolite, row.count]),
+    ).toEqual([['glykolysen', 'nadh', 2]])
+    expect(maRows.find((row) => row.source === 'PDH')?.via).toBeNull()
+    expect(maRows.reduce((sum, row) => sum + row.amount, 0)).toBe(32)
+  })
+
+  test('summen med hvert alternativ: skyttelen 30 eller 32, oksygen 30 eller 2', () => {
+    expect(optionTotals(graph, glucose, G3P, 'shuttle')).toEqual([
+      { option: 'g3p', total: 30 },
+      { option: 'ma', total: 32 },
+    ])
+    expect(optionTotals(graph, glucose, {}, 'oxygen')).toEqual([
+      { option: 'aerobic', total: 30 },
+      { option: 'anaerobic', total: 2 },
+    ])
+  })
+
+  test('kontrollene som hører til der man er', () => {
+    const route = routeOf(graph, glucose, G3P)
+    const ids = (upto: number) => checksFor(graph, glucose, route, upto).map((c) => c.id)
+    const index = (id: string) => route.findIndex((entry) => entry.id === id)
+    expect(ids(index('pfk1'))).toEqual([])
+    expect(ids(index('pyruvate-kinase'))).toEqual(['glycolysis'])
+    expect(ids(index('malate-dehydrogenase'))).toEqual(['glycolysis', 'acetyl'])
+    expect(ids(route.length - 1)).toEqual(['glycolysis', 'acetyl', 'g3p', 'ma'])
+    const anaerobic = routeOf(graph, glucose, ANAEROBIC)
+    expect(checksFor(graph, glucose, anaerobic, anaerobic.length - 1).map((c) => c.id)).toEqual([
+      'glycolysis',
+      'anaerobic',
+    ])
+  })
+
+  test('tidslinjen: etappene som felt, valg som Y, regnskapet som Σ, stiplet uten valg', () => {
+    const segments = stageSegments(routeOf(graph, glucose))
+    expect(segments.map((s) => [s.stage.id, s.kind, s.number, s.count])).toEqual([
+      ['blood', 'stage', 1, 2],
+      ['invest', 'stage', 2, 5],
+      ['payoff', 'stage', 3, 5],
+      ['fork', 'choice', null, 1],
+      ['mito', 'stage', 4, 2],
+      ['tca', 'stage', 5, 8],
+      ['chain', 'stage', 6, 7],
+      ['atp', 'stage', 7, 2],
+      ['sum', 'summary', null, 1],
+    ])
+    expect(segments.filter((s) => s.provisional).map((s) => s.stage.id)).toEqual([
+      'mito',
+      'tca',
+      'chain',
+      'atp',
+      'sum',
+    ])
+    expect(stageSegments(routeOf(graph, glucose, G3P)).some((s) => s.provisional)).toBe(false)
+  })
+
+  test('reaksjonen og veien til hvert trinn (for kartet)', () => {
+    const route = routeOf(graph, glucose, G3P)
+    const find = (id: string) => route.find((entry) => entry.id === id)!
+    expect(reactionOf(find('pfk1'))).toBe('pfk1')
+    expect(reactionOf(find('oxygen'))).toBeNull()
+    expect(pathwayOfEntry(glucose, G3P, find('pfk1'))).toBe('glycolysis')
+    expect(pathwayOfEntry(glucose, G3P, find('complex-ii'))).toBe('oxphos-succinate')
+    expect(pathwayOfEntry(glucose, G3P, find('shuttle-run'))).toBe('glycerol-3-phosphate-shuttle')
+    expect(
+      pathwayOfEntry(
+        glucose,
+        MA,
+        routeOf(graph, glucose, MA).find((e) => e.id === 'shuttle-run')!,
+      ),
+    ).toBe('malate-aspartate-shuttle')
+  })
+
+  test('valget ved pyruvat og skyttelvalget har et forhåndsvalg', () => {
+    const presets = glucose.stages
+      .flatMap((stage) => stage.steps)
+      .filter((step) => 'kind' in step && step.kind === 'choice')
+      .map((step) => ('preset' in step ? [step.id, step.preset] : []))
+    expect(presets).toEqual([
+      ['oxygen', 'aerobic'],
+      ['shuttle', 'g3p'],
+    ])
+  })
+})
+
+describe('merkene «ikke fra forelesning» og «trinn n av m»', () => {
+  test('32 (malat-aspartat) er merket som appens utregning, 30 og 2 er ikke', () => {
+    expect(totalLecture(glucose, MA)).toBe(false)
+    expect(totalLecture(glucose, G3P)).toBeUndefined()
+    expect(totalLecture(glucose, ANAEROBIC)).toBeUndefined()
+    // Ved skyttelvalget før noe er valgt: summen for hvert alternativ.
+    expect(totalLecture(glucose, { oxygen: 'aerobic' }, 'shuttle', 'ma')).toBe(false)
+    expect(totalLecture(glucose, { oxygen: 'aerobic' }, 'shuttle', 'g3p')).toBeUndefined()
+    expect(runChecks(graph, glucose).find((check) => check.id === 'ma')?.lecture).toBe(false)
+    expect(glucose.pumped?.lecture).toBe(false)
+  })
+
+  test('«trinn n av m» bare der hele veien står i reisen', () => {
+    const route = routeOf(graph, glucose, G3P)
+    const whole = (id: string) => wholePathwayInRoute(graph, glucose, G3P, route, id)
+    expect(whole('glycolysis')).toBe(true)
+    expect(whole('tca-cycle')).toBe(true)
+    expect(whole('oxphos')).toBe(true)
+    // Fosfattranslokasen er ikke med, og kompleks II står alene i veien fra suksinat.
+    expect(whole('atp-synthesis')).toBe(false)
+    expect(whole('oxphos-succinate')).toBe(false)
+  })
+})
+
+describe('kortreglene (INTEGRATION.md 7.4)', () => {
+  test('halve koeffisienter som brøk: ½ oksygen', () => {
+    expect(formatCoefficient(0.5)).toBe('½ ')
+    expect(formatCoefficient(1.5)).toBe('1½ ')
+    expect(formatCoefficient(1)).toBe('')
+    expect(formatCoefficient(2)).toBe('2 ')
+    const complexIv = graph.reactions.get('complex-iv')!
+    expect(complexIv.participants.some((p) => p.n === 0.5)).toBe(true)
+  })
+
+  test('transportører og ATP-syntasen er ikke «irreversibel»', () => {
+    const kind = (id: string) => reactionKind(graph.reactions.get(id)!)
+    expect(kind('pyruvate-carrier')).toBe('transport')
+    expect(kind('adp-atp-translocase')).toBe('transport')
+    expect(kind('atp-synthase')).toBe('driven')
+    expect(kind('pfk1')).toBe('irreversible')
+    expect(kind('aldolase')).toBe('reversible')
   })
 })

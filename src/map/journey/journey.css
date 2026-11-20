@@ -1,0 +1,871 @@
+/*
+ * Reiseloggen («Følg et molekyl»): høyre panel mens en reise pågår, og bunnark på smal
+ * skjerm. Global (klasser med «jg-», «jr-», «jl-», «jt-», «jc-», «js-»), fordi loggen er delt
+ * på flere komponenter. Bygger på panelets «dp-»-klasser (src/map/panel.css).
+ */
+
+.jg {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--paper-solid);
+  color: var(--text);
+}
+
+/* ---------- toppen ---------- */
+
+.jg-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 10px 4px 16px;
+}
+
+.jg-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.jr-kicker {
+  margin: 0 0 2px;
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.jg-name {
+  margin: 0;
+  font: 600 1.2rem/1.2 var(--font-atlas);
+  color: var(--ink);
+}
+
+.jg-name i {
+  margin-left: 0.3em;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.jg-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.jg-icon:hover {
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
+  color: var(--text);
+}
+
+.jg-size svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 150ms;
+}
+
+.jg-size[data-size='full'] svg {
+  transform: rotate(180deg);
+}
+
+.jg-line {
+  padding: 2px 16px 8px;
+  border-bottom: 1px solid var(--paper-rule);
+}
+
+.jg-where {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+}
+
+.jg-stage {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jg-sym {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  margin-right: 0.3em;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper-solid);
+  font-size: 0.68rem;
+}
+
+.jg-count {
+  flex: none;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- tidslinjen ---------- */
+
+.jt {
+  position: relative;
+}
+
+.jt-line {
+  display: flex;
+  gap: 5px;
+}
+
+.jt-seg {
+  display: flex;
+  flex-basis: 0;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 18px;
+}
+
+.jt-n {
+  display: inline-grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  padding: 0;
+  border: 1.5px solid var(--paper-edge);
+  border-radius: 999px;
+  background: var(--paper-solid);
+  color: var(--text-muted);
+  font: 700 0.66rem/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.jt-seg.done .jt-n {
+  border-color: var(--trail-ink);
+  background: var(--trail);
+  color: #2b1d00;
+}
+
+.jt-seg.current .jt-n {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper-solid);
+}
+
+.jt-seg.provisional .jt-n {
+  border-style: dashed;
+}
+
+.jt-ticks {
+  display: flex;
+  gap: 2px;
+}
+
+.jt-tick {
+  flex: 1;
+  min-width: 3px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--paper-edge) 60%, transparent);
+  cursor: pointer;
+}
+
+.jt-seg.provisional .jt-tick {
+  background: transparent;
+  outline: 1px dashed var(--paper-edge);
+  outline-offset: -1px;
+}
+
+.jt-tick.ch {
+  flex: none;
+  width: 9px;
+  border-radius: 999px;
+}
+
+.jt-tick.d {
+  background: var(--trail);
+  outline: 0;
+}
+
+.jt-tick.c {
+  background: var(--ink);
+  outline: 0;
+}
+
+/* For skjermlesere og tastatur: synlig bare når den har fokus. */
+.jt-scrub {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.jt-scrub:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  background: var(--paper-solid);
+}
+
+/* ---------- kortet ---------- */
+
+.jg-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Det nederste i kortet (knapper) skal ikke stå klemt mot regnskapet. */
+  padding-bottom: 16px;
+}
+
+.jr-head {
+  padding: 14px 16px 4px;
+}
+
+.jr-head h2 {
+  margin: 0;
+  font: 600 1.35rem/1.2 var(--font-atlas);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* Overskriften får fokus ved hvert steg, for skjermlesere. Den er ikke en knapp, så den
+   får ingen ring. */
+.jr-head h2:focus {
+  outline: none;
+}
+
+.jr-abbr {
+  margin-left: 0.3em;
+  font: 500 0.64em/1.3 var(--font-ui);
+  color: var(--text-muted);
+}
+
+.jr-name {
+  margin: 3px 0 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.jr-per {
+  display: inline-block;
+  white-space: nowrap;
+  margin-left: 0.4em;
+  padding: 0 0.45em;
+  border: 1px solid var(--paper-edge);
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.jr-times {
+  display: inline-block;
+  margin-left: 0.25em;
+  padding: 0 0.4em;
+  border-radius: 999px;
+  background: var(--trail);
+  color: #2b1d00;
+  font: 700 0.78rem/1.5 var(--font-ui);
+  vertical-align: 0.25em;
+  white-space: nowrap;
+}
+
+.jr-body {
+  padding: 8px 16px 18px;
+}
+
+.jr-body h3 {
+  margin: 1.1rem 0 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.jr-body ul,
+.jr-body ol {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.jr-body li {
+  margin: 0.3rem 0;
+}
+
+.jr-aside,
+.jr-doubled {
+  margin: 0 0 0.8rem;
+  padding: 0.5rem 0.7rem;
+  border-left: 3px solid var(--trail);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in oklab, var(--trail) 14%, transparent);
+  font-size: 0.92rem;
+}
+
+.jr-src {
+  display: inline-block;
+  margin-left: 0.2em;
+  padding: 0 0.45em;
+  border: 1px dashed var(--draft-border);
+  border-radius: 999px;
+  color: var(--draft-text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.jr-not-lecture {
+  border-style: solid;
+  background: var(--draft-bg);
+}
+
+.jr-more summary,
+.jl-more summary {
+  margin-top: 0.3rem;
+  color: var(--accent);
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.jr-help,
+.jr-note,
+.jr-draft {
+  margin: 0.6rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.jr-draft .badge {
+  margin-right: 0.3em;
+}
+
+.jr-steps li {
+  font-size: 0.92rem;
+}
+
+.jr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  min-height: 34px;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid var(--paper-edge);
+  border-radius: 8px;
+  background: var(--paper-solid);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jr-btn:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.jr-btn.primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper-solid);
+}
+
+.jr-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ---------- veivalg ---------- */
+
+.jc-opts {
+  display: grid;
+  gap: 8px;
+  margin-top: 0.4rem;
+}
+
+.jc-opt {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--paper-edge);
+  border-radius: 10px;
+  background: var(--paper-solid);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.jc-opt:hover {
+  border-color: var(--ink);
+}
+
+.jc-opt.on {
+  border-color: var(--trail-ink);
+  background: color-mix(in oklab, var(--trail) 16%, var(--paper-solid));
+}
+
+.jc-key {
+  display: grid;
+  grid-row: span 4;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 5px;
+  background: var(--trail);
+  color: #2b1d00;
+  font-weight: 700;
+}
+
+.jc-label {
+  font: 600 1.05rem/1.25 var(--font-atlas);
+  color: var(--ink);
+}
+
+.jc-state {
+  margin-left: 0.4em;
+  padding: 0 0.45em;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper-solid);
+  font: 600 0.7rem/1.6 var(--font-ui);
+  vertical-align: 0.15em;
+}
+
+.jc-sub {
+  font-size: 0.86rem;
+}
+
+.jc-hint,
+.jc-total {
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.jc-total {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--trail-ink);
+}
+
+/* ---------- regnskapet ---------- */
+
+.jl {
+  flex: none;
+  max-height: 46%;
+  overflow-y: auto;
+  padding: 8px 14px 6px;
+  border-top: 1px solid var(--paper-rule);
+  background: var(--paper-2);
+}
+
+.jl-head {
+  /* Luft til endringsmerkene (+2, −1), som stikker opp over cellene. */
+  margin: 0 0 12px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.jl-head span {
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+}
+
+.jl-cells {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.jl-cell {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 4px 5px;
+  border: 1.5px solid var(--paper-rule);
+  border-radius: 9px;
+  background: var(--paper-solid);
+  text-align: center;
+  transition:
+    border-color 300ms,
+    transform 300ms;
+}
+
+.jl-cell.hit {
+  border-color: var(--trail-ink);
+  transform: translateY(-2px);
+}
+
+.jl-n {
+  font: 600 1.45rem/1 var(--font-atlas);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.jl-l,
+.jl-s {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.jl-l {
+  margin-top: 3px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.jl-s {
+  margin-top: 2px;
+  font-size: 0.62rem;
+  line-height: 1.2;
+  color: var(--text-muted);
+}
+
+.jl-d {
+  position: absolute;
+  top: -9px;
+  right: 4px;
+  padding: 0 5px;
+  border: 1px solid var(--trail-ink);
+  border-radius: 999px;
+  background: var(--paper-solid);
+  color: var(--trail-ink);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.jl-d.up {
+  background: var(--trail);
+  color: #2b1d00;
+}
+
+.jl-math,
+.jl-worth {
+  margin: 7px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.jl-worth {
+  padding: 5px 9px;
+  border: 1px solid var(--draft-border);
+  border-radius: 8px;
+  background: var(--draft-bg);
+  color: var(--text);
+}
+
+.jl-worth b {
+  font: 600 1rem var(--font-atlas);
+}
+
+.jl-muted {
+  color: var(--text-muted);
+}
+
+.jl-more {
+  margin: 6px 0 2px;
+}
+
+.jl-table,
+.js-table {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.jl-table th,
+.jl-table td {
+  padding: 2px 4px 2px 0;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.jl-table .jl-sec th {
+  padding-top: 8px;
+  border-bottom: 1px solid var(--paper-rule);
+  font: italic 600 0.84rem var(--font-atlas);
+}
+
+.jl-term {
+  margin-right: 0.6em;
+  white-space: nowrap;
+}
+
+.jl-term i {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-style: normal;
+}
+
+.jl-r,
+.js-r {
+  font-weight: 700;
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.jl-checks {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+}
+
+.jl-checks li {
+  margin: 2px 0;
+}
+
+.jl-ck {
+  display: inline-block;
+  width: 1.1em;
+  color: var(--activator);
+  font-weight: 700;
+}
+
+.jl-checks li.bad .jl-ck {
+  color: var(--inhibitor);
+}
+
+.jl-rates {
+  margin: 2px 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.8rem;
+}
+
+.jl-rates .badge {
+  margin-left: 0.3em;
+}
+
+/* ---------- sluttkortet ---------- */
+
+.js-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 8px;
+}
+
+.js-hero b {
+  font: 600 3.4rem/1 var(--font-atlas);
+  color: var(--ink);
+}
+
+.js-hero > span {
+  display: flex;
+  flex-direction: column;
+  font: 600 1rem/1.3 var(--font-atlas);
+}
+
+.js-hero .jr-src {
+  align-self: flex-start;
+  margin: 4px 0 0;
+  font-family: var(--font-ui);
+}
+
+.js-hero i {
+  font-size: 0.86rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.js-table td {
+  padding: 5px 4px 5px 0;
+  border-bottom: 1px solid var(--paper-rule);
+  vertical-align: top;
+}
+
+.js-table small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.js-m {
+  color: var(--text-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.js-table tfoot td {
+  border-bottom: 0;
+  border-top: 1.5px solid var(--ink);
+  font-weight: 700;
+}
+
+.js-other {
+  margin: 0.8rem 0 0;
+  font-size: 0.9rem;
+}
+
+.js-other .jr-btn {
+  min-height: 28px;
+  margin-left: 0.3em;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.82rem;
+}
+
+.js-hints {
+  margin: 0.5rem 0 0 !important;
+  font-size: 0.85rem;
+}
+
+.js-tag {
+  margin: 0.2rem 0 0;
+}
+
+.js-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 1rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Forrige og Neste ---------- */
+
+.jg-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--paper-rule);
+  background: var(--paper-2);
+}
+
+.jg-nav .jr-btn {
+  min-height: 38px;
+}
+
+/* ---------- bunnark på smal skjerm ---------- */
+
+@media (max-width: 720px) {
+  .jg-head {
+    padding-top: 6px;
+  }
+
+  /* På telefonen trengs plassen til kortet: reisens navn står alene, uten undertittel. */
+  .jg-title .jr-kicker,
+  .jg-name i,
+  .jl-head {
+    display: none;
+  }
+
+  .jg-name {
+    font-size: 1.05rem;
+  }
+
+  .jr-head {
+    padding-top: 10px;
+  }
+
+  .jr-head h2 {
+    font-size: 1.2rem;
+  }
+
+  .jg-icon {
+    width: 44px;
+    height: 44px;
+    margin: -6px 0 -8px;
+  }
+
+  .jl {
+    max-height: 40%;
+  }
+
+  /*
+   * Arket i vanlig høyde: cellene holdes lave (bare tall og navn), så kortet får plassen.
+   * Delingen (2 cytosol · 2 matriks) står når arket er trukket helt opp.
+   */
+  .jg.sheet-normal .jl-s {
+    display: none;
+  }
+
+  /* «Dette steget», «Verdt» og regnestykket står i kortets rullefelt, under kortet. */
+  .jl.jl-notes {
+    max-height: none;
+    overflow: visible;
+    margin-top: 10px;
+  }
+
+  /*
+   * Tidslinjen er for liten til å treffe med fingeren: hele stripen (minst 44 px høy) tar
+   * imot trykk og dra, og går til steget nærmest fingeren (JourneyTimeline).
+   */
+  .jt {
+    padding: 6px 0;
+    min-height: 44px;
+    touch-action: pan-y;
+  }
+
+  .jt-n,
+  .jt-tick {
+    pointer-events: none;
+  }
+
+  .jg.peek .jl {
+    max-height: none;
+  }
+
+  .jg-nav .jr-btn {
+    min-height: 44px;
+  }
+
+  .jt-tick {
+    height: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jl-cell,
+  .jg-size svg {
+    transition: none;
+  }
+
+  .jl-cell.hit {
+    transform: none;
+  }
+}

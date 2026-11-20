@@ -9,6 +9,10 @@
 
   Øverst står fokus (FocusRow): veiene det valgte står i, med én knapp per vei. Raden står
   også når navn er skjult, siden den bare viser navnene på veier.
+
+  To moduser: detaljene for det som er valgt, og reiseloggen («Følg et molekyl»,
+  src/map/journey). Mens en reise pågår (`journeyMode`), står reiseloggen her. Velges noe
+  på kartet utenfor ruten, vises detaljene i stedet, med «← Tilbake til reisen» øverst.
 -->
 <script lang="ts">
   import type { FocusScope } from '../derive/focus'
@@ -31,6 +35,8 @@
     stepEyebrow,
   } from './panel/selftest'
   import StructureFigure from './panel/StructureFigure.svelte'
+  import JourneyLog from './journey/JourneyLog.svelte'
+  import { JOURNEY_UI } from './journey/text'
 
   interface Props {
     graph: Graph
@@ -38,9 +44,19 @@
     focus?: FocusScope | null
     /** Veiene fokus kan slås på for fra det som er valgt (focusChoices). */
     focusChoices?: readonly string[]
+    /** En reise pågår: reiseloggen står her når ingenting annet er valgt. */
+    journeyMode?: boolean
+    /** Smal skjerm (reiseloggen er et bunnark). */
+    narrow?: boolean
   }
 
-  let { graph, focus = null, focusChoices = [] }: Props = $props()
+  let {
+    graph,
+    focus = null,
+    focusChoices = [],
+    journeyMode = false,
+    narrow = false,
+  }: Props = $props()
 
   const selected = $derived(app.selected)
 
@@ -126,12 +142,21 @@
   }
 </script>
 
-{#if selected}
+{#if journeyMode && !selected}
+  <JourneyLog {graph} {narrow} />
+{:else if selected}
   <aside class="dp-panel" aria-label={UI.details}>
     <button type="button" class="dp-close" onclick={() => app.select(null)} aria-label={UI.close}>
       ×
     </button>
     <div class="dp-scroll" bind:this={scrollEl}>
+      {#if journeyMode}
+        <p class="dp-back">
+          <button type="button" class="dp-back-button" onclick={() => app.select(null)}>
+            ← {JOURNEY_UI.back}
+          </button>
+        </p>
+      {/if}
       {#key `${selected.kind}:${selected.id}`}
         <FocusRow {graph} kind={selected.kind} choices={focusChoices} {focus} />
         {#if guard}
@@ -209,6 +234,23 @@
 {/if}
 
 <style>
+  .dp-back {
+    margin: 0;
+    padding: 0.7rem 3rem 0 1.1rem;
+  }
+
+  .dp-back-button {
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--trail-ink);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--trail) 22%, var(--surface));
+    color: var(--text);
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
   .dp-guard-structure {
     margin-top: 1.4rem;
   }

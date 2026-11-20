@@ -9,8 +9,8 @@
 //   #/ov              «Øv»: oversikten «Hvor står jeg?»
 //   #/ov/<fane>       «Øv» på fanen forklar, regulering, knutepunkter eller kort
 //
-// Alt annet (også tom hash) gir kartet. Kartet har i tillegg fokus (?fokus=…) og et
-// fremhevet tema (?tema=…), se nederst.
+// Alt annet (også tom hash) gir kartet. Kartet har i tillegg fokus (?fokus=…), et
+// fremhevet tema (?tema=…) og reisen «Følg et molekyl» (?reise=…), se nederst.
 //
 // Etter ruten kan ukevalget stå, som gjelder kartet og banearket:
 //
@@ -116,6 +116,14 @@ function queryOf(hash: string): URLSearchParams {
   return new URLSearchParams(at < 0 ? '' : hash.slice(at + 1))
 }
 
+/**
+ * Parametrene som tekst. Kolon og komma står som de er («valg=oxygen:aerobic,shuttle:g3p»):
+ * verdiene er id-er, så de trenger ingen koding, og adressen blir lesbar.
+ */
+function queryText(params: URLSearchParams): string {
+  return params.toString().replace(/%3A/gi, ':').replace(/%2C/gi, ',')
+}
+
 /** Sant når adressen sier noe om ukevalget, også når det som står der er ugyldig. */
 export function hasWeekQuery(hash: string): boolean {
   return queryOf(hash).has(WEEK_PARAM)
@@ -148,7 +156,7 @@ export function withWeekQuery(hash: string, filter: WeekFilter | null): string {
   const rest = queryOf(hash)
   rest.delete(WEEK_PARAM)
   rest.delete(MODE_PARAM)
-  const other = rest.toString()
+  const other = queryText(rest)
   const week = formatWeekQuery(filter)
   if (!week) return other ? `${path}?${other}` : path
   return other ? `${path}${week}&${other}` : `${path}${week}`
@@ -211,7 +219,7 @@ export function withFocusQuery(hash: string, filter: FocusFilter | null): string
     rest.set(FOCUS_PARAM, filter.pathway)
     if (filter.area) rest.set(WIDEN_PARAM, WIDEN_AREA)
   }
-  const query = rest.toString()
+  const query = queryText(rest)
   return query ? `${path}?${query}` : path
 }
 
@@ -256,7 +264,7 @@ export function withFamilyQuery(hash: string, family: FamilyChoice | null): stri
   const rest = queryOf(hash)
   rest.delete(FAMILY_PARAM)
   if (family) rest.set(FAMILY_PARAM, family)
-  const query = rest.toString()
+  const query = queryText(rest)
   return query ? `${path}?${query}` : path
 }
 
@@ -267,4 +275,96 @@ export function withFamilyQuery(hash: string, family: FamilyChoice | null): stri
 export function familyQueryFor(hash: string, route: Route, family: FamilyChoice | null): string {
   if (usesFamilyQuery(route)) return withFamilyQuery(hash, family)
   return hasFamilyQuery(hash) ? withFamilyQuery(hash, null) : hash
+}
+
+/* ---------- reisen ---------- */
+
+// «Følg et molekyl» står i adressen til kartet, i samme stil som fokus og tema:
+//
+//   ?reise=glucose&steg=pfk1&valg=oxygen:aerobic,shuttle:g3p
+//
+// `steg` er trinnets id (reaksjons-id-en eller trinnets egen id), ikke et nummer, så en lenke
+// overlever at reisen endres. `valg` er valgene som er gjort, som «valg:alternativ». Om
+// reisen, trinnet og valgene finnes, avgjør reisen selv (src/store/journey.svelte.ts): her
+// sjekkes bare at det kan være id-er. Bare kartet har reisen (usesJourneyQuery).
+
+const JOURNEY_PARAM = 'reise'
+const STEP_PARAM = 'steg'
+const CHOICES_PARAM = 'valg'
+
+/** Hvor man er i en reise: reisen, trinnet (null = første) og valgene som er gjort. */
+export interface JourneyQuery {
+  id: string
+  step: string | null
+  choices: Record<string, string>
+}
+
+/** Sant når reisen hører hjemme i adressen til ruten: bare kartet. */
+export function usesJourneyQuery(route: Route): boolean {
+  return route.view === 'map'
+}
+
+/** Sant når adressen sier noe om reisen, også når det som står der er ugyldig. */
+export function hasJourneyQuery(hash: string): boolean {
+  return queryOf(hash).has(JOURNEY_PARAM)
+}
+
+/**
+ * Reisen i adressen, eller null når den mangler eller ikke kan være en id. Et trinn som
+ * ikke kan være en id, gir første trinn. Valg som ikke kan være id-er, hoppes over.
+ */
+export function parseJourneyQuery(hash: string): JourneyQuery | null {
+  const query = queryOf(hash)
+  const id = query.get(JOURNEY_PARAM)
+  if (id === null || !ID.test(id)) return null
+  const step = query.get(STEP_PARAM)
+  const choices: Record<string, string> = {}
+  for (const pair of (query.get(CHOICES_PARAM) ?? '').split(',')) {
+    const [key, value, ...rest] = pair.split(':')
+    if (rest.length === 0 && key && value && ID.test(key) && ID.test(value)) choices[key] = value
+  }
+  return { id, step: step !== null && ID.test(step) ? step : null, choices }
+}
+
+/** «oxygen:aerobic,shuttle:g3p» i den rekkefølgen valgene står. */
+export function formatChoices(choices: Readonly<Record<string, string>>): string {
+  return Object.entries(choices)
+    .map(([key, value]) => `${key}:${value}`)
+    .join(',')
+}
+
+/**
+ * Adressen med reisen byttet ut. Ruten foran «?» og de andre parametrene står urørt.
+ * Reisen står sist.
+ */
+export function withJourneyQuery(hash: string, journey: JourneyQuery | null): string {
+  const at = hash.indexOf('?')
+  const path = (at < 0 ? hash : hash.slice(0, at)) || '#/kart'
+  const rest = queryOf(hash)
+  rest.delete(JOURNEY_PARAM)
+  rest.delete(STEP_PARAM)
+  rest.delete(CHOICES_PARAM)
+  if (journey) {
+    rest.set(JOURNEY_PARAM, journey.id)
+    if (journey.step) rest.set(STEP_PARAM, journey.step)
+    const choices = formatChoices(journey.choices)
+    if (choices) rest.set(CHOICES_PARAM, choices)
+  }
+  const query = queryText(rest)
+  return query ? `${path}?${query}` : path
+}
+
+/**
+ * Adressen slik den skal stå for en rute med en reise: med reisen på kartet, og uten
+ * ellers (banearket, «Øv»), der den ikke gjelder.
+ */
+export function journeyQueryFor(hash: string, route: Route, journey: JourneyQuery | null): string {
+  if (usesJourneyQuery(route)) return withJourneyQuery(hash, journey)
+  return hasJourneyQuery(hash) ? withJourneyQuery(hash, null) : hash
+}
+
+/** Sant når to posisjoner i en reise er like. */
+export function sameJourneyQuery(a: JourneyQuery | null, b: JourneyQuery | null): boolean {
+  if (a === null || b === null) return a === b
+  return a.id === b.id && a.step === b.step && formatChoices(a.choices) === formatChoices(b.choices)
 }

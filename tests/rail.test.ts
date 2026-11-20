@@ -86,9 +86,11 @@ describe('skinnen', () => {
     expect(app.revealedIn(['metabolites', 'enzymes', 'structures'])).toBe(0)
   })
 
-  test('«Skjul navn» er slått av i skinnen mens kartquizen går', () => {
-    const map = read('src/views/MapView.svelte')
-    expect(map).toContain('disabled={mapQuiz.active ? { hide: RAIL_UI.hideInQuiz } : {}}')
+  test('«Skjul navn» og «Følg» er slått av i skinnen mens kartquizen går', () => {
+    const map = read('src/views/MapView.svelte').replace(/\s+/g, ' ')
+    expect(map).toContain(
+      'disabled={mapQuiz.active ? { hide: RAIL_UI.hideInQuiz, follow: RAIL_UI.followInQuiz } : {}}',
+    )
     const rail = read('src/map/rail/MapRail.svelte')
     expect(rail).toContain("aria-disabled={off ? 'true' : undefined}")
   })

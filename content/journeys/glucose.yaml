@@ -2,11 +2,17 @@
 #
 # Skjema: src/model/journey.ts. Regnskapet: src/derive/journey.ts.
 #
-# Ingen tall for ATP, NADH, FADH₂ eller CO₂ står her. De regnes ut fra deltakerne i
+# Regnskapet (ATP, NADH, FADH₂, CO₂) står ikke her. Det regnes ut fra deltakerne i
 # reaksjonene trinnene peker på. At det blir to av alt fra trinn 6 i glykolysen, følger av
 # aldolase (1 DHAP + 1 G3P) og triosefosfatisomerase (DHAP → G3P), ikke av noe som står
 # her. Omregningen til ATP bruker forelesningens to tall i content/facts.yaml
 # (atp-per-nadh og atp-per-fadh2).
+#
+# Unntaket er `expect` under `checks`: det er fasiten utregningen kontrolleres mot, ikke
+# regnskapet. 2 (glykolysen netto og uten oksygen) står i glykolyseforelesningen s. 7 og 26,
+# 10 per acetyl-CoA og 30 per glukose i forelesningen om sitronsyresyklusen s. 28 og 29
+# (den står ikke i content/sources.yaml ennå), og 30 også i forelesningen om
+# elektrontransportkjeden s. 27. 32 er appens egen utregning (`lecture: false`).
 #
 # Et trinn med `reaction` henter navn, enzym, ligning, «må kunne» og regulering fra
 # reaksjonen. Trinn uten reaksjon (start, glukoseopptaket, veivalgene, elektronene,
@@ -17,11 +23,17 @@
 # transport med `awaits: glucose-uptake`, og blir et vanlig reaksjonstrinn når reaksjonen
 # er lagt inn (kontrollen i src/model/journey.ts sier fra når den finnes).
 #
-# Valget av skyttel: studenten velger selv, men forelesningens regnskap (glyserol-3-fosfat,
-# ca. 30 ATP) står valgt til da (`preset`).
+# Valgene: studenten velger selv, men ett alternativ står valgt til da (`preset`), så
+# «Neste» alltid går videre. Ved pyruvat er det «med oksygen». Ved skyttelen er det
+# forelesningens regnskap (glyserol-3-fosfat, ca. 30 ATP).
 #
-# Kamerafeltene (mark, frame, framePhone, zoom, signAt) er verdenskoordinater fra
-# prototypen og brukes først av reisens grensesnitt.
+# `lecture: false` på et trinn merker trinnets egne tekster «Ikke fra forelesning». Feltet
+# er ikke satt noe sted ennå: det avgjøres når tekstene er lest mot forelesningene.
+#
+# Kamerafeltene (mark, frame, framePhone, zoom, signAt, signBelow) er verdenskoordinater fra
+# prototypen. `link` og `thenLink` er etappene i layout/world.yaml (links) markøren går
+# langs der trinnet ikke er en reaksjon: glukose inn fra blodet, ledestreken til kjeden og
+# ATP ut til cytosol. Kartet (src/derive/journeyMap.ts) bruker dem.
 
 id: glucose
 title: Ett glukosemolekyl
@@ -37,8 +49,10 @@ ledger:
 
 rates: { nadh: atp-per-nadh, fadh2: atp-per-fadh2 }
 
-# H⁺ per bærer i kjeden («Per NADH: 4 + 4 + 2 = 10 H⁺») telles fra deltakerne.
-pumped: { metabolite: proton, to: ims }
+# H⁺ per bærer i kjeden («Per NADH: 4 + 4 + 2 = 10 H⁺») telles fra deltakerne. Leddene er
+# forelesningens ligninger for hvert kompleks, men summen per bærer står ikke i
+# forelesningen (content/pathways/oxphos.yaml), så kortet merker den «ikke fra forelesning».
+pumped: { metabolite: proton, to: ims, lecture: false }
 
 checks:
   - { id: glycolysis, label: 'Glykolysen, netto', stages: [invest, payoff], row: atp, expect: 2 }
@@ -56,6 +70,8 @@ checks:
     label: Per glukose med malat-aspartat-skyttelen
     total: { oxygen: aerobic, shuttle: ma }
     expect: 32
+    # Appens utregning: forelesningen regner aldri ut 32 (se review.note).
+    lecture: false
   - { id: anaerobic, label: Per glukose uten oksygen, total: { oxygen: anaerobic }, expect: 2 }
 
 stages:
@@ -71,11 +87,12 @@ stages:
         title: Glukose i blodet
         text: >-
           Vi følger ett glukosemolekyl med seks karbonatomer. Det kommer med blodet til
-          levercellen. Alt som føres i regnskapet, er per dette ene molekylet.
+          cellen. Alt som føres i regnskapet, er per dette ene molekylet.
         ask: Hvordan kommer glukose over plasmamembranen?
       - id: glut
         kind: transport
         awaits: glucose-uptake
+        link: glut
         zoom: atom
         frame: [[1500, 66], [2100, 670]]
         title: Over plasmamembranen
@@ -119,6 +136,7 @@ stages:
       - id: oxygen
         kind: choice
         at: pyruvate
+        preset: aerobic
         frame: [[1380, 2600], [3440, 3120]]
         framePhone: [[1380, 2680], [2500, 3100]]
         title: 'Pyruvat: hvor går veien videre?'
@@ -132,6 +150,7 @@ stages:
             hint: elektronene ender på O₂ i elektrontransportkjeden
             preview: pyruvate-carrier
             signAt: [2140, 2800]
+            signBelow: true
           - id: anaerobic
             label: Uten oksygen
             sub: pyruvat blir til laktat i cytosol
@@ -189,6 +208,7 @@ stages:
     steps:
       - id: carriers
         kind: transport
+        link: carriers
         token: e⁻
         frame: [[2760, 1760], [5300, 3760]]
         title: Karbonene er gjort opp. Elektronene er igjen.
@@ -196,6 +216,8 @@ stages:
           Regnskapet viser like mange CO₂ som glukosen hadde karbon. Energien ligger nå i
           elektronene som NADH og FADH₂ bærer. Herfra følger vi elektronene til den indre
           mitokondriemembranen.
+        # Om tegningen, ikke fagstoff: den prikkede linjen på kartet er ikke en reaksjon.
+        note: Den prikkede linjen fra sitronsyresyklusen til kompleks I er en ledestrek, ikke en reaksjon.
       - id: shuttle
         kind: choice
         at: malate@cytosol
@@ -268,7 +290,7 @@ stages:
           - { carrier: nadh@matrix, rate: nadh }
           - { carrier: fadh2, rate: fadh2 }
           - { carrier: ubiquinol@imm, rate: fadh2 }
-      - { reaction: adp-atp-translocase, account: false, token: ATP }
+      - { reaction: adp-atp-translocase, account: false, token: ATP, thenLink: atp-out }
 
   - id: sum
     title: Regnskapet
@@ -281,12 +303,14 @@ stages:
         token: ATP
         title: Regnskapet for ett glukosemolekyl
         frame: [[900, -150], [6400, 4500]]
+        # Telefon: mer luft til venstre, der navnene på glykolysen og cytosol står.
+        framePhone: [[300, -150], [6400, 4500]]
 
 review:
   status: draft
   sources:
     - { source: lecture-electron-transport-chain, loc: 's. 27' }
-    - { source: lecture-glycolysis }
+    - { source: lecture-glycolysis, loc: 's. 7 og 26' }
   note: >-
     Rekkefølgen følger forelesningenes vei fra glukose til ATP. Tekstene i trinnene uten
     reaksjon (start, glukoseopptaket, veivalgene, elektronene, regnskapet) og setningen ved

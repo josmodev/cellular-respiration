@@ -22,6 +22,12 @@
   fly til noe, «Skjul navn» (enzymer, metabolitter og strukturformler), ukevalget og temaet
   («Fremhev tema» i panelet «Lag», merket «Tema: lipider» i statuslinjen).
 
+  «Følg et molekyl» (src/store/journey.svelte.ts): startes fra «Følg» i skinnen. Mens reisen
+  pågår, er høyre panel reiseloggen (DetailPanel i modusen «reise»), kartet flyr til hvert
+  steg, og tastene ← → Home End 1–9 A B styrer reisen. Esc lukker først en detalj som er
+  åpnet fra kartet, så forlates reisen. Er reisen forlatt, står «Fortsett reisen · steg n →»
+  i statuslinjen.
+
   Layoutmodus: `npm run dev` og åpne /?layout=1. Da kan stasjonene dras, og en knapp
   kopierer layout-YAML-en. Finnes bare i utviklingsbygget.
 -->
@@ -29,6 +35,21 @@
   import { onMount, tick, untrack } from 'svelte'
   import { focusChoices, focusFamily, focusScope } from '../derive/focus'
   import { weekIndex } from '../derive/moduleWeeks'
+  import { farLayout } from '../derive/far'
+  import { stageSegments } from '../derive/journey'
+  import {
+    choiceSigns,
+    type JourneyAction,
+    markerOf,
+    placeOf,
+    routeMarks,
+    type StartFlag,
+    stageMarks,
+    stepCamera,
+    stepPaths,
+    trailOf,
+    type TripScene,
+  } from '../derive/journeyMap'
   import { computeLayout } from '../derive/layout'
   import DetailPanel from '../map/DetailPanel.svelte'
   import { layoutYaml } from '../map/layoutMode'
@@ -48,15 +69,18 @@
   import { RAIL_UI, type RailTool } from '../map/rail/text'
   import WeekPanel from '../map/rail/WeekPanel.svelte'
   import { buildLegendFacts } from '../map/view'
+  import { JOURNEY_MAP_UI } from '../map/journey/text'
   import { emphasisMiss, pathwayFamilies } from '../map/family'
   import { routeEmphasis, weekArea, weekSummary } from '../map/week'
-  import type { Graph } from '../model/graph'
+  import { type Graph, reactionsOfEnzyme } from '../model/graph'
+  import type { EntityRef } from '../store/app.svelte'
   import { loadJourneys } from '../model/journey'
   // KARTQUIZ-KROK 1 av 3 (src/quiz): ruten som stiller oppgavene, og tilstanden dens.
   import { mapQuiz } from '../quiz/mapQuiz.svelte'
   import MapQuizBar from '../quiz/ui/MapQuizBar.svelte'
   import { loadQuiz } from '../quiz/load'
   import { app } from '../store/app.svelte'
+  import { journey } from '../store/journey.svelte'
   import { getStructure } from '../structure'
 
   interface Props {
@@ -89,6 +113,8 @@
   const yamlText = $derived(layoutMode ? layoutYaml(graph, moved) : '')
   /** Reisene («Følg et molekyl») som er lagt inn. Panelet «Følg» lister dem. */
   const journeys = $derived(loadJourneys(graph).journeys)
+  // Reisen får innholdet før første tegning, så en adresse med ?reise= åpner loggen med en gang.
+  journey.attach(untrack(() => graph))
 
   const inBrowser = typeof window !== 'undefined'
 
@@ -141,7 +167,10 @@
   /* ---------- quizen og detaljpanelet ---------- */
 
   // KARTQUIZ-KROK 2 av 3: detaljpanelet ville vist svaret, så det holdes lukket i quizen.
-  const panelOpen = $derived(app.selected !== null && !mapQuiz.active)
+  // Mens en reise pågår, står reiseloggen i panelet (DetailPanel i modusen «reise»).
+  const panelOpen = $derived((app.selected !== null || journey.active) && !mapQuiz.active)
+  /** Reiseloggen står i panelet (ikke en detalj som er åpnet fra kartet). */
+  const journeyLog = $derived(journey.active && app.selected === null && !mapQuiz.active)
   /**
    * Hvor mye av kartets nedre kant quizruten dekker når den står nederst (smalere skjerm).
    * 0 når den står øverst til høyre, eller quizen ikke er i gang.
@@ -163,8 +192,17 @@
 
   // I kartquizen styrer quizen hvilke navn som er skjult. «Skjul navn» er slått av i skinnen
   // (bryterne ville vist svarene), og står panelet åpent når quizen starter, lukkes det.
+  // Reisen og quizen går ikke samtidig: quizen skjuler panelet og sporet, så en reise bak
+  // den kunne bare styres i blinde. Starter quizen (eller står en reise i adressen mens den
+  // går), forlates reisen. Trinnet huskes, og merket «Fortsett reisen» kommer når quizen er
+  // ferdig. «Følg» er slått av i skinnen så lenge.
   $effect(() => {
-    if (mapQuiz.active) untrack(() => tool === 'hide' && (tool = null))
+    if (!mapQuiz.active) return
+    const trip = journey.active
+    untrack(() => {
+      if (tool === 'hide' || tool === 'follow') tool = null
+      if (trip) journey.leave()
+    })
   })
 
   /** Høyden på bunnarket når det er slått sammen til overskriften (piksler). */
@@ -178,7 +216,7 @@
     void app.selected?.id
     sheetPeek = false
   })
-  const peeking = $derived(narrow && panelOpen && sheetPeek)
+  const peeking = $derived(narrow && panelOpen && sheetPeek && !journeyLog)
 
   /* ---------- den frie delen av kartflaten ---------- */
 
@@ -310,20 +348,41 @@
     const week = app.week ? routeEmphasis(weekIndex(graph), app.week) : null
     return emphasisMiss(pathwayFamilies(graph), focusFamily(map, focus.pathways), app.family, week)
   })
-  /** Den stille teksten i statuslinjen: bare når det skjulte ikke er tegnet på nivået. */
+  /**
+   * Den stille teksten i statuslinjen: bare når det skjulte ikke er tegnet på nivået. Under
+   * en reise står det at moduluke, tema og fokus venter til reisen forlates (de står fortsatt
+   * som merker, men kartet viser ruten).
+   */
   const statusHint = $derived(
-    focusMiss
-      ? FOCUS_UI.outside(FAR_UI.outsideOf(focusMiss.week, focusMiss.family))
-      : (namesHidden && (hint === UI.namesNeedZoom || hint === UI.enzymesNeedZoom)) ||
-          (!namesHidden && app.hidden.structures && hint === UI.structuresNeedZoom)
-        ? hint
-        : null,
+    journey.active && !mapQuiz.active && (app.week || app.family || app.focus)
+      ? JOURNEY_MAP_UI.othersWait
+      : focusMiss
+        ? FOCUS_UI.outside(FAR_UI.outsideOf(focusMiss.week, focusMiss.family))
+        : (namesHidden && (hint === UI.namesNeedZoom || hint === UI.enzymesNeedZoom)) ||
+            (!namesHidden && app.hidden.structures && hint === UI.structuresNeedZoom)
+          ? hint
+          : null,
   )
 
   /* ---------- statuslinjen og merkene i skinnen ---------- */
 
   const chips = $derived.by((): StatusChip[] => {
     const out: StatusChip[] = []
+    // En reise som er forlatt i denne økten: merket tar en tilbake dit.
+    const resumeAt =
+      !journey.active && !mapQuiz.active && journey.left && journey.saved
+        ? journey.savedStepNumber(journey.saved.id)
+        : null
+    if (resumeAt !== null) {
+      out.push({
+        id: 'journey',
+        label: RAIL_UI.followChip(resumeAt),
+        tone: 'journey',
+        title: RAIL_UI.followChipTitle,
+        go: true,
+        onremove: () => journey.resume(),
+      })
+    }
     if (focus) {
       // Med veinavnene skjult skal merket ikke røpe navnet på veien i fokus (eller området,
       // som ofte heter det samme).
@@ -476,13 +535,222 @@
     else notice = null
   }
 
+  /* ---------- reisen ---------- */
+
+  // Adressen kan ha et ukjent trinn eller valg reisen ikke har: da rettes den (første trinn).
+  $effect(() => {
+    void app.trip
+    void journey.def
+    untrack(() => journey.normalize())
+  })
+
+  /* ---------- reisen på kartet (src/derive/journeyMap.ts, INTEGRATION.md §7.5–7.7) ---------- */
+
+  /** Nivået «celle» (etappene og landemerkene reisen går langs og starter ved). */
+  const far = $derived(farLayout(graph, map))
+
+  /** Banen og stedet for hvert trinn i ruten. Regnes ut når ruten endres, ikke per steg. */
+  const tripPaths = $derived(
+    journey.active && journey.def
+      ? stepPaths(graph, map, far, journey.def, journey.choices, journey.route)
+      : [],
+  )
+  const tripMarks = $derived(routeMarks(map, tripPaths))
+
+  /** Alt kartet tegner for reisen, eller null. Mens kartquizen går, står ingenting. */
+  const tripScene = $derived.by((): TripScene | null => {
+    const def = journey.def
+    if (!def || tripPaths.length === 0 || mapQuiz.active) return null
+    const index = Math.min(journey.index, tripPaths.length - 1)
+    const entry = journey.route[index]
+    return {
+      paths: tripPaths,
+      index,
+      marks: tripMarks,
+      trail: trailOf(tripPaths, index),
+      signs: choiceSigns(map, def, journey.choices, entry?.step ?? null),
+      stages: stageMarks(stageSegments(journey.route), index),
+      marker: markerOf(graph, journey.result, index, tripPaths[index], JOURNEY_MAP_UI.carbons),
+      reaction: tripPaths[index]?.reaction ?? null,
+    }
+  })
+
+  /** «Følg glukosen» ved landemerket reisen starter fra. Ikke under en reise eller i quizen. */
+  const startFlags = $derived.by((): StartFlag[] => {
+    if (journey.active || mapQuiz.active) return []
+    return journeys.flatMap((def) => {
+      const at = def.flag ? placeOf(graph, map, far, def.flag.at) : null
+      return def.flag && at ? [{ journey: def.id, text: def.flag.text, x: at.x, y: at.y }] : []
+    })
+  })
+
+  /** Sant når markøren står utenfor den frie delen av kartet (MapCanvas). */
+  let markerAway = $state(false)
+
+  /**
+   * Fly til steget man står på: endene av trinnets bane (eller boksen i reisefilen) i den
+   * frie delen av kartet. Med `walk` går markøren langs trinnets bane mens kameraet flyr.
+   * `instant` hopper (første steg ved innlasting).
+   */
+  function flyToStep(walk: boolean, instant = false): void {
+    const index = journey.index
+    const path = tripPaths[index]
+    const entry = journey.route[index]
+    if (!path || !entry || !canvas) return
+    const camera = stepCamera(path, entry.step, narrow)
+    const duration = canvas.flyToBox(camera.box, camera.maxK, camera.minK, instant)
+    canvas.moveMarker(walk ? path.d : '', Math.max(duration, 800))
+  }
+
+  let flownStep: string | null = null
+  let flownIndex = -1
+  /** Reisen sto i adressen da kartet ble åpnet: første steg vises uten flytur. */
+  let openedOnTrip = journey.active
+  $effect(() => {
+    const id = journey.active ? journey.stepId : null
+    const index = journey.index
+    if (id === flownStep) return
+    const first = flownStep === null
+    // Et hopp over flere steg (tidslinjen, etappetallene, Home/End): markøren settes rett ved
+    // stasjonen, mens kameraet flyr.
+    const jump = first || Math.abs(index - flownIndex) > 1
+    const instant = first && openedOnTrip
+    flownStep = id
+    flownIndex = index
+    if (id === null) return
+    openedOnTrip = false
+    // Panelet kan nettopp ha åpnet seg og gjort kartflaten smalere: vent til den er målt.
+    void tick().then(() => tick().then(() => flyToStep(!jump, instant)))
+  })
+
+  // Bunnarket på telefon fikk en annen størrelse (vanlig, helt opp, titt): når den nye
+  // høyden er målt, flyttes steget inn i den frie flaten over arket.
+  let lastSheet = journey.sheet
+  let sheetMoved = false
+  let lastInsetBottom = 0
+  $effect(() => {
+    const sheet = journey.sheet
+    const inset = insetBottom
+    untrack(() => {
+      if (sheet !== lastSheet) {
+        lastSheet = sheet
+        sheetMoved = journey.active && narrow
+      }
+      if (sheetMoved && Math.abs(inset - lastInsetBottom) >= 1) {
+        sheetMoved = false
+        void tick().then(() => flyToStep(false))
+      }
+      lastInsetBottom = inset
+    })
+  })
+
+  // Reisen ble forlatt: kartet får hele flaten igjen. I nivået «celle» vises hele cellen,
+  // ellers står det man så på, midt i den nye flaten.
+  let wasActive = journey.active
+  $effect(() => {
+    const active = journey.active
+    if (active === wasActive) return
+    wasActive = active
+    if (active) return
+    void tick().then(() => {
+      // Panelet fokus sto i, er borte: fokus går til «Følg» i skinnen, ikke til body.
+      const lost = !document.activeElement || document.activeElement === document.body
+      if (lost && !mapQuiz.active) rail?.focusTool('follow')
+      if (!canvas) return
+      if (canvas.level() === 'far') canvas.fitWorld()
+      else canvas.keepCentre()
+    })
+  })
+
+  /** «Tilpass» under en reise finner molekylet. */
+  function fitOrFind(): void {
+    if (journey.active) flyToStep(false)
+    else canvas?.fitContent()
+  }
+
+  /** Trinnet på ruten en reaksjon eller et enzym står for, eller -1. */
+  function routeIndexOf(ref: EntityRef): number {
+    if (ref.kind !== 'reaction' && ref.kind !== 'enzyme') return -1
+    const ids =
+      ref.kind === 'reaction' ? [ref.id] : reactionsOfEnzyme(graph, ref.id).map((r) => r.id)
+    return journey.route.findIndex((entry) => {
+      const step = entry.step
+      const reaction = entry.sub?.reaction ?? (step && 'reaction' in step ? step.reaction : null)
+      return reaction !== null && ids.includes(reaction)
+    })
+  }
+
+  /** Et klikk på kartet under reisen: et trinn på ruten går dit, uten å velge noe. */
+  function pickOnRoute(ref: EntityRef): boolean {
+    if (!journey.active || mapQuiz.active) return false
+    const at = routeIndexOf(ref)
+    if (at < 0) return false
+    app.select(null)
+    journey.go(at)
+    return true
+  }
+
+  /** Startflagget, et etappetall eller et skilt ved et veivalg på kartet. */
+  function onJourneyAction(action: JourneyAction): void {
+    if (action.kind === 'start') {
+      onJourneyStart()
+      journey.start(action.journey)
+    } else if (action.kind === 'go') {
+      journey.go(action.index)
+    } else {
+      journey.choose(action.choice, action.option)
+    }
+  }
+
+  // Noe på ruten ble valgt et annet sted enn på kartet (en lenke i panelet): reisen går dit,
+  // og alt annet vises som en detalj i panelet med «← Tilbake til reisen».
+  $effect(() => {
+    const ref = app.selected
+    if (!ref || !journey.active) return
+    untrack(() => pickOnRoute(ref))
+  })
+
+  /** Start eller fortsett en reise fra panelet «Følg»: panelet lukkes, loggen åpnes. */
+  function onJourneyStart(): void {
+    tool = null
+    app.select(null)
+  }
+
+  /** Tastene til reisen. Sant når tasten ble brukt. */
+  function journeyKey(event: KeyboardEvent): boolean {
+    if (!journey.active || app.selected || mapQuiz.active) return false
+    const step = journey.entry?.step
+    const choice = step && 'kind' in step && step.kind === 'choice' ? step : null
+    const key = event.key
+    if (key === 'ArrowRight') journey.next()
+    else if (key === 'ArrowLeft') journey.prev()
+    else if (key === 'Home') journey.go(0)
+    else if (key === 'End') journey.go(journey.route.length - 1)
+    else if (/^[1-9]$/.test(key)) journey.goToSegment(Number(key))
+    else if (choice && (key === 'a' || key === 'A' || key === 'b' || key === 'B')) {
+      const option = choice.options[key.toLowerCase() === 'a' ? 0 : 1]
+      if (!option) return false
+      journey.choose(choice.id, option.id)
+    } else return false
+    return true
+  }
+
   /* ---------- tastatur ---------- */
 
   function onkeydown(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return
     const target = event.target as HTMLElement | null
-    if (target?.closest('input, textarea, select, [contenteditable]')) return
-    const inPanel = target !== null && target.closest('.dp-panel, .flyout-slot') !== null
+    // Glidebryteren i reisens tidslinje blar selv med piltastene, men Esc, A/B, tallene,
+    // Home og End skal virke derfra som ellers i reisen.
+    const scrub =
+      target instanceof HTMLInputElement && target.type === 'range' && !!target.closest('.jg')
+    const ownKey = /^Arrow/.test(event.key) || event.key === 'PageUp' || event.key === 'PageDown'
+    if (scrub ? ownKey : target?.closest('input, textarea, select, [contenteditable]')) return
+    const inPanel = target !== null && target.closest('.dp-panel, .flyout-slot, .jg') !== null
+    if (event.key !== 'Escape' && journeyKey(event)) {
+      event.preventDefault()
+      return
+    }
     const step = 90
     switch (event.key) {
       case '+':
@@ -496,7 +764,7 @@
       case '0':
       case 't':
       case 'T':
-        canvas?.fitContent()
+        fitOrFind()
         break
       case 'c':
       case 'C':
@@ -512,6 +780,7 @@
         break
       case 'f':
       case 'F':
+        if (mapQuiz.active) return
         void toggleTool('follow')
         break
       case 'Escape':
@@ -519,9 +788,14 @@
           closeTool()
           break
         }
-        // Først lukkes detaljpanelet, så slås fokus av.
+        // Først lukkes detaljpanelet (under en reise: tilbake til reisen), så forlates
+        // reisen, så slås fokus av.
         if (app.selected) {
           app.select(null)
+          break
+        }
+        if (journey.active) {
+          journey.leave()
           break
         }
         if (!focus) return
@@ -598,11 +872,13 @@
             bind:this={rail}
             open={tool}
             {badges}
-            muted={['follow']}
-            disabled={mapQuiz.active ? { hide: RAIL_UI.hideInQuiz } : {}}
+            live={journey.active ? ['follow'] : []}
+            disabled={mapQuiz.active
+              ? { hide: RAIL_UI.hideInQuiz, follow: RAIL_UI.followInQuiz }
+              : {}}
             ontool={(next) => void toggleTool(next)}
             onzoom={(factor) => canvas?.zoomBy(factor)}
-            onfit={() => canvas?.fitContent()}
+            onfit={fitOrFind}
             oncell={() => canvas?.fitWorld()}
           />
         </div>
@@ -618,7 +894,7 @@
             onclose={closeTool}
           >
             {#if tool === 'follow'}
-              <FollowPanel {journeys} />
+              <FollowPanel {journeys} onstart={onJourneyStart} />
             {:else if tool === 'week'}
               <WeekPanel {graph} {map} onfit={() => void fitWeek()} />
             {:else if tool === 'hide'}
@@ -675,11 +951,29 @@
         {insetBottom}
         {insetLeft}
         {focus}
-        focusEnabled={!mapQuiz.active}
+        focusEnabled={!mapQuiz.active && !journey.active}
+        trip={tripScene}
+        {startFlags}
+        onjourney={onJourneyAction}
+        onpick={pickOnRoute}
+        bind:markerAway
         obstacles={controlRects}
         {toolbarBottom}
         {onmove}
       />
+
+      <!-- Reisen: man har panorert bort fra molekylet. Knappen flyr tilbake dit. -->
+      {#if tripScene && markerAway}
+        <button
+          type="button"
+          class="trip-back"
+          style:--sheet="{narrow ? insetBottom : 0}px"
+          title={JOURNEY_MAP_UI.backTitle}
+          onclick={() => flyToStep(false)}
+        >
+          {JOURNEY_MAP_UI.back}
+        </button>
+      {/if}
 
       <!-- KARTQUIZ-KROK 3 av 3: tegner ingenting når quizen ikke er i gang. -->
       <MapQuizBar {graph} bind:inset={quizInset} />
@@ -734,10 +1028,13 @@
     <div
       class="panel"
       class:peek={peeking}
+      class:trip={journey.active}
+      class:trip-full={journeyLog && journey.sheet === 'full'}
+      class:trip-peek={journeyLog && journey.sheet === 'peek'}
       style:--peek="{PEEK_HEIGHT}px"
       bind:clientHeight={panelHeight}
     >
-      <DetailPanel {graph} {focus} focusChoices={choices} />
+      <DetailPanel {graph} {focus} focusChoices={choices} journeyMode={journey.active} {narrow} />
       {#if peeking}
         <button type="button" class="peek-open" onclick={() => (sheetPeek = false)}>
           <span>{UI.showDetails}</span>
@@ -894,6 +1191,29 @@
     cursor: pointer;
   }
 
+  /* «Tilbake til molekylet»: øverst i midten av den frie flaten, over bunnarket på telefon. */
+  .trip-back {
+    position: absolute;
+    top: 14px;
+    left: calc(var(--free-left) + (100% - var(--free-left)) / 2);
+    z-index: 3;
+    transform: translateX(-50%);
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--trail-ink);
+    border-radius: 999px;
+    background: var(--trail);
+    color: #2a1c00;
+    font-size: 0.86rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .trip-back:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
   .lone[aria-pressed='true'] {
     border-color: var(--ink);
     background: var(--ink);
@@ -999,6 +1319,13 @@
       align-items: flex-start;
     }
 
+    .trip-back {
+      top: auto;
+      bottom: calc(var(--sheet) + 10px);
+      left: 50%;
+      min-height: 44px;
+    }
+
     .panel {
       position: absolute;
       right: 0;
@@ -1011,6 +1338,22 @@
       border-radius: 14px 14px 0 0;
       box-shadow: 0 -6px 24px rgb(0 0 0 / 18%);
       overflow: hidden;
+    }
+
+    /* Reisen: bunnarket har fast høyde (52 %), helt opp 88 %, eller bare toppen («titt»). */
+    .panel.trip {
+      height: 52%;
+      max-height: 52%;
+    }
+
+    .panel.trip.trip-full {
+      height: 88%;
+      max-height: 88%;
+    }
+
+    .panel.trip.trip-peek {
+      height: auto;
+      max-height: 60%;
     }
 
     /* Slått sammen til overskriften: resten av arket er skjult til man åpner det igjen. */

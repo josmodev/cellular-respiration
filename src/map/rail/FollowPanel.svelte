@@ -1,35 +1,63 @@
 <!--
-  Panelet «Følg» i skinnen. Reisene («Følg et molekyl») ligger i content/journeys, og
-  regnskapet regnes ut i src/derive/journey.ts, men visningen på kartet er ikke bygget
-  ennå (INTEGRATION.md, etappe 5). Til da lister panelet reisene og sier at de kommer.
+  Panelet «Følg» i skinnen: reisene («Følg et molekyl», content/journeys). Hver reise kan
+  startes fra begynnelsen, eller fortsettes fra trinnet den sist ble forlatt på (huskes i
+  nettleseren). Under står reisene som er planlagt, stiplet og uten løfter om innhold.
 
   Props
     journeys   reisene som er lagt inn: tittel og undertittel
+    onstart    en reise startes (MapView lukker panelet)
 -->
 <script lang="ts">
+  import { journey } from '../../store/journey.svelte'
   import { RAIL_UI } from './text'
 
   interface Props {
     journeys: readonly { id: string; title: string; subtitle?: string }[]
+    onstart?: () => void
   }
 
-  let { journeys }: Props = $props()
+  let { journeys, onstart }: Props = $props()
+
+  function start(id: string, resume: boolean): void {
+    if (resume) journey.resume(id)
+    else journey.start(id)
+    onstart?.()
+  }
 </script>
 
 <p class="rl-p rl-muted">{RAIL_UI.followIntro}</p>
 <ul class="journeys">
-  {#each journeys as journey (journey.id)}
-    <li>
-      <span class="title">{journey.title}</span>
-      {#if journey.subtitle}<span class="sub">{journey.subtitle}</span>{/if}
+  {#each journeys as item (item.id)}
+    {@const at = journey.savedStepNumber(item.id)}
+    {@const running = journey.id === item.id}
+    <li class:running>
+      <span class="title">{item.title}</span>
+      {#if item.subtitle}<span class="sub">{item.subtitle}</span>{/if}
       <span class="actions">
-        <button type="button" class="rl-btn primary" disabled>{RAIL_UI.followStart}</button>
-        <span class="soon">{RAIL_UI.followSoon}</span>
+        <button
+          type="button"
+          class="rl-btn"
+          class:primary={!at || at <= 1}
+          onclick={() => start(item.id, false)}
+        >
+          {running ? RAIL_UI.followRestart : RAIL_UI.followStart}
+        </button>
+        {#if at && at > 1}
+          <button type="button" class="rl-btn primary" onclick={() => start(item.id, true)}>
+            {RAIL_UI.followResume(at)}
+          </button>
+        {/if}
       </span>
     </li>
   {/each}
+  {#each RAIL_UI.followPlanned as planned (planned)}
+    <li class="planned">
+      <span class="title">{planned}</span>
+      <span class="sub">{RAIL_UI.followPlannedNote}</span>
+    </li>
+  {/each}
 </ul>
-<p class="rl-p rl-muted rl-small">{RAIL_UI.followSoonText}</p>
+<p class="rl-p rl-muted rl-small">{RAIL_UI.followKeys}</p>
 
 <style>
   .journeys {
@@ -48,9 +76,22 @@
     border-radius: 10px;
   }
 
+  li.running {
+    border-color: var(--trail-ink);
+  }
+
+  li.planned {
+    border-style: dashed;
+    color: var(--text-muted);
+  }
+
   .title {
     font: 600 15px/1.2 var(--font-atlas);
     color: var(--ink);
+  }
+
+  .planned .title {
+    color: var(--text-muted);
   }
 
   .sub {
@@ -58,16 +99,15 @@
     color: var(--text-muted);
   }
 
+  .planned .sub {
+    font-style: italic;
+  }
+
   .actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     margin-top: 7px;
-  }
-
-  .soon {
-    font-size: 11.5px;
-    font-style: italic;
-    color: var(--text-muted);
   }
 </style>

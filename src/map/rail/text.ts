@@ -8,7 +8,7 @@ export type RailTool = (typeof RAIL_TOOLS)[number]
 export const RAIL_UI = {
   rail: 'Kartverktøy',
   tools: {
-    follow: { label: 'Følg', title: 'Følg et molekyl gjennom kartet (F). Kommer snart.' },
+    follow: { label: 'Følg', title: 'Følg et molekyl gjennom kartet (F)' },
     week: { label: 'Moduluke', title: 'Marker veiene fra en moduluke (M)' },
     hide: { label: 'Skjul navn', title: 'Skjul navn og test deg selv' },
     layers: { label: 'Lag', title: 'Velg hva kartet viser (L)' },
@@ -39,9 +39,18 @@ export const RAIL_UI = {
   followIntro:
     'Gå trinn for trinn gjennom kartet. Kameraet følger molekylet, og regnskapet for ATP, NADH, FADH₂ og CO₂ føres underveis.',
   followStart: 'Start',
-  followSoon: 'kommer snart',
-  followSoonText:
-    'Reisen er under arbeid: regnskapet regnes allerede ut fra trinnene, men visningen på kartet er ikke bygget ennå.',
+  followRestart: 'Start på nytt',
+  followResume: (step: number) => `Fortsett fra steg ${step}`,
+  /** Reiser som er planlagt, men ikke lagt inn. Bare navnet: ingen løfter om innhold. */
+  followPlanned: ['En fettsyre (palmitat)', 'En aminosyre (alanin)'],
+  followPlannedNote: 'planlagt',
+  followKeys:
+    'Tastatur: ← og → blar, Home og End går til start og slutt, 1–9 hopper til etappen med det tallet, A og B velger ved et veivalg, og Esc går ut. Reisen huskes, så du kan gå ut og fortsette senere.',
+  /** Merket i statuslinjen når en reise er forlatt. */
+  followChip: (step: number) => `Fortsett reisen · steg ${step} →`,
+  followChipTitle: 'Fortsett reisen der du gikk ut',
+  /** Merket ved «Følg» i skinnen mens en reise pågår. */
+  followActive: 'en reise pågår',
 
   /* ----- Moduluke ----- */
   weekList: 'Moduluker',
@@ -106,6 +115,8 @@ export const RAIL_UI = {
   structuresHidden: (shown = 0) => `Strukturformler skjult${shown > 0 ? ` (${shown} vist)` : ''}`,
   /** Tittelen på «Skjul navn» i skinnen mens kartquizen går. */
   hideInQuiz: 'Navnene styres av quizen mens den går',
+  /** Tittelen på «Følg» i skinnen mens kartquizen går. */
+  followInQuiz: 'Reisen venter til quizen er ferdig',
   /** Gruppene i «Navn skjult: …», med liten forbokstav. */
   groupWords: { metabolites: 'stoffer', enzymes: 'enzymer', routes: 'veinavn' },
 } as const

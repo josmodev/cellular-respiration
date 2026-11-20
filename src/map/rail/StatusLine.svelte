@@ -14,9 +14,12 @@
   export interface StatusChip {
     id: string
     label: string
-    tone?: 'week' | 'focus' | 'plain'
+    tone?: 'week' | 'focus' | 'plain' | 'journey'
     title?: string
+    /** Et klikk fjerner merket, eller gjør det merket sier (`go`). */
     onremove: () => void
+    /** Merket er en vei tilbake («Fortsett reisen · steg 11 →»): uten ×. */
+    go?: boolean
     /** En knapp ved siden av merket, som endrer det i stedet for å fjerne det. */
     action?: { label: string; title: string; onclick: () => void }
   }
@@ -59,12 +62,12 @@
             type="button"
             class="chip {chip.tone ?? 'plain'}"
             data-chip={chip.id}
-            aria-label={RAIL_UI.remove(chip.label)}
+            aria-label={chip.go ? chip.label : RAIL_UI.remove(chip.label)}
             title={chip.title ?? RAIL_UI.remove(chip.label)}
             onclick={chip.onremove}
           >
             {chip.label}
-            <span class="x" aria-hidden="true">×</span>
+            {#if !chip.go}<span class="x" aria-hidden="true">×</span>{/if}
           </button>
           {#if chip.action}
             <button
@@ -158,6 +161,13 @@
 
   .chip.week:hover {
     filter: brightness(1.08);
+  }
+
+  /* En reise som er forlatt: gult merke som tar en tilbake. */
+  .chip.journey {
+    border-color: var(--trail-ink);
+    background: var(--trail);
+    color: #2b1d00;
   }
 
   /* Fokus: blekkfarget ramme og en ring foran teksten. */

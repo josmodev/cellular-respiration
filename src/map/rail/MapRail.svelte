@@ -7,7 +7,8 @@
   Props
     open      verktøyet som har panelet sitt åpent, eller null
     badges    merker på verktøyene: valgt moduluke, antall skjulte grupper
-    muted     verktøy som er der, men ikke i bruk ennå (Følg)
+    muted     verktøy som er der, men ikke i bruk ennå
+    live      verktøy med noe gående (Følg mens en reise pågår): gul ring
     disabled  verktøy som er slått av en stund, med grunnen som tittel («Skjul navn» i
               kartquizen). Knappen kan fortsatt få fokus, så skjermleseren leser grunnen.
     ontool    et verktøy er trykket (MapView åpner eller lukker panelet)
@@ -26,6 +27,7 @@
     open: RailTool | null
     badges?: Partial<Record<RailTool, { text: string; label: string; tone?: 'week' | 'ink' }>>
     muted?: readonly RailTool[]
+    live?: readonly RailTool[]
     disabled?: Partial<Record<RailTool, string>>
     ontool: (tool: RailTool) => void
     onzoom: (factor: number) => void
@@ -37,6 +39,7 @@
     open,
     badges = {},
     muted = [],
+    live = [],
     disabled = {},
     ontool,
     onzoom,
@@ -60,6 +63,7 @@
         type="button"
         class="tool"
         class:muted={muted.includes(tool)}
+        class:live={live.includes(tool)}
         aria-expanded={open === tool}
         aria-controls="mk-rail-{tool}"
         aria-disabled={off ? 'true' : undefined}
@@ -182,6 +186,13 @@
   /* Verktøy som er der, men ikke i bruk ennå: svakere, og panelet sier «kommer snart». */
   .tool.muted:not([aria-expanded='true']) {
     color: var(--ink-soft);
+  }
+
+  /* Noe går (en reise): gul ring rundt verktøyet. */
+  .tool.live {
+    box-shadow:
+      inset 0 0 0 2px var(--trail),
+      inset 0 0 0 3px var(--trail-ink);
   }
 
   .label {

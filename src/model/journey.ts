@@ -42,6 +42,12 @@ const StepCommon = {
   framePhone: Frame.optional(),
   /** `atom` lar kameraet gå helt inn (membranproteinene). */
   zoom: z.enum(['atom']).optional(),
+  /**
+   * Om trinnets egne tekster (text, points, note, aside, ask, alternativene) står i
+   * forelesningene. `false`: kortet merker dem «Ikke fra forelesning». Uten feltet er det
+   * ikke avgjort, og kortet sier bare at teksten er reisens utkast.
+   */
+  lecture: z.boolean().optional(),
 }
 
 /** Et trinn som er en reaksjon i innholdet. */
@@ -66,7 +72,7 @@ export const JourneyReactionStep = z.strictObject({
   carrier: z.string().min(1).optional(),
   /** Bærere som gjøres om til ATP her: `rate` er en nøkkel i reisens `rates`. */
   settle: z.array(z.strictObject({ carrier: NodeKey, rate: Id })).optional(),
-  /** Markøren går videre langs et ledd etter reaksjonen (ledd kommer med kartet, etappe 2). */
+  /** Markøren går videre langs en etappe (links i layout/world.yaml) etter reaksjonen. */
   thenLink: Id.optional(),
   ...StepCommon,
 })
@@ -96,7 +102,7 @@ const TransportStep = z.strictObject({
   text: Nb.optional(),
   points: z.array(Nb).default([]),
   note: Nb.optional(),
-  /** Leddet på kartet markøren følger (ledd kommer med kartet, etappe 2). */
+  /** Etappen på kartet markøren følger (links i layout/world.yaml). */
   link: Id.optional(),
   ...StepCommon,
 })
@@ -112,6 +118,11 @@ export const JourneyOption = z.strictObject({
   preview: Id.optional(),
   /** Der A/B-skiltet står. */
   signAt: Pt.optional(),
+  /**
+   * Skiltet henger under punktet i stedet for over (der veinavnet står over sporet og
+   * skiltet ellers ville dekket det).
+   */
+  signBelow: z.boolean().optional(),
 })
 
 /** Et veivalg. Før studenten har valgt, gjelder `preset` (eller det første alternativet). */
@@ -196,6 +207,12 @@ export const JourneyCheck = z.strictObject({
   perRound: z.boolean().default(false),
   /** Hele reisen med disse valgene: ATP til slutt. */
   total: When.optional(),
+  /**
+   * Om tallet står i forelesningene. `false`: kortene merker tallet «ikke fra forelesning»
+   * der det vises (kontrollen, og summen for alternativet i veivalget og sluttkortet).
+   * Uten feltet er det ikke avgjort, og ingen merknad vises.
+   */
+  lecture: z.boolean().optional(),
 })
 
 export const Journey = z.strictObject({
@@ -212,7 +229,11 @@ export const Journey = z.strictObject({
    * 10 H⁺» telles fra deltakerne med denne metabolitten i dette kompartmentet på
    * produktsiden.
    */
-  pumped: z.strictObject({ metabolite: Id, to: Id }).optional(),
+  /**
+   * H⁺ per bærer i kjeden, telt fra deltakerne. `lecture: false`: summen («4 + 4 + 2 = 10»)
+   * står ikke i forelesningene og merkes slik på kortet (leddene er reaksjonenes egne).
+   */
+  pumped: z.strictObject({ metabolite: Id, to: Id, lecture: z.boolean().optional() }).optional(),
   checks: z.array(JourneyCheck).default([]),
   stages: z.array(JourneyStage).min(1),
   review: Review.default({ status: 'draft', sources: [] }),
@@ -305,7 +326,7 @@ export function factNumber(value: string | undefined): number | null {
 /**
  * Regler på tvers av reisen og innholdet: alle reaksjoner, veier, stasjoner, fakta og
  * valg reisen nevner, finnes. Stasjonene kontrolleres på metabolitten (stasjonene selv
- * hører til kartet). Ledd (`link`, `thenLink`) kontrolleres når kartet får dem.
+ * hører til kartet). Etappene (`link`, `thenLink`) skal stå under links i layout/world.yaml.
  */
 export function checkJourney(journey: Journey, graph: Graph): { path: string; message: string }[] {
   const problems: { path: string; message: string }[] = []
@@ -343,6 +364,14 @@ export function checkJourney(journey: Journey, graph: Graph): { path: string; me
     }
   }
 
+  // Etappene på kartet (layout/world.yaml, links) som `link` og `thenLink` peker på.
+  const worldLinks = graph.layout.world ? new Set(graph.layout.world.links.map((l) => l.id)) : null
+  const link = (path: string, id: string | undefined) => {
+    if (id !== undefined && worldLinks && !worldLinks.has(id)) {
+      add(path, `finner ingen etappe «${id}» under links i layout/world.yaml`)
+    }
+  }
+
   const choices = new Map(choicesOf(journey).map((choice) => [choice.id, choice]))
   const ids = new Set<string>()
   const stageIds = new Set(journey.stages.map((stage) => stage.id))
@@ -369,6 +398,7 @@ export function checkJourney(journey: Journey, graph: Graph): { path: string; me
       if ('reaction' in step) {
         reaction(`${path}.reaction`, step.reaction)
         pathway(`${path}.pathway`, step.pathway)
+        link(`${path}.thenLink`, step.thenLink)
         step.per?.forEach((key, i) => metabolite(`${path}.per[${i}]`, key))
         step.settle?.forEach((entry, i) => {
           metabolite(`${path}.settle[${i}].carrier`, entry.carrier)
@@ -390,6 +420,7 @@ export function checkJourney(journey: Journey, graph: Graph): { path: string; me
           metabolite(`${path}.at`, step.at)
           break
         case 'transport':
+          link(`${path}.link`, step.link)
           if (step.awaits && graph.reactions.has(step.awaits)) {
             add(`${path}.awaits`, `reaksjonen «${step.awaits}» finnes nå. Bruk reaction i stedet`)
           }

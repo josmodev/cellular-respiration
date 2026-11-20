@@ -269,6 +269,18 @@ button.dp-tag-week[aria-pressed='true'] {
   color: var(--cofactor);
 }
 
+/* Kompartmentet ved et stoff i ligningen (transport og trinn i den indre membranen). */
+.dp-where {
+  padding: 0 0.4em;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
 .dp-arrow {
   font-weight: 700;
   color: var(--line);

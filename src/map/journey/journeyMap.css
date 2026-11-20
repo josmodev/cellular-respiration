@@ -1,0 +1,331 @@
+/*
+ * «Følg et molekyl» på kartet (INTEGRATION.md §7.5): sporet, nedtoningen, markøren,
+ * etappetallene, skiltene ved et veivalg og startflagget. Lagt på kartet i MapCanvas.
+ *
+ * Størrelser er skjermpiksler ganget med --jk (verdensenheter per piksel), som settes på
+ * lagene selv, ikke på <svg>: da regnes bare disse få elementene om mens man zoomer.
+ * Fargene er --trail og --trail-ink (src/app.css). Meningen bæres aldri bare av farge:
+ * sporet er bredere enn linjen, gjeldende steg bredest, resten prikket, skiltene har
+ * bokstav og tekst, og etappetallene har tall.
+ */
+
+/* ---------- sporet (under linjene) ---------- */
+
+.mk-trail path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.mk-trail-done {
+  stroke: var(--trail);
+  stroke-opacity: 0.6;
+  stroke-width: calc(11px * var(--jk));
+}
+
+.mk-trail-now {
+  stroke: var(--trail);
+  stroke-opacity: 0.95;
+  stroke-width: calc(15px * var(--jk));
+}
+
+.mk-trail-next {
+  stroke: var(--trail-ink);
+  stroke-opacity: 0.85;
+  stroke-width: calc(2.4px * var(--jk));
+  stroke-dasharray: calc(0.1px * var(--jk)) calc(6px * var(--jk));
+}
+
+.mk-trail-preview {
+  stroke: var(--trail);
+  stroke-opacity: 0.55;
+  stroke-linecap: butt !important;
+  stroke-width: calc(13px * var(--jk));
+  stroke-dasharray: calc(9px * var(--jk)) calc(9px * var(--jk));
+}
+
+/* Nivået «celle»: resten av ruten er skjult, og det tilbakelagte båndet er smalere. */
+.mk-svg[data-lod='far'] .mk-trail-next {
+  display: none;
+}
+
+.mk-svg[data-lod='far'] .mk-trail-done {
+  stroke-width: calc(8px * var(--jk));
+}
+
+/*
+ * Det tilbakelagte står to ganger: hele, og bare det nivået «celle» også tegner (kanter
+ * inne i mitokondriet har egne fjernlinjer, journeyMap.ts farD). Bare én av dem vises.
+ */
+.mk-trail-far,
+.mk-svg[data-lod='far'] .mk-trail-done:not(.mk-trail-far) {
+  display: none;
+}
+
+.mk-svg[data-lod='far'] .mk-trail-far {
+  display: inline;
+}
+
+/* ---------- nedtoningen: alt utenfor ruten til 24–30 %, og kan fortsatt velges ---------- */
+
+.mk-svg.mk-trip
+  :is(
+    .mk-station,
+    .mk-port,
+    .mk-link,
+    .mk-lead,
+    .mk-pathway-name,
+    .mk-complex,
+    .mk-structure
+  ).mk-week-dim:not(:hover, :focus-visible, .mk-selected) {
+  opacity: 0.28;
+}
+
+.mk-svg.mk-trip .mk-edge.mk-dimmed:not(:hover, .mk-selected) {
+  opacity: 0.3;
+}
+
+/* Stubbene til andre veier og ledestrekene hører ikke til ruten, selv om veien gjør det. */
+.mk-svg.mk-trip :is(.mk-port, .mk-lead):not(:hover, :focus-visible, .mk-selected) {
+  opacity: 0.28;
+}
+
+.mk-svg.mk-trip .mk-far-dim:not(:hover, :focus-visible, .mk-selected) {
+  opacity: 0.26;
+}
+
+/* Undertitlene i landskapet trengs ikke mens reisen viser veien. */
+.mk-svg.mk-trip .mk-far-sub {
+  display: none;
+}
+
+/* ---------- trinnet man står på: enzymnavnet og buen uansett zoom ---------- */
+
+.mk-svg[data-lod='mid'] .mk-edge.mk-now .lod-near {
+  display: inline;
+}
+
+/*
+ * I nivået «vei» står trinnummeret ved siden av sporet, på enzymnavnets side (map.css).
+ * Når navnet tvinges fram ved trinnet man står på, ville nummeret ligge oppå det: da står
+ * nummeret på sporet, slik det gjør fra nivået «reaksjon».
+ */
+.mk-svg[data-step='compact'] .mk-edge.mk-now .mk-badge.mk-badge-aside,
+.mk-svg[data-step='mid'] .mk-edge.mk-now .mk-badge.mk-badge-aside {
+  --side: 0;
+}
+
+/* Reguleringsmerkene står i kortet. På kartet tar de plassen til navn rundt trinnet. */
+.mk-svg[data-lod='mid'] .mk-edge.mk-now .mk-chip {
+  display: none;
+}
+
+/* I nivået «celle» står pilene ikke: navnet står ved markøren i stedet (MapCanvas). */
+.mk-trip-name {
+  pointer-events: none;
+}
+
+.mk-trip-name text {
+  font-size: 11.5px;
+  font-weight: 750;
+  fill: var(--ink);
+  paint-order: stroke fill;
+  stroke: var(--paper-solid);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+
+.mk-trip-name .mk-trip-name-blank {
+  stroke: var(--ink);
+  stroke-width: 1.6px;
+}
+
+/* ---------- markøren ---------- */
+
+.mk-marker {
+  pointer-events: none;
+}
+
+.mk-marker-pin {
+  fill: var(--ink);
+  stroke: var(--trail);
+  stroke-width: 3px;
+}
+
+.mk-marker-stem {
+  stroke: var(--ink);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+}
+
+.mk-marker-text {
+  font-size: 9.5px;
+  font-weight: 800;
+  fill: var(--paper-solid);
+}
+
+.mk-marker-wide .mk-marker-text {
+  font-size: 8.5px;
+}
+
+.mk-marker-pulse {
+  fill: none;
+  stroke: var(--trail);
+  stroke-width: 2px;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mk-marker-pulse 1.8s ease-out infinite;
+}
+
+@keyframes mk-marker-pulse {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-marker-pulse {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
+.mk-marker-times circle {
+  fill: var(--trail);
+  stroke: var(--ink);
+  stroke-width: 1.2px;
+}
+
+.mk-marker-times text {
+  font-size: 8.5px;
+  font-weight: 800;
+  fill: #2a1c00;
+}
+
+/* ---------- etappetallene ---------- */
+
+.mk-stage-mark {
+  cursor: pointer;
+  outline: none;
+}
+
+.mk-stage-hit {
+  fill: transparent;
+}
+
+.mk-stage-dot {
+  fill: var(--paper-solid);
+  stroke: var(--ink);
+  stroke-width: 1.8px;
+}
+
+.mk-stage-mark text {
+  font-size: 10.5px;
+  font-weight: 800;
+  fill: var(--ink);
+}
+
+.mk-stage-done .mk-stage-dot {
+  fill: var(--trail);
+  stroke: var(--trail-ink);
+}
+
+.mk-stage-done text {
+  fill: #2a1c00;
+}
+
+.mk-stage-current .mk-stage-dot {
+  fill: var(--ink);
+  stroke: var(--trail);
+  stroke-width: 2.5px;
+}
+
+.mk-stage-current text {
+  fill: var(--paper-solid);
+}
+
+.mk-stage-mark:focus-visible .mk-stage-dot {
+  stroke: var(--focus-ring);
+  stroke-width: 3px;
+}
+
+/* ---------- skiltene ved et veivalg ---------- */
+
+.mk-sign {
+  cursor: pointer;
+  outline: none;
+}
+
+.mk-sign-post {
+  stroke: var(--trail-ink);
+  stroke-width: 1.6px;
+}
+
+.mk-sign-board {
+  fill: var(--trail);
+  stroke: var(--trail-ink);
+  stroke-width: 1px;
+}
+
+.mk-sign text {
+  font-size: 11px;
+  font-weight: 700;
+  fill: #2a1c00;
+}
+
+.mk-sign-key {
+  font-weight: 850;
+}
+
+.mk-sign-current .mk-sign-board {
+  stroke-width: 2.4px;
+}
+
+.mk-sign:hover .mk-sign-board,
+.mk-sign:focus-visible .mk-sign-board {
+  stroke: var(--focus-ring);
+  stroke-width: 2.4px;
+}
+
+/* ---------- startflagget ---------- */
+
+.mk-start-flag {
+  cursor: pointer;
+  outline: none;
+}
+
+.mk-start-pill {
+  fill: var(--ink);
+  stroke: var(--paper-solid);
+  stroke-width: 1.5px;
+}
+
+.mk-start-play {
+  fill: var(--trail);
+}
+
+.mk-start-flag text {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--paper-solid);
+}
+
+.mk-start-flag:hover .mk-start-pill {
+  fill: color-mix(in oklab, var(--ink) 80%, var(--trail));
+}
+
+.mk-start-flag:focus-visible .mk-start-pill {
+  stroke: var(--focus-ring);
+  stroke-width: 3px;
+}
+
+.mk-svg:is([data-lod='near'], [data-lod='atom']) .mk-start-flags {
+  display: none;
+}

@@ -8,13 +8,12 @@
   import { weekIndex } from '../../derive/moduleWeeks'
   import { type Graph, pathwaysOfReaction, productsOf, substratesOf } from '../../model/graph'
   import { fullName, shortName } from '../../model/names'
-  import type { Participant, Reaction, Regulation } from '../../model/schema'
+  import type { Reaction, Regulation } from '../../model/schema'
   import { app } from '../../store/app.svelte'
   import { SHOW_SUBUNITS_EVENT } from '../complex'
   import {
     COFACTOR_ROLE_LABELS,
     FLAG_LABELS,
-    formatCoefficient,
     formatNumber,
     formatSigned,
     tissueLabel,
@@ -22,6 +21,8 @@
   } from '../nb'
   import CofactorStructures from './CofactorStructures.svelte'
   import ProteinSection from './ProteinSection.svelte'
+  import ReactionEquation from './ReactionEquation.svelte'
+  import ReactionKindTag from './ReactionKindTag.svelte'
   import ReactionStructures from './ReactionStructures.svelte'
   import RegulationItem from './RegulationItem.svelte'
   import ReviewFooter from './ReviewFooter.svelte'
@@ -79,16 +80,6 @@
     coOut: productsOf(reaction, 'forward', 'co'),
   })
 
-  function nameOf(p: Participant): string {
-    const metabolite = graph.metabolites.get(p.m)
-    if (!metabolite) return p.m
-    return p.role === 'main' ? metabolite.name.nb : shortName(metabolite.name)
-  }
-
-  function roomName(id: string): string {
-    return graph.compartments.get(id)?.name.nb ?? id
-  }
-
   /** Regnskapet uten hovedstoffene: det trinnet koster og gir i kofaktorer. */
   function coLedger(times: number, dir: 'forward' | 'reverse' = 'forward') {
     return ledgerEntries(graph, reactionLedger(reaction, dir, times)).filter(
@@ -121,53 +112,16 @@
     return metabolite ? fullName(metabolite.name) : regulation.by
   }
 
-  const extraFlags = $derived(reaction.flags.filter((f) => f !== 'rate-limiting'))
+  // Transport står allerede i merket for hva slags trinn det er (ReactionKindTag).
+  const extraFlags = $derived(
+    reaction.flags.filter((f) => f !== 'rate-limiting' && f !== 'transport'),
+  )
   const eyebrow = $derived(stepEyebrow(graph, reaction))
   // Fanen «Regulering» har innhold når trinnet har regulatorer eller enzymet har isoenzymer.
   const hasRegulation = $derived(
     reaction.regulation.length > 0 || (enzyme?.isozymes.length ?? 0) > 0,
   )
 </script>
-
-{#snippet participants(list: Participant[])}
-  {#each list as p, i (i)}
-    {#if i > 0}<span aria-hidden="true">+</span>{/if}
-    {#if p.role === 'main' && metaboliteHidden(graph, p.m)}
-      <span>
-        {formatCoefficient(p.n)}<button
-          type="button"
-          class="dp-blank"
-          onclick={() => app.reveal('metabolites', p.m)}
-          aria-label={UI.hiddenName}
-        >
-          ?
-        </button>
-      </span>
-    {:else}
-      <button
-        type="button"
-        class="dp-link"
-        onclick={() => app.select({ kind: 'metabolite', id: p.m })}
-      >
-        {formatCoefficient(p.n)}{nameOf(p)}
-      </button>
-    {/if}
-    <!-- Ved transport står samme stoff på begge sider. Da sier kompartmentet hvor det er. -->
-    {#if p.at && graph.compartments.get(p.at)}
-      <span class="dp-muted dp-small">({graph.compartments.get(p.at)?.name.nb})</span>
-    {/if}
-  {/each}
-{/snippet}
-
-{#snippet arrow()}
-  <span
-    class="dp-arrow"
-    class:dp-arrow-irreversible={!reaction.reversible}
-    title={reaction.reversible ? UI.reversible : UI.irreversible}
-  >
-    {reaction.reversible ? '⇌' : '→'}
-  </span>
-{/snippet}
 
 <header class="dp-head">
   {#if eyebrow}<p class="dp-over">{eyebrow}</p>{/if}
@@ -181,10 +135,7 @@
         <span class="badge badge-draft">{UI.draft}</span>
       {/if}
     </li>
-    <li class="dp-tag" class:dp-tag-irreversible={!reaction.reversible}>
-      <span aria-hidden="true">{reaction.reversible ? '⇌' : '→'}</span>
-      {reaction.reversible ? UI.reversible : UI.irreversible}
-    </li>
+    <ReactionKindTag {graph} {reaction} />
     {#if reaction.flags.includes('rate-limiting')}
       <li class="dp-tag dp-tag-rate">
         <svg width="11" height="11" viewBox="-7 -7 14 14" aria-hidden="true">
@@ -215,50 +166,7 @@
   {#if tab === 'core'}
     <p class="dp-lead">{reaction.core.oneLiner}</p>
 
-    <div class="dp-equation" aria-label={UI.equation}>
-      <p class="dp-equation-row">
-        {@render participants(sides.mainIn)}
-        {@render arrow()}
-        {@render participants(sides.mainOut)}
-      </p>
-      {#if sides.coIn.length + sides.coOut.length > 0}
-        <!--
-          Brukes et sidestoff uten at noe sidestoff dannes (vann i fumarase), står det som
-          «+ H₂O». En pil uten noe etter seg ville sett ut som en mangel.
-        -->
-        <p class="dp-equation-row">
-          {#if sides.coOut.length === 0}
-            <span aria-hidden="true">+</span>
-            {@render participants(sides.coIn)}
-            <span class="dp-muted dp-small">({UI.cofactorUsedOnly})</span>
-          {:else}
-            {@render participants(sides.coIn)}
-            {@render arrow()}
-            {@render participants(sides.coOut)}
-          {/if}
-        </p>
-      {/if}
-      <!--
-        Det som driver reaksjonen uten å stå i ligningen: H⁺ som strømmer gjennom
-        ATP-syntasen, i et antall kilden ikke oppgir.
-      -->
-      {#each reaction.drivenBy as flow, i (i)}
-        <p class="dp-equation-row">
-          <span class="dp-muted dp-small">{UI.drivenBy}</span>
-          <button
-            type="button"
-            class="dp-link"
-            onclick={() => app.select({ kind: 'metabolite', id: flow.m })}
-          >
-            {nameOf({ m: flow.m, side: 'in', role: 'co', n: 1 })}
-          </button>
-          <span class="dp-muted dp-small">
-            {UI.drivenByFlow(roomName(flow.from), roomName(flow.to))}
-            {UI.drivenByNoCount}
-          </span>
-        </p>
-      {/each}
-    </div>
+    <ReactionEquation {graph} {reaction} />
     <p class="dp-facts">
       {#if reaction.deltaG0 !== undefined}
         <span>ΔG°′ = {formatSigned(reaction.deltaG0)} kJ/mol</span>

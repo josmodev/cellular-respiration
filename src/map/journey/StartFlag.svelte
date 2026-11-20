@@ -1,0 +1,44 @@
+<!--
+  Flagget «Følg glukosen» ved landemerket reisen starter fra (`flag` i reisefilen). Et
+  klikk (eller Enter) starter reisen: data-journey fanges av MapCanvas. Vises ikke mens en
+  reise pågår eller kartquizen går (MapView sender da ingen flagg), og ikke lenger inne
+  enn nivået «vei» (journeyMap.css).
+-->
+<svelte:options namespace="svg" />
+
+<script lang="ts">
+  import { journeyActionValue, type StartFlag } from '../../derive/journeyMap'
+  import { textWidth } from '../../derive/layout'
+  import { JOURNEY_MAP_UI } from './text'
+
+  interface Props {
+    flags: readonly StartFlag[]
+  }
+
+  let { flags }: Props = $props()
+
+  const FONT = 11.5
+  /** Luft fra landemerket til flagget, og fra kanten til teksten (piksler). */
+  const GAP = 15
+  const TEXT_X = 26
+</script>
+
+<g class="mk-start-flags">
+  {#each flags as flag (flag.journey)}
+    {@const w = Math.ceil(TEXT_X + textWidth(flag.text, FONT) * 1.06 + 12)}
+    <g
+      class="mk-start-flag"
+      style:transform="translate({flag.x}px, {flag.y}px) scale(var(--jk))"
+      data-journey={journeyActionValue({ kind: 'start', journey: flag.journey })}
+      role="button"
+      tabindex="0"
+      aria-label={JOURNEY_MAP_UI.startFlag(flag.text)}
+    >
+      <g transform="translate({GAP} 0)">
+        <rect class="mk-start-pill" x="0" y="-12.5" width={w} height="25" rx="12.5" />
+        <path class="mk-start-play" d="M11 -5.2V5.2L19.5 0Z" />
+        <text x={TEXT_X} y="0.5" dominant-baseline="central">{flag.text}</text>
+      </g>
+    </g>
+  {/each}
+</g>
