@@ -36,7 +36,7 @@
   import { app } from '../store/app.svelte'
   import MapArrow from './MapArrow.svelte'
   import { subscriptParts } from './labels'
-  import { EFFECT_LABELS, UI } from './nb'
+  import { EFFECT_LABELS, blankAria, UI } from './nb'
   import { beadPaths, type ChipView, type CofactorPartView, type EdgeView, PENDANT } from './view'
 
   interface Props {
@@ -119,13 +119,37 @@
     }
   })
 
-  // Mens navn er skjult, ville reaksjonsnavnet i etiketten røpe dem.
+  /*
+   * Det en øktmaske skjuler ved trinnet (src/quiz/mask.ts). Uten maske er alle usanne:
+   * «Skjul navn» skjuler bare navn. Irreversibel-fargen og romben er tatt bort allerede i
+   * `view` (maskEdgeStates i src/map/mask.ts).
+   */
+  const id = $derived(view.reaction.id)
+  const regulationHidden = $derived(app.isHidden('regulation', id))
+  const arcHidden = $derived(app.isHidden('cofactors', id))
+  const numberHidden = $derived(app.isHidden('step-numbers', id))
+  const neutral = $derived(app.isHidden('neutral', id))
+
+  // Mens navn er skjult, ville reaksjonsnavnet i etiketten røpe dem. Under en maske: når
+  // reaksjonsnavnet nevner et skjult navn, og uten trinnummer når det er skjult.
   const badgeLabel = $derived(
-    blank || app.hidden.enzymes || app.hidden.metabolites ? view.stepLabel : view.ariaLabel,
+    app.mask
+      ? numberHidden
+        ? UI.maskedStep
+        : blank || app.mentionsHidden(view.ariaLabel)
+          ? view.stepLabel
+          : view.ariaLabel
+      : blank || app.hidden.enzymes || app.hidden.metabolites
+        ? view.stepLabel
+        : view.ariaLabel,
   )
 
-  /** Et reguleringsmerke for et stoff som også er en stasjon, skjules sammen med stasjonsnavnet. */
-  const chipHidden = (chip: ChipView) => chip.station && app.isHidden('metabolites', chip.by)
+  /**
+   * Et reguleringsmerke for et stoff som også er en stasjon, skjules sammen med
+   * stasjonsnavnet. Under en maske skjules det når regulatornavnet er skjult, uansett.
+   */
+  const chipHidden = (chip: ChipView) =>
+    (chip.station || app.mask !== null) && app.isHidden('metabolites', chip.by)
 
   /**
    * Det samme gjelder et sidestoff ved kofaktorbuen. Stoffet som utfører et trinn uten
@@ -134,7 +158,7 @@
   const partHiddenIn = (part: CofactorPartView): 'enzymes' | 'metabolites' | null =>
     part.actor && app.isHidden('enzymes', part.id)
       ? 'enzymes'
-      : part.station && app.isHidden('metabolites', part.id)
+      : (part.station || app.mask !== null) && app.isHidden('metabolites', part.id)
         ? 'metabolites'
         : null
 
@@ -177,7 +201,7 @@
         data-reveal-group={group ?? 'metabolites'}
         role="button"
         tabindex="0"
-        aria-label="{role}: {masked ? UI.hiddenName : part.full}"
+        aria-label="{role}: {masked ? blankAria(UI.hiddenName, app.clickReveals) : part.full}"
       >
         {masked ? '?' : part.text}
       </tspan>
@@ -195,6 +219,7 @@
   class:mk-flow-reverse={view.flow === 'reverse'}
   class:mk-flow-none={view.flow === 'none'}
   class:mk-on-membrane={view.onMembrane}
+  class:mk-neutral={neutral}
   style:--mk-halo={view.halo}
   data-kind="reaction"
   data-id={view.reaction.id}
@@ -248,9 +273,15 @@
       </g>
     {/if}
     <!-- Også mens «Spør meg først» venter (blank): antallet H⁺ er en del av svaret. -->
-    {#each view.protein.flows as f, i (i)}
-      {@const masked = blank || (f.station && app.isHidden('metabolites', f.flow.metabolite))}
-      <g class="mk-flow lod-mid" role="img" aria-label={masked ? UI.hiddenName : f.label}>
+    <!-- Under en maske er pilene tvers gjennom en del av kofaktorbuen (borte i nøytral strek). -->
+    {#each neutral ? [] : view.protein.flows as f, i (i)}
+      {@const masked =
+        blank || arcHidden || (f.station && app.isHidden('metabolites', f.flow.metabolite))}
+      <g
+        class="mk-flow lod-mid"
+        role="img"
+        aria-label={masked ? blankAria(UI.hiddenName, app.clickReveals) : f.label}
+      >
         <line
           class="mk-flow-under"
           x1={f.flow.tail.x}
@@ -303,7 +334,7 @@
 
   <!-- «×n»: her begynner trinnene som går flere ganger. Fra tre ganger (rundene i
        β-oksidasjonen) står merket også i nivået «vei»: dobbeltsporet sier bare «flere». -->
-  {#if edge.showTimes}
+  {#if edge.showTimes && !neutral}
     <g
       class="mk-times {edge.times >= 3 ? 'lod-mid' : 'lod-near'}"
       style:transform={glyph(edge.timesAt.x, edge.timesAt.y)}
@@ -321,7 +352,7 @@
   {/if}
 
   <!-- kofaktorbue: inn ved prikken, ut ved pilspissen -->
-  {#if view.arc && arcShape && !blank}
+  {#if view.arc && arcShape && !blank && !arcHidden}
     <g
       class="mk-cofactor mk-cofactor-{view.arcKind} lod-near"
       style:transform={glyph(view.arcAnchor.x, view.arcAnchor.y)}
@@ -350,9 +381,10 @@
     Trinn som henger på kofaktorbuen (pyrofosfatase under PPᵢ): trinnummeret, resten av
     reaksjonen og enzymnavnet under teksten for det buen danner. Hele vedhenget velger trinnet.
   -->
-  {#each view.pendants as p (p.reaction.id)}
+  {#each arcHidden ? [] : view.pendants as p (p.reaction.id)}
     {@const chosen = app.isSelected('reaction', p.reaction.id)}
     {@const hidden = p.enzyme ? app.isHidden('enzymes', p.enzyme.id) : false}
+    {@const pendantNumber = !app.isHidden('step-numbers', p.reaction.id)}
     <g
       class="mk-pendant mk-cofactor-{view.arcKind} lod-near"
       class:mk-selected={chosen}
@@ -361,7 +393,15 @@
       data-id={p.reaction.id}
       role="button"
       tabindex="0"
-      aria-label={app.hidden.enzymes || app.hidden.metabolites ? p.stepLabel : p.ariaLabel}
+      aria-label={app.mask
+        ? !pendantNumber
+          ? UI.maskedStep
+          : app.mentionsHidden(p.ariaLabel)
+            ? p.stepLabel
+            : p.ariaLabel
+        : app.hidden.enzymes || app.hidden.metabolites
+          ? p.stepLabel
+          : p.ariaLabel}
       aria-pressed={chosen}
     >
       <rect class="mk-pendant-hit" x={p.box.x} y={p.box.y} width={p.box.w} height={p.box.h} />
@@ -373,7 +413,7 @@
         text-anchor="middle"
         dominant-baseline="central"
       >
-        {p.pendant.number}
+        {pendantNumber ? p.pendant.number : ''}
       </text>
       <text
         class="mk-pendant-text"
@@ -382,7 +422,7 @@
         text-anchor={p.anchor}
         dominant-baseline="central"
       >
-        {p.text}
+        {app.mentionsHidden(p.text) ? '?' : p.text}
       </text>
       {#if p.name && p.enzyme}
         {#if hidden}
@@ -433,7 +473,9 @@
       {:else}
         <circle class="mk-badge-shape" r={BADGE.radius} />
       {/if}
-      <text y="0.5" text-anchor="middle" dominant-baseline="central">{edge.number}</text>
+      <text y="0.5" text-anchor="middle" dominant-baseline="central">
+        {numberHidden ? '' : edge.number}
+      </text>
     </g>
   {/if}
 
@@ -457,7 +499,7 @@
           data-reveal-group="enzymes"
           role="button"
           tabindex="0"
-          aria-label={UI.hiddenName}
+          aria-label={blankAria(UI.hiddenName, app.clickReveals)}
           x={hiddenX}
           y={view.block.lineY[0] - 1.5}
           width={GLYPH.hiddenWidth}
@@ -509,7 +551,7 @@
         </g>
       {/if}
       <!-- Reguleringen er en del av svaret mens «Spør meg først» venter. -->
-      {#each blank ? [] : view.chips as chip, i (i)}
+      {#each blank || regulationHidden ? [] : view.chips as chip, i (i)}
         {@const masked = chipHidden(chip)}
         <g
           class="mk-chip mk-{chip.effect}"
@@ -522,7 +564,9 @@
           data-reveal-group="metabolites"
           role="button"
           tabindex="0"
-          aria-label="{EFFECT_LABELS[chip.effect]}: {masked ? UI.hiddenName : chip.full}"
+          aria-label="{EFFECT_LABELS[chip.effect]}: {masked
+            ? blankAria(UI.hiddenName, app.clickReveals)
+            : chip.full}"
         >
           <rect width={chip.w} height={GLYPH.chipHeight} rx={GLYPH.chipHeight / 2} />
           <circle class="mk-chip-disc" cx="9.5" cy="9.5" r="6.6" />

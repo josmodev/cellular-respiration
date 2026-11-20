@@ -170,6 +170,8 @@ export const UI = {
   guardHiddenMetabolite: 'metabolitt',
   guardHiddenMetabolites: 'metabolitter',
   hiddenStep: 'skjult navn',
+  /** Skjermleseretiketten for et trinn når øktmasken skjuler trinnumrene. */
+  maskedStep: 'Trinn',
   hiddenSummary: 'Teksten nevner navn som er skjult for selvtest.',
   showAnyway: 'Vis teksten likevel',
   legend: 'Tegnforklaring',
@@ -446,4 +448,13 @@ export const FAR_UI = {
     text
       ? `${text} (etappe av hovedlinjen, ikke en reaksjon)`
       : 'Etappe av hovedlinjen, ikke en reaksjon',
+}
+
+/**
+ * Skjermleserteksten til en blank etikett når et klikk ikke avslører (øktmasken,
+ * src/quiz/mask.ts): uten «Klikk for å vise», som ville vært usant. Med `reveals` uendret.
+ */
+export function blankAria(label: string, reveals: boolean): string {
+  if (reveals) return label
+  return label.replace(/\s*Klikk for å vise[^.]*\.$/, '')
 }

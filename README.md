@@ -380,3 +380,11 @@ npm run check   # lint, typesjekk, tester og bygg
 ```
 
 Lenker: `#/kart` er kartet, `#/ark/glycolysis` er banearket, og `#/r/pfk1` går rett til ett trinn. `#/kinetikk` er kinetikkøvelsen, med fanene `#/kinetikk/lekeplass` og `#/kinetikk/begreper`. `#/ov` er «Øv», med fanene `#/ov/forklar`, `#/ov/regulering`, `#/ov/knutepunkter` og `#/ov/kort`.
+
+### Kartmasker (midlertidig kontrollinngang)
+
+Øvingen skjuler deler av kartet med en øktmaske (`src/quiz/mask.ts`, SPEC §2.0). Til verktøyet «Øv» finnes, kan en maske settes fra adressen for å se hvordan kartet ser ut i hvert trinn. Inngangen er midlertidig og forsvinner når øvingen bygges (etappe Ø3).
+
+- `#/kart?maske=trinn2c&maskeveier=glycolysis`: oppskriften (`trinn1`, `trinn2a`, `trinn2b`, `trinn2c`, `trinn3`, `trinn4`, `eksamen`) og temaets veier, kommaseparert. Et område fra «Øv» (`area-glycolysis`) gir veiene sine.
+- Valgfritt: `maskenavn=stoffer` eller `enzymer` (trinn 2 runde A), `maskeskjul=enzymes:hexokinase-enzyme` (tillegg) og `maskevis=routes:glycolysis` (unntak), som `gruppe:id` kommaseparert. Nøkkelen er id-en i gruppen: enzymet heter `hexokinase-enzyme`, `hexokinase` er reaksjonen. En ukjent id skjuler ingenting, og konsollen advarer om den under utvikling.
+- Merket «Maske: … ×» i statuslinjen fjerner masken. «Skjul navn» står som før.

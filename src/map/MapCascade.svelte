@@ -16,7 +16,7 @@
   import { CHIP_GLYPH } from '../derive/arrows'
   import { app } from '../store/app.svelte'
   import { CASCADE, type CascadeArrowView, type CascadeView } from './cascade'
-  import { UI } from './nb'
+  import { blankAria, UI } from './nb'
 
   interface Props {
     view: CascadeView
@@ -136,7 +136,7 @@
       role="button"
       tabindex="0"
       aria-label={masked
-        ? UI.hiddenName
+        ? blankAria(UI.hiddenName, app.clickReveals)
         : `${node.full}${node.tissues ? ` (${node.tissues})` : ''}`}
       aria-pressed={selected}
       onpointerenter={() => (hovered = node.id)}

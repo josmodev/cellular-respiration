@@ -17,7 +17,9 @@
 
 <script lang="ts">
   import { GLYPH, GRANULE } from '../derive/layout'
-  import { UI } from './nb'
+  import { app } from '../store/app.svelte'
+  import { FIXED_BLANK } from './mask'
+  import { blankAria, UI } from './nb'
   import type { StationView } from './view'
 
   interface Props {
@@ -44,7 +46,12 @@
   const place = $derived(view.placement)
   // Der forkortelsen står ved stasjonen, er også den blanke etiketten kort. Med `short: mid`
   // står forkortelsen bare i nivået «vei»: der er etiketten kort, lenger inne full.
-  const hiddenWidth = $derived(node.short === true ? GLYPH.hiddenShortWidth : GLYPH.hiddenWidth)
+  // Med fast lengde (øktmasken) har alle blanke stoffnavn samme bredde: at forkortelsen står
+  // ved stasjonen, ville ellers røpe noe om navnet.
+  const fixed = $derived(app.fixedBlanks)
+  const hiddenWidth = $derived(
+    fixed ? FIXED_BLANK.station : node.short === true ? GLYPH.hiddenShortWidth : GLYPH.hiddenWidth,
+  )
   const hiddenX = (width: number) =>
     place.anchor === 'start'
       ? place.dx
@@ -69,7 +76,11 @@
   data-reveal-group="metabolites"
   role="button"
   tabindex="0"
-  aria-label={nameHidden ? UI.hiddenMetabolite : blank ? UI.hiddenStep : view.name}
+  aria-label={nameHidden
+    ? blankAria(UI.hiddenMetabolite, app.clickReveals)
+    : blank
+      ? UI.hiddenStep
+      : view.name}
   aria-pressed={selected}
 >
   {#if granule}
@@ -109,14 +120,14 @@
     {#if empty}
       <rect
         class="mk-hidden-pill"
-        class:lod-near={view.midName !== null}
+        class:lod-near={view.midName !== null && !fixed}
         x={hiddenX(hiddenWidth)}
         y={place.dy - GLYPH.hiddenHeight / 2}
         width={hiddenWidth}
         height={GLYPH.hiddenHeight}
         rx={GLYPH.hiddenHeight / 2}
       />
-      {#if view.midName !== null}
+      {#if view.midName !== null && !fixed}
         <rect
           class="mk-hidden-pill lod-mid-only"
           x={hiddenX(GLYPH.hiddenShortWidth)}

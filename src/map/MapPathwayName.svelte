@@ -12,7 +12,9 @@
 
 <script lang="ts">
   import { textWidth } from '../derive/layout'
-  import { FOCUS_UI, UI } from './nb'
+  import { app } from '../store/app.svelte'
+  import { FIXED_BLANK } from './mask'
+  import { FOCUS_UI, blankAria, UI } from './nb'
   import './pathwayName.css'
   import { PATHWAY_NAME, type PathwayNameView, spinCentreY, spinPaths } from './pathwayNames'
 
@@ -46,7 +48,12 @@
 
   const empty = $derived(blank || held)
 
-  const half = $derived(textWidth(name.text, PATHWAY_NAME.font) / 2)
+  // Med fast lengde (øktmasken) er streken like lang for alle veinavn.
+  const half = $derived(
+    empty && app.fixedBlanks
+      ? FIXED_BLANK.pathwayName / 2
+      : textWidth(name.text, PATHWAY_NAME.font) / 2,
+  )
 
   const spin = $derived(name.spin ? spinPaths(name.spin.clockwise) : null)
 </script>
@@ -64,7 +71,11 @@
   data-reveal-group={blank ? 'routes' : undefined}
   role="button"
   tabindex="0"
-  aria-label={blank ? UI.hiddenRoute : held ? UI.hiddenStep : FOCUS_UI.nameLabel(name.text)}
+  aria-label={blank
+    ? blankAria(UI.hiddenRoute, app.clickReveals)
+    : held
+      ? UI.hiddenStep
+      : FOCUS_UI.nameLabel(name.text)}
   aria-current={focused ? 'true' : undefined}
 >
   {#if spin}

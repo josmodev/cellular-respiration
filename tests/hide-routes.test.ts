@@ -27,7 +27,7 @@ describe('stubbene i nivået «vei»', () => {
     expect(port).toContain("data-reveal-group={blank ? 'routes' : undefined}")
     expect(port).toContain('class="mk-port-blank"')
     // Etiketten til skjermlesere nevner heller ikke veien.
-    expect(port).toMatch(/aria-label=\{blank\s+\? UI\.hiddenRoute/)
+    expect(port).toMatch(/aria-label=\{blank\s+\? blankAria\(UI\.hiddenRoute, app\.clickReveals\)/)
     // Hver stubb som fører til en vei med navn, er berørt.
     expect(map.ports.length).toBeGreaterThan(5)
   })

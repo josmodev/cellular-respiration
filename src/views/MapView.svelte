@@ -35,7 +35,15 @@
 -->
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte'
-  import { focusChoices, focusFamily, focusMenu, focusScope, pickedFocus } from '../derive/focus'
+  import {
+    focusablePathways,
+    focusChoices,
+    focusFamily,
+    focusMenu,
+    type FocusScope,
+    focusScope,
+    pickedFocus,
+  } from '../derive/focus'
   import { weekIndex } from '../derive/moduleWeeks'
   import { farLayout } from '../derive/far'
   import { stageSegments } from '../derive/journey'
@@ -64,7 +72,7 @@
   import '../map/map.css'
   import MapCanvas from '../map/MapCanvas.svelte'
   import { FAR_UI, FOCUS_UI, UI, WEEK_UI } from '../map/nb'
-  import { blockedTools, openTool } from '../map/rail/blocked'
+  import { blockedTools, maskBlocked, openTool } from '../map/rail/blocked'
   import FocusPanel from '../map/rail/FocusPanel.svelte'
   import FollowPanel from '../map/rail/FollowPanel.svelte'
   import HidePanel from '../map/rail/HidePanel.svelte'
@@ -87,6 +95,9 @@
   import { mapQuiz } from '../quiz/mapQuiz.svelte'
   import MapQuizBar from '../quiz/ui/MapQuizBar.svelte'
   import { loadQuiz } from '../quiz/load'
+  import { maskFor, withHidden, withShown } from '../quiz/mask'
+  import { resolveFor } from '../quiz/maskIndex'
+  import { parseMaskLink, withoutMaskLink } from '../quiz/maskLink'
   import { app } from '../store/app.svelte'
   import { journey } from '../store/journey.svelte'
   import { getStructure } from '../structure'
@@ -176,7 +187,13 @@
 
   // KARTQUIZ-KROK 2 av 3: detaljpanelet ville vist svaret, så det holdes lukket i quizen.
   // Mens en reise pågår, står reiseloggen i panelet (DetailPanel i modusen «reise»).
-  const panelOpen = $derived((app.selected !== null || journey.active) && !mapQuiz.active)
+  // Under en øktmaske åpnes det heller ikke (panelet ville vist det masken skjuler), før
+  // øvingen slipper det til etter svar («Les mer», app.maskPanel).
+  const panelOpen = $derived(
+    (app.selected !== null || journey.active) &&
+      !mapQuiz.active &&
+      (app.mask === null || app.maskPanel),
+  )
   /** Reiseloggen står i panelet (ikke en detalj som er åpnet fra kartet). */
   const journeyLog = $derived(journey.active && app.selected === null && !mapQuiz.active)
   /**
@@ -212,8 +229,10 @@
     })
   })
 
-  /** Verktøyene i skinnen som er slått av nå (kartquizen, en reise), med grunnen. */
-  const blocked = $derived(blockedTools({ quiz: mapQuiz.active, journey: journey.active }))
+  /** Verktøyene i skinnen som er slått av nå (kartquizen, en reise, en maske), med grunnen. */
+  const blocked = $derived(
+    maskBlocked(blockedTools({ quiz: mapQuiz.active, journey: journey.active }), app.mask !== null),
+  )
   // Slås et verktøy av mens panelet står åpent (quizen starter, eller en reise starter eller
   // står i adressen mens «Fokus» er åpent), lukkes panelet, så det ikke virker i mellomtiden.
   $effect(() => {
@@ -372,6 +391,89 @@
     canvas?.showFocus()
   }
 
+  /* ---------- øktmasken (src/quiz/mask.ts) ---------- */
+
+  /**
+   * MIDLERTIDIG KONTROLLINNGANG (etappe Ø2, src/quiz/maskLink.ts): `#/kart?maske=trinn2c&
+   * maskeveier=glycolysis` setter en maske uten verktøyet «Øv». Ø3 setter masken selv med
+   * app.setMask(recipeMask(…)). Et område fra «Øv» (area-glycolysis) gir veiene sine.
+   */
+  function maskFromAddress(): void {
+    const link = parseMaskLink(window.location.hash)
+    if (!link) {
+      if (maskFromLink) app.setMask(null)
+      maskFromLink = false
+      return
+    }
+    const areaList = loadQuiz().content.areas
+    const pathways = [
+      ...new Set(
+        link.pathways.flatMap((id) => areaList.find((area) => area.id === id)?.pathways ?? [id]),
+      ),
+    ].filter((id) => graph.pathways.has(id))
+    if (pathways.length === 0) return
+    let mask = maskFor(link.recipe, pathways, link.options)
+    if (link.options.asked?.length) mask = withHidden(mask, link.options.asked)
+    if (link.show.length > 0) mask = withShown(mask, link.show)
+    app.setMask(resolveFor(graph, mask))
+    maskFromLink = true
+  }
+  /** Masken står fordi adressen ba om det (og fjernes når adressen ikke gjør det lenger). */
+  let maskFromLink = false
+  if (inBrowser) untrack(maskFromAddress)
+  onMount(() => {
+    window.addEventListener('hashchange', maskFromAddress)
+    return () => {
+      window.removeEventListener('hashchange', maskFromAddress)
+      // Kartet lukkes: en maske fra adressen hører til kartet.
+      if (maskFromLink) app.setMask(null)
+    }
+  })
+
+  /** Fjern masken (merket i statuslinjen): adressen mister maskeparametrene. */
+  function clearMask(): void {
+    app.setMask(null)
+    maskFromLink = false
+    const hash = withoutMaskLink(window.location.hash)
+    if (hash === window.location.hash) return
+    try {
+      window.history.replaceState(window.history.state, '', hash)
+    } catch {
+      // Historikken kan ikke skrives (innebygd visning). Masken er likevel borte.
+    }
+  }
+
+  /**
+   * Temaets veier som fokus (de som er tegnet): resten av cellen dempes med samme mekanisme
+   * som fokus. Null uten maske, eller når masken ikke demper resten.
+   */
+  const maskFocus = $derived.by((): FocusScope | null => {
+    const mask = app.mask?.mask
+    if (!mask || !mask.dimOthers) return null
+    const focusable = focusablePathways(graph, map)
+    const drawn = mask.theme.filter((id) => focusable.has(id))
+    if (drawn.length === 0) return null
+    return {
+      filter: { pathway: drawn[0], area: false },
+      anchor: drawn[0],
+      pathways: new Set(drawn),
+      area: null,
+      wide: false,
+    }
+  })
+
+  // Masken kom eller ble byttet: reisen settes på pause (øving og reise deler kartet), og
+  // kartet flyr til temaets veier.
+  let lastMaskTheme = ''
+  $effect(() => {
+    const theme = app.mask?.mask.theme.join(',') ?? ''
+    untrack(() => {
+      if (app.mask && journey.active) journey.leave()
+      if (theme !== '' && theme !== lastMaskTheme) void tick().then(() => canvas?.fitContent())
+      lastMaskTheme = theme
+    })
+  })
+
   /* ---------- skjul navn ---------- */
 
   const namesHidden = $derived(app.hidden.enzymes || app.hidden.metabolites || app.hidden.routes)
@@ -399,20 +501,34 @@
    * som merker, men kartet viser ruten).
    */
   const statusHint = $derived(
-    journey.active && !mapQuiz.active && (app.week || app.family || app.focus)
-      ? JOURNEY_MAP_UI.othersWait
-      : focusMiss
-        ? FOCUS_UI.outside(FAR_UI.outsideOf(focusMiss.week, focusMiss.family))
-        : (namesHidden && (hint === UI.namesNeedZoom || hint === UI.enzymesNeedZoom)) ||
-            (!namesHidden && app.hidden.structures && hint === UI.structuresNeedZoom)
-          ? hint
-          : null,
+    app.mask
+      ? null
+      : journey.active && !mapQuiz.active && (app.week || app.family || app.focus)
+        ? JOURNEY_MAP_UI.othersWait
+        : focusMiss
+          ? FOCUS_UI.outside(FAR_UI.outsideOf(focusMiss.week, focusMiss.family))
+          : (namesHidden && (hint === UI.namesNeedZoom || hint === UI.enzymesNeedZoom)) ||
+              (!namesHidden && app.hidden.structures && hint === UI.structuresNeedZoom)
+            ? hint
+            : null,
   )
 
   /* ---------- statuslinjen og merkene i skinnen ---------- */
 
   const chips = $derived.by((): StatusChip[] => {
     const out: StatusChip[] = []
+    // Øktmasken: merket nevner bare oppskriften, ikke temaet (veinavnet kan være skjult).
+    // Mens den står, er fokus og «Skjul navn» satt til side, og merkene deres står ikke.
+    const mask = app.mask?.mask
+    if (mask) {
+      out.push({
+        id: 'mask',
+        label: RAIL_UI.maskChip(RAIL_UI.maskRecipes[mask.recipe]),
+        tone: 'focus',
+        title: RAIL_UI.maskChipTitle,
+        onremove: clearMask,
+      })
+    }
     // En reise som er forlatt i denne økten: merket tar en tilbake dit.
     const resumeAt =
       !journey.active && !mapQuiz.active && journey.left && journey.saved
@@ -428,7 +544,7 @@
         onremove: () => journey.resume(),
       })
     }
-    if (focus) {
+    if (focus && !mask) {
       // Med veinavnene skjult skal merket ikke røpe navnet på veien i fokus (eller området,
       // som ofte heter det samme).
       const masked = app.isHidden('routes', focus.anchor)
@@ -456,7 +572,8 @@
           : undefined,
       })
     }
-    const week = app.week
+    // Under en øktmaske virker verken ukevalget eller temaet på kartet: merkene ville villedet.
+    const week = mask ? null : app.week
     if (week) {
       out.push({
         id: 'week',
@@ -465,7 +582,7 @@
         onremove: () => app.setWeek(null),
       })
     }
-    const family = app.family ? graph.layout.world?.families?.[app.family] : undefined
+    const family = app.family && !mask ? graph.layout.world?.families?.[app.family] : undefined
     if (family) {
       out.push({
         id: 'family',
@@ -477,7 +594,7 @@
     const groups = (['metabolites', 'enzymes', 'routes'] as const).filter(
       (group) => app.hidden[group],
     )
-    if (groups.length > 0 && !mapQuiz.active) {
+    if (groups.length > 0 && !mapQuiz.active && !mask) {
       out.push({
         id: 'names',
         label: RAIL_UI.namesHidden(
@@ -490,7 +607,7 @@
         },
       })
     }
-    if (app.hidden.structures) {
+    if (app.hidden.structures && !mask) {
       out.push({
         id: 'structures',
         label: RAIL_UI.structuresHidden(app.revealedIn(['structures'])),
@@ -503,7 +620,7 @@
   const badges = $derived.by(() => {
     const out: Partial<Record<RailTool, { text: string; label: string; tone?: 'week' | 'ink' }>> =
       {}
-    if (app.week)
+    if (app.week && !app.mask)
       out.week = { text: String(app.week.week), label: RAIL_UI.weekBadge(app.week.week) }
     const hidden = (['metabolites', 'enzymes', 'routes', 'structures'] as const).filter(
       (g) => app.hidden[g],
@@ -517,7 +634,7 @@
       }
     }
     // I kartquizen er knappen slått av (quizen skjuler navnene selv), og merket ville villedet.
-    if (hidden.length > 0 && !mapQuiz.active) {
+    if (hidden.length > 0 && !mapQuiz.active && !app.mask) {
       out.hide = {
         text: String(hidden.length),
         label: RAIL_UI.hiddenBadge(hidden.length),
@@ -645,7 +762,8 @@
 
   /** «Følg glukosen» ved landemerket reisen starter fra. Ikke under en reise eller i quizen. */
   const startFlags = $derived.by((): StartFlag[] => {
-    if (journey.active || mapQuiz.active) return []
+    // Under en øktmaske heller ikke: «Følg glukosen» nevner stoffet.
+    if (journey.active || mapQuiz.active || app.mask) return []
     return journeys.flatMap((def) => {
       const at = def.flag ? placeOf(graph, map, far, def.flag.at) : null
       return def.flag && at ? [{ journey: def.id, text: def.flag.text, x: at.x, y: at.y }] : []
@@ -900,6 +1018,7 @@
         break
       case 'm':
       case 'M':
+        if (blocked.week) return
         void toggleTool('week')
         break
       case 'l':
@@ -932,7 +1051,8 @@
           journey.leave()
           break
         }
-        if (!focus) return
+        // Under en øktmaske er fokus satt til side: Esc slår det ikke av i det skjulte.
+        if (!focus || app.mask) return
         app.setFocus(null)
         break
       case 'ArrowLeft':
@@ -1092,8 +1212,8 @@
         {layoutMode}
         {insetBottom}
         {insetLeft}
-        {focus}
-        focusEnabled={!mapQuiz.active && !journey.active}
+        focus={app.mask ? maskFocus : focus}
+        focusEnabled={!mapQuiz.active && !journey.active && !app.mask}
         trip={tripScene}
         {startFlags}
         onjourney={onJourneyAction}

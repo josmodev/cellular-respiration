@@ -19,7 +19,8 @@
 <script lang="ts">
   import { CAPTION_HEIGHT, GLYPH, STRUCTURE } from '../derive/layout'
   import { StructureG } from '../structure'
-  import { UI } from './nb'
+  import { app } from '../store/app.svelte'
+  import { blankAria, UI } from './nb'
   import type { StationStructure, StationView } from './view'
 
   interface Props {
@@ -90,7 +91,7 @@
       data-reveal-group="structures"
       role="button"
       tabindex="0"
-      aria-label={UI.hiddenStructure}
+      aria-label={blankAria(UI.hiddenStructure, app.clickReveals)}
     >
       <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="6" />
       <text

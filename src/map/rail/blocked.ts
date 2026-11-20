@@ -30,3 +30,23 @@ export function openTool(
 ): RailTool | null {
   return tool !== null && blocked[tool] !== undefined ? null : tool
 }
+
+/**
+ * Verktøyene som i tillegg er slått av mens en øktmaske står (src/quiz/mask.ts): «Skjul
+ * navn» (masken styrer hva som er skjult), «Følg» (reisen og øvingen deler kartet),
+ * «Fokus» (kartet viser temaet det øves på) og «Moduluke» (ukevalget virker ikke under
+ * masken, og panelet lister veinavnene i klartekst). Uten maske: `blocked` uendret.
+ */
+export function maskBlocked(
+  blocked: Partial<Record<RailTool, string>>,
+  masked: boolean,
+): Partial<Record<RailTool, string>> {
+  if (!masked) return blocked
+  return {
+    ...blocked,
+    hide: RAIL_UI.hideInMask,
+    follow: RAIL_UI.followInMask,
+    focus: RAIL_UI.focusInMask,
+    week: RAIL_UI.weekInMask,
+  }
+}

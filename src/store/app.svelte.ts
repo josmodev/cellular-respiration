@@ -6,6 +6,7 @@
 // slår den opp i grafen selv.
 import { SvelteSet } from 'svelte/reactivity'
 import type { FocusFilter } from '../derive/focus'
+import type { MaskGroup, ResolvedMask } from '../quiz/mask'
 import type { WeekFilter } from '../derive/moduleWeeks'
 import {
   familyQueryFor,
@@ -55,6 +56,32 @@ export const HIDE_GROUPS = [
   'routes',
 ] as const
 export type HideGroup = (typeof HIDE_GROUPS)[number]
+
+/**
+ * Gruppene kartet spør «Skjul navn» om når ingen maske står. `cofactors` og `regulation` er
+ * også valg i «Skjul navn», men der er de kolonner i banearket (SheetView leser
+ * `app.hidden` selv). På kartet er de maskegrupper nøklet på reaksjons-id, og uten maske
+ * skjuler de ingenting: kolonnevalget i banearket skal ikke ta reguleringstegn og
+ * kofaktorbuer bort fra kartet.
+ */
+const MAP_HIDE_GROUPS = ['enzymes', 'metabolites', 'structures', 'routes'] as const
+
+function isMapHideGroup(group: MaskGroup): group is (typeof MAP_HIDE_GROUPS)[number] {
+  return (MAP_HIDE_GROUPS as readonly string[]).includes(group)
+}
+
+/**
+ * Et klikk på kartet mens en øktmaske står (src/quiz/mask.ts) og ikke avslører selv: det
+ * som ble klikket, for øvingen å lese. `seq` øker for hvert klikk.
+ */
+export interface MaskClick {
+  /** Gruppen til en blank etikett, eller null for noe som ikke er blankt. */
+  group: MaskGroup | null
+  /** Hva som ble klikket (data-kind), når det kan velges. */
+  kind: SelectableKind | null
+  id: string
+  seq: number
+}
 
 /** Navnegruppene «Skjul navn» på kartet kan skjule. */
 export type NameGroup = Extract<HideGroup, 'enzymes' | 'metabolites'>
@@ -169,6 +196,26 @@ class AppStore {
   /** Lagene som er slått av i panelet «Lag». Huskes i nettleseren, ikke i adressen. */
   layersOff = $state<MapLayer[]>([])
 
+  /**
+   * Masken for øvingsøkten som går (src/quiz/mask.ts), ferdig regnet ut for innholdet, eller
+   * null. Mens den står, avgjør den alene hva kartet skjuler: «Skjul navn» (`hidden`) står
+   * urørt og gjelder igjen når masken fjernes. Lagres ikke. Endres med setMask().
+   */
+  mask = $state.raw<ResolvedMask | null>(null)
+
+  /** Siste klikk på kartet under en maske som ikke avslører selv (se MaskClick). */
+  maskClick = $state<MaskClick | null>(null)
+
+  /**
+   * Detaljpanelet kan åpnes under masken («Les mer» etter svar, SPEC §2.0). Øvingen slår det
+   * på etter svar og av ved neste oppgave. Av hver gang masken byttes.
+   */
+  maskPanel = $state(false)
+
+  /** Det som er avslørt under masken, som «gruppe:nøkkel». Tømmes når masken byttes. */
+  #maskRevealed = new SvelteSet<string>()
+  #clickSeq = 0
+
   #seq = 0
   /** Sant etter første lesing av adressen (da tilpasser kartet seg når det monteres). */
   #ready = false
@@ -282,6 +329,53 @@ class AppStore {
     }
   }
 
+  /* ----- øktmasken ----- */
+
+  /**
+   * Sett masken for en øvingsøkt (eller null for å fjerne den). Det som var avslørt under
+   * forrige maske, skjules igjen. «Skjul navn» og det som er avslørt der, røres ikke.
+   */
+  setMask(mask: ResolvedMask | null): void {
+    this.#maskRevealed.clear()
+    this.maskClick = null
+    this.maskPanel = false
+    this.mask = mask
+  }
+
+  /** Avslører et klikk på en blank etikett navnet? Ja uten maske («Skjul navn»). */
+  get clickReveals(): boolean {
+    return this.mask?.mask.clickReveals ?? true
+  }
+
+  /** Blanke etiketter har fast lengde (masken ber om det). Uten maske: som før. */
+  get fixedBlanks(): boolean {
+    return this.mask?.mask.fixedBlanks ?? false
+  }
+
+  /**
+   * Kan noe i gruppen stå blankt nå? Til etiketter som ellers ville nevnt et navn (et
+   * reaksjonsnavn i skjermleseretiketten). Uten maske: «Skjul navn» for gruppen.
+   */
+  blanking(group: MaskGroup): boolean {
+    if (this.mask) return this.mask.any(group)
+    return isMapHideGroup(group) && this.hidden[group]
+  }
+
+  /** Nevner teksten et navn masken skjuler? Alltid usant uten maske. */
+  mentionsHidden(text: string): boolean {
+    if (!this.mask) return false
+    return this.mask.mentionsHidden(text, (key) => this.#maskRevealed.has(key))
+  }
+
+  /**
+   * Et klikk på kartet under en maske som ikke avslører selv (`clickReveals` av): klikket
+   * meldes i `maskClick`, og ingenting avsløres eller velges.
+   */
+  noteMaskClick(click: Omit<MaskClick, 'seq'>): void {
+    this.#clickSeq += 1
+    this.maskClick = { ...click, seq: this.#clickSeq }
+  }
+
   /* ----- skjul for selvtest ----- */
 
   /**
@@ -289,7 +383,12 @@ class AppStore {
    * på nytt. Det som er avslørt i de andre gruppene, står urørt.
    */
   setHidden(group: HideGroup, hidden: boolean): void {
-    if (hidden && !this.hidden[group]) this.resetRevealed(group)
+    if (hidden && !this.hidden[group]) {
+      // Det som er avslørt under «Skjul navn», ikke under en maske som står samtidig.
+      for (const entry of [...this.#revealed]) {
+        if (entry.startsWith(`${group}:`)) this.#revealed.delete(entry)
+      }
+    }
     this.hidden[group] = hidden
     this.#storeHidden()
   }
@@ -298,43 +397,65 @@ class AppStore {
     this.setHidden(group, !this.hidden[group])
   }
 
-  /** Avslør én ting i en gruppe (for navn: id-en til metabolitten eller enzymet). */
-  reveal(group: HideGroup, key: string): void {
-    this.#revealed.add(`${group}:${key}`)
+  /**
+   * Det som er avslørt nå: under en maske det som er avslørt i økten, ellers det som er
+   * avslørt under «Skjul navn». Slik endrer en økt aldri det som var avslørt før den.
+   */
+  get #shown(): SvelteSet<string> {
+    return this.mask ? this.#maskRevealed : this.#revealed
+  }
+
+  /**
+   * Avslør én ting i en gruppe (for navn: id-en til metabolitten eller enzymet). Under en
+   * maske avslører det også det hovedregelen blanket fordi det nevner dette navnet (UDP-glukose
+   * når glukose avsløres), så «Vis svar» kan bruke reveal() uten å løse masken på nytt.
+   */
+  reveal(group: MaskGroup, key: string): void {
+    this.#shown.add(`${group}:${key}`)
   }
 
   /** Skjul det som er avslørt igjen: i én gruppe, eller i alle. */
-  resetRevealed(group?: HideGroup): void {
+  resetRevealed(group?: MaskGroup): void {
+    const shown = this.#shown
     if (!group) {
-      this.#revealed.clear()
+      shown.clear()
       return
     }
-    for (const entry of [...this.#revealed]) {
-      if (entry.startsWith(`${group}:`)) this.#revealed.delete(entry)
+    for (const entry of [...shown]) {
+      if (entry.startsWith(`${group}:`)) shown.delete(entry)
     }
   }
 
   /** Antall ting som er avslørt akkurat nå, på tvers av gruppene. */
   get revealedCount(): number {
-    return this.#revealed.size
+    return this.#shown.size
   }
 
   /** Antall ting som er avslørt i de gitte gruppene (merkene i statuslinjen over kartet). */
-  revealedIn(groups: readonly HideGroup[]): number {
+  revealedIn(groups: readonly MaskGroup[]): number {
     let count = 0
-    for (const entry of this.#revealed) {
+    for (const entry of this.#shown) {
       if (groups.some((group) => entry.startsWith(`${group}:`))) count++
     }
     return count
   }
 
-  isRevealed(group: HideGroup, key: string): boolean {
-    return this.#revealed.has(`${group}:${key}`)
+  isRevealed(group: MaskGroup, key: string): boolean {
+    return this.#shown.has(`${group}:${key}`)
   }
 
-  /** Skal dette vises som en blank etikett eller rute akkurat nå? */
-  isHidden(group: HideGroup, key: string): boolean {
-    return this.hidden[group] && !this.#revealed.has(`${group}:${key}`)
+  /**
+   * Skal dette vises som en blank etikett eller rute (eller tegnes nøytralt) akkurat nå?
+   * Det ene stedet tegnekoden spør. Under en øktmaske svarer masken, ellers «Skjul navn».
+   */
+  isHidden(group: MaskGroup, key: string): boolean {
+    if (this.mask) {
+      if (this.#maskRevealed.has(`${group}:${key}`)) return false
+      if (this.mask.direct(group, key)) return true
+      // Skjult bare fordi navnet nevner et svar: står igjen når svarene er avslørt i økten.
+      return this.mask.sources(group, key).some((source) => !this.#maskRevealed.has(source))
+    }
+    return isMapHideGroup(group) && this.hidden[group] && !this.#revealed.has(`${group}:${key}`)
   }
 
   /* ----- internt ----- */

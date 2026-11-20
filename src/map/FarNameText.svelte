@@ -14,6 +14,8 @@
 
 <script lang="ts">
   import type { FamilyInfo } from '../model/schema'
+  import { app } from '../store/app.svelte'
+  import { FIXED_BLANK } from './mask'
   import FamilyGlyph from './FamilyGlyph.svelte'
   import { type FarPlaceView, tierClasses } from './farView'
   import { FAR_UI } from './nb'
@@ -49,6 +51,13 @@
     const x0 = p.box.x
     const x1 = p.box.x + p.box.w
     const y = p.dy + ((p.lines.length - 1) * p.lineHeight) / 2
+    // Med fast lengde (øktmasken) er streken like lang for alle navn, uansett linjer.
+    if (app.fixedBlanks) {
+      const w = FIXED_BLANK.far
+      if (p.anchor === 'start') return { x1: p.dx, x2: p.dx + w, y }
+      if (p.anchor === 'end') return { x1: p.dx - w, x2: p.dx, y }
+      return { x1: p.dx - w / 2, x2: p.dx + w / 2, y }
+    }
     if (p.anchor === 'start') return { x1: p.dx, x2: x1, y }
     if (p.anchor === 'end') return { x1: x0, x2: p.dx, y }
     return { x1: x0, x2: x1, y }

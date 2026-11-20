@@ -166,6 +166,12 @@ export interface EdgeState {
   flow?: Flow
   /** Nedtonet: ingenting går her i denne tilstanden. */
   dimmed?: boolean
+  /**
+   * Det en øktmaske skjuler ved pilen (src/quiz/mask.ts): trinnet tegnes som om det var
+   * reversibelt, uten romben for hastighetsbegrensende trinn, eller med enkelt spor.
+   * `bare`: én nøytral strek, uten pilhoder og uten trinnummer (trinn 4).
+   */
+  plain?: { irreversible?: boolean; rateLimiting?: boolean; multiple?: boolean; bare?: boolean }
 }
 
 /** Én strek i pilen: hovedsporet eller en gren, med det som kuttes bort i hver ende. */
@@ -905,9 +911,12 @@ export function buildEdgeViews(
   const planned = map.edges.flatMap((edge) => {
     const step = pathwaySteps(graph, edge.pathway).find((s) => s.reaction.id === edge.reaction)
     if (!step) return []
-    const irreversible = !step.reaction.reversible
+    const plain = states.get(edge.reaction)?.plain
+    const irreversible = !step.reaction.reversible && !plain?.irreversible
     const flow: Flow = irreversible ? 'forward' : (states.get(edge.reaction)?.flow ?? 'forward')
-    return [{ edge, step, irreversible, flow, ends: headEnds(edge, irreversible, flow) }]
+    // Nøytral strek (øktmasken i trinn 4): ingen hoder, så retningen røpes ikke heller.
+    const ends = plain?.bare ? [] : headEnds(edge, irreversible, flow)
+    return [{ edge, step, irreversible, flow, ends }]
   })
   const crowd = new Map<string, number>()
   for (const { edge, ends } of planned) {
@@ -919,8 +928,9 @@ export function buildEdgeViews(
 
   for (const { edge, step, irreversible, flow, ends } of planned) {
     const { reaction, enzyme } = step
-    const rateLimiting = reaction.flags.includes('rate-limiting')
-    const multiple = edge.times !== 1
+    const plain = states.get(edge.reaction)?.plain
+    const rateLimiting = reaction.flags.includes('rate-limiting') && !plain?.rateLimiting
+    const multiple = edge.times !== 1 && !plain?.multiple
     const { lines, name: nameLines } = blockLines(graph, edge, step)
     const regulations = chipRegulations(map, reaction)
     const labels = regulations.map((r) => chipLabel(graph, r))
@@ -957,7 +967,8 @@ export function buildEdgeViews(
     const inText = participantsText(graph, beside.used)
     const outText = participantsText(graph, beside.made)
     const frame = arcFrame(edge)
-    const showBadge = edge.protein?.badge ?? true
+    // Uten trinnummer i nøytral strek: tomme ringer ville vist hvor mange trinn veien har.
+    const showBadge = (edge.protein?.badge ?? true) && !states.get(edge.reaction)?.plain?.bare
     const unchanged = new Set(
       step.coSubstrates
         .filter((p) => step.coProducts.some((q) => q.m === p.m && q.at === p.at && q.n === p.n))

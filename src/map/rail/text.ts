@@ -1,5 +1,6 @@
 // Tekstene til skinnen, panelene og statuslinjen over kartet (src/map/rail). Ingen
 // fagstoff: navnene på veier, moduluker og stoffer kommer fra innholdet.
+import type { MaskRecipe } from '../../quiz/mask'
 
 /** Verktøyene i skinnen. Hvert av dem åpner sitt panel. */
 export const RAIL_TOOLS = ['follow', 'week', 'focus', 'hide', 'layers', 'legend'] as const
@@ -141,6 +142,28 @@ export const RAIL_UI = {
   hideInQuiz: 'Navnene styres av quizen mens den går',
   /** Tittelen på «Følg» i skinnen mens kartquizen går. */
   followInQuiz: 'Reisen venter til quizen er ferdig',
+  /* ----- øktmasken (etappe Ø2) ----- */
+  /** Tittelen på «Skjul navn» i skinnen mens en øktmaske står. */
+  hideInMask: 'Skjul navn er slått av mens du øver. Øvingen styrer hva som er skjult.',
+  /** Tittelen på «Følg» i skinnen mens en øktmaske står. */
+  followInMask: 'Reisen venter til øvingen er ferdig',
+  /** Tittelen på «Fokus» i skinnen mens en øktmaske står. */
+  focusInMask: 'Fokus er slått av mens du øver. Kartet viser temaet du øver på.',
+  /** Tittelen på «Moduluke» i skinnen mens en øktmaske står. */
+  weekInMask: 'Moduluke er slått av mens du øver. Kartet viser temaet du øver på.',
+  /** Merket i statuslinjen: «Maske: trinn 2 runde C». Nevner ikke temaet (veinavnet kan være skjult). */
+  maskChip: (label: string) => `Maske: ${label}`,
+  maskChipTitle: 'Fjern masken. Kartet og «Skjul navn» blir som før.',
+  /** Oppskriftene, slik merket nevner dem (src/quiz/mask.ts). */
+  maskRecipes: {
+    'stage-1': 'trinn 1',
+    'stage-2a': 'trinn 2 runde A',
+    'stage-2b': 'trinn 2 runde B',
+    'stage-2c': 'trinn 2 runde C',
+    'stage-3': 'trinn 3',
+    'stage-4': 'trinn 4',
+    'exam-set': 'eksamenssett',
+  } satisfies Record<MaskRecipe, string>,
   /** Gruppene i «Navn skjult: …», med liten forbokstav. */
   groupWords: { metabolites: 'stoffer', enzymes: 'enzymer', routes: 'veinavn' },
 } as const

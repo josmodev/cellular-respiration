@@ -81,6 +81,7 @@
   } from '../derive/journeyMap'
   import { supportReactions, weekIndex } from '../derive/moduleWeeks'
   import { enzymeReactionIndex, type Graph } from '../model/graph'
+  import type { MaskGroup } from '../quiz/mask'
   import { app, type EntityRef, type HideGroup, type SelectableKind } from '../store/app.svelte'
   import {
     compartmentScale,
@@ -135,13 +136,14 @@
     PLAIN_STATE,
   } from './farView'
   import MapLandmark from './MapLandmark.svelte'
+  import { FIXED_BLANK, fixedPillX, maskEdgeStates } from './mask'
   import JourneyFlags from './journey/JourneyFlags.svelte'
   import './journey/journeyMap.css'
   import JourneyMarker from './journey/JourneyMarker.svelte'
   import JourneyStageMarks from './journey/JourneyStageMarks.svelte'
   import JourneyTrail from './journey/JourneyTrail.svelte'
   import StartFlag from './journey/StartFlag.svelte'
-  import { FAR_UI, FOCUS_UI, PATHWAY_STATUS_LABELS, UI } from './nb'
+  import { FAR_UI, FOCUS_UI, PATHWAY_STATUS_LABELS, blankAria, UI } from './nb'
   import RouteHint from './RouteHint.svelte'
   import RouteLink from './RouteLink.svelte'
   import RouteName from './RouteName.svelte'
@@ -328,7 +330,9 @@
    * fremhevet av begge (src/map/family.ts). Null uten noen av dem: da er ingenting tonet ned.
    */
   const marks = $derived(
-    trip
+    // Under en øktmaske demper ikke ukevalget og temaet: resten av cellen er dempet av
+    // masken (som fokus), og temaet det øves på, skal stå med full styrke.
+    trip || app.mask
       ? null
       : combineMarks(
           map,
@@ -395,7 +399,17 @@
     }
     return inFocus ? combinedEdgeStates(map, inFocus, marks) : weekEdgeStates(map, marks)
   })
-  const edges = $derived(buildEdgeViews(graph, map, edgeStates))
+  /** Med en øktmaske: det masken skjuler ved pilene (irreversibel-farge, romben, dobbeltspor). */
+  const maskedEdgeStates = $derived(
+    app.mask
+      ? maskEdgeStates(
+          map.edges.map((edge) => edge.reaction),
+          edgeStates,
+          (group, id) => app.isHidden(group, id),
+        )
+      : edgeStates,
+  )
+  const edges = $derived(buildEdgeViews(graph, map, maskedEdgeStates))
   /** Signalkaskadene (src/map/cascade.ts). Tones ned når alle trinnene de ender i, er det. */
   const cascades = $derived(buildCascadeViews(graph, map))
   // Kaskaden vises fra litt inne i nivået «reaksjon» (se cascadeShown). Forrige svar huskes
@@ -414,7 +428,7 @@
    */
   const weekPins = $derived.by(() => {
     const filter = app.week
-    if (!filter || filter.mode !== 'only' || trip) return []
+    if (!filter || filter.mode !== 'only' || trip || app.mask) return []
     const marked = new Set(supportReactions(graph, filter.week))
     return edges.filter((view) => marked.has(view.reaction.id))
   })
@@ -452,8 +466,12 @@
    * Fremhevingen av hver vei under ukevalget og temaet (routeEmphasis, familyEmphasis), eller
    * null uten noen av dem.
    */
-  const weekOnly = $derived(app.week && !trip ? routeEmphasis(weekIndex(graph), app.week) : null)
-  const weekEmphasis = $derived(familyEmphasis(graph, trip ? null : app.family, weekOnly))
+  const weekOnly = $derived(
+    app.week && !trip && !app.mask ? routeEmphasis(weekIndex(graph), app.week) : null,
+  )
+  const weekEmphasis = $derived(
+    familyEmphasis(graph, trip || app.mask ? null : app.family, weekOnly),
+  )
   const routeFamilies = $derived(pathwayFamilies(graph))
   /** Hvordan hver vei står: fremhevet, nedtonet, tvunget frem (farState). */
   const farStates = $derived(
@@ -490,7 +508,7 @@
   /** Navnet som står på et veinavn, til skjermlesere. */
   function routeLabel(route: FarRoute): string {
     const pathway = route.pathway
-    if (app.isHidden('routes', pathway)) return UI.hiddenRoute
+    if (app.isHidden('routes', pathway)) return blankAria(UI.hiddenRoute, app.clickReveals)
     const entry = graph.pathways.get(pathway)
     const name = entry?.name.nb ?? pathway
     // Uken står i etiketten, ikke bare som bånd og styrke: flagget (en tidligere uke med
@@ -498,7 +516,8 @@
     const state = farStates.get(pathway)
     const week = state?.flagWeek ?? (state?.week && app.week ? app.week.week : null)
     // Det veien faktisk faller utenfor: temaet, ukevalget eller begge (samme regel som båndet).
-    const miss = trip ? null : emphasisMiss(routeFamilies, route.members, app.family, weekOnly)
+    const miss =
+      trip || app.mask ? null : emphasisMiss(routeFamilies, route.members, app.family, weekOnly)
     const outside = miss ? FAR_UI.outsideOf(miss.week, miss.family) : null
     // Temaet står i etiketten der familietegnet står ved navnet (tegnet er aria-hidden), og
     // for en vei som er fremhevet av temaet.
@@ -2084,6 +2103,22 @@
       if (action) onjourney?.(action)
       return true
     }
+    // Under en øktmaske som ikke avslører selv: klikket meldes til øvingen (app.maskClick),
+    // og ingenting avsløres, velges eller endrer fokus. Detaljpanelet ville røpe svaret.
+    if (app.mask && !app.mask.mask.clickReveals) {
+      const blankEl = target.closest('[data-reveal]')
+      const picked = target.closest('[data-kind]')
+      const pickedKind = picked?.getAttribute('data-kind') as SelectableKind | null | undefined
+      const named = blankEl?.getAttribute('data-reveal-group')
+      const id = blankEl?.getAttribute('data-reveal') ?? picked?.getAttribute('data-id')
+      if (!id) return target.closest('[data-focus-to]') !== null
+      app.noteMaskClick({
+        group: blankEl ? ((named as MaskGroup | null) ?? 'metabolites') : null,
+        kind: pickedKind && KINDS.includes(pickedKind) ? pickedKind : null,
+        id,
+      })
+      return true
+    }
     const hidden = target.closest('[data-reveal]')
     const revealId = hidden?.getAttribute('data-reveal')
     if (hidden && revealId) {
@@ -2116,6 +2151,8 @@
     // Et merke der en annen vei møter veien i fokus: fokus flyttes til den veien.
     const tag = target.closest('[data-focus-to]')
     const next = tag?.getAttribute('data-focus-to')
+    // Under en øktmaske er fokus temaet det øves på: merket flytter det ikke.
+    if (tag && app.mask) return true
     if (tag && next) {
       app.setFocus({ pathway: next, area: false })
       // Kartet følger med til veien som nå er i fokus. Med tastaturet går fokus til merket
@@ -2255,6 +2292,9 @@
     return focusTags(map, focusMeetings(graph, map, inFocus)).flatMap((tag) => {
       const known = graph.pathways.get(tag.pathway)?.name.nb
       if (!known) return []
+      // Under en øktmaske som tegner veien som nøytral strek (trinn 4), står ingen merker:
+      // «fra glykogenolysen» ved en stasjon røper hvilken stasjon det er.
+      if (app.mask && focusTagMasked(tag)) return []
       // Med veinavnene skjult står «fra skjult vei», som i merket i statuslinjen.
       const name = app.isHidden('routes', tag.pathway) ? FOCUS_UI.hiddenName : known
       const station = stations.find((s) => !s.ghost && s.node.key === tag.node)
@@ -2383,6 +2423,37 @@
       !trip.markerAt && markerEdge?.enzyme && markerEdge.block ? markerEdge.blockAt : undefined
     return markerSide(tripPlace.label, path?.from, tripPlace, name)
   })
+  /* ---------- øktmasken (src/quiz/mask.ts) ---------- */
+
+  /**
+   * Merkene der andre veier møter temaet, står ikke når masken tegner en av temaets veier som
+   * nøytral strek (trinn 4 og eksamenssett), heller ikke ved en stasjon en nabovei eier.
+   */
+  function focusTagMasked(tag: { node: string }): boolean {
+    const owner = stations.find((s) => s.node.key === tag.node)?.node.owner
+    if (owner !== undefined && app.isHidden('neutral', owner)) return true
+    return app.mask?.mask.theme.some((id) => app.isHidden('neutral', id)) ?? false
+  }
+
+  /**
+   * En stubb står blank under masken når teksten nevner et skjult navn («fra fruktose»), eller
+   * veien den står i, tegnes som nøytral strek. Veinavnet den fører til, sjekkes for seg.
+   */
+  function portMasked(p: (typeof ports)[number]): boolean {
+    return app.isHidden('neutral', p.port.owner) || app.mentionsHidden(p.port.label)
+  }
+
+  /**
+   * Skjermleseretiketten til et delt trinn under masken, eller null uten maske. Den nevner
+   * ikke reaksjonen når den nevner et skjult navn, og ikke trinnummeret når det er skjult.
+   */
+  function maskLinkLabel(link: (typeof links)[number]): string | null {
+    if (!app.mask) return null
+    if (app.isHidden('step-numbers', link.reaction)) return UI.maskedStep
+    if (app.mentionsHidden(link.plainLabel)) return link.stepLabel
+    return app.mentionsHidden(link.label) ? link.plainLabel : link.label
+  }
+
   /** «Spør meg først» venter: kanten og stasjonene der navnene står blanke. */
   const maskedReaction = $derived(trip?.mask?.reaction ?? null)
   const maskedNodes = $derived(new Set(trip?.mask?.nodes ?? []))
@@ -2416,10 +2487,11 @@
   class:mk-lipids-on={lipidView !== null}
   class:mk-focus-on={inFocus !== null && !trip}
   class:mk-trip={trip !== null}
+  class:mk-mask-on={app.mask !== null}
   data-lod={lod}
   data-step={step}
   data-tier={tier}
-  data-emph={trip ? undefined : app.family ? 'family' : app.week ? 'week' : undefined}
+  data-emph={trip || app.mask ? undefined : app.family ? 'family' : app.week ? 'week' : undefined}
   class:mk-no-planned={!app.layerOn('planned')}
   class:mk-no-cellnames={!app.layerOn('cellnames')}
   width="100%"
@@ -2431,7 +2503,7 @@
   style:--ws={scales.ws}
   style:--bs={scales.bs}
   style:--nk={nameScale}
-  style:--band={app.family && !trip ? `var(--fam-${app.family})` : null}
+  style:--band={app.family && !trip && !app.mask ? `var(--fam-${app.family})` : null}
   style:--cs={compartmentScale(styleK)}
   style:--mw="{membraneWidth(styleK, cellLayout?.membrane).toFixed(2)}px"
   style:--mc="{membraneCore(styleK, cellLayout?.membrane).toFixed(2)}px"
@@ -2542,7 +2614,7 @@
 
     <!-- navn på organeller og deler av dem: pynt, kan ikke velges -->
     {#if cellArt}
-      <CellLabels labels={cellArt.labels} enzymesHidden={app.hidden.enzymes} lit={focusArea} />
+      <CellLabels labels={cellArt.labels} enzymesHidden={app.blanking('enzymes')} lit={focusArea} />
     {/if}
 
     <!-- Reisen: sporet under linjene (tilbakelagt, gjeldende steg, resten, veivalgene). -->
@@ -2611,7 +2683,9 @@
         <MapLandmark
           {landmark}
           places={farViews.landmarks.get(landmark.key) ?? []}
-          label={blank ? UI.hiddenMetabolite : FAR_UI.landmarkLabel(landmark.name.text)}
+          label={blank
+            ? blankAria(UI.hiddenMetabolite, app.clickReveals)
+            : FAR_UI.landmarkLabel(landmark.name.text)}
           node={map.nodes.has(landmark.key) ? landmark.key : undefined}
           selected={app.isSelected('metabolite', landmark.metabolite)}
           dimmed={landmarkDimmed(landmark.key)}
@@ -2628,7 +2702,7 @@
             selected={app.isSelected('pathway', route.pathway)}
             focused={inFocus !== null && route.members.some((id) => inFocus?.pathways.has(id))}
             blank={app.isHidden('routes', route.pathway)}
-            noSub={app.hidden.metabolites}
+            noSub={app.blanking('metabolites')}
             family={graph.layout.world?.families?.[route.family] ?? null}
           />
         {/if}
@@ -2643,7 +2717,13 @@
       {#each ports as p, i (i)}
         {@const inward = p.port.dir === 'in'}
         <!-- Stubbens tekst nevner veien den fører til: skjult med «Skjul navn» → Veinavn. -->
-        {@const blank = app.isHidden('routes', p.port.toPathway)}
+        {@const blank =
+          app.isHidden('routes', p.port.toPathway) || (app.mask !== null && portMasked(p))}
+        <!-- Med fast lengde (øktmasken) har ruten samme bredde for alle stubber. -->
+        {@const pill =
+          blank && app.fixedBlanks
+            ? { x: fixedPillX(p.pill, FIXED_BLANK.port), w: FIXED_BLANK.port }
+            : { x: p.pill.x, w: p.pill.w }}
         <g
           class="mk-port"
           class:mk-blank={blank}
@@ -2658,7 +2738,7 @@
           role="button"
           tabindex="0"
           aria-label={blank
-            ? UI.hiddenRoute
+            ? blankAria(UI.hiddenRoute, app.clickReveals)
             : `${p.port.label}: ${p.pathway?.name.nb ?? p.port.toPathway}`}
         >
           <!--
@@ -2686,9 +2766,9 @@
           <g style:transform="translate({p.port.x2}px, {p.port.y2}px) scale(var(--ls))">
             <rect
               class="mk-port-pill"
-              x={p.pill.x}
+              x={pill.x}
               y={p.pill.y}
-              width={p.pill.w}
+              width={pill.w}
               height={GLYPH.portPillHeight}
               rx={GLYPH.portPillHeight / 2}
             />
@@ -2696,9 +2776,9 @@
               <!-- Skjult: en strek midt i ruten, i tekstens bredde. -->
               <line
                 class="mk-port-blank"
-                x1={p.pill.x + GLYPH.portPillPad}
+                x1={pill.x + GLYPH.portPillPad}
                 y1={p.placement.dy}
-                x2={p.pill.x + p.pill.w - GLYPH.portPillPad}
+                x2={pill.x + pill.w - GLYPH.portPillPad}
                 y2={p.placement.dy}
               />
             {:else}
@@ -2733,13 +2813,12 @@
           data-id={link.reaction}
           role="button"
           tabindex="0"
-          aria-label={maskedReaction === link.reaction ||
-          app.hidden.enzymes ||
-          app.hidden.metabolites
-            ? link.stepLabel
-            : app.hidden.routes
-              ? link.plainLabel
-              : link.label}
+          aria-label={maskLinkLabel(link) ??
+            (maskedReaction === link.reaction || app.hidden.enzymes || app.hidden.metabolites
+              ? link.stepLabel
+              : app.hidden.routes
+                ? link.plainLabel
+                : link.label)}
         >
           <line
             class="mk-port-dots"
@@ -2757,15 +2836,19 @@
             <path class="mk-port-clear" d="M -10 0 H 1" />
             <path class="mk-port-chevron" d={PORT_CHEVRON} />
           </g>
-          <!-- Trinnummeret i veien som har kopiene, midt på streken. -->
-          <g
-            class="mk-link-badge"
-            style:transform="translate({link.mid.x}px, {link.mid.y}px) scale(calc(var(--ls) *
-            var(--bs)))"
-          >
-            <circle r={BADGE.radius} />
-            <text y="0.5" text-anchor="middle" dominant-baseline="central">{link.number}</text>
-          </g>
+          <!-- Trinnummeret i veien som har kopiene, midt på streken. Ikke i nøytral strek. -->
+          {#if !(app.isHidden('neutral', link.reaction) || app.isHidden('neutral', link.owner))}
+            <g
+              class="mk-link-badge"
+              style:transform="translate({link.mid.x}px, {link.mid.y}px) scale(calc(var(--ls) *
+              var(--bs)))"
+            >
+              <circle r={BADGE.radius} />
+              <text y="0.5" text-anchor="middle" dominant-baseline="central">
+                {app.isHidden('step-numbers', link.reaction) ? '' : link.number}
+              </text>
+            </g>
+          {/if}
         </g>
       {/each}
     </g>
@@ -2808,7 +2891,11 @@
               text-anchor="middle"
               dominant-baseline="central"
             >
-              {view.station && app.isHidden('metabolites', lead.metabolite) ? '?' : view.text}
+              {(view.station && app.isHidden('metabolites', lead.metabolite)) ||
+              (app.mask !== null &&
+                (app.mentionsHidden(view.text) || app.isHidden('neutral', lead.owner)))
+                ? '?'
+                : view.text}
             </text>
           {/if}
         </g>
@@ -2853,7 +2940,10 @@
     {#if cascadeOn}
       <g transition:fade={{ duration: reducedMotion() ? 0 : 180 }}>
         {#each cascades as view (view.owner)}
-          <MapCascade {view} dimmed={cascadeDimmed(view.steps)} />
+          <!-- Kaskaden inn til et enzym er regulering: borte når masken skjuler den. -->
+          {#if !view.steps.some((id) => app.isHidden('regulation', id))}
+            <MapCascade {view} dimmed={cascadeDimmed(view.steps)} />
+          {/if}
         {/each}
       </g>
     {/if}
@@ -2868,7 +2958,7 @@
           data-id={view.reaction.id}
           role="button"
           tabindex="0"
-          aria-label={app.hidden.enzymes || app.hidden.metabolites
+          aria-label={app.blanking('enzymes') || app.blanking('metabolites')
             ? view.stepLabel
             : view.ariaLabel}
         >
@@ -2960,9 +3050,10 @@
             data-focus-to={placed.tag.pathway}
             role="button"
             tabindex="0"
-            aria-label="{placed.text}. {FOCUS_UI.tagTitle(name)}"
+            aria-label={app.mask ? placed.text : `${placed.text}. ${FOCUS_UI.tagTitle(name)}`}
           >
-            <title>{FOCUS_UI.tagTitle(name)}</title>
+            <!-- Under en øktmaske flytter merket ikke fokus: tittelen lover det ikke heller. -->
+            {#if !app.mask}<title>{FOCUS_UI.tagTitle(name)}</title>{/if}
             {#if placed.lead}
               <!-- Streken er i verdensenheter, regnet tilbake fra merkets egen skala. -->
               <line

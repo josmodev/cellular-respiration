@@ -473,6 +473,20 @@
   opacity: 0.4;
 }
 
+/* Øktmasken (src/quiz/mask.ts): resten av cellen dempes til 30 %, også under pekeren. */
+.mk-svg.mk-mask-on
+  :is(
+    .mk-station,
+    .mk-port,
+    .mk-link,
+    .mk-lead,
+    .mk-pathway-name,
+    .mk-complex,
+    .mk-structure
+  ).mk-week-dim {
+  opacity: 0.3;
+}
+
 .mk-station.mk-week-dim:hover,
 .mk-station.mk-week-dim.mk-selected,
 .mk-station.mk-week-dim:focus-visible,
@@ -620,6 +634,16 @@
 
 .mk-edge.mk-double {
   --w: 9.4;
+}
+
+/*
+ * Nøytral strek (øktmasken i trinn 4, src/quiz/mask.ts): tynn, i dempet blekk, uten hoder
+ * og trinnummer (de er tatt bort i view.ts). Kartet viser hvor veien går, ikke hva den gjør.
+ */
+.mk-edge.mk-neutral {
+  --c: var(--line-muted);
+  --e: var(--line-edge);
+  --w: 3;
 }
 
 .mk-edge.mk-double.mk-irreversible {
