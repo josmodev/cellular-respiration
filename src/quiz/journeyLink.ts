@@ -33,10 +33,18 @@ export function journeyAnswers(
   return out
 }
 
-/** Det et steg i ruten trenger å vise for koblingen: id-en og etappens vei. */
+/**
+ * Det et steg i ruten trenger å vise for koblingen: id-en og etappens vei. En etappe med
+ * `practice: false` (lipolysen i fettreisen) kobles ikke til noe tema.
+ */
 export interface LinkedEntry {
   id: string
-  stage: { pathway?: string }
+  stage: { pathway?: string; practice?: boolean }
+}
+
+/** Veien etappen kobles til øvingen gjennom, eller undefined. */
+function linkedPathway(entry: LinkedEntry | undefined): string | undefined {
+  return entry?.stage.practice === false ? undefined : entry?.stage.pathway
 }
 
 /**
@@ -50,10 +58,10 @@ export function stageEndArea(
   index: number,
   areaOf: (pathwayId: string) => string | null,
 ): string | null {
-  const here = route[index]?.stage.pathway
+  const here = linkedPathway(route[index])
   const area = here ? areaOf(here) : null
   if (!area) return null
-  const next = route[index + 1]?.stage.pathway
+  const next = linkedPathway(route[index + 1])
   const nextArea = next ? areaOf(next) : null
   return nextArea === area ? null : area
 }
@@ -69,7 +77,7 @@ export function stageAreaAt(
   index: number,
   areaOf: (pathwayId: string) => string | null,
 ): { area: string; end: boolean } | null {
-  const here = route[index]?.stage.pathway
+  const here = linkedPathway(route[index])
   const area = here ? areaOf(here) : null
   if (!area) return null
   return { area, end: stageEndArea(route, index, areaOf) === area }

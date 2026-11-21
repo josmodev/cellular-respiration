@@ -25,12 +25,14 @@
     mathSoFar,
     mergeCash,
     type PostTerm,
+    postTermText,
     protonTerms,
     rowSettled,
     rowSplit,
     shortName,
     type SplitPart,
     worthNote,
+    perNameOf,
   } from '../../derive/journey'
   import type { Graph } from '../../model/graph'
   import { choicesOf } from '../../model/journey'
@@ -54,9 +56,7 @@
   const result = $derived(journey.result)
   const step = $derived(journey.shownRun)
   const entry = $derived(journey.entry)
-  const per = $derived(
-    def ? (graph.metabolites.get(def.start.metabolite)?.name.nb ?? def.start.metabolite) : '',
-  )
+  const per = $derived(def ? perNameOf(graph, def) : '')
   const summary = $derived(!!entry?.step && 'kind' in entry.step && entry.step.kind === 'summary')
 
   function compartmentName(id: string | null): string {
@@ -68,8 +68,38 @@
   function splitText(part: SplitPart): string {
     const n = formatAmount(part.amount)
     if (part.settled) return `${n} ${JOURNEY_UI.settledPart}`
+    // Et stoff som trekkes fra raden: bare navnet i parentes («−1 (AMP)»), så cellen er kort.
+    if (part.metabolite && part.as) return `${n} (${shortName(graph, part.metabolite)})`
     if (part.metabolite) return `${n} ${shortName(graph, part.metabolite)}`
-    return `${n} ${compartmentName(part.compartment)}`
+    return `${n} ${cellCompartment(part.compartment)}`
+  }
+
+  /**
+   * Kompartmentet i den smale cellen: kortformen, ellers forkortelsen («IMM»), så cellen ikke
+   * brytes midt i «indre mitokondriemembran». Hele navnet står i `title`.
+   */
+  function cellCompartment(id: string | null): string {
+    const compartment = id ? graph.compartments.get(id) : undefined
+    return compartment?.short ?? compartment?.name.abbr ?? compartmentName(id)
+  }
+
+  /**
+   * Delene etter hverandre. Med « + » følger skilletegnet fortegnet: en negativ del etter den
+   * første skrives « − 1 (AMP)», ikke « + −1 (AMP)». Den delen holdes samlet på én linje
+   * (`keep`): cellen er smal og brytes ellers mellom minustegnet og tallet.
+   */
+  function joinSplit(split: SplitPart[], sep: string): { text: string; keep: boolean }[] {
+    const segments = split.map((part, i) => {
+      if (i === 0) return { text: splitText(part), keep: false }
+      if (sep === ' + ' && part.amount < 0 && !part.settled) {
+        return { text: `− ${splitText({ ...part, amount: -part.amount })}`, keep: true }
+      }
+      return { text: `${sep}${splitText(part)}`, keep: false }
+    })
+    // Mellomrommet før en samlet del står sist i delen før, der linjen kan brytes.
+    return segments.map((segment, i) =>
+      segments[i + 1]?.keep ? { ...segment, text: `${segment.text} ` } : segment,
+    )
   }
 
   const cells = $derived.by(() => {
@@ -77,18 +107,39 @@
     return def.ledger.map((row) => {
       const split = rowSplit(def, result, step, row.key)
       const value = step.totals[row.key] ?? 0
-      const small =
+      const segments =
         split.length > 0
-          ? split.map(splitText).join(split[0].metabolite || split[0].settled ? ' + ' : ' · ')
+          ? joinSplit(split, split[0].metabolite || split[0].settled ? ' + ' : ' · ')
+          : []
+      const small =
+        segments.length > 0
+          ? segments.map((segment) => segment.text).join('')
           : value === 0 && rowSettled(def, result, index, row.key)
             ? JOURNEY_UI.settledAll
             : ''
+      // Hele kompartmentnavnet når cellen bruker forkortelsen («IMM»).
+      const full = split.some(
+        (part) =>
+          !part.metabolite &&
+          !part.settled &&
+          cellCompartment(part.compartment) !== compartmentName(part.compartment),
+      )
+        ? split
+            .map((part) =>
+              part.metabolite || part.settled ? '' : compartmentName(part.compartment),
+            )
+            .filter((name) => name !== '')
+            .join(', ')
+        : undefined
       return {
         key: row.key,
         head: row.head ?? row.label,
         value,
         delta: holding ? 0 : (step.delta[row.key] ?? 0),
         small,
+        // Bare når en del skal holdes samlet: ellers er cellen én tekst, som før.
+        segments: segments.some((segment) => segment.keep) ? segments : null,
+        full,
       }
     })
   })
@@ -99,12 +150,8 @@
   )
 
   function termText(term: PostTerm): string {
-    const name = shortName(graph, term.metabolite)
     const where = isPathwayStep ? ` i ${compartmentName(term.compartment)}` : ''
-    const head = `${formatSigned(term.perRun)} ${name}${where}`
-    return term.times === 1
-      ? head
-      : `${head} × ${formatAmount(term.times)} = ${formatSigned(term.amount)}`
+    return postTermText(graph, term, where)
   }
 
   const cash = $derived(step ? mergeCash(step.cash) : [])
@@ -192,7 +239,21 @@
           <div class="jl-cell" class:hit={cell.delta !== 0} class:down={cell.delta < 0}>
             <span class="jl-n">{formatAmount(cell.value)}</span>
             <span class="jl-l">{cell.head}</span>
-            {#if cell.small && !compact}<span class="jl-s">{cell.small}</span>{/if}
+            {#if cell.small && !compact}
+              <span class="jl-s" title={cell.full}>
+                {#if cell.segments}
+                  {#each cell.segments as segment, i (i)}
+                    {#if segment.keep}
+                      <span class="jl-keep">{segment.text}</span>
+                    {:else}
+                      {segment.text}
+                    {/if}
+                  {/each}
+                {:else}
+                  {cell.small}
+                {/if}
+              </span>
+            {/if}
             {#if cell.delta !== 0}
               <span class="jl-d" class:up={cell.delta > 0}>{formatSigned(cell.delta)}</span>
             {/if}
@@ -267,9 +328,11 @@
                           ? ` × ${formatAmount(term.times)}`
                           : ''}
                         <i>
-                          {enzymeShort(term.reaction)}{row.row.from[0] !== term.metabolite
-                            ? `, ${shortName(graph, term.metabolite)}`
-                            : ''}
+                          {enzymeShort(term.reaction)}{term.as
+                            ? `, ${shortName(graph, term.as)} (${shortName(graph, term.metabolite)})`
+                            : row.row.from[0] !== term.metabolite
+                              ? `, ${shortName(graph, term.metabolite)}`
+                              : ''}
                         </i>
                       </span>
                     {/each}
@@ -297,7 +360,7 @@
             {#each checks as check (check.id)}
               <li class:bad={!check.ok}>
                 <span class="jl-ck" aria-hidden="true">{check.ok ? '✓' : '✗'}</span>
-                {check.label}: <b>{formatAmount(check.value)} {atpName}</b>
+                {check.label}: <b>{formatAmount(check.value)} {check.unit}</b>
                 {#if !check.ok}{JOURNEY_UI.checkExpected(formatAmount(check.expect))}{/if}
                 {#if check.lecture === false}
                   <span class="jr-src jr-not-lecture">{JOURNEY_UI.notLectureNumber}</span>

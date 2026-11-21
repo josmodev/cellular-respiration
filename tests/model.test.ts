@@ -534,9 +534,14 @@ describe('laster', () => {
       expect(graph.facts.get(id)?.value, id).toBeDefined()
     }
     expect(graph.facts.size).toBeGreaterThan(5)
-    // Omregningstallene i regnskapet («Følg et molekyl», content/journeys) er de eneste
-    // fakta fra forelesningene. Alt annet er tillegg.
-    const fromLecture = ['atp-per-nadh', 'atp-per-fadh2', 'gtp-counted-as-atp']
+    // Omregningstallene og tellemåtene i regnskapet («Følg et molekyl», content/journeys) er
+    // de eneste fakta fra forelesningene. Alt annet er tillegg.
+    const fromLecture = [
+      'atp-per-nadh',
+      'atp-per-fadh2',
+      'gtp-counted-as-atp',
+      'fatty-acid-activation-two-atp',
+    ]
     for (const fact of graph.facts.values()) {
       expect(fact.lecture, fact.id).toBe(fromLecture.includes(fact.id))
       expect(fact.review.status, fact.id).toBe('draft')

@@ -575,6 +575,11 @@
   line-height: 1.15;
 }
 
+/* En del som trekkes fra («− 1 (AMP)»): brytes ikke mellom minustegnet og tallet. */
+.jl-keep {
+  white-space: nowrap;
+}
+
 .jl-s {
   margin-top: 2px;
   font-size: 0.62rem;

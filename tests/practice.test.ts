@@ -578,7 +578,7 @@ describe('merkene med handling (SPEC 2.0)', () => {
     expect(view).toMatch(
       /function resumeJourney\(\): void \{\s*if \(practice\.active\) pausePractice\(\)\s*journey\.resume\(\)/,
     )
-    expect(view).toContain('journeyChip(resumeAt, resumeJourney)')
+    expect(view).toContain('journeyChip(resumeAt, resumeJourney, title)')
     // Starter en reise (eller står den i adressen), settes økten på pause.
     expect(view).toMatch(
       /if \(!journey\.active\) return\s*untrack\(\(\) => \{\s*if \(practice\.active\) practice\.pause\(\)/,

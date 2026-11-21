@@ -85,8 +85,10 @@ export function chosenOption(journey: Journey, choices: Choices, choiceId: strin
   return choice.preset ?? choice.options[0].id
 }
 
-/** Veien et `pathway`-trinn kjører med valgene som gjelder. */
+/** Veien et `pathway`-trinn kjører: den faste veien, ellers den valgene gir. */
 export function pathwayOf(journey: Journey, choices: Choices, step: PathwayStep): string | null {
+  if (step.pathway !== undefined) return step.pathway
+  if (step.from === undefined) return null
   const optionId = chosenOption(journey, choices, step.from)
   const choice = choicesOf(journey).find((candidate) => candidate.id === step.from)
   return choice?.options.find((option) => option.id === optionId)?.pathway ?? null
@@ -120,10 +122,14 @@ export function routeOf(
     const stageProvisional = when.some(([choiceId]) => !made(journey, choices, choiceId))
     for (const step of stage.steps) {
       if ('kind' in step && step.kind === 'pathway') {
-        const provisional = stageProvisional || !made(journey, choices, step.from)
+        // Bare et veitrinn som avhenger av et valg (`from`), kan vente på valget. En fast vei
+        // (`unfold`) står alltid steg for steg.
+        const provisional =
+          stageProvisional || (step.from !== undefined && !made(journey, choices, step.from))
         const pathwayId = pathwayOf(journey, choices, step)
         const pathway = pathwayId ? graph.pathways.get(pathwayId) : undefined
-        if (step.expand && expand.has(step.expand) && pathway) {
+        const unfolded = step.unfold || (!!step.expand && expand.has(step.expand))
+        if (unfolded && pathway) {
           pathway.steps.forEach((inner, index) => {
             out.push({
               id: `${step.id}/${inner.reaction}`,
@@ -161,10 +167,15 @@ export interface PostTerm {
   reaction: string
   metabolite: string
   compartment: string
-  /** Per gang reaksjonen går (fortegn: + dannet, − brukt). */
+  /** Per gang reaksjonen går, med radens fortegn (+ dannet, − brukt; omvendt for `minus`). */
   perRun: number
   times: number
   amount: number
+  /**
+   * Bare for et stoff som trekkes fra raden (`minus`, AMP i ATP-raden): radens første stoff,
+   * som leddet skrives i («−1 ATP (AMP)»).
+   */
+  as?: string
 }
 
 /** En bærer gjort om til ATP: «8 NADH × 2,5 = +20». */
@@ -317,13 +328,23 @@ class Books {
   }
 }
 
+/** Hva en enhet av stoffet teller i raden: +1 (`from`), −1 (`minus`) eller 0. */
+export function weightIn(row: LedgerRow, metabolite: string): number {
+  if (row.from.includes(metabolite)) return 1
+  if (row.minus.some((entry) => entry.metabolite === metabolite)) return -1
+  return 0
+}
+
 function rowOf(rows: readonly LedgerRow[], metabolite: string): LedgerRow | undefined {
-  return rows.find((row) => row.from.includes(metabolite))
+  return rows.find((row) => weightIn(row, metabolite) !== 0)
 }
 
 function totalsOf(books: Books, rows: readonly LedgerRow[]): Record<string, number> {
   const out: Record<string, number> = {}
-  for (const row of rows) out[row.key] = round(row.from.reduce((s, m) => s + books.count(m), 0))
+  for (const row of rows) {
+    const ids = [...row.from, ...row.minus.map((entry) => entry.metabolite)]
+    out[row.key] = round(ids.reduce((s, m) => s + weightIn(row, m) * books.count(m), 0))
+  }
   return out
 }
 
@@ -364,15 +385,18 @@ function postReaction(
     books.post(keyOf(p.m, compartment), amount, source)
     const row = rowOf(rows, p.m)
     if (row && amount !== 0) {
-      terms.push({
+      const weight = weightIn(row, p.m)
+      const term: PostTerm = {
         row: row.key,
         reaction: reaction.id,
         metabolite: p.m,
         compartment,
-        perRun,
+        perRun: perRun * weight,
         times,
-        amount,
-      })
+        amount: round(amount * weight),
+      }
+      if (weight < 0) term.as = row.from[0]
+      terms.push(term)
     }
   }
 }
@@ -402,6 +426,9 @@ export function carrierValues(
   for (const stage of journey.stages) {
     for (const step of stage.steps) {
       if (!('kind' in step) || step.kind !== 'pathway') continue
+      // Bare en vei bærerne går gjennom før de gjøres om (skyttelen, `from`). Stoffet en fast
+      // vei går for (acyl-CoA i β-oksidasjonen), er ingen bærer, og ville ellers fått en verdi.
+      if (step.from === undefined) continue
       const pathway = graph.pathways.get(pathwayOf(journey, choices, step) ?? '')
       if (!pathway) continue
       // Veien kjørt for én bærer: det den danner, verdsatt med omregningstallene.
@@ -481,7 +508,7 @@ export function run(
 
     if (entry.sub) {
       const sub = entry.sub
-      if (sub.first || !heldWorth.has(sub.parent.id)) {
+      if (sub.parent.from !== undefined && (sub.first || !heldWorth.has(sub.parent.id))) {
         heldWorth.set(
           sub.parent.id,
           steps.at(-1)?.worth ?? worthOf(books, rows, atpRow.key, values),
@@ -560,10 +587,16 @@ export function run(
     const totals = totalsOf(books, rows)
     const delta: Record<string, number> = {}
     for (const row of rows) delta[row.key] = round(totals[row.key] - before[row.key])
-    const inside = entry.sub !== null && route[position + 1]?.sub?.parent.id === entry.sub.parent.id
+    // Bare en vei med bærere (skyttelen, `from`) holder verdien til veien er gått. I en fast
+    // vei (β-oksidasjonen) er det bærerne trinnene danner, og verdien regnes etter hvert trinn.
+    const carrierWay = entry.sub !== null && entry.sub.parent.from !== undefined
+    const inside =
+      carrierWay &&
+      entry.sub !== null &&
+      route[position + 1]?.sub?.parent.id === entry.sub.parent.id
     // Bærerne som er tatt og ikke levert igjen: summen av bærerradene har gått ned siden veien
     // begynte (malat-aspartat trinn 1–2, glyserol-3-fosfat trinn 1).
-    const state = entry.sub ? expanded.get(entry.sub.parent.id) : undefined
+    const state = entry.sub && carrierWay ? expanded.get(entry.sub.parent.id) : undefined
     const missing = state
       ? round(carrierRows.reduce((sum, row) => sum + state.start[row.key] - totals[row.key], 0))
       : 0
@@ -670,6 +703,11 @@ export interface CheckResult {
   expect: number
   value: number
   ok: boolean
+  /**
+   * Enheten tallet står i: navnet på raden (`label`) når kontrollen gjelder en annen rad enn
+   * ATP-raden («NADH i alt: 31 NADH»), ellers ATP-radens navn.
+   */
+  unit: string
   /** Fra kontrollen i reisefilen: false når tallet ikke står i forelesningene. */
   lecture?: boolean
 }
@@ -705,7 +743,14 @@ export function evaluateCheck(
   return round((endValue - startValue) / rounds)
 }
 
+/** Sant når kontrollen gjelder en annen rad enn ATP-raden (og ikke er regnet om til ATP). */
+function otherRow(journey: Journey, check: Journey['checks'][number]): LedgerRow | null {
+  if (check.worth || check.row === undefined || check.row === atpRowOf(journey).key) return null
+  return journey.ledger.find((row) => row.key === check.row) ?? null
+}
+
 export function runChecks(graph: Graph, journey: Journey): CheckResult[] {
+  const atpLabel = atpRowOf(journey).label
   return journey.checks.map((check) => {
     const value = evaluateCheck(graph, journey, check)
     return {
@@ -714,6 +759,7 @@ export function runChecks(graph: Graph, journey: Journey): CheckResult[] {
       expect: check.expect,
       value,
       ok: Math.abs(value - check.expect) < 1e-6,
+      unit: otherRow(journey, check)?.label ?? atpLabel,
       lecture: check.lecture,
     }
   })
@@ -732,9 +778,11 @@ export function totalLecture(
   optionId?: string,
 ): boolean | undefined {
   const next: Choices = choiceId && optionId ? { ...choices, [choiceId]: optionId } : choices
+  // Bare kontroller av ATP til slutt: «CO₂ per palmitat» sier ingenting om summen.
   const check = journey.checks.find(
     (candidate) =>
       candidate.total &&
+      !otherRow(journey, candidate) &&
       Object.entries(candidate.total).every(
         ([key, value]) => chosenOption(journey, next, key) === value,
       ),
@@ -756,15 +804,31 @@ export function formatSigned(value: number): string {
   return `${value < 0 ? '−' : '+'}${numberFormat.format(Math.abs(value))}`
 }
 
+/**
+ * Navnet regnskapet er «per»: stoffet i `start.as` («palmitat»), ellers startmolekylet
+ * («glukose»).
+ */
+export function perNameOf(graph: Graph, journey: Journey): string {
+  const id = journey.start.as ?? journey.start.metabolite
+  return graph.metabolites.get(id)?.name.nb ?? id
+}
+
 /** Kortnavnet på et stoff: forkortelsen (QH₂, CO₂) eller navnet (NADH, ATP). */
 export function shortName(graph: Graph, metabolite: string): string {
   const name = graph.metabolites.get(metabolite)?.name
   return name?.abbr ?? name?.nb ?? metabolite
 }
 
-/** «+1 NADH × 2 = +2», eller «−1 ATP» når trinnet går én gang. */
-export function postTermText(graph: Graph, term: PostTerm): string {
-  const head = `${formatSigned(term.perRun)} ${shortName(graph, term.metabolite)}`
+/**
+ * «+1 NADH × 2 = +2», eller «−1 ATP» når trinnet går én gang. Et stoff som trekkes fra
+ * raden, skrives i radens stoff med sitt eget navn i parentes: «−1 ATP (AMP)». `where` står
+ * etter navnet («i matriks»).
+ */
+export function postTermText(graph: Graph, term: PostTerm, where = ''): string {
+  const name = term.as
+    ? `${shortName(graph, term.as)} (${shortName(graph, term.metabolite)})`
+    : shortName(graph, term.metabolite)
+  const head = `${formatSigned(term.perRun)} ${name}${where}`
   return term.times === 1
     ? head
     : `${head} × ${formatAmount(term.times)} = ${formatSigned(term.amount)}`
@@ -804,6 +868,8 @@ export function mergeCash(cash: readonly CashTerm[]): CashTerm[] {
 export interface SplitPart {
   /** Stoffet, når raden deles etter stoff (ATP og GTP, FADH₂ og QH₂). */
   metabolite: string | null
+  /** Radens første stoff, når `metabolite` trekkes fra raden (`minus`): «−1 ATP (AMP)». */
+  as?: string
   /** Kompartmentet, når raden deles etter kompartment (NADH i cytosol og i matriks). */
   compartment: string | null
   /** Sant for ATP fra bærerne som er gjort om (`settle`). */
@@ -826,8 +892,11 @@ export function rowSplit(
   const row = journey.ledger.find((candidate) => candidate.key === rowKey)
   if (!row) return []
   const entries = Object.entries(step.amounts)
-    .map(([key, amount]) => ({ key, amount, parts: splitKey(key) }))
-    .filter(({ parts }) => row.from.includes(parts[0]))
+    .map(([key, amount]) => ({ key, parts: splitKey(key), amount }))
+    .filter(({ parts }) => weightIn(row, parts[0]) !== 0)
+    .map((entry) => ({ ...entry, amount: entry.amount * weightIn(row, entry.parts[0]) }))
+  const minus = (metabolite: string | null) =>
+    metabolite !== null && row.minus.some((entry) => entry.metabolite === metabolite)
   const out: SplitPart[] = []
   const add = (part: Omit<SplitPart, 'amount'>, amount: number) => {
     const same = out.find(
@@ -839,16 +908,23 @@ export function rowSplit(
     if (same) same.amount = round(same.amount + amount)
     else out.push({ ...part, amount: round(amount) })
   }
-  if (row.from.length > 1) {
+  if (row.from.length + row.minus.length > 1) {
     for (const { amount, parts } of entries) {
       const settled = parts[1] === SETTLED
-      add({ metabolite: settled ? null : parts[0], compartment: null, settled }, amount)
+      const part: Omit<SplitPart, 'amount'> = {
+        metabolite: settled ? null : parts[0],
+        compartment: null,
+        settled,
+      }
+      if (minus(part.metabolite)) part.as = row.from[0]
+      add(part, amount)
     }
-    // Rekkefølgen i raden (ATP før GTP), og det som er gjort om sist.
+    // Rekkefølgen i raden (ATP før GTP, så det som trekkes fra), og det som er gjort om sist.
+    const order = [...row.from, ...row.minus.map((entry) => entry.metabolite)]
     out.sort(
       (a, b) =>
         Number(a.settled) - Number(b.settled) ||
-        row.from.indexOf(a.metabolite ?? '') - row.from.indexOf(b.metabolite ?? ''),
+        order.indexOf(a.metabolite ?? '') - order.indexOf(b.metabolite ?? ''),
     )
     const shown = out.filter((part) => part.amount !== 0)
     return shown.length > 1 ? shown : []
@@ -889,7 +965,8 @@ export function rowSettled(
 
 /**
  * Når et reaksjonstrinn gjør bassenget om fra ett til flere like molekyler: «× 2: to G3P i
- * omløp». Bare trinn som føres i regnskapet, så en hel vei (skyttelen) ikke regnes med.
+ * omløp». Bare trinn som føres i regnskapet, så en hel vei (skyttelen) ikke regnes med. Et
+ * trinn i en fast vei (β-oksidasjonen, `unfold`) regnes med: 8 acetyl-CoA etter siste tiolyse.
  */
 export function doublingAt(
   result: JourneyRun,
@@ -897,7 +974,8 @@ export function doublingAt(
 ): { metabolite: string; count: number } | null {
   const step = result.steps[index]
   const own = step?.entry.step
-  if (!step || !own || !('reaction' in own) || !own.account) return null
+  const fixed = step?.entry.sub?.parent.unfold === true
+  if (!step || (!fixed && (!own || !('reaction' in own) || !own.account))) return null
   const now = Object.entries(step.pool)
   if (now.length !== 1 || now[0][1] <= 1) return null
   const before = index > 0 ? Object.entries(result.steps[index - 1].pool) : []
@@ -929,6 +1007,7 @@ export function worthNote(
   for (const stage of journey.stages) {
     for (const candidate of stage.steps) {
       if (!('kind' in candidate) || candidate.kind !== 'pathway') continue
+      if (candidate.from === undefined) continue
       if (!open.some(([key]) => matches(key, candidate.per))) continue
       if (made(journey, choices, candidate.from)) continue
       const option = chosenOption(journey, choices, candidate.from)
@@ -945,6 +1024,8 @@ export interface MathTerm {
   perRun: number
   times: number
   amount: number
+  /** Som i PostTerm: radens stoff, når stoffet trekkes fra raden. */
+  as?: string
 }
 
 export interface MathStage {
@@ -979,14 +1060,17 @@ export function mathSoFar(
               other.times === term.times,
           )
           if (same) same.amount = round(same.amount + term.amount)
-          else
-            terms.push({
+          else {
+            const copy: MathTerm = {
               reaction: term.reaction,
               metabolite: term.metabolite,
               perRun: term.perRun,
               times: term.times,
               amount: term.amount,
-            })
+            }
+            if (term.as) copy.as = term.as
+            terms.push(copy)
+          }
         }
       }
       if (terms.length === 0) continue

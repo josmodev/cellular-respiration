@@ -37,9 +37,10 @@ export function goChip(
   return { id, label, title, tone, go: true, onremove: onclick }
 }
 
-/** «Fortsett reisen · steg 11 →». */
-export function journeyChip(step: number, onclick: () => void): StatusChip {
-  return goChip('journey', RAIL_UI.followChip(step), RAIL_UI.followChipTitle, 'journey', onclick)
+/** «Fortsett reisen · steg 11 →». Reisens navn står i merkets tittel. */
+export function journeyChip(step: number, onclick: () => void, title?: string): StatusChip {
+  const hint = title ? RAIL_UI.followChipTitleFor(title) : RAIL_UI.followChipTitle
+  return goChip('journey', RAIL_UI.followChip(step), hint, 'journey', onclick)
 }
 
 export interface PracticeChipState {

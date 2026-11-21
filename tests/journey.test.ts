@@ -622,3 +622,168 @@ describe('kortreglene (INTEGRATION.md 7.4)', () => {
     expect(kind('aldolase')).toBe('reversible')
   })
 })
+
+describe('skjemaet for reise nummer to (palmitat)', () => {
+  /** En liten reise med ett veitrinn og det som ellers trengs, som YAML. */
+  const file = (step: string, extra = '') =>
+    [
+      'id: test',
+      'title: T',
+      'start: { metabolite: fatty-acid, count: 1, as: palmitate }',
+      'ledger:',
+      '  - { key: atp, label: ATP, from: [atp], minus: [{ metabolite: amp, basis: fatty-acid-activation-two-atp }] }',
+      'rates: {}',
+      'stages:',
+      '  - id: a',
+      '    title: A',
+      '    short: A',
+      '    practice: false',
+      '    steps:',
+      '      - { id: pick, kind: choice, at: pyruvate, title: V, options: [{ id: x, label: X, pathway: glycerol-3-phosphate-shuttle }, { id: y, label: Y, pathway: malate-aspartate-shuttle }] }',
+      `      - ${step}`,
+      extra,
+    ].join('\n')
+  const problemsOf = (step: string, extra = '') =>
+    parseJourneys({ 'content/journeys/test.yaml': file(step, extra) }, graph).problems
+
+  test('godtar et veitrinn fra et valg og en fast vei', () => {
+    expect(problemsOf('{ id: s, kind: pathway, from: pick, per: nadh@cytosol }')).toEqual([])
+    expect(
+      problemsOf(
+        '{ id: s, kind: pathway, pathway: beta-oxidation, unfold: true, per: fatty-acyl-coa@matrix, inner: { thiolase: { aside: Tekst., ask: Spørsmål?, lecture: true } } }',
+      ),
+    ).toEqual([])
+  })
+
+  test('avviser blandingene, hver på sitt felt', () => {
+    const at = (field: string) => `stages[0].steps[1].${field}`
+    for (const [bad, field] of [
+      [
+        '{ id: s, kind: pathway, pathway: beta-oxidation, unfold: true, expand: b, per: fatty-acyl-coa@matrix }',
+        'expand',
+      ],
+      ['{ id: s, kind: pathway, pathway: beta-oxidation, per: fatty-acyl-coa@matrix }', 'unfold'],
+      ['{ id: s, kind: pathway, from: pick, unfold: true, per: nadh@cytosol }', 'unfold'],
+      [
+        '{ id: s, kind: pathway, from: pick, pathway: beta-oxidation, unfold: true, per: nadh@cytosol }',
+        'from',
+      ],
+      ['{ id: s, kind: pathway, per: nadh@cytosol }', 'from'],
+      [
+        '{ id: s, kind: transport, title: T, link: carriers, lead: { pathway: beta-oxidation, to: nadh@matrix } }',
+        'lead',
+      ],
+      ['{ reaction: monoacylglycerol-lipase, follow: fatty-acid, thenLink: atp-out }', 'follow'],
+      ['{ reaction: monoacylglycerol-lipase, follow: fatty-acid, fromLink: glut }', 'follow'],
+    ]) {
+      expect(
+        problemsOf(bad).map((problem) => problem.path),
+        bad,
+      ).toEqual([at(field)])
+    }
+  })
+
+  test('et stoff som trekkes fra, kan ikke også stå under `from` eller to ganger', () => {
+    const withLedger = (ledger: string) =>
+      parseJourneys(
+        {
+          'content/journeys/test.yaml': file('{ reaction: hexokinase }').replace(
+            /ledger:\n {2}- \{[^\n]*\n/,
+            `ledger:\n${ledger}\n`,
+          ),
+        },
+        graph,
+      ).problems.map((problem) => problem.path)
+    const amp = '{ metabolite: amp, basis: fatty-acid-activation-two-atp }'
+    // Samme rad: AMP både lagt til og trukket fra.
+    expect(withLedger(`  - { key: atp, label: ATP, from: [atp, amp], minus: [${amp}] }`)).toEqual([
+      'ledger[0].minus[0].metabolite',
+    ])
+    // En annen rad: NADH trukket fra ATP og ført i sin egen rad.
+    expect(
+      withLedger(
+        [
+          '  - { key: atp, label: ATP, from: [atp], minus: [{ metabolite: nadh, basis: fatty-acid-activation-two-atp }] }',
+          '  - { key: nadh, label: NADH, from: [nadh] }',
+        ].join('\n'),
+      ),
+    ).toEqual(['ledger[0].minus[0].metabolite'])
+    // To ganger under `minus`.
+    expect(
+      withLedger(`  - { key: atp, label: ATP, from: [atp], minus: [${amp}, ${amp}] }`),
+    ).toEqual(['ledger[0].minus[0].metabolite', 'ledger[0].minus[1].metabolite'])
+    // Som i palmitatreisen: godtas.
+    expect(withLedger(`  - { key: atp, label: ATP, from: [atp, gtp], minus: [${amp}] }`)).toEqual(
+      [],
+    )
+  })
+
+  test('kontrollerer veien, `inner`, `lead`, `follow`, `minus` og `start.as` mot innholdet', () => {
+    const paths = (step: string) => problemsOf(step).map((problem) => problem.path)
+    expect(
+      paths('{ id: s, kind: pathway, pathway: no-such-way, unfold: true, per: fatty-acyl-coa }'),
+    ).toContain('stages[0].steps[1].pathway')
+    expect(
+      paths(
+        '{ id: s, kind: pathway, pathway: beta-oxidation, unfold: true, per: fatty-acyl-coa, inner: { hexokinase: {} } }',
+      ),
+    ).toContain('stages[0].steps[1].inner.hexokinase')
+    expect(
+      paths('{ id: s, kind: transport, title: T, lead: { pathway: nope, to: no-such-thing } }'),
+    ).toEqual(
+      expect.arrayContaining(['stages[0].steps[1].lead.pathway', 'stages[0].steps[1].lead.to']),
+    )
+    expect(paths('{ reaction: monoacylglycerol-lipase, follow: fatty-acid }')).toEqual([])
+    expect(paths('{ reaction: monoacylglycerol-lipase, follow: pyruvate }')).toContain(
+      'stages[0].steps[1].follow',
+    )
+    const broken = file('{ reaction: hexokinase }')
+      .replace('basis: fatty-acid-activation-two-atp', 'basis: no-such-fact')
+      .replace('as: palmitate', 'as: no-such-thing')
+    const found = parseJourneys({ 'content/journeys/test.yaml': broken }, graph).problems.map(
+      (problem) => problem.path,
+    )
+    expect(found).toEqual(expect.arrayContaining(['ledger[0].minus[0].basis', 'start.as']))
+  })
+
+  test('standardverdiene: practice sann, minus tom, unfold usann', () => {
+    expect(glucose.stages.every((stage) => stage.practice)).toBe(true)
+    expect(glucose.ledger.every((row) => row.minus.length === 0)).toBe(true)
+    const shuttle = glucose.stages
+      .flatMap((stage) => stage.steps)
+      .find((s) => stepId(s) === 'shuttle-run')
+    expect(shuttle && 'unfold' in shuttle && shuttle.unfold).toBe(false)
+  })
+
+  test('postTermText skriver et ledd fra `minus` i radens stoff', () => {
+    expect(
+      postTermText(graph, {
+        row: 'atp',
+        reaction: 'acyl-coa-synthetase',
+        metabolite: 'amp',
+        compartment: 'cytosol',
+        perRun: -1,
+        times: 7,
+        amount: -7,
+        as: 'atp',
+      }),
+    ).toBe('−1 ATP (AMP) × 7 = −7')
+  })
+
+  test('for begge reisene: delingen under en celle går opp i tallet', () => {
+    for (const def of journeys) {
+      const route = routeOf(graph, def, {})
+      const result = run(graph, def, route, {})
+      for (const step of result.steps) {
+        for (const row of def.ledger) {
+          const split = rowSplit(def, result, step, row.key)
+          if (split.length === 0) continue
+          const sum = split.reduce((total, part) => total + part.amount, 0)
+          expect(Math.round(sum * 1e9) / 1e9, `${def.id} ${step.entry.id} ${row.key}`).toBe(
+            step.totals[row.key],
+          )
+        }
+      }
+    }
+  })
+})

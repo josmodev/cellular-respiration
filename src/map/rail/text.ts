@@ -58,13 +58,15 @@ export const RAIL_UI = {
   followRestart: 'Start på nytt',
   followResume: (step: number) => `Fortsett fra steg ${step}`,
   /** Reiser som er planlagt, men ikke lagt inn. Bare navnet: ingen løfter om innhold. */
-  followPlanned: ['En fettsyre (palmitat)', 'En aminosyre (alanin)'],
+  followPlanned: ['En aminosyre (alanin)'],
   followPlannedNote: 'planlagt',
   followKeys:
     'Tastatur: ← og → blar, Home og End går til start og slutt, 1–9 hopper til etappen med det tallet, A og B velger ved et veivalg, og Esc går ut. Reisen huskes, så du kan gå ut og fortsette senere.',
   /** Merket i statuslinjen når en reise er forlatt. */
   followChip: (step: number) => `Fortsett reisen · steg ${step} →`,
   followChipTitle: 'Fortsett reisen der du gikk ut',
+  /** Med reisens navn, når det er kjent. Navnet kommer fra reisefilen. */
+  followChipTitleFor: (title: string) => `Fortsett reisen «${title}» der du gikk ut`,
   /** Merket ved «Følg» i skinnen mens en reise pågår. */
   followActive: 'en reise pågår',
 

@@ -4,7 +4,12 @@
 import { describe, expect, test } from 'vitest'
 import { loadJourneys } from '../src/model/journey'
 import { loadGraph } from '../src/model/load'
-import { JOURNEY_STORAGE_KEY, type JourneyStorage, JourneyStore } from '../src/store/journey.svelte'
+import {
+  JOURNEY_STORAGE_KEY,
+  type JourneyStorage,
+  JourneyStore,
+  journeyStorageKey,
+} from '../src/store/journey.svelte'
 import type { JourneyQuery } from '../src/store/route'
 
 const { graph } = loadGraph()
@@ -447,5 +452,107 @@ describe('steg 6: «Spør meg først», skyttelen steg for steg og avspilling', 
     store.cycleSpeed()
     store.cycleSpeed()
     expect(store.speed).toBe(0.75)
+  })
+})
+
+describe('flere reiser: hver reise huskes for seg', () => {
+  test('gammel lagring (bare kart-reise) gir fortsatt «Fortsett fra steg n» for glukose', () => {
+    const old = makeStore(
+      memoryStorage({
+        [JOURNEY_STORAGE_KEY]: JSON.stringify({ id: 'glucose', step: 'gapdh', choices: {} }),
+      }),
+    )
+    expect(old.store.savedStepNumber('glucose')).toBe(8)
+    expect(old.store.savedStepNumber('palmitate')).toBeNull()
+    old.store.resume('glucose')
+    expect(old.store.stepId).toBe('gapdh')
+  })
+
+  test('gammel lagring forsvinner ikke når en annen reise startes', () => {
+    const storage = memoryStorage({
+      [JOURNEY_STORAGE_KEY]: JSON.stringify({ id: 'glucose', step: 'gapdh', choices: {} }),
+    })
+    const { store } = makeStore(storage)
+    // Kopien under reisens egen nøkkel, og kart-reise står som den var.
+    expect(JSON.parse(storage.data.get(journeyStorageKey('glucose'))!).step).toBe('gapdh')
+    expect(JSON.parse(storage.data.get(JOURNEY_STORAGE_KEY)!).id).toBe('glucose')
+    store.start('palmitate')
+    store.leave()
+    expect(JSON.parse(storage.data.get(JOURNEY_STORAGE_KEY)!).id).toBe('palmitate')
+    expect(store.savedStepNumber('glucose')).toBe(8)
+    const next = makeStore(memoryStorage(Object.fromEntries(storage.data)))
+    expect(next.store.savedStepNumber('glucose')).toBe(8)
+    next.store.resume('glucose')
+    expect(next.store.stepId).toBe('gapdh')
+  })
+
+  test('å starte palmitat endrer ikke glukosens lagrede steg', () => {
+    const { store, storage } = makeStore()
+    store.start('glucose')
+    store.goTo('gapdh')
+    store.leave()
+    store.start('palmitate')
+    store.goTo('cpt2')
+    store.leave()
+    // Sist brukte er palmitat (merket i statuslinjen), men glukosen står der den sto.
+    expect(store.saved?.id).toBe('palmitate')
+    expect(JSON.parse(storage.data.get(JOURNEY_STORAGE_KEY)!).id).toBe('palmitate')
+    expect(JSON.parse(storage.data.get(journeyStorageKey('glucose'))!).step).toBe('gapdh')
+    expect(store.savedStepNumber('glucose')).toBe(8)
+    expect(store.savedStepNumber('palmitate')).toBe(9)
+    // Også i en ny økt.
+    const next = makeStore(memoryStorage(Object.fromEntries(storage.data)))
+    expect(next.store.savedStepNumber('glucose')).toBe(8)
+    expect(next.store.savedStepNumber('palmitate')).toBe(9)
+    next.store.resume('glucose')
+    expect(next.store.stepId).toBe('gapdh')
+    next.store.resume('palmitate')
+    expect(next.store.stepId).toBe('cpt2')
+  })
+
+  test('ugyldig JSON i én nøkkel påvirker ikke den andre', () => {
+    const { store } = makeStore(
+      memoryStorage({
+        [JOURNEY_STORAGE_KEY]: '{ikke json',
+        [journeyStorageKey('palmitate')]: JSON.stringify({
+          id: 'palmitate',
+          step: 'cpt1',
+          choices: {},
+        }),
+        [journeyStorageKey('glucose')]: '[ødelagt',
+      }),
+    )
+    expect(store.saved).toBeNull()
+    expect(store.savedStepNumber('palmitate')).toBe(7)
+    expect(store.savedStepNumber('glucose')).toBeNull()
+  })
+
+  test('brytere valideres per reise, og saved følger sist brukte', () => {
+    const { store, storage } = makeStore(
+      memoryStorage({
+        [journeyStorageKey('palmitate')]: JSON.stringify({
+          id: 'palmitate',
+          step: 'cpt1',
+          choices: {},
+          expand: ['shuttle-steps'],
+        }),
+      }),
+    )
+    store.resume('palmitate')
+    expect(store.stepId).toBe('cpt1')
+    expect(store.expand).toEqual([])
+    expect(store.saved).toEqual({ id: 'palmitate', step: 'cpt1', choices: {} })
+    expect(JSON.parse(storage.data.get(JOURNEY_STORAGE_KEY)!).id).toBe('palmitate')
+  })
+
+  test('palmitatreisen hele veien med Neste: 106 til slutt', () => {
+    const { store } = makeStore()
+    store.start('palmitate')
+    expect(store.stepId).toBe('start')
+    let guard = 0
+    while (store.index < store.route.length - 1 && guard++ < 100) store.next()
+    expect(store.stepId).toBe('sum-palmitate')
+    expect(store.result.totals).toEqual({ atp: 106, nadh: 0, fadh2: 0, co2: 16 })
+    expect(store.checks.every((check) => check.ok)).toBe(true)
   })
 })

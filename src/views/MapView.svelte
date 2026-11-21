@@ -1550,7 +1550,10 @@
       !journey.active && !journeyLocked && journey.left && journey.saved
         ? journey.savedStepNumber(journey.saved.id)
         : null
-    if (resumeAt !== null) out.push(journeyChip(resumeAt, resumeJourney))
+    if (resumeAt !== null) {
+      const title = journey.journeys.find((item) => item.id === journey.saved?.id)?.title
+      out.push(journeyChip(resumeAt, resumeJourney, title))
+    }
     // Ett merke «utkast» mens en økt går, så lenge alt innhold er utkast (SPEC 2.0).
     if (practice.active && allDraft) out.push(draftChip())
     if (focus && !mask) {
@@ -1777,7 +1780,10 @@
     if (journey.active || practice.active || app.mask) return []
     return journeys.flatMap((def) => {
       const at = def.flag ? placeOf(graph, map, far, def.flag.at) : null
-      return def.flag && at ? [{ journey: def.id, text: def.flag.text, x: at.x, y: at.y }] : []
+      if (!def.flag || !at) return []
+      const flag: StartFlag = { journey: def.id, text: def.flag.text, x: at.x, y: at.y }
+      if (def.flag.align) flag.align = def.flag.align
+      return [flag]
     })
   })
 
@@ -2422,7 +2428,7 @@
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
             <path d="M 8 1.6 L 13.6 4.8 V 11.2 L 8 14.4 L 2.4 11.2 V 4.8 Z" />
           </svg>
-          {UI.structuresButton}
+          <span class="lone-text">{UI.structuresButton}</span>
         </button>
       {/if}
 
@@ -2684,6 +2690,27 @@
   .trip-back:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
+  }
+
+  /*
+   * Lav skjerm (320 × 568): kartet over arket er bare en stripe, og knappen med tekst dekket
+   * en god del av den. Da står bare symbolet, med teksten som navn for skjermleser.
+   */
+  @media (max-width: 720px) and (max-height: 620px) {
+    .lone {
+      justify-content: center;
+      min-width: 44px;
+      padding: 0.3rem;
+    }
+
+    .lone-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   .lone[aria-pressed='true'] {

@@ -26,6 +26,8 @@
   const GAP = 12
   const HEIGHT = 25
   const TEXT_X = 26
+  /** Med `align: start` står trekanten over landemerket, og flagget går til høyre. */
+  const START_X = 15
 </script>
 
 <g class="mk-start-flags">
@@ -39,7 +41,7 @@
       tabindex="0"
       aria-label={JOURNEY_MAP_UI.startFlag(flag.text)}
     >
-      <g transform="translate({-w / 2} {-GAP - HEIGHT / 2})">
+      <g transform="translate({flag.align === 'start' ? -START_X : -w / 2} {-GAP - HEIGHT / 2})">
         <rect
           class="mk-start-pill"
           x="0"

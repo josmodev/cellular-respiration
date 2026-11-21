@@ -2,3 +2,5 @@ dist/
 node_modules/
 package-lock.json
 SkoleForelesninger/
+# Gullfiler skrevet av testene selv (tests/journey-golden.test.ts)
+tests/golden/

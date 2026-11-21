@@ -25,7 +25,7 @@
   }
 </script>
 
-<p class="rl-p rl-muted">{RAIL_UI.followIntro}</p>
+<p class="rl-p rl-muted intro">{RAIL_UI.followIntro}</p>
 <ul class="journeys">
   {#each journeys as item (item.id)}
     {@const at = journey.savedStepNumber(item.id)}
@@ -109,5 +109,35 @@
     align-items: center;
     gap: 8px;
     margin-top: 7px;
+  }
+
+  /*
+   * Lav skjerm (320 × 568): panelet er bare et par hundre piksler høyt. Innledningen faller
+   * bort og knappene står til høyre for tittelen, så alle reisene vises uten å rulle.
+   */
+  @media (max-width: 720px) and (max-height: 620px) {
+    .intro {
+      display: none;
+    }
+
+    li:not(.planned) {
+      grid-template-columns: 1fr auto;
+      column-gap: 8px;
+      align-items: center;
+    }
+
+    li:not(.planned) .title,
+    li:not(.planned) .sub {
+      grid-column: 1;
+    }
+
+    .actions {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      margin-top: 0;
+    }
   }
 </style>

@@ -162,6 +162,14 @@ describe('lipidene på kartet', () => {
       expect(elongation.branches.map((b) => b.role)).toEqual(['substrate'])
       expect(elongation.showTimes).toBe(true)
       expect(elongation.times).toBe(7)
+      // Kopien der runden begynner, står klar av enden på etappen «ATP ut» (atp@cytosol i
+      // layout/world.yaml), der markøren i reisene står på steget med ADP/ATP-translokasen.
+      const goal = graph.layout.world?.landmarks['atp@cytosol']?.at
+      if (!goal) throw new Error('atp@cytosol mangler i layout/world.yaml')
+      const round = copies.find((g) => g.steps?.includes('fatty-acid-synthase-elongation'))
+      if (!round) throw new Error('kopien for forlengelsen mangler')
+      expect(Math.hypot(round.x - goal[0], round.y - goal[1])).toBeGreaterThanOrEqual(60)
+      expect(round.label).not.toBe('S')
       // Palmitat går videre til lipidsyntesen.
       const out = map.ports.find((p) => p.from === 'palmitate')
       expect(out?.toPathway).toBe('lipid-synthesis')

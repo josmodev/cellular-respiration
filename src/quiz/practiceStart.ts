@@ -287,9 +287,12 @@ export function journeyStageFor(
   pathways: readonly string[],
 ): { journey: string; step: string } | null {
   for (const def of journeys) {
+    // En etappe med `practice: false` (lipolysen i fettreisen) kobles ikke til øvingen.
     const entry = routeOf(graph, def, {}).find(
       (candidate) =>
-        candidate.stage.pathway !== undefined && pathways.includes(candidate.stage.pathway),
+        candidate.stage.practice &&
+        candidate.stage.pathway !== undefined &&
+        pathways.includes(candidate.stage.pathway),
     )
     if (entry) return { journey: def.id, step: entry.id }
   }

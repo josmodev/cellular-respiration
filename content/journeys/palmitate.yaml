@@ -1,0 +1,484 @@
+# «Følg et molekyl»: én fettsyre (palmitat, C16:0) fra fettvevet til ATP.
+#
+# Skjema: src/model/journey.ts. Regnskapet: src/derive/journey.ts. Byggeplanen for reisen
+# ligger utenfor repoet. Det som er bestemt der, står i kommentarene her.
+#
+# Regnskapet (ATP, NADH, FADH₂, CO₂) står ikke her. Det regnes ut fra deltakerne i
+# reaksjonene trinnene peker på. At β-oksidasjonen går sju runder og gir åtte acetyl-CoA,
+# følger av `times` i veien beta-oxidation (content/pathways/beta-oxidation.yaml), og at
+# alt i sitronsyresyklusen går åtte ganger, følger av at bassenget da holder åtte
+# acetyl-CoA. Omregningen til ATP bruker forelesningens to tall i content/facts.yaml.
+#
+# Reisen følger én palmitat fordi forelesningens ATP-tabell gjelder palmitat
+# (β-oksidasjon s. 15). Den starter ett steg tidligere, i et triacylglyserol i fettvevet,
+# men regnskapet er per fettsyre: lipasene føres ikke (`account: false`), ellers ville tre
+# fettsyrer gått videre. `start.metabolite` er den generiske fettsyren, fordi
+# acyl-CoA-syntetase bruker den. `as: palmitate` gir teksten «per palmitat».
+#
+# Aktiveringen: acyl-CoA-syntetase bruker ett ATP, som blir til AMP (s. 10), mens tabellen
+# på s. 15 trekker fra to ATP. Reisen følger tabellen: AMP står under `minus` i ATP-raden og
+# teller −1 der, med faktumet fatty-acid-activation-two-atp som begrunnelse. Avviket står i
+# review.note.
+#
+# Unntaket fra «ingen tall i filen» er `expect` under `checks`: fasiten utregningen
+# kontrolleres mot. −2, 7, 7, 8, 31, 15 og ca. 106 står i tabellen på β-oksidasjon s. 15, og
+# 10 per acetyl-CoA i forelesningen om sitronsyresyklusen s. 28. 16 CO₂ er appens egen
+# utregning (`lecture: false`).
+#
+# Tekstene «sju runder» (acyl-CoA-dehydrogenase) og «åtte acetyl-CoA» (acetyl) er skrevet
+# for hånd. De avhenger av tallene motoren regner ut, og tests/journey-palmitate.test.ts
+# binder dem sammen (times 7 på første delsteg, 8 acetyl-CoA i bassenget).
+#
+# `lecture` på et trinn sier om trinnets egne tekster (text, points, note, aside, ask) står
+# i forelesningene. Kilden står i en kommentar ved trinnet. Spørsmålene (`ask`) er lest som
+# påstander om at svaret står i forelesningen.
+#
+# Kamerafeltene (mark, frame, framePhone, zoom) er verdenskoordinater. På telefon skal
+# hvert steg unntatt `carriers` og regnskapet stå i nivået «vei», også på 320 × 568, der
+# bare en stripe på omtrent 308 × 132 piksler er fri over bunnarket (målt i nettleseren).
+# Telefonrammene er derfor høyst omtrent 600 høye, og noen av dem rammer bare inn enden av
+# steget. tests/journey-palmitate.test.ts regner det ut.
+
+id: palmitate
+title: Én fettsyre (palmitat)
+# Kortformen står i reiseloggen på telefon, der tittelen ellers kuttes på 320 px.
+short: Én fettsyre
+subtitle: fra fettvevet til ATP
+# Flagget står til høyre fra triacylglyserolet: stasjonen ligger helt i vest, og et midtstilt
+# flagg havnet delvis utenfor skjermen i hele cellen på telefon.
+flag: { text: Følg fettsyren, at: triacylglycerol@cytosol, align: start }
+start: { metabolite: fatty-acid, count: 1, as: palmitate }
+
+ledger:
+  - key: atp
+    label: ATP
+    head: ATP (inkl. GTP)
+    from: [atp, gtp]
+    basis: [gtp-counted-as-atp]
+    minus: [{ metabolite: amp, basis: fatty-acid-activation-two-atp }]
+  - { key: nadh, label: NADH, head: NADH, from: [nadh] }
+  - { key: fadh2, label: FADH₂, head: FADH₂, from: [fadh2] }
+  - { key: co2, label: CO₂, head: CO₂, from: [carbon-dioxide] }
+
+rates: { nadh: atp-per-nadh, fadh2: atp-per-fadh2 }
+
+# Som i glukosereisen: leddene er forelesningens ligninger for hvert kompleks, men summen
+# per bærer står ikke i forelesningen.
+pumped: { metabolite: proton, to: ims, lecture: false }
+
+checks:
+  # β-oksidasjon s. 15: tabellen trekker fra 2 ATP for aktiveringen.
+  - id: activation
+    label: Aktiveringen
+    stages: [activation]
+    row: atp
+    expect: -2
+    lecture: true
+  # β-oksidasjon s. 15: 7 FADH₂ og 7 NADH fra sju runder.
+  - id: beta-fadh2
+    label: FADH₂ fra β-oksidasjonen
+    stages: [beta]
+    row: fadh2
+    expect: 7
+    lecture: true
+  - id: beta-nadh
+    label: NADH fra β-oksidasjonen
+    stages: [beta]
+    row: nadh
+    expect: 7
+    lecture: true
+  # Sitronsyresyklusen s. 28: 10 ATP per acetyl-CoA.
+  - id: acetyl
+    label: Én runde i sitronsyresyklusen (per acetyl-CoA)
+    stages: [tca]
+    worth: true
+    perRound: true
+    expect: 10
+    lecture: true
+  # β-oksidasjon s. 15: 8 GTP fra de åtte rundene i sitronsyresyklusen.
+  - id: gtp
+    label: GTP fra sitronsyresyklusen
+    stages: [tca]
+    row: atp
+    expect: 8
+    lecture: true
+  # β-oksidasjon s. 15: 31 NADH og 15 FADH₂ i alt.
+  - id: nadh
+    label: NADH i alt
+    stages: [beta, tca]
+    row: nadh
+    expect: 31
+    lecture: true
+  - id: fadh2
+    label: FADH₂ i alt
+    stages: [beta, tca]
+    row: fadh2
+    expect: 15
+    lecture: true
+  # β-oksidasjon s. 15: «about 106».
+  - id: palmitate
+    label: Per palmitat (ca.)
+    total: {}
+    expect: 106
+    lecture: true
+  # Appens utregning: forelesningen sier aldri 16 CO₂, bare brikkene (C16 på β-oksidasjon
+  # s. 5, 8 acetyl-CoA på s. 15, 2 CO₂ per acetyl-CoA på sitronsyresyklusen s. 28).
+  - id: co2
+    label: CO₂ per palmitat
+    total: {}
+    row: co2
+    expect: 16
+    lecture: false
+
+stages:
+  - id: fat
+    title: 'Fettvevet: lipolysen'
+    short: Lipolysen
+    pathway: lipolysis
+    # Etappen tegnes i lipolysen, men kobles ikke til øvingen: temaet for lipolysen er hele
+    # lipidstoffskiftet, og tre lipasesteg skal ikke åpne det.
+    practice: false
+    mark: [850, 2250]
+    steps:
+      - id: start
+        kind: place
+        at: triacylglycerol@cytosol
+        token: TAG
+        frame: [[200, 2180], [1520, 2800]]
+        framePhone: [[240, 2240], [1420, 2760]]
+        title: Et triacylglyserol i fettcellen
+        # Lipid s. 6 (glyserol og tre fettsyrer, ulike fettsyrer), s. 10 (spaltes ved faste),
+        # s. 12 og 13 (lipolysen i fettvev); β-oksidasjon s. 5 (palmitat, 16 karbon). At
+        # reisen velger palmitat som én av de tre, og lar den være den siste som spaltes av
+        # (markøren står på DAG og MAG, og monoacylglyserollipasen har `follow`), er reisens
+        # eget valg.
+        lecture: false
+        text: >-
+          Vi følger ett fettmolekyl: et triacylglyserol i en fettcelle, bygd av glyserol og
+          tre fettsyrer. Ved faste spaltes det. Vi følger én av fettsyrene videre: palmitat,
+          med 16 karbonatomer. Her er det den siste som spaltes av, så markøren står på resten
+          av molekylet (DAG, så MAG) til fettsyren er fri. Alt som føres i regnskapet, er per
+          denne ene fettsyren.
+        ask: Når spaltes fettlageret?
+      # Lipid s. 13 og 14: tre lipaser, én fettsyre hver.
+      - reaction: adipose-triglyceride-lipase
+        account: false
+        token: DAG
+        lecture: true
+        aside: >-
+          Hver av de tre lipasene spalter av én fettsyre. Trinnene føres ikke i regnskapet,
+          for vi følger bare én av fettsyrene.
+      # Lipid s. 13 og 15: hormonene som aktiverer og hemmer HSL. Spørsmålet gjelder enzymet,
+      # ikke trinnet DAG → MAG (s. 14: fosforyleringen påvirker bare aktiviteten mot TAG).
+      - reaction: hormone-sensitive-lipase
+        account: false
+        token: MAG
+        lecture: true
+        aside: 'Føres ikke i regnskapet: vi følger bare én av fettsyrene.'
+        ask: Hva aktiverer og hva hemmer hormonsensitiv lipase?
+      # Lipid s. 12: glyserolen går til leveren. Markøren følger grenen til fettsyren
+      # (`follow`), ikke hovedsporet til glyserol.
+      - reaction: monoacylglycerol-lipase
+        account: false
+        follow: fatty-acid
+        token: 16 C
+        lecture: true
+        aside: 'Føres ikke i regnskapet: vi følger bare én av fettsyrene.'
+        ask: Hvor går glyserolen?
+      - id: blood
+        kind: place
+        at: fatty-acid
+        token: 16 C
+        frame: [[2100, 3100], [3700, 4200]]
+        framePhone: [[2420, 3600], [3140, 4160]]
+        title: Med blodet til cellen som skal bruke den
+        # Lipid s. 12 og membrantransport time 2 s. 4 dekker alt unntatt siste setning i
+        # teksten. Setningen om tegningen er kartets valg, og gjør trinnet til lecture: false.
+        lecture: false
+        text: >-
+          Fettsyren går ut i blodet og fraktes bundet til albumin. Lever, hjerte og muskler
+          bruker fettsyrer som energikilde. Glyserolen går til leveren og er substrat for
+          glukoneogenesen. På kartet er fettcellen og cellen som forbrenner fettsyren,
+          tegnet som én celle.
+        points:
+          - Fettsyrer er fettløselige og kan gå rett gjennom membranens lipidlag, uten transportprotein.
+
+  - id: activation
+    title: Aktiveringen
+    short: Aktivering
+    source: aktiveringen
+    pathway: fatty-acid-activation
+    mark: [2790, 3560]
+    steps:
+      # β-oksidasjon s. 9 og 10 (ATP → AMP + PPᵢ, pyrofosfatasen) og s. 15 (2 ATP i
+      # tabellen); s. 10 og 11 (enzymet sitter på den ytre mitokondriemembranen).
+      - reaction: acyl-coa-synthetase
+        zoom: atom
+        frame: [[2560, 3400], [3160, 4000]]
+        token: 16 C
+        lecture: true
+        aside: >-
+          Ett ATP blir til AMP og PPᵢ, og PPᵢ spaltes videre til to Pᵢ. Det driver
+          reaksjonen fremover. Forelesningens regnskap teller dette som to ATP.
+        ask: Hvor i cellen sitter dette enzymet?
+
+  - id: carnitine
+    title: Karnitinskyttelen
+    short: Karnitin
+    pathway: carnitine-shuttle
+    mark: [2880, 3500]
+    steps:
+      # β-oksidasjon s. 13: malonyl-CoA hemmer CPT-I.
+      - reaction: cpt1
+        zoom: atom
+        frame: [[2640, 3300], [3360, 3800]]
+        token: 16 C
+        lecture: true
+        ask: Hva hemmer dette trinnet, og hva oppnår cellen med det?
+      - reaction: carnitine-acylcarnitine-translocase
+        zoom: atom
+        frame: [[2640, 3300], [3360, 3800]]
+        token: 16 C
+      # β-oksidasjon s. 12: karnitinet går tilbake til intermembranrommet.
+      - reaction: cpt2
+        zoom: atom
+        frame: [[2900, 3540], [3620, 4000]]
+        token: 16 C
+        lecture: true
+        ask: Hva skjer med karnitinet etterpå?
+
+  - id: beta
+    title: β-oksidasjonen
+    short: β-oksidasjonen
+    source: β-oksidasjonen
+    pathway: beta-oxidation
+    mark: [3680, 3860]
+    steps:
+      # Veien steg for steg, én gang: «× 7» på kortet er summen av alle rundene (times i
+      # veien). Sju runder og to acetyl-CoA i siste runde har samme belegg: figuren på
+      # β-oksidasjon s. 14 og tabellen på s. 15. Tallet sju står ikke med ord.
+      - id: beta
+        kind: pathway
+        pathway: beta-oxidation
+        unfold: true
+        per: fatty-acyl-coa@matrix
+        token: Cn
+        inner:
+          acyl-coa-dehydrogenase:
+            frame: [[3140, 3520], [4220, 4300]]
+            framePhone: [[3340, 3700], [4020, 4260]]
+            lecture: true
+            aside: >-
+              β-oksidasjonen går i runder, og hver runde kutter to karbon av kjeden. For
+              palmitat blir det sju runder. Tallet × 7 her er summen av alle rundene.
+          enoyl-coa-hydratase:
+            frame: [[3140, 3520], [4220, 4300]]
+            framePhone: [[3340, 3700], [4020, 4260]]
+          # β-oksidasjon s. 9 og 14: NAD⁺ reduseres til NADH.
+          beta-hydroxyacyl-coa-dehydrogenase:
+            frame: [[3140, 3520], [4220, 4300]]
+            framePhone: [[3340, 3700], [4020, 4260]]
+            lecture: true
+            ask: Hvilken kofaktor reduseres her?
+          # β-oksidasjon s. 9 og 14: acetyl-CoA og en acyl-CoA som er to karbon kortere.
+          thiolase:
+            frame: [[3140, 3520], [4220, 4300]]
+            framePhone: [[3340, 3700], [4020, 4260]]
+            lecture: true
+            ask: Hva er de to produktene?
+          # β-oksidasjon s. 14 (figur) og s. 15. Markøren går langs ledestreken til
+          # acetyl-CoA (endAt) og viser karbontallet der (token: false).
+          thiolase-last-round:
+            endAt: acetyl-coa
+            token: false
+            frame: [[3300, 2600], [5100, 3900]]
+            framePhone: [[3700, 2600], [4500, 3180]]
+            lecture: true
+            aside: I den siste runden er det fire karbon igjen, så tiolasen gir to acetyl-CoA.
+
+  - id: crossroads
+    title: Acetyl-CoA
+    short: Acetyl-CoA
+    steps:
+      # β-oksidasjon s. 15 (8 acetyl-CoA, alle til sitronsyresyklusen i regnskapet), s. 19
+      # og 21 (ketonlegemer lages i leveren og fraktes med blodet til muskel, hjerte og
+      # hjerne); sitronsyresyklusen s. 2. Hvorfor leveren velger ketogenese, står ikke i
+      # forelesningen og er ikke med.
+      - id: acetyl
+        kind: place
+        at: acetyl-coa
+        frame: [[3300, 2600], [5100, 3900]]
+        framePhone: [[3950, 2560], [5000, 3140]]
+        title: 'Acetyl-CoA: to veier videre'
+        lecture: true
+        text: >-
+          Palmitaten er blitt til åtte acetyl-CoA. Forelesningens regnskap sender alle inn i
+          sitronsyresyklusen, og det gjør reisen også. I leveren kan acetyl-CoA i stedet bli
+          til ketonlegemer, som fraktes med blodet til muskel, hjerte og hjerne.
+        ask: Hvor i cellen lages ketonlegemene?
+
+  - id: tca
+    title: Sitronsyresyklusen
+    short: Sitronsyresyklusen
+    source: sitronsyresyklusen
+    pathway: tca-cycle
+    mark: [4691, 2963]
+    steps:
+      # Spørsmålene som i glukosereisen: sitronsyresyklusen s. 18 (C2 + C4 → C6), s. 22
+      # (CO₂) og s. 25 (FAD), elektrontransportkjeden s. 18 (suksinatdehydrogenase er en del
+      # av kompleks II) og s. 12 (kjeden sitter i den indre mitokondriemembranen).
+      - reaction: citrate-synthase
+        lecture: true
+        ask: 'Hvor mange karbon har sitrat, og hvor kom de fra?'
+      - reaction: aconitase
+      - { reaction: isocitrate-dehydrogenase, lecture: true, ask: Hva forlater molekylet her? }
+      - reaction: alpha-ketoglutarate-dehydrogenase
+      - reaction: succinyl-coa-synthetase
+      - reaction: succinate-dehydrogenase
+        lecture: true
+        ask: 'Hvilken kofaktor tar elektronene, og hvor sitter enzymet?'
+      - reaction: fumarase
+      - reaction: malate-dehydrogenase
+
+  - id: chain
+    title: Elektrontransportkjeden
+    short: Kjeden
+    pathway: oxphos
+    mark: [4160, 2220]
+    steps:
+      # Ikke fra forelesning, som kontrollen co2: forelesningen sier aldri 16 CO₂, bare
+      # brikkene. Resten av teksten er forelesningsstoff: β-oksidasjon s. 9 og 15 (NADH og
+      # FADH₂ fra β-oksidasjonen og sitronsyresyklusen), elektrontransportkjeden s. 2 og 8.
+      - id: carriers
+        kind: transport
+        link: carriers
+        token: e⁻
+        frame: [[2760, 1760], [5300, 3760]]
+        title: Karbonene er gjort opp. Elektronene er igjen.
+        lecture: false
+        text: >-
+          Regnskapet viser like mange CO₂ som fettsyren hadde karbon. Energien ligger nå i
+          elektronene som NADH og FADH₂ bærer, både fra β-oksidasjonen og fra
+          sitronsyresyklusen.
+        # Om tegningen, ikke fagstoff: den prikkede linjen på kartet er ikke en reaksjon.
+        note: Den prikkede linjen fra sitronsyresyklusen til kompleks I er en ledestrek, ikke en reaksjon.
+      # β-oksidasjon s. 9 og 15: NADH fra β-oksidasjonen dannes i matriks og går til kjeden.
+      - id: nadh-in
+        kind: transport
+        lead: { pathway: beta-oxidation, to: nadh@matrix }
+        token: e⁻
+        frame: [[2900, 1900], [5000, 4300]]
+        framePhone: [[3300, 2300], [4050, 2850]]
+        title: NADH fra β-oksidasjonen
+        lecture: true
+        text: >-
+          NADH fra β-oksidasjonen ble dannet i matriks og går til elektrontransportkjeden, på
+          lik linje med NADH fra sitronsyresyklusen.
+      # Spørsmålene: elektrontransportkjeden s. 17 (4 H⁺, koenzym Q).
+      - reaction: complex-i
+        framePhone: [[3500, 2080], [4200, 2640]]
+        lecture: true
+        account: false
+        per: [nadh@matrix]
+        carrier: NADH
+        token: e⁻
+        ask: 'Hvor mange H⁺ flyttes, og hvem tar imot elektronene?'
+      # Bare FADH₂ fra sitronsyresyklusen (fadh2@imm) går gjennom kompleks II:
+      # elektrontransportkjeden s. 18. Markøren (e⁻) følger grenen til QH₂ (`follow`), ikke
+      # hovedsporet til fumarat, så den står ved koenzym Q der FADH₂ fra β-oksidasjonen
+      # kommer inn i neste steg.
+      - reaction: complex-ii
+        pathway: oxphos-succinate
+        follow: ubiquinol
+        account: false
+        per: [fadh2@imm]
+        carrier: FADH₂
+        token: e⁻
+      # Elektrontransportkjeden s. 15 (egen elektronpil fra acyl-CoA-dehydrogenasen til
+      # koenzym Q) og s. 12 (videre gjennom kompleks III og IV); β-oksidasjon s. 9 og 15.
+      - id: fadh2-in
+        kind: transport
+        lead: { pathway: beta-oxidation, to: ubiquinol@imm }
+        token: e⁻
+        frame: [[2900, 1900], [5000, 4300]]
+        framePhone: [[3700, 2000], [4400, 2560]]
+        title: FADH₂ fra β-oksidasjonen
+        lecture: true
+        text: >-
+          FADH₂ fra første trinn i β-oksidasjonen leverer elektronene sine til koenzym Q, ved
+          siden av kompleks II. Derfra går de videre gjennom kompleks III og IV. De regnes
+          med samme tall som FADH₂ fra sitronsyresyklusen.
+        note: Den prikkede linjen er en ledestrek, ikke en reaksjon.
+      - reaction: complex-iii
+        account: false
+        per: [nadh@matrix, fadh2]
+        carrier: NADH
+        token: e⁻
+      # Elektrontransportkjeden s. 2: O₂ er siste elektronmottaker.
+      - reaction: complex-iv
+        framePhone: [[4380, 2060], [4940, 2640]]
+        lecture: true
+        account: false
+        per: [nadh@matrix, fadh2]
+        carrier: NADH
+        token: e⁻
+        ask: Hva er den siste elektronmottakeren?
+
+  - id: atp
+    title: ATP-syntase og ATP ut
+    short: ATP-syntase
+    pathway: atp-synthesis
+    mark: [5290, 2220]
+    steps:
+      # Begge FADH₂ (fra β-oksidasjonen i matriks og fra sitronsyresyklusen i membranen)
+      # gjøres om med samme tall: `fadh2` uten kompartment.
+      - reaction: atp-synthase
+        account: false
+        token: H⁺
+        settle:
+          - { carrier: nadh@matrix, rate: nadh }
+          - { carrier: fadh2, rate: fadh2 }
+      # Telefon: rammen står rundt ATP i cytosol og etappen dit, så steget står i nivået
+      # «vei» også på 320 px (uten den regnes boksen av endene med luft rundt).
+      - reaction: adp-atp-translocase
+        account: false
+        token: ATP
+        thenLink: atp-out
+        framePhone: [[5200, 1580], [5840, 2160]]
+
+  - id: sum
+    title: Regnskapet
+    short: Regnskapet
+    steps:
+      - id: sum-palmitate
+        kind: summary
+        at: atp@cytosol
+        token: ATP
+        title: Regnskapet for én palmitat
+        frame: [[150, 1500], [6400, 4700]]
+
+review:
+  status: draft
+  sources:
+    - source: lecture-beta-oxidation-ketogenesis
+      loc: 's. 5, 9, 10, 11, 12, 13, 14, 15, 19 og 21'
+    - { source: lecture-lipid-metabolism, loc: 's. 6, 10, 12, 13, 14 og 15' }
+    - { source: lecture-citric-acid-cycle, loc: 's. 2, 18, 19, 22, 25 og 28' }
+    - { source: lecture-electron-transport-chain, loc: 's. 2, 8, 12, 15, 17 og 18' }
+    - { source: lecture-membrane-transport-2, loc: 's. 4' }
+  note: >-
+    Reisen følger forelesningens regnskap for én palmitat (β-oksidasjon s. 15), som sier
+    «about 106» ATP. Ikke fra forelesning: at palmitat er en av de tre fettsyrene i
+    triacylglyserolet reisen starter i; at reisen går gjennom en levercelle, og at fettcellen
+    og cellen som forbrenner fettsyren, er tegnet som én celle; 16 CO₂; elektronpartallene
+    31, 46 og 8; «verdt»-tallene underveis (for eksempel etter β-oksidasjonen); og H⁺-summen.
+    Utledet av figur og tabell: sju runder og to acetyl-CoA i siste runde (β-oksidasjon
+    s. 14 og 15). Tallet sju står ikke med ord. Forelesningen er uenig med seg selv om
+    aktiveringen: s. 10 viser ett ATP som blir til AMP og to Pᵢ, mens tabellen på s. 15
+    trekker fra 2 ATP. Tabellen er fulgt. At AMP teller som ett ATP til i regnskapet, er
+    appens måte å få de to til å gå opp, og står ikke i forelesningen. Avvik fra en eldre
+    eksamensfasit: forelesningens modell med tre lipaser er fulgt (lipid s. 13 og 14). En
+    eldre fasit gir hormonsensitiv lipase alle tre trinnene, og lipid s. 14 sier at HSL har
+    bred spesifisitet. Utelatt fordi forelesningene ikke nevner dem: ETF, CD36 og FATP.
+    Ketogenesen er bare omtalt ved acetyl-CoA, uten eget regnskap. Overskriftene på
+    etappene og trinnene er reisens egne og ikke fagstoff.

@@ -153,6 +153,8 @@
     status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 27' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9 og 15' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 28' }
     note: >-
       Regnskapet for glukose på s. 27, der NADH fra glykolysen regnes med
       glyserol-3-fosfat-skyttelen (1,5 ATP hver). Samme tall står i sammendraget til
@@ -166,6 +168,8 @@
     status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 27' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9 og 15' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 28' }
     note: >-
       Elektronene kommer inn ved koenzym Q og går utenom kompleks I. Forelesningen bruker
       samme tall for NADH fra glykolysen når glyserol-3-fosfat-skyttelen fører elektronene
@@ -174,13 +178,32 @@
 - id: gtp-counted-as-atp
   about: GTP regnes som ATP i regnskapet
   text: >-
-    De to GTP fra sitronsyresyklusen (suksinyl-CoA-syntetase) telles med i ATP-summen per
-    glukose.
+    GTP fra suksinyl-CoA-syntetase i sitronsyresyklusen telles som ATP i regnskapet.
   lecture: true
   review:
     status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 27' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 15' }
     note: >-
       Regnskapet på s. 27 har «2 GTP fra sitronsyresyklusen» som ett av leddene i summen
-      på ca. 30 ATP (se sammendraget i content/pathways/oxphos.yaml).
+      på ca. 30 ATP (se sammendraget i content/pathways/oxphos.yaml). Tabellen for palmitat
+      i forelesningen om β-oksidasjon (s. 15) teller på samme måte GTP fra
+      sitronsyresyklusen med i ATP-summen. Teksten nevnte før «de to GTP … per glukose». Den
+      er gjort nøytral, fordi faktumet nå også brukes i reisen for palmitat.
+
+- id: fatty-acid-activation-two-atp
+  about: Aktiveringen av fettsyren regnes som 2 ATP i forelesningens regnskap
+  text: >-
+    Aktiveringen av en fettsyre bruker ett ATP, som blir til AMP. Forelesningens regnskap
+    for palmitat trekker fra to ATP for dette trinnet.
+  lecture: true
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 10 og 15' }
+    note: >-
+      Tallet 2 står i tabellen på s. 15, mens s. 10 viser ett ATP som blir til AMP og to
+      Pᵢ. Tabellen er fulgt. Koblingen mellom AMP og tallet 2 (reisen for palmitat trekker
+      én ATP fra for hvert AMP som dannes, i tillegg til ATP-et som brukes) er appens måte
+      å få mekanismen og tabellen til å gå opp, og er ikke fra forelesning.

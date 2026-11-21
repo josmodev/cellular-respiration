@@ -16,6 +16,12 @@
 // (`speed`) gjelder bare denne økten. Avspillingen pauses når studenten selv går til et
 // annet trinn, velger eller forlater reisen; tidtakeren står i kartet (MapView), som kaller
 // `autoAdvance()`.
+//
+// Med flere reiser huskes hver reise for seg i tillegg, under `kart-reise:<id>`. Nøkkelen
+// `kart-reise` står som før, med den sist brukte reisen (`saved`): det er den merket
+// «Fortsett reisen» i statuslinjen gjelder. Ingenting flyttes eller skrives om, så fremdrift
+// lagret før det fantes flere reiser, virker som før (den leses fra `kart-reise` når reisens
+// egen nøkkel mangler).
 import { untrack } from 'svelte'
 import {
   checksFor,
@@ -48,8 +54,13 @@ import { choicesOf, type Journey, loadJourneys, switchesOf } from '../model/jour
 import { app } from './app.svelte'
 import { formatChoiceParam, type JourneyQuery } from './route'
 
-/** Nøkkelen i nettleseren for «Fortsett fra steg n». */
+/** Nøkkelen i nettleseren for «Fortsett fra steg n»: den sist brukte reisen. */
 export const JOURNEY_STORAGE_KEY = 'kart-reise'
+
+/** Nøkkelen for én reise: `kart-reise:<id>`. Skrives sammen med `kart-reise`. */
+export function journeyStorageKey(journeyId: string): string {
+  return `${JOURNEY_STORAGE_KEY}:${journeyId}`
+}
 
 /** Det som huskes når reisen forlates. */
 export interface SavedJourney {
@@ -80,10 +91,13 @@ export interface JourneyStoreOptions {
   storage?: JourneyStorage | null
 }
 
-function readSaved(storage: JourneyStorage | null): SavedJourney | null {
+function readSaved(
+  storage: JourneyStorage | null,
+  key: string = JOURNEY_STORAGE_KEY,
+): SavedJourney | null {
   if (!storage) return null
   try {
-    const raw: unknown = JSON.parse(storage.getItem(JOURNEY_STORAGE_KEY) ?? 'null')
+    const raw: unknown = JSON.parse(storage.getItem(key) ?? 'null')
     if (!raw || typeof raw !== 'object') return null
     const { id, step, choices, expand, recall } = raw as Record<string, unknown>
     if (typeof id !== 'string' || typeof step !== 'string') return null
@@ -157,6 +171,9 @@ export class JourneyStore {
   /** Det som sist ble husket: reisen, trinnet og valgene («Fortsett fra steg n»). */
   saved = $state<SavedJourney | null>(null)
 
+  /** Det som er husket per reise i denne økten (`kart-reise:<id>`), når det er skrevet her. */
+  #savedById = $state.raw<Readonly<Record<string, SavedJourney>>>({})
+
   /** Sant når reisen er forlatt i denne økten (merket «Fortsett reisen» i statuslinjen). */
   left = $state(false)
 
@@ -181,6 +198,23 @@ export class JourneyStore {
     this.#write = options.write
     this.#storage = options.storage ?? null
     this.saved = readSaved(this.#storage)
+    this.#keepLegacy()
+  }
+
+  /**
+   * Fremdrift lagret før det fantes flere reiser, står bare i `kart-reise`. Den kopieres til
+   * reisens egen nøkkel (når den mangler) før `kart-reise` kan bli skrevet over av en annen
+   * reise. Ingenting fjernes.
+   */
+  #keepLegacy(): void {
+    const saved = this.saved
+    if (!saved || !this.#storage) return
+    try {
+      const key = journeyStorageKey(saved.id)
+      if (this.#storage.getItem(key) === null) this.#storage.setItem(key, JSON.stringify(saved))
+    } catch {
+      // Lagring er slått av eller full. Da står fremdriften der den sto.
+    }
   }
 
   /** Gi lageret innholdet. Kartet gjør det når det monteres. */
@@ -371,9 +405,24 @@ export class JourneyStore {
     return positionOf(def.id, this.stepId, { ...this.choices }, this.expand, this.recall)
   }
 
+  /**
+   * Det som er husket for én reise: reisens egen nøkkel (`kart-reise:<id>`), ellers
+   * `kart-reise` når den gjelder samme reise (lagret før det fantes flere reiser). Null når
+   * ingenting er husket for reisen.
+   */
+  savedFor(journeyId: string): SavedJourney | null {
+    if (this.saved?.id === journeyId) return this.saved
+    const here = this.#savedById[journeyId]
+    if (here) return here
+    const own = readSaved(this.#storage, journeyStorageKey(journeyId))
+    if (own?.id === journeyId) return own
+    const last = readSaved(this.#storage)
+    return last?.id === journeyId ? last : null
+  }
+
   /** «Fortsett fra steg n»: trinnet det huskede står på, regnet med de huskede valgene. */
   savedStepNumber(journeyId: string): number | null {
-    const saved = this.saved
+    const saved = this.savedFor(journeyId)
     const def = this.#journeys.find((journey) => journey.id === journeyId)
     if (!saved || saved.id !== journeyId || !def || !this.#graph) return null
     const expand = switchSet(validExpand(def, saved.expand))
@@ -515,13 +564,14 @@ export class JourneyStore {
     this.#go(positionOf(def.id, first?.id ?? null, {}, [], recall))
   }
 
-  /** Fortsett der reisen sist ble forlatt. */
+  /** Fortsett der reisen sist ble forlatt (uten id: den sist brukte reisen). */
   resume(journeyId: string | null = this.saved?.id ?? null): void {
-    const saved = this.saved
+    const saved = journeyId ? this.savedFor(journeyId) : null
     if (!saved || saved.id !== journeyId) {
       if (journeyId) this.start(journeyId)
       return
     }
+    const def = this.#journeys.find((journey) => journey.id === saved.id)
     this.left = false
     this.playing = false
     this.#go(
@@ -529,7 +579,7 @@ export class JourneyStore {
         saved.id,
         saved.step,
         { ...saved.choices },
-        saved.expand ?? [],
+        def ? validExpand(def, saved.expand) : (saved.expand ?? []),
         saved.recall === true,
       ),
     )
@@ -666,8 +716,11 @@ export class JourneyStore {
     if (position.expand && position.expand.length > 0) saved.expand = [...position.expand]
     if (position.recall) saved.recall = true
     this.saved = saved
+    this.#savedById = { ...this.#savedById, [saved.id]: saved }
+    const text = JSON.stringify(saved)
     try {
-      this.#storage?.setItem(JOURNEY_STORAGE_KEY, JSON.stringify(saved))
+      this.#storage?.setItem(JOURNEY_STORAGE_KEY, text)
+      this.#storage?.setItem(journeyStorageKey(saved.id), text)
     } catch {
       // Lagring er slått av eller full. Da huskes reisen bare til siden lukkes.
     }

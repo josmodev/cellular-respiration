@@ -52,6 +52,7 @@
     shortName,
     totalLecture,
     wholePathwayInRoute,
+    perNameOf,
   } from '../../derive/journey'
   import type { Graph } from '../../model/graph'
   import { asksFirst } from '../../derive/journeyPlay'
@@ -92,9 +93,7 @@
   const peek = $derived(narrow && journey.sheet === 'peek')
   /** Veivalg på telefon i vanlig høyde: kompakte kort, så begge alternativene synes. */
   const compactChoice = $derived(narrow && journey.sheet !== 'full')
-  const per = $derived(
-    def ? (graph.metabolites.get(def.start.metabolite)?.name.nb ?? def.start.metabolite) : '',
-  )
+  const per = $derived(def ? perNameOf(graph, def) : '')
 
   const segment = $derived(
     journey.segments.find((s) => index >= s.start && index < s.start + s.count) ?? null,
@@ -266,7 +265,9 @@
       journey.sheet === 'normal' ? 'full' : journey.sheet === 'full' ? 'peek' : 'normal'
   }
 
-  const lecture = $derived(step && 'lecture' in step ? step.lecture : undefined)
+  /** Det reisefilen sier om et trinn i en vei vist steg for steg (`inner`), eller null. */
+  const inner = $derived(entry?.sub?.inner ?? null)
+  const lecture = $derived(step && 'lecture' in step ? step.lecture : inner?.lecture)
 
   /* ---------- «Kunne det / Kunne det ikke» (SPEC 3.3) ---------- */
 
@@ -346,8 +347,8 @@
     <header class="jg-head">
       <div class="jg-title">
         <p class="jr-kicker">{JOURNEY_UI.kicker}</p>
-        <p class="jg-name">
-          {def.title}
+        <p class="jg-name" title={narrow && def.short ? def.title : undefined}>
+          {narrow && def.short ? def.short : def.title}
           {#if def.subtitle}<i>{def.subtitle}</i>{/if}
         </p>
       </div>
@@ -424,7 +425,7 @@
             <JourneyQuestion
               kicker={questionKicker}
               questions={recallQuestionsFor(reaction)}
-              ask={reactionStep?.ask ?? null}
+              ask={reactionStep?.ask ?? inner?.ask ?? null}
               {lecture}
               waiting={journey.playing}
               headingId={HEADING_ID}
@@ -443,9 +444,11 @@
                 ? (reactionStep.carrier ?? null)
                 : null}
               know={reactionStep?.know ?? entry?.sub?.inner?.know}
-              aside={reactionStep?.aside ?? null}
+              aside={reactionStep?.aside ?? inner?.aside ?? null}
               {lecture}
-              doubled={reactionStep?.account ? doublingAt(journey.result, index) : null}
+              doubled={reactionStep?.account || entry.sub
+                ? doublingAt(journey.result, index)
+                : null}
               headingId={HEADING_ID}
             />
           {:else if step && 'kind' in step && step.kind === 'summary'}

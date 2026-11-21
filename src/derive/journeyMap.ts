@@ -299,21 +299,48 @@ export function stepPaths(
           const end = place(link.to)
           if (end) frame.push(end)
         }
+        // Markøren følger grenen til et annet produkt (`follow`: fettsyren fra
+        // monoacylglyserollipasen, der hovedsporet ender i glyserol). Hovedsporet og de
+        // andre grenene hører fortsatt til trinnets spor.
+        const followId = step && 'reaction' in step ? step.follow : undefined
+        const followed = followId
+          ? edge.branches.find(
+              (branch) => branch.role === 'product' && branch.node.split('@')[0] === followId,
+            )
+          : undefined
+        let branchParts = edge.branches.map((branch) => branch.d)
+        if (followed && !lead && !link) {
+          d = followed.d
+          const ghost = map.ghosts.find((candidate) => near(candidate, followed.at, 2))
+          to = {
+            key: followed.node,
+            x: followed.at.x,
+            y: followed.at.y,
+            label: ghost?.label ?? map.nodes.get(followed.node)?.label ?? STATION_SIDE,
+          }
+          branchParts = [
+            edge.d,
+            ...edge.branches.filter((branch) => branch !== followed).map((branch) => branch.d),
+          ]
+        }
         if (to) {
           path = {
             id: entry.id,
             d,
-            branches: edge.branches.map((branch) => branch.d).join(' '),
+            branches: branchParts.join(' '),
             farD:
               (entry.sub ? sideLine(entry.sub.pathway) : null) ??
-              [
+              ([
                 lead?.d ?? '',
                 onFar(edge.d),
                 ...edge.branches.map((branch) => onFar(branch.d)),
                 link?.d ?? '',
               ]
                 .filter((part) => part !== '')
-                .join(' '),
+                .join(' ') ||
+                // Ingen av delene står i nivået «celle» (lipolysen, der fjernlinjen er en kort
+                // strek ved siden av raden): da hører veiens egen fjernlinje til sporet.
+                (sideLine(edge.pathway) ?? '')),
             from,
             to,
             frame,
@@ -326,6 +353,32 @@ export function stepPaths(
               .filter((ghost) => edge.ghostEnds.includes(ghostViewKey(ghost)))
               .map(ghostEnd),
           }
+        }
+      }
+    } else if (step && 'kind' in step && step.kind === 'transport' && step.lead) {
+      // Ledestreken en vei har tegnet til stasjonen der det den leverer, går videre (NADH og
+      // FADH₂ fra β-oksidasjonen til kjeden). Den er lagret baklengs. Den står ikke i nivået
+      // «celle» (farD tom), der den ellers ville stått som en løs gul form.
+      const target = place(step.lead.to)
+      const owner = step.lead.pathway
+      const lead = target
+        ? map.leads.find((candidate) => candidate.owner === owner && candidate.to === target.key)
+        : undefined
+      const d = lead ? reversePath(lead.d) : ''
+      const from = startOf(d)
+      if (lead && target && from) {
+        path = {
+          id: entry.id,
+          d,
+          farD: '',
+          from,
+          to: target,
+          frame: [from, target],
+          reaction: null,
+          reactions: [],
+          pathways: [owner],
+          nodes: [target.key],
+          links: [],
         }
       }
     } else if (step && 'kind' in step && step.kind === 'transport') {
@@ -651,6 +704,13 @@ export function markerOf(
   const metabolite = path?.to.key.split('@')[0]
   const carbons = metabolite ? graph.metabolites.get(metabolite)?.carbons : undefined
   const text = carbons !== undefined ? carbonUnit(carbons) : ''
+  // Et trinn i en fast vei (β-oksidasjonen): ×n bare når bassenget holder flere like
+  // molekyler (8 acetyl-CoA etter siste tiolyse). Midt i rundene er bassenget blandet.
+  const sub = run?.entry.sub
+  if (run && !step && sub?.parent.unfold) {
+    const pool = Object.values(run.pool)
+    return { text, count: pool.length === 1 && pool[0] > 1 ? pool[0] : null }
+  }
   if (!run || !step) return { text, count: null }
   if ('kind' in step && step.kind === 'summary') return { text, count: null }
   if ('reaction' in step && step.account && run.times > 1) return { text, count: run.times }
@@ -813,6 +873,8 @@ export interface TripScene {
 export interface StartFlag extends Point {
   journey: string
   text: string
+  /** `start`: flagget står til høyre fra stasjonen, ellers midt over den. */
+  align?: 'center' | 'start'
 }
 
 /** Det et klikk på kartet ber reisen om: start, gå til et trinn, eller velg. */

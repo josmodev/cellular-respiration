@@ -43,8 +43,11 @@ ghosts:
   # lastingen ender (kort, så pilen leses som et trinn i raden og ikke som en gren mot
   # stubben «til glykolysen» lenger nord), og under forlengelsen, der runden begynner. Den
   # nedre står rett under sammenløpet, så grenen går rett opp, øst for navnet på malonyl-CoA.
+  # Den står kort under raden, med navnet mot øst: rett under den ender etappen «ATP ut»
+  # (atp@cytosol i layout/world.yaml, x 5520, y 1640), og lenger ned dekket kopien og navnet
+  # dens markøren der.
   - { node: acyl-acp, at: [0, -260], label: W, steps: [fatty-acid-synthase-priming] }
-  - { node: acyl-acp, at: [600, 200], label: S, steps: [fatty-acid-synthase-elongation] }
+  - { node: acyl-acp, at: [600, 100], label: E, steps: [fatty-acid-synthase-elongation] }
 
 edges:
   # Fra sitrat i ringen (matriks) nesten vannrett mot øst, klar av navnet på sitrat, så

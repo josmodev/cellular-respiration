@@ -19,6 +19,7 @@
     sourceRows,
     sumText,
     totalLecture,
+    perNameOf,
   } from '../../derive/journey'
   import type { Graph } from '../../model/graph'
   import { choicesOf } from '../../model/journey'
@@ -41,9 +42,7 @@
   const atpKey = $derived(def?.ledger[0].key ?? '')
   const total = $derived(result.totals[atpKey] ?? 0)
   const atpName = $derived(def ? shortName(graph, def.ledger[0].from[0]) : '')
-  const per = $derived(
-    def ? (graph.metabolites.get(def.start.metabolite)?.name.nb ?? def.start.metabolite) : '',
-  )
+  const per = $derived(def ? perNameOf(graph, def) : '')
 
   /** Valgene som står i ruten, i rekkefølge. */
   const routeChoices = $derived(
@@ -64,12 +63,24 @@
     if (row.kind === 'direct') {
       const metabolite = graph.metabolites.get(row.metabolite)
       const isAtp = row.metabolite === def?.ledger[0].from[0]
-      // Et stoff som telles som ATP (GTP): begrunnelsen står i content/facts.yaml.
-      const basis = def?.ledger[0].basis
-        .map((id) => graph.facts.get(id))
-        .find((fact) => fact && !isAtp)
+      // Et stoff som telles som ATP (GTP), eller som trekkes fra (AMP): begrunnelsen står i
+      // content/facts.yaml, for det som trekkes fra i stoffets egen `basis`.
+      const own = def?.ledger[0].minus.find((entry) => entry.metabolite === row.metabolite)
+      const basis = own
+        ? graph.facts.get(own.basis)
+        : def?.ledger[0].basis.map((id) => graph.facts.get(id)).find((fact) => fact && !isAtp)
+      // To rader fra samme etappe (ATP og AMP i aktiveringen): stoffet står etter navnet, så
+      // radene ikke heter det samme.
+      const shared = rows.some(
+        (other) =>
+          other !== row &&
+          other.kind === 'direct' &&
+          other.stage?.id === row.stage?.id &&
+          other.metabolite !== row.metabolite,
+      )
+      const name = row.stage?.title ?? row.source
       return {
-        label: row.stage?.title ?? row.source,
+        label: shared ? `${name} (${shortName(graph, row.metabolite)})` : name,
         sub: isAtp ? '' : (basis?.about ?? (metabolite ? shortName(graph, row.metabolite) : '')),
       }
     }
@@ -206,7 +217,7 @@
       {#each checks as check (check.id)}
         <li class:bad={!check.ok}>
           <span class="jl-ck" aria-hidden="true">{check.ok ? '✓' : '✗'}</span>
-          {check.label}: <b>{formatAmount(check.value)} {atpName}</b>
+          {check.label}: <b>{formatAmount(check.value)} {check.unit}</b>
           {#if !check.ok}{JOURNEY_UI.checkExpected(formatAmount(check.expect))}{/if}
           {#if check.lecture === false}
             <span class="jr-src jr-not-lecture">{JOURNEY_UI.notLectureNumber}</span>

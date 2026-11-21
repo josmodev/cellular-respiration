@@ -79,6 +79,11 @@ export const JourneyReactionStep = z.strictObject({
   fromLink: Id.optional(),
   /** Markøren går videre langs en etappe (links i layout/world.yaml) etter reaksjonen. */
   thenLink: Id.optional(),
+  /**
+   * Produktet markøren følger, når det ikke er der kanten ender: grenen til fettsyren i
+   * monoacylglyserollipasen, der hovedsporet ender i glyserol. En metabolitt-id.
+   */
+  follow: Id.optional(),
   ...StepCommon,
 })
 
@@ -98,18 +103,28 @@ const PlaceStep = z.strictObject({
  * En transport uten egen reaksjon i innholdet: elektronene fra sitronsyresyklusen til
  * kjeden (`carriers`). Trinnet fører ingenting i regnskapet.
  */
-const TransportStep = z.strictObject({
-  id: Id,
-  kind: z.literal('transport'),
-  title: Nb,
-  enzyme: Nb.optional(),
-  text: Nb.optional(),
-  points: z.array(Nb).default([]),
-  note: Nb.optional(),
-  /** Etappen på kartet markøren følger (links i layout/world.yaml). */
-  link: Id.optional(),
-  ...StepCommon,
-})
+const TransportStep = z
+  .strictObject({
+    id: Id,
+    kind: z.literal('transport'),
+    title: Nb,
+    enzyme: Nb.optional(),
+    text: Nb.optional(),
+    points: z.array(Nb).default([]),
+    note: Nb.optional(),
+    /** Etappen på kartet markøren følger (links i layout/world.yaml). */
+    link: Id.optional(),
+    /**
+     * Ledestreken markøren følger i stedet for en etappe: den veien `pathway` har tegnet til
+     * stasjonen `to` (leads i layouten), som NADH fra β-oksidasjonen til kompleks I.
+     */
+    lead: z.strictObject({ pathway: Id, to: NodeKey }).optional(),
+    ...StepCommon,
+  })
+  .refine((step) => !(step.link !== undefined && step.lead !== undefined), {
+    message: '«link» og «lead» kan ikke stå sammen',
+    path: ['lead'],
+  })
 
 export const JourneyOption = z.strictObject({
   id: Id,
@@ -162,22 +177,51 @@ export const JourneyInnerStep = z.strictObject({
   know: z.array(z.number().int().nonnegative()).optional(),
   frame: Frame.optional(),
   framePhone: Frame.optional(),
+  /** Reisens egen setning for trinnet, som `aside` på et reaksjonstrinn. */
+  aside: Nb.optional(),
+  /** Kort spørsmål til studenten, som `ask` på et reaksjonstrinn. */
+  ask: Nb.optional(),
+  /** Om trinnets egne tekster (aside, ask) står i forelesningene, som `lecture` ellers. */
+  lecture: z.boolean().optional(),
 })
 
 /**
- * En hel vei som ett trinn: veien alternativet i valget `from` peker på, kjørt én gang
- * per `per`-bærer. Med bryteren `expand` slått på står veiens egne trinn i stedet.
+ * En hel vei som ett trinn, i én av to former:
+ *
+ *   - veien alternativet i valget `from` peker på (skyttelen). Med bryteren `expand` slått
+ *     på står veiens egne trinn i stedet.
+ *   - en fast vei (`pathway` og `unfold: true`): veiens egne trinn står alltid steg for
+ *     steg (β-oksidasjonen, der rundene er `times` i veien).
+ *
+ * Veien kjøres én gang per `per`-bærer.
  */
-const PathwayStep = z.strictObject({
-  id: Id,
-  kind: z.literal('pathway'),
-  from: Id,
-  per: NodeKey,
-  expand: Id.optional(),
-  /** Det som er annerledes for enkelte av veiens trinn når de vises steg for steg. */
-  inner: z.record(Id, JourneyInnerStep).optional(),
-  ...StepCommon,
-})
+const PathwayStep = z
+  .strictObject({
+    id: Id,
+    kind: z.literal('pathway'),
+    from: Id.optional(),
+    /** Den faste veien trinnet kjører (krever `unfold: true`, utelukker `from`). */
+    pathway: Id.optional(),
+    /** Veiens trinn står alltid steg for steg. Bare sammen med `pathway`. */
+    unfold: z.boolean().default(false),
+    per: NodeKey,
+    expand: Id.optional(),
+    /** Det som er annerledes for enkelte av veiens trinn når de vises steg for steg. */
+    inner: z.record(Id, JourneyInnerStep).optional(),
+    ...StepCommon,
+  })
+  .superRefine((step, ctx) => {
+    const issue = (path: string, message: string) =>
+      ctx.addIssue({ code: 'custom', path: [path], message })
+    if (step.pathway === undefined) {
+      if (step.from === undefined) issue('from', 'trinnet trenger enten «from» eller «pathway»')
+      if (step.unfold) issue('unfold', '«unfold» gjelder bare sammen med «pathway»')
+      return
+    }
+    if (step.from !== undefined) issue('from', '«from» og «pathway» kan ikke stå sammen')
+    if (step.expand !== undefined) issue('expand', 'en fast vei («pathway») har ingen bryter')
+    if (!step.unfold) issue('unfold', 'en fast vei («pathway») trenger «unfold: true»')
+  })
 
 /** Regnskapet til slutt. */
 const SummaryStep = z.strictObject({
@@ -208,6 +252,11 @@ export const JourneyStage = z.strictObject({
   when: When.optional(),
   /** Der etappens nummer står på kartet mens reisen pågår. */
   mark: Pt.optional(),
+  /**
+   * `false`: etappen kobles ikke til øvingen (temaet veien hører til), selv om den har en
+   * vei. Lipolysen i fettreisen, der temaet er hele lipidstoffskiftet.
+   */
+  practice: z.boolean().default(true),
   steps: z.array(JourneyStep).min(1),
 })
 
@@ -219,6 +268,11 @@ export const LedgerRow = z.strictObject({
   from: z.array(Id).min(1),
   /** Fakta (content/facts.yaml) som begrunner at flere stoffer telles sammen (GTP som ATP). */
   basis: z.array(Id).default([]),
+  /**
+   * Stoffer som trekkes fra raden: hver enhet som dannes, teller −1 (AMP fra aktiveringen av
+   * en fettsyre i ATP-raden). `basis` er faktumet som begrunner tellemåten.
+   */
+  minus: z.array(z.strictObject({ metabolite: Id, basis: Id })).default([]),
 })
 
 /** En kontroll som regnes ut på nytt fra reisen. Også enhetstestene bruker dem. */
@@ -246,9 +300,25 @@ export const JourneyCheck = z.strictObject({
 export const Journey = z.strictObject({
   id: Id,
   title: Nb,
+  /** Kort tittel til reiseloggen på telefon, der `title` ellers kuttes. */
+  short: Nb.optional(),
   subtitle: Nb.optional(),
-  flag: z.strictObject({ text: Nb, at: NodeKey }).optional(),
-  start: z.strictObject({ metabolite: Id, count: z.number().positive() }),
+  /**
+   * Startflagget på kartet. `align: start`: flagget står til høyre fra stasjonen i stedet for
+   * midt over den (en stasjon helt i vest, der et midtstilt flagg havner utenfor skjermen).
+   */
+  flag: z
+    .strictObject({ text: Nb, at: NodeKey, align: z.enum(['center', 'start']).optional() })
+    .optional(),
+  start: z.strictObject({
+    metabolite: Id,
+    count: z.number().positive(),
+    /**
+     * Stoffet regnskapet er «per», når det ikke er `metabolite` («per palmitat» der
+     * reaksjonene bruker den generiske fettsyren). En metabolitt-id.
+     */
+    as: Id.optional(),
+  }),
   ledger: z.array(LedgerRow).min(1),
   /** Nøkkel → id i content/facts.yaml med et tall (ATP per bærer). */
   rates: z.record(Id, Id),
@@ -388,6 +458,7 @@ export function checkJourney(journey: Journey, graph: Graph): { path: string; me
   }
 
   metabolite('start.metabolite', journey.start.metabolite)
+  if (journey.start.as !== undefined) metabolite('start.as', journey.start.as)
   if (journey.pumped) {
     metabolite('pumped.metabolite', journey.pumped.metabolite)
     if (!graph.compartments.has(journey.pumped.to)) {
@@ -399,6 +470,31 @@ export function checkJourney(journey: Journey, graph: Graph): { path: string; me
     row.from.forEach((id, i) => metabolite(`ledger[${r}].from[${i}]`, id))
     row.basis.forEach((id, i) => {
       if (!graph.facts.has(id)) add(`ledger[${r}].basis[${i}]`, `finner ingen fakta «${id}»`)
+    })
+    row.minus.forEach((entry, i) => {
+      metabolite(`ledger[${r}].minus[${i}].metabolite`, entry.metabolite)
+      if (!graph.facts.has(entry.basis)) {
+        add(`ledger[${r}].minus[${i}].basis`, `finner ingen fakta «${entry.basis}»`)
+      }
+    })
+  })
+  // Et stoff hører til én rad, én gang: står det både under `from` og `minus`, eller under
+  // `minus` to ganger, ville leddet blitt ført feil (tillegg i stedet for trekk, eller i to
+  // rader).
+  const counted = new Map<string, number>()
+  for (const row of journey.ledger) {
+    for (const id of [...row.from, ...row.minus.map((entry) => entry.metabolite)]) {
+      counted.set(id, (counted.get(id) ?? 0) + 1)
+    }
+  }
+  journey.ledger.forEach((row, r) => {
+    row.minus.forEach((entry, i) => {
+      if ((counted.get(entry.metabolite) ?? 0) > 1) {
+        add(
+          `ledger[${r}].minus[${i}].metabolite`,
+          `«${entry.metabolite}» står flere steder i regnskapet. Et stoff som trekkes fra, kan bare stå én gang`,
+        )
+      }
     })
   })
   for (const [key, factId] of Object.entries(journey.rates)) {
@@ -443,6 +539,21 @@ export function checkJourney(journey: Journey, graph: Graph): { path: string; me
       if ('reaction' in step) {
         reaction(`${path}.reaction`, step.reaction)
         pathway(`${path}.pathway`, step.pathway)
+        if (step.follow !== undefined) {
+          metabolite(`${path}.follow`, step.follow)
+          // Med en etappe før eller etter reaksjonen følger markøren etappen, og `follow`
+          // ville blitt borte uten at noe sa fra.
+          if (step.fromLink !== undefined || step.thenLink !== undefined) {
+            add(`${path}.follow`, '«follow» kan ikke stå sammen med «fromLink» eller «thenLink»')
+          }
+          const products = graph.reactions
+            .get(step.reaction)
+            ?.participants.filter((p) => p.side === 'out')
+            .map((p) => p.m)
+          if (products && !products.includes(step.follow)) {
+            add(`${path}.follow`, `«${step.follow}» er ikke et produkt i «${step.reaction}»`)
+          }
+        }
         link(`${path}.fromLink`, step.fromLink)
         link(`${path}.thenLink`, step.thenLink)
         step.per?.forEach((key, i) => metabolite(`${path}.per[${i}]`, key))
@@ -467,6 +578,10 @@ export function checkJourney(journey: Journey, graph: Graph): { path: string; me
           break
         case 'transport':
           link(`${path}.link`, step.link)
+          if (step.lead) {
+            pathway(`${path}.lead.pathway`, step.lead.pathway)
+            metabolite(`${path}.lead.to`, step.lead.to)
+          }
           break
         case 'choice': {
           metabolite(`${path}.at`, step.at)
@@ -484,22 +599,32 @@ export function checkJourney(journey: Journey, graph: Graph): { path: string; me
         }
         case 'pathway': {
           metabolite(`${path}.per`, step.per)
-          const choice = choices.get(step.from)
-          if (!choice) add(`${path}.from`, `finner ikke valget «${step.from}» i reisen`)
+          const choice = step.from !== undefined ? choices.get(step.from) : undefined
+          if (step.pathway !== undefined) pathway(`${path}.pathway`, step.pathway)
+          else if (!choice) add(`${path}.from`, `finner ikke valget «${step.from}» i reisen`)
           else if (choice.options.some((option) => !option.pathway)) {
             add(`${path}.from`, `alle alternativene i «${step.from}» må ha en vei (pathway)`)
           }
           if (step.expand) switches.add(step.expand)
-          // `inner` nevner bare reaksjoner i en av veiene valget kan gi.
+          // `inner` nevner bare reaksjoner i den faste veien, eller i en av veiene valget kan gi.
           if (step.inner) {
+            const ways =
+              step.pathway !== undefined
+                ? [step.pathway]
+                : (choice?.options ?? []).map((option) => option.pathway ?? '')
             const reactions = new Set(
-              (choice?.options ?? []).flatMap((option) =>
-                (graph.pathways.get(option.pathway ?? '')?.steps ?? []).map((s) => s.reaction),
-              ),
+              ways.flatMap((id) => (graph.pathways.get(id)?.steps ?? []).map((s) => s.reaction)),
             )
             for (const [id, inner] of Object.entries(step.inner)) {
               const at = `${path}.inner.${id}`
-              if (!reactions.has(id)) add(at, `«${id}» er ikke et trinn i veiene valget gir`)
+              if (!reactions.has(id)) {
+                add(
+                  at,
+                  step.pathway !== undefined
+                    ? `«${id}» er ikke et trinn i veien «${step.pathway}»`
+                    : `«${id}» er ikke et trinn i veiene valget gir`,
+                )
+              }
               if (inner.endAt) metabolite(`${at}.endAt`, inner.endAt)
               const known = graph.reactions.get(id)?.core?.mustKnow.length
               inner.know?.forEach((index, i) => {
