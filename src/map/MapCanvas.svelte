@@ -2540,6 +2540,15 @@
     for (const name of pathwayNames) {
       if (near(name.x, name.y)) hard.push(pathwayNameBox(name, scale, lod === 'mid'))
     }
+    // Plasmamembranen, som et spor: et merke ved en stasjon i cellen står ikke over
+    // cellekanten (merket ved fosfatidat i glyserofosfolipidene stakk ut av cellen på
+    // telefonen).
+    if (cellArt) {
+      const r = Math.max(TRACK_HALF.line * scale, cellArt.thickness / 2)
+      for (const [x, y] of cellArt.cellPlain) {
+        if (near(x, y)) hard.push({ x: x - r, y: y - r, w: 2 * r, h: 2 * r })
+      }
+    }
     return { hard, soft }
   }
 

@@ -1,8 +1,10 @@
 # Veiene i lipidmetabolismen (moduluke 15). Alt er utkast (draft) til du selv har
 # kontrollert det mot kilden.
 #
-# Veiene er skrevet, men ikke tegnet på kartet ennå (status: drafted). To av dem er tatt
-# over fra planlagte veier, med samme id, navn og reserverte område på kartet:
+# Alle fem veiene er tegnet på kartet (status: active): fettsyresyntesen i cytosol over
+# mitokondriet, lipidsyntesen og glyserofosfolipidene på to cisterner av glatt ER vest for
+# glykolysen, og lipolysen under dem. To av veiene er tatt over fra planlagte veier, med
+# samme id og navn:
 #   lipid-synthesis        fra content/pathways.yaml (området vest for DHAP)
 #   fatty-acid-synthesis   fra content/pathways/tca.yaml (området i cytosol over mitokondriet)
 #
@@ -34,7 +36,7 @@
       - triglyseridsyntese
       - lipogenese
       - lipogenesis
-  status: drafted
+  status: active
   topology: branched
   compartments: [cytosol, omm, er-membrane]
   per: triacylglycerol
@@ -129,7 +131,7 @@
       - syntese av triacylglyserol fra glyserol
       - TAG-syntese i lever fra glyserol
       - triacylglycerol synthesis from glycerol
-  status: drafted
+  status: active
   topology: branched
   compartments: [cytosol, omm, er-membrane]
   per: triacylglycerol
@@ -202,7 +204,7 @@
       - mobilisering av fett
       - TAG hydrolysis
       - fat mobilization
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol]
   per: triacylglycerol
@@ -263,7 +265,7 @@
       - phospholipid synthesis
       - syntese av fosfolipider
       - GPL-syntese
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol, er-membrane]
   per: phosphatidylcholine
@@ -334,7 +336,7 @@
       - de novo-syntese av fettsyrer
       - de novo fatty acid synthesis
       - palmitatsyntese
-  status: drafted
+  status: active
   topology: branched
   compartments: [matrix, imm, cytosol]
   per: palmitate

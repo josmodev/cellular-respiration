@@ -66,7 +66,16 @@
       style:transform="translate({label.x.toFixed(1)}px, {label.y.toFixed(1)}px) rotate({label.rotate}deg)
       scale(var(--cs))"
     >
-      <text x={label.dx} y={label.dy} text-anchor={label.anchor}>{label.text}</text>
+      {#if label.text.includes('\n')}
+        <!-- Flere linjer: linjeavstanden er i em, så linjene holder sammen på alle nivåer. -->
+        <text x={label.dx} y={label.dy} text-anchor={label.anchor}>
+          {#each label.text.split('\n') as line, i (i)}
+            <tspan x={label.dx} dy={i === 0 ? 0 : '1.25em'}>{line}</tspan>
+          {/each}
+        </text>
+      {:else}
+        <text x={label.dx} y={label.dy} text-anchor={label.anchor}>{label.text}</text>
+      {/if}
     </g>
   {/each}
 </g>

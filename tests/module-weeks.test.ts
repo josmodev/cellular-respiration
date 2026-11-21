@@ -1157,15 +1157,20 @@ describe('det ekte innholdet: moduluker', () => {
   })
 
   test('veiene fra moduluke 15 er skrevet, og uken regnes ut fra forelesningene', () => {
-    // Aminosyrene og ureasyklusen er tegnet (active). Glutamintransporten og
-    // glukose-alanin-syklusen går mellom organer og tegnes ikke i levercellen. Lipidene og
-    // kolesterol er skrevet, men ikke tegnet ennå (drafted).
+    // Aminosyrene og ureasyklusen er tegnet (active), og lipidene (lipidsyntesen, også fra
+    // glyserol, glyserofosfolipidene og lipolysen). Glutamintransporten og
+    // glukose-alanin-syklusen går mellom organer og tegnes ikke i levercellen. Kolesterol er
+    // skrevet, men ikke tegnet ennå (drafted).
     const drawn = [
       'amino-acid-metabolism',
       'direct-deamination',
       'urea-cycle',
       'aspartate-argininosuccinate-shunt',
       'urea-synthesis-from-glutamate',
+      'lipid-synthesis',
+      'lipid-synthesis-from-glycerol',
+      'lipolysis',
+      'glycerophospholipid-synthesis',
     ]
     for (const id of [
       'amino-acid-metabolism',
@@ -1321,18 +1326,21 @@ describe('det ekte innholdet: moduluker', () => {
     // Alt som er tegnet, er forelest i moduluke 13 (glykolysen, PDH, sitronsyresyklusen),
     // 14 (oksidativ fosforylering, skytlene, og glukoneogenesens egne trinn: de tre
     // omgåelsene, inngangene for alanin og glyserol, og PFK-2/FBPase-2) eller 15
-    // (glutamatdehydrogenase, direkte deaminering av serin og treonin, og de sju trinnene i
-    // ureasyklusen).
+    // (glutamatdehydrogenase, direkte deaminering av serin og treonin, de sju trinnene i
+    // ureasyklusen, og 13 fra lipidene: de fire reaksjonene i syntesen av triacylglyserol, de
+    // fire i glyserofosfolipidene, de tre lipasene, sitrattransporten og ATP-sitratlyase).
     expect(inWeek(13).size + inWeek(14).size + inWeek(15).size).toBe(drawn.length)
-    expect(inWeek(15).size).toBe(10)
+    expect(inWeek(15).size).toBe(23)
     // 22, og glukoseopptaket (membrantransporten, forelest i glykolyseforelesningen).
     expect(inWeek(13).size).toBe(23)
     // 26 fra glukoneogenesen, oksidativ fosforylering og skytlene, 7 fra
     // glykogenmetabolismen (pyrofosfatase henger på buen og er ikke en egen kant), 14 fra
     // nedbrytningen av fettsyrer og ketonlegemene: aktiveringen (1), karnitinskyttelen (3),
     // β-oksidasjonen (5, med siste runde), ketogenesen (4) og acetonet (1), og 8 fra
-    // pentosefosfatveien (3 i den oksidative fasen og 5 i den ikke-oksidative).
-    expect(inWeek(14).size).toBe(55)
+    // pentosefosfatveien (3 i den oksidative fasen og 5 i den ikke-oksidative). Fra
+    // fettsyresyntesen (moduluke 15) står acetyl-CoA-karboksylase og de tre trinnene i
+    // fettsyresyntasen i moduluke 14: de er bare vist i forelesningen om β-oksidasjon.
+    expect(inWeek(14).size).toBe(59)
     for (const id of ['fbpase1', 'glucose-6-phosphatase', 'pep-carboxykinase', 'pfk2']) {
       expect(inWeek(14).has(id), id).toBe(true)
     }
@@ -1385,11 +1393,13 @@ describe('det ekte innholdet: moduluker', () => {
     // membran, som nå er pyruvatbæreren, translokasene, skyttelens transportører,
     // frikoplingen, transporten av malat og fosfoenolpyruvat ut av matriks i
     // glukoneogenesen, translokasen i karnitinskyttelen, glukoseopptaket (GLUT) og
-    // transporten av citrullin og ornitin i ureasyklusen.
+    // transporten av citrullin og ornitin i ureasyklusen og sitrattransporten i
+    // fettsyresyntesen.
     expect([...(weekMarks(real.graph, realMap, only(12))?.reactions ?? [])]).toEqual(['pfk1'])
     expect([...(weekMarks(real.graph, realMap, only(11))?.reactions ?? [])].sort()).toEqual([
       'adp-atp-translocase',
       'carnitine-acylcarnitine-translocase',
+      'citrate-export',
       'citrulline-export',
       'dnp-uncoupling',
       'glucose-uptake',
@@ -1454,36 +1464,39 @@ describe('det ekte innholdet: moduluker', () => {
     // står som stubber ved laktat («fra muskel») og ved glukosen i ER-lumen.
     expect(week14.undrawn.find((hit) => hit.pathway.id === 'cori-cycle')?.onMap).toBe(false)
     const week15 = weekSummary(real.graph, realMap, only(15))
-    // Aminosyrene og ureasyklusen er tegnet (fem veier). I tillegg står nedbrytningen av
-    // fettsyrer og ketogenesen, som hører til moduluke 14 og er stikkord igjen i 15 (also).
+    // Aminosyrene og ureasyklusen (fem veier) og lipidene (fem veier) er tegnet. I tillegg
+    // står nedbrytningen av fettsyrer og ketogenesen, som hører til moduluke 14 og er
+    // stikkord igjen i 15 (also).
     expect(week15.drawn.map((hit) => [hit.pathway.id, hit.secondary])).toEqual([
       ['amino-acid-metabolism', false],
       ['direct-deamination', false],
       ['urea-cycle', false],
       ['aspartate-argininosuccinate-shunt', false],
       ['urea-synthesis-from-glutamate', false],
+      ['lipid-synthesis', false],
+      ['lipid-synthesis-from-glycerol', false],
+      ['lipolysis', false],
+      ['glycerophospholipid-synthesis', false],
+      ['fatty-acid-synthesis', false],
       ['fatty-acid-activation', true],
       ['carnitine-shuttle', true],
       ['beta-oxidation', true],
       ['ketogenesis', true],
     ])
-    // Elleve er skrevet, men ikke tegnet: lipidene, kolesterol, og de to veiene mellom
-    // organene (glutamintransporten og glukose-alanin-syklusen). To av dem har et reservert
-    // område på kartet.
-    expect(week15.undrawn.filter((hit) => !hit.secondary).map((hit) => hit.pathway.id)).toEqual(
-      expect.arrayContaining([
-        'lipid-synthesis',
-        'glutamine-nitrogen-transport',
-        'glucose-alanine-cycle',
-        'fatty-acid-synthesis',
-        'lipolysis',
-        'cholesterol-synthesis',
-      ]),
-    )
-    expect(week15.undrawn.filter((hit) => !hit.secondary)).toHaveLength(11)
+    // Seks er skrevet, men ikke tegnet: de fire kolesterolveiene og de to veiene mellom
+    // organene (glutamintransporten og glukose-alanin-syklusen). Ingen av dem har et
+    // reservert område på kartet.
+    expect(week15.undrawn.filter((hit) => !hit.secondary).map((hit) => hit.pathway.id)).toEqual([
+      'glutamine-nitrogen-transport',
+      'glucose-alanine-cycle',
+      'cholesterol-synthesis',
+      'dietary-cholesterol-uptake',
+      'cholesterol-esterification',
+      'bile-acid-synthesis',
+    ])
     expect(
       week15.undrawn.filter((hit) => !hit.secondary && hit.onMap).map((hit) => hit.pathway.id),
-    ).toEqual(['lipid-synthesis', 'fatty-acid-synthesis'])
+    ).toEqual([])
     // Bruken av ketonlegemer skjer i andre vev og tegnes ikke i levercellen: den er bare
     // stubben fra β-hydroksybutyrat.
     expect(
@@ -1493,14 +1506,15 @@ describe('det ekte innholdet: moduluker', () => {
     expect(week12.steps.map((step) => step.reaction.id)).toEqual(['pfk1'])
     expect([week12.drawn.length, week12.undrawn.length]).toEqual([0, 0])
     const week11 = weekSummary(real.graph, realMap, only(11))
-    // Transporten av citrullin ut og ornitin inn i ureasyklusen (moduluke 15) markeres også i
-    // moduluke 11 som transport.
+    // Transporten av citrullin ut og ornitin inn i ureasyklusen og sitrat ut av mitokondriet i
+    // fettsyresyntesen (moduluke 15) markeres også i moduluke 11 som transport.
     expect(week11.steps.map((step) => step.reaction.id)).toEqual([
       'citrulline-export',
       'ornithine-import',
       'carnitine-acylcarnitine-translocase',
       'malate-export',
       'pep-export',
+      'citrate-export',
       'glucose-uptake',
       'adp-atp-translocase',
       'phosphate-translocase',
@@ -1540,14 +1554,17 @@ describe('det ekte innholdet: moduluker', () => {
     )
     expect(week14.reactions).toEqual([])
     expect(week14.zones).toEqual([])
-    // I moduluke 15 er lipidsyntesen skrevet, men ikke tegnet: den står med området sitt.
-    // Ureasyklusen er tegnet og står ikke bare med området.
+    // I moduluke 15 er ureasyklusen og lipidene tegnet og står ikke bare med området.
+    // Kolesterol er skrevet, men har ikke noe område ennå: ingen vei i uken står bare med
+    // området sitt.
     const week15 = weekArea(weekSummary(real.graph, realMap, only(15)))
-    expect(week15.zones).toEqual(expect.arrayContaining(['lipid-synthesis']))
-    expect(week15.zones).not.toContain('beta-oxidation')
-    expect(week15.zones).not.toContain('urea-cycle')
-    expect(week15.drawn).toContain('urea-cycle')
+    expect(week15.zones).toEqual([])
+    expect(week15.drawn).toEqual(
+      expect.arrayContaining(['urea-cycle', 'lipid-synthesis', 'fatty-acid-synthesis']),
+    )
+    // I moduluke 13 står fruktosen og galaktosen (planlagte veier) bare med området sitt.
     const week13 = weekArea(weekSummary(real.graph, realMap, only(13)))
+    expect(week13.zones).toEqual(['fructose-metabolism', 'galactose-metabolism'])
     expect(week13.drawn).toEqual(expect.arrayContaining(['glycolysis', 'tca-cycle']))
     // Membrantransporten er tegnet nå (glukoseopptaket) og står ikke bare med området sitt.
     expect(week13.drawn).toEqual(expect.arrayContaining(['membrane-transport']))

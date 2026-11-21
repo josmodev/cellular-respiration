@@ -1141,10 +1141,25 @@ export function checkLayoutCoverage(graph: Graph): Problem[] {
       })
     })
 
-    // toCopy er for et trinn der hovedstoffet er det samme på begge sider, og veien må ha
-    // en kopi av stasjonen trinnet kan gå til.
+    // toCopy og fromCopy er for et trinn der hovedstoffet er det samme på begge sider, og
+    // veien må ha en kopi av stasjonen trinnet kan gå til eller fra.
     for (const [reactionId, edge] of Object.entries(layout.edges)) {
-      if (!edge.toCopy) continue
+      if (!edge.toCopy && !edge.fromCopy) continue
+      // Trinnet går enten til eller fra kopien, ikke begge deler.
+      if (edge.toCopy && edge.fromCopy) {
+        problems.push(
+          layoutProblem(
+            graph,
+            'error',
+            'schema',
+            layout,
+            `edges.${reactionId}.fromCopy`,
+            `«${reactionId}» har både toCopy og fromCopy: trinnet går enten til eller fra kopien`,
+          ),
+        )
+        continue
+      }
+      const field = edge.toCopy ? 'toCopy' : 'fromCopy'
       const reaction = graph.reactions.get(reactionId)
       if (!reaction) continue
       const mains = reaction.participants.filter((p) => p.role === 'main')
@@ -1152,7 +1167,7 @@ export function checkLayoutCoverage(graph: Graph): Problem[] {
         (p) => p.side === 'in' && mains.some((q) => q.side === 'out' && q.m === p.m),
       )
       const reason = !same
-        ? `toCopy er for et trinn der hovedstoffet er det samme på begge sider, og «${reactionId}» har ikke det`
+        ? `${field} er for et trinn der hovedstoffet er det samme på begge sider, og «${reactionId}» har ikke det`
         : ![
               ...layout.ghosts,
               ...(layout.ghostsFrom
@@ -1163,7 +1178,7 @@ export function checkLayoutCoverage(graph: Graph): Problem[] {
                 parseNodeKey(g.node).id === same.m &&
                 (g.steps === undefined || g.steps.includes(reactionId)),
             )
-          ? `«${reactionId}» skal gå til en kopi av «${same.m}», men veien har ingen kopi (ghosts) trinnet kan bruke`
+          ? `«${reactionId}» skal gå ${edge.toCopy ? 'til' : 'fra'} en kopi av «${same.m}», men veien har ingen kopi (ghosts) trinnet kan bruke`
           : null
       if (reason) {
         problems.push(
@@ -1172,7 +1187,7 @@ export function checkLayoutCoverage(graph: Graph): Problem[] {
             'error',
             'unknown-reference',
             layout,
-            `edges.${reactionId}.toCopy`,
+            `edges.${reactionId}.${field}`,
             reason,
           ),
         )
@@ -1296,10 +1311,19 @@ export function checkLayoutCoverage(graph: Graph): Problem[] {
     // vei → layout: hvert hovedstoff har en node (her, som ghost, eller plassert av en annen vei)
     if (!checkUsage || membraneRow) continue
     const local = new Set([...placed, ...ghostKeys].map((key) => parseNodeKey(key).id))
-    // Hovedstoffene i et vedheng står ved buen, ikke som stasjoner.
+    // Hovedstoffene i et vedheng står ved buen, ikke som stasjoner. Det gjelder også et delt
+    // trinn (`shared`) som en annen vei tegner som vedheng: pyrofosfatase etter aktiveringen
+    // av fettsyrene, som lipidsyntesen låner.
+    const sharedPendants = new Set(
+      layout.shared.filter((id) =>
+        [...graph.layout.pathways.values()].some(
+          (other) => other.pathway !== layout.pathway && other.edges[id]?.pendantOf !== undefined,
+        ),
+      ),
+    )
     const drawnMains = new Set<string>()
     for (const { reaction } of pathwaySteps(graph, pathway.id)) {
-      if (pendantSteps.has(reaction.id)) continue
+      if (pendantSteps.has(reaction.id) || sharedPendants.has(reaction.id)) continue
       for (const p of reaction.participants) {
         if (p.role === 'main') drawnMains.add(p.m)
       }

@@ -83,6 +83,11 @@
       }))
       .filter((group) => group.proteins.length > 0),
   )
+  /**
+   * Gruppene med omriss som ikke tegnes i nivået «celle» på telefonen (art.phonePath): de
+   * skjules med .mk-phone-hide (src/map/far.css). Bare ER-et har slike i dag.
+   */
+  const phoneGroups = $derived(MEMBRANE_GROUPS.filter((group) => art.phonePath[group] !== ''))
   const CENTRIOLE = { x: -22, y: -54, width: 44, height: 108, rx: 8 }
 </script>
 
@@ -90,6 +95,9 @@
   <defs>
     {#each MEMBRANE_GROUPS as group (group)}
       <path id="mk-m-{group}" d={art.groupPath[group]} />
+    {/each}
+    {#each phoneGroups as group (group)}
+      <path id="mk-mp-{group}" d={art.phonePath[group]} />
     {/each}
     <radialGradient
       id="mk-g-nucleus"
@@ -154,6 +162,9 @@
   <!-- lumen: ER og kjernehylster (samme rom), Golgi, vesikler, lysosomer, peroksisomer -->
   <use href="#mk-m-envelope" class="mk-cell-er" />
   <use href="#mk-m-er" class="mk-cell-er" />
+  {#if phoneGroups.includes('er')}
+    <use href="#mk-mp-er" class="mk-cell-er mk-phone-hide" />
+  {/if}
   <use href="#mk-m-golgi" class="mk-cell-golgi" />
   <use href="#mk-m-vesicle" class="mk-cell-vesicle" />
   <use href="#mk-m-lysosome" class="mk-cell-lysosome" />
@@ -169,15 +180,24 @@
   <!-- en membran ukevalget markerer: bred strek bak båndet -->
   {#each marked as group (group)}
     <use href="#mk-m-{group}" class="mk-week-membrane" />
+    {#if phoneGroups.includes(group)}
+      <use href="#mk-mp-{group}" class="mk-week-membrane mk-phone-hide" />
+    {/if}
   {/each}
 
   <!-- membranene: bånd (alle nivåer), lys kjerne (fra «vei»), ribosomer, proteiner -->
   {#each MEMBRANE_GROUPS as group (group)}
     <use href="#mk-m-{group}" class="mk-mb" />
   {/each}
+  {#each phoneGroups as group (group)}
+    <use href="#mk-mp-{group}" class="mk-mb mk-phone-hide" />
+  {/each}
   <g class="lod-mid">
     {#each MEMBRANE_GROUPS as group (group)}
       <use href="#mk-m-{group}" class="mk-mc" />
+    {/each}
+    {#each phoneGroups as group (group)}
+      <use href="#mk-mp-{group}" class="mk-mc" />
     {/each}
   </g>
   <path class="mk-ribo-small" d={art.ribosomes.small} />

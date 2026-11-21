@@ -280,8 +280,10 @@ describe('trinn 1 på kartet (tabellen i SPEC 2.2)', () => {
     expect(task).toContain('{#if !view.onMap}<span class="off">{PRACTICE_UI.notOnMap}</span>{/if}')
     // Et tema som ikke er tegnet, får ikke «svakt markert»
     expect(task).toContain('PRACTICE_UI.themeNotDrawn')
-    const lipids = stairOfArea(stairs, 'area-lipids')!
-    expect(lipids.drawn).toBe(false)
+    // Lipidene er tegnet (moduluke 15). Kolesterolet er det ikke ennå.
+    const cholesterol = stairOfArea(stairs, 'area-cholesterol')!
+    expect(cholesterol.drawn).toBe(false)
+    expect(stairOfArea(stairs, 'area-lipids')!.drawn).toBe(true)
   })
 
   test('alle navnekort i alle temaer gir gyldige maskenøkler, og en kilde eller «ingen kilde»', () => {

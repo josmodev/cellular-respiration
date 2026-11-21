@@ -1449,16 +1449,21 @@ describe('layout/ (det ekte kartet)', () => {
       // Det samme gjelder fettsyren, acyl-CoA og mellomproduktene i β-oksidasjonen (de har en
       // vilkårlig lang kjede), acylkarnitin og ketonlegemene (moduluke 14). HMG-CoA har en.
       // Serin, treonin og α-ketobutyrat (direkte deaminering, moduluke 15) har ingen tegning
-      // ennå.
+      // ennå. Det samme gjelder acyl-ACP og glyserolipidene i lipidsyntesen, lipolysen og
+      // glyserofosfolipidene (moduluke 15): de har vilkårlige fettsyrekjeder (R₁, R₂, R₃).
       expect([...map.nodes.keys()].filter((key) => !drawn.has(key)).sort()).toEqual([
         'acetoacetate',
         'acetoacetyl-coa',
         'acetone',
+        'acyl-acp',
         'alpha-ketobutyrate',
         'beta-hydroxyacyl-coa',
         'beta-hydroxybutyrate',
         'beta-ketoacyl-coa',
+        'cdp-diacylglycerol@er-membrane',
         'cytochrome-c-reduced@ims',
+        'diacylglycerol@cytosol',
+        'diacylglycerol@er-membrane',
         'enoyl-coa',
         'fatty-acid',
         'fatty-acyl-carnitine@ims',
@@ -1467,11 +1472,19 @@ describe('layout/ (det ekte kartet)', () => {
         'fatty-acyl-coa@matrix',
         'glucose-1-phosphate',
         'glycogen',
+        'lysophosphatidic-acid@er-membrane',
+        'monoacylglycerol',
         'oxygen@matrix',
+        'phosphatidic-acid@er-membrane',
+        'phosphatidylcholine@er-membrane',
+        'phosphatidylethanolamine@er-membrane',
+        'phosphatidylserine@er-membrane',
         'proton@ims',
         'proton@matrix',
         'serine',
         'threonine',
+        'triacylglycerol@cytosol',
+        'triacylglycerol@er-membrane',
         'ubiquinol@imm',
         'udp-glucose',
       ])

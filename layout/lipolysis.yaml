@@ -1,0 +1,45 @@
+# Lipolysen (moduluke 15): en vannrett rad i cytosol vest for glykolysen, under
+# lipidsyntesen. Forelesningen legger lipolysen til fettvevet (s. 4, 12 og 13). Kartet
+# tegner en levercelle, så raden står her som et lån fra fettcellen, og det står på kartet
+# på alle nivåer: navnet i nivået «celle» er «lipolyse (fettvev)» (layout/world.yaml), et
+# merke under raden sier fra nivået «vei» at lipolysen skjer i fettvev og at glyserol og
+# fettsyrer går ut i blodet (layout/cell.yaml), og reguleringen av hormonsensitiv lipase er
+# merket med vevet. Kopiene av glyserol og fettsyre har «gå til» til stasjonene der leveren
+# tar dem imot.
+#
+# Raden følger figuren på s. 13, speilvendt: triacylglyserol → diacylglyserol →
+# monoacylglyserol → glyserol, østover. Hver lipase tar én fettsyre, som grener ned til sin
+# egen stiplede kopi av fettsyren ved aktiveringen (layout/fatty-acid-activation.yaml).
+# Glyserol er en stiplet kopi av stasjonen i glukoneogenese fra glyserol.
+#
+# Nøklene har @cytosol: triacylglyserol og diacylglyserol står også på ER-membranen i
+# lipidsyntesen.
+#
+# origin er triacylglyserol.
+
+pathway: lipolysis
+origin: [360, 2400]
+template: { kind: free }
+
+nodes:
+  triacylglycerol@cytosol: { at: [0, 0], label: S, short: true }
+  diacylglycerol@cytosol: { at: [340, 0], label: S, short: true }
+  monoacylglycerol: { at: [680, 0], label: S, short: true }
+
+ghosts:
+  - { node: glycerol, at: [980, 0], label: N }
+  - { node: fatty-acid, at: [240, 180], label: S, steps: [adipose-triglyceride-lipase] }
+  - { node: fatty-acid, at: [580, 180], label: S, steps: [hormone-sensitive-lipase] }
+  - { node: fatty-acid, at: [920, 180], label: S, steps: [monoacylglycerol-lipase] }
+
+edges:
+  # Fettsyren grener ned etter trinnummeret. Enzymnavnet står over raden, vannbuen under.
+  adipose-triglyceride-lipase: { forkAt: 150, side: left }
+  hormone-sensitive-lipase: { forkAt: 150, side: left }
+  monoacylglycerol-lipase: { forkAt: 150, side: left }
+
+# Nivået «celle»: en kort strek under raden, i vest. Øst for den står navnet
+# («lipolyse (fettvev)», layout/world.yaml), og over den navnet på antydningen til 2,3-BPG.
+# Den sto på y 2420. Lenger ned får navnet på lipolysen plass over streken når veien er
+# fremhevet i et lite vindu, under navnene ved enden av antydningene til fruktosen og 2,3-BPG.
+far: 'M 360 2500 L 600 2500'

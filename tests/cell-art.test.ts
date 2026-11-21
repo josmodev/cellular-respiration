@@ -14,7 +14,7 @@ import {
   type Rect,
 } from '../src/cell/build'
 import * as G from '../src/cell/geom'
-import { computeLayout } from '../src/derive/layout'
+import { computeLayout, textWidth } from '../src/derive/layout'
 import {
   LIPID_MAX_AREA,
   lipidsShown,
@@ -331,7 +331,13 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     'glycogen-debranching': { in: 'cytosol' },
     'glycogenolysis-liver': { in: 'cytosol' },
     'f26bp-regulation': { in: 'cytosol' },
-    'lipid-synthesis': { in: 'cytosol' },
+    // Lipidsyntesen (moduluke 15) står på to rette cisterner av glatt ER vest for glykolysen:
+    // syntesen av triacylglyserol på den nedre, glyserofosfolipidene på den øvre (within).
+    'lipid-synthesis': { crosses: ['er'] },
+    'glycerophospholipid-synthesis': { crosses: ['er'] },
+    'lipid-synthesis-from-glycerol': { crosses: ['er'] },
+    // Lipolysen (moduluke 15) er en rad i cytosol under lipidsyntesen.
+    lipolysis: { in: 'cytosol' },
     'fructose-metabolism': { in: 'cytosol' },
     '2-3-bpg-shunt': { in: 'cytosol' },
     gluconeogenesis: { in: 'cytosol' },
@@ -344,6 +350,8 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     // De to fasene ligger i området til hele veien (within).
     'pentose-phosphate-oxidative-phase': { in: 'cytosol' },
     'pentose-phosphate-non-oxidative-phase': { in: 'cytosol' },
+    // Fettsyresyntesen (moduluke 15): raden i cytosol over mitokondriet. Sitrat går ut av
+    // mitokondriet nedenfra, men sporet ligger utenfor området.
     'fatty-acid-synthesis': { in: 'cytosol' },
     // Skytlene går rundt hjørnet nordvest for mitokondriet og over begge membranene.
     'malate-aspartate-shuttle': { crosses: ['mito-outer', 'mito-inner'] },
@@ -488,9 +496,21 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       'glycogen-debranching': [180, 720, 1100, 310],
       'glycogenolysis-liver': [180, 720, 1100, 310],
       'f26bp-regulation': [320, 1040, 900, 190],
-      'lipid-synthesis': [320, 1460, 900, 220],
-      'fructose-metabolism': [320, 1720, 900, 190],
-      '2-3-bpg-shunt': [320, 1950, 900, 190],
+      // Lipidsyntesen (moduluke 15) var [320, 1460, 900, 220] med en antydning. Den er
+      // tegnet på to cisterner av glatt ER og har fått hele stripen mellom reguleringen av
+      // fruktose-2,6-bisfosfat og fruktosen. Glyserofosfolipidene og lipidsyntesen fra
+      // glyserol ligger i området (within). Fruktosen og 2,3-BPG (bare antydninger) var
+      // [320, 1720, 900, 190] og [320, 1950, 900, 190] og er flyttet ned og gjort lavere, i
+      // samme rekkefølge som før (fruktosen øverst, så antydningene ikke krysser hverandre).
+      // Lipolysen er ny, under dem.
+      'lipid-synthesis': [220, 1250, 1040, 730],
+      'glycerophospholipid-synthesis': [220, 1250, 1040, 730],
+      'lipid-synthesis-from-glycerol': [220, 1250, 1040, 730],
+      // Toppen av de to står så lavt at navnet ved enden av hver antydning går klar av den
+      // nedre cisternen og av hverandre.
+      'fructose-metabolism': [320, 2080, 900, 150],
+      '2-3-bpg-shunt': [320, 2240, 900, 40],
+      lipolysis: [320, 2290, 900, 300],
       // Aminosyremetabolismen (moduluke 15) var [320, 2180, 900, 380] i cytosol vest for
       // glykolysen, der antydningen «aminosyrer» sto. Den er flyttet til matriks øst for
       // α-ketoglutarat, der glutamatdehydrogenase er tegnet, med et andre område for glutamat
@@ -538,8 +558,10 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       // Kom med sitronsyresyklusen. De to første er masterplanens områder, som sto som
       // `reserved` i cell.yaml til veiene fikk id (ketonlegemene ga fra seg den nederste
       // delen til hemsyntesen). De to siste er nye.
-      // Den vestre delen (180 enheter) er gitt til pentosefosfatveien (moduluke 14).
-      'fatty-acid-synthesis': [4780, 520, 1220, 1000],
+      // Den vestre delen (180 enheter) er gitt til pentosefosfatveien (moduluke 14). Området
+      // var [4780, 520, 1220, 1000]. Da fettsyresyntesen ble tegnet (moduluke 15), ble det en
+      // lavere stripe like over mitokondriet, med raden og sitrat i cytosol.
+      'fatty-acid-synthesis': [4800, 1300, 1340, 540],
       // De øverste 120 enhetene er gitt til oksidativ fosforylering (strukturformlene til
       // ADP og ATP, og navnet på matriks under raden med stasjoner). Da ketogenesen ble
       // tegnet (moduluke 14), fikk den den østre delen, inntil den indre membranen og helt
@@ -830,6 +852,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
 
   test('membrannavnene i world.yaml festes til den tegnede membranen, på riktig side', () => {
     const views = buildCompartmentViews(graph, map).filter((c) => c.labelSide)
+    // ER-membranen (moduluke 15) har navnet fritt under den nedre cisternen i lipidsyntesen,
+    // ikke festet langs membranen: der ville det stått oppå navnene på stasjonene når kartet er
+    // zoomet ut (se testen under).
     expect(views.map((c) => c.id).sort()).toEqual(['imm', 'omm', 'plasma-membrane'])
     expect(Object.fromEntries(views.map((c) => [c.id, c.labelRoom]))).toEqual({
       'plasma-membrane': 'extracellular',
@@ -852,6 +877,54 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       // og festepunktet ligger nær det layouten ba om
       expect(Math.hypot(hit.p[0] - c.labelAt[0], hit.p[1] - c.labelAt[1])).toBeLessThan(40)
     }
+  })
+
+  test('navnet på ER-membranen står fritt like under den nedre cisternen i lipidsyntesen', () => {
+    const er = buildCompartmentViews(graph, map).find((c) => c.id === 'er-membrane')
+    if (!er) throw new Error('er-membrane')
+    expect(er.labelSide).toBeUndefined()
+    // Den nedre cisternen: den tegnede ER-membranen med lavest underkant i området.
+    const rect = graph.layout.world?.compartments['er-membrane']?.rect
+    if (!rect) throw new Error('er-membrane har ingen rect')
+    const [rx, ry, rw, rh] = rect
+    const cisterns = art.groups.er.filter((m) => {
+      const [x0, y0, x1, y1] = G.bbox(m.pts)
+      return x0 >= rx - 60 && x1 <= rx + rw + 60 && y0 >= ry - 120 && y1 <= ry + rh + 60
+    })
+    expect(cisterns.length).toBeGreaterThan(0)
+    const bottom = Math.max(...cisterns.map((m) => G.bbox(m.pts)[3]))
+    const [x, y] = er.labelAt
+    expect(y).toBeGreaterThan(bottom)
+    expect(y - bottom).toBeLessThan(200)
+    expect(x).toBeGreaterThanOrEqual(rx)
+    expect(x).toBeLessThan(rx + rw)
+  })
+
+  test('navnet på ER-membranen står innenfor plasmamembranen og fri av «glatt ER» ved den minste zoomen i nivået «vei»', () => {
+    const er = buildCompartmentViews(graph, map).find((c) => c.id === 'er-membrane')
+    if (!er) throw new Error('er-membrane')
+    // Navnet er midtstilt og har fast størrelse på skjermen (10 px, store bokstaver med
+    // sperring, src/map/map.css): ved den minste zoomen tar det mest plass i verden. Bredden
+    // er anslått romslig (textWidth regner med små bokstaver uten sperring).
+    const k = LOD_LIMITS.farMid[0]
+    const half = (textWidth(er.name.toUpperCase(), 10) * 1.4) / 2 / k
+    const halfHeight = 7 / k
+    const [x, y] = er.labelAt
+    for (const p of [
+      [x - half, y - halfHeight],
+      [x - half, y + halfHeight],
+      [x + half, y - halfHeight],
+      [x + half, y + halfHeight],
+    ] as G.Point[]) {
+      expect(G.inside(p, art.cellPlain), `${p}`).toBe(true)
+    }
+    // «glatt ER» står over navnet, med minst en linjehøyde (13 px) mellom midtlinjene.
+    const smooth = art.labels.find(
+      (l) => l.text === 'glatt ER' && Math.abs(l.x - x) < 400 && Math.abs(l.y - y) < 300,
+    )
+    if (!smooth) throw new Error('glatt ER')
+    expect(smooth.y).toBeLessThan(y)
+    expect((y - smooth.y) * k).toBeGreaterThanOrEqual(13)
   })
 
   test('kompartmentene kan fortsatt velges: boksene dekker de tegnede formene', () => {
@@ -1100,6 +1173,11 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     // Moduluke 15 (aminosyrer og ureasyklusen): de nye områdene holder tre frie ribosomer
     // borte (117 før). Selve tegningen er uendret.
     //
+    // Moduluke 15 (lipidene): to nye, rette cisterner av glatt ER vest for glykolysen (er
+    // 13 → 15, membraner 67 → 69, lengde, lipider og ruter øker tilsvarende). Området til
+    // fettsyresyntesen er en lavere stripe enn før, og cytosol over den er ledig: seks
+    // flere frie ribosomer (114 før). Resten av tegningen er uendret.
+    //
     // Slår denne testen feil etter en bevisst endring i layout/cell.yaml (for eksempel når
     // GLUT-plassholderen fjernes fordi membrantransporten er bygget): se over tegningen i
     // nettleseren, og skriv så inn de nye tallene her.
@@ -1141,24 +1219,24 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       tiles: index.tiles.size,
       largestTile: Math.max(...[...index.tiles.values()].map((t) => t.length / 5)),
     }).toEqual({
-      membranes: 67,
+      membranes: 69,
       groups: {
         plasma: 1,
         'mito-outer': 5,
         'mito-inner': 5,
         envelope: 14,
-        er: 13,
+        er: 15,
         golgi: 6,
         vesicle: 14,
         lysosome: 5,
         peroxisome: 4,
       },
-      totalLength: 114588,
+      totalLength: 118040,
       plasma: [76, 312, 7129, 5543],
       mitoOuter: [2949, 1880, 6256, 4770],
       mitoInner: [3061, 2215, 6143, 4658],
       boundRibosomes: 358,
-      freeRibosomes: 114,
+      freeRibosomes: 120,
       clearance: {
         oxphos: 4,
         'beta-oxidation': 12,
@@ -1169,8 +1247,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       },
       minRadius: 15.1,
       // 39941 med plassholderen for GLUT. Bæreren for glukoseopptaket er smalere.
-      lipids: 39961,
-      tiles: 242,
+      // 41172 med de to cisternene i lipidsyntesen (moduluke 15).
+      lipids: 41172,
+      tiles: 251,
       largestTile: 622,
     })
   })

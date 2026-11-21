@@ -23,10 +23,14 @@ nodes:
   glucose-6-phosphate: { label: SE }
   pyruvate: { label: SE }
   # Sidegren: aldolase gir både DHAP og G3P, og triosefosfatisomerase går DHAP ⇄ G3P.
+  # I nivået «vei» står bare forkortelsen (DHAP): vest for stasjonen går lipidsyntesen
+  # (layout/lipid-synthesis.yaml), og det lange navnet ville stått over sporene der når kartet
+  # er zoomet ut. Fra nivået «reaksjon» står navnet med forkortelsen etter, som før.
   dihydroxyacetone-phosphate:
     beside: glyceraldehyde-3-phosphate
     offset: [-320, 0]
     label: NW
+    short: mid
 
 edges:
   # Grenen til DHAP ligger på vestsiden, så enzymnavnet står på østsiden.
@@ -44,29 +48,32 @@ ports:
   # layout/pentose-phosphate-oxidative-phase.yaml). Stubben «til pentosefosfatveien» er borte.
   # Fra fruktose-6-fosfat går ekte linjer vestover til fruktose-2,6-bisfosfat:
   # layout/f26bp-regulation.yaml. Stubben som sto her, er borte.
-  - {
-      from: dihydroxyacetone-phosphate,
-      toPathway: lipid-synthesis,
-      at: [-640, 960],
-      label: til lipidsyntese,
-    }
-  # Kommer inn brattere enn stubben til lipidsyntese går ut, så pilspissen ved stasjonen
-  # går klar av prikkene på den.
+  # Lipidsyntesen er tegnet: glyserol-3-fosfat-dehydrogenase går fra DHAP som en prikket
+  # strek til kopien av glyserol-3-fosfat i layout/lipid-synthesis.yaml. Stubben
+  # «til lipidsyntese» som sto her, er borte.
+  # Kommer inn fra sør-sørvest. Rett under DHAP går den prikkede streken til glyserol-3-fosfat
+  # og lipidsyntesen (layout/lipid-synthesis.yaml), og vest for den står lipidsyntesen der
+  # stubben «til lipidsyntese» sto, og vest for stubben går CDP-diacylglyserolsyntase opp
+  # til den øvre cisternen, ved x 1120 (layout/glycerophospholipid-synthesis.yaml). Stubben sto på
+  # [-470, 1080].
   - from: dihydroxyacetone-phosphate
     toPathway: fructose-metabolism
-    at: [-470, 1080]
+    at: [-410, 1090]
     label: fra fruktose
     dir: in
+  # De to neste går ned mot sørvest, så tekstene står under lipidsyntesen i vest
+  # (layout/lipid-synthesis.yaml) og over lipolysen. De gikk vannrett vestover til
+  # [-360, 1200] og [-360, 1440].
   - {
       from: 1-3-bisphosphoglycerate,
       toPathway: 2-3-bpg-shunt,
-      at: [-360, 1200],
+      at: [-300, 1420],
       label: 'til 2,3-BPG-shunten',
     }
   - {
       from: 3-phosphoglycerate,
       toPathway: amino-acid-metabolism,
-      at: [-360, 1440],
+      at: [-280, 1560],
       label: til aminosyrer,
     }
   # Fra pyruvat går en ekte linje inn i mitokondriet: layout/pyruvate-oxidation.yaml.

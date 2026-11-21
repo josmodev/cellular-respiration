@@ -1255,6 +1255,7 @@ const DEFAULT_EDGE: EdgeLayout = {
   crowd: true,
   returnHead: 'normal',
   toCopy: false,
+  fromCopy: false,
   badgeAside: true,
   carbons: false,
 }
@@ -1506,8 +1507,10 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
       let substrates = step.substrates.map((p) => resolve(p.m, p.at))
       let products = step.products.map((p) => resolve(p.m, p.at))
       const edgeLayout = layout.edges[reaction.id] ?? DEFAULT_EDGE
-      // Samme hovedstoff på begge sider (forgreningsenzymet): fra stasjonen til veiens kopi.
-      if (edgeLayout.toCopy) {
+      // Samme hovedstoff på begge sider (forgreningsenzymet): fra stasjonen til veiens kopi
+      // (`toCopy`), eller fra kopien til stasjonen (`fromCopy`, forlengelsen i
+      // fettsyresyntasen). De andre hovedstoffene i trinnet beholdes som grener.
+      if (edgeLayout.toCopy || edgeLayout.fromCopy) {
         const same = step.substrates.find((p) => step.products.some((q) => q.m === p.m))
         // Veiens egen kopi, eller kopien til veien den låner fra (`ghostsFrom`).
         const lender = layout.ghostsFrom
@@ -1526,9 +1529,17 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
         const station = same
           ? (nodes.get(`${same.m}@${same.at ?? reaction.compartment}`) ?? nodes.get(same.m))
           : undefined
-        if (copy && station) {
-          substrates = [station]
-          products = [copy]
+        if (same && copy && station) {
+          const others = (list: readonly Participant[]) =>
+            list.filter((p) => p.m !== same.m).map((p) => resolve(p.m, p.at))
+          // Med fromCopy kommer det andre hovedsubstratet først: hovedsporet går fra det til
+          // stasjonen, og kopien løper inn.
+          substrates = edgeLayout.fromCopy
+            ? [...others(step.substrates), copy]
+            : [station, ...others(step.substrates)]
+          products = edgeLayout.fromCopy
+            ? [station, ...others(step.products)]
+            : [copy, ...others(step.products)]
         }
       }
       if (

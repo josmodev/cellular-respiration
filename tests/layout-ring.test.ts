@@ -734,6 +734,15 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
           )
           continue
         }
+        // Sitrat har en ekte forbindelse: sitrattransporten i fettsyresyntesen går ut av
+        // mitokondriet (moduluke 15).
+        if (hub.key === 'citrate') {
+          expect(ports, hub.key).toEqual([])
+          expect(
+            map.edges.some((e) => e.from === 'citrate' && e.pathway === 'fatty-acid-synthesis'),
+          ).toBe(true)
+          continue
+        }
         // α-Ketoglutarat har en ekte forbindelse: glutamatdehydrogenase i
         // aminosyremetabolismen kommer inn fra øst (moduluke 15).
         if (hub.key === 'alpha-ketoglutarate') {
@@ -754,13 +763,10 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
 
     test('stubbene peker utover og krysser aldri ringen', () => {
       const ports = map.ports.filter((p) => p.owner === 'tca-cycle')
-      // Stubbene «til ketogenese», «fra β-oksidasjon» og «til og fra aminosyrer» er erstattet
-      // av ekte forbindelser. Igjen står fettsyresyntesen, glukoneogenesen og hemsyntesen.
-      expect(ports.map((p) => p.toPathway).sort()).toEqual([
-        'fatty-acid-synthesis',
-        'gluconeogenesis',
-        'heme-synthesis',
-      ])
+      // Stubbene «til ketogenese», «fra β-oksidasjon», «til og fra aminosyrer» og «til
+      // fettsyresyntese» er erstattet av ekte forbindelser. Igjen står glukoneogenesen og
+      // hemsyntesen.
+      expect(ports.map((p) => p.toPathway).sort()).toEqual(['gluconeogenesis', 'heme-synthesis'])
       for (const port of ports) {
         const what = `${port.from} → ${port.toPathway}`
         const points = samplePath(`M ${port.x1} ${port.y1} L ${port.x2} ${port.y2}`)
@@ -1522,12 +1528,16 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         'gluconeogenesis-from-glycerol',
         'gluconeogenesis-from-lactate',
         'glycerol-3-phosphate-shuttle',
+        // Glyserofosfolipidene og lipidsyntesen fra glyserol ligger i området til
+        // lipidsyntesen (within). Moduluke 15.
+        'glycerophospholipid-synthesis',
         // Glykogenmetabolismen: syntesen, avgreningen og leverens vei ligger i området til
         // glykogenolysen (within), og glykogenolysen har et ekstra område (partOf).
         'glycogen-debranching',
         'glycogenesis',
         'glycogenolysis',
         'glycogenolysis-liver',
+        'lipid-synthesis-from-glycerol',
         'oxphos-succinate',
         // Pentosefosfatveien: de to fasene ligger i området til hele veien (within).
         'pentose-phosphate-non-oxidative-phase',

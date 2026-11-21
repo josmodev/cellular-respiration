@@ -743,9 +743,10 @@ const ART_SAMPLE = 3
 /**
  * Organellene i celletegningen (layout/cell.yaml) som hindringer: små bokser langs
  * membranene, i verdensenheter (tegningen vokser med kartet). Et navn som står oppå
- * omrisset av ER-et, blir vanskelig å lese.
+ * omrisset av ER-et, blir vanskelig å lese. `phone`: navnetrinn 0, der rørene med
+ * hideOnPhone ikke tegnes.
  */
-export function artObstacles(graph: Graph): Obstacle[] {
+export function artObstacles(graph: Graph, phone = false): Obstacle[] {
   const art = cellArtFor(graph)?.art
   if (!art) return []
   const out: Obstacle[] = []
@@ -756,6 +757,9 @@ export function artObstacles(graph: Graph): Obstacle[] {
       // De små runde organellene (de små lysosomene og peroksisomene) er pynt et navn kan
       // stå over.
       const { bbox } = membrane
+      // Et rør som ikke tegnes på telefonen (hideOnPhone i layout/cell.yaml), er ingen
+      // hindring der.
+      if (phone && membrane.hideOnPhone) continue
       if (bbox[2] - bbox[0] < ART_MIN_SIZE && bbox[3] - bbox[1] < ART_MIN_SIZE) continue
       membrane.pts.forEach(([x, y], i) => {
         if (i % ART_SAMPLE !== 0) return
@@ -968,6 +972,7 @@ export function computeFar(graph: Graph, map: MapLayout): FarLayout {
   )
   const linkSamples = links.map((link) => ({ id: link.id, points: sample(link.d, LINE_STEP) }))
   const art = artObstacles(graph)
+  const artPhone = artObstacles(graph, true)
   const membranes = membraneObstacles(graph)
 
   /**
@@ -987,7 +992,7 @@ export function computeFar(graph: Graph, map: MapLayout): FarLayout {
     const known = fixed.get(key)
     if (known) return known
     const out: Obstacle[] = [...cellLabelBoxes(graph, map, k, tier), ...membranes]
-    if (ART_TIERS.includes(tier)) out.push(...art)
+    if (ART_TIERS.includes(tier)) out.push(...(tier === 0 ? artPhone : art))
     for (const { lm, dotFrom } of landmarkSpecs) {
       if (dotFrom > tier) continue
       const half = FAR_TYPE.dot / k

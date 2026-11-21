@@ -1,0 +1,95 @@
+# Fettsyresyntesen (moduluke 15): en vannrett rad i cytosol over mitokondriet, øst for
+# pentosefosfatveien. Sitrat går ut av mitokondriet rett nord gjennom begge membranene, med
+# en bærer i den indre membranen, og ATP-sitratlyase spalter det til acetyl-CoA og
+# oksaloacetat i cytosol (sitratskyttelen slik forelesningen om lipidmetabolisme tegner den,
+# s. 3). Sitrattransporten erstatter stubben «til fettsyresyntese» ved sitrat i ringen.
+#
+# Raden går vest → øst: acetyl-CoA → malonyl-CoA → acyl-ACP → palmitat. Fettsyresyntasen er
+# tre trinn i innholdet. Det første (lasting) går rett opp fra acetyl-CoA til en stiplet kopi
+# av acyl-ACP. Forlengelsen går fra malonyl-CoA til acyl-ACP, og en annen kopi løper inn på
+# sporet nedenfra (fromCopy): acyl-ACP + malonyl-CoA → acyl-ACP, sju ganger («×7» fra
+# innholdet). Kopiene har «gå til» til stasjonen, så runden leses som en sløyfe. Det siste
+# trinnet spalter palmitat av.
+#
+# Nøklene har @cytosol: sitrat står også i ringen (matriks), og acetyl-CoA i matriks er
+# stasjonen ved pyruvatoksidasjonen. Oksaloacetat i cytosol er stasjonen i
+# malat-aspartat-skyttelen, og her står en stiplet kopi av den.
+#
+# origin er acetyl-CoA i cytosol.
+
+pathway: fatty-acid-synthesis
+origin: [4920, 1460]
+template: { kind: free }
+
+nodes:
+  # Navnet og tegningen står mot vest: over stasjonen går lastingen opp, og tegningen og
+  # tegningen av sitrat får plass i samme vindu.
+  acetyl-coa@cytosol: { at: [0, 0], label: W, structure: { side: W, offset: [-30, 50] } }
+  # Rett over der sitrat kommer ut av mitokondriet.
+  # Navnet står mot sørvest, klar av trinnummeret til ATP-sitratlyase.
+  citrate@cytosol: { at: [0, 300], label: SW, structure: { side: W } }
+  # Navnene står litt mot øst, klar av pilhodet som kommer inn fra vest. Malonyl-CoA og
+  # acyl-ACP har navnet under raden: over den står navnet på acetyl-CoA-karboksylase og
+  # kofaktorbuen til forlengelsen.
+  malonyl-coa:
+    { at: [360, 0], label: S, labelOffset: [10, 8], structure: { side: S, offset: [30, 0] } }
+  acyl-acp: { at: [880, 0], label: S, labelOffset: [16, 6] }
+  palmitate: { at: [1140, 0], label: N, labelOffset: [16, -6] }
+
+ghosts:
+  # Oksaloacetatet fra ATP-sitratlyase: kopi av stasjonen i malat-aspartat-skyttelen.
+  - { node: oxaloacetate@cytosol, at: [-220, 80], label: W, short: true }
+  # Acyl-ACP to steder, som kopier med «gå til» til stasjonen: like over acetyl-CoA, der
+  # lastingen ender (kort, så pilen leses som et trinn i raden og ikke som en gren mot
+  # stubben «til glykolysen» lenger nord), og under forlengelsen, der runden begynner. Den
+  # nedre står rett under sammenløpet, så grenen går rett opp, øst for navnet på malonyl-CoA.
+  - { node: acyl-acp, at: [0, -260], label: W, steps: [fatty-acid-synthase-priming] }
+  - { node: acyl-acp, at: [600, 200], label: S, steps: [fatty-acid-synthase-elongation] }
+
+edges:
+  # Fra sitrat i ringen (matriks) nesten vannrett mot øst, klar av navnet på sitrat, så
+  # svakt opp og rett nord gjennom begge membranene. Bøyen står under tiolaselinjen i
+  # ketogenesen (y 2800), så den loddrette delen krysser den vannrette delen av linjen, et
+  # stykke øst for hjørnet der tiolaselinjen bøyer av (der krysset den før). Bæreren
+  # står i den indre membranen midt i luken mellom kompleks IV (x 4800) og
+  # fosfattranslokasen (x 5036, layout/atp-synthesis.yaml). Navnet står inntil streken på
+  # østsiden, i intermembranrommet over bæreren og over Pᵢ ved fosfattranslokasen: vest for
+  # streken ble det lest som en overskrift til kompleks IV, og på matrikssiden er det ikke
+  # plass mellom sporene.
+  # Hodet tilbake mot sitrat i ringen telles ikke med når kartet avgjør om stasjonen er
+  # trang (crowd: false): der møtes alt hodene til sitratsyntase og akonitase.
+  citrate-export:
+    via: [[-220, 1470], [0, 1420]]
+    corner: 50
+    badgeAside: false
+    crowd: false
+    protein: { glyph: carrier, at: [0, 760], label: E, labelOffset: [-26, -233] }
+  # Nord fra sitrat til acetyl-CoA. Oksaloacetat grener av mot vest et godt stykke over
+  # trinnummeret. Enzymnavnet står mot vest under grenen, kofaktorbuen mot øst.
+  atp-citrate-lyase: { forkAt: 170, forkBadge: 60, side: left, badgeAside: false }
+  # Enzymnavnet og reguleringen over sporet, kofaktorbuen under. Trinnummeret står et stykke
+  # mot malonyl-CoA.
+  acetyl-coa-carboxylase: { side: left, enzymeAt: 0.7 }
+  # Kort, rett opp fra acetyl-CoA til kopien av acyl-ACP. Enzymnavnet står mot vest,
+  # kofaktorbuen mot øst, under kofaktorbuen til acetyl-CoA-karboksylase.
+  fatty-acid-synthase-priming: { side: left }
+  # Kopien løper inn rett nedenfra, 280 før acyl-ACP. Trinnummeret og enzymnavnet står et
+  # stykke mot pilhodet (forkBadge), så grenen går gjennom kanten av enzymnavnet og ikke
+  # midt i det.
+  # Trinnummeret står på sporet også i nivået «vei», klar av navnet på malonyl-CoA.
+  fatty-acid-synthase-elongation: { fromCopy: true, forkAt: 280, forkBadge: 60, badgeAside: false }
+  # Enzymnavnet over sporet, kofaktorbuen under, klar av buen til forlengelsen.
+  fatty-acid-synthase-release: { side: left }
+
+ports:
+  # Palmitat aktiveres og bygges inn i triacylglyserol (sammendraget av fettsyresyntesen).
+  # Lipidsyntesen står i vest (layout/lipid-synthesis.yaml). Stubben peker ned, klar av
+  # peroksisomet øst for raden.
+  - { from: palmitate, toPathway: lipid-synthesis, at: [1140, 180], label: til lipidsyntese }
+
+# Nivået «celle»: en vannrett strek over raden, fra over acetyl-CoA og østover. Raden selv
+# (y 1460) går gjennom plassen navnet på «ATP til cellens arbeid» har på trinn 1 og 2 (også
+# en strek ved y 1300 er for nær: da får fettsyresyntesen navn først på trinn 2), og en
+# strek fra sitrat gjennom membranene ville gått gjennom navnet på oksidativ fosforylering
+# (layout/world.yaml).
+far: 'M 4920 1240 L 6060 1240'

@@ -1037,6 +1037,15 @@ export const EdgeLayout = z.strictObject({
    */
   toCopy: z.boolean().default(false),
   /**
+   * Som `toCopy`, men motsatt vei: trinnet går fra veiens stiplede kopi av stasjonen til
+   * stasjonen selv. Brukes der trinnet gjentas og har et annet hovedsubstrat i tillegg
+   * (forlengelsen i fettsyresyntasen: acyl-ACP + malonyl-CoA → acyl-ACP): sporet går fra det
+   * andre hovedsubstratet til stasjonen, og kopien løper inn på det som en gren. Med `toCopy`
+   * eller `fromCopy` beholdes de andre hovedstoffene som grener. Settes ikke sammen med
+   * `toCopy` (valideringen avviser det).
+   */
+  fromCopy: z.boolean().default(false),
+  /**
    * Usant = trinnummeret blir stående på sporet også i nivået «vei», der vanlige trinnummer
    * ellers flyttes ut til siden (som romben på et hastighetsbegrensende trinn). Brukes der
    * siden er opptatt av et naboområde (UDP-glukose-pyrofosforylase over reguleringen av
@@ -1244,6 +1253,7 @@ const HideWith = z.enum(['enzymes'])
 
 export const CellLabel = z
   .strictObject({
+    /** Navnet. «\n» deler det i linjer som står samlet (linjeavstand i em) på alle nivåer. */
     text: Nb,
     /** Der navnet står. Utelatt bare med `snap: polysome`. */
     at: Pt.optional(),
@@ -1415,7 +1425,17 @@ export const CellLayout = z.strictObject({
           .strictObject({
             blend: z.number().positive(),
             lines: z
-              .array(z.strictObject({ hw: z.number().positive(), pts: z.array(Pt).min(2) }))
+              .array(
+                z.strictObject({
+                  hw: z.number().positive(),
+                  pts: z.array(Pt).min(2),
+                  /**
+                   * Røret tegnes ikke i nivået «celle» på telefonen (navnetrinn 0), og det er
+                   * ingen hindring for navnene der. Bare for et rør som står for seg selv.
+                   */
+                  hideOnPhone: z.literal(true).optional(),
+                }),
+              )
               .min(1),
           })
           .optional(),

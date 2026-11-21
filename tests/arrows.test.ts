@@ -609,11 +609,16 @@ describe('pilene på det ekte kartet', () => {
     // står «×7» på første trinn i runden og «×6» på tiolasen (den siste runden går én gang).
     // I pentosefosfatveien står «×2» på epimerasen: to av tre ribulose-5-fosfat blir til
     // xylulose-5-fosfat. Glutamatdehydrogenase går to ganger i aminosyremetabolismen: én
-    // gang for glutamatet fra ALT og én for glutamatet fra AST.
+    // gang for glutamatet fra ALT og én for glutamatet fra AST. I fettsyresyntesen står «×8»
+    // på sitrattransporten, «×7» på acetyl-CoA-karboksylase og «×7» på forlengelsen i
+    // fettsyresyntasen (lastingen går én gang).
     const first = views.filter((v) => v.edge.showTimes)
     expect(first.map((v) => v.reaction.id).sort()).toEqual([
+      'acetyl-coa-carboxylase',
       'acyl-coa-dehydrogenase',
       'alanine-aminotransferase',
+      'citrate-export',
+      'fatty-acid-synthase-elongation',
       'gapdh',
       'glutamate-dehydrogenase',
       'glycerol-kinase',
@@ -639,11 +644,15 @@ describe('pilene på det ekte kartet', () => {
       expect(v.onMembrane, v.reaction.id).toBe(carrier)
       // Rommet reaksjonen står i. Sitter enzymet i en membran med substrat og produkt i
       // samme rom (suksinatdehydrogenase), er det matriks.
-      // Glukose-6-fosfatase står i ER-lumen, og fargen der følger cisternen.
+      // Glukose-6-fosfatase står i ER-lumen, og fargen der følger cisternen. Lipidsyntesen og
+      // glyserofosfolipidene (moduluke 15) skjer i ER-membranen uten å frakte noe over den:
+      // sporene, navnene og buene står i cytosol.
       const room =
         v.reaction.compartment === 'cytosol' || v.reaction.compartment === 'er-lumen'
           ? v.reaction.compartment
-          : 'matrix'
+          : v.reaction.compartment === 'er-membrane'
+            ? 'cytosol'
+            : 'matrix'
       expect(v.halo, v.reaction.id).toBe(
         carrier
           ? 'var(--compartment-membrane)'
@@ -684,10 +693,11 @@ describe('pilene på det ekte kartet', () => {
     const inMatrix = ports.find((p) => p.port.from === 'ammonium@matrix')
     expect(inMatrix?.port.dir).toBe('in')
     expect(inMatrix?.halo).toContain('--compartment-matrix')
-    // En stubb som fører ut, vestover fra dihydroksyacetonfosfat i cytosol. (Stubben til
-    // glykogen sto her før glykogenmetabolismen ble tegnet.)
-    const westward = ports.find((p) => p.port.toPathway === 'lipid-synthesis')
-    expect(westward?.angle).toBe(180)
+    // En stubb som fører ut, mot sørvest fra 1,3-bisfosfoglyserat i cytosol. (Stubbene til
+    // glykogen og til lipidsyntesen fra dihydroksyacetonfosfat sto her før glykogenmetabolismen
+    // og lipidsyntesen ble tegnet.)
+    const westward = ports.find((p) => p.port.toPathway === '2-3-bpg-shunt')
+    expect(Math.round(westward?.angle ?? 0)).toBe(144)
     expect(westward?.halo).toContain('--compartment-cytosol')
     // Rammen med teksten står etter pilspissen, på bortsiden av stubben.
     expect(westward?.pill.x).toBeLessThan(-(westward?.pill.w ?? 0))

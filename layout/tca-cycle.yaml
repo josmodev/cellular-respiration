@@ -64,7 +64,8 @@ ports:
   # østover over ringen (layout/ketogenesis.yaml), og acetyl-CoA fra β-oksidasjonen kommer
   # inn som en prikket ledestrek (layout/beta-oxidation.yaml). Stubbene «til ketogenese» og
   # «fra β-oksidasjon» som sto her, er borte.
-  - { from: citrate, toPathway: fatty-acid-synthesis, at: [330, -452], label: til fettsyresyntese }
+  # Fettsyresyntesen er tegnet: sitrat går ut av mitokondriet rett nord fra ringen
+  # (layout/fatty-acid-synthesis.yaml). Stubben «til fettsyresyntese» som sto her, er borte.
   # Aminosyremetabolismen er tegnet: glutamatdehydrogenase kommer inn til α-ketoglutarat fra
   # øst (layout/amino-acid-metabolism.yaml). Stubben «til og fra aminosyrer» er borte.
   # Glukoneogenesen er tegnet, men ikke herfra: den fortsetter fra stiplede kopier av

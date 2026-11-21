@@ -48,6 +48,14 @@
   display: none;
 }
 
+/*
+ * Rørene av glatt ER med hideOnPhone (layout/cell.yaml) tegnes ikke i nivået «celle» på
+ * telefonen: der trengs plassen til navnet på glykolysen (src/derive/far.ts, artObstacles).
+ */
+.mk-svg[data-lod='far'][data-tier='0'] .mk-phone-hide {
+  display: none;
+}
+
 /* Kompartmentnavn som viker for veinavnene på de små trinnene (nameFrom i world.yaml). */
 .mk-svg[data-lod='far'] .mk-compartment-label.mk-from-mid,
 .mk-svg[data-lod='far'][data-tier='0'] .mk-compartment-label:is(.mk-from-1, .mk-from-2, .mk-from-3),

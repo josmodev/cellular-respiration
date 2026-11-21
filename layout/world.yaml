@@ -21,12 +21,19 @@ compartments:
   extracellular: { rect: [0, 0, 7200, 5700], labelAt: [260, 250], nameFrom: 3 }
   # Langs vestveggen under sideveiene (som i den godkjente prototypen): øverst i hjørnet
   # trengs plassen til navnene på membrantransporten og galaktosen når de er fremhevet.
-  cytosol: { rect: [200, 360, 6800, 5120], labelAt: [330, 2760] }
+  # Litt lavere enn før ([330, 2760]): over står nå lipolysen og navnet på den i nivået
+  # «celle».
+  cytosol: { rect: [200, 360, 6800, 5120], labelAt: [330, 2880] }
   plasma-membrane: { rect: [200, 360, 6800, 5120], labelAt: [4600, 330], labelSide: 1 }
   # Navnet på intermembranrommet vises først fra nivået «vei» (nameFrom: mid): når hele
-  # cellen vises, står navnet på oksidativ fosforylering i intermembranrommet.
-  ims: { rect: [3000, 1900, 3200, 2860], labelAt: [4440, 1962], nameFrom: mid }
-  omm: { rect: [3000, 1900, 3200, 2860], labelAt: [5000, 1890], labelSide: 1 }
+  # cellen vises, står navnet på oksidativ fosforylering i intermembranrommet. Navnet slutter
+  # vest for der sitrat går ut av mitokondriet (x 4920) også når kartet er zoomet ut. Det sto
+  # ved [4440, 1962].
+  ims: { rect: [3000, 1900, 3200, 2860], labelAt: [4010, 1962], nameFrom: mid }
+  # Navnet står vest for der sitrat går ut av mitokondriet (layout/fatty-acid-synthesis.yaml,
+  # x 4920), så langt vest at det går klar av navnet på sitrat i cytosol også når kartet er
+  # zoomet ut. Det sto ved [5000, 1890].
+  omm: { rect: [3000, 1900, 3200, 2860], labelAt: [4200, 1890], labelSide: 1 }
   # Nederst til venstre i matriks, under navnene på sitronsyresyklusen og β-oksidasjonen:
   # øverst i matriks går kjeden, ledestreken og linjene fra acetyl-CoA.
   matrix: { rect: [3100, 2220, 3000, 2420], labelAt: [3240, 4540] }
@@ -38,6 +45,15 @@ compartments:
   # nameFrom: mid = navnet vises først fra nivået «vei». Når hele cellen vises, trenger navnet
   # på oksidativ fosforylering plassen.
   er-lumen: { rect: [3020, 1400, 520, 140], labelAt: [3090, 1602], nameFrom: mid }
+  # Membranen i de to rette cisternene av glatt ER i vest (layout/cell.yaml), der
+  # lipidsyntesen og glyserofosfolipidene står (moduluke 15). Navnet vises først fra nivået
+  # «vei» og står fritt under den nedre cisternen, under «glatt ER» (layout/cell.yaml), et
+  # stykke under membranen: langs membranen ville det stått oppå navnene på stasjonene når
+  # kartet er zoomet ut (stasjonsnavnene stikker da ut av cisternen), og i korridoren mellom
+  # cisternene står trinnummerne. Navnet er midtstilt med fast størrelse på skjermen, så
+  # midten står så langt øst at hele navnet er innenfor plasmamembranen ved den minste zoomen
+  # i nivået «vei», og en linjehøyde under «glatt ER» der.
+  er-membrane: { rect: [200, 1340, 890, 640], labelAt: [500, 2125], nameFrom: mid }
 
 zones:
   # cytosol: glykolysen og det som grener av vestover fra den, ovenfra og ned
@@ -59,7 +75,8 @@ zones:
     mainline: true
     # Over glukose, mot øst. På telefonen (trinn 0) midt på linjen, mot vest: mot øst står
     # navnet oppå det glatte ER-et. Der er det tett satt, så det ikke stikker ut over
-    # cellemembranen.
+    # cellemembranen. Cisternene av glatt ER i lipidsyntesen (moduluke 15) står der, men
+    # tegnes ikke på telefonen når hele cellen vises (hideOnPhone i layout/cell.yaml).
     name:
       at: [1800, 640]
       anchor: start
@@ -131,17 +148,70 @@ zones:
     family: carb
     rank: 3
     name: { text: 'F2,6BP-regulering' }
-  - { pathway: lipid-synthesis, rect: [320, 1460, 900, 220], family: lipid, rank: 3 }
+  # Lipidsyntesen (moduluke 15): to rette cisterner av glatt ER vest for glykolysen
+  # (layout/cell.yaml), med syntesen av triacylglyserol på den nedre og glyserofosfolipidene
+  # på den øvre. Området var [320, 1460, 900, 220] med antydningen «lipidsyntese». De to
+  # andre veiene ligger i området (within) og har ikke egen linje eller eget navn.
+  - pathway: lipid-synthesis
+    rect: [220, 1250, 1040, 730]
+    family: lipid
+    rank: 3
+    # Navnet i nivået «celle» står under streken (src/derive/far.ts finner plassen). Fremhevet
+    # i et lite vindu (trinn 1) også under streken, på to linjer: over den står navnet på
+    # reguleringen av fruktose-2,6-bisfosfat, og på én linje med ukeflagget når navnet bort
+    # til glykolysen.
+    name:
+      alt:
+        at: [700, 1570]
+        anchor: start
+        offset: [-28, 16]
+        lines: [lipid-, syntese]
+        from: 1
+        until: 1
+  - pathway: glycerophospholipid-synthesis
+    rect: [220, 1250, 1040, 730]
+    within: lipid-synthesis
+    family: lipid
+    rank: 3
+  - pathway: lipid-synthesis-from-glycerol
+    rect: [220, 1250, 1040, 730]
+    within: lipid-synthesis
+    family: lipid
+    rank: 3
+  # Fruktose og 2,3-BPG er flyttet ned for å gi plass til lipidsyntesen, i samme rekkefølge
+  # som før: fruktosen øverst, fordi antydningen kommer fra DHAP, som står over
+  # 1,3-bisfosfoglyserat. Da krysser de to antydningene ikke hverandre. Områdene var
+  # [320, 1720, 900, 190] og [320, 1950, 900, 190].
+  # Antydningen ender i det nordøstre hjørnet av området, og navnet står rett vest for enden
+  # av sin egen strek. Toppen av områdene står så lavt at navnet på fruktosen går klar av den
+  # nedre cisternen også i et vindu på 1280.
   - pathway: fructose-metabolism
-    rect: [320, 1720, 900, 190]
+    rect: [320, 2080, 900, 150]
     family: carb
     rank: 3
-    hint: { name: { text: fruktose } }
+    hint: { name: { text: fruktose, at: [1200, 2080], anchor: end } }
   - pathway: 2-3-bpg-shunt
-    rect: [320, 1950, 900, 190]
+    rect: [320, 2240, 900, 40]
     family: carb
     rank: 3
-    hint: { name: { text: '2,3-BPG' } }
+    hint: { name: { text: '2,3-BPG', at: [1200, 2240], anchor: end } }
+  # Lipolysen (moduluke 15): en vannrett rad under lipidsyntesen (layout/lipolysis.yaml).
+  # Forelesningen legger lipolysen til fettvevet. Kartet tegner en levercelle, så vevet står i
+  # navnet i nivået «celle», og fra nivået «vei» står et merke under raden (layout/cell.yaml).
+  # Navnet på to linjer får bare plass fra navnetrinn 3 (from: 3): på de mindre trinnene står
+  # navnet på antydningen til 2,3-BPG over streken, og navnet på pyruvat og
+  # kompartmentnavnet cytosol under.
+  - pathway: lipolysis
+    rect: [320, 2290, 900, 300]
+    family: lipid
+    rank: 3
+    # Navnet står øst for enden av streken.
+    name:
+      at: [600, 2500]
+      anchor: start
+      offset: [26, 0]
+      lines: [lipolyse, (fettvev)]
+      from: 3
   # cytosol, øst for glykolysen. Glukoneogenesen tegnes bare der den går utenom glykolysen:
   # de tre omgåelsene. De sju reversible trinnene er glykolysens egne piler.
   - pathway: gluconeogenesis
@@ -166,21 +236,18 @@ zones:
     within: pentose-phosphate-pathway
     family: carb
     rank: 2
-  # Masterplanens område for fettsyresyntesen og sitratskyttelen, i cytosol over
-  # mitokondriet: sitrat fra matriks er utgangspunktet. Området var [4600, 520, 1400, 1000].
-  # Den vestre delen (180) er gitt til pentosefosfatveien.
+  # Fettsyresyntesen (moduluke 15): en vannrett rad i cytosol over mitokondriet, med sitrat
+  # rett nord ut av matriks (layout/fatty-acid-synthesis.yaml). Området var
+  # [4780, 520, 1220, 1000] med en antydning fra stubben ved sitrat. Det ligger nå lavere,
+  # mellom det glatte ER-et ved pentosefosfatveien og mitokondriet, og den øvre delen av
+  # cytosol over er ledig.
   - pathway: fatty-acid-synthesis
-    rect: [4780, 520, 1220, 1000]
+    rect: [4800, 1300, 1340, 540]
     family: lipid
     rank: 2
-    # Rett opp fra stubben ved sitrat (ikke på skrå gjennom matriks), så opp mellom navnet på
-    # oksidativ fosforylering og etappen der ATP går ut, til området. Navnet står litt over
-    # enden av streken og går østover, klar av det glatte ER-et også når navnet på
-    # «ATP til cellens arbeid» står vest for prikken (trinn 1 og 2, der det ellers ville gått
-    # over cellemembranen i øst).
-    hint:
-      via: [[4890, 2868], [4890, 2700], [5440, 2500], [5440, 1600]]
-      name: { at: [5440, 1520], anchor: start, offset: [-6, -34] }
+    # Over midten av streken på alle trinn. Streken står så høyt at navnet på
+    # «ATP til cellens arbeid» får stå over prikken fra trinn 1.
+    name: { at: [5490, 1240], anchor: middle, offset: [0, -17] }
   # mitokondriet
   # Oksidativ fosforylering: den rette strekningen øverst i den indre membranen, med
   # intermembranrommet over og øverste del av matriks under. De tre neste er deler av den

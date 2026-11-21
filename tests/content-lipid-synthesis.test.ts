@@ -303,10 +303,13 @@ describe('lipidmetabolismen: innholdet er gyldig', () => {
     for (const id of OWN_METABOLITES) expect(fileOf(`metabolite:${id}`), id).toBe(OWN_FILES[3])
   })
 
-  test('veiene er skrevet, men ikke tegnet på kartet (drafted)', () => {
+  test('veiene er tegnet på kartet (active), med en layoutfil hver', () => {
+    // Moduluke 15: fettsyresyntesen over mitokondriet, lipidsyntesen og
+    // glyserofosfolipidene på glatt ER vest for glykolysen, og lipolysen under dem
+    // (tests/layout-lipids.test.ts).
     for (const id of OWN_PATHWAYS) {
-      expect(graph.pathways.get(id)?.status, id).toBe('drafted')
-      expect(graph.layout.pathways.has(id), id).toBe(false)
+      expect(graph.pathways.get(id)?.status, id).toBe('active')
+      expect(graph.layout.pathways.has(id), id).toBe(true)
     }
   })
 

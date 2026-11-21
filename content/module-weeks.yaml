@@ -62,11 +62,15 @@
     sitronsyresyklusen, ureasyklusen over østveggen av mitokondriet, og direkte
     deaminering av serin og treonin i cytosol under pyruvat. Glutamintransporten og
     glukose-alanin-syklusen går mellom organer og tegnes ikke i levercellen: de står som
-    stubber («fra glutamin» og «fra muskel»). Lipidene og kolesterol er skrevet som utkast
-    og står i banearket, men er ikke tegnet ennå: bare de reserverte områdene for
-    lipidsyntesen og fettsyresyntesen er markert. Kolesterol, lipolysen og
-    glyserofosfolipidene har ikke noe område på kartet. Fettsyresyntesen er et
-    læreboktillegg: ingen av forelesningene går gjennom den trinn for trinn.
+    stubber («fra glutamin» og «fra muskel»). Lipidene er tegnet: fettsyresyntesen i cytosol
+    over mitokondriet, med sitrat ut av mitokondriet og ATP-sitratlyase, syntesen av
+    triacylglyserol og glyserofosfolipidene på to cisterner av glatt ER vest for glykolysen,
+    og lipolysen under dem. Lipolysen er unntaket fra regelen om veier mellom organer: den
+    skjer i fettvev, men står i levercellen som et lån derfra, merket med «fettvev» i navnet
+    og under raden. Glyserol og fettsyrer går egentlig ut i blodet og tas opp av leveren.
+    Fettsyresyntesen er et læreboktillegg: ingen av forelesningene går gjennom den trinn for
+    trinn. Kolesterol er skrevet som utkast og står i banearket, men er ikke tegnet ennå og
+    har ikke noe område på kartet.
   review:
     status: draft
     note: >-

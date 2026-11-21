@@ -309,11 +309,17 @@ describe('sidestoffene ved kofaktorbuen kan velges hver for seg', () => {
     }
     // Fra glykogenmetabolismen: UTP, UDP og pyrofosfat har ingen tegning ennå (ingen filer
     // under structures/). Fra nedbrytningen av fettsyrer: karnitin har heller ingen tegning.
+    // Fra lipidsyntesen (moduluke 15): CTP, CMP, serin og acyl-CoA (en vilkårlig lang kjede)
+    // har ingen tegning ennå.
     expect([...undrawn].sort()).toEqual([
       '2-4-dinitrophenol',
       'carnitine',
+      'cmp',
+      'ctp',
+      'fatty-acyl-coa',
       'ppi',
       'proton',
+      'serine',
       'udp',
       'utp',
     ])

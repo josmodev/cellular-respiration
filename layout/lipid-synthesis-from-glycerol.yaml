@@ -1,0 +1,17 @@
+# Lipidsyntese fra glyserol (moduluke 15): ingen egne streker. Glyserolkinase er tegnet i
+# glukoneogenese fra glyserol (layout/gluconeogenesis-from-glycerol.yaml), og resten av
+# veien er lipidsyntesen (layout/lipid-synthesis.yaml). Begge steder er glyserol-3-fosfat
+# en stiplet kopi med «gå til» til stasjonen i glyserol-3-fosfat-skyttelen.
+
+pathway: lipid-synthesis-from-glycerol
+origin: [740, 1880]
+template: { kind: free }
+
+shared:
+  - glycerol-kinase
+  - acyl-coa-synthetase
+  - pyrophosphatase
+  - glycerol-3-phosphate-acyltransferase
+  - lysophosphatidic-acid-acyltransferase
+  - phosphatidic-acid-phosphatase
+  - diacylglycerol-acyltransferase

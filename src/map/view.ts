@@ -660,12 +660,26 @@ function roomOf(
   graph: Graph,
   compartment: string,
   mains: readonly { at?: string }[],
+  cofactors: readonly { at?: string }[] = [],
 ): string | null {
   const isMembrane = (id: string) => graph.compartments.get(id)?.kind === 'membrane'
   if (!isMembrane(compartment)) return compartment
   const rooms = new Set(mains.map((p) => p.at))
   const [only] = rooms
-  return rooms.size === 1 && only !== undefined && !isMembrane(only) ? only : null
+  if (rooms.size === 1 && only !== undefined && !isMembrane(only)) return only
+  // Hovedstoffene står i membranen selv, eller går fra ett rom inn i den (lipidsyntesen i
+  // ER-membranen): trinnet frakter ikke noe over membranen, og tegnes i det ene rommet ved
+  // siden av, der også sidestoffene står.
+  if (rooms.has(compartment)) {
+    const outside = new Set(
+      [...mains, ...cofactors]
+        .map((p) => p.at)
+        .filter((at): at is string => at !== undefined && at !== compartment),
+    )
+    const [side] = outside
+    if (outside.size === 1 && !isMembrane(side)) return side
+  }
+  return null
 }
 
 /** Fargefamilien til buen: redoks går foran energi når begge er med. */
@@ -984,7 +998,12 @@ export function buildEdgeViews(
     // Et trinn i en membran tegnes på membranen når det frakter noe over den. Står alle
     // hovedstoffene i samme rom (et membranbundet enzym med substrat og produkt i
     // matriks), tegnes trinnet i det rommet og får fargen derfra bak tekst og buer.
-    const room = roomOf(graph, reaction.compartment, [...step.substrates, ...step.products])
+    const room = roomOf(
+      graph,
+      reaction.compartment,
+      [...step.substrates, ...step.products],
+      [...step.coSubstrates, ...step.coProducts],
+    )
     // Et enzym som tegnes i membranen, har navn og buer i rommene ved siden av, ikke på den.
     const membrane = room === null && !edge.protein
     views.push({

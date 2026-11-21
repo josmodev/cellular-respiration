@@ -24,8 +24,11 @@ nodes:
 edges:
   # Fosfat går gjennom den vestre banen i transportøren (16 vest for midten), H⁺ gjennom
   # den østre.
+  # Trinnummeret står på tegnet også i nivået «vei» (badgeAside: false): vest for tegnet går
+  # sitrat ut av mitokondriet gjennom sin egen bærer (layout/fatty-acid-synthesis.yaml).
   phosphate-translocase:
     protein: { glyph: carrier, at: [1436, 0], label: E, labelOffset: [0, 56] }
+    badgeAside: false
   # Sporet går gjennom hodet (F1), der ATP dannes. Fosfat løper inn et stykke etter ADP.
   # Tegnet står i stedet for trinnummeret, som ellers ville dekket hodet.
   atp-synthase:

@@ -72,10 +72,11 @@ describe('pentosefosfatveien er tegnet', () => {
         rect: whole?.rect,
       })
     }
-    // Området er utvidet mot øst inn i den vestre delen av området til fettsyresyntesen,
-    // og de to overlapper ikke.
+    // Området er utvidet mot øst inn i den vestre delen av det som var området til
+    // fettsyresyntesen. Fettsyresyntesen er tegnet (moduluke 15) i en lavere stripe over
+    // mitokondriet, og de to overlapper ikke.
     const fas = zones.find((z) => z.pathway === 'fatty-acid-synthesis')
-    expect(fas?.rect).toEqual([4780, 520, 1220, 1000])
+    expect(fas?.rect).toEqual([4800, 1300, 1340, 540])
   })
 
   test('hver reaksjon er tegnet én gang, og trinnumrene er foreleserens 1–8', () => {

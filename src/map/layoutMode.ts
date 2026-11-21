@@ -44,6 +44,7 @@ function cleanEdge(edge: EdgeLayout): Record<string, unknown> {
   if (!edge.crowd) out.crowd = false
   if (edge.returnHead !== 'normal') out.returnHead = edge.returnHead
   if (edge.toCopy) out.toCopy = true
+  if (edge.fromCopy) out.fromCopy = true
   if (!edge.badgeAside) out.badgeAside = false
   if (edge.carbons) out.carbons = true
   if (edge.pendantOf) out.pendantOf = edge.pendantOf

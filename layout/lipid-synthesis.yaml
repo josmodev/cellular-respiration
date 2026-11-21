@@ -1,0 +1,63 @@
+# Syntese av triacylglyserol (moduluke 15): i cytosol vest for glykolysen, der stubben «til
+# lipidsyntese» fra dihydroksyacetonfosfat sto. Forelesningen legger lipidsyntesen til glatt
+# ER (s. 4 og 18), og de fire reaksjonene står på overkanten av en rett cisterne av glatt ER
+# (layout/cell.yaml): glyserol-3-fosfat → lysofosfatidat → fosfatidat → diacylglyserol →
+# triacylglyserol, vestover. Stasjonene står på membranen (nøklene har @er-membrane), og hvert
+# spor buer ut i cytosol, så enzymnavnet og acyl-CoA-buen står på cytosolsiden og ikke i
+# lumen. Navnene på stasjonene står inne i cisternen.
+#
+# Glyserol-3-fosfat er en stiplet kopi av stasjonen i glyserol-3-fosfat-skyttelen. Den
+# cytosoliske glyserol-3-fosfat-dehydrogenasen er tegnet der (`shared`) og står her som en
+# prikket strek fra stasjonen for dihydroksyacetonfosfat i glykolysen rett ned til kopien
+# (`sharedJoins`), og glyserol-3-fosfat-acyltransferase går rett vestover derfra. Aktiveringen av fettsyrene (acyl-CoA-syntetase og pyrofosfatase) er
+# tegnet ved mitokondriet (layout/fatty-acid-activation.yaml). Her er acyl-CoA kofaktor på
+# de tre acyltransferasene, som i forelesningens figur (s. 9).
+#
+# Fosfatidat er også forløperen for glyserofosfolipidene
+# (layout/glycerophospholipid-synthesis.yaml), som går opp fra fosfatidat til den øvre
+# cisternen.
+#
+# origin er fosfatidat.
+
+pathway: lipid-synthesis
+origin: [740, 1880]
+template: { kind: free }
+
+nodes:
+  lysophosphatidic-acid@er-membrane: { at: [260, 0], label: S, short: true }
+  # Glyserofosfolipidene går opp herfra (layout/glycerophospholipid-synthesis.yaml).
+  phosphatidic-acid@er-membrane: { at: [0, 0], label: S, short: true }
+  diacylglycerol@er-membrane: { at: [-260, 0], label: S, short: true }
+  triacylglycerol@er-membrane: { at: [-520, 0], label: S, short: true }
+
+ghosts:
+  # Rett under DHAP, i høyde med raden. Navnet står under kopien.
+  - { node: glycerol-3-phosphate, at: [740, 0], label: S }
+
+edges:
+  # Rett vestover fra kopien til lysofosfatidat. Trinnummeret står på sporet også i nivået
+  # «vei»: over sporet står stubben «fra fruktose».
+  glycerol-3-phosphate-acyltransferase: { badgeAside: false }
+  # De tre neste buer 90 ut i cytosol. Enzymnavnet står over sporet, og kofaktorbuen under
+  # det, mellom stasjonene.
+  lysophosphatidic-acid-acyltransferase: { via: [[130, -90]], corner: 40 }
+  phosphatidic-acid-phosphatase: { via: [[-130, -90]], corner: 40 }
+  diacylglycerol-acyltransferase: { via: [[-390, -90]], corner: 40 }
+
+# Aktiveringen av fettsyrene er tegnet ved mitokondriet (layout/fatty-acid-activation.yaml),
+# med pyrofosfatase som vedheng under PPᵢ.
+shared:
+  - glycerol-3-phosphate-dehydrogenase-cytosolic
+  - acyl-coa-synthetase
+  - pyrophosphatase
+
+# DHAP i glykolysen → kopien av glyserol-3-fosfat: prikket strek med trinnummer.
+sharedJoins: [glycerol-3-phosphate-dehydrogenase-cytosolic]
+
+# Nivået «celle»: én vannrett strek i korridoren mellom cisternene, fra enden av den øvre
+# cisternen (x 1000) og vestover. Sporene selv (buene mellom stasjonene) blir
+# for urolige når hele cellen vises. Streken går ikke helt opp til DHAP: over den står navnet
+# på reguleringen av fruktose-2,6-bisfosfat når veien er fremhevet. Den ligger ikke like over
+# den nedre cisternen: der står navnet på glykolysen på telefonen (layout/world.yaml), og
+# streken tegnes også der når lipidsyntesen er fremhevet.
+far: 'M 1000 1570 L 260 1570'

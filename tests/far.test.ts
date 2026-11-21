@@ -104,10 +104,11 @@ describe('dataene for nivået «celle» (layout/world.yaml)', () => {
   })
 
   test('et landemerke som ikke er en stasjon, må ha at', () => {
-    const landmarks = { ...world.landmarks, 'citrate@cytosol': { minor: false, from: 0 as const } }
+    // Sitrat i cytosol er en stasjon siden fettsyresyntesen ble tegnet (moduluke 15).
+    const landmarks = { ...world.landmarks, 'citrate@er-lumen': { minor: false, from: 0 as const } }
     const broken = { ...graph, layout: { ...graph.layout, world: { ...world, landmarks } } }
     expect(checkFarMap(broken).map((p) => p.message)).toEqual([
-      '«citrate@cytosol» er ingen stasjon på kartet: oppgi at',
+      '«citrate@er-lumen» er ingen stasjon på kartet: oppgi at',
     ])
   })
 
@@ -168,16 +169,14 @@ describe('fjernlinjene og antydningene', () => {
   })
 
   test('hver vei med område som ikke er tegnet, har en antydning som starter i en stasjon', () => {
-    // Moduluke 15: aminosyrene og ureasyklusen er tegnet. Igjen står galaktose, fruktose,
-    // 2,3-BPG, lipidsyntesen, fettsyresyntesen og hemsyntesen.
+    // Moduluke 15: aminosyrene, ureasyklusen og lipidene er tegnet. Igjen står galaktose,
+    // fruktose, 2,3-BPG og hemsyntesen.
     const planned = far.routes.filter((route) => route.status === 'planned')
     expect(planned.map((route) => route.pathway).sort()).toEqual([
       '2-3-bpg-shunt',
-      'fatty-acid-synthesis',
       'fructose-metabolism',
       'galactose-metabolism',
       'heme-synthesis',
-      'lipid-synthesis',
     ])
     for (const route of planned) {
       expect(route.hint, route.pathway).not.toBeNull()
@@ -417,10 +416,13 @@ describe('navneplasseringen', () => {
   test('ingen navn står oppå ER-et eller de andre store organellene (ART_TIERS)', () => {
     const art = artObstacles(graph)
     expect(art.length).toBeGreaterThan(100)
+    // På telefonen (trinn 0) tegnes ikke rørene med hideOnPhone (layout/cell.yaml).
+    const phone = artObstacles(graph, true)
+    expect(phone.length).toBeLessThan(art.length)
     for (const tier of ART_TIERS) {
       for (const k of scalesOf(tier)) {
         for (const shown of shownAt(tier, k, true)) {
-          for (const o of art) {
+          for (const o of tier === 0 ? phone : art) {
             expect(
               boxesOverlap(shown.box, o.box),
               `trinn ${tier}, skala ${k}: ${shown.id} på ${o.label}`,

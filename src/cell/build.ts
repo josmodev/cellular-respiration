@@ -62,6 +62,11 @@ export interface Membrane {
   proteins: Cutout[]
   /** Hører til et lite mitokondrie. */
   mini: boolean
+  /**
+   * Tegnes ikke i nivået «celle» på telefonen (navnetrinn 0): et rør i nettverket av glatt ER
+   * med `hideOnPhone` (layout/cell.yaml). Står ikke i `groupPath`, men i `phonePath`.
+   */
+  hideOnPhone: boolean
 }
 
 /** Én form i et membranprotein, i proteinets lokale ramme. */
@@ -99,6 +104,11 @@ export interface CellArt {
   groups: Record<MembraneGroup, Membrane[]>
   /** Ett `d` per gruppe: alle omrissene i gruppen, tynnet ut til 0,3 enheters avvik. */
   groupPath: Record<MembraneGroup, string>
+  /**
+   * Omrissene som ikke tegnes i nivået «celle» på telefonen (Membrane.hideOnPhone), per
+   * gruppe. Tom streng uten.
+   */
+  phonePath: Record<MembraneGroup, string>
   /** Plasmamembranen uten eksocytosefiguren, og indre mitokondriemembran uten cristae. */
   cellPlain: Point[]
   matrixPlain: Point[]
@@ -340,7 +350,14 @@ export function buildCellArt(C: CellLayout, options: BuildOptions): CellArt {
   /** Registrerer en membran: lukket senterlinje for ett dobbelt lipidlag. */
   function mem(group: MembraneGroup, pts: Point[], mini = false): Membrane {
     const line = G.orient(G.resample(pts, true, STEP))
-    const m: Membrane = { group, pts: line, bbox: G.bbox(line), proteins: [], mini }
+    const m: Membrane = {
+      group,
+      pts: line,
+      bbox: G.bbox(line),
+      proteins: [],
+      mini,
+      hideOnPhone: false,
+    }
     membranes.push(m)
     groups[group].push(m)
     return m
@@ -576,8 +593,22 @@ export function buildCellArt(C: CellLayout, options: BuildOptions): CellArt {
   }
   // nettverket av glatt ER: ytterkant og masker fra senterlinjene
   if (E.smooth.network) {
-    for (const loop of G.network(E.smooth.network.lines, { blend: E.smooth.network.blend })) {
-      mem('er', loop)
+    // Rørene med hideOnPhone står for seg selv: omriss som ligger helt innenfor et slikt rør
+    // (med halv bredde og overgang), merkes. Nettverket regnes ut med alle rørene, så resten
+    // av tegningen er den samme.
+    const { blend, lines } = E.smooth.network
+    const hidden = lines
+      .filter((line) => line.hideOnPhone)
+      .map((line) => {
+        const b = G.bbox(line.pts as Point[])
+        const m = line.hw + blend + 16
+        return [b[0] - m, b[1] - m, b[2] + m, b[3] + m] as const
+      })
+    for (const loop of G.network(lines, { blend })) {
+      const m = mem('er', loop)
+      m.hideOnPhone = hidden.some(
+        (b) => m.bbox[0] >= b[0] && m.bbox[1] >= b[1] && m.bbox[2] <= b[2] && m.bbox[3] <= b[3],
+      )
     }
   }
 
@@ -862,9 +893,18 @@ export function buildCellArt(C: CellLayout, options: BuildOptions): CellArt {
 
   // Det som skrives til SVG, tynnes ut: 0,3 enheter avvik er under en piksel helt inne.
   const outPath = (pts: Point[]) => G.path(G.simplify(pts, 0.3), true)
-  const groupPath = Object.fromEntries(
-    MEMBRANE_GROUPS.map((g) => [g, groups[g].map((m) => outPath(m.pts)).join('')]),
-  ) as Record<MembraneGroup, string>
+  const pathOf = (phone: boolean) =>
+    Object.fromEntries(
+      MEMBRANE_GROUPS.map((g) => [
+        g,
+        groups[g]
+          .filter((m) => m.hideOnPhone === phone)
+          .map((m) => outPath(m.pts))
+          .join(''),
+      ]),
+    ) as Record<MembraneGroup, string>
+  const groupPath = pathOf(false)
+  const phonePath = pathOf(true)
 
   // kromatin: heterokromatin langs innsiden av hylsteret (ikke ved porene), klumper og tråder
   const chrRnd = G.rng(77)
@@ -1127,6 +1167,7 @@ export function buildCellArt(C: CellLayout, options: BuildOptions): CellArt {
     membranes,
     groups,
     groupPath,
+    phonePath,
     cellPlain,
     matrixPlain,
     nucleusMid,

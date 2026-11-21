@@ -10,7 +10,8 @@ membrane: { thickness: 28, thin: 12, minPx: 1.7, head: 2.5, spacing: 5.7, tile: 
 
 # Membranene som også er kompartmenter i content/compartments.yaml: kompartment-id -> membrangruppe.
 # Navnet på en slik membran (labelAt og labelSide i world.yaml) festes til den tegnede membranen.
-compartments: { plasma-membrane: plasma, omm: mito-outer, imm: mito-inner }
+# ER-membranen er membranen i de to rette cisternene i vest (lipidsyntesen).
+compartments: { plasma-membrane: plasma, omm: mito-outer, imm: mito-inner, er-membrane: er }
 
 # Plasmamembranen: lukket Catmull-Rom-kurve gjennom punktene. Flat på y = 358 over membrantransport
 # (x 1400-2200). exocytosis = omega-figur: en vesikkel som har smeltet sammen med membranen.
@@ -194,6 +195,16 @@ er:
         - { hw: 28, pts: [[4330, 1376], [4322, 1520], [4300, 1652]] }
         - { hw: 28, pts: [[3860, 1622], [3780, 1725], [3640, 1778]] }
         - { hw: 28, pts: [[4080, 1600], [4120, 1712], [4250, 1782]] }
+        # To rette cisterner i vest, vest for glykolysen (moduluke 15): glyserofosfolipidene på
+        # underkanten av den øvre (y 1440) og syntesen av triacylglyserol på overkanten av den
+        # nedre (y 1880). Lipidsyntesen skjer i glatt ER (forelesningen om lipidmetabolisme,
+        # s. 4 og 18). Den øvre er smalere og står så lavt at reguleringsmerkene under
+        # fruktose-2,6-bisfosfat og navnet på reguleringen når hele cellen vises, går klar av
+        # den. Den nedre er bredere, så navnene på stasjonene får plass i lumen.
+        # hideOnPhone: når hele cellen vises på telefonen, tegnes de ikke, så navnet på
+        # glykolysen får stå vest for linjen som før. Fra nivået «vei» står radene på dem.
+        - { hw: 32, pts: [[250, 1408], [1000, 1408]], hideOnPhone: true }
+        - { hw: 36, pts: [[230, 1916], [1000, 1916]], hideOnPhone: true }
 
 # Golgi-apparatet: skålformet stabel. axis = retning fra cis til trans, curvature = krumningsradius,
 # pitch = avstand mellom cisternene, rim = ekstra bredde i de utvidede endene, gap = åpning i en
@@ -362,6 +373,23 @@ labels:
   - { text: peroksisom, at: [6290, 1455], kind: part, lod: mid }
   - { text: peroksisom, at: [1195, 3444], kind: part, lod: mid, anchor: start }
   - { text: glatt ER, at: [2440, 5440], kind: part, lod: mid }
+  # Lipolysen (layout/lipolysis.yaml) skjer i fettvev, ikke i levercellen kartet tegner
+  # (sammendraget av lipolysen i content/pathways/lipid-synthesis.yaml). Raden står her som et
+  # lån, og merket under den sier det fra nivået «vei». I nivået «celle» står vevet i navnet
+  # (layout/world.yaml).
+  # Én etikett på to linjer (linjeskiftet i teksten), så merket slutter godt vest for pyruvat
+  # også når kartet er zoomet ut, og linjene holder sammen på alle nivåer.
+  - {
+      text: "lipolysen skjer i fettvev:\nglyserol og fettsyrer går ut i blodet",
+      at: [360, 2690],
+      kind: callout,
+      lod: mid,
+      anchor: start,
+    }
+  # Under den nedre av de to rette cisternene i vest, midt over navnet på ER-membranen
+  # (layout/world.yaml). I korridoren mellom cisternene står trinnummerne når kartet er zoomet
+  # ut.
+  - { text: glatt ER, at: [500, 2050], kind: part, lod: mid }
   - { text: nukleolus, at: [1060, 4410], kind: part, lod: mid, onDark: true }
   - { text: kromatin, at: [1620, 4660], kind: part, lod: mid, halo: nucleus }
   - { text: kjernehylster, at: [330, 3640], to: [640, 3830], kind: part, lod: mid, anchor: start }
@@ -383,7 +411,17 @@ labels:
       anchor: start,
       snap: ribosome,
     }
-  - { text: 'frie ribosomer (polysom)', near: [6300, 3000], kind: part, lod: mid, snap: polysome }
+  # Ribosomene ble strødd på nytt da sonene for moduluke 15 kom til, og polysomet nærmest
+  # `near` står nå nord for lysosomet, tett ved cellemembranen: navnet slutter derfor ved
+  # polysomet (anchor: end) og går mot vest, så det ikke stikker ut over membranen.
+  - {
+      text: 'frie ribosomer (polysom)',
+      near: [6300, 3000],
+      kind: part,
+      lod: mid,
+      snap: polysome,
+      anchor: end,
+    }
   - { text: sentrosom, at: [2985, 4700], kind: part, lod: mid }
   # Navnet står under aktiveringen av fettsyrer (layout/fatty-acid-activation.yaml).
   - { text: mikrotubulus, at: [2850, 4010], to: [2900, 4060], kind: part, lod: near, anchor: end }

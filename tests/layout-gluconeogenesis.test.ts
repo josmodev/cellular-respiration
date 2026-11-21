@@ -564,16 +564,18 @@ describe('glukoneogenesen på det ekte kartet', () => {
       // Stubbene fra glykolysen er de samme, bortsett fra den til reguleringen av
       // fruktose-2,6-bisfosfat, den til glykogen og den til pentosefosfatveien: der går det
       // nå ekte linjer. Stubben «fra blodet» til glukose er også borte: glukoseopptaket er
-      // tegnet (layout/membrane-transport.yaml).
+      // tegnet (layout/membrane-transport.yaml). Moduluke 15: stubben til lipidsyntesen er
+      // borte (en prikket strek fra DHAP til glyserol-3-fosfat), og de tre andre stubbene er
+      // flyttet så tekstene går klar av lipidsyntesen vest for glykolysen. De endte i
+      // [1330, 1720], [1440, 1840] og [1440, 2080].
       expect(
         map.ports
           .filter((p) => p.owner === 'glycolysis')
           .map((p) => [p.from, p.toPathway, p.x2, p.y2]),
       ).toEqual([
-        ['dihydroxyacetone-phosphate', 'lipid-synthesis', 1160, 1600],
-        ['dihydroxyacetone-phosphate', 'fructose-metabolism', 1330, 1720],
-        ['1-3-bisphosphoglycerate', '2-3-bpg-shunt', 1440, 1840],
-        ['3-phosphoglycerate', 'amino-acid-metabolism', 1440, 2080],
+        ['dihydroxyacetone-phosphate', 'fructose-metabolism', 1390, 1730],
+        ['1-3-bisphosphoglycerate', '2-3-bpg-shunt', 1500, 2060],
+        ['3-phosphoglycerate', 'amino-acid-metabolism', 1520, 2200],
       ])
     })
 

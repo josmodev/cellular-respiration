@@ -1,0 +1,47 @@
+# Syntese av glyserofosfolipider (moduluke 15): fra fosfatidat, den felles forløperen for
+# triacylglyserol og fosfolipidene (forelesningen s. 18). Fosfatidat står i
+# layout/lipid-synthesis.yaml på den nedre cisternen av glatt ER. CDP-diacylglyserolsyntase
+# går opp fra den, østover gjennom korridoren mellom cisternene og opp øst for raden til
+# enden av den øvre cisternen (layout/cell.yaml). Derfra går raden vestover langs
+# underkanten: CDP-diacylglyserol → fosfatidylserin → fosfatidyletanolamin →
+# fosfatidylkolin (s. 19 og 20).
+#
+# Stasjonene står på membranen (nøklene har @er-membrane), og hvert spor buer ut i cytosol,
+# så enzymnavn og kofaktorer står i korridoren og ikke i lumen. Navnene på stasjonene står
+# inne i cisternen.
+#
+# origin er CDP-diacylglyserol.
+
+pathway: glycerophospholipid-synthesis
+origin: [1040, 1420]
+template: { kind: free }
+
+nodes:
+  # På den runde enden av cisternen. Navnet står nordøst for den, utenfor cisternen.
+  cdp-diacylglycerol@er-membrane: { at: [0, 0], label: NE }
+  phosphatidylserine@er-membrane: { at: [-300, 20], label: N, short: true }
+  phosphatidylethanolamine@er-membrane: { at: [-540, 20], label: N, short: true }
+  phosphatidylcholine@er-membrane: { at: [-780, 20], label: N, short: true }
+
+edges:
+  # Opp fra fosfatidat, østover gjennom korridoren og opp øst for raden til enden av
+  # cisternen. Den vannrette delen står høyt i korridoren (y 1640), klar av trinnummeret til
+  # lysofosfatidat-acyltransferase også når kartet er zoomet ut. Trinnummeret står på den
+  # loddrette delen, med enzymnavnet mot øst, under navnet på DHAP. Øst for den loddrette
+  # delen står stubben «fra fruktose» ved DHAP (layout/glycolysis.yaml).
+  cdp-diacylglycerol-synthase:
+    via: [[-300, 220], [80, 220], [80, 60]]
+    corner: 50
+    enzymeAt: 0.71
+    badgeAside: false
+  # Resten buer vestover ut i korridoren. Enzymnavnene står under sporet og kofaktorbuene
+  # over det, mellom stasjonene (side: left). Navnet på fosfatidylserindekarboksylase er
+  # langt: sporet går grunnere enn nabotrinnene, så navnet står over navnene deres, men dypt
+  # nok til at CO₂ og H⁺ står i korridoren og ikke på membranen. Fosfatidyletanolamin-N-
+  # metyltransferase går dypest (navnene på glatt ER og ER-membranen står under den nedre
+  # cisternen, så korridoren er fri i vest), så navnet står under navnet på dekarboksylasen
+  # og 3 H⁺ klar av sporet.
+  phosphatidylserine-synthase: { via: [[-170, 150]], corner: 40, side: left, badgeAside: false }
+  phosphatidylserine-decarboxylase: { via: [[-420, 100]], corner: 40, side: left }
+  phosphatidylethanolamine-n-methyltransferase:
+    { via: [[-660, 200]], corner: 40, side: left, enzymeAt: 0.42, badgeAside: false }

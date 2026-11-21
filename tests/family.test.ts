@@ -118,10 +118,17 @@ describe('fremhevingen av et tema: samme mekanisme som moduluken', () => {
       week: false,
       dimmed: true,
     })
-    // En planlagt vei i familien får båndet og navnet i full styrke, som med moduluken.
+    // Fettsyresyntesen er tegnet (moduluke 15) og er på som de andre lipidveiene.
     const fattyAcids = far.routes.find((r) => r.pathway === 'fatty-acid-synthesis')!
-    expect(fattyAcids.status).toBe('planned')
+    expect(fattyAcids.status).toBe('drawn')
     expect(farState(fattyAcids.members, emphasis, null, map).week).toBe(true)
+    // En planlagt vei i familien får båndet og navnet i full styrke, som med moduluken. Etter
+    // moduluke 15 har lipidfamilien ingen planlagte veier igjen; hemsyntesen i
+    // nitrogenfamilien er det samme tilfellet.
+    const nitrogen = familyEmphasis(graph, 'nitrogen', null)!
+    const heme = far.routes.find((r) => r.pathway === 'heme-synthesis')!
+    expect(heme.status).toBe('planned')
+    expect(farState(heme.members, nitrogen, null, map).week).toBe(true)
   })
 
   test('fra nivået «vei»: trinnene og stasjonene utenfor familien tones ned', () => {

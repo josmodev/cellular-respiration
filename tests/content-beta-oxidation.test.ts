@@ -161,9 +161,9 @@ describe('fettsyrer og ketonlegemer: innholdet er gyldig', () => {
         id === 'ketone-body-utilization' ? 'drafted' : 'active',
       )
     }
-    // Lipidsyntesen (triacylglyserol, moduluke 15) er skrevet i
-    // content/pathways/lipid-synthesis.yaml, men heller ikke tegnet på kartet.
-    expect(graph.pathways.get('lipid-synthesis')?.status).toBe('drafted')
+    // Lipidsyntesen (triacylglyserol, moduluke 15) står i content/pathways/lipid-synthesis.yaml
+    // og er tegnet på kartet (layout/lipid-synthesis.yaml).
+    expect(graph.pathways.get('lipid-synthesis')?.status).toBe('active')
   })
 
   test('β-oksidasjonen har beholdt navnet og aliasene den hadde som planlagt vei', () => {
