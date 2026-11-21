@@ -6,8 +6,9 @@
 //   #/ark/<vei>       banearket for én vei
 //   #/kinetikk        kinetikkøvelsen (fanen «Øvelser»)
 //   #/kinetikk/<fane> kinetikkøvelsen på fanen ovelser, lekeplass eller begreper
-//   #/ov              «Øv»: oversikten «Hvor står jeg?»
-//   #/ov/<fane>       «Øv» på fanen forklar, regulering, knutepunkter eller kort
+//   #/ov              «Øv»: oversikten (SPEC.md §4). Siden har ingen faner og ingen oppgaver.
+//   #/ov/<fane>       de gamle fanene (forklar, regulering, knutepunkter, kort, oversikt)
+//                     videresendes til #/ov (SPEC §3.5). Oppgavene løses nå i kartet.
 //
 // Alt annet (også tom hash) gir kartet. Kartet har i tillegg fokus (?fokus=…), et
 // fremhevet tema (?tema=…) og reisen «Følg et molekyl» (?reise=…), se nederst.
@@ -34,15 +35,18 @@ import { MODULE_WEEK_MAX, MODULE_WEEK_MIN } from '../model/schema'
 export const KINETICS_TABS = ['ovelser', 'lekeplass', 'begreper'] as const
 export type KineticsTab = (typeof KINETICS_TABS)[number]
 
-/** Fanene i «Øv», slik de står i adressen. */
-export const QUIZ_TABS = ['oversikt', 'forklar', 'regulering', 'knutepunkter', 'kort'] as const
-export type QuizTab = (typeof QUIZ_TABS)[number]
+/**
+ * De gamle fanene i «Øv» (før etappe Ø7), slik de sto i adressen. De finnes ikke lenger, men
+ * gamle lenker og bokmerker videresendes til #/ov (SPEC §3.5).
+ */
+export const OLD_QUIZ_TABS = ['oversikt', 'forklar', 'regulering', 'knutepunkter', 'kort'] as const
+export type OldQuizTab = (typeof OLD_QUIZ_TABS)[number]
 
 export type Route =
   | { view: 'map'; reaction: string | null; invalid?: string }
   | { view: 'sheet'; pathway: string | null; invalid?: string }
   | { view: 'kinetics'; tab: KineticsTab; invalid?: string }
-  | { view: 'quiz'; tab: QuizTab; invalid?: string }
+  | { view: 'quiz'; moved?: OldQuizTab; invalid?: string }
 
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
@@ -66,9 +70,10 @@ export function parseHash(hash: string): Route {
   }
   if (first === 'ov') {
     const wanted = second ? decode(second) : null
-    const tab = QUIZ_TABS.find((candidate) => candidate === wanted)
-    const quiz: Route = { view: 'quiz', tab: tab ?? 'oversikt' }
-    if (wanted !== null && !tab) quiz.invalid = wanted
+    const old = OLD_QUIZ_TABS.find((candidate) => candidate === wanted)
+    const quiz: Route = { view: 'quiz' }
+    if (old) quiz.moved = old
+    else if (wanted !== null) quiz.invalid = wanted
     return quiz
   }
   if (first !== 'ark' && first !== 'r') return { view: 'map', reaction: null }
@@ -84,7 +89,7 @@ export function formatRoute(route: Route): string {
   if (route.view === 'kinetics') {
     return route.tab === 'ovelser' ? '#/kinetikk' : `#/kinetikk/${route.tab}`
   }
-  if (route.view === 'quiz') return route.tab === 'oversikt' ? '#/ov' : `#/ov/${route.tab}`
+  if (route.view === 'quiz') return '#/ov'
   if (route.view === 'sheet') return route.pathway ? `#/ark/${route.pathway}` : '#/ark'
   return route.reaction ? `#/r/${route.reaction}` : '#/kart'
 }
@@ -408,4 +413,14 @@ export function sameJourneyQuery(a: JourneyQuery | null, b: JourneyQuery | null)
     formatChoiceParam(a.choices, a.expand) === formatChoiceParam(b.choices, b.expand) &&
     !!a.recall === !!b.recall
   )
+}
+
+/**
+ * Adressen en gammel eller ukjent adresse under #/ov skal sendes videre til (#/ov, uten
+ * parametre), eller null når adressen allerede er riktig. «#/ov/kort» → «#/ov».
+ */
+export function quizRedirect(hash: string): string | null {
+  const route = parseHash(hash)
+  if (route.view !== 'quiz') return null
+  return hash.replace(/^#/, '') === '/ov' ? null : '#/ov'
 }

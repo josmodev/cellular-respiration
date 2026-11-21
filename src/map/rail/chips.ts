@@ -43,8 +43,11 @@ export function journeyChip(step: number, onclick: () => void): StatusChip {
 }
 
 export interface PracticeChipState {
-  /** Temaet og trinnet til økten, eller null uten økt. */
-  session: { area: string; step: StepNo } | null
+  /**
+   * Temaet og trinnet til økten, eller null uten økt. `label` står i stedet når økten ikke er
+   * en temaøkt (dagens repetisjon, knutepunktene).
+   */
+  session: { area: string; step: StepNo; label?: string } | null
   /** Økten er lukket uten å avsluttes. */
   paused: boolean
   /** × på «Øv: …»: avslutt økten. */
@@ -68,11 +71,14 @@ export function practiceChip(state: PracticeChipState): StatusChip | null {
       state.onresume,
     )
   }
+  const own = state.session.label
   return {
     id: 'practice',
-    label: PRACTICE_UI.chip(state.session.area, state.session.step),
+    label: own ?? PRACTICE_UI.chip(state.session.area, state.session.step),
     title: PRACTICE_UI.chipTitle,
-    ariaLabel: PRACTICE_UI.chipEnd(state.session.area, state.session.step),
+    ariaLabel: own
+      ? `${PRACTICE_UI.chipEndPrefix} ${own}`
+      : PRACTICE_UI.chipEnd(state.session.area, state.session.step),
     tone: 'practice',
     onremove: state.onend,
   }

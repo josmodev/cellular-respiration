@@ -39,6 +39,7 @@ import {
   taskValue,
 } from './stair'
 import { stableShuffle } from './text'
+import type { ReviewState } from './todayReview'
 
 /** Runde A: navnetypen bolken spør om (masken skjuler bare den). */
 export type NameKind = 'enzymes' | 'metabolites'
@@ -135,6 +136,13 @@ export interface Session {
    * i rekkefølge. Oppsummeringen tilbyr dem som neste økt. Bare i minnet.
    */
   downward?: readonly string[]
+  /**
+   * Dagens repetisjon (SPEC 5.3): økten er én blokk i en repetisjon på tvers av temaene, og
+   * neste blokk starter når denne er ferdig (src/quiz/todayReview.ts). Mangler i temaøkter.
+   */
+  review?: ReviewState
+  /** Knutepunktene («På tvers», SPEC 2.8): økten har ingen tema og ingen trinn i trappen. */
+  across?: true
 }
 
 /* ---------- rekkefølge og bolker ---------- */
@@ -254,6 +262,8 @@ export function startSession(options: {
   seed: number
   intro?: Intro | null
   allowEmpty?: boolean
+  review?: ReviewState
+  across?: true
 }): Session | null {
   const first = options.chunks[0]
   if ((!first || first.keys.length === 0) && !options.allowEmpty) return null
@@ -271,7 +281,19 @@ export function startSession(options: {
     filled: [],
     valueBefore: options.valueBefore,
     seed: options.seed,
+    ...(options.review ? { review: options.review } : {}),
+    ...(options.across ? { across: true as const } : {}),
   }
+}
+
+/** Plassen i hele dagens repetisjon («7 av 14»), eller null utenfor den og for en gjentakelse. */
+export function reviewPosition(session: Session): { at: number; of: number } | null {
+  const review = session.review
+  const item = currentItem(session)
+  if (!review || !item || item.repeat) return null
+  const own = session.chunks[session.chunk]?.keys.length ?? 0
+  const at = review.doneBefore + Math.min(session.at, Math.max(0, own - 1)) + 1
+  return { at: Math.min(at, review.total), of: review.total }
 }
 
 export function currentItem(session: Session): SessionItem | null {
@@ -581,6 +603,8 @@ export function skipIntro(session: Session): Session {
 
 /** Plassen i bolken som tekst-tall: «7 av 12», eller null for en gjentakelse. */
 export function position(session: Session): { at: number; of: number } | null {
+  // Dagens repetisjon: plassen i hele repetisjonen, ikke i blokken.
+  if (session.review) return reviewPosition(session)
   const item = currentItem(session)
   if (!item || item.repeat) return null
   const of = session.chunks[session.chunk]?.keys.length ?? 0

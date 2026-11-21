@@ -8,10 +8,8 @@
 //  - Versjon 1 føres over til versjon 2 med en urørt kopi først.
 //  - Før hver skriving leses det lagrede på nytt, så to faner ikke skriver over hverandre.
 import { loadCatalog } from './catalog'
-import { milestonesOf, newlyReached } from './mastery'
 import {
   type AnswerDetail,
-  dayKey,
   emptyProgress,
   type ParseOptions,
   type ParseStatus,
@@ -43,16 +41,8 @@ function parseOptions(): ParseOptions {
   }
 }
 
-/** Setter dato på milepæler som er nådd for første gang, ut fra det dagens side viser. */
-function stamp(stored: Progress, view: Progress, now: Date): Progress {
-  const catalog = loadCatalog()
-  const areas = catalog.index.areas.map((area) => ({ id: area.id, name: area.name.nb }))
-  const reached = newlyReached(milestonesOf(catalog.items, areas, view.results), stored.milestones)
-  if (reached.length === 0) return stored
-  const milestones = { ...stored.milestones }
-  for (const id of reached) milestones[id] = dayKey(now)
-  return { ...stored, milestones }
-}
+// Milepælene stemples ikke lenger (SPEC 1.1, etappe Ø7). Datoene
+// som alt er lagret i `milestones`, røres ikke og blir med i eksporten.
 
 export interface StoreOptions {
   /** Lytt etter endringer fra andre faner (bare i nettleseren). */
@@ -85,7 +75,7 @@ class QuizProgressStore {
     storage: KeyValueStorage | null = inBrowser ? browserStorage() : null,
     { listen = inBrowser }: StoreOptions = {},
   ) {
-    this.#session = new ProgressSession(storage, { parseOptions, stamp })
+    this.#session = new ProgressSession(storage, { parseOptions })
     if (!storage && !inBrowser) return
     this.#session.load()
     this.#sync()
@@ -166,6 +156,12 @@ class QuizProgressStore {
   /** Det løste eksempelet i trinn 3 eller 4 er vist (`stairs[tema].example`). */
   markExample(areaId: string, step: 3 | 4, now = new Date()): void {
     this.#session.markExample(areaId, step, now)
+    this.#sync()
+  }
+
+  /** Anslåtte minutter brukt på dagens repetisjon (`days[dag].min`, SPEC 5.4). */
+  addMinutes(minutes: number, now = new Date()): void {
+    this.#session.addMinutes(minutes, now)
     this.#sync()
   }
 

@@ -1,143 +1,195 @@
 <!--
-  Øv: eksamenstrening utenfor kartet. Fem faner:
+  Øv-siden (SPEC.md §4): ren oversikt, uten faner og uten oppgaver. All øving skjer i kartet,
+  og hver lenke her åpner kartet på riktig sted (src/quiz/practiceLink.ts):
 
-    Oversikt       «Hvor står jeg?», dagsmål, milepæler, sikkerhetskopi
-    Forklar kort   håndskrevne spørsmål i eksamensform, selvrettet mot stikkordliste
-    Hva skjer når  regulering: gitt et hormon eller et konsentrasjonsforhold
-    Knutepunkter   veier inn til og ut fra et stoff
-    Kort           repetisjonskort med spredt repetisjon («Dagens økt»)
+    I dag                    dagens repetisjon (antall, anslått tid, hva som venter), knappen
+                             «Start dagens repetisjon» (#/kart?ov=idag), tidsrammen, rekken og
+                             anbefalingen «Neste»
+    Fremgang per moduluke    én rad per tema med fire ringer (trinn 1–4), antall i dag og
+                             «Fortsett trinn N →» (#/kart?ov=<tema>&trinn=N). «På tvers»:
+                             knutepunktene i helcellevisningen (#/kart?ov=knutepunkter)
+    Eksamenssett             plassen for settene (etappe Ø9)
+    Nederst                  pensum hittil, tidsramme, nye kort, rekke, eksport, import og
+                             nullstilling
 
-  Kartquizen er en modus på kartet og startes fra oversikten.
+  De gamle fanene (#/ov/kort osv.) sendes videre hit (src/store/route.ts, quizRedirect).
+  Tallene regnes ut av fremdriften (stair.ts, todayReview.ts, overview.ts), aldri lagret.
 
   Props
     graph  det lastede innholdet
-    tab    fanen som vises, fra adressen (#/ov/<fane>)
-
-  Spørsmålene kommer fra content/questions/ (src/quiz/load.ts). Alt annet lages av
-  innholdet til kartet (src/quiz/catalog.ts). Alt er utkast til det er kontrollert.
-
-  Telefon: hodet er én linje, fanene ruller sidelengs, og utvalget (pensum og område)
-  ligger bak knappen «Utvalg», slik at oppgaven begynner høyt på skjermen.
-
-  Pensumvalget («Til og med moduluke N») er lagret sammen med fremdriften. Ukene og hva
-  som hører til dem, er de samme som i «Moduluke» på kartet og i banearket, og ved valget
-  står en lenke som viser det på kartet, og en knapp som tar over kartets valg når det er
-  et annet (src/quiz/weekLink.ts).
 -->
 <script lang="ts">
+  import { untrack } from 'svelte'
   import type { Graph } from '../model/graph'
   import { formatProblem } from '../model/problem'
-  import { areasUpTo, everythingDraft, loadCatalog } from '../quiz/catalog'
+  import { everythingDraft, loadCatalog } from '../quiz/catalog'
   import { loadQuiz } from '../quiz/load'
+  import { overviewWeeks, pointsPerWeek, recommendation } from '../quiz/overview'
+  import { formatPracticeLink, PRACTICE_PARAM } from '../quiz/practiceLink'
+  import { reviewContext } from '../quiz/practiceStart'
+  import { OV_PAGE, PRACTICE_UI, shortDay } from '../quiz/practiceText'
+  import {
+    BACKUP_REMINDER_DAYS,
+    DAILY_GOAL_CHOICES,
+    dayKey,
+    NEW_PER_DAY_CHOICES,
+    practiceDaysSinceBackup,
+    PROGRESS_STORAGE_KEY,
+    STREAK_RULES,
+    streakOf,
+  } from '../quiz/progress'
   import { quizProgress } from '../quiz/progress.svelte'
-  import Cards from '../quiz/ui/Cards.svelte'
-  import Explain from '../quiz/ui/Explain.svelte'
-  import Hubs from '../quiz/ui/Hubs.svelte'
-  import Overview from '../quiz/ui/Overview.svelte'
-  import '../quiz/ui/quiz.css'
-  import Regulation from '../quiz/ui/Regulation.svelte'
+  import { buildStairs, MINUTES_PER_DAY_CHOICES, STEP_NAMES, type StepState } from '../quiz/stair'
+  import {
+    daysToCatchUp,
+    minutesLeftToday,
+    minutesOf,
+    minutesSpentToday,
+    planReview,
+  } from '../quiz/todayReview'
+  import StepRing from '../quiz/ui/StepRing.svelte'
   import { mapHrefForPensum, pensumFromMapWeek, sameSelection } from '../quiz/weekLink'
   import { app } from '../store/app.svelte'
-  import { formatRoute, QUIZ_TABS, type QuizTab } from '../store/route'
 
   interface Props {
     graph: Graph
-    tab: QuizTab
   }
 
-  let { graph, tab }: Props = $props()
+  let { graph }: Props = $props()
 
   const catalog = loadCatalog()
   const { problems } = loadQuiz()
+  const allDraft = everythingDraft(
+    untrack(() => graph),
+    catalog,
+  )
 
-  const TAB_LABELS: Record<QuizTab, string> = {
-    oversikt: 'Oversikt',
-    forklar: 'Forklar kort',
-    regulering: 'Hva skjer når',
-    knutepunkter: 'Knutepunkter',
-    kort: 'Kort',
-  }
-
-  const draftCount = catalog.questions.filter(
-    (question) => question.review.status === 'draft',
-  ).length
-  const checkedCount = catalog.questions.length - draftCount
-  // Er alt utkast, står det én gang øverst, og hver oppgave trenger ikke sitt eget merke.
-  const chips = $derived(!everythingDraft(graph, catalog))
-
-  /** Telefon: utvalget er skjult bak en knapp til det åpnes. */
-  let filtersOpen = $state(false)
-
-  // Telefon: fanene ruller sidelengs. Den valgte fanen skal alltid være synlig, og høyre
-  // kant tones ut så lenge det står flere faner utenfor.
-  let tabsBox = $state<HTMLElement>()
-  let moreTabs = $state(false)
-
-  function measureTabs(): void {
-    const box = tabsBox
-    moreTabs = !!box && box.scrollLeft + box.clientWidth < box.scrollWidth - 4
-  }
-
-  $effect(() => {
-    void tab
-    tabsBox
-      ?.querySelector('a[aria-current="page"]')
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-    measureTabs()
-  })
-
+  const progress = $derived(quizProgress.saved)
   const settings = $derived(quizProgress.settings)
+  const now = new Date()
 
-  function setWeek(event: Event): void {
-    const value = (event.currentTarget as HTMLSelectElement).value
-    const uptoWeek = value === '' ? null : Number(value)
-    setPensum(uptoWeek)
-  }
+  const stairs = $derived(buildStairs(graph, catalog, settings.uptoWeek))
+
+  /* ---------- i dag (4.1) ---------- */
+
+  // Rammen gjelder per dag (SPEC 5.3): det som alt er øvd i dag, er trukket fra, så tallene her,
+  // i skinnen og i oppsummeringen etter repetisjonen er de samme.
+  const plan = $derived(
+    planReview(stairs, progress, now, {
+      ...reviewContext(graph, catalog, settings.uptoWeek),
+      minutes: minutesLeftToday(progress, now),
+    }),
+  )
+  const spent = $derived(minutesOf(minutesSpentToday(progress, now) * 60))
+  /** Rammen er brukt, men noe har forfalt: det venter til i morgen, eller en runde til nå. */
+  const frameUsed = $derived(plan.entries.length === 0 && plan.waiting > 0)
+  /** Tidsrammen som valg, også når den lagrede verdien ikke er et av standardvalgene. */
+  const frameChoices = $derived.by((): readonly number[] => {
+    const choices: readonly number[] = MINUTES_PER_DAY_CHOICES
+    return choices.includes(settings.minutesPerDay)
+      ? choices
+      : [...choices, settings.minutesPerDay].sort((a, b) => a - b)
+  })
+  const todayByArea = $derived.by(() => {
+    const out: Record<string, number> = {}
+    for (const entry of plan.entries) out[entry.areaId] = (out[entry.areaId] ?? 0) + 1
+    return out
+  })
+  const catchUp = $derived(daysToCatchUp(plan, settings.minutesPerDay))
+  const streak = $derived(streakOf(quizProgress.current, now))
+  const weeks = $derived(overviewWeeks(stairs, progress, now, (areaId) => todayByArea[areaId] ?? 0))
+  const next = $derived(recommendation(weeks, pointsPerWeek(catalog)))
+  const hubsToday = $derived(todayByArea[''] ?? 0)
+  const todayHref = `#/kart?${PRACTICE_PARAM}=idag`
+  const hubsHref = `#/kart?${PRACTICE_PARAM}=knutepunkter`
+
+  /* ---------- innstillinger og sikkerhetskopi (4.4) ---------- */
 
   function setPensum(uptoWeek: number | null): void {
-    // Et valgt område som faller utenfor pensum, ville gitt et tomt utvalg uten forklaring.
-    const keep =
-      settings.area === null ||
-      areasUpTo(catalog, uptoWeek).some((area) => area.id === settings.area)
-    quizProgress.setSettings(keep ? { uptoWeek } : { uptoWeek, area: null })
+    quizProgress.setSettings({ uptoWeek })
   }
 
-  // Koblingen til «Moduluke» på kartet og i banearket (src/quiz/weekLink.ts). Pensumvalget
-  // her er lagret sammen med fremdriften, og ukevalget der står i adressen. De føres over
-  // i hverandre bare når man ber om det.
+  function onPensum(event: Event): void {
+    const value = (event.currentTarget as HTMLSelectElement).value
+    setPensum(value === '' ? null : Number(value))
+  }
+
+  function setMinutes(minutes: number): void {
+    quizProgress.setSettings({ minutesPerDay: minutes })
+  }
+
+  function onNumber(field: 'newPerDay' | 'dailyGoal' | 'minutesPerDay') {
+    return (event: Event) =>
+      quizProgress.setSettings({
+        [field]: Number((event.currentTarget as HTMLSelectElement).value),
+      })
+  }
+
+  // Koblingen til «Moduluke» på kartet (src/quiz/weekLink.ts): pensumvalget her er lagret i
+  // fremdriften, ukevalget på kartet står i adressen. De føres over bare når man ber om det.
   const mapWeek = $derived(app.week)
   const mapDiffers = $derived(mapWeek !== null && !sameSelection(mapWeek, settings.uptoWeek))
-  /** Pensumvalget som svarer til det kartet viser, når det er et annet enn det som gjelder her. */
   const fromMap = $derived.by(() => {
     if (!mapWeek || !mapDiffers) return null
     const week = pensumFromMapWeek(mapWeek, catalog.weeks)
     return week !== null && week !== settings.uptoWeek ? week : null
   })
 
-  function setArea(event: Event): void {
-    const value = (event.currentTarget as HTMLSelectElement).value
-    quizProgress.setSettings({ area: value === '' ? null : value })
+  let message = $state<string | null>(null)
+  let confirmReset = $state(false)
+  let fileInput = $state<HTMLInputElement>()
+
+  function exportFile(): void {
+    // «Sist eksportert» settes før filen lages, så en importert fil ikke flytter datoen bakover.
+    const text = quizProgress.backupText()
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `metabolismekart-ov-${dayKey(new Date())}.json`
+    document.body.append(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+    message = OV_PAGE.exported
   }
 
-  // Et område uten oppgaver innenfor pensumfilteret kan ikke velges.
-  const areaChoices = $derived(areasUpTo(catalog, settings.uptoWeek))
-  const areaValue = $derived(
-    areaChoices.some((area) => area.id === settings.area) ? (settings.area ?? '') : '',
-  )
+  async function importFile(event: Event): Promise<void> {
+    const input = event.currentTarget as HTMLInputElement
+    const file = input.files?.[0]
+    input.value = ''
+    if (!file) return
+    try {
+      const text = await file.text()
+      // Kvitteringen før import erstatter fremdriften (SPEC 5.6).
+      const preview = quizProgress.previewImport(text)
+      if (!preview.ok) {
+        message = preview.message
+        return
+      }
+      if (!window.confirm(preview.message)) {
+        message = OV_PAGE.importCancelled
+        return
+      }
+      message = quizProgress.importText(text).message
+    } catch {
+      message = OV_PAGE.importUnreadable
+    }
+  }
 
-  /** Utvalget i én linje, til knappen på telefon: «til og med moduluke 14 · Glykolysen». */
-  const selectionText = $derived.by(() => {
-    const week = settings.uptoWeek === null ? 'alt pensum' : `til moduluke ${settings.uptoWeek}`
-    const area = areaChoices.find((candidate) => candidate.id === areaValue)
-    return `${week} · ${area ? area.name.nb : 'alle områder'}`
-  })
+  function reset(): void {
+    confirmReset = false
+    message = quizProgress.reset().message
+  }
+
+  const unsavedDays = $derived(practiceDaysSinceBackup(quizProgress.current))
+  const remindBackup = $derived(unsavedDays >= BACKUP_REMINDER_DAYS)
 
   const storageNotice = $derived.by(() => {
     if (quizProgress.blocked === 'backup-failed') {
-      return 'Fremdriften i nettleseren kunne ikke kopieres trygt før den ble skrevet over. Den røres ikke, og det du gjør nå, blir ikke lagret. Bruk «Eksporter» i oversikten for å ta vare på det du gjør.'
+      return 'Fremdriften i nettleseren kunne ikke kopieres trygt før den ble skrevet over. Den røres ikke, og det du gjør nå, blir ikke lagret. Bruk «Eksporter» nederst for å ta vare på det du gjør.'
     }
     if (quizProgress.blocked === 'migration-failed') {
-      return 'Fremdriften i nettleseren er fra en eldre versjon av siden og kunne ikke føres over trygt. Den røres ikke, og det du gjør nå, blir ikke lagret. Bruk «Eksporter» i oversikten for å ta vare på det du gjør.'
+      return 'Fremdriften i nettleseren er fra en eldre versjon av siden og kunne ikke føres over trygt. Den røres ikke, og det du gjør nå, blir ikke lagret. Bruk «Eksporter» nederst for å ta vare på det du gjør.'
     }
     if (quizProgress.blocked === 'unreadable') {
       return 'Nettleseren lot ikke siden lese fremdriften. Den røres ikke, og det du gjør nå, blir ikke lagret. Last inn siden på nytt.'
@@ -146,7 +198,7 @@
       return 'Fremdriften i nettleseren er lagret av en nyere versjon av siden. Den røres ikke, og det du gjør nå, blir ikke lagret.'
     }
     if (quizProgress.storageFailed) {
-      return 'Nettleseren lar ikke siden lagre. Fremdriften gjelder bare til siden lukkes. Bruk «Eksporter» i oversikten for å ta vare på den.'
+      return 'Nettleseren lar ikke siden lagre. Fremdriften gjelder bare til siden lukkes. Bruk «Eksporter» nederst for å ta vare på den.'
     }
     if (quizProgress.status === 'invalid') {
       return 'Den lagrede fremdriften kunne ikke leses, så den starter på nytt. Den gamle teksten er tatt vare på i nettleseren.'
@@ -156,42 +208,22 @@
     }
     return null
   })
+
+  const LEGEND: StepState[] = ['passed', 'ready', 'ongoing', 'none', 'na', 'rep']
+  const LEGEND_VALUE: Record<StepState, number> = {
+    passed: 1,
+    ready: 1,
+    ongoing: 0.35,
+    none: 0,
+    na: 0,
+    rep: 1,
+  }
 </script>
 
-<svelte:window onresize={measureTabs} />
-
-<div class="quiz">
+<div class="ov">
   <header class="head">
-    <div class="title">
-      <h1>Øv</h1>
-      <p>
-        <span class="lead">Eksamenstrening: forklar kort, forutsi regulering og repeter.</span>
-        <span
-          class="status"
-          title="Kontrollstatus for spørsmålene i Øv. Utkast er ikke kontrollert mot kilde ennå. Tallene i topplinjen gjelder alt innholdet på siden."
-        >
-          <span class="status-label">Spørsmål:</span>
-          <span class="badge badge-draft">Utkast {draftCount}</span>
-          <span class="badge badge-checked">Sjekket {checkedCount}</span>
-        </span>
-      </p>
-    </div>
-    <nav
-      class="tabs"
-      class:more={moreTabs}
-      aria-label="Deler av Øv"
-      bind:this={tabsBox}
-      onscroll={measureTabs}
-    >
-      {#each QUIZ_TABS as candidate (candidate)}
-        <a
-          href={formatRoute({ view: 'quiz', tab: candidate })}
-          aria-current={candidate === tab ? 'page' : undefined}
-        >
-          {TAB_LABELS[candidate]}
-        </a>
-      {/each}
-    </nav>
+    <h1>{OV_PAGE.title}</h1>
+    <p class="lead">{OV_PAGE.lead}</p>
   </header>
 
   {#if problems.length > 0}
@@ -209,174 +241,327 @@
     <p class="notice" role="status">{storageNotice}</p>
   {/if}
 
-  <button
-    type="button"
-    class="filters-toggle"
-    aria-expanded={filtersOpen}
-    aria-controls="ov-filters"
-    onclick={() => (filtersOpen = !filtersOpen)}
-  >
-    <span>Utvalg: <strong>{selectionText}</strong></span>
-    <span aria-hidden="true">{filtersOpen ? '▴' : '▾'}</span>
-  </button>
-
-  <div
-    id="ov-filters"
-    class="filters"
-    class:open={filtersOpen}
-    class:on-overview={tab === 'oversikt'}
-    role="group"
-    aria-label="Utvalg"
-  >
-    <label>
-      <span>Pensum</span>
-      <select
-        value={settings.uptoWeek === null ? '' : String(settings.uptoWeek)}
-        onchange={setWeek}
-      >
-        <option value="">Alt som er lagt inn</option>
-        {#each catalog.weeks as week (week)}
-          <option value={String(week)}>Til og med moduluke {week}</option>
-        {/each}
-      </select>
-    </label>
-    <label>
-      <span>Område</span>
-      <select value={areaValue} onchange={setArea}>
-        <option value="">Alle områder</option>
-        {#each areaChoices as area (area.id)}
-          <option value={area.id}>{area.name.nb}</option>
-        {/each}
-      </select>
-    </label>
-    <p class="draft-note">
-      <span class="badge badge-draft">Utkast</span>
-      {#if chips}
-        Spørsmål og stikkordlister er skrevet av en AI-assistent. Det som ikke er kontrollert mot
-        kilde ennå, er merket «Utkast».
+  <section class="today" aria-labelledby="ov-today">
+    <h2 id="ov-today" class="sr">{OV_PAGE.todayHeading}</h2>
+    <div class="today-main">
+      <p class="count">
+        {#if plan.entries.length > 0}
+          <strong>{OV_PAGE.todayCount(plan.entries.length)}</strong>
+          <span>· {OV_PAGE.todayMinutes(minutesOf(plan.seconds))}</span>
+          <span>· {OV_PAGE.todayWaiting(plan.waiting)}</span>
+        {:else if frameUsed}
+          <strong>{OV_PAGE.todayFrameUsed}</strong>
+          <span>· {OV_PAGE.todayWaitingTomorrow(plan.waiting)}</span>
+        {:else}
+          <strong>{OV_PAGE.todayNone}</strong>
+          <span>· {OV_PAGE.todayWaiting(plan.waiting)}</span>
+        {/if}
+      </p>
+      {#if spent > 0}
+        <p class="small">{OV_PAGE.todaySpent(spent, settings.minutesPerDay)}</p>
+      {/if}
+      <p class="muted small">{OV_PAGE.todayNote}</p>
+    </div>
+    {#if plan.entries.length > 0}
+      <a class="btn primary big" href={todayHref}>{OV_PAGE.todayStart}</a>
+    {:else if frameUsed}
+      <a class="btn big" href={todayHref}>{OV_PAGE.todayExtra}</a>
+    {/if}
+    {#if catchUp > 1}
+      <p class="catch">{OV_PAGE.catchUp(plan.waiting, settings.minutesPerDay, catchUp)}</p>
+    {/if}
+    <div class="frame">
+      <span>
+        {OV_PAGE.frame}:
+        <span class="seg" role="group" aria-label={OV_PAGE.frameLabel}>
+          {#each MINUTES_PER_DAY_CHOICES as minutes (minutes)}
+            <button
+              type="button"
+              aria-pressed={settings.minutesPerDay === minutes}
+              onclick={() => setMinutes(minutes)}
+            >
+              {minutes}
+            </button>
+          {/each}
+        </span>
+        {OV_PAGE.frameUnit}
+      </span>
+      {#if streak.goal > 0 && streak.days > 0}
+        <span>{OV_PAGE.streak(streak.days)}</span>
+      {/if}
+    </div>
+    <p class="next">
+      {#if next}
+        {OV_PAGE.next}
+        <a href={formatPracticeLink(next.areaId, next.step)}>
+          {OV_PAGE.nextLink(next.name, next.step)}
+        </a>
+        <span class="muted small">{OV_PAGE.nextWhy}</span>
       {:else}
-        Alt i Øv er utkast: spørsmål og stikkordlister er skrevet av en AI-assistent, og oppgavene
-        og kortene lages av innhold som ikke er kontrollert mot kilde ennå.
+        {OV_PAGE.allPassed}
       {/if}
     </p>
-    <!--
-      Koblingen til ukevalget på kartet står alltid på sin egen linje, også når den ikke har
-      noe å tilby. Ellers ville resten av siden flyttet seg hver gang kartets valg endres.
-    -->
-    <p class="week-link">
-      {#if settings.uptoWeek !== null}
-        <a
-          href={mapHrefForPensum(settings.uptoWeek)}
-          title="Åpne kartet med alt til og med moduluke {settings.uptoWeek} markert"
+    {#if remindBackup}
+      <p class="backup small" role="status">
+        {OV_PAGE.backup(unsavedDays)}
+        <button type="button" class="link" onclick={exportFile}>{OV_PAGE.backupNow}</button>
+      </p>
+    {/if}
+  </section>
+
+  <section aria-labelledby="ov-progress">
+    <h2 id="ov-progress">{OV_PAGE.progressHeading}</h2>
+    <p class="legend">
+      {#each LEGEND as state, i (state)}
+        <span>
+          <StepRing
+            step={((i % 4) + 1) as 1 | 2 | 3 | 4}
+            {state}
+            value={LEGEND_VALUE[state]}
+            size={18}
+          />
+          {OV_PAGE.legend[state]}
+        </span>
+      {/each}
+    </p>
+
+    {#each weeks as week (week.week)}
+      <div class="week">
+        <div class="week-head">
+          <h3>{OV_PAGE.week(week.week)}</h3>
+          <span>
+            {week.open > 0 ? OV_PAGE.weekSummary(week.atStep3, week.open) : OV_PAGE.weekOutside}
+          </span>
+        </div>
+        <ul>
+          {#each week.rows as row (row.areaId)}
+            <li class="row" class:grey={!row.open}>
+              <span class="name">
+                {row.name}
+                {#if !row.open}
+                  <small>{OV_PAGE.rowOutside}</small>
+                {:else if row.notDrawn}
+                  <small>{OV_PAGE.rowNotDrawn}</small>
+                {/if}
+              </span>
+              <span
+                class="rings"
+                role={row.open ? 'img' : undefined}
+                aria-label={!row.open
+                  ? undefined
+                  : OV_PAGE.ringsLabel(
+                      row.statuses
+                        .map(
+                          (status) =>
+                            `${status.step} ${STEP_NAMES[status.step]} ${PRACTICE_UI.stepState[status.state]}`,
+                        )
+                        .join(', '),
+                    )}
+              >
+                {#if row.open}
+                  {#each row.statuses as status (status.step)}
+                    <StepRing step={status.step} state={status.state} value={status.value} />
+                  {/each}
+                {/if}
+              </span>
+              <span class="due">
+                {#if row.today > 0}<strong>{row.today}</strong>
+                  {OV_PAGE.rowTodayWord}{:else}{OV_PAGE.rowNone}{/if}
+              </span>
+              <span class="go">
+                {#if row.open && row.next !== null}
+                  <a href={formatPracticeLink(row.areaId, row.next)}>
+                    {OV_PAGE.rowGo(row.started, row.next)}
+                  </a>
+                {:else if row.open}
+                  <span class="muted small">{OV_PAGE.rowDone}</span>
+                {/if}
+              </span>
+            </li>
+          {/each}
+        </ul>
+      </div>
+    {/each}
+
+    {#if stairs.across.length > 0}
+      <div class="week">
+        <div class="week-head">
+          <h3>{OV_PAGE.acrossHeading}</h3>
+          <span>{OV_PAGE.acrossNote}</span>
+        </div>
+        <ul>
+          <li class="row">
+            <span class="name">
+              {OV_PAGE.hubs(stairs.across.length)}
+              <small>{OV_PAGE.hubsNote}</small>
+            </span>
+            <span class="rings"></span>
+            <span class="due">
+              {#if hubsToday > 0}<strong>{hubsToday}</strong>
+                {OV_PAGE.rowTodayWord}{:else}{OV_PAGE.rowNone}{/if}
+            </span>
+            <span class="go"><a href={hubsHref}>{OV_PAGE.hubsGo}</a></span>
+          </li>
+        </ul>
+      </div>
+    {/if}
+  </section>
+
+  <section aria-labelledby="ov-sets">
+    <h2 id="ov-sets">{OV_PAGE.setsHeading}</h2>
+    <p class="muted">{OV_PAGE.setsNote}</p>
+  </section>
+
+  <section aria-labelledby="ov-settings">
+    <h2 id="ov-settings">{OV_PAGE.settingsHeading}</h2>
+    <div class="settings">
+      <label>
+        <span>{OV_PAGE.pensum}</span>
+        <select
+          value={settings.uptoWeek === null ? '' : String(settings.uptoWeek)}
+          onchange={onPensum}
         >
-          Vis på kartet
-        </a>
+          <option value="">{OV_PAGE.pensumAll}</option>
+          {#each catalog.weeks as week (week)}
+            <option value={String(week)}>{OV_PAGE.pensumUpTo(week)}</option>
+          {/each}
+        </select>
+      </label>
+      <label>
+        <span>{OV_PAGE.frameSetting}</span>
+        <select value={String(settings.minutesPerDay)} onchange={onNumber('minutesPerDay')}>
+          {#each frameChoices as minutes (minutes)}
+            <option value={String(minutes)}>{OV_PAGE.frameOption(minutes)}</option>
+          {/each}
+        </select>
+      </label>
+      <label>
+        <span>{OV_PAGE.newCards}</span>
+        <select value={String(settings.newPerDay)} onchange={onNumber('newPerDay')}>
+          {#each NEW_PER_DAY_CHOICES as choice (choice)}
+            <option value={String(choice)}>
+              {choice === 0 ? OV_PAGE.newCardsNone : OV_PAGE.newCardsUpTo(choice)}
+            </option>
+          {/each}
+        </select>
+      </label>
+      <label>
+        <span>{OV_PAGE.streakGoal}</span>
+        <select value={String(settings.dailyGoal)} onchange={onNumber('dailyGoal')}>
+          {#each DAILY_GOAL_CHOICES as choice (choice)}
+            <option value={String(choice)}>
+              {choice === 0 ? OV_PAGE.streakGoalOff : OV_PAGE.streakGoalOption(choice)}
+            </option>
+          {/each}
+        </select>
+      </label>
+    </div>
+    <!-- Koblingen til ukevalget på kartet står alltid på sin egen linje. -->
+    <details class="rules small">
+      <summary>{OV_PAGE.streakRules(streak.goal)}</summary>
+      <ul>
+        {#each STREAK_RULES as rule (rule)}
+          <li>{rule}</li>
+        {/each}
+      </ul>
+    </details>
+    <p class="week-link small muted">
+      {#if settings.uptoWeek !== null}
+        <a href={mapHrefForPensum(settings.uptoWeek)}>{OV_PAGE.mapLink}</a>
       {/if}
       {#if mapWeek && mapDiffers}
-        <span>
-          Kartet viser {mapWeek.mode === 'upto' ? 'til og med' : 'bare'} moduluke {mapWeek.week}.
-        </span>
+        <span>{OV_PAGE.mapDiffers(mapWeek.mode, mapWeek.week)}</span>
         {#if fromMap !== null}
-          <button type="button" onclick={() => setPensum(fromMap)}>
-            Øv til og med moduluke {fromMap}
+          <button type="button" class="btn" onclick={() => setPensum(fromMap)}>
+            {OV_PAGE.takeMap(fromMap)}
           </button>
         {/if}
-      {:else if settings.uptoWeek === null}
-        <span>Kartet og banearket har sitt eget ukevalg («Moduluke»).</span>
       {/if}
     </p>
-  </div>
-
-  {#if tab === 'forklar'}
-    <Explain {graph} {catalog} {chips} />
-  {:else if tab === 'regulering'}
-    <Regulation {catalog} {chips} />
-  {:else if tab === 'knutepunkter'}
-    <Hubs {catalog} {chips} />
-  {:else if tab === 'kort'}
-    <Cards {graph} {catalog} {chips} />
-  {:else}
-    <Overview {graph} {catalog} />
-  {/if}
+    <p class="small muted">
+      {OV_PAGE.storage} <code>{PROGRESS_STORAGE_KEY}</code>{OV_PAGE.storageEnd}
+      {settings.lastBackup
+        ? OV_PAGE.lastBackup(shortDay(settings.lastBackup))
+        : OV_PAGE.neverBackup}
+    </p>
+    <div class="io">
+      <button type="button" class="btn" onclick={exportFile}>{OV_PAGE.exportButton}</button>
+      <button type="button" class="btn" onclick={() => fileInput?.click()}>
+        {OV_PAGE.importButton}
+      </button>
+      <input
+        bind:this={fileInput}
+        class="file"
+        type="file"
+        accept="application/json,.json"
+        aria-label={OV_PAGE.importLabel}
+        onchange={importFile}
+      />
+      {#if confirmReset}
+        <span class="confirm">
+          {OV_PAGE.resetConfirm}
+          <button type="button" class="btn danger" onclick={reset}>{OV_PAGE.resetYes}</button>
+          <button type="button" class="btn quiet" onclick={() => (confirmReset = false)}>
+            {OV_PAGE.resetNo}
+          </button>
+        </span>
+      {:else}
+        <button type="button" class="btn quiet" onclick={() => (confirmReset = true)}>
+          {OV_PAGE.resetButton}
+        </button>
+      {/if}
+    </div>
+    {#if message}
+      <p class="message small" role="status">{message}</p>
+    {/if}
+    <p class="small muted draft">
+      <span class="badge badge-draft">Utkast</span>
+      {allDraft ? OV_PAGE.draftNote : OV_PAGE.draftNoteSome}
+    </p>
+  </section>
 </div>
 
 <style>
-  .quiz {
+  .ov {
     display: grid;
     /* minmax(0, …): ingenting i en rad (en lang <select>) kan gjøre siden bredere enn vinduet. */
     grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-    max-width: 78rem;
+    gap: 1.75rem;
+    max-width: 52rem;
     margin: 0 auto;
-    padding: 1rem 1.25rem 3rem;
-  }
-
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 0.6rem 1.5rem;
-    min-width: 0;
-    padding-bottom: 0.6rem;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .title {
-    min-width: 0;
-    max-width: 100%;
+    padding: 1.5rem 1.25rem 3rem;
   }
 
   h1 {
     margin: 0;
-    font-size: 1.45rem;
-    line-height: 1.2;
+    font: 600 2rem/1.15 var(--font-atlas, serif);
   }
 
-  .title p {
-    margin: 0.15rem 0 0;
+  h2 {
+    margin: 0 0 0.6rem;
+    font: 600 1.35rem/1.25 var(--font-atlas, serif);
+  }
+
+  .lead {
+    max-width: 40rem;
+    margin: 0.35rem 0 0;
     color: var(--text-muted);
   }
 
-  .status {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.3rem;
-    margin-left: 0.35rem;
-    vertical-align: middle;
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
-  .status-label {
+  .muted {
+    color: var(--text-muted);
+  }
+
+  .small {
     font-size: 0.85rem;
-  }
-
-  .tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  .tabs a {
-    padding: 0.4rem 0.85rem;
-    border-radius: var(--radius);
-    color: var(--text-muted);
-    text-decoration: none;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .tabs a:hover {
-    background: var(--surface-2);
-    color: var(--text);
-  }
-
-  .tabs a[aria-current='page'] {
-    background: var(--surface-2);
-    color: var(--text);
-    box-shadow: inset 0 -2px 0 var(--accent);
   }
 
   .problems,
@@ -395,198 +580,374 @@
     font-weight: 600;
   }
 
-  .problems ul {
-    margin: 0.4rem 0 0.2rem;
-    padding-left: 1.2rem;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+  /* ---------- i dag ---------- */
+
+  .today {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem 1.5rem;
+    align-items: center;
+    padding: 1.1rem 0 1.25rem;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--border);
   }
 
-  /* Bare på telefon. På bredere skjermer står utvalget alltid fremme. */
-  .filters-toggle {
-    display: none;
+  .today > :not(.today-main, .btn) {
+    grid-column: 1 / -1;
   }
 
-  .filters {
+  .today p {
+    margin: 0;
+  }
+
+  .count {
+    font: 600 1.25rem/1.3 var(--font-atlas, serif);
+  }
+
+  .count strong {
+    font-size: 1.6rem;
+  }
+
+  .count span {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  .catch {
+    font-size: 0.95rem;
+  }
+
+  .frame {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 1rem;
-    min-width: 0;
-  }
-
-  .filters label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-width: 0;
-    max-width: 100%;
-    font-size: 0.9rem;
+    gap: 0.4rem 1.5rem;
     color: var(--text-muted);
   }
 
-  .filters select {
+  .seg {
+    display: inline-flex;
+    margin: 0 0.3rem;
+    vertical-align: middle;
+    border: 1px solid var(--paper-edge);
+    border-radius: 7px;
+    overflow: hidden;
+  }
+
+  .seg button {
+    min-width: 2.6rem;
+    min-height: 2rem;
+    padding: 0.2rem 0.6rem;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .seg button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper-solid);
+    font-weight: 650;
+  }
+
+  .next a {
+    font-weight: 600;
+  }
+
+  .backup {
+    padding: 0.35rem 0.7rem;
+    border-left: 3px solid var(--accent);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--paper-edge);
+    border-radius: 8px;
+    background: var(--paper-solid);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .btn:hover {
+    border-color: var(--ink);
+  }
+
+  .btn.primary {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper-solid);
+  }
+
+  .btn.big {
+    padding: 0.7rem 1.3rem;
+    font-size: 1.05rem;
+    border-radius: 10px;
+  }
+
+  .btn.quiet {
+    background: transparent;
+  }
+
+  .btn.danger {
+    border-color: var(--problem-border);
+    color: var(--problem-text);
+  }
+
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  /* ---------- fremgang ---------- */
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.1rem;
+    margin: 0 0 1rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .week {
+    margin-bottom: 1.25rem;
+  }
+
+  .week-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.2rem 1rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1.5px solid var(--ink);
+  }
+
+  .week-head h3 {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .week-head span {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .week ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 5.5rem 11rem;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    min-height: 3.2rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .row.grey {
+    color: var(--text-muted);
+  }
+
+  .row.grey .rings {
+    opacity: 0.5;
+  }
+
+  .name {
+    font-weight: 600;
+  }
+
+  .name small {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 400;
+  }
+
+  .rings {
+    display: inline-flex;
+    gap: 0.45rem;
+  }
+
+  .due {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+
+  .due strong {
+    color: var(--text);
+  }
+
+  .go {
+    text-align: right;
+  }
+
+  .go a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+  }
+
+  /* ---------- innstillinger ---------- */
+
+  .settings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.75rem 1.25rem;
+  }
+
+  .settings label {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .settings select {
     min-width: 0;
     max-width: 100%;
+    min-height: 2.25rem;
     padding: 0.3rem 0.5rem;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     color: var(--text);
+    font-size: 0.95rem;
   }
 
-  /* Koblingen til ukevalget på kartet: en lenke dit, og en knapp som tar valget derfra. */
   .week-link {
     display: flex;
-    flex: 1 1 100%;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.3rem 0.7rem;
-    min-width: 0;
-    /* Høyden til knappen, så linjen er like høy med og uten den. */
     min-height: 1.9rem;
-    margin: 0;
-    font-size: 0.85rem;
+    margin: 0.6rem 0;
+  }
+
+  .rules {
+    margin: 0.6rem 0 0;
     color: var(--text-muted);
   }
 
-  .week-link button {
-    padding: 0.25rem 0.6rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    color: var(--text);
-    font-size: 0.85rem;
-    font-weight: 600;
+  .rules summary {
     cursor: pointer;
   }
 
-  .week-link button:hover {
-    background: var(--surface-2);
+  .rules ul {
+    margin: 0.3rem 0 0;
+    padding-left: 1.2rem;
   }
 
-  .draft-note {
-    flex: 1 1 18rem;
-    min-width: 0;
-    margin: 0;
-    font-size: 0.85rem;
-    color: var(--text-muted);
+  .io {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.4rem 0;
   }
 
-  .draft-note .badge {
+  .file {
+    display: none;
+  }
+
+  .confirm {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .message {
+    margin: 0.4rem 0;
+  }
+
+  .draft .badge {
     margin-right: 0.25rem;
   }
 
-  @media (max-width: 40rem), (pointer: coarse) {
-    .tabs a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-    }
-
-    .filters select,
-    .week-link a,
-    .week-link button {
-      min-height: 44px;
-    }
-
-    .week-link a {
-      display: inline-flex;
-      align-items: center;
-    }
-  }
-
   @media (max-width: 40rem) {
-    .quiz {
-      gap: 0.6rem;
-      padding: 0.5rem 0.75rem 2.5rem;
-    }
-
-    /* Én linje: «Øv» og kontrollstatusen. Undertittelen viker. */
-    .head {
-      gap: 0.25rem 1rem;
-      padding-bottom: 0.25rem;
-    }
-
-    .title {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 0.1rem 0.6rem;
-    }
-
-    .title p {
-      margin: 0;
-    }
-
-    .lead {
-      display: none;
-    }
-
-    .status {
-      margin-left: 0;
+    .ov {
+      gap: 1.25rem;
+      padding: 0.75rem 1rem 2.5rem;
     }
 
     h1 {
-      font-size: 1.2rem;
+      font-size: 1.6rem;
     }
 
-    /* Fanene på én linje som ruller sidelengs, i stedet for å brytes over to eller tre. */
-    .tabs {
-      flex-wrap: nowrap;
+    .today {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .today > * {
+      grid-column: 1 / -1;
+    }
+
+    .btn.big {
       width: 100%;
-      overflow-x: auto;
-      scrollbar-width: none;
+      min-height: 48px;
     }
 
-    /* Flere faner til høyre: kanten tones ut, så man ser at raden fortsetter. */
-    .tabs.more {
-      mask-image: linear-gradient(to right, #000 calc(100% - 2.75rem), transparent);
-    }
-
-    .tabs a {
-      flex: 0 0 auto;
-      padding: 0.4rem 0.6rem;
-    }
-
-    .filters-toggle {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
+    .seg button,
+    .btn {
       min-height: 44px;
-      min-width: 0;
-      padding: 0.3rem 0.7rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      text-align: left;
-      cursor: pointer;
     }
 
-    .filters-toggle strong {
-      color: var(--text);
-      font-weight: 600;
+    /* Hver temarad er to linjer: navnet og «Fortsett» øverst, ringene og antallet under. */
+    .row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'name go'
+        'rings due';
+      gap: 0.35rem 0.75rem;
     }
 
-    /* Lukket: bare merknaden om utkast, og den bare i oversikten. Hodet har alltid merket. */
-    .filters:not(.open) label,
-    .filters:not(.open) .week-link {
-      display: none;
+    .name {
+      grid-area: name;
     }
 
-    .filters:not(.open):not(.on-overview) {
-      display: none;
+    .rings {
+      grid-area: rings;
     }
 
-    .filters label {
-      flex: 1 1 100%;
+    .due {
+      grid-area: due;
+      text-align: right;
     }
 
-    .filters select {
-      flex: 1;
+    .go {
+      grid-area: go;
+    }
+
+    .go a {
+      min-height: 44px;
     }
   }
 </style>

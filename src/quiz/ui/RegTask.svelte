@@ -262,10 +262,16 @@
   const where = $derived(
     example
       ? `${PRACTICE_UI.where(areaName, 3, STEP_NAMES[3], null)} · ${PRACTICE_UI.exampleWhere}`
-      : PRACTICE_UI.where(areaName, 3, STEP_NAMES[3], round),
+      : session.review
+        ? PRACTICE_UI.reviewWhere(PRACTICE_UI.where(areaName, 3, STEP_NAMES[3], null))
+        : PRACTICE_UI.where(areaName, 3, STEP_NAMES[3], round),
   )
   /** Hodet på telefon: bare trinn og runde (plassen står i tillegg). */
-  const whereShort = $derived(PRACTICE_UI.whereShort(3, example ? null : round))
+  const whereShort = $derived(
+    session.review
+      ? PRACTICE_UI.reviewWhere(PRACTICE_UI.whereShort(3, null))
+      : PRACTICE_UI.whereShort(3, example ? null : round),
+  )
   const positionText = $derived.by(() => {
     if (example || finished) return null
     const place = position(session)
@@ -636,7 +642,8 @@
   function roundDone(): void {
     if (!stair) return
     const reached = roundAfter(3, round)
-    if (reached) quizProgress.reachRound(stair.area.id, 3, reached)
+    // Dagens repetisjon repeterer; den flytter ikke trappen (`stairs[tema].round`).
+    if (reached && !session.review) quizProgress.reachRound(stair.area.id, 3, reached)
     if (!counting) return
     const now = new Date()
     const after = stairStatus(stair, stairProgressOf(quizProgress.saved, stair.area.id), now)[2]
@@ -823,7 +830,12 @@
   {onescape}
   onkey={key}
 >
-  <div class="rounds" role="group" aria-label={PRACTICE_UI.rounds}>
+  <div
+    class="rounds"
+    role="group"
+    aria-label={PRACTICE_UI.rounds}
+    style:display={session.review ? 'none' : undefined}
+  >
     {#each STEP_ROUNDS[3] as letter (letter)}
       <button
         type="button"

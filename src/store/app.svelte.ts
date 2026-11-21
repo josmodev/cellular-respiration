@@ -25,6 +25,7 @@ import {
   parseHash,
   parseWeekQuery,
   type Route,
+  quizRedirect,
   sameJourneyQuery,
   sameRoute,
   usesFamilyQuery,
@@ -593,6 +594,16 @@ class AppStore {
     if (route.view === 'sheet') {
       if (route.pathway) this.sheetPathway = route.pathway
       return
+    }
+    // De gamle fanene i «Øv» (#/ov/kort osv.) sendes videre til #/ov (SPEC §3.5). Ruten husker
+    // hvor man kom fra, så siden kan si at oppgavene er flyttet inn i kartet.
+    const redirect = route.view === 'quiz' ? quizRedirect(window.location.hash) : null
+    if (redirect) {
+      try {
+        window.history.replaceState(window.history.state, '', redirect)
+      } catch {
+        // Historikken kan ikke skrives (innebygd visning). Siden vises likevel.
+      }
     }
     // Kinetikkvisningen og «Øv» har ingen egen tilstand her: fanen ligger i ruten.
     if (route.view === 'kinetics' || route.view === 'quiz') return

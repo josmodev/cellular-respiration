@@ -113,7 +113,8 @@ import {
   formatRoute,
   parseHash,
   parseWeekQuery,
-  QUIZ_TABS,
+  OLD_QUIZ_TABS,
+  quizRedirect,
   usesWeekQuery,
 } from '../src/store/route'
 
@@ -2870,7 +2871,7 @@ describe('koblingen mellom pensumvalget i Øv og ukevalget på kartet', () => {
   test('adressen i Øv og Kinetikk får ikke ukevalget, kartet og banearket får det', () => {
     expect(usesWeekQuery({ view: 'map', reaction: null })).toBe(true)
     expect(usesWeekQuery({ view: 'sheet', pathway: 'glycolysis' })).toBe(true)
-    expect(usesWeekQuery({ view: 'quiz', tab: 'kort' })).toBe(false)
+    expect(usesWeekQuery({ view: 'quiz' })).toBe(false)
     expect(usesWeekQuery({ view: 'kinetics', tab: 'ovelser' })).toBe(false)
     // Appen bruker regelen begge steder der adressen skrives.
     const store = readFileSync(new URL('../src/store/app.svelte.ts', import.meta.url), 'utf8')
@@ -2881,8 +2882,8 @@ describe('koblingen mellom pensumvalget i Øv og ukevalget på kartet', () => {
   test('grensesnittet: lenken til kartet og knappen som tar over kartets valg', () => {
     const view = readFileSync(new URL('../src/views/QuizView.svelte', import.meta.url), 'utf8')
     expect(view).toContain('mapHrefForPensum(settings.uptoWeek)')
-    expect(view).toContain('Vis på kartet')
-    expect(view).toContain('Øv til og med moduluke {fromMap}')
+    expect(view).toContain('OV_PAGE.mapLink')
+    expect(view).toContain('OV_PAGE.takeMap(fromMap)')
     // Pensumvalget ligger fortsatt i fremdriften, ikke i adressen.
     expect(view).toContain('quizProgress.setSettings')
     expect(view).not.toContain('app.setWeek')
@@ -2892,15 +2893,20 @@ describe('koblingen mellom pensumvalget i Øv og ukevalget på kartet', () => {
 /* ---------- ruter ---------- */
 
 describe('ruter til Øv', () => {
-  test('#/ov og fanene', () => {
-    expect(parseHash('#/ov')).toEqual({ view: 'quiz', tab: 'oversikt' })
-    expect(parseHash('#/ov/forklar')).toEqual({ view: 'quiz', tab: 'forklar' })
-    expect(parseHash('#/ov/kort?x=1')).toEqual({ view: 'quiz', tab: 'kort' })
-    expect(parseHash('#/ov/tull')).toEqual({ view: 'quiz', tab: 'oversikt', invalid: 'tull' })
-    for (const tab of QUIZ_TABS) {
-      expect(parseHash(formatRoute({ view: 'quiz', tab }))).toEqual({ view: 'quiz', tab })
+  test('#/ov er én side uten faner, og de gamle fanene videresendes dit (Ø7)', () => {
+    expect(parseHash('#/ov')).toEqual({ view: 'quiz' })
+    expect(formatRoute({ view: 'quiz' })).toBe('#/ov')
+    expect(quizRedirect('#/ov')).toBeNull()
+    // Hver gammel fane: ruten husker hvor man kom fra, og adressen sendes til #/ov.
+    for (const tab of OLD_QUIZ_TABS) {
+      expect(parseHash(`#/ov/${tab}`)).toEqual({ view: 'quiz', moved: tab })
+      expect(quizRedirect(`#/ov/${tab}`)).toBe('#/ov')
+      expect(quizRedirect(`#/ov/${tab}?x=1`)).toBe('#/ov')
     }
-    expect(formatRoute({ view: 'quiz', tab: 'oversikt' })).toBe('#/ov')
+    expect(OLD_QUIZ_TABS).toEqual(['oversikt', 'forklar', 'regulering', 'knutepunkter', 'kort'])
+    expect(parseHash('#/ov/tull')).toEqual({ view: 'quiz', invalid: 'tull' })
+    expect(quizRedirect('#/ov/tull')).toBe('#/ov')
+    expect(quizRedirect('#/kart')).toBeNull()
   })
 
   test('de andre rutene er uendret', () => {
@@ -2917,25 +2923,14 @@ describe('grensesnittet til Øv', () => {
   const read = (path: string): string =>
     readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
-  test('funn: temaet til et spørsmål står ikke fremme før stikkordene vises', () => {
-    const source = read('src/quiz/ui/Explain.svelte')
-    const markup = source.slice(source.indexOf('</script>'))
-    // Temaet («Malonyl-CoA og CPT-I») røper ofte svaret. Det står ett sted: i fasiten.
-    expect(markup.match(/\.topic\b/g)).toHaveLength(1)
-    const hidden = markup.indexOf('{#if !revealed}')
-    const shown = markup.indexOf('{:else}', hidden)
-    expect(hidden).toBeGreaterThan(0)
-    expect(markup.indexOf('{question.topic}')).toBeGreaterThan(shown)
-  })
-
   test('funn: reglene står som tekst på siden, ikke bare som svevetekst', () => {
-    const overview = read('src/quiz/ui/Overview.svelte')
-    expect(overview).toContain('{#each STREAK_RULES as rule (rule)}')
-    expect(overview).toContain('{#each MASTERY_RULES as rule (rule)}')
-    expect(overview).not.toContain('Hold pekeren')
-    expect(overview).not.toMatch(/title=\{(STREAK|mastery)/)
+    const page = read('src/views/QuizView.svelte')
+    expect(page).toContain('{#each STREAK_RULES as rule (rule)}')
+    expect(page).not.toContain('Hold pekeren')
+    expect(page).not.toMatch(/title=\{(STREAK|OV_PAGE\.streak)/)
     // Teksten om rekken følger regelen i streakOf.
     expect(STREAK_RULES.join(' ')).toContain(`per ${GRACE_WINDOW_DAYS} dager`)
+    // Mestringsreglene står fortsatt i mastery.ts, men vises ikke lenger (SPEC 1.1).
     expect(MASTERY_RULES.join(' ')).toContain('40 % «Forklar kort»')
   })
 
@@ -2976,18 +2971,18 @@ describe('grensesnittet til Øv', () => {
     const view = read('src/views/QuizView.svelte')
     // Linjen kom og gikk med kartets valg, og resten av siden flyttet seg.
     expect(view).not.toContain('{#if settings.uptoWeek !== null || mapDiffers}')
-    expect(view.match(/<p class="week-link">/g)).toHaveLength(1)
-    expect(view).toMatch(/\.week-link \{[^}]*flex: 1 1 100%;[^}]*min-height: 1\.9rem;/)
-    // Fanene på telefon toner ut høyre kant når det står flere utenfor.
-    expect(view).toContain('class:more={moreTabs}')
-  })
-
-  test('funn: spørsmålet står fremme mens stikkordene krysses av', () => {
-    for (const path of ['src/quiz/ui/Explain.svelte', 'src/quiz/ui/Hubs.svelte']) {
-      const source = read(path)
-      expect(source, path).toContain("revealBelow(keyBox?.closest('article'), keyBox)")
-      expect(source, path).not.toContain('bringIntoView(keyBox)')
-    }
+    expect(view.match(/<p class="week-link/g)).toHaveLength(1)
+    expect(view).toMatch(/\.week-link \{[^}]*min-height: 1\.9rem;/)
+    // Linjen er et eget avsnitt etter innstillingene, ikke et ledd i flex-raden der (før: et
+    // ledd med `flex: 1 1 100%`). Da tar den hele bredden av seg selv.
+    const settings = view.indexOf('<div class="settings">')
+    const settingsEnd = view.indexOf(
+      '</div>',
+      view.lastIndexOf('</label>', view.indexOf('<p class="week-link')),
+    )
+    expect(settings).toBeGreaterThan(-1)
+    expect(settingsEnd).toBeLessThan(view.indexOf('<p class="week-link'))
+    expect(view).not.toMatch(/\.settings[^{]*\.week-link/)
   })
 
   test('funn: ingenting i Øv kan gjøre siden bredere enn vinduet', () => {

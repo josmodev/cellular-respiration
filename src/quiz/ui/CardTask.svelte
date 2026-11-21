@@ -183,11 +183,17 @@
   const where = $derived(
     intro?.kind === 'walk'
       ? PRACTICE_UI.walkWhere(areaName)
-      : PRACTICE_UI.where(areaName, step, STEP_NAMES[step], step === 3 ? 'C' : null),
+      : session.review
+        ? PRACTICE_UI.reviewWhere(PRACTICE_UI.where(areaName, step, STEP_NAMES[step], null))
+        : PRACTICE_UI.where(areaName, step, STEP_NAMES[step], step === 3 ? 'C' : null),
   )
   /** Hodet på telefon: bare trinnet (og runden), så kortet får plassen. */
   const whereShort = $derived(
-    intro?.kind === 'walk' ? undefined : PRACTICE_UI.whereShort(step, step === 3 ? 'C' : null),
+    intro?.kind === 'walk'
+      ? undefined
+      : session.review
+        ? PRACTICE_UI.reviewWhere(PRACTICE_UI.whereShort(step, null))
+        : PRACTICE_UI.whereShort(step, step === 3 ? 'C' : null),
   )
   const positionText = $derived.by(() => {
     if (intro?.kind === 'walk') return PRACTICE_UI.walkPosition(intro.at + 1, intro.stops.length)
@@ -292,7 +298,8 @@
     if (!stair) return
     const own = stairProgressOf(quizProgress.saved, stair.area.id)
     const after = stairStatus(stair, own, now)[step - 1]
-    if (step === 3) quizProgress.reachRound(stair.area.id, 3, 'C')
+    // Dagens repetisjon repeterer; den flytter ikke trappen (`stairs[tema].round`).
+    if (step === 3 && !session.review) quizProgress.reachRound(stair.area.id, 3, 'C')
     if (after?.passesNow) quizProgress.passStep(stair.area.id, step, now)
   }
 
@@ -410,7 +417,12 @@
   onkey={key}
 >
   {#if step === 3}
-    <div class="rounds" role="group" aria-label={PRACTICE_UI.rounds}>
+    <div
+      class="rounds"
+      role="group"
+      aria-label={PRACTICE_UI.rounds}
+      style:display={session.review ? 'none' : undefined}
+    >
       {#each STEP_ROUNDS[3] as letter (letter)}
         <button
           type="button"

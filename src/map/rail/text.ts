@@ -176,6 +176,7 @@ export const RAIL_UI = {
     'stage-3': 'trinn 3',
     'stage-4': 'trinn 4',
     'exam-set': 'eksamenssett',
+    hubs: 'knutepunkter',
   } satisfies Record<MaskRecipe, string>,
   /** Gruppene i «Navn skjult: …», med liten forbokstav. */
   groupWords: { metabolites: 'stoffer', enzymes: 'enzymer', routes: 'veinavn' },

@@ -184,7 +184,11 @@
   const status2 = $derived(statuses[1])
 
   const areaName = $derived(stair?.area.name.nb ?? '')
-  const where = $derived(PRACTICE_UI.where(areaName, 2, STEP_NAMES[2], round))
+  const where = $derived(
+    session.review
+      ? PRACTICE_UI.reviewWhere(PRACTICE_UI.where(areaName, 2, STEP_NAMES[2], null))
+      : PRACTICE_UI.where(areaName, 2, STEP_NAMES[2], round),
+  )
   const positionText = $derived.by(() => {
     if (finished) return null
     const place = position(session)
@@ -346,7 +350,8 @@
   function roundDone(done: Round): void {
     if (!stair) return
     const reached = roundAfter(2, done)
-    if (reached) quizProgress.reachRound(stair.area.id, 2, reached)
+    // Dagens repetisjon repeterer; den flytter ikke trappen (`stairs[tema].round`).
+    if (reached && !session.review) quizProgress.reachRound(stair.area.id, 2, reached)
     if (!counting) return
     const now = new Date()
     const own = stairProgressOf(quizProgress.saved, stair.area.id)
@@ -453,7 +458,12 @@
   {onescape}
   {onkey}
 >
-  <div class="rounds" role="group" aria-label={PRACTICE_UI.rounds}>
+  <div
+    class="rounds"
+    role="group"
+    aria-label={PRACTICE_UI.rounds}
+    style:display={session.review ? 'none' : undefined}
+  >
     {#each STEP_ROUNDS[2] as letter (letter)}
       <button
         type="button"

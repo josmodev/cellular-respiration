@@ -18,6 +18,7 @@ import {
   exportProgress,
   markExampleShown,
   recordShown,
+  addMinutes,
   markRoundReached,
   markStairDay,
   markStepPassed,
@@ -61,11 +62,6 @@ export interface ImportOutcome {
 export interface SessionOptions {
   /** Leses ved hver lesing og import (koblingen oppgave → rader fra innholdet). */
   parseOptions?: () => ParseOptions
-  /**
-   * Setter dato på milepæler. Får det som skal lagres, og det dagens side viser
-   * (med siste forsøk samme dag), og gir det som skal lagres.
-   */
-  stamp?: (stored: Progress, view: Progress, now: Date) => Progress
 }
 
 export const IMPORT_REFUSED_BACKUP =
@@ -203,6 +199,14 @@ export class ProgressSession {
     }))
   }
 
+  /** Anslåtte minutter brukt på dagens repetisjon (`days[dag].min`, SPEC 5.4). */
+  addMinutes(minutes: number, now: Date): void {
+    this.#commit(now, (progress, sameDay) => ({
+      next: addMinutes(progress, minutes, now),
+      sameDay,
+    }))
+  }
+
   /** Et trinn er bestått (første dag lagres). */
   passStep(areaId: string, step: StepNo, now: Date): void {
     this.#commit(now, (progress, sameDay) => ({
@@ -302,6 +306,8 @@ export class ProgressSession {
    * Erstatter fremdriften med innholdet i en eksportfil. Det som lå i lagringen, kopieres
    * først til `PROGRESS_IMPORT_BACKUP_KEY`; går ikke det, endres ingenting.
    */
+  // `now` brukes ikke lenger (milepælene stemples ikke fra Ø7), men kallene beholder formen.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   importText(text: string, now: Date): ImportOutcome {
     const checked = checkImport(text, this.#parseOptions())
     if (!checked.ok) return checked
@@ -318,7 +324,7 @@ export class ProgressSession {
     this.#status = 'ok'
     this.#blocked = null
     this.#sameDay = {}
-    this.#progress = this.#stamp(checked.parsed.progress, now)
+    this.#progress = checked.parsed.progress
     if (!this.#write()) return { ok: false, message: IMPORT_NOT_SAVED }
     const dropped =
       checked.parsed.dropped > 0
@@ -352,13 +358,8 @@ export class ProgressSession {
     }
     const { next, sameDay } = change(this.#progress, this.#sameDay)
     this.#sameDay = sameDay
-    this.#progress = this.#stamp(next, now)
+    this.#progress = next
     if (this.#blocked === null) this.#write()
-  }
-
-  #stamp(progress: Progress, now: Date): Progress {
-    const stamp = this.#options.stamp
-    return stamp ? stamp(progress, withSameDay(progress, this.#sameDay), now) : progress
   }
 
   #write(): boolean {

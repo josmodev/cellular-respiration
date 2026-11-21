@@ -45,6 +45,7 @@
 -->
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte'
+  import { SvelteSet } from 'svelte/reactivity'
   import {
     focusablePathways,
     focusChoices,
@@ -107,6 +108,19 @@
   import ExamPanel from '../quiz/ui/ExamPanel.svelte'
   import RecallTask from '../quiz/ui/RecallTask.svelte'
   import RegTask from '../quiz/ui/RegTask.svelte'
+  import HubTask from '../quiz/ui/HubTask.svelte'
+  import ReviewDone from '../quiz/ui/ReviewDone.svelte'
+  import { createFsrsScheduler } from '../quiz/scheduler'
+  import {
+    minutesLeftToday,
+    minutesOf,
+    minutesSpentToday,
+    nextBlockIndex,
+    planReview,
+    siblingCardsOfName,
+    siblingResting,
+    taskSeconds,
+  } from '../quiz/todayReview'
   import type { MapPin } from '../map/pins'
   import { step3CardView } from '../quiz/regTask'
   import PracticePanel from '../map/rail/PracticePanel.svelte'
@@ -127,7 +141,11 @@
   import { hasPracticeParams, parsePracticeLink, withoutPracticeLink } from '../quiz/practiceLink'
   import {
     buildCardRound,
+    buildHubRound,
+    buildReview,
+    buildReviewBlock,
     buildExamRound,
+    reviewContext,
     buildPretest,
     buildRound,
     buildStep3Round,
@@ -143,13 +161,14 @@
   } from '../quiz/practiceStart'
   import { PRACTICE_UI } from '../quiz/practiceText'
   import { quizProgress } from '../quiz/progress.svelte'
-  import { isDue } from '../quiz/scheduler'
   import {
     chunkFinished,
     currentItem,
     exampleSeen,
+    hasNextChunk,
     postpone,
     revealedUnrated,
+    type Session,
     skipIntro,
   } from '../quiz/session'
   import { stairProgressOf } from '../quiz/progress'
@@ -248,7 +267,7 @@
    * Trinn 4 står i høyre panel (SPEC 2.0: høyre plass er én). Mens det står, vises verken
    * detaljpanelet eller reiseloggen der.
    */
-  const examShown = $derived(practice.active && practice.session?.step === 4)
+  const examShown = $derived(practice.active && practice.session?.step === 4 && !reviewIsFinished())
   /** Telefon: trinn 4-arket er senket til håndtakslinjen, så kartet synes. */
   let examLowered = $state(false)
   /** Telefon, trinn 4 med arket senket: merkene i statuslinjen står rett over arket (SPEC 7). */
@@ -404,13 +423,16 @@
 
   // Når noe velges, eller bunnarket endrer høyde, flyttes kartet akkurat nok til at det
   // valgte ikke havner under panelet. Unntak: et kompartmentkort i trinn 1 har zoomet ut
-  // etter svaret (oppgavelinjen blir høyere av baksiden, og kartet skal ikke fly tilbake).
+  // etter svaret (oppgavelinjen blir høyere av baksiden, og kartet skal ikke fly tilbake), og
+  // knutepunktene, som står i helcellevisningen.
   $effect(() => {
     const ref = app.selected
     void insetBottom
     if (!ref) return
     untrack(() => {
       if (zoomedOutFor !== null && zoomedOutFor === practiceItemId()) return
+      // Knutepunktene står i helcellevisningen: det valgte stoffet og veiene lyser opp der.
+      if (practice.active && practice.session?.across) return
       void tick().then(() => canvas?.keepVisible(ref))
     })
   })
@@ -604,16 +626,22 @@
   const stairs = $derived(buildStairs(graph, catalog, quizProgress.settings.uptoWeek))
   /** Trinnummeret kartet viser per reaksjon (til «Det er trinn 7, …»). */
   const stepNumbers = $derived(new Map(map.edges.map((edge) => [edge.reaction, edge.number])))
-  /** Oppgaver som har forfalt i pensum hittil (merket ved «Øv»). */
-  const dueCount = $derived.by(() => {
-    const now = new Date()
-    const states = quizProgress.saved.cards
-    let count = 0
-    for (const key of stairs.tasks.keys()) {
-      if (Object.hasOwn(states, key) && isDue(states[key], now)) count += 1
-    }
-    return count
-  })
+  /** Det dagens repetisjon trenger å vite om innholdet (src/quiz/practiceStart.ts). */
+  const reviewOptions = $derived(reviewContext(graph, catalog, stairs.uptoWeek))
+  /**
+   * Dagens repetisjon nå: køen, tidsanslaget og det som venter (SPEC 3.1, 5.3). Rammen gjelder
+   * per dag: det som alt er øvd i dag, er trukket fra, så merket tømmes når rammen er brukt.
+   */
+  const reviewPlan = $derived(
+    planReview(stairs, quizProgress.saved, new Date(), {
+      ...reviewOptions,
+      minutes: minutesLeftToday(quizProgress.saved, new Date()),
+    }),
+  )
+  /** Anslåtte minutter brukt på dagens repetisjon i dag. */
+  const reviewSpent = $derived(minutesSpentToday(quizProgress.saved, new Date()))
+  /** Oppgaver i dagens repetisjon (merket ved «Øv»). */
+  const dueCount = $derived(reviewPlan.entries.length)
   /** «Bytt tema» i panelet. Null: temaet følger det som er valgt på kartet. */
   let pickedArea = $state<string | null>(null)
   /**
@@ -662,6 +690,12 @@
   ): boolean {
     const now = new Date()
     const stair = stairOfArea(stairs, areaId)
+    // Trinn 2 i et tema uten tegnet vei er strek (SPEC 4.2). Navn fra andre veier skal ikke
+    // blandes inn uten forklaring, så adressen gir beskjed i stedet for en økt.
+    if (step === 2 && stair?.steps[1].unavailable === 'not-drawn') {
+      showNotice(PRACTICE_UI.notBuilt.notDrawn)
+      return false
+    }
     // Første gang i temaet: valget «Se veien først» / «Prøv et eksamensspørsmål først» /
     // «Start trinn 1» (SPEC 2.1). `choose`: tilbake til valget etter forhåndstesten.
     const first =
@@ -718,6 +752,161 @@
     practice.start(session)
     return true
   }
+
+  /** Gjør klart kartet for en ny økt (som startPractice), og start den. */
+  function beginSession(session: Session): void {
+    if (maskFromLink) clearMask()
+    if (journey.active) journey.leave()
+    if (!practice.session) viewBeforePractice = canvas?.viewNow() ?? null
+    app.select(null)
+    tool = null
+    introJourney = false
+    examLowered = false
+    settleExam()
+    practice.start(session)
+  }
+
+  /**
+   * Dagens repetisjon (SPEC 5.3): første blokk i køen. `only`: bare disse nøklene (koblingen
+   * nedover fra trinn 4), og oppsummeringen tilbyr veien tilbake til `returnTo`. Sant når den
+   * startet.
+   */
+  function startReview(only?: readonly string[], returnTo?: string): boolean {
+    const now = new Date()
+    // Det som er igjen av dagens ramme. Er den brukt, ber «Start» uttrykkelig om en runde til
+    // med en hel ramme (SPEC 5.3: ellers venter resten til i morgen).
+    const left = minutesLeftToday(quizProgress.saved, now)
+    const plan = planReview(stairs, quizProgress.saved, now, {
+      ...reviewOptions,
+      minutes: left > 0 ? left : quizProgress.settings.minutesPerDay,
+      ...(only ? { only: new Set(only), minutes: Number.MAX_SAFE_INTEGER / 60 } : {}),
+    })
+    countedReview = new SvelteSet()
+    const session = buildReview(stairs, quizProgress.saved, plan, now, Date.now(), returnTo)
+    if (!session) {
+      showNotice(PRACTICE_UI.todayEmpty)
+      return false
+    }
+    beginSession(session)
+    return true
+  }
+
+  /**
+   * Dagens repetisjon fører tiden (SPEC 5.4, `days[dag].min`): hver oppgave som besvares første
+   * gang, legger sitt tidsanslag til dagen, så rammen gjelder per dag og ikke per start.
+   * Søskenregelen (5.2): er navnet på et enzym svart riktig, regnes de forfalte navnekortene om
+   * samme enzym som repetert (`good`); de vises ikke (todayReview tar dem ut av køen).
+   */
+  let countedReview = new SvelteSet<string>()
+  const cardScheduler = createFsrsScheduler()
+  $effect(() => {
+    const session = practice.session
+    const review = session?.review
+    if (!session || !review) return
+    const answered = Object.entries(session.first)
+    untrack(() => {
+      const kind = review.blocks[review.at]?.kind
+      if (!kind) return
+      const now = new Date()
+      let seconds = 0
+      for (const [key, right] of answered) {
+        if (countedReview.has(key)) continue
+        countedReview.add(key)
+        seconds += taskSeconds(kind, key, reviewOptions)
+        if (!right || kind !== 'name') continue
+        for (const card of siblingCardsOfName(
+          key,
+          stairs,
+          quizProgress.saved,
+          now,
+          reviewOptions,
+        )) {
+          quizProgress.card(
+            card,
+            (previous) => cardScheduler.grade(previous, 'good', now),
+            'good',
+            now,
+          )
+        }
+      }
+      if (seconds > 0) quizProgress.addMinutes(seconds / 60, now)
+    })
+  })
+
+  /** Knutepunktene, «På tvers» (SPEC 2.8), i helcellevisningen. */
+  function startHubs(): boolean {
+    const session = buildHubRound(stairs, quizProgress.saved, new Date(), Date.now())
+    if (!session) {
+      showNotice(PRACTICE_UI.hubsEmpty)
+      return false
+    }
+    beginSession(session)
+    return true
+  }
+
+  /**
+   * Dagens repetisjon går videre av seg selv: når en blokk er ferdig, starter neste blokk som
+   * fortsatt har noe å gjøre (søskenregelen kan ha tømt en). Er det ingen, står oppsummeringen
+   * (ReviewDone).
+   */
+  $effect(() => {
+    const session = practice.session
+    if (!session?.review || !chunkFinished(session) || hasNextChunk(session)) return
+    untrack(() => {
+      const review = session.review
+      if (!review) return
+      const now = new Date()
+      const keep = (key: string) =>
+        !siblingResting(key, stairs, quizProgress.saved, now, reviewOptions) &&
+        stairs.tasks.has(key)
+      const next = nextBlockIndex(review, keep)
+      if (!next) return
+      const firsts = Object.values(session.first)
+      const carried = {
+        ...review,
+        answered: (review.answered ?? 0) + firsts.length,
+        correct: (review.correct ?? 0) + firsts.filter(Boolean).length,
+      }
+      const block = buildReviewBlock(
+        stairs,
+        quizProgress.saved,
+        carried,
+        next.at,
+        next.keys,
+        now,
+        Date.now(),
+      )
+      if (!block) return
+      settleExam()
+      app.select(null)
+      practice.update(block)
+    })
+  })
+
+  /** Dagens repetisjon er ferdig: oppsummeringen står i oppgavelinjen. */
+  const reviewFinished = $derived(reviewIsFinished())
+  function reviewIsFinished(): boolean {
+    const session = practice.session
+    if (!session?.review || !chunkFinished(session) || hasNextChunk(session)) return false
+    const now = new Date()
+    const keep = (key: string) =>
+      !siblingResting(key, stairs, quizProgress.saved, now, reviewOptions) && stairs.tasks.has(key)
+    return nextBlockIndex(session.review, keep) === null
+  }
+  const reviewTally = $derived.by(() => {
+    const session = practice.session
+    const review = session?.review
+    if (!session || !review) return { answered: 0, correct: 0 }
+    const firsts = Object.values(session.first)
+    return {
+      answered: (review.answered ?? 0) + firsts.length,
+      correct: (review.correct ?? 0) + firsts.filter(Boolean).length,
+    }
+  })
+  const reviewBackTo = $derived.by(() => {
+    const id = practice.session?.review?.returnTo
+    return id ? (stairOfArea(stairs, id)?.area.name.nb ?? null) : null
+  })
 
   /** Kartutsnittet da økten startet (SPEC 2.0: «Kartet og «Skjul navn» blir som før»). */
   let viewBeforePractice: { x: number; y: number; k: number } | null = null
@@ -815,6 +1004,11 @@
   /** Temaets veier i pensum hittil for økten (også på pause), eller ingen. */
   const practiceTheme = $derived.by((): string[] => {
     const session = practice.session
+    // Knutepunktene: veiene inn og ut for knutepunktet som står.
+    if (session?.across) {
+      const key = currentItem(session)?.key
+      return key ? [...(stairs.tasks.get(key)?.pathwayIds ?? [])] : []
+    }
     const stair = session ? stairOfArea(stairs, session.areaId) : undefined
     return stair ? themePathways(graph, catalog, stair.area, quizProgress.settings.uptoWeek) : []
   })
@@ -846,7 +1040,7 @@
       hideRegions?: boolean
     } | null => {
       const session = practice.session
-      if (!session || session.intro !== null) return null
+      if (!session || session.intro !== null || session.across) return null
       const cardStep = session.step === 1 || (session.step === 3 && session.round === 'C')
       if (!cardStep) return null
       const item = currentItem(session)
@@ -884,11 +1078,16 @@
       (session.phase.kind === 'keys' ||
         session.phase.kind === 'rated' ||
         session.intro?.kind === 'example')
-    const recipe = session ? (examOpen ? 'stage-3' : recipeOf(session.step, session.round)) : null
+    const hubOpen = session?.across === true && session.phase.kind !== 'ask'
+    const own = session && !session.across ? session : null
+    const stepRecipe = own ? (examOpen ? 'stage-3' : recipeOf(own.step, own.round)) : null
+    // Knutepunktene: navnene på veiene inn og ut er blanke (SPEC 2.8).
+    const recipe = session?.across ? 'hubs' : stepRecipe
     // Trinn 1: navnet kortet spør om, er blankt til «Vis svar» (src/quiz/cardTask.ts).
     const card = session ? practiceCard : null
     const asked = card?.asked ?? []
-    const shown = card?.shown ?? []
+    // Knutepunktene: etter «Vis fasit» står navnene på veiene (SPEC 2.8).
+    const shown = hubOpen ? theme.map((id) => `routes:${id}` as MaskKey) : (card?.shown ?? [])
     const key =
       recipe && theme.length > 0
         ? `${recipe}|${names}|${theme.join(',')}|${asked.join(',')}|${shown.join(',')}`
@@ -939,14 +1138,16 @@
       void openPracticeTool()
       return
     }
+    if (link.kind === 'today') {
+      if (!startReview()) void openPracticeTool()
+      return
+    }
+    if (link.kind === 'hubs') {
+      if (!startHubs()) void openPracticeTool()
+      return
+    }
     if (link.kind !== 'area') {
-      showNotice(
-        link.kind === 'today'
-          ? PRACTICE_UI.notBuilt.today
-          : link.kind === 'hubs'
-            ? PRACTICE_UI.notBuilt.hubs
-            : PRACTICE_UI.notBuilt.set,
-      )
+      showNotice(PRACTICE_UI.notBuilt.set)
       void openPracticeTool()
       return
     }
@@ -969,7 +1170,10 @@
       void openPracticeTool()
       return
     }
-    startPractice(link.areaId, step)
+    if (!startPractice(link.areaId, step)) {
+      pickedArea = link.areaId
+      void openPracticeTool()
+    }
   }
 
   async function openPracticeTool(): Promise<void> {
@@ -979,7 +1183,11 @@
 
   onMount(() => {
     // Første lesing venter til kartet er tegnet (masken og flyturen trenger det).
-    void tick().then(practiceFromAddress)
+    void tick().then(() => {
+      // En økt som sto (eller gikk), ble borte ved omlastingen: si fra i stedet for stille.
+      if (practice.takeLostOnReload() && !practice.session) showNotice(PRACTICE_UI.lostAfterReload)
+      practiceFromAddress()
+    })
     window.addEventListener('hashchange', practiceFromAddress)
     // Siden lukkes eller lastes på nytt: økten forsvinner (den lagres ikke), men et spørsmål med
     // stikkordene vist skal fortsatt hvile.
@@ -1000,7 +1208,9 @@
   )
   /** Oppgavelinjen står: en økt går, og (smal skjerm) ingen ark ligger over den. */
   const taskShown = $derived(
-    practice.active && practice.session?.step !== 4 && !(narrow && (tool !== null || panelOpen)),
+    practice.active &&
+      (practice.session?.step !== 4 || reviewFinished) &&
+      !(narrow && (tool !== null || panelOpen)),
   )
   $effect(() => {
     if (!taskShown) taskInset = 0
@@ -1014,6 +1224,11 @@
     const session = practice.active ? practice.session : null
     if (!session) {
       canvas?.fitContent()
+      return
+    }
+    // Knutepunktene: hele cellen (helcellevisningen, SPEC 2.8).
+    if (session.across) {
+      canvas?.fitWorld()
       return
     }
     if (session.step === 2 && session.round !== 'A') return
@@ -1033,7 +1248,11 @@
    * av første vei, og du panorerer selv.
    */
   function fitPracticeTheme(): void {
-    const theme = app.mask?.mask.theme ?? practiceTheme
+    // Økten først: i dagens repetisjon kan masken ennå stå for blokken før (et annet tema).
+    const theme =
+      practice.session && practiceTheme.length > 0
+        ? practiceTheme
+        : (app.mask?.mask.theme ?? practiceTheme)
     const session = practice.session
     const names = session?.step === 3 && session.round === 'B' ? 'enzymes' : null
     if (!canvas?.fitTheme(theme, names)) canvas?.fitContent()
@@ -1087,9 +1306,21 @@
     const mask = app.mask?.mask
     // Økten: «Øv: Glykolysen · trinn 2 ×», eller «Fortsett øvingen →» når den er lukket.
     const session = practice.session
-    const sessionArea = session ? stairOfArea(stairs, session.areaId)?.area.name.nb : undefined
+    const sessionArea = session?.across
+      ? PRACTICE_UI.acrossName
+      : session
+        ? stairOfArea(stairs, session.areaId)?.area.name.nb
+        : undefined
+    const ownLabel = session?.review
+      ? PRACTICE_UI.reviewChip
+      : session?.across
+        ? PRACTICE_UI.hubChip
+        : undefined
     const practiced = practiceChip({
-      session: session && sessionArea ? { area: sessionArea, step: session.step } : null,
+      session:
+        session && sessionArea
+          ? { area: sessionArea, step: session.step, ...(ownLabel ? { label: ownLabel } : {}) }
+          : null,
       paused: practice.paused,
       onend: endPractice,
       onresume: resumePractice,
@@ -1757,6 +1988,11 @@
                 progress={quizProgress.saved}
                 areaId={practiceArea}
                 due={dueCount}
+                minutes={minutesOf(reviewPlan.seconds)}
+                waiting={reviewPlan.waiting}
+                spent={minutesOf(reviewSpent * 60)}
+                onreview={() => void startReview()}
+                onhubs={stairs.across.length > 0 ? () => void startHubs() : undefined}
                 paused={practice.paused && practice.session !== null}
                 onpick={(id) => (pickedArea = id)}
                 onstart={(id, step, round) => void startPractice(id, step, round)}
@@ -1862,7 +2098,34 @@
       {/if}
 
       <!-- ØVING-KROK 3 av 3: oppgavelinjen, bare mens en økt går. -->
-      {#if taskShown && regTaskShown}
+      {#if taskShown && reviewFinished}
+        <ReviewDone
+          answered={reviewTally.answered}
+          correct={reviewTally.correct}
+          left={reviewPlan.entries.length}
+          more={reviewPlan.due}
+          backTo={reviewBackTo}
+          bottom={taskBottom}
+          bind:inset={taskInset}
+          onmore={() => void startReview()}
+          onback={() => {
+            const id = practice.session?.review?.returnTo
+            if (id) void startPractice(id, 4)
+          }}
+          onclose={endPractice}
+        />
+      {:else if taskShown && practice.session?.across}
+        <HubTask
+          {stairs}
+          bottom={taskBottom}
+          bind:inset={taskInset}
+          onagain={() => void startHubs()}
+          onfit={zoomOutForAnswer}
+          onclose={pausePractice}
+          onescape={escapePractice}
+          onend={endPractice}
+        />
+      {:else if taskShown && regTaskShown}
         <RegTask
           {graph}
           {stairs}
@@ -2003,6 +2266,7 @@
           bind:lowered={examLowered}
           onstart={(id, step, round) => void startPractice(id, step, round ?? null)}
           onback={(id) => void startPractice(id, 1, null, undefined, { choose: true })}
+          onreview={(keys, id) => void startReview(keys, id)}
           onclose={pausePractice}
           onend={endPractice}
         />

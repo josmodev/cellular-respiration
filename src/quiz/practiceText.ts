@@ -179,7 +179,7 @@ export const PRACTICE_UI = {
   newWaiting: (count: number) =>
     count === 1 ? 'Ett nytt kort venter.' : `${count} nye kort venter.`,
   newLimitReached: (perDay: number) =>
-    `Dagens grense på ${perDay} nye kort er nådd. Du kan ta flere selv.`,
+    `Dagens grense på ${perDay} nye kort, for alle temaene til sammen, er nådd. Du kan ta flere selv.`,
   allSeen: 'Alle kortene i trinnet er sett. De kommer tilbake når de forfaller.',
   moreNew: (count: number) => `Ta ${count} nye kort til`,
   toStep: (step: StepNo) => `Trinn ${step} →`,
@@ -303,7 +303,8 @@ export const PRACTICE_UI = {
   introStart: 'Start trinn 1',
   introNote: 'Første gang er det lurt å se veien før du øver på den.',
   walkWhere: (area: string) => `${area} · Se veien først`,
-  walkPosition: (at: number, of: number) => `trinn ${at} av ${of}`,
+  /** Veiens steg, ikke trappens trinn: «steg 3 av 14». */
+  walkPosition: (at: number, of: number) => `steg ${at} av ${of}`,
   walkNote: 'Bare å se på. Det vurderes ikke.',
   walkNoLine: 'Ingen kort oppsummering er ført for dette trinnet ennå.',
   walkNoLineReverse:
@@ -321,8 +322,25 @@ export const PRACTICE_UI = {
       : count === 1
         ? '1 oppgave har forfalt.'
         : `${count} oppgaver har forfalt.`,
-  todayNote:
-    'Dagens repetisjon på tvers av temaene er ikke bygget ennå. I en temaøkt kommer det som har forfalt, først.',
+  todayNote: 'Bare oppgaver du har møtt før, i småblokker per tema.',
+  /** «14 oppgaver · ca. 15 min» (SPEC 3.1). */
+  todaySummary: (count: number, minutes: number) =>
+    `${count === 1 ? '1 oppgave' : `${count} oppgaver`} · ca. ${minutes} min`,
+  todayWaiting: (count: number) => `${count} venter til senere`,
+  todayStart: 'Start',
+  todayStartTitle: 'Start dagens repetisjon i kartet',
+  /** Rammen for i dag er brukt opp (SPEC 5.3: rammen gjelder per dag). */
+  todayFrameUsed: (waiting: number) =>
+    waiting === 1
+      ? 'dagens ramme er brukt. 1 oppgave venter til i morgen.'
+      : `dagens ramme er brukt. ${waiting} oppgaver venter til i morgen.`,
+  /** «Gjort i dag: ca. 14 min» (anslått, `days[dag].min`). */
+  todaySpent: (minutes: number) => `Gjort i dag: ca. ${minutes} min.`,
+  todayExtra: 'Ta en runde til',
+  todayExtraTitle: 'En ekstra runde med dagens tidsramme. Det som venter, tas da i dag.',
+  acrossLabel: 'På tvers:',
+  acrossHubs: 'knutepunktene, i hele cellen',
+  acrossStart: 'Start',
   themeWeek: (week: number) => `moduluke ${week}`,
   stairLabel: (area: string) => `Trappen for ${area}`,
   here: 'du er her',
@@ -370,6 +388,8 @@ export const PRACTICE_UI = {
   chip: (area: string, step: StepNo) => `Øv: ${area} · trinn ${step}`,
   chipTitle: 'Avslutt økten. Kartet og «Skjul navn» blir som før.',
   chipEnd: (area: string, step: StepNo) => `Avslutt økten: ${area} · trinn ${step}`,
+  chipEndPrefix: 'Avslutt økten:',
+  hubChip: 'Øv: knutepunkter',
   resumeChip: 'Fortsett øvingen →',
   resumeChipTitle: 'Fortsett økten der du gikk ut',
   pausedMaskChip: 'Avslutt økten og vis navn',
@@ -379,13 +399,73 @@ export const PRACTICE_UI = {
 
   /* ----- adressene ----- */
   notBuilt: {
-    today: 'Dagens repetisjon er ikke bygget ennå. Øv-panelet viser temaene.',
-    hubs: 'Knutepunktene i kartet er ikke bygget ennå. Øv-panelet viser temaene.',
     set: 'Eksamenssettene er ikke bygget ennå. Øv-panelet viser temaene.',
     step: 'Det trinnet er ikke flyttet inn i kartet ennå. Øv-panelet viser trappen.',
     badStep: 'Trinnet i adressen finnes ikke (trinn 1–4). Øv-panelet viser trappen.',
     area: 'Fant ikke temaet i adressen. Øv-panelet viser temaene.',
+    /** Trinn 2 i et tema uten tegnet vei (SPEC 4.2: strek, «ikke tegnet ennå»). */
+    notDrawn:
+      'Temaet er ikke tegnet på kartet ennå, så trinn 2 kan ikke øves. Trinn 1 og 3 kan øves uten kartmål.',
   },
+  /** Beskjeden når en adresse ber om noe som ikke har noe å gjøre nå. */
+  todayEmpty: 'Ingenting har forfalt i dag. Nye oppgaver tas i temaene (Øv-panelet).',
+  hubsEmpty: 'Ingen knutepunkter i pensum hittil.',
+  /** Etter omlasting med en økt på pause (SPEC: økten lagres ikke). */
+  lostAfterReload: 'Økten ble avsluttet da siden ble lastet på nytt. Det du svarte på, er lagret.',
+
+  /* ----- dagens repetisjon (SPEC 5.3) ----- */
+  reviewWhere: (area: string) => `I dag · ${area}`,
+  reviewWhereShort: 'I dag',
+  reviewChip: 'Øv: dagens repetisjon',
+  acrossName: 'Knutepunkter',
+  reviewDone: (count: number) =>
+    count === 1
+      ? 'Dagens repetisjon er ferdig: 1 oppgave.'
+      : `Dagens repetisjon er ferdig: ${count} oppgaver.`,
+  reviewDoneCorrect: (correct: number, total: number) =>
+    `${correct} av ${total} riktige på første forsøk. Det du bommet på, kommer igjen snart.`,
+  reviewWaiting: (count: number) =>
+    count === 1
+      ? 'Dagens ramme er brukt. 1 oppgave venter til i morgen.'
+      : `Dagens ramme er brukt. ${count} oppgaver venter til i morgen.`,
+  /** Noe får fortsatt plass i dagens ramme (bommede oppgaver kommer igjen samme dag). */
+  reviewLeft: (count: number) =>
+    count === 1
+      ? '1 oppgave til får plass i dagens ramme.'
+      : `${count} oppgaver til får plass i dagens ramme.`,
+  reviewContinue: 'Ta dem nå',
+  reviewMore: 'Ta en runde til nå',
+  reviewBack: (area: string) => `Tilbake til eksamensspørsmålene i ${area} →`,
+  reviewDoneButton: 'Ferdig',
+  /** Koblingen nedover fra trinn 4 (SPEC 2.7). */
+  downwardNow: 'Ta dem nå',
+  downwardNowTitle:
+    'Start dagens repetisjon med det som ble hentet frem. Etterpå kan du gå tilbake til eksamensspørsmålene.',
+
+  /* ----- knutepunktene (SPEC 2.8) ----- */
+  hubBar: 'Knutepunkter',
+  hubWhere: 'På tvers · Knutepunkter',
+  hubAsk: (name: string) =>
+    `Hvilke veier fører inn til ${name}, og hvilke går ut? Tenk gjennom dem, så trykk «Vis fasit».`,
+  hubMapNote: 'Kartet viser hele cellen. Navnene på veiene er blanke til fasiten.',
+  hubReveal: 'Vis fasit',
+  hubSkip: 'Hopp over',
+  hubIn: (name: string) => `Inn til ${name}`,
+  hubOut: (name: string) => `Ut fra ${name}`,
+  hubBranch: 'Forgreninger til andre veier',
+  hubTick: 'Kryss av veiene du kom på. Pek eller trykk på en linje for å se veien på kartet.',
+  hubScore: (ticked: number, total: number) => `${ticked} av ${total} husket`,
+  hubSave: 'Lagre og neste',
+  hubExtras: 'Videre til veier som ikke er lagt inn ennå (til orientering, teller ikke)',
+  hubKeys: (count: number) =>
+    `Taster: ${count > 1 ? `1–${Math.min(9, count)}` : '1'} krysser av · A alle · N ingen · Enter lagrer`,
+  hubDone: (count: number) =>
+    count === 0
+      ? 'Ingen knutepunkter å ta nå.'
+      : `${count === 1 ? '1 knutepunkt' : `${count} knutepunkter`} gjennomgått. De kommer igjen med økende mellomrom.`,
+  hubAgain: 'Flere knutepunkter',
+  /** «3 av 5 med alle veiene» (andel 1 på første forsøk). */
+  hubDoneAll: (all: number, total: number) => `${all} av ${total} med alle veiene.`,
 } as const
 
 /** Tekstene i trinn 4 «Eksamen» i høyre panel (SPEC.md §2.5, §2.1, §2.7). */
@@ -395,6 +475,8 @@ export const EXAM_UI = {
   kicker: (area: string, at: number | null, of: number | null) =>
     `${area} · 4 Eksamen${at !== null && of !== null ? ` · ${at} av ${of}` : ''}`,
   title: (at: number, of: number) => `Spørsmål ${at} av ${of}`,
+  /** I dagens repetisjon teller økten alle oppgavene, ikke bare spørsmålene. */
+  reviewTitle: (at: number, of: number) => `Oppgave ${at} av ${of} i dagens repetisjon`,
   titleChosen: 'Spørsmål',
   exampleTitle: 'Løst eksempel',
   pretestKicker: 'Dette spør eksamen om',
@@ -519,4 +601,122 @@ export const EXAM_UI = {
 export function shortDay(day: string): string {
   const [, month, date] = day.split('-').map(Number)
   return `${date}.${month}.`
+}
+
+/** Tekstene på Øv-siden (SPEC.md §4): ren oversikt, ingen oppgaver. */
+export const OV_PAGE = {
+  title: 'Øv',
+  lead: 'Her ser du hva du bør øve på i dag og hvor du står. All øving skjer i kartet: hver lenke åpner kartet på riktig tema og trinn.',
+  /** Videresendingen fra de gamle fanene (SPEC 3.5). */
+  moved: (tab: string) =>
+    `Fanen «${OLD_TAB_NAMES[tab] ?? tab}» finnes ikke lenger. Alle oppgaver løses nå i kartet: velg et tema under, eller start dagens repetisjon.`,
+
+  /* ----- i dag (4.1) ----- */
+  todayHeading: 'I dag',
+  todayCount: (count: number) => (count === 1 ? '1 oppgave i dag' : `${count} oppgaver i dag`),
+  todayMinutes: (minutes: number) => `ca. ${minutes} min`,
+  todayWaiting: (count: number) => `${count} venter til senere`,
+  todayNone: 'Ingenting har forfalt i dag',
+  todayNote:
+    'Bare oppgaver du har møtt før, i småblokker på 3–5 per tema. Nye oppgaver tas i temaene under.',
+  todayStart: 'Start dagens repetisjon',
+  /** Rammen gjelder per dag (SPEC 5.3): det som er gjort i dag, er trukket fra. */
+  todaySpent: (spent: number, frame: number) => `Gjort i dag: ca. ${spent} av ${frame} min.`,
+  todayFrameUsed: 'Dagens ramme er brukt',
+  todayWaitingTomorrow: (count: number) => `${count} venter til i morgen`,
+  todayExtra: 'Ta en runde til',
+  catchUp: (waiting: number, minutes: number, days: number) =>
+    `${waiting === 1 ? '1 oppgave venter' : `${waiting} oppgaver venter`}. Med ${minutes} min om dagen er du à jour om ca. ${days} dager.`,
+  frame: 'Tidsramme',
+  frameUnit: 'min per dag',
+  frameLabel: 'Minutter per dag',
+  streak: (days: number) => (days === 1 ? '1 dag på rad' : `${days} dager på rad`),
+  streakRules: (goal: number) =>
+    goal > 0
+      ? `Slik fungerer rekken (minst ${goal} oppgaver per dag)`
+      : 'Slik fungerer rekken (slått av)',
+  next: 'Neste:',
+  nextLink: (area: string, step: number) => `${area}, trinn ${step} →`,
+  nextWhy: 'laveste trinn i pensum hittil; temaer du er i gang med først, så tyngste moduluke',
+  allPassed: 'Alle trinn i pensum hittil er bestått.',
+  backup: (days: number) =>
+    `Du har øvd ${days} dager uten sikkerhetskopi. Fremdriften ligger bare i denne nettleseren.`,
+  backupNow: 'Eksporter nå',
+
+  /* ----- fremgang per moduluke (4.2) ----- */
+  progressHeading: 'Fremgang per moduluke',
+  week: (week: number) => `Moduluke ${week}`,
+  weekSummary: (n: number, of: number) => `${n} av ${of} temaer på trinn 3 eller høyere`,
+  weekOutside: 'ikke i pensum hittil',
+  rowTodayWord: 'i dag',
+  rowNone: '–',
+  rowGo: (started: boolean, step: number) => `${started ? 'Fortsett' : 'Start'} trinn ${step} →`,
+  rowDone: 'Alle trinn bestått',
+  rowNotDrawn: 'trinn 2: ikke tegnet ennå · trinn 1 og 3 uten kartmål',
+  rowOutside: 'ikke i pensum hittil',
+  ringsLabel: (states: string) => `Trinn 1 til 4: ${states}`,
+  legend: {
+    passed: 'bestått',
+    ready: 'klar for neste',
+    ongoing: 'i gang',
+    none: 'ikke begynt',
+    na: 'ikke tegnet / for få oppgaver',
+    rep: 'trenger repetisjon',
+  },
+  acrossHeading: 'På tvers',
+  acrossNote: 'sammenhengen mellom veiene, i helcellevisningen',
+  hubs: (count: number) => `Knutepunkter (${count})`,
+  hubsNote: 'stoffer der flere veier møtes',
+  hubsGo: 'Start →',
+
+  /* ----- eksamenssett (4.3) ----- */
+  setsHeading: 'Eksamenssett',
+  setsNote:
+    'Blandede eksamensspørsmål, løst i kartet med lukket bok, med fasiten til slutt. Settene kommer i en senere etappe. Til da øves spørsmålene i trinn 4 i hvert tema.',
+
+  /* ----- nederst (4.4) ----- */
+  settingsHeading: 'Innstillinger og sikkerhetskopi',
+  pensum: 'Pensum hittil',
+  pensumAll: 'Alt som er lagt inn',
+  pensumUpTo: (week: number) => `Til og med moduluke ${week}`,
+  frameSetting: 'Tidsramme per dag',
+  frameOption: (minutes: number) => `${minutes} min`,
+  newCards: 'Nye kort per dag',
+  newCardsNone: 'Ingen nye',
+  newCardsUpTo: (n: number) => `Høyst ${n}`,
+  streakGoal: 'Rekke',
+  streakGoalOff: 'Av',
+  streakGoalOption: (n: number) => `${n} oppgaver per dag`,
+  mapLink: 'Vis på kartet',
+  mapDiffers: (mode: 'upto' | 'only', week: number) =>
+    `Kartet viser ${mode === 'upto' ? 'til og med' : 'bare'} moduluke ${week}.`,
+  takeMap: (week: number) => `Øv til og med moduluke ${week}`,
+  storage: 'Fremdriften lagres bare i denne nettleseren (nøkkelen',
+  storageEnd: '). Eksporter den for å ta sikkerhetskopi eller flytte den til en annen maskin.',
+  /** Datoen slutter alt på punktum («22.11.»), så setningen får ikke ett til. */
+  lastBackup: (day: string) => `Sist eksportert ${day}${day.endsWith('.') ? '' : '.'}`,
+  neverBackup: 'Aldri eksportert.',
+  exportButton: 'Eksporter',
+  importButton: 'Importer',
+  importLabel: 'Importer fremdrift fra fil',
+  resetButton: 'Nullstill',
+  resetConfirm: 'Slette all fremdrift?',
+  resetYes: 'Ja, slett',
+  resetNo: 'Avbryt',
+  exported: 'Fremdriften er lagret som en fil. Ta vare på den som sikkerhetskopi.',
+  importCancelled: 'Importen er avbrutt. Ingenting er endret.',
+  importUnreadable: 'Filen kunne ikke leses.',
+  draftNote:
+    'Alt i Øv er utkast: spørsmål og stikkordlister er skrevet av en AI-assistent, og oppgavene og kortene lages av innhold som ikke er kontrollert mot kilde ennå.',
+  draftNoteSome:
+    'Spørsmål og stikkordlister er skrevet av en AI-assistent. Det som ikke er kontrollert mot kilde ennå, er merket «Utkast».',
+} as const
+
+/** Navnene de gamle fanene hadde, til beskjeden etter videresendingen. */
+const OLD_TAB_NAMES: Readonly<Record<string, string>> = {
+  forklar: 'Forklar kort',
+  regulering: 'Hva skjer når',
+  knutepunkter: 'Knutepunkter',
+  kort: 'Kort',
+  oversikt: 'Oversikt',
 }

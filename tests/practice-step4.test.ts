@@ -171,7 +171,7 @@ describe('trinn 4 i kartet (SPEC 2.5, 3.1)', () => {
     const view = read('src/views/MapView.svelte')
     // Etter «Vis sensorstikkord» står navnene igjen (stage-3), ikke før.
     expect(view).toContain("session.phase.kind === 'keys'")
-    expect(view).toContain("(examOpen ? 'stage-3' : recipeOf(session.step, session.round))")
+    expect(view).toContain("(examOpen ? 'stage-3' : recipeOf(own.step, own.round))")
     // Høyre plass er én: trinn 4 står der detaljpanelet ellers står.
     expect(view).toMatch(/\{#if examShown\}[\s\S]*<ExamPanel[\s\S]*\{:else\}[\s\S]*<DetailPanel/)
     // Trinn 4 har ingen oppgavelinje.

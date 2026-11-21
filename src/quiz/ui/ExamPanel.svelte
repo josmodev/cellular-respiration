@@ -62,7 +62,7 @@
   } from '../examTask'
   import { practice } from '../practice.svelte'
   import { stairOfArea } from '../practiceStart'
-  import { EXAM_UI, percentText, shortDay } from '../practiceText'
+  import { EXAM_UI, percentText, PRACTICE_UI, shortDay } from '../practiceText'
   import { stairProgressOf } from '../progress'
   import { quizProgress } from '../progress.svelte'
   import { gradeOf } from '../review'
@@ -75,6 +75,7 @@
     examTally,
     exampleNextKeyword,
     noteDownward,
+    reviewPosition,
     pickQuestion,
     rateQuestion,
     revealedUnrated,
@@ -103,6 +104,11 @@
     lowered?: boolean
     onstart: (areaId: string, step: StepNo, round?: Round | null) => void
     onback: (areaId: string) => void
+    /**
+     * «Ta dem nå»: dagens repetisjon med det koblingen nedover hentet frem (SPEC 2.7, 5.3).
+     * Oppsummeringen av repetisjonen går tilbake til trinn 4 i temaet (`areaId`).
+     */
+    onreview?: (keys: readonly string[], areaId: string) => void
     onclose: () => void
     onend: () => void
   }
@@ -115,6 +121,7 @@
     lowered = $bindable(false),
     onstart,
     onback,
+    onreview,
     onclose,
     onend,
   }: Props = $props()
@@ -143,8 +150,10 @@
   const finished = $derived(!intro && chunkFinished(session))
   const groups = $derived(question ? keywordGroups(question) : { counting: [], bonus: [] })
   const score = $derived(question && revealed ? markedQuestionScore(question, marks) : null)
-  const of = $derived(session.chunks[session.chunk]?.keys.length ?? 0)
-  const at = $derived(Math.min(session.at + 1, of))
+  /** Dagens repetisjon: plassen i hele repetisjonen («Oppgave 7 av 14 i dagens repetisjon»). */
+  const reviewPlace = $derived(session.review ? reviewPosition(session) : null)
+  const of = $derived(reviewPlace?.of ?? session.chunks[session.chunk]?.keys.length ?? 0)
+  const at = $derived(reviewPlace?.at ?? Math.min(session.at + 1, of))
   const progress = $derived(quizProgress.saved)
   const own = $derived(stair ? stairProgressOf(progress, stair.area.id) : null)
 
@@ -249,6 +258,8 @@
 
   /** Lagt til i dagens repetisjon, og det som bare anbefales (SPEC 2.7). */
   let pulled = $state<string[]>([])
+  /** Nøklene som ble hentet frem ved siste vurdering («Ta dem nå»). */
+  let pulledKeys = $state<string[]>([])
   let recommended = $state<string[]>([])
 
   function nameOfTask(taskKey: string): string {
@@ -287,6 +298,7 @@
     const done = picked.pull.length > 0 ? quizProgress.pullForward(picked.pull, now) : []
     const advised = [...picked.pull.filter((k) => !done.includes(k)), ...picked.recommend]
     pulled = done.map(nameOfTask)
+    pulledKeys = done
     recommended = advised.map(nameOfTask)
     practice.update(noteDownward(rateQuestion(session, result.fraction), [...done, ...advised]))
     void tick().then(() => {
@@ -396,6 +408,10 @@
   /** Oppgavene økten hentet frem eller anbefalte, og hvor de øves (SPEC 2.7). */
   const downwardKeys = $derived(session.downward ?? [])
   const downwardAt = $derived(downwardStart(downwardKeys, stairs.tasks))
+  /** Det som er hentet frem og har forfalt (har tilstand): kan tas i dagens repetisjon nå. */
+  const reviewable = $derived(
+    downwardKeys.filter((taskKey) => Object.hasOwn(quizProgress.saved.cards, taskKey)),
+  )
   const downwardArea = $derived(
     downwardAt ? (stairOfArea(stairs, downwardAt.areaId)?.area.name.nb ?? '') : '',
   )
@@ -472,13 +488,21 @@
       : example
         ? EXAM_UI.exampleTitle
         : item && !item.repeat && of > 0
-          ? EXAM_UI.title(at, of)
+          ? session.review
+            ? EXAM_UI.reviewTitle(at, of)
+            : EXAM_UI.title(at, of)
           : EXAM_UI.titleChosen,
   )
   const kickerText = $derived(
     pretest
       ? EXAM_UI.pretestKicker
-      : EXAM_UI.kicker(areaName, example || finished ? null : at, example || finished ? null : of),
+      : session.review
+        ? PRACTICE_UI.reviewWhere(EXAM_UI.kicker(areaName, null, null))
+        : EXAM_UI.kicker(
+            areaName,
+            example || finished ? null : at,
+            example || finished ? null : of,
+          ),
   )
 </script>
 
@@ -561,6 +585,16 @@
           <p class="big">{EXAM_UI.emptyAll(listTasks.length, nextFree)}</p>
         {:else}
           <p class="big">{EXAM_UI.summaryNone}</p>
+        {/if}
+        {#if reviewable.length > 0 && onreview}
+          <button
+            type="button"
+            class="btn primary"
+            title={PRACTICE_UI.downwardNowTitle}
+            onclick={() => onreview?.(reviewable, session.areaId)}
+          >
+            {PRACTICE_UI.downwardNow} →
+          </button>
         {/if}
         {#if downwardAt}
           <p class="rep">{EXAM_UI.downward(downwardKeys.map(nameOfTask).join(', '))}</p>
@@ -748,7 +782,21 @@
                   {EXAM_UI.feedbackGrade(percentText(score.fraction), EXAM_UI.grades[grade])}
                 </p>
               {/if}
-              {#if pulled.length > 0}<p class="rep">{EXAM_UI.pulled(pulled.join(', '))}</p>{/if}
+              {#if pulled.length > 0}
+                <p class="rep">
+                  {EXAM_UI.pulled(pulled.join(', '))}
+                  {#if onreview}
+                    <button
+                      type="button"
+                      class="linkbtn"
+                      title={PRACTICE_UI.downwardNowTitle}
+                      onclick={() => onreview?.(pulledKeys, session.areaId)}
+                    >
+                      {PRACTICE_UI.downwardNow} →
+                    </button>
+                  {/if}
+                </p>
+              {/if}
               {#if recommended.length > 0}
                 <p class="rep">{EXAM_UI.recommended(recommended.join(', '))}</p>
               {/if}
@@ -851,7 +899,10 @@
     {:else if question && phase.kind === 'rated'}
       <span class="grow"></span>
       <button type="button" class="btn primary" bind:this={nextButton} onclick={next}>
-        {session.at + 1 < session.items.length ? EXAM_UI.next : EXAM_UI.done}
+        {session.at + 1 < session.items.length ||
+        (session.review && session.review.at + 1 < session.review.blocks.length)
+          ? EXAM_UI.next
+          : EXAM_UI.done}
       </button>
     {/if}
   </footer>
@@ -1233,6 +1284,18 @@
   .rep::before {
     content: '↓ ';
     font-weight: 800;
+  }
+
+  .linkbtn {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
   }
 
   .exkw {

@@ -77,7 +77,7 @@ describe('m2: nullstilling sier fra når den ikke ble gjort', () => {
 
   test('Øv-siden viser meldingen fra nullstillingen', async () => {
     const { readFileSync } = await import('node:fs')
-    const source = readFileSync(new URL('../src/quiz/ui/Overview.svelte', import.meta.url), 'utf8')
+    const source = readFileSync(new URL('../src/views/QuizView.svelte', import.meta.url), 'utf8')
     expect(source).toContain('quizProgress.reset().message')
     expect(source).not.toContain("'All fremdrift i Øv er slettet.'")
   })

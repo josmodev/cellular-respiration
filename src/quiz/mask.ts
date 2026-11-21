@@ -81,6 +81,7 @@ export const MASK_RECIPES = [
   'stage-3',
   'stage-4',
   'exam-set',
+  'hubs',
 ] as const
 export type MaskRecipe = (typeof MASK_RECIPES)[number]
 
@@ -215,6 +216,15 @@ export function examSetMask(pathways: readonly string[]): SessionMask {
   return { ...stage4Mask(pathways), recipe: 'exam-set' }
 }
 
+/**
+ * Knutepunktene («På tvers», SPEC 2.8): navnene på veiene inn til og ut fra stoffet er
+ * blanke, i helcellevisningen. Som i trinnene er reguleringen, merkene og fargen skjult, og
+ * naboveiene som ellers.
+ */
+export function hubMask(theme: readonly string[]): SessionMask {
+  return build('hubs', theme, [...STAGE_BASE, 'routes'], NEIGHBOUR_GROUPS)
+}
+
 /** Valgene en oppskrift kan ta (de som ikke gjelder oppskriften, ses bort fra). */
 export interface RecipeOptions {
   /** Trinn 2 runde A: navnetypen som er skjult. */
@@ -258,6 +268,8 @@ function baseMask(
       return stage4Mask(theme)
     case 'exam-set':
       return examSetMask(theme)
+    case 'hubs':
+      return hubMask(theme)
   }
 }
 

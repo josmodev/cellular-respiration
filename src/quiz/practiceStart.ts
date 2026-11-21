@@ -11,6 +11,7 @@ import { regItemOf, restingRegulatorCards, step3CardRank, targetRows } from './r
 import { isDue } from './scheduler'
 import {
   type Intro,
+  orderForSession,
   planCards,
   planRegRound,
   planRound,
@@ -22,9 +23,11 @@ import {
   nextRound,
   type Round,
   stepStatus,
+  type StairProgress,
   type Stairs,
   type StepNo,
 } from './stair'
+import { type ReviewOptions, type ReviewPlan, type ReviewState, stepOfKind } from './todayReview'
 
 /** Trinnene som kan øves i kartet nå (Ø6: alle fire; trinn 4 i høyre panel). */
 export const MAP_STEPS: readonly StepNo[] = [1, 2, 3, 4]
@@ -414,4 +417,113 @@ export function pretestOffered(
     stored?.pretest === undefined &&
     pretestKey(catalog, stair, stairProgressOf(progress, areaId)) !== null
   )
+}
+
+/* ---------- dagens repetisjon og knutepunktene (SPEC 2.8, 5.3) ---------- */
+
+/** Høyst så mange knutepunkter i én økt fra «På tvers» (designvalg: de tar ca. 90 s hver). */
+export const HUB_SESSION_TASKS = 5
+
+/**
+ * Økten for én blokk i dagens repetisjon: én form fra ett tema, med de gitte nøklene. Navn
+ * stilles i C-form (SPEC 2.3), «Hva skjer når» i B-form, kortene som i trinn 1 og trinn 3
+ * runde C, spørsmålene i høyre panel, knutepunktene i helcellevisningen.
+ */
+export function buildReviewBlock(
+  stairs: Stairs,
+  progress: Progress,
+  review: ReviewState,
+  at: number,
+  keys: readonly string[],
+  now: Date,
+  seed: number,
+): Session | null {
+  const block = review.blocks[at]
+  if (!block || keys.length === 0) return null
+  const { step, round } = stepOfKind(block.kind)
+  const stair = block.areaId ? stairOfArea(stairs, block.areaId) : undefined
+  const doneBefore = review.blocks.slice(0, at).reduce((sum, entry) => sum + entry.keys.length, 0)
+  return startSession({
+    areaId: block.areaId,
+    step,
+    round,
+    chunks: [{ keys: [...keys], names: 'enzymes' }],
+    valueBefore: stair && block.kind !== 'hub' ? stepValue(stair, step, progress, now) : 0,
+    seed,
+    review: { ...review, at, doneBefore },
+    ...(block.kind === 'hub' ? { across: true as const } : {}),
+  })
+}
+
+/**
+ * Dagens repetisjon fra starten: første blokk i planen, eller null når ingenting er forfalt.
+ * `returnTo`: temaet koblingen nedover i trinn 4 kom fra (oppsummeringen går tilbake dit).
+ */
+export function buildReview(
+  stairs: Stairs,
+  progress: Progress,
+  plan: Pick<ReviewPlan, 'blocks'>,
+  now: Date,
+  seed: number,
+  returnTo?: string,
+): Session | null {
+  if (plan.blocks.length === 0) return null
+  const review: ReviewState = {
+    blocks: plan.blocks,
+    at: 0,
+    total: plan.blocks.reduce((sum, block) => sum + block.keys.length, 0),
+    doneBefore: 0,
+    ...(returnTo ? { returnTo } : {}),
+  }
+  return buildReviewBlock(stairs, progress, review, 0, plan.blocks[0].keys, now, seed)
+}
+
+/**
+ * Knutepunktene («På tvers», SPEC 2.8): forfalte først, så nye, så de svakeste, inntil
+ * HUB_SESSION_TASKS. Null når det ikke finnes knutepunkter i pensum hittil.
+ */
+export function buildHubRound(
+  stairs: Stairs,
+  progress: Progress,
+  now: Date,
+  seed: number,
+): Session | null {
+  if (stairs.across.length === 0) return null
+  const own: StairProgress = { results: progress.results, states: progress.cards, passed: {} }
+  const keys = orderForSession(stairs.across, own, now, seed)
+    .slice(0, HUB_SESSION_TASKS)
+    .map((task) => task.key)
+  return startSession({
+    areaId: '',
+    step: 1,
+    round: null,
+    chunks: [{ keys, names: 'enzymes' }],
+    valueBefore: 0,
+    seed,
+    across: true,
+  })
+}
+
+/**
+ * Det dagens repetisjon trenger å vite om innholdet (src/quiz/todayReview.ts): vekttallet til
+ * et spørsmål, reaksjonene en «Hva skjer når»-oppgave gjelder (radene), og enzymet til en
+ * reaksjon (søskenregelen). Minutter per vekttall står ikke i innholdet ennå (sets.yaml,
+ * etappe ØI), så spørsmål får foreløpig QUESTION_SECONDS_FALLBACK.
+ */
+export function reviewContext(
+  graph: Graph,
+  catalog: Pick<Catalog, 'questions' | 'regulation'>,
+  uptoWeek: number | null,
+): Omit<ReviewOptions, 'minutes'> {
+  const points = new Map(catalog.questions.map((question) => [`q:${question.id}`, question.points]))
+  return {
+    minutesPerPoint: null,
+    pointsOf: (key) => points.get(key),
+    reactionsOf: (task) => {
+      if (task.family !== 'regitem') return task.reactionId ? [task.reactionId] : []
+      const item = regItemOf(catalog, task.key, uptoWeek)
+      return item ? targetRows(item).map((row) => row.reaction.id) : []
+    },
+    enzymeOfReaction: (reaction) => graph.reactions.get(reaction)?.enzyme ?? undefined,
+  }
 }

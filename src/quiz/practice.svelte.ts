@@ -12,6 +12,30 @@
 import type { Session } from './session'
 
 const LAST_AREA_KEY = 'metabolismekart:ov:sist-tema'
+/**
+ * Satt i `sessionStorage` (per fane) mens en økt finnes. Står den der når siden lastes, ble en
+ * økt borte ved omlastingen, og kartet sier fra i stedet for at den forsvinner stille.
+ */
+export const OPEN_SESSION_KEY = 'metabolismekart:ov:okt'
+
+function readOpenSession(): boolean {
+  try {
+    const was = window.sessionStorage.getItem(OPEN_SESSION_KEY) !== null
+    window.sessionStorage.removeItem(OPEN_SESSION_KEY)
+    return was
+  } catch {
+    return false
+  }
+}
+
+function writeOpenSession(open: boolean): void {
+  try {
+    if (open) window.sessionStorage.setItem(OPEN_SESSION_KEY, '1')
+    else window.sessionStorage.removeItem(OPEN_SESSION_KEY)
+  } catch {
+    // Uten lagring sies det bare ikke fra etter omlasting.
+  }
+}
 
 function readLastArea(): string | null {
   try {
@@ -37,6 +61,15 @@ class PracticeStore {
   #drafts = new Map<string, string>()
   /** Temaet du sist øvde på, eller null. */
   lastArea = $state<string | null>(typeof window === 'undefined' ? null : readLastArea())
+  /** En økt ble borte da siden ble lastet på nytt (se OPEN_SESSION_KEY). Leses én gang. */
+  #lostOnReload = typeof window === 'undefined' ? false : readOpenSession()
+
+  /** Sant første gang den spørres når en økt gikk tapt ved omlasting. */
+  takeLostOnReload(): boolean {
+    const lost = this.#lostOnReload
+    this.#lostOnReload = false
+    return lost
+  }
 
   /** En økt står på kartet nå (ikke på pause). */
   get active(): boolean {
@@ -49,7 +82,8 @@ class PracticeStore {
     this.paused = false
     this.exposed = false
     this.#drafts.clear()
-    this.#remember(session.areaId)
+    if (session.areaId) this.#remember(session.areaId)
+    writeOpenSession(true)
   }
 
   /** Bytt ut økten (svar, neste oppgave, neste bolk). */
@@ -69,6 +103,7 @@ class PracticeStore {
 
   /** Avslutt økten. */
   end(): void {
+    writeOpenSession(false)
     this.session = null
     this.paused = false
     this.exposed = false

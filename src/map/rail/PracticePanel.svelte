@@ -5,14 +5,18 @@
   det).
 
   Alle fire trinn øves i kartet (MAP_STEPS): trinn 1–3 i oppgavelinjen, trinn 4 i høyre panel.
-  Panelet lover ikke noe som ikke finnes: dagens repetisjon står bare som et antall forfalte
-  oppgaver.
+  Øverst står dagens repetisjon (SPEC 3.1): antallet, anslått tid, hva som venter, og «Start».
 
   Props
     stairs    trappen i pensum hittil (stair.ts)
     progress  fremdriften slik den er lagret (quizProgress.saved: dagsforsøkene)
     areaId    temaet i fokus, eller null når ingen tema finnes i pensum hittil
-    due       antall oppgaver som har forfalt
+    due       antall oppgaver i dagens repetisjon
+    minutes   anslått tid for dem (minutter)
+    waiting   forfalte oppgaver som ikke får plass i dag
+    spent     anslåtte minutter brukt på dagens repetisjon i dag (rammen gjelder per dag)
+    onreview  «Start»: dagens repetisjon i kartet (eller en runde til når rammen er brukt)
+    onhubs    «På tvers»: knutepunktene i hele cellen (SPEC 2.8), når det finnes noen
     paused    en økt står på pause
     onpick    «Bytt tema»
     onstart   start et trinn i kartet (tema, trinn, runde: trinn 2 og 3, ellers null)
@@ -32,23 +36,38 @@
     type StepNo,
     type StepStatus,
   } from '../../quiz/stair'
-  import { formatRoute, type QuizTab } from '../../store/route'
 
   interface Props {
     stairs: Stairs
     progress: Progress
     areaId: string | null
     due: number
+    minutes?: number
+    waiting?: number
+    spent?: number
+    onreview?: () => void
+    onhubs?: () => void
     paused: boolean
     onpick: (areaId: string) => void
     onstart: (areaId: string, step: StepNo, round: Round | null) => void
     onresume: () => void
   }
 
-  let { stairs, progress, areaId, due, paused, onpick, onstart, onresume }: Props = $props()
-
-  /** Trinnene som ikke er i kartet ennå, og fanen på Øv-siden der de øves nå (ingen fra Ø6). */
-  const ELSEWHERE: Partial<Record<StepNo, QuizTab>> = {}
+  let {
+    stairs,
+    progress,
+    areaId,
+    due,
+    minutes = 0,
+    waiting = 0,
+    spent = 0,
+    onreview,
+    onhubs,
+    paused,
+    onpick,
+    onstart,
+    onresume,
+  }: Props = $props()
 
   /**
    * Kan trinnet startes i kartet? Trinn 1 og 3 når temaet har oppgaver i trinnet (også med
@@ -128,10 +147,8 @@
   const R = 10
   const C = 2 * Math.PI * R
 
-  function hrefFor(step: StepNo): string {
-    const tab = ELSEWHERE[step]
-    return tab ? formatRoute({ view: 'quiz', tab }) : '#/ov'
-  }
+  /** Alle trinn øves i kartet. Står et trinn likevel utenfor, går lenken til oversikten. */
+  const OVERVIEW_HREF = '#/ov'
 
   function pickTheme(event: Event): void {
     onpick((event.currentTarget as HTMLSelectElement).value)
@@ -146,12 +163,46 @@
 {/if}
 
 <div class="today">
-  <p class="rl-p">
-    <strong>{PRACTICE_UI.todayLabel}</strong>
-    {PRACTICE_UI.todayDue(due)}
-  </p>
-  <p class="rl-p rl-muted rl-small">{PRACTICE_UI.todayNote}</p>
+  <div class="today-text">
+    <p class="rl-p">
+      <strong>{PRACTICE_UI.todayLabel}</strong>
+      {due > 0
+        ? PRACTICE_UI.todaySummary(due, minutes)
+        : waiting > 0
+          ? PRACTICE_UI.todayFrameUsed(waiting)
+          : PRACTICE_UI.todayDue(0)}
+    </p>
+    <p class="rl-p rl-muted rl-small">
+      {#if spent > 0}{PRACTICE_UI.todaySpent(spent)}{/if}
+      {due > 0 && waiting > 0
+        ? `${PRACTICE_UI.todayWaiting(waiting)} · ${PRACTICE_UI.todayNote}`
+        : PRACTICE_UI.todayNote}
+    </p>
+  </div>
+  {#if due > 0 && onreview}
+    <button
+      type="button"
+      class="rl-btn primary"
+      title={PRACTICE_UI.todayStartTitle}
+      onclick={onreview}
+    >
+      {PRACTICE_UI.todayStart}
+    </button>
+  {:else if waiting > 0 && onreview}
+    <button type="button" class="rl-btn" title={PRACTICE_UI.todayExtraTitle} onclick={onreview}>
+      {PRACTICE_UI.todayExtra}
+    </button>
+  {/if}
 </div>
+{#if onhubs}
+  <div class="today across">
+    <p class="rl-p">
+      <strong>{PRACTICE_UI.acrossLabel}</strong>
+      {PRACTICE_UI.acrossHubs}
+    </p>
+    <button type="button" class="rl-btn" onclick={onhubs}>{PRACTICE_UI.acrossStart}</button>
+  </div>
+{/if}
 
 {#if !stair}
   <p class="rl-p rl-muted">{PRACTICE_UI.noThemes}</p>
@@ -184,6 +235,9 @@
                   stroke-dasharray="{(C * arc(status)).toFixed(1)} {C.toFixed(1)}"
                   transform="rotate(-90 12 12)"
                 />
+              {:else if status.state === 'ongoing'}
+                <!-- I gang, men ennå 0 %: et merke øverst (som StepRing). -->
+                <circle class="started" cx="12" cy="2" r="2" />
               {/if}
               <text x="12" y="15.8">{status.step}</text>
             {/if}
@@ -217,12 +271,7 @@
         {:else if status.state === 'na'}
           <div class="step static">{@render row()}</div>
         {:else}
-          <a
-            class="step"
-            href={hrefFor(status.step)}
-            title={PRACTICE_UI.notInMapTitle}
-            aria-label={label}
-          >
+          <a class="step" href={OVERVIEW_HREF} title={PRACTICE_UI.notInMapTitle} aria-label={label}>
             {@render row()}
           </a>
         {/if}
@@ -262,7 +311,7 @@
         : PRACTICE_UI.continueStep(here, STEP_NAMES[here])}
     </button>
   {:else if here !== null}
-    <a class="rl-btn primary wide" href={hrefFor(here)} title={PRACTICE_UI.notInMapTitle}>
+    <a class="rl-btn primary wide" href={OVERVIEW_HREF} title={PRACTICE_UI.notInMapTitle}>
       {PRACTICE_UI.continueElsewhere(here, STEP_NAMES[here])}
     </a>
   {:else}
@@ -303,8 +352,29 @@
   }
 
   .today {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     padding-bottom: 6px;
     border-bottom: 1px solid var(--paper-rule);
+  }
+
+  .today-text {
+    min-width: 0;
+  }
+
+  .today.across {
+    padding-top: 6px;
+  }
+
+  .today .rl-btn {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .today .rl-p {
+    margin: 0 0 2px;
   }
 
   .area-head {
@@ -380,8 +450,10 @@
     font-weight: 500;
   }
 
+  /* «du er her» står under trinnets navn, så prosent og runde får plassen til høyre. */
   .here {
-    margin-left: 6px;
+    display: table;
+    margin-top: 1px;
     padding: 0 6px;
     border-radius: 8px;
     background: var(--ink);
@@ -419,6 +491,10 @@
     fill: none;
     stroke: var(--ink);
     stroke-width: 2.4;
+  }
+
+  .ring .started {
+    fill: var(--ink);
   }
 
   .ring text {
@@ -514,9 +590,13 @@
   /* Telefon: fire rader med berøringsmål på minst 44 px. Dagens tall og forklaringen av
      rundene står på Øv-siden (lenken nederst), så arket holder seg under 45 % av høyden. */
   @media (max-width: 720px) {
-    .today,
-    .round-help {
+    .round-help,
+    .today .rl-muted {
       display: none;
+    }
+
+    .today .rl-btn {
+      min-height: 44px;
     }
 
     .step {

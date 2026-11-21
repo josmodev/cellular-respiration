@@ -1,0 +1,137 @@
+// Øv-siden (SPEC.md §4) som ren logikk: én rad per tema, gruppert per moduluke, med
+// trappens tilstand, antall i dag og «Fortsett»; summen per moduluke; anbefalingen «Neste».
+// Ingen nettleser og ingen lagring. Siden selv har ingen oppgaver: hver rad er en lenke inn i
+// kartet (src/quiz/practiceLink.ts).
+import type { Catalog } from './catalog'
+import { stairProgressOf } from './progress'
+import type { Progress } from './progress'
+import {
+  type AreaStair,
+  continueStep,
+  stairStatus,
+  type Stairs,
+  type StepNo,
+  type StepStatus,
+} from './stair'
+
+export interface OverviewRow {
+  areaId: string
+  name: string
+  week: number
+  /** Temaet har oppgaver i pensum hittil. Uten: grå rad, «ikke i pensum hittil». */
+  open: boolean
+  statuses: StepStatus[]
+  /** Trinnet «Fortsett» peker på, eller null når alle trinn er bestått. */
+  next: StepNo | null
+  /** Noe er gjort i temaet (en ring er ikke tom). */
+  started: boolean
+  /** Oppgaver fra temaet i dagens repetisjon. */
+  today: number
+  /** Trinn 2 er strek fordi ingen vei i temaet er tegnet. */
+  notDrawn: boolean
+}
+
+export interface OverviewWeek {
+  week: number
+  rows: OverviewRow[]
+  /** Temaer i pensum hittil som står på trinn 3 eller høyere (eller har bestått alt). */
+  atStep3: number
+  /** Temaer i pensum hittil i uken. */
+  open: number
+}
+
+/** Står temaet på trinn 3 eller høyere? «Fortsett» peker på 3 eller 4, eller alt er bestått. */
+export function atStepThreeOrHigher(next: StepNo | null): boolean {
+  return next === null || next >= 3
+}
+
+function rowOf(
+  stair: AreaStair,
+  progress: Progress,
+  now: Date,
+  todayOf: (areaId: string) => number,
+): OverviewRow {
+  const statuses = stairStatus(stair, stairProgressOf(progress, stair.area.id), now)
+  return {
+    areaId: stair.area.id,
+    name: stair.area.name.nb,
+    week: stair.area.moduleWeek,
+    open: stair.open,
+    statuses,
+    next: continueStep(statuses),
+    started: statuses.some((status) => status.state !== 'none' && status.state !== 'na'),
+    today: todayOf(stair.area.id),
+    notDrawn: stair.steps[1].unavailable === 'not-drawn',
+  }
+}
+
+/** Radene per moduluke, i ukenes rekkefølge og temaenes rekkefølge i innholdet. */
+export function overviewWeeks(
+  stairs: Pick<Stairs, 'areas'>,
+  progress: Progress,
+  now: Date,
+  todayOf: (areaId: string) => number = () => 0,
+): OverviewWeek[] {
+  const byWeek = new Map<number, OverviewRow[]>()
+  for (const stair of stairs.areas) {
+    const row = rowOf(stair, progress, now, todayOf)
+    const list = byWeek.get(row.week) ?? []
+    list.push(row)
+    byWeek.set(row.week, list)
+  }
+  return [...byWeek.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([week, rows]) => {
+      const open = rows.filter((row) => row.open)
+      return {
+        week,
+        rows,
+        open: open.length,
+        atStep3: open.filter((row) => atStepThreeOrHigher(row.next)).length,
+      }
+    })
+}
+
+/** Vekttallene per moduluke i spørsmålene (for «tyngste moduluke først»). */
+export function pointsPerWeek(catalog: Pick<Catalog, 'questions'>): Map<number, number> {
+  const out = new Map<number, number>()
+  for (const question of catalog.questions) {
+    out.set(question.moduleWeek, (out.get(question.moduleWeek) ?? 0) + question.points)
+  }
+  return out
+}
+
+/**
+ * Anbefalingen under «Start dagens repetisjon» (SPEC 4.1): temaet med lavest «Fortsett»-trinn
+ * blant temaene i pensum hittil. Ved likt trinn kommer et tema du er i gang med, foran et du
+ * ikke har begynt på (ellers peker «Neste» bort fra det du holder på med), så tyngste moduluke
+ * (flest vekttall i spørsmålene), så temaenes rekkefølge. Null når alt er bestått eller ingen
+ * tema er i pensum.
+ */
+export function recommendation(
+  weeks: readonly OverviewWeek[],
+  weekPoints: ReadonlyMap<number, number>,
+): { areaId: string; name: string; step: StepNo } | null {
+  let best: (OverviewRow & { next: StepNo }) | null = null
+  for (const week of weeks) {
+    for (const row of week.rows) {
+      if (!row.open || row.next === null) continue
+      const candidate = { ...row, next: row.next }
+      if (!best) {
+        best = candidate
+        continue
+      }
+      if (row.next !== best.next) {
+        if (row.next < best.next) best = candidate
+        continue
+      }
+      if (row.started !== best.started) {
+        if (row.started) best = candidate
+        continue
+      }
+      const heavier = (weekPoints.get(row.week) ?? 0) - (weekPoints.get(best.week) ?? 0)
+      if (heavier > 0) best = candidate
+    }
+  }
+  return best ? { areaId: best.areaId, name: best.name, step: best.next } : null
+}

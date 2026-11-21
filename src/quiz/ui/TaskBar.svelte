@@ -17,7 +17,7 @@
     where     hvor du er, som tekst
     whereShort  hvor du er på telefon («Trinn 3 · A»), så oppgaven får plassen. Uten den: `where`
     position  «7 av 12», «kommer igjen» eller null
-    step      trinnet (miniatyrtrappen)
+    step      trinnet (miniatyrtrappen), eller null utenfor trappen
     passed    trinnene som er bestått (miniatyrtrappen)
     inset     (bindes) hvor mye av kartets nedre kant linjen dekker, i piksler
     onclose   ×, og Esc
@@ -35,7 +35,8 @@
     where: string
     whereShort?: string
     position: string | null
-    step: StepNo
+    /** Trinnet, eller null utenfor trappen (knutepunktene, oppsummeringen av dagens repetisjon). */
+    step: StepNo | null
     passed?: readonly StepNo[]
     inset?: number
     /** Avstanden fra linjens underkant til kartets underkant (statuslinjen under den). */
@@ -120,17 +121,19 @@
   {onkeydown}
 >
   <header class="tb-head">
-    <span class="mini" role="img" aria-label="Trinn {step} av 4">
-      {#each STEPS as n (n)}
-        <i
-          class:cur={n === step}
-          class:ok={n !== step && passed.includes(n)}
-          title="{n} {STEP_NAMES[n]}"
-        >
-          {n !== step && passed.includes(n) ? '✓' : n}
-        </i>
-      {/each}
-    </span>
+    {#if step !== null}
+      <span class="mini" role="img" aria-label="Trinn {step} av 4">
+        {#each STEPS as n (n)}
+          <i
+            class:cur={n === step}
+            class:ok={n !== step && passed.includes(n)}
+            title="{n} {STEP_NAMES[n]}"
+          >
+            {n !== step && passed.includes(n) ? '✓' : n}
+          </i>
+        {/each}
+      </span>
+    {/if}
     <h2 class="where" tabindex="-1" bind:this={heading}>
       {#if whereShort}<span class="long">{where}</span><span class="short">
           {whereShort}

@@ -104,15 +104,13 @@ Slik skal tallene leses:
 - Svarene rettes med toleranse og enhetskontroll, og løsningen vises i stikkordsform.
 - Lekeplass med glidebrytere for Vmax, Km og hemmer, og begrepskort for selvtest.
 
-**Øv (utenfor kartet)**
+**Øv**
 
-- «Forklar kort»: spørsmål i eksamensform med vekttall og moduluke. Skriv eller tenk gjennom svaret, se stikkordlisten og kryss av det svaret dekket. Poengene er andelen av det oppgaven krever, ganget med vekttallet: ber oppgaven om to av flere mulige svar, gir to full uttelling, og stikkord oppgaven ikke spør etter, står som «i tillegg» uten å gi trekk. Temaet står først sammen med stikkordene, så det ikke røper svaret. Der sensorveiledningene sier hva som ikke kreves, står det som «forventes ikke».
-- «Hva skjer når …»: gitt et hormon, et forhold (høyt NADH/NAD⁺) eller et stoff, avgjør for hvert enzym om det aktiveres, hemmes eller ikke påvirkes. Oppgavene lages av reguleringen som står i innholdet. Der kildene er uenige, godtas også «påvirkes ikke», og uenigheten står i tilbakemeldingen.
-- «Knutepunkter»: veiene inn til og ut fra et stoff, laget av trinnene i veiene.
-- «Kort»: repetisjonskort laget av innholdet, med spredt repetisjon (FSRS) og «Dagens økt». Bare kort du svarer Igjen eller Vanskelig på, kommer tilbake i samme økt. Navnekortene øves også i kartet som trinn 1 (samme nøkler og samme repetisjonsplan).
-- «Gjenkall på kartet» (trinn 2): erstatter kartquizen. Øves i selve kartet med verktøyet «Øv» (se «Øving i kartet» under). Oversikten lenker dit per tema.
-- «Hvor står jeg?»: mestring per område, vei og moduluke med svakeste påbegynte område først, dagsmål, rekke og milepæler. Mestringen veier spørsmålene i eksamensform tyngst (40 %), og nivået «god» kan ikke nås uten dem. Reglene står som tekst på siden. Alt kan slås av, eksporteres og nullstilles.
-- Tastatur: Enter viser fasiten og lagrer, 1–9 krysser av stikkord, A alle, N ingen. I «Kort» viser mellomrom svaret, og 1–4 vurderer.
+- All øving skjer i kartet, i en trapp med fire trinn per tema (se «Øving i kartet» under): kjenn igjen, gjenkall på kartet, forstå og eksamen. Øv-siden (`#/ov`) er en ren oversikt uten oppgaver: dagens repetisjon, fremgang per moduluke (fire ringer per tema og «Fortsett trinn N →»), plassen for eksamenssettene og innstillingene nederst.
+- Dagens repetisjon: forfalte oppgaver fra alle temaene i pensum hittil, innenfor en tidsramme på 10, 15 eller 25 minutter (standard 15). Det som ikke får plass, venter til neste dag og vises som «venter».
+- Knutepunkter («På tvers»): veiene inn til og ut fra et stoff, i helcellevisningen.
+- Fremdriften lagres i nettleseren, med eksport, import og nullstilling nederst på Øv-siden. Spredt repetisjon med FSRS for alle oppgavetyper.
+- De gamle fanene (`#/ov/forklar`, `#/ov/regulering`, `#/ov/knutepunkter`, `#/ov/kort`) finnes ikke lenger. Gamle lenker sendes videre til `#/ov` med en kort beskjed.
 
 **Energiregnskap og vev**
 
@@ -379,7 +377,7 @@ npm run dev     # starter siden, vanligvis på http://localhost:5173
 npm run check   # lint, typesjekk, tester og bygg
 ```
 
-Lenker: `#/kart` er kartet, `#/ark/glycolysis` er banearket, og `#/r/pfk1` går rett til ett trinn. `#/kinetikk` er kinetikkøvelsen, med fanene `#/kinetikk/lekeplass` og `#/kinetikk/begreper`. `#/ov` er «Øv», med fanene `#/ov/forklar`, `#/ov/regulering`, `#/ov/knutepunkter` og `#/ov/kort`.
+Lenker: `#/kart` er kartet, `#/ark/glycolysis` er banearket, og `#/r/pfk1` går rett til ett trinn. `#/kinetikk` er kinetikkøvelsen, med fanene `#/kinetikk/lekeplass` og `#/kinetikk/begreper`. `#/ov` er Øv-siden (oversikten). `#/kart?ov=idag` starter dagens repetisjon, `#/kart?ov=knutepunkter` knutepunktene, og `#/kart?ov=area-glycolysis&trinn=2` et trinn i et tema. De gamle fanene under `#/ov/…` sendes videre til `#/ov`.
 
 ### Øving i kartet (trinn 1–4)
 
@@ -398,7 +396,7 @@ Trinn 2:
 - Runde B «Navngi langs veien»: kartet markerer ett mål, og du skriver navnet. Hele veien, i bolker på inntil 12. Riktige svar blir stående.
 - Runde C «Navngi blandet»: som B, men stokket, og navnet skjules igjen etter hvert svar. Bare runde C lagres (`map:name:…`) og kommer igjen senere. A og B teller bare i dagstelleren.
 - Oppgavelinjen står nederst i kartet over statuslinjen. Enter svarer og går videre, Esc lukker økten, og statuslinjen viser «Fortsett øvingen →». Reisen og økten går aldri samtidig. Masken står også mens økten er på pause (merket «Navn skjult for øvingen ×» avslutter den), og det som var skrevet, står i feltet når økten fortsetter. Tar en reise eller en annen visning kartet mens en oppgave venter, flyttes oppgaven bakerst. Under en maske står adressen på `#/kart`, aldri `#/r/<id>`, fordi id-en kan røpe enzymnavnet.
-- Adressen `#/kart?ov=area-glycolysis&trinn=2` starter en økt (`trinn=1`, `trinn=3` og `trinn=4` de trinnene, uten trinn det «Fortsett» peker på). `ov=idag`, `ov=knutepunkter` og `ov=sett:<id>` sier at de ikke er bygget ennå, og åpner panelet.
+- Adressen `#/kart?ov=area-glycolysis&trinn=2` starter en økt (`trinn=1`, `trinn=3` og `trinn=4` de trinnene, uten trinn det «Fortsett» peker på). `ov=idag` starter dagens repetisjon og `ov=knutepunkter` knutepunktene. `ov=sett:<id>` sier at eksamenssettene ikke er bygget ennå, og åpner panelet.
 - Etter runde C, når trinnet nettopp passerte 60 %, tilbyr oppsummeringen «Trinn 3 →».
 
 Trinn 3 («Hva skjer når» fra `src/quiz/regulation.ts` og kortene om regulering og egenskaper, uendret):
@@ -418,16 +416,30 @@ Trinn 4 «Eksamen» (spørsmålene i `content/questions/<tema>.yaml`, i høyre p
 - Lukket bok: oppgaveteksten, spørsmålstypen, vekttallet, «gjenganger», «bygger på eksamen» og «Sensor ser etter N stikkord». Emnet og stikkordene står ikke i siden før «Vis sensorstikkord» (Ctrl+Enter), fordi emnet ofte er svaret, og listen over alle spørsmålene i temaet viser bare nummer, type, vekttall og siste resultat. Kartet viser temaet som én nøytral strek (masken `stage-4`); etter «Vis sensorstikkord» står navnene igjen, men reguleringen, merkene og fargen er fortsatt skjult.
 - Skriv svaret, eller kryss av «Jeg skriver på papir». Teksten lagres aldri i fremdriften; den huskes bare i minnet mens økten står på pause.
 - Etter «Vis sensorstikkord» står svaret låst over listen. Hvert tellende stikkord settes i tre stillinger: skrev det · delvis · ikke (1–9 skifter, A alle «skrev det», N alle «ikke»). «Delvis» teller halvt; piltastene flytter valget i en gruppe, og linjen over listen sier hva stillingene teller. Så «Gir ekstra» (`bonus`), «Sensor krever ikke» og kilden. «Ferdig vurdert» lagrer andelen (`q:<id>`, 100 % «husket», 80–99 % «usikker», under 80 % «husket ikke») og sier hva som mangler og hva som var delvis (ingenting «mangler» når `need` er oppfylt). Står alt på «ikke», må du trykke en gang til for å lagre 0. Et spørsmål stilles tidligst tre dager etter at stikkordene sist ble vist: forlates et spørsmål med stikkordene vist uten vurdering (et annet spørsmål fra listen, økten avsluttes eller byttes, siden lukkes), lagres det som vist, og et vurdert spørsmål kommer ikke igjen i samme økt.
-- Et tellende stikkord satt til «ikke» henter frem høyst to oppgaver lavere i trappen (reguleringskortet og «Hva skjer når» for trinnet) når du har møtt dem; ellers står de som anbefaling. Koblingen er stikkordets egne `links` (nytt valgfritt felt), ellers spørsmålets `links.reactions` når spørsmålet har nøyaktig én reaksjon og stikkordet selv handler om styringen og nevner en regulator på den (da oppgavene om de nevnte regulatorene først). Innholdet har ingen stikkordkoblinger ennå, så for spørsmål med flere reaksjoner (som `q-f26bp-effector`), og for stikkord om noe annet enn styringen, hentes ingenting frem, og panelet sier det. Oppsummeringen tilbyr det som ble hentet frem som neste økt i trinn 3.
+- Et tellende stikkord satt til «ikke» henter frem høyst to oppgaver lavere i trappen (reguleringskortet og «Hva skjer når» for trinnet) når du har møtt dem; ellers står de som anbefaling. Koblingen er stikkordets egne `links` (nytt valgfritt felt), ellers spørsmålets `links.reactions` når spørsmålet har nøyaktig én reaksjon og stikkordet selv handler om styringen og nevner en regulator på den (da oppgavene om de nevnte regulatorene først). Innholdet har ingen stikkordkoblinger ennå, så for spørsmål med flere reaksjoner (som `q-f26bp-effector`), og for stikkord om noe annet enn styringen, hentes ingenting frem, og panelet sier det. Det som er hentet frem, kan tas med en gang («Ta dem nå»): det starter dagens repetisjon med bare de oppgavene, og oppsummeringen etterpå har «Tilbake til eksamensspørsmålene i …». Oppsummeringen av trinn 4 tilbyr i tillegg trinn 3 for det som bare ble anbefalt.
 - Økten er inntil tre spørsmål, gjengangerne først. Første gang i trinnet vises ett spørsmål løst (lavest vekttall, ikke et nøkkelspørsmål): stikkordene ett om gangen, så «Sensor krever ikke». Det vurderes ikke.
 - Veiledende tid per spørsmål vises ikke ennå: den regnes av eksamensformatet i `content/questions/sets.yaml`, som ikke finnes. Merket «tid ikke oppgitt» sier det.
 
 - Logikken er ren og testet: `src/quiz/session.ts` (økten), `src/quiz/examTask.ts` (trinn 4), `src/quiz/nameCheck.ts` (rettingen), `src/quiz/cardTask.ts` (trinn 1 på kartet), `src/quiz/regTask.ts` (trinn 3), `src/quiz/practiceStart.ts`, `src/quiz/practiceContext.ts` og `src/quiz/practiceLink.ts`.
 
+### Dagens repetisjon og knutepunktene
+
+Dagens repetisjon (`src/quiz/todayReview.ts`, SPEC §5.2–5.3) startes fra Øv-siden («Start dagens repetisjon»), fra «I dag … Start» øverst i Øv-panelet i skinnen, eller med `#/kart?ov=idag`. Merket på «Øv» i skinnen er antallet oppgaver i dagens repetisjon.
+
+- Bare oppgaver du har møtt før (har repetisjonstilstand), som har forfalt, og som teller (kjernen i trinn 1 og 2, alt i trinn 3 og 4, knutepunktene). Nye oppgaver kommer bare fra temaøktene. Et eksamensspørsmål som hviler (stikkordene vist for under tre dager siden), regnes ikke som forfalt.
+- Køen: nøkkelspørsmålene først, så oppgaver om reaksjoner som står i et nøkkelspørsmål, så resten. Innen hver gruppe den som er mest forfalt i forhold til intervallet sitt.
+- Tidsrammen (`settings.minutesPerDay`, 10, 15 eller 25 min): kort 15 s, navn 20 s, «Hva skjer når» 60 s, knutepunkt 90 s. Eksamensspørsmål regnes foreløpig som 3 min hver, fordi eksamensformatet (minutter per vekttall) ikke står i innholdet ennå (`sets.yaml`, etappe ØI). De bruker høyst halve rammen, men minst ett tas med. Resten venter, og Øv-siden sier hvor mange dager det tar å bli à jour.
+- Oppgavene tas i blokker på inntil fem fra samme tema før kartet flyr videre, én form om gangen: navn i runde C (navnet skjules igjen etter svaret), «Hva skjer når» uten ringer (runde B), kortene som i trinn 1 og trinn 3 runde C, spørsmålene i høyre panel, knutepunktene i helcellevisningen. Oppgavelinjen sier «I dag · tema · trinn» og plassen i hele repetisjonen («7 av 14»). Til slutt står en oppsummering.
+- Søskenregelen: er navnet på et enzym svart riktig i dag, vises ikke navnekortet for trinnet samme dag; har en «Hva skjer når»-oppgave med trinnet vært tatt i dag, vises ikke reguleringskortet. Kortet utsettes uten karakter.
+
+Knutepunktene (`src/quiz/ui/HubTask.svelte`, SPEC §2.8) startes fra raden «På tvers» på Øv-siden eller med `#/kart?ov=knutepunkter`: inntil fem om gangen, forfalte først. Kartet viser hele cellen med navnene på veiene inn og ut blanke (masken `hubs`). Tenk gjennom veiene, trykk «Vis fasit», og kryss av dem du kom på; peker du på en linje, er veien valgt på kartet. Resultatet lagres som `hub:<stoff>` og får forfallsdato.
+
+Lastes siden på nytt mens en økt finnes, sier kartet fra om at økten er avsluttet (økten lagres ikke, men det som er svart, er lagret).
+
 ### Kartmasker (midlertidig kontrollinngang)
 
 Øvingen skjuler deler av kartet med en øktmaske (`src/quiz/mask.ts`, SPEC §2.0). Verktøyet «Øv» setter maskene for trinn 1–4 selv. Kontrollinngangen under står igjen til eksamenssettene er bygget, fordi den er eneste måte å se den masken på.
 
-- `#/kart?maske=trinn2c&maskeveier=glycolysis`: oppskriften (`trinn1`, `trinn2a`, `trinn2b`, `trinn2c`, `trinn3`, `trinn4`, `eksamen`) og temaets veier, kommaseparert. Et område fra «Øv» (`area-glycolysis`) gir veiene sine.
+- `#/kart?maske=trinn2c&maskeveier=glycolysis`: oppskriften (`trinn1`, `trinn2a`, `trinn2b`, `trinn2c`, `trinn3`, `trinn4`, `eksamen`, `knutepunkter`) og temaets veier, kommaseparert. Et område fra «Øv» (`area-glycolysis`) gir veiene sine.
 - Valgfritt: `maskenavn=stoffer` eller `enzymer` (trinn 2 runde A), `maskeskjul=enzymes:hexokinase-enzyme` (tillegg) og `maskevis=routes:glycolysis` (unntak), som `gruppe:id` kommaseparert. Nøkkelen er id-en i gruppen: enzymet heter `hexokinase-enzyme`, `hexokinase` er reaksjonen. En ukjent id skjuler ingenting, og konsollen advarer om den under utvikling.
 - Merket «Maske: … ×» i statuslinjen fjerner masken. «Skjul navn» står som før. En maske fra adressen setter en økt som går, på pause.

@@ -29,6 +29,7 @@ export const MASK_LINK_WORDS: Readonly<Record<string, MaskRecipe>> = {
   trinn3: 'stage-3',
   trinn4: 'stage-4',
   eksamen: 'exam-set',
+  knutepunkter: 'hubs',
 }
 
 export interface MaskLink {

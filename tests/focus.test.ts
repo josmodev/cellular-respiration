@@ -127,7 +127,7 @@ describe('fokus i adressen', () => {
   test('bare kartet har fokus i adressen', () => {
     expect(usesFocusQuery({ view: 'map', reaction: null })).toBe(true)
     expect(usesFocusQuery({ view: 'sheet', pathway: null })).toBe(false)
-    expect(usesFocusQuery({ view: 'quiz', tab: 'oversikt' })).toBe(false)
+    expect(usesFocusQuery({ view: 'quiz' })).toBe(false)
     expect(usesFocusQuery({ view: 'kinetics', tab: 'ovelser' })).toBe(false)
   })
 })

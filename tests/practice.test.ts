@@ -625,10 +625,10 @@ describe('adressene (SPEC 3.5)', () => {
     expect(withoutPracticeLink('#/kart?reise=glucose')).toBe('#/kart?reise=glucose')
   })
 
-  test('Øv-siden lenker inn til trinn 2 i kartet i stedet for den gamle kartquizen', () => {
-    const overview = read('src/quiz/ui/Overview.svelte')
-    expect(overview).toContain('formatPracticeLink(area.id, 2)')
-    expect(overview).not.toContain('mapQuiz')
+  test('Øv-siden lenker inn til trappen i kartet i stedet for den gamle kartquizen (Ø7)', () => {
+    const page = read('src/views/QuizView.svelte')
+    expect(page).toContain('formatPracticeLink(row.areaId, row.next)')
+    expect(page).not.toContain('mapQuiz')
   })
 })
 

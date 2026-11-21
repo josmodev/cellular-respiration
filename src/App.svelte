@@ -11,6 +11,7 @@
   import KineticsView from './views/KineticsView.svelte'
   import MapView from './views/MapView.svelte'
   import QuizView from './views/QuizView.svelte'
+  import { OV_PAGE } from './quiz/practiceText'
   import SheetView from './views/SheetView.svelte'
   import ThemeSwitch from './views/ThemeSwitch.svelte'
 
@@ -78,7 +79,8 @@
       return route.invalid ? `Fant ingen fane «${route.invalid}» i Kinetikk. Viser øvelsene.` : null
     }
     if (route.view === 'quiz') {
-      return route.invalid ? `Fant ingen fane «${route.invalid}» i Øv. Viser oversikten.` : null
+      if (route.moved && route.moved !== 'oversikt') return OV_PAGE.moved(route.moved)
+      return route.invalid ? `Fant ingen side «${route.invalid}» i Øv. Viser oversikten.` : null
     }
     const id = route.invalid ?? route.pathway
     if (!id) return null
@@ -146,7 +148,7 @@
     {:else if app.route.view === 'kinetics'}
       <KineticsView {graph} tab={app.route.tab} />
     {:else if app.route.view === 'quiz'}
-      <QuizView {graph} tab={app.route.tab} />
+      <QuizView {graph} />
     {:else}
       <MapView {graph} />
     {/if}
