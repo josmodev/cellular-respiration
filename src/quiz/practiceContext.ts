@@ -200,11 +200,52 @@ export function pullKeysFor(task: Pick<StairTask, 'key' | 'reactionId'>): string
  * vises med merket «tillegg» ved fasiten den kan gjelde (CLAUDE.md: «Merk det som tillegg»).
  * En setning slutter ved punktum (eller ? !) fulgt av stor bokstav eller slutten av notatet,
  * så «s. 17» ikke kutter den.
+ *
+ * Bare hele setninger: uttrykket må stå først i en setning (først i notatet, eller etter
+ * punktum, ? eller !). Et sitat av uttrykket inne i en annen setning («… og merket viser
+ * «Ikke fra forelesning».») er ikke et forbehold, og blir ikke et bruddstykke.
  */
 export function notLecturedParts(note: string | undefined): string[] {
   if (!note) return []
   const text = note.replace(/\s+/g, ' ').trim()
-  return [...text.matchAll(/Ikke fra forelesning\b(?:.*?[.!?](?=\s+[\p{Lu}«(]|\s*$)|.*$)/gsu)].map(
-    (match) => match[0],
-  )
+  return [
+    ...text.matchAll(
+      /(?<=^|[.!?]\s)Ikke fra forelesning\b(?!»)(?:.*?[.!?](?=\s+[\p{Lu}«(]|\s*$)|.*$)/gsu,
+    ),
+  ].map((match) => match[0])
+}
+
+/**
+ * Ordene som viser at et forbehold handler om reguleringen (regulering, hormonstyring,
+ * mekanisme, hemming, aktivering, induksjon …). Ordstammer i grensesnittet, ikke fagstoff:
+ * de avgjør bare hvor et forbehold fra innholdet vises.
+ */
+const ABOUT_REGULATION =
+  /regul|hormon|mekanism|allosteri|hemm|aktiver|induksjon|represjon|fosforyler|signal/iu
+
+/**
+ * Forbeholdene i et trinns notat som gjelder reguleringen (rader i «Hva skjer når» og
+ * reguleringskortene): setningene med «Ikke fra forelesning» som handler om reguleringen
+ * eller nevner en av regulatorene (`names`). Ordstammene er en grov gjetning på ordlyden, så
+ * et forbehold som ikke treffer dem, faller ikke stille bort: da er `unclear` sant, og hele
+ * notatet vises bak «Les mer» i stedet for et bruddstykke (det kan gjelde fasiten).
+ */
+export function regulationReservations(
+  note: string | undefined,
+  names: readonly string[] = [],
+): { lines: string[]; unclear: boolean } {
+  const lines: string[] = []
+  let unclear = false
+  for (const part of notLecturedParts(note)) {
+    const named = names.some((name) => name.length >= 2 && mentionsName(part, name))
+    if (ABOUT_REGULATION.test(part) || named) lines.push(part)
+    else unclear = true
+  }
+  return { lines, unclear }
+}
+
+/** Sant når teksten nevner navnet som eget ord (store og små bokstaver likt). */
+function mentionsName(text: string, name: string): boolean {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu').test(text)
 }

@@ -112,6 +112,19 @@ export const Keyword = z
       bonus: z.boolean().default(false),
       /** Hvor et tillegg kommer fra, eller en presisering. Vises under stikkordet. */
       note: Nb.optional(),
+      /**
+       * Nodene på kartet stikkordet handler om (SPEC 6.1): markeres i trinn 4 når du peker på
+       * stikkordet, og gir koblingen nedover i trappen (SPEC 2.7) når det mangler i svaret.
+       * Id-ene valideres (src/quiz/load.ts).
+       */
+      links: z
+        .strictObject({
+          reactions: z.array(Id).default([]),
+          metabolites: z.array(Id).default([]),
+          enzymes: z.array(Id).default([]),
+          pathways: z.array(Id).default([]),
+        })
+        .optional(),
     }),
   ])
   .transform((keyword) =>

@@ -41,7 +41,6 @@
   import type { MapPin } from '../../map/pins'
   import type { Graph } from '../../model/graph'
   import { app } from '../../store/app.svelte'
-  import { formatRoute } from '../../store/route'
   import { loadCatalog } from '../catalog'
   import { practice } from '../practice.svelte'
   import { stairOfArea } from '../practiceStart'
@@ -65,6 +64,7 @@
     pullKeysForRows,
     regItemOf,
     regulationElsewhere,
+    rowReservationNote,
     rowReservations,
     ringsOf,
     rowName,
@@ -75,6 +75,7 @@
     tissuesText,
     whyRow,
   } from '../regTask'
+  import { regulatorNames } from '../cardTask'
   import { conditionText, type RegulationRow } from '../regulation'
   import {
     advance,
@@ -114,8 +115,11 @@
     inset?: number
     pins?: MapPin[]
     onround: (areaId: string, round: Round) => void
+    /** Start et annet trinn (tema, trinn): «Trinn 4 →» i oppsummeringen. */
+    onstart?: (areaId: string, step: StepNo) => void
     onfit?: () => void
-    onfitreactions?: (reactions: string[]) => void
+    /** Vis trinnene på kartet. Gir `false` når ikke alle fikk plass i bildet. */
+    onfitreactions?: (reactions: string[]) => boolean | void
     onclose: () => void
     onescape?: () => void
     onend: () => void
@@ -130,6 +134,7 @@
     inset = $bindable(0),
     pins = $bindable([]),
     onround,
+    onstart,
     onfit,
     onfitreactions,
     onclose,
@@ -155,6 +160,20 @@
     const inner = box.getBoundingClientRect()
     const rect = whyBox.getBoundingClientRect()
     if (rect.bottom > inner.bottom) box.scrollTop += Math.max(0, rect.top - inner.top - 2)
+  }
+
+  /**
+   * Etter «Svar» skal de rettede radene (✓/✗) være det første som synes (telefon, 320 × 568):
+   * kroppen av linjen rulles så listen står øverst. «Hvorfor?» står under, og rulles frem
+   * når den vises (bringWhy).
+   */
+  let rowsBox = $state<HTMLElement>()
+  function bringRows(): void {
+    const box = rowsBox?.closest('.tb-body')
+    if (!rowsBox || !box) return
+    const inner = box.getBoundingClientRect()
+    const rect = rowsBox.getBoundingClientRect()
+    box.scrollTop += rect.top - inner.top - 2
   }
 
   const session = $derived(practice.session as Session)
@@ -391,15 +410,22 @@
     else onfitreactions?.(ids)
   }
 
-  /** Etter retting: de rettede trinnene (og det du klikket) i det frie området over linjen. */
+  /**
+   * Etter retting: de rettede trinnene (og det du klikket) i det frie området over linjen.
+   * Får de ikke plass i bildet (runde B: radene kan ligge langt fra hverandre), sier linjen
+   * det (`offscreen`), så det ikke ser ut som om svaret mangler.
+   */
   function showChecked(result: Checked): void {
     const ids = [
       ...result.rows.map((row) => row.row.reaction.id),
       ...result.extras.map((extra) => extra.reaction),
     ].filter((id) => drawn(id))
+    offscreen = false
     if (ids.length === 0) onfit?.()
-    else onfitreactions?.(ids)
+    else offscreen = onfitreactions?.(ids) === false
   }
+  /** De rettede radene fikk ikke alle plass i bildet (se showChecked). */
+  let offscreen = $state(false)
 
   // Ny oppgave: tegnene tømmes (eller kladden hentes), overskriften tar fokus, og kartet viser
   // ringene (runde A, eksempelet) eller temaet (runde B).
@@ -412,6 +438,7 @@
         draftFor = itemId
       }
       openRow = null
+      offscreen = false
       missNote = null
       showList = false
       confirmEmpty = false
@@ -525,10 +552,16 @@
     // Runde B teller: forsøket lagres nå, uten begrunnelsen. «Hadde den» gjør det om.
     if (counting) save(result, entry.repeat)
     practice.update(checkItem(session, result.score, given))
-    showChecked(result)
     void tick().then(() => {
       mainButton?.focus({ preventScroll: true })
-      bringWhy()
+      bringRows()
+      // Linjen er blitt høyere av tilbakemeldingen: kartet flyr først når den nye høyden er
+      // målt, så de rettede radene havner i det frie området over linjen.
+      requestAnimationFrame(() => {
+        showChecked(result)
+        // Merket om rader utenfor bildet står over radene: rull til toppen av svaret igjen.
+        void tick().then(bringRows)
+      })
     })
   }
 
@@ -729,6 +762,8 @@
 {/snippet}
 
 {#snippet explanation(row: RegulationRow)}
+  {@const names = regulatorNames(graph, row.reaction)}
+  {@const fullNote = rowReservationNote(row, names)}
   <div class="expl">
     {#if row.entries.length === 0 && item}
       <p class="muted">{PRACTICE_UI.noRegulation(conditionText(item))}</p>
@@ -743,12 +778,18 @@
     {#if row.entries.length > 0 && row.entries.every((entry) => entry.note.trim() === '')}
       <p class="muted">{PRACTICE_UI.noNote}</p>
     {/if}
-    {#each rowReservations(row) as reservation, i (i)}
+    {#each rowReservations(row, names) as reservation, i (i)}
       <p class="contested">
         <span class="chip" title={PRACTICE_UI.reservationTitle}>{PRACTICE_UI.addition}</span>
         {reservation}
       </p>
     {/each}
+    {#if fullNote}
+      <details class="fullnote">
+        <summary>{PRACTICE_UI.reservationMore}</summary>
+        <p>{fullNote}</p>
+      </details>
+    {/if}
     <p class="src">
       <span>
         {rowSource(graph, row) ??
@@ -826,7 +867,13 @@
     </p>
 
     {#if checked}
-      <!-- Rettet (eller løst eksempel): én linje per rad, forklaringen ett trykk unna. -->
+      <!-- Rettet (eller løst eksempel): én linje per rad, forklaringen ett trykk unna. Etter
+           «Svar» rulles linjen hit (bringRows). -->
+      <div class="checked-top" bind:this={rowsBox}></div>
+      {#if offscreen && !example}
+        <!-- Bred skjerm: over radene, så det ikke ser ut som om et svar mangler på kartet. -->
+        <p class="note offscreen wide-only">{PRACTICE_UI.offscreen}</p>
+      {/if}
       <ul class="fbrows" role="status">
         {#each checked.rows as result (result.row.key)}
           {@const row = result.row}
@@ -891,6 +938,10 @@
         {/each}
       </ul>
 
+      {#if offscreen && !example}
+        <!-- Telefon: under radene, så de rettede radene er det første som synes. -->
+        <p class="note offscreen narrow-only">{PRACTICE_UI.offscreen}</p>
+      {/if}
       {#if why && example}
         <div class="why done">
           <p class="sub">{PRACTICE_UI.exampleWhyLead}</p>
@@ -908,7 +959,7 @@
           {#if whyState === 'missed' || whyState === 'partly' || whyState === 'had'}
             <p class="sub">{PRACTICE_UI.whyRated(PRACTICE_UI.whyGrades[whyState])}</p>
           {:else if whyState === 'skipped'}
-            <p class="sub">{PRACTICE_UI.whySkipped}</p>
+            <p class="sub">{counting ? PRACTICE_UI.whySkipped : PRACTICE_UI.whySkippedFree}</p>
           {/if}
         </div>
       {/if}
@@ -1044,13 +1095,9 @@
   {#snippet foot()}
     {#if finished}
       {#if crossed}
-        <a
-          class="btn primary"
-          href={formatRoute({ view: 'quiz', tab: 'forklar' })}
-          title={PRACTICE_UI.toStep4Title}
-        >
+        <button type="button" class="btn primary" onclick={() => onstart?.(session.areaId, 4)}>
           {PRACTICE_UI.toStep4}
-        </a>
+        </button>
       {/if}
       {#if nextRound && nextRound !== round}
         <button
@@ -1101,7 +1148,12 @@
       <span class="grow foot-note">
         {counting ? PRACTICE_UI.whyNeeded : PRACTICE_UI.whyNeededFree}
       </span>
-      <button type="button" class="btn" title={PRACTICE_UI.whySkipTitle} onclick={skip}>
+      <button
+        type="button"
+        class="btn"
+        title={counting ? PRACTICE_UI.whySkipTitle : PRACTICE_UI.whySkipTitleFree}
+        onclick={skip}
+      >
         {PRACTICE_UI.whySkip}
       </button>
       <button type="button" class="btn primary" bind:this={mainButton} onclick={revealWhy}>
@@ -1584,8 +1636,10 @@
     min-width: 0;
   }
 
+  /* Lange enzymnavn brytes ved stavelser (lang="nb"), ikke midt i et vilkårlig tegn. */
   .rowname b {
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
 
   .rowname small {
@@ -1594,7 +1648,8 @@
   }
 
   .name b {
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
 
   /*
@@ -1735,5 +1790,21 @@
     kbd {
       display: none;
     }
+  }
+
+  .fullnote {
+    margin: 2px 0;
+    font-size: 12px;
+  }
+
+  .fullnote summary {
+    color: var(--accent);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .fullnote p {
+    margin: 3px 0 0;
+    color: var(--text-muted);
   }
 </style>

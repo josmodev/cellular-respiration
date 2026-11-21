@@ -4,9 +4,9 @@
   som er valgt på kartet, ellers temaet du sist øvde på (MapView avgjør, «Bytt tema» endrer
   det).
 
-  Trinn 1–3 øves i kartet (MAP_STEPS). Trinn 4 vises i trappen med tilstanden sin, og lenker
-  til Øv-siden, der det fortsatt øves. Panelet lover ikke noe som ikke finnes: dagens
-  repetisjon står bare som et antall forfalte oppgaver.
+  Alle fire trinn øves i kartet (MAP_STEPS): trinn 1–3 i oppgavelinjen, trinn 4 i høyre panel.
+  Panelet lover ikke noe som ikke finnes: dagens repetisjon står bare som et antall forfalte
+  oppgaver.
 
   Props
     stairs    trappen i pensum hittil (stair.ts)
@@ -47,17 +47,18 @@
 
   let { stairs, progress, areaId, due, paused, onpick, onstart, onresume }: Props = $props()
 
-  /** Trinnene som ikke er i kartet ennå, og fanen på Øv-siden der de øves nå. */
-  const ELSEWHERE: Partial<Record<StepNo, QuizTab>> = { 4: 'forklar' }
+  /** Trinnene som ikke er i kartet ennå, og fanen på Øv-siden der de øves nå (ingen fra Ø6). */
+  const ELSEWHERE: Partial<Record<StepNo, QuizTab>> = {}
 
   /**
    * Kan trinnet startes i kartet? Trinn 1 og 3 når temaet har oppgaver i trinnet (også med
    * strek: «for få oppgaver» tar bare bort kravet om bestått, SPEC 6.3, og et tema som ikke
-   * er tegnet, har trinn 1 og 3 uten kartmål). Trinn 2 når det ikke har strek.
+   * er tegnet, har trinn 1 og 3 uten kartmål). Trinn 2 når det ikke har strek. Trinn 4 når
+   * temaet har spørsmål (i høyre panel, uten kartmål).
    */
   function inMapOf(status: StepStatus): boolean {
     if (!MAP_STEPS.includes(status.step) || !stair) return false
-    if (status.step === 1 || status.step === 3) return stair.steps[status.step - 1].tasks.length > 0
+    if (status.step !== 2) return stair.steps[status.step - 1].tasks.length > 0
     return status.state !== 'na'
   }
 
@@ -195,6 +196,9 @@
               <small>{PRACTICE_UI.notInMap}</small>
             {:else if status.step === 1}
               <small title={PRACTICE_UI.selfRatedTitle}>{PRACTICE_UI.selfRated}</small>
+            {:else if status.step === 4 && inMap}
+              <!-- Trinn 4 har ingen runder: raden er startknappen, og det skal synes. -->
+              <small class="go" aria-hidden="true">{PRACTICE_UI.stepStartPanel}</small>
             {/if}
           </span>
           <span class="v">{rightText(status)}</span>
@@ -327,7 +331,7 @@
 
   .step {
     display: grid;
-    grid-template-columns: 26px minmax(0, 1fr) auto;
+    grid-template-columns: 26px max-content minmax(0, 1fr);
     gap: 8px;
     align-items: center;
     width: 100%;
@@ -360,6 +364,13 @@
   .t {
     font-size: 13px;
     font-weight: 600;
+    /* Trinnets nummer og navn står på én linje; tallene til høyre brytes heller. */
+    white-space: nowrap;
+  }
+
+  .t small.go {
+    color: var(--ink);
+    font-weight: 650;
   }
 
   .t small {
@@ -381,6 +392,7 @@
   }
 
   .v {
+    min-width: 0;
     color: var(--text-muted);
     font-size: 11.5px;
     text-align: right;

@@ -6,6 +6,7 @@ import type { Journey } from '../model/journey'
 import type { Catalog } from './catalog'
 import type { Progress } from './progress'
 import { dayKey, stairProgressOf } from './progress'
+import { examExampleKey, planExamRound, pretestKey } from './examTask'
 import { regItemOf, restingRegulatorCards, step3CardRank, targetRows } from './regTask'
 import { isDue } from './scheduler'
 import {
@@ -25,8 +26,8 @@ import {
   type StepNo,
 } from './stair'
 
-/** Trinnene som kan øves i kartet nå (Ø5: trinn 1, 2 og 3). */
-export const MAP_STEPS: readonly StepNo[] = [1, 2, 3]
+/** Trinnene som kan øves i kartet nå (Ø6: alle fire; trinn 4 i høyre panel). */
+export const MAP_STEPS: readonly StepNo[] = [1, 2, 3, 4]
 
 export function stairOfArea(stairs: Stairs, areaId: string): AreaStair | undefined {
   return stairs.areas.find((stair) => stair.area.id === areaId)
@@ -329,4 +330,88 @@ export function walkStops(
     if (!out.includes(id) && drawn(id)) out.push(id)
   }
   return out
+}
+
+/* ---------- trinn 4 ---------- */
+
+/**
+ * En økt i trinn 4 for temaet (SPEC 2.5), eller null når temaet ikke finnes i pensum hittil
+ * eller ikke har noen spørsmål. Inntil EXAM_SESSION_QUESTIONS spørsmål (examTask.ts,
+ * planExamRound). Første gang i trinnet (ingen `example[4]` lagret) vises ett spørsmål løst
+ * før økten. Er alle spørsmålene i hvile (stikkordene vist for under tre dager siden), er
+ * økten tom, og panelet sier når de kommer igjen.
+ */
+export function buildExamRound(
+  stairs: Stairs,
+  catalog: Pick<Catalog, 'questions'>,
+  progress: Progress,
+  areaId: string,
+  now: Date,
+  seed: number,
+): Session | null {
+  const stair = stairOfArea(stairs, areaId)
+  if (!stair) return null
+  const step = stair.steps[3]
+  if (step.tasks.length === 0) return null
+  const own = stairProgressOf(progress, areaId)
+  const example =
+    exampleShownOn(progress, areaId, 4) === undefined
+      ? examExampleKey(catalog, step, own, now)
+      : null
+  const keys = planExamRound(step, own, now, seed, example)
+  return startSession({
+    areaId,
+    step: 4,
+    round: null,
+    chunks: [{ keys, names: 'enzymes' }],
+    valueBefore: stepValue(stair, 4, progress, now),
+    seed,
+    intro: example ? { kind: 'example', key: example, shown: 0 } : null,
+    allowEmpty: true,
+  })
+}
+
+/**
+ * Forhåndstesten for temaet (SPEC 2.1, «Prøv et eksamensspørsmål først»): en økt i trinn 4
+ * med bare forhåndstesten (ett spørsmål, uten oppgaver etter). Null når temaet ikke har noen
+ * gjenganger i pensum hittil.
+ */
+export function buildPretest(
+  stairs: Stairs,
+  catalog: Pick<Catalog, 'questions'>,
+  progress: Progress,
+  areaId: string,
+  now: Date,
+  seed: number,
+): Session | null {
+  const stair = stairOfArea(stairs, areaId)
+  if (!stair) return null
+  const key = pretestKey(catalog, stair, stairProgressOf(progress, areaId))
+  if (!key) return null
+  return startSession({
+    areaId,
+    step: 4,
+    round: null,
+    chunks: [{ keys: [], names: 'enzymes' }],
+    valueBefore: stepValue(stair, 4, progress, now),
+    seed,
+    intro: { kind: 'pretest', key },
+    allowEmpty: true,
+  })
+}
+
+/** Sant når «Prøv et eksamensspørsmål først» kan tilbys: temaet har en gjenganger, og testen er ikke tatt. */
+export function pretestOffered(
+  stairs: Stairs,
+  catalog: Pick<Catalog, 'questions'>,
+  progress: Progress,
+  areaId: string,
+): boolean {
+  const stair = stairOfArea(stairs, areaId)
+  if (!stair) return false
+  const stored = Object.hasOwn(progress.stairs, areaId) ? progress.stairs[areaId] : undefined
+  return (
+    stored?.pretest === undefined &&
+    pretestKey(catalog, stair, stairProgressOf(progress, areaId)) !== null
+  )
 }

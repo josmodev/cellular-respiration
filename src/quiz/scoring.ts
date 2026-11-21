@@ -77,3 +77,47 @@ export function formatPoints(value: number): string {
 export function formatPercent(fraction: number): string {
   return `${Math.round(fraction * 100)} %`
 }
+
+/* ---------- trinn 4: tre stillinger per stikkord (SPEC 2.5) ---------- */
+
+/** Stillingen et stikkord settes i: skrev det · delvis · ikke. */
+export const KEYWORD_MARKS = ['yes', 'partly', 'no'] as const
+export type KeywordMark = (typeof KEYWORD_MARKS)[number]
+
+/** Det en stilling teller: «delvis» teller halvt. */
+export const KEYWORD_MARK_VALUE: Readonly<Record<KeywordMark, number>> = {
+  yes: 1,
+  partly: 0.5,
+  no: 0,
+}
+
+/**
+ * Poengene for et spørsmål med tre stillinger per stikkord (`questionScore` utvidet til
+ * halve treff): treff ÷ nødvendig, ganger vekttall, rundet til nærmeste halve. `marks` er
+ * stikkordets plass → stilling. Et stikkord uten stilling teller som «ikke», og tillegg
+ * (`bonus`) teller ikke. `ticked` kan da være et halvt tall.
+ */
+export function markedQuestionScore(
+  question: Scorable,
+  marks: Readonly<Record<number, KeywordMark>>,
+): ExplainScore {
+  let hits = 0
+  let total = 0
+  question.keywords.forEach((keyword, index) => {
+    if (keyword.bonus) return
+    total += 1
+    const mark = Object.hasOwn(marks, index) ? marks[index] : undefined
+    hits += mark ? KEYWORD_MARK_VALUE[mark] : 0
+  })
+  const needed =
+    question.need === undefined ? total : Math.min(total, Math.max(1, Math.floor(question.need)))
+  const fraction = needed === 0 ? 0 : Math.min(1, hits / needed)
+  return {
+    ticked: hits,
+    total,
+    needed,
+    fraction,
+    points: Math.round(fraction * question.points * 2) / 2,
+    maxPoints: question.points,
+  }
+}

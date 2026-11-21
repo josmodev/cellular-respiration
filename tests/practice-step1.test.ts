@@ -396,11 +396,15 @@ describe('første gang i et tema (SPEC 2.1)', () => {
     expect(skipIntro(skipIntro(walk))).toEqual(skipIntro(walk))
   })
 
-  test('«Prøv et eksamensspørsmål først» vises ikke før trinn 4 er bygget (Ø6)', () => {
+  test('«Prøv et eksamensspørsmål først» står mellom de to valgene fra Ø6 (bare med gjenganger)', () => {
     const task = read('src/quiz/ui/CardTask.svelte')
-    expect(task).not.toContain('Prøv et eksamensspørsmål')
-    expect(task).toContain('PRACTICE_UI.introSeeFirst')
-    expect(task).toContain('PRACTICE_UI.introStart')
+    const see = task.indexOf('PRACTICE_UI.introSeeFirst')
+    const pre = task.indexOf('PRACTICE_UI.introPretest')
+    const start = task.indexOf('PRACTICE_UI.introStart')
+    expect(see).toBeGreaterThan(0)
+    expect(pre).toBeGreaterThan(see)
+    expect(start).toBeGreaterThan(pre)
+    expect(task).toContain('{#if pretest}')
   })
 
   test('«sett» lagres i stairs[tema].seen, uten resultat og uten forfall', () => {
@@ -436,10 +440,12 @@ describe('panelet «Øv»: trinn 1 startes i kartet (SPEC 3.1)', () => {
     expect(body).not.toContain('Fortsett trinn 1: Kjenn igjen')
     expect(body).toContain('egenvurdert')
     expect(body).toMatch(/aria-label="Trinn 1 Kjenn igjen[^"]*\. Start\."/)
-    // Ø5: trinn 3 startes også i kartet (med runde). Trinn 4 lenker fortsatt til Øv-siden.
+    // Ø5: trinn 3 startes også i kartet (med runde).
     expect(body).not.toContain('href="#/ov/regulering"')
     expect(body).toMatch(/aria-label="Trinn 3 Forstå[^"]*\. Start runde A\."/)
-    expect(body).toContain('href="#/ov/forklar"')
+    // Ø6: trinn 4 startes også i kartet (høyre panel), ikke på Øv-siden.
+    expect(body).not.toContain('href="#/ov/forklar"')
+    expect(body).toMatch(/aria-label="Trinn 4 Eksamen[^"]*\. Start\."/)
     expect(read('src/map/rail/PracticePanel.svelte')).toContain(
       'onstart(stair.area.id, step, roundOf(step))',
     )

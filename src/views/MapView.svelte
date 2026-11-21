@@ -102,8 +102,9 @@
   import type { EntityRef } from '../store/app.svelte'
   import { loadJourneys } from '../model/journey'
   // ØVING-KROK 1 av 3 (src/quiz): oppgavelinjen, panelet i skinnen og tilstanden til økten.
-  import { practice } from '../quiz/practice.svelte'
+  import { practice, settleOnPageHide } from '../quiz/practice.svelte'
   import CardTask from '../quiz/ui/CardTask.svelte'
+  import ExamPanel from '../quiz/ui/ExamPanel.svelte'
   import RecallTask from '../quiz/ui/RecallTask.svelte'
   import RegTask from '../quiz/ui/RegTask.svelte'
   import type { MapPin } from '../map/pins'
@@ -126,6 +127,8 @@
   import { hasPracticeParams, parsePracticeLink, withoutPracticeLink } from '../quiz/practiceLink'
   import {
     buildCardRound,
+    buildExamRound,
+    buildPretest,
     buildRound,
     buildStep3Round,
     isFirstVisit,
@@ -133,6 +136,7 @@
     MAP_STEPS,
     offeredRound,
     offeredStep3Round,
+    pretestOffered,
     stairOfArea,
     walkPathwayOf,
     walkStops,
@@ -140,7 +144,14 @@
   import { PRACTICE_UI } from '../quiz/practiceText'
   import { quizProgress } from '../quiz/progress.svelte'
   import { isDue } from '../quiz/scheduler'
-  import { chunkFinished, currentItem, postpone, skipIntro } from '../quiz/session'
+  import {
+    chunkFinished,
+    currentItem,
+    exampleSeen,
+    postpone,
+    revealedUnrated,
+    skipIntro,
+  } from '../quiz/session'
   import { stairProgressOf } from '../quiz/progress'
   import { buildStairs, continueStep, type Round, stairStatus, type StepNo } from '../quiz/stair'
   import { app } from '../store/app.svelte'
@@ -233,8 +244,42 @@
   // ØVING-KROK 2 av 3: under en økt holdes detaljpanelet lukket (det ville vist svaret), til
   // øvingen slipper det til etter svar («Les mer», app.maskPanel). Mens en reise pågår,
   // står reiseloggen i panelet (DetailPanel i modusen «reise»).
+  /**
+   * Trinn 4 står i høyre panel (SPEC 2.0: høyre plass er én). Mens det står, vises verken
+   * detaljpanelet eller reiseloggen der.
+   */
+  const examShown = $derived(practice.active && practice.session?.step === 4)
+  /** Telefon: trinn 4-arket er senket til håndtakslinjen, så kartet synes. */
+  let examLowered = $state(false)
+  /** Telefon, trinn 4 med arket senket: merkene i statuslinjen står rett over arket (SPEC 7). */
+  const statusAboveSheet = $derived(narrow && examShown && examLowered)
+  // Arket senkes eller heves (telefon): temaet flyttes inn i den frie flaten over det. Arkets
+  // nye høyde er målt først etter tegningen (ResizeObserver), så tilpasningen venter til
+  // `insetBottom` har endret seg (effekten under), med en reserve om høyden står stille.
+  let lastLowered = false
+  let examFitPending = false
+  let examFitTimer: ReturnType<typeof setTimeout> | undefined
+  function fitExamNow(): void {
+    examFitPending = false
+    clearTimeout(examFitTimer)
+    void tick().then(() => fitMaskTheme())
+  }
+  $effect(() => {
+    const lowered = examLowered
+    untrack(() => {
+      if (lowered === lastLowered) return
+      lastLowered = lowered
+      if (!examShown || !narrow) return
+      examFitPending = true
+      clearTimeout(examFitTimer)
+      examFitTimer = setTimeout(() => {
+        if (examFitPending) fitExamNow()
+      }, 400)
+    })
+  })
   const panelOpen = $derived(
-    (app.selected !== null || journey.active) && (app.mask === null || app.maskPanel),
+    examShown ||
+      ((app.selected !== null || journey.active) && (app.mask === null || app.maskPanel)),
   )
   /** Reiseloggen står i panelet (ikke en detalj som er åpnet fra kartet). */
   const journeyLog = $derived(journey.active && app.selected === null && !practice.active)
@@ -313,10 +358,24 @@
   const insetBottom = $derived(
     narrow && panelOpen ? (peeking ? PEEK_HEIGHT : panelHeight) : Math.max(taskInset, barInset),
   )
+  let examInset = 0
+  $effect(() => {
+    const inset = insetBottom
+    untrack(() => {
+      if (examFitPending && Math.abs(inset - examInset) >= 1) fitExamNow()
+      examInset = inset
+    })
+  })
 
   /** Underkanten av det som står øverst på kartet: merkene i statuslinjen på smal skjerm. */
   function toolbarBottom(): number {
     if (!narrow || !stageEl || !statusEl) return 0
+    // Under en økt står merkene over oppgavelinjen nederst (SPEC 7), ikke øverst: da er det
+    // ingenting å holde kartet unna øverst (ellers ville «hele cellen» blitt skjøvet ned bak
+    // linjen, kompartmentkortene i trinn 1).
+    if (taskShown && taskInset > 0) return 0
+    // Trinn 4 på telefon med arket senket: merkene står rett over arket (se above-sheet).
+    if (statusAboveSheet) return 0
     const rect = statusEl.getBoundingClientRect()
     if (rect.height === 0) return 0
     return rect.bottom - stageEl.getBoundingClientRect().top
@@ -362,10 +421,31 @@
     const session = practice.session
     return session ? `${session.seed}:${session.at}` : null
   }
+  /**
+   * Kompartmentkort etter «Vis svar»: hele cellen i det frie området over oppgavelinjen. Linjen
+   * blir høyere av baksiden først etter svaret, så utzoomingen venter til den nye høyden er
+   * målt (telefon: ellers havner cellen bak linjen), og gjøres om når linjen endrer høyde
+   * mens kortet står (se effekten under).
+   */
   function zoomOutForAnswer(): void {
     zoomedOutFor = practiceItemId()
-    canvas?.fitWorld()
+    void tick().then(() =>
+      requestAnimationFrame(() => {
+        if (zoomedOutFor === practiceItemId()) canvas?.fitWorld()
+      }),
+    )
   }
+  let zoomedInset = 0
+  $effect(() => {
+    const inset = insetBottom
+    untrack(() => {
+      const current = zoomedOutFor !== null && zoomedOutFor === practiceItemId()
+      if (current && Math.abs(inset - zoomedInset) >= 1) {
+        void tick().then(() => canvas?.fitWorld())
+      }
+      zoomedInset = inset
+    })
+  })
 
   /* ---------- moduluken ---------- */
 
@@ -578,40 +658,49 @@
     step: StepNo,
     round: Round | null = null,
     extraNew?: number,
+    options: { choose?: boolean; pretest?: boolean } = {},
   ): boolean {
     const now = new Date()
     const stair = stairOfArea(stairs, areaId)
+    // Første gang i temaet: valget «Se veien først» / «Prøv et eksamensspørsmål først» /
+    // «Start trinn 1» (SPEC 2.1). `choose`: tilbake til valget etter forhåndstesten.
     const first =
       step === 1 && extraNew === undefined && stair !== undefined
-        ? isFirstVisit(stair, quizProgress.saved) && seeFirstOf(areaId) !== null
+        ? options.choose === true ||
+          (isFirstVisit(stair, quizProgress.saved) &&
+            (seeFirstOf(areaId) !== null ||
+              pretestOffered(stairs, catalog, quizProgress.saved, areaId)))
         : false
-    const session =
-      step === 1
-        ? buildCardRound(stairs, quizProgress.saved, areaId, now, Date.now(), {
-            ...(extraNew !== undefined ? { extraNew } : {}),
-            intro: first ? { kind: 'choose' } : null,
-          })
-        : step === 2
-          ? buildRound(
-              stairs,
-              quizProgress.saved,
-              areaId,
-              round ?? offeredRound(quizProgress.saved, areaId),
-              now,
-              Date.now(),
-            )
-          : step === 3 && stair
-            ? buildStep3Round(
+    const session = options.pretest
+      ? buildPretest(stairs, catalog, quizProgress.saved, areaId, now, Date.now())
+      : step === 4
+        ? buildExamRound(stairs, catalog, quizProgress.saved, areaId, now, Date.now())
+        : step === 1
+          ? buildCardRound(stairs, quizProgress.saved, areaId, now, Date.now(), {
+              ...(extraNew !== undefined ? { extraNew } : {}),
+              intro: first ? { kind: 'choose' } : null,
+            })
+          : step === 2
+            ? buildRound(
                 stairs,
-                catalog,
                 quizProgress.saved,
                 areaId,
-                round ?? offeredStep3Round(stair, quizProgress.saved, now),
+                round ?? offeredRound(quizProgress.saved, areaId),
                 now,
                 Date.now(),
-                extraNew !== undefined ? { extraNew } : {},
               )
-            : null
+            : step === 3 && stair
+              ? buildStep3Round(
+                  stairs,
+                  catalog,
+                  quizProgress.saved,
+                  areaId,
+                  round ?? offeredStep3Round(stair, quizProgress.saved, now),
+                  now,
+                  Date.now(),
+                  extraNew !== undefined ? { extraNew } : {},
+                )
+              : null
     if (!session) {
       showNotice(PRACTICE_UI.empty)
       return false
@@ -624,6 +713,8 @@
     app.select(null)
     tool = null
     introJourney = false
+    examLowered = false
+    settleExam()
     practice.start(session)
     return true
   }
@@ -669,7 +760,25 @@
     tool = null
   }
 
+  /**
+   * Trinn 4: forlates et spørsmål med stikkordene vist, men uten vurdering (økten avsluttes
+   * eller byttes ut, siden lukkes), eller det løste eksempelet etter minst ett stikkord,
+   * lagres spørsmålet som vist, så det hviler i tre dager (SPEC 2.5, 5.3). Fritekst lagres
+   * ikke.
+   */
+  function settleExam(): void {
+    const session = practice.session
+    const left = revealedUnrated(session)
+    if (left) quizProgress.markShown(left)
+    const seen = exampleSeen(session)
+    if (seen && session) {
+      quizProgress.markShown(seen)
+      quizProgress.markExample(session.areaId, 4)
+    }
+  }
+
   function endPractice(): void {
+    settleExam()
     practice.end()
     app.select(null)
     const view = viewBeforePractice
@@ -766,7 +875,16 @@
     const session = practice.session && !journey.active && !maskFromLink ? practice.session : null
     const theme = session ? practiceTheme : []
     const names = session ? (session.chunks[session.chunk]?.names ?? 'enzymes') : 'enzymes'
-    const recipe = session ? recipeOf(session.step, session.round) : null
+    // Trinn 4 (og forhåndstesten): lukket bok til stikkordene er vist (stage-4: veien som én
+    // nøytral strek). Etter «Vis sensorstikkord» står navnene igjen (SPEC 2.5 punkt 5), men
+    // reguleringen, merkene og fargen er fortsatt skjult (som i trinn 3), så de ikke røper
+    // neste spørsmål. Det løste eksempelet viser stikkordene, så navnene står.
+    const examOpen =
+      session?.step === 4 &&
+      (session.phase.kind === 'keys' ||
+        session.phase.kind === 'rated' ||
+        session.intro?.kind === 'example')
+    const recipe = session ? (examOpen ? 'stage-3' : recipeOf(session.step, session.round)) : null
     // Trinn 1: navnet kortet spør om, er blankt til «Vis svar» (src/quiz/cardTask.ts).
     const card = session ? practiceCard : null
     const asked = card?.asked ?? []
@@ -863,6 +981,9 @@
     // Første lesing venter til kartet er tegnet (masken og flyturen trenger det).
     void tick().then(practiceFromAddress)
     window.addEventListener('hashchange', practiceFromAddress)
+    // Siden lukkes eller lastes på nytt: økten forsvinner (den lagres ikke), men et spørsmål med
+    // stikkordene vist skal fortsatt hvile.
+    settleOnPageHide(settleExam)
     return () => {
       window.removeEventListener('hashchange', practiceFromAddress)
       // Kartet lukkes (en annen visning): økten settes på pause, og masken tas bort.
@@ -878,7 +999,9 @@
     narrow ? (barShown ? BAR_GAP + (railHeight || 58) + 4 : 0) : 10 + (statusHeight || 26) + 8,
   )
   /** Oppgavelinjen står: en økt går, og (smal skjerm) ingen ark ligger over den. */
-  const taskShown = $derived(practice.active && !(narrow && (tool !== null || panelOpen)))
+  const taskShown = $derived(
+    practice.active && practice.session?.step !== 4 && !(narrow && (tool !== null || panelOpen)),
+  )
   $effect(() => {
     if (!taskShown) taskInset = 0
   })
@@ -1454,7 +1577,8 @@
       target instanceof HTMLInputElement && target.type === 'range' && !!target.closest('.jg')
     const ownKey = /^Arrow/.test(event.key) || event.key === 'PageUp' || event.key === 'PageDown'
     if (scrub ? ownKey : target?.closest('input, textarea, select, [contenteditable]')) return
-    const inPanel = target !== null && target.closest('.dp-panel, .flyout-slot, .jg') !== null
+    const inPanel =
+      target !== null && target.closest('.dp-panel, .ex-panel, .flyout-slot, .jg') !== null
     if (event.key !== 'Escape' && journeyKey(event)) {
       event.preventDefault()
       return
@@ -1687,6 +1811,8 @@
       <div
         class="status-slot"
         class:above-task={narrow && taskShown && taskInset > 0}
+        class:above-sheet={statusAboveSheet}
+        style:--sheet="{statusAboveSheet ? insetBottom : 0}px"
         class:squeezed={statusSqueezed}
       >
         <div class="status-stack">
@@ -1747,8 +1873,11 @@
           bind:pins={regPins}
           onround={(id, round) => void startPractice(id, 3, round)}
           onfit={() => fitPracticeTheme()}
+          onstart={(id, step) => void startPractice(id, step)}
           onfitreactions={(ids) => {
-            if (!canvas?.fitReactions(ids)) fitPracticeTheme()
+            const fit = canvas?.fitReactions(ids) ?? false
+            if (!fit) fitPracticeTheme()
+            return fit !== 'some'
           }}
           onclose={pausePractice}
           onescape={escapePractice}
@@ -1775,6 +1904,9 @@
             else void startPractice(session.areaId, 1, null, count)
           }}
           onjourney={openIntroJourney}
+          pretest={practice.session?.intro?.kind === 'choose' &&
+            pretestOffered(stairs, catalog, quizProgress.saved, practice.session.areaId)}
+          onpretest={(id) => void startPractice(id, 4, null, undefined, { pretest: true })}
           onfit={() => fitMaskTheme()}
           onzoomout={zoomOutForAnswer}
           onfitpathway={(id) => {
@@ -1808,7 +1940,7 @@
         strukturformlene blir stående rett over arket, slik at man kommer til tegningene på
         kartet uten å lukke arket og miste det som er valgt.
       -->
-      {#if cramped && hasStructures}
+      {#if cramped && hasStructures && !examShown}
         <button
           type="button"
           class="lone"
@@ -1852,6 +1984,8 @@
   {#if panelOpen}
     <div
       class="panel"
+      class:exam={examShown}
+      class:exam-low={examShown && narrow && examLowered}
       class:peek={peeking}
       class:trip={journey.active}
       class:trip-full={journeyLog && journey.sheet === 'full'}
@@ -1859,7 +1993,22 @@
       style:--peek="{PEEK_HEIGHT}px"
       bind:clientHeight={panelHeight}
     >
-      <DetailPanel {graph} {focus} focusChoices={choices} journeyMode={journey.active} {narrow} />
+      {#if examShown}
+        <!-- Trinn 4 og forhåndstesten (src/quiz/ui/ExamPanel.svelte): høyre plass er én. -->
+        <ExamPanel
+          {graph}
+          {stairs}
+          {narrow}
+          {allDraft}
+          bind:lowered={examLowered}
+          onstart={(id, step, round) => void startPractice(id, step, round ?? null)}
+          onback={(id) => void startPractice(id, 1, null, undefined, { choose: true })}
+          onclose={pausePractice}
+          onend={endPractice}
+        />
+      {:else}
+        <DetailPanel {graph} {focus} focusChoices={choices} journeyMode={journey.active} {narrow} />
+      {/if}
       {#if peeking}
         <button type="button" class="peek-open" onclick={() => (sheetPeek = false)}>
           <span>{UI.showDetails}</span>
@@ -1899,7 +2048,8 @@
     background: var(--surface);
   }
 
-  .panel > :global(.dp-panel) {
+  .panel > :global(.dp-panel),
+  .panel > :global(.ex-panel) {
     flex: 1;
     min-width: 0;
   }
@@ -2136,6 +2286,12 @@
       justify-content: flex-start;
     }
 
+    /* Trinn 4 med arket senket: merkene står rett over arket, ikke oppe i kartet (SPEC 7). */
+    .status-slot.above-sheet {
+      top: auto;
+      bottom: calc(var(--sheet) + 6px);
+    }
+
     /* Under en økt står merkene over oppgavelinjen, ikke oppe i kartet (SPEC 7). */
     .status-slot.above-task {
       top: auto;
@@ -2181,6 +2337,20 @@
     .panel.trip.trip-peek {
       height: auto;
       max-height: 60%;
+    }
+
+    /* Trinn 4: et ark i full høyde, eller senket til håndtakslinjen (SPEC 7). */
+    .panel.exam {
+      top: 52px;
+      height: auto;
+      max-height: none;
+    }
+
+    .panel.exam.exam-low {
+      top: auto;
+      height: auto;
+      max-height: 40%;
+      border-radius: 14px 14px 0 0;
     }
 
     /* Slått sammen til overskriften: resten av arket er skjult til man åpner det igjen. */

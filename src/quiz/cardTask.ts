@@ -18,7 +18,7 @@ import type { Review } from '../model/schema'
 import type { EntityRef } from '../store/app.svelte'
 import type { Card, CardKind } from './cards'
 import { type MaskGroup, maskKey, type MaskKey, parseMaskKey } from './mask'
-import { notLecturedParts, sourceOf } from './practiceContext'
+import { regulationReservations, sourceOf } from './practiceContext'
 
 /** Navnekortene i trinn 1 (SPEC 1.1 og 2.2). */
 export const STEP1_CARD_KINDS: readonly CardKind[] = [
@@ -182,7 +182,32 @@ export function backLines(graph: Graph, card: Card, lines: readonly string[]): B
  */
 export function cardReservations(graph: Graph, card: Card): string[] {
   if (card.kind !== 'regulators' || !card.reactionId) return []
-  return notLecturedParts(graph.reactions.get(card.reactionId)?.review.note)
+  const reaction = graph.reactions.get(card.reactionId)
+  return regulationReservations(reaction?.review.note, regulatorNames(graph, reaction)).lines
+}
+
+/**
+ * Reguleringskort: hele notatet på trinnet når et forbehold kanskje gjelder baksiden uten at
+ * teksten avgjør det (se regulationReservations). Vises bak «Les mer». Null ellers.
+ */
+export function cardReservationNote(graph: Graph, card: Card): string | null {
+  if (card.kind !== 'regulators' || !card.reactionId) return null
+  const reaction = graph.reactions.get(card.reactionId)
+  const note = reaction?.review.note
+  return note && regulationReservations(note, regulatorNames(graph, reaction)).unclear ? note : null
+}
+
+/** Navnene på regulatorene til et trinn (norsk navn og forkortelse), fra innholdet. */
+export function regulatorNames(
+  graph: Graph,
+  reaction: { regulation: readonly { by: string }[] } | undefined,
+): string[] {
+  const out: string[] = []
+  for (const entry of reaction?.regulation ?? []) {
+    const name = graph.metabolites.get(entry.by)?.name
+    for (const text of [name?.nb, name?.abbr]) if (text && !out.includes(text)) out.push(text)
+  }
+  return out
 }
 
 /** Én linje fra reaksjonens «Kjernen» til turen langs veien (`core.oneLiner`), eller null. */

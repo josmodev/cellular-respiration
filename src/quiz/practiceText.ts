@@ -223,6 +223,7 @@ export const PRACTICE_UI = {
   contestedLead: 'Kildene er uenige.',
   /** Hvilken regulator et notat fra `contested` gjelder (reguleringskortene i runde C). */
   contestedAbout: (regulators: readonly string[]) => `Om ${regulators.join(', ')}:`,
+  reservationMore: 'Les mer: hele notatet om trinnet',
   reservationTitle:
     'Innholdet sier selv at dette ikke er fra forelesningen (notatet på trinnet). Det kan gjelde mekanismen eller vevet i fasiten.',
   /** Merket på kartet etter retting når raden er feil (skjermleseren). */
@@ -263,6 +264,12 @@ export const PRACTICE_UI = {
   whySkip: 'Hopp over',
   whySkipTitle: 'Gå videre uten å vurdere begrunnelsen. Svaret står lagret uten den.',
   whySkipped: 'Hoppet over: teller som uten begrunnelsen.',
+  /** Runde A teller ikke: ingenting står lagret, og ingenting teller. */
+  whySkippedFree: 'Hoppet over.',
+  whySkipTitleFree:
+    'Gå videre uten å vurdere begrunnelsen. Runde A teller ikke, så ingenting lagres.',
+  /** Runde B: de rettede radene får ikke alle plass i bildet. */
+  offscreen: 'Ikke alle radene får plass i bildet. Dra i kartet eller zoom ut for å se resten.',
   whyRated: (grade: string) => `Din vurdering: ${grade}.`,
   footRegCounts: 'Teller · alt riktig med begrunnelse',
   footRegHard: 'Teller · alt riktig, men begrunnelsen manglet · usikker',
@@ -286,6 +293,9 @@ export const PRACTICE_UI = {
   /* ----- første gang i et tema (SPEC 2.1) ----- */
   introLead: (area: string) => `Første gang i ${area}:`,
   introSeeFirst: 'Se veien først',
+  introPretest: 'Prøv et eksamensspørsmål først',
+  introPretestTitle:
+    'Ett eksamensspørsmål fra temaet, med lukket bok. Ingen poeng og ingen forfallsdato. Det kommer tidligst i trinn 4 tre dager senere.',
   introSeeJourneyTitle: (journey: string) =>
     `Åpner reisen «${journey}» der veien begynner. Det vurderes ikke.`,
   introSeeWalkTitle:
@@ -328,6 +338,7 @@ export const PRACTICE_UI = {
   tooFew: 'for få oppgaver',
   roundReached: (round: Round) => `runde ${round}`,
   keyQuestions: (proven: number, total: number) => `${proven} av ${total} nøkkelspørsmål`,
+  stepStartPanel: 'Start i høyre panel →',
   notInMap: 'Øves foreløpig på Øv-siden',
   notInMapTitle: 'Dette trinnet er ikke flyttet inn i kartet ennå. Lenken går til Øv-siden.',
   /** SPEC 2.7: linjen som peker oppover i trappen, under trinnet du er på. */
@@ -361,7 +372,7 @@ export const PRACTICE_UI = {
   chipEnd: (area: string, step: StepNo) => `Avslutt økten: ${area} · trinn ${step}`,
   resumeChip: 'Fortsett øvingen →',
   resumeChipTitle: 'Fortsett økten der du gikk ut',
-  pausedMaskChip: 'Navn skjult for øvingen',
+  pausedMaskChip: 'Avslutt økten og vis navn',
   pausedMaskChipTitle: 'Avslutt økten og vis navnene på kartet igjen',
   draftChip: 'utkast',
   draftChipTitle: 'Alt innhold er utkast til du har kontrollert det mot kilden.',
@@ -376,3 +387,136 @@ export const PRACTICE_UI = {
     area: 'Fant ikke temaet i adressen. Øv-panelet viser temaene.',
   },
 } as const
+
+/** Tekstene i trinn 4 «Eksamen» i høyre panel (SPEC.md §2.5, §2.1, §2.7). */
+export const EXAM_UI = {
+  panel: 'Eksamen',
+  /** Hodet: «Glykolysen · 4 Eksamen · 1 av 3». */
+  kicker: (area: string, at: number | null, of: number | null) =>
+    `${area} · 4 Eksamen${at !== null && of !== null ? ` · ${at} av ${of}` : ''}`,
+  title: (at: number, of: number) => `Spørsmål ${at} av ${of}`,
+  titleChosen: 'Spørsmål',
+  exampleTitle: 'Løst eksempel',
+  pretestKicker: 'Dette spør eksamen om',
+  pretestTitle: 'Spørsmål',
+  points: (points: string) => `${points} vekttall`,
+  repeated: 'gjenganger',
+  repeatedTitle: 'Stilt flere ganger på eksamen (omskrevet her).',
+  fromExam: 'bygger på eksamen',
+  fromExamTitle: 'Bygger på en tidligere eksamensoppgave, omskrevet med egne ord.',
+  lookedFor: (count: number) =>
+    count === 1 ? 'Sensor ser etter 1 stikkord.' : `Sensor ser etter ${count} stikkord.`,
+  noTime: 'Veiledende tid vises når eksamensformatet er ført i innholdet.',
+  noTimeTag: 'tid ikke oppgitt',
+  answerLabel: 'Svaret ditt',
+  answerPlaceholder: 'Skriv svaret med egne ord, som på eksamen.',
+  pretestPlaceholder: 'Skriv gjerne et svar, eller bare les spørsmålet.',
+  paper: 'Jeg skriver på papir',
+  paperNote: 'Du skrev på papir. Legg det ved siden av listen.',
+  closedBook: 'Kartet viser veien uten navn: lukket bok. Teksten lagres ikke i fremdriften.',
+  noText: 'Du skrev ikke noe her.',
+  skip: 'Hopp over',
+  skipTitle: 'Gå videre uten vurdering. Spørsmålet teller ikke.',
+  reveal: 'Vis sensorstikkord',
+  revealKeys: 'Ctrl+Enter',
+  honest: 'Kryss bare av det du faktisk skrev, ikke det du mente.',
+  counting: 'Sensorstikkord · teller',
+  bonus: 'Gir ekstra',
+  bonusNote: '(gir ikke trekk om det mangler)',
+  notExpected: 'Sensor krever ikke',
+  notExpectedNone: 'Ingenting er oppført for dette spørsmålet.',
+  need: (need: number, valid: number) =>
+    `Oppgaven ber om ${need}. Listen har ${valid} gyldige svar.`,
+  addition: 'tillegg',
+  additionTitle: 'Står ikke i forelesningene (`lecture: false` i innholdet).',
+  showOnMap: 'vis på kartet',
+  marks: { yes: 'skrev det', partly: 'delvis', no: 'ikke' },
+  markGroup: (n: number) => `Stikkord ${n}`,
+  /** Linjen over stikkordene: hva stillingene teller (SPEC 2.5 punkt 6). */
+  markLegend:
+    '«Skrev det» teller 1, «delvis» ½ og «ikke» 0. Alle står på «ikke» til du endrer dem.',
+  zeroConfirm:
+    'Alle stikkordene står på «ikke», og det gir 0 vekttall. Trykk «Ferdig vurdert» igjen for å lagre det.',
+  seeMap: 'Se navnene på kartet',
+  seeMapTitle: 'Senk arket, så kartet med navnene synes',
+  markKeys: (count: number) =>
+    `${count > 1 ? `1–${Math.min(9, count)}` : '1'} skifter · A alle · N ingen`,
+  score: (points: string, max: string) => `${points} av ${max}`,
+  scoreDetail: (hits: string, needed: number, over: boolean) =>
+    over
+      ? `vekttall · oppgaven ber om ${needed}: ${hits} skrevet, ${needed} teller`
+      : `vekttall · ${hits} av ${needed} stikkord`,
+  rate: 'Ferdig vurdert',
+  /** Tilbakemeldingen: poengene, det som mangler, uten ros (SPEC 2.5 punkt 7). */
+  feedbackPoints: (points: string, max: string) => `${points} av ${max} vekttall.`,
+  feedbackMissing: (items: readonly string[]) =>
+    `Mangler: ${items.map((t) => `«${t}»`).join(', ')}.`,
+  feedbackPartly: (items: readonly string[]) => `Delvis: ${items.map((t) => `«${t}»`).join(', ')}.`,
+  feedbackBack: (days: number) => `Kommer tilbake om tidligst ${days} dager.`,
+  feedbackGrade: (percent: string, grade: string) => `${percent} av det oppgaven krever · ${grade}`,
+  grades: {
+    good: 'alt med',
+    hard: 'usikker (80–99 %)',
+    again: 'under 80 %',
+    easy: 'alt med',
+  },
+  pulled: (names: string) => `Lagt til i dagens repetisjon: ${names}.`,
+  recommended: (names: string) => `Anbefalt neste: ${names}.`,
+  noLinks:
+    'Ingenting lavere i trappen hentes frem: stikkordene er ikke koblet til kartet i innholdet ennå.',
+  pullCard: (enzyme: string) => `reguleringskortet for ${enzyme} (trinn 3)`,
+  pullItem: (condition: string, area: string) => `«Hva skjer når»: ${condition} (${area}, trinn 3)`,
+  next: 'Neste spørsmål →',
+  done: 'Ferdig',
+  /* løst eksempel */
+  exampleLead:
+    'Slik ser sensors stikkord ut. Det vurderes ikke, og spørsmålet kommer tidligst om tre dager.',
+  exampleLinked: 'Hvert stikkord vises på kartet.',
+  exampleUnlinked: 'Stikkordene er ikke koblet til kartet i innholdet ennå.',
+  exampleKeys: 'Sensorstikkord',
+  exampleNext: 'Neste stikkord',
+  exampleCount: (at: number, of: number) => `Stikkord ${at} av ${of}.`,
+  exampleSkip: 'Hopp til spørsmål 1',
+  exampleStart: 'Start spørsmål 1 →',
+  exampleNone: 'Ingen spørsmål er klare i dag. Se listen under.',
+  notRated: 'Vurderes ikke.',
+  /* forhåndstest */
+  pretestNote: (days: number) => `Vurderes ikke. Kommer i trinn 4 om tidligst ${days} dager.`,
+  pretestBack: 'Tilbake til valgene',
+  /* oppsummeringen */
+  summary: (rated: number, mean: string, before: string, after: string) =>
+    `${rated === 1 ? '1 spørsmål vurdert' : `${rated} spørsmål vurdert`}, i snitt ${mean} av det oppgavene krever. Trinn 4: ${before} → ${after}.`,
+  summaryNone: 'Ingen spørsmål ble vurdert i denne økten.',
+  /** Trinnverdien forklart (SPEC 2.6): snittet over alle spørsmålene, usette teller 0. */
+  summaryValue: (total: number) =>
+    `Trinnverdien er snittet over alle ${total} spørsmål i temaet. Spørsmål du ikke har prøvd, teller 0.`,
+  summaryRest: (asked: number, total: number) =>
+    `Økten hadde ${asked} av temaets ${total} spørsmål. «En runde til» tar de neste som er klare.`,
+  downward: (names: string) => `Hentet frem eller anbefalt i økten: ${names}.`,
+  downwardGo: (area: string, round: string) => `Øv dem nå: ${area}, trinn 3 runde ${round} →`,
+  summaryMissing:
+    'Spørsmålene kommer tidligst tilbake om tre dager. Trinnet er bestått når nøkkelspørsmålene sitter på et senere forsøk.',
+  summaryPassed: 'Trinn 4 er bestått.',
+  emptyAll: (count: number, day: string | null) =>
+    `Alle ${count} spørsmål i temaet hviler: stikkordene er vist for under tre dager siden.${day ? ` Neste er klart ${day}.` : ''}`,
+  again: 'En runde til',
+  /* listen */
+  list: (count: number) => `Alle spørsmål i temaet (${count})`,
+  listNote: 'Emnene står ikke her: de ville røpet svaret.',
+  listNumber: (n: number) => `Spørsmål ${n}`,
+  listNow: 'nå',
+  listNever: 'ikke prøvd',
+  listLast: (percent: string) => `sist ${percent}`,
+  listResting: (day: string) => `hviler til ${day}`,
+  /* telefon */
+  handleLower: 'Senk arket, så kartet synes',
+  handleRaise: 'Hev arket',
+  close: 'Lukk økten',
+  closeTitle: 'Lukk økten (Esc). Den står igjen som «Fortsett øvingen» i statuslinjen.',
+} as const
+
+/** «20.11.» for en dag (ÅÅÅÅ-MM-DD). */
+export function shortDay(day: string): string {
+  const [, month, date] = day.split('-').map(Number)
+  return `${date}.${month}.`
+}

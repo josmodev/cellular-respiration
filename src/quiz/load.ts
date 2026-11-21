@@ -309,6 +309,28 @@ export function parseQuiz(files: RawFiles, graph?: Graph): QuizLoadResult {
         error('schema', file, entity, 'samme stikkord står to ganger', `keywords[${index}]`)
       }
       keywordTexts.add(key)
+      // Stikkordkoblingene (SPEC 6.1): id-ene må finnes.
+      const links = 'links' in keyword ? keyword.links : undefined
+      if (graph && links) {
+        const kinds = [
+          ['pathways', graph.pathways, 'veien'],
+          ['reactions', graph.reactions, 'reaksjonen'],
+          ['enzymes', graph.enzymes, 'enzymet'],
+          ['metabolites', graph.metabolites, 'metabolitten'],
+        ] as const
+        for (const [field, known, label] of kinds) {
+          links[field].forEach((id, i) => {
+            if (known.has(id)) return
+            error(
+              'unknown-reference',
+              file,
+              entity,
+              `${label} «${id}» finnes ikke`,
+              `keywords[${index}].links.${field}[${i}]`,
+            )
+          })
+        }
+      }
       if (!keyword.lecture && !keyword.note) {
         error(
           'schema',

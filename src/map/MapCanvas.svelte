@@ -1169,9 +1169,11 @@
 
   /**
    * Øving (trinn 3): trinnene `reactions` i den frie flaten, på et nivå der stasjonene og
-   * merkene ved enzymene vises, og nærmere når det er plass. Sant når noe av det er tegnet.
+   * merkene ved enzymene vises, og nærmere når det er plass. `'all'` når alle står i bildet,
+   * `'some'` når de ikke får plass på det nivået (kartet står da midt mellom dem, og resten
+   * ligger utenfor bildet), `false` når ingen av dem er tegnet.
    */
-  export function fitReactions(reactions: readonly string[]): boolean {
+  export function fitReactions(reactions: readonly string[]): 'all' | 'some' | false {
     const parts = reactions.flatMap((id) => {
       const view = edges.find((edge) => edge.reaction.id === id)
       return view ? stepBoxes(view, MID_LABEL_SCALE).ends : []
@@ -1180,8 +1182,13 @@
     if (!box) return false
     const pad = 60
     const minK = LOD_LIMITS.farMid[1] * 1.15
-    flyToBox({ x: box.x - pad, y: box.y - pad, w: box.w + 2 * pad, h: box.h + 2 * pad }, 1.1, minK)
-    return true
+    const padded = { x: box.x - pad, y: box.y - pad, w: box.w + 2 * pad, h: box.h + 2 * pad }
+    const s = safeArea()
+    const sw = Math.max(80, s.r - s.l)
+    const sh = Math.max(80, s.b - s.t)
+    const fits = Math.min(sw / Math.max(box.w, 1), sh / Math.max(box.h, 1)) >= minK
+    flyToBox(padded, 1.1, minK)
+    return fits ? 'all' : 'some'
   }
 
   /**

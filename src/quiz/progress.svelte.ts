@@ -154,6 +154,15 @@ class QuizProgressStore {
     this.#sync()
   }
 
+  /**
+   * Stikkordene til et spørsmål er vist utenom et forsøk (forhåndstesten, det løste
+   * eksempelet i trinn 4): `results[nøkkel].shown`. Ingen poeng, ingen forfallsdato.
+   */
+  markShown(key: string, now = new Date()): void {
+    this.#session.markShown(key, now)
+    this.#sync()
+  }
+
   /** Det løste eksempelet i trinn 3 eller 4 er vist (`stairs[tema].example`). */
   markExample(areaId: string, step: 3 | 4, now = new Date()): void {
     this.#session.markExample(areaId, step, now)

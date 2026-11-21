@@ -20,7 +20,7 @@ import type { AreaIndex } from './areas'
 import type { Catalog } from './catalog'
 import type { Question } from './schema'
 import { maskKey, type MaskKey } from './mask'
-import { examQuestionFor, notLecturedParts, sourceOf } from './practiceContext'
+import { examQuestionFor, regulationReservations, sourceOf } from './practiceContext'
 import { displayName, PRACTICE_UI } from './practiceText'
 import {
   conditionText,
@@ -369,9 +369,26 @@ export function rowSource(
  * fasitlinjen, men forbeholdet står bare i notatet. Vises i forklaringen med merket
  * «tillegg». Tom liste for en distraktor.
  */
-export function rowReservations(row: Pick<RegulationRow, 'reaction' | 'entries'>): string[] {
+export function rowReservations(
+  row: Pick<RegulationRow, 'reaction' | 'entries'>,
+  names: readonly string[] = [],
+): string[] {
   if (row.entries.length === 0) return []
-  return notLecturedParts(row.reaction.review.note)
+  return regulationReservations(row.reaction.review.note, names).lines
+}
+
+/**
+ * Hele notatet på trinnet raden gjelder, når et forbehold i det kanskje gjelder fasiten uten
+ * at det kan avgjøres av teksten (se regulationReservations). Vises bak «Les mer», i stedet
+ * for et bruddstykke. Null ellers, og for en distraktor.
+ */
+export function rowReservationNote(
+  row: Pick<RegulationRow, 'reaction' | 'entries'>,
+  names: readonly string[] = [],
+): string | null {
+  if (row.entries.length === 0) return null
+  const note = row.reaction.review.note
+  return note && regulationReservations(note, names).unclear ? note : null
 }
 
 /** Sant når notatet på raden sier at fasiten ikke står i forelesningen (ikke uenighet). */

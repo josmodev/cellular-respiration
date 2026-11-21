@@ -17,6 +17,7 @@ import {
   emptyProgress,
   exportProgress,
   markExampleShown,
+  recordShown,
   markRoundReached,
   markStairDay,
   markStepPassed,
@@ -184,6 +185,14 @@ export class ProgressSession {
       next: markStairDay(progress, areaId, field, now),
       sameDay,
     }))
+  }
+
+  /**
+   * Stikkordene til et spørsmål er vist utenom et forsøk (forhåndstest, løst eksempel): bare
+   * `shown`, ingen poeng og ingen forfallsdato (se recordShown).
+   */
+  markShown(key: string, now: Date): void {
+    this.#commit(now, (progress, sameDay) => ({ next: recordShown(progress, key, now), sameDay }))
   }
 
   /** Det løste eksempelet i trinn 3 eller 4 er vist (`stairs[tema].example`). */

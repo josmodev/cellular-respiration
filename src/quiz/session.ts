@@ -25,6 +25,7 @@
 // Hva som lagres, avgjøres ikke her (se `countsInRound` og practice.svelte.ts).
 import type { NameOutcome } from './nameCheck'
 import type { Expected } from './regulation'
+import type { KeywordMark } from './scoring'
 import { isDue } from './scheduler'
 import {
   COUNTING_ROUNDS,
@@ -79,6 +80,10 @@ export type ItemPhase =
       answers: Readonly<Record<string, Expected>>
       why: WhyState
     }
+  /** Trinn 4: sensorstikkordene er vist, og stillingene settes (skrev det · delvis · ikke). */
+  | { kind: 'keys'; marks: Readonly<Record<number, KeywordMark>> }
+  /** Trinn 4: «Ferdig vurdert». `score` er andelen av det oppgaven krever (0–1). */
+  | { kind: 'rated'; marks: Readonly<Record<number, KeywordMark>>; score: number }
 
 /**
  * Før oppgavene: første gang i et tema (SPEC 2.1) står valget (`choose`), eller turen langs
@@ -88,7 +93,10 @@ export type ItemPhase =
 export type Intro =
   | { kind: 'choose' }
   | { kind: 'walk'; stops: readonly string[]; at: number }
-  | { kind: 'example'; key: string }
+  /** Løst eksempel. Trinn 4: `shown` er antall stikkord som er vist så langt. */
+  | { kind: 'example'; key: string; shown?: number }
+  /** «Prøv et eksamensspørsmål først» (SPEC 2.1): ett spørsmål, uten vurdering. */
+  | { kind: 'pretest'; key: string }
 
 /** Vurderingene i trinn 1 (SPEC 2.2): Husket ikke · Usikker · Husket. «Lett» brukes ikke. */
 export const CARD_GRADES = ['again', 'hard', 'good'] as const
@@ -120,6 +128,13 @@ export interface Session {
   valueBefore: number
   /** Frøet til den stabile stokkingen. */
   seed: number
+  /** Trinn 4: andelen på første vurdering per spørsmål i økten (oppsummeringen). */
+  scores?: Readonly<Record<string, number>>
+  /**
+   * Trinn 4: oppgavene lavere i trappen som økten har hentet frem eller anbefalt (SPEC 2.7),
+   * i rekkefølge. Oppsummeringen tilbyr dem som neste økt. Bare i minnet.
+   */
+  downward?: readonly string[]
 }
 
 /* ---------- rekkefølge og bolker ---------- */
@@ -315,7 +330,9 @@ export function answer(session: Session, outcome: NameOutcome, given: string | n
  * «Hvorfor?» er vurdert (den er obligatorisk, SPEC 2.4).
  */
 export function advance(session: Session): Session {
-  if (session.phase.kind !== 'feedback' && !whyDone(session)) return session
+  if (session.phase.kind !== 'feedback' && session.phase.kind !== 'rated' && !whyDone(session)) {
+    return session
+  }
   return { ...session, at: session.at + 1, phase: ASK }
 }
 
@@ -568,4 +585,136 @@ export function position(session: Session): { at: number; of: number } | null {
   if (!item || item.repeat) return null
   const of = session.chunks[session.chunk]?.keys.length ?? 0
   return { at: Math.min(session.at + 1, of), of }
+}
+
+/* ---------- trinn 4: eksamen i høyre panel (SPEC 2.5) ---------- */
+
+/**
+ * «Vis sensorstikkord»: svaret låses, stikkordene vises, og stillingene settes (`marks`: alle
+ * tellende på «ikke» til du endrer dem). Også i forhåndstesten og det løste eksempelet, der
+ * ingenting vurderes.
+ */
+export function revealKeywords(
+  session: Session,
+  marks: Readonly<Record<number, KeywordMark>>,
+): Session {
+  if (session.phase.kind !== 'ask') return session
+  return { ...session, phase: { kind: 'keys', marks: { ...marks } } }
+}
+
+/** Ett stikkord settes i en stilling (før «Ferdig vurdert»). */
+export function setMark(session: Session, index: number, mark: KeywordMark): Session {
+  const phase = session.phase
+  if (phase.kind !== 'keys') return session
+  return { ...session, phase: { kind: 'keys', marks: { ...phase.marks, [index]: mark } } }
+}
+
+/** Alle de gitte stikkordene i samme stilling (A: alle «skrev det», N: alle «ikke»). */
+export function setAllMarks(
+  session: Session,
+  indexes: readonly number[],
+  mark: KeywordMark,
+): Session {
+  const phase = session.phase
+  if (phase.kind !== 'keys') return session
+  const marks = { ...phase.marks }
+  for (const index of indexes) marks[index] = mark
+  return { ...session, phase: { kind: 'keys', marks } }
+}
+
+/**
+ * «Ferdig vurdert» (trinn 4): andelen huskes til oppsummeringen (første gang i økten), og
+ * tilbakemeldingen står til «Neste spørsmål». Et eksamensspørsmål kommer aldri igjen i samme
+ * økt (SPEC 5.3).
+ */
+export function rateQuestion(session: Session, score: number): Session {
+  const item = currentItem(session)
+  const phase = session.phase
+  if (!item || phase.kind !== 'keys') return session
+  const first = item.key in session.first
+  return {
+    ...session,
+    phase: { kind: 'rated', marks: phase.marks, score },
+    first: first ? session.first : { ...session.first, [item.key]: score >= 1 },
+    scores: first ? session.scores : { ...(session.scores ?? {}), [item.key]: score },
+  }
+}
+
+/** «Hopp over» (trinn 4): videre uten vurdering. Spørsmålet teller ikke i oppsummeringen. */
+export function skipQuestion(session: Session): Session {
+  if (!currentItem(session) || session.phase.kind !== 'ask') return session
+  return { ...session, at: session.at + 1, phase: ASK }
+}
+
+/**
+ * Fritt valg av spørsmål (SPEC 2.5): spørsmålet `key` står nå. Det som er besvart, blir
+ * stående; spørsmålet flyttes frem (eller legges til) foran resten. Bolken får det med i
+ * tellingen («2 av 4»). Er stikkordene til spørsmålet som står, vist (`keys` eller `rated`),
+ * regnes det som ferdig: et eksamensspørsmål stilles aldri igjen samme dag etter at
+ * stikkordene er vist (SPEC 5.3). Uendret når `key` er besvart eller vist i økten.
+ */
+export function pickQuestion(session: Session, key: string): Session {
+  const current = currentItem(session)
+  if (current?.key === key && session.phase.kind === 'ask') return session
+  const seen = session.phase.kind === 'keys' || session.phase.kind === 'rated'
+  const doneUpTo = Math.min(session.items.length, session.at + (seen && current ? 1 : 0))
+  const done = session.items.slice(0, doneUpTo)
+  if (done.some((item) => item.key === key)) return session
+  const rest = session.items.slice(doneUpTo).filter((item) => item.key !== key)
+  const keys = session.chunks[session.chunk]?.keys ?? []
+  const chunks = keys.includes(key)
+    ? session.chunks
+    : session.chunks.map((chunk, i) =>
+        i === session.chunk ? { ...chunk, keys: [...chunk.keys, key] } : chunk,
+      )
+  return {
+    ...session,
+    intro: null,
+    chunks,
+    items: [...done, { key, repeat: false }, ...rest],
+    at: doneUpTo,
+    phase: ASK,
+  }
+}
+
+/**
+ * Spørsmålet som står med stikkordene vist, men uten «Ferdig vurdert» (trinn 4), eller null.
+ * Forlates det slik (et annet spørsmål, økten avsluttes eller byttes ut, siden lukkes), skal
+ * det lagres som vist, så det hviler i tre dager (SPEC 5.3). Ved vanlig vurdering lagres
+ * forsøket i stedet, og «vist» samme dag ville sperret beviset for nøkkelspørsmål (2.6).
+ */
+export function revealedUnrated(session: Session | null): string | null {
+  if (!session || session.step !== 4 || session.intro !== null) return null
+  if (session.phase.kind !== 'keys') return null
+  return currentItem(session)?.key ?? null
+}
+
+/**
+ * Det løste eksempelet i trinn 4 står med minst ett stikkord vist: forlates det, er
+ * stikkordene sett, og spørsmålet skal hvile (SPEC 2.5, 5.3). Ellers null.
+ */
+export function exampleSeen(session: Session | null): string | null {
+  const intro = session?.step === 4 ? session.intro : null
+  return intro?.kind === 'example' && (intro.shown ?? 0) > 0 ? intro.key : null
+}
+
+/** Trinn 4: oppgavene en mangel hentet frem eller anbefalte, lagt til økten (uten dubletter). */
+export function noteDownward(session: Session, keys: readonly string[]): Session {
+  const had = session.downward ?? []
+  const added = keys.filter((key, i) => !had.includes(key) && keys.indexOf(key) === i)
+  return added.length === 0 ? session : { ...session, downward: [...had, ...added] }
+}
+
+/** Løst eksempel i trinn 4: ett stikkord til vises («Neste stikkord»), inntil `total`. */
+export function exampleNextKeyword(session: Session, total: number): Session {
+  const intro = session.intro
+  if (intro?.kind !== 'example') return session
+  return { ...session, intro: { ...intro, shown: Math.min(total, (intro.shown ?? 0) + 1) } }
+}
+
+/** Snittet av andelene på første vurdering i økten (trinn 4), eller null uten vurdering. */
+export function examTally(session: Session): { rated: number; mean: number } | null {
+  const values = Object.values(session.scores ?? {})
+  if (values.length === 0) return null
+  return { rated: values.length, mean: values.reduce((sum, v) => sum + v, 0) / values.length }
 }

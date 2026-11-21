@@ -102,3 +102,18 @@ class PracticeStore {
 }
 
 export const practice = new PracticeStore()
+
+/**
+ * Det som skal gjøres opp når siden lukkes eller lastes på nytt. Lytteren står også når kartet
+ * er forlatt for en annen visning (økten er da bare på pause), så et spørsmål med stikkordene
+ * vist ikke kan ses uten spor.
+ */
+let onLeave: (() => void) | null = null
+let listening = false
+
+export function settleOnPageHide(settle: () => void): void {
+  onLeave = settle
+  if (listening || typeof window === 'undefined') return
+  listening = true
+  window.addEventListener('pagehide', () => onLeave?.())
+}

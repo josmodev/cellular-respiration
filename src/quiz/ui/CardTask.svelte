@@ -9,8 +9,9 @@
              Kompartmentkort: kartet zoomer ut og viser kompartmentet etter svaret.
              Kort uten noe på kartet: «ikke tegnet på kartet», og kartet viser temaets veier.
     første   tre valg på én linje: «Se veien først» (reisen på riktig etappe, ellers turen
-    gang    langs veien med `core.oneLiner` per trinn) og «Start trinn 1». «Prøv et
-             eksamensspørsmål først» kommer med trinn 4 i høyre panel (etappe Ø6).
+    gang    langs veien med `core.oneLiner` per trinn), «Prøv et eksamensspørsmål først»
+             (forhåndstesten i høyre panel, bare når temaet har en gjenganger) og «Start
+             trinn 1».
 
   Lagring og forfall som på dagens kortside (samme nøkler `card:…`, FSRS). Trinnet er
   egenvurdert, og det står i linjen.
@@ -34,6 +35,8 @@
     onstart      start et trinn (tema, trinn): «Trinn 2 →» i oppsummeringen
     onround      trinn 3: start en runde (tema, runde)
     onjourney    «Se veien først» med reise: MapView åpner reisen (økten settes på pause)
+    pretest      «Prøv et eksamensspørsmål først» tilbys (temaet har en gjenganger)
+    onpretest    start forhåndstesten (tema): høyre panel
     onfit        vis temaet (kort uten mål på kartet, valget første gang)
     onzoomout    kompartmentkort etter svar: kartet zoomer ut
     onfitpathway trinn 3: vis hele veien kortet markerer (merkene, fargen)
@@ -48,6 +51,7 @@
   import { cardBack, CARD_KIND_LABELS } from '../cards'
   import {
     backLines,
+    cardReservationNote,
     cardReservations,
     cardSource,
     cardView,
@@ -56,7 +60,6 @@
     walkStopOf,
   } from '../cardTask'
   import { step3CardView } from '../regTask'
-  import { formatRoute } from '../../store/route'
   import { loadCatalog } from '../catalog'
   import { practice } from '../practice.svelte'
   import { examQuestionFor } from '../practiceContext'
@@ -106,6 +109,8 @@
     onround?: (areaId: string, round: Round) => void
     onmore: (extraNew: number) => void
     onjourney?: () => void
+    pretest?: boolean
+    onpretest?: (areaId: string) => void
     onfit?: () => void
     onzoomout?: () => void
     /** Trinn 3: vis hele veien kortet markerer, i den frie flaten. */
@@ -130,6 +135,8 @@
     onround,
     onmore,
     onjourney,
+    pretest = false,
+    onpretest,
     onfit,
     onzoomout,
     onfitpathway,
@@ -357,6 +364,8 @@
 
   const back = $derived(card ? backLines(graph, card, cardBack(card, uptoWeek)) : [])
   const reservations = $derived(card ? cardReservations(graph, card) : [])
+  /** Hele notatet bak «Les mer» når et forbehold kanskje gjelder kortet (cardTask.ts). */
+  const reservationNote = $derived(card ? cardReservationNote(graph, card) : null)
   const source = $derived(card ? cardSource(graph, card) : null)
   const exam = $derived.by(() => {
     const reaction = card ? examReactionOf(card) : undefined
@@ -430,6 +439,16 @@
           {PRACTICE_UI.introSeeFirst}
         </button>
       {/if}
+      {#if pretest}
+        <button
+          type="button"
+          class="btn"
+          title={PRACTICE_UI.introPretestTitle}
+          onclick={() => onpretest?.(session.areaId)}
+        >
+          {PRACTICE_UI.introPretest}
+        </button>
+      {/if}
       <button type="button" class="btn primary" onclick={startStepOne}>
         {PRACTICE_UI.introStart}
       </button>
@@ -495,7 +514,8 @@
     <p class="bq" class:answered={phase.kind === 'shown'}>{card.front}</p>
     {#if card.context}<p class="ctx">{card.context}</p>{/if}
     {#if phase.kind === 'ask'}
-      <p class="note">
+      <!-- Kompartmentkortene: linjen sier at kartet zoomer ut etter svaret, også på telefon. -->
+      <p class="note" class:keep={card.kind.startsWith('compartment')}>
         {view.onMap
           ? (PRACTICE_UI.markedOnMap[card.kind] ?? '')
           : stair?.drawn
@@ -536,6 +556,14 @@
               {reservation}
             </li>
           {/each}
+          {#if reservationNote}
+            <li class="contested">
+              <details class="fullnote">
+                <summary>{PRACTICE_UI.reservationMore}</summary>
+                <span>{reservationNote}</span>
+              </details>
+            </li>
+          {/if}
         </ul>
         {#if exam}<p class="up">{PRACTICE_UI.examLine(exam.askedRepeatedly, exam.points)}</p>{/if}
         <p class="src">
@@ -575,13 +603,9 @@
           {PRACTICE_UI.toStep(2)}
         </button>
       {:else if crossed}
-        <a
-          class="btn primary"
-          href={formatRoute({ view: 'quiz', tab: 'forklar' })}
-          title={PRACTICE_UI.toStep4Title}
-        >
+        <button type="button" class="btn primary" onclick={() => onstart(session.areaId, 4)}>
           {PRACTICE_UI.toStep4}
-        </a>
+        </button>
       {/if}
       {#if unseen > 0}
         <button
@@ -732,6 +756,12 @@
     list-style: none;
   }
 
+  .fullnote summary {
+    color: var(--accent);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
   .back .about {
     color: var(--text-muted);
   }
@@ -850,10 +880,6 @@
     cursor: pointer;
   }
 
-  a.btn {
-    text-decoration: none;
-  }
-
   .btn:hover:not(:disabled) {
     border-color: var(--ink);
   }
@@ -952,7 +978,7 @@
       font-weight: 600;
     }
 
-    .note,
+    .note:not(.keep),
     .ctx {
       display: none;
     }

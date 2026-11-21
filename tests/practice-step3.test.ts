@@ -129,7 +129,7 @@ function entry(mechanism: Regulation['mechanism'], effect: Regulation['effect'])
 
 describe('trinn 3 i kartet: rundene (SPEC 2.4, 2.6)', () => {
   test('trinn 3 kan øves i kartet, og A teller ikke mens B og C teller', () => {
-    expect(MAP_STEPS).toEqual([1, 2, 3])
+    expect(MAP_STEPS).toEqual([1, 2, 3, 4])
     expect(STEP_ROUNDS[3]).toEqual(['A', 'B', 'C'])
     expect(countsInRound(3, 'A')).toBe(false)
     expect(countsInRound(3, 'B')).toBe(true)
@@ -718,7 +718,7 @@ describe('oppgavelinjen i trinn 3 (RegTask)', () => {
 })
 
 describe('panelet «Øv» og koblingene (SPEC 3.1, 2.0)', () => {
-  test('trinn 3 er en knapp med runde, rundene står, og trinn 4 lenker fortsatt til Øv-siden', () => {
+  test('trinn 3 er en knapp med runde, rundene står, og trinn 4 startes i kartet (Ø6)', () => {
     const starts: unknown[][] = []
     const { body } = render(PracticePanel, {
       props: {
@@ -737,7 +737,8 @@ describe('panelet «Øv» og koblingene (SPEC 3.1, 2.0)', () => {
     expect(body).toContain('Uten ringer (teller)')
     expect(body).toContain('Kort (teller)')
     expect(body).not.toContain('href="#/ov/regulering"')
-    expect(body).toContain('href="#/ov/forklar"')
+    expect(body).not.toContain('href="#/ov/forklar"')
+    expect(body).toMatch(/aria-label="Trinn 4 Eksamen[^"]*\. Start\."/)
   })
 
   test('MapView: trinn 3 bygges med buildStep3Round, A og B i RegTask, C i CardTask', () => {
