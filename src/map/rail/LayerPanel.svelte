@@ -8,6 +8,9 @@
       «celle») og «Navn i cellen» (organellene og rommene i celletegningen). Huskes i
       nettleseren.
     - Strukturformlene: knappen som zoomer inn til dem (og ut igjen).
+    - Øverst: bryteren «Farg veiene etter mestring» (SPEC.md §5.7), lagret i fremdriften
+      (`settings.masteryOnMap`), som på Øv-siden. Under en øvingsøkt er fargen av. Den står
+      først så den er synlig uten rulling i arket på en lav telefon.
   På smal skjerm står fargetemaet også her.
 
   Props
@@ -18,10 +21,14 @@
     onstructures    knappen til strukturformlene
     onlegend        knappen «Tegnforklaring», som bare står på telefon (der «Tegn» ikke står
                     i linjen nederst)
+    mastery         «Farg veiene etter mestring» er på
+    masteryBlocked  en øvingsmaske står på kartet: fargen er av så lenge
+    onmastery       bryteren
 -->
 <script lang="ts">
   import type { WorldLayout } from '../../model/schema'
   import { app } from '../../store/app.svelte'
+  import { MASTERY_UI } from '../../quiz/practiceText'
   import { FAMILY_CHOICES } from '../../store/route'
   import { theme } from '../../store/theme.svelte'
   import { THEME_CHOICES, THEME_LABELS } from '../../store/theme'
@@ -36,9 +43,22 @@
     narrow: boolean
     onstructures: () => void
     onlegend?: () => void
+    mastery?: boolean
+    masteryBlocked?: boolean
+    onmastery?: (on: boolean) => void
   }
 
-  let { families, hasStructures, atAtom, narrow, onstructures, onlegend }: Props = $props()
+  let {
+    families,
+    hasStructures,
+    atAtom,
+    narrow,
+    onstructures,
+    onlegend,
+    mastery = false,
+    masteryBlocked = false,
+    onmastery,
+  }: Props = $props()
 
   /** Familiene som kan fremheves, i fast rekkefølge, bare de som står i world.yaml. */
   const choices = $derived(
@@ -48,6 +68,22 @@
     }),
   )
 </script>
+
+{#if onmastery}
+  <!-- Øverst, så bryteren står over bretten også i arket på en lav telefon. -->
+  <div class="toggles">
+    <RailSwitch
+      on={mastery}
+      label={MASTERY_UI.toggle}
+      sub={MASTERY_UI.toggleSub}
+      title={MASTERY_UI.toggleTitle}
+      onchange={onmastery}
+    />
+  </div>
+  {#if mastery && masteryBlocked}
+    <p class="rl-p rl-muted rl-small">{MASTERY_UI.offInSession}</p>
+  {/if}
+{/if}
 
 {#if choices.length > 0}
   <h3 class="rl-h first">{RAIL_UI.familyHeading}</h3>

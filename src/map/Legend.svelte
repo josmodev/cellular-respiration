@@ -12,6 +12,10 @@
 
   Med `embedded` står bare innholdet, uten egen knapp og ramme: panelet «Tegn» i skinnen
   (src/map/rail) har knappen, rammen og rullingen.
+
+  Med `mastery` (bryteren «Farg veiene etter mestring» er på, SPEC.md §5.7) står delen om
+  mestringsfargen øverst: skalaen, merket, klokken, haken, stiplingen, tykkelsen og ringen
+  ved svake trinn. Den forklarer bare tegnspråket, ikke fagstoff.
 -->
 <script lang="ts">
   import {
@@ -46,6 +50,8 @@
     facts?: LegendFacts
     /** Familiene fra layout/world.yaml: radene for familietegnene. */
     families?: WorldLayout['families']
+    /** Mestringsfargen er på: delen som forklarer den, står øverst. */
+    mastery?: boolean
   }
 
   const NO_FACTS: LegendFacts = {
@@ -64,6 +70,7 @@
     cell = false,
     facts = NO_FACTS,
     families = undefined,
+    mastery = false,
   }: Props = $props()
 
   /** Familietegnene i tegnforklaringen, i samme rekkefølge som temaknappene i panelet «Lag». */
@@ -212,6 +219,69 @@
 
   {#if open || embedded}
     <div id="mk-legend-list" class="sheet" class:cell-first={cellFirst} bind:this={sheet}>
+      {#if mastery}
+        <!-- Mestringsfargen (SPEC.md §5.7): bare tegnspråket. -->
+        <div class="part mastery-part">
+          <h3>Farget etter mestring</h3>
+          <ul>
+            <li>
+              <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
+                {#each [1, 2, 3, 4] as cls, i (cls)}
+                  <path
+                    class="m-line"
+                    style:stroke="var(--mastery-{cls})"
+                    d="M {4 + i * 9.5} 11 h 8"
+                  />
+                {/each}
+              </svg>
+              Hele cellen: veiene i et tema farges etter høyeste trinn som er bestått, fra lys (trinn
+              1) til mørk (trinn 4). Et trinn som trenger repetisjon, senker fargen.
+            </li>
+            <li>
+              <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
+                <path class="m-line m-none" d="M 4 11 H 40" />
+              </svg>
+              Grå med lange streker: ingen trinn bestått akkurat nå (står ◷ ved navnet, trenger de beståtte
+              trinnene repetisjon)
+            </li>
+            <li>
+              <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
+                <path class="m-line m-done" d="M 4 11 H 40" />
+              </svg>
+              Mørkest og tykkere: alle trinn bestått
+            </li>
+            <li>
+              <span class="m-badge"><b style:color="var(--mastery-2)">2/4</b></span>
+              Merket ved navnet: trinn bestått av trinnene i temaet. Fargen følger det høyeste beståtte
+              trinnet som ikke trenger repetisjon, så fargen kan være mørkere enn tallet.
+            </li>
+            <li>
+              <span class="m-badge"><b style:color="var(--mastery-4)">4/4 ✓</b></span>
+              Alle trinn bestått, ingen trenger repetisjon
+            </li>
+            <li>
+              <span class="m-badge">
+                <b style:color="var(--mastery-1)">1/4</b>
+                <b class="m-clock">◷</b>
+              </span>
+              Et bestått trinn trenger repetisjon. Der bare tallet får plass, står klokken og haken ikke.
+            </li>
+            <li>
+              <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
+                <circle class="m-ring" cx="22" cy="11" r="8" />
+                <circle class="m-step" cx="22" cy="11" r="5" />
+              </svg>
+              Nivået «vei» og innover: stiplet ring rundt trinnummeret = oppgavene om trinnet er svake
+            </li>
+            <li>
+              <svg class="small" viewBox="0 0 44 22" aria-hidden="true">
+                <path class="far-line m-loose" d="M 4 11 H 40" />
+              </svg>
+              Vei uten tema: vanlig farge, dempet. Temafargene er av så lenge mestringsfargen er på.
+            </li>
+          </ul>
+        </div>
+      {/if}
       <div class="part">
         {#if cell}<h3>Tegn på kartet</h3>{/if}
         <ul>
@@ -1183,6 +1253,53 @@
   .lit {
     fill: var(--structure-highlight);
     opacity: 0.38;
+  }
+
+  /* Mestringsfargen (far.css og map.css): først i listen når den er på. */
+  .mastery-part {
+    order: -3;
+  }
+
+  .m-line {
+    fill: none;
+    stroke-width: 3;
+  }
+
+  .m-none {
+    stroke: var(--mastery-0);
+    stroke-dasharray: 8 4.7;
+  }
+
+  .m-done {
+    stroke: var(--mastery-4);
+    stroke-width: 5.2;
+    stroke-linecap: round;
+  }
+
+  .m-loose {
+    stroke-opacity: 0.45;
+  }
+
+  .m-badge {
+    justify-self: center;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .m-clock {
+    color: var(--mastery-due);
+  }
+
+  .m-ring {
+    fill: none;
+    stroke: var(--mastery-due);
+    stroke-width: 1.6;
+    stroke-dasharray: 2.4 2;
+  }
+
+  .m-step {
+    fill: var(--irreversible);
   }
 
   /* Nivået «celle» (far.css): linjen, kanten, antydningen, båndet og landemerket. */

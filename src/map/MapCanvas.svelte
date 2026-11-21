@@ -175,6 +175,7 @@
     edgeLabelsBox,
     edgeTouches,
     type EdgeView,
+    badgeStyleOf,
     proteinBoxes,
     emphasisNodes,
     selectionDrawings,
@@ -191,6 +192,8 @@
     weekMarks,
   } from './week'
   import type { MapPin } from './pins'
+  import { type MapMastery, routeMasteries } from '../quiz/mapMastery'
+  import { MASTERY_UI } from '../quiz/practiceText'
 
   interface Props {
     graph: Graph
@@ -253,6 +256,11 @@
      * står blanke til «Vis svar». Klikkflatene står.
      */
     hideRegionNames?: boolean
+    /**
+     * «Farg veiene etter mestring» (SPEC.md §5.7): klassen per tema og de svake trinnene,
+     * eller null når fargen er av. Av er kartet nøyaktig som før.
+     */
+    mastery?: MapMastery | null
   }
 
   let {
@@ -275,6 +283,7 @@
     onusermove,
     pins = [],
     hideRegionNames = false,
+    mastery = null,
   }: Props = $props()
 
   let svgEl: SVGSVGElement
@@ -518,8 +527,32 @@
     })
     return !viaLink
   }
+  /**
+   * Mestringsklassen og merket per vei (routeMasteries), eller null når fargen er av. Regnes
+   * når fremdriften endres, ikke mens man zoomer.
+   */
+  const routeMastery = $derived(
+    mastery
+      ? routeMasteries(
+          far.routes.map((route) => ({
+            pathway: route.pathway,
+            members: route.members,
+            named: route.name !== null,
+          })),
+          mastery.areas,
+          mastery.masteries,
+        )
+      : null,
+  )
   /** Navnet som står på et veinavn, til skjermlesere. */
   function routeLabel(route: FarRoute): string {
+    const label = plainRouteLabel(route)
+    const badge = routeMastery?.get(route.pathway)?.badge
+    return badge && !app.isHidden('routes', route.pathway)
+      ? MASTERY_UI.withNote(label, MASTERY_UI.badgeLabel(badge))
+      : label
+  }
+  function plainRouteLabel(route: FarRoute): string {
     const pathway = route.pathway
     if (app.isHidden('routes', pathway)) return blankAria(UI.hiddenRoute, app.clickReveals)
     const entry = graph.pathways.get(pathway)
@@ -2601,6 +2634,7 @@
   class:mk-focus-on={inFocus !== null && !trip}
   class:mk-trip={trip !== null}
   class:mk-mask-on={app.mask !== null}
+  class:mk-mastery-on={mastery !== null}
   data-lod={lod}
   data-step={step}
   data-tier={tier}
@@ -2766,6 +2800,8 @@
             state={farStates.get(route.pathway) ?? PLAIN_STATE}
             selected={app.isSelected('pathway', route.pathway)}
             blank={app.isHidden('routes', route.pathway)}
+            mastery={routeMastery ? (routeMastery.get(route.pathway)?.cls ?? null) : undefined}
+            masteryDone={routeMastery?.get(route.pathway)?.done ?? false}
           />
         {/if}
       {/each}
@@ -2823,6 +2859,7 @@
             blank={app.isHidden('routes', route.pathway)}
             noSub={app.blanking('metabolites')}
             family={graph.layout.world?.families?.[route.family] ?? null}
+            badge={routeMastery?.get(route.pathway)?.badge ?? null}
           />
         {/if}
       {/each}
@@ -3052,9 +3089,40 @@
           beadScale={picked ? labelNow : 0}
           now={trip !== null && trip.reaction === view.reaction.id}
           blank={maskedReaction === view.reaction.id}
+          weak={mastery?.weak.has(view.reaction.id) ?? false}
         />
       {/each}
     </g>
+
+    <!--
+      Mestringsfargen fra nivået «vei» og innover (SPEC.md §5.7): ingen omfarging, bare en åpen
+      ring rundt trinnummeret der oppgavene om trinnet er svake. Eget lag, uten treff.
+    -->
+    {#if mastery && mastery.weak.size > 0}
+      <g class="lod-mid mk-weak-layer" aria-hidden="true">
+        {#each edges as view (view.reaction.id)}
+          {#if view.showBadge && mastery.weak.has(view.reaction.id)}
+            <g
+              class="mk-weak-at"
+              class:mk-irreversible={view.irreversible}
+              class:mk-double={view.multiple}
+            >
+              <g
+                class="mk-badge mk-weak"
+                class:mk-badge-aside={view.badgeAside}
+                class:mk-badge-centre={view.centreBadge}
+                style={badgeStyleOf(view, step)}
+              >
+                <circle
+                  class="mk-weak-ring"
+                  r={view.rateLimiting ? BADGE.rateRing + 4 : BADGE.radius + 4.5}
+                />
+              </g>
+            </g>
+          {/if}
+        {/each}
+      </g>
+    {/if}
 
     <!-- signalkaskader: leddene og pilene inn til enzymene, fra nivået «reaksjon» -->
     {#if cascadeOn}

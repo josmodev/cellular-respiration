@@ -215,8 +215,13 @@ describe('søskenregelen i køen (SPEC 5.2)', () => {
     const notDue = withStates({ [pair!.card]: dueState(-3) })
     expect(siblingCardsOfName(pair!.name, stairs, notDue, NOW, context)).not.toContain(pair!.card)
     expect(siblingCardsOfName('card:x', stairs, progress, NOW, context)).toEqual([])
-    const view = read('src/views/MapView.svelte')
-    expect(view).toMatch(/cardScheduler\.grade\(previous, 'good', now\),\s*'good',\s*now/)
+    // Karakteren settes der navnet lagres (RecallTask), i alle økter, ikke i MapView (Ø8).
+    const recall = read('src/quiz/ui/RecallTask.svelte')
+    expect(recall).toMatch(/creditNameSiblings\(item\.key, stairs, quizProgress, now,/)
+    expect(read('src/quiz/todayReview.ts')).toMatch(
+      /scheduler\.grade\(previous, 'good', now\), 'good', now/,
+    )
+    expect(read('src/views/MapView.svelte')).not.toContain('siblingCardsOfName')
   })
 
   test('«Hva skjer når» og reguleringskortet for samme reaksjon: bare oppgaven tas', () => {

@@ -179,6 +179,18 @@
   --fam-lipid: light-dark(#8f6c00, #d6b24a);
   --fam-nitrogen: light-dark(#6b4fb0, #ab98e0);
   --fam-other: light-dark(#77776e, #9a9a90);
+  /*
+   * Mestringsfargen på veiene (SPEC.md §5.7): grå for klasse 0, så én blågrønn skala fra
+   * lysest (1) til mørkest (4) i lyst tema, og fra mørkest til lysest i mørkt (sterkest mot
+   * bakgrunnen er alltid 4). Alle har minst 3:1 som strek mot rommene og blodbåndet.
+   */
+  --mastery-0: light-dark(#6e767d, #808991);
+  --mastery-1: light-dark(#3a897e, #3f8a80);
+  --mastery-2: light-dark(#24776d, #5cb5a8);
+  --mastery-3: light-dark(#155f58, #86d3c7);
+  --mastery-4: light-dark(#0a4440, #b8efe5);
+  /* Det som bør repeteres (klokken i merket, ringen ved svake trinn): varm, ikke blågrønn. */
+  --mastery-due: light-dark(#9a5b00, #f2b54a);
   --blood: light-dark(#f1dcd8, #2b1d1f);
   --blood-cell: light-dark(#e3b3ad, #4a2a2d);
   --font-atlas: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;

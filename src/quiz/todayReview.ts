@@ -15,7 +15,7 @@
 //     til neste dag.
 //   - Blokkene: inntil REVIEW_BLOCK_MAX oppgaver fra samme tema før kartet flyr videre. En
 //     blokk deles i økter med én oppgaveform hver (navn alltid i runde C).
-import type { SrsState } from './scheduler'
+import type { Grade, Scheduler, SrsState } from './scheduler'
 import { isDue } from './scheduler'
 import { examResting } from './examTask'
 import { dayKey } from './days'
@@ -273,6 +273,38 @@ export function siblingCardsOfName(
     if (isDue(state, now)) out.push(task.key)
   }
   return out
+}
+
+/** Det søskenregelen trenger av fremdriften: det lagrede, og karakter på et kort. */
+export interface SiblingStore {
+  readonly saved: Progress
+  card(
+    key: string,
+    regrade: (previous: SrsState | undefined) => SrsState,
+    grade: Grade,
+    now?: Date,
+  ): SrsState
+}
+
+/**
+ * Søskenregelen når navnet får karakter (SPEC 5.2), i alle økter: et enzymnavn (`map:name`)
+ * svart riktig på første forsøk regner de forfalte navnekortene om samme enzym
+ * (`card:enzyme-of:<reaksjon>`) som repetert i dag, med `good`. Kalles der navnet lagres
+ * (RecallTask), både i temaøkten og i dagens repetisjon. Gir kortene som fikk karakter.
+ */
+export function creditNameSiblings(
+  nameKey: string,
+  stairs: Pick<Stairs, 'tasks'>,
+  store: SiblingStore,
+  now: Date,
+  options: Pick<ReviewOptions, 'enzymeOfReaction'>,
+  scheduler: Scheduler,
+): string[] {
+  const cards = siblingCardsOfName(nameKey, stairs, store.saved, now, options)
+  for (const card of cards) {
+    store.card(card, (previous) => scheduler.grade(previous, 'good', now), 'good', now)
+  }
+  return cards
 }
 
 /** Anslåtte minutter brukt på dagens repetisjon i dag (`days[dag].min`, SPEC 5.4). */

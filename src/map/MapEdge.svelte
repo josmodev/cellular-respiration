@@ -27,17 +27,23 @@
     CHIP_GLYPH,
     COFACTOR_HEAD,
     diamondPath,
-    HEAD_GAP,
     STEP_SCALE,
     TIMES_PILL,
-    trimHead,
   } from '../derive/arrows'
   import { FLOW, GLYPH } from '../derive/layout'
+  import { MASTERY_UI } from '../quiz/practiceText'
   import { app } from '../store/app.svelte'
   import MapArrow from './MapArrow.svelte'
   import { subscriptParts } from './labels'
   import { EFFECT_LABELS, blankAria, UI } from './nb'
-  import { beadPaths, type ChipView, type CofactorPartView, type EdgeView, PENDANT } from './view'
+  import {
+    badgeStyleOf,
+    beadPaths,
+    type ChipView,
+    type CofactorPartView,
+    type EdgeView,
+    PENDANT,
+  } from './view'
 
   interface Props {
     view: EdgeView
@@ -63,6 +69,11 @@
      * reiseloggen.
      */
     blank?: boolean
+    /**
+     * Mestringsfargen er på, og oppgavene om trinnet er svake (SPEC 5.7). Ringen står i et
+     * eget lag uten treff (MapCanvas); her står det samme i etiketten til trinnummeret.
+     */
+    weak?: boolean
   }
 
   let {
@@ -74,15 +85,11 @@
     beadScale = 0,
     now = false,
     blank = false,
+    weak = false,
   }: Props = $props()
 
   const edge = $derived(view.edge)
   const glyph = (x: number, y: number) => `translate(${x}px, ${y}px) scale(var(--ls))`
-
-  const tangent = $derived({
-    x: Math.cos((edge.mid.angle * Math.PI) / 180),
-    y: Math.sin((edge.mid.angle * Math.PI) / 180),
-  })
 
   // Alle løpene i én path, så det bare er ett element som beveger seg.
   const beads = $derived(beadScale > 0 ? [beadPaths(view, step, beadScale).join(' ')] : [])
@@ -90,19 +97,8 @@
   // Trinnummeret står i edge.mid. På de to trinnene i nivået «vei» flyttes det i CSS ut for
   // midten av det synlige skaftet: mellom pilhodene, eller mellom stasjonen og hodet der
   // det bare er ett hode. Der står det i tillegg ved siden av sporet, på enzymnavnets side
-  // (--nx/--ny), så pilhodene får plassen mellom stasjonene.
-  const badgeStyle = $derived.by(() => {
-    const trunk = view.shafts[0]
-    const clear = (r: number, node: number) => (r > 0 ? r : node + HEAD_GAP)
-    const lift = (w: number, node: number) => (w > 0 ? w : node)
-    return (
-      `--x:${edge.mid.x};--y:${edge.mid.y};--tx:${tangent.x};--ty:${tangent.y};` +
-      `--nx:${edge.normal.x};--ny:${edge.normal.y};` +
-      `--ra:${clear(trunk.start.r, view.fromRadius)};--ha:${trimHead(trunk.start, step)};` +
-      `--rb:${clear(trunk.end.r, view.toRadius)};--hb:${trimHead(trunk.end, step)};` +
-      `--wa:${lift(trunk.start.w, view.fromLift)};--wb:${lift(trunk.end.w, view.toLift)}`
-    )
-  })
+  // (--nx/--ny), så pilhodene får plassen mellom stasjonene (badgeStyleOf i view.ts).
+  const badgeStyle = $derived(badgeStyleOf(view, step))
 
   // Kofaktorbuen: hel bue, eller bare den halvdelen som har tekst.
   const arcShape = $derived.by(() => {
@@ -132,7 +128,7 @@
 
   // Mens navn er skjult, ville reaksjonsnavnet i etiketten røpe dem. Under en maske: når
   // reaksjonsnavnet nevner et skjult navn, og uten trinnummer når det er skjult.
-  const badgeLabel = $derived(
+  const plainBadgeLabel = $derived(
     app.mask
       ? numberHidden
         ? UI.maskedStep
@@ -142,6 +138,9 @@
       : blank || app.hidden.enzymes || app.hidden.metabolites
         ? view.stepLabel
         : view.ariaLabel,
+  )
+  const badgeLabel = $derived(
+    weak ? MASTERY_UI.withNote(plainBadgeLabel, MASTERY_UI.weakStep) : plainBadgeLabel,
   )
 
   /**

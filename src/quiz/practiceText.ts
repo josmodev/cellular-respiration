@@ -720,3 +720,33 @@ const OLD_TAB_NAMES: Readonly<Record<string, string>> = {
   kort: 'Kort',
   oversikt: 'Oversikt',
 }
+
+/** «Farg veiene etter mestring» (SPEC.md §5.7): bryteren, merket i statuslinjen og etikettene. */
+export const MASTERY_UI = {
+  toggle: 'Farg veiene etter mestring',
+  toggleSub:
+    'Hele cellen: veiene farges etter høyeste beståtte trinn i temaet. «Tegn» forklarer merkene.',
+  toggleTitle:
+    'Grå og stiplet: ingen trinn bestått akkurat nå. Lys til mørk blågrønn: trinn 1–4 bestått. Merket ved veinavnet viser trinnene, med klokke når et bestått trinn trenger repetisjon. Nærmere inn får trinn med svake oppgaver en stiplet ring.',
+  /** Statuslinjen: × slår fargen av. */
+  chip: 'Mestring',
+  chipTitle: 'Slå av mestringsfargen på kartet',
+  chipAria: 'Slå av: farg veiene etter mestring',
+  /** Merket ved veinavnet, til skjermlesere. */
+  badgeLabel: (badge: { count: string; check: boolean; clock: boolean }) => {
+    const [done, of] = badge.count.split('/')
+    return `Mestring: ${done} av ${of} trinn bestått${badge.clock ? ', et trinn trenger repetisjon' : ''}`
+  },
+  /** Under en øvingsmaske er fargen av (den kunne røpe hvor du står). */
+  offInSession: 'Mestringsfargen er av mens en øvingsøkt står på kartet.',
+  /** Etiketten til et trinnummer med svake oppgaver (den åpne ringen), til skjermlesere. */
+  weakStep: 'Mestring: svake oppgaver om dette trinnet',
+  /**
+   * En merknad etter en etikett, som egen setning. Etiketten kan alt slutte med punktum
+   * («… slå på fokus.»), så det blir aldri to punktum etter hverandre.
+   */
+  withNote: (label: string, note: string) => `${label.replace(/[.\s]+$/, '')}. ${note}`,
+  /** Én linje under bryteren på Øv-siden; resten står i panelet «Tegn» på kartet. */
+  toggleHint:
+    'Mørkere blågrønn = høyere trinn bestått, grå stiplet = ingen. ◷ = noe bør repeteres. Tegnforklaringen («Tegn» på kartet) forklarer resten.',
+} as const

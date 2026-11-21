@@ -9,11 +9,18 @@
 
   Et skjult navn («Skjul navn») er en strek på navnets plass, i navnets bredde. Er
   stoffnavnene skjult, utelates undertittelen, som nevner stoffene.
+
+  Mestringsmerket («2/4», «4/4 ✓», SPEC.md §5.7) står på ukeflaggets plass, som er
+  kontrollert mot linjene og de andre navnene (far.ts, flagBox). Når et navn har begge,
+  står merket: båndet under linjen viser fortsatt uken. Tallet har klassens farge, og
+  klokken en varm farge, så «0/4 ◷» ikke ser ut som «4/4». I kortformen (« · 00» etter
+  navnet) er det bare plass til tallene; haken og klokken står i etiketten.
 -->
 <svelte:options namespace="svg" />
 
 <script lang="ts">
   import type { FamilyInfo } from '../model/schema'
+  import { BADGE_CLOCK, badgeLineText, badgeText, type MasteryBadge } from '../quiz/mapMastery'
   import { app } from '../store/app.svelte'
   import { FIXED_BLANK } from './mask'
   import FamilyGlyph from './FamilyGlyph.svelte'
@@ -36,11 +43,22 @@
      * til det (FarNamePlace.glyph). Skjules sammen med navnet.
      */
     family?: { id: string; info: FamilyInfo } | null
+    /** Mestringsmerket på ukeflaggets plass, eller null (mestringsfargen av, eller intet merke). */
+    badge?: MasteryBadge | null
   }
 
-  let { view, flag = null, blank = false, noSub = false, family = null }: Props = $props()
+  let {
+    view,
+    flag = null,
+    blank = false,
+    noSub = false,
+    family = null,
+    badge = null,
+  }: Props = $props()
 
   const p = $derived(view.place)
+  /** Klokken i mestringsmerket, litt større enn tallene (tegnet er lite i de fleste skrifter). */
+  const CLOCK_TEXT = ` ${BADGE_CLOCK}`
   /**
    * Ukeflagget står alltid når veien har et: et navn uten flagg leses som den valgte uken.
    * Plassene er kontrollert med flagget (FarNamePlace.flagRoom, se testene i far.test.ts).
@@ -94,14 +112,38 @@
         dominant-baseline="central"
         style:letter-spacing={p.caps ? `${p.spacing}em` : null}
       >
-        {text}{#if week !== null && p.flag.on === 'name' && i === p.lines.length - 1}<tspan
+        {text}{#if badge && p.flag.on === 'name' && i === p.lines.length - 1}<tspan
+            class="mk-far-badge mk-far-badge-c{badge.cls}"
+            class:mk-far-badge-done={badge.check}
+          >
+            {badgeText(
+              { ...badge, clock: false },
+              p.flag.short,
+            )}{#if badge.clock && !p.flag.short}<tspan class="mk-far-clock">
+                {CLOCK_TEXT}
+              </tspan>{/if}
+          </tspan>{:else if week !== null && p.flag.on === 'name' && i === p.lines.length - 1}<tspan
             class="mk-far-flag"
           >
             {p.flag.short ? FAR_UI.flagShort(week) : FAR_UI.flag(week)}
           </tspan>{/if}
       </text>
     {/each}
-    {#if week !== null && p.flag.on === 'line'}
+    {#if badge && p.flag.on === 'line'}
+      <text
+        class="mk-far-badge mk-far-badge-line mk-far-badge-c{badge.cls}"
+        class:mk-far-badge-done={badge.check}
+        x={p.dx}
+        y={p.flag.dy}
+        font-size={p.sub?.font ?? 10.5}
+        text-anchor={p.anchor}
+        dominant-baseline="central"
+      >
+        {badgeLineText({ ...badge, clock: false })}{#if badge.clock}<tspan class="mk-far-clock">
+            {CLOCK_TEXT}
+          </tspan>{/if}
+      </text>
+    {:else if week !== null && p.flag.on === 'line'}
       <text
         class="mk-far-flag mk-far-flag-line"
         x={p.dx}

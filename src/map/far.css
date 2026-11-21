@@ -407,3 +407,133 @@
 .mk-svg:is([data-lod='near'], [data-lod='atom']) :is(.mk-blood-cell, .mk-blood-cell-in) {
   fill-opacity: 0.3;
 }
+
+/* ---------- mestringsfargen (SPEC.md §5.7) ---------- */
+
+/*
+ * «Farg veiene etter mestring»: familiefargene slås av (antydningene, tegnene og båndet for
+ * «Fremhev tema» blir nøytrale), og stammen får klassen til temaet: grå og stiplet for 0, en
+ * blågrønn skala for 1–4, tykkere for 4. Farge er aldri eneste signal: merket ved navnet,
+ * stiplingen og tykkelsen sier det samme. Klassene finnes bare mens bryteren er på.
+ */
+.mk-svg.mk-mastery-on {
+  --fam-carb: var(--ink-soft);
+  --fam-energy: var(--ink-soft);
+  --fam-lipid: var(--ink-soft);
+  --fam-nitrogen: var(--ink-soft);
+  --fam-other: var(--ink-soft);
+}
+
+.mk-route.mk-m-0 {
+  --mk-m: var(--mastery-0);
+}
+
+.mk-route.mk-m-1 {
+  --mk-m: var(--mastery-1);
+}
+
+.mk-route.mk-m-2 {
+  --mk-m: var(--mastery-2);
+}
+
+.mk-route.mk-m-3 {
+  --mk-m: var(--mastery-3);
+}
+
+.mk-route.mk-m-4 {
+  --mk-m: var(--mastery-4);
+}
+
+.mk-route:is(.mk-m-0, .mk-m-1, .mk-m-2, .mk-m-3, .mk-m-4):not(.mk-selected, :hover)
+  :is(.mk-route-line, .mk-route-head path) {
+  stroke: var(--mk-m);
+}
+
+/*
+ * Klasse 0: grå med lange, glisne streker, også på hovedlinjen. Mønsteret er et annet enn
+ * returløpets korte streker (glukoneogenesen, .mk-style-return) og de prikkede linjene for
+ * veier som ikke er tegnet, så stiplingen bare betyr «ingen trinn bestått».
+ */
+.mk-route.mk-m-0 .mk-route-line {
+  stroke-dasharray: 12px 7px;
+  stroke-linecap: butt;
+}
+
+/* Alt bestått («4/4 ✓», mk-m-done): tykkere enn rangen ellers gir. */
+.mk-route.mk-m-done .mk-route-line {
+  stroke-width: 3.6px;
+}
+
+.mk-route.mk-m-done .mk-route-casing {
+  stroke-width: 6.6px;
+}
+
+.mk-route.mk-rank-3.mk-m-done .mk-route-line {
+  stroke-width: 2.6px;
+}
+
+.mk-route.mk-rank-3.mk-m-done .mk-route-casing {
+  stroke-width: 5px;
+}
+
+.mk-route.mk-main.mk-m-done .mk-route-line {
+  stroke-width: 6.2px;
+}
+
+.mk-route.mk-main.mk-m-done .mk-route-casing {
+  stroke-width: 9.8px;
+}
+
+/* En vei uten tema beholder sin vanlige farge, dempet. */
+.mk-route.mk-m-none .mk-route-line {
+  stroke-opacity: 0.45;
+}
+
+/* Merket ved veinavnet («2/4», «4/4 ✓»), på ukeflaggets plass, i klassens farge. */
+.mk-far-badge {
+  fill: var(--mastery-3);
+  font-style: normal;
+  font-weight: 750;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-far-badge.mk-far-badge-c0 {
+  fill: var(--mastery-0);
+}
+
+.mk-far-badge.mk-far-badge-c1 {
+  fill: var(--mastery-1);
+}
+
+.mk-far-badge.mk-far-badge-c2 {
+  fill: var(--mastery-2);
+}
+
+.mk-far-badge.mk-far-badge-c3 {
+  fill: var(--mastery-3);
+}
+
+.mk-far-badge.mk-far-badge-c4,
+.mk-far-badge.mk-far-badge-done {
+  fill: var(--mastery-4);
+}
+
+.mk-far-badge-line {
+  paint-order: stroke fill;
+  stroke: var(--mk-halo);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/*
+ * Klokken: varm farge, så den skiller seg fra tallet. Litt større enn tallene (tegnet er lite
+ * i de fleste skrifter), men ikke større enn at merket holder seg innenfor ukeflaggets bredde
+ * (BADGE_CLOCK_SCALE i mapMastery.ts, testet i map-mastery.test.ts).
+ */
+.mk-far-clock {
+  fill: var(--mastery-due);
+  font-size: 1.15em;
+  font-weight: 600;
+}

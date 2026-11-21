@@ -27,7 +27,7 @@
   import { overviewWeeks, pointsPerWeek, recommendation } from '../quiz/overview'
   import { formatPracticeLink, PRACTICE_PARAM } from '../quiz/practiceLink'
   import { reviewContext } from '../quiz/practiceStart'
-  import { OV_PAGE, PRACTICE_UI, shortDay } from '../quiz/practiceText'
+  import { MASTERY_UI, OV_PAGE, PRACTICE_UI, shortDay } from '../quiz/practiceText'
   import {
     BACKUP_REMINDER_DAYS,
     DAILY_GOAL_CHOICES,
@@ -455,7 +455,19 @@
           {/each}
         </select>
       </label>
+      <label class="check" title={MASTERY_UI.toggleTitle}>
+        <input
+          type="checkbox"
+          checked={settings.masteryOnMap}
+          onchange={(event) =>
+            quizProgress.setSettings({ masteryOnMap: event.currentTarget.checked })}
+        />
+        <span>{MASTERY_UI.toggle}</span>
+      </label>
     </div>
+    {#if settings.masteryOnMap}
+      <p class="mastery-hint small muted">{MASTERY_UI.toggleHint}</p>
+    {/if}
     <!-- Koblingen til ukevalget på kartet står alltid på sin egen linje. -->
     <details class="rules small">
       <summary>{OV_PAGE.streakRules(streak.goal)}</summary>
@@ -830,6 +842,24 @@
     font-size: 0.85rem;
   }
 
+  .settings label.check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    align-self: end;
+    min-height: 2.25rem;
+    color: var(--text);
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .settings label.check input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+
   .settings select {
     min-width: 0;
     max-width: 100%;
@@ -840,6 +870,10 @@
     border-radius: var(--radius);
     color: var(--text);
     font-size: 0.95rem;
+  }
+
+  .mastery-hint {
+    margin: 0.3rem 0 0;
   }
 
   .week-link {

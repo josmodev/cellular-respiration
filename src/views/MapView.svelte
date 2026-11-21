@@ -110,14 +110,12 @@
   import RegTask from '../quiz/ui/RegTask.svelte'
   import HubTask from '../quiz/ui/HubTask.svelte'
   import ReviewDone from '../quiz/ui/ReviewDone.svelte'
-  import { createFsrsScheduler } from '../quiz/scheduler'
   import {
     minutesLeftToday,
     minutesOf,
     minutesSpentToday,
     nextBlockIndex,
     planReview,
-    siblingCardsOfName,
     siblingResting,
     taskSeconds,
   } from '../quiz/todayReview'
@@ -127,6 +125,7 @@
   import {
     draftChip,
     journeyChip,
+    masteryChip,
     pausedMaskChip,
     practiceChip,
     type StatusChip,
@@ -161,6 +160,7 @@
   } from '../quiz/practiceStart'
   import { PRACTICE_UI } from '../quiz/practiceText'
   import { quizProgress } from '../quiz/progress.svelte'
+  import { mapMastery } from '../quiz/mapMastery'
   import {
     chunkFinished,
     currentItem,
@@ -624,6 +624,20 @@
   const catalog = loadCatalog()
   /** Trappen i pensum hittil. Regnes ut på nytt når pensumvalget endres. */
   const stairs = $derived(buildStairs(graph, catalog, quizProgress.settings.uptoWeek))
+  /**
+   * «Farg veiene etter mestring» (SPEC 5.7) virker nå: bryteren er på, og ingen øktmaske står
+   * på kartet. Under en økt (også på pause, der masken står) og under kontrollinngangen til
+   * maskene er fargen av: den ville vist hvor langt du er kommet i temaet du øver på, og
+   * de svake ringene ville pekt ut trinnene du er usikker på.
+   */
+  const masteryOn = $derived(quizProgress.settings.masteryOnMap && app.mask === null)
+  /** Klassen per tema og de svake trinnene, regnet når fremdriften endres. */
+  const masteryView = $derived(
+    masteryOn ? mapMastery(stairs, quizProgress.saved, new Date()) : null,
+  )
+  function setMasteryOnMap(on: boolean): void {
+    quizProgress.setSettings({ masteryOnMap: on })
+  }
   /** Trinnummeret kartet viser per reaksjon (til «Det er trinn 7, …»). */
   const stepNumbers = $derived(new Map(map.edges.map((edge) => [edge.reaction, edge.number])))
   /** Det dagens repetisjon trenger å vite om innholdet (src/quiz/practiceStart.ts). */
@@ -794,40 +808,23 @@
   /**
    * Dagens repetisjon fører tiden (SPEC 5.4, `days[dag].min`): hver oppgave som besvares første
    * gang, legger sitt tidsanslag til dagen, så rammen gjelder per dag og ikke per start.
-   * Søskenregelen (5.2): er navnet på et enzym svart riktig, regnes de forfalte navnekortene om
-   * samme enzym som repetert (`good`); de vises ikke (todayReview tar dem ut av køen).
+   * Søskenregelen (5.2) gir navnekortet karakter der navnet lagres (RecallTask), i alle økter.
    */
   let countedReview = new SvelteSet<string>()
-  const cardScheduler = createFsrsScheduler()
   $effect(() => {
     const session = practice.session
     const review = session?.review
     if (!session || !review) return
-    const answered = Object.entries(session.first)
+    const answered = Object.keys(session.first)
     untrack(() => {
       const kind = review.blocks[review.at]?.kind
       if (!kind) return
       const now = new Date()
       let seconds = 0
-      for (const [key, right] of answered) {
+      for (const key of answered) {
         if (countedReview.has(key)) continue
         countedReview.add(key)
         seconds += taskSeconds(kind, key, reviewOptions)
-        if (!right || kind !== 'name') continue
-        for (const card of siblingCardsOfName(
-          key,
-          stairs,
-          quizProgress.saved,
-          now,
-          reviewOptions,
-        )) {
-          quizProgress.card(
-            card,
-            (previous) => cardScheduler.grade(previous, 'good', now),
-            'good',
-            now,
-          )
-        }
       }
       if (seconds > 0) quizProgress.addMinutes(seconds / 60, now)
     })
@@ -1396,6 +1393,9 @@
         onremove: () => app.setFamily(null),
       })
     }
+    // «Mestring ×» (SPEC 5.7): × slår fargen av. Under en øktmaske er fargen av, og merket står
+    // ikke (det ville sagt at kartet viser noe det ikke viser).
+    if (masteryOn) out.push(masteryChip(() => setMasteryOnMap(false)))
     // Under en økt er det masken som skjuler navnene. Merket ville latt studenten vise dem.
     const groups = (['metabolites', 'enzymes', 'routes'] as const).filter(
       (group) => app.hidden[group],
@@ -2019,6 +2019,9 @@
                 {narrow}
                 onstructures={() => void toggleStructures()}
                 onlegend={() => void toggleTool('legend')}
+                mastery={quizProgress.settings.masteryOnMap}
+                masteryBlocked={app.mask !== null}
+                onmastery={setMasteryOnMap}
               />
             {:else}
               <Legend
@@ -2028,6 +2031,7 @@
                 cell={map.cell !== null}
                 facts={cellFacts}
                 families={graph.layout.world?.families}
+                mastery={masteryOn}
               />
             {/if}
           </RailFlyout>
@@ -2073,6 +2077,7 @@
         pins={taskShown && regTaskShown ? regPins : []}
         hideRegionNames={regionsHidden}
         focusEnabled={!practice.active && !journey.active && !app.mask}
+        mastery={masteryView}
         trip={tripScene}
         {startFlags}
         onjourney={onJourneyAction}

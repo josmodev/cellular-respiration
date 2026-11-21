@@ -12,11 +12,17 @@
 
   Et klikk på linjen gjør det samme som et klikk på navnet (data-kind/data-id, fanges av
   MapCanvas). Linjen tar ikke tastaturfokus: navnet er knappen (RouteName).
+
+  Med «Farg veiene etter mestring» (SPEC.md §5.7) får gruppen klassen mk-m-0 … mk-m-4 etter
+  temaets mestringsklasse, eller mk-m-none for en vei uten tema (far.css). Av: ingen klasse.
+  Når alle tellende trinn er bestått uten noe til repetisjon («4/4 ✓»), får den i tillegg
+  mk-m-done, som gjør streken tykkere.
 -->
 <svelte:options namespace="svg" />
 
 <script lang="ts">
   import { FAR_TIERS, type FarRoute } from '../derive/far'
+  import type { MasteryClass } from '../quiz/mapMastery'
   import { type FarState, routeEnd, tierClasses } from './farView'
 
   interface Props {
@@ -25,9 +31,23 @@
     selected?: boolean
     /** Veinavnet er skjult: et klikk på linjen avslører navnet først, som et klikk på streken. */
     blank?: boolean
+    /**
+     * Mestringsklassen til temaet veien hører til, null for en vei uten tema, eller
+     * undefined når mestringsfargen er av (da er linjen som før).
+     */
+    mastery?: MasteryClass | null
+    /** Temaet er ferdig («4/4 ✓»): tykkere strek. Bare med mestringsfargen på. */
+    masteryDone?: boolean
   }
 
-  let { route, state, selected = false, blank = false }: Props = $props()
+  let {
+    route,
+    state,
+    selected = false,
+    blank = false,
+    mastery = undefined,
+    masteryDone = false,
+  }: Props = $props()
 
   const end = $derived(route.style === 'return' ? routeEnd(route.d) : null)
   const shown = $derived(
@@ -45,6 +65,13 @@
   class:mk-forced={state.forced}
   class:mk-far-dim={state.dimmed}
   class:mk-selected={selected}
+  class:mk-m-none={mastery === null}
+  class:mk-m-0={mastery === 0}
+  class:mk-m-1={mastery === 1}
+  class:mk-m-2={mastery === 2}
+  class:mk-m-3={mastery === 3}
+  class:mk-m-4={mastery === 4}
+  class:mk-m-done={mastery !== undefined && mastery !== null && masteryDone}
   data-kind="pathway"
   data-id={route.pathway}
   data-pathway={route.pathway}

@@ -109,6 +109,7 @@ Slik skal tallene leses:
 - All øving skjer i kartet, i en trapp med fire trinn per tema (se «Øving i kartet» under): kjenn igjen, gjenkall på kartet, forstå og eksamen. Øv-siden (`#/ov`) er en ren oversikt uten oppgaver: dagens repetisjon, fremgang per moduluke (fire ringer per tema og «Fortsett trinn N →»), plassen for eksamenssettene og innstillingene nederst.
 - Dagens repetisjon: forfalte oppgaver fra alle temaene i pensum hittil, innenfor en tidsramme på 10, 15 eller 25 minutter (standard 15). Det som ikke får plass, venter til neste dag og vises som «venter».
 - Knutepunkter («På tvers»): veiene inn til og ut fra et stoff, i helcellevisningen.
+- «Farg veiene etter mestring» (Øv-siden og Lag-panelet, standard av): helcellevisningen farger hver vei etter temaets trinn og viser merket «2/4» ved veinavnet; nærmere inn får trinn med svake oppgaver en stiplet ring (se «Mestringsfargen» under).
 - Fremdriften lagres i nettleseren, med eksport, import og nullstilling nederst på Øv-siden. Spredt repetisjon med FSRS for alle oppgavetyper.
 - De gamle fanene (`#/ov/forklar`, `#/ov/regulering`, `#/ov/knutepunkter`, `#/ov/kort`) finnes ikke lenger. Gamle lenker sendes videre til `#/ov` med en kort beskjed.
 
@@ -187,7 +188,7 @@ src/
   map/                 kartet: SVG, zoom, detaljpanel, tegnforklaring
   sheet/               banearket
   kinetics/            kinetikkøvelsen: regning, enheter, oppgavegeneratorer, grafer
-  quiz/                «Øv»: spørsmål, oppgavegeneratorer, repetisjonsplan, fremdrift og mestring
+  quiz/                «Øv»: spørsmål, oppgavegeneratorer, repetisjonsplan, fremdrift og mestringsfargen
   structure/           tegning av strukturformler
   store/               app-tilstand og ruting
   views/               sidene «Kart», «Baneark», «Kinetikk» og «Øv»
@@ -430,11 +431,21 @@ Dagens repetisjon (`src/quiz/todayReview.ts`, SPEC §5.2–5.3) startes fra Øv-
 - Køen: nøkkelspørsmålene først, så oppgaver om reaksjoner som står i et nøkkelspørsmål, så resten. Innen hver gruppe den som er mest forfalt i forhold til intervallet sitt.
 - Tidsrammen (`settings.minutesPerDay`, 10, 15 eller 25 min): kort 15 s, navn 20 s, «Hva skjer når» 60 s, knutepunkt 90 s. Eksamensspørsmål regnes foreløpig som 3 min hver, fordi eksamensformatet (minutter per vekttall) ikke står i innholdet ennå (`sets.yaml`, etappe ØI). De bruker høyst halve rammen, men minst ett tas med. Resten venter, og Øv-siden sier hvor mange dager det tar å bli à jour.
 - Oppgavene tas i blokker på inntil fem fra samme tema før kartet flyr videre, én form om gangen: navn i runde C (navnet skjules igjen etter svaret), «Hva skjer når» uten ringer (runde B), kortene som i trinn 1 og trinn 3 runde C, spørsmålene i høyre panel, knutepunktene i helcellevisningen. Oppgavelinjen sier «I dag · tema · trinn» og plassen i hele repetisjonen («7 av 14»). Til slutt står en oppsummering.
-- Søskenregelen: er navnet på et enzym svart riktig i dag, vises ikke navnekortet for trinnet samme dag; har en «Hva skjer når»-oppgave med trinnet vært tatt i dag, vises ikke reguleringskortet. Kortet utsettes uten karakter.
+- Søskenregelen: er navnet på et enzym svart riktig i dag, vises ikke navnekortet for trinnet samme dag; har en «Hva skjer når»-oppgave med trinnet vært tatt i dag, vises ikke reguleringskortet. Kortet utsettes uten karakter. Et riktig enzymnavn på første forsøk regner i tillegg et forfalt navnekort om samme enzym som repetert (`good`), i alle økter, også i en temaøkt i trinn 2 (`creditNameSiblings`, kalt der navnet lagres i `RecallTask`).
 
 Knutepunktene (`src/quiz/ui/HubTask.svelte`, SPEC §2.8) startes fra raden «På tvers» på Øv-siden eller med `#/kart?ov=knutepunkter`: inntil fem om gangen, forfalte først. Kartet viser hele cellen med navnene på veiene inn og ut blanke (masken `hubs`). Tenk gjennom veiene, trykk «Vis fasit», og kryss av dem du kom på; peker du på en linje, er veien valgt på kartet. Resultatet lagres som `hub:<stoff>` og får forfallsdato.
 
 Lastes siden på nytt mens en økt finnes, sier kartet fra om at økten er avsluttet (økten lagres ikke, men det som er svart, er lagret).
+
+### Mestringsfargen
+
+Bryteren «Farg veiene etter mestring» står nederst på Øv-siden (med én forklarende linje når den er på) og øverst i Lag-panelet i skinnen, og lagres i fremdriften (`settings.masteryOnMap`, standard av). Mens den er på, står «Mestring ×» i statuslinjen; × slår den av. Logikken står i `src/quiz/mapMastery.ts` (SPEC §5.7) og bruker de samme radene som Øv-siden (`overview.ts` → `stairStatus`).
+
+- Klassen per tema er det høyeste trinnet som er bestått og ikke trenger repetisjon (et trinn til repetisjon teller ikke, og senker klassen når det var det høyeste). I helcellevisningen får stammen til hver vei i temaet fargen: grå med lange, glisne streker for klasse 0 (et annet mønster enn glukoneogenesens returløp), så en blågrønn skala (`--mastery-1` … `--mastery-4`) fra lys til mørk. Tykkere strek betyr «alt bestått» (`done`, merket med ✓), ikke bare klasse 4. Familiefargene er slått av så lenge. Veier uten tema står i vanlig farge, dempet. Ukebåndet er som før.
+- Ett merke per tema ved navnet på temaets første vei: «0/4» (begynt, ingenting bestått), «2/4», «4/4 ✓», og en klokke (◷) når et bestått trinn trenger repetisjon. Et trinn med strek teller ikke («3/3 ✓»). Merket står på plassen til ukeflagget, som er kontrollert mot linjene og de andre navnene, og står i stedet for flagget når en vei har begge (på rang 1-veiene også i stedet for undertittelen, som ukeflagget). Tallet har klassens farge, klokken en varm farge (`--mastery-due`). Med et hopp i trappen følger fargen det høyeste beståtte trinnet mens tallet teller de beståtte. Der bare kortformen « · 00» får plass etter navnet, står bare tallene; haken og klokken står da i skjermleseretiketten.
+- Fra nivået «vei» og innover farges ingenting om. Trinn der snittet av oppgavene du har prøvd (samme `reactionId`) er under 60 %, får en stiplet ring i varm farge rundt trinnummeret, tegnet som ett eget lag; etiketten til trinnummeret sier det samme.
+- Panelet «Tegn» får en egen del øverst om mestringsfargen så lenge den er på.
+- Under en øvingsøkt (og under kontrollinngangen til maskene) er fargen av, så den ikke røper hvor langt du er kommet eller peker ut trinnene du er usikker på. Den kommer tilbake når økten er avsluttet.
 
 ### Kartmasker (midlertidig kontrollinngang)
 

@@ -9,10 +9,26 @@ import { type Card, generateCards } from './cards'
 import { generateHubItems, type HubItem } from './hubs'
 import { loadQuiz, type QuizContent } from './load'
 import { generateMapPrompts, type MapPrompt } from './mapquiz'
-import type { CatalogItem } from './mastery'
 import type { Settings } from './progress'
 import { generateRegulationItems, type RegulationItem } from './regulation'
 import type { Area, Question } from './schema'
+
+/** Delene katalogen deler oppgavene i (fra før trappen; brukes av utvalgene og testene). */
+export type Part = 'explain' | 'regulation' | 'hubs' | 'cards'
+
+/** Én øvbar ting med resultatnøkkel, område, vei og moduluke. */
+export interface CatalogItem {
+  /** Nøkkelen resultatet lagres på. */
+  key: string
+  part: Part
+  areaIds: string[]
+  pathwayIds: string[]
+  week: number
+  /** «Forklar kort»: stilt flere ganger på eksamen. */
+  repeated?: boolean
+  /** «Hva skjer når»: enzymet raden gjelder. */
+  enzymeId?: string
+}
 
 export interface Catalog {
   index: AreaIndex
@@ -21,7 +37,7 @@ export interface Catalog {
   hubs: HubItem[]
   cards: Card[]
   mapPrompts: MapPrompt[]
-  /** Alt som teller i mestringen, én innføring per resultatnøkkel. */
+  /** Alt som kan øves, én innføring per resultatnøkkel. */
   items: CatalogItem[]
   /**
    * Modulukene det finnes oppgaver for, stigende. Ukene regnes ut fra kildene, som i

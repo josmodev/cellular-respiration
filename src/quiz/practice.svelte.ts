@@ -9,7 +9,7 @@
 // Økten lagres ikke: den varer til siden lukkes. Det som teller, lagres underveis av
 // progress.svelte.ts. Temaet du sist øvde på, huskes i nettleseren (per enhet, i
 // try/catch), så Øv-panelet kan åpne der neste gang.
-import type { Session } from './session'
+import { roundFinished, type Session } from './session'
 
 const LAST_AREA_KEY = 'metabolismekart:ov:sist-tema'
 /**
@@ -90,6 +90,9 @@ class PracticeStore {
   update(session: Session): void {
     if (this.session === null) return
     this.session = session
+    // Når oppsummeringen står, er alt lagret: en omlasting da mister ingenting, og skal ikke
+    // si at økten ble avsluttet (SPEC 5.7-kontrollen, Ø8).
+    writeOpenSession(!roundFinished(session))
   }
 
   /** Lukk uten å avslutte: merket «Fortsett øvingen →» står igjen. */

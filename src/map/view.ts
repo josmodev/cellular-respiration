@@ -19,6 +19,7 @@ import {
   laneOffset,
   NO_TRIM,
   STEP_SCALE,
+  trimHead,
   trimWorld,
   visibleRange,
 } from '../derive/arrows'
@@ -1622,4 +1623,26 @@ export function buildLegendFacts(graph: Graph, cell: CellLayout | null): LegendF
     notes: list(shown?.notes ?? []),
     sizes: list(shown?.sizes ?? []),
   }
+}
+
+/**
+ * Variablene trinnummeret plasseres med (map.css, .mk-badge): midten av kanten, retningen,
+ * siden enzymnavnet står på, og hvor mye pilhodene og stasjonene tar i hver ende. På de to
+ * trinnene i nivået «vei» flyttes nummeret i CSS ut fra midten av det synlige skaftet. Brukes
+ * av trinnummeret (MapEdge) og av merket for svake trinn, som står rundt det (MapCanvas).
+ */
+export function badgeStyleOf(view: EdgeView, step: ArrowStep): string {
+  const edge = view.edge
+  const tx = Math.cos((edge.mid.angle * Math.PI) / 180)
+  const ty = Math.sin((edge.mid.angle * Math.PI) / 180)
+  const trunk = view.shafts[0]
+  const clear = (r: number, node: number) => (r > 0 ? r : node + HEAD_GAP)
+  const lift = (w: number, node: number) => (w > 0 ? w : node)
+  return (
+    `--x:${edge.mid.x};--y:${edge.mid.y};--tx:${tx};--ty:${ty};` +
+    `--nx:${edge.normal.x};--ny:${edge.normal.y};` +
+    `--ra:${clear(trunk.start.r, view.fromRadius)};--ha:${trimHead(trunk.start, step)};` +
+    `--rb:${clear(trunk.end.r, view.toRadius)};--hb:${trimHead(trunk.end, step)};` +
+    `--wa:${lift(trunk.start.w, view.fromLift)};--wb:${lift(trunk.end.w, view.toLift)}`
+  )
 }

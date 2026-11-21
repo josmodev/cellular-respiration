@@ -1902,3 +1902,34 @@
     animation: none;
   }
 }
+
+/*
+ * Mestringsfargen i nivået «vei» og innover (SPEC.md §5.7): en åpen ring rundt trinnummeret
+ * der oppgavene om trinnet er svake. Eget lag (MapCanvas), plassert med de samme variablene
+ * som trinnummeret (.mk-badge). Skaftbredden (--w) følger pilen, som i .mk-edge.
+ */
+.mk-weak-at {
+  --w: 4;
+  pointer-events: none;
+}
+
+.mk-weak-at.mk-irreversible {
+  --w: 5.2;
+}
+
+.mk-weak-at.mk-double {
+  --w: 9.4;
+}
+
+.mk-weak-at.mk-double.mk-irreversible {
+  --w: 10.6;
+}
+
+.mk-weak-ring {
+  fill: none;
+  /* Varm og stiplet: ikke lik valgringen, de grønne aktivatorene eller et reversibelt merke. */
+  stroke: var(--mastery-due);
+  stroke-width: 2px;
+  stroke-dasharray: 3px 2.5px;
+  vector-effect: non-scaling-stroke;
+}

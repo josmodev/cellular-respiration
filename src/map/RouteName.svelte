@@ -16,6 +16,7 @@
 <script lang="ts">
   import { FAR_TIERS, type FarRoute } from '../derive/far'
   import type { FamilyInfo } from '../model/schema'
+  import type { MasteryBadge } from '../quiz/mapMastery'
   import FarNameText from './FarNameText.svelte'
   import { type FarPlaceView, type FarState, tierClasses } from './farView'
 
@@ -33,6 +34,8 @@
     noSub?: boolean
     /** Familien veien hører til (layout/world.yaml, families): tegnet ved navnet. */
     family?: FamilyInfo | null
+    /** Mestringsmerket ved navnet (SPEC.md §5.7), eller null. */
+    badge?: MasteryBadge | null
   }
 
   let {
@@ -45,6 +48,7 @@
     focused = false,
     noSub = false,
     family = null,
+    badge = null,
   }: Props = $props()
 
   const name = $derived(route.name)
@@ -95,6 +99,7 @@
         {blank}
         {noSub}
         family={family ? { id: route.family, info: family } : null}
+        {badge}
       />
     {/each}
   </g>

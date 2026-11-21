@@ -5,7 +5,7 @@
 //
 // «Gå»-merket deles av reisen og øvingen (SPEC.md §2.0), så de ser og oppfører seg likt.
 // Rene funksjoner, så reglene kan testes uten nettleser.
-import { PRACTICE_UI } from '../../quiz/practiceText'
+import { MASTERY_UI, PRACTICE_UI } from '../../quiz/practiceText'
 import type { StepNo } from '../../quiz/stair'
 import { RAIL_UI } from './text'
 
@@ -107,5 +107,16 @@ export function draftChip(): StatusChip {
     title: PRACTICE_UI.draftChipTitle,
     info: true,
     onremove: () => {},
+  }
+}
+
+/** «Mestring ×» mens veiene er farget etter mestring (SPEC 5.7): × slår fargen av. */
+export function masteryChip(onoff: () => void): StatusChip {
+  return {
+    id: 'mastery',
+    label: MASTERY_UI.chip,
+    title: MASTERY_UI.chipTitle,
+    ariaLabel: MASTERY_UI.chipAria,
+    onremove: onoff,
   }
 }

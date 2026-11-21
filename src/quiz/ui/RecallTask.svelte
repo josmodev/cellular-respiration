@@ -14,6 +14,8 @@
       frie området over linjen (app.flyTo, med linjens høyde som `inset`)
     - bare runde C lagres som resultat (`map:name:…`) og får forfall. A og B øker bare
       dagstelleren (quizProgress.practice).
+    - søskenregelen (SPEC 5.2): et riktig enzymnavn regner det forfalte navnekortet om samme
+      enzym som repetert, i temaøkten som i dagens repetisjon (creditNameSiblings)
 
   Props
     graph        innholdet
@@ -53,7 +55,7 @@
     refOf,
     sourceLine,
   } from '../practiceContext'
-  import { stairOfArea } from '../practiceStart'
+  import { reviewContext, stairOfArea } from '../practiceStart'
   import { displayName, PRACTICE_UI, ROUND_NAMES } from '../practiceText'
   import { stairProgressOf } from '../progress'
   import { quizProgress } from '../progress.svelte'
@@ -83,6 +85,8 @@
     type StairTask,
     type StepNo,
   } from '../stair'
+  import { createFsrsScheduler } from '../scheduler'
+  import { creditNameSiblings } from '../todayReview'
   import TaskBar from './TaskBar.svelte'
 
   interface Props {
@@ -123,6 +127,10 @@
   }: Props = $props()
 
   const catalog = loadCatalog()
+  /** Søskenregelen (SPEC 5.2): enzymet til en reaksjon, til navnekortene om samme enzym. */
+  const siblingContext = $derived(reviewContext(graph, catalog, stairs.uptoWeek))
+  /** Kortene i søskenregelen får karakter med samme planlegger som kortene selv (CardTask). */
+  const cardScheduler = createFsrsScheduler()
 
   let bar = $state<TaskBar>()
   let input = $state<HTMLInputElement>()
@@ -269,6 +277,11 @@
       quizProgress.answer({ [item.key]: outcome.score }, now, {
         [item.key]: { abbreviated: outcome.abbreviated, fullName: outcome.fullName },
       })
+      // Søskenregelen (SPEC 5.2), i alle økter: riktig enzymnavn på første forsøk regner det
+      // forfalte navnekortet om samme enzym som repetert i dag, og det vises ikke.
+      if (outcome.score >= 1 && !item.repeat) {
+        creditNameSiblings(item.key, stairs, quizProgress, now, siblingContext, cardScheduler)
+      }
       // SPEC 2.7: feil navn henter frem navnekortet for trinnet, når det er møtt før.
       if (outcome.score === 0 && !item.repeat) {
         const keys = pullKeysFor(task).filter((key) => stairs.tasks.has(key))
