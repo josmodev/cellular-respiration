@@ -8,7 +8,7 @@ Interaktivt kart over cellerespirasjon og metabolisme, laget som studiehjelp for
 ███████████████████████████████░░░░░░░░░  ca. 78 %
 ```
 
-Sist oppdatert 22.11.2026 kl. 00.50. Tallet er et skjønn over alt som er planlagt for metabolismen i moduluke 13–15 og 27, ikke en måling.
+Sist oppdatert 22.11.2026 kl. 00.45. Tallet er et skjønn over alt som er planlagt for metabolismen i moduluke 13–15 og 27, ikke en måling.
 
 **Ferdig**
 
