@@ -1767,7 +1767,7 @@
 
     .btn,
     .x {
-      min-height: 40px;
+      min-height: 44px;
     }
 
     .grades {

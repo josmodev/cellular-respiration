@@ -310,8 +310,8 @@
     }
 
     .x {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
     }
 
     .long {

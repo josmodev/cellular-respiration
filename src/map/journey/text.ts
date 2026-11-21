@@ -63,6 +63,27 @@ export const JOURNEY_UI = {
   reveal: 'Vis svaret',
   revealTitle: 'Vis enzym, ligning og regnskap for steget (Enter)',
   ledgerHolds: 'Regnskapet venter til du har sett svaret.',
+  /** «Kunne det / Kunne det ikke» etter «Vis svaret» (SPEC 3.3): valgfritt, uten repetisjon. */
+  knewAsk: 'Kunne du det?',
+  knew: 'Kunne det',
+  knewNot: 'Kunne det ikke',
+  knewTitle:
+    'Valgfritt. Lagres bare for å vise hvilke steg du har vært gjennom. Teller ikke i øvingen og gir ingen repetisjon.',
+  knewGroup: 'Kunne du svaret på steget?',
+  /** Etter svar på et steg: hva som ble lagret sist. */
+  knewLast: (ok: boolean) => (ok ? 'Lagret: kunne det' : 'Lagret: kunne det ikke'),
+  /** I den valgte knappen. */
+  knewSaved: 'lagret',
+  /** Stegene du har svart på i «Spør meg først», av spørsmålsstegene i ruten. */
+  knewCount: (n: number, m: number) => `Vært gjennom ${n} av ${m} spørsmålssteg`,
+  tickKnew: (ok: boolean) => (ok ? ' (kunne det)' : ' (kunne det ikke)'),
+
+  /* ----- koblingen til øvingen (SPEC 3.3) ----- */
+  /** Når en etappe er ferdig: «Øv glykolysen: trinn 1 →». Navnet kommer fra innholdet. */
+  practiceLine: (name: string, step: number) => `Øv ${name}: trinn\u00a0${step} →`,
+  /** Knappen i arkets topp på telefon midt i en etappe (skinnen med «Øv» er skjult). */
+  practiceShort: 'Øv',
+  practiceLineTitle: 'Start øvingen i temaet på trinnet du er kommet til. Reisen settes på pause.',
 
   /* ----- skyttelen steg for steg ----- */
   expandOn: 'Vis steg for steg',

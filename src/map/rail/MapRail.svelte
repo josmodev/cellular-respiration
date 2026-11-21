@@ -15,6 +15,7 @@
     onzoom    + og −: faktoren
     onfit     «Tilpass»
     oncell    «Cellen» (hele cellen)
+    onblocked trykk på et verktøy som er slått av: MapView viser grunnen som beskjed
 
   Hvert verktøy har aria-expanded og aria-controls mot panelet. focusTool() setter fokus
   tilbake på knappen når panelet lukkes med Esc.
@@ -34,6 +35,8 @@
     onzoom: (factor: number) => void
     onfit: () => void
     oncell: () => void
+    /** Trykk på et verktøy som er slått av: grunnen vises som beskjed (title synes ikke på touch). */
+    onblocked?: (tool: RailTool, reason: string) => void
   }
 
   let {
@@ -46,6 +49,7 @@
     onzoom,
     onfit,
     oncell,
+    onblocked,
   }: Props = $props()
 
   const buttons = $state<Partial<Record<RailTool, HTMLButtonElement>>>({})
@@ -89,6 +93,7 @@
         bind:this={buttons[tool]}
         onclick={() => {
           if (!off) ontool(owner(tool))
+          else onblocked?.(tool, off)
         }}
       >
         <RailIcon name={tool} />

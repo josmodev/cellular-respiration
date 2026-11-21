@@ -17,6 +17,7 @@ import {
   emptyProgress,
   exportProgress,
   markExampleShown,
+  recordJourney,
   recordSet,
   recordShown,
   addMinutes,
@@ -208,6 +209,17 @@ export class ProgressSession {
   ): void {
     this.#commit(now, (progress, sameDay) => ({
       next: recordSet(progress, setId, result, now),
+      sameDay,
+    }))
+  }
+
+  /**
+   * «Kunne det / Kunne det ikke» på et reisesteg (`journey:<reise>:<steg>`, SPEC 3.3). Bare
+   * `journey` endres: ingen repetisjon, ingen trinn og ingen dagsteller.
+   */
+  recordJourney(key: string, ok: boolean, now: Date): void {
+    this.#commit(now, (progress, sameDay) => ({
+      next: recordJourney(progress, key, ok, now),
       sameDay,
     }))
   }

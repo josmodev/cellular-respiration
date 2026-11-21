@@ -6,10 +6,23 @@
 
   Med finger (eller penn) tar hele stripen imot trykk og dra og går til steget nærmest:
   merkene er for små å treffe (journey.css gjør stripen minst 44 px høy på telefon).
+
+  Med «Spør meg først» får stegene du har svart «Kunne det» eller «Kunne det ikke» på, en
+  liten strek under merket: hel for «kunne det», åpen for «kunne det ikke» (SPEC 3.3).
+
+  Props
+    answers  svarene per steg-id, eller null når «Spør meg først» er av
 -->
 <script lang="ts">
   import { journey } from '../../store/journey.svelte'
+  import type { JourneyEntry } from '../../quiz/progress'
   import { JOURNEY_UI } from './text'
+
+  interface Props {
+    answers?: ReadonlyMap<string, JourneyEntry> | null
+  }
+
+  let { answers = null }: Props = $props()
 
   const route = $derived(journey.route)
   const index = $derived(journey.index)
@@ -109,14 +122,18 @@
         </button>
         <span class="jt-ticks">
           {#each Array.from({ length: segment.count }, (_, k) => segment.start + k) as i (i)}
+            {@const answer = answers?.get(route[i]?.id ?? '')}
             <button
               type="button"
               class="jt-tick"
               class:d={i < index}
               class:c={i === index}
               class:ch={isChoice(i)}
+              class:ok={answer?.ok === true}
+              class:no={answer?.ok === false}
               tabindex="-1"
-              title={JOURNEY_UI.tick(i + 1, segment.stage.title)}
+              title={JOURNEY_UI.tick(i + 1, segment.stage.title) +
+                (answer ? JOURNEY_UI.tickKnew(answer.ok) : '')}
               onclick={() => journey.go(i)}
             ></button>
           {/each}

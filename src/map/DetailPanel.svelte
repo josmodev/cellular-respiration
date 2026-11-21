@@ -35,7 +35,7 @@
     stepEyebrow,
   } from './panel/selftest'
   import StructureFigure from './panel/StructureFigure.svelte'
-  import JourneyLog from './journey/JourneyLog.svelte'
+  import JourneyLog, { type JourneyPractice } from './journey/JourneyLog.svelte'
   import { JOURNEY_UI } from './journey/text'
 
   interface Props {
@@ -48,6 +48,8 @@
     journeyMode?: boolean
     /** Smal skjerm (reiseloggen er et bunnark). */
     narrow?: boolean
+    /** Linjen til øvingen når en etappe i reisen er ferdig (JourneyLog), eller null. */
+    journeyPractice?: JourneyPractice | null
   }
 
   let {
@@ -56,6 +58,7 @@
     focusChoices = [],
     journeyMode = false,
     narrow = false,
+    journeyPractice = null,
   }: Props = $props()
 
   const selected = $derived(app.selected)
@@ -143,7 +146,7 @@
 </script>
 
 {#if journeyMode && !selected}
-  <JourneyLog {graph} {narrow} />
+  <JourneyLog {graph} {narrow} practice={journeyPractice} />
 {:else if selected}
   <aside class="dp-panel" aria-label={UI.details}>
     <button type="button" class="dp-close" onclick={() => app.select(null)} aria-label={UI.close}>

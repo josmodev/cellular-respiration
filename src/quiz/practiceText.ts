@@ -392,7 +392,7 @@ export const PRACTICE_UI = {
   hubChip: 'Øv: knutepunkter',
   resumeChip: 'Fortsett øvingen →',
   resumeChipTitle: 'Fortsett økten der du gikk ut',
-  pausedMaskChip: 'Avslutt økten og vis navn',
+  pausedMaskChip: 'Avslutt økten',
   pausedMaskChipTitle: 'Avslutt økten og vis navnene på kartet igjen',
   draftChip: 'utkast',
   draftChipTitle: 'Alt innhold er utkast til du har kontrollert det mot kilden.',
@@ -411,7 +411,22 @@ export const PRACTICE_UI = {
   todayEmpty: 'Ingenting har forfalt i dag. Nye oppgaver tas i temaene (Øv-panelet).',
   hubsEmpty: 'Ingen knutepunkter i pensum hittil.',
   /** Etter omlasting med en økt på pause (SPEC: økten lagres ikke). */
+  /**
+   * Reisen kan ikke startes under et eksamenssett eller dagens repetisjon (SPEC 3.3): den
+   * viser navnene, og oppgavene som venter, kan ikke flyttes bakerst.
+   */
+  /** Øv-panelet mens en reise går (reisen og økten går aldri samtidig, SPEC 2.0). */
+  tripPausesOnStart:
+    'Reisen settes på pause når du starter. Du fortsetter den med «Fortsett reisen»; under dagens repetisjon og eksamenssett venter den til økten er ferdig.',
+  journeyLocked: {
+    set: 'Reisen venter til eksamenssettet er levert. Den ville vist navnene settet spør om.',
+    review:
+      'Reisen venter til dagens repetisjon er ferdig eller avsluttet. Den ville vist navnene oppgavene spør om.',
+  },
   lostAfterReload: 'Økten ble avsluttet da siden ble lastet på nytt. Det du svarte på, er lagret.',
+  /** Som over, når en reise er husket: den står under «Følg» (kontrollen av Ø10). */
+  lostAfterReloadJourney: (step: number) =>
+    `Økten ble avsluttet da siden ble lastet på nytt. Det du svarte på, er lagret. Reisen står under «Følg»: «Fortsett fra steg ${step}».`,
 
   /* ----- dagens repetisjon (SPEC 5.3) ----- */
   reviewWhere: (area: string) => `I dag · ${area}`,

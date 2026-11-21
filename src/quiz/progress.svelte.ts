@@ -153,6 +153,15 @@ class QuizProgressStore {
     this.#sync()
   }
 
+  /**
+   * «Kunne det / Kunne det ikke» på et reisesteg (`journey:<reise>:<steg>`). Uten repetisjon
+   * og uten å telle i trappen (SPEC 3.3).
+   */
+  recordJourney(key: string, ok: boolean, now = new Date()): void {
+    this.#session.recordJourney(key, ok, now)
+    this.#sync()
+  }
+
   /** Det løste eksempelet i trinn 3 eller 4 er vist (`stairs[tema].example`). */
   markExample(areaId: string, step: 3 | 4, now = new Date()): void {
     this.#session.markExample(areaId, step, now)

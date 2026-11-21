@@ -17,10 +17,30 @@
   På smal skjerm er loggen et bunnark med tre høyder (journey.sheet): vanlig, helt opp og
   «titt», der bare tittelen, tidslinjen, regnskapscellene og Forrige/Neste står.
 
+  Koblingen til øvingen (SPEC 3.3, src/quiz/journeyLink.ts): etter «Vis svaret» står to små,
+  valgfrie knapper, «Kunne det» og «Kunne det ikke». Svaret lagres under reisens egen nøkkel
+  (`journey:<reise>:<steg>`), uten repetisjon og uten å telle i trappen, og tidslinjen viser
+  stegene du har svart på. Når en etappe er ferdig, står én linje inn til øvingen i temaet
+  («Øv glykolysen: trinn 1 →»), som MapView starter. Knappene og linjen står fast over
+  Forrige/Neste, også i bunnarket, så de synes uten å rulle. På telefon skjuler arket skinnen
+  med «Øv», så knappen «Øv» står midt i etappen i arkets topp.
+
   Props
-    graph    innholdet
-    narrow   smal skjerm: bunnark med høydeknapp og fokusfelle
+    graph     innholdet
+    narrow    smal skjerm: bunnark med høydeknapp og fokusfelle
+    practice  linjen til øvingen når en etappe er ferdig, eller null
 -->
+<script lang="ts" module>
+  /** Linjen til øvingen: temaets navn i setningen, trinnet og handlingen. */
+  export interface JourneyPractice {
+    name: string
+    step: number
+    /** Etappen er ferdig (linjen står fast over knappene), ellers midt i etappen (telefon). */
+    end: boolean
+    onstart: () => void
+  }
+</script>
+
 <script lang="ts">
   import { tick } from 'svelte'
   import {
@@ -34,6 +54,9 @@
     wholePathwayInRoute,
   } from '../../derive/journey'
   import type { Graph } from '../../model/graph'
+  import { asksFirst } from '../../derive/journeyPlay'
+  import { journeyAnswers, journeyStepKey } from '../../quiz/journeyLink'
+  import { quizProgress } from '../../quiz/progress.svelte'
   import { app } from '../../store/app.svelte'
   import { journey } from '../../store/journey.svelte'
   import { formatChoiceParam } from '../../store/route'
@@ -53,9 +76,10 @@
   interface Props {
     graph: Graph
     narrow?: boolean
+    practice?: JourneyPractice | null
   }
 
-  let { graph, narrow = false }: Props = $props()
+  let { graph, narrow = false, practice = null }: Props = $props()
 
   const HEADING_ID = 'mk-journey-step'
 
@@ -243,13 +267,79 @@
   }
 
   const lecture = $derived(step && 'lecture' in step ? step.lecture : undefined)
+
+  /* ---------- «Kunne det / Kunne det ikke» (SPEC 3.3) ---------- */
+
+  /** Stegene i ruten som stiller spørsmål i «Spør meg først» (reaksjonstrinnene). */
+  const askIds = $derived(journey.route.filter((e) => asksFirst(e)).map((e) => e.id))
+  /** Svarene som er lagret for stegene i ruten. */
+  const answers = $derived(
+    def ? journeyAnswers(quizProgress.current.journey, def.id, askIds) : new Map(),
+  )
+  /** Svaret er vist på et spørsmålssteg: knappene står. */
+  const knewShown = $derived(journey.recall && !!reaction && asksFirst(entry) && !journey.asking)
+  const knewNow = $derived(entry ? (answers.get(entry.id) ?? null) : null)
+
+  function knew(ok: boolean): void {
+    if (!def || !entry) return
+    quizProgress.recordJourney(journeyStepKey(def.id, entry.id), ok)
+  }
 </script>
+
+<!--
+  «Kunne det / Kunne det ikke» og linjen til øvingen når etappen er ferdig. De står fast over
+  knappene nederst, også i bunnarket på telefon, så de synes uten å rulle (kontrollen av Ø10).
+-->
+{#snippet links()}
+  {#if knewShown && !peek}
+    <div class="jk" role="group" aria-label={JOURNEY_UI.knewGroup} title={JOURNEY_UI.knewTitle}>
+      <span class="jk-ask" aria-live="polite">
+        {knewNow ? JOURNEY_UI.knewLast(knewNow.ok) : JOURNEY_UI.knewAsk}
+      </span>
+      <button
+        type="button"
+        class="jr-btn jk-btn"
+        aria-pressed={knewNow?.ok === true}
+        onclick={() => knew(true)}
+      >
+        <span aria-hidden="true">✓</span>
+        {JOURNEY_UI.knew}
+        {#if knewNow?.ok === true}<span class="jk-saved">· {JOURNEY_UI.knewSaved}</span>{/if}
+      </button>
+      <button
+        type="button"
+        class="jr-btn jk-btn"
+        aria-pressed={knewNow?.ok === false}
+        onclick={() => knew(false)}
+      >
+        <span aria-hidden="true">✗</span>
+        {JOURNEY_UI.knewNot}
+        {#if knewNow?.ok === false}<span class="jk-saved">· {JOURNEY_UI.knewSaved}</span>{/if}
+      </button>
+      <span class="jk-count">{JOURNEY_UI.knewCount(answers.size, askIds.length)}</span>
+    </div>
+  {/if}
+
+  {#if practice?.end && !peek}
+    <p class="jp">
+      <button
+        type="button"
+        class="jr-btn primary jp-btn"
+        title={JOURNEY_UI.practiceLineTitle}
+        onclick={() => practice?.onstart()}
+      >
+        {JOURNEY_UI.practiceLine(practice.name, practice.step)}
+      </button>
+    </p>
+  {/if}
+{/snippet}
 
 {#if def && entry}
   <section
     class="jg"
     class:peek
     class:sheet-normal={narrow && journey.sheet === 'normal'}
+    class:linked={(knewShown || !!practice?.end) && !peek}
     aria-label={JOURNEY_UI.panel}
     bind:this={rootEl}
   >
@@ -261,6 +351,18 @@
           {#if def.subtitle}<i>{def.subtitle}</i>{/if}
         </p>
       </div>
+      {#if narrow && practice && !practice.end}
+        <!-- Midt i etappen på telefon: arket skjuler skinnen med «Øv» (kontrollen av Ø10). -->
+        <button
+          type="button"
+          class="jr-btn jg-ov"
+          aria-label={JOURNEY_UI.practiceLine(practice.name, practice.step)}
+          title={JOURNEY_UI.practiceLineTitle}
+          onclick={() => practice?.onstart()}
+        >
+          {JOURNEY_UI.practiceShort}
+        </button>
+      {/if}
       {#if narrow}
         <button
           type="button"
@@ -287,7 +389,7 @@
     </header>
 
     <div class="jg-line">
-      <JourneyTimeline />
+      <JourneyTimeline answers={journey.recall ? answers : null} />
       <p class="jg-where">
         <span class="jg-stage">
           {#if segmentSymbol}<b class="jg-sym" class:done={false}>{segmentSymbol}</b>{/if}
@@ -500,6 +602,8 @@
       />
     {/if}
 
+    {@render links()}
+
     <footer class="jg-nav">
       <button
         type="button"
@@ -572,3 +676,83 @@
     </footer>
   </section>
 {/if}
+
+<style>
+  .jk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    padding: 6px 14px;
+    border-top: 1px solid var(--paper-edge);
+    font-size: 13px;
+  }
+  .jk-ask {
+    color: var(--ink-soft);
+  }
+  .jk-btn {
+    min-height: 32px;
+    padding: 2px 10px;
+    font-size: 13px;
+  }
+  /* Valget står fylt (ikke bare som kant), med «lagret» i teksten (kontrollen av Ø10). */
+  .jk-btn[aria-pressed='true'] {
+    font-weight: 650;
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper-solid);
+  }
+  /* På bred skjerm sier «Lagret: …» foran knappene det; på telefon står det i knappen. */
+  .jk-saved {
+    display: none;
+    font-weight: 500;
+  }
+  .jk-count {
+    flex-basis: 100%;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .jp {
+    margin: 0;
+    padding: 6px 14px;
+    border-top: 1px solid var(--paper-edge);
+  }
+  .jp-btn {
+    width: 100%;
+    min-height: 36px;
+    justify-content: center;
+  }
+  .jg-ov {
+    flex: none;
+    min-height: 44px;
+    margin: -6px 2px -8px 0;
+    padding-inline: 12px;
+  }
+  @media (max-width: 720px) {
+    .jk {
+      flex-wrap: nowrap;
+      padding: 6px 10px;
+    }
+    .jk-btn,
+    .jp-btn {
+      min-height: 44px;
+    }
+    .jk-btn {
+      flex: 1 1 0;
+      justify-content: center;
+      padding-inline: 6px;
+      white-space: nowrap;
+    }
+    /* Arket er trangt: valget står i knappen («lagret»), og spørsmålet i gruppens navn. */
+    .jk-ask,
+    .jk-count {
+      display: none;
+    }
+    .jk-saved {
+      display: inline;
+    }
+    .jp {
+      padding: 6px 10px;
+    }
+  }
+</style>

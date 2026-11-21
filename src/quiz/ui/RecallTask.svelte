@@ -930,7 +930,7 @@
 
     .btn,
     .ans input {
-      min-height: 40px;
+      min-height: 44px;
     }
 
     /* Tilbakemeldingen: riktig svar og kilden med «Les mer» først, resten under. */

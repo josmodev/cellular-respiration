@@ -247,7 +247,7 @@
     }
 
     .chip {
-      min-height: 32px;
+      min-height: 44px;
       padding: 2px 11px;
       font-size: 13px;
     }

@@ -21,6 +21,7 @@
     onpick    «Bytt tema»
     onstart   start et trinn i kartet (tema, trinn, runde: trinn 2 og 3, ellers null)
     onresume  «Fortsett øvingen»
+    trip      en reise går: panelet sier at den settes på pause når en økt starter
 -->
 <script lang="ts">
   import { MAP_STEPS, offeredRound, offeredStep3Round, stairOfArea } from '../../quiz/practiceStart'
@@ -51,6 +52,7 @@
     onpick: (areaId: string) => void
     onstart: (areaId: string, step: StepNo, round: Round | null) => void
     onresume: () => void
+    trip?: boolean
   }
 
   let {
@@ -67,6 +69,7 @@
     onpick,
     onstart,
     onresume,
+    trip = false,
   }: Props = $props()
 
   /**
@@ -154,6 +157,11 @@
     onpick((event.currentTarget as HTMLSelectElement).value)
   }
 </script>
+
+{#if trip}
+  <!-- Reisen og økten går aldri samtidig (SPEC 2.0, kontrollen av Ø10). -->
+  <p class="rl-p rl-muted rl-small trip-note">{PRACTICE_UI.tripPausesOnStart}</p>
+{/if}
 
 {#if paused}
   <div class="paused">

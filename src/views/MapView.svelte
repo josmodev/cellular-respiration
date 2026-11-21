@@ -163,6 +163,7 @@
     walkStops,
   } from '../quiz/practiceStart'
   import { PRACTICE_UI, SET_UI } from '../quiz/practiceText'
+  import { inSentence, journeyLock, stageAreaAt } from '../quiz/journeyLink'
   import { quizProgress } from '../quiz/progress.svelte'
   import { mapMastery } from '../quiz/mapMastery'
   import {
@@ -322,13 +323,34 @@
     if (narrow && panelOpen) untrack(() => (tool = null))
   })
 
+  // En kort beskjed over kartet, for eksempel når det ikke finnes noen strukturformel å
+  // zoome til. Forsvinner av seg selv. Står over `$effect.pre` under (reisen er stengt), som
+  // kjører allerede når kartet åpnes og skriver hit (kontrollen av Ø10).
+  let notice = $state<string | null>(null)
+  let noticeTimer: ReturnType<typeof setTimeout> | undefined
+
+  function showNotice(text: string): void {
+    notice = text
+    clearTimeout(noticeTimer)
+    noticeTimer = setTimeout(() => (notice = null), 6000)
+  }
+
+  /**
+   * Reisen er stengt: et eksamenssett før fasit eller dagens repetisjon står (også på pause)
+   * og ikke er ferdig.
+   * Reisen ville vist navnene oppgavene spør om (src/quiz/journeyLink.ts).
+   */
+  // `reviewFinished` står lenger ned; en avledning leses først når noe trenger den.
+  const journeyLocked = $derived.by(() => journeyLock(practice.session, reviewFinished))
+
   /** Verktøyene i skinnen som er slått av nå (en økt, en reise, en maske), med grunnen. */
-  const blocked = $derived(
-    maskBlocked(
+  const blocked = $derived.by(() => {
+    const out = maskBlocked(
       blockedTools({ quiz: practice.active, journey: journey.active }),
       app.mask !== null,
-    ),
-  )
+    )
+    return journeyLocked ? { ...out, follow: PRACTICE_UI.journeyLocked[journeyLocked] } : out
+  })
   // Slås et verktøy av mens panelet står åpent (quizen starter, eller en reise starter eller
   // står i adressen mens «Fokus» er åpent), lukkes panelet, så det ikke virker i mellomtiden.
   $effect(() => {
@@ -1151,12 +1173,30 @@
     })
   })
 
+  // Under et eksamenssett eller dagens repetisjon (også på pause) forlates en reise som
+  // starter (en adresse med ?reise=), før noe annet på kartet ser den: den ville vist navnene
+  // oppgavene spør om. `$effect.pre` kjører før effektene under, så masken står, kartet flyr
+  // ikke, og oppgaven regnes ikke som vist.
+  $effect.pre(() => {
+    if (!journey.active) return
+    untrack(() => {
+      if (!journeyLocked) return
+      journey.leave()
+      showNotice(PRACTICE_UI.journeyLocked[journeyLocked])
+    })
+  })
+
   // Reisen og økten går aldri samtidig (SPEC 2.0). Starter en reise (panelet «Følg», en
   // adresse med ?reise=, merket «Fortsett reisen»), settes økten på pause.
+  // Det som var valgt for oppgaven (for eksempel reaksjonen den spør om), hører til økten: det
+  // tas bort, så reisen ikke hopper dit (pickOnRoute) i stedet for til trinnet i adressen
+  // (kontrollen av Ø10: `?reise=glucose&steg=pfk1` midt i en oppgave åpnet på heksokinase).
   $effect(() => {
     if (!journey.active) return
     untrack(() => {
       if (practice.active) practice.pause()
+      else return
+      app.select(null)
     })
   })
 
@@ -1164,6 +1204,47 @@
   function resumeJourney(): void {
     if (practice.active) pausePractice()
     journey.resume()
+  }
+
+  /**
+   * Når en etappe i reisen er ferdig (SPEC 3.3): temaet etappen hører til, og trinnet øvingen
+   * fortsetter på (samme kilde som «Fortsett» i skinnen). Null mens spørsmålet venter, for
+   * temaer utenfor pensum hittil, og når alle trinnene er bestått. På telefon også midt i
+   * etappen (`end` usann): arket skjuler skinnen med «Øv» (kontrollen av Ø10).
+   */
+  const journeyPractice = $derived.by(
+    (): { areaId: string; name: string; step: StepNo; end: boolean } | null => {
+      if (!journey.active || journey.asking) return null
+      const at = stageAreaAt(
+        journey.route,
+        journey.index,
+        (id) => catalog.index.ofPathway.get(id)?.id ?? null,
+      )
+      if (!at || (!at.end && !narrow)) return null
+      const areaId = at.area
+      const stair = stairOfArea(stairs, areaId)
+      if (!stair?.open) return null
+      const statuses = stairStatus(stair, stairProgressOf(quizProgress.saved, areaId), new Date())
+      const step = continueStep(statuses)
+      if (step === null || !MAP_STEPS.includes(step)) return null
+      return { areaId, name: inSentence(stair.area.name.nb), step, end: at.end }
+    },
+  )
+
+  /**
+   * «Øv glykolysen: trinn 1 →» i reisen: reisen settes på pause (merket «Fortsett reisen»),
+   * og økten starter. Når etappen er sett til ende, regnes «Se veien først» som gjort første
+   * gang i temaet (midt i etappen ikke).
+   */
+  function practiceFromJourney(): void {
+    const target = journeyPractice
+    if (!target) return
+    const stair = stairOfArea(stairs, target.areaId)
+    if (target.end && stair && isFirstVisit(stair, quizProgress.saved)) {
+      quizProgress.markDay(target.areaId, 'seen')
+    }
+    pickedArea = target.areaId
+    startPractice(target.areaId, target.step)
   }
 
   /* ---------- eksamenssettene (SPEC 4.3, src/quiz/setRun.ts) ---------- */
@@ -1288,7 +1369,14 @@
         showNotice(SET_UI.restored)
       } else if (lost && !practice.session && !draft) {
         // En økt som sto (eller gikk), ble borte ved omlastingen: si fra i stedet for stille.
-        showNotice(PRACTICE_UI.lostAfterReload)
+        // Var en reise på pause, står den husket under «Følg» (kontrollen av Ø10).
+        const tripAt =
+          !journey.active && journey.saved ? journey.savedStepNumber(journey.saved.id) : null
+        showNotice(
+          tripAt !== null
+            ? PRACTICE_UI.lostAfterReloadJourney(tripAt)
+            : PRACTICE_UI.lostAfterReload,
+        )
       }
       practiceFromAddress()
     })
@@ -1455,9 +1543,11 @@
       })
     }
     // En reise som er forlatt i denne økten: merket tar en tilbake dit (og setter en økt
-    // som går, på pause først: de to går aldri samtidig).
+    // som går, på pause først: de to går aldri samtidig). Under et eksamenssett og dagens
+    // repetisjon står det ikke: reisen er stengt der (journeyLocked), og kommer tilbake når
+    // settet er levert eller repetisjonen avsluttet.
     const resumeAt =
-      !journey.active && journey.left && journey.saved
+      !journey.active && !journeyLocked && journey.left && journey.saved
         ? journey.savedStepNumber(journey.saved.id)
         : null
     if (resumeAt !== null) out.push(journeyChip(resumeAt, resumeJourney))
@@ -1577,17 +1667,6 @@
   })
 
   /* ---------- strukturformlene ---------- */
-
-  // En kort beskjed over kartet, for eksempel når det ikke finnes noen strukturformel å
-  // zoome til. Forsvinner av seg selv.
-  let notice = $state<string | null>(null)
-  let noticeTimer: ReturnType<typeof setTimeout> | undefined
-
-  function showNotice(text: string): void {
-    notice = text
-    clearTimeout(noticeTimer)
-    noticeTimer = setTimeout(() => (notice = null), 6000)
-  }
 
   // På innerste nivå står strukturformlene tett, og en åpen tegnforklaring ville dekket
   // noen av dem. Den lukkes derfor når man kommer dit. Åpner man den selv der inne, blir
@@ -1861,6 +1940,10 @@
   /** Startflagget, et etappetall eller et skilt ved et veivalg på kartet. */
   function onJourneyAction(action: JourneyAction): void {
     if (action.kind === 'start') {
+      if (journeyLocked) {
+        showNotice(PRACTICE_UI.journeyLocked[journeyLocked])
+        return
+      }
       onJourneyStart()
       journey.start(action.journey)
     } else if (action.kind === 'go') {
@@ -2083,6 +2166,7 @@
             onzoom={(factor) => canvas?.zoomBy(factor)}
             onfit={fitOrFind}
             oncell={() => canvas?.fitWorld()}
+            onblocked={(_, reason) => showNotice(reason)}
           />
         </div>
       {/if}
@@ -2113,6 +2197,7 @@
                 onpick={(id) => (pickedArea = id)}
                 onstart={(id, step, round) => void startPractice(id, step, round)}
                 onresume={resumePractice}
+                trip={journey.active}
               />
             {:else if tool === 'focus'}
               <FocusPanel
@@ -2408,7 +2493,21 @@
           />
         {/if}
       {:else}
-        <DetailPanel {graph} {focus} focusChoices={choices} journeyMode={journey.active} {narrow} />
+        <DetailPanel
+          {graph}
+          {focus}
+          focusChoices={choices}
+          journeyMode={journey.active}
+          {narrow}
+          journeyPractice={journeyPractice
+            ? {
+                name: journeyPractice.name,
+                step: journeyPractice.step,
+                end: journeyPractice.end,
+                onstart: practiceFromJourney,
+              }
+            : null}
+        />
       {/if}
       {#if peeking}
         <button type="button" class="peek-open" onclick={() => (sheetPeek = false)}>
@@ -2738,6 +2837,17 @@
     .panel.trip.trip-peek {
       height: auto;
       max-height: 60%;
+    }
+
+    /*
+     * Lav telefon (320×568): i 52 % fikk kortet bare noen få piksler under tidslinjen,
+     * regnskapet og knappene (kontrollen av Ø10). Arket står høyere der.
+     */
+    @media (max-height: 700px) {
+      .panel.trip {
+        height: 72%;
+        max-height: 72%;
+      }
     }
 
     /* Trinn 4: et ark i full høyde, eller senket til håndtakslinjen (SPEC 7). */

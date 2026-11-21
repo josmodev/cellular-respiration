@@ -211,6 +211,32 @@
   outline: 0;
 }
 
+/* «Spør meg først»: svart på steget. Hel strek = kunne det, åpen = kunne det ikke. */
+.jt-tick.ok,
+.jt-tick.no {
+  position: relative;
+}
+
+.jt-tick.ok::after,
+.jt-tick.no::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12px;
+  height: 4px;
+  border-radius: 1px;
+}
+
+.jt-tick.ok::after {
+  background: var(--ink);
+}
+
+.jt-tick.no::after {
+  box-sizing: border-box;
+  border: 1px solid var(--ink);
+}
+
 /* For skjermlesere og tastatur: synlig bare når den har fokus. */
 .jt-scrub {
   position: absolute;
@@ -953,7 +979,10 @@
   }
 
   .jg-name {
+    overflow: hidden;
     font-size: 1.05rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .jr-head {
@@ -1029,6 +1058,35 @@
   .jg-recall {
     padding: 0 0.2rem;
     font-size: 0.8rem;
+  }
+
+  /*
+   * Lav telefon (320×568): etter «Vis svaret» og ved etappeslutt trenger kortet og «Kunne
+   * det» eller linjen til øvingen plassen i arket i vanlig høyde; regnskapscellene står når arket er trukket helt opp (kontrollen av Ø10).
+   */
+  @media (max-height: 700px) {
+    .jg.sheet-normal.linked > .jl:not(.jl-notes) {
+      display: none;
+    }
+  }
+
+  /*
+   * Smal telefon (320 px): én rad har ikke plass til bryteren, og den la seg over avspillingen
+   * (kontrollen av Ø10). Bryteren får egen rad over knappene.
+   */
+  @media (max-width: 360px) {
+    .jg-nav {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        'recall recall recall'
+        'prev play next';
+      row-gap: 2px;
+      padding-top: 4px;
+    }
+
+    .jg-recall {
+      justify-self: start;
+    }
   }
 
   /*

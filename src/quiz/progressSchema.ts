@@ -138,8 +138,11 @@ export const ITEM_KEY = /^[a-z]+:[A-Za-z0-9:@._-]{1,200}$/
 export const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
 /** Tema- og sett-id-er (kebab-case, uten kolon). */
 export const PLAIN_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-/** `journey:<reise>:<steg>`. */
-export const JOURNEY_KEY = /^journey:[A-Za-z0-9._-]+:[A-Za-z0-9._-]+$/
+/**
+ * `journey:<reise>:<steg>`. Et steg i en vei vist steg for steg har id-en
+ * `<veitrinn>/<reaksjon>` (src/derive/journey.ts), så steget kan ha én skråstrek.
+ */
+export const JOURNEY_KEY = /^journey:[A-Za-z0-9._-]+:[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)?$/
 
 /** Dagsforsøkene: det første forsøket hver dag, eldste først. */
 export function firstPerDay(history: readonly Attempt[]): Attempt[] {
