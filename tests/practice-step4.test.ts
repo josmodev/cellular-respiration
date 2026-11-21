@@ -54,6 +54,7 @@ import type { KeyValueStorage } from '../src/quiz/progressStorage'
 import { regItemOf, rowReservationNote, rowReservations, targetRows } from '../src/quiz/regTask'
 import { gradeOf } from '../src/quiz/review'
 import { markedQuestionScore, questionScore } from '../src/quiz/scoring'
+import { guideMinutes, minutesPerPoint } from '../src/quiz/sets'
 import type { Question } from '../src/quiz/schema'
 import {
   advance,
@@ -460,7 +461,14 @@ describe('koblingen nedover (SPEC 2.7): et stikkord satt til «ikke» henter fre
 
   test('flere reaksjoner og ingen stikkordkoblinger: ingenting hentes frem (q-f26bp-effector)', () => {
     expect(f26bp.links.reactions.length).toBeGreaterThan(1)
-    expect(missedReactions(f26bp, initialMarks(f26bp))).toEqual([])
+    // Uten stikkordkoblingene: spørsmålets egne reaksjoner er flere enn én, så ingenting.
+    const unlinked = {
+      ...f26bp,
+      keywords: f26bp.keywords.map(({ text, lecture, bonus }) => ({ text, lecture, bonus })),
+    }
+    expect(missedReactions(unlinked, initialMarks(unlinked))).toEqual([])
+    // Med koblingene i innholdet (ØI): bare reaksjonene stikkordene selv peker på.
+    expect(missedReactions(f26bp, initialMarks(f26bp))).toEqual(['pfk1', 'fbpase1'])
   })
 
   test('stikkordets egne koblinger går foran spørsmålets', () => {
@@ -820,10 +828,17 @@ describe('rettelser etter kontrollen av Ø6', () => {
     expect(clipKeyword('En lang nok første del (forklaring).')).toBe('En lang nok første del …')
   })
 
-  test('veiledende tid: mangelen vises ærlig blant merkene', () => {
+  test('veiledende tid: vekttall × minutter per vekttall fra innholdet, ellers ærlig mangel', () => {
+    // Eksamensformatet står i sets.yaml (ØI): merket viser tiden, regnet av vekttallene.
+    const perPoint = minutesPerPoint(loadCatalog().sets)
+    expect(perPoint).not.toBeNull()
+    const question = loadCatalog().questions.find((q) => `q:${q.id}` === F26BP)!
     const body = renderPanel(examSession([F26BP]))
-    expect(body).toContain(EXAM_UI.noTimeTag)
-    expect(body).toContain(EXAM_UI.noTime)
+    expect(body).toContain(EXAM_UI.timeTag(guideMinutes(question.points, perPoint)!))
+    expect(body).not.toContain(EXAM_UI.noTimeTag)
+    // Uten format vises mangelen (koden har reserven, se ExamPanel).
+    expect(read('src/quiz/ui/ExamPanel.svelte')).toContain('EXAM_UI.noTimeTag')
+    expect(guideMinutes(4, null)).toBeNull()
   })
 
   test('forbehold som ordstammene ikke treffer, går bak «Les mer» i stedet for å falle bort', () => {

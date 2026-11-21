@@ -10,8 +10,7 @@
 //   - Køen: nøkkelspørsmål, så oppgaver om reaksjoner i et nøkkelspørsmål, så resten. Innen
 //     gruppen den som er mest forfalt i forhold til intervallet sitt, først.
 //   - Tidsrammen gjelder per dag: det som alt er øvd i dag (`days[dag].min`), trekkes fra.
-//     Eksamensspørsmål bruker høyst halve rammen, men minst ett tas med når noe er forfalt og
-//     det er tid igjen. Anslaget holder seg innenfor rammen. Det som ikke får plass, venter
+//     Eksamensspørsmål bruker høyst halve rammen; ett tas med når det får plass i rammen. Anslaget holder seg innenfor rammen. Det som ikke får plass, venter
 //     til neste dag.
 //   - Blokkene: inntil REVIEW_BLOCK_MAX oppgaver fra samme tema før kartet flyr videre. En
 //     blokk deles i økter med én oppgaveform hver (navn alltid i runde C).
@@ -26,9 +25,9 @@ import { TASK_SECONDS } from './stair'
 /** Høyst så mange oppgaver fra samme tema før kartet flyr videre (SPEC 5.3: 3–5). */
 export const REVIEW_BLOCK_MAX = 5
 /**
- * Tidsanslag for et eksamensspørsmål så lenge eksamensformatet ikke står i innholdet
- * (`content/questions/sets.yaml`, etappe ØI). Et designvalg for anslaget, ikke et tall om
- * eksamen. Med formatet i innholdet regnes tiden av vekttallet i stedet (SPEC 5.3).
+ * Tidsanslag for et eksamensspørsmål når eksamensformatet mangler i innholdet
+ * (`examFormat` i `content/questions/sets.yaml`). Et designvalg for anslaget, ikke et tall om
+ * eksamen. Med formatet regnes tiden av vekttallet i stedet (SPEC 5.3, reviewContext).
  */
 export const QUESTION_SECONDS_FALLBACK = 180
 
@@ -378,9 +377,11 @@ export function planReview(
   let used = 0
   let examUsed = 0
   if (budget > 0) {
-    // Minst ett eksamensspørsmål når noe er forfalt: plassen holdes av først, så resten av
-    // køen fyller det som er igjen. Slik går anslaget ikke over rammen.
-    // Er det mindre igjen av rammen enn spørsmålet tar, fylles resten med korte oppgaver.
+    // Ett eksamensspørsmål holdes av først når det får plass i hele rammen, så fyller resten
+    // av køen det som er igjen. Slik går anslaget ikke over rammen. Tar spørsmålet mer enn
+    // rammen (se testen med det ekte formatet i tests/practice-today.test.ts), tas det ikke
+    // med så lenge noe kortere har forfalt; da fylles rammen med korte oppgaver. SPEC 5.3 sier
+    // «minst ett»; avviket er lagt frem for studenten.
     const firstQuestion = entries.find((entry) => entry.kind === 'question')
     const anyFits = entries.some((entry) => entry.seconds <= budget)
     if (firstQuestion && firstQuestion.seconds <= budget) {

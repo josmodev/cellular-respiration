@@ -115,8 +115,10 @@ describe('anslaget holder seg innenfor rammen (SPEC 5.3)', () => {
       ...Object.fromEntries(names.map((task) => [task.key, dueState(5)])),
       [question!.key]: dueState(0),
     })
+    // Reserven (180 s per spørsmål): formatet i sets.yaml gir lengre spørsmål, se
+    // tests/exam-set-run.test.ts for rammen med formatet.
     for (const minutes of [10, 15, 25]) {
-      const plan = planReview(stairs, progress, NOW, { ...context, minutes })
+      const plan = planReview(stairs, progress, NOW, { ...context, minutesPerPoint: null, minutes })
       expect(plan.seconds, `${minutes} min`).toBeLessThanOrEqual(minutes * 60)
       expect(minutesOf(plan.seconds)).toBeLessThanOrEqual(minutes)
       expect(plan.entries.filter((entry) => entry.kind === 'question')).toHaveLength(1)

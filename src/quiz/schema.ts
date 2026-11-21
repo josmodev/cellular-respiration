@@ -190,8 +190,89 @@ export const Question = z.strictObject({
   review: Review,
 })
 
+/* ---------- eksamenssettene (content/questions/sets.yaml, SPEC 4.3 og 6.1) ---------- */
+
+/**
+ * Et helt eksamenssett: minutter og vekttall. Av dette regnes minutter per vekttall (veiledende
+ * tid for et spørsmål, SPEC 6.2). Tallene skrives fra eksamensprofilen, aldri i koden.
+ */
+export const ExamFormat = z.strictObject({
+  minutes: z.number().int().positive(),
+  totalPoints: z.number().int().positive(),
+  /** Hvor tallene kommer fra. */
+  source: Nb,
+})
+
+/**
+ * Hvilke spørsmål et sett trekker fra. Settet er en regel, ikke en liste over spørsmål.
+ *   repeated     alle spørsmål med `askedRepeatedly` i pensum hittil
+ *   module-week  spørsmålene for én moduluke (gjengangere og `exam-paraphrased` først)
+ *   pensum       på tvers av temaene i pensum hittil, vektet etter `weights` når de finnes
+ */
+export const SET_FILTERS = ['repeated', 'module-week', 'pensum'] as const
+
+const SetFilter = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('repeated') }),
+  z.strictObject({ kind: z.literal('module-week'), week: ModuleWeek }),
+  z.strictObject({ kind: z.literal('pensum') }),
+])
+
+/** Vekttallene eksamen ga ett tema, slik eksamensprofilen plasserer dem. */
+const AreaWeight = z.strictObject({
+  /** Område-id (content/questions/areas.yaml). */
+  area: Id,
+  /** Vekttall for temaet i kilden. Brukes bare som forhold mellom temaene. */
+  points: z.number().positive(),
+  /** Temaet slik kilden kaller det. */
+  theme: Nb,
+  note: Nb.optional(),
+})
+
+/**
+ * Vekter per tema for et sett som trekker på tvers av temaene. Uten `weights` trekker settet
+ * jevnt. Et tema som ikke står i listen, har ingen vekt fra kilden.
+ */
+const SetWeights = z.strictObject({
+  source: Nb,
+  /** Kildens eget forbehold om tallene (SPEC 4.3: temaplasseringen er profilens anslag). */
+  caveat: Nb,
+  areas: z.array(AreaWeight).min(1),
+  /** Tema i kilden som ikke kan plasseres entydig i ett område, og derfor ikke vektes. */
+  unplaced: z
+    .array(z.strictObject({ theme: Nb, points: z.number().positive(), reason: Nb }))
+    .default([]),
+})
+
+export const ExamSetRule = z
+  .strictObject({
+    /** Står i adressen (`ov=sett:<id>`) og i resultatene. Endres aldri. */
+    id: Id,
+    name: Nb,
+    filter: SetFilter,
+    /** Målet for vekttall i settet. Utelatt = alle spørsmålene filteret gir. */
+    targetPoints: z.number().positive().optional(),
+    weights: SetWeights.optional(),
+    /** Hvor målet og regelen kommer fra, og hva som er designvalg. */
+    note: Nb.optional(),
+  })
+  .refine((rule) => !rule.weights || rule.filter.kind === 'pensum', {
+    message: 'weights gjelder bare et sett med filter «pensum»',
+    path: ['weights'],
+  })
+
+export const ExamSets = z.strictObject({
+  /** Utelatt når formatet ikke har en kilde: da regnes ingen tid per vekttall. */
+  examFormat: ExamFormat.optional(),
+  sets: z.array(ExamSetRule).min(1),
+  review: Review,
+})
+
 export type Area = z.infer<typeof Area>
 export type Keyword = z.infer<typeof Keyword>
 export type Question = z.infer<typeof Question>
 export type QuestionType = (typeof QUESTION_TYPES)[number]
 export type QuestionOrigin = (typeof QUESTION_ORIGINS)[number]
+export type ExamFormat = z.infer<typeof ExamFormat>
+export type ExamSetRule = z.infer<typeof ExamSetRule>
+export type ExamSets = z.infer<typeof ExamSets>
+export type SetFilterKind = (typeof SET_FILTERS)[number]

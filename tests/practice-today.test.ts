@@ -212,16 +212,42 @@ describe('køen og tidsrammen (SPEC 5.3)', () => {
     const progress = withStates(
       Object.fromEntries(questions.map((task) => [task.key, dueState(1)])),
     )
-    // 10 min: halve rammen er 300 s. Uten eksamensformat i innholdet er et spørsmål 180 s.
-    const plan = planReview(stairs, progress, NOW, { ...context, minutes: 10 })
+    // 10 min: halve rammen er 300 s. Uten eksamensformat i innholdet er et spørsmål 180 s
+    // (reserven). Formatet står nå i sets.yaml, så reserven settes uttrykkelig her; tiden med
+    // formatet er testet i tests/exam-set-run.test.ts.
+    const fallback = { ...context, minutesPerPoint: null }
+    const plan = planReview(stairs, progress, NOW, { ...fallback, minutes: 10 })
     const taken = plan.entries.filter((entry) => entry.kind === 'question')
     expect(taken).toHaveLength(1)
     expect(taken.reduce((sum, entry) => sum + entry.seconds, 0)).toBeLessThanOrEqual(300)
-    const big = planReview(stairs, progress, NOW, { ...context, minutes: 25 })
+    const big = planReview(stairs, progress, NOW, { ...fallback, minutes: 25 })
     expect(big.entries.filter((entry) => entry.kind === 'question')).toHaveLength(4)
     // Minst ett, også når rammen er mindre enn ett spørsmål.
-    const tiny = planReview(stairs, progress, NOW, { ...context, minutes: 1 })
+    const tiny = planReview(stairs, progress, NOW, { ...fallback, minutes: 1 })
     expect(tiny.entries).toHaveLength(1)
+  })
+
+  test('med det ekte eksamensformatet: hvor mange spørsmål 10, 15 og 25 min gir', () => {
+    // Dokumenterer følgen av SPEC 5.3 med formatet i sets.yaml (6 timer / 100 vekttall):
+    // et spørsmål tar vekttall × 3,6 min, så halve rammen rommer sjelden mer enn ett, og med
+    // 10 min får et spørsmål på 3 vekttall eller mer ikke plass når noe kortere har forfalt.
+    // Om det skal endres, er studentens avgjørelse (se README, «Dagens repetisjon»).
+    expect(context.minutesPerPoint).toBeCloseTo(3.6)
+    const names = counting('map-name', 10)
+    const questionsOf = (points: number) =>
+      [...stairs.tasks.values()]
+        .filter((task) => task.family === 'question' && context.pointsOf?.(task.key) === points)
+        .slice(0, 4)
+    const taken = (points: number, minutes: number): number => {
+      const due = [...questionsOf(points), ...names]
+      const progress = withStates(Object.fromEntries(due.map((task) => [task.key, dueState(1)])))
+      const plan = planReview(stairs, progress, NOW, { ...context, minutes })
+      return plan.entries.filter((entry) => entry.kind === 'question').length
+    }
+    for (const points of [2, 3, 4]) expect(questionsOf(points)).toHaveLength(4)
+    expect([10, 15, 25].map((minutes) => taken(2, minutes))).toEqual([1, 1, 1])
+    expect([10, 15, 25].map((minutes) => taken(3, minutes))).toEqual([0, 1, 1])
+    expect([10, 15, 25].map((minutes) => taken(4, minutes))).toEqual([0, 1, 1])
   })
 
   test('tidsanslaget per familie; spørsmål regnes av vekttallet når formatet finnes', () => {
@@ -427,6 +453,7 @@ describe('ingen oppgaver utenfor kartet (kontrollpunktet i §8)', () => {
       'RecallTask.svelte',
       'RegTask.svelte',
       'ReviewDone.svelte',
+      'SetPanel.svelte',
       'StepRing.svelte',
       'TaskBar.svelte',
     ])

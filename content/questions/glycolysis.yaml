@@ -17,11 +17,15 @@
     Forklar kort hvilke to enzymer det virker på, og hvordan insulin og glukagon endrer
     mengden av det.
   keywords:
-    - 'Aktiverer fosfofruktokinase-1 (PFK-1), så glykolysen går raskere'
-    - 'Hemmer fruktose-1,6-bisfosfatase (FBPase-1), så glukoneogenesen bremses'
+    - text: 'Aktiverer fosfofruktokinase-1 (PFK-1), så glykolysen går raskere'
+      links: { reactions: [pfk1] }
+    - text: 'Hemmer fruktose-1,6-bisfosfatase (FBPase-1), så glukoneogenesen bremses'
+      links: { reactions: [fbpase1] }
     - 'Samme signal virker motsatt på de to veiene (resiprok regulering), så de ikke går for fullt samtidig'
-    - 'Insulin (høyt blodsukker) øker nivået'
-    - 'Glukagon (lavt blodsukker) senker nivået'
+    - text: 'Insulin (høyt blodsukker) øker nivået'
+      links: { metabolites: [insulin] }
+    - text: 'Glukagon (lavt blodsukker) senker nivået'
+      links: { metabolites: [glucagon] }
   notExpected:
     - 'Mekanismen bak hormonvirkningen (fosforylering av PFK-2/FBPase-2 via proteinkinase A)'
   links:
@@ -254,10 +258,14 @@
     Glukose-6-fosfat er et knutepunkt i metabolismen. Nevn fire veier det kan gå inn i, og
     hva hver av dem gir.
   keywords:
-    - 'Glykolysen: pyruvat og ATP'
-    - 'Glykogensyntesen (via glukose-1-fosfat og UDP-glukose): lagring som glykogen'
-    - 'Pentosefosfatveien: NADPH og pentosefosfater til nukleotider'
-    - 'Glukose-6-fosfatase (lever og nyre): fri glukose til blodet, siste trinn i glukoneogenese og glykogenolyse'
+    - text: 'Glykolysen: pyruvat og ATP'
+      links: { pathways: [glycolysis] }
+    - text: 'Glykogensyntesen (via glukose-1-fosfat og UDP-glukose): lagring som glykogen'
+      links: { pathways: [glycogenesis] }
+    - text: 'Pentosefosfatveien: NADPH og pentosefosfater til nukleotider'
+      links: { pathways: [pentose-phosphate-pathway] }
+    - text: 'Glukose-6-fosfatase (lever og nyre): fri glukose til blodet, siste trinn i glukoneogenese og glykogenolyse'
+      links: { reactions: [glucose-6-phosphatase] }
   links:
     metabolites: [glucose-6-phosphate]
     reactions: [hexokinase, glucose-6-phosphatase, phosphoglucomutase]

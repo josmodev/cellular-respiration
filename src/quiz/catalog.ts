@@ -11,7 +11,7 @@ import { loadQuiz, type QuizContent } from './load'
 import { generateMapPrompts, type MapPrompt } from './mapquiz'
 import type { Settings } from './progress'
 import { generateRegulationItems, type RegulationItem } from './regulation'
-import type { Area, Question } from './schema'
+import type { Area, ExamSets, Question } from './schema'
 
 /** Delene katalogen deler oppgavene i (fra før trappen; brukes av utvalgene og testene). */
 export type Part = 'explain' | 'regulation' | 'hubs' | 'cards'
@@ -37,6 +37,8 @@ export interface Catalog {
   hubs: HubItem[]
   cards: Card[]
   mapPrompts: MapPrompt[]
+  /** Eksamensformatet og reglene for eksamenssettene (content/questions/sets.yaml), eller null. */
+  sets: ExamSets | null
   /** Alt som kan øves, én innføring per resultatnøkkel. */
   items: CatalogItem[]
   /**
@@ -122,7 +124,8 @@ export function buildCatalog(graph: Graph, quiz: QuizContent): Catalog {
   }
 
   const weeks = [...new Set(items.map((item) => item.week))].sort((a, b) => a - b)
-  return { index, questions, regulation, hubs, cards, mapPrompts, items, weeks }
+  const sets = quiz.sets ?? null
+  return { index, questions, regulation, hubs, cards, mapPrompts, sets, items, weeks }
 }
 
 export function questionKey(question: Question): string {

@@ -106,6 +106,9 @@
   import { practice, settleOnPageHide } from '../quiz/practice.svelte'
   import CardTask from '../quiz/ui/CardTask.svelte'
   import ExamPanel from '../quiz/ui/ExamPanel.svelte'
+  import SetPanel from '../quiz/ui/SetPanel.svelte'
+  import { currentKey as setCurrentKey, readDraft, startRun, writeDraft } from '../quiz/setRun'
+  import { findSet, planSet } from '../quiz/sets'
   import RecallTask from '../quiz/ui/RecallTask.svelte'
   import RegTask from '../quiz/ui/RegTask.svelte'
   import HubTask from '../quiz/ui/HubTask.svelte'
@@ -144,6 +147,7 @@
     buildReview,
     buildReviewBlock,
     buildExamRound,
+    buildSetSession,
     reviewContext,
     buildPretest,
     buildRound,
@@ -158,7 +162,7 @@
     walkPathwayOf,
     walkStops,
   } from '../quiz/practiceStart'
-  import { PRACTICE_UI } from '../quiz/practiceText'
+  import { PRACTICE_UI, SET_UI } from '../quiz/practiceText'
   import { quizProgress } from '../quiz/progress.svelte'
   import { mapMastery } from '../quiz/mapMastery'
   import {
@@ -963,6 +967,24 @@
     }
   }
 
+  /**
+   * × på merket «Øv: …» i statuslinjen: avslutt økten. Et eksamenssett som ikke er vurdert
+   * ferdig, avsluttes ikke uten å spørre (SPEC 4.3): settet hentes frem, og panelet spør om
+   * det skal legges bort eller forkastes.
+   */
+  function endFromChip(): void {
+    const set = practice.session?.set
+    if (set && set.phase !== 'done') {
+      if (practice.paused) resumePractice()
+      setQuit = true
+      return
+    }
+    endPractice()
+  }
+
+  /** Spørsmålet «legg bort eller forkast» i settpanelet (SetPanel). */
+  let setQuit = $state(false)
+
   function endPractice(): void {
     settleExam()
     practice.end()
@@ -1005,6 +1027,28 @@
     if (session?.across) {
       const key = currentItem(session)?.key
       return key ? [...(stairs.tasks.get(key)?.pathwayIds ?? [])] : []
+    }
+    // Eksamenssettet: mens du svarer, alle temaene i pensum hittil, ikke bare dem settet spør
+    // om. Spørsmålene går på tvers av veiene (knutepunktene), og navn i en nabovei ville røpt
+    // svaret. Kartet viser hvor, ikke hva. I gjennomgangen temaet til spørsmålet som står, så
+    // kartet flyr dit, og etter siste vurdering temaene i settet.
+    if (session?.set) {
+      const run = session.set
+      const now = setCurrentKey(run)
+      const areaIds =
+        run.phase === 'answer'
+          ? stairs.areas.filter((stair) => stair.open).map((stair) => stair.area.id)
+          : (run.phase === 'review' && now ? [now] : run.keys).map(
+              (key) => stairs.tasks.get(key)?.areaId ?? '',
+            )
+      const out: string[] = []
+      for (const areaId of new Set(areaIds)) {
+        const stair = stairOfArea(stairs, areaId)
+        if (!stair) continue
+        for (const id of themePathways(graph, catalog, stair.area, quizProgress.settings.uptoWeek))
+          if (!out.includes(id)) out.push(id)
+      }
+      return out
     }
     const stair = session ? stairOfArea(stairs, session.areaId) : undefined
     return stair ? themePathways(graph, catalog, stair.area, quizProgress.settings.uptoWeek) : []
@@ -1070,16 +1114,21 @@
     // nøytral strek). Etter «Vis sensorstikkord» står navnene igjen (SPEC 2.5 punkt 5), men
     // reguleringen, merkene og fargen er fortsatt skjult (som i trinn 3), så de ikke røper
     // neste spørsmål. Det løste eksempelet viser stikkordene, så navnene står.
+    // Eksamenssettet: lukket bok til gjennomgangen (SPEC 4.3), så navnene som i trinn 4.
     const examOpen =
       session?.step === 4 &&
-      (session.phase.kind === 'keys' ||
-        session.phase.kind === 'rated' ||
-        session.intro?.kind === 'example')
+      (session.set
+        ? session.set.phase !== 'answer'
+        : session.phase.kind === 'keys' ||
+          session.phase.kind === 'rated' ||
+          session.intro?.kind === 'example')
     const hubOpen = session?.across === true && session.phase.kind !== 'ask'
     const own = session && !session.across ? session : null
     const stepRecipe = own ? (examOpen ? 'stage-3' : recipeOf(own.step, own.round)) : null
     // Knutepunktene: navnene på veiene inn og ut er blanke (SPEC 2.8).
-    const recipe = session?.across ? 'hubs' : stepRecipe
+    // Eksamenssettet før fasit: masken for settet (som trinn 4 over alle temaene i pensum
+    // hittil, og ingen navn i resten av cellen heller).
+    const recipe = session?.across ? 'hubs' : session?.set && !examOpen ? 'exam-set' : stepRecipe
     // Trinn 1: navnet kortet spør om, er blankt til «Vis svar» (src/quiz/cardTask.ts).
     const card = session ? practiceCard : null
     const asked = card?.asked ?? []
@@ -1117,6 +1166,56 @@
     journey.resume()
   }
 
+  /* ---------- eksamenssettene (SPEC 4.3, src/quiz/setRun.ts) ---------- */
+
+  /**
+   * Et eksamenssett fra adressen (`ov=sett:<id>`). Står et sett alt i gang (i økten eller i
+   * utkastet i fanen), fortsetter det: samme sett går videre der du var, et annet sett hentes
+   * frem med beskjed om å levere eller forkaste det først. Ellers trekkes settet nå (planSet)
+   * og legges i utkastet før det starter.
+   */
+  function startSet(setId: string): void {
+    const rule = findSet(catalog.sets, setId)
+    // Et sett som er ferdig vurdert, er ikke «i gang»: økten avsluttes, og et nytt trekkes.
+    if (practice.session?.set?.phase === 'done') endPractice()
+    const running = practice.session?.set ?? readDraft()
+    if (running) {
+      if (running.setId !== setId) {
+        const name = findSet(catalog.sets, running.setId)?.name ?? running.setId
+        showNotice(SET_UI.other(name))
+      }
+      resumeSet(running)
+      return
+    }
+    if (!rule) {
+      showNotice(PRACTICE_UI.notBuilt.set)
+      return
+    }
+    const now = new Date()
+    const plan = planSet(rule, stairs, catalog, quizProgress.saved, now)
+    if (plan.keys.length === 0) {
+      showNotice(SET_UI.empty(plan.resting))
+      return
+    }
+    const run = startRun(rule.id, plan.keys, now)
+    writeDraft(run)
+    const session = buildSetSession(run, Date.now())
+    if (!session) return
+    beginSession(session)
+    setQuit = false
+  }
+
+  /** Fortsett et sett: økten i minnet når den finnes, ellers fra utkastet. */
+  function resumeSet(run: NonNullable<ReturnType<typeof readDraft>>): void {
+    setQuit = false
+    if (practice.session?.set === run) {
+      if (practice.paused) resumePractice()
+      return
+    }
+    const session = buildSetSession(run, Date.now())
+    if (session) beginSession(session)
+  }
+
   /**
    * Adressen #/kart?ov=<tema>&trinn=2 (src/quiz/practiceLink.ts): starter en økt, eller sier
    * hva som ikke finnes ennå og åpner panelet. Parametrene tas ut av adressen igjen.
@@ -1143,9 +1242,8 @@
       if (!startHubs()) void openPracticeTool()
       return
     }
-    if (link.kind !== 'area') {
-      showNotice(PRACTICE_UI.notBuilt.set)
-      void openPracticeTool()
+    if (link.kind === 'set') {
+      startSet(link.setId)
       return
     }
     const stair = stairOfArea(stairs, link.areaId)
@@ -1181,8 +1279,17 @@
   onMount(() => {
     // Første lesing venter til kartet er tegnet (masken og flyturen trenger det).
     void tick().then(() => {
-      // En økt som sto (eller gikk), ble borte ved omlastingen: si fra i stedet for stille.
-      if (practice.takeLostOnReload() && !practice.session) showNotice(PRACTICE_UI.lostAfterReload)
+      // Et eksamenssett i utkastet (sessionStorage) overlever omlastingen (SPEC 4.3): det hentes
+      // frem igjen, med mindre adressen ber om noe annet.
+      const lost = practice.takeLostOnReload()
+      const draft = practice.session ? null : readDraft()
+      if (draft && !hasPracticeParams(window.location.hash)) {
+        resumeSet(draft)
+        showNotice(SET_UI.restored)
+      } else if (lost && !practice.session && !draft) {
+        // En økt som sto (eller gikk), ble borte ved omlastingen: si fra i stedet for stille.
+        showNotice(PRACTICE_UI.lostAfterReload)
+      }
       practiceFromAddress()
     })
     window.addEventListener('hashchange', practiceFromAddress)
@@ -1303,30 +1410,39 @@
     const mask = app.mask?.mask
     // Økten: «Øv: Glykolysen · trinn 2 ×», eller «Fortsett øvingen →» når den er lukket.
     const session = practice.session
+    const setName = session?.set
+      ? (findSet(catalog.sets, session.set.setId)?.name ?? session.set.setId)
+      : undefined
     const sessionArea = session?.across
       ? PRACTICE_UI.acrossName
-      : session
-        ? stairOfArea(stairs, session.areaId)?.area.name.nb
-        : undefined
+      : setName
+        ? setName
+        : session
+          ? stairOfArea(stairs, session.areaId)?.area.name.nb
+          : undefined
     const ownLabel = session?.review
       ? PRACTICE_UI.reviewChip
       : session?.across
         ? PRACTICE_UI.hubChip
-        : undefined
+        : setName
+          ? SET_UI.chip(setName)
+          : undefined
     const practiced = practiceChip({
       session:
         session && sessionArea
           ? { area: sessionArea, step: session.step, ...(ownLabel ? { label: ownLabel } : {}) }
           : null,
       paused: practice.paused,
-      onend: endPractice,
+      onend: endFromChip,
       onresume: resumePractice,
     })
     if (practiced) out.push(practiced)
     // På pause står masken (kartet ville ellers vise svaret på oppgaven som venter). Merket
     // sier hvorfor navnene er skjult, og × avslutter økten.
     if (practice.paused && practice.session && mask && !maskFromLink) {
-      out.push(pausedMaskChip(endPractice))
+      // Et eksamenssett avsluttes ikke uten å spørre (SPEC 4.3).
+      if (practice.session.set) out.push(pausedMaskChip(endFromChip))
+      else out.push(pausedMaskChip(endPractice))
     }
     // Kontrollinngangen til maskene (maskLink.ts): merket nevner bare oppskriften.
     if (mask && maskFromLink) {
@@ -2262,19 +2378,35 @@
       bind:clientHeight={panelHeight}
     >
       {#if examShown}
-        <!-- Trinn 4 og forhåndstesten (src/quiz/ui/ExamPanel.svelte): høyre plass er én. -->
-        <ExamPanel
-          {graph}
-          {stairs}
-          {narrow}
-          {allDraft}
-          bind:lowered={examLowered}
-          onstart={(id, step, round) => void startPractice(id, step, round ?? null)}
-          onback={(id) => void startPractice(id, 1, null, undefined, { choose: true })}
-          onreview={(keys, id) => void startReview(keys, id)}
-          onclose={pausePractice}
-          onend={endPractice}
-        />
+        {#if practice.session?.set}
+          <!-- Eksamenssettet (src/quiz/ui/SetPanel.svelte): samme plass som trinn 4. -->
+          <SetPanel
+            {graph}
+            {stairs}
+            {narrow}
+            {allDraft}
+            bind:lowered={examLowered}
+            bind:quit={setQuit}
+            onstart={(id, step, round) => void startPractice(id, step, round ?? null)}
+            onclose={pausePractice}
+            ondiscard={endPractice}
+            onend={endPractice}
+          />
+        {:else}
+          <!-- Trinn 4 og forhåndstesten (src/quiz/ui/ExamPanel.svelte): høyre plass er én. -->
+          <ExamPanel
+            {graph}
+            {stairs}
+            {narrow}
+            {allDraft}
+            bind:lowered={examLowered}
+            onstart={(id, step, round) => void startPractice(id, step, round ?? null)}
+            onback={(id) => void startPractice(id, 1, null, undefined, { choose: true })}
+            onreview={(keys, id) => void startReview(keys, id)}
+            onclose={pausePractice}
+            onend={endPractice}
+          />
+        {/if}
       {:else}
         <DetailPanel {graph} {focus} focusChoices={choices} journeyMode={journey.active} {narrow} />
       {/if}

@@ -21,6 +21,7 @@ import { loadQuiz } from '../src/quiz/load'
 import {
   ALL_NAMES,
   groupsFor,
+  NAME_GROUPS,
   MASK_GROUPS,
   MASK_RECIPES,
   maskFor,
@@ -139,6 +140,15 @@ describe('oppskriftene (tabellen i SPEC §2.0)', () => {
       for (const group of MASK_GROUPS) expect(expanded.has(group), group).toBe(true)
     }
     expect(examSetMask(THEME).recipe).toBe('exam-set')
+  })
+
+  test('eksamenssett: ingen navn i resten av cellen heller (lukket bok på tvers)', () => {
+    // Funnet: navn på planlagte veier og stoffer utenfor temaene sto igjen under settet.
+    const outside = groupsFor(examSetMask(THEME), ['some-other-pathway'])
+    for (const group of NAME_GROUPS) expect(outside.has(group), group).toBe(true)
+    expect(outside.has('neutral')).toBe(true)
+    // Trinn 4 for ett tema lar navnene i naboveiene stå, som før.
+    expect(groupsFor(stage4Mask(THEME), ['some-other-pathway']).has('metabolites')).toBe(false)
   })
 
   test('trinn og runde gir oppskriften', () => {

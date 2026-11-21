@@ -40,6 +40,7 @@ import {
 } from './stair'
 import { stableShuffle } from './text'
 import type { ReviewState } from './todayReview'
+import type { SetRun } from './setRun'
 
 /** Runde A: navnetypen bolken spør om (masken skjuler bare den). */
 export type NameKind = 'enzymes' | 'metabolites'
@@ -143,6 +144,11 @@ export interface Session {
   review?: ReviewState
   /** Knutepunktene («På tvers», SPEC 2.8): økten har ingen tema og ingen trinn i trappen. */
   across?: true
+  /**
+   * Et eksamenssett (SPEC 4.3, src/quiz/setRun.ts): spørsmål fra flere temaer i høyre panel,
+   * med fasiten til slutt. Økten står i trinn 4 uten eget tema (`areaId` er tom).
+   */
+  set?: SetRun
 }
 
 /* ---------- rekkefølge og bolker ---------- */

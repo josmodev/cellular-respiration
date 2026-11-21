@@ -8,7 +8,10 @@
     Fremgang per moduluke    én rad per tema med fire ringer (trinn 1–4), antall i dag og
                              «Fortsett trinn N →» (#/kart?ov=<tema>&trinn=N). «På tvers»:
                              knutepunktene i helcellevisningen (#/kart?ov=knutepunkter)
-    Eksamenssett             plassen for settene (etappe Ø9)
+    Eksamenssett             settene fra content/questions/sets.yaml: antall spørsmål,
+                             vekttall, veiledende tid og de siste resultatene, med lenke inn i
+                             kartet (#/kart?ov=sett:<id>). Et sett som er i gang i fanen
+                             (utkastet i sessionStorage), får «Fortsett settet →»
     Nederst                  pensum hittil, tidsramme, nye kort, rekke, eksport, import og
                              nullstilling
 
@@ -27,7 +30,18 @@
   import { overviewWeeks, pointsPerWeek, recommendation } from '../quiz/overview'
   import { formatPracticeLink, PRACTICE_PARAM } from '../quiz/practiceLink'
   import { reviewContext } from '../quiz/practiceStart'
-  import { MASTERY_UI, OV_PAGE, PRACTICE_UI, shortDay } from '../quiz/practiceText'
+  import {
+    MASTERY_UI,
+    OV_PAGE,
+    perPointText,
+    PRACTICE_UI,
+    SET_UI,
+    setResultText,
+    shortDay,
+  } from '../quiz/practiceText'
+  import { formatPoints } from '../quiz/scoring'
+  import { readDraft } from '../quiz/setRun'
+  import { guideMinutes, minutesPerPoint, planSet } from '../quiz/sets'
   import {
     BACKUP_REMINDER_DAYS,
     DAILY_GOAL_CHOICES,
@@ -102,6 +116,19 @@
   const hubsToday = $derived(todayByArea[''] ?? 0)
   const todayHref = `#/kart?${PRACTICE_PARAM}=idag`
   const hubsHref = `#/kart?${PRACTICE_PARAM}=knutepunkter`
+
+  /* ---------- eksamenssett (4.3) ---------- */
+
+  const setRules = catalog.sets?.sets ?? []
+  const perPoint = minutesPerPoint(catalog.sets)
+  /** Settene slik de ville blitt trukket nå (pensum hittil, uten spørsmål som hviler). */
+  const setPlans = $derived(setRules.map((rule) => planSet(rule, stairs, catalog, progress, now)))
+  /** Settet som er i gang i denne fanen (utkastet), eller null. */
+  const setDraft = readDraft()
+  const areaNames = $derived(
+    new Map(stairs.areas.map((stair) => [stair.area.id, stair.area.name.nb])),
+  )
+  const setHref = (id: string) => `#/kart?${PRACTICE_PARAM}=sett:${id}`
 
   /* ---------- innstillinger og sikkerhetskopi (4.4) ---------- */
 
@@ -409,7 +436,88 @@
 
   <section aria-labelledby="ov-sets">
     <h2 id="ov-sets">{OV_PAGE.setsHeading}</h2>
-    <p class="muted">{OV_PAGE.setsNote}</p>
+    {#if setPlans.length === 0}
+      <p class="muted">{OV_PAGE.setsNote}</p>
+    {:else}
+      <p class="muted small">
+        {SET_UI.pageNote}
+        {perPoint !== null ? SET_UI.perPoint(perPointText(perPoint)) : SET_UI.noFormat}
+      </p>
+      <ul class="sets">
+        {#each setPlans as plan (plan.rule.id)}
+          {@const results = progress.sets[plan.rule.id] ?? []}
+          {@const last = results.at(-1)}
+          {@const minutes = guideMinutes(plan.points, perPoint)}
+          {@const going = setDraft?.setId === plan.rule.id}
+          <li class="set">
+            <div class="set-main">
+              <h3>{plan.rule.name}</h3>
+              <!-- Settet trekkes på nytt ved hvert forsøk: tallene gjelder det neste. Hver del
+                   står for seg, så linjen ikke brytes midt i en del på smal skjerm. -->
+              <p class="small meta">
+                {#if plan.keys.length > 0}
+                  <span class="muted">{SET_UI.nextTry}</span>
+                  <span>{SET_UI.count(plan.keys.length)}</span>
+                  <span>· {SET_UI.points(formatPoints(plan.points))}</span>
+                  {#if minutes !== null}<span>· {SET_UI.metaTime(minutes)}</span>{/if}
+                  {#if plan.rule.targetPoints !== undefined}
+                    <span class="muted">
+                      ({SET_UI.target(formatPoints(plan.rule.targetPoints))})
+                    </span>
+                  {/if}
+                {:else}
+                  <span class="muted">
+                    {plan.available === 0 ? SET_UI.outside : SET_UI.none}
+                  </span>
+                {/if}
+                {#if plan.resting > 0}
+                  <span class="muted">· {SET_UI.resting(plan.resting)}</span>
+                {/if}
+              </p>
+              <p class="small results">
+                {#if last}
+                  <span>{SET_UI.last}: <strong>{setResultText(last)}</strong></span>
+                  {#if results.length > 1}
+                    <span class="muted">
+                      {SET_UI.earlier}:
+                      {results
+                        .slice(0, -1)
+                        .reverse()
+                        .map((entry) => setResultText(entry))
+                        .join(' · ')}
+                    </span>
+                  {/if}
+                {:else}
+                  <span class="muted">{SET_UI.never}</span>
+                {/if}
+              </p>
+              {#if plan.rule.weights}
+                <p class="muted small">
+                  {SET_UI.weighted}
+                  {#if plan.unweighted.length > 0}
+                    {SET_UI.unweighted(
+                      plan.unweighted.map((id) => areaNames.get(id) ?? id).join(', '),
+                    )}
+                  {/if}
+                </p>
+                <details class="about small">
+                  <summary>{SET_UI.about}</summary>
+                  <p>{plan.rule.weights.caveat}</p>
+                  <p class="muted">{plan.rule.weights.source}</p>
+                </details>
+              {/if}
+            </div>
+            <span class="go">
+              {#if going}
+                <a class="btn primary" href={setHref(plan.rule.id)}>{SET_UI.resume}</a>
+              {:else if plan.keys.length > 0}
+                <a class="btn" href={setHref(plan.rule.id)}>{SET_UI.start}</a>
+              {/if}
+            </span>
+          </li>
+        {/each}
+      </ul>
+    {/if}
   </section>
 
   <section aria-labelledby="ov-settings">
@@ -826,6 +934,65 @@
     min-height: 2.25rem;
   }
 
+  /* ---------- eksamenssett ---------- */
+
+  .sets {
+    display: grid;
+    gap: 0;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .set {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 1rem;
+    align-items: start;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .set-main {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .set h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .set p {
+    margin: 0;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.3rem;
+  }
+
+  .meta > span {
+    white-space: nowrap;
+  }
+
+  .results {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.6rem;
+  }
+
+  .about summary {
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .about p {
+    margin: 0.25rem 0 0;
+  }
+
   /* ---------- innstillinger ---------- */
 
   .settings {
@@ -947,6 +1114,20 @@
     .btn.big {
       width: 100%;
       min-height: 48px;
+    }
+
+    .set {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Ikke temaradens rutenett (`.go { grid-area: go }` under): da fikk kortet tre kolonner. */
+    .set .go {
+      grid-area: auto;
+      text-align: left;
+    }
+
+    .go a {
+      min-height: 44px;
     }
 
     .seg button,

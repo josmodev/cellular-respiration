@@ -269,13 +269,21 @@
     Forklar hvorfor pyruvat kan kalles et veikryss i metabolismen: hva kan det dannes fra,
     og hva kan det bli til? Ta med enzymene.
   keywords:
-    - 'Dannes fra glukose (glykolysen, pyruvatkinase), fra laktat og fra alanin'
-    - '→ acetyl-CoA med PDH-komplekset (aerobt, irreversibelt)'
-    - '→ oksaloacetat med pyruvatkarboksylase (glukoneogenese og påfyll av sitronsyresyklusen)'
-    - '→ laktat med laktatdehydrogenase (anaerobt)'
-    - '→ alanin ved transaminering'
+    - text: 'Dannes fra glukose (glykolysen, pyruvatkinase), fra laktat og fra alanin'
+      links: { reactions: [pyruvate-kinase], metabolites: [lactate, alanine] }
+    - text: '→ acetyl-CoA med PDH-komplekset (aerobt, irreversibelt)'
+      links: { reactions: [pyruvate-dehydrogenase] }
+    - text: '→ oksaloacetat med pyruvatkarboksylase (glukoneogenese og påfyll av sitronsyresyklusen)'
+      links: { reactions: [pyruvate-carboxylase] }
+    - text: '→ laktat med laktatdehydrogenase (anaerobt)'
+      links: { reactions: [lactate-dehydrogenase] }
+    - text: '→ alanin ved transaminering'
+      links: { reactions: [alanine-aminotransferase] }
     - text: 'Acetyl-CoA styrer valget: hemmer PDH og aktiverer pyruvatkarboksylase'
       bonus: true
+      links:
+        reactions: [pyruvate-dehydrogenase, pyruvate-carboxylase]
+        metabolites: [acetyl-coa]
   links:
     metabolites: [pyruvate]
     reactions: [pyruvate-dehydrogenase, pyruvate-carboxylase, lactate-dehydrogenase]
@@ -323,10 +331,17 @@
     Beskriv to reaksjoner som danner α-ketoglutarat, med enzymnavn.
   need: 2
   keywords:
-    - 'Isositratdehydrogenase: isositrat + NAD⁺ → α-ketoglutarat + CO₂ + NADH (sitronsyresyklusen)'
-    - 'Aspartataminotransferase (AST): glutamat + oksaloacetat ⇌ α-ketoglutarat + aspartat'
-    - 'Generelt ved transaminering: glutamat gir fra seg aminogruppen og blir til α-ketoglutarat'
-    - 'Glutamatdehydrogenase: glutamat → α-ketoglutarat + NH₄⁺'
+    - text: 'Isositratdehydrogenase: isositrat + NAD⁺ → α-ketoglutarat + CO₂ + NADH (sitronsyresyklusen)'
+      links: { reactions: [isocitrate-dehydrogenase] }
+    - text: 'Aspartataminotransferase (AST): glutamat + oksaloacetat ⇌ α-ketoglutarat + aspartat'
+      links:
+        enzymes:
+          - aspartate-aminotransferase-mitochondrial-enzyme
+          - aspartate-aminotransferase-cytosolic-enzyme
+    - text: 'Generelt ved transaminering: glutamat gir fra seg aminogruppen og blir til α-ketoglutarat'
+      links: { metabolites: [glutamate, alpha-ketoglutarate] }
+    - text: 'Glutamatdehydrogenase: glutamat → α-ketoglutarat + NH₄⁺'
+      links: { reactions: [glutamate-dehydrogenase] }
   links:
     metabolites: [alpha-ketoglutarate]
     reactions: [isocitrate-dehydrogenase, aspartate-aminotransferase-mitochondrial]

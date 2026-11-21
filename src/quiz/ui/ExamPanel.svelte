@@ -62,7 +62,8 @@
   } from '../examTask'
   import { practice } from '../practice.svelte'
   import { stairOfArea } from '../practiceStart'
-  import { EXAM_UI, percentText, PRACTICE_UI, shortDay } from '../practiceText'
+  import { EXAM_UI, percentText, perPointText, PRACTICE_UI, shortDay } from '../practiceText'
+  import { guideMinutes, minutesPerPoint } from '../sets'
   import { stairProgressOf } from '../progress'
   import { quizProgress } from '../progress.svelte'
   import { gradeOf } from '../review'
@@ -127,6 +128,8 @@
   }: Props = $props()
 
   const catalog = loadCatalog()
+  /** Minutter per vekttall fra eksamensformatet i innholdet (sets.yaml), eller null. */
+  const perPoint = minutesPerPoint(catalog.sets)
 
   let heading = $state<HTMLElement>()
   let scroller = $state<HTMLElement>()
@@ -545,8 +548,14 @@
           {#if question.origin === 'exam-paraphrased'}
             <span class="tag" title={EXAM_UI.fromExamTitle}>{EXAM_UI.fromExam}</span>
           {/if}
-          <!-- Veiledende tid regnes ut av eksamensformatet i innholdet (SPEC 6.1), som mangler. -->
-          <span class="tag none" title={EXAM_UI.noTime}>{EXAM_UI.noTimeTag}</span>
+          <!-- Veiledende tid regnes ut av eksamensformatet i innholdet (SPEC 2.5, 6.1). -->
+          {#if perPoint !== null}
+            <span class="tag" title={EXAM_UI.timeTitle(perPointText(perPoint))}>
+              {EXAM_UI.timeTag(guideMinutes(question.points, perPoint) ?? 0)}
+            </span>
+          {:else}
+            <span class="tag none" title={EXAM_UI.noTime}>{EXAM_UI.noTimeTag}</span>
+          {/if}
         </p>
       {/if}
     </div>

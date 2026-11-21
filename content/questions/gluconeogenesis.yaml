@@ -196,12 +196,21 @@
     Forklar hvordan leveren bidrar til stabil blodglukose (a) rett etter et måltid, (b)
     noen timer etter måltidet og gjennom natten, og (c) ved langvarig faste.
   keywords:
-    - '(a) Insulin: glukose fosforyleres av glukokinase og lagres som glykogen (glykogensyntase aktiv). Glykolysen går'
-    - '(b) Glukagon: glykogenolyse (glykogenfosforylase aktiv), og glukose-6-fosfatase frigir glukose til blodet'
-    - '(c) Glykogenlageret er begrenset: glukoneogenese fra laktat, glyserol og aminosyrer tar over'
-    - 'Glukagon senker fruktose-2,6-bisfosfat: PFK-1 bremses og FBPase-1 slipper til'
-    - 'β-Oksidasjon av fettsyrer gir ATP og NADH til glukoneogenesen'
-    - '(c) Leveren lager ketonlegemer av acetyl-CoA. Hjernen bruker dem og sparer glukose'
+    - text: '(a) Insulin: glukose fosforyleres av glukokinase og lagres som glykogen (glykogensyntase aktiv). Glykolysen går'
+      links:
+        reactions: [hexokinase, glycogen-synthase]
+        metabolites: [insulin]
+        pathways: [glycolysis]
+    - text: '(b) Glukagon: glykogenolyse (glykogenfosforylase aktiv), og glukose-6-fosfatase frigir glukose til blodet'
+      links: { reactions: [glycogen-phosphorylase, glucose-6-phosphatase], metabolites: [glucagon] }
+    - text: '(c) Glykogenlageret er begrenset: glukoneogenese fra laktat, glyserol og aminosyrer tar over'
+      links: { pathways: [gluconeogenesis] }
+    - text: 'Glukagon senker fruktose-2,6-bisfosfat: PFK-1 bremses og FBPase-1 slipper til'
+      links: { reactions: [pfk1, fbpase1], metabolites: [glucagon, fructose-2-6-bisphosphate] }
+    - text: 'β-Oksidasjon av fettsyrer gir ATP og NADH til glukoneogenesen'
+      links: { pathways: [beta-oxidation, gluconeogenesis] }
+    - text: '(c) Leveren lager ketonlegemer av acetyl-CoA. Hjernen bruker dem og sparer glukose'
+      links: { pathways: [ketogenesis] }
   links:
     pathways: [glycogenesis, glycogenolysis-liver, gluconeogenesis, ketogenesis]
     reactions: [hexokinase, glycogen-synthase, glycogen-phosphorylase, glucose-6-phosphatase]

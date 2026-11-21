@@ -211,9 +211,14 @@ export function stage4Mask(theme: readonly string[]): SessionMask {
   return build('stage-4', theme, ['neutral'], NEIGHBOUR_GROUPS)
 }
 
-/** Et eksamenssett, før fasit: som trinn 4, for alle veiene settet spør om. */
+/**
+ * Et eksamenssett, før fasit: som trinn 4 for veiene i pensum hittil, og i tillegg er alle
+ * andre veier også nøytral strek uten navn (de planlagte og stiplede, stubbene og stoffene
+ * der). Settet spør på tvers av temaene, så et navn hvor som helst på kartet kan røpe svaret:
+ * kartet viser hvor, ikke hva.
+ */
 export function examSetMask(pathways: readonly string[]): SessionMask {
-  return { ...stage4Mask(pathways), recipe: 'exam-set' }
+  return { ...stage4Mask(pathways), others: [...NEIGHBOUR_GROUPS, 'neutral'], recipe: 'exam-set' }
 }
 
 /**

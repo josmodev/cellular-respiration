@@ -344,6 +344,24 @@ describe('innholdet til Øv', () => {
     for (const entry of repeated) expect(entry.origin, entry.id).toBe('exam-paraphrased')
   })
 
+  test('hvert spørsmål som er stilt flere ganger, har stikkordkoblinger, og ingen er tomme', () => {
+    const repeated = content.questions.filter((entry) => entry.askedRepeatedly)
+    for (const entry of repeated) {
+      const linked = entry.keywords.filter((keyword) => 'links' in keyword && keyword.links)
+      expect(linked.length, entry.id).toBeGreaterThan(0)
+      for (const keyword of linked) {
+        const links = 'links' in keyword ? keyword.links : undefined
+        const count = links
+          ? links.reactions.length +
+            links.enzymes.length +
+            links.metabolites.length +
+            links.pathways.length
+          : 0
+        expect(count, `${entry.id}: ${keyword.text}`).toBeGreaterThan(0)
+      }
+    }
+  })
+
   test('hver vei med innhold står i et område', () => {
     const index = buildAreaIndex(graph, content.areas)
     expect(index.unassigned.map((pathway) => pathway.id)).toEqual([])
@@ -361,6 +379,48 @@ describe('validering av spørsmål', () => {
     const found = problemsFor(question(['  links: { reactions: [nope], pathways: [main-way] }']))
     expect(found.join('\n')).toContain('reaksjonen «nope» finnes ikke')
     expect(found.join('\n')).not.toContain('main-way')
+  })
+
+  test('stikkordkoblinger: ukjente id-er meldes, kjente godtas (SPEC 6.1)', () => {
+    const linked = (links: string) =>
+      question([]).replace(
+        'keywords: [første stikkord, andre stikkord]',
+        `keywords: [{ text: første stikkord, links: ${links} }, andre stikkord]`,
+      )
+    const unknown = problemsFor(
+      linked('{ reactions: [nope], metabolites: [zz], pathways: [no-way] }'),
+    )
+    expect(unknown.join('\n')).toContain('reaksjonen «nope» finnes ikke')
+    expect(unknown.join('\n')).toContain('metabolitten «zz» finnes ikke')
+    expect(unknown.join('\n')).toContain('veien «no-way» finnes ikke')
+    expect(unknown.join('\n')).toContain('keywords[0].links.reactions[0]')
+    const known = problemsFor(
+      linked('{ reactions: [r1], enzymes: [r1-enzyme], metabolites: [xx], pathways: [main-way] }'),
+    )
+    expect(known.join('\n')).not.toContain('finnes ikke')
+    const misspelt = problemsFor(linked('{ reaction: [r1] }'))
+    expect(misspelt.join('\n')).toContain('keywords')
+  })
+
+  test('en stikkordkobling kan ikke peke på noe som bare nevnes under notExpected', () => {
+    const withLink = (text: string, links: string) =>
+      [
+        question([]).replace(
+          'keywords: [første stikkord, andre stikkord]',
+          `keywords: [{ text: ${text}, links: ${links} }, andre stikkord]`,
+        ),
+        '  notExpected: [Hvordan iksstoff og enzym r1 virker]',
+      ].join('\n')
+    const onlyThere = problemsFor(withLink('første stikkord', '{ metabolites: [xx] }'))
+    expect(onlyThere.join('\n')).toContain('«xx», som bare nevnes under notExpected')
+    // En reaksjon kjennes også igjen på enzymets navn.
+    const byEnzyme = problemsFor(withLink('første stikkord', '{ reactions: [r1] }'))
+    expect(byEnzyme.join('\n')).toContain('«r1», som bare nevnes under notExpected')
+    // Nevner stikkordet det selv, er koblingen i orden.
+    const named = problemsFor(withLink('iksstoff bremser', '{ metabolites: [xx] }'))
+    expect(named.join('\n')).not.toContain('notExpected')
+    const elsewhere = problemsFor(withLink('første stikkord', '{ metabolites: [yy] }'))
+    expect(elsewhere.join('\n')).not.toContain('notExpected')
   })
 
   test('ukjent område meldes', () => {
@@ -445,6 +505,7 @@ describe('validering av spørsmål', () => {
   test('filplassering', () => {
     expect(classifyQuizFile('content/questions/areas.yaml')).toBe('area')
     expect(classifyQuizFile('/content/questions/glycolysis.yaml')).toBe('question')
+    expect(classifyQuizFile('content/questions/sets.yaml')).toBe('sets')
     expect(classifyQuizFile('content/questions/deep/x.yaml')).toBeNull()
     expect(classifyQuizFile('content/reactions/x.yaml')).toBeNull()
   })

@@ -12,9 +12,11 @@
     En frikopler som 2,4-dinitrofenol (DNP) får oksygenforbruket til å øke samtidig som
     ATP-syntesen faller. Forklar hvorfor.
   keywords:
-    - 'DNP er fettløselig og frakter H⁺ over den indre mitokondriemembranen, utenom ATP-syntasen'
+    - text: 'DNP er fettløselig og frakter H⁺ over den indre mitokondriemembranen, utenom ATP-syntasen'
+      links: { reactions: [dnp-uncoupling] }
     - 'Protongradienten brytes ned'
-    - 'Uten gradient lager ATP-syntasen ikke ATP'
+    - text: 'Uten gradient lager ATP-syntasen ikke ATP'
+      links: { reactions: [atp-synthase] }
     - 'Elektrontransporten bremses ikke lenger av gradienten, så elektronflyten og oksygenforbruket øker'
     - 'Energien frigjøres som varme'
   links:

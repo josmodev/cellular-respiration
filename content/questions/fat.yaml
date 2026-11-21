@@ -12,12 +12,17 @@
     En langkjedet fettsyre skal forbrennes i en muskelcelle. Hvilke tre etapper må den
     gjennom fra cytosol til acetyl-CoA, og hvor og hvordan styres farten?
   keywords:
-    - '1 Aktivering i cytosol (enzymet sitter på cytosolsiden av den ytre mitokondriemembranen): acyl-CoA-syntetase gjør fettsyren om til acyl-CoA og bruker ATP → AMP + PPi (to ATP-ekvivalenter)'
-    - '2 Transport inn i mitokondriet med karnitinskyttelen: CPT-I lager acylkarnitin, translokasen frakter det over den indre membranen, CPT-II gir acyl-CoA tilbake i matriks'
-    - '3 β-Oksidasjon i matriks: fire reaksjoner som gjentas (oksidasjon, hydratisering, oksidasjon, tiolyse)'
+    - text: '1 Aktivering i cytosol (enzymet sitter på cytosolsiden av den ytre mitokondriemembranen): acyl-CoA-syntetase gjør fettsyren om til acyl-CoA og bruker ATP → AMP + PPi (to ATP-ekvivalenter)'
+      links: { reactions: [acyl-coa-synthetase] }
+    - text: '2 Transport inn i mitokondriet med karnitinskyttelen: CPT-I lager acylkarnitin, translokasen frakter det over den indre membranen, CPT-II gir acyl-CoA tilbake i matriks'
+      links: { reactions: [cpt1, carnitine-acylcarnitine-translocase, cpt2] }
+    - text: '3 β-Oksidasjon i matriks: fire reaksjoner som gjentas (oksidasjon, hydratisering, oksidasjon, tiolyse)'
+      links: { pathways: [beta-oxidation] }
     - 'Hver runde gir 1 acetyl-CoA, 1 FADH₂ og 1 NADH, og kjeden blir to karbon kortere'
-    - 'Regulering: malonyl-CoA hemmer CPT-I'
-    - 'Derfor går ikke fettsyresyntese og β-oksidasjon samtidig'
+    - text: 'Regulering: malonyl-CoA hemmer CPT-I'
+      links: { reactions: [cpt1], metabolites: [malonyl-coa] }
+    - text: 'Derfor går ikke fettsyresyntese og β-oksidasjon samtidig'
+      links: { pathways: [fatty-acid-synthesis, beta-oxidation] }
   notExpected:
     - 'Reaksjonsligninger og strukturformler'
   links:
@@ -45,13 +50,18 @@
   prompt: >-
     Hva hindrer at fettsyrer som nettopp er laget, brytes ned igjen med en gang?
   keywords:
-    - 'Malonyl-CoA lages av acetyl-CoA (acetyl-CoA-karboksylase) og er byggestein i fettsyresyntesen'
-    - 'Malonyl-CoA hemmer karnitin-palmitoyltransferase I (CPT-I)'
-    - 'Da kommer ikke langkjedede fettsyrer inn i mitokondriet, og β-oksidasjonen stopper'
+    - text: 'Malonyl-CoA lages av acetyl-CoA (acetyl-CoA-karboksylase) og er byggestein i fettsyresyntesen'
+      links: { reactions: [acetyl-coa-carboxylase], metabolites: [malonyl-coa] }
+    - text: 'Malonyl-CoA hemmer karnitin-palmitoyltransferase I (CPT-I)'
+      links: { reactions: [cpt1], metabolites: [malonyl-coa] }
+    - text: 'Da kommer ikke langkjedede fettsyrer inn i mitokondriet, og β-oksidasjonen stopper'
+      links: { pathways: [beta-oxidation] }
     - text: 'CPT-I er det viktigste kontrollpunktet for β-oksidasjonen'
       bonus: true
+      links: { reactions: [cpt1] }
     - text: 'AMP-aktivert kinase hemmer acetyl-CoA-karboksylase, så malonyl-CoA faller når cellen har lite energi'
       bonus: true
+      links: { reactions: [acetyl-coa-carboxylase], metabolites: [amp-activated-protein-kinase] }
   links:
     reactions: [cpt1]
     metabolites: [malonyl-coa]

@@ -159,6 +159,19 @@ class QuizProgressStore {
     this.#sync()
   }
 
+  /**
+   * Et eksamenssett er vurdert: resultatet lagres per sett, de seks siste (SPEC 4.3). Settet
+   * fører ikke `days.min`: spørsmålene er alt lagret som vanlige forsøk.
+   */
+  recordSet(
+    setId: string,
+    result: { points: number; max: number; minutes?: number },
+    now = new Date(),
+  ): void {
+    this.#session.recordSet(setId, result, now)
+    this.#sync()
+  }
+
   /** Anslåtte minutter brukt på dagens repetisjon (`days[dag].min`, SPEC 5.4). */
   addMinutes(minutes: number, now = new Date()): void {
     this.#session.addMinutes(minutes, now)

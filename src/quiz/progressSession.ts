@@ -17,6 +17,7 @@ import {
   emptyProgress,
   exportProgress,
   markExampleShown,
+  recordSet,
   recordShown,
   addMinutes,
   markRoundReached,
@@ -195,6 +196,18 @@ export class ProgressSession {
   markExample(areaId: string, step: 3 | 4, now: Date): void {
     this.#commit(now, (progress, sameDay) => ({
       next: markExampleShown(progress, areaId, step, now),
+      sameDay,
+    }))
+  }
+
+  /** Et eksamenssett er vurdert (`sets[sett-id]`, de seks siste, SPEC 4.3). */
+  recordSet(
+    setId: string,
+    result: { points: number; max: number; minutes?: number },
+    now: Date,
+  ): void {
+    this.#commit(now, (progress, sameDay) => ({
+      next: recordSet(progress, setId, result, now),
       sameDay,
     }))
   }

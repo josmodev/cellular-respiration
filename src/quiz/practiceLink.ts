@@ -1,9 +1,9 @@
 // Adressene inn til øvingen i kartet (SPEC.md §3.5):
 //
 //   #/kart?ov=area-glycolysis&trinn=2   temaøkt
-//   #/kart?ov=idag                      dagens repetisjon        (ikke bygget ennå, Ø7)
-//   #/kart?ov=knutepunkter              knutepunkter             (ikke bygget ennå, Ø7)
-//   #/kart?ov=sett:<sett-id>            eksamenssett             (ikke bygget ennå, Ø9)
+//   #/kart?ov=idag                      dagens repetisjon
+//   #/kart?ov=knutepunkter              knutepunkter
+//   #/kart?ov=sett:<sett-id>            eksamenssett
 //
 // Adressen er en inngang: kartet leser den, starter økten (eller sier hva som ikke finnes
 // ennå) og tar parametrene ut av adressen igjen, også når verdien ikke kan tolkes. Økten

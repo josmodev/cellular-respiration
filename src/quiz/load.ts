@@ -2,20 +2,22 @@
 //
 //   content/questions/areas.yaml     liste av Area (områdene i oversikten)
 //   content/questions/<navn>.yaml    liste av Question («forklar kort»-spørsmål)
+//   content/questions/sets.yaml      ExamSets: eksamensformatet og reglene for eksamenssettene
 //
 // Dette er ikke en del av grafen: spørsmålene peker på veier, reaksjoner, enzymer og
 // metabolitter, men er ikke selv noe på kartet. Derfor leses de her, og src/model/load.ts
 // hopper bare over mappen. Lasteren kaster aldri: ugyldige innføringer hoppes over og
 // meldes som problemer, i samme format som resten av innholdet.
-import { isSeq, LineCounter, parseDocument } from 'yaml'
+import { isMap, isSeq, LineCounter, parseDocument } from 'yaml'
 import type { z } from 'zod'
 import no from 'zod/v4/locales/no.js'
 import { type Graph, hasContent } from '../model/graph'
 import { loadGraph } from '../model/load'
 import { formatPath, type Problem } from '../model/problem'
 import type { Review } from '../model/schema'
-import { Area, Question } from './schema'
-import { hasBareWeek } from './text'
+import { allNames } from '../model/names'
+import { Area, ExamSets, Question } from './schema'
+import { hasBareWeek, mentionsAny } from './text'
 
 /** Sti fra repo-roten → filens tekst. */
 export type RawFiles = Record<string, string>
@@ -23,6 +25,8 @@ export type RawFiles = Record<string, string>
 export interface QuizContent {
   areas: Area[]
   questions: Question[]
+  /** Eksamenssettene (content/questions/sets.yaml). Null når filen mangler eller er ugyldig. */
+  sets?: ExamSets | null
 }
 
 export interface QuizLoadResult {
@@ -31,7 +35,7 @@ export interface QuizLoadResult {
   problems: Problem[]
 }
 
-type QuizKind = 'area' | 'question'
+type QuizKind = 'area' | 'question' | 'sets'
 
 const BARE_WEEK = 'skriv «moduluke N», ikke bare «uke N» (et ukenummer er alltid en moduluke her)'
 
@@ -47,7 +51,8 @@ export function classifyQuizFile(path: string): QuizKind | null {
   const parts = normalizePath(path).split('/')
   if (parts.length !== 3 || parts[0] !== 'content' || parts[1] !== 'questions') return null
   if (!YAML_EXT.test(parts[2])) return null
-  return parts[2].replace(YAML_EXT, '') === 'areas' ? 'area' : 'question'
+  const base = parts[2].replace(YAML_EXT, '')
+  return base === 'areas' ? 'area' : base === 'sets' ? 'sets' : 'question'
 }
 
 /** Alle tekstene i et spørsmål som studenten leser, med feltsti. */
@@ -69,7 +74,7 @@ function questionTexts(question: Question): [path: string, text: string][] {
  * id-ene spørsmålene og områdene peker på, finnes.
  */
 export function parseQuiz(files: RawFiles, graph?: Graph): QuizLoadResult {
-  const content: QuizContent = { areas: [], questions: [] }
+  const content: QuizContent = { areas: [], questions: [], sets: null }
   const problems: Problem[] = []
   const seen = new Map<string, string>()
   const fileOf = new Map<string, string>()
@@ -122,7 +127,7 @@ export function parseQuiz(files: RawFiles, graph?: Graph): QuizLoadResult {
         code: 'unknown-file',
         file,
         message:
-          'filen hører ikke til noen kjent type. Gyldige plasseringer: content/questions/areas.yaml og content/questions/<navn>.yaml',
+          'filen hører ikke til noen kjent type. Gyldige plasseringer: content/questions/areas.yaml, content/questions/sets.yaml og content/questions/<navn>.yaml',
       })
       continue
     }
@@ -145,6 +150,35 @@ export function parseQuiz(files: RawFiles, graph?: Graph): QuizLoadResult {
     }
     const root = doc.contents
     if (root === null) continue
+    if (kind === 'sets') {
+      if (!isMap(root)) {
+        problems.push({
+          severity: 'error',
+          code: 'wrong-root',
+          file,
+          message: 'filen skal være et oppslag med «examFormat», «sets» og «review»',
+        })
+        continue
+      }
+      const parsed = ExamSets.safeParse(doc.toJS(), { error: localeError })
+      if (!parsed.success) {
+        for (const issue of parsed.error.issues) {
+          const out: Problem = {
+            severity: 'error',
+            code: 'schema',
+            message: issue.message,
+            file,
+            entity: 'sets',
+          }
+          const path = formatPath(issue.path)
+          if (path) out.path = path
+          problems.push(out)
+        }
+        continue
+      }
+      content.sets = parsed.data
+      continue
+    }
     if (!isSeq(root)) {
       problems.push({
         severity: 'error',
@@ -312,6 +346,20 @@ export function parseQuiz(files: RawFiles, graph?: Graph): QuizLoadResult {
       // Stikkordkoblingene (SPEC 6.1): id-ene må finnes.
       const links = 'links' in keyword ? keyword.links : undefined
       if (graph && links) {
+        for (const [path, id, names] of linkNames(graph, links)) {
+          if (names.length === 0) continue
+          const inKeyword = mentionsAny(keyword.text, names) || mentionsAny(question.prompt, names)
+          const inNotExpected = question.notExpected.some((text) => mentionsAny(text, names))
+          if (inNotExpected && !inKeyword) {
+            error(
+              'schema',
+              file,
+              entity,
+              `stikkordet kobler til «${id}», som bare nevnes under notExpected (SPEC 2.7)`,
+              `keywords[${index}].links.${path}`,
+            )
+          }
+        }
         const kinds = [
           ['pathways', graph.pathways, 'veien'],
           ['reactions', graph.reactions, 'reaksjonen'],
@@ -374,7 +422,91 @@ export function parseQuiz(files: RawFiles, graph?: Graph): QuizLoadResult {
     }
   }
 
+  /* ---------- eksamenssettene ---------- */
+
+  if (content.sets) {
+    const file = SETS_FILE
+    const sets = content.sets
+    const texts: [path: string, text: string][] = []
+    if (sets.examFormat) texts.push(['examFormat.source', sets.examFormat.source])
+    if (sets.review.note) texts.push(['review.note', sets.review.note])
+    const setIds = new Set<string>()
+    sets.sets.forEach((rule, index) => {
+      const entity = `set:${rule.id}`
+      const at = `sets[${index}]`
+      if (setIds.has(rule.id)) {
+        error('duplicate-id', file, entity, `settet «${rule.id}» står to ganger`, `${at}.id`)
+      }
+      setIds.add(rule.id)
+      texts.push([`${at}.name`, rule.name])
+      if (rule.note) texts.push([`${at}.note`, rule.note])
+      if (!rule.weights) return
+      texts.push([`${at}.weights.source`, rule.weights.source])
+      texts.push([`${at}.weights.caveat`, rule.weights.caveat])
+      const weighted = new Set<string>()
+      rule.weights.areas.forEach((weight, i) => {
+        const path = `${at}.weights.areas[${i}]`
+        if (!areaIds.has(weight.area)) {
+          error(
+            'unknown-reference',
+            file,
+            entity,
+            `området «${weight.area}» finnes ikke i content/questions/areas.yaml`,
+            `${path}.area`,
+          )
+        }
+        if (weighted.has(weight.area)) {
+          error('duplicate-id', file, entity, `området «${weight.area}» har to vekter`, path)
+        }
+        weighted.add(weight.area)
+        texts.push([`${path}.theme`, weight.theme])
+        if (weight.note) texts.push([`${path}.note`, weight.note])
+      })
+      rule.weights.unplaced.forEach((entry, i) => {
+        texts.push([`${at}.weights.unplaced[${i}].reason`, entry.reason])
+      })
+    })
+    for (const [path, text] of texts) {
+      if (hasBareWeek(text)) error('schema', file, 'sets', BARE_WEEK, path)
+    }
+  }
+
   return { content, problems }
+}
+
+const SETS_FILE = 'content/questions/sets.yaml'
+
+/**
+ * Navnene til nodene et stikkord kobler til, med feltsti. En reaksjon har også enzymets navn,
+ * fordi teksten oftere nevner enzymet («PFK-2») enn reaksjonen.
+ */
+function linkNames(
+  graph: Graph,
+  links: { reactions: string[]; metabolites: string[]; enzymes: string[]; pathways: string[] },
+): [path: string, id: string, names: string[]][] {
+  const out: [string, string, string[]][] = []
+  links.reactions.forEach((id, i) => {
+    const reaction = graph.reactions.get(id)
+    const enzyme = reaction?.enzyme ? graph.enzymes.get(reaction.enzyme) : undefined
+    const names = [
+      ...(reaction ? allNames(reaction.name) : []),
+      ...(enzyme ? allNames(enzyme.name) : []),
+    ]
+    out.push([`reactions[${i}]`, id, names])
+  })
+  links.enzymes.forEach((id, i) => {
+    const enzyme = graph.enzymes.get(id)
+    out.push([`enzymes[${i}]`, id, enzyme ? allNames(enzyme.name) : []])
+  })
+  links.metabolites.forEach((id, i) => {
+    const metabolite = graph.metabolites.get(id)
+    out.push([`metabolites[${i}]`, id, metabolite ? allNames(metabolite.name) : []])
+  })
+  links.pathways.forEach((id, i) => {
+    const pathway = graph.pathways.get(id)
+    out.push([`pathways[${i}]`, id, pathway ? allNames(pathway.name) : []])
+  })
+  return out
 }
 
 function findInGraph(graph: Graph, id: string): boolean {

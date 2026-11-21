@@ -19,9 +19,15 @@
     reagerer og de to som dannes, hva reaksjonstypen og enzymet heter, og hvilket koenzym
     enzymet trenger.
   keywords:
-    - 'Aminosyren er aspartat, og α-ketosyren er α-ketoglutarat'
-    - 'Det dannes oksaloacetat (fra aspartat) og glutamat (fra α-ketoglutarat)'
-    - 'Reaksjonen er en transaminering, og enzymet er aspartataminotransferase (AST/ASAT)'
+    - text: 'Aminosyren er aspartat, og α-ketosyren er α-ketoglutarat'
+      links: { metabolites: [aspartate, alpha-ketoglutarate] }
+    - text: 'Det dannes oksaloacetat (fra aspartat) og glutamat (fra α-ketoglutarat)'
+      links: { metabolites: [oxaloacetate, glutamate] }
+    - text: 'Reaksjonen er en transaminering, og enzymet er aspartataminotransferase (AST/ASAT)'
+      links:
+        enzymes:
+          - aspartate-aminotransferase-mitochondrial-enzyme
+          - aspartate-aminotransferase-cytosolic-enzyme
     - 'Koenzymet er pyridoksalfosfat (PLP), som kommer fra vitamin B6'
     - text: 'Reaksjonen er reversibel: den lager også aspartat fra oksaloacetat og glutamat'
       bonus: true
@@ -56,10 +62,14 @@
     hvilke deler av stoffskiftet trengs den? Gi minst to eksempler, og si hva reaksjonen
     gjør i hvert av dem.
   keywords:
-    - 'Nedbrytning av aspartat: aminogruppen fjernes, og oksaloacetat kan gå inn i sitronsyresyklusen'
-    - 'Ureasyklusen: aspartat laget av oksaloacetat bærer det andre nitrogenatomet inn i syklusen (argininosuksinatsyntetase)'
-    - 'Malat-aspartat-skyttelen: oksaloacetat gjøres om til aspartat, som kan fraktes over den indre mitokondriemembranen'
-    - 'Syntese av aspartat fra oksaloacetat, som er et mellomprodukt i sitronsyresyklusen'
+    - text: 'Nedbrytning av aspartat: aminogruppen fjernes, og oksaloacetat kan gå inn i sitronsyresyklusen'
+      links: { metabolites: [aspartate, oxaloacetate] }
+    - text: 'Ureasyklusen: aspartat laget av oksaloacetat bærer det andre nitrogenatomet inn i syklusen (argininosuksinatsyntetase)'
+      links: { reactions: [argininosuccinate-synthetase], pathways: [urea-cycle] }
+    - text: 'Malat-aspartat-skyttelen: oksaloacetat gjøres om til aspartat, som kan fraktes over den indre mitokondriemembranen'
+      links: { pathways: [malate-aspartate-shuttle] }
+    - text: 'Syntese av aspartat fra oksaloacetat, som er et mellomprodukt i sitronsyresyklusen'
+      links: { metabolites: [aspartate, oxaloacetate] }
   links:
     pathways:
       - amino-acid-metabolism
@@ -181,14 +191,18 @@
     Gjør rede for de to reaksjonene: hva som reagerer, hvilket enzym som katalyserer, hvor
     i cellen det skjer, og hva det koster.
   keywords:
-    - 'Første nitrogen: fritt ammonium (NH₄⁺) og CO₂ (bikarbonat) blir til karbamylfosfat, katalysert av karbamylfosfatsyntetase I (CPS I)'
+    - text: 'Første nitrogen: fritt ammonium (NH₄⁺) og CO₂ (bikarbonat) blir til karbamylfosfat, katalysert av karbamylfosfatsyntetase I (CPS I)'
+      links: { reactions: [carbamoyl-phosphate-synthetase-1] }
     - 'Det skjer i mitokondriematriks i leveren og koster 2 ATP'
-    - 'Andre nitrogen: aspartat bindes til citrullin og gir argininosuksinat, katalysert av argininosuksinatsyntetase, i cytosol'
+    - text: 'Andre nitrogen: aspartat bindes til citrullin og gir argininosuksinat, katalysert av argininosuksinatsyntetase, i cytosol'
+      links: { reactions: [argininosuccinate-synthetase] }
     - 'Det koster ATP → AMP + PPᵢ, som regnes som 2 ATP'
     - text: 'Karbamylfosfat bindes til ornitin og gir citrullin (ornitintranskarbamylase), som fraktes ut i cytosol'
       bonus: true
+      links: { reactions: [ornithine-transcarbamoylase, citrulline-export] }
     - text: 'Karbamylfosfatsyntetase I er det hastighetsbegrensende trinnet'
       bonus: true
+      links: { reactions: [carbamoyl-phosphate-synthetase-1] }
   notExpected:
     - 'At aspartat har fått aminogruppen sin fra glutamat i aspartataminotransferase-reaksjonen'
   links:

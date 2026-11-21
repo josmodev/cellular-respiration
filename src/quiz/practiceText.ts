@@ -399,7 +399,7 @@ export const PRACTICE_UI = {
 
   /* ----- adressene ----- */
   notBuilt: {
-    set: 'Eksamenssettene er ikke bygget ennå. Øv-panelet viser temaene.',
+    set: 'Fant ikke eksamenssettet i adressen. Øv-siden viser settene.',
     step: 'Det trinnet er ikke flyttet inn i kartet ennå. Øv-panelet viser trappen.',
     badStep: 'Trinnet i adressen finnes ikke (trinn 1–4). Øv-panelet viser trappen.',
     area: 'Fant ikke temaet i adressen. Øv-panelet viser temaene.',
@@ -490,6 +490,10 @@ export const EXAM_UI = {
     count === 1 ? 'Sensor ser etter 1 stikkord.' : `Sensor ser etter ${count} stikkord.`,
   noTime: 'Veiledende tid vises når eksamensformatet er ført i innholdet.',
   noTimeTag: 'tid ikke oppgitt',
+  /** Veiledende tid: vekttall × minutter per vekttall fra eksamensformatet (SPEC 2.5). */
+  timeTag: (minutes: number) => `ca. ${minutes} min`,
+  timeTitle: (perPoint: string) =>
+    `Veiledende tid: vekttallene × ${perPoint} min per vekttall, regnet av eksamensformatet i innholdet.`,
   answerLabel: 'Svaret ditt',
   answerPlaceholder: 'Skriv svaret med egne ord, som på eksamen.',
   pretestPlaceholder: 'Skriv gjerne et svar, eller bare les spørsmålet.',
@@ -597,6 +601,130 @@ export const EXAM_UI = {
   closeTitle: 'Lukk økten (Esc). Den står igjen som «Fortsett øvingen» i statuslinjen.',
 } as const
 
+/** «3,6» for minutter per vekttall. */
+export function perPointText(perPoint: number): string {
+  return formatPoints(perPoint)
+}
+
+/** «11,5 av 15 vekttall, 19.11.» (SPEC 4.3). */
+export function setResultText(result: { d: string; points: number; max: number }): string {
+  return `${formatPoints(result.points)} av ${formatPoints(result.max)} vekttall, ${shortDay(result.d)}`
+}
+
+/** «12:05» for en tid i millisekunder (tidtakeren). */
+export function clockText(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000))
+  const hours = Math.floor(total / 3600)
+  const minutes = Math.floor((total % 3600) / 60)
+  const seconds = total % 60
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${minutes}:${pad(seconds)}`
+}
+
+/** Tekstene til eksamenssettene (SPEC.md §4.3): panelet i kartet og delen på Øv-siden. */
+export const SET_UI = {
+  panel: 'Eksamenssett',
+  kicker: (name: string) => `Eksamenssett · ${name}`,
+  chip: (name: string) => `Øv: eksamenssett ${name}`,
+  titleAnswer: (at: number, of: number) => `Spørsmål ${at} av ${of}`,
+  titleReview: (at: number, of: number) => `Gjennomgang · spørsmål ${at} av ${of}`,
+  titleDone: 'Resultat',
+  nav: 'Spørsmålene i settet',
+  navItem: (n: number, state: string) => `Spørsmål ${n}${state ? `, ${state}` : ''}`,
+  navAnswered: 'besvart',
+  navRated: 'vurdert',
+  answerNote:
+    'Svar på alle spørsmålene først. Fasiten kommer når du leverer. Svarene ligger bare i denne fanen til settet er vurdert, og tåler at siden lastes på nytt.',
+  /** Linjen ved tidtakeren på alle spørsmålene mens du svarer: prikken og at fasiten er utsatt. */
+  answerLegend: '• = besvart · fasit etter levering',
+  /** Kortere enn «← Forrige» på smal skjerm; navnet står i aria-label. */
+  prevLabel: 'Forrige spørsmål',
+  prevWord: 'Forrige',
+  prev: '← Forrige',
+  next: 'Neste →',
+  submit: 'Lever og gå gjennom',
+  submitConfirm: (count: number) =>
+    `${count === 1 ? '1 spørsmål er' : `${count} spørsmål er`} ubesvart. Trykk «Lever og gå gjennom» igjen for å levere likevel.`,
+  /** Gjennomgangen: et spørsmål du ikke har vurdert ennå, er ikke åpnet (stikkordene er skjult). */
+  navLocked: 'vurder de foran først',
+  /** «Skrev det» eller «delvis» på et spørsmål uten svar (ingen tekst, ikke papir). */
+  blankConfirm:
+    'Du leverte ikke noe svar på dette spørsmålet. Trykk «Ferdig vurdert» igjen bare hvis du skrev det et annet sted.',
+  reviewNote:
+    'Gå gjennom stikkordene for hvert spørsmål. «Ferdig vurdert» lagrer spørsmålet som et forsøk i temaet sitt.',
+  area: (area: string) => `Tema: ${area}`,
+  yourAnswer: 'Svaret ditt',
+  rated: (points: string, max: string) => `Vurdert: ${points} av ${max} vekttall.`,
+  ratedNote: 'Stillingene står fast når spørsmålet er vurdert.',
+  toNext: 'Til neste som ikke er vurdert →',
+  /* tidtakeren */
+  timer: 'Tidtaker',
+  timerTitle: 'Valgfri. Teller bare mens du svarer, og står mens settet er lukket.',
+  timerUsed: (clock: string) => `${clock} brukt`,
+  guide: (minutes: string, perPoint: string) =>
+    `veiledende ${minutes} min (${perPoint} min per vekttall)`,
+  /** Veiledende tid per spørsmål med én desimal, så tallene summerer til settets tid. */
+  timeTag: (minutes: string) => `ca. ${minutes} min`,
+  /* lukk */
+  close: 'Lukk settet',
+  closeTitle: 'Lukk settet (Esc legger det bort uten å spørre)',
+  quitAsk: 'Settet er ikke vurdert ferdig. Hva vil du gjøre?',
+  quitLater: 'Legg bort, fortsett senere',
+  quitDiscard: 'Forkast settet',
+  quitCancel: 'Avbryt',
+  quitDiscardNote:
+    'Forkast sletter svarene. Spørsmål du alt har vurdert, er lagret som forsøk; resultatet for settet lagres ikke.',
+  /* ferdig */
+  result: (points: string, max: string, day: string) => `${points} av ${max} vekttall, ${day}`,
+  resultSaved:
+    'Resultatet er lagret. Hvert spørsmål er også lagret som et forsøk i temaet sitt, og kommer tidligst tilbake om tre dager.',
+  resultMinutes: (clock: string) => `Tid brukt på svarene: ${clock}.`,
+  perQuestion: 'Per spørsmål',
+  questionLine: (n: number, topic: string, area: string) => `${n}. ${topic} (${area})`,
+  questionPoints: (points: string, max: string) => `${points} av ${max}`,
+  lookAt: 'Dette bør du se på',
+  lookAtNote: 'Fra stikkordene du manglet. Ingenting er lagt i køen: velg selv hva du tar.',
+  lookAtNone: 'Ingen tellende stikkord manglet.',
+  missing: (items: readonly string[]) => `Mangler: ${items.map((t) => `«${t}»`).join(', ')}.`,
+  practise: (names: string) => `Kan øves: ${names}.`,
+  practiseGo: (area: string, round: string) => `Øv videre i ${area} (trinn 3, runde ${round}) →`,
+  toOverview: 'Til Øv-siden',
+  done: 'Ferdig',
+  /* adressen */
+  started: 'Eksamenssettet er i gang: svar på alle spørsmålene, så kommer fasiten.',
+  restored: 'Eksamenssettet ble hentet frem igjen etter omlastingen. Svarene dine er med.',
+  other: (name: string) =>
+    `Du har et annet eksamenssett i gang (${name}). Det er hentet frem: lever eller forkast det før du starter et nytt.`,
+  empty: (resting: number) =>
+    resting > 0
+      ? `Ingen spørsmål i settet er klare nå: ${resting} hviler fordi stikkordene ble vist for under tre dager siden.`
+      : 'Settet har ingen spørsmål i pensum hittil.',
+  /* Øv-siden */
+  pageNote:
+    'Blandede eksamensspørsmål, løst i kartet med lukket bok. Du svarer på alle først, og går gjennom stikkordene til slutt. Spørsmål som hviler (stikkordene vist for under tre dager siden), er ikke med.',
+  /** Settet trekkes på nytt ved hvert forsøk: tallene gjelder det neste. */
+  nextTry: 'Neste forsøk:',
+  count: (count: number) => (count === 1 ? '1 spørsmål' : `${count} spørsmål`),
+  points: (points: string) => `${points} vekttall`,
+  /** Hardt mellomrom, så «ca.» og tallet ikke brytes fra hverandre. */
+  metaTime: (minutes: number) => `ca.\u00a0${minutes}\u00a0min`,
+  target: (points: string) => `mål ${points}`,
+  resting: (count: number) => `${count} hviler nå`,
+  none: 'ingen spørsmål klare',
+  outside: 'ikke i pensum hittil',
+  last: 'Siste',
+  earlier: 'Før',
+  never: 'ikke tatt ennå',
+  start: 'Start i kartet →',
+  resume: 'Fortsett settet →',
+  weighted: 'Vektet etter vekttall per tema (utkast, kilden står under «Om tallene»).',
+  unweighted: (names: string) =>
+    `Uten vekt, trekkes bare når de andre ikke fyller målet: ${names}.`,
+  about: 'Om tallene',
+  perPoint: (perPoint: string) => `Veiledende tid: ${perPoint} min per vekttall.`,
+  noFormat: 'Veiledende tid vises når eksamensformatet er ført i innholdet.',
+} as const
+
 /** «20.11.» for en dag (ÅÅÅÅ-MM-DD). */
 export function shortDay(day: string): string {
   const [, month, date] = day.split('-').map(Number)
@@ -671,8 +799,7 @@ export const OV_PAGE = {
 
   /* ----- eksamenssett (4.3) ----- */
   setsHeading: 'Eksamenssett',
-  setsNote:
-    'Blandede eksamensspørsmål, løst i kartet med lukket bok, med fasiten til slutt. Settene kommer i en senere etappe. Til da øves spørsmålene i trinn 4 i hvert tema.',
+  setsNote: 'Settene står ikke i innholdet (content/questions/sets.yaml mangler eller er ugyldig).',
 
   /* ----- nederst (4.4) ----- */
   settingsHeading: 'Innstillinger og sikkerhetskopi',

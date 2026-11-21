@@ -12,18 +12,27 @@
     Nedbrytningen av glykogen styres både av hormoner og av stoffer i cellen. Forklar
     begge formene for regulering, og hva som skiller lever og muskel.
   keywords:
-    - 'Glykogenfosforylase er det regulerte enzymet'
-    - 'Glukagon og adrenalin øker cAMP, som aktiverer proteinkinase A (PKA)'
+    - text: 'Glykogenfosforylase er det regulerte enzymet'
+      links: { reactions: [glycogen-phosphorylase] }
+    - text: 'Glukagon og adrenalin øker cAMP, som aktiverer proteinkinase A (PKA)'
+      links: { metabolites: [glucagon, adrenaline, camp, protein-kinase-a] }
     - text: 'Glukagon virker i lever og adrenalin i skjelettmuskel. Begge aktiverer adenylylsyklase, som lager cAMP'
       lecture: false
       note: >-
         Ikke fra forelesning i moduluke 14: hvilket hormon som virker i hvilket vev, og
         leddet adenylylsyklase, står i sensorveiledningen. Signalveien foreleses i
         moduluke 26.
-    - 'PKA fosforylerer og aktiverer fosforylasekinase, som fosforylerer glykogenfosforylase b til den aktive formen a'
-    - 'Insulin virker motsatt: proteinfosfatase 1 defosforylerer og inaktiverer'
-    - 'Allosterisk: glukose-6-fosfat og ATP hemmer. AMP aktiverer i muskel. Glukose hemmer i lever'
-    - 'Ca²⁺ aktiverer fosforylasekinase'
+      links: { metabolites: [glucagon, adrenaline, camp] }
+    - text: 'PKA fosforylerer og aktiverer fosforylasekinase, som fosforylerer glykogenfosforylase b til den aktive formen a'
+      links:
+        reactions: [glycogen-phosphorylase]
+        metabolites: [protein-kinase-a, phosphorylase-kinase]
+    - text: 'Insulin virker motsatt: proteinfosfatase 1 defosforylerer og inaktiverer'
+      links: { metabolites: [insulin, protein-phosphatase-1] }
+    - text: 'Allosterisk: glukose-6-fosfat og ATP hemmer. AMP aktiverer i muskel. Glukose hemmer i lever'
+      links: { metabolites: [glucose-6-phosphate, atp, amp, glucose] }
+    - text: 'Ca²⁺ aktiverer fosforylasekinase'
+      links: { metabolites: [calcium, phosphorylase-kinase] }
   links:
     reactions: [glycogen-phosphorylase]
     pathways: [glycogenolysis, glycogenolysis-liver]
@@ -56,9 +65,15 @@
         Ikke fra forelesning i moduluke 14: forelesningen viser bare adrenalin → cAMP.
         Leddene mellom reseptor og cAMP foreleses i moduluke 26, men står i
         sensorveiledningen.
-    - 'cAMP aktiverer proteinkinase A (PKA)'
-    - 'PKA fosforylerer fosforylasekinase (aktiv), som fosforylerer glykogenfosforylase: b → a, aktiv'
-    - 'PKA fosforylerer glykogensyntase: a → b, inaktiv'
+      links: { metabolites: [adrenaline, camp] }
+    - text: 'cAMP aktiverer proteinkinase A (PKA)'
+      links: { metabolites: [camp, protein-kinase-a] }
+    - text: 'PKA fosforylerer fosforylasekinase (aktiv), som fosforylerer glykogenfosforylase: b → a, aktiv'
+      links:
+        reactions: [glycogen-phosphorylase]
+        metabolites: [protein-kinase-a, phosphorylase-kinase]
+    - text: 'PKA fosforylerer glykogensyntase: a → b, inaktiv'
+      links: { reactions: [glycogen-synthase], metabolites: [protein-kinase-a] }
     - 'Fosforylering slår altså på nedbrytningen og av syntesen: resiprok regulering'
     - 'Slik går ikke syntese og nedbrytning samtidig'
   links:

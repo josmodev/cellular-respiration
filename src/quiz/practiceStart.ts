@@ -9,6 +9,8 @@ import { dayKey, stairProgressOf } from './progress'
 import { examExampleKey, planExamRound, pretestKey } from './examTask'
 import { regItemOf, restingRegulatorCards, step3CardRank, targetRows } from './regTask'
 import { isDue } from './scheduler'
+import type { SetRun } from './setRun'
+import { minutesPerPoint } from './sets'
 import {
   type Intro,
   orderForSession,
@@ -506,18 +508,18 @@ export function buildHubRound(
 
 /**
  * Det dagens repetisjon trenger å vite om innholdet (src/quiz/todayReview.ts): vekttallet til
- * et spørsmål, reaksjonene en «Hva skjer når»-oppgave gjelder (radene), og enzymet til en
- * reaksjon (søskenregelen). Minutter per vekttall står ikke i innholdet ennå (sets.yaml,
- * etappe ØI), så spørsmål får foreløpig QUESTION_SECONDS_FALLBACK.
+ * et spørsmål, minutter per vekttall fra eksamensformatet (content/questions/sets.yaml),
+ * reaksjonene en «Hva skjer når»-oppgave gjelder (radene), og enzymet til en reaksjon
+ * (søskenregelen). Uten eksamensformat i innholdet får spørsmål QUESTION_SECONDS_FALLBACK.
  */
 export function reviewContext(
   graph: Graph,
-  catalog: Pick<Catalog, 'questions' | 'regulation'>,
+  catalog: Pick<Catalog, 'questions' | 'regulation'> & Partial<Pick<Catalog, 'sets'>>,
   uptoWeek: number | null,
 ): Omit<ReviewOptions, 'minutes'> {
   const points = new Map(catalog.questions.map((question) => [`q:${question.id}`, question.points]))
   return {
-    minutesPerPoint: null,
+    minutesPerPoint: minutesPerPoint(catalog.sets ?? null),
     pointsOf: (key) => points.get(key),
     reactionsOf: (task) => {
       if (task.family !== 'regitem') return task.reactionId ? [task.reactionId] : []
@@ -526,4 +528,23 @@ export function reviewContext(
     },
     enzymeOfReaction: (reaction) => graph.reactions.get(reaction)?.enzyme ?? undefined,
   }
+}
+
+/* ---------- eksamenssettene (SPEC 4.3) ---------- */
+
+/**
+ * Økten for et eksamenssett: trinn 4 uten eget tema, med settet (`set`) som tilstand. Panelet
+ * (SetPanel) leser bare settet; økten bærer det slik at pause, «Fortsett øvingen →» og masken
+ * virker som for de andre øktene.
+ */
+export function buildSetSession(run: SetRun, seed: number): Session | null {
+  const session = startSession({
+    areaId: '',
+    step: 4,
+    round: null,
+    chunks: [{ keys: [...run.keys], names: 'enzymes' }],
+    valueBefore: 0,
+    seed,
+  })
+  return session ? { ...session, set: run } : null
 }
