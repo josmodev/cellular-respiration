@@ -293,6 +293,90 @@ export const UI = {
 } as const
 
 /**
+ * Tekstene informasjonspanelet selv skriver (design/SPEC.md 3): faner, hodet, knapper for å
+ * åpne det som ikke vises først, og etikettene på seksjonene. Alt faglig kommer fra content/.
+ */
+export const PANEL_UI = {
+  overview: 'Oversikt',
+  regulation: 'Regulering',
+  sources: 'Kilder',
+  tabs: (name: string) => `Om ${name}`,
+  close: 'Lukk',
+  /** «Fokuser» i hodet: spøkelsesknapp med tekst på skrivebord, ikon på berøring. */
+  focus: 'Fokuser',
+  focused: 'Fokus på',
+  focusMenu: 'Fokuser på en vei',
+  statusDraft: 'Utkast',
+  statusChecked: 'Kontrollert',
+  statusPartial: 'Delvis kontrollert',
+  statusDraftTitle: 'Ikke kontrollert mot kilden ennå. Se kildene.',
+  statusCheckedTitle: 'Kontrollert mot kilden. Se kildene.',
+  statusPartialTitle: 'Noe er kontrollert mot kilden, noe er utkast. Se kildene.',
+  moreTags: (count: number) => `Vis ${count} ${count === 1 ? 'merke' : 'merker'} til`,
+  moreOver: (count: number) => `Vis ${count} ${count === 1 ? 'vei' : 'veier'} til`,
+  readMore: 'Les mer',
+  readLess: 'Vis mindre',
+  more: 'mer',
+  less: 'mindre',
+  showAll: (count: number) => `Vis alle (${count})`,
+  showFewer: 'Vis færre',
+  showCalc: 'Vis regnestykket',
+  hideCalc: 'Skjul regnestykket',
+  calcMore: (count: number) => `${count} til i regnestykket`,
+  used: 'brukes',
+  made: 'dannes',
+  deltaG: 'ΔG°′',
+  kjPerMol: 'kJ/mol',
+  activators: 'Aktiverer',
+  inhibitors: 'Hemmer',
+  /** Når navn i en oppsummering er skjult for selvtest: antallet i stedet for navnene. */
+  namesHidden: (count: number) => `${count} (${count === 1 ? 'navnet' : 'navnene'} er skjult)`,
+  indirect: 'indirekte',
+  openRegulation: 'Åpne reguleringen',
+  howItWorks: 'Slik virker det',
+  addition: 'tillegg',
+  draft: 'utkast',
+  checked: 'kontrollert',
+  aboutEnzyme: 'Om enzymet',
+  netIn: 'inn',
+  netOut: 'ut',
+  perOne: (name: string) => `Per ${name}.`,
+  theMetabolite: 'Stoffet',
+  thePathway: 'Veien',
+  theCompartment: 'Kompartmentet',
+  loadsWhenOpened: 'Lastes når du åpner',
+  textHidden: 'Teksten nevner navn som er skjult for selvtest.',
+  structures: 'Strukturformler',
+  structure: 'Strukturformel',
+  subunits: 'Delenzymer',
+  protein: '3D-struktur',
+  sourceCount: (count: number) => `${count} ${count === 1 ? 'kilde' : 'kilder'}`,
+  noteCount: (count: number) => `${count} ${count === 1 ? 'merknad' : 'merknader'}`,
+  noSources: 'Ingen kilder er lagt inn ennå.',
+  sourceKind: {
+    lecture: 'Forelesning',
+    textbook: 'Lærebok',
+    article: 'Artikkel',
+    guideline: 'Retningslinje',
+    database: 'Database',
+  },
+  moduleWeek: (week: number) => `moduluke ${week}`,
+  carbons: 'karbon',
+  stepsMaking: 'trinn danner',
+  stepsUsing: 'trinn bruker',
+  stepsCount: (count: number) => `${count} trinn`,
+  aliasesShort: 'Også kalt',
+  sheetHandle: 'Endre høyde på arket',
+  sheetHandleTitle: 'Dra, eller trykk for å bytte mellom titt, halv og full høyde',
+  topology: {
+    linear: '',
+    cycle: 'Syklus',
+    branched: 'Forgrenet',
+    spiral: 'Spiral',
+  },
+} as const
+
+/**
  * Tekstene i ukevisningen («Moduluke» på kartet, i banearket og i detaljpanelet).
  * Moduluke er ukenummeret i blokken. Ordet «uke» står aldri alene her, og ingenting
  * regnes om til kalenderuker.

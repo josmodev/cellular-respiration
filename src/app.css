@@ -584,3 +584,87 @@ select {
   color: var(--checked-text);
   border-color: var(--checked-border);
 }
+
+/*
+ * Toner (design/SPEC.md 1.2): én farge gir flate, tekst, ikon og strek i faste trinn.
+ * Merker, ikonsirkler og flagg setter `tone-<farge>` og leser `--tone-*`.
+ */
+.tone-neutral {
+  --tone-bg: var(--neutral-bg);
+  --tone-fg: var(--neutral-fg);
+  --tone-ink: var(--neutral-ink);
+  --tone-icon: var(--neutral-icon);
+  --tone-line: var(--neutral-line);
+}
+
+.tone-primary {
+  --tone-bg: var(--primary-bg);
+  --tone-fg: var(--primary-fg);
+  --tone-ink: var(--primary-ink);
+  --tone-icon: var(--primary-icon);
+  --tone-line: var(--primary-line);
+}
+
+.tone-green {
+  --tone-bg: var(--green-bg);
+  --tone-fg: var(--green-fg);
+  --tone-ink: var(--green-ink);
+  --tone-icon: var(--green-icon);
+  --tone-line: var(--green-line);
+}
+
+.tone-red {
+  --tone-bg: var(--red-bg);
+  --tone-fg: var(--red-fg);
+  --tone-ink: var(--red-ink);
+  --tone-icon: var(--red-icon);
+  --tone-line: var(--red-line);
+}
+
+.tone-amber {
+  --tone-bg: var(--amber-bg);
+  --tone-fg: var(--amber-fg);
+  --tone-ink: var(--amber-ink);
+  --tone-icon: var(--amber-icon);
+  --tone-line: var(--amber-line);
+}
+
+.tone-violet {
+  --tone-bg: var(--violet-bg);
+  --tone-fg: var(--violet-fg);
+  --tone-ink: var(--violet-ink);
+  --tone-icon: var(--violet-icon);
+  --tone-line: var(--violet-line);
+}
+
+.tone-blue {
+  --tone-bg: var(--blue-bg);
+  --tone-fg: var(--blue-fg);
+  --tone-ink: var(--blue-ink);
+  --tone-icon: var(--blue-icon);
+  --tone-line: var(--blue-line);
+}
+
+.tone-magenta {
+  --tone-bg: var(--magenta-bg);
+  --tone-fg: var(--magenta-fg);
+  --tone-ink: var(--magenta-ink);
+  --tone-icon: var(--magenta-icon);
+  --tone-line: var(--magenta-line);
+}
+
+.tone-orange {
+  --tone-bg: var(--orange-bg);
+  --tone-fg: var(--orange-fg);
+  --tone-ink: var(--orange-ink);
+  --tone-icon: var(--orange-icon);
+  --tone-line: var(--orange-line);
+}
+
+.tone-ochre {
+  --tone-bg: var(--ochre-bg);
+  --tone-fg: var(--ochre-fg);
+  --tone-ink: var(--ochre-ink);
+  --tone-icon: var(--ochre-icon);
+  --tone-line: var(--ochre-line);
+}

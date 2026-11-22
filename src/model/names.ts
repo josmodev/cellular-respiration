@@ -16,6 +16,17 @@ export function fullName(name: Name): string {
   return extra.length > 0 ? `${name.nb} (${extra.join(', ')})` : name.nb
 }
 
+/**
+ * Det fullName setter i parentes: «phosphofructokinase-1, PFK-1». Tom når navnet bare har
+ * den norske formen. Undertittelen i informasjonspanelet viser det i tertiær farge.
+ */
+export function nameTerm(name: Name): string {
+  const extra: string[] = []
+  if (!same(name.nb, name.en)) extra.push(name.en)
+  if (name.abbr && !same(name.abbr, name.nb)) extra.push(name.abbr)
+  return extra.join(', ')
+}
+
 /** Kortest mulige etikett: forkortelsen hvis den finnes, ellers det norske navnet. */
 export function shortName(name: Name): string {
   return name.abbr ?? name.nb

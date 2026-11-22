@@ -63,3 +63,37 @@ export function neutralStepName(graph: Graph, reaction: Reaction): string {
   const hit = pathwaysOfReaction(graph, reaction.id).find((h) => h.pathway.status === 'active')
   return hit ? `${UI.stepTitle} ${hit.index + 1}` : UI.hiddenStep
 }
+
+/**
+ * Holdes fritekst tilbake under selvtest? Sammendrag, merknader og forklaringer nevner både
+ * enzymer og stoffer, så de står bak «Vis teksten likevel» mens «Skjul navn» gjelder
+ * enzymer eller stoffer, og under en øktmaske når teksten nevner et navn masken skjuler.
+ */
+export function textHeld(text: string): boolean {
+  return app.hidden.enzymes || app.hidden.metabolites || app.mentionsHidden(text)
+}
+
+/**
+ * «Trinn 3 · glykolysen» i deler, én per vei trinnet står i («anaerob glykolyse» når
+ * trinnummeret er det samme). Hodet viser den første og «+N». Er veinavnet skjult («Skjul
+ * navn» → Veinavn, eller masken), står bare trinnummeret.
+ */
+export function stepEyebrowParts(graph: Graph, reaction: Reaction): string[] {
+  const out: string[] = []
+  let lastNumber: number | null = null
+  for (const hit of pathwaysOfReaction(graph, reaction.id)) {
+    if (hit.pathway.status !== 'active') continue
+    const number = hit.index + 1
+    const hidden = app.isHidden('routes', hit.pathway.id)
+    const name = hit.pathway.name.nb
+    if (number === lastNumber) {
+      if (!hidden && !out.some((part) => part.endsWith(name))) out.push(name)
+      continue
+    }
+    lastNumber = number
+    const step = `${UI.stepTitle} ${number}`
+    const part = hidden ? step : `${step} · ${name}`
+    if (!out.includes(part)) out.push(part)
+  }
+  return out
+}

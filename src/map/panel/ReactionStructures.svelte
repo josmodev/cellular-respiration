@@ -33,9 +33,11 @@
     reaction: Reaction
     mainIn: readonly Participant[]
     mainOut: readonly Participant[]
+    /** Uten egen overskrift: står i seksjonen «Strukturformler» i informasjonspanelet. */
+    bare?: boolean
   }
 
-  let { graph, reaction, mainIn, mainOut }: Props = $props()
+  let { graph, reaction, mainIn, mainOut, bare = false }: Props = $props()
 
   const change = $derived(reaction.structureChange)
   // Med numbering: origin er heksosens karbonnumre poenget med trinnet, og forklaringen
@@ -160,16 +162,18 @@
 {/snippet}
 
 {#if any}
-  <h3>
-    {UI.structures}
-    {#if change}
-      {#if change.review.status === 'checked'}
-        <span class="badge badge-checked">{UI.checked}</span>
-      {:else}
-        <span class="badge badge-draft" title={UI.draftHint}>{UI.draft}</span>
+  {#if !bare}
+    <h3>
+      {UI.structures}
+      {#if change}
+        {#if change.review.status === 'checked'}
+          <span class="badge badge-checked">{UI.checked}</span>
+        {:else}
+          <span class="badge badge-draft" title={UI.draftHint}>{UI.draft}</span>
+        {/if}
       {/if}
-    {/if}
-  </h3>
+    </h3>
+  {/if}
   {#if hidden}
     <p class="dp-muted">{UI.structureGuard}</p>
     <p>

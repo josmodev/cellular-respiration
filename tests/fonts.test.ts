@@ -305,9 +305,26 @@ function cssRules(css: string): CssRule[] {
   }))
 }
 
+/**
+ * Tokenene for størrelse og vekt i src/app.css (`--fs-2xl: 1.5rem`, `--weight-semibold:
+ * 600`), så en regel som skriver `var(--fs-2xl)` sjekkes med verdien tokenet har.
+ */
+const TYPE_TOKENS = new Map(
+  [...read('src/app.css').matchAll(/(--(?:fs|weight)-[\w-]+):\s*([^;]+);/g)].map((m) => [
+    m[1],
+    m[2].trim(),
+  ]),
+)
+
+/** `var(--fs-2xl)` → `1.5rem`; annet står som det er. */
+function token(value: string): string {
+  const m = /^var\((--(?:fs|weight)-[\w-]+)\)$/.exec(value.trim())
+  return (m && TYPE_TOKENS.get(m[1])) ?? value
+}
+
 /** px for en lengde; em og % regnes mot forelderens størrelse. */
 function toPx(value: string, parent: number): number | null {
-  const m = /^([\d.]+)(px|rem|em|%)$/.exec(value)
+  const m = /^([\d.]+)(px|rem|em|%)$/.exec(token(value))
   if (!m) return null
   const n = Number(m[1])
   return { px: n, rem: n * 16, em: n * parent, '%': (n / 100) * parent }[m[2]]!
@@ -342,17 +359,22 @@ function serifProblems(file: string, css: string): string[] {
     }
     if (rule.decls.has('font-size')) size = toPx(rule.decls.get('font-size')!, 16)
     if (size === null || size < 18) problems.push(`${file} ${rule.selectors}: under 18 px`)
-    if (rule.decls.has('font-weight') && rule.decls.get('font-weight') !== '600')
+    if (rule.decls.has('font-weight') && token(rule.decls.get('font-weight')!) !== '600')
       problems.push(`${file} ${rule.selectors}: vekt ${rule.decls.get('font-weight')}`)
     if (/italic/.test(rule.decls.get('font-style') ?? ''))
       problems.push(`${file} ${rule.selectors}: kursiv`)
 
-    // Samme velger (f.eks. i en @media-blokk) eller etterkommere i samme stilark.
+    // Samme velger (f.eks. i en @media-blokk), samme element med en klasse til eller i en
+    // annen sammenheng (`.t.lang`, `.ark .t`), eller etterkommere i samme stilark.
     for (const sel of rule.selectors) {
       for (const other of rules) {
         if (other === rule) continue
         for (const o of other.selectors) {
-          const same = o === sel
+          const last = o.split(/\s+/).pop() ?? ''
+          const same =
+            o === sel ||
+            (!sel.includes(' ') &&
+              new RegExp(`${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[.:[])`).test(last))
           const child = o.startsWith(`${sel} `)
           if (!same && !child) continue
           const ownFont = other.decls.get('font') ?? other.decls.get('font-family') ?? ''
@@ -365,9 +387,9 @@ function serifProblems(file: string, css: string): string[] {
           if (/italic/.test(other.decls.get('font-style') ?? ''))
             problems.push(`${where}: kursiv i serifen`)
           const w = other.decls.get('font-weight')
-          if (w && w !== '600') problems.push(`${where}: vekt ${w} i serifen`)
+          if (w && token(w) !== '600') problems.push(`${where}: vekt ${w} i serifen`)
           // strong og b ber om «bolder» (900 fra 600); serifen har bare 600.
-          if (child && /(^|\s)(strong|b)$/.test(o) && w !== '600')
+          if (child && /(^|\s)(strong|b)$/.test(o) && token(w ?? '') !== '600')
             problems.push(`${where}: strong/b uten font-weight: 600`)
           // i og em blir kunstig skråstilt, med mindre en regel for dem bytter til --font-ui.
           if (
@@ -411,6 +433,23 @@ describe('serifen bare i store titler', () => {
     expect(found).toContain('x.css .t: 1.05rem')
     expect(found).toContain('.v em: kursiv i serifen')
     expect(found).not.toContain('.u')
+  })
+
+  test('kontrollen leser tokenene for størrelse og vekt i app.css', () => {
+    const css = `
+      .a { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: var(--weight-semibold); }
+      .b { font-family: var(--font-display); font-size: var(--fs-sm); }
+      .c { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: var(--weight-bold); }
+      .a.d { font-size: var(--fs-xs); }
+      .ark .a { font-size: var(--fs-sm); }
+      .ab { font-size: var(--fs-xs); }`
+    const found = serifProblems('x.css', css).join('\n')
+    expect(found).not.toMatch(/x\.css \.a: /)
+    expect(found).toContain('x.css .b: under 18 px')
+    expect(found).toContain('x.css .c: vekt var(--weight-bold)')
+    expect(found).toContain('.a.d: var(--fs-xs) arver serifen under 18 px')
+    expect(found).toContain('.ark .a: var(--fs-sm) arver serifen under 18 px')
+    expect(found).not.toContain('.ab')
   })
 })
 

@@ -18,23 +18,30 @@
     name: string
     /** Navnet er skjult for selvtest. */
     anonymous?: boolean
+    /**
+     * Uten egen overskrift og status: står i seksjonen «Strukturformel» i
+     * informasjonspanelet, der statusen og merknaden står under Kilder.
+     */
+    bare?: boolean
   }
 
-  let { structure, name, anonymous = false }: Props = $props()
+  let { structure, name, anonymous = false, bare = false }: Props = $props()
 
   let numbers = $state(true)
   const hidden = $derived(app.isHidden('structures', structure.id))
 </script>
 
-<section class="sf" aria-label={UI.structure}>
-  <h3>
-    {UI.structure}
-    {#if structure.review.status === 'checked'}
-      <span class="badge badge-checked">{UI.checked}</span>
-    {:else}
-      <span class="badge badge-draft" title={UI.draftHint}>{UI.draft}</span>
-    {/if}
-  </h3>
+<section class="sf" class:sf-bare={bare} aria-label={UI.structure}>
+  {#if !bare}
+    <h3>
+      {UI.structure}
+      {#if structure.review.status === 'checked'}
+        <span class="badge badge-checked">{UI.checked}</span>
+      {:else}
+        <span class="badge badge-draft" title={UI.draftHint}>{UI.draft}</span>
+      {/if}
+    </h3>
+  {/if}
 
   {#if hidden}
     <p class="dp-muted">{UI.structureGuard}</p>
@@ -67,7 +74,7 @@
       {#if structure.note}
         <p class="sf-note">{structure.note}</p>
       {/if}
-      {#if structure.review.note}
+      {#if structure.review.note && !bare}
         <p class="sf-note"><strong>{UI.note}:</strong> {structure.review.note}</p>
       {/if}
     {/if}
@@ -77,6 +84,16 @@
 <style>
   .sf {
     margin-bottom: 1.1rem;
+  }
+
+  .sf.sf-bare {
+    margin-bottom: 0;
+  }
+
+  .sf-bare .sf-figure {
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--c-surface-sunken);
   }
 
   h3 {

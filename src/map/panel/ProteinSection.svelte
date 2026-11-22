@@ -1,5 +1,5 @@
 <!--
-  «3D-struktur» i detaljpanelet: proteinstrukturene (proteins/*.yaml) som hører til et
+  «3D-struktur» i informasjonspanelet, som sammenleggbar seksjon: proteinstrukturene (proteins/*.yaml) som hører til et
   enzym eller en metabolitt (hormon). Tegner ingenting når det ikke finnes noen.
 
   Oppslagene og visningskortet (src/protein/) hentes først når et panel trenger dem, så de
@@ -8,6 +8,8 @@
 -->
 <script lang="ts">
   import type { Graph } from '../../model/graph'
+  import { PANEL_UI } from '../nb'
+  import Disclosure from './Disclosure.svelte'
 
   interface Props {
     graph: Graph
@@ -44,12 +46,20 @@
 
 {#if proteins && entries.length > 0}
   {@const ProteinViewer = proteins.ProteinViewer}
-  <h3>3D-struktur</h3>
-  <div class="dp-proteins">
-    {#each entries as entry (entry.id)}
-      <ProteinViewer {entry} height={300} />
-    {/each}
-  </div>
+  <!-- Visningskortene tegnes først når seksjonen åpnes (design/SPEC.md 3.3). -->
+  <Disclosure
+    type="protein"
+    icon="box"
+    title={PANEL_UI.protein}
+    summary={entries.map((entry) => entry.name.nb).join(' · ')}
+    lazy
+  >
+    <div class="dp-proteins">
+      {#each entries as entry (entry.id)}
+        <ProteinViewer {entry} height={300} />
+      {/each}
+    </div>
+  </Disclosure>
 {/if}
 
 <style>

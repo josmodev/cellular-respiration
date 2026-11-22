@@ -1,44 +1,59 @@
 <!--
-  Detaljer for én vei. En bygget vei viser sammendrag, nettoregnskap (regnet ut fra
-  trinnene) og trinnlisten. En planlagt vei viser hvor den kobles til kartet. En vei som
-  er skrevet men ikke tegnet ennå (status drafted), vises som en bygget vei, med et notat
-  om at trinnene foreløpig bare står i banearket.
+  Informasjonspanelet for én vei (design/SPEC.md 3.5). En bygget vei viser sammendraget,
+  nettolikningen (regnet ut fra trinnene), nøkkeltall og trinnlisten, med reguleringen og
+  kildene i egne faner. En planlagt vei viser hvor den kobles til kartet, og kildene i en
+  seksjon nederst. En vei som er skrevet, men ikke tegnet ennå (status drafted), vises som
+  en bygget vei, med et notat om at trinnene foreløpig bare står i banearket.
 -->
 <script lang="ts">
-  import { ledgerEntries, pathwayLedger } from '../../derive/energy'
+  import type { FocusScope } from '../../derive/focus'
+  import { type LedgerEntry, ledgerEntries, pathwayLedger } from '../../derive/energy'
   import { weekIndex } from '../../derive/moduleWeeks'
   import { type Graph, pathwaySteps } from '../../model/graph'
-  import { fullName, shortName } from '../../model/names'
+  import { fullName, nameTerm, shortName } from '../../model/names'
   import type { Pathway } from '../../model/schema'
-  import { app } from '../../store/app.svelte'
-  import { formatCoefficient, formatNumber, PATHWAY_STATUS_LABELS, UI } from '../nb'
-  import ReviewFooter from './ReviewFooter.svelte'
+  import { app, type SelectableKind } from '../../store/app.svelte'
+  import { getStructure, pairOf } from '../../structure'
+  import Icon from '../../ui/Icon.svelte'
+  import {
+    formatCoefficient,
+    formatNumber,
+    formatSigned,
+    PANEL_UI,
+    PATHWAY_STATUS_LABELS,
+    UI,
+  } from '../nb'
+  import Disclosure from './Disclosure.svelte'
+  import HeldText from './HeldText.svelte'
+  import { panelStatus, pathwayFamily } from './info'
+  import KeyTiles, { type Tile } from './KeyTiles.svelte'
+  import MoreText from './MoreText.svelte'
+  import PanelHeader, { type HeaderTag } from './PanelHeader.svelte'
+  import PanelTabs from './PanelTabs.svelte'
   import { hiddenInReaction, metaboliteHidden } from './selftest'
-  import Tabs from './Tabs.svelte'
-  import WeekInfo from './WeekInfo.svelte'
-  import WeekTags from './WeekTags.svelte'
+  import SourcesPane from './SourcesPane.svelte'
 
   interface Props {
     graph: Graph
     pathway: Pathway
+    focus?: { kind: SelectableKind; choices: readonly string[]; focus: FocusScope | null }
   }
 
-  let { graph, pathway }: Props = $props()
+  let { graph, pathway, focus }: Props = $props()
 
-  let tab = $state<'core' | 'regulation'>('core')
-
-  // Sammendragene er fritekst og nevner både enzymer og metabolitter. Under selvtest
-  // holdes de tilbake til man ber om dem.
-  let showText = $state(false)
-  const textHidden = $derived((app.hidden.enzymes || app.hidden.metabolites) && !showText)
+  type TabId = 'overview' | 'regulation' | 'sources'
+  let tab = $state<TabId>('overview')
+  let tabsEl = $state<PanelTabs<TabId>>()
 
   const planned = $derived(pathway.status === 'planned')
   /** Modulukene veien hører til (src/derive/moduleWeeks.ts). */
   const weeks = $derived(weekIndex(graph).pathways.get(pathway.id))
   const steps = $derived(pathwaySteps(graph, pathway.id))
   const net = $derived(ledgerEntries(graph, pathwayLedger(graph, pathway.id)))
+  const isMain = (e: LedgerEntry) => e.metabolite?.kind === 'main'
   const used = $derived(net.filter((e) => e.amount < 0))
   const made = $derived(net.filter((e) => e.amount > 0))
+  const per = $derived(pathway.per ? graph.metabolites.get(pathway.per)?.name.nb : undefined)
 
   /** Metabolittene som har en forgrening til denne veien, med teksten som står der. */
   const connections = $derived(
@@ -58,165 +73,268 @@
     }
     return groups
   })
+
+  /** Fortegnet farges bare for bærere som finnes i to former (`pair` i strukturfilene). */
+  function carrier(id: string): boolean {
+    const structure = getStructure(id)
+    return structure !== undefined && pairOf(structure) !== undefined
+  }
+
+  /** Fliser for det veien gir av bærere (ATP, NADH …); resten står i regnestykket. */
+  const TILE_LIMIT = 3
+  const gains = $derived(made.filter((e) => !isMain(e) && carrier(e.id)))
+  const tiles = $derived(
+    gains.slice(0, TILE_LIMIT).map((entry): Tile => ({
+      key: entry.id,
+      value: formatSigned(entry.amount),
+      unit: entry.metabolite ? shortName(entry.metabolite.name) : entry.id,
+      label: per ? `per ${per}` : PANEL_UI.made,
+      tone: 'gain',
+    })),
+  )
+
+  const tags = $derived.by((): HeaderTag[] => {
+    const topology = pathway.topology ? PANEL_UI.topology[pathway.topology] : ''
+    return topology ? [{ key: 'topology', text: topology, tone: 'neutral', micro: 'spiral' }] : []
+  })
+  const units = $derived([{ key: 'pathway', label: PANEL_UI.thePathway, review: pathway.review }])
+  const status = $derived(panelStatus([pathway.review]))
+  const place = $derived(
+    pathway.compartments.map((id) => graph.compartments.get(id)?.name.nb ?? id).join(' · ') ||
+      undefined,
+  )
+  const sub = $derived(
+    pathway.name.aliases.length > 0
+      ? `${UI.aliases} ${pathway.name.aliases.join(', ')}`
+      : undefined,
+  )
+
+  const tabs = $derived([
+    { id: 'overview' as const, label: PANEL_UI.overview },
+    ...(pathway.regulationSummary
+      ? [{ id: 'regulation' as const, label: PANEL_UI.regulation }]
+      : []),
+    { id: 'sources' as const, label: PANEL_UI.sources, count: pathway.review.sources.length },
+  ])
+
+  function open(id: TabId): void {
+    tabsEl?.choose(id)
+  }
+
+  function stepHidden(step: (typeof steps)[number]): boolean {
+    return step.enzyme
+      ? app.isHidden('enzymes', step.enzyme.id)
+      : hiddenInReaction(step.reaction).length > 0
+  }
 </script>
 
-{#snippet side(entries: typeof net)}
+{#snippet entryName(entry: LedgerEntry)}
+  {#if metaboliteHidden(graph, entry.id)}<button
+      type="button"
+      class="dp-blank"
+      onclick={() => app.reveal('metabolites', entry.id)}
+      aria-label={UI.hiddenName}
+    >
+      ?
+    </button>{:else}{entry.metabolite
+      ? isMain(entry)
+        ? entry.metabolite.name.nb
+        : shortName(entry.metabolite.name)
+      : entry.id}{/if}
+{/snippet}
+
+{#snippet side(entries: LedgerEntry[])}
   {#each entries as entry, i (entry.id)}
     {#if i > 0}<span aria-hidden="true">+</span>{/if}
-    <span>
-      {formatCoefficient(Math.abs(entry.amount))}{#if metaboliteHidden(graph, entry.id)}<button
-          type="button"
-          class="dp-blank"
-          onclick={() => app.reveal('metabolites', entry.id)}
-          aria-label={UI.hiddenName}
-        >
-          ?
-        </button>{:else}{entry.metabolite
-          ? entry.metabolite.kind === 'main'
-            ? entry.metabolite.name.nb
-            : shortName(entry.metabolite.name)
-          : entry.id}{/if}
-    </span>
+    <span>{formatCoefficient(Math.abs(entry.amount))}{@render entryName(entry)}</span>
   {/each}
 {/snippet}
 
-<header class="dp-head">
-  <p class="dp-over">{UI.pathway} · {PATHWAY_STATUS_LABELS[pathway.status]}</p>
-  <h2>{fullName(pathway.name)}</h2>
-  {#if !planned}
-    <ul class="dp-tags">
-      <li>
-        {#if pathway.review.status === 'checked'}
-          <span class="badge badge-checked">{UI.checked}</span>
-        {:else}
-          <span class="badge badge-draft">{UI.draft}</span>
-        {/if}
-      </li>
-      {#if weeks}<WeekTags {weeks} />{/if}
-      {#each pathway.compartments as id (id)}
-        <li class="dp-tag">{graph.compartments.get(id)?.name.nb ?? id}</li>
-      {/each}
-    </ul>
-  {:else if weeks && weeks.primary !== null}
-    <ul class="dp-tags"><WeekTags {weeks} /></ul>
-  {/if}
-</header>
+<PanelHeader
+  icon="route"
+  over={[`${UI.pathway} · ${PATHWAY_STATUS_LABELS[pathway.status]}`]}
+  title={pathway.name.nb}
+  {sub}
+  term={nameTerm(pathway.name)}
+  {status}
+  onstatus={planned ? undefined : () => open('sources')}
+  {tags}
+  {weeks}
+  {place}
+  family={pathwayFamily(graph, pathway.id)}
+  focus={focus ? { graph, ...focus } : undefined}
+/>
 
 {#if planned}
-  <div class="dp-body">
-    <p class="dp-lead">{UI.planned}</p>
-    {#if pathway.name.aliases.length > 0}
-      <p class="dp-muted dp-small">{UI.aliases}: {pathway.name.aliases.join(', ')}</p>
-    {/if}
+  <div class="ip-body ip-stack">
+    <p class="ip-lead">{UI.planned}</p>
     {#if connections.length > 0}
-      <h3>{UI.connectsAt}</h3>
-      <ul class="dp-items">
-        {#each connections as connection, i (i)}
-          <li>
-            <p class="dp-item-head">
-              {#if metaboliteHidden(graph, connection.metabolite.id)}
-                <button
-                  type="button"
-                  class="dp-blank"
-                  onclick={() => app.reveal('metabolites', connection.metabolite.id)}
-                  aria-label={UI.hiddenName}
-                >
-                  ?
-                </button>
-              {:else}
-                <button
-                  type="button"
-                  class="dp-link"
-                  onclick={() => app.select({ kind: 'metabolite', id: connection.metabolite.id })}
-                >
-                  {fullName(connection.metabolite.name)}
-                </button>
-              {/if}
-            </p>
-            {#if !metaboliteHidden(graph, connection.metabolite.id)}
-              <p>{connection.note}</p>
-            {/if}
-          </li>
-        {/each}
-      </ul>
+      <section class="ip-block">
+        <h3 class="ip-label">
+          {UI.connectsAt} <span class="ip-label-n">({connections.length})</span>
+        </h3>
+        <ul class="ip-rows ip-rows-two">
+          {#each connections as connection, i (i)}
+            {@const hidden = metaboliteHidden(graph, connection.metabolite.id)}
+            <li>
+              <div>
+                {#if hidden}
+                  <button
+                    type="button"
+                    class="dp-blank"
+                    onclick={() => app.reveal('metabolites', connection.metabolite.id)}
+                    aria-label={UI.hiddenName}
+                  >
+                    ?
+                  </button>
+                {:else}
+                  <button
+                    type="button"
+                    class="ip-row-1"
+                    onclick={() => app.select({ kind: 'metabolite', id: connection.metabolite.id })}
+                  >
+                    {fullName(connection.metabolite.name)}
+                  </button>
+                  <HeldText text={connection.note}>
+                    <p class="ip-row-3">{connection.note}</p>
+                  </HeldText>
+                {/if}
+              </div>
+            </li>
+          {/each}
+        </ul>
+      </section>
     {/if}
-    {#if weeks}<WeekInfo {graph} {weeks} />{/if}
+    <div class="ip-secs">
+      <Disclosure
+        type="sources"
+        icon="book-open"
+        title={PANEL_UI.sources}
+        summary={PANEL_UI.sourceCount(pathway.review.sources.length)}
+      >
+        <SourcesPane {graph} {units} {weeks} flat />
+      </Disclosure>
+    </div>
   </div>
 {:else}
-  <Tabs
-    bind:active={tab}
-    label={pathway.name.nb}
-    tabs={[
-      { id: 'core', label: UI.core },
-      { id: 'regulation', label: UI.regulation, disabled: !pathway.regulationSummary },
-    ]}
-  />
+  <PanelTabs bind:this={tabsEl} bind:active={tab} label={PANEL_UI.tabs(pathway.name.nb)} {tabs}>
+    {#snippet panel(id)}
+      {#if id === 'overview'}
+        {#if pathway.status === 'drafted'}
+          <p class="ip-muted">{UI.drafted}</p>
+        {/if}
+        {#if pathway.summary}
+          <HeldText text={pathway.summary}>
+            <MoreText text={pathway.summary} max={260} class="ip-lead" />
+          </HeldText>
+        {/if}
 
-  <div class="dp-body" role="tabpanel">
-    {#if textHidden && (tab === 'regulation' ? pathway.regulationSummary : pathway.summary)}
-      <p class="dp-muted">
-        {UI.hiddenSummary}
-        <button type="button" class="dp-link" onclick={() => (showText = true)}>
-          {UI.showAnyway}
-        </button>
-      </p>
-    {/if}
-    {#if tab === 'core'}
-      {#if pathway.status === 'drafted'}
-        <p class="dp-muted">{UI.drafted}</p>
-      {/if}
-      {#if pathway.summary && !textHidden}<p class="dp-lead">{pathway.summary}</p>{/if}
-
-      {#if net.length > 0}
-        <h3>{UI.net}</h3>
-        <div class="dp-equation">
-          <p class="dp-equation-row">
-            {@render side(used)}
-            <span class="dp-arrow">→</span>
-            {@render side(made)}
-          </p>
-        </div>
-        <p class="dp-muted dp-small" style:margin-top="0.4rem">{UI.netHint}</p>
-      {/if}
-
-      {#if steps.length > 0}
-        <h3>{UI.steps}</h3>
-        {#each phases as group, g (g)}
-          {#if group.phase}<p class="dp-phase">{group.phase}</p>{/if}
-          <ol class="dp-steps">
-            {#each group.steps as step (step.index)}
-              <li>
-                <span class="dp-step-number">{step.number}</span>
-                <button
-                  type="button"
-                  class="dp-link"
-                  onclick={() => app.flyTo({ kind: 'reaction', id: step.reaction.id })}
-                >
-                  {#if step.enzyme ? app.isHidden('enzymes', step.enzyme.id) : hiddenInReaction(step.reaction).length > 0}
-                    <span class="dp-muted"><em>{UI.hiddenStep}</em></span>
-                  {:else}
-                    {step.enzyme ? step.enzyme.name.nb : step.reaction.name.nb}
+        {#if net.length > 0}
+          <div class="ip-block">
+            <p class="ip-label">{UI.net}</p>
+            <div class="ip-eq" role="group" aria-label={UI.net}>
+              <p class="ip-eq-main">
+                {@render side(used.filter(isMain))}
+                <span class="ip-eq-keep">
+                  <span class="ip-arrow">
+                    <Icon name="arrow-right" size={20} /><span class="ip-sr">→</span>
+                  </span>
+                  {#if made.filter(isMain)[0]}
+                    <span>
+                      {formatCoefficient(
+                        Math.abs(made.filter(isMain)[0].amount),
+                      )}{@render entryName(made.filter(isMain)[0])}
+                    </span>
                   {/if}
-                </button>
-                {#if step.step.times !== 1}
-                  <span class="dp-muted dp-small">×{formatNumber(step.step.times)}</span>
-                {/if}
-              </li>
-            {/each}
-          </ol>
-        {/each}
-        <p style:margin-top="0.8rem">
-          <a href="#/ark/{pathway.id}">{UI.openSheet}</a>
-        </p>
+                </span>
+                {#each made.filter(isMain).slice(1) as entry (entry.id)}
+                  <span aria-hidden="true">+</span>
+                  <span>{formatCoefficient(Math.abs(entry.amount))}{@render entryName(entry)}</span>
+                {/each}
+              </p>
+              {#if used.some((e) => !isMain(e))}
+                <p class="ip-eq-co">
+                  <span class="ip-eq-key">{PANEL_UI.netIn}</span>
+                  {@render side(used.filter((e) => !isMain(e)))}
+                </p>
+              {/if}
+              {#if made.some((e) => !isMain(e))}
+                <p class="ip-eq-co">
+                  <span class="ip-eq-key">{PANEL_UI.netOut}</span>
+                  {@render side(made.filter((e) => !isMain(e)))}
+                </p>
+              {/if}
+              <p class="ip-eq-caption">
+                <Icon name="info" />{per ? `${UI.netHint} ${PANEL_UI.perOne(per)}` : UI.netHint}
+              </p>
+            </div>
+          </div>
+        {/if}
+
+        {#if tiles.length > 0}
+          <KeyTiles {tiles} more={Math.max(0, gains.length - TILE_LIMIT)}>
+            {#snippet calc()}
+              <table class="ip-calc-table">
+                <tbody>
+                  {#each net as entry (entry.id)}
+                    <tr>
+                      <td>{@render entryName(entry)}</td>
+                      <td>{formatSigned(entry.amount)}</td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+              <p class="ip-calc-note"><Icon name="calculator" />{UI.netHint}</p>
+            {/snippet}
+          </KeyTiles>
+        {/if}
+
+        {#if steps.length > 0}
+          <section class="ip-block">
+            <h3 class="ip-label">
+              {UI.steps} <span class="ip-label-n">({steps.length})</span>
+              <a class="ip-textlink ip-label-right" href="#/ark/{pathway.id}">
+                <Icon name="scroll-text" />{UI.openSheet}
+              </a>
+            </h3>
+            <ol class="ip-steps">
+              {#each phases as group, g (g)}
+                {#if group.phase}<li class="ip-phase">{group.phase}</li>{/if}
+                {#each group.steps as step (step.index)}
+                  <li>
+                    <span class="ip-step-no">{step.number}</span>
+                    <button
+                      type="button"
+                      class="ip-step-name"
+                      class:ip-step-hidden={stepHidden(step)}
+                      onclick={() => app.flyTo({ kind: 'reaction', id: step.reaction.id })}
+                    >
+                      {#if stepHidden(step)}
+                        {UI.hiddenStep}
+                      {:else}
+                        {step.enzyme ? step.enzyme.name.nb : step.reaction.name.nb}
+                      {/if}
+                    </button>
+                    {#if step.step.times !== 1}
+                      <span class="ip-step-end">×{formatNumber(step.step.times)}</span>
+                    {:else}
+                      <span></span>
+                    {/if}
+                  </li>
+                {/each}
+              {/each}
+            </ol>
+          </section>
+        {/if}
+      {:else if id === 'regulation'}
+        {#if pathway.regulationSummary}
+          <HeldText text={pathway.regulationSummary}>
+            <p class="ip-lead">{pathway.regulationSummary}</p>
+          </HeldText>
+        {/if}
+      {:else}
+        <SourcesPane {graph} {units} {weeks} />
       {/if}
-    {:else if pathway.regulationSummary}
-      {#if !textHidden}<p class="dp-lead">{pathway.regulationSummary}</p>{/if}
-    {:else}
-      <p class="dp-muted">{UI.noSummary}</p>
-    {/if}
-
-    {#if weeks}<WeekInfo {graph} {weeks} />{/if}
-
-    <ReviewFooter {graph} items={[{ review: pathway.review }]} />
-  </div>
+    {/snippet}
+  </PanelTabs>
 {/if}

@@ -1,9 +1,10 @@
 <!--
-  Modulukene en vei eller et trinn hører til, som merker i hodet på detaljpanelet:
-  «moduluke 14» og «også moduluke 15». Et merke er en knapp som markerer uken på kartet
-  (samme valg som «Moduluke» over kartet), og et nytt trykk fjerner markeringen.
+  Modulukene en vei eller et trinn hører til, i merkegruppen i hodet på informasjonspanelet
+  (design/SPEC.md 3.2): «moduluke 14» og «også moduluke 15». Hver er en bryter som markerer
+  uken på kartet (samme valg som «Moduluke» over kartet), og et nytt trykk fjerner
+  markeringen. Det er ikke navigasjon.
 
-  Tegner bare <li>-elementer, og står derfor inne i listen med de andre merkene (dp-tags).
+  Tegner bare <li>-elementer, og står derfor inne i listen med de andre merkene (ip-tags).
 
   Et trinn kan dessuten være markert av en støtteuke uten å høre til den (PFK-1 i moduluke
   12). Mens den uken er valgt, står «markert i moduluke 12» ved siden av: ellers ville
@@ -16,6 +17,7 @@
 <script lang="ts">
   import type { Weeks } from '../../derive/moduleWeeks'
   import { app } from '../../store/app.svelte'
+  import Icon from '../../ui/Icon.svelte'
   import { WEEK_UI } from '../nb'
   import { weeksLabel } from '../week'
 
@@ -44,12 +46,13 @@
   <li>
     <button
       type="button"
-      class="dp-tag dp-tag-week"
-      class:dp-tag-week-also={item.also}
+      class="ip-meta ip-week"
+      class:ip-week-also={item.also}
       aria-pressed={active}
       title={active ? WEEK_UI.unmark : WEEK_UI.mark(item.week)}
       onclick={() => toggle(item.week)}
     >
+      <Icon micro="module-week" />
       {item.also ? WEEK_UI.also(weeksLabel([item.week])) : weeksLabel([item.week])}
     </button>
   </li>
@@ -58,11 +61,12 @@
   <li>
     <button
       type="button"
-      class="dp-tag dp-tag-week dp-tag-week-also"
+      class="ip-meta ip-week ip-week-also"
       aria-pressed="true"
       title="{WEEK_UI.support(weeksLabel([marking]))} {WEEK_UI.unmark}."
       onclick={() => toggle(marking)}
     >
+      <Icon micro="module-week" />
       {WEEK_UI.markedIn(weeksLabel([marking]))}
     </button>
   </li>

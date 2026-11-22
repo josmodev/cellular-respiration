@@ -82,7 +82,7 @@
   import type { Lod } from '../map/lod'
   import '../map/map.css'
   import MapCanvas from '../map/MapCanvas.svelte'
-  import { FAR_UI, FOCUS_UI, UI, WEEK_UI } from '../map/nb'
+  import { FAR_UI, FOCUS_UI, PANEL_UI, UI, WEEK_UI } from '../map/nb'
   import { blockedTools, maskBlocked, openTool } from '../map/rail/blocked'
   import FocusPanel from '../map/rail/FocusPanel.svelte'
   import FollowPanel from '../map/rail/FollowPanel.svelte'
@@ -221,7 +221,12 @@
   let lod = $state<Lod>('mid')
   // Settes før kartet tegnes første gang, slik at det tilpasses riktig flate med en gang.
   let narrow = $state(inBrowser && window.matchMedia(NARROW).matches)
+  /**
+   * Høyden på bunnarket når det står i ro (design/SPEC.md 3.7). Mates bare ved hvile, ikke
+   * mens arket dras, så kartet ikke tilpasses for hver piksel (`measuredHeight` er målt).
+   */
   let panelHeight = $state(0)
+  let measuredHeight = $state(0)
 
   onMount(() => {
     const query = window.matchMedia(NARROW)
@@ -360,18 +365,95 @@
     })
   })
 
-  /** Høyden på bunnarket når det er slått sammen til overskriften (piksler). */
-  const PEEK_HEIGHT = 92
-  // På smal skjerm dekker bunnarket over halve kartet. Går man til strukturformlene med
-  // arket åpent, slås det sammen til overskriften, så tegningene på kartet får plass over
-  // det. Et trykk på overskriften åpner arket igjen, og et nytt valg åpner det alltid.
-  let sheetPeek = $state(false)
+  /**
+   * Høyden på bunnarket i «titt» (piksler): håndtaket, overlinjen, tittelen og merkeraden
+   * (design/SPEC.md 3.7, målt i nettleseren ved 390 og 320 px).
+   */
+  const PEEK_HEIGHT = 128
+  /**
+   * Bunnarket på smal skjerm har tre høyder: titt, halv (56 %) og full (til topplinjen).
+   * Det åpner i halv høyde. Går man til strukturformlene med arket åpent, settes det i titt,
+   * så tegningene på kartet får plass over det. Håndtaket øverst bytter høyde (trykk eller
+   * dra), et trykk på tittelen i titt åpner arket igjen, og et nytt valg åpner det alltid
+   * i halv høyde.
+   */
+  type SheetSnap = 'peek' | 'half' | 'full'
+  let sheetSnap = $state<SheetSnap>('half')
   $effect(() => {
     void app.selected?.kind
     void app.selected?.id
-    sheetPeek = false
+    sheetSnap = 'half'
   })
-  const peeking = $derived(narrow && panelOpen && sheetPeek && !journeyLog)
+  const peeking = $derived(narrow && panelOpen && sheetSnap === 'peek' && !journeyLog)
+  /** Detaljarket (ikke reiseloggen eller øvingen) på smal skjerm: det har håndtaket. */
+  const detailSheet = $derived(narrow && panelOpen && !examShown && !journeyLog)
+
+  /** Arket dras: høyden i piksler mens fingeren er nede, ellers null. */
+  let dragHeight = $state<number | null>(null)
+  let drag: { y: number; height: number; moved: boolean; stage: number } | null = null
+  $effect(() => {
+    const height = measuredHeight
+    if (dragHeight === null) untrack(() => (panelHeight = height))
+  })
+
+  function snapHeights(stage: number): Record<SheetSnap, number> {
+    return { peek: PEEK_HEIGHT, half: stage * 0.56, full: stage - SHEET_TOP }
+  }
+
+  /** Avstanden fra toppen av kartflaten til arket i full høyde. */
+  const SHEET_TOP = 8
+
+  function cycleSheet(direction: 1 | -1 = 1): void {
+    const order: SheetSnap[] = ['peek', 'half', 'full']
+    const next = order.indexOf(sheetSnap) + direction
+    sheetSnap = order[direction === 1 ? next % order.length : Math.max(0, next)]
+  }
+
+  function onHandleDown(event: PointerEvent): void {
+    const panel = (event.currentTarget as HTMLElement).closest<HTMLElement>('.panel')
+    if (!panel || !stageEl) return
+    drag = {
+      y: event.clientY,
+      height: panel.getBoundingClientRect().height,
+      moved: false,
+      stage: stageEl.getBoundingClientRect().height,
+    }
+    ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+  }
+
+  function onHandleMove(event: PointerEvent): void {
+    if (!drag) return
+    const dy = event.clientY - drag.y
+    if (!drag.moved && Math.abs(dy) < 6) return
+    drag.moved = true
+    const heights = snapHeights(drag.stage)
+    dragHeight = Math.min(heights.full, Math.max(PEEK_HEIGHT, drag.height - dy))
+  }
+
+  function onHandleUp(): void {
+    if (!drag) return
+    const { moved, stage } = drag
+    drag = null
+    if (!moved) {
+      // Et trykk: neste høyde (titt → halv → full → titt).
+      cycleSheet()
+      return
+    }
+    const heights = snapHeights(stage)
+    const now = dragHeight ?? heights.half
+    const nearest = (Object.keys(heights) as SheetSnap[]).reduce((best, snap) =>
+      Math.abs(heights[snap] - now) < Math.abs(heights[best] - now) ? snap : best,
+    )
+    sheetSnap = nearest
+    dragHeight = null
+  }
+
+  function onHandleKey(event: KeyboardEvent): void {
+    if (event.key === 'ArrowUp') cycleSheet(1)
+    else if (event.key === 'ArrowDown') cycleSheet(-1)
+    else return
+    event.preventDefault()
+  }
 
   /* ---------- den frie delen av kartflaten ---------- */
 
@@ -1685,7 +1767,7 @@
   /** Til strukturformlene, eller ut igjen til nivået «reaksjon» når man allerede er der. */
   async function toggleStructures(): Promise<void> {
     if (lod === 'atom') {
-      sheetPeek = false
+      if (sheetSnap === 'peek') sheetSnap = 'half'
       canvas?.zoomTo(1)
       return
     }
@@ -1695,8 +1777,8 @@
       await tick()
       await tick()
     }
-    if (narrow && panelOpen && !sheetPeek) {
-      sheetPeek = true
+    if (narrow && panelOpen && sheetSnap !== 'peek') {
+      sheetSnap = 'peek'
       // Kartet får vite om den nye høyden, og flytter seg etter den (keepVisible), før
       // det zoomes til tegningene. Ellers ville de to flyturene gått i beina på hverandre.
       await tick()
@@ -2462,12 +2544,33 @@
       class:exam={examShown}
       class:exam-low={examShown && narrow && examLowered}
       class:peek={peeking}
+      class:sheet={detailSheet}
+      class:sheet-full={detailSheet && sheetSnap === 'full'}
+      class:dragging={dragHeight !== null}
+      style:height={detailSheet && dragHeight !== null ? `${dragHeight}px` : undefined}
       class:trip={journey.active}
       class:trip-full={journeyLog && journey.sheet === 'full'}
       class:trip-peek={journeyLog && journey.sheet === 'peek'}
       style:--peek="{PEEK_HEIGHT}px"
-      bind:clientHeight={panelHeight}
+      bind:clientHeight={measuredHeight}
     >
+      {#if detailSheet}
+        <button
+          type="button"
+          class="sheet-handle"
+          aria-label={PANEL_UI.sheetHandle}
+          title={PANEL_UI.sheetHandleTitle}
+          onpointerdown={onHandleDown}
+          onpointermove={onHandleMove}
+          onpointerup={onHandleUp}
+          onpointercancel={onHandleUp}
+          onkeydown={onHandleKey}
+          onclick={(event) => {
+            // Pekeren er håndtert i onHandleUp; tastaturet (Enter, mellomrom) kommer hit.
+            if (event.detail === 0) cycleSheet()
+          }}
+        ></button>
+      {/if}
       {#if examShown}
         {#if practice.session?.set}
           <!-- Eksamenssettet (src/quiz/ui/SetPanel.svelte): samme plass som trinn 4. -->
@@ -2505,6 +2608,7 @@
           focusChoices={choices}
           journeyMode={journey.active}
           {narrow}
+          sheet={detailSheet ? sheetSnap : null}
           journeyPractice={journeyPractice
             ? {
                 name: journeyPractice.name,
@@ -2516,7 +2620,8 @@
         />
       {/if}
       {#if peeking}
-        <button type="button" class="peek-open" onclick={() => (sheetPeek = false)}>
+        <!-- Bare over tittelområdet: knappene i hodet (Fokuser, Lukk) er fortsatt frie. -->
+        <button type="button" class="peek-open" onclick={() => (sheetSnap = 'half')}>
           <span>{UI.showDetails}</span>
         </button>
       {/if}
@@ -2536,7 +2641,8 @@
   }
 
   .root.has-panel {
-    grid-template-columns: minmax(0, 1fr) clamp(20rem, 30vw, 27rem);
+    /* Informasjonspanelet: 400 px ved 1440, 330 ved 1100, 320 ved 721 (design/SPEC.md 3.1). */
+    grid-template-columns: minmax(0, 1fr) clamp(20rem, 30vw, 25rem);
   }
 
   .stage {
@@ -2547,11 +2653,16 @@
   }
 
   .panel {
+    /* Arkets tre høyder (design/SPEC.md 3.7), felles for detaljarket og reiseloggen. */
+    --sheet-peek: var(--peek);
+    --sheet-half: 56%;
+    --sheet-full: calc(100% - 8px);
     position: relative;
+    z-index: 1;
     display: flex;
     min-height: 0;
-    border-left: 1px solid var(--border);
-    background: var(--surface);
+    background: var(--c-surface);
+    box-shadow: var(--shadow-3);
   }
 
   .panel > :global(.dp-panel),
@@ -2842,23 +2953,93 @@
       bottom: 0;
       left: 0;
       z-index: 5;
-      max-height: 56%;
-      border-top: 1px solid var(--border);
-      border-left: 0;
-      border-radius: 14px 14px 0 0;
-      box-shadow: 0 -6px 24px rgb(0 0 0 / 18%);
+      max-height: var(--sheet-half);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      box-shadow: var(--shadow-4);
       overflow: hidden;
     }
 
-    /* Reisen: bunnarket har fast høyde (52 %), helt opp 88 %, eller bare toppen («titt»). */
+    /*
+     * Detaljarket: halv høyde, full høyde eller titt, med håndtaket øverst. Mens det dras,
+     * settes høyden direkte (style), uten overgang.
+     */
+    .panel.sheet {
+      flex-direction: column;
+      height: var(--sheet-half);
+      max-height: var(--sheet-full);
+      transition: height 0.25s ease;
+    }
+
+    .panel.sheet.sheet-full {
+      height: var(--sheet-full);
+    }
+
+    .panel.sheet.dragging {
+      transition: none;
+    }
+
+    .panel.sheet > :global(.dp-panel) {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .sheet-handle {
+      position: relative;
+      z-index: 6;
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 100%;
+      height: 20px;
+      padding: 0;
+      border: 0;
+      background: var(--c-surface);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    /* Treffeltet er 160 × 44 px, større enn streken. */
+    .sheet-handle::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 160px;
+      height: 44px;
+      transform: translateX(-50%);
+    }
+
+    .sheet-handle::before {
+      content: '';
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--c-handle);
+    }
+
+    .sheet-handle:focus-visible {
+      outline: 2px solid var(--c-focus);
+      outline-offset: -2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .panel.sheet {
+        transition: none;
+      }
+    }
+
+    /*
+     * Reisen bruker de samme høydene: vanlig (halv), helt opp (full) eller bare toppen
+     * («titt», der loggen selv bestemmer høyden).
+     */
     .panel.trip {
-      height: 52%;
-      max-height: 52%;
+      height: var(--sheet-half);
+      max-height: var(--sheet-half);
     }
 
     .panel.trip.trip-full {
-      height: 88%;
-      max-height: 88%;
+      height: var(--sheet-full);
+      max-height: var(--sheet-full);
     }
 
     .panel.trip.trip-peek {
@@ -2891,38 +3072,42 @@
       border-radius: 14px 14px 0 0;
     }
 
-    /* Slått sammen til overskriften: resten av arket er skjult til man åpner det igjen. */
+    /* Titt: håndtaket, overlinjen, tittelen og merkeraden. Resten er skjult. */
     .panel.peek {
-      height: var(--peek);
-      max-height: var(--peek);
+      height: var(--sheet-peek);
+      max-height: var(--sheet-peek);
     }
 
-    .panel.peek :global(.dp-scroll) {
+    .panel.peek :global(.ip-scroll) {
       overflow: hidden;
     }
 
-    /* Hele overskriften er knappen som åpner arket. Krysset til høyre er fortsatt fritt. */
+    /*
+     * Tittelområdet er knappen som åpner arket. Den begynner under overlinjen, så Fokuser og
+     * Lukk i hodet kan trykkes, og slutter over merkeraden.
+     */
     .peek-open {
       position: absolute;
-      inset: 0 3rem 0 0;
+      inset: 48px 0 40px 0;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: flex-end;
-      padding: 0 0.4rem 0.45rem 0;
+      padding: 0 var(--space-4);
       border: 0;
       border-radius: 0;
-      background: linear-gradient(transparent 55%, var(--surface) 90%);
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--accent);
+      background: transparent;
+      color: var(--c-link);
       cursor: pointer;
     }
 
     .peek-open span {
-      padding: 0.1rem 0.5rem;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: var(--surface);
+      padding: var(--space-0-5) var(--space-2);
+      border-radius: var(--radius-full);
+      background: var(--c-surface-raised);
+      box-shadow: var(--shadow-1);
+      font-size: var(--fs-xs);
+      line-height: var(--lh-xs);
+      font-weight: var(--weight-semibold);
     }
   }
 </style>

@@ -10,6 +10,7 @@ import MapEdge from '../src/map/MapEdge.svelte'
 import CofactorStructures from '../src/map/panel/CofactorStructures.svelte'
 import MetaboliteDetail from '../src/map/panel/MetaboliteDetail.svelte'
 import { metaboliteOfStructure, PAIR_SIGN_WIDTH, pairLayout } from '../src/map/panel/pair'
+import { resetSections, setSectionOpen } from '../src/map/panel/sections.svelte'
 import { buildEdgeViews, mapStructureForm } from '../src/map/view'
 import { pathwaySteps } from '../src/model/graph'
 import { loadGraph } from '../src/model/load'
@@ -604,11 +605,19 @@ describe('det ferdige oppsettet (tegnet på tjeneren)', () => {
   })
 
   test('panelet for NAD⁺ tegner NAD⁺ og NADH side om side, og sitrat har ikke noe par', () => {
+    // Strukturformelen står i en sammenleggbar seksjon som tegnes når den åpnes
+    // (design/SPEC.md 3.4). Lukket står bare raden, uten tegning.
     const panel = (id: string) => {
       const metabolite = graph.metabolites.get(id)
       if (!metabolite) throw new Error(`${id} mangler`)
       return render(MetaboliteDetail, { props: { graph, metabolite } }).body
     }
+    resetSections()
+    const closed = panel('nad')
+    expect(closed).toContain('data-section="structure"')
+    expect(closed).not.toContain('md-pair')
+    expect(svgs(closed)).toHaveLength(0)
+    setSectionOpen('structure', true)
     const nad = panel('nad')
     const pair = nad.slice(nad.indexOf('md-pair'))
     expect(nad).toContain('md-pair')
@@ -620,7 +629,7 @@ describe('det ferdige oppsettet (tegnet på tjeneren)', () => {
     // Partneren er en lenke, og paret har sitt eget utkastmerke.
     expect(pair).toContain('Åpne NADH')
     expect(pair).not.toContain('Åpne NAD⁺')
-    expect(pair).toContain('badge-draft')
+    expect(pair).toMatch(/ip-flag tone-amber[^>]*>[\s\S]*?utkast/)
     for (const id of ['nadh', 'atp', 'adp', 'gtp', 'gdp', 'fad', 'fadh2']) {
       expect(panel(id), id).toContain('md-pair')
     }
@@ -628,6 +637,7 @@ describe('det ferdige oppsettet (tegnet på tjeneren)', () => {
       expect(panel(id), id).not.toContain('md-pair')
       expect(svgs(panel(id)).length, id).toBe(1)
     }
+    resetSections()
   })
 
   test('koenzymene i PDH-komplekset: en tegning eller et par ved hvert, merket som utkast', () => {
