@@ -468,7 +468,7 @@
 }
 
 .jc-label {
-  font: 600 1.05rem/1.25 var(--font-atlas);
+  font: 600 1.05rem/1.25 var(--font-ui);
   color: var(--ink);
 }
 
@@ -621,7 +621,7 @@
 }
 
 .jl-worth b {
-  font: 600 1rem var(--font-atlas);
+  font: 600 1rem var(--font-ui);
 }
 
 .jl-muted {
@@ -656,7 +656,7 @@
 .jl-table .jl-sec th {
   padding-top: 8px;
   border-bottom: 1px solid var(--paper-rule);
-  font: italic 600 0.84rem var(--font-atlas);
+  font: italic 600 0.84rem var(--font-ui);
 }
 
 .jl-term {
@@ -726,7 +726,7 @@
 .js-hero > span {
   display: flex;
   flex-direction: column;
-  font: 600 1rem/1.3 var(--font-atlas);
+  font: 600 1rem/1.3 var(--font-ui);
 }
 
 .js-hero .jr-src {
@@ -927,7 +927,7 @@
 .jq-list {
   margin: 0.2rem 0 0.6rem;
   padding-left: 1.2rem;
-  font: 600 1.02rem/1.45 var(--font-atlas);
+  font: 600 1.02rem/1.45 var(--font-ui);
   color: var(--ink);
 }
 

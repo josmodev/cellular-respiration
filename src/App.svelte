@@ -282,7 +282,7 @@
   .problems ul {
     margin: 0.4rem 0 0.2rem;
     padding-left: 1.2rem;
-    font-family: var(--font-mono);
+    font-family: var(--font-code);
     font-size: 0.8rem;
   }
 

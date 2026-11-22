@@ -177,7 +177,10 @@
 
 <style>
   .structure {
-    font-family: var(--structure-font, 'Helvetica Neue', Helvetica, Arial, sans-serif);
+    font-family: var(
+      --structure-font,
+      var(--font-structure, 'Helvetica Neue', Helvetica, Arial, sans-serif)
+    );
     font-weight: var(--structure-font-weight, 500);
     font-style: normal;
     letter-spacing: 0;

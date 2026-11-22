@@ -83,8 +83,10 @@ describe('fargetema før appen lastes', () => {
   })
 
   it('har samme farge på nettleserens ramme som topplinjen', () => {
-    const surface = /--surface:\s*light-dark\((#[0-9a-f]{6}),\s*(#[0-9a-f]{6})\)/.exec(appCss)
+    // Rollen --c-surface har fargen; det gamle navnet --surface peker på den.
+    const surface = /--c-surface:\s*light-dark\((#[0-9a-f]{6}),\s*(#[0-9a-f]{6})\)/.exec(appCss)
     expect(surface?.slice(1)).toEqual([THEME_COLORS.light, THEME_COLORS.dark])
+    expect(appCss).toMatch(/--surface:\s*var\(--c-surface\);/)
 
     for (const scheme of ['light', 'dark'] as const) {
       const meta = new RegExp(`content="${THEME_COLORS[scheme]}"\\s+data-scheme="${scheme}"`)

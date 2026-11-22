@@ -903,6 +903,7 @@
 
   .ledger .amount {
     font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-weight: 700;
   }
 
@@ -1225,6 +1226,7 @@
     margin-left: 0.25rem;
     color: var(--text-muted);
     font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: 0.85rem;
     font-weight: 600;
   }
@@ -1291,6 +1293,7 @@
     display: inline-block;
     width: 1.1em;
     font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 
   .reg-activates .reg-heading {
@@ -1477,6 +1480,16 @@
       --text: #111;
       --text-muted: #444;
       --border: #999;
+      /* De nye navnene (app.css) overstyres likt, så det som bruker dem også blir svart på hvitt. */
+      --c-surface-page: #fff;
+      --c-surface: #fff;
+      --c-surface-raised: #fff;
+      --c-surface-overlay: #fff;
+      --c-surface-sunken: #f0f0f0;
+      --c-text: #111;
+      --c-text-2: #444;
+      --c-text-3: #444;
+      --c-rule: #999;
       --line: #111;
       --irreversible: #8a1f10;
       --rate-limiting: #6b4200;

@@ -396,7 +396,7 @@
   .area-head h3 {
     margin: 0;
     color: var(--ink);
-    font: 600 15px/1.25 var(--font-atlas);
+    font: 600 15px/1.25 var(--font-ui);
   }
 
   .stair {

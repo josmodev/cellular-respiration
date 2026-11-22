@@ -95,7 +95,7 @@
 
   h2 {
     margin: 0;
-    font: 600 17px/1.2 var(--font-atlas);
+    font: 600 17px/1.2 var(--font-ui);
     color: var(--ink);
   }
 

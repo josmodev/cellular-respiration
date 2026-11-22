@@ -713,6 +713,7 @@
 
   .pv-id {
     font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     color: var(--text);
   }
 
@@ -911,6 +912,7 @@
   .pv-hover {
     color: var(--text);
     font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 
   .pv-legend {

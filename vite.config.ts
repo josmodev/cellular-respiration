@@ -1,9 +1,10 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { defineConfig } from 'vitest/config'
+import { preloadFont } from './scripts/preloadFont.ts'
 
 export default defineConfig({
   base: './',
-  plugins: [svelte()],
+  plugins: [svelte(), preloadFont()],
   build: {
     rolldownOptions: {
       output: {

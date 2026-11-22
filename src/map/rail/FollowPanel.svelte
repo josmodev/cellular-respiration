@@ -86,7 +86,7 @@
   }
 
   .title {
-    font: 600 15px/1.2 var(--font-atlas);
+    font: 600 15px/1.2 var(--font-ui);
     color: var(--ink);
   }
 

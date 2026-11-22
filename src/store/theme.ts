@@ -21,10 +21,10 @@ export const THEME_LABELS: Record<ThemeChoice, string> = {
   system: 'System',
 }
 
-/** Fargen på topplinjen (--surface i app.css), brukt for nettleserens egen ramme. */
+/** Fargen på topplinjen (--c-surface i app.css), brukt for nettleserens egen ramme. */
 export const THEME_COLORS: Record<Theme, string> = {
-  light: '#ffffff',
-  dark: '#1d2126',
+  light: '#fffefb',
+  dark: '#18212b',
 }
 
 /** Tolker en lagret verdi. Alt som ikke er et gyldig eksplisitt valg, betyr «system». */

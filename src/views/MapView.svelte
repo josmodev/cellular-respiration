@@ -2747,7 +2747,7 @@
   }
 
   .layout-bar code {
-    font-family: var(--font-mono);
+    font-family: var(--font-code);
     font-size: 0.78rem;
     overflow-wrap: anywhere;
   }
@@ -2775,7 +2775,7 @@
 
   .layout-bar textarea {
     width: 100%;
-    font-family: var(--font-mono);
+    font-family: var(--font-code);
     font-size: 0.72rem;
   }
 

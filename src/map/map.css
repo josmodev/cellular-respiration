@@ -26,7 +26,8 @@
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
-  font-family: var(--font-ui);
+  /* Kartets tekst beholder systemfonten til kartetrinnet (app.css, --font-map). */
+  font-family: var(--font-map);
   /*
    * Fargen bak tekst og buer. Hvert trinn og hver stubb setter den til fargen på
    * kompartmentet det ligger i. Dette er verdien for alt annet.
@@ -600,7 +601,7 @@
 
 .mk-pin-number {
   fill: var(--arrow-paper);
-  font: 800 12.5px var(--font-ui);
+  font: 800 12.5px var(--font-map);
 }
 
 .mk-pin-tag {
@@ -611,7 +612,7 @@
 
 .mk-pin-sign {
   fill: var(--ink);
-  font: 800 13px var(--font-ui);
+  font: 800 13px var(--font-map);
 }
 
 /* Raden som er i fokus i linjen: en glorie rundt ringen. */

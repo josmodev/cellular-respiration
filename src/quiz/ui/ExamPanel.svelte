@@ -1323,7 +1323,7 @@
   .sum .big {
     margin: 6px 0 4px;
     color: var(--ink);
-    font: 600 16px/1.35 var(--font-atlas);
+    font: 600 16px/1.35 var(--font-ui);
   }
 
   .qlist {

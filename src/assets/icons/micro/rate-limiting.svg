@@ -1,0 +1,15 @@
+<!-- Metabolismekart, eget fagtegn: Hastighetsbegrensende trinn: rombe. Tegnet i 12-rute, strek 1.5. -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="12"
+  height="12"
+  viewBox="0 0 12 12"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M6 1.25 10.75 6 6 10.75 1.25 6Z" />
+  <path d="M6 4.25 7.75 6 6 7.75 4.25 6Z" fill="currentColor" stroke="none" />
+</svg>

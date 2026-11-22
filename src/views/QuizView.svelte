@@ -722,6 +722,8 @@
 
   .count {
     font: 600 1.25rem/1.3 var(--font-atlas, serif);
+    /* Serifen er bredere enn systemfonten: unngå at ett ord blir stående alene. */
+    text-wrap: balance;
   }
 
   .count strong {
