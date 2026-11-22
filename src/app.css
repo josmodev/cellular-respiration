@@ -20,23 +20,23 @@
 
   /* ---------- typeskala: størrelse og linjehøyde brukes alltid som par ---------- */
   --fs-xs: 0.75rem;
-  --lh-xs: 16px;
+  --lh-xs: 1rem;
   --fs-sm: 0.875rem;
-  --lh-sm: 20px;
+  --lh-sm: 1.25rem;
   --fs-base: 1rem;
-  --lh-base: 24px;
+  --lh-base: 1.5rem;
   --fs-lg: 1.125rem;
-  --lh-lg: 26px;
+  --lh-lg: 1.625rem;
   --fs-xl: 1.25rem;
-  --lh-xl: 26px;
+  --lh-xl: 1.625rem;
   --fs-2xl: 1.5rem;
-  --lh-2xl: 28px;
+  --lh-2xl: 1.75rem;
   --fs-3xl: 1.875rem;
-  --lh-3xl: 34px;
+  --lh-3xl: 2.125rem;
   --fs-4xl: 2.25rem;
-  --lh-4xl: 40px;
+  --lh-4xl: 2.5rem;
   --fs-5xl: 3rem;
-  --lh-5xl: 48px;
+  --lh-5xl: 3rem;
 
   --weight-regular: 400;
   --weight-semibold: 600;
@@ -44,6 +44,9 @@
   --tracking-tight: -0.01em;
   --tracking-normal: 0;
   --tracking-caps: 0.06em;
+  /* Bare for knappenavnene i skinnen på smal telefon (MapRail), så alle står på én linje. */
+  --tracking-narrow: -0.02em;
+  --tracking-narrower: -0.03em;
 
   /* ---------- avstand, radius, skygger ---------- */
   --space-0-5: 2px;
@@ -463,12 +466,25 @@
   --paper-rule: var(--c-rule);
   --ink: var(--c-text);
   --ink-soft: var(--c-text-3);
+  /*
+   * Kartets SVG (navn, piler, ringer, hint, skilt) beholder fargene fra før designsystemet
+   * til kartetrinnet (design/SPEC.md 4.2, trinn 8), som --font-map. .mk-svg i map.css
+   * setter de vanlige navnene (--ink, --text-muted, --surface …) til disse, så alt som er
+   * tegnet i kartet, er uendret til da.
+   */
+  --map-ink: light-dark(#22344a, #d3dbe3);
+  --map-ink-soft: light-dark(#6a7581, #8b96a2);
+  --map-text-muted: light-dark(#5a616a, #a2a9b3);
+  --map-surface: light-dark(#ffffff, #1d2126);
+  --map-surface-2: light-dark(#efede7, #262b32);
+  --map-paper-solid: light-dark(#fcf9f1, #1b1f24);
+  --map-border: light-dark(#d8d4cb, #363c45);
   /* Den lyse kanten langs veiene i nivået «celle», mot bakgrunnen. */
   --route-casing: light-dark(rgb(255 255 255 / 82%), rgb(0 0 0 / 55%));
   --trail: light-dark(#f4bd3a, #c98f14);
   --trail-ink: light-dark(#7d5200, #ffd27a);
   /* Mørk tekst oppå sporfargen (etappetall, skilt, reisemerket): samme i begge temaer. */
-  --trail-on: #2b1d00;
+  --trail-on: #2a1c00;
   --fam-carb: light-dark(#2f7a9c, #74b4d2);
   --fam-energy: light-dark(#c05a1c, #e39a6c);
   --fam-lipid: light-dark(#8f6c00, #d6b24a);
@@ -551,11 +567,63 @@ a {
   outline-offset: 2px;
 }
 
+/*
+ * Overskrifter som får fokus fra koden (tabindex="-1": etter navigasjon, et nytt spørsmål
+ * eller et panel som åpnes): en strek under teksten i stedet for en ring, så overskriften
+ * ikke ser ut som et felt å skrive i. Vises bare når nettleseren viser fokus (tastatur,
+ * direkte lenke), ikke ved museklikk.
+ */
+:where(h1, h2, h3)[tabindex='-1']:focus-visible {
+  outline: none;
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--focus-ring);
+  text-underline-offset: 4px;
+}
+
 button,
 input,
 select {
   font: inherit;
   color: inherit;
+}
+
+/*
+ * Felles skjemakontroller: avkrysning, radioknapp og glidebryter i handlingsfargen, og
+ * nedtrekkslister med egen ramme og pil (tegnet med to gradienter i tekstfargen, så den
+ * følger temaet). Komponentene setter bare bredde, høyde og avstand; bakgrunnen settes med
+ * background-color, så pilen blir stående.
+ */
+/* :where() gir ingen spesifisitet, så komponentenes egne regler går alltid foran. */
+:where(input[type='checkbox'], input[type='radio'], input[type='range']) {
+  accent-color: var(--c-action);
+}
+
+:where(input[type='checkbox'], input[type='radio']) {
+  width: 1rem;
+  height: 1rem;
+}
+
+:where(select) {
+  appearance: none;
+  padding: var(--space-1) var(--space-8) var(--space-1) var(--space-2);
+  border: 1px solid var(--c-control);
+  border-radius: var(--radius-md);
+  background-color: var(--c-surface);
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) calc(50% + 1px),
+    calc(100% - 11px) calc(50% + 1px);
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  color: var(--c-text);
+  cursor: pointer;
+}
+
+:where(select):hover {
+  border-color: var(--c-text-2);
 }
 
 /* Felles merker for kontrollstatus. Brukes i topplinjen, banearket og detaljpanelet. */

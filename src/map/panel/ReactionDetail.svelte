@@ -28,11 +28,9 @@
   import { chipLabel } from '../labels'
   import {
     COFACTOR_ROLE_LABELS,
-    FLAG_LABELS,
     formatNumber,
     formatSigned,
     PANEL_UI,
-    reactionKind,
     tissueLabel,
     UI,
   } from '../nb'
@@ -52,10 +50,11 @@
   import MoreText from './MoreText.svelte'
   import MustKnow from './MustKnow.svelte'
   import PanelEquation from './PanelEquation.svelte'
-  import PanelHeader, { type HeaderTag } from './PanelHeader.svelte'
+  import PanelHeader from './PanelHeader.svelte'
   import PanelTabs from './PanelTabs.svelte'
   import ProteinSection from './ProteinSection.svelte'
   import ReactionStructures from './ReactionStructures.svelte'
+  import { reactionTags } from './ReactionTags.svelte'
   import RegRow from './RegRow.svelte'
   import RegSummary from './RegSummary.svelte'
   import { sectionOpen } from './sections.svelte'
@@ -209,52 +208,7 @@
 
   /* ---------- hodet ---------- */
 
-  const kind = $derived(reactionKind(reaction))
-  const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
-  /** «hastighetsbegrensende (rate-limiting)» → teksten og fagtermen hver for seg. */
-  function labelParts(label: string): { text: string; term?: string } {
-    const m = /^(.*?) \((.+)\)$/.exec(label)
-    return m ? { text: cap(m[1]), term: m[2] } : { text: cap(label) }
-  }
-  /** Stoffet gradienten er av («H⁺»), fra drivenBy i innholdet. */
-  const driver = $derived.by(() => {
-    const id = reaction.drivenBy[0]?.m
-    const metabolite = id ? graph.metabolites.get(id) : undefined
-    return metabolite ? shortName(metabolite.name) : (id ?? '')
-  })
-  const tags = $derived.by((): HeaderTag[] => {
-    const addition = reaction.reversibleInLecture === false ? UI.notFromLecture : undefined
-    const out: HeaderTag[] = []
-    if (kind === 'irreversible') {
-      out.push({
-        key: 'kind',
-        text: cap(UI.irreversible),
-        tone: 'red',
-        micro: 'irreversible',
-        addition,
-      })
-    } else if (kind === 'reversible') {
-      out.push({ key: 'kind', text: cap(UI.reversible), tone: 'neutral', addition })
-    } else if (kind === 'transport') {
-      out.push({ key: 'kind', text: cap(UI.transportTag), tone: 'neutral' })
-    } else {
-      out.push({ key: 'kind', text: cap(UI.drivenTag(driver)), tone: 'neutral' })
-    }
-    if (reaction.flags.includes('rate-limiting')) {
-      out.push({
-        key: 'rate-limiting',
-        ...labelParts(FLAG_LABELS['rate-limiting']),
-        tone: 'amber',
-        micro: 'rate-limiting',
-      })
-    }
-    // Transport står allerede i merket for hva slags trinn det er.
-    for (const flag of reaction.flags) {
-      if (flag === 'rate-limiting' || flag === 'transport') continue
-      out.push({ key: flag, ...labelParts(FLAG_LABELS[flag]), tone: 'neutral' })
-    }
-    return out
-  })
+  const tags = $derived(reactionTags(graph, reaction))
 
   const reviews = $derived([
     { key: 'reaction', label: UI.theReaction, review: reaction.review },

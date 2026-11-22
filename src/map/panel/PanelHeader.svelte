@@ -48,6 +48,7 @@
   import type { IconName } from '../../ui/icons'
   import { PANEL_UI } from '../nb'
   import FocusButton from './FocusButton.svelte'
+  import TagBadge from './TagBadge.svelte'
   import type { PanelStatus } from './info'
   import WeekTags from './WeekTags.svelte'
 
@@ -239,18 +240,7 @@
   <ul class="ip-tags" id="{uid}-tags">
     {#if status}<li>{@render statusBadge(false)}</li>{/if}
     {#each shownTags as tag (tag.key)}
-      <li>
-        <span
-          class="ip-badge tone-{tag.tone}"
-          title={tag.title ?? (tag.term ? `${tag.text} (${tag.term})` : undefined)}
-        >
-          {#if tag.micro}<Icon micro={tag.micro} />{/if}{tag.text}{#if tag.term}<span class="ip-sr">
-              {` (${tag.term})`}
-            </span>{/if}{#if tag.addition}<span class="ip-badge-add">
-              <Icon micro="addition" />{tag.addition}
-            </span>{/if}
-        </span>
-      </li>
+      <li><TagBadge {tag} /></li>
     {/each}
     {#if extraTags > 0}
       <li>

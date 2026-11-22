@@ -152,6 +152,7 @@
 }
 
 .jt-n {
+  position: relative;
   display: inline-grid;
   place-items: center;
   width: 19px;
@@ -190,6 +191,7 @@
 }
 
 .jt-tick {
+  position: relative;
   flex: 1;
   min-width: 3px;
   height: 9px;
@@ -222,12 +224,29 @@
   outline: 0;
 }
 
-/* «Spør meg først»: svart på steget. Hel strek = kunne det, åpen = kunne det ikke. */
-.jt-tick.ok,
-.jt-tick.no {
-  position: relative;
+/*
+ * Treffflatene er større enn det som synes (design/SPEC.md 3.8): tallet får 32 × 32, og
+ * hvert steg dekker mellomrommet til naboen og 6 px over og 10 px under streken. Stegene
+ * står senere i flyten og ligger derfor over tallets flate der de møtes.
+ */
+.jt-n::before,
+.jt-tick::before {
+  content: '';
+  position: absolute;
 }
 
+.jt-n::before {
+  inset: 50% auto auto 50%;
+  width: 32px;
+  height: 32px;
+  transform: translate(-50%, -50%);
+}
+
+.jt-tick::before {
+  inset: -6px -1px -10px;
+}
+
+/* «Spør meg først»: svart på steget. Hel strek = kunne det, åpen = kunne det ikke. */
 .jt-tick.ok::after,
 .jt-tick.no::after {
   content: '';
@@ -305,6 +324,13 @@
   color: var(--text-muted);
 }
 
+/* Merkene er informasjonspanelets (TagBadge i en .ip-tags-liste). */
+.jr-tags {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
 .jr-name {
   margin: var(--space-1) 0 0;
   font-size: var(--fs-sm);
@@ -343,14 +369,15 @@
   padding: var(--space-2) var(--space-4) var(--space-4);
 }
 
+/* Seksjonsnavnene som informasjonspanelets (.ip-label): versaler i tertiær farge. */
 .jr-body h3 {
-  margin: var(--space-4) 0 var(--space-1-5);
+  margin: var(--space-4) 0 var(--space-2);
   font-size: var(--fs-xs);
   line-height: var(--lh-xs);
   font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--c-text-3);
 }
 
 .jr-body ul,
@@ -374,13 +401,15 @@
   line-height: var(--lh-sm);
 }
 
+/* Merket for reisens egen tekst: tonet flate som merkene i informasjonspanelet (utkast er
+   rav, tillegg fiolett). */
 .jr-src {
   display: inline-block;
-  margin-left: 0.2em;
-  padding: 0 0.45em;
-  border: 1px dashed var(--draft-border);
+  margin-left: var(--space-1);
+  padding: var(--space-0-5) var(--space-2);
   border-radius: var(--radius-full);
-  color: var(--draft-text);
+  background: var(--amber-bg);
+  color: var(--amber-fg);
   font-size: var(--fs-xs);
   line-height: var(--lh-xs);
   font-weight: var(--weight-semibold);
@@ -388,7 +417,6 @@
 }
 
 .jr-not-lecture {
-  border: 1px solid transparent;
   background: var(--violet-bg);
   color: var(--violet-fg);
 }
@@ -553,8 +581,7 @@
 }
 
 .jl-head {
-  /* Luft til endringsmerkene (+2, −1), som stikker opp over cellene. */
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-2);
   font-size: var(--fs-xs);
   line-height: var(--lh-xs);
   font-weight: var(--weight-semibold);
@@ -599,6 +626,15 @@
   transform: translateY(-2px);
 }
 
+/* Tallet og endringen i dette steget på samme linje (endringen brytes under om det trengs). */
+.jl-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-0-5) var(--space-1);
+}
+
 .jl-n {
   font-weight: var(--weight-semibold);
   font-size: var(--fs-2xl);
@@ -634,18 +670,17 @@
   color: var(--text-muted);
 }
 
+/* Endringen er et tonet merke som i informasjonspanelet: sporfargen når tallet øker, en
+   nøytral flate med mørk sporfarge når det synker. */
 .jl-d {
-  position: absolute;
-  top: -9px;
-  right: 4px;
-  padding: 0 var(--space-1);
-  border: 1px solid var(--trail-ink);
+  padding: 0 var(--space-1-5);
   border-radius: var(--radius-full);
-  background: var(--paper-solid);
+  background: var(--c-surface-sunken);
   color: var(--trail-ink);
   font-size: var(--fs-xs);
   line-height: var(--lh-xs);
   font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
 }
 
 .jl-d.up {
@@ -1192,10 +1227,6 @@
     align-items: center;
     min-height: 44px;
     padding: var(--space-1) var(--space-3);
-  }
-
-  .jc-opts.compact .jc-label {
-    line-height: 1.2;
   }
 
   .jc-opts.compact .jc-key {

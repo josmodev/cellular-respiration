@@ -105,12 +105,6 @@
     outline: none;
   }
 
-  h2:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
-    border-radius: var(--radius-sm);
-  }
-
   .close {
     display: grid;
     place-items: center;

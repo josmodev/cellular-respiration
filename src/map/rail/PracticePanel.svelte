@@ -554,7 +554,10 @@
     margin: var(--space-0-5) 0 var(--space-1-5) 40px;
   }
 
+  /* Fast høyde (ikke avrundet fra linjehøyden): 24 px, og 44 px trykkflate ved berøring. */
   .rounds button {
+    position: relative;
+    min-height: 24px;
     padding: 0 var(--space-2);
     border: 1px solid var(--paper-rule);
     border-radius: var(--radius-md);
@@ -564,6 +567,17 @@
     line-height: var(--lh-xs);
     white-space: nowrap;
     cursor: pointer;
+  }
+
+  @media (pointer: coarse) {
+    .rounds button::after {
+      content: '';
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: max(100%, 44px);
+      height: 44px;
+      transform: translate(-50%, -50%);
+    }
   }
 
   .rounds button:hover {
@@ -599,10 +613,10 @@
   .switch select {
     flex: 1;
     min-width: 0;
-    padding: var(--space-1) var(--space-1-5);
+    padding: var(--space-1) var(--space-8) var(--space-1) var(--space-1-5);
     border: 1px solid var(--c-control);
     border-radius: var(--radius-md);
-    background: var(--paper-solid);
+    background-color: var(--paper-solid);
     color: var(--text);
     font-size: var(--fs-xs);
     line-height: var(--lh-xs);
@@ -626,7 +640,6 @@
 
     .rounds button {
       min-height: 44px;
-      line-height: 30px;
     }
 
     .switch select {

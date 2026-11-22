@@ -967,11 +967,6 @@
     outline: none;
   }
 
-  h2:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
-  }
-
   .topic {
     color: var(--text-muted);
   }
@@ -1239,18 +1234,15 @@
     font-weight: var(--weight-semibold);
   }
 
+  /* Det valgte er alltid fylt, i alle tre stillinger: petrol for «skrev det», rav for
+     «delvis» og grått for «ikke» (standardvalget). Farge er aldri eneste signal: teksten
+     står, og den valgte er halvfet. */
   .tri button.partly[aria-checked='true'] {
-    background: var(--ink-soft, var(--ink));
+    background: var(--amber-ink);
   }
 
-  /* «ikke» valgt: ikke fylt, men tydelig kant og strek under, så den skilles fra «skrev det»
-     også i mørk modus, der blekket er lyst (farge er aldri eneste signal: teksten står). */
   .tri button.no[aria-checked='true'] {
-    background: var(--paper-2, var(--surface-2));
-    box-shadow: inset 0 0 0 2px var(--ink);
-    color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    background: var(--c-text-2);
   }
 
   .tag.none {
@@ -1467,6 +1459,7 @@
   }
 
   .handle {
+    position: relative;
     display: flex;
     justify-content: center;
     width: 100%;
@@ -1474,6 +1467,17 @@
     border: 0;
     background: transparent;
     cursor: pointer;
+  }
+
+  /* Treffeltet er 160 × 36 px midt på, større enn den synlige streken (som i kartets ark). */
+  .handle::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 160px;
+    height: 36px;
+    transform: translateX(-50%);
   }
 
   .handle span {

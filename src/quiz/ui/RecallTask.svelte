@@ -825,6 +825,22 @@
     margin-top: var(--space-1);
   }
 
+  /* Berøring: 44 px trykkflate rundt lenken uten å endre utseendet (design/SPEC.md 3.8). */
+  @media (pointer: coarse) {
+    .link {
+      position: relative;
+    }
+
+    .link::after {
+      content: '';
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: max(100%, 44px);
+      height: 44px;
+      transform: translate(-50%, -50%);
+    }
+  }
+
   .fb {
     margin-top: var(--space-0-5);
     padding-top: var(--space-1-5);

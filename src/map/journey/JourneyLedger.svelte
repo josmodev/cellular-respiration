@@ -237,7 +237,12 @@
       <div class="jl-cells">
         {#each cells as cell (cell.key)}
           <div class="jl-cell" class:hit={cell.delta !== 0} class:down={cell.delta < 0}>
-            <span class="jl-n">{formatAmount(cell.value)}</span>
+            <span class="jl-top">
+              <span class="jl-n">{formatAmount(cell.value)}</span>
+              {#if cell.delta !== 0}
+                <span class="jl-d" class:up={cell.delta > 0}>{formatSigned(cell.delta)}</span>
+              {/if}
+            </span>
             <span class="jl-l">{cell.head}</span>
             {#if cell.small && !compact}
               <span class="jl-s" title={cell.full}>
@@ -253,9 +258,6 @@
                   {cell.small}
                 {/if}
               </span>
-            {/if}
-            {#if cell.delta !== 0}
-              <span class="jl-d" class:up={cell.delta > 0}>{formatSigned(cell.delta)}</span>
             {/if}
           </div>
         {/each}

@@ -281,7 +281,8 @@
   color: var(--blue-fg);
 }
 
-.ip-ghost-chevron {
+.ip-ghost-chevron,
+.ip-ghost-check {
   display: inline-flex;
 }
 
@@ -1558,6 +1559,7 @@ button.ip-row-1::after {
   }
 
   .ip-ghost-label,
+  .ip-ghost-check,
   .ip-ghost-chevron {
     display: none !important;
   }
@@ -1645,18 +1647,13 @@ button.ip-row-1::after {
   display: none;
 }
 
+/*
+ * Merkene brytes over flere linjer også i arket (avvik fra SPEC 3.7, som ruller dem
+ * sidelengs): da står moduluke og sted alltid synlige. I titt-høyden kan andre linje
+ * ligge under kanten; den kommer fram når arket dras opp.
+ */
 .ip-sheet .ip-tags {
-  flex-wrap: nowrap;
   margin-top: var(--space-1-5);
-  margin-right: calc(-1 * var(--ip-pad));
-  padding-right: var(--space-8);
-  overflow-x: auto;
-  scrollbar-width: none;
-  mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
-}
-
-.ip-sheet .ip-tags::-webkit-scrollbar {
-  display: none;
 }
 
 .ip-sheet .ip-tabs {
@@ -1691,6 +1688,7 @@ button.ip-row-1::after {
 }
 
 .ip-sheet .ip-ghost-label,
+.ip-sheet .ip-ghost-check,
 .ip-sheet .ip-ghost-chevron {
   display: none;
 }

@@ -116,7 +116,7 @@
   }
 
   .dp-tag-vitamin {
-    border-color: var(--cofactor);
-    background: transparent;
+    background: var(--ochre-bg);
+    color: var(--ochre-fg);
   }
 </style>

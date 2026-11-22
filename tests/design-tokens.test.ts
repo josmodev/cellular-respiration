@@ -75,10 +75,12 @@ describe('typeskala', () => {
     ['5xl', '3rem', '48px'],
   ]
 
-  test('hver størrelse har sin linjehøyde, i hele piksler', () => {
+  test('hver størrelse har sin linjehøyde, i hele piksler ved 16 px rot', () => {
     for (const [step, size, line] of SCALE) {
       expect(tokens.get(`--fs-${step}`), step).toBe(size)
-      expect(tokens.get(`--lh-${step}`), step).toBe(line)
+      // I rem, som størrelsen, så linjehøyden følger brukerens skriftinnstilling.
+      expect(tokens.get(`--lh-${step}`), step).toBe(`${parseFloat(line) / 16}rem`)
+      expect(Number.isInteger(parseFloat(line)), step).toBe(true)
     }
   })
 
@@ -290,5 +292,30 @@ describe('de gamle navnene peker på de nye', () => {
     ]) {
       expect(print, name).toMatch(new RegExp(`--${name}: #[0-9a-f]{3,6};`))
     }
+  })
+})
+
+describe('kartet er uendret til kartetrinnet (SPEC 4.2, trinn 8)', () => {
+  // Verdiene fra d8fec14, før designsystemet. Kartets SVG leser de vanlige navnene, og
+  // .mk-svg setter dem til disse.
+  const OLD: [string, string, string][] = [
+    ['--ink', '--map-ink', 'light-dark(#22344a, #d3dbe3)'],
+    ['--ink-soft', '--map-ink-soft', 'light-dark(#6a7581, #8b96a2)'],
+    ['--text-muted', '--map-text-muted', 'light-dark(#5a616a, #a2a9b3)'],
+    ['--surface', '--map-surface', 'light-dark(#ffffff, #1d2126)'],
+    ['--surface-2', '--map-surface-2', 'light-dark(#efede7, #262b32)'],
+    ['--paper-solid', '--map-paper-solid', 'light-dark(#fcf9f1, #1b1f24)'],
+    ['--border', '--map-border', 'light-dark(#d8d4cb, #363c45)'],
+  ]
+
+  test('kartets SVG får de gamle fargene', () => {
+    const map = readFileSync(new URL('../src/map/map.css', import.meta.url), 'utf8')
+    const svg = /\.mk-svg \{([^}]*)\}/.exec(map)?.[1] ?? ''
+    for (const [name, frozen, value] of OLD) {
+      expect(tokens.get(frozen), frozen).toBe(value)
+      expect(svg, name).toContain(`${name}: var(${frozen});`)
+    }
+    // Mørk tekst oppå sporfargen, som før (#2a1c00).
+    expect(tokens.get('--trail-on')).toBe('#2a1c00')
   })
 })

@@ -28,6 +28,14 @@
   -webkit-user-select: none;
   /* Kartets tekst beholder systemfonten til kartetrinnet (app.css, --font-map). */
   font-family: var(--font-map);
+  /* Fargene beholder kartets gamle verdier til kartetrinnet (app.css, --map-*). */
+  --ink: var(--map-ink);
+  --ink-soft: var(--map-ink-soft);
+  --text-muted: var(--map-text-muted);
+  --surface: var(--map-surface);
+  --surface-2: var(--map-surface-2);
+  --paper-solid: var(--map-paper-solid);
+  --border: var(--map-border);
   /*
    * Fargen bak tekst og buer. Hvert trinn og hver stubb setter den til fargen på
    * kompartmentet det ligger i. Dette er verdien for alt annet.

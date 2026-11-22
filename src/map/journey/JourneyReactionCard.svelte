@@ -27,10 +27,10 @@
   import { fullName } from '../../model/names'
   import type { Reaction, Regulation } from '../../model/schema'
   import { app } from '../../store/app.svelte'
-  import { FLAG_LABELS, formatNumber, UI } from '../nb'
+  import { formatNumber, UI } from '../nb'
   import ReactionEquation from '../panel/ReactionEquation.svelte'
-  import ReactionKindTag from '../panel/ReactionKindTag.svelte'
   import ReactionStructures from '../panel/ReactionStructures.svelte'
+  import ReactionTags from '../panel/ReactionTags.svelte'
   import RegulationItem from '../panel/RegulationItem.svelte'
   import ReviewFooter from '../panel/ReviewFooter.svelte'
   import { hiddenInReaction, metaboliteHidden } from '../panel/selftest'
@@ -82,11 +82,6 @@
     mainIn: reaction.participants.filter((p) => p.side === 'in' && p.role === 'main'),
     mainOut: reaction.participants.filter((p) => p.side === 'out' && p.role === 'main'),
   })
-
-  // Transport står i merket for hva slags trinn det er. Hastighetsbegrensende har eget merke.
-  const flags = $derived(
-    reaction.flags.filter((flag) => flag !== 'rate-limiting' && flag !== 'transport'),
-  )
 
   const mustKnow = $derived.by(() => {
     const all = reaction.core.mustKnow
@@ -185,19 +180,9 @@
       {/if}
     </h2>
     {#if enzyme}<p class="jr-name">{reaction.name.nb}</p>{/if}
-    <ul class="dp-tags">
-      <ReactionKindTag {graph} {reaction} />
-      {#if reaction.flags.includes('rate-limiting')}
-        <li class="dp-tag dp-tag-rate">
-          <svg width="11" height="11" viewBox="-7 -7 14 14" aria-hidden="true">
-            <path d="M 0 -6.5 L 6.5 0 L 0 6.5 L -6.5 0 Z" fill="currentColor" />
-          </svg>
-          {FLAG_LABELS['rate-limiting']}
-        </li>
-      {/if}
-      {#each flags as flag (flag)}
-        <li class="dp-tag">{FLAG_LABELS[flag]}</li>
-      {/each}
+    <!-- Samme merker som hodet i informasjonspanelet (ReactionTags), alle synlige. -->
+    <ul class="ip-tags jr-tags">
+      <ReactionTags {graph} {reaction} />
     </ul>
   </header>
 

@@ -132,6 +132,27 @@
     background: var(--surface-2);
   }
 
+  /* Berøring: hver knapp får 44 px trykkflate i høyden uten å endre utseendet. Ukene står
+     kant i kant, så bredden er allerede hele knappen. */
+  @media (pointer: coarse) {
+    button {
+      position: relative;
+    }
+
+    button::after {
+      content: '';
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: max(100%, 44px);
+      height: 44px;
+      transform: translate(-50%, -50%);
+    }
+
+    .week::after {
+      width: 100%;
+    }
+  }
+
   /* Ukene står tett, som én rekke, så de leses som en skala fra tidlig til sent. */
   .weeks {
     display: inline-flex;

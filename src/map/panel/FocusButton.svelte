@@ -123,6 +123,7 @@
       >
         <Icon name="focus" />
         <span class="ip-ghost-label">{single.pressed ? PANEL_UI.focused : PANEL_UI.focus}</span>
+        {#if single.pressed}<span class="ip-ghost-check"><Icon name="check" /></span>{/if}
         <span class="ip-sr">{single.label}</span>
       </button>
     {:else}
@@ -132,11 +133,13 @@
         class:ip-on={active}
         aria-expanded={open}
         aria-controls="{uid}-menu"
-        title={PANEL_UI.focusMenu}
+        aria-label={active ? PANEL_UI.focusMenuOn : PANEL_UI.focusMenu}
+        title={active ? PANEL_UI.focusMenuOn : PANEL_UI.focusMenu}
         onclick={() => (open = !open)}
       >
         <Icon name="focus" />
         <span class="ip-ghost-label">{active ? PANEL_UI.focused : PANEL_UI.focus}</span>
+        {#if active}<span class="ip-ghost-check"><Icon name="check" /></span>{/if}
         <span class="ip-ghost-chevron"><Icon name="chevron-down" /></span>
       </button>
       <ul class="ip-focus-menu" id="{uid}-menu" hidden={!open} aria-label={PANEL_UI.focusMenu}>

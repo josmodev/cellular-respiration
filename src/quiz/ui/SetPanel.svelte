@@ -908,11 +908,6 @@
     outline: none;
   }
 
-  h2:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
-  }
-
   .topic {
     color: var(--text-muted);
   }
@@ -1248,16 +1243,15 @@
     font-weight: var(--weight-semibold);
   }
 
+  /* Det valgte er alltid fylt, i alle tre stillinger: petrol for «skrev det», rav for
+     «delvis» og grått for «ikke» (standardvalget). Farge er aldri eneste signal: teksten
+     står, og den valgte er halvfet. Som i ExamPanel. */
   .tri button.partly[aria-checked='true'] {
-    background: var(--ink-soft, var(--ink));
+    background: var(--amber-ink);
   }
 
   .tri button.no[aria-checked='true'] {
-    background: var(--paper-2, var(--surface-2));
-    box-shadow: inset 0 0 0 2px var(--ink);
-    color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    background: var(--c-text-2);
   }
 
   .tri button:disabled {

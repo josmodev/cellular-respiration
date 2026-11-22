@@ -1,7 +1,8 @@
 // Designsystemet i bruk (design/SPEC.md 1 og 4.2 trinn 7): utenfor tokenfilen src/app.css
-// skrives skriftstørrelse, linjehøyde, vekt, farge, radius og skygge bare med tokenene
-// derfra. Kontrollen leser hvert stilark i src/ (.css og <style> i .svelte) og hver
-// style-binding i markeringen.
+// skrives skriftstørrelse, linjehøyde, bokstavavstand, vekt, farge, radius og skygge bare
+// med tokenene derfra. Kontrollen leser hvert stilark i src/ (.css og <style> i .svelte) og
+// hver style-binding i markeringen (style="…", style:x="…" og style:x={…}). Avstand
+// (margin, padding, gap) med rå lengder telles, med et tak som bare kan senkes.
 //
 // Unntak, med grunn:
 // - Kartets SVG-tekst (map.css, far.css og komponentene som tegner kartet) beholder sine
@@ -31,6 +32,16 @@ const MAP_SVG = [
 const STRUCTURE = /^src\/structure\//
 /** Banearket: relative størrelser for likningsdelene (se over). */
 const RELATIVE_SIZE_OK = new Set(['src/views/SheetView.svelte'])
+/**
+ * style:x={…} med farge fra data: fargeforklaringen i proteinviseren viser fargene som 3D-
+ * visningen faktisk bruker (fra Mol*), så de kan ikke være tokener.
+ */
+const DATA_COLOR_OK = new Set(['src/protein/ProteinViewer.svelte'])
+/**
+ * Rå lengder i margin, padding og gap utenfor kartets SVG (målt da kontrollen kom). Taket kan
+ * bare senkes: ny avstand skrives med --space-*.
+ */
+const RAW_SPACING_CAP = 99
 
 interface Rule {
   selector: string
@@ -151,6 +162,37 @@ function problems(file: string, css: string): string[] {
       if (lh !== `var(--lh-${size[1]})` && lh !== '1')
         out.push(`${at}: --fs-${size[1]} uten --lh-${size[1]} (har ${lh ?? 'ingen'})`)
     }
+    // Linjehøyde uten størrelse i samme regel: et token, 1 eller arvet. Banearkets likninger
+    // (relative størrelser) kan bruke et tall uten enhet, som følger størrelsen.
+    const lone = get('line-height')
+    if (lone !== undefined && get('font-size') === undefined) {
+      const ok =
+        /^var\(--lh-[\w-]+\)$/.test(lone) ||
+        ['1', 'inherit', 'normal'].includes(lone) ||
+        (RELATIVE_SIZE_OK.has(file) && /^[\d.]+$/.test(lone))
+      if (!ok) out.push(`${at}: linjehøyde ${lone} uten størrelse`)
+    }
+    const tracking = get('letter-spacing')
+    if (
+      tracking !== undefined &&
+      !/^var\(--tracking-[\w-]+\)$/.test(tracking) &&
+      !['0', 'normal', 'inherit'].includes(tracking)
+    )
+      out.push(`${at}: bokstavavstand ${tracking}`)
+  }
+  return out
+}
+
+/** Rå lengder (px, rem, em) i margin, padding og gap, utenfor kartets SVG. */
+function rawSpacing(file: string, css: string): string[] {
+  if (MAP_SVG.some((r) => r.test(file))) return []
+  const out: string[] = []
+  for (const rule of rules(css)) {
+    for (const [k, v] of rule.decls) {
+      if (!/^(margin|padding|gap|row-gap|column-gap)(-|$)/.test(k)) continue
+      for (const part of withoutVars(v).split(/\s+/))
+        if (/^-?[\d.]+(px|rem|em)$/.test(part)) out.push(`${file} ${rule.selector}: ${k} ${part}`)
+    }
   }
   return out
 }
@@ -164,9 +206,20 @@ function markupProblems(file: string): string[] {
     const value = withoutVars(m[2]).replace(/\{[^}]*\}/g, '')
     if (
       RAW_COLOR.test(value) ||
-      /font-size|font-weight|box-shadow|border-radius/.test(m[1] ?? m[2])
+      /font-size|font-weight|line-height|letter-spacing|box-shadow|border-radius/.test(m[1] ?? m[2])
     )
       out.push(`${file}: style ${m[0]}`)
+  }
+  // style:x={…}: verdien er et uttrykk og kan ikke leses, så egenskapene for typografi,
+  // radius og skygge er ikke lov her. Farger (fyll, strek, bakgrunn) er lov i kartets SVG,
+  // der de regnes ut fra tokenene, og der fargen kommer fra data (DATA_COLOR_OK).
+  const mapSvg = MAP_SVG.some((r) => r.test(file))
+  for (const m of text.matchAll(/style:([a-z][\w-]*)=\{/g)) {
+    const prop = m[1]
+    const type = /^(font-size|font-weight|line-height|letter-spacing|box-shadow|border-radius)$/
+    const color = /^(color|background(-color)?|fill|stroke|border(-\w+)?-color|outline-color)$/
+    if ((type.test(prop) || color.test(prop)) && !mapSvg && !DATA_COLOR_OK.has(file))
+      out.push(`${file}: style:${prop}={…}`)
   }
   return out
 }
@@ -181,6 +234,11 @@ describe('designsystemet i bruk: bare tokener utenfor app.css', () => {
 
   test('markeringen setter ingen rå farger eller størrelser', () => {
     expect(checked.flatMap(markupProblems)).toEqual([])
+  })
+
+  test('rå avstand (margin, padding, gap) blir ikke flere', () => {
+    const raw = checked.flatMap((f) => rawSpacing(f, styleOf(f)))
+    expect(raw.length).toBeLessThanOrEqual(RAW_SPACING_CAP)
   })
 
   test('de gamle enkelttokenene for radius og skygge er borte', () => {
@@ -199,6 +257,8 @@ describe('designsystemet i bruk: bare tokener utenfor app.css', () => {
       .e { border-radius: 50%; box-shadow: 0 2px 8px rgb(0 0 0 / 20%); }
       .f { box-shadow: 0 4px 12px var(--ink); background: rgba(0, 0, 0, 0.1); }
       .g { border: 1px solid white; }
+      .i { line-height: 1.4; }
+      .j { line-height: 30px; letter-spacing: -0.02em; }
       @media print { .h { font-size: 9pt; --c-text: #111; color: #222; } }`
     const found = problems('src/x.css', css).join('\n')
     for (const s of [
@@ -214,6 +274,9 @@ describe('designsystemet i bruk: bare tokener utenfor app.css', () => {
       '.f: farge background',
       '.g: farge border',
       '.h: farge color: #222',
+      '.i: linjehøyde 1.4 uten størrelse',
+      '.j: linjehøyde 30px uten størrelse',
+      '.j: bokstavavstand -0.02em',
     ])
       expect(found).toContain(s)
     expect(found).not.toContain('9pt')
@@ -226,8 +289,15 @@ describe('designsystemet i bruk: bare tokener utenfor app.css', () => {
       .b { font-size: var(--fs-xs); line-height: 1; color: var(--c-text-2); }
       .c { border-radius: var(--radius-md) var(--radius-md) 0 0; box-shadow: var(--shadow-3); }
       .d { box-shadow: inset 0 -2px 0 var(--accent), 0 0 0 1px var(--c-rule); }
-      .e { mask-image: linear-gradient(#000, transparent); }`
+      .e { mask-image: linear-gradient(#000, transparent); }
+      .f { line-height: var(--lh-sm); letter-spacing: var(--tracking-caps); }
+      .g { line-height: 1; letter-spacing: 0; }`
     expect(problems('src/x.css', css)).toEqual([])
+    expect(problems('src/views/SheetView.svelte', `.equation { line-height: 1.5; }`)).toEqual([])
+    expect(rawSpacing('src/x.css', `.a { margin: 3px var(--space-2) 0.5em; gap: 0; }`)).toEqual([
+      'src/x.css .a: margin 3px',
+      'src/x.css .a: margin 0.5em',
+    ])
     const map = `.mk-station-name { font-size: 13.5px; font-weight: 620; fill: var(--station-text); }`
     expect(problems('src/map/map.css', map)).toEqual([])
     expect(problems('src/map/map.css', `.x text { fill: #fff; }`).join()).toContain('farge')

@@ -332,35 +332,39 @@
   }
 
   /*
-   * Svært smal skjerm (320–400 px): like brede knapper gir for lite plass til «Moduluke» og
-   * «Skjul navn». Hver knapp får bredden til navnet sitt, og det som er til overs, deles likt.
+   * Smal telefon (320–440 px): like brede knapper gir for lite plass til «Moduluke» og
+   * «Skjul navn». Hver knapp får bredden til navnet sitt, og det som er til overs, deles
+   * likt. Mellomrommene er knappe, så alle åtte står i linjen også ved 320 px (302 px
+   * innenfor kanten).
    */
-  @media (max-width: 400px) {
+  @media (max-width: 440px) {
     .tools,
     .zoom {
-      gap: var(--space-0-5);
-      padding: var(--space-1) var(--space-1);
+      gap: 0;
+      padding: var(--space-0-5);
     }
 
     .tools .tool {
       flex: 1 1 auto;
-      padding-inline: var(--space-1);
+      padding-inline: var(--space-0-5);
     }
 
     .zoom .tool {
-      width: 38px;
-    }
-
-    .label {
-      font-size: var(--fs-xs);
-      line-height: var(--lh-xs);
-      letter-spacing: -0.02em;
+      width: 36px;
     }
   }
 
-  /* Telefon fra 380 px: hver knapp er minst 44 px bred (trykkflate). Under det er det ikke
-     plass til alle sju (med «Øv»), og knappene deler bredden som før. */
-  @media (min-width: 380px) and (max-width: 560px) {
+  @media (max-width: 400px) {
+    .label {
+      font-size: var(--fs-xs);
+      line-height: var(--lh-xs);
+      letter-spacing: var(--tracking-narrow);
+    }
+  }
+
+  /* Telefon fra 390 px: hver knapp er minst 44 px bred (trykkflate). Under det er det ikke
+     plass til alle åtte (med «Øv»), og knappene deler bredden som før. */
+  @media (min-width: 390px) and (max-width: 560px) {
     .tools .tool {
       min-width: 44px;
     }
@@ -370,7 +374,7 @@
     .label {
       font-size: var(--fs-xs);
       line-height: var(--lh-xs);
-      letter-spacing: -0.03em;
+      letter-spacing: var(--tracking-narrower);
     }
   }
 

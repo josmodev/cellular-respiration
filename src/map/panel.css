@@ -82,29 +82,31 @@
   list-style: none;
 }
 
+/* Som merkene i informasjonspanelet (.ip-badge): tonet flate uten ramme. */
 .dp-tag {
   display: inline-flex;
   align-items: center;
-  gap: 0.35em;
-  padding: 0.05em 0.55em;
-  border: 1px solid var(--border);
+  gap: var(--space-1);
+  min-height: 24px;
+  padding: 0 var(--space-2);
+  border: 0;
   border-radius: var(--radius-full);
-  background: var(--surface-2);
+  background: var(--neutral-bg);
+  color: var(--neutral-fg);
   font-size: var(--fs-xs);
   line-height: var(--lh-xs);
+  font-weight: var(--weight-semibold);
   white-space: nowrap;
 }
 
 .dp-tag-irreversible {
-  border-color: var(--irreversible);
-  color: var(--irreversible);
-  background: transparent;
+  background: var(--red-bg);
+  color: var(--red-fg);
 }
 
 .dp-tag-rate {
-  border-color: var(--rate-limiting);
-  color: var(--rate-limiting);
-  background: transparent;
+  background: var(--amber-bg);
+  color: var(--amber-fg);
 }
 
 .dp-tag svg {
@@ -330,14 +332,14 @@ button.dp-tag-week[aria-pressed='true'] {
   align-items: center;
   justify-content: center;
   min-width: 4.5em;
-  padding: 0 0.5em;
+  padding: var(--space-0-5) 0.5em;
   border: 1px dashed var(--text-muted);
   border-radius: var(--radius-full);
   background: var(--station-hidden-fill);
   color: var(--text-muted);
   font: inherit;
   font-weight: var(--weight-semibold);
-  line-height: 1.35;
+  line-height: 1;
   cursor: pointer;
 }
 

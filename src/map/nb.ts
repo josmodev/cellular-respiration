@@ -302,10 +302,14 @@ export const PANEL_UI = {
   sources: 'Kilder',
   tabs: (name: string) => `Om ${name}`,
   close: 'Lukk',
-  /** «Fokuser» i hodet: spøkelsesknapp med tekst på skrivebord, ikon på berøring. */
+  /**
+   * «Fokuser» i hodet: spøkelsesknapp med tekst på skrivebord, ikon på berøring. Er fokus
+   * allerede på, står det «I fokus» med hake, så knappen ikke leses som «slå på».
+   */
   focus: 'Fokuser',
-  focused: 'Fokus på',
+  focused: 'I fokus',
   focusMenu: 'Fokuser på en vei',
+  focusMenuOn: 'I fokus. Endre eller slå av fokus',
   statusDraft: 'Utkast',
   statusChecked: 'Kontrollert',
   statusPartial: 'Delvis kontrollert',

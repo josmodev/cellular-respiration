@@ -1428,10 +1428,6 @@
     line-height: var(--lh-sm);
   }
 
-  .fbline {
-    line-height: 1.4;
-  }
-
   .fbline .num {
     width: 17px;
     height: 17px;
