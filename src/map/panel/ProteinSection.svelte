@@ -65,6 +65,6 @@
 <style>
   .dp-proteins {
     display: grid;
-    gap: 1.1rem;
+    gap: var(--space-4);
   }
 </style>

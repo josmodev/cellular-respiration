@@ -129,8 +129,8 @@
 <style>
   .cs {
     display: grid;
-    gap: 0.35rem;
-    margin-top: 0.3rem;
+    gap: var(--space-1-5);
+    margin-top: var(--space-1);
   }
 
   /* Kontrollstatusen står øverst i hjørnet av boksen, over tegningen. */
@@ -143,7 +143,8 @@
     position: absolute;
     top: 0.4rem;
     left: 0.5rem;
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .cs-row {
@@ -151,10 +152,10 @@
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: center;
-    gap: 0.6rem;
+    gap: var(--space-2);
     padding: var(--pf-top) 0.6rem 0.5rem;
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     background: var(--surface);
     color: var(--text);
   }
@@ -162,23 +163,25 @@
   figure {
     display: grid;
     justify-items: center;
-    gap: 0.3rem;
+    gap: var(--space-1);
     min-width: 0;
     margin: 0;
   }
 
   figcaption {
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     text-align: center;
   }
 
   summary {
-    font-size: 0.84rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     color: var(--text-muted);
     cursor: pointer;
   }
 
   details[open] summary {
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--space-2);
   }
 </style>

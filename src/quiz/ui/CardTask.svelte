@@ -667,18 +667,18 @@
   .rounds {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    margin: 6px 0 0;
+    gap: var(--space-1);
+    margin: var(--space-1-5) 0 0;
   }
 
   .rounds button {
-    padding: 0 7px;
+    padding: 0 var(--space-2);
     border: 1px solid var(--paper-rule);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--text-muted);
-    font-size: 11.5px;
-    line-height: 18px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     white-space: nowrap;
     cursor: pointer;
   }
@@ -690,87 +690,96 @@
   .rounds button.on {
     border-color: var(--ink);
     color: var(--ink);
-    font-weight: 650;
+    font-weight: var(--weight-semibold);
   }
 
   .lead {
     flex: 1 1 auto;
     color: var(--ink);
-    font: 600 15px/1.3 var(--font-ui);
+    font-weight: var(--weight-semibold);
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
+    font-family: var(--font-ui);
   }
 
   .note {
-    margin: 2px 0 0;
+    margin: var(--space-0-5) 0 0;
     color: var(--text-muted);
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .tag {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 8px;
-    margin: 5px 0 0;
+    gap: var(--space-0-5) var(--space-2);
+    margin: var(--space-1) 0 0;
     color: var(--text-muted);
-    font-size: 11.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .tag .self,
   .tag .off {
-    padding: 0 6px;
+    padding: 0 var(--space-1-5);
     border: 1px solid var(--paper-rule);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     white-space: nowrap;
   }
 
   .bq {
-    margin: 4px 0 4px;
+    margin: var(--space-1) 0 var(--space-1);
     color: var(--ink);
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.35;
+    font-size: var(--fs-base);
+    font-weight: var(--weight-semibold);
+    line-height: var(--lh-base);
   }
 
   .bq .num {
     display: inline-block;
     min-width: 18px;
-    margin-right: 6px;
-    padding: 0 4px;
-    border-radius: 9px;
+    margin-right: var(--space-1-5);
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-md);
     background: var(--ink);
     color: var(--paper-solid);
-    font-size: 11.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     text-align: center;
   }
 
   .bq .enz {
     color: var(--text-muted);
-    font-weight: 500;
+    font-weight: var(--weight-regular);
   }
 
   .line {
-    font-size: 13.5px;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .phase {
-    margin: 5px 0 0;
+    margin: var(--space-1) 0 0;
     color: var(--text-muted);
-    font-size: 11.5px;
-    font-weight: 600;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
   }
 
   .back li.contested {
-    margin: 2px 0;
-    padding: 2px 6px;
+    margin: var(--space-0-5) 0;
+    padding: var(--space-0-5) var(--space-1-5);
     border-left: 3px solid var(--draft-border);
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
     background: var(--paper-2);
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     list-style: none;
   }
 
   .fullnote summary {
     color: var(--accent);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     cursor: pointer;
   }
 
@@ -778,15 +787,17 @@
     color: var(--text-muted);
   }
 
+  /* «tillegg»: utenfor forelesningen, fiolett som i panelet (SPEC 1.2). */
   .chip {
-    margin-right: 4px;
-    padding: 0 6px;
-    border: 1px solid var(--draft-border);
-    border-radius: 8px;
-    background: var(--draft-bg);
-    color: var(--draft-text);
-    font-size: 11px;
-    font-weight: 650;
+    margin-right: var(--space-1);
+    padding: 0 var(--space-1-5);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--violet-bg);
+    color: var(--violet-fg);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
     white-space: nowrap;
   }
 
@@ -797,45 +808,49 @@
 
   .ctx {
     color: var(--text-muted);
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .fb {
-    margin-top: 2px;
-    padding-top: 6px;
+    margin-top: var(--space-0-5);
+    padding-top: var(--space-1-5);
     border-top: 1px solid var(--paper-rule);
-    font-size: 13.5px;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .back {
-    margin: 0 0 3px;
-    padding-left: 18px;
+    margin: 0 0 var(--space-1);
+    padding-left: var(--space-4);
   }
 
   .back li.first {
     color: var(--ink);
-    font-weight: 700;
+    font-weight: var(--weight-semibold);
   }
 
   .up,
   .src {
     color: var(--text-muted);
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .up::before {
     content: '↑ ';
     color: var(--ink);
-    font-weight: 800;
+    font-weight: var(--weight-bold);
   }
 
   .src {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 2px 8px;
-    margin-top: 3px;
-    font-size: 11.5px;
+    gap: var(--space-0-5) var(--space-2);
+    margin-top: var(--space-1);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .link {
@@ -843,33 +858,38 @@
     border: 0;
     background: none;
     color: var(--accent);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
     text-decoration: underline;
     text-underline-offset: 2px;
     cursor: pointer;
   }
 
   .sum {
-    font-size: 14px;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .sum p {
-    margin: 0 0 4px;
+    margin: 0 0 var(--space-1);
   }
 
   .sum .big {
-    margin: 6px 0 4px;
+    margin: var(--space-1-5) 0 var(--space-1);
     color: var(--ink);
-    font: 600 16px/1.3 var(--font-ui);
+    font-weight: var(--weight-semibold);
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
+    font-family: var(--font-ui);
   }
 
   .choices {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    margin: 6px 0 2px;
+    gap: var(--space-1-5);
+    margin: var(--space-1-5) 0 var(--space-0-5);
   }
 
   .grades {
@@ -877,17 +897,18 @@
     flex: 1;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 6px;
+    gap: var(--space-1-5);
   }
 
   .btn {
-    padding: 4px 11px;
+    padding: var(--space-1) var(--space-3);
     border: 1px solid var(--paper-edge);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--paper-solid);
     color: var(--ink);
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    font-weight: var(--weight-semibold);
     white-space: nowrap;
     cursor: pointer;
   }
@@ -902,9 +923,14 @@
   }
 
   .btn.primary {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--paper-solid);
+    border-color: var(--c-action);
+    background: var(--c-action);
+    color: var(--c-action-text);
+  }
+
+  .btn.primary:hover:not(:disabled) {
+    border-color: var(--c-action-hover);
+    background: var(--c-action-hover);
   }
 
   .grade.again {
@@ -920,10 +946,13 @@
   }
 
   kbd {
-    padding: 0 4px;
+    padding: 0 var(--space-1);
     border: 1px solid currentColor;
-    border-radius: 3px;
-    font: 10.5px var(--font-ui);
+    border-radius: var(--radius-sm);
+    font-weight: var(--weight-regular);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-family: var(--font-ui);
     opacity: 0.6;
   }
 
@@ -933,7 +962,8 @@
 
   .foot-note {
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .narrow-only {
@@ -957,14 +987,15 @@
     }
 
     .grades .btn {
-      padding: 4px 4px;
+      padding: var(--space-1) var(--space-1);
       white-space: normal;
     }
 
     .bq {
       display: -webkit-box;
       overflow: hidden;
-      font-size: 14.5px;
+      font-size: var(--fs-sm);
+      line-height: var(--lh-sm);
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 3;
       line-clamp: 3;
@@ -986,8 +1017,8 @@
     }
 
     .back .link {
-      margin-left: 6px;
-      font-weight: 600;
+      margin-left: var(--space-1-5);
+      font-weight: var(--weight-semibold);
     }
 
     .note:not(.keep),

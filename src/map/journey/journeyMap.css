@@ -206,7 +206,7 @@
 .mk-marker-times text {
   font-size: 8.5px;
   font-weight: 800;
-  fill: #2a1c00;
+  fill: var(--trail-on);
 }
 
 /* ---------- etappetallene ---------- */
@@ -238,7 +238,7 @@
 }
 
 .mk-stage-done text {
-  fill: #2a1c00;
+  fill: var(--trail-on);
 }
 
 .mk-stage-current .mk-stage-dot {
@@ -277,7 +277,7 @@
 .mk-sign text {
   font-size: 11px;
   font-weight: 700;
-  fill: #2a1c00;
+  fill: var(--trail-on);
 }
 
 .mk-sign-key {

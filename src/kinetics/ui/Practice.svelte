@@ -471,7 +471,7 @@
 <style>
   .practice {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-4);
     align-items: start;
   }
 
@@ -501,17 +501,17 @@
   .types {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: var(--space-1-5);
   }
 
   .type {
     display: grid;
-    gap: 0.05rem;
-    padding: 0.4rem 0.7rem;
+    gap: var(--space-0-5);
+    padding: var(--space-1-5) var(--space-3);
     text-align: left;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -525,7 +525,7 @@
   }
 
   .type-title {
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   @media (max-width: 63.99rem) {
@@ -535,7 +535,8 @@
   }
 
   .type-progress {
-    font-size: 0.78rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     color: var(--text-muted);
     white-space: nowrap;
   }
@@ -550,24 +551,27 @@
 
   .card {
     display: grid;
-    gap: 0.9rem;
-    padding: 1rem 1.1rem 1.1rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-4) var(--space-4);
+    background: var(--c-surface);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-1);
   }
 
   .card-head {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.2rem 0.75rem;
+    gap: var(--space-1) var(--space-3);
   }
 
   h2 {
     margin: 0;
-    font-size: 1.2rem;
+    font-family: var(--font-display);
+    font-size: var(--fs-xl);
+    line-height: var(--lh-xl);
+    font-weight: var(--weight-semibold);
   }
 
   /* Overskriften får fokus etter «Ny oppgave». Rammen vises bare ved bruk av tastatur. */
@@ -576,49 +580,52 @@
   }
 
   .week {
-    font-size: 0.8rem;
-    font-weight: 600;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
     color: var(--text-muted);
     white-space: nowrap;
   }
 
   .summary {
     flex-basis: 100%;
-    font-size: 0.9rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     color: var(--text-muted);
   }
 
   .prompt {
     max-width: 46rem;
     margin: 0;
-    font-size: 1.02rem;
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
   }
 
   .reactions {
     display: grid;
-    gap: 0.3rem;
+    gap: var(--space-1);
     margin: 0;
-    padding: 0.6rem 0.8rem;
+    padding: var(--space-2) var(--space-3);
     list-style: none;
     background: var(--surface-2);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     font-variant-numeric: tabular-nums;
   }
 
   .reactions li {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 1.5rem;
+    gap: 0 var(--space-6);
   }
 
   .reactions .equation {
     min-width: min(100%, 19rem);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .work {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-4);
     align-items: start;
     /* Grafen måler bredden sin selv. Uten dette kunne den presse kortet bredere enn skjermen. */
     min-width: 0;
@@ -658,7 +665,7 @@
       position: sticky;
       top: 0;
       z-index: 1;
-      padding: 0.35rem 0;
+      padding: var(--space-1-5) 0;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
     }
@@ -672,41 +679,43 @@
   }
 
   .data caption {
-    padding-bottom: 0.4rem;
+    padding-bottom: var(--space-1-5);
     text-align: left;
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     color: var(--text-muted);
   }
 
   .data th,
   .data td {
-    padding: 0.3rem 1rem;
-    border: 1px solid var(--border);
+    padding: var(--space-1) var(--space-4);
+    border: 0;
+    border-bottom: 1px solid var(--c-rule);
     text-align: right;
   }
 
   .data thead th {
-    background: var(--surface-2);
-    font-weight: 600;
+    color: var(--c-text-2);
+    font-weight: var(--weight-semibold);
   }
 
   .data tbody th {
     text-align: left;
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   /* ---------- svar ---------- */
 
   .answers {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--space-3);
     min-width: 0;
   }
 
   .part {
     display: grid;
-    gap: 0.25rem;
-    padding-left: 0.6rem;
+    gap: var(--space-1);
+    padding-left: var(--space-2);
     border-left: 3px solid var(--border);
   }
 
@@ -720,7 +729,7 @@
 
   .part label,
   legend {
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   fieldset {
@@ -732,35 +741,36 @@
 
   legend {
     padding: 0;
-    margin-bottom: 0.25rem;
+    margin-bottom: var(--space-1);
   }
 
   .part input[type='text'] {
     width: 100%;
     max-width: 16rem;
-    padding: 0.4rem 0.55rem;
+    padding: var(--space-1-5) var(--space-2);
     background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border: 1px solid var(--c-control);
+    border-radius: var(--radius-md);
     /* 16 px hindrer at telefonen zoomer inn når feltet får fokus. */
-    font-size: 16px;
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
   }
 
   .options {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: var(--space-1-5);
   }
 
   .part .option {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.3rem 0.6rem;
+    gap: var(--space-1-5);
+    padding: var(--space-1) var(--space-2);
     background: var(--bg);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    font-weight: 400;
+    border-radius: var(--radius-md);
+    font-weight: var(--weight-regular);
     cursor: pointer;
   }
 
@@ -771,9 +781,10 @@
 
   .feedback {
     display: flex;
-    gap: 0.4rem;
+    gap: var(--space-1-5);
     margin: 0;
-    font-size: 0.9rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .right .feedback {
@@ -785,32 +796,34 @@
   }
 
   .mark {
-    font-weight: 700;
+    font-weight: var(--weight-semibold);
   }
 
   .key {
     margin: 0;
-    font-size: 0.9rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .hint {
     margin: 0;
-    font-size: 0.82rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     color: var(--text-muted);
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--space-2);
   }
 
   .actions button {
-    padding: 0.45rem 0.9rem;
+    padding: var(--space-2) var(--space-4);
     background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    font-weight: 600;
+    border-radius: var(--radius-md);
+    font-weight: var(--weight-semibold);
     cursor: pointer;
   }
 
@@ -847,27 +860,29 @@
   .result {
     min-height: 1.5rem;
     margin: 0;
-    font-size: 0.92rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   /* ---------- løsning ---------- */
 
   .solution {
     display: grid;
-    gap: 0.6rem;
-    padding: 0.8rem 1rem;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
     background: var(--surface-2);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
   }
 
   h3 {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
   }
 
   .solution ul {
     display: grid;
-    gap: 0.35rem;
+    gap: var(--space-1-5);
     max-width: 52rem;
     margin: 0;
     padding-left: 1.2rem;
@@ -876,20 +891,22 @@
   .convention {
     max-width: 52rem;
     margin: 0;
-    padding: 0.5rem 0.7rem;
+    padding: var(--space-2) var(--space-3);
     background: var(--draft-bg);
     color: var(--draft-text);
     border: 1px dashed var(--draft-border);
-    border-radius: var(--radius);
-    font-size: 0.9rem;
+    border-radius: var(--radius-md);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   /* ---------- bunn ---------- */
 
   .foot {
     display: grid;
-    gap: 0.2rem;
-    font-size: 0.82rem;
+    gap: var(--space-1);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     color: var(--text-muted);
   }
 
@@ -920,7 +937,7 @@
     .types {
       flex-wrap: nowrap;
       margin: 0 -0.75rem;
-      padding: 0 0.75rem 0.3rem;
+      padding: 0 var(--space-3) var(--space-1);
       overflow-x: auto;
       scrollbar-width: thin;
     }
@@ -930,12 +947,12 @@
     }
 
     .card {
-      padding: 0.8rem 0.75rem 0.9rem;
+      padding: var(--space-3) var(--space-3) var(--space-4);
     }
 
     .data th,
     .data td {
-      padding: 0.3rem 0.6rem;
+      padding: var(--space-1) var(--space-2);
     }
   }
 </style>

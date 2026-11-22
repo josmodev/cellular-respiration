@@ -71,11 +71,11 @@
   .segmented {
     display: flex;
     flex-shrink: 0;
-    padding: 2px;
-    gap: 2px;
+    padding: var(--space-0-5);
+    gap: var(--space-0-5);
     background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
   }
 
   label {
@@ -98,7 +98,7 @@
     place-items: center;
     width: 1.75rem;
     height: 1.5rem;
-    border-radius: calc(var(--radius) - 2px);
+    border-radius: var(--radius-sm);
     color: var(--text-muted);
   }
 
@@ -109,7 +109,7 @@
   input:checked + .segment {
     background: var(--surface);
     color: var(--text);
-    box-shadow: 0 0 0 1px var(--border);
+    box-shadow: 0 0 0 1px var(--c-rule);
   }
 
   input:focus-visible + .segment {
@@ -126,7 +126,7 @@
     padding: 0;
     background: none;
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     color: var(--text-muted);
     cursor: pointer;
   }

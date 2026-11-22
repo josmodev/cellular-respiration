@@ -83,7 +83,7 @@
 
 <style>
   .sf {
-    margin-bottom: 1.1rem;
+    margin-bottom: var(--space-4);
   }
 
   .sf.sf-bare {
@@ -99,12 +99,13 @@
   h3 {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-2);
     margin-top: 0;
   }
 
   h3 .badge {
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     letter-spacing: 0;
     text-transform: none;
   }
@@ -112,35 +113,37 @@
   .sf-figure {
     display: grid;
     place-items: center;
-    padding: 0.9rem 0.6rem;
+    padding: var(--space-4) var(--space-2);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     background: var(--surface);
     color: var(--text);
   }
 
   .sf-drawn {
-    margin: 0.5rem 0 0.35rem;
-    font-size: 0.86rem;
+    margin: var(--space-2) 0 var(--space-1-5);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     color: var(--text-muted);
   }
 
   .sf-toggle {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    margin-bottom: 0.5rem;
-    font-size: 0.86rem;
+    gap: var(--space-1-5);
+    margin-bottom: var(--space-2);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     cursor: pointer;
   }
 
   .sf-note {
-    margin: 0 0 0.5rem;
-    padding: 0.5rem 0.65rem;
+    margin: 0 0 var(--space-2);
+    padding: var(--space-2) var(--space-3);
     border-left: 3px solid var(--draft-border);
-    border-radius: 0 var(--radius) var(--radius) 0;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
     background: var(--surface-2);
-    font-size: 0.86rem;
-    line-height: 1.45;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 </style>

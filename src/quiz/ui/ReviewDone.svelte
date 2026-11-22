@@ -105,17 +105,21 @@
 
 <style>
   p {
-    margin: 0 0 4px;
+    margin: 0 0 var(--space-1);
   }
 
+  /* Hvor mange som er gjort: nøkkeltallet i tittelskriften (SPEC 2.3). */
   .big {
-    font-size: 14px;
-    font-weight: 650;
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    line-height: var(--lh-lg);
+    font-weight: var(--weight-semibold);
   }
 
   .muted {
     color: var(--text-muted);
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .grow {
@@ -123,13 +127,14 @@
   }
 
   .btn {
-    padding: 4px 11px;
+    padding: var(--space-1) var(--space-3);
     border: 1px solid var(--paper-edge);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--paper-solid);
     color: var(--ink);
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    font-weight: var(--weight-semibold);
     white-space: nowrap;
     cursor: pointer;
   }
@@ -139,9 +144,14 @@
   }
 
   .btn.primary {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--paper-solid);
+    border-color: var(--c-action);
+    background: var(--c-action);
+    color: var(--c-action-text);
+  }
+
+  .btn.primary:hover:not(:disabled) {
+    border-color: var(--c-action-hover);
+    background: var(--c-action-hover);
   }
 
   @media (max-width: 720px) {

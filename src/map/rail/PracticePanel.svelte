@@ -348,11 +348,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin: 0 0 8px;
-    padding: 6px 8px;
-    border: 1px solid var(--paper-edge);
-    border-radius: 8px;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--c-surface-sunken);
   }
 
   .paused .rl-p {
@@ -363,8 +363,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 6px;
+    gap: var(--space-2);
+    padding-bottom: var(--space-1-5);
     border-bottom: 1px solid var(--paper-rule);
   }
 
@@ -373,7 +373,7 @@
   }
 
   .today.across {
-    padding-top: 6px;
+    padding-top: var(--space-1-5);
   }
 
   .today .rl-btn {
@@ -382,27 +382,30 @@
   }
 
   .today .rl-p {
-    margin: 0 0 2px;
+    margin: 0 0 var(--space-0-5);
   }
 
   .area-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
-    margin: 10px 0 4px;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 var(--space-1);
   }
 
   .area-head h3 {
     margin: 0;
     color: var(--ink);
-    font: 600 15px/1.25 var(--font-ui);
+    font-weight: var(--weight-semibold);
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
+    font-family: var(--font-ui);
   }
 
   .stair {
     display: grid;
-    gap: 2px;
-    margin: 0 0 6px;
+    gap: var(--space-0-5);
+    margin: 0 0 var(--space-1-5);
     padding: 0;
     list-style: none;
   }
@@ -410,13 +413,13 @@
   .step {
     display: grid;
     grid-template-columns: 26px max-content minmax(0, 1fr);
-    gap: 8px;
+    gap: var(--space-2);
     align-items: center;
     width: 100%;
     min-height: 40px;
-    padding: 4px 6px;
+    padding: var(--space-1) var(--space-1-5);
     border: 1px solid transparent;
-    border-radius: 9px;
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--ink);
     font: inherit;
@@ -431,57 +434,62 @@
   }
 
   .step:not(.static):hover {
-    border-color: var(--paper-edge);
-    background: var(--paper-solid);
+    border-color: var(--c-rule);
   }
 
+  /* Trinnet du står på: flate i stedet for ramme, og merket «du er her». */
   .cur > .step {
-    border-color: var(--ink);
+    background: var(--c-surface-sunken);
   }
 
   .t {
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    font-weight: var(--weight-semibold);
     /* Trinnets nummer og navn står på én linje; tallene til høyre brytes heller. */
     white-space: nowrap;
   }
 
   .t small.go {
     color: var(--ink);
-    font-weight: 650;
+    font-weight: var(--weight-semibold);
   }
 
   .t small {
     display: block;
     color: var(--text-muted);
-    font-size: 11px;
-    font-weight: 500;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-regular);
   }
 
   /* «du er her» står under trinnets navn, så prosent og runde får plassen til høyre. */
   .here {
     display: table;
-    margin-top: 1px;
-    padding: 0 6px;
-    border-radius: 8px;
-    background: var(--ink);
-    color: var(--paper-solid);
-    font-size: 10.5px;
-    font-weight: 650;
+    margin-top: var(--space-0-5);
+    padding: 0 var(--space-1-5);
+    border-radius: var(--radius-full);
+    background: var(--primary-bg);
+    color: var(--primary-fg);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
     white-space: nowrap;
   }
 
   .v {
     min-width: 0;
     color: var(--text-muted);
-    font-size: 11.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     text-align: right;
   }
 
   .link2 {
-    margin: 2px 6px 4px 40px;
+    margin: var(--space-0-5) var(--space-1-5) var(--space-1) 40px;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .ring {
@@ -507,7 +515,10 @@
 
   .ring text {
     fill: var(--ink);
-    font: 700 10px var(--font-ui);
+    font-weight: var(--weight-semibold);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-family: var(--font-ui);
     text-anchor: middle;
   }
 
@@ -539,18 +550,18 @@
   .rounds {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    margin: 2px 0 6px 40px;
+    gap: var(--space-1);
+    margin: var(--space-0-5) 0 var(--space-1-5) 40px;
   }
 
   .rounds button {
-    padding: 0 7px;
+    padding: 0 var(--space-2);
     border: 1px solid var(--paper-rule);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--text-muted);
-    font-size: 11.5px;
-    line-height: 20px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     white-space: nowrap;
     cursor: pointer;
   }
@@ -561,38 +572,40 @@
   }
 
   .rounds button.on {
-    border-color: var(--ink);
-    color: var(--ink);
-    font-weight: 650;
+    border-color: var(--c-action);
+    color: var(--c-link);
+    font-weight: var(--weight-semibold);
   }
 
   .wide {
     justify-content: center;
     width: 100%;
-    margin: 4px 0 10px;
+    margin: var(--space-1) 0 var(--space-3);
     text-align: center;
   }
 
   .switch {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin: 8px 0;
-    padding-top: 8px;
+    gap: var(--space-2);
+    margin: var(--space-2) 0;
+    padding-top: var(--space-2);
     border-top: 1px solid var(--paper-rule);
-    font-size: 12.5px;
-    font-weight: 600;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
   }
 
   .switch select {
     flex: 1;
     min-width: 0;
-    padding: 3px 6px;
-    border: 1px solid var(--paper-edge);
-    border-radius: 7px;
+    padding: var(--space-1) var(--space-1-5);
+    border: 1px solid var(--c-control);
+    border-radius: var(--radius-md);
     background: var(--paper-solid);
     color: var(--text);
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   /* Telefon: fire rader med berøringsmål på minst 44 px. Dagens tall og forklaringen av

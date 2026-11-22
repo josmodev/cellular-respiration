@@ -5,18 +5,19 @@
 
 /* Mellomoverskrift i et panel: små, spaserte versaler. */
 .rl-h {
-  margin: 14px 0 5px;
-  font-size: 10.5px;
-  font-weight: 650;
-  letter-spacing: 0.09em;
+  margin: var(--space-4) 0 var(--space-1);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .rl-p {
-  margin: 0 0 8px;
-  font-size: 13px;
-  line-height: 1.45;
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
 .rl-muted {
@@ -24,20 +25,22 @@
 }
 
 .rl-small {
-  font-size: 12px;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
 }
 
 .rl-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
+  gap: var(--space-1-5);
+  padding: var(--space-1) var(--space-3);
   border: 1px solid var(--paper-edge);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--paper-solid);
   color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  font-weight: var(--weight-semibold);
   text-decoration: none;
   cursor: pointer;
 }
@@ -52,16 +55,21 @@
 }
 
 .rl-btn.primary {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper-solid);
+  border-color: var(--c-action);
+  background: var(--c-action);
+  color: var(--c-action-text);
+}
+
+.rl-btn.primary:hover:not(:disabled) {
+  border-color: var(--c-action-hover);
+  background: var(--c-action-hover);
 }
 
 .rl-btn.quiet {
   border-color: transparent;
   background: transparent;
   color: var(--text-muted);
-  font-weight: 500;
+  font-weight: var(--weight-regular);
 }
 
 .rl-btn.quiet:hover:not(:disabled) {
@@ -93,15 +101,16 @@
   display: inline-flex;
   overflow: hidden;
   border: 1px solid var(--paper-edge);
-  border-radius: 7px;
+  border-radius: var(--radius-md);
 }
 
 .rl-seg button {
-  padding: 3px 10px;
+  padding: var(--space-1) var(--space-3);
   border: 0;
   background: transparent;
   color: var(--text-muted);
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
   cursor: pointer;
 }
 
@@ -114,9 +123,9 @@
 }
 
 .rl-seg button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--paper-solid);
-  font-weight: 650;
+  background: var(--c-action);
+  color: var(--c-action-text);
+  font-weight: var(--weight-semibold);
 }
 
 @media (max-width: 720px), (pointer: coarse) {

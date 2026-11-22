@@ -58,15 +58,17 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.3rem 0.6rem;
+    gap: var(--space-1) var(--space-2);
     margin: 0;
-    font-size: 0.82rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     color: var(--text-muted);
   }
 
   .source-note {
-    margin: 0.3rem 0 0;
-    font-size: 0.82rem;
+    margin: var(--space-1) 0 0;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     color: var(--text-muted);
   }
 </style>

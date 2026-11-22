@@ -13,6 +13,7 @@
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import Icon from '../../ui/Icon.svelte'
   import { RAIL_UI, type RailTool } from './text'
 
   interface Props {
@@ -48,9 +49,7 @@
       title={RAIL_UI.closeTitle}
       onclick={onclose}
     >
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-        <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" />
-      </svg>
+      <Icon name="x" />
     </button>
   </header>
   <div class="body">
@@ -66,9 +65,9 @@
     max-height: 100%;
     min-height: 0;
     background: var(--paper);
-    border: 1px solid var(--paper-edge);
-    border-radius: 13px;
-    box-shadow: var(--paper-shadow);
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-3);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     color: var(--text);
@@ -85,17 +84,20 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
-    padding: 10px 10px 4px 14px;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-3) var(--space-1) var(--space-4);
   }
 
   .key header {
-    padding: 14px 14px 4px 18px;
+    padding: var(--space-4) var(--space-4) var(--space-1) var(--space-4);
   }
 
   h2 {
     margin: 0;
-    font: 600 17px/1.2 var(--font-ui);
+    font-weight: var(--weight-semibold);
+    font-size: var(--fs-lg);
+    line-height: var(--lh-lg);
+    font-family: var(--font-display);
     color: var(--ink);
   }
 
@@ -106,7 +108,7 @@
   h2:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
   }
 
   .close {
@@ -116,7 +118,7 @@
     height: 28px;
     padding: 0;
     border: 0;
-    border-radius: 7px;
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;
@@ -129,28 +131,22 @@
     }
   }
 
-  .close svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-  }
-
   .body {
     min-height: 0;
-    padding: 2px 14px 14px;
+    padding: var(--space-0-5) var(--space-4) var(--space-4);
     overflow-y: auto;
-    font-size: 13px;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .key .body {
-    padding: 2px 18px 18px;
+    padding: var(--space-0-5) var(--space-4) var(--space-4);
   }
 
   @media (max-width: 720px) {
     .flyout {
       width: auto;
-      border-radius: 15px;
+      border-radius: var(--radius-lg);
     }
 
     .close {

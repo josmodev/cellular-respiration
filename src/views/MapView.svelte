@@ -44,6 +44,7 @@
   kopierer layout-YAML-en. Finnes bare i utviklingsbygget.
 -->
 <script lang="ts">
+  import Icon from '../ui/Icon.svelte'
   import { onMount, tick, untrack } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
   import {
@@ -2541,9 +2542,7 @@
           title={lod === 'atom' ? UI.structuresButtonBack : UI.structuresButtonTitle}
           onclick={() => void toggleStructures()}
         >
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <path d="M 8 1.6 L 13.6 4.8 V 11.2 L 8 14.4 L 2.4 11.2 V 4.8 Z" />
-          </svg>
+          <Icon name="hexagon" />
           <span class="lone-text">{UI.structuresButton}</span>
         </button>
       {/if}
@@ -2710,7 +2709,7 @@
     place-content: center;
     height: 100%;
     margin: 0;
-    padding: 2rem;
+    padding: var(--space-8);
     color: var(--text-muted);
     text-align: center;
   }
@@ -2758,7 +2757,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-1-5);
     min-width: 0;
     max-width: 100%;
   }
@@ -2785,12 +2784,13 @@
 
   .notice {
     margin: 0;
-    padding: 4px 12px;
+    padding: var(--space-1) var(--space-3);
     border: 1px solid var(--draft-border);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background: var(--draft-bg);
     color: var(--draft-text);
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     text-align: center;
   }
 
@@ -2801,16 +2801,17 @@
     z-index: 3;
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: var(--space-1-5);
     /* Bare på smal skjerm: fingerflaten er minst 44 px høy (INTEGRATION.md §7.9). */
     min-height: 44px;
-    padding: 0.3rem 0.65rem;
+    padding: var(--space-1) var(--space-3);
     border: 1px solid var(--paper-edge);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     background: var(--paper);
     color: var(--ink);
-    font-size: 0.86rem;
-    font-weight: 600;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    font-weight: var(--weight-semibold);
     cursor: pointer;
   }
 
@@ -2821,13 +2822,14 @@
     left: calc(var(--free-left) + (100% - var(--free-left)) / 2);
     z-index: 3;
     transform: translateX(-50%);
-    padding: 0.35rem 0.85rem;
+    padding: var(--space-1-5) var(--space-3);
     border: 1px solid var(--trail-ink);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background: var(--trail);
-    color: #2a1c00;
-    font-size: 0.86rem;
-    font-weight: 700;
+    color: var(--trail-on);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    font-weight: var(--weight-semibold);
     white-space: nowrap;
     cursor: pointer;
   }
@@ -2845,7 +2847,7 @@
     .lone {
       justify-content: center;
       min-width: 44px;
-      padding: 0.3rem;
+      padding: var(--space-1);
     }
 
     .lone-text {
@@ -2859,16 +2861,9 @@
   }
 
   .lone[aria-pressed='true'] {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--paper-solid);
-  }
-
-  .lone svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linejoin: round;
+    border-color: var(--c-action);
+    background: var(--c-action);
+    color: var(--c-action-text);
   }
 
   /* ---------- layoutmodus ---------- */
@@ -2880,36 +2875,39 @@
     z-index: 4;
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--space-1-5);
     width: min(20rem, calc(100% - 1.5rem));
-    padding: 0.6rem 0.7rem;
+    padding: var(--space-2) var(--space-3);
     border: 1px dashed var(--draft-border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     background: var(--draft-bg);
     color: var(--draft-text);
-    box-shadow: var(--shadow);
-    font-size: 0.82rem;
+    box-shadow: var(--shadow-2);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .layout-bar code {
     font-family: var(--font-code);
-    font-size: 0.78rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     overflow-wrap: anywhere;
   }
 
   .layout-actions {
     display: flex;
-    gap: 0.3rem;
+    gap: var(--space-1);
   }
 
   .layout-bar button {
-    padding: 0.35rem 0.7rem;
+    padding: var(--space-1-5) var(--space-3);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     background: var(--surface);
     color: var(--text);
-    font-size: 0.86rem;
-    font-weight: 600;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    font-weight: var(--weight-semibold);
     cursor: pointer;
   }
 
@@ -2921,7 +2919,8 @@
   .layout-bar textarea {
     width: 100%;
     font-family: var(--font-code);
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   /* ---------- smal skjerm: linje nederst, ark over den, merkene øverst ---------- */
@@ -3047,7 +3046,7 @@
       content: '';
       width: 36px;
       height: 4px;
-      border-radius: 2px;
+      border-radius: var(--radius-sm);
       background: var(--c-handle);
     }
 
@@ -3103,7 +3102,7 @@
       top: auto;
       height: auto;
       max-height: 40%;
-      border-radius: 14px 14px 0 0;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     }
 
     /* Titt: håndtaket, overlinjen, tittelen og merkeraden. Resten er skjult. */

@@ -101,28 +101,30 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.3rem;
-    border: 1px solid var(--border);
-    border-radius: calc(var(--radius) + 3px);
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
     background: var(--surface);
-    box-shadow: var(--shadow);
+    box-shadow: var(--shadow-2);
   }
 
   .label {
-    padding: 0 0.4rem 0 0.45rem;
-    font-size: 0.8rem;
-    font-weight: 600;
+    padding: 0 var(--space-1-5) 0 var(--space-2);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
     color: var(--text-muted);
   }
 
   button {
-    padding: 0.25rem 0.6rem;
+    padding: var(--space-1) var(--space-2);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     background: var(--surface);
-    font-size: 0.86rem;
-    font-weight: 600;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    font-weight: var(--weight-semibold);
     cursor: pointer;
   }
 
@@ -137,7 +139,7 @@
 
   .week {
     min-width: 2.1rem;
-    padding: 0.25rem 0.35rem;
+    padding: var(--space-1) var(--space-1-5);
     border-radius: 0;
     font-variant-numeric: tabular-nums;
   }
@@ -147,17 +149,17 @@
   }
 
   .week:first-child {
-    border-radius: var(--radius) 0 0 var(--radius);
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
   }
 
   .week:last-child {
-    border-radius: 0 var(--radius) var(--radius) 0;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
   }
 
   /* Støtteuker har ingen egne veier: tallet står svakere. */
   .week.support {
     color: var(--text-muted);
-    font-weight: 500;
+    font-weight: var(--weight-regular);
   }
 
   /* «Til og med»: ukene før den valgte er med, og får en strek i ukefargen under tallet. */
@@ -172,7 +174,7 @@
     border-color: var(--week);
     background: var(--week);
     color: var(--week-contrast);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   button[aria-pressed='true']:hover {
@@ -191,22 +193,23 @@
 
   .modes {
     display: inline-flex;
-    margin-left: 0.15rem;
+    margin-left: var(--space-0-5);
   }
 
   .modes button {
-    padding: 0.25rem 0.5rem;
-    font-weight: 500;
-    font-size: 0.8rem;
+    padding: var(--space-1) var(--space-2);
+    font-weight: var(--weight-regular);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .modes button:first-child {
-    border-radius: var(--radius) 0 0 var(--radius);
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
   }
 
   .modes button:last-child {
     margin-left: -1px;
-    border-radius: 0 var(--radius) var(--radius) 0;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
   }
 
   /* Modusen er et valg mellom to, ikke en markering: den får ikke ukefargen. */
@@ -219,8 +222,9 @@
 
   @media (max-width: 720px) {
     .label {
-      padding-left: 0.3rem;
-      font-size: 0.75rem;
+      padding-left: var(--space-1);
+      font-size: var(--fs-xs);
+      line-height: var(--lh-xs);
     }
 
     .week {

@@ -500,7 +500,7 @@ button.ip-badge:hover {
   bottom: 0;
   left: 0;
   height: 2px;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   background: var(--c-action);
 }
 
@@ -942,7 +942,7 @@ button.ip-badge:hover {
 }
 
 .ip-regstrip-line > svg {
-  margin-top: 2px;
+  margin-top: var(--space-0-5);
 }
 
 .ip-activates > svg {
@@ -1088,7 +1088,7 @@ button.ip-badge:hover {
 }
 
 .ip-must li > svg {
-  margin-top: 2px;
+  margin-top: var(--space-0-5);
   color: var(--c-must-icon);
 }
 
@@ -1495,7 +1495,7 @@ button.ip-row-1::after {
 }
 
 .ip-src-list > li > svg {
-  margin-top: 2px;
+  margin-top: var(--space-0-5);
   color: var(--c-text-3);
 }
 

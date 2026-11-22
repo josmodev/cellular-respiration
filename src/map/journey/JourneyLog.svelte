@@ -685,39 +685,42 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 8px;
-    padding: 6px 14px;
+    gap: var(--space-1-5) var(--space-2);
+    padding: var(--space-1-5) var(--space-4);
     border-top: 1px solid var(--paper-edge);
-    font-size: 13px;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
   .jk-ask {
     color: var(--ink-soft);
   }
   .jk-btn {
     min-height: 32px;
-    padding: 2px 10px;
-    font-size: 13px;
+    padding: var(--space-0-5) var(--space-3);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
   /* Valget står fylt (ikke bare som kant), med «lagret» i teksten (kontrollen av Ø10). */
   .jk-btn[aria-pressed='true'] {
-    font-weight: 650;
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--paper-solid);
+    font-weight: var(--weight-semibold);
+    border-color: var(--c-action);
+    background: var(--c-action);
+    color: var(--c-action-text);
   }
   /* På bred skjerm sier «Lagret: …» foran knappene det; på telefon står det i knappen. */
   .jk-saved {
     display: none;
-    font-weight: 500;
+    font-weight: var(--weight-regular);
   }
   .jk-count {
     flex-basis: 100%;
-    font-size: 12px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     color: var(--ink-soft);
   }
   .jp {
     margin: 0;
-    padding: 6px 14px;
+    padding: var(--space-1-5) var(--space-4);
     border-top: 1px solid var(--paper-edge);
   }
   .jp-btn {
@@ -728,13 +731,13 @@
   .jg-ov {
     flex: none;
     min-height: 44px;
-    margin: -6px 2px -8px 0;
-    padding-inline: 12px;
+    margin: -6px var(--space-0-5) -8px 0;
+    padding-inline: var(--space-3);
   }
   @media (max-width: 720px) {
     .jk {
       flex-wrap: nowrap;
-      padding: 6px 10px;
+      padding: var(--space-1-5) var(--space-3);
     }
     .jk-btn,
     .jp-btn {
@@ -743,7 +746,7 @@
     .jk-btn {
       flex: 1 1 0;
       justify-content: center;
-      padding-inline: 6px;
+      padding-inline: var(--space-1-5);
       white-space: nowrap;
     }
     /* Arket er trangt: valget står i knappen («lagret»), og spørsmålet i gruppens navn. */
@@ -755,7 +758,7 @@
       display: inline;
     }
     .jp {
-      padding: 6px 10px;
+      padding: var(--space-1-5) var(--space-3);
     }
   }
 </style>

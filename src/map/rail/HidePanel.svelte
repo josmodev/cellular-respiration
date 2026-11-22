@@ -76,23 +76,24 @@
 <style>
   .toggles {
     display: grid;
-    gap: 2px;
+    gap: var(--space-0-5);
     margin: 0 -8px;
   }
 
   .hint {
-    margin-top: 10px;
-    padding: 6px 9px;
-    border-radius: 8px;
+    margin-top: var(--space-3);
+    padding: var(--space-1-5) var(--space-2);
+    border-radius: var(--radius-md);
     background: var(--paper-2);
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .again {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     margin: 0;
   }
 </style>

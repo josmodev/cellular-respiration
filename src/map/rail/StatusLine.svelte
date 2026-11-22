@@ -81,19 +81,21 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 10px;
-    padding: 4px 6px 4px 12px;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-1) var(--space-1-5) var(--space-1) var(--space-3);
     background: var(--paper);
-    border: 1px solid var(--paper-edge);
-    border-radius: 15px;
-    font-size: 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     color: var(--ink);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
+    box-shadow: var(--shadow-1);
   }
 
   .status.idle {
-    padding-right: 12px;
+    padding-right: var(--space-3);
   }
 
   ol,
@@ -110,31 +112,32 @@
 
   .levels li + li::before {
     content: '›';
-    margin: 0 6px;
+    margin: 0 var(--space-1-5);
     opacity: 0.6;
   }
 
   .levels .on {
     color: var(--ink);
-    font-weight: 700;
+    font-weight: var(--weight-semibold);
   }
 
   .chips {
     flex-wrap: wrap;
-    gap: 5px;
+    gap: var(--space-1);
   }
 
   .chip {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 1px 9px;
+    gap: var(--space-1);
+    padding: var(--space-0-5) var(--space-2);
     border: 1px solid var(--paper-edge);
-    border-radius: 11px;
+    border-radius: var(--radius-lg);
     background: var(--paper-solid);
     color: var(--ink);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
     white-space: nowrap;
     cursor: pointer;
   }
@@ -157,7 +160,7 @@
   .chip.journey {
     border-color: var(--trail-ink);
     background: var(--trail);
-    color: #2b1d00;
+    color: var(--trail-on);
   }
 
   /* Øvingen: blekk på papir, med en liten trapp foran teksten. */
@@ -177,7 +180,7 @@
     background: var(--draft-bg);
     border-color: var(--draft-border);
     color: var(--draft-text);
-    font-weight: 500;
+    font-weight: var(--weight-regular);
     cursor: default;
   }
 
@@ -191,14 +194,14 @@
     width: 7px;
     height: 7px;
     border: 1.5px solid currentColor;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     box-shadow: inset 0 0 0 1.5px var(--paper-solid);
     background: currentColor;
   }
 
   .pair {
     display: inline-flex;
-    gap: 3px;
+    gap: var(--space-1);
   }
 
   /* Knappen ved merket: stille, med stiplet ramme, så den ikke leses som et eget merke. */
@@ -206,7 +209,7 @@
     border-style: dashed;
     background: var(--paper);
     color: var(--text-muted);
-    font-weight: 500;
+    font-weight: var(--weight-regular);
   }
 
   .chip.extra:hover {
@@ -214,7 +217,7 @@
   }
 
   .x {
-    font-size: 14px;
+    font-size: var(--fs-sm);
     line-height: 1;
   }
 
@@ -224,8 +227,8 @@
 
   @media (max-width: 720px) {
     .status {
-      padding: 3px 5px;
-      border-radius: 14px;
+      padding: var(--space-1) var(--space-1);
+      border-radius: var(--radius-lg);
     }
 
     .status.idle,
@@ -243,17 +246,18 @@
     }
 
     .status:not(.has-hint) .chip {
-      box-shadow: 0 1px 4px rgb(0 0 0 / 14%);
+      box-shadow: var(--shadow-1);
     }
 
     .chip {
       min-height: 44px;
-      padding: 2px 11px;
-      font-size: 13px;
+      padding: var(--space-0-5) var(--space-3);
+      font-size: var(--fs-sm);
+      line-height: var(--lh-sm);
     }
 
     .hint {
-      padding: 0 6px;
+      padding: 0 var(--space-1-5);
     }
   }
 

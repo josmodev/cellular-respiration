@@ -854,7 +854,7 @@
     display: flex;
     flex-direction: column-reverse;
     align-items: flex-start;
-    gap: 0.4rem;
+    gap: var(--space-1-5);
     max-width: min(19.5rem, calc(100vw - 5.5rem));
   }
 
@@ -870,7 +870,8 @@
     border: 0;
     background: none;
     box-shadow: none;
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .embedded li svg.mk-key {
@@ -880,14 +881,15 @@
   .toggle {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    padding: 0.35rem 0.7rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    gap: var(--space-2);
+    padding: var(--space-1-5) var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
     background: var(--surface);
-    box-shadow: var(--shadow);
-    font-size: 0.86rem;
-    font-weight: 600;
+    box-shadow: var(--shadow-2);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    font-weight: var(--weight-semibold);
     cursor: pointer;
   }
 
@@ -898,13 +900,13 @@
   .sheet {
     display: flex;
     flex-direction: column;
-    gap: 0.7rem;
+    gap: var(--space-3);
     /* --legend-room: høyden som er fri under knapperaden øverst (settes av MapView). */
     max-height: min(30rem, 62vh, var(--legend-room, 100vh));
-    padding: 0.6rem 0.75rem;
+    padding: var(--space-2) var(--space-3);
     overflow-y: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
     /*
      * Listen er lengre enn ruten på en lav skjerm og rulles. En skygge langs kanten viser
      * at det står mer over eller under: de to første lagene følger innholdet og dekker
@@ -913,27 +915,28 @@
     background:
       linear-gradient(var(--surface) 40%, transparent) top / 100% 1.6rem no-repeat local,
       linear-gradient(transparent, var(--surface) 60%) bottom / 100% 1.6rem no-repeat local,
-      linear-gradient(rgb(0 0 0 / 22%), transparent) top / 100% 0.6rem no-repeat scroll,
-      linear-gradient(transparent, rgb(0 0 0 / 22%)) bottom / 100% 0.6rem no-repeat scroll,
+      linear-gradient(var(--c-scroll-shade), transparent) top / 100% 0.6rem no-repeat scroll,
+      linear-gradient(transparent, var(--c-scroll-shade)) bottom / 100% 0.6rem no-repeat scroll,
       var(--surface);
-    box-shadow: var(--shadow);
-    font-size: 0.78rem;
-    line-height: 1.25;
+    box-shadow: var(--shadow-2);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   ul {
     display: grid;
-    gap: 0.25rem;
+    gap: var(--space-1);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   h3 {
-    margin: 0.7rem 0 0.35rem;
-    font-size: 0.66rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    margin: var(--space-3) 0 var(--space-1-5);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
     color: var(--text-muted);
   }
@@ -955,17 +958,18 @@
   }
 
   .intro {
-    margin: 0 0 0.45rem;
+    margin: 0 0 var(--space-2);
     color: var(--text-muted);
   }
 
   .intro b {
     color: var(--text);
-    font-weight: 650;
+    font-weight: var(--weight-semibold);
   }
 
   .sheet .badge {
-    font-size: 0.66rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     padding: 0 0.4em;
     vertical-align: 0.05em;
   }
@@ -974,8 +978,8 @@
 
   .sheet ul.cell > li {
     grid-template-columns: 54px 1fr;
-    padding: 0.15rem 0.25rem;
-    border-radius: 4px;
+    padding: var(--space-0-5) var(--space-1);
+    border-radius: var(--radius-sm);
   }
 
   .sheet ul.cell > li.here {
@@ -984,8 +988,9 @@
 
   .here-mark {
     color: var(--accent);
-    font-size: 0.7rem;
-    font-weight: 700;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
   }
 
   svg.cell-key {
@@ -1079,14 +1084,14 @@
   }
 
   .notes {
-    margin-top: 0.5rem;
-    padding-top: 0.5rem;
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
     border-top: 1px solid var(--border);
     color: var(--text-muted);
   }
 
   .notes p {
-    margin: 0 0 0.4rem;
+    margin: 0 0 var(--space-1-5);
   }
 
   .notes > p:last-child {
@@ -1095,30 +1100,31 @@
 
   .notes b {
     color: var(--text);
-    font-weight: 650;
+    font-weight: var(--weight-semibold);
   }
 
   .facts {
-    margin: 0 0 0.4rem;
-    padding: 0.35rem 0.45rem;
-    border: 1px dashed var(--border);
-    border-radius: 4px;
+    margin: 0 0 var(--space-1-5);
+    padding: var(--space-1-5) var(--space-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--c-surface-sunken);
   }
 
   .facts p {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.3rem;
-    margin: 0 0 0.25rem;
+    gap: var(--space-1);
+    margin: 0 0 var(--space-1);
     color: var(--text);
-    font-weight: 650;
+    font-weight: var(--weight-semibold);
   }
 
   .facts dl {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 0.1rem 0.6rem;
+    gap: var(--space-0-5) var(--space-2);
     margin: 0;
   }
 
@@ -1133,7 +1139,7 @@
     display: grid;
     grid-template-columns: 84px 1fr;
     align-items: center;
-    gap: 0.6rem;
+    gap: var(--space-2);
   }
 
   /*
@@ -1162,7 +1168,8 @@
 
   li .badge {
     justify-self: center;
-    font-size: 0.68rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     padding: 0 0.4em;
   }
 
@@ -1172,31 +1179,31 @@
   }
 
   .sign {
-    font-size: 1.05rem;
-    font-weight: 700;
+    font-size: var(--fs-base);
+    font-weight: var(--weight-semibold);
     line-height: 1;
     color: var(--line);
   }
 
   .strip {
     grid-template-columns: 1fr;
-    gap: 0.3rem;
-    margin-top: 0.3rem;
-    padding-top: 0.5rem;
+    gap: var(--space-1);
+    margin-top: var(--space-1);
+    padding-top: var(--space-2);
     border-top: 1px solid var(--border);
     color: var(--text-muted);
   }
 
   .swatches {
     display: flex;
-    gap: 4px;
+    gap: var(--space-1);
   }
 
   .swatches svg.mk-key {
     width: 48px;
     height: 50px;
     border: 1px solid var(--border);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     overflow: hidden;
   }
 
@@ -1245,8 +1252,9 @@
   }
 
   text.atom {
-    font-size: 9px;
-    font-weight: 700;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
     fill: var(--structure-o);
   }
 
@@ -1282,7 +1290,8 @@
 
   .m-badge {
     justify-self: center;
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -1363,8 +1372,8 @@
   .family-key {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 4px 12px;
-    margin: 5px 0;
+    gap: var(--space-1) var(--space-3);
+    margin: var(--space-1) 0;
     padding: 0;
     list-style: none;
   }
@@ -1372,7 +1381,7 @@
   .family-key li {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--space-2);
   }
 
   .family-key svg {
@@ -1384,7 +1393,8 @@
   .families-note {
     display: block;
     color: var(--text-muted);
-    font-size: 0.92em;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .far-landmark {

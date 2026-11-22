@@ -171,14 +171,17 @@
     align-items: center;
     gap: 1.25rem;
     min-height: var(--topbar-height);
-    padding: 0 1rem;
+    padding: 0 var(--space-4);
     background: var(--surface);
     border-bottom: 1px solid var(--border);
   }
 
+  /* Navnet på appen i tittelskriften, som titlene i panelene. */
   .brand {
-    font-weight: 700;
-    letter-spacing: 0.01em;
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    line-height: var(--lh-lg);
+    font-weight: var(--weight-semibold);
     color: var(--text);
     text-decoration: none;
     white-space: nowrap;
@@ -187,15 +190,15 @@
   nav {
     display: flex;
     flex-shrink: 0;
-    gap: 0.25rem;
+    gap: var(--space-1);
   }
 
   nav a {
-    padding: 0.3rem 0.7rem;
-    border-radius: var(--radius);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-md);
     color: var(--text-muted);
     text-decoration: none;
-    font-weight: 500;
+    font-weight: var(--weight-regular);
   }
 
   nav a:hover {
@@ -217,7 +220,7 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 1rem 0.4rem;
+    gap: var(--space-4) var(--space-1-5);
     min-width: 0;
     max-height: 1.5rem;
     margin: 0 0 0 auto;
@@ -243,12 +246,12 @@
     }
 
     .topbar {
-      gap: 0.5rem;
-      padding: 0 0.5rem;
+      gap: var(--space-2);
+      padding: 0 var(--space-2);
     }
 
     nav a {
-      padding: 0.3rem 0.55rem;
+      padding: var(--space-1) var(--space-2);
     }
   }
 
@@ -267,32 +270,35 @@
     grid-row: 2;
     max-height: 40vh;
     overflow: auto;
-    padding: 0.4rem 1rem;
+    padding: var(--space-1-5) var(--space-4);
     background: var(--problem-bg);
     color: var(--problem-text);
     border-bottom: 1px solid var(--problem-border);
-    font-size: 0.9rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .problems summary {
     cursor: pointer;
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .problems ul {
-    margin: 0.4rem 0 0.2rem;
+    margin: var(--space-1-5) 0 var(--space-1);
     padding-left: 1.2rem;
     font-family: var(--font-code);
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .notice {
     grid-row: 3;
     margin: 0;
-    padding: 0.4rem 1rem;
+    padding: var(--space-1-5) var(--space-4);
     background: var(--surface-2);
     border-bottom: 1px solid var(--border);
-    font-size: 0.9rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .view {

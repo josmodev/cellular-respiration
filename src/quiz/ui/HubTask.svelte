@@ -292,27 +292,31 @@
 
 <style>
   p {
-    margin: 0 0 4px;
+    margin: 0 0 var(--space-1);
   }
 
   .name {
-    font-size: 15px;
-    font-weight: 700;
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
+    font-weight: var(--weight-semibold);
   }
 
   .big {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    font-weight: var(--weight-semibold);
   }
 
   .muted {
     color: var(--text-muted);
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   h3 {
-    margin: 6px 0 2px;
-    font-size: 12.5px;
+    margin: var(--space-1-5) 0 var(--space-0-5);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .checks,
@@ -323,7 +327,7 @@
   }
 
   .checks li {
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   .checks li:hover,
@@ -333,15 +337,15 @@
 
   .checks label {
     display: flex;
-    gap: 6px;
+    gap: var(--space-1-5);
     align-items: flex-start;
     min-height: 32px;
-    padding: 3px 4px;
+    padding: var(--space-1) var(--space-1);
     cursor: pointer;
   }
 
   .checks input {
-    margin-top: 3px;
+    margin-top: var(--space-1);
   }
 
   .enzyme {
@@ -351,17 +355,19 @@
   .note {
     display: block;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .extras li {
-    margin: 2px 0;
+    margin: var(--space-0-5) 0;
     color: var(--text-muted);
   }
 
   .keys {
-    margin-top: 4px;
-    font-size: 11.5px;
+    margin-top: var(--space-1);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .grow {
@@ -369,17 +375,18 @@
   }
 
   .score {
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .btn {
-    padding: 4px 11px;
+    padding: var(--space-1) var(--space-3);
     border: 1px solid var(--paper-edge);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--paper-solid);
     color: var(--ink);
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    font-weight: var(--weight-semibold);
     white-space: nowrap;
     cursor: pointer;
   }
@@ -389,9 +396,14 @@
   }
 
   .btn.primary {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--paper-solid);
+    border-color: var(--c-action);
+    background: var(--c-action);
+    color: var(--c-action-text);
+  }
+
+  .btn.primary:hover:not(:disabled) {
+    border-color: var(--c-action-hover);
+    background: var(--c-action-hover);
   }
 
   .btn.quiet {
@@ -399,10 +411,13 @@
   }
 
   kbd {
-    padding: 0 4px;
+    padding: 0 var(--space-1);
     border: 1px solid currentColor;
-    border-radius: 3px;
-    font: 10.5px var(--font-ui);
+    border-radius: var(--radius-sm);
+    font-weight: var(--weight-regular);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-family: var(--font-ui);
     opacity: 0.6;
   }
 

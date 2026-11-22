@@ -454,7 +454,7 @@
     width: 100%;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     overflow: hidden;
   }
 
@@ -504,13 +504,15 @@
 
   .tick-labels text {
     fill: var(--text);
-    font-size: 12px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .axis-titles text {
     fill: var(--text);
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    font-weight: var(--weight-semibold);
   }
 
   .color-0 {
@@ -556,8 +558,9 @@
   .reference text,
   .guides text {
     fill: var(--text);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
     paint-order: stroke;
     stroke: var(--surface);
     stroke-width: 4px;
@@ -595,17 +598,18 @@
   .legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.1rem;
-    margin: 0 0 0.4rem;
+    gap: var(--space-1) var(--space-4);
+    margin: 0 0 var(--space-1-5);
     padding: 0;
     list-style: none;
-    font-size: 0.9rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .legend li {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: var(--space-1-5);
   }
 
   .swatch {
@@ -615,17 +619,18 @@
   .readout {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.1rem 1rem;
+    gap: var(--space-0-5) var(--space-4);
     /* To linjer, så siden ikke hopper når avlesningen brytes. */
     min-height: 2.6rem;
-    margin: 0.35rem 0 0;
-    font-size: 0.85rem;
+    margin: var(--space-1-5) 0 0;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     font-variant-numeric: tabular-nums;
     color: var(--text);
   }
 
   .readout-x {
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .readout-hint {

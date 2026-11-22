@@ -144,18 +144,19 @@
     overflow-y: auto;
     scrollbar-width: none;
     background: var(--paper);
-    border: 1px solid var(--paper-edge);
-    border-radius: 13px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
+    box-shadow: var(--shadow-2);
   }
 
   .tools,
   .zoom {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 4px;
+    gap: var(--space-0-5);
+    padding: var(--space-1);
   }
 
   .zoom {
@@ -169,11 +170,11 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: var(--space-1);
     min-height: 46px;
-    padding: 5px 0 4px;
+    padding: var(--space-1) 0 var(--space-1);
     border: 0;
-    border-radius: 9px;
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--ink);
     cursor: pointer;
@@ -190,8 +191,8 @@
   }
 
   .tool[aria-expanded='true'] {
-    background: var(--ink);
-    color: var(--paper-solid);
+    background: var(--c-action);
+    color: var(--c-action-text);
   }
 
   .tool[aria-disabled='true'] {
@@ -219,8 +220,8 @@
   }
 
   .label {
-    font-size: 9.5px;
-    font-weight: 600;
+    font-size: var(--fs-xs);
+    font-weight: var(--weight-semibold);
     line-height: 1;
     white-space: nowrap;
   }
@@ -231,11 +232,14 @@
     right: 4px;
     min-width: 15px;
     height: 15px;
-    padding: 0 3px;
-    border-radius: 8px;
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-md);
     background: var(--week);
     color: var(--week-contrast);
-    font: 700 9.5px/15px var(--font-ui);
+    font-weight: var(--weight-semibold);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-family: var(--font-ui);
     font-style: normal;
     text-align: center;
   }
@@ -265,7 +269,7 @@
       width: auto;
       max-height: none;
       overflow: visible;
-      border-radius: 15px;
+      border-radius: var(--radius-lg);
     }
 
     .tools,
@@ -297,7 +301,8 @@
     }
 
     .label {
-      font-size: 10.5px;
+      font-size: var(--fs-xs);
+      line-height: var(--lh-xs);
     }
   }
 
@@ -333,13 +338,13 @@
   @media (max-width: 400px) {
     .tools,
     .zoom {
-      gap: 1px;
-      padding: 4px 3px;
+      gap: var(--space-0-5);
+      padding: var(--space-1) var(--space-1);
     }
 
     .tools .tool {
       flex: 1 1 auto;
-      padding-inline: 3px;
+      padding-inline: var(--space-1);
     }
 
     .zoom .tool {
@@ -347,7 +352,8 @@
     }
 
     .label {
-      font-size: 9px;
+      font-size: var(--fs-xs);
+      line-height: var(--lh-xs);
       letter-spacing: -0.02em;
     }
   }
@@ -362,7 +368,8 @@
 
   @media (max-width: 340px) {
     .label {
-      font-size: 8.5px;
+      font-size: var(--fs-xs);
+      line-height: var(--lh-xs);
       letter-spacing: -0.03em;
     }
   }
