@@ -219,6 +219,17 @@ describe('fontfilene', () => {
     }
     expect(read('src/assets/icons/LICENSE-lucide.txt')).toContain('ISC License')
   })
+
+  test('lisenstekstene følger med i bygget (public/licenses/), like kildene', () => {
+    const sources = [
+      ...files('src/assets/fonts').filter((f) => /LICENSE-.*\.txt$/.test(f)),
+      'src/assets/icons/LICENSE-lucide.txt',
+    ]
+    expect(files('public/licenses').sort()).toEqual(
+      sources.map((f) => `public/licenses/${f.split('/').pop()}`).sort(),
+    )
+    for (const f of sources) expect(read(`public/licenses/${f.split('/').pop()}`), f).toBe(read(f))
+  })
 })
 
 describe('tegnene i innholdet og koden', () => {
@@ -266,6 +277,140 @@ describe('kartet og strukturformlene beholder sin font', () => {
   test('strukturformlene bruker Helvetica-stabelen breddetabellen er laget for', () => {
     expect(read('src/structure/StructureG.svelte')).toContain('var(--font-structure')
     expect(stack('font-structure')).toEqual(['Helvetica Neue', 'Helvetica', 'Arial', 'sans-serif'])
+  })
+})
+
+// ---------- serifen bare i titler på minst 18 px, i vekt 600 og upright ----------
+
+interface CssRule {
+  selectors: string[]
+  decls: Map<string, string>
+}
+
+/** Reglene i et stilark, med @media-blokkene flatet ut (bare de innerste blokkene). */
+function cssRules(css: string): CssRule[] {
+  const clean = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  return [...clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => ({
+    selectors: sel
+      .split(',')
+      .map((part) => part.trim().replace(/\s+/g, ' '))
+      .filter(Boolean),
+    decls: new Map(
+      body
+        .split(';')
+        .map((d) => d.split(':'))
+        .filter((kv) => kv.length >= 2)
+        .map(([k, ...v]) => [k.trim(), v.join(':').trim()]),
+    ),
+  }))
+}
+
+/** px for en lengde; em og % regnes mot forelderens størrelse. */
+function toPx(value: string, parent: number): number | null {
+  const m = /^([\d.]+)(px|rem|em|%)$/.exec(value)
+  if (!m) return null
+  const n = Number(m[1])
+  return { px: n, rem: n * 16, em: n * parent, '%': (n / 100) * parent }[m[2]]!
+}
+
+const DISPLAY_FONT = /var\(--font-(atlas|display)\b/
+
+function stylesheets(): [string, string][] {
+  return files('src')
+    .filter((f) => f.endsWith('.css') || f.endsWith('.svelte'))
+    .map((f): [string, string] => {
+      const text = read(f)
+      if (f.endsWith('.css')) return [f, text]
+      return [f, [...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n')]
+    })
+}
+
+/** Brudd på regelen i ett stilark: serif-regler og alt som overstyrer eller arver fra dem. */
+function serifProblems(file: string, css: string): string[] {
+  const rules = cssRules(css)
+  const problems: string[] = []
+  for (const rule of rules) {
+    const font = rule.decls.get('font')
+    const family = rule.decls.get('font-family')
+    if (!(font && DISPLAY_FONT.test(font)) && !(family && DISPLAY_FONT.test(family))) continue
+    let size: number | null = null
+    if (font) {
+      const m = /^(\d+)\s+([\d.]+(?:px|rem|em|%))(?:\/[\d.]+)?\s/.exec(font)
+      if (!m || m[1] !== '600' || /italic/.test(font))
+        problems.push(`${file} ${rule.selectors}: ${font}`)
+      size = m ? toPx(m[2], 16) : null
+    }
+    if (rule.decls.has('font-size')) size = toPx(rule.decls.get('font-size')!, 16)
+    if (size === null || size < 18) problems.push(`${file} ${rule.selectors}: under 18 px`)
+    if (rule.decls.has('font-weight') && rule.decls.get('font-weight') !== '600')
+      problems.push(`${file} ${rule.selectors}: vekt ${rule.decls.get('font-weight')}`)
+    if (/italic/.test(rule.decls.get('font-style') ?? ''))
+      problems.push(`${file} ${rule.selectors}: kursiv`)
+
+    // Samme velger (f.eks. i en @media-blokk) eller etterkommere i samme stilark.
+    for (const sel of rule.selectors) {
+      for (const other of rules) {
+        if (other === rule) continue
+        for (const o of other.selectors) {
+          const same = o === sel
+          const child = o.startsWith(`${sel} `)
+          if (!same && !child) continue
+          const ownFont = other.decls.get('font') ?? other.decls.get('font-family') ?? ''
+          if (ownFont && !DISPLAY_FONT.test(ownFont)) continue // har byttet bort serifen
+          if (other.decls.get('display') === 'none') continue
+          const where = `${file} ${o}`
+          const s = other.decls.get('font-size')
+          const px = s ? toPx(s, size ?? 16) : null
+          if (px !== null && px < 18) problems.push(`${where}: ${s} arver serifen under 18 px`)
+          if (/italic/.test(other.decls.get('font-style') ?? ''))
+            problems.push(`${where}: kursiv i serifen`)
+          const w = other.decls.get('font-weight')
+          if (w && w !== '600') problems.push(`${where}: vekt ${w} i serifen`)
+          // strong og b ber om «bolder» (900 fra 600); serifen har bare 600.
+          if (child && /(^|\s)(strong|b)$/.test(o) && w !== '600')
+            problems.push(`${where}: strong/b uten font-weight: 600`)
+          // i og em blir kunstig skråstilt, med mindre en regel for dem bytter til --font-ui.
+          if (
+            child &&
+            /(^|\s)(i|em)$/.test(o) &&
+            !rules.some(
+              (r) =>
+                r.selectors.includes(o) &&
+                /var\(--font-ui\)/.test(r.decls.get('font-family') ?? r.decls.get('font') ?? ''),
+            )
+          )
+            problems.push(`${where}: kursiv i serifen`)
+        }
+      }
+    }
+  }
+  return problems
+}
+
+describe('serifen bare i store titler', () => {
+  test('hver serif-regel er 600, upright og minst 18 px, også i overstyringer og etterkommere', () => {
+    const all = stylesheets().flatMap(([file, css]) => serifProblems(file, css))
+    expect(all).toEqual([])
+  })
+
+  test('kontrollen fanger overstyringer under 18 px, kursiv og strong', () => {
+    const css = `
+      .t { font: 600 1.2rem/1.2 var(--font-atlas); }
+      .t i { font-size: 0.85rem; font-weight: 400; }
+      .t strong { font-size: 1.6rem; }
+      @media (max-width: 600px) { .t { font-size: 1.05rem; } }
+      .u { font: 600 1.25rem/1.3 var(--font-atlas); }
+      .u span { font-family: var(--font-ui); font-size: 1rem; }
+      .u strong { font-size: 1.6rem; font-weight: 600; }
+      .v { font: 600 1.2rem/1.2 var(--font-atlas); }
+      .v em { color: red; }`
+    const found = serifProblems('x.css', css).join('\n')
+    expect(found).toContain('.t i: 0.85rem')
+    expect(found).toContain('.t i: vekt 400')
+    expect(found).toContain('.t strong: strong/b')
+    expect(found).toContain('x.css .t: 1.05rem')
+    expect(found).toContain('.v em: kursiv i serifen')
+    expect(found).not.toContain('.u')
   })
 })
 

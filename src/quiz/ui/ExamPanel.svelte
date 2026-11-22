@@ -1447,7 +1447,9 @@
 
   /* Telefon: arket i full høyde, eller senket til håndtakslinjen med tittelen (SPEC 7). */
   @media (max-width: 720px) {
+    /* Under 18 px: grensesnittfonten, ikke serifen. */
     h2 {
+      font-family: var(--font-ui);
       font-size: 17px;
     }
 

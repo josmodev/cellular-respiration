@@ -726,12 +726,16 @@
     text-wrap: balance;
   }
 
+  /* Serifen finnes bare i vekt 600; strong ville ellers bedt om 900. */
   .count strong {
     font-size: 1.6rem;
+    font-weight: 600;
   }
 
+  /* Under 18 px: grensesnittfonten, ikke serifen. */
   .count span {
     color: var(--text-muted);
+    font-family: var(--font-ui);
     font-size: 1.05rem;
   }
 

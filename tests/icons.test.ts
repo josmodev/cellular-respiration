@@ -71,6 +71,28 @@ describe('registeret', () => {
     }
   })
 
+  test('tolkeren leser hvert attributt i kildefilene, også navn med tall (x1, y2)', () => {
+    expect(
+      parseIcon('<svg viewBox="0 0 24 24"><line x1="8" x2="16" y1="6" y2="6"/></svg>'),
+    ).toEqual({
+      grid: 24,
+      nodes: [{ tag: 'line', attrs: { x1: '8', x2: '16', y1: '6', y2: '6' } }],
+    })
+    for (const file of ICON_FILES) {
+      const source = read(`src/assets/icons/${file}.svg`).replace(/<!--[\s\S]*?-->/g, '')
+      const body = /<svg\b[^>]*>([\s\S]*)<\/svg>/.exec(source)![1]
+      // Antall attributter per element, talt med et mønster som godtar alle navn.
+      const expected = [...body.matchAll(/<([a-z]+)\b([^>]*?)\/?>/g)].map(
+        ([, tag, rest]) => `${tag}:${[...rest.matchAll(/\s([^\s=]+)="/g)].length}`,
+      )
+      const parsed = parseIcon(source).nodes.map((n) => `${n.tag}:${Object.keys(n.attrs).length}`)
+      expect(parsed, file).toEqual(expected)
+      for (const node of parseIcon(source).nodes) {
+        expect(Object.keys(node.attrs).length, file).toBeGreaterThan(0)
+      }
+    }
+  })
+
   test('tolkeren avviser det den ikke kan tegne', () => {
     expect(() => parseIcon('<p>nei</p>')).toThrow()
     expect(() => parseIcon('<svg viewBox="0 0 24 24"><text>x</text></svg>')).toThrow()

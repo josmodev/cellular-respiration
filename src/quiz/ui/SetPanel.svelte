@@ -1434,7 +1434,9 @@
   }
 
   @media (max-width: 720px) {
+    /* Under 18 px: grensesnittfonten, ikke serifen. */
     h2 {
+      font-family: var(--font-ui);
       font-size: 17px;
     }
 

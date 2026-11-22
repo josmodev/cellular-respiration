@@ -99,7 +99,7 @@ export function parseIcon(source: string): IconDrawing {
   for (const [, tag, rest] of svg[2].matchAll(/<([a-z]+)\b([^>]*?)\/?>/g)) {
     if (!TAGS.has(tag)) throw new Error(`Elementet <${tag}> støttes ikke i ikoner`)
     const attrs: Record<string, string> = {}
-    for (const [, key, value] of rest.matchAll(/([a-z-]+)="([^"]*)"/g)) attrs[key] = value
+    for (const [, key, value] of rest.matchAll(/([a-zA-Z][\w:-]*)="([^"]*)"/g)) attrs[key] = value
     nodes.push({ tag: tag as IconTag, attrs })
   }
   return { grid: Number(viewBox[1]), nodes }

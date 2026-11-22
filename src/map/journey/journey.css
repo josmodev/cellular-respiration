@@ -45,6 +45,7 @@
 
 .jg-name i {
   margin-left: 0.3em;
+  font-family: var(--font-ui);
   font-size: 0.85rem;
   font-weight: 400;
   color: var(--text-muted);
@@ -983,8 +984,10 @@
     display: none;
   }
 
+  /* Under 18 px: grensesnittfonten, ikke serifen. */
   .jg-name {
     overflow: hidden;
+    font-family: var(--font-ui);
     font-size: 1.05rem;
     white-space: nowrap;
     text-overflow: ellipsis;
