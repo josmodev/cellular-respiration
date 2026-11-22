@@ -1,0 +1,72 @@
+/*
+ * Fontene (design/SPEC.md del 2). Alle filene ligger i src/assets/fonts/ sammen med
+ * lisenstekstene (SIL OFL 1.1) og lages med scripts/fonts/build-fonts.sh. Ingen fonter
+ * hentes fra nettet. Stablene står i app.css (--font-ui, --font-display).
+ *
+ * tests/fonts.test.ts kontrollerer at hvert ikke-ASCII-tegn i innholdet og koden får
+ * forventet font i hver stabel, ut fra tegntabellene i filene og unicode-range her.
+ */
+
+/* Grensesnittet. Upright forhåndslastes (vite.config.ts, preloadFont). */
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url('./assets/fonts/SourceSans3VF-Upright.ttf.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url('./assets/fonts/SourceSans3VF-Italic.ttf.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/*
+ * Reserve mens Source Sans lastes: Arial skalert til samme snittbredde og med Source Sans
+ * sine høyder, så teksten ikke hopper når fonten byttes inn.
+ */
+@font-face {
+  font-family: 'MK Sans Fallback';
+  src: local('Arial'), local('ArialMT'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 93.2%;
+  ascent-override: 107.3%;
+  descent-override: 35%;
+  line-gap-override: 0%;
+}
+
+/*
+ * Titler og nøkkeltall: delsett av STIX Two Text SemiBold. Bare vekt 600, ingen kursiv.
+ * Ekte halvfete ₀–₉ ⁺ ⁻, så «NAD⁺» og «CO₂» i titler kommer fra samme tegning.
+ */
+@font-face {
+  font-family: 'MK Display';
+  src: url('./assets/fonts/mk-display-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * Fagtegn fra STIX Two Math: ⇌ ⇄ ↺ ⊣ Ⓟ ◌ ◷ ★ ≈, og piler og ≤ ≥ med serif i titlene.
+ * I --font-ui står Source Sans foran og vinner der den har tegnet. Lastes bare når et av
+ * tegnene står på siden. Utvalget er det samme som i build-fonts.sh.
+ */
+@font-face {
+  font-family: 'MK Symbols';
+  src: url('./assets/fonts/mk-symbols.woff2') format('woff2');
+  font-display: swap;
+  unicode-range:
+    U+2190-2194, U+21BA, U+21C4, U+21CC, U+2248, U+2264-2265, U+22A3, U+24C5, U+25CC, U+25F7, U+2605;
+}
+
+/* ᵢ (Pᵢ) fra Noto Sans, variabel, så vekten følger teksten. */
+@font-face {
+  font-family: 'MK Sub';
+  src: url('./assets/fonts/mk-sub.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+1D62;
+}

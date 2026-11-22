@@ -24,11 +24,11 @@
   .switch {
     display: grid;
     grid-template-columns: 34px 1fr;
-    column-gap: 9px;
+    column-gap: var(--space-2);
     width: 100%;
-    padding: 6px 8px;
+    padding: var(--space-1-5) var(--space-2);
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--ink);
     text-align: left;
@@ -43,13 +43,15 @@
 
   .label {
     grid-column: 2;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    font-weight: var(--weight-semibold);
   }
 
   .sub {
     grid-column: 2;
-    font-size: 12px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     color: var(--text-muted);
   }
 
@@ -60,7 +62,7 @@
     width: 30px;
     height: 17px;
     border: 1.5px solid var(--ink-soft);
-    border-radius: 9px;
+    border-radius: var(--radius-md);
   }
 
   .sw::after {
@@ -70,14 +72,14 @@
     left: 2px;
     width: 10px;
     height: 10px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--ink-soft);
     transition: left 0.12s;
   }
 
   [aria-pressed='true'] > .sw {
-    border-color: var(--ink);
-    background: var(--ink);
+    border-color: var(--c-action);
+    background: var(--c-action);
   }
 
   [aria-pressed='true'] > .sw::after {

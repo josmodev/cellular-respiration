@@ -649,22 +649,28 @@
     gap: 1.75rem;
     max-width: 52rem;
     margin: 0 auto;
-    padding: 1.5rem 1.25rem 3rem;
+    padding: var(--space-6) 1.25rem var(--space-12);
   }
 
   h1 {
     margin: 0;
-    font: 600 2rem/1.15 var(--font-atlas, serif);
+    font-weight: var(--weight-semibold);
+    font-size: var(--fs-3xl);
+    line-height: var(--lh-3xl);
+    font-family: var(--font-atlas, serif);
   }
 
   h2 {
-    margin: 0 0 0.6rem;
-    font: 600 1.35rem/1.25 var(--font-atlas, serif);
+    margin: 0 0 var(--space-2);
+    font-weight: var(--weight-semibold);
+    font-size: var(--fs-xl);
+    line-height: var(--lh-xl);
+    font-family: var(--font-atlas, serif);
   }
 
   .lead {
     max-width: 40rem;
-    margin: 0.35rem 0 0;
+    margin: var(--space-1-5) 0 0;
     color: var(--text-muted);
   }
 
@@ -681,23 +687,24 @@
   }
 
   .small {
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .problems,
   .notice {
     margin: 0;
-    padding: 0.4rem 0.8rem;
+    padding: var(--space-1-5) var(--space-3);
     background: var(--problem-bg);
     color: var(--problem-text);
-    border: 1px solid var(--problem-border);
-    border-radius: var(--radius);
-    font-size: 0.9rem;
+    border-radius: var(--radius-md);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .problems summary {
     cursor: pointer;
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   /* ---------- i dag ---------- */
@@ -705,11 +712,11 @@
   .today {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.5rem 1.5rem;
+    gap: var(--space-2) var(--space-6);
     align-items: center;
-    padding: 1.1rem 0 1.25rem;
-    border-top: 2px solid var(--ink);
-    border-bottom: 1px solid var(--border);
+    padding: var(--space-4) 0 var(--space-6);
+    border-top: 1px solid var(--c-rule);
+    border-bottom: 1px solid var(--c-rule);
   }
 
   .today > :not(.today-main, .btn) {
@@ -721,43 +728,55 @@
   }
 
   .count {
-    font: 600 1.25rem/1.3 var(--font-atlas, serif);
+    font-weight: var(--weight-semibold);
+    font-size: var(--fs-xl);
+    line-height: var(--lh-xl);
+    font-family: var(--font-atlas, serif);
+    /* Serifen er bredere enn systemfonten: unngå at ett ord blir stående alene. */
+    text-wrap: balance;
   }
 
+  /* Serifen finnes bare i vekt 600; strong ville ellers bedt om 900. */
   .count strong {
-    font-size: 1.6rem;
+    font-size: var(--fs-2xl);
+    line-height: var(--lh-2xl);
+    font-weight: var(--weight-semibold);
   }
 
+  /* Under 18 px: grensesnittfonten, ikke serifen. */
   .count span {
     color: var(--text-muted);
-    font-size: 1.05rem;
+    font-family: var(--font-ui);
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
   }
 
   .catch {
-    font-size: 0.95rem;
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
   }
 
   .frame {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem 1.5rem;
+    gap: var(--space-1-5) var(--space-6);
     color: var(--text-muted);
   }
 
   .seg {
     display: inline-flex;
-    margin: 0 0.3rem;
+    margin: 0 var(--space-1);
     vertical-align: middle;
     border: 1px solid var(--paper-edge);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
     overflow: hidden;
   }
 
   .seg button {
     min-width: 2.6rem;
     min-height: 2rem;
-    padding: 0.2rem 0.6rem;
+    padding: var(--space-1) var(--space-2);
     border: 0;
     background: transparent;
     color: var(--text-muted);
@@ -766,31 +785,32 @@
   }
 
   .seg button[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--paper-solid);
-    font-weight: 650;
+    background: var(--c-action);
+    color: var(--c-action-text);
+    font-weight: var(--weight-semibold);
   }
 
   .next a {
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .backup {
-    padding: 0.35rem 0.7rem;
-    border-left: 3px solid var(--accent);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--c-surface-sunken);
   }
 
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.35rem 0.85rem;
+    padding: var(--space-1-5) var(--space-3);
     border: 1px solid var(--paper-edge);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--paper-solid);
     color: var(--ink);
     font: inherit;
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     text-decoration: none;
     cursor: pointer;
   }
@@ -800,15 +820,21 @@
   }
 
   .btn.primary {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--paper-solid);
+    border-color: var(--c-action);
+    background: var(--c-action);
+    color: var(--c-action-text);
+  }
+
+  .btn.primary:hover:not(:disabled) {
+    border-color: var(--c-action-hover);
+    background: var(--c-action-hover);
   }
 
   .btn.big {
-    padding: 0.7rem 1.3rem;
-    font-size: 1.05rem;
-    border-radius: 10px;
+    padding: var(--space-3) 1.3rem;
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
+    border-radius: var(--radius-md);
   }
 
   .btn.quiet {
@@ -826,7 +852,7 @@
     background: none;
     color: var(--accent);
     font: inherit;
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     text-decoration: underline;
     cursor: pointer;
   }
@@ -836,16 +862,17 @@
   .legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.3rem 1.1rem;
-    margin: 0 0 1rem;
+    gap: var(--space-1) var(--space-4);
+    margin: 0 0 var(--space-4);
     color: var(--text-muted);
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .legend > span {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: var(--space-1-5);
   }
 
   .week {
@@ -857,22 +884,26 @@
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.2rem 1rem;
-    padding-bottom: 0.3rem;
-    border-bottom: 1.5px solid var(--ink);
+    gap: var(--space-1) var(--space-4);
+    padding-bottom: var(--space-1);
+    border-bottom: 1px solid var(--c-rule);
   }
 
+  /* Etiketten over en gruppe: små versaler, nedtonet (som i panelet). */
   .week-head h3 {
     margin: 0;
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    color: var(--c-text-2);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
   }
 
   .week-head span {
     color: var(--text-muted);
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .week ul {
@@ -884,10 +915,10 @@
   .row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto 5.5rem 11rem;
-    gap: 0.5rem 1rem;
+    gap: var(--space-2) var(--space-4);
     align-items: center;
     min-height: 3.2rem;
-    padding: 0.45rem 0;
+    padding: var(--space-2) 0;
     border-bottom: 1px solid var(--border);
   }
 
@@ -900,19 +931,20 @@
   }
 
   .name {
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .name small {
     display: block;
     color: var(--text-muted);
-    font-size: 0.8rem;
-    font-weight: 400;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-regular);
   }
 
   .rings {
     display: inline-flex;
-    gap: 0.45rem;
+    gap: var(--space-2);
   }
 
   .due {
@@ -939,7 +971,7 @@
   .sets {
     display: grid;
     gap: 0;
-    margin: 0.5rem 0 0;
+    margin: var(--space-2) 0 0;
     padding: 0;
     list-style: none;
   }
@@ -947,21 +979,22 @@
   .set {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.25rem 1rem;
+    gap: var(--space-1) var(--space-4);
     align-items: start;
-    padding: 0.7rem 0;
+    padding: var(--space-3) 0;
     border-top: 1px solid var(--border);
   }
 
   .set-main {
     display: grid;
-    gap: 0.2rem;
+    gap: var(--space-1);
     min-width: 0;
   }
 
   .set h3 {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
   }
 
   .set p {
@@ -971,7 +1004,7 @@
   .meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 0.3rem;
+    gap: 0 var(--space-1);
   }
 
   .meta > span {
@@ -981,7 +1014,7 @@
   .results {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.15rem 0.6rem;
+    gap: var(--space-0-5) var(--space-2);
   }
 
   .about summary {
@@ -990,7 +1023,7 @@
   }
 
   .about p {
-    margin: 0.25rem 0 0;
+    margin: var(--space-1) 0 0;
   }
 
   /* ---------- innstillinger ---------- */
@@ -998,25 +1031,27 @@
   .settings {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: 0.75rem 1.25rem;
+    gap: var(--space-3) 1.25rem;
   }
 
   .settings label {
     display: grid;
-    gap: 0.25rem;
+    gap: var(--space-1);
     min-width: 0;
     color: var(--text-muted);
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .settings label.check {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-2);
     align-self: end;
     min-height: 2.25rem;
     color: var(--text);
-    font-size: 0.95rem;
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
     cursor: pointer;
   }
 
@@ -1031,29 +1066,30 @@
     min-width: 0;
     max-width: 100%;
     min-height: 2.25rem;
-    padding: 0.3rem 0.5rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    padding: var(--space-1) var(--space-8) var(--space-1) var(--space-2);
+    background-color: var(--surface);
+    border: 1px solid var(--c-control);
+    border-radius: var(--radius-md);
     color: var(--text);
-    font-size: 0.95rem;
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
   }
 
   .mastery-hint {
-    margin: 0.3rem 0 0;
+    margin: var(--space-1) 0 0;
   }
 
   .week-link {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.3rem 0.7rem;
+    gap: var(--space-1) var(--space-3);
     min-height: 1.9rem;
-    margin: 0.6rem 0;
+    margin: var(--space-2) 0;
   }
 
   .rules {
-    margin: 0.6rem 0 0;
+    margin: var(--space-2) 0 0;
     color: var(--text-muted);
   }
 
@@ -1062,7 +1098,7 @@
   }
 
   .rules ul {
-    margin: 0.3rem 0 0;
+    margin: var(--space-1) 0 0;
     padding-left: 1.2rem;
   }
 
@@ -1070,8 +1106,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    margin: 0.4rem 0;
+    gap: var(--space-2);
+    margin: var(--space-1-5) 0;
   }
 
   .file {
@@ -1082,25 +1118,26 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
+    gap: var(--space-1-5);
   }
 
   .message {
-    margin: 0.4rem 0;
+    margin: var(--space-1-5) 0;
   }
 
   .draft .badge {
-    margin-right: 0.25rem;
+    margin-right: var(--space-1);
   }
 
   @media (max-width: 40rem) {
     .ov {
       gap: 1.25rem;
-      padding: 0.75rem 1rem 2.5rem;
+      padding: var(--space-3) var(--space-4) 2.5rem;
     }
 
     h1 {
-      font-size: 1.6rem;
+      font-size: var(--fs-2xl);
+      line-height: var(--lh-2xl);
     }
 
     .today {
@@ -1141,7 +1178,7 @@
       grid-template-areas:
         'name go'
         'rings due';
-      gap: 0.35rem 0.75rem;
+      gap: var(--space-1-5) var(--space-3);
     }
 
     .name {

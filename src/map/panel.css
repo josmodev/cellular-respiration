@@ -22,11 +22,11 @@
   width: 2rem;
   height: 2rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   /* Egen bakgrunn, så krysset er lesbart også når tekst ruller forbi under det. */
   background: var(--surface);
   color: var(--text-muted);
-  font-size: 1.25rem;
+  font-size: var(--fs-xl);
   line-height: 1;
   cursor: pointer;
 }
@@ -44,65 +44,69 @@
 }
 
 .dp-head {
-  padding: 1rem 3rem 0.75rem 1.1rem;
+  padding: var(--space-4) var(--space-12) var(--space-3) var(--space-4);
 }
 
 .dp-over {
-  margin: 0 0 0.3rem;
-  font-size: 0.74rem;
-  font-weight: 650;
-  letter-spacing: 0.06em;
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .dp-head h2 {
   margin: 0;
-  font-size: 1.12rem;
-  line-height: 1.3;
-  font-weight: 700;
+  font-size: var(--fs-lg);
+  line-height: var(--lh-lg);
+  font-weight: var(--weight-semibold);
   overflow-wrap: anywhere;
 }
 
 .dp-sub {
-  margin: 0.25rem 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
   overflow-wrap: anywhere;
 }
 
 .dp-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 0.6rem 0 0;
+  gap: var(--space-1-5);
+  margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
 }
 
+/* Som merkene i informasjonspanelet (.ip-badge): tonet flate uten ramme. */
 .dp-tag {
   display: inline-flex;
   align-items: center;
-  gap: 0.35em;
-  padding: 0.05em 0.55em;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface-2);
-  font-size: 0.8rem;
-  line-height: 1.5;
+  gap: var(--space-1);
+  min-height: 24px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--neutral-bg);
+  color: var(--neutral-fg);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: var(--weight-semibold);
   white-space: nowrap;
 }
 
 .dp-tag-irreversible {
-  border-color: var(--irreversible);
-  color: var(--irreversible);
-  background: transparent;
+  background: var(--red-bg);
+  color: var(--red-fg);
 }
 
 .dp-tag-rate {
-  border-color: var(--rate-limiting);
-  color: var(--rate-limiting);
-  background: transparent;
+  background: var(--amber-bg);
+  color: var(--amber-fg);
 }
 
 .dp-tag svg {
@@ -118,15 +122,15 @@ button.dp-tag-week {
   background: transparent;
   color: var(--week);
   font: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-xs);
   cursor: pointer;
 }
 
 button.dp-tag-week.dp-tag-week-also {
   border-style: dashed;
-  font-weight: 500;
+  font-weight: var(--weight-regular);
 }
 
 button.dp-tag-week:hover {
@@ -142,7 +146,7 @@ button.dp-tag-week[aria-pressed='true'] {
 /* «Moduluke» nederst i panelet: uken, kilden den er regnet ut fra, og forbeholdene. */
 .dp-week {
   margin-top: 1.2rem;
-  padding: 0.1rem 0 0.1rem 0.7rem;
+  padding: var(--space-0-5) 0 var(--space-0-5) var(--space-3);
   border-left: 3px solid var(--week);
 }
 
@@ -151,7 +155,7 @@ button.dp-tag-week[aria-pressed='true'] {
 }
 
 .dp-body .dp-week p {
-  margin: 0.3rem 0 0;
+  margin: var(--space-1) 0 0;
 }
 
 /* faner */
@@ -160,21 +164,21 @@ button.dp-tag-week[aria-pressed='true'] {
   top: 0;
   z-index: 1;
   display: flex;
-  gap: 0.25rem;
+  gap: var(--space-1);
   /* Luft til høyre for lukkeknappen, som ligger over fanelinjen når panelet er rullet. */
-  padding: 0 3rem 0 0.85rem;
+  padding: 0 var(--space-12) 0 var(--space-3);
   border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
 
 .dp-tab {
-  padding: 0.5rem 0.6rem;
+  padding: var(--space-2) var(--space-2);
   border: 0;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   background: transparent;
   color: var(--text-muted);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   cursor: pointer;
 }
 
@@ -195,14 +199,15 @@ button.dp-tag-week[aria-pressed='true'] {
 .dp-count {
   margin-left: 0.3em;
   padding: 0 0.45em;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--surface-2);
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: var(--weight-semibold);
 }
 
 .dp-body {
-  padding: 0.9rem 1.1rem 1.5rem;
+  padding: var(--space-4) var(--space-4) var(--space-6);
 }
 
 .dp-body > :first-child {
@@ -210,22 +215,23 @@ button.dp-tag-week[aria-pressed='true'] {
 }
 
 .dp-lead {
-  margin: 0 0 1rem;
-  font-size: 1rem;
-  line-height: 1.5;
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
 }
 
 .dp-body h3 {
-  margin: 1.25rem 0 0.4rem;
-  font-size: 0.74rem;
-  font-weight: 650;
-  letter-spacing: 0.06em;
+  margin: 1.25rem 0 var(--space-1-5);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .dp-body p {
-  margin: 0 0 0.6rem;
+  margin: 0 0 var(--space-2);
 }
 
 .dp-body ul {
@@ -234,7 +240,7 @@ button.dp-tag-week[aria-pressed='true'] {
 }
 
 .dp-body li {
-  margin: 0.3rem 0;
+  margin: var(--space-1) 0;
 }
 
 .dp-muted {
@@ -242,30 +248,32 @@ button.dp-tag-week[aria-pressed='true'] {
 }
 
 .dp-small {
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
 /* reaksjonsligningen */
 .dp-equation {
-  padding: 0.65rem 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-2);
+  padding: var(--space-3) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--c-surface-sunken);
 }
 
 .dp-equation-row {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.15rem 0.4rem;
+  gap: var(--space-0-5) var(--space-1-5);
   margin: 0;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .dp-equation-row + .dp-equation-row {
-  margin-top: 0.35rem;
-  font-size: 0.9rem;
-  font-weight: 500;
+  margin-top: var(--space-1-5);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  font-weight: var(--weight-regular);
   color: var(--cofactor);
 }
 
@@ -273,16 +281,16 @@ button.dp-tag-week[aria-pressed='true'] {
 .dp-where {
   padding: 0 0.4em;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   color: var(--text-muted);
-  font-size: 0.74rem;
-  font-weight: 500;
-  line-height: 1.45;
+  font-size: var(--fs-xs);
+  font-weight: var(--weight-regular);
+  line-height: var(--lh-xs);
   white-space: nowrap;
 }
 
 .dp-arrow {
-  font-weight: 700;
+  font-weight: var(--weight-semibold);
   color: var(--line);
 }
 
@@ -293,9 +301,10 @@ button.dp-tag-week[aria-pressed='true'] {
 .dp-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin: 0.5rem 0 0;
-  font-size: 0.88rem;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
   color: var(--text-muted);
 }
 
@@ -323,14 +332,14 @@ button.dp-tag-week[aria-pressed='true'] {
   align-items: center;
   justify-content: center;
   min-width: 4.5em;
-  padding: 0 0.5em;
+  padding: var(--space-0-5) 0.5em;
   border: 1px dashed var(--text-muted);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--station-hidden-fill);
   color: var(--text-muted);
   font: inherit;
-  font-weight: 700;
-  line-height: 1.35;
+  font-weight: var(--weight-semibold);
+  line-height: 1;
   cursor: pointer;
 }
 
@@ -341,12 +350,12 @@ button.dp-tag-week[aria-pressed='true'] {
 }
 
 .dp-button {
-  padding: 0.4rem 0.9rem;
+  padding: var(--space-1-5) var(--space-4);
   border: 1px solid var(--accent);
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   background: var(--accent);
   color: var(--accent-contrast);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   cursor: pointer;
 }
 
@@ -357,28 +366,30 @@ button.dp-tag-week[aria-pressed='true'] {
 /* regnskap */
 .dp-ledger {
   display: grid;
-  gap: 0.45rem;
+  gap: var(--space-2);
   margin: 0;
 }
 
 .dp-ledger dt {
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
   color: var(--text-muted);
 }
 
 .dp-ledger dd {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
-  margin: 0.15rem 0 0;
+  gap: var(--space-1);
+  margin: var(--space-0-5) 0 0;
 }
 
 .dp-amount {
   padding: 0.05em 0.5em;
   border: 1px solid var(--border);
-  border-radius: 4px;
-  font-size: 0.86rem;
-  font-weight: 600;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -395,7 +406,7 @@ button.dp-tag-week[aria-pressed='true'] {
 /* lister med innføringer (regulatorer, isoenzymer, forgreninger) */
 .dp-items {
   display: grid;
-  gap: 0.55rem;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -403,34 +414,37 @@ button.dp-tag-week[aria-pressed='true'] {
 
 .dp-items > li {
   margin: 0;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--c-surface-sunken);
 }
 
 .dp-item-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.2rem 0.5rem;
+  gap: var(--space-1) var(--space-2);
   margin: 0;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .dp-item-head .dp-muted {
-  font-weight: 400;
-  font-size: 0.88rem;
+  font-weight: var(--weight-regular);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
 .dp-items p {
-  margin: 0.3rem 0 0;
-  font-size: 0.9rem;
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
 .dp-items > li.dp-reg {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.6rem;
+  gap: var(--space-2);
 }
 
 .dp-effect {
@@ -438,19 +452,20 @@ button.dp-tag-week[aria-pressed='true'] {
   place-items: center;
   width: 1.3rem;
   height: 1.3rem;
-  margin-top: 0.05rem;
+  margin-top: var(--space-0-5);
   border: 1.5px solid currentColor;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
 }
 
 .dp-items p.dp-reg-meta {
-  margin-top: 0.1rem;
-  font-size: 0.86rem;
+  margin-top: var(--space-0-5);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
   color: var(--text-muted);
 }
 
 .dp-reg-meta strong {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .dp-activates {
@@ -462,7 +477,8 @@ button.dp-tag-week[aria-pressed='true'] {
 }
 
 .dp-qualifier {
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
   color: var(--text-muted);
 }
 
@@ -475,10 +491,10 @@ button.dp-tag-week[aria-pressed='true'] {
 
 .dp-steps li {
   display: flex;
-  gap: 0.6rem;
+  gap: var(--space-2);
   align-items: baseline;
   margin: 0;
-  padding: 0.25rem 0;
+  padding: var(--space-1) 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -495,43 +511,45 @@ button.dp-tag-week[aria-pressed='true'] {
 }
 
 .dp-phase {
-  margin: 0.8rem 0 0.2rem;
-  font-size: 0.84rem;
-  font-weight: 600;
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  font-weight: var(--weight-semibold);
   color: var(--text-muted);
 }
 
 /* kontrollstatus og kilder */
 .dp-review {
-  margin-top: 1.5rem;
-  padding-top: 0.8rem;
+  margin-top: var(--space-6);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--border);
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
   color: var(--text-muted);
 }
 
 .dp-review p {
-  margin: 0.35rem 0 0;
+  margin: var(--space-1-5) 0 0;
   font-size: inherit;
 }
 
 .dp-review ul {
-  margin: 0.3rem 0 0;
-  padding-left: 1.1rem;
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
 }
 
 .dp-review li {
-  margin: 0.2rem 0;
+  margin: var(--space-1) 0;
 }
 
 .dp-review-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-1-5);
   margin: 0;
 }
 
 .dp-review-block + .dp-review-block {
-  margin-top: 0.8rem;
+  margin-top: var(--space-3);
 }

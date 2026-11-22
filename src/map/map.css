@@ -26,7 +26,16 @@
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
-  font-family: var(--font-ui);
+  /* Kartets tekst beholder systemfonten til kartetrinnet (app.css, --font-map). */
+  font-family: var(--font-map);
+  /* Fargene beholder kartets gamle verdier til kartetrinnet (app.css, --map-*). */
+  --ink: var(--map-ink);
+  --ink-soft: var(--map-ink-soft);
+  --text-muted: var(--map-text-muted);
+  --surface: var(--map-surface);
+  --surface-2: var(--map-surface-2);
+  --paper-solid: var(--map-paper-solid);
+  --border: var(--map-border);
   /*
    * Fargen bak tekst og buer. Hvert trinn og hver stubb setter den til fargen på
    * kompartmentet det ligger i. Dette er verdien for alt annet.
@@ -50,7 +59,7 @@
 .mk-svg [tabindex]:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 /* ---------- zoomnivåer ---------- */
@@ -430,7 +439,7 @@
 }
 
 .mk-cell-label.mk-on-dark text {
-  fill: #fff;
+  fill: var(--cell-label-on-dark);
   stroke: none;
 }
 
@@ -600,7 +609,7 @@
 
 .mk-pin-number {
   fill: var(--arrow-paper);
-  font: 800 12.5px var(--font-ui);
+  font: 800 12.5px var(--font-map);
 }
 
 .mk-pin-tag {
@@ -611,7 +620,7 @@
 
 .mk-pin-sign {
   fill: var(--ink);
-  font: 800 13px var(--font-ui);
+  font: 800 13px var(--font-map);
 }
 
 /* Raden som er i fokus i linjen: en glorie rundt ringen. */

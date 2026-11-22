@@ -94,11 +94,11 @@
     /* Utsnittene er like høye og står på linje i toppen: da ligger atomene på linje. */
     align-items: flex-start;
     justify-content: center;
-    gap: 0.5rem;
+    gap: var(--space-2);
     /* --pf-top: mer luft øverst når noe står i hjørnet av boksen (CofactorStructures). */
     padding: var(--pf-top, 0.8rem) 0.6rem 0.6rem;
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     background: var(--surface);
     color: var(--text);
   }
@@ -112,13 +112,14 @@
   figure {
     display: grid;
     justify-items: center;
-    gap: 0.3rem;
+    gap: var(--space-1);
     min-width: 0;
     margin: 0;
   }
 
   figcaption {
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     text-align: center;
   }
 
@@ -126,7 +127,8 @@
     display: grid;
     place-items: center;
     height: var(--pf-extent);
-    font-size: 1.3rem;
+    font-size: var(--fs-xl);
+    line-height: var(--lh-xl);
     color: var(--text-muted);
   }
 

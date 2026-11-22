@@ -27,6 +27,7 @@
 -->
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte'
+  import Icon from '../../ui/Icon.svelte'
   import { PRACTICE_UI } from '../practiceText'
   import { STEP_NAMES, STEPS, type StepNo } from '../stair'
 
@@ -146,9 +147,7 @@
       title={PRACTICE_UI.closeTitle}
       onclick={onclose}
     >
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-        <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" />
-      </svg>
+      <Icon name="x" />
     </button>
   </header>
   <div class="tb-body">
@@ -175,38 +174,42 @@
     flex-direction: column;
     width: min(560px, calc(100% - var(--free-left, 0px) - 24px));
     max-height: 40%;
-    padding: 8px 12px 10px;
+    padding: var(--space-2) var(--space-3) var(--space-3);
     transform: translateX(-50%);
     background: var(--paper-solid);
-    border: 1px solid var(--paper-edge);
-    border-radius: 13px;
-    box-shadow: var(--paper-shadow);
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-3);
     color: var(--text);
-    font-size: 13.5px;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .tb-head {
     display: flex;
     flex: none;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     min-width: 0;
   }
 
   .mini {
     display: inline-flex;
     flex: none;
-    gap: 3px;
+    gap: var(--space-1);
   }
 
   .mini i {
     width: 16px;
     height: 16px;
     border: 1.4px solid var(--paper-edge);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--paper-solid);
     color: var(--text-muted);
-    font: 700 9px/13px var(--font-ui);
+    font-weight: var(--weight-semibold);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-family: var(--font-ui);
     font-style: normal;
     text-align: center;
   }
@@ -227,22 +230,19 @@
     min-width: 0;
     margin: 0;
     color: var(--ink);
-    font: 700 12.5px/1.3 var(--font-ui);
+    font-weight: var(--weight-semibold);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-family: var(--font-ui);
   }
 
   .where:focus {
     outline: none;
   }
 
-  .where:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
-    border-radius: 3px;
-  }
-
   .pos {
     color: var(--text-muted);
-    font-weight: 500;
+    font-weight: var(--weight-regular);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -259,7 +259,7 @@
     height: 28px;
     padding: 0;
     border: 0;
-    border-radius: 7px;
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;
@@ -268,13 +268,6 @@
   .x:hover {
     background: color-mix(in oklab, var(--ink) 9%, transparent);
     color: var(--ink);
-  }
-
-  .x svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.7;
-    stroke-linecap: round;
   }
 
   .tb-body {
@@ -289,8 +282,8 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 6px;
-    margin-top: 6px;
+    gap: var(--space-1-5);
+    margin-top: var(--space-1-5);
   }
 
   /*
@@ -303,9 +296,9 @@
       left: 0;
       width: auto;
       max-height: 30%;
-      padding: 7px 10px 8px;
+      padding: var(--space-2) var(--space-3) var(--space-2);
       transform: none;
-      border-radius: 13px 13px 0 0;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
       border-bottom: 0;
     }
 

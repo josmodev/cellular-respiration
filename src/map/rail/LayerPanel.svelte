@@ -27,6 +27,7 @@
 -->
 <script lang="ts">
   import type { WorldLayout } from '../../model/schema'
+  import Icon from '../../ui/Icon.svelte'
   import { app } from '../../store/app.svelte'
   import { MASTERY_UI } from '../../quiz/practiceText'
   import { FAMILY_CHOICES } from '../../store/route'
@@ -135,9 +136,7 @@
 {#if hasStructures}
   <p class="rl-p">
     <button type="button" class="rl-btn" aria-pressed={atAtom} onclick={onstructures}>
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-        <path d="M 8 1.6 L 13.6 4.8 V 11.2 L 8 14.4 L 2.4 11.2 V 4.8 Z" />
-      </svg>
+      <Icon name="hexagon" />
       {atAtom ? RAIL_UI.fromStructures : RAIL_UI.toStructures}
     </button>
   </p>
@@ -169,26 +168,27 @@
 
 <style>
   .first {
-    margin-top: 4px;
+    margin-top: var(--space-1);
   }
 
   .fams {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: var(--space-1);
   }
 
   .fam {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 2px 10px 2px 5px;
+    gap: var(--space-1);
+    padding: var(--space-0-5) var(--space-3) var(--space-0-5) var(--space-1);
     border: 1px solid var(--paper-edge);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background: var(--paper-solid);
     color: var(--ink);
-    font-size: 12.5px;
-    font-weight: 600;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
     cursor: pointer;
   }
 
@@ -207,18 +207,11 @@
   }
 
   .note {
-    margin-top: 7px;
+    margin-top: var(--space-2);
   }
 
   .toggles {
     margin: 0 -8px;
-  }
-
-  .rl-btn svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linejoin: round;
   }
 
   .rl-btn[aria-pressed='true'] {
@@ -234,7 +227,7 @@
   @media (max-width: 560px) {
     .phone-only {
       display: block;
-      margin-top: 12px;
+      margin-top: var(--space-3);
     }
   }
 

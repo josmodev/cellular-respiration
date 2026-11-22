@@ -96,10 +96,10 @@
 <style>
   .kinetics {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-4);
     max-width: 78rem;
     margin: 0 auto;
-    padding: 1rem 1.25rem 3rem;
+    padding: var(--space-4) 1.25rem var(--space-12);
   }
 
   .head {
@@ -107,40 +107,44 @@
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 0.6rem 1.5rem;
-    padding-bottom: 0.6rem;
+    gap: var(--space-2) var(--space-6);
+    padding-bottom: var(--space-2);
     border-bottom: 1px solid var(--border);
   }
 
+  /* Visningstittelen i tittelskriften, som «Øv» og panelene. */
   h1 {
     margin: 0;
-    font-size: 1.45rem;
-    line-height: 1.2;
+    font-family: var(--font-display);
+    font-size: var(--fs-2xl);
+    line-height: var(--lh-2xl);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tight);
   }
 
   .title p {
-    margin: 0.15rem 0 0;
+    margin: var(--space-0-5) 0 0;
     color: var(--text-muted);
   }
 
   .status {
     display: inline-flex;
-    gap: 0.3rem;
-    margin-left: 0.35rem;
+    gap: var(--space-1);
+    margin-left: var(--space-1-5);
     vertical-align: middle;
   }
 
   .tabs {
     display: flex;
-    gap: 0.25rem;
+    gap: var(--space-1);
   }
 
   .tabs a {
-    padding: 0.4rem 0.85rem;
-    border-radius: var(--radius);
+    padding: var(--space-1-5) var(--space-3);
+    border-radius: var(--radius-md);
     color: var(--text-muted);
     text-decoration: none;
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .tabs a:hover {
@@ -155,24 +159,26 @@
   }
 
   .problems {
-    padding: 0.4rem 0.8rem;
+    padding: var(--space-1-5) var(--space-3);
     background: var(--problem-bg);
     color: var(--problem-text);
     border: 1px solid var(--problem-border);
-    border-radius: var(--radius);
-    font-size: 0.9rem;
+    border-radius: var(--radius-md);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .problems summary {
     cursor: pointer;
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .problems ul {
-    margin: 0.4rem 0 0.2rem;
+    margin: var(--space-1-5) 0 var(--space-1);
     padding-left: 1.2rem;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-family: var(--font-code);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   /* Fingervennlige faner på berøringsskjerm og smal skjerm. */
@@ -186,15 +192,16 @@
 
   @media (max-width: 40rem) {
     .kinetics {
-      padding: 0.75rem 0.75rem 2.5rem;
+      padding: var(--space-3) var(--space-3) 2.5rem;
     }
 
     h1 {
-      font-size: 1.25rem;
+      font-size: var(--fs-xl);
+      line-height: var(--lh-xl);
     }
 
     .tabs a {
-      padding: 0.4rem 0.65rem;
+      padding: var(--space-1-5) var(--space-3);
     }
   }
 </style>

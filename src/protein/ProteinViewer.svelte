@@ -646,7 +646,7 @@
     --pv-coil: var(--port);
 
     display: grid;
-    gap: 0.5rem;
+    gap: var(--space-2);
     min-width: 0;
     color: var(--text);
   }
@@ -682,15 +682,15 @@
   .pv-head {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem 0.6rem;
+    gap: var(--space-1-5) var(--space-2);
     align-items: baseline;
   }
 
   .pv-name {
     margin: 0;
-    font-size: 1rem;
-    font-weight: 650;
-    line-height: 1.3;
+    font-size: var(--fs-base);
+    font-weight: var(--weight-semibold);
+    line-height: var(--lh-base);
     letter-spacing: 0;
     text-transform: none;
     color: var(--text);
@@ -700,19 +700,21 @@
   .pv-facts {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.1rem 0.5rem;
+    gap: var(--space-0-5) var(--space-2);
     margin: 0;
     color: var(--text-muted);
-    font-size: 0.86rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .pv-facts span + span::before {
     content: '·';
-    margin-right: 0.5rem;
+    margin-right: var(--space-2);
   }
 
   .pv-id {
     font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     color: var(--text);
   }
 
@@ -725,24 +727,25 @@
   .pv-group {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.3rem;
+    gap: var(--space-1);
     align-items: center;
   }
 
   .pv-row-label {
     margin: 0;
     color: var(--text-muted);
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .pv-chip {
-    padding: 0.2rem 0.6rem;
+    padding: var(--space-1) var(--space-2);
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background: var(--surface);
     color: var(--text);
-    font-size: 0.84rem;
-    line-height: 1.4;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     cursor: pointer;
   }
 
@@ -772,7 +775,7 @@
 
   .pv-frame {
     display: grid;
-    gap: 0.4rem;
+    gap: var(--space-1-5);
     min-width: 0;
   }
 
@@ -780,7 +783,7 @@
   .pv-max {
     grid-template-rows: auto 1fr auto;
     align-content: stretch;
-    padding: 0.75rem;
+    padding: var(--space-3);
     background: var(--surface);
     overflow: auto;
   }
@@ -800,7 +803,7 @@
   .pv-toolbar {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.3rem 0.75rem;
+    gap: var(--space-1) var(--space-3);
     align-items: center;
   }
 
@@ -812,7 +815,7 @@
     position: relative;
     min-width: 0;
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     background: var(--pv-stage);
     overflow: hidden;
   }
@@ -826,19 +829,19 @@
     display: grid;
     place-content: center;
     justify-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem;
+    gap: var(--space-2);
+    padding: var(--space-3);
     border-style: dashed;
     text-align: center;
   }
 
   .pv-start {
-    padding: 0.45rem 1rem;
+    padding: var(--space-2) var(--space-4);
     border: 1px solid var(--accent);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     background: var(--accent);
     color: var(--accent-contrast);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     cursor: pointer;
   }
 
@@ -850,7 +853,8 @@
     margin: 0;
     max-width: 44ch;
     color: var(--text-muted);
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .pv-overlay {
@@ -859,7 +863,7 @@
     display: grid;
     place-content: center;
     margin: 0;
-    padding: 1rem;
+    padding: var(--space-4);
     background: color-mix(in srgb, var(--pv-stage) 85%, transparent);
     color: var(--text);
     text-align: center;
@@ -867,15 +871,16 @@
 
   .pv-overlay-corner {
     inset: auto 0.5rem 0.5rem auto;
-    padding: 0.15rem 0.6rem;
+    padding: var(--space-0-5) var(--space-2);
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background: var(--surface);
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .pv-error {
-    gap: 0.6rem;
+    gap: var(--space-2);
     background: var(--problem-bg);
     color: var(--problem-text);
   }
@@ -888,7 +893,7 @@
   .pv-error-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1rem;
+    gap: var(--space-2) var(--space-4);
     align-items: center;
     justify-content: center;
   }
@@ -900,32 +905,35 @@
   .pv-status {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.1rem 0.75rem;
+    gap: var(--space-0-5) var(--space-3);
     justify-content: space-between;
     min-height: 1.3em;
     margin: 0;
     color: var(--text-muted);
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .pv-hover {
     color: var(--text);
     font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 
   .pv-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.2rem 1rem;
+    gap: var(--space-1) var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 0.84rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .pv-legend li {
     display: inline-flex;
-    gap: 0.35rem;
+    gap: var(--space-1-5);
     align-items: center;
     margin: 0;
   }
@@ -934,23 +942,24 @@
     width: 0.9rem;
     height: 0.9rem;
     border: 1px solid var(--border);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
   }
 
   .pv-note {
     margin: 0;
-    padding: 0.4rem 0.6rem;
+    padding: var(--space-1-5) var(--space-2);
     border: 1px dashed var(--draft-border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     background: var(--draft-bg);
     color: var(--draft-text);
-    font-size: 0.84rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .pv-finder ul {
     display: grid;
-    gap: 0.3rem;
-    margin: 0.25rem 0 0;
+    gap: var(--space-1);
+    margin: var(--space-1) 0 0;
     padding: 0;
     list-style: none;
   }
@@ -958,7 +967,7 @@
   .pv-finder li {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.2rem 0.5rem;
+    gap: var(--space-1) var(--space-2);
     align-items: baseline;
     margin: 0;
   }
@@ -966,16 +975,19 @@
   .pv-role,
   .pv-missing {
     color: var(--text-muted);
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .pv-finder-note {
     flex-basis: 100%;
-    font-size: 0.84rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .pv-details {
-    font-size: 0.86rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .pv-details summary {
@@ -986,12 +998,12 @@
   .pv-details dl {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 0.15rem 0.75rem;
-    margin: 0.4rem 0;
+    gap: var(--space-0-5) var(--space-3);
+    margin: var(--space-1-5) 0;
   }
 
   .pv-details dt {
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .pv-details dd {
@@ -1000,13 +1012,14 @@
   }
 
   .pv-details p {
-    margin: 0.4rem 0 0;
+    margin: var(--space-1-5) 0 0;
     max-width: 75ch;
   }
 
   .pv-credit {
     margin: 0;
     color: var(--text-muted);
-    font-size: 0.78rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 </style>

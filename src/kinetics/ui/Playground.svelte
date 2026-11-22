@@ -491,7 +491,7 @@
               <span>
                 {capitalize(candidate.name.nb)}
                 {#if candidate.origin === 'extra'}
-                  <span class="badge badge-draft">Ikke fra forelesning</span>
+                  <span class="badge badge-addition">Ikke fra forelesning</span>
                 {/if}
               </span>
             </label>
@@ -677,12 +677,13 @@
 <style>
   .playground {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-4);
   }
 
   h3 {
-    margin: 0 0 0.4rem;
-    font-size: 1rem;
+    margin: 0 0 var(--space-1-5);
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
   }
 
   /* ---------- modusvelger ---------- */
@@ -690,18 +691,18 @@
   .mode {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: var(--space-1-5);
   }
 
   .mode-option {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.4rem 0.7rem;
+    gap: var(--space-1-5);
+    padding: var(--space-1-5) var(--space-3);
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    font-weight: 600;
+    border-radius: var(--radius-md);
+    font-weight: var(--weight-semibold);
     cursor: pointer;
   }
 
@@ -714,7 +715,7 @@
 
   .panel {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-4);
     align-items: start;
     /* Grafene måler bredden sin selv. Uten dette kunne de presse siden bredere enn skjermen. */
     min-width: 0;
@@ -728,22 +729,23 @@
 
   .controls {
     display: grid;
-    gap: 0.85rem;
-    padding: 0.9rem 1rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-4);
+    background: var(--c-surface);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-1);
   }
 
   .slider {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 0.15rem 0.5rem;
+    gap: var(--space-0-5) var(--space-2);
     align-items: baseline;
   }
 
   .slider label {
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .slider output {
@@ -760,7 +762,7 @@
 
   .choices {
     display: grid;
-    gap: 0.3rem;
+    gap: var(--space-1);
     min-width: 0;
     margin: 0;
     padding: 0;
@@ -769,35 +771,37 @@
 
   .choices legend {
     padding: 0;
-    margin-bottom: 0.2rem;
-    font-weight: 600;
+    margin-bottom: var(--space-1);
+    font-weight: var(--weight-semibold);
   }
 
   .choice {
     display: flex;
     align-items: baseline;
-    gap: 0.45rem;
+    gap: var(--space-2);
     cursor: pointer;
   }
 
   .choice .badge {
-    margin-left: 0.2rem;
-    font-size: 0.7rem;
+    margin-left: var(--space-1);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .fineprint {
     margin: 0;
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     color: var(--text-muted);
   }
 
   .plot-block .fineprint {
-    margin-top: 0.4rem;
+    margin-top: var(--space-1-5);
   }
 
   .plots {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-4);
     min-width: 0;
   }
 
@@ -813,8 +817,9 @@
 
   /* Tallene som hører til hjelpelinjene i grafen. */
   .values {
-    margin: 0 0 0.35rem;
-    font-size: 0.85rem;
+    margin: 0 0 var(--space-1-5);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     font-variant-numeric: tabular-nums;
     color: var(--text-muted);
   }
@@ -836,22 +841,22 @@
 
     .plots {
       order: -1;
-      gap: 0.4rem;
+      gap: var(--space-1-5);
     }
 
     .plot-switch {
       display: flex;
-      gap: 0.3rem;
+      gap: var(--space-1);
     }
 
     .plot-switch button {
       flex: 1;
       min-height: 40px;
-      padding: 0.3rem 0.5rem;
+      padding: var(--space-1) var(--space-2);
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      font-weight: 600;
+      border-radius: var(--radius-md);
+      font-weight: var(--weight-semibold);
       cursor: pointer;
     }
 
@@ -870,7 +875,7 @@
     }
 
     .values {
-      margin-bottom: 0.25rem;
+      margin-bottom: var(--space-1);
     }
   }
 
@@ -880,7 +885,7 @@
       position: sticky;
       top: 0;
       z-index: 2;
-      padding: 0.4rem 0 0.1rem;
+      padding: var(--space-1-5) 0 var(--space-0-5);
       background: var(--bg);
       border-bottom: 1px solid var(--border);
     }
@@ -890,7 +895,7 @@
 
   .below {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-4);
     align-items: start;
   }
 
@@ -909,59 +914,63 @@
   .readouts {
     width: 100%;
     border-collapse: collapse;
-    background: var(--surface);
     font-variant-numeric: tabular-nums;
-    font-size: 0.92rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .readouts caption {
-    padding-bottom: 0.4rem;
+    padding-bottom: var(--space-1-5);
     text-align: left;
-    font-weight: 600;
-    font-size: 1rem;
+    font-weight: var(--weight-semibold);
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
   }
 
   .readouts th,
   .readouts td {
-    padding: 0.35rem 0.6rem;
-    border: 1px solid var(--border);
+    padding: var(--space-1-5) var(--space-2);
+    border: 0;
+    border-bottom: 1px solid var(--c-rule);
     text-align: right;
   }
 
+  /* Skillelinjer bare mellom rader; kolonnenavnene nedtonet (som etikettene i panelet). */
   .readouts thead th {
-    background: var(--surface-2);
+    color: var(--c-text-2);
   }
 
   @media (max-width: 40rem) {
     .readouts th,
     .readouts td {
-      padding: 0.3rem 0.4rem;
+      padding: var(--space-1) var(--space-1-5);
     }
   }
 
   .readouts th[scope='row'],
   .readouts thead th:first-child {
     text-align: left;
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .effect {
     white-space: nowrap;
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .effect-unchanged {
     color: var(--text-muted);
-    font-weight: 400;
+    font-weight: var(--weight-regular);
   }
 
   .explain {
     display: grid;
-    gap: 0.5rem;
-    padding: 0.9rem 1rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-4);
+    background: var(--c-surface);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-1);
   }
 
   .explain h3 {
@@ -973,23 +982,25 @@
   }
 
   .explain .note {
-    font-size: 0.88rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     color: var(--text-muted);
   }
 
   dl {
     display: grid;
-    gap: 0.15rem;
+    gap: var(--space-0-5);
     margin: 0;
   }
 
   dt {
-    font-size: 0.8rem;
-    font-weight: 600;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
     color: var(--text-muted);
   }
 
   dd {
-    margin: 0 0 0.35rem;
+    margin: 0 0 var(--space-1-5);
   }
 </style>

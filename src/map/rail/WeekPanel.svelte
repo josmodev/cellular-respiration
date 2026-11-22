@@ -252,19 +252,19 @@
 <style>
   .weeks {
     display: grid;
-    gap: 2px;
-    margin-bottom: 8px;
+    gap: var(--space-0-5);
+    margin-bottom: var(--space-2);
   }
 
   .weeks button {
     position: relative;
     display: grid;
     grid-template-columns: 26px 1fr auto;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: baseline;
-    padding: 5px 8px;
+    padding: var(--space-1) var(--space-2);
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--ink);
     text-align: left;
@@ -282,12 +282,14 @@
   }
 
   .theme {
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     color: var(--text-muted);
   }
 
   .weeks i {
-    font-size: 11px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     font-style: normal;
     font-variant-numeric: tabular-nums;
     color: var(--text-muted);
@@ -295,14 +297,14 @@
 
   /* Støtteuker har ingen egne veier: tallet står svakere. */
   .weeks .support b {
-    font-weight: 500;
+    font-weight: var(--weight-regular);
     color: var(--text-muted);
   }
 
   /* «Til og med»: ukene før den valgte er med. Strek i ukefargen langs venstre kant. */
   .weeks button.covered {
     box-shadow: inset 3px 0 0 var(--week);
-    border-radius: 2px 8px 8px 2px;
+    border-radius: var(--radius-sm) var(--radius-md) var(--radius-md) var(--radius-sm);
   }
 
   .weeks button[aria-pressed='true'] {
@@ -320,7 +322,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-1-5);
   }
 
   .modes .rl-seg button:disabled {
@@ -329,28 +331,29 @@
   }
 
   .summary {
-    margin-top: 10px;
-    padding-top: 8px;
+    margin-top: var(--space-3);
+    padding-top: var(--space-2);
     border-top: 1px solid var(--paper-rule);
   }
 
   .kicker {
-    margin-top: 2px;
+    margin-top: var(--space-0-5);
     color: var(--week);
   }
 
   h3 {
-    margin: 10px 0 3px;
-    font-size: 12.5px;
-    font-weight: 700;
+    margin: var(--space-3) 0 var(--space-1);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
     color: var(--ink);
   }
 
   ul {
     margin: 0;
-    padding-left: 18px;
-    font-size: 13px;
-    line-height: 1.5;
+    padding-left: var(--space-4);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   ul.planned .rl-link {
@@ -360,24 +363,25 @@
 
   .rl-link.selected {
     color: var(--selection);
-    font-weight: 650;
+    font-weight: var(--weight-semibold);
   }
 
   .more {
-    margin: 2px 0 0 18px;
-    font-size: 12.5px;
+    margin: var(--space-0-5) 0 0 var(--space-4);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     color: var(--text-muted);
   }
 
   .marked {
-    margin-top: 8px;
+    margin-top: var(--space-2);
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin: 12px 0 0;
+    gap: var(--space-1-5);
+    margin: var(--space-3) 0 0;
   }
 
   .visually-hidden {

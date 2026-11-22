@@ -3,6 +3,11 @@
   koenzymene sine, rollen (prostetisk gruppe eller kosubstrat), vitaminet koenzymet
   lages fra og strukturformelen (CofactorStructures). Alt kommer fra enzymets `subunits`
   i innholdet.
+
+  Props
+    graph    grafen (navnene på enzymene som deler et delenzym)
+    enzyme   komplekset
+    figures  tegn strukturformlene (av mens seksjonen er lukket: teksten står likevel i siden)
 -->
 <script lang="ts">
   import type { Graph } from '../../model/graph'
@@ -14,9 +19,10 @@
   interface Props {
     graph: Graph
     enzyme: Enzyme
+    figures?: boolean
   }
 
-  let { graph, enzyme }: Props = $props()
+  let { graph, enzyme, figures = true }: Props = $props()
 
   /** Navnene på de andre enzymene som har samme delenzym. Ukjente id-er vises som de står. */
   function sharedNames(ids: readonly string[]): string {
@@ -49,7 +55,7 @@
                 {/if}
               </span>
               {#if cofactor.note}<span class="dp-small dp-muted">{cofactor.note}</span>{/if}
-              <CofactorStructures {graph} {cofactor} />
+              {#if figures}<CofactorStructures {graph} {cofactor} />{/if}
             </li>
           {/each}
         </ul>
@@ -78,37 +84,39 @@
     flex: none;
     padding: 0.02em 0.5em;
     border: 1.5px solid var(--enzyme);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     color: var(--enzyme);
-    font-size: 0.82rem;
-    font-weight: 700;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    font-weight: var(--weight-semibold);
   }
 
   .dp-subunit-cofactors {
     display: grid;
-    gap: 0.45rem;
-    margin: 0.5rem 0 0;
-    padding: 0.5rem 0 0;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    padding: var(--space-2) 0 0;
     border-top: 1px solid var(--border);
     list-style: none;
   }
 
   .dp-subunit-cofactors li {
     display: grid;
-    gap: 0.1rem;
+    gap: var(--space-0-5);
     margin: 0;
-    font-size: 0.9rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .dp-subunit-cofactor {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.25rem 0.4rem;
+    gap: var(--space-1) var(--space-1-5);
   }
 
   .dp-tag-vitamin {
-    border-color: var(--cofactor);
-    background: transparent;
+    background: var(--ochre-bg);
+    color: var(--ochre-fg);
   }
 </style>

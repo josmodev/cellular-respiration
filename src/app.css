@@ -11,19 +11,312 @@
 :root {
   color-scheme: light dark;
 
+  /*
+   * ================ Designsystemet (design/SPEC.md del 1) ================
+   * Nye navn med egne prefiks: --fs- og --lh- (typeskala), --c- (fargeroller),
+   * --<farge>-<trinn> (fargetrinn) og --<farge>-bg, -fg, -ink, -icon, -line (toner).
+   * De gamle navnene lenger ned peker hit.
+   */
+
+  /* ---------- typeskala: størrelse og linjehøyde brukes alltid som par ---------- */
+  --fs-xs: 0.75rem;
+  --lh-xs: 1rem;
+  --fs-sm: 0.875rem;
+  --lh-sm: 1.25rem;
+  --fs-base: 1rem;
+  --lh-base: 1.5rem;
+  --fs-lg: 1.125rem;
+  --lh-lg: 1.625rem;
+  --fs-xl: 1.25rem;
+  --lh-xl: 1.625rem;
+  --fs-2xl: 1.5rem;
+  --lh-2xl: 1.75rem;
+  --fs-3xl: 1.875rem;
+  --lh-3xl: 2.125rem;
+  --fs-4xl: 2.25rem;
+  --lh-4xl: 2.5rem;
+  --fs-5xl: 3rem;
+  --lh-5xl: 3rem;
+
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --tracking-tight: -0.01em;
+  --tracking-normal: 0;
+  --tracking-caps: 0.06em;
+  /* Bare for knappenavnene i skinnen på smal telefon (MapRail), så alle står på én linje. */
+  --tracking-narrow: -0.02em;
+  --tracking-narrower: -0.03em;
+
+  /* ---------- avstand, radius, skygger ---------- */
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+
+  /* Blekkfarget skygge i lyst tema; i mørkt vises høyde først og fremst med lysere flate. */
+  --shadow-1:
+    0 1px 2px light-dark(rgb(16 23 30 / 10%), rgb(0 0 0 / 25%)),
+    0 1px 3px light-dark(rgb(16 23 30 / 8%), rgb(0 0 0 / 20%));
+  --shadow-2:
+    0 2px 4px light-dark(rgb(16 23 30 / 8%), rgb(0 0 0 / 20%)),
+    0 4px 8px light-dark(rgb(16 23 30 / 8%), rgb(0 0 0 / 20%));
+  --shadow-3:
+    0 3px 6px light-dark(rgb(16 23 30 / 7%), rgb(0 0 0 / 18%)),
+    0 10px 20px light-dark(rgb(16 23 30 / 10%), rgb(0 0 0 / 25%));
+  --shadow-4:
+    0 5px 10px light-dark(rgb(16 23 30 / 5%), rgb(0 0 0 / 12%)),
+    0 16px 32px light-dark(rgb(16 23 30 / 12%), rgb(0 0 0 / 30%));
+  --shadow-5: 0 24px 48px light-dark(rgb(16 23 30 / 20%), rgb(0 0 0 / 50%));
+
+  /* ---------- fargetrinn (like i begge temaer; rollene under velger trinn) ---------- */
+  --neutral-0: #fffefb;
+  --neutral-50: #faf8f3;
+  --neutral-100: #f3f0e8;
+  --neutral-200: #e6e1d5;
+  --neutral-300: #cfc9bb;
+  --neutral-400: #a3a196;
+  --neutral-500: #666c6f;
+  --neutral-600: #566068;
+  --neutral-700: #3f4b56;
+  --neutral-800: #2a3642;
+  --neutral-850: #1f2a35;
+  --neutral-900: #18212b;
+  --neutral-950: #10171e;
+  --neutral-975: #0b1015;
+
+  --primary-50: #eef6f8;
+  --primary-100: #d8eaf0;
+  --primary-200: #b0d4e0;
+  --primary-300: #7fb8cc;
+  --primary-400: #4c98b3;
+  --primary-500: #2a7a98;
+  --primary-600: #1f627d;
+  --primary-700: #1a4f66;
+  --primary-800: #163f52;
+  --primary-900: #112f3e;
+
+  --green-50: #edf7f1;
+  --green-100: #d3ecdc;
+  --green-200: #a8d9ba;
+  --green-300: #74c093;
+  --green-400: #45a36f;
+  --green-500: #2a8756;
+  --green-600: #1f6d45;
+  --green-700: #1a5738;
+  --green-800: #16452e;
+  --green-900: #103323;
+
+  --red-50: #fdf1ee;
+  --red-100: #fadcd5;
+  --red-200: #f5b9ac;
+  --red-300: #ee8f7d;
+  --red-400: #e06650;
+  --red-500: #c9452e;
+  --red-600: #a93623;
+  --red-700: #882c1e;
+  --red-800: #6b241a;
+  --red-900: #4f1b14;
+
+  --amber-50: #fdf6e3;
+  --amber-100: #fbeabb;
+  --amber-200: #f6d57c;
+  --amber-300: #f0bd45;
+  --amber-400: #e2a021;
+  --amber-500: #c58310;
+  --amber-600: #a0660b;
+  --amber-700: #7d4f0b;
+  --amber-800: #5f3c0c;
+  --amber-900: #452b0a;
+
+  --magenta-50: #fcf0f6;
+  --magenta-100: #f8d9e8;
+  --magenta-200: #f1b3d2;
+  --magenta-300: #e685b6;
+  --magenta-400: #d45a98;
+  --magenta-500: #b9387c;
+  --magenta-600: #9a2866;
+  --magenta-700: #7b2052;
+  --magenta-800: #5f1a40;
+  --magenta-900: #45132f;
+
+  --violet-50: #f4f1fb;
+  --violet-100: #e4def5;
+  --violet-200: #cabfeb;
+  --violet-300: #ab9bdd;
+  --violet-400: #8c78cb;
+  --violet-500: #705ab5;
+  --violet-600: #5b4799;
+  --violet-700: #49397b;
+  --violet-800: #392d60;
+  --violet-900: #2a2147;
+
+  --orange-50: #fdf2e9;
+  --orange-100: #fbe0c8;
+  --orange-200: #f6c095;
+  --orange-300: #ee9b5f;
+  --orange-400: #e07a35;
+  --orange-500: #c5601d;
+  --orange-600: #a34c15;
+  --orange-700: #823c13;
+  --orange-800: #652f12;
+  --orange-900: #49220e;
+
+  --ochre-50: #faf6e1;
+  --ochre-100: #f2e9b8;
+  --ochre-200: #e5d480;
+  --ochre-300: #d3ba4b;
+  --ochre-400: #b99d22;
+  --ochre-500: #9a7f0c;
+  --ochre-600: #7c6506;
+  --ochre-700: #624f08;
+  --ochre-800: #4b3d0a;
+  --ochre-900: #372d09;
+
+  --blue-50: #eef4fc;
+  --blue-100: #d7e5f8;
+  --blue-200: #b0cbf0;
+  --blue-300: #82abe5;
+  --blue-400: #5489d6;
+  --blue-500: #2f6cc4;
+  --blue-600: #2356a3;
+  --blue-700: #1d4583;
+  --blue-800: #193867;
+  --blue-900: #132a4c;
+
+  /* ---------- fargeroller (lys, mørk) ---------- */
+  /* Skrevet ut som hex fordi index.html og THEME_COLORS i src/store/theme.ts må være like. */
+  --c-surface: light-dark(#fffefb, #18212b);
+  --c-surface-overlay: light-dark(rgb(255 254 251 / 94%), rgb(24 33 43 / 94%));
+  --c-surface-page: light-dark(var(--neutral-50), var(--neutral-950));
+  --c-surface-sunken: light-dark(var(--neutral-100), var(--neutral-975));
+  --c-surface-raised: light-dark(var(--neutral-0), var(--neutral-850));
+  --c-text: light-dark(var(--neutral-900), var(--neutral-100));
+  --c-text-2: light-dark(var(--neutral-600), var(--neutral-300));
+  --c-text-3: light-dark(var(--neutral-500), var(--neutral-400));
+  --c-rule: light-dark(var(--neutral-200), var(--neutral-800));
+  --c-control: light-dark(var(--neutral-500), var(--neutral-400));
+  --c-action: light-dark(var(--primary-600), var(--primary-300));
+  --c-action-text: light-dark(#ffffff, var(--neutral-950));
+  --c-action-hover: light-dark(var(--primary-700), var(--primary-200));
+  --c-link: light-dark(var(--primary-700), var(--primary-300));
+  --c-focus: light-dark(var(--blue-500), var(--blue-300));
+  --c-must-bg: light-dark(var(--primary-50), var(--primary-900));
+  --c-must-line: light-dark(var(--primary-500), var(--primary-400));
+  --c-must-label: light-dark(var(--primary-700), var(--primary-200));
+  --c-must-icon: light-dark(var(--primary-600), var(--primary-300));
+  --c-switch-off: light-dark(var(--neutral-500), var(--neutral-400));
+  --c-switch-knob: light-dark(var(--neutral-0), var(--neutral-950));
+  --c-handle: light-dark(var(--neutral-400), var(--neutral-500));
+  /* Skyggen som viser at en liste kan rulles videre (tegnforklaringen). */
+  --c-scroll-shade: light-dark(rgb(16 23 30 / 18%), rgb(0 0 0 / 45%));
+
+  /*
+   * Toner: én farge gir flate (-bg), merketekst (-fg), tekst og ikon i løpende tekst (-ink,
+   * -icon) og strek (-line) i faste trinn. Lys 100/800/700/600/500, mørk 900/200/300/400/400.
+   * Betydning: green virkning og gevinst, red hemming og kostnad, amber utkast og
+   * hastighetsbegrensende, magenta moduluke, violet tillegg, blue valg og fokus.
+   */
+  --primary-bg: light-dark(var(--primary-100), var(--primary-900));
+  --primary-fg: light-dark(var(--primary-800), var(--primary-200));
+  --primary-ink: light-dark(var(--primary-700), var(--primary-300));
+  --primary-icon: light-dark(var(--primary-600), var(--primary-400));
+  --primary-line: light-dark(var(--primary-500), var(--primary-400));
+  --green-bg: light-dark(var(--green-100), var(--green-900));
+  --green-fg: light-dark(var(--green-800), var(--green-200));
+  --green-ink: light-dark(var(--green-700), var(--green-300));
+  --green-icon: light-dark(var(--green-600), var(--green-400));
+  --green-line: light-dark(var(--green-500), var(--green-400));
+  --red-bg: light-dark(var(--red-100), var(--red-900));
+  --red-fg: light-dark(var(--red-800), var(--red-200));
+  --red-ink: light-dark(var(--red-700), var(--red-300));
+  --red-icon: light-dark(var(--red-600), var(--red-400));
+  --red-line: light-dark(var(--red-500), var(--red-400));
+  --amber-bg: light-dark(var(--amber-100), var(--amber-900));
+  --amber-fg: light-dark(var(--amber-800), var(--amber-200));
+  --amber-ink: light-dark(var(--amber-700), var(--amber-300));
+  --amber-icon: light-dark(var(--amber-600), var(--amber-400));
+  --amber-line: light-dark(var(--amber-500), var(--amber-400));
+  --magenta-bg: light-dark(var(--magenta-100), var(--magenta-900));
+  --magenta-fg: light-dark(var(--magenta-800), var(--magenta-200));
+  --magenta-ink: light-dark(var(--magenta-700), var(--magenta-300));
+  --magenta-icon: light-dark(var(--magenta-600), var(--magenta-400));
+  --magenta-line: light-dark(var(--magenta-500), var(--magenta-400));
+  --violet-bg: light-dark(var(--violet-100), var(--violet-900));
+  --violet-fg: light-dark(var(--violet-800), var(--violet-200));
+  --violet-ink: light-dark(var(--violet-700), var(--violet-300));
+  --violet-icon: light-dark(var(--violet-600), var(--violet-400));
+  --violet-line: light-dark(var(--violet-500), var(--violet-400));
+  --orange-bg: light-dark(var(--orange-100), var(--orange-900));
+  --orange-fg: light-dark(var(--orange-800), var(--orange-200));
+  --orange-ink: light-dark(var(--orange-700), var(--orange-300));
+  --orange-icon: light-dark(var(--orange-600), var(--orange-400));
+  --orange-line: light-dark(var(--orange-500), var(--orange-400));
+  --ochre-bg: light-dark(var(--ochre-100), var(--ochre-900));
+  --ochre-fg: light-dark(var(--ochre-800), var(--ochre-200));
+  --ochre-ink: light-dark(var(--ochre-700), var(--ochre-300));
+  --ochre-icon: light-dark(var(--ochre-600), var(--ochre-400));
+  --ochre-line: light-dark(var(--ochre-500), var(--ochre-400));
+  --blue-bg: light-dark(var(--blue-100), var(--blue-900));
+  --blue-fg: light-dark(var(--blue-800), var(--blue-200));
+  --blue-ink: light-dark(var(--blue-700), var(--blue-300));
+  --blue-icon: light-dark(var(--blue-600), var(--blue-400));
+  --blue-line: light-dark(var(--blue-500), var(--blue-400));
+  --neutral-bg: light-dark(var(--neutral-100), var(--neutral-850));
+  --neutral-fg: light-dark(var(--neutral-800), var(--neutral-200));
+  --neutral-ink: light-dark(var(--neutral-700), var(--neutral-300));
+  --neutral-icon: light-dark(var(--neutral-600), var(--neutral-400));
+  --neutral-line: light-dark(var(--neutral-500), var(--neutral-400));
+
+  /*
+   * ---------- skrift (src/fonts.css har @font-face) ----------
+   * Grensesnittet: Source Sans 3, med to små symbolfiler for fagtegn den mangler.
+   * Titler og nøkkeltall: STIX Two Text 600 (eget delsett). Ingen egen monofont:
+   * --font-mono er grensesnittfonten, brukt med tabelltall (font-variant-numeric).
+   */
+  --font-ui: 'Source Sans 3', 'MK Sub', 'MK Symbols', 'MK Sans Fallback', system-ui, sans-serif;
+  --font-display: 'MK Display', 'MK Symbols', 'Source Sans 3', 'MK Sub', Georgia, serif;
+  --font-mono: var(--font-ui);
+  /* Feillisten i App.svelte er maskintekst (filstier og id-er) og beholder en ekte monofont. */
+  --font-code: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /*
+   * Kartets SVG-tekst beholder systemfonten til kartetrinnet (SPEC 4.2 trinn 8): breddene
+   * i src/derive/far.ts og layouttestene er målt mot den, og Source Sans ser mindre ut ved
+   * samme størrelse.
+   */
+  --font-map: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /*
+   * Strukturformlene strekker gruppetekst mot en breddetabell for Helvetica
+   * (src/structure/geometry.ts), så de beholder sin egen stabel (SPEC 2.4).
+   */
+  --font-structure: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  /*
+   * ================ Gamle navn ================
+   * Pekere til rollene over, så eksisterende komponenter følger med uten å endres.
+   */
+
   /* ---------- flater og tekst ---------- */
-  --bg: light-dark(#f6f5f1, #15181c);
-  --surface: light-dark(#ffffff, #1d2126);
-  --surface-2: light-dark(#efede7, #262b32);
-  --text: light-dark(#1f2328, #e6e8eb);
-  --text-muted: light-dark(#5a616a, #a2a9b3);
-  --border: light-dark(#d8d4cb, #363c45);
-  --accent: light-dark(#23617f, #7fbfdc);
-  --accent-contrast: light-dark(#ffffff, #10151a);
-  --focus-ring: light-dark(#1a6fd0, #6fb1ff);
-  --shadow:
-    0 1px 2px light-dark(rgb(31 35 40 / 8%), rgb(0 0 0 / 40%)),
-    0 4px 12px light-dark(rgb(31 35 40 / 8%), rgb(0 0 0 / 35%));
+  --bg: var(--c-surface-page);
+  --surface: var(--c-surface);
+  --surface-2: var(--c-surface-sunken);
+  --text: var(--c-text);
+  --text-muted: var(--c-text-2);
+  --border: var(--c-rule);
+  --accent: var(--c-action);
+  --accent-contrast: var(--c-action-text);
+  --focus-ring: var(--c-focus);
 
   /* ---------- kart: kompartmenter ---------- */
   --map-bg: light-dark(#e9eef2, #14181d);
@@ -68,6 +361,8 @@
   --membrane-protein: light-dark(#93b7bd, #3f6b73);
   --membrane-protein-stroke: light-dark(#4f7d86, #9bd0d7);
   --membrane-protein-text: light-dark(#143a42, #e4f4f6);
+  /* Navn som står på en mørk flate i celletegningen, i begge temaer. */
+  --cell-label-on-dark: #ffffff;
   /* det som fraktes tvers gjennom et membranprotein (H⁺ i en protonpumpe) */
   --flow: light-dark(#6d3fa0, #cdb1f2);
   --flow-edge: light-dark(#ffffff, #1b1524);
@@ -151,9 +446,11 @@
 
   /* ---------- mål ---------- */
   --topbar-height: 44px;
-  --radius: 6px;
-  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+/* Papiret bak banearket i utskrift (SheetView): hvitt, uansett tema. */
+:root {
+  --print-paper: #ffffff;
 }
 
 /*
@@ -162,18 +459,32 @@
  * til reisen og temaene. Ukefargen er appens egen --week over.
  */
 :root {
-  --paper: light-dark(rgb(252 249 241 / 94%), rgb(27 31 36 / 94%));
-  --paper-solid: light-dark(#fcf9f1, #1b1f24);
-  --paper-2: light-dark(#f3eee1, #242a31);
+  --paper: var(--c-surface-overlay);
+  --paper-solid: var(--c-surface);
+  --paper-2: var(--c-surface-sunken);
   --paper-edge: light-dark(#cdc3ab, #4b4439);
-  --paper-rule: light-dark(#e4dccb, #333941);
-  --paper-shadow: 0 6px 24px light-dark(rgb(60 50 30 / 14%), rgb(0 0 0 / 50%));
-  --ink: light-dark(#22344a, #d3dbe3);
-  --ink-soft: light-dark(#6a7581, #8b96a2);
+  --paper-rule: var(--c-rule);
+  --ink: var(--c-text);
+  --ink-soft: var(--c-text-3);
+  /*
+   * Kartets SVG (navn, piler, ringer, hint, skilt) beholder fargene fra før designsystemet
+   * til kartetrinnet (design/SPEC.md 4.2, trinn 8), som --font-map. .mk-svg i map.css
+   * setter de vanlige navnene (--ink, --text-muted, --surface …) til disse, så alt som er
+   * tegnet i kartet, er uendret til da.
+   */
+  --map-ink: light-dark(#22344a, #d3dbe3);
+  --map-ink-soft: light-dark(#6a7581, #8b96a2);
+  --map-text-muted: light-dark(#5a616a, #a2a9b3);
+  --map-surface: light-dark(#ffffff, #1d2126);
+  --map-surface-2: light-dark(#efede7, #262b32);
+  --map-paper-solid: light-dark(#fcf9f1, #1b1f24);
+  --map-border: light-dark(#d8d4cb, #363c45);
   /* Den lyse kanten langs veiene i nivået «celle», mot bakgrunnen. */
   --route-casing: light-dark(rgb(255 255 255 / 82%), rgb(0 0 0 / 55%));
   --trail: light-dark(#f4bd3a, #c98f14);
   --trail-ink: light-dark(#7d5200, #ffd27a);
+  /* Mørk tekst oppå sporfargen (etappetall, skilt, reisemerket): samme i begge temaer. */
+  --trail-on: #2a1c00;
   --fam-carb: light-dark(#2f7a9c, #74b4d2);
   --fam-energy: light-dark(#c05a1c, #e39a6c);
   --fam-lipid: light-dark(#8f6c00, #d6b24a);
@@ -193,7 +504,8 @@
   --mastery-due: light-dark(#9a5b00, #f2b54a);
   --blood: light-dark(#f1dcd8, #2b1d1f);
   --blood-cell: light-dark(#e3b3ad, #4a2a2d);
-  --font-atlas: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  /* Titlene i panelene, reisen og øvingen: tidsskriftserifen. Under 18 px og i kursiv brukes --font-ui. */
+  --font-atlas: var(--font-display);
 }
 
 /*
@@ -233,8 +545,12 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-ui);
-  font-size: 15px;
-  line-height: 1.45;
+  font-size: var(--fs-base);
+  /*
+   * 24 px ved 16 px (--lh-base), men uten enhet: en fast px-verdi ville gått i arv til
+   * mindre tekst i komponenter som ikke setter egen linjehøyde ennå (trinn 7).
+   */
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -251,6 +567,20 @@ a {
   outline-offset: 2px;
 }
 
+/*
+ * Overskrifter som får fokus fra koden (tabindex="-1": etter navigasjon, et nytt spørsmål
+ * eller et panel som åpnes): en strek under teksten i stedet for en ring, så overskriften
+ * ikke ser ut som et felt å skrive i. Vises bare når nettleseren viser fokus (tastatur,
+ * direkte lenke), ikke ved museklikk.
+ */
+:where(h1, h2, h3)[tabindex='-1']:focus-visible {
+  outline: none;
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--focus-ring);
+  text-underline-offset: 4px;
+}
+
 button,
 input,
 select {
@@ -258,17 +588,55 @@ select {
   color: inherit;
 }
 
+/*
+ * Felles skjemakontroller: avkrysning, radioknapp og glidebryter i handlingsfargen, og
+ * nedtrekkslister med egen ramme og pil (tegnet med to gradienter i tekstfargen, så den
+ * følger temaet). Komponentene setter bare bredde, høyde og avstand; bakgrunnen settes med
+ * background-color, så pilen blir stående.
+ */
+/* :where() gir ingen spesifisitet, så komponentenes egne regler går alltid foran. */
+:where(input[type='checkbox'], input[type='radio'], input[type='range']) {
+  accent-color: var(--c-action);
+}
+
+:where(input[type='checkbox'], input[type='radio']) {
+  width: 1rem;
+  height: 1rem;
+}
+
+:where(select) {
+  appearance: none;
+  padding: var(--space-1) var(--space-8) var(--space-1) var(--space-2);
+  border: 1px solid var(--c-control);
+  border-radius: var(--radius-md);
+  background-color: var(--c-surface);
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) calc(50% + 1px),
+    calc(100% - 11px) calc(50% + 1px);
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  color: var(--c-text);
+  cursor: pointer;
+}
+
+:where(select):hover {
+  border-color: var(--c-text-2);
+}
+
 /* Felles merker for kontrollstatus. Brukes i topplinjen, banearket og detaljpanelet. */
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.3em;
-  padding: 0.05em 0.5em;
+  gap: var(--space-1);
+  padding: var(--space-0-5) var(--space-2);
   border: 1px solid transparent;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.5;
+  border-radius: var(--radius-full);
+  font-size: var(--fs-xs);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-xs);
   white-space: nowrap;
 }
 
@@ -281,13 +649,96 @@ select {
 
 /* Tillegg som ikke står i forelesningene. */
 .badge-addition {
-  background: var(--surface-2);
-  color: var(--text-muted);
-  border-color: var(--border);
+  background: var(--violet-bg);
+  color: var(--violet-fg);
 }
 
 .badge-checked {
   background: var(--checked-bg);
   color: var(--checked-text);
   border-color: var(--checked-border);
+}
+
+/*
+ * Toner (design/SPEC.md 1.2): én farge gir flate, tekst, ikon og strek i faste trinn.
+ * Merker, ikonsirkler og flagg setter `tone-<farge>` og leser `--tone-*`.
+ */
+.tone-neutral {
+  --tone-bg: var(--neutral-bg);
+  --tone-fg: var(--neutral-fg);
+  --tone-ink: var(--neutral-ink);
+  --tone-icon: var(--neutral-icon);
+  --tone-line: var(--neutral-line);
+}
+
+.tone-primary {
+  --tone-bg: var(--primary-bg);
+  --tone-fg: var(--primary-fg);
+  --tone-ink: var(--primary-ink);
+  --tone-icon: var(--primary-icon);
+  --tone-line: var(--primary-line);
+}
+
+.tone-green {
+  --tone-bg: var(--green-bg);
+  --tone-fg: var(--green-fg);
+  --tone-ink: var(--green-ink);
+  --tone-icon: var(--green-icon);
+  --tone-line: var(--green-line);
+}
+
+.tone-red {
+  --tone-bg: var(--red-bg);
+  --tone-fg: var(--red-fg);
+  --tone-ink: var(--red-ink);
+  --tone-icon: var(--red-icon);
+  --tone-line: var(--red-line);
+}
+
+.tone-amber {
+  --tone-bg: var(--amber-bg);
+  --tone-fg: var(--amber-fg);
+  --tone-ink: var(--amber-ink);
+  --tone-icon: var(--amber-icon);
+  --tone-line: var(--amber-line);
+}
+
+.tone-violet {
+  --tone-bg: var(--violet-bg);
+  --tone-fg: var(--violet-fg);
+  --tone-ink: var(--violet-ink);
+  --tone-icon: var(--violet-icon);
+  --tone-line: var(--violet-line);
+}
+
+.tone-blue {
+  --tone-bg: var(--blue-bg);
+  --tone-fg: var(--blue-fg);
+  --tone-ink: var(--blue-ink);
+  --tone-icon: var(--blue-icon);
+  --tone-line: var(--blue-line);
+}
+
+.tone-magenta {
+  --tone-bg: var(--magenta-bg);
+  --tone-fg: var(--magenta-fg);
+  --tone-ink: var(--magenta-ink);
+  --tone-icon: var(--magenta-icon);
+  --tone-line: var(--magenta-line);
+}
+
+.tone-orange {
+  --tone-bg: var(--orange-bg);
+  --tone-fg: var(--orange-fg);
+  --tone-ink: var(--orange-ink);
+  --tone-icon: var(--orange-icon);
+  --tone-line: var(--orange-line);
+}
+
+.tone-ochre {
+  --tone-bg: var(--ochre-bg);
+  --tone-fg: var(--ochre-fg);
+  --tone-ink: var(--ochre-ink);
+  --tone-icon: var(--ochre-icon);
+  --tone-line: var(--ochre-line);
 }

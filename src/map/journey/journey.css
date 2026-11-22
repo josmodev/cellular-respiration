@@ -19,8 +19,8 @@
 .jg-head {
   display: flex;
   align-items: flex-start;
-  gap: 4px;
-  padding: 12px 10px 4px 16px;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-3) var(--space-1) var(--space-4);
 }
 
 .jg-title {
@@ -29,24 +29,30 @@
 }
 
 .jr-kicker {
-  margin: 0 0 2px;
-  font-size: 0.7rem;
-  font-weight: 650;
-  letter-spacing: 0.1em;
+  margin: 0 0 var(--space-0-5);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .jg-name {
   margin: 0;
-  font: 600 1.2rem/1.2 var(--font-atlas);
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-xl);
+  line-height: var(--lh-xl);
+  font-family: var(--font-atlas);
   color: var(--ink);
 }
 
 .jg-name i {
   margin-left: 0.3em;
-  font-size: 0.85rem;
-  font-weight: 400;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  font-weight: var(--weight-regular);
   color: var(--text-muted);
 }
 
@@ -57,10 +63,10 @@
   width: 2rem;
   height: 2rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: transparent;
   color: var(--text-muted);
-  font-size: 1.3rem;
+  font-size: var(--fs-xl);
   line-height: 1;
   cursor: pointer;
 }
@@ -84,7 +90,7 @@
 }
 
 .jg-line {
-  padding: 2px 16px 8px;
+  padding: var(--space-0-5) var(--space-4) var(--space-2);
   border-bottom: 1px solid var(--paper-rule);
 }
 
@@ -92,15 +98,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin: 6px 0 0;
-  font-size: 0.8rem;
+  gap: var(--space-2);
+  margin: var(--space-1-5) 0 0;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
 }
 
 .jg-stage {
   min-width: 0;
   overflow: hidden;
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -111,11 +118,12 @@
   min-width: 1.15rem;
   height: 1.15rem;
   margin-right: 0.3em;
-  padding: 0 3px;
-  border-radius: 999px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
   background: var(--ink);
   color: var(--paper-solid);
-  font-size: 0.68rem;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
 }
 
 .jg-count {
@@ -132,35 +140,39 @@
 
 .jt-line {
   display: flex;
-  gap: 5px;
+  gap: var(--space-1);
 }
 
 .jt-seg {
   display: flex;
   flex-basis: 0;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--space-1);
   min-width: 18px;
 }
 
 .jt-n {
+  position: relative;
   display: inline-grid;
   place-items: center;
   width: 19px;
   height: 19px;
   padding: 0;
   border: 1.5px solid var(--paper-edge);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--paper-solid);
   color: var(--text-muted);
-  font: 700 0.66rem/1 var(--font-ui);
+  font-weight: var(--weight-bold);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  font-family: var(--font-ui);
   cursor: pointer;
 }
 
 .jt-seg.done .jt-n {
   border-color: var(--trail-ink);
   background: var(--trail);
-  color: #2b1d00;
+  color: var(--trail-on);
 }
 
 .jt-seg.current .jt-n {
@@ -175,16 +187,17 @@
 
 .jt-ticks {
   display: flex;
-  gap: 2px;
+  gap: var(--space-0-5);
 }
 
 .jt-tick {
+  position: relative;
   flex: 1;
   min-width: 3px;
   height: 9px;
   padding: 0;
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   background: color-mix(in oklab, var(--paper-edge) 60%, transparent);
   cursor: pointer;
 }
@@ -198,7 +211,7 @@
 .jt-tick.ch {
   flex: none;
   width: 9px;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
 }
 
 .jt-tick.d {
@@ -211,12 +224,29 @@
   outline: 0;
 }
 
-/* «Spør meg først»: svart på steget. Hel strek = kunne det, åpen = kunne det ikke. */
-.jt-tick.ok,
-.jt-tick.no {
-  position: relative;
+/*
+ * Treffflatene er større enn det som synes (design/SPEC.md 3.8): tallet får 32 × 32, og
+ * hvert steg dekker mellomrommet til naboen og 6 px over og 10 px under streken. Stegene
+ * står senere i flyten og ligger derfor over tallets flate der de møtes.
+ */
+.jt-n::before,
+.jt-tick::before {
+  content: '';
+  position: absolute;
 }
 
+.jt-n::before {
+  inset: 50% auto auto 50%;
+  width: 32px;
+  height: 32px;
+  transform: translate(-50%, -50%);
+}
+
+.jt-tick::before {
+  inset: -6px -1px -10px;
+}
+
+/* «Spør meg først»: svart på steget. Hel strek = kunne det, åpen = kunne det ikke. */
 .jt-tick.ok::after,
 .jt-tick.no::after {
   content: '';
@@ -225,7 +255,7 @@
   right: 0;
   top: 12px;
   height: 4px;
-  border-radius: 1px;
+  border-radius: var(--radius-sm);
 }
 
 .jt-tick.ok::after {
@@ -262,16 +292,19 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   /* Det nederste i kortet (knapper) skal ikke stå klemt mot regnskapet. */
-  padding-bottom: 16px;
+  padding-bottom: var(--space-4);
 }
 
 .jr-head {
-  padding: 14px 16px 4px;
+  padding: var(--space-4) var(--space-4) var(--space-1);
 }
 
 .jr-head h2 {
   margin: 0;
-  font: 600 1.35rem/1.2 var(--font-atlas);
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-xl);
+  line-height: var(--lh-xl);
+  font-family: var(--font-atlas);
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -284,13 +317,24 @@
 
 .jr-abbr {
   margin-left: 0.3em;
-  font: 500 0.64em/1.3 var(--font-ui);
+  font-weight: var(--weight-regular);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-family: var(--font-ui);
   color: var(--text-muted);
 }
 
+/* Merkene er informasjonspanelets (TagBadge i en .ip-tags-liste). */
+.jr-tags {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
 .jr-name {
-  margin: 3px 0 0;
-  font-size: 0.88rem;
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
   color: var(--text-muted);
 }
 
@@ -300,8 +344,8 @@
   margin-left: 0.4em;
   padding: 0 0.45em;
   border: 1px solid var(--paper-edge);
-  border-radius: 999px;
-  font-weight: 600;
+  border-radius: var(--radius-full);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0;
   text-transform: none;
 }
@@ -310,25 +354,30 @@
   display: inline-block;
   margin-left: 0.25em;
   padding: 0 0.4em;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--trail);
-  color: #2b1d00;
-  font: 700 0.78rem/1.5 var(--font-ui);
+  color: var(--trail-on);
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-family: var(--font-ui);
   vertical-align: 0.25em;
   white-space: nowrap;
 }
 
 .jr-body {
-  padding: 8px 16px 18px;
+  padding: var(--space-2) var(--space-4) var(--space-4);
 }
 
+/* Seksjonsnavnene som informasjonspanelets (.ip-label): versaler i tertiær farge. */
 .jr-body h3 {
-  margin: 1.1rem 0 0.35rem;
-  font-size: 0.72rem;
-  font-weight: 650;
-  letter-spacing: 0.08em;
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--c-text-3);
 }
 
 .jr-body ul,
@@ -338,49 +387,55 @@
 }
 
 .jr-body li {
-  margin: 0.3rem 0;
+  margin: var(--space-1) 0;
 }
 
 .jr-aside,
 .jr-doubled {
-  margin: 0 0 0.8rem;
-  padding: 0.5rem 0.7rem;
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border-left: 3px solid var(--trail);
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
   background: color-mix(in oklab, var(--trail) 14%, transparent);
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
+/* Merket for reisens egen tekst: tonet flate som merkene i informasjonspanelet (utkast er
+   rav, tillegg fiolett). */
 .jr-src {
   display: inline-block;
-  margin-left: 0.2em;
-  padding: 0 0.45em;
-  border: 1px dashed var(--draft-border);
-  border-radius: 999px;
-  color: var(--draft-text);
-  font-size: 0.72rem;
-  font-weight: 600;
+  margin-left: var(--space-1);
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--amber-bg);
+  color: var(--amber-fg);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: var(--weight-semibold);
   white-space: nowrap;
 }
 
 .jr-not-lecture {
-  border-style: solid;
-  background: var(--draft-bg);
+  background: var(--violet-bg);
+  color: var(--violet-fg);
 }
 
 .jr-more summary,
 .jl-more summary {
-  margin-top: 0.3rem;
+  margin-top: var(--space-1);
   color: var(--accent);
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
   cursor: pointer;
 }
 
 .jr-help,
 .jr-note,
 .jr-draft {
-  margin: 0.6rem 0 0;
-  font-size: 0.82rem;
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
   color: var(--text-muted);
 }
 
@@ -389,7 +444,8 @@
 }
 
 .jr-steps li {
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
 .jr-btn {
@@ -398,14 +454,15 @@
   justify-content: center;
   gap: 0.35em;
   min-height: 34px;
-  padding: 0.3rem 0.85rem;
+  padding: var(--space-1) var(--space-3);
   border: 1px solid var(--paper-edge);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--paper-solid);
   color: var(--ink);
   font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
 }
 
@@ -414,9 +471,14 @@
 }
 
 .jr-btn.primary {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper-solid);
+  border-color: var(--c-action);
+  background: var(--c-action);
+  color: var(--c-action-text);
+}
+
+.jr-btn.primary:hover:not(:disabled) {
+  border-color: var(--c-action-hover);
+  background: var(--c-action-hover);
 }
 
 .jr-btn:disabled {
@@ -428,17 +490,17 @@
 
 .jc-opts {
   display: grid;
-  gap: 8px;
-  margin-top: 0.4rem;
+  gap: var(--space-2);
+  margin-top: var(--space-1-5);
 }
 
 .jc-opt {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 10px;
-  padding: 10px 12px;
+  column-gap: var(--space-3);
+  padding: var(--space-3) var(--space-3);
   border: 1.5px solid var(--paper-edge);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--paper-solid);
   color: var(--text);
   font: inherit;
@@ -461,41 +523,49 @@
   place-items: center;
   width: 1.5rem;
   height: 1.5rem;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   background: var(--trail);
-  color: #2b1d00;
-  font-weight: 700;
+  color: var(--trail-on);
+  font-weight: var(--weight-semibold);
 }
 
 .jc-label {
-  font: 600 1.05rem/1.25 var(--font-atlas);
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+  font-family: var(--font-ui);
   color: var(--ink);
 }
 
 .jc-state {
   margin-left: 0.4em;
   padding: 0 0.45em;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--ink);
   color: var(--paper-solid);
-  font: 600 0.7rem/1.6 var(--font-ui);
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-family: var(--font-ui);
   vertical-align: 0.15em;
 }
 
 .jc-sub {
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
 .jc-hint,
 .jc-total {
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
   font-style: italic;
   color: var(--text-muted);
 }
 
 .jc-total {
   font-style: normal;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--trail-ink);
 }
 
@@ -505,23 +575,23 @@
   flex: none;
   max-height: 46%;
   overflow-y: auto;
-  padding: 8px 14px 6px;
+  padding: var(--space-2) var(--space-4) var(--space-1-5);
   border-top: 1px solid var(--paper-rule);
   background: var(--paper-2);
 }
 
 .jl-head {
-  /* Luft til endringsmerkene (+2, −1), som stikker opp over cellene. */
-  margin: 0 0 12px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--c-text-2);
 }
 
 .jl-head span {
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   font-style: italic;
   letter-spacing: 0;
   text-transform: none;
@@ -531,7 +601,7 @@
 .jl-cells {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--space-1-5);
 }
 
 .jl-cell {
@@ -540,9 +610,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 6px 4px 5px;
-  border: 1.5px solid var(--paper-rule);
-  border-radius: 9px;
+  padding: var(--space-1-5) var(--space-1) var(--space-1);
+  /* Flis uten ramme (som nøkkeltallene i panelet); kanten farges bare når tallet endres. */
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-md);
   background: var(--paper-solid);
   text-align: center;
   transition:
@@ -555,8 +626,20 @@
   transform: translateY(-2px);
 }
 
+/* Tallet og endringen i dette steget på samme linje (endringen brytes under om det trengs). */
+.jl-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-0-5) var(--space-1);
+}
+
 .jl-n {
-  font: 600 1.45rem/1 var(--font-atlas);
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-2xl);
+  line-height: 1;
+  font-family: var(--font-atlas);
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
@@ -569,10 +652,10 @@
 }
 
 .jl-l {
-  margin-top: 3px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  line-height: 1.15;
+  margin-top: var(--space-1);
+  font-size: var(--fs-xs);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-xs);
 }
 
 /* En del som trekkes fra («− 1 (AMP)»): brytes ikke mellom minustegnet og tallet. */
@@ -581,47 +664,50 @@
 }
 
 .jl-s {
-  margin-top: 2px;
-  font-size: 0.62rem;
-  line-height: 1.2;
+  margin-top: var(--space-0-5);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
   color: var(--text-muted);
 }
 
+/* Endringen er et tonet merke som i informasjonspanelet: sporfargen når tallet øker, en
+   nøytral flate med mørk sporfarge når det synker. */
 .jl-d {
-  position: absolute;
-  top: -9px;
-  right: 4px;
-  padding: 0 5px;
-  border: 1px solid var(--trail-ink);
-  border-radius: 999px;
-  background: var(--paper-solid);
+  padding: 0 var(--space-1-5);
+  border-radius: var(--radius-full);
+  background: var(--c-surface-sunken);
   color: var(--trail-ink);
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
 }
 
 .jl-d.up {
   background: var(--trail);
-  color: #2b1d00;
+  color: var(--trail-on);
 }
 
 .jl-math,
 .jl-worth {
-  margin: 7px 0 0;
-  font-size: 0.84rem;
-  line-height: 1.45;
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
 .jl-worth {
-  padding: 5px 9px;
+  padding: var(--space-1) var(--space-2);
   border: 1px solid var(--draft-border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--draft-bg);
   color: var(--text);
 }
 
 .jl-worth b {
-  font: 600 1rem var(--font-atlas);
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+  font-family: var(--font-ui);
 }
 
 .jl-muted {
@@ -631,32 +717,37 @@
 /* Merknadene under «Verdt N ATP …» står på egen linje. */
 .jl-worth .jl-note {
   display: block;
-  margin-top: 3px;
+  margin-top: var(--space-1);
 }
 
 .jl-more {
-  margin: 6px 0 2px;
+  margin: var(--space-1-5) 0 var(--space-0-5);
 }
 
 .jl-table,
 .js-table {
   width: 100%;
-  margin-top: 6px;
+  margin-top: var(--space-1-5);
   border-collapse: collapse;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
 }
 
 .jl-table th,
 .jl-table td {
-  padding: 2px 4px 2px 0;
+  padding: var(--space-0-5) var(--space-1) var(--space-0-5) 0;
   text-align: left;
   vertical-align: baseline;
 }
 
 .jl-table .jl-sec th {
-  padding-top: 8px;
+  padding-top: var(--space-2);
   border-bottom: 1px solid var(--paper-rule);
-  font: italic 600 0.84rem var(--font-atlas);
+  font-style: italic;
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  font-family: var(--font-ui);
 }
 
 .jl-term {
@@ -666,33 +757,35 @@
 
 .jl-term i {
   color: var(--text-muted);
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
   font-style: normal;
 }
 
 .jl-r,
 .js-r {
-  font-weight: 700;
+  font-weight: var(--weight-semibold);
   text-align: right !important;
   white-space: nowrap;
 }
 
 .jl-checks {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
 .jl-checks li {
-  margin: 2px 0;
+  margin: var(--space-0-5) 0;
 }
 
 .jl-ck {
   display: inline-block;
   width: 1.1em;
   color: var(--activator);
-  font-weight: 700;
+  font-weight: var(--weight-semibold);
 }
 
 .jl-checks li.bad .jl-ck {
@@ -700,9 +793,10 @@
 }
 
 .jl-rates {
-  margin: 2px 0 0;
-  padding-left: 1.1rem;
-  font-size: 0.8rem;
+  margin: var(--space-0-5) 0 0;
+  padding-left: var(--space-4);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
 }
 
 .jl-rates .badge {
@@ -714,42 +808,50 @@
 .js-hero {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin: 4px 0 8px;
+  gap: var(--space-4);
+  margin: var(--space-1) 0 var(--space-2);
 }
 
 .js-hero b {
-  font: 600 3.4rem/1 var(--font-atlas);
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-5xl);
+  line-height: 1;
+  font-family: var(--font-atlas);
   color: var(--ink);
 }
 
 .js-hero > span {
   display: flex;
   flex-direction: column;
-  font: 600 1rem/1.3 var(--font-atlas);
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+  font-family: var(--font-ui);
 }
 
 .js-hero .jr-src {
   align-self: flex-start;
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   font-family: var(--font-ui);
 }
 
 .js-hero i {
-  font-size: 0.86rem;
-  font-weight: 400;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  font-weight: var(--weight-regular);
   color: var(--text-muted);
 }
 
 .js-table td {
-  padding: 5px 4px 5px 0;
+  padding: var(--space-1) var(--space-1) var(--space-1) 0;
   border-bottom: 1px solid var(--paper-rule);
   vertical-align: top;
 }
 
 .js-table small {
   display: block;
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
   color: var(--text-muted);
 }
 
@@ -762,35 +864,38 @@
 .js-table tfoot td {
   border-bottom: 0;
   border-top: 1.5px solid var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-semibold);
 }
 
 .js-other {
-  margin: 0.8rem 0 0;
-  font-size: 0.9rem;
+  margin: var(--space-3) 0 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
 .js-other .jr-btn {
   min-height: 28px;
   margin-left: 0.3em;
-  padding: 0.1rem 0.6rem;
-  font-size: 0.82rem;
+  padding: var(--space-0-5) var(--space-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
 .js-hints {
   margin: 0.5rem 0 0 !important;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
 .js-tag {
-  margin: 0.2rem 0 0;
+  margin: var(--space-1) 0 0;
 }
 
 .js-end {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 1rem;
+  gap: var(--space-1-5);
+  margin-top: var(--space-4);
 }
 
 .visually-hidden {
@@ -815,7 +920,7 @@
     'play recall recall'
     'prev . next';
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--paper-rule);
   background: var(--paper-2);
@@ -838,7 +943,7 @@
 .jg-play {
   display: flex;
   grid-area: play;
-  gap: 6px;
+  gap: var(--space-1-5);
 }
 
 .jg-playbtn.on {
@@ -852,7 +957,7 @@
 
 .jg-speed {
   min-width: 3.2rem;
-  padding-inline: 0.5rem;
+  padding-inline: var(--space-2);
   font-variant-numeric: tabular-nums;
 }
 
@@ -863,14 +968,15 @@
   align-items: center;
   gap: 0.45em;
   min-height: 38px;
-  padding: 0 0.4rem;
+  padding: 0 var(--space-1-5);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: none;
   color: var(--ink);
   font: inherit;
-  font-size: 0.86rem;
-  font-weight: 600;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  font-weight: var(--weight-semibold);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -886,7 +992,7 @@
   width: 30px;
   height: 18px;
   border: 1.5px solid var(--text-muted);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--paper-solid);
   transition: background 0.15s;
 }
@@ -897,7 +1003,7 @@
   left: 2px;
   width: 11px;
   height: 11px;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--text-muted);
   content: '';
   transition: transform 0.15s;
@@ -918,32 +1024,38 @@
 .jq-tag {
   margin-right: 0.5em;
   padding: 0 0.45em;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--trail);
-  color: #2b1d00;
-  letter-spacing: 0.06em;
+  color: var(--trail-on);
+  letter-spacing: var(--tracking-caps);
 }
 
 .jq-list {
-  margin: 0.2rem 0 0.6rem;
+  margin: var(--space-1) 0 var(--space-2);
   padding-left: 1.2rem;
-  font: 600 1.02rem/1.45 var(--font-atlas);
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+  font-family: var(--font-ui);
   color: var(--ink);
 }
 
 .jq-own {
-  margin: 0 0 0.8rem;
+  margin: 0 0 var(--space-3);
 }
 
 .jq-act {
-  margin: 0.4rem 0;
+  margin: var(--space-1-5) 0;
 }
 
 .jq-reveal kbd {
   padding: 0 0.35em;
   border: 1px solid color-mix(in oklab, var(--paper-solid) 50%, transparent);
-  border-radius: 4px;
-  font: 600 0.72rem/1.4 var(--font-ui);
+  border-radius: var(--radius-sm);
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-family: var(--font-ui);
   opacity: 0.85;
 }
 
@@ -954,26 +1066,28 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 10px;
-  margin: 10px 16px 0;
-  padding: 6px 8px 6px 10px;
-  border-radius: 8px;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-3) var(--space-4) 0;
+  padding: var(--space-1-5) var(--space-2) var(--space-1-5) var(--space-3);
+  border-radius: var(--radius-md);
   background: color-mix(in oklab, var(--trail) 14%, var(--paper-solid));
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
   color: var(--trail-ink);
 }
 
 .jx-btn {
   min-height: 30px;
-  padding: 0.15rem 0.7rem;
-  font-size: 0.84rem;
+  padding: var(--space-0-5) var(--space-3);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
 /* ---------- bunnark på smal skjerm ---------- */
 
 @media (max-width: 720px) {
   .jg-head {
-    padding-top: 6px;
+    padding-top: var(--space-1-5);
   }
 
   /* På telefonen trengs plassen til kortet: reisens navn står alene, uten undertittel. */
@@ -983,19 +1097,23 @@
     display: none;
   }
 
+  /* Under 18 px: grensesnittfonten, ikke serifen. */
   .jg-name {
     overflow: hidden;
-    font-size: 1.05rem;
+    font-family: var(--font-ui);
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
   .jr-head {
-    padding-top: 10px;
+    padding-top: var(--space-3);
   }
 
   .jr-head h2 {
-    font-size: 1.2rem;
+    font-size: var(--fs-xl);
+    line-height: var(--lh-xl);
   }
 
   .jg-icon {
@@ -1020,7 +1138,7 @@
   .jl.jl-notes {
     max-height: none;
     overflow: visible;
-    margin-top: 10px;
+    margin-top: var(--space-3);
   }
 
   /*
@@ -1028,7 +1146,7 @@
    * imot trykk og dra, og går til steget nærmest fingeren (JourneyTimeline).
    */
   .jt {
-    padding: 6px 0;
+    padding: var(--space-1-5) 0;
     min-height: 44px;
     touch-action: pan-y;
   }
@@ -1045,8 +1163,8 @@
   .jg-nav {
     grid-template-columns: auto auto minmax(0, 1fr) auto;
     grid-template-areas: 'prev play recall next';
-    gap: 6px;
-    padding-inline: 10px;
+    gap: var(--space-1-5);
+    padding-inline: var(--space-3);
   }
 
   .jg-nav .jr-btn,
@@ -1057,12 +1175,13 @@
   .jg-prev,
   .jg-playbtn {
     min-width: 44px;
-    padding-inline: 0.5rem;
+    padding-inline: var(--space-2);
   }
 
   .jg-recall {
-    padding: 0 0.2rem;
-    font-size: 0.8rem;
+    padding: 0 var(--space-1);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   /*
@@ -1085,8 +1204,8 @@
       grid-template-areas:
         'recall recall recall'
         'prev play next';
-      row-gap: 2px;
-      padding-top: 4px;
+      row-gap: var(--space-0-5);
+      padding-top: var(--space-1);
     }
 
     .jg-recall {
@@ -1099,7 +1218,7 @@
    * uten å rulle. Undertekst og hint står når arket er trukket helt opp.
    */
   .jc-opts.compact {
-    gap: 5px;
+    gap: var(--space-1);
     margin-top: 0;
   }
 
@@ -1107,11 +1226,7 @@
   .jc-opts.compact .jc-opt {
     align-items: center;
     min-height: 44px;
-    padding: 5px 10px;
-  }
-
-  .jc-opts.compact .jc-label {
-    line-height: 1.2;
+    padding: var(--space-1) var(--space-3);
   }
 
   .jc-opts.compact .jc-key {
@@ -1119,11 +1234,13 @@
   }
 
   .jc-opts.compact .jc-label {
-    font-size: 0.98rem;
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
   }
 
   .jc-opts.compact .jc-total {
-    font-size: 0.78rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .jg.sheet-normal .jr-head:has(+ .jr-body .jc-opts) .jr-kicker {
@@ -1135,7 +1252,7 @@
    * mot regnskapet, så det synes at teksten fortsetter og ikke er klippet av.
    */
   .jc-opts.compact {
-    margin-bottom: 8px;
+    margin-bottom: var(--space-2);
   }
 
   .jg.sheet-normal .jg-body:has(.jc-opts.compact) {
@@ -1143,7 +1260,7 @@
   }
 
   .jx-bar {
-    margin-inline: 12px;
+    margin-inline: var(--space-3);
   }
 
   /*
@@ -1151,10 +1268,10 @@
    * svaret» synes i arket uten å rulle.
    */
   .jq-list {
-    margin: 0 0 0.35rem;
-    padding-left: 1.1rem;
-    font-size: 0.92rem;
-    line-height: 1.3;
+    margin: 0 0 var(--space-1-5);
+    padding-left: var(--space-4);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   /* Fingerflatene i kortet er minst 44 px høye (INTEGRATION.md §7.9). */
@@ -1165,12 +1282,13 @@
   }
 
   .jq-own {
-    margin-bottom: 0.4rem;
-    font-size: 0.92rem;
+    margin-bottom: var(--space-1-5);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .jq-act {
-    margin: 0.2rem 0;
+    margin: var(--space-1) 0;
   }
 
   .jt-tick {

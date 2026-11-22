@@ -33,9 +33,11 @@
     reaction: Reaction
     mainIn: readonly Participant[]
     mainOut: readonly Participant[]
+    /** Uten egen overskrift: står i seksjonen «Strukturformler» i informasjonspanelet. */
+    bare?: boolean
   }
 
-  let { graph, reaction, mainIn, mainOut }: Props = $props()
+  let { graph, reaction, mainIn, mainOut, bare = false }: Props = $props()
 
   const change = $derived(reaction.structureChange)
   // Med numbering: origin er heksosens karbonnumre poenget med trinnet, og forklaringen
@@ -160,16 +162,18 @@
 {/snippet}
 
 {#if any}
-  <h3>
-    {UI.structures}
-    {#if change}
-      {#if change.review.status === 'checked'}
-        <span class="badge badge-checked">{UI.checked}</span>
-      {:else}
-        <span class="badge badge-draft" title={UI.draftHint}>{UI.draft}</span>
+  {#if !bare}
+    <h3>
+      {UI.structures}
+      {#if change}
+        {#if change.review.status === 'checked'}
+          <span class="badge badge-checked">{UI.checked}</span>
+        {:else}
+          <span class="badge badge-draft" title={UI.draftHint}>{UI.draft}</span>
+        {/if}
       {/if}
-    {/if}
-  </h3>
+    </h3>
+  {/if}
   {#if hidden}
     <p class="dp-muted">{UI.structureGuard}</p>
     <p>
@@ -202,11 +206,12 @@
   h3 {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-2);
   }
 
   h3 .badge {
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     letter-spacing: 0;
     text-transform: none;
   }
@@ -217,10 +222,10 @@
     /* Utsnittene er like høye og står på linje i toppen: da ligger atomene på linje. */
     align-items: flex-start;
     justify-content: center;
-    gap: 0.6rem 0.7rem;
-    padding: 0.8rem 0.6rem 0.6rem;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3) var(--space-2) var(--space-2);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     background: var(--surface);
     color: var(--text);
   }
@@ -228,7 +233,7 @@
   figure {
     display: grid;
     justify-items: center;
-    gap: 0.3rem;
+    gap: var(--space-1);
     min-width: 0;
     margin: 0;
   }
@@ -236,11 +241,13 @@
   figcaption {
     display: grid;
     justify-items: center;
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .rs-missing {
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     color: var(--text-muted);
   }
 
@@ -253,27 +260,30 @@
   .rs-sign {
     display: grid;
     place-items: center;
-    font-size: 1.1rem;
+    font-size: var(--fs-lg);
+    line-height: var(--lh-lg);
     color: var(--text-muted);
   }
 
   .rs-toggle {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    margin-top: 0.45rem;
-    font-size: 0.86rem;
+    gap: var(--space-1-5);
+    margin-top: var(--space-2);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     cursor: pointer;
   }
 
   .rs-arrow {
-    font-size: 1.3rem;
+    font-size: var(--fs-xl);
+    line-height: var(--lh-xl);
   }
 
   .rs-note {
-    margin: 0.5rem 0 0;
-    font-size: 0.86rem;
-    line-height: 1.45;
+    margin: var(--space-2) 0 0;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     color: var(--text-muted);
   }
 
@@ -282,7 +292,7 @@
     width: 0.75em;
     height: 0.75em;
     margin-right: 0.4em;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--structure-highlight);
     opacity: 0.6;
   }

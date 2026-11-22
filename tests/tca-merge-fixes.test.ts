@@ -99,7 +99,7 @@ describe('suksinatdehydrogenase har to reaksjoner, og panelet åpner på den som
     expect(body).not.toContain(other.core.oneLiner.slice(0, 40))
     // Bryteren «Katalyserer» står på samme reaksjon.
     const pressed = /aria-pressed="true"[^>]*>\s*([^<]+?)\s*</.exec(
-      body.slice(body.indexOf('dp-switch')),
+      body.slice(body.indexOf('ip-switch')),
     )
     expect(pressed?.[1]).toBe(step.name.nb)
   })
@@ -375,10 +375,11 @@ describe('det som tegnes', () => {
     const fumarase = graph.reactions.get('fumarase')
     if (!fumarase) throw new Error('fumarase mangler')
     const { body } = render(ReactionDetail, { props: { graph, reaction: fumarase } })
-    const rows = body.split('dp-equation-row').slice(1)
+    // Likningen i panelet: hovedlinjen (ip-eq-main) og sidestofflinjen (ip-eq-co).
+    const rows = body.split(/class="ip-eq-(?:main|co)"/).slice(1)
     expect(rows).toHaveLength(2)
-    expect(rows[0]).toContain('dp-arrow')
-    expect(rows[1].split('</p>')[0]).not.toContain('dp-arrow')
+    expect(rows[0]).toContain('ip-arrow')
+    expect(rows[1].split('</p>')[0]).not.toContain('ip-arrow')
     expect(rows[1].split('</p>')[0]).toContain('(brukes)')
   })
 
@@ -386,8 +387,8 @@ describe('det som tegnes', () => {
     const synthase = graph.reactions.get('citrate-synthase')
     if (!synthase) throw new Error('sitratsyntase mangler')
     const { body } = render(ReactionDetail, { props: { graph, reaction: synthase } })
-    const rows = body.split('dp-equation-row').slice(1)
-    expect(rows[1].split('</p>')[0]).toContain('dp-arrow')
+    const rows = body.split(/class="ip-eq-(?:main|co)"/).slice(1)
+    expect(rows[1].split('</p>')[0]).toContain('ip-arrow')
     expect(rows[1].split('</p>')[0]).not.toContain('(brukes)')
   })
 

@@ -1,5 +1,5 @@
 <!--
-  «Moduluke» i detaljpanelet for en vei eller et trinn: hvilken moduluke det hører til,
+  «Moduluke» øverst i fanen Kilder for en vei eller et trinn: hvilken moduluke det hører til,
   hvilken forelesning det er regnet ut fra, og forbeholdene som følger med (notatet fra en
   overstyring, kryssreferanser til andre uker, støtteuker).
 
@@ -14,8 +14,10 @@
 <script lang="ts">
   import type { Weeks } from '../../derive/moduleWeeks'
   import type { Graph } from '../../model/graph'
+  import Icon from '../../ui/Icon.svelte'
   import { WEEK_UI } from '../nb'
   import { weeksLabel } from '../week'
+  import MoreText from './MoreText.svelte'
 
   interface Props {
     graph: Graph
@@ -46,40 +48,39 @@
   /** Kryssreferansene som ikke markeres: en støtteuke trinnet viser til, markeres og står for seg. */
   const crossReferences = $derived(weeks.cited.filter((week) => !support.includes(week)))
 
-  // Vanlig mellomrom som verdi: malen ville ellers fjernet det mellom to tagger.
-  const SPACE = ' '
-
   /** «Forelesning «Glykolyse», moduluke 13»: det korte navnet, uten punktum til slutt. */
   function nameOf(source: (typeof sources)[number]): string {
     return (source.short ?? source.citation).trim().replace(/[.\s]+$/, '')
   }
 </script>
 
-<section class="dp-week" aria-label={WEEK_UI.heading}>
-  <h3>{WEEK_UI.heading}</h3>
-  {#if weeks.primary === null}
-    <p class="dp-muted">{WEEK_UI.unknown}</p>
-  {:else}
-    <p>
-      <strong>{WEEK_UI.week(weeks.primary)}</strong>{#if theme}<span class="dp-muted">
-          {SPACE}· {theme}
-        </span>{/if}{#if weeks.also.length > 0}<span>
-          , {WEEK_UI.also(weeksLabel(weeks.also))}
-        </span>{/if}
-    </p>
-    {#if sources.length > 0}
-      <p class="dp-small dp-muted">
-        {sources.length === 1 ? WEEK_UI.source : WEEK_UI.sourcesPlural}:
-        {sources.map(nameOf).join('; ')}.
+<section class="ip-weekinfo" aria-label={WEEK_UI.heading}>
+  <span class="ip-circle ip-circle-lg tone-magenta"><Icon name="graduation-cap" size={20} /></span>
+  <div>
+    {#if weeks.primary === null}
+      <p class="ip-weekinfo-title">{WEEK_UI.heading}</p>
+      <p class="ip-weekinfo-text">{WEEK_UI.unknown}</p>
+    {:else}
+      <p class="ip-weekinfo-title">
+        {WEEK_UI.week(weeks.primary)}{#if weeks.also.length > 0}<span class="ip-weekinfo-also">
+            , {WEEK_UI.also(weeksLabel(weeks.also))}
+          </span>{/if}
       </p>
+      {#if theme}<p class="ip-weekinfo-text">{theme}</p>{/if}
+      {#if sources.length > 0}
+        <p class="ip-weekinfo-text">
+          {sources.length === 1 ? WEEK_UI.source : WEEK_UI.sourcesPlural}:
+          {sources.map(nameOf).join('; ')}.
+        </p>
+      {/if}
+      {#if basis}<p class="ip-weekinfo-text">{basis}</p>{/if}
+      {#if weeks.note}<MoreText text={weeks.note} max={120} class="ip-weekinfo-text" />{/if}
+      {#if crossReferences.length > 0}
+        <p class="ip-weekinfo-text">{WEEK_UI.cited(weeksLabel(crossReferences))}</p>
+      {/if}
+      {#if support.length > 0}
+        <p class="ip-weekinfo-text">{WEEK_UI.support(weeksLabel(support))}</p>
+      {/if}
     {/if}
-    {#if basis}<p class="dp-small dp-muted">{basis}</p>{/if}
-    {#if weeks.note}<p class="dp-small">{weeks.note}</p>{/if}
-    {#if crossReferences.length > 0}
-      <p class="dp-small dp-muted">{WEEK_UI.cited(weeksLabel(crossReferences))}</p>
-    {/if}
-    {#if support.length > 0}
-      <p class="dp-small dp-muted">{WEEK_UI.support(weeksLabel(support))}</p>
-    {/if}
-  {/if}
+  </div>
 </section>

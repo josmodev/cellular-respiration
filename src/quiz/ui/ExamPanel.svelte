@@ -935,8 +935,8 @@
   .ph {
     display: flex;
     align-items: flex-start;
-    gap: 6px;
-    padding: 11px 10px 8px 16px;
+    gap: var(--space-1-5);
+    padding: var(--space-3) var(--space-3) var(--space-2) var(--space-4);
     border-bottom: 1px solid var(--paper-rule, var(--border));
   }
 
@@ -946,26 +946,25 @@
   }
 
   .kicker {
-    margin: 0 0 3px;
+    margin: 0 0 var(--space-1);
     color: var(--text-muted);
-    font-size: 10.5px;
-    font-weight: 650;
-    letter-spacing: 0.09em;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
   }
 
   h2 {
     margin: 0;
-    font: 600 20px/1.2 var(--font-atlas);
+    font-weight: var(--weight-semibold);
+    font-size: var(--fs-xl);
+    line-height: var(--lh-xl);
+    font-family: var(--font-atlas);
   }
 
   h2:focus {
     outline: none;
-  }
-
-  h2:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
   }
 
   .topic {
@@ -975,24 +974,24 @@
   .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    margin-top: 6px;
+    gap: var(--space-1);
+    margin-top: var(--space-1-5);
   }
 
   .tag {
-    padding: 0 7px;
+    padding: 0 var(--space-2);
     border: 1px solid var(--paper-rule, var(--border));
-    border-radius: 9px;
+    border-radius: var(--radius-md);
     color: var(--text-muted);
-    font-size: 11.5px;
-    line-height: 19px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     white-space: nowrap;
   }
 
   .tag.type {
     border-color: var(--ink);
     color: var(--ink);
-    font-weight: 650;
+    font-weight: var(--weight-semibold);
   }
 
   .tag.repeated {
@@ -1005,10 +1004,10 @@
     width: 32px;
     height: 32px;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--text-muted);
-    font-size: 20px;
+    font-size: var(--fs-xl);
     line-height: 1;
     cursor: pointer;
   }
@@ -1022,47 +1021,51 @@
     display: grid;
     flex: 1;
     align-content: start;
-    gap: 8px;
+    gap: var(--space-2);
     min-height: 0;
-    padding: 12px 16px;
+    padding: var(--space-3) var(--space-4);
     overflow: auto;
-    font-size: 14px;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .lead {
     color: var(--text-muted);
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     font-style: italic;
   }
 
   .prompt {
     color: var(--ink);
-    font-size: 15px;
-    line-height: 1.45;
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
   }
 
   .need {
     color: var(--text-muted);
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .answer-label {
-    margin-top: 4px;
-    font-size: 12.5px;
-    font-weight: 650;
+    margin-top: var(--space-1);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
   }
 
   .answer {
     width: 100%;
     min-height: 130px;
-    padding: 8px 10px;
+    padding: var(--space-2) var(--space-3);
     border: 1px solid var(--paper-edge, var(--border));
-    border-radius: 9px;
+    border-radius: var(--radius-md);
     background: var(--paper, var(--surface));
     color: var(--text);
     font: inherit;
-    font-size: 14px;
-    line-height: 1.45;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     resize: vertical;
   }
 
@@ -1075,13 +1078,15 @@
   .chk {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 13px;
+    gap: var(--space-1-5);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     cursor: pointer;
   }
 
   .tiny {
-    font-size: 11.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .muted {
@@ -1090,7 +1095,7 @@
 
   .keys {
     display: grid;
-    gap: 6px;
+    gap: var(--space-1-5);
   }
 
   .all-draft :global(.source-line .badge-draft) {
@@ -1098,26 +1103,28 @@
   }
 
   .honest {
-    margin: 4px 0 2px;
-    padding: 6px 9px;
+    margin: var(--space-1) 0 var(--space-0-5);
+    padding: var(--space-1-5) var(--space-2);
     border-left: 3px solid var(--ink);
     background: var(--paper-2, var(--surface-2));
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     font-style: italic;
   }
 
   .kwh {
-    margin-top: 4px;
+    margin-top: var(--space-1);
     color: var(--text-muted);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
   }
 
   .kws {
     display: grid;
-    gap: 2px;
+    gap: var(--space-0-5);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -1126,9 +1133,9 @@
   .kwrow {
     display: grid;
     grid-template-columns: 20px minmax(0, 1fr);
-    gap: 3px 6px;
-    padding: 5px 4px;
-    border-radius: 8px;
+    gap: var(--space-1) var(--space-1-5);
+    padding: var(--space-1) var(--space-1);
+    border-radius: var(--radius-md);
   }
 
   .kws.plain .kwrow {
@@ -1142,15 +1149,15 @@
 
   .kn {
     color: var(--text-muted);
-    font-size: 11.5px;
-    font-weight: 700;
-    line-height: 20px;
+    font-size: var(--fs-xs);
+    font-weight: var(--weight-semibold);
+    line-height: var(--lh-xs);
     text-align: right;
   }
 
   .kt {
-    font-size: 13.5px;
-    line-height: 1.4;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .kwrow .tri {
@@ -1159,23 +1166,26 @@
   }
 
   .map {
-    margin-left: 4px;
+    margin-left: var(--space-1);
     color: var(--accent);
-    font-size: 11px;
-    font-weight: 650;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
     white-space: nowrap;
   }
 
   .note {
     display: block;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .kws.ne li {
-    padding: 2px 6px 2px 14px;
+    padding: var(--space-0-5) var(--space-1-5) var(--space-0-5) var(--space-4);
     color: var(--text-muted);
-    font-size: 13px;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     text-indent: -10px;
   }
 
@@ -1183,15 +1193,17 @@
     content: '– ';
   }
 
+  /* «tillegg»: utenfor forelesningen, fiolett som i panelet (SPEC 1.2). */
   .chip {
-    margin-left: 4px;
-    padding: 0 6px;
-    border: 1px solid var(--draft-border);
-    border-radius: 8px;
-    background: var(--draft-bg);
-    color: var(--draft-text);
-    font-size: 11px;
-    font-weight: 650;
+    margin-left: var(--space-1);
+    padding: 0 var(--space-1-5);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--violet-bg);
+    color: var(--violet-fg);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
     white-space: nowrap;
   }
 
@@ -1199,15 +1211,16 @@
     display: inline-flex;
     overflow: hidden;
     border: 1px solid var(--paper-edge, var(--border));
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   .tri button {
-    padding: 2px 9px;
+    padding: var(--space-0-5) var(--space-2);
     border: 0;
     background: var(--paper-solid, var(--surface));
     color: var(--ink);
-    font-size: 12px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     cursor: pointer;
   }
 
@@ -1216,23 +1229,20 @@
   }
 
   .tri button[aria-checked='true'] {
-    background: var(--ink);
-    color: var(--paper-solid, var(--surface));
-    font-weight: 650;
+    background: var(--c-action);
+    color: var(--c-action-text);
+    font-weight: var(--weight-semibold);
   }
 
+  /* Det valgte er alltid fylt, i alle tre stillinger: petrol for «skrev det», rav for
+     «delvis» og grått for «ikke» (standardvalget). Farge er aldri eneste signal: teksten
+     står, og den valgte er halvfet. */
   .tri button.partly[aria-checked='true'] {
-    background: var(--ink-soft, var(--ink));
+    background: var(--amber-ink);
   }
 
-  /* «ikke» valgt: ikke fylt, men tydelig kant og strek under, så den skilles fra «skrev det»
-     også i mørk modus, der blekket er lyst (farge er aldri eneste signal: teksten står). */
   .tri button.no[aria-checked='true'] {
-    background: var(--paper-2, var(--surface-2));
-    box-shadow: inset 0 0 0 2px var(--ink);
-    color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    background: var(--c-text-2);
   }
 
   .tag.none {
@@ -1241,7 +1251,7 @@
 
   .zero {
     color: var(--ink);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .see-map {
@@ -1250,7 +1260,7 @@
 
   .sum {
     display: grid;
-    gap: 6px;
+    gap: var(--space-1-5);
     justify-items: start;
   }
 
@@ -1267,32 +1277,36 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 6px;
-    margin-top: 6px;
-    font-size: 16px;
+    gap: var(--space-1-5);
+    margin-top: var(--space-1-5);
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
   }
 
   .score .muted {
-    font-size: 13px;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .fb {
     display: grid;
-    gap: 4px;
-    padding: 8px 10px;
-    border: 1px solid var(--paper-rule, var(--border));
-    border-radius: 9px;
-    background: var(--paper-2, var(--surface-2));
-    font-size: 13.5px;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--c-surface-sunken);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .rep {
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .rep::before {
     content: '↓ ';
-    font-weight: 800;
+    font-weight: var(--weight-bold);
   }
 
   .linkbtn {
@@ -1301,7 +1315,7 @@
     background: none;
     color: var(--accent);
     font: inherit;
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     text-decoration: underline;
     text-underline-offset: 2px;
     cursor: pointer;
@@ -1309,26 +1323,32 @@
 
   .exkw {
     display: grid;
-    gap: 4px;
+    gap: var(--space-1);
     margin: 0;
     padding-left: 20px;
-    font-size: 13.5px;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .exkw li.last {
     color: var(--ink);
-    font-weight: 650;
+    font-weight: var(--weight-semibold);
   }
 
+  /* Resultatet i tittelskriften, som i eksamenssettet (SetPanel). */
   .sum .big {
-    margin: 6px 0 4px;
+    margin: var(--space-1-5) 0 var(--space-1);
     color: var(--ink);
-    font: 600 16px/1.35 var(--font-atlas);
+    font-weight: var(--weight-semibold);
+    font-size: var(--fs-lg);
+    line-height: var(--lh-lg);
+    font-family: var(--font-display);
   }
 
   .qlist {
-    margin-top: 10px;
-    font-size: 13px;
+    margin-top: var(--space-3);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .qlist summary {
@@ -1338,8 +1358,8 @@
 
   .qlist ol {
     display: grid;
-    gap: 2px;
-    margin: 6px 0 0;
+    gap: var(--space-0-5);
+    margin: var(--space-1-5) 0 0;
     padding: 0;
     list-style: none;
   }
@@ -1347,14 +1367,15 @@
   .qlist button {
     display: grid;
     grid-template-columns: 6.5em 1fr auto;
-    gap: 2px 8px;
+    gap: var(--space-0-5) var(--space-2);
     width: 100%;
-    padding: 4px 6px;
+    padding: var(--space-1) var(--space-1-5);
     border: 1px solid transparent;
-    border-radius: 7px;
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--text);
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     text-align: left;
     cursor: pointer;
   }
@@ -1373,18 +1394,18 @@
 
   .qlist li.now button {
     border-color: var(--paper-edge, var(--border));
-    font-weight: 650;
+    font-weight: var(--weight-semibold);
   }
 
   .qlist .n {
-    font-weight: 650;
+    font-weight: var(--weight-semibold);
   }
 
   .pf {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-1-5);
     padding: 9px 12px calc(10px + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--paper-rule, var(--border));
   }
@@ -1394,13 +1415,14 @@
   }
 
   .btn {
-    padding: 5px 12px;
+    padding: var(--space-1) var(--space-3);
     border: 1px solid var(--paper-edge, var(--border));
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--paper-solid, var(--surface));
     color: var(--ink);
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    font-weight: var(--weight-semibold);
     white-space: nowrap;
     cursor: pointer;
   }
@@ -1410,9 +1432,14 @@
   }
 
   .btn.primary {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--paper-solid, var(--surface));
+    border-color: var(--c-action);
+    background: var(--c-action);
+    color: var(--c-action-text);
+  }
+
+  .btn.primary:hover:not(:disabled) {
+    border-color: var(--c-action-hover);
+    background: var(--c-action-hover);
   }
 
   .btn.quiet {
@@ -1421,34 +1448,52 @@
   }
 
   kbd {
-    padding: 0 4px;
+    padding: 0 var(--space-1);
     border: 1px solid currentColor;
-    border-radius: 3px;
-    font: 10.5px var(--font-ui);
+    border-radius: var(--radius-sm);
+    font-weight: var(--weight-regular);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-family: var(--font-ui);
     opacity: 0.6;
   }
 
   .handle {
+    position: relative;
     display: flex;
     justify-content: center;
     width: 100%;
-    padding: 8px 0 2px;
+    padding: var(--space-2) 0 var(--space-0-5);
     border: 0;
     background: transparent;
     cursor: pointer;
   }
 
+  /* Treffeltet er 160 × 36 px midt på, større enn den synlige streken (som i kartets ark). */
+  .handle::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 160px;
+    height: 36px;
+    transform: translateX(-50%);
+  }
+
   .handle span {
     width: 40px;
     height: 4px;
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
     background: var(--paper-edge, var(--border));
   }
 
   /* Telefon: arket i full høyde, eller senket til håndtakslinjen med tittelen (SPEC 7). */
   @media (max-width: 720px) {
+    /* Under 18 px: grensesnittfonten, ikke serifen. */
     h2 {
-      font-size: 17px;
+      font-family: var(--font-ui);
+      font-size: var(--fs-lg);
+      line-height: var(--lh-lg);
     }
 
     .btn {
@@ -1457,7 +1502,7 @@
 
     .tri button {
       min-height: 36px;
-      padding: 2px 11px;
+      padding: var(--space-0-5) var(--space-3);
     }
 
     .qlist button {
@@ -1477,7 +1522,7 @@
     }
 
     .lowered .ph {
-      padding-top: 2px;
+      padding-top: var(--space-0-5);
       border-bottom: 0;
     }
   }

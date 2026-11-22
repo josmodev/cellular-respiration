@@ -80,7 +80,10 @@
 
   text {
     fill: var(--ink);
-    font: 700 10px var(--font-ui);
+    font-weight: var(--weight-semibold);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-family: var(--font-ui);
     text-anchor: middle;
   }
 

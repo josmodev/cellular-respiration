@@ -1,0 +1,20 @@
+<!-- Metabolismekart, eget fagtegn: Membran: to lag lipidhoder med haler. Tegnet i 24-rute, strek 1.75. -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="5" cy="5" r="2" />
+  <circle cx="12" cy="5" r="2" />
+  <circle cx="19" cy="5" r="2" />
+  <circle cx="5" cy="19" r="2" />
+  <circle cx="12" cy="19" r="2" />
+  <circle cx="19" cy="19" r="2" />
+  <path d="M5 7v3.5M12 7v3.5M19 7v3.5M5 17v-3.5M12 17v-3.5M19 17v-3.5" />
+</svg>

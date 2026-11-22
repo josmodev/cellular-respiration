@@ -682,18 +682,18 @@
   .rounds {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    margin: 6px 0 0;
+    gap: var(--space-1);
+    margin: var(--space-1-5) 0 0;
   }
 
   .rounds button {
-    padding: 0 7px;
+    padding: 0 var(--space-2);
     border: 1px solid var(--paper-rule);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--text-muted);
-    font-size: 11.5px;
-    line-height: 18px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     white-space: nowrap;
     cursor: pointer;
   }
@@ -705,40 +705,42 @@
   .rounds button.on {
     border-color: var(--ink);
     color: var(--ink);
-    font-weight: 650;
+    font-weight: var(--weight-semibold);
   }
 
   .bq {
-    margin: 6px 0 7px;
+    margin: var(--space-1-5) 0 var(--space-2);
     color: var(--ink);
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.35;
+    font-size: var(--fs-base);
+    font-weight: var(--weight-semibold);
+    line-height: var(--lh-base);
   }
 
   .bq small {
     display: block;
     color: var(--text-muted);
-    font-size: 12px;
-    font-weight: 500;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-regular);
   }
 
   .ans {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-1-5);
   }
 
   .ans input {
     flex: 1;
     min-width: 150px;
-    padding: 6px 9px;
-    border: 1px solid var(--paper-edge);
-    border-radius: 8px;
+    padding: var(--space-1-5) var(--space-2);
+    border: 1px solid var(--c-control);
+    border-radius: var(--radius-md);
     background: var(--bg);
     color: var(--text);
-    font-size: 14px;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .ans input:focus {
@@ -748,7 +750,8 @@
 
   .retry-line {
     flex: 1;
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .muted {
@@ -756,19 +759,21 @@
   }
 
   .retry {
-    margin: 0 0 5px;
+    margin: 0 0 var(--space-1);
     color: var(--inhibitor);
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .btn {
-    padding: 4px 11px;
+    padding: var(--space-1) var(--space-3);
     border: 1px solid var(--paper-edge);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--paper-solid);
     color: var(--ink);
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    font-weight: var(--weight-semibold);
     white-space: nowrap;
     cursor: pointer;
   }
@@ -778,9 +783,14 @@
   }
 
   .btn.primary {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--paper-solid);
+    border-color: var(--c-action);
+    background: var(--c-action);
+    color: var(--c-action-text);
+  }
+
+  .btn.primary:hover:not(:disabled) {
+    border-color: var(--c-action-hover);
+    background: var(--c-action-hover);
   }
 
   .btn.quiet {
@@ -788,10 +798,13 @@
   }
 
   kbd {
-    padding: 0 4px;
+    padding: 0 var(--space-1);
     border: 1px solid currentColor;
-    border-radius: 3px;
-    font: 10.5px var(--font-ui);
+    border-radius: var(--radius-sm);
+    font-weight: var(--weight-regular);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-family: var(--font-ui);
     opacity: 0.6;
   }
 
@@ -800,36 +813,54 @@
     border: 0;
     background: none;
     color: var(--accent);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
     text-decoration: underline;
     text-underline-offset: 2px;
     cursor: pointer;
   }
 
   .link.small {
-    margin-top: 4px;
+    margin-top: var(--space-1);
+  }
+
+  /* Berøring: 44 px trykkflate rundt lenken uten å endre utseendet (design/SPEC.md 3.8). */
+  @media (pointer: coarse) {
+    .link {
+      position: relative;
+    }
+
+    .link::after {
+      content: '';
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: max(100%, 44px);
+      height: 44px;
+      transform: translate(-50%, -50%);
+    }
   }
 
   .fb {
-    margin-top: 2px;
-    padding-top: 6px;
+    margin-top: var(--space-0-5);
+    padding-top: var(--space-1-5);
     border-top: 1px solid var(--paper-rule);
-    font-size: 13.5px;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .fb .line {
-    margin-bottom: 3px;
+    margin-bottom: var(--space-1);
   }
 
   .ok {
     color: var(--activator);
-    font-weight: 700;
+    font-weight: var(--weight-semibold);
   }
 
   .bad {
     color: var(--inhibitor);
-    font-weight: 700;
+    font-weight: var(--weight-semibold);
   }
 
   .sub,
@@ -837,7 +868,8 @@
   .up,
   .src {
     color: var(--text-muted);
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .must {
@@ -849,39 +881,45 @@
   .up::before {
     content: '↑ ';
     color: var(--ink);
-    font-weight: 800;
+    font-weight: var(--weight-bold);
   }
 
   .rep {
-    margin: 4px 0 2px;
-    padding: 3px 8px;
-    border-radius: 8px;
+    margin: var(--space-1) 0 var(--space-0-5);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
     background: var(--draft-bg);
     color: var(--draft-text);
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .src {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 2px 8px;
-    margin-top: 3px;
-    font-size: 11.5px;
+    gap: var(--space-0-5) var(--space-2);
+    margin-top: var(--space-1);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .sum {
-    font-size: 14px;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .sum p {
-    margin: 0 0 4px;
+    margin: 0 0 var(--space-1);
   }
 
   .sum .big {
-    margin: 6px 0 4px;
+    margin: var(--space-1-5) 0 var(--space-1);
     color: var(--ink);
-    font: 600 16px/1.3 var(--font-atlas);
+    font-weight: var(--weight-semibold);
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
+    font-family: var(--font-ui);
   }
 
   .grow {
@@ -890,7 +928,8 @@
 
   .foot-note {
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   /* Telefon: rundevalget står ikke i linjen, så oppgaven og oppsummeringen får plassen (30 %
@@ -906,9 +945,10 @@
        hintet og tilbakemeldingen. «Vis målet» viker også: kartet har alt flydd til målet. */
     .bq {
       display: -webkit-box;
-      margin: 4px 0 5px;
+      margin: var(--space-1) 0 var(--space-1);
       overflow: hidden;
-      font-size: 14.5px;
+      font-size: var(--fs-sm);
+      line-height: var(--lh-sm);
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
       line-clamp: 2;
@@ -925,7 +965,7 @@
     }
 
     .retry {
-      margin: 2px 0 4px;
+      margin: var(--space-0-5) 0 var(--space-1);
     }
 
     .btn,

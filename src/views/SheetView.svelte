@@ -689,20 +689,25 @@
   .baneark {
     max-width: 112rem;
     margin: 0 auto;
-    padding: 1rem 1rem 3rem;
+    padding: var(--space-4) var(--space-4) var(--space-12);
   }
 
+  /* Arkets tittel i tittelskriften (også på papir, der den er 14 pt). */
   h1 {
     margin: 0;
-    font-size: 1.35rem;
-    line-height: 1.2;
+    font-family: var(--font-display);
+    font-size: var(--fs-2xl);
+    line-height: var(--lh-2xl);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tight);
   }
 
   h2 {
-    margin: 0 0 0.25rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+    margin: 0 0 var(--space-1);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
     color: var(--text-muted);
   }
@@ -710,7 +715,7 @@
   h2 .muted {
     text-transform: none;
     letter-spacing: 0;
-    font-weight: 400;
+    font-weight: var(--weight-regular);
   }
 
   .muted {
@@ -740,18 +745,18 @@
   .picker {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
-    margin-bottom: 0.9rem;
+    gap: var(--space-1);
+    margin-bottom: var(--space-4);
   }
 
   .picker a {
-    padding: 0.25rem 0.75rem;
+    padding: var(--space-1) var(--space-3);
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background: var(--surface);
     color: var(--text-muted);
     text-decoration: none;
-    font-weight: 500;
+    font-weight: var(--weight-regular);
   }
 
   .picker a:hover {
@@ -769,13 +774,14 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem 0.9rem;
-    margin-bottom: 0.6rem;
+    gap: var(--space-1-5) var(--space-4);
+    margin-bottom: var(--space-2);
   }
 
   .week-filter p {
     margin: 0;
-    font-size: 0.86rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .week-filter :global(.week-control) {
@@ -784,16 +790,18 @@
 
   /* Forklaringen på ◌ i veivelgeren, rett under den. */
   .picker-legend {
-    margin: -0.35rem 0 0.7rem;
-    font-size: 0.78rem;
+    margin: -0.35rem 0 var(--space-3);
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   /* Moduluken veien hører til: et lite merke etter navnet. */
   .week-tag {
     margin-left: 0.55em;
     color: var(--week);
-    font-size: 0.72rem;
-    font-weight: 600;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
     white-space: nowrap;
   }
 
@@ -833,21 +841,21 @@
 
   .head {
     display: grid;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
   }
 
   .title-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.6rem;
+    gap: var(--space-2);
   }
 
   .facts {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem 2rem;
+    gap: var(--space-1-5) var(--space-8);
     margin: 0;
   }
 
@@ -855,55 +863,59 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.4rem;
+    gap: var(--space-1-5);
   }
 
   .facts dt {
     color: var(--text-muted);
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .facts dd {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.35rem;
+    gap: var(--space-1-5);
     margin: 0;
   }
 
   .net {
-    padding: 0.7rem 0.9rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--c-surface-sunken);
   }
 
   .net-equation {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
   }
 
   .ledger {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
-    margin: 0.55rem 0 0;
+    gap: var(--space-1-5);
+    margin: var(--space-2) 0 0;
     padding: 0;
     list-style: none;
   }
 
   .ledger li {
-    padding: 0.05rem 0.55rem;
+    padding: var(--space-0-5) var(--space-2);
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background: var(--surface-2);
-    font-size: 0.9rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     white-space: nowrap;
   }
 
   .ledger .amount {
     font-family: var(--font-mono);
-    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-semibold);
   }
 
   .ledger .plus .amount {
@@ -915,32 +927,35 @@
   }
 
   .crossings-label {
-    margin: 0.55rem 0 0;
-    font-size: 0.8rem;
+    margin: var(--space-2) 0 0;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .crossings-label + .ledger {
-    margin-top: 0.25rem;
+    margin-top: var(--space-1);
   }
 
   .derived {
-    margin: 0.45rem 0 0;
-    font-size: 0.8rem;
+    margin: var(--space-2) 0 0;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .summary {
-    font-size: 0.95rem;
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
   }
 
   .summary summary {
     cursor: pointer;
     color: var(--text-muted);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .summary p {
     max-width: 75ch;
-    margin: 0.4rem 0 0;
+    margin: var(--space-1-5) 0 0;
   }
 
   /* ---------- ligninger ---------- */
@@ -955,7 +970,7 @@
   }
 
   .coef {
-    font-weight: 700;
+    font-weight: var(--weight-semibold);
     font-variant-numeric: tabular-nums;
   }
 
@@ -984,7 +999,7 @@
   .arrow {
     color: var(--line);
     font-size: 1.15em;
-    font-weight: 700;
+    font-weight: var(--weight-semibold);
     line-height: 1;
   }
 
@@ -993,14 +1008,16 @@
   }
 
   .cofactors {
-    font-size: 0.92rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .reaction-name {
     display: block;
-    margin-top: 0.2rem;
+    margin-top: var(--space-1);
     color: var(--text-muted);
-    font-size: 0.82rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   /* ---------- blanke ruter ---------- */
@@ -1013,10 +1030,10 @@
     min-height: 1.5em;
     padding: 0 0.5em;
     border: 1px dashed var(--station-stroke);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--station-hidden-fill);
     color: var(--text-muted);
-    font-weight: 700;
+    font-weight: var(--weight-semibold);
     line-height: 1.3;
     cursor: pointer;
   }
@@ -1033,7 +1050,7 @@
 
   .blank-row {
     font-size: 0.85em;
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .blank-small {
@@ -1048,22 +1065,22 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem 1rem;
-    margin-bottom: 0.75rem;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
+    gap: var(--space-1-5) var(--space-4);
+    margin-bottom: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--c-surface-sunken);
   }
 
   .controls-label {
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .toggle {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: var(--space-1-5);
     cursor: pointer;
   }
 
@@ -1071,13 +1088,13 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
+    gap: var(--space-1-5);
   }
 
   .controls button {
-    padding: 0.2rem 0.7rem;
+    padding: var(--space-1) var(--space-3);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     background: var(--surface-2);
     cursor: pointer;
   }
@@ -1095,7 +1112,7 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem 0.8rem;
+    gap: var(--space-1-5) var(--space-3);
     margin-left: auto;
   }
 
@@ -1107,7 +1124,8 @@
   .controls-note {
     flex-basis: 100%;
     margin: 0;
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   /* ---------- tabell ---------- */
@@ -1119,7 +1137,8 @@
     border-collapse: collapse;
     background: var(--surface);
     border: 1px solid var(--border);
-    font-size: 0.92rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   thead .col-step {
@@ -1158,31 +1177,33 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    padding: 0.45rem 0.6rem;
+    padding: var(--space-2) var(--space-2);
     background: var(--surface-2);
     border-bottom: 1px solid var(--border);
     color: var(--text-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
     text-align: left;
     text-transform: uppercase;
     white-space: nowrap;
   }
 
   .phase th {
-    padding: 0.35rem 0.6rem;
+    padding: var(--space-1-5) var(--space-2);
     background: var(--surface-2);
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    font-weight: var(--weight-semibold);
     text-align: left;
   }
 
   .step > th,
   .step > td {
-    padding: 0.55rem 0.6rem;
+    padding: var(--space-2) var(--space-2);
     border-bottom: 1px solid var(--border);
     text-align: left;
     vertical-align: top;
@@ -1214,28 +1235,31 @@
     min-width: 1.7em;
     height: 1.7em;
     border: 1.5px solid var(--station-stroke);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background: var(--station-fill);
     color: var(--station-text);
     font-variant-numeric: tabular-nums;
-    font-weight: 700;
+    font-weight: var(--weight-semibold);
   }
 
   .times {
-    margin-left: 0.25rem;
+    margin-left: var(--space-1);
     color: var(--text-muted);
     font-family: var(--font-mono);
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    font-weight: var(--weight-semibold);
   }
 
   .col-enzyme {
     color: var(--enzyme);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   td.col-source {
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .marks,
@@ -1249,17 +1273,18 @@
 
   .mark-irreversible {
     color: var(--irreversible);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .mark-rate {
     color: var(--rate-limiting);
-    font-weight: 700;
+    font-weight: var(--weight-semibold);
   }
 
   .dg {
     color: var(--text-muted);
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .must {
@@ -1268,29 +1293,31 @@
   }
 
   .must li + li {
-    margin-top: 0.2rem;
+    margin-top: var(--space-1);
   }
 
   /* Merknad som gjelder trinnet i akkurat denne veien, f.eks. at det går baklengs. */
   .step-note {
-    margin: 0 0 0.35rem;
+    margin: 0 0 var(--space-1-5);
     font-style: italic;
   }
 
   .reg + .reg {
-    margin-top: 0.4rem;
+    margin-top: var(--space-1-5);
   }
 
   .reg-heading {
     display: block;
-    font-size: 0.8rem;
-    font-weight: 700;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
   }
 
   .reg-sign {
     display: inline-block;
     width: 1.1em;
     font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 
   .reg-activates .reg-heading {
@@ -1306,7 +1333,7 @@
   }
 
   .reg-name {
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .nowrap {
@@ -1315,25 +1342,27 @@
 
   .reg-how {
     color: var(--text-muted);
-    font-size: 0.82rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .sources {
-    margin-top: 0.3rem;
+    margin-top: var(--space-1);
   }
 
   .map-link {
     display: inline-block;
-    margin-top: 0.35rem;
+    margin-top: var(--space-1-5);
     white-space: nowrap;
   }
 
   .legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.2rem 1.25rem;
-    margin: 0.75rem 0 0;
-    font-size: 0.82rem;
+    gap: var(--space-1) 1.25rem;
+    margin: var(--space-3) 0 0;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   /* ---------- smale skjermer: hver rad blir et kort ---------- */
@@ -1365,15 +1394,15 @@
     }
 
     .phase th {
-      margin: 1rem 0 0.5rem;
+      margin: var(--space-4) 0 var(--space-2);
       border: none;
-      border-radius: var(--radius);
+      border-radius: var(--radius-md);
     }
 
     .step {
-      margin-bottom: 0.75rem;
+      margin-bottom: var(--space-3);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--radius-md);
       background: var(--surface);
       overflow: hidden;
     }
@@ -1382,10 +1411,10 @@
     .step > td {
       display: grid;
       grid-template-columns: 7.5rem minmax(0, 1fr);
-      gap: 0.5rem;
+      gap: var(--space-2);
       width: auto;
       min-width: 0;
-      padding: 0.4rem 0.7rem;
+      padding: var(--space-1-5) var(--space-3);
       border-bottom: 1px solid var(--border);
     }
 
@@ -1397,9 +1426,10 @@
     .step > td::before {
       content: attr(data-label);
       color: var(--text-muted);
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.03em;
+      font-size: var(--fs-xs);
+      line-height: var(--lh-xs);
+      font-weight: var(--weight-semibold);
+      letter-spacing: var(--tracking-caps);
       text-transform: uppercase;
     }
 
@@ -1413,7 +1443,7 @@
       display: flex;
       align-items: center;
       background: var(--surface-2);
-      font-weight: 400;
+      font-weight: var(--weight-regular);
       white-space: normal;
     }
 
@@ -1428,12 +1458,12 @@
 
   @media screen and (max-width: 30rem) {
     .baneark {
-      padding: 0.75rem 0.5rem 2rem;
+      padding: var(--space-3) var(--space-2) var(--space-8);
     }
 
     .step > td {
       grid-template-columns: minmax(0, 1fr);
-      gap: 0.15rem;
+      gap: var(--space-0-5);
     }
 
     .step > td > :global(*) {
@@ -1456,7 +1486,7 @@
     :global(body:has(.baneark) .app) {
       display: block;
       height: auto;
-      background: #fff;
+      background: var(--print-paper);
     }
 
     :global(body:has(.baneark) .view) {
@@ -1477,6 +1507,16 @@
       --text: #111;
       --text-muted: #444;
       --border: #999;
+      /* De nye navnene (app.css) overstyres likt, så det som bruker dem også blir svart på hvitt. */
+      --c-surface-page: #fff;
+      --c-surface: #fff;
+      --c-surface-raised: #fff;
+      --c-surface-overlay: #fff;
+      --c-surface-sunken: #f0f0f0;
+      --c-text: #111;
+      --c-text-2: #444;
+      --c-text-3: #444;
+      --c-rule: #999;
       --line: #111;
       --irreversible: #8a1f10;
       --rate-limiting: #6b4200;
@@ -1516,12 +1556,12 @@
     }
 
     .head {
-      gap: 0.4rem;
-      margin-bottom: 0.5rem;
+      gap: var(--space-1-5);
+      margin-bottom: var(--space-2);
     }
 
     .net {
-      padding: 0.3rem 0.5rem;
+      padding: var(--space-1) var(--space-2);
     }
 
     .net-equation {
@@ -1575,7 +1615,7 @@
 
     .step > th,
     .step > td {
-      padding: 0.25rem 0.35rem;
+      padding: var(--space-1) var(--space-1-5);
     }
 
     /* Kompakt utskrift: uten «Må kunnes» og «Kilde», med plassen fordelt på resten. */
@@ -1612,7 +1652,7 @@
     .blank {
       min-width: 8em;
       min-height: 1.6em;
-      border: 1px solid #111;
+      border: 1px solid var(--c-text);
     }
 
     .blank span {

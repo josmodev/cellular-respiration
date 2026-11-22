@@ -71,24 +71,25 @@
 <style>
   .list {
     display: grid;
-    gap: 1px;
+    gap: var(--space-0-5);
   }
 
   .list .rl-h {
-    margin: 10px 0 2px;
+    margin: var(--space-3) 0 var(--space-0-5);
   }
 
   .pick {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: var(--space-2);
     min-height: 32px;
-    padding: 4px 8px;
+    padding: var(--space-1) var(--space-2);
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--ink);
-    font-size: 13.5px;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     text-align: left;
     cursor: pointer;
   }
@@ -105,13 +106,13 @@
     width: 9px;
     height: 9px;
     border: 1.5px solid var(--text-muted);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
 
   .pick[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--paper-solid);
-    font-weight: 650;
+    background: var(--c-action);
+    color: var(--c-action-text);
+    font-weight: var(--weight-semibold);
   }
 
   .pick[aria-pressed='true'] .ring {
@@ -126,18 +127,19 @@
 
   .wide {
     margin-left: auto;
-    font-size: 11.5px;
-    font-weight: 500;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-regular);
     opacity: 0.85;
   }
 
   .keys {
-    margin-top: 10px;
+    margin-top: var(--space-3);
   }
 
   .hidden-pick {
     color: var(--ink);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .more {

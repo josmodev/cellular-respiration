@@ -128,85 +128,90 @@
   main {
     max-width: 1500px;
     margin: 0 auto;
-    padding: 20px 24px 60px;
+    padding: 20px var(--space-6) 60px;
   }
 
   .top {
     display: flex;
-    gap: 16px;
+    gap: var(--space-4);
     align-items: center;
     justify-content: space-between;
   }
 
   h1 {
     margin: 0;
-    font-size: 1.4rem;
+    font-size: var(--fs-2xl);
+    line-height: var(--lh-2xl);
   }
 
   header p {
     max-width: 80ch;
-    margin: 6px 0 10px;
+    margin: var(--space-1-5) 0 var(--space-3);
     color: var(--text-muted);
   }
 
   nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 16px;
-    margin-bottom: 16px;
-    font-size: 0.9rem;
+    gap: var(--space-1) var(--space-4);
+    margin-bottom: var(--space-4);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   h2 {
-    margin: 28px 0 10px;
-    font-size: 1.1rem;
+    margin: 28px 0 var(--space-3);
+    font-size: var(--fs-lg);
+    line-height: var(--lh-lg);
   }
 
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
-    gap: 16px;
+    gap: var(--space-4);
     align-items: start;
   }
 
   .card {
     min-width: 0;
-    padding: 14px 16px;
+    padding: var(--space-4) var(--space-4);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--surface);
     scroll-margin-top: 12px;
   }
 
   .target {
-    margin: 10px 0 0;
-    padding-top: 8px;
+    margin: var(--space-3) 0 0;
+    padding-top: var(--space-2);
     border-top: 1px solid var(--border);
     color: var(--text-muted);
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
   }
 
   .problems {
-    margin-bottom: 16px;
-    padding: 10px 14px;
+    margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-4);
     border: 1px solid var(--problem-border);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--problem-bg);
     color: var(--problem-text);
   }
 
   .problems h2 {
-    margin: 0 0 6px;
+    margin: 0 0 var(--space-1-5);
   }
 
   .warnings {
-    margin-bottom: 8px;
+    margin-bottom: var(--space-2);
     color: var(--text-muted);
-    font-size: 0.86rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   ul {
-    margin: 6px 0 0;
+    margin: var(--space-1-5) 0 0;
     padding-left: 1.2rem;
   }
 </style>

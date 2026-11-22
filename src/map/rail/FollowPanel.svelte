@@ -62,31 +62,37 @@
 <style>
   .journeys {
     display: grid;
-    gap: 8px;
-    margin: 0 0 8px;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-2);
     padding: 0;
     list-style: none;
   }
 
   li {
     display: grid;
-    gap: 1px;
-    padding: 9px 11px;
-    border: 1px solid var(--paper-rule);
-    border-radius: 10px;
+    gap: var(--space-0-5);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--c-surface-sunken);
   }
 
   li.running {
     border-color: var(--trail-ink);
   }
 
+  /* Planlagt: ingen flate, bare en stiplet kant (formen sier det, ikke bare fargen). */
   li.planned {
-    border-style: dashed;
+    border: 1px dashed var(--c-rule);
+    background: transparent;
     color: var(--text-muted);
   }
 
   .title {
-    font: 600 15px/1.2 var(--font-atlas);
+    font-weight: var(--weight-semibold);
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
+    font-family: var(--font-ui);
     color: var(--ink);
   }
 
@@ -95,7 +101,8 @@
   }
 
   .sub {
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     color: var(--text-muted);
   }
 
@@ -107,8 +114,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    margin-top: 7px;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
   }
 
   /*
@@ -122,7 +129,7 @@
 
     li:not(.planned) {
       grid-template-columns: 1fr auto;
-      column-gap: 8px;
+      column-gap: var(--space-2);
       align-items: center;
     }
 
@@ -136,7 +143,7 @@
       grid-row: 1 / span 2;
       flex-direction: column;
       align-items: stretch;
-      gap: 4px;
+      gap: var(--space-1);
       margin-top: 0;
     }
   }

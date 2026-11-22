@@ -18,23 +18,30 @@
     name: string
     /** Navnet er skjult for selvtest. */
     anonymous?: boolean
+    /**
+     * Uten egen overskrift og status: står i seksjonen «Strukturformel» i
+     * informasjonspanelet, der statusen og merknaden står under Kilder.
+     */
+    bare?: boolean
   }
 
-  let { structure, name, anonymous = false }: Props = $props()
+  let { structure, name, anonymous = false, bare = false }: Props = $props()
 
   let numbers = $state(true)
   const hidden = $derived(app.isHidden('structures', structure.id))
 </script>
 
-<section class="sf" aria-label={UI.structure}>
-  <h3>
-    {UI.structure}
-    {#if structure.review.status === 'checked'}
-      <span class="badge badge-checked">{UI.checked}</span>
-    {:else}
-      <span class="badge badge-draft" title={UI.draftHint}>{UI.draft}</span>
-    {/if}
-  </h3>
+<section class="sf" class:sf-bare={bare} aria-label={UI.structure}>
+  {#if !bare}
+    <h3>
+      {UI.structure}
+      {#if structure.review.status === 'checked'}
+        <span class="badge badge-checked">{UI.checked}</span>
+      {:else}
+        <span class="badge badge-draft" title={UI.draftHint}>{UI.draft}</span>
+      {/if}
+    </h3>
+  {/if}
 
   {#if hidden}
     <p class="dp-muted">{UI.structureGuard}</p>
@@ -67,7 +74,7 @@
       {#if structure.note}
         <p class="sf-note">{structure.note}</p>
       {/if}
-      {#if structure.review.note}
+      {#if structure.review.note && !bare}
         <p class="sf-note"><strong>{UI.note}:</strong> {structure.review.note}</p>
       {/if}
     {/if}
@@ -76,18 +83,29 @@
 
 <style>
   .sf {
-    margin-bottom: 1.1rem;
+    margin-bottom: var(--space-4);
+  }
+
+  .sf.sf-bare {
+    margin-bottom: 0;
+  }
+
+  .sf-bare .sf-figure {
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--c-surface-sunken);
   }
 
   h3 {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-2);
     margin-top: 0;
   }
 
   h3 .badge {
-    font-size: 0.72rem;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
     letter-spacing: 0;
     text-transform: none;
   }
@@ -95,35 +113,37 @@
   .sf-figure {
     display: grid;
     place-items: center;
-    padding: 0.9rem 0.6rem;
+    padding: var(--space-4) var(--space-2);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     background: var(--surface);
     color: var(--text);
   }
 
   .sf-drawn {
-    margin: 0.5rem 0 0.35rem;
-    font-size: 0.86rem;
+    margin: var(--space-2) 0 var(--space-1-5);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     color: var(--text-muted);
   }
 
   .sf-toggle {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    margin-bottom: 0.5rem;
-    font-size: 0.86rem;
+    gap: var(--space-1-5);
+    margin-bottom: var(--space-2);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     cursor: pointer;
   }
 
   .sf-note {
-    margin: 0 0 0.5rem;
-    padding: 0.5rem 0.65rem;
+    margin: 0 0 var(--space-2);
+    padding: var(--space-2) var(--space-3);
     border-left: 3px solid var(--draft-border);
-    border-radius: 0 var(--radius) var(--radius) 0;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
     background: var(--surface-2);
-    font-size: 0.86rem;
-    line-height: 1.45;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 </style>

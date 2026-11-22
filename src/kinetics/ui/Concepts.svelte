@@ -148,7 +148,7 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem 1.5rem;
+    gap: var(--space-2) var(--space-6);
   }
 
   .intro p {
@@ -161,21 +161,22 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-2);
   }
 
   .count {
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
   }
 
   .tools button {
-    padding: 0.35rem 0.75rem;
+    padding: var(--space-1-5) var(--space-3);
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    font-weight: 600;
+    border-radius: var(--radius-md);
+    font-weight: var(--weight-semibold);
     cursor: pointer;
   }
 
@@ -186,17 +187,18 @@
 
   .group {
     display: grid;
-    gap: 0.6rem;
+    gap: var(--space-2);
   }
 
   h2 {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
   }
 
   .cards {
     display: grid;
-    gap: 0.6rem;
+    gap: var(--space-2);
     align-items: start;
   }
 
@@ -208,14 +210,15 @@
 
   .column {
     display: grid;
-    gap: 0.6rem;
+    gap: var(--space-2);
     min-width: 0;
   }
 
   .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    background: var(--c-surface);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-1);
   }
 
   .card.open {
@@ -226,12 +229,12 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: var(--space-3);
     width: 100%;
-    padding: 0.7rem 0.85rem;
+    padding: var(--space-3) var(--space-3);
     background: none;
     border: 0;
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
     text-align: left;
     cursor: pointer;
   }
@@ -243,13 +246,14 @@
   .term {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 0.4rem;
+    gap: 0 var(--space-1-5);
     min-width: 0;
   }
 
   .term-main {
-    font-weight: 700;
-    font-size: 1.02rem;
+    font-weight: var(--weight-semibold);
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
   }
 
   .term-extra {
@@ -258,15 +262,16 @@
 
   .reveal {
     flex-shrink: 0;
-    font-size: 0.82rem;
-    font-weight: 600;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    font-weight: var(--weight-semibold);
     color: var(--accent);
   }
 
   .body {
     display: grid;
-    gap: 0.5rem;
-    padding: 0 0.85rem 0.85rem;
+    gap: var(--space-2);
+    padding: 0 var(--space-3) var(--space-3);
   }
 
   .definition {
@@ -274,26 +279,28 @@
   }
 
   h3 {
-    margin: 0.2rem 0 0;
-    font-size: 0.8rem;
-    font-weight: 700;
+    margin: var(--space-1) 0 0;
+    font-size: var(--fs-xs);
+    line-height: var(--lh-xs);
+    font-weight: var(--weight-semibold);
     color: var(--text-muted);
   }
 
   ul {
     display: grid;
-    gap: 0.2rem;
+    gap: var(--space-1);
     margin: 0;
     padding-left: 1.15rem;
   }
 
   .note {
     margin: 0;
-    padding: 0.45rem 0.6rem;
+    padding: var(--space-2) var(--space-2);
     background: var(--draft-bg);
     color: var(--draft-text);
     border: 1px dashed var(--draft-border);
-    border-radius: var(--radius);
-    font-size: 0.88rem;
+    border-radius: var(--radius-md);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 </style>
