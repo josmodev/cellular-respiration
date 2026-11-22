@@ -611,9 +611,12 @@ describe('pilene på det ekte kartet', () => {
     // xylulose-5-fosfat. Glutamatdehydrogenase går to ganger i aminosyremetabolismen: én
     // gang for glutamatet fra ALT og én for glutamatet fra AST. I fettsyresyntesen står «×8»
     // på sitrattransporten, «×7» på acetyl-CoA-karboksylase og «×7» på forlengelsen i
-    // fettsyresyntasen (lastingen går én gang).
+    // fettsyresyntasen (lastingen går én gang). I kolesterolsyntesen (moduluke 15, tegnet nå)
+    // står «×6» på den cytosoliske tiolasen og «×2» på isomerasen: der antallet ganger per
+    // kolesterol endrer seg (`times` i content/pathways/cholesterol.yaml).
     const first = views.filter((v) => v.edge.showTimes)
     expect(first.map((v) => v.reaction.id).sort()).toEqual([
+      'acetoacetyl-coa-thiolase-cytosolic',
       'acetyl-coa-carboxylase',
       'acyl-coa-dehydrogenase',
       'alanine-aminotransferase',
@@ -622,6 +625,7 @@ describe('pilene på det ekte kartet', () => {
       'gapdh',
       'glutamate-dehydrogenase',
       'glycerol-kinase',
+      'isopentenyl-pyrophosphate-isomerase',
       'malate-export',
       'ribulose-5-phosphate-epimerase',
       'thiolase',

@@ -361,7 +361,9 @@ labels:
   - { text: Golgi-apparatet, at: [3800, 5405], kind: organelle, lod: far, minor: true }
   - { text: lysosom, at: [6640, 2570], kind: organelle, lod: far, minor: true }
   - { text: peroksisom, at: [2165, 3480], kind: organelle, lod: far, anchor: end, minor: true }
-  - { text: 'mitokondrie (omtrent riktig størrelse)', at: [6500, 1050], kind: part, lod: mid }
+  # To linjer, så navnet går klar av sporet opp til IPP i kolesterolsyntesen (x 6060) også
+  # når kartet er zoomet ut og navnet er stort i verden.
+  - { text: "mitokondrie\n(omtrent riktig størrelse)", at: [6500, 1050], kind: part, lod: mid }
   - { text: mitokondrie, at: [5700, 5375], kind: part, lod: mid }
   - { text: mitokondrie, at: [6900, 4700], kind: part, lod: mid, rotate: -72 }
   - { text: mitokondrie, at: [690, 3460], kind: part, lod: mid }
@@ -390,6 +392,10 @@ labels:
   # (layout/world.yaml). I korridoren mellom cisternene står trinnummerne når kartet er zoomet
   # ut.
   - { text: glatt ER, at: [500, 2050], kind: part, lod: mid }
+  # Gallesyresyntesen (layout/bile-acid-synthesis.yaml) har bare første trinn på kartet, og
+  # merket sier at veien går videre (content/reactions/cholesterol.yaml: 7α-hydroksykolesterol
+  # blir videre til gallesyrene). Øst for 7α-hydroksykolesterol, under cellemembranen.
+  - { text: "videre til\ngallesyrene", at: [5900, 400], kind: callout, lod: mid, anchor: start }
   - { text: nukleolus, at: [1060, 4410], kind: part, lod: mid, onDark: true }
   - { text: kromatin, at: [1620, 4660], kind: part, lod: mid, halo: nucleus }
   - { text: kjernehylster, at: [330, 3640], to: [640, 3830], kind: part, lod: mid, anchor: start }
@@ -411,9 +417,12 @@ labels:
       anchor: start,
       snap: ribosome,
     }
-  # Ribosomene ble strødd på nytt da sonene for moduluke 15 kom til, og polysomet nærmest
-  # `near` står nå nord for lysosomet, tett ved cellemembranen: navnet slutter derfor ved
-  # polysomet (anchor: end) og går mot vest, så det ikke stikker ut over membranen.
+  # Ribosomene ble strødd på nytt da sonene for moduluke 15 kom til. Etter kolesterolsyntesen
+  # (moduluke 15) er polysomet nærmest `near` et annet enn før: det står sør for begge
+  # lysosomene, like under rammen «til muskel, hjerte og hjerne» fra ketogenesen, og navnet
+  # står under det (omtrent [6490–6720, 3240]; før sto det nord for lysosomet, ved y 2190).
+  # Navnet slutter ved polysomet (anchor: end) og går mot vest, så det ikke stikker ut over
+  # membranen.
   - {
       text: 'frie ribosomer (polysom)',
       near: [6300, 3000],

@@ -1,8 +1,10 @@
 # Veiene i kolesterolmetabolismen (moduluke 15). Alt er utkast (draft) til du selv har
 # kontrollert det mot kilden.
 #
-# Veiene er skrevet, men ikke tegnet på kartet ennå (status: drafted). De vises i
-# banearket.
+# Syntesen, forestringen og første trinn til gallesyrene er tegnet på kartet (status:
+# active, layout/cholesterol-synthesis.yaml og filene ved siden av). Opptaket fra kosten
+# skjer i tarmcellen, ikke i levercellen kartet viser, og er skrevet, men ikke tegnet
+# (status: drafted). Det vises i banearket.
 #
 #   cholesterol-synthesis        18 acetyl-CoA til 1 kolesterol (cytosol og glatt ER).
 #   dietary-cholesterol-uptake   kolesterol fra kosten: opptak og forestring i tarmcellen.
@@ -35,7 +37,7 @@
       - cholesterol biosynthesis
       - mevalonatveien
       - mevalonate pathway
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol, er-membrane]
   per: cholesterol
@@ -204,7 +206,7 @@
     nb: forestring av kolesterol
     en: cholesterol esterification
     aliases: [dannelse av kolesterolester, cholesteryl ester formation]
-  status: drafted
+  status: active
   topology: linear
   compartments: [er-membrane, cytosol]
   per: cholesterol
@@ -241,7 +243,7 @@
       - cholesterol degradation
       - syntese av gallesalter
       - bile salt synthesis
-  status: drafted
+  status: active
   topology: linear
   compartments: [er-membrane, cytosol]
   per: cholesterol

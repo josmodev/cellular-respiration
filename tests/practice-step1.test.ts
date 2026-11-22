@@ -280,10 +280,26 @@ describe('trinn 1 på kartet (tabellen i SPEC 2.2)', () => {
     expect(task).toContain('{#if !view.onMap}<span class="off">{PRACTICE_UI.notOnMap}</span>{/if}')
     // Et tema som ikke er tegnet, får ikke «svakt markert»
     expect(task).toContain('PRACTICE_UI.themeNotDrawn')
-    // Lipidene er tegnet (moduluke 15). Kolesterolet er det ikke ennå.
-    const cholesterol = stairOfArea(stairs, 'area-cholesterol')!
-    expect(cholesterol.drawn).toBe(false)
+    // Lipidene og kolesterolet er tegnet (moduluke 15): alle temaene har en tegnet vei.
+    expect(stairOfArea(stairs, 'area-cholesterol')!.drawn).toBe(true)
     expect(stairOfArea(stairs, 'area-lipids')!.drawn).toBe(true)
+    // Et tema uten tegnet vei er fortsatt mulig. Kartet slik det var før kolesterolet ble
+    // tegnet (de tre veiene skrevet, ikke tegnet):
+    const undrawn = new Set([
+      'cholesterol-synthesis',
+      'cholesterol-esterification',
+      'bile-acid-synthesis',
+    ])
+    const before = {
+      ...graph,
+      pathways: new Map(
+        [...graph.pathways].map(([id, p]) => [
+          id,
+          undrawn.has(id) ? { ...p, status: 'drafted' as const } : p,
+        ]),
+      ),
+    }
+    expect(stairOfArea(buildStairs(before, catalog, null), 'area-cholesterol')!.drawn).toBe(false)
   })
 
   test('alle navnekort i alle temaer gir gyldige maskenøkler, og en kilde eller «ingen kilde»', () => {

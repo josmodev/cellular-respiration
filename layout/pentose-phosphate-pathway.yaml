@@ -105,7 +105,9 @@ ghosts:
 # glyseraldehyd-3-fosfat som transaldolase bruker, er et mellomprodukt og får ingen stubb.
 # Stubben går fra kopien `copy` peker på (den første er 0), ellers fra den nærmeste. De to kopiene av
 # fruktose-6-fosfat har stubber som ender i samme punkt med samme tekst: de leses som én,
-# øst for nettverket (navnet til den nederste kopien står derfor under den).
+# øst for nettverket (navnet til den nederste kopien står derfor under den). Enden står 90
+# høyere enn før ([1080, 220]): rett øst for rammen begynner kolesterolsyntesen (moduluke 15),
+# og navnet på acetoacetyl-CoA der står ellers oppå rammen når kartet er zoomet ut.
 ports:
   - {
       from: glyceraldehyde-3-phosphate,
@@ -117,14 +119,14 @@ ports:
       from: fructose-6-phosphate,
       copy: 0,
       toPathway: glycolysis,
-      at: [1080, 220],
+      at: [1080, 130],
       label: til glykolysen,
     }
   - {
       from: fructose-6-phosphate,
       copy: 1,
       toPathway: glycolysis,
-      at: [1080, 220],
+      at: [1080, 130],
       label: til glykolysen,
     }
 

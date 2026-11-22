@@ -310,13 +310,16 @@ describe('sidestoffene ved kofaktorbuen kan velges hver for seg', () => {
     // Fra glykogenmetabolismen: UTP, UDP og pyrofosfat har ingen tegning ennå (ingen filer
     // under structures/). Fra nedbrytningen av fettsyrer: karnitin har heller ingen tegning.
     // Fra lipidsyntesen (moduluke 15): CTP, CMP, serin og acyl-CoA (en vilkårlig lang kjede)
-    // har ingen tegning ennå.
+    // har ingen tegning ennå. Fra kolesterolet (moduluke 15): O₂ ved buene til
+    // skvalenmonooksygenase og kolesterol-7α-hydroksylase har ingen tegning (ingen fil under
+    // structures/; i elektrontransportkjeden står oksygen som stasjon, ikke ved en bue).
     expect([...undrawn].sort()).toEqual([
       '2-4-dinitrophenol',
       'carnitine',
       'cmp',
       'ctp',
       'fatty-acyl-coa',
+      'oxygen',
       'ppi',
       'proton',
       'serine',

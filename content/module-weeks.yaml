@@ -69,8 +69,14 @@
     skjer i fettvev, men står i levercellen som et lån derfra, merket med «fettvev» i navnet
     og under raden. Glyserol og fettsyrer går egentlig ut i blodet og tas opp av leveren.
     Fettsyresyntesen er et læreboktillegg: ingen av forelesningene går gjennom den trinn for
-    trinn. Kolesterol er skrevet som utkast og står i banearket, men er ikke tegnet ennå og
-    har ikke noe område på kartet.
+    trinn. Kolesterolsyntesen er tegnet med alle elleve trinnene som en serpentin i tre rader
+    i cytosol over fettsyresyntesen, etter mønster av forelesningens figur (som begynner ved
+    mevalonat), og første trinn går fra acetyl-CoA i cytosol. Forestringen (ACAT) og første trinn mot gallesyrene
+    (kolesterol-7α-hydroksylase) går ut fra kolesterol. Trinnene videre fra
+    7α-hydroksykolesterol til gallesyrene er ikke tegnet; et merke på kartet sier at veien
+    fortsetter. Det er ikke tegnet glatt ER der, så
+    trinnene som sitter i ER-membranen, står som vanlige piler. Opptaket av kolesterol fra
+    kosten skjer i tarmcellen og tegnes ikke i levercellen: det står i banearket.
   review:
     status: draft
     note: >-

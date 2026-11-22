@@ -1159,8 +1159,9 @@ describe('det ekte innholdet: moduluker', () => {
   test('veiene fra moduluke 15 er skrevet, og uken regnes ut fra forelesningene', () => {
     // Aminosyrene og ureasyklusen er tegnet (active), og lipidene (lipidsyntesen, også fra
     // glyserol, glyserofosfolipidene og lipolysen). Glutamintransporten og
-    // glukose-alanin-syklusen går mellom organer og tegnes ikke i levercellen. Kolesterol er
-    // skrevet, men ikke tegnet ennå (drafted).
+    // glukose-alanin-syklusen går mellom organer og tegnes ikke i levercellen. Kolesterolsyntesen,
+    // forestringen og første trinn til gallesyrene er tegnet. Opptaket av kolesterol fra kosten
+    // skjer i tarmcellen og står som skrevet (drafted).
     const drawn = [
       'amino-acid-metabolism',
       'direct-deamination',
@@ -1171,6 +1172,9 @@ describe('det ekte innholdet: moduluker', () => {
       'lipid-synthesis-from-glycerol',
       'lipolysis',
       'glycerophospholipid-synthesis',
+      'cholesterol-synthesis',
+      'cholesterol-esterification',
+      'bile-acid-synthesis',
     ]
     for (const id of [
       'amino-acid-metabolism',
@@ -1327,10 +1331,12 @@ describe('det ekte innholdet: moduluker', () => {
     // 14 (oksidativ fosforylering, skytlene, og glukoneogenesens egne trinn: de tre
     // omgåelsene, inngangene for alanin og glyserol, og PFK-2/FBPase-2) eller 15
     // (glutamatdehydrogenase, direkte deaminering av serin og treonin, de sju trinnene i
-    // ureasyklusen, og 13 fra lipidene: de fire reaksjonene i syntesen av triacylglyserol, de
-    // fire i glyserofosfolipidene, de tre lipasene, sitrattransporten og ATP-sitratlyase).
+    // ureasyklusen, 13 fra lipidene: de fire reaksjonene i syntesen av triacylglyserol, de
+    // fire i glyserofosfolipidene, de tre lipasene, sitrattransporten og ATP-sitratlyase, og 13
+    // fra kolesterolet: de elleve trinnene i kolesterolsyntesen, ACAT og
+    // kolesterol-7α-hydroksylase).
     expect(inWeek(13).size + inWeek(14).size + inWeek(15).size).toBe(drawn.length)
-    expect(inWeek(15).size).toBe(23)
+    expect(inWeek(15).size).toBe(36)
     // 22, og glukoseopptaket (membrantransporten, forelest i glykolyseforelesningen).
     expect(inWeek(13).size).toBe(23)
     // 26 fra glukoneogenesen, oksidativ fosforylering og skytlene, 7 fra
@@ -1464,15 +1470,18 @@ describe('det ekte innholdet: moduluker', () => {
     // står som stubber ved laktat («fra muskel») og ved glukosen i ER-lumen.
     expect(week14.undrawn.find((hit) => hit.pathway.id === 'cori-cycle')?.onMap).toBe(false)
     const week15 = weekSummary(real.graph, realMap, only(15))
-    // Aminosyrene og ureasyklusen (fem veier) og lipidene (fem veier) er tegnet. I tillegg
-    // står nedbrytningen av fettsyrer og ketogenesen, som hører til moduluke 14 og er
-    // stikkord igjen i 15 (also).
+    // Aminosyrene og ureasyklusen (fem veier), kolesterolet (tre veier) og lipidene (fem
+    // veier) er tegnet. I tillegg står nedbrytningen av fettsyrer og ketogenesen, som hører
+    // til moduluke 14 og er stikkord igjen i 15 (also).
     expect(week15.drawn.map((hit) => [hit.pathway.id, hit.secondary])).toEqual([
       ['amino-acid-metabolism', false],
       ['direct-deamination', false],
       ['urea-cycle', false],
       ['aspartate-argininosuccinate-shunt', false],
       ['urea-synthesis-from-glutamate', false],
+      ['cholesterol-synthesis', false],
+      ['cholesterol-esterification', false],
+      ['bile-acid-synthesis', false],
       ['lipid-synthesis', false],
       ['lipid-synthesis-from-glycerol', false],
       ['lipolysis', false],
@@ -1483,16 +1492,13 @@ describe('det ekte innholdet: moduluker', () => {
       ['beta-oxidation', true],
       ['ketogenesis', true],
     ])
-    // Seks er skrevet, men ikke tegnet: de fire kolesterolveiene og de to veiene mellom
-    // organene (glutamintransporten og glukose-alanin-syklusen). Ingen av dem har et
-    // reservert område på kartet.
+    // Tre er skrevet, men ikke tegnet: opptaket av kolesterol fra kosten (i tarmcellen) og de
+    // to veiene mellom organene (glutamintransporten og glukose-alanin-syklusen). Ingen av dem
+    // har et reservert område på kartet.
     expect(week15.undrawn.filter((hit) => !hit.secondary).map((hit) => hit.pathway.id)).toEqual([
       'glutamine-nitrogen-transport',
       'glucose-alanine-cycle',
-      'cholesterol-synthesis',
       'dietary-cholesterol-uptake',
-      'cholesterol-esterification',
-      'bile-acid-synthesis',
     ])
     expect(
       week15.undrawn.filter((hit) => !hit.secondary && hit.onMap).map((hit) => hit.pathway.id),

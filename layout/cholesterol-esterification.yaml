@@ -1,0 +1,26 @@
+# Forestringen av kolesterol (moduluke 15): ACAT går østover fra kolesterol, enden av rad 3
+# i kolesterolsyntesen (layout/cholesterol-synthesis.yaml), til kolesterolester. Kolesterol
+# er stasjonen i kolesterolsyntesen. Veien ligger i området til kolesterolsyntesen (within)
+# og har ingen egen linje eller eget navn i nivået «celle».
+#
+# Innholdet sier at ACAT sitter i ER-membranen (ikke fra forelesning). Det er ikke tegnet ER
+# i nordøst, så trinnet er en vanlig pil uten proteintegn.
+#
+# origin er kolesterolester.
+
+pathway: cholesterol-esterification
+origin: [6160, 640]
+template: { kind: free }
+
+nodes:
+  # Forkortelsen (CE) på «vei»: øst for stasjonen står det lille mitokondriet, og hele navnet
+  # gikk inn i det når kartet er zoomet ut. Over og under stasjonen står enzymnavnet og
+  # kofaktorbuen til ACAT på «reaksjon». CE er ikke fra forelesning (den skriver «cholesteryl
+  # ester»; se content/metabolites/cholesterol.yaml). Fra «reaksjon» står hele navnet med CE
+  # etter.
+  cholesteryl-ester: { at: [0, 0], label: E, short: mid }
+
+edges:
+  # Enzymnavnet over sporet, litt mot kolesterolesteren: ved kolesterol går gallesyretrinnet
+  # opp.
+  acat: { side: left, enzymeAt: 0.52 }

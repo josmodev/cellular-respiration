@@ -225,7 +225,28 @@ zones:
   # [2960, 520, 1500, 700]. Det er utvidet 300 mot øst, inn i den vestre delen av området til
   # fettsyresyntesen: på en vannrett linje trenger navn, enzymnavn og kofaktorbuer mer plass
   # mellom stasjonene. De to fasene ligger i området (within) og har ikke eget navn.
-  - { pathway: pentose-phosphate-pathway, rect: [2960, 520, 1800, 700], family: carb, rank: 2 }
+  # Navnet er håndsatt (moduluke 15): nordøst for enden av linjen står kolesterolsyntesen, og
+  # plassen navnet fant selv der (over linjen, øst for enden) krysser serpentinen dens. På
+  # trinn 1 står det over linjen, et stykke vest for enden (omtrent 640 vest for der det sto
+  # før moduluke 15), så navnet og ukeflagget («· uke 14») slutter før streken til
+  # kolesterolsyntesen begynner (x 5480) når den er fremhevet. Fra trinn 2 står det på to
+  # linjer over linjen, vest for enden: på én linje når det ikke frem mellom navnet på
+  # glykolysen og kolesterolsyntesen. Under linjen står navnet på glukoneogenesen.
+  - pathway: pentose-phosphate-pathway
+    rect: [2960, 520, 1800, 700]
+    family: carb
+    rank: 2
+    name:
+      alt:
+        - { at: [4100, 880], anchor: middle, offset: [0, -17], until: 1 }
+        - {
+            at: [4740, 880],
+            anchor: end,
+            offset: [0, -30],
+            lines: [pentosefosfat-, veien],
+            from: 2,
+            until: 3,
+          }
   - pathway: pentose-phosphate-oxidative-phase
     rect: [2960, 520, 1800, 700]
     within: pentose-phosphate-pathway
@@ -248,6 +269,33 @@ zones:
     # Over midten av streken på alle trinn. Streken står så høyt at navnet på
     # «ATP til cellens arbeid» får stå over prikken fra trinn 1.
     name: { at: [5490, 1240], anchor: middle, offset: [0, -17] }
+  # Kolesterolsyntesen (moduluke 15): en serpentin i tre rader i cytosol over fettsyresyntesen
+  # (layout/cholesterol-synthesis.yaml), etter mønster av forelesningens figur. Området går fra øst
+  # for pentosefosfatveien til vest for det lille mitokondriet (fra x ca. 6180) og
+  # peroksisomet (fra x ca. 6210), og fra under cellemembranen ned til fettsyresyntesen. Den
+  # vestre stripen (x 4880–5160) er med for strukturformelen til skvalen. Forestringen og
+  # gallesyrene går ut fra kolesterol i samme område (within) og har ikke egen linje eller
+  # eget navn.
+  - pathway: cholesterol-synthesis
+    rect: [4880, 360, 1280, 920]
+    family: lipid
+    rank: 2
+    # Navnet vises fra trinn 2 (finner plassen selv, over serpentinen). På trinn 1 står
+    # navnene på pentosefosfatveien og fettsyresyntesen i nordøst, og der er det ikke plass
+    # til et tredje. Når veien er fremhevet på trinn 1 (moduluke 15 eller fokus), finner
+    # navnet selv en plass over streken, under cellemembranen: navnet på pentosefosfatveien
+    # står da vest for streken (se over).
+    name: { from: 2 }
+  - pathway: cholesterol-esterification
+    rect: [4880, 360, 1280, 920]
+    within: cholesterol-synthesis
+    family: lipid
+    rank: 3
+  - pathway: bile-acid-synthesis
+    rect: [4880, 360, 1280, 920]
+    within: cholesterol-synthesis
+    family: lipid
+    rank: 3
   # mitokondriet
   # Oksidativ fosforylering: den rette strekningen øverst i den indre membranen, med
   # intermembranrommet over og øverste del av matriks under. De tre neste er deler av den

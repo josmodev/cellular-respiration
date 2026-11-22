@@ -353,6 +353,12 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     // Fettsyresyntesen (moduluke 15): raden i cytosol over mitokondriet. Sitrat går ut av
     // mitokondriet nedenfra, men sporet ligger utenfor området.
     'fatty-acid-synthesis': { in: 'cytosol' },
+    // Kolesterolsyntesen (moduluke 15): serpentinen i cytosol over fettsyresyntesen, under
+    // cellemembranen og vest for det lille mitokondriet. Forestringen og gallesyrene ligger i
+    // området (within).
+    'cholesterol-synthesis': { in: 'cytosol' },
+    'cholesterol-esterification': { in: 'cytosol' },
+    'bile-acid-synthesis': { in: 'cytosol' },
     // Skytlene går rundt hjørnet nordvest for mitokondriet og over begge membranene.
     'malate-aspartate-shuttle': { crosses: ['mito-outer', 'mito-inner'] },
     'glycerol-3-phosphate-shuttle': { crosses: ['mito-outer', 'mito-inner'] },
@@ -562,6 +568,12 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       // var [4780, 520, 1220, 1000]. Da fettsyresyntesen ble tegnet (moduluke 15), ble det en
       // lavere stripe like over mitokondriet, med raden og sitrat i cytosol.
       'fatty-acid-synthesis': [4800, 1300, 1340, 540],
+      // Kolesterolsyntesen (moduluke 15) er ny: cytosol over fettsyresyntesen, fra øst for
+      // pentosefosfatveien til vest for det lille mitokondriet. Forestringen og gallesyrene
+      // ligger i området (within). Ingen andre områder flyttet seg.
+      'cholesterol-synthesis': [4880, 360, 1280, 920],
+      'cholesterol-esterification': [4880, 360, 1280, 920],
+      'bile-acid-synthesis': [4880, 360, 1280, 920],
       // De øverste 120 enhetene er gitt til oksidativ fosforylering (strukturformlene til
       // ADP og ATP, og navnet på matriks under raden med stasjoner). Da ketogenesen ble
       // tegnet (moduluke 14), fikk den den østre delen, inntil den indre membranen og helt
@@ -1178,6 +1190,12 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     // fettsyresyntesen er en lavere stripe enn før, og cytosol over den er ledig: seks
     // flere frie ribosomer (114 før). Resten av tegningen er uendret.
     //
+    // Moduluke 15 (kolesterol): det nye området til kolesterolsyntesen i cytosol over
+    // fettsyresyntesen holder fem frie ribosomer borte (120 før). Membranene og organellene er
+    // uendret, men de frie ribosomene og polysomene er strødd på nytt: polysomet med navnet
+    // «frie ribosomer (polysom)» står nå sør for lysosomene, like under stubben «til muskel,
+    // hjerte og hjerne», og navnet har flyttet ca. 1050 ned (layout/cell.yaml).
+    //
     // Slår denne testen feil etter en bevisst endring i layout/cell.yaml (for eksempel når
     // GLUT-plassholderen fjernes fordi membrantransporten er bygget): se over tegningen i
     // nettleseren, og skriv så inn de nye tallene her.
@@ -1236,7 +1254,7 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       mitoOuter: [2949, 1880, 6256, 4770],
       mitoInner: [3061, 2215, 6143, 4658],
       boundRibosomes: 358,
-      freeRibosomes: 120,
+      freeRibosomes: 115,
       clearance: {
         oxphos: 4,
         'beta-oxidation': 12,

@@ -1520,7 +1520,11 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         'amino-acid-metabolism',
         'aspartate-argininosuccinate-shunt',
         'atp-synthesis',
+        // Forestringen av kolesterol og gallesyrene ligger i området til kolesterolsyntesen
+        // (within). Moduluke 15.
+        'bile-acid-synthesis',
         'carnitine-shuttle',
+        'cholesterol-esterification',
         'direct-deamination',
         'fatty-acid-activation',
         'gluconeogenesis',

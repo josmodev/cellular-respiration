@@ -63,14 +63,17 @@ const OWN_ENZYMES = [
   'cholesterol-7-alpha-hydroxylase-enzyme',
 ]
 
-const DRAFTED_PATHWAYS = [
+/** Tegnet på kartet (moduluke 15): syntesen, forestringen og første trinn til gallesyrer. */
+const DRAWN_PATHWAYS = [
   'cholesterol-synthesis',
-  'dietary-cholesterol-uptake',
   'cholesterol-esterification',
   'bile-acid-synthesis',
 ]
 
-const OWN_PATHWAYS = DRAFTED_PATHWAYS
+/** Skrevet, men ikke tegnet: opptaket skjer i tarmcellen, ikke i levercellen kartet viser. */
+const DRAFTED_PATHWAYS = ['dietary-cholesterol-uptake']
+
+const OWN_PATHWAYS = [...DRAWN_PATHWAYS, ...DRAFTED_PATHWAYS]
 
 /** Metabolittene i content/metabolites/cholesterol.yaml. */
 const OWN_METABOLITES = [
@@ -226,8 +229,16 @@ describe('kolesterol: innholdet er gyldig', () => {
     }
   })
 
-  test('veiene er skrevet, men ikke tegnet på kartet (drafted)', () => {
-    for (const id of DRAFTED_PATHWAYS) expect(graph.pathways.get(id)?.status, id).toBe('drafted')
+  test('syntesen, forestringen og gallesyrene er tegnet (active), opptaket fra kosten ikke', () => {
+    for (const id of DRAWN_PATHWAYS) {
+      expect(graph.pathways.get(id)?.status, id).toBe('active')
+      expect(graph.layout.pathways.has(id), id).toBe(true)
+    }
+    // Opptaket i tarmcellen (NPC1L1) tegnes ikke i levercellen og står som skrevet.
+    for (const id of DRAFTED_PATHWAYS) {
+      expect(graph.pathways.get(id)?.status, id).toBe('drafted')
+      expect(graph.layout.pathways.has(id), id).toBe(false)
+    }
   })
 
   test('steroidhormonene er ikke en egen vei: de står i notatet på kolesterol', () => {

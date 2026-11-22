@@ -1451,9 +1451,15 @@ describe('layout/ (det ekte kartet)', () => {
       // Serin, treonin og α-ketobutyrat (direkte deaminering, moduluke 15) har ingen tegning
       // ennå. Det samme gjelder acyl-ACP og glyserolipidene i lipidsyntesen, lipolysen og
       // glyserofosfolipidene (moduluke 15): de har vilkårlige fettsyrekjeder (R₁, R₂, R₃).
+      // I kolesterolsyntesen (moduluke 15) har HMG-CoA, mevalonat, IPP, skvalen og kolesterol
+      // en tegning. Acetoacetyl-CoA, 5-pyrofosfomevalonat, DMAPP, GPP, FPP, lanosterol,
+      // kolesterolester og 7α-hydroksykolesterol har ingen ennå (ingen filer under structures/).
       expect([...map.nodes.keys()].filter((key) => !drawn.has(key)).sort()).toEqual([
+        '5-pyrophosphomevalonate',
+        '7-alpha-hydroxycholesterol',
         'acetoacetate',
         'acetoacetyl-coa',
+        'acetoacetyl-coa@cytosol',
         'acetone',
         'acyl-acp',
         'alpha-ketobutyrate',
@@ -1461,17 +1467,22 @@ describe('layout/ (det ekte kartet)', () => {
         'beta-hydroxybutyrate',
         'beta-ketoacyl-coa',
         'cdp-diacylglycerol@er-membrane',
+        'cholesteryl-ester',
         'cytochrome-c-reduced@ims',
         'diacylglycerol@cytosol',
         'diacylglycerol@er-membrane',
+        'dimethylallyl-pyrophosphate',
         'enoyl-coa',
+        'farnesyl-pyrophosphate',
         'fatty-acid',
         'fatty-acyl-carnitine@ims',
         'fatty-acyl-carnitine@matrix',
         'fatty-acyl-coa@cytosol',
         'fatty-acyl-coa@matrix',
+        'geranyl-pyrophosphate',
         'glucose-1-phosphate',
         'glycogen',
+        'lanosterol',
         'lysophosphatidic-acid@er-membrane',
         'monoacylglycerol',
         'oxygen@matrix',

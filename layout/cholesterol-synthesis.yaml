@@ -1,0 +1,100 @@
+# Kolesterolsyntesen (moduluke 15): alle elleve trinnene som en serpentin i tre rader i
+# cytosol over fettsyresyntesen, etter mønster av serpentinen i forelesningens figur (s. 13,
+# som begynner ved mevalonat og har andre svinger enn kartet). Rad 1
+# (y 1200) går vest → øst fra acetoacetyl-CoA til 5-pyrofosfomevalonat, rad 2 (y 920) øst →
+# vest fra isopentenylpyrofosfat (IPP) til farnesylpyrofosfat (FPP), og rad 3 (y 640) vest →
+# øst fra skvalen til kolesterol. Svingene er loddrette: dekarboksylasen opp til IPP i øst,
+# skvalensyntasen opp til skvalen i vest. Forestringen (layout/cholesterol-esterification.yaml)
+# og første trinn mot gallesyrene (layout/bile-acid-synthesis.yaml) går ut fra kolesterol.
+#
+# Første trinn (tiolasen) går fra fettsyresyntesens stasjon for acetyl-CoA i cytosol
+# (layout/fatty-acid-synthesis.yaml). Lastingen i fettsyresyntasen går rett opp fra samme
+# stasjon og forlengelsen østover langs raden: tiolasen går ut mellom dem mot nordøst, bratt
+# opp mellom lastingen og enzymnavnet til acetyl-CoA-karboksylase, så flatt inn til
+# acetoacetyl-CoA. Den krysser ingen av dem. Første del går ut på skrå (omtrent 45°), så
+# sporet og «×6» skiller lag med lastingen like ved stasjonen.
+#
+# Det er ikke tegnet glatt ER i nordøst. Trinnene som sitter i ER-membranen
+# (HMG-CoA-reduktase, skvalensyntase, skvalenmonooksygenase og trinnene fra lanosterol), er
+# derfor vanlige piler uten proteintegn, og kompartmentet står i panelet.
+#
+# Nøklene har @cytosol der stoffet også er en stasjon et annet sted: acetoacetyl-CoA og
+# HMG-CoA i ketogenesen (matriks).
+#
+# Plassen er trang når kartet er zoomet ut (navnene er store i verden) og på nivået
+# «reaksjon» (enzymnavn, reguleringsmerker og kofaktorbuer). Derfor står de fleste navnene et
+# stykke fra stasjonen (labelOffset), forkortelser brukes på «vei» i rad 2, og trinnummerne
+# står på sporet (badgeAside: false). Forkortelsene IPP og FPP er forelesningens (s. 13);
+# DMAPP og GPP er ikke fra forelesning (forelesningen skriver navnene helt ut, se
+# content/metabolites/cholesterol.yaml), men brukes på «vei» fordi de fulle navnene ikke får
+# plass mellom stasjonene. Fra «reaksjon» står navnet med forkortelsen etter.
+#
+# Stubbene fra planen er utelatt: «til koenzym Q» fra FPP har ingen ledig retning (mot vest
+# står stubben og navnene til pentosefosfatveien), og «fra kosten» inn til kolesterol fikk
+# ikke plass mellom forestringen og gallesyrene. Knutepunktet ved FPP står i innholdet.
+#
+# origin er et hjelpepunkt 100 vest for acetoacetyl-CoA, på høyde med rad 1 (y 1200). Det
+# er ingen stasjon.
+
+pathway: cholesterol-synthesis
+origin: [5140, 1200]
+template: { kind: free }
+
+nodes:
+  # Navnet over, litt mot vest: lenger vest står den stiplede kopien av acyl-ACP der lastingen
+  # i fettsyresyntasen ender, og når kartet er zoomet ut (navnet er stort i verden), ble et
+  # navn langt mot vest lest som kopiens. Enzymnavnet til HMG-CoA-syntasen står derfor under
+  # raden, og navnet på HMG-CoA også.
+  acetoacetyl-coa@cytosol: { at: [100, 0], label: N, labelOffset: [-30, -4] }
+  # HMG-CoA har navnet under raden: over raden fløt det sammen med navnet på acetoacetyl-CoA
+  # når kartet er zoomet ut. Enzymnavnet og reguleringsmerkene til HMG-CoA-reduktase under
+  # raden står derfor et stykke mot mevalonat (enzymeAt), og kinasene har enzymnavnet over
+  # raden og kofaktorbuen under, så buene til reduktasen og kinasene ikke møtes. Mevalonat har
+  # navnet over raden. Strukturformlene står et stykke over raden, mellom radene.
+  hmg-coa@cytosol:
+    { at: [360, 0], label: S, labelOffset: [0, 12], structure: { side: N, offset: [0, -100] } }
+  mevalonate:
+    { at: [640, 0], label: N, labelOffset: [16, -6], structure: { side: N, offset: [0, -100] } }
+  # Navnet mot øst, litt under raden: over går sporet opp til IPP og står navnet på
+  # mitokondriet (layout/cell.yaml), under står navnet på palmitat.
+  5-pyrophosphomevalonate: { at: [920, 0], label: E, labelOffset: [0, 4] }
+  # Rad 2: forkortelsene på «vei» (IPP og FPP fra forelesningen, DMAPP og GPP ikke). Navnene
+  # over raden. Navnet på DMAPP står litt mot øst, klar av IPP-enden av kofaktorbuen til
+  # trinn 7 på «reaksjon».
+  isopentenyl-pyrophosphate: { at: [920, -280], label: N, labelOffset: [16, -10], short: mid }
+  dimethylallyl-pyrophosphate: { at: [620, -280], label: N, labelOffset: [8, -16], short: mid }
+  geranyl-pyrophosphate: { at: [320, -280], label: N, labelOffset: [-8, -16], short: mid }
+  farnesyl-pyrophosphate: { at: [20, -280], label: W, short: mid }
+  # Rad 3. Kolesterol har hele navnet også på «vei» (knutepunktet for tre veier), mot
+  # nordvest, mellom enzymnavnet til trinn 11 og trinnummeret til gallesyretrinnet: under
+  # stasjonen sto det i rad 2 når kartet er zoomet ut, mellom DMAPP og IPP. Navnet på
+  # lanosterol står derfor et godt stykke mot vest.
+  squalene: { at: [20, -560], label: W }
+  lanosterol: { at: [340, -560], label: N, labelOffset: [-80, -12] }
+  cholesterol:
+    { at: [700, -560], label: NW, labelOffset: [-16, -8], structure: { side: S, offset: [0, 70] } }
+
+edges:
+  # Skrått opp fra acetyl-CoA, bratt opp mellom lastingen og acetyl-CoA-karboksylase, så flatt
+  # inn. Trinnummeret står på den bratte delen, og enzymnavnet øst for den.
+  acetoacetyl-coa-thiolase-cytosolic:
+    { via: [[-130, 160], [-80, 40]], corner: 40, enzymeAt: 0.5, badgeAside: false }
+  # Enzymnavnet under raden: over står navnet på acetoacetyl-CoA. Kofaktorbuen står over.
+  hmg-coa-synthase-cytosolic: { enzymeAt: 0.35, badgeAside: false }
+  hmg-coa-reductase: { enzymeAt: 0.62, badgeAside: false }
+  mevalonate-kinases: { side: left, badgeAside: false }
+  pyrophosphomevalonate-decarboxylase: { side: left, badgeAside: false }
+  # Rad 2: enzymnavnene under raden, kofaktorbuene over.
+  isopentenyl-pyrophosphate-isomerase: { side: left, badgeAside: false }
+  prenyltransferase-geranyl: { side: left, badgeAside: false }
+  prenyltransferase-farnesyl: { side: left, badgeAside: false }
+  squalene-synthase: { badgeAside: false }
+  squalene-monooxygenase: { enzymeAt: 0.45, badgeAside: false }
+  # Enzymnavnet over raden og nær lanosterol: ved kolesterol står navnet på kolesterol og
+  # enzymnavnet til gallesyretrinnet.
+  lanosterol-to-cholesterol: { side: left, enzymeAt: 0.23, badgeAside: false }
+
+# Nivået «celle»: en forenklet serpentin (to rader) øst i området, under navnet. Den er ikke
+# koblet til streken for fettsyresyntesen: mellom dem står navnet på fettsyresyntesen, og vest
+# for x ca. 5200 står navnet på oksidativ fosforylering på telefonen.
+far: 'M 5480 920 L 5980 920 C 6040 920 6060 900 6060 860 C 6060 820 6040 800 5980 800 L 5480 800'

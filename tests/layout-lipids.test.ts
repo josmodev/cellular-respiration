@@ -2,14 +2,15 @@
 // av matriks gjennom en bærer i den indre membranen, syntesen av triacylglyserol og
 // glyserofosfolipidene på to rette cisterner av glatt ER vest for glykolysen, og lipolysen
 // under dem. Lipidsyntesen fra glyserol har ingen egne streker: alle trinnene er tegnet av
-// andre veier.
+// andre veier. Kolesterolsyntesen er en serpentin i tre rader i cytosol over fettsyresyntesen,
+// og forestringen og første trinn til gallesyrene går ut fra kolesterol.
 //
 // De generelle reglene (ingen overlapp, stasjoner i sitt område, hver reaksjon tegnet én gang)
 // står i tests/layout.test.ts og gjelder også her. Testene under er for det som er nytt.
 import { describe, expect, test } from 'vitest'
 import { cellArtFor, nearestOn } from '../src/cell/build'
 import { computeFar } from '../src/derive/far'
-import { computeLayout, ghostViewKey } from '../src/derive/layout'
+import { computeLayout, ghostViewKey, type PlacedEdge } from '../src/derive/layout'
 import { buildEdgeViews } from '../src/map/view'
 import { pathwaySteps } from '../src/model/graph'
 import { buildFromFiles, loadGraph, type RawFiles } from '../src/model/load'
@@ -36,6 +37,22 @@ const DRAWN = [
   'lipolysis',
   'glycerophospholipid-synthesis',
   'fatty-acid-synthesis',
+  'cholesterol-synthesis',
+  'cholesterol-esterification',
+  'bile-acid-synthesis',
+]
+const CHOLESTEROL = [
+  'acetoacetyl-coa-thiolase-cytosolic',
+  'hmg-coa-synthase-cytosolic',
+  'hmg-coa-reductase',
+  'mevalonate-kinases',
+  'pyrophosphomevalonate-decarboxylase',
+  'isopentenyl-pyrophosphate-isomerase',
+  'prenyltransferase-geranyl',
+  'prenyltransferase-farnesyl',
+  'squalene-synthase',
+  'squalene-monooxygenase',
+  'lanosterol-to-cholesterol',
 ]
 const TAG = [
   'glycerol-3-phosphate-acyltransferase',
@@ -64,21 +81,15 @@ const FAS = [
 ]
 
 describe('lipidene på kartet', () => {
-  test('innholdet og layouten er uten feil, og de fem veiene er tegnet', () => {
+  test('innholdet og layouten er uten feil, og de åtte veiene er tegnet', () => {
     expect(problems.map(formatProblem)).toEqual([])
     for (const id of DRAWN) {
       expect(graph.pathways.get(id)?.status, id).toBe('active')
       expect(graph.layout.pathways.has(id), id).toBe(true)
     }
-    // Kolesterol og gallesyrer tegnes i en senere jobb.
-    for (const id of [
-      'cholesterol-synthesis',
-      'cholesterol-esterification',
-      'bile-acid-synthesis',
-    ]) {
-      expect(graph.pathways.get(id)?.status, id).toBe('drafted')
-      expect(graph.layout.pathways.has(id), id).toBe(false)
-    }
+    // Opptaket av kolesterol fra kosten skjer i tarmcellen og tegnes ikke i levercellen.
+    expect(graph.pathways.get('dietary-cholesterol-uptake')?.status).toBe('drafted')
+    expect(graph.layout.pathways.has('dietary-cholesterol-uptake')).toBe(false)
   })
 
   test('hver vei tegner sine egne trinn, og de lånte står der de var fra før', () => {
@@ -86,6 +97,9 @@ describe('lipidene på kartet', () => {
     for (const id of PL) expect(edge(id).pathway, id).toBe('glycerophospholipid-synthesis')
     for (const id of LIPASES) expect(edge(id).pathway, id).toBe('lipolysis')
     for (const id of FAS) expect(edge(id).pathway, id).toBe('fatty-acid-synthesis')
+    for (const id of CHOLESTEROL) expect(edge(id).pathway, id).toBe('cholesterol-synthesis')
+    expect(edge('acat').pathway).toBe('cholesterol-esterification')
+    expect(edge('cholesterol-7-alpha-hydroxylase').pathway).toBe('bile-acid-synthesis')
     // Glyserol-3-fosfat-dehydrogenase (skyttelen), aktiveringen av fettsyrene og
     // glyserolkinase (glukoneogenese fra glyserol) er tegnet av veiene som hadde dem.
     expect(edge('glycerol-3-phosphate-dehydrogenase-cytosolic').pathway).toBe(
@@ -174,6 +188,114 @@ describe('lipidene på kartet', () => {
       const out = map.ports.find((p) => p.from === 'palmitate')
       expect(out?.toPathway).toBe('lipid-synthesis')
       expect(out?.dir).toBe('out')
+    })
+  })
+
+  describe('kolesterolsyntesen', () => {
+    test('første trinn går fra acetyl-CoA i cytosol og krysser ikke lastingen i fettsyresyntasen', () => {
+      const thiolase = edge('acetoacetyl-coa-thiolase-cytosolic')
+      expect([thiolase.from, thiolase.to]).toEqual([
+        'acetyl-coa@cytosol',
+        'acetoacetyl-coa@cytosol',
+      ])
+      expect(node('acetyl-coa@cytosol').owner).toBe('fatty-acid-synthesis')
+      // Lastingen går rett opp fra stasjonen og forlengelsen østover langs raden. Tiolasen går
+      // ut mellom dem: hvert punkt på sporet ligger øst for lastingen og over raden.
+      const start = node('acetyl-coa@cytosol')
+      const file = graph.layout.pathways.get('cholesterol-synthesis')
+      if (!file) throw new Error('layout/cholesterol-synthesis.yaml mangler')
+      const [ox, oy] = file.origin
+      const via = file.edges['acetoacetyl-coa-thiolase-cytosolic']?.via ?? []
+      expect(via.length).toBeGreaterThan(0)
+      const points = [
+        ...via.map(([x, y]) => ({ x: ox + x, y: oy + y })),
+        { x: node(thiolase.to).x, y: node(thiolase.to).y },
+      ]
+      for (const p of points) {
+        expect(p.x).toBeGreaterThan(start.x)
+        expect(p.y).toBeLessThan(start.y)
+      }
+      const priming = edge('fatty-acid-synthase-priming')
+      expect(priming.from).toBe('acetyl-coa@cytosol')
+    })
+
+    test('serpentinen: tre rader, vekselvis østover, vestover og østover', () => {
+      const row = (ids: string[]) => ids.map(edge)
+      const r1 = row(CHOLESTEROL.slice(1, 4))
+      const r2 = row(CHOLESTEROL.slice(5, 8))
+      const r3 = row(CHOLESTEROL.slice(9, 11))
+      const y = (es: PlacedEdge[]) => new Set(es.flatMap((e) => [node(e.from).y, node(e.to).y]))
+      for (const r of [r1, r2, r3]) expect(y(r).size).toBe(1)
+      for (const e of r1) expect(node(e.to).x).toBeGreaterThan(node(e.from).x)
+      for (const e of r2) expect(node(e.to).x).toBeLessThan(node(e.from).x)
+      for (const e of r3) expect(node(e.to).x).toBeGreaterThan(node(e.from).x)
+      expect([...y(r3)][0]).toBeLessThan([...y(r2)][0])
+      expect([...y(r2)][0]).toBeLessThan([...y(r1)][0])
+      // Svingene er loddrette: dekarboksylasen opp til IPP, skvalensyntasen opp til skvalen.
+      for (const id of ['pyrophosphomevalonate-decarboxylase', 'squalene-synthase']) {
+        const e = edge(id)
+        expect(node(e.from).x, id).toBe(node(e.to).x)
+        expect(node(e.to).y, id).toBeLessThan(node(e.from).y)
+      }
+      // Hele serpentinen står over fettsyresyntesen.
+      const fasRow = node('malonyl-coa').y
+      for (const id of CHOLESTEROL.slice(1)) expect(node(edge(id).from).y).toBeLessThan(fasRow)
+    })
+
+    test('HMG-CoA og acetoacetyl-CoA i cytosol er andre stasjoner enn de i ketogenesen', () => {
+      for (const key of ['hmg-coa@cytosol', 'acetoacetyl-coa@cytosol']) {
+        expect(node(key).compartment, key).toBe('cytosol')
+        expect(node(key).owner, key).toBe('cholesterol-synthesis')
+      }
+      for (const key of ['hmg-coa', 'acetoacetyl-coa']) {
+        expect(node(key).owner, key).toBe('ketogenesis')
+        expect(node(key).y, key).toBeGreaterThan(node('hmg-coa@cytosol').y + 1000)
+      }
+    })
+
+    test('ER-trinnene er vanlige piler: det er ikke tegnet ER i nordøst', () => {
+      for (const id of [...CHOLESTEROL, 'acat', 'cholesterol-7-alpha-hydroxylase']) {
+        expect(edge(id).protein, id).toBeUndefined()
+      }
+      // Reaksjonene står likevel med kompartmentet sitt (panelet viser det).
+      expect(graph.reactions.get('hmg-coa-reductase')?.compartment).toBe('er-membrane')
+    })
+
+    test('forestringen og gallesyrene går ut fra kolesterol', () => {
+      expect([edge('acat').from, edge('acat').to]).toEqual(['cholesterol', 'cholesteryl-ester'])
+      const bile = edge('cholesterol-7-alpha-hydroxylase')
+      expect([bile.from, bile.to]).toEqual(['cholesterol', '7-alpha-hydroxycholesterol'])
+      expect(node('cholesterol').owner).toBe('cholesterol-synthesis')
+      // Ingen stubb peker på en tegnet vei fra samme stasjon (layout-ring.test.ts), og
+      // opptaket fra kosten har ingen stubb: det skjer i tarmcellen.
+      expect(map.ports.some((p) => p.owner === 'bile-acid-synthesis')).toBe(false)
+      expect(map.ports.some((p) => p.toPathway === 'dietary-cholesterol-uptake')).toBe(false)
+    })
+
+    test('et merke øst for 7α-hydroksykolesterol sier at veien går videre til gallesyrene', () => {
+      // Gallesyresyntesen har bare første trinn. Uten merket så det ut som om veien endte i
+      // 7α-hydroksykolesterol (gjennomgangen av jobb 3).
+      const art = cellArtFor(graph)?.art
+      const mark = art?.labels.find((l) => l.kind === 'callout' && l.text.includes('gallesyre'))
+      if (!mark) throw new Error('merket for gallesyrene mangler')
+      expect(mark.lod).toBe('mid')
+      const end = node('7-alpha-hydroxycholesterol')
+      expect(mark.x).toBeGreaterThan(end.x)
+      expect(Math.abs(mark.y - end.y)).toBeLessThan(100)
+    })
+
+    test('tiolasen går ut på skrå fra acetyl-CoA, ikke langs lastingen', () => {
+      // Første del av sporet går omtrent 45° mot nordøst, så tiolasen og «×6» ikke ligger
+      // langs lastingen (rett opp) de første pikslene (gjennomgangen av jobb 3).
+      const file = graph.layout.pathways.get('cholesterol-synthesis')
+      if (!file) throw new Error('layout/cholesterol-synthesis.yaml mangler')
+      const [ox, oy] = file.origin
+      const first = file.edges['acetoacetyl-coa-thiolase-cytosolic']?.via?.[0]
+      if (!first) throw new Error('tiolasen mangler knekkpunkt')
+      const start = node('acetyl-coa@cytosol')
+      const dx = ox + first[0] - start.x
+      const dy = start.y - (oy + first[1])
+      expect(dx / dy).toBeGreaterThan(0.75)
     })
   })
 
@@ -278,7 +400,7 @@ describe('lipidene på kartet', () => {
   })
 
   test('trinnene har retningen fra innholdet', () => {
-    for (const id of [...TAG, ...PL, ...LIPASES, ...FAS]) {
+    for (const id of [...TAG, ...PL, ...LIPASES, ...FAS, ...CHOLESTEROL]) {
       const v = views.find((x) => x.reaction.id === id)
       expect(v, id).toBeDefined()
       const reversible = graph.reactions.get(id)?.reversible
@@ -326,6 +448,15 @@ describe('lipidene på kartet', () => {
     expect(route('lipid-synthesis-from-glycerol')).toBeUndefined()
     // Antydningene for lipidsyntesen og fettsyresyntesen er borte.
     expect(far.routes.filter((r) => r.status === 'planned' && r.family === 'lipid')).toEqual([])
+    // Kolesterolsyntesen er en rang 2-vei med egen linje. Navnet vises fra trinn 2: på trinn 1
+    // står navnene på pentosefosfatveien og fettsyresyntesen der (som fremhevet har den plass).
+    const chol = route('cholesterol-synthesis')
+    expect(chol?.status).toBe('drawn')
+    expect([chol?.family, chol?.rank]).toEqual(['lipid', 2])
+    expect(chol?.name?.from).toBe(2)
+    expect(chol?.name?.lit[1]).not.toBeNull()
+    expect(route('cholesterol-esterification')).toBeUndefined()
+    expect(route('bile-acid-synthesis')).toBeUndefined()
   })
 })
 
