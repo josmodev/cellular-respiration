@@ -3,11 +3,14 @@
   så én sammenleggbar seksjon per enhet panelet viser (reaksjonen, enzymet, uthevingen i
   strukturformlene). Hver seksjon har utdraget «N kilder · N merknader» og statusmerket.
 
-  Hver kilde vises med det korte navnet (`short ?? citation`), typen som ikon og tekst
-  («Forelesning», «Lærebok»), moduluken og stedet i kilden (`loc`) ordrett. Fritekst tolkes
-  ikke. Merknaden (`review.note`) er fritekst og holdes tilbake under selvtest.
+  Hver kilde vises med det korte navnet (`short ?? citation`) som overskrift, typen som ikon
+  og tekst («Forelesning», «Lærebok»), moduluken, stedet i kilden (`loc`) og hele henvisningen
+  (`citation`: foreleser, semester, utgave) ordrett i tertiær farge. Merknaden
+  (`review.note`) er fritekst og holdes tilbake under selvtest. En enhet med et forbehold i
+  merknaden («Ikke fra forelesning …») får merket «tillegg» på raden.
 
-  Brukes også som seksjon nederst i paneler uten faner (`flat`).
+  Brukes også som seksjon nederst i paneler uten faner (`flat`). Der kan merknadene stå
+  åpent i panelet i stedet (`notes={false}`).
 
   Props
     graph      kildene (content/sources.yaml) og temaet for uken
@@ -25,6 +28,7 @@
   import { PANEL_UI, UI } from '../nb'
   import Disclosure from './Disclosure.svelte'
   import HeldText from './HeldText.svelte'
+  import { hasAddition } from './info'
   import WeekInfo from './WeekInfo.svelte'
 
   interface Props {
@@ -35,9 +39,22 @@
     inherited?: boolean
     /** Uten egne seksjoner per enhet: står selv i en seksjon (paneler uten faner). */
     flat?: boolean
+    /** Merknadene står her (standard), eller åpent et annet sted i panelet. */
+    notes?: boolean
   }
 
-  let { graph, units, weeks, support = [], inherited = false, flat = false }: Props = $props()
+  let {
+    graph,
+    units,
+    weeks,
+    support = [],
+    inherited = false,
+    flat = false,
+    notes = true,
+  }: Props = $props()
+
+  // Skilletegn som verdi: malen ville ellers fjernet mellomrommet foran.
+  const SEP = ' · '
 
   const KIND_ICON: Record<Source['kind'], IconName> = {
     lecture: 'presentation',
@@ -80,12 +97,18 @@
           {#if source}
             <Icon name={KIND_ICON[source.kind]} />
             <div>
-              <p class="ip-src-name" title={source.citation}>{nameOf(source)}</p>
+              <p class="ip-src-name">{nameOf(source)}</p>
               <p class="ip-src-kind">
-                {PANEL_UI.sourceKind[source.kind]}{#if source.moduleWeek !== undefined}
-                  · {PANEL_UI.moduleWeek(source.moduleWeek)}{/if}
+                {PANEL_UI.sourceKind[
+                  source.kind
+                ]}{#if source.moduleWeek !== undefined}{SEP}{PANEL_UI.moduleWeek(
+                    source.moduleWeek,
+                  )}{/if}
               </p>
               {#if ref.loc}<p class="ip-src-loc">{ref.loc}</p>{/if}
+              {#if source.short && source.citation.trim() !== source.short.trim()}
+                <p class="ip-src-cite">{source.citation}</p>
+              {/if}
             </div>
           {:else}
             <Icon name="book-open" />
@@ -100,7 +123,7 @@
   {:else}
     <p class="ip-muted">{PANEL_UI.noSources}</p>
   {/if}
-  {#if unit.review.note}
+  {#if notes && unit.review.note}
     <div class="ip-note">
       <p class="ip-note-key">{UI.note}</p>
       <HeldText text={unit.review.note}>
@@ -127,6 +150,7 @@
         summary={summary(unit.review)}
         draft={unit.review.status !== 'checked'}
         checked={unit.review.status === 'checked'}
+        addition={hasAddition([unit.review.note])}
       >
         {@render unitBody(unit)}
       </Disclosure>

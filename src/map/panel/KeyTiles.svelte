@@ -51,6 +51,7 @@
           class="ip-tile"
           class:ip-gain={tile.tone === 'gain'}
           class:ip-cost={tile.tone === 'cost'}
+          class:ip-tile-wide={tile.wide}
         >
           <span class="ip-tile-num">
             {tile.value}{#if tile.unit}<span class="ip-tile-unit">{tile.unit}</span>{/if}

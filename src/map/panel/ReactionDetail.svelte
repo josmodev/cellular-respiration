@@ -39,7 +39,15 @@
   import CofactorStructures from './CofactorStructures.svelte'
   import Disclosure from './Disclosure.svelte'
   import HeldText from './HeldText.svelte'
-  import { firstSentence, panelStatus, reactionFamily } from './info'
+  import AdditionNote from './AdditionNote.svelte'
+  import {
+    additionParts,
+    firstSentence,
+    hasAddition,
+    panelStatus,
+    reactionFamily,
+    sectionFlags,
+  } from './info'
   import KeyTiles, { type Tile } from './KeyTiles.svelte'
   import MoreText from './MoreText.svelte'
   import MustKnow from './MustKnow.svelte'
@@ -50,6 +58,7 @@
   import ReactionStructures from './ReactionStructures.svelte'
   import RegRow from './RegRow.svelte'
   import RegSummary from './RegSummary.svelte'
+  import { sectionOpen } from './sections.svelte'
   import { metaboliteHidden, stepEyebrowParts, textHeld } from './selftest'
   import SourcesPane from './SourcesPane.svelte'
   import SubunitList from './SubunitList.svelte'
@@ -71,7 +80,10 @@
 
   // Et klikk på tegnet for komplekset på kartet (E1, E2, E3) åpner «Delenzymer» og ruller
   // dit, og raden blinker kort så man ser hvor man havnet.
-  let subunitsOpen = $state(false)
+  let subunitsOpen = $state(sectionOpen('subunits'))
+  // Kofaktorene står som tekst i siden (Ctrl+F finner dem); strukturformlene tegnes når
+  // seksjonen er åpen.
+  let cofactorsOpen = $state(sectionOpen('cofactors'))
   let subunitsFlash = $state(false)
   onMount(() => {
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -120,10 +132,15 @@
     hits
       .filter((h) => h.step.times !== 1)
       .map((h) => {
-        const per = h.pathway.per ? graph.metabolites.get(h.pathway.per)?.name.nb : undefined
+        // Under selvtest: et skjult veinavn eller stoff (`per`) står ikke i regnestykket.
+        const per =
+          h.pathway.per && !metaboliteHidden(graph, h.pathway.per)
+            ? graph.metabolites.get(h.pathway.per)?.name.nb
+            : undefined
+        const name = app.isHidden('routes', h.pathway.id) ? UI.hiddenStep : h.pathway.name.nb
         return {
           id: `${h.pathway.id}:${h.index}`,
-          label: `${h.pathway.name.nb}: ×${formatNumber(h.step.times)}${per ? ` per ${per}` : ''}`,
+          label: `${name}: ×${formatNumber(h.step.times)}${per ? ` per ${per}` : ''}`,
           entries: coLedger(h.step.times, h.step.dir),
         }
       })
@@ -131,7 +148,11 @@
   )
 
   const entryName = (entry: LedgerEntry) =>
-    entry.metabolite ? shortName(entry.metabolite.name) : entry.id
+    metaboliteHidden(graph, entry.id)
+      ? '?'
+      : entry.metabolite
+        ? shortName(entry.metabolite.name)
+        : entry.id
 
   /**
    * Fortegnet farges bare for bærere som finnes i to former (ATP og ADP, NAD⁺ og NADH):
@@ -280,10 +301,13 @@
   const subunitSummary = $derived(
     (enzyme?.subunits ?? []).map((s) => s.name.abbr ?? s.name.nb).join(' · '),
   )
-  const structureDraft = $derived(
-    reaction.structureChange !== undefined &&
-      (reaction.structureChange.review.status === 'checked') !== (status === 'checked'),
+  const structureFlags = $derived(
+    reaction.structureChange
+      ? sectionFlags(reaction.structureChange.review.status, status)
+      : { draft: false, checked: false },
   )
+  /** Forbeholdene i merknadene (Kilder), vist i Oversikt med merket «tillegg». */
+  const additions = $derived(additionParts(reviews.map((r) => r.review.note)))
 
   const tabs = $derived([
     { id: 'overview' as const, label: PANEL_UI.overview },
@@ -392,6 +416,8 @@
         </div>
       {/if}
 
+      <AdditionNote parts={additions} onsources={() => open('sources')} />
+
       <div class="ip-secs">
         {#if hasStructures}
           <Disclosure
@@ -399,7 +425,9 @@
             icon="hexagon"
             title={PANEL_UI.structures}
             summary={structuresSummary}
-            draft={structureDraft}
+            draft={structureFlags.draft}
+            checked={structureFlags.checked}
+            addition={hasAddition([reaction.structureChange?.review.note])}
             lazy
           >
             <ReactionStructures
@@ -420,6 +448,7 @@
             summary={textHeld(explanationText)
               ? PANEL_UI.textHidden
               : firstSentence(reaction.explanation ?? enzyme?.note ?? '')}
+            addition={hasAddition([reaction.explanation, enzyme?.note])}
           >
             <HeldText text={explanationText}>
               {#if reaction.explanation}<p>{reaction.explanation}</p>{/if}
@@ -437,7 +466,8 @@
             icon="zap"
             title={UI.cofactors}
             summary={cofactorSummary}
-            lazy
+            addition={hasAddition(enzyme.cofactors.map((c) => c.note))}
+            bind:open={cofactorsOpen}
           >
             <ul class="ip-cofactors">
               {#each enzyme.cofactors as cofactor, i (i)}
@@ -449,7 +479,7 @@
                       : ''}
                   </p>
                   {#if cofactor.note}<p>{cofactor.note}</p>{/if}
-                  <CofactorStructures {graph} {cofactor} />
+                  {#if cofactorsOpen}<CofactorStructures {graph} {cofactor} />{/if}
                 </li>
               {/each}
             </ul>
@@ -463,10 +493,12 @@
               icon="network"
               title={UI.subunits}
               summary={subunitSummary}
-              lazy
+              addition={hasAddition(
+                enzyme.subunits.flatMap((u) => [u.note, ...u.cofactors.map((c) => c.note)]),
+              )}
               bind:open={subunitsOpen}
             >
-              <SubunitList {graph} {enzyme} />
+              <SubunitList {graph} {enzyme} figures={subunitsOpen} />
             </Disclosure>
           </div>
         {/if}

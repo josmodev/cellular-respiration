@@ -1,8 +1,8 @@
 <!--
   Informasjonspanelet for én vei (design/SPEC.md 3.5). En bygget vei viser sammendraget,
   nettolikningen (regnet ut fra trinnene), nøkkeltall og trinnlisten, med reguleringen og
-  kildene i egne faner. En planlagt vei viser hvor den kobles til kartet, og kildene i en
-  seksjon nederst. En vei som er skrevet, men ikke tegnet ennå (status drafted), vises som
+  kildene i egne faner. En planlagt vei viser hvor den kobles til kartet, merknaden og
+  moduluken åpent, og kildene i en seksjon nederst. En vei som er skrevet, men ikke tegnet ennå (status drafted), vises som
   en bygget vei, med et notat om at trinnene foreløpig bare står i banearket.
 -->
 <script lang="ts">
@@ -25,12 +25,15 @@
   } from '../nb'
   import Disclosure from './Disclosure.svelte'
   import HeldText from './HeldText.svelte'
-  import { panelStatus, pathwayFamily } from './info'
+  import { additionParts, panelStatus, pathwayFamily } from './info'
   import KeyTiles, { type Tile } from './KeyTiles.svelte'
   import MoreText from './MoreText.svelte'
+  import OpenNote from './OpenNote.svelte'
+  import WeekInfo from './WeekInfo.svelte'
+  import AdditionNote from './AdditionNote.svelte'
   import PanelHeader, { type HeaderTag } from './PanelHeader.svelte'
   import PanelTabs from './PanelTabs.svelte'
-  import { hiddenInReaction, metaboliteHidden } from './selftest'
+  import { hiddenInReaction, metaboliteHidden, selftestActive } from './selftest'
   import SourcesPane from './SourcesPane.svelte'
 
   interface Props {
@@ -53,7 +56,12 @@
   const isMain = (e: LedgerEntry) => e.metabolite?.kind === 'main'
   const used = $derived(net.filter((e) => e.amount < 0))
   const made = $derived(net.filter((e) => e.amount > 0))
-  const per = $derived(pathway.per ? graph.metabolites.get(pathway.per)?.name.nb : undefined)
+  /** «per glukose»: utelatt når stoffet er skjult for selvtest (det ville røpet svaret). */
+  const per = $derived(
+    pathway.per && !metaboliteHidden(graph, pathway.per)
+      ? graph.metabolites.get(pathway.per)?.name.nb
+      : undefined,
+  )
 
   /** Metabolittene som har en forgrening til denne veien, med teksten som står der. */
   const connections = $derived(
@@ -87,7 +95,12 @@
     gains.slice(0, TILE_LIMIT).map((entry): Tile => ({
       key: entry.id,
       value: formatSigned(entry.amount),
-      unit: entry.metabolite ? shortName(entry.metabolite.name) : entry.id,
+      // Samme regel som nettolikningen (entryName): et skjult stoff står som «?».
+      unit: metaboliteHidden(graph, entry.id)
+        ? '?'
+        : entry.metabolite
+          ? shortName(entry.metabolite.name)
+          : entry.id,
       label: per ? `per ${per}` : PANEL_UI.made,
       tone: 'gain',
     })),
@@ -99,15 +112,23 @@
   })
   const units = $derived([{ key: 'pathway', label: PANEL_UI.thePathway, review: pathway.review }])
   const status = $derived(panelStatus([pathway.review]))
+  /** Forbeholdene i merknaden (Kilder), vist i Oversikt med merket «tillegg». */
+  const additions = $derived(additionParts([pathway.review.note]))
   const place = $derived(
     pathway.compartments.map((id) => graph.compartments.get(id)?.name.nb ?? id).join(' · ') ||
       undefined,
   )
-  const sub = $derived(
+  const aliases = $derived(
     pathway.name.aliases.length > 0
       ? `${UI.aliases} ${pathway.name.aliases.join(', ')}`
       : undefined,
   )
+  /**
+   * Aliasene nevner ofte enzymet eller stoffet veien er oppkalt etter («PDH-komplekset»).
+   * Under selvtest står de derfor ikke i hodet, men bak «Vis teksten likevel» i Oversikt.
+   */
+  const aliasesHeld = $derived(aliases !== undefined && selftestActive())
+  const sub = $derived(aliasesHeld ? undefined : aliases)
 
   const tabs = $derived([
     { id: 'overview' as const, label: PANEL_UI.overview },
@@ -144,9 +165,12 @@
 {/snippet}
 
 {#snippet side(entries: LedgerEntry[])}
+  <!-- «+ 6 PPᵢ» holdes samlet, så et pluss aldri blir stående alene på slutten av en linje. -->
   {#each entries as entry, i (entry.id)}
-    {#if i > 0}<span aria-hidden="true">+</span>{/if}
-    <span>{formatCoefficient(Math.abs(entry.amount))}{@render entryName(entry)}</span>
+    <span class="ip-eq-unit">
+      {#if i > 0}<span aria-hidden="true">+</span>{/if}
+      <span>{formatCoefficient(Math.abs(entry.amount))}{@render entryName(entry)}</span>
+    </span>
   {/each}
 {/snippet}
 
@@ -168,6 +192,10 @@
 {#if planned}
   <div class="ip-body ip-stack">
     <p class="ip-lead">{UI.planned}</p>
+    {#if aliasesHeld && aliases}
+      <HeldText text={aliases} force><p class="ip-muted">{aliases}</p></HeldText>
+    {/if}
+    {#if pathway.review.note}<OpenNote note={pathway.review.note} />{/if}
     {#if connections.length > 0}
       <section class="ip-block">
         <h3 class="ip-label">
@@ -205,6 +233,7 @@
         </ul>
       </section>
     {/if}
+    {#if weeks}<WeekInfo {graph} {weeks} />{/if}
     <div class="ip-secs">
       <Disclosure
         type="sources"
@@ -212,7 +241,7 @@
         title={PANEL_UI.sources}
         summary={PANEL_UI.sourceCount(pathway.review.sources.length)}
       >
-        <SourcesPane {graph} {units} {weeks} flat />
+        <SourcesPane {graph} {units} flat notes={false} />
       </Disclosure>
     </div>
   </div>
@@ -223,9 +252,13 @@
         {#if pathway.status === 'drafted'}
           <p class="ip-muted">{UI.drafted}</p>
         {/if}
-        {#if pathway.summary}
-          <HeldText text={pathway.summary}>
-            <MoreText text={pathway.summary} max={260} class="ip-lead" />
+        <!-- Aliasene (under selvtest) og sammendraget bak én «Vis teksten likevel». -->
+        {#if (aliasesHeld && aliases) || pathway.summary}
+          <HeldText text={pathway.summary ?? ''} force={aliasesHeld}>
+            {#if aliasesHeld && aliases}<p class="ip-muted">{aliases}</p>{/if}
+            {#if pathway.summary}
+              <MoreText text={pathway.summary} max={260} class="ip-lead" />
+            {/if}
           </HeldText>
         {/if}
 
@@ -255,13 +288,13 @@
               {#if used.some((e) => !isMain(e))}
                 <p class="ip-eq-co">
                   <span class="ip-eq-key">{PANEL_UI.netIn}</span>
-                  {@render side(used.filter((e) => !isMain(e)))}
+                  <span class="ip-eq-terms">{@render side(used.filter((e) => !isMain(e)))}</span>
                 </p>
               {/if}
               {#if made.some((e) => !isMain(e))}
                 <p class="ip-eq-co">
                   <span class="ip-eq-key">{PANEL_UI.netOut}</span>
-                  {@render side(made.filter((e) => !isMain(e)))}
+                  <span class="ip-eq-terms">{@render side(made.filter((e) => !isMain(e)))}</span>
                 </p>
               {/if}
               <p class="ip-eq-caption">
@@ -326,6 +359,8 @@
             </ol>
           </section>
         {/if}
+
+        <AdditionNote parts={additions} onsources={() => open('sources')} />
       {:else if id === 'regulation'}
         {#if pathway.regulationSummary}
           <HeldText text={pathway.regulationSummary}>

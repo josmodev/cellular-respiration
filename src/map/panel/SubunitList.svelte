@@ -3,6 +3,11 @@
   koenzymene sine, rollen (prostetisk gruppe eller kosubstrat), vitaminet koenzymet
   lages fra og strukturformelen (CofactorStructures). Alt kommer fra enzymets `subunits`
   i innholdet.
+
+  Props
+    graph    grafen (navnene på enzymene som deler et delenzym)
+    enzyme   komplekset
+    figures  tegn strukturformlene (av mens seksjonen er lukket: teksten står likevel i siden)
 -->
 <script lang="ts">
   import type { Graph } from '../../model/graph'
@@ -14,9 +19,10 @@
   interface Props {
     graph: Graph
     enzyme: Enzyme
+    figures?: boolean
   }
 
-  let { graph, enzyme }: Props = $props()
+  let { graph, enzyme, figures = true }: Props = $props()
 
   /** Navnene på de andre enzymene som har samme delenzym. Ukjente id-er vises som de står. */
   function sharedNames(ids: readonly string[]): string {
@@ -49,7 +55,7 @@
                 {/if}
               </span>
               {#if cofactor.note}<span class="dp-small dp-muted">{cofactor.note}</span>{/if}
-              <CofactorStructures {graph} {cofactor} />
+              {#if figures}<CofactorStructures {graph} {cofactor} />{/if}
             </li>
           {/each}
         </ul>

@@ -4,6 +4,7 @@
 import type { Graph } from '../../model/graph'
 import { pathwaysOfReaction } from '../../model/graph'
 import type { Reaction, Review, RouteFamily } from '../../model/schema'
+import { notLecturedParts } from '../../quiz/practiceContext'
 import { pathwayFamilies } from '../family'
 
 /**
@@ -74,4 +75,33 @@ export function commonFamily(graph: Graph, reactions: readonly Reaction[]): Rout
   let best: RouteFamily | null = null
   for (const [family, n] of count) if (best === null || n > (count.get(best) ?? 0)) best = family
   return best
+}
+
+/**
+ * Forbeholdene i tekstene en seksjon eller et panel viser: setningene som begynner med
+ * «Ikke fra forelesning» (notLecturedParts, samme regel som øvingen bruker). Seksjonen får da
+ * merket «tillegg» på raden, og panelet viser setningene i Oversikt (CLAUDE.md: «Merk det
+ * som tillegg»). Bare innholdets egen merking leses; ingenting annet i fritekst tolkes.
+ */
+export function additionParts(texts: readonly (string | undefined)[]): string[] {
+  return texts.flatMap((text) => notLecturedParts(text))
+}
+
+export function hasAddition(texts: readonly (string | undefined)[]): boolean {
+  return additionParts(texts).length > 0
+}
+
+/**
+ * Statusmerket på en seksjon: bare når seksjonen avviker fra hodet. En utkast-seksjon under et
+ * hode som er kontrollert (eller delvis) får «utkast»; en kontrollert seksjon under et hode
+ * som ikke er kontrollert, får «kontrollert».
+ */
+export function sectionFlags(
+  section: Review['status'],
+  head: PanelStatus,
+): { draft: boolean; checked: boolean } {
+  return {
+    draft: section !== 'checked' && head !== 'draft',
+    checked: section === 'checked' && head !== 'checked',
+  }
 }

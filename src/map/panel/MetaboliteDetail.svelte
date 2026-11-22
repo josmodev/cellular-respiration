@@ -5,8 +5,8 @@
 
   Oversikt: ingress (merknaden), fliser (karbon, trinn som danner, trinn som bruker),
   «Regulerer» i kort form, «Dannes av» og «Brukes av» (fire rader, så «Vis alle (N)») og
-  seksjonene Strukturformel · Forgreninger · Kan ikke krysse · 3D-struktur. Strukturformelen
-  står i en seksjon, så ingressen kommer først.
+  seksjonene Forgreninger · Kan ikke krysse · 3D-struktur. Strukturformelen står i en seksjon
+  rett etter ingressen, før listene (design/SPEC.md 7.4).
 -->
 <script lang="ts">
   import type { FocusScope } from '../../derive/focus'
@@ -20,7 +20,15 @@
   import { METABOLITE_KIND_LABELS, PANEL_UI, PATHWAY_STATUS_LABELS, UI } from '../nb'
   import Disclosure from './Disclosure.svelte'
   import HeldText from './HeldText.svelte'
-  import { commonFamily, panelStatus, reactionFamily } from './info'
+  import AdditionNote from './AdditionNote.svelte'
+  import {
+    additionParts,
+    commonFamily,
+    hasAddition,
+    panelStatus,
+    reactionFamily,
+    sectionFlags,
+  } from './info'
   import KeyTiles from './KeyTiles.svelte'
   import MoreText from './MoreText.svelte'
   import PairFigure from './PairFigure.svelte'
@@ -123,6 +131,11 @@
       : []),
   ])
   const status = $derived(panelStatus([metabolite.review]))
+  const structureFlags = $derived(
+    structure ? sectionFlags(structure.review.status, status) : { draft: false, checked: false },
+  )
+  /** Forbeholdene i merknadene (Kilder), vist i Oversikt med merket «tillegg». */
+  const additions = $derived(additionParts(units.map((u) => u.review.note)))
 
   const tabs = $derived([
     ...(hasCore ? [{ id: 'overview' as const, label: PANEL_UI.overview }] : []),
@@ -231,6 +244,42 @@
     {#if id === 'overview'}
       {#if metabolite.note}<MoreText text={metabolite.note} class="ip-lead" />{/if}
 
+      <!-- Strukturformelen rett etter ingressen (design/SPEC.md 7.4), før listene. -->
+      {#if structure}
+        <div class="ip-secs">
+          <Disclosure
+            type="structure"
+            icon="hexagon"
+            title={UI.structure}
+            summary={structure.drawnAs}
+            draft={structureFlags.draft}
+            checked={structureFlags.checked}
+            addition={hasAddition([structure.review.note])}
+            lazy
+          >
+            <StructureFigure {structure} name={metabolite.name.nb} bare />
+            {#if partner && !app.isHidden('structures', structure.id)}
+              <section class="md-pair" aria-label={UI.pair}>
+                <h4 class="ip-label">
+                  {UI.pair}
+                  {#if pairChecked}
+                    <span class="ip-flag tone-green">
+                      <Icon micro="checked" />{PANEL_UI.checked}
+                    </span>
+                  {:else}
+                    <span class="ip-flag tone-amber" title={UI.draftHint}>
+                      <Icon micro="draft" />{PANEL_UI.draft}
+                    </span>
+                  {/if}
+                </h4>
+                <PairFigure {graph} first={structure} second={partner} current={metabolite.id} />
+                <p class="ip-muted">{UI.pairHint}</p>
+              </section>
+            {/if}
+          </Disclosure>
+        </div>
+      {/if}
+
       {#if metabolite.carbons !== undefined || producers.length + consumers.length > 0}
         <KeyTiles
           tiles={[
@@ -259,44 +308,16 @@
       {#if producers.length > 0}{@render stepList(UI.producedBy, producers, 'producers')}{/if}
       {#if consumers.length > 0}{@render stepList(UI.consumedBy, consumers, 'consumers')}{/if}
 
-      <div class="ip-secs">
-        {#if structure}
-          <Disclosure
-            type="structure"
-            icon="hexagon"
-            title={UI.structure}
-            summary={structure.drawnAs}
-            draft={(structure.review.status === 'checked') !== (status === 'checked')}
-            lazy
-          >
-            <StructureFigure {structure} name={metabolite.name.nb} bare />
-            {#if partner && !app.isHidden('structures', structure.id)}
-              <section class="md-pair" aria-label={UI.pair}>
-                <h4 class="ip-label">
-                  {UI.pair}
-                  {#if pairChecked}
-                    <span class="ip-flag tone-green">
-                      <Icon micro="checked" />{PANEL_UI.checked}
-                    </span>
-                  {:else}
-                    <span class="ip-flag tone-amber" title={UI.draftHint}>
-                      <Icon micro="draft" />{PANEL_UI.draft}
-                    </span>
-                  {/if}
-                </h4>
-                <PairFigure {graph} first={structure} second={partner} current={metabolite.id} />
-                <p class="ip-muted">{UI.pairHint}</p>
-              </section>
-            {/if}
-          </Disclosure>
-        {/if}
+      <AdditionNote parts={additions} onsources={() => open('sources')} />
 
+      <div class="ip-secs">
         {#if metabolite.junctions.length > 0}
           <Disclosure
             type="junctions"
             icon="git-fork"
             title={UI.junctions}
             summary={junctionSummary}
+            addition={hasAddition(metabolite.junctions.map((j) => j.note))}
           >
             <ul class="ip-rows ip-rows-two">
               {#each metabolite.junctions as junction, i (i)}
@@ -353,6 +374,11 @@
           {/each}
         </ul>
       </section>
+      <!-- Uten Oversikt (bare regulator) står 3D-strukturen og forbeholdene her. -->
+      {#if !hasCore}
+        <AdditionNote parts={additions} onsources={() => open('sources')} />
+        <div class="ip-secs"><ProteinSection {graph} metaboliteId={metabolite.id} /></div>
+      {/if}
     {:else}
       <SourcesPane {graph} {units} />
     {/if}

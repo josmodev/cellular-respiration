@@ -7,7 +7,15 @@ import { afterEach, describe, expect, test } from 'vitest'
 import { ledgerEntries, reactionLedger } from '../src/derive/energy'
 import DetailPanel from '../src/map/DetailPanel.svelte'
 import { FLAG_LABELS, formatSigned, PANEL_UI, UI } from '../src/map/nb'
-import { firstSentence, panelStatus, sentences, splitLead } from '../src/map/panel/info'
+import {
+  additionParts,
+  firstSentence,
+  hasAddition,
+  panelStatus,
+  sectionFlags,
+  sentences,
+  splitLead,
+} from '../src/map/panel/info'
 import ReactionDetail from '../src/map/panel/ReactionDetail.svelte'
 import { resetSections, setSectionOpen } from '../src/map/panel/sections.svelte'
 import { consumersOf, producersOf, regulatedBy } from '../src/model/graph'
@@ -246,6 +254,10 @@ describe('fanene', () => {
     const list = text(block(panel({ kind: 'reaction', id: 'pfk1' }), 'ip-tabs'))
     expect(list).toContain(`${PANEL_UI.regulation} ${r.regulation.length}`)
     expect(list).toContain(`${PANEL_UI.sources} ${sources}`)
+    // Skjermleseren får et skilletegn mellom navnet og antallet.
+    const tabs = block(panel({ kind: 'reaction', id: 'pfk1' }), 'ip-tabs')
+    expect(tabs).toContain(`aria-label="${PANEL_UI.regulation}, ${r.regulation.length}"`)
+    expect(tabs).toContain(`aria-label="${PANEL_UI.sources}, ${sources}"`)
   })
 
   test('en fane uten innhold vises ikke (veien uten reguleringssammendrag)', () => {
@@ -452,15 +464,24 @@ describe('alt som stod i panelet før, står fortsatt i panelet', () => {
     expect(body).toContain(`href="#/ark/beta-oxidation"`)
   })
 
-  test('kildene: kort navn, type, moduluke og stedet ordrett', () => {
+  test('kildene: kort navn, hele henvisningen, type, moduluke og stedet ordrett', () => {
     const r = reaction('pfk1')
     const body = panel({ kind: 'reaction', id: 'pfk1' })
     for (const ref of r.review.sources) {
       const source = graph.sources.get(ref.source)!
       expect(has(body, (source.short ?? source.citation).replace(/[.\s]+$/, ''))).toBe(true)
-      expect(body).toContain(`title="${source.citation.replace(/"/g, '&quot;')}"`)
+      // Hele henvisningen (foreleser, semester) står som tekst, ikke bare i et verktøytips.
+      expect(has(body, source.citation)).toBe(true)
       if (ref.loc) expect(has(body, ref.loc)).toBe(true)
-      expect(has(body, PANEL_UI.sourceKind[source.kind])).toBe(true)
+      const kind = PANEL_UI.sourceKind[source.kind]
+      expect(
+        has(
+          body,
+          source.moduleWeek === undefined
+            ? kind
+            : `${kind} · ${PANEL_UI.moduleWeek(source.moduleWeek)}`,
+        ),
+      ).toBe(true)
     }
   })
 })
@@ -480,5 +501,125 @@ describe('ReactionDetail alene (reisekortet bruker det ikke)', () => {
     const body = render(ReactionDetail, { props: { graph, reaction: reaction('fumarase') } }).body
     expect(body).toContain('ip-head')
     expect(body).not.toContain('ip-focus')
+  })
+})
+
+/* ---------- rettelsene etter kontrollen av etappe B ---------- */
+
+describe('forbehold «ikke fra forelesning» (CLAUDE.md: «Merk det som tillegg»)', () => {
+  test('PFK-1: forbeholdene i merknadene står i Oversikt med merket «tillegg»', () => {
+    const r = reaction('pfk1')
+    const enzyme = graph.enzymes.get(r.enzyme!)!
+    const parts = additionParts([r.review.note, enzyme.review.note, r.structureChange?.review.note])
+    expect(parts.length).toBeGreaterThan(0)
+    const overview = block(panel({ kind: 'reaction', id: 'pfk1' }), 'ip-pane')
+    const addition = block(overview, 'ip-addition')
+    expect(text(addition)).toContain(PANEL_UI.addition)
+    for (const part of parts) expect(has(addition, part)).toBe(true)
+    // Før seksjonene, så det står før det man må åpne.
+    expect(overview.indexOf('class="ip-addition')).toBeLessThan(overview.indexOf('class="ip-secs'))
+  })
+
+  test('en lukket seksjon med et forbehold har merket «tillegg» på raden', () => {
+    const r = reaction('pfk1')
+    const enzyme = graph.enzymes.get(r.enzyme!)!
+    expect(hasAddition(enzyme.cofactors.map((c) => c.note))).toBe(true)
+    const body = panel({ kind: 'reaction', id: 'pfk1' })
+    const head = block(block(body, 'ip-sec" data-section="cofactors'), 'ip-sec-head')
+    expect(text(head)).toContain(PANEL_UI.addition)
+    // Og ingen merker uten grunnlag: en seksjon uten forbehold har ikke merket.
+    const explanation = block(block(body, 'ip-sec" data-section="explanation'), 'ip-sec-head')
+    expect(text(explanation).includes(PANEL_UI.addition)).toBe(
+      hasAddition([r.explanation, enzyme.note]),
+    )
+  })
+
+  test('kompartmentet: merknaden står åpent, ikke i den lukkede kildeseksjonen', () => {
+    const compartment = graph.compartments.get('er-membrane')!
+    expect(compartment.review.note).toBeTruthy()
+    const body = panel({ kind: 'compartment', id: 'er-membrane' })
+    const sources = block(body, 'ip-sec" data-section="sources')
+    expect(has(sources, compartment.review.note!)).toBe(false)
+    const note = block(body, 'ip-note')
+    expect(has(note, compartment.review.note!)).toBe(true)
+    expect(text(note)).toContain(PANEL_UI.addition)
+    expect(body.indexOf('class="ip-note')).toBeLessThan(body.indexOf('data-section="sources"'))
+  })
+
+  test('planlagt vei: moduluken (også «ukjent») står åpent', () => {
+    const planned = [...graph.pathways.values()].find((p) => p.status === 'planned')!
+    const body = panel({ kind: 'pathway', id: planned.id })
+    const sources = block(body, 'ip-sec" data-section="sources')
+    expect(sources).not.toContain('ip-weekinfo')
+    expect(body).toContain('class="ip-weekinfo')
+  })
+
+  test('reguleringsnotatet kuttes ikke: et forbehold i en senere setning står synlig', () => {
+    const ucp1 = reaction('ucp1')
+    const regulation = ucp1.regulation.find((r) => /ikke fra forelesning/i.test(r.note))!
+    expect(sentences(regulation.note).length).toBeGreaterThan(1)
+    const pane = block(
+      (() => {
+        const body = panel({ kind: 'reaction', id: 'ucp1' })
+        const at = body.indexOf('-panel-regulation"')
+        expect(at).toBeGreaterThan(-1)
+        return body.slice(at)
+      })(),
+      'ip-reg-note',
+    )
+    // Hele notatet står synlig i avsnittet (ingenting bak «mer» unntatt «Slik virker det»).
+    const shown = pane.replace(/<span class="ip-rest"[^>]*hidden[\s\S]*?<\/span>/g, '')
+    expect(has(shown, regulation.note)).toBe(true)
+  })
+})
+
+describe('statusmerket på en seksjon (blandet status)', () => {
+  test('bare der seksjonen avviker fra hodet, og med riktig merke', () => {
+    expect(sectionFlags('draft', 'draft')).toEqual({ draft: false, checked: false })
+    expect(sectionFlags('checked', 'checked')).toEqual({ draft: false, checked: false })
+    expect(sectionFlags('draft', 'checked')).toEqual({ draft: true, checked: false })
+    expect(sectionFlags('draft', 'partial')).toEqual({ draft: true, checked: false })
+    // Kontrollert seksjon under et hode som ikke er kontrollert: «kontrollert», aldri «utkast».
+    expect(sectionFlags('checked', 'draft')).toEqual({ draft: false, checked: true })
+    expect(sectionFlags('checked', 'partial')).toEqual({ draft: false, checked: true })
+  })
+})
+
+describe('nøkkeltall og seksjoner', () => {
+  test('ΔG°′ står i en bred flis med enheten, og tallet kuttes ikke', () => {
+    const body = panel({ kind: 'reaction', id: 'pyruvate-dehydrogenase' })
+    const tiles = block(body, 'ip-tiles')
+    const wide = /<li class="ip-tile[^"]*ip-tile-wide[^"]*">[\s\S]*?<\/li>/.exec(tiles)
+    expect(wide).not.toBeNull()
+    expect(text(wide![0])).toContain(formatSigned(reaction('pyruvate-dehydrogenase').deltaG0!))
+    expect(text(wide![0])).toContain(PANEL_UI.kjPerMol)
+  })
+
+  test('kofaktorene står som tekst i siden (Ctrl+F); bare figurene venter på åpning', () => {
+    const body = panel({ kind: 'reaction', id: 'pfk1' })
+    const cofactors = block(body, 'ip-sec" data-section="cofactors')
+    expect(cofactors).toContain('hidden="until-found"')
+    const enzyme = graph.enzymes.get(reaction('pfk1').enzyme!)!
+    for (const c of enzyme.cofactors) if (c.note) expect(has(cofactors, c.note)).toBe(true)
+  })
+
+  test('delenzymene: åpen huskes som for de andre seksjonene', () => {
+    setSectionOpen('subunits', true)
+    const body = panel({ kind: 'enzyme', id: 'pyruvate-dehydrogenase-enzyme' })
+    const subunits = block(body, 'ip-sec ip-sec-open" data-section="subunits')
+    expect(subunits).toContain('aria-expanded="true"')
+  })
+
+  test('stoffet: strukturformelen står rett etter ingressen, før flisene og listene', () => {
+    const body = panel({ kind: 'metabolite', id: 'nadh' })
+    const at = (needle: string) => body.indexOf(needle)
+    expect(at('data-section="structure"')).toBeGreaterThan(at('class="ip-lead'))
+    expect(at('data-section="structure"')).toBeLessThan(at('class="ip-tiles'))
+    expect(at('data-section="structure"')).toBeLessThan(at(UI.producedBy))
+  })
+
+  test('«+N» i hodet er en bryter med aria-expanded, ikke en knapp som forsvinner', () => {
+    const head = block(panel({ kind: 'reaction', id: 'pfk1' }), 'ip-head')
+    expect(head).toMatch(/class="ip-badge ip-badge-more"[^>]*aria-expanded="false"/)
   })
 })

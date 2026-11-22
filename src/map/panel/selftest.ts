@@ -21,8 +21,13 @@ export function isStationMetabolite(graph: Graph, metaboliteId: string): boolean
   )
 }
 
-/** Sant når metabolittens navn skal stå blankt akkurat nå. */
+/**
+ * Sant når metabolittens navn skal stå blankt akkurat nå. Under en øktmaske avgjør masken
+ * alene (den skjuler også regulatornavn der reguleringen i temaet er skjult); under «Skjul
+ * navn» gjelder det bare stasjonene.
+ */
 export function metaboliteHidden(graph: Graph, metaboliteId: string): boolean {
+  if (app.mask) return app.isHidden('metabolites', metaboliteId)
   return app.isHidden('metabolites', metaboliteId) && isStationMetabolite(graph, metaboliteId)
 }
 
@@ -65,12 +70,20 @@ export function neutralStepName(graph: Graph, reaction: Reaction): string {
 }
 
 /**
- * Holdes fritekst tilbake under selvtest? Sammendrag, merknader og forklaringer nevner både
- * enzymer og stoffer, så de står bak «Vis teksten likevel» mens «Skjul navn» gjelder
- * enzymer eller stoffer, og under en øktmaske når teksten nevner et navn masken skjuler.
+ * Holdes fritekst tilbake under selvtest? Sammendrag, merknader og forklaringer nevner
+ * enzymer, stoffer og veier, så de står bak «Vis teksten likevel» mens «Skjul navn» gjelder
+ * enzymer, stoffer eller veinavn, og under en øktmaske når teksten nevner et navn masken
+ * skjuler.
  */
 export function textHeld(text: string): boolean {
-  return app.hidden.enzymes || app.hidden.metabolites || app.mentionsHidden(text)
+  return (
+    app.hidden.enzymes || app.hidden.metabolites || app.hidden.routes || app.mentionsHidden(text)
+  )
+}
+
+/** Står noen selvtest nå: «Skjul navn» for enzymer, stoffer eller veinavn, eller en øktmaske? */
+export function selftestActive(): boolean {
+  return app.mask !== null || app.hidden.enzymes || app.hidden.metabolites || app.hidden.routes
 }
 
 /**

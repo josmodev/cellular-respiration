@@ -1,11 +1,14 @@
 <!--
   Likningen for ett trinn i informasjonspanelet (design/SPEC.md 3.3), i en brønn:
   hovedstoffene på første linje i 16/600 med pilikon (rødt for irreversibel, likevektspil for
-  reversibel), sidestoffene under i 14/400, og det som driver reaksjonen uten å stå i
-  likningen (drivenBy). Pil og produkt brytes aldri fra hverandre. Alt kommer fra innholdet.
+  reversibel) og sidestoffene under i 14/400. Det som driver reaksjonen uten å stå i
+  likningen (drivenBy), står under brønnen. Pil og produkt brytes aldri fra hverandre. Alt
+  kommer fra innholdet.
 
   Samme regler som ReactionEquation (reisekortet):
-  - Ved transport står samme stoff på begge sider: kompartmentet står da ved hvert stoff.
+  - Ved transport står samme stoff på begge sider: kompartmentet står da ved hvert stoff, og
+    hver side av likningen får sin egen linje (pilen først på produktlinjen).
+  - Et stoff og kompartmentet det står i, brytes aldri fra hverandre.
   - Halve koeffisienter står som brøk («½ oksygen»).
   - En transportør og et enzym som drives av en gradient får en nøytral pil.
   - Et sidestoff som bare brukes, står som «+ H₂O (brukes)».
@@ -41,6 +44,10 @@
     coOut: productsOf(reaction, 'forward', 'co'),
   })
   const kind = $derived(reactionKind(reaction))
+  /** Kompartmentmerker ved stoffene: én linje per side, så pilen tydelig skiller dem. */
+  const stacked = $derived(
+    [...sides.mainIn, ...sides.mainOut].some((p) => p.at && graph.compartments.get(p.at)),
+  )
 
   function nameOf(p: Participant): string {
     const metabolite = graph.metabolites.get(p.m)
@@ -54,6 +61,10 @@
 </script>
 
 {#snippet one(p: Participant)}
+  <span class="ip-eq-unit">{@render term(p)}</span>
+{/snippet}
+
+{#snippet term(p: Participant)}
   {#if p.role === 'main' && metaboliteHidden(graph, p.m)}
     <span>
       {formatCoefficient(p.n)}<button
@@ -107,26 +118,22 @@
   </span>
 {/snippet}
 
-{#snippet side(list: Participant[], main: boolean, first: boolean)}
+{#snippet side(list: Participant[], main: boolean)}
   <!-- Pilen og det første stoffet etter den holdes sammen. -->
-  {#if first}
-    <span class="ip-eq-keep">
-      {@render arrow(main)}
-      {#if list[0]}{@render one(list[0])}{/if}
-    </span>
-    {#each list.slice(1) as p, i (i)}
-      <span aria-hidden="true">+</span>
-      {@render one(p)}
-    {/each}
-  {:else}
-    {@render participants(list)}
-  {/if}
+  <span class="ip-eq-keep">
+    {@render arrow(main)}
+    {#if list[0]}{@render one(list[0])}{/if}
+  </span>
+  {#each list.slice(1) as p, i (i)}
+    <span aria-hidden="true">+</span>
+    {@render one(p)}
+  {/each}
 {/snippet}
 
-<div class="ip-eq" role="group" aria-label={UI.equation}>
+<div class="ip-eq" class:ip-eq-stacked={stacked} role="group" aria-label={UI.equation}>
   <p class="ip-eq-main">
-    {@render participants(sides.mainIn)}
-    {@render side(sides.mainOut, true, true)}
+    <span class="ip-eq-side">{@render participants(sides.mainIn)}</span>
+    <span class="ip-eq-side">{@render side(sides.mainOut, true)}</span>
   </p>
   {#if sides.coIn.length + sides.coOut.length > 0}
     <!--
@@ -140,29 +147,29 @@
         <span class="ip-q">({UI.cofactorUsedOnly})</span>
       {:else}
         {@render participants(sides.coIn)}
-        {@render side(sides.coOut, false, true)}
+        {@render side(sides.coOut, false)}
       {/if}
     </p>
   {/if}
-  <!--
+  {#if caption}<p class="ip-eq-caption">{caption}</p>{/if}
+</div>
+<!--
     Det som driver reaksjonen uten å stå i likningen: H⁺ som strømmer gjennom
     ATP-syntasen, i et antall kilden ikke oppgir.
   -->
-  {#each reaction.drivenBy as flow, i (i)}
-    <p class="ip-eq-co">
-      <span>{UI.drivenBy}</span>
-      <button
-        type="button"
-        class="ip-name"
-        onclick={() => app.select({ kind: 'metabolite', id: flow.m })}
-      >
-        {nameOf({ m: flow.m, side: 'in', role: 'co', n: 1 })}
-      </button>
-      <span>
-        {UI.drivenByFlow(roomName(flow.from), roomName(flow.to))}
-        {UI.drivenByNoCount}
-      </span>
-    </p>
-  {/each}
-  {#if caption}<p class="ip-eq-caption">{caption}</p>{/if}
-</div>
+{#each reaction.drivenBy as flow, i (i)}
+  <p class="ip-eq-driven">
+    <span>{UI.drivenBy}</span>
+    <button
+      type="button"
+      class="ip-name"
+      onclick={() => app.select({ kind: 'metabolite', id: flow.m })}
+    >
+      {nameOf({ m: flow.m, side: 'in', role: 'co', n: 1 })}
+    </button>
+    <span>
+      {UI.drivenByFlow(roomName(flow.from), roomName(flow.to))}
+      {UI.drivenByNoCount}
+    </span>
+  </p>
+{/each}

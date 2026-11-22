@@ -1,8 +1,8 @@
 <!--
   Informasjonspanelet for ett kompartment (design/SPEC.md 3.6): navn, type, merknaden, hvilke
   veier som går der, og trinnene som frakter noe til eller fra det (for en membran: trinnene
-  som sitter i den). Se compartmentSteps i src/model/graph.ts. Uten faner: kildene står i en
-  seksjon nederst.
+  som sitter i den). Se compartmentSteps i src/model/graph.ts. Uten faner: merknaden står
+  åpent under ingressen, og kildene står i en seksjon nederst.
 -->
 <script lang="ts">
   import { compartmentSteps, type Graph } from '../../model/graph'
@@ -13,6 +13,7 @@
   import Disclosure from './Disclosure.svelte'
   import { panelStatus, pathwayFamily, reactionFamily } from './info'
   import MoreText from './MoreText.svelte'
+  import OpenNote from './OpenNote.svelte'
   import PanelHeader from './PanelHeader.svelte'
   import { hiddenInReaction, neutralStepName } from './selftest'
   import SourcesPane from './SourcesPane.svelte'
@@ -52,6 +53,7 @@
   {#if separates.length === 2}
     <p class="ip-text">{UI.separates} {separates[0]} og {separates[1]}.</p>
   {/if}
+  {#if compartment.review.note}<OpenNote note={compartment.review.note} />{/if}
   {#if pathways.length > 0}
     <section class="ip-block" aria-labelledby="{uid}-pathways">
       <h3 class="ip-label" id="{uid}-pathways">
@@ -110,7 +112,7 @@
       title={PANEL_UI.sources}
       summary={PANEL_UI.sourceCount(compartment.review.sources.length)}
     >
-      <SourcesPane {graph} {units} flat />
+      <SourcesPane {graph} {units} flat notes={false} />
     </Disclosure>
   </div>
 </div>

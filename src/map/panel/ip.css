@@ -523,6 +523,12 @@ button.ip-badge:hover {
   padding: var(--space-6) var(--ip-pad) var(--space-8);
 }
 
+/* Uten faner (kompartment, planlagt vei): innholdet følger rett under hodet, uten et tomt
+   bånd der fanelinjen ellers står. */
+.ip-head + .ip-body {
+  padding-top: var(--space-1);
+}
+
 .ip-pane[hidden] {
   display: none;
 }
@@ -689,7 +695,19 @@ button.ip-badge:hover {
   font-weight: var(--weight-regular);
 }
 
+/* Stoffene etter «inn»/«ut»: en linje som brytes, brytes inn under det første stoffet. */
+.ip-eq-terms {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-1-5);
+  min-width: 0;
+}
+
 .ip-eq-key {
+  flex: none;
+  align-self: flex-start;
   width: 24px;
   color: var(--c-text-3);
   font-size: var(--fs-xs);
@@ -705,6 +723,35 @@ button.ip-badge:hover {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1) var(--space-2);
+}
+
+/* Én side av likningen; i en transport (kompartmentmerker) står hver side på sin linje. */
+.ip-eq-side {
+  display: contents;
+}
+
+.ip-eq-stacked .ip-eq-side {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+/* Et stoff og kompartmentet det står i, holdes sammen. */
+.ip-eq-unit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+/* Det som driver reaksjonen (drivenBy): under brønnen, ikke en del av likningen. */
+.ip-eq-driven {
+  margin-top: var(--space-2) !important;
+  color: var(--c-text-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
 .ip-eq-keep {
@@ -768,16 +815,15 @@ button.ip-badge:hover {
   grid-column: span 2;
 }
 
+/* Et tall eller en enhet kuttes aldri: enheten brytes heller til en egen linje. */
 .ip-tile-num {
-  overflow: hidden;
   color: var(--c-text);
   font-family: var(--font-display);
   font-size: var(--fs-2xl);
   line-height: var(--lh-2xl);
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums lining-nums;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: normal;
 }
 
 .ip-gain .ip-tile-num {
@@ -789,7 +835,9 @@ button.ip-badge:hover {
 }
 
 .ip-tile-unit {
+  display: inline-block;
   margin-left: var(--space-1);
+  white-space: nowrap;
   font-family: var(--font-ui);
   font-size: var(--fs-sm);
   line-height: var(--lh-sm);
@@ -928,7 +976,8 @@ button.ip-badge:hover {
   height: 28px;
   border-radius: var(--radius-full);
   background: var(--tone-bg);
-  color: var(--tone-ink);
+  /* Trinn 800/200 på 100/900: pluss og minus er tydelige også i mørk modus. */
+  color: var(--tone-fg);
 }
 
 .ip-circle.ip-circle-lg {
@@ -938,9 +987,9 @@ button.ip-badge:hover {
 
 .ip-reg-top {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
 }
 
 .ip-reg-name {
@@ -960,9 +1009,9 @@ button.ip-badge:hover {
 }
 
 .ip-mech {
-  flex: none;
-  max-width: 50%;
-  margin-top: var(--space-0-5);
+  /* Til høyre når det får plass ved navnet, ellers på linjen under, aldri brutt i to. */
+  max-width: 100%;
+  margin-left: auto;
   padding: var(--space-0-5) var(--space-2);
   border-radius: var(--radius-full);
   background: var(--c-surface-sunken);
@@ -1213,6 +1262,10 @@ button.ip-badge:hover {
 }
 
 .ip-note-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
   margin-bottom: var(--space-0-5) !important;
   color: var(--c-text-3);
   font-size: var(--fs-xs);
@@ -1461,6 +1514,14 @@ button.ip-row-1::after {
   color: var(--c-text-2);
 }
 
+/* Hele henvisningen (foreleser, semester, utgave): tertiær, under stedet i kilden. */
+.ip-src-cite {
+  margin-top: var(--space-0-5) !important;
+  color: var(--c-text-3);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+}
+
 /* ---------- selvtest ---------- */
 
 .ip-button {
@@ -1567,6 +1628,12 @@ button.ip-row-1::after {
   line-clamp: 2;
 }
 
+/* I halv høyde høyst tre linjer, som på skrivebordet (titt: to). */
+.ip-sheet[data-snap='half'] .ip-title {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
 /* I full høyde står hele tittelen, uansett lengde. */
 .ip-sheet[data-snap='full'] .ip-title {
   -webkit-line-clamp: unset;
@@ -1642,12 +1709,31 @@ button.ip-row-1::after {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .ip-reg-top {
-    flex-wrap: wrap;
-  }
-
   .ip-mech {
-    max-width: none;
     text-align: left;
   }
+}
+
+/* ---------- forbehold fra merknadene («tillegg») ---------- */
+
+.ip-addition {
+  padding-left: var(--space-3);
+  box-shadow: inset 2px 0 0 var(--violet-icon);
+  color: var(--c-text-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.ip-addition .ip-label {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.ip-addition-list {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ip-addition .ip-textlink {
+  margin-top: var(--space-1);
 }

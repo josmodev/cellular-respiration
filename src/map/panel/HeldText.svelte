@@ -6,21 +6,24 @@
   Props
     text      teksten som avgjør om noe holdes tilbake (det `children` viser)
     children  innholdet
+    force     holdes tilbake under all selvtest, også når teksten ikke nevner et skjult navn
+              (aliaser, der en forkortelse kan røpe svaret uten å være et navn masken kjenner)
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { UI } from '../nb'
-  import { textHeld } from './selftest'
+  import { selftestActive, textHeld } from './selftest'
 
   interface Props {
     text: string
     children: Snippet
+    force?: boolean
   }
 
-  let { text, children }: Props = $props()
+  let { text, children, force = false }: Props = $props()
 
   let shown = $state(false)
-  const held = $derived(!shown && textHeld(text))
+  const held = $derived(!shown && (textHeld(text) || (force && selftestActive())))
 </script>
 
 {#if held}

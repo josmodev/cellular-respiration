@@ -6,6 +6,7 @@
 
   - `role="tablist"`/`tab`/`tabpanel` med `aria-controls`, `id` og `aria-labelledby`.
   - Piltastene, Home og End flytter mellom fanene (roving tabindex).
+  - Navnet skjermlesere leser, er «Regulering, 7» (`aria-label`), ikke «Regulering7».
   - Bytte til en annen fane enn Oversikt ruller panelet så hodet blir kompakt med en gang;
     bytte til Oversikt ruller til toppen.
 
@@ -79,6 +80,7 @@
       aria-selected={active === tab.id}
       tabindex={active === tab.id ? 0 : -1}
       data-tab={tab.id}
+      aria-label={tab.count ? `${tab.label}, ${tab.count}` : undefined}
       onclick={() => choose(tab.id)}
     >
       {tab.label}{#if tab.count}<span class="ip-tab-count">{tab.count}</span>{/if}

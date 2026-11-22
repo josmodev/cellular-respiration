@@ -403,10 +403,17 @@
   /** Avstanden fra toppen av kartflaten til arket i full høyde. */
   const SHEET_TOP = 8
 
-  function cycleSheet(direction: 1 | -1 = 1): void {
-    const order: SheetSnap[] = ['peek', 'half', 'full']
-    const next = order.indexOf(sheetSnap) + direction
-    sheetSnap = order[direction === 1 ? next % order.length : Math.max(0, next)]
+  const SHEET_ORDER: SheetSnap[] = ['peek', 'half', 'full']
+
+  /** Et trykk på håndtaket: neste høyde, og fra full høyde rundt til titt. */
+  function cycleSheet(): void {
+    sheetSnap = SHEET_ORDER[(SHEET_ORDER.indexOf(sheetSnap) + 1) % SHEET_ORDER.length]
+  }
+
+  /** Piltastene: ett hakk opp eller ned, og stopp i full høyde og i titt. */
+  function stepSheet(direction: 1 | -1): void {
+    const next = SHEET_ORDER.indexOf(sheetSnap) + direction
+    sheetSnap = SHEET_ORDER[Math.min(SHEET_ORDER.length - 1, Math.max(0, next))]
   }
 
   function onHandleDown(event: PointerEvent): void {
@@ -449,8 +456,8 @@
   }
 
   function onHandleKey(event: KeyboardEvent): void {
-    if (event.key === 'ArrowUp') cycleSheet(1)
-    else if (event.key === 'ArrowDown') cycleSheet(-1)
+    if (event.key === 'ArrowUp') stepSheet(1)
+    else if (event.key === 'ArrowDown') stepSheet(-1)
     else return
     event.preventDefault()
   }
@@ -2086,6 +2093,30 @@
 
   /* ---------- tastatur ---------- */
 
+  /**
+   * Etter at panelet er lukket med tastaturet: fokus til elementet på kartet (stasjonen,
+   * enzymet, veinavnet), eller til selve kartet, så det ikke faller til toppen av siden.
+   */
+  function returnFocusToMap(ref: EntityRef): void {
+    void tick().then(() => {
+      if (!stageEl) return
+      // Elementet selv, eller det fokuserbare inne i det (enzymnavnet på en reaksjonspil).
+      const at = `[data-kind="${ref.kind}"][data-id="${CSS.escape(ref.id)}"]`
+      const candidates = [
+        `${at}[tabindex="0"]`,
+        `${at} [data-kind="enzyme"][tabindex="0"]`,
+        `${at} [tabindex="0"]`,
+      ].flatMap((q) => [...stageEl!.querySelectorAll<HTMLElement | SVGElement>(q)])
+      for (const el of candidates) {
+        el.focus({ preventScroll: true })
+        if (document.activeElement === el) return
+      }
+      // Ikke tegnet (eller utenfor utsnittet): kartflaten selv, utenfor tabulatorrekkefølgen.
+      stageEl.tabIndex = -1
+      stageEl.focus({ preventScroll: true })
+    })
+  }
+
   function onkeydown(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return
     const target = event.target as HTMLElement | null
@@ -2160,7 +2191,10 @@
           break
         }
         if (app.selected) {
+          const closed = app.selected
           app.select(null)
+          // Fokus stod i panelet, som nå forsvinner: det går tilbake til det valgte på kartet.
+          if (inPanel) returnFocusToMap(closed)
           break
         }
         if (journey.active) {
@@ -2558,7 +2592,7 @@
         <button
           type="button"
           class="sheet-handle"
-          aria-label={PANEL_UI.sheetHandle}
+          aria-label={PANEL_UI.sheetHandle(PANEL_UI.sheetSnap[sheetSnap])}
           title={PANEL_UI.sheetHandleTitle}
           onpointerdown={onHandleDown}
           onpointermove={onHandleMove}

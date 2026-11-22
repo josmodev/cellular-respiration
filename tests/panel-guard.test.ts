@@ -14,6 +14,9 @@ import { maskIndex, recipeMask } from '../src/quiz/maskIndex'
 import { loadQuiz } from '../src/quiz/load'
 import { app, type EntityRef } from '../src/store/app.svelte'
 import { journey } from '../src/store/journey.svelte'
+import { isStationMetabolite } from '../src/map/panel/selftest'
+import { nameTerm } from '../src/model/names'
+import type { Name } from '../src/model/schema'
 
 const { graph } = loadGraph()
 journey.attach(graph)
@@ -278,5 +281,127 @@ describe('reisen med «Spør meg først»', () => {
         expect(body.includes(`>${name}<`), `${id}: ${name}`).toBe(false)
       }
     }
+  })
+})
+
+// De nye visningene i panelet setter navn sammen i løpende tekst («per glukose», «Også kalt
+// A, B», «A · B» i utdrag). Et søk etter `>navn<` finner ikke det, så her søkes det med
+// ordgrenser i den synlige teksten og attributtene til hodet, flisene, regnestykket,
+// bildeteksten under likningen og utdragene i de lukkede seksjonene. Sveipet går over alle
+// veier og trinn under «Skjul navn» og under maskene i to temaer.
+describe('de nye visningene: hode, fliser, regnestykke og utdrag', () => {
+  const AREAS = loadQuiz().content.areas.filter((area) =>
+    ['area-glycolysis', 'area-oxphos'].includes(area.id),
+  )
+  const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const decode = (s: string) =>
+    s
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, '&')
+
+  /** Bitene av panelet som er nye: hodet (uten tittelen), flisene, regnestykket, utdragene. */
+  function newViews(html: string): string {
+    const clean = html.replace(/<!--[\s\S]*?-->/g, '')
+    const pieces = [
+      ...clean.matchAll(/<header class="ip-head[\s\S]*?<\/header>/g),
+      ...clean.matchAll(/<ul class="ip-tiles[\s\S]*?<\/ul>/g),
+      ...clean.matchAll(/<div class="ip-calc"[\s\S]*?<\/table>/g),
+      ...clean.matchAll(/<p class="ip-eq-caption[\s\S]*?<\/p>/g),
+      ...clean.matchAll(/<span class="ip-sec-summary">[\s\S]*?<\/span>/g),
+    ].map((m) => m[0])
+    // Tittelen er det valgte selv: der står «skjult for selvtest»-panelet (testene over).
+    const text = pieces.join(' ').replace(/<h2 class="ip-title[\s\S]*?<\/h2>/g, ' ')
+    const attrs = [...text.matchAll(/\s(?:title|aria-label|alt)="([^"]*)"/g)].map((m) => m[1])
+    return decode([text.replace(/<[^>]+>/g, ' '), ...attrs].join(' | ')).replace(/\s+/g, ' ')
+  }
+
+  /** Alle navnene som er skjult nå (minst fire tegn), som ordgrense-uttrykk. */
+  function hiddenNames(): { key: string; re: RegExp }[] {
+    const out: { key: string; re: RegExp }[] = []
+    for (const group of ['enzymes', 'metabolites', 'routes'] as const) {
+      for (const [id, names] of index.names(group)) {
+        if (!app.isHidden(group, id)) continue
+        if (group === 'metabolites' && !app.mask && !isStationMetabolite(graph, id)) continue
+        for (const name of names) {
+          if (name.length < 4) continue
+          const re = new RegExp(`(?<![\\p{L}\\p{N}])${escape(name)}(?![\\p{L}\\p{N}])`, 'u')
+          out.push({ key: `${group}:${id}:${name}`, re })
+        }
+      }
+    }
+    return out
+  }
+
+  function ownNames(ref: EntityRef): string[] {
+    const names: Name[] = []
+    if (ref.kind === 'pathway') names.push(graph.pathways.get(ref.id)!.name)
+    if (ref.kind === 'reaction') {
+      const r = reaction(ref.id)
+      names.push(r.name)
+      if (r.enzyme) names.push(graph.enzymes.get(r.enzyme)!.name)
+    }
+    const out = names.flatMap((name) => [name.nb, nameTerm(name) ?? ''])
+    for (const pathway of graph.pathways.values()) {
+      if (!app.isHidden('routes', pathway.id)) out.push(pathway.name.nb)
+    }
+    return out.filter((s) => s.length > 0).sort((a, b) => b.length - a.length)
+  }
+
+  const scenarios: [string, () => void][] = [
+    ['enzymer skjult', () => app.setHidden('enzymes', true)],
+    ['stoffer skjult', () => app.setHidden('metabolites', true)],
+    ['veinavn skjult', () => app.setHidden('routes', true)],
+    ...AREAS.flatMap((area) =>
+      (['stage-2c', 'stage-4', 'hubs'] as const).map((recipe): [string, () => void] => [
+        `${recipe} i ${area.id}`,
+        () => app.setMask(recipeMask(graph, recipe, area.pathways)),
+      ]),
+    ),
+  ]
+
+  for (const [name, setup] of scenarios) {
+    test(`${name}: ingen skjulte navn i veier og trinn`, () => {
+      setup()
+      const hidden = hiddenNames()
+      expect(hidden.length).toBeGreaterThan(0)
+      const leaks: string[] = []
+      const refs: EntityRef[] = [
+        ...[...graph.pathways.keys()].map((id): EntityRef => ({ kind: 'pathway', id })),
+        ...[...graph.reactions.keys()].map((id): EntityRef => ({ kind: 'reaction', id })),
+      ]
+      for (const ref of refs) {
+        let text = newViews(panel(ref))
+        // Det panelet viste før også: elementets eget navn og fagterm, reaksjonsnavnet under
+        // enzymet og navnene på veiene i overlinjen som ikke er skjult. Testene over dekker dem.
+        for (const allowed of ownNames(ref)) text = text.split(allowed).join(' ')
+        for (const h of hidden) if (h.re.test(text)) leaks.push(`${ref.kind}:${ref.id} ${h.key}`)
+      }
+      expect(leaks).toEqual([])
+    })
+  }
+
+  test('glykolysen med stoffer skjult: «per glukose» og flisenes stoffnavn står ikke', () => {
+    app.setHidden('metabolites', true)
+    const text = visibleText(panel({ kind: 'pathway', id: 'glycolysis' }))
+    expect(text).not.toMatch(/per glukose/i)
+    expect(text).not.toMatch(/Per glukose/)
+  })
+
+  test('PDH-veien med enzymer skjult: aliasene står bak «Vis teksten likevel»', () => {
+    app.setHidden('enzymes', true)
+    const pathway = graph.pathways.get('pyruvate-oxidation')!
+    expect(pathway.name.aliases.length).toBeGreaterThan(0)
+    const body = panel({ kind: 'pathway', id: 'pyruvate-oxidation' })
+    // Fasen «PDH-komplekset» i trinnlisten stod også i det gamle panelet; aliaslinjen er ny.
+    expect(visibleText(body)).not.toContain(pathway.name.aliases.join(', '))
+    expect(visibleText(body)).not.toContain('pyruvatdehydrogenasekomplekset')
+    expect(body).toContain('Vis teksten likevel')
+    // Uten selvtest står aliasene i hodet.
+    app.setHidden('enzymes', false)
+    const open = visibleText(panel({ kind: 'pathway', id: 'pyruvate-oxidation' }))
+    for (const alias of pathway.name.aliases) expect(open).toContain(alias)
   })
 })

@@ -314,6 +314,8 @@ export const PANEL_UI = {
   statusPartialTitle: 'Noe er kontrollert mot kilden, noe er utkast. Se kildene.',
   moreTags: (count: number) => `Vis ${count} ${count === 1 ? 'merke' : 'merker'} til`,
   moreOver: (count: number) => `Vis ${count} ${count === 1 ? 'vei' : 'veier'} til`,
+  fewerTags: 'Vis færre merker',
+  fewerOver: 'Vis færre veier',
   readMore: 'Les mer',
   readLess: 'Vis mindre',
   more: 'mer',
@@ -352,6 +354,10 @@ export const PANEL_UI = {
   protein: '3D-struktur',
   sourceCount: (count: number) => `${count} ${count === 1 ? 'kilde' : 'kilder'}`,
   noteCount: (count: number) => `${count} ${count === 1 ? 'merknad' : 'merknader'}`,
+  /** Oversikt: forbeholdene fra merknadene («Ikke fra forelesning: …»). */
+  additionHeading: 'Forbehold i merknadene',
+  additionSee: 'Se merknadene i Kilder',
+  weekUnknown: 'moduluke ukjent',
   noSources: 'Ingen kilder er lagt inn ennå.',
   sourceKind: {
     lecture: 'Forelesning',
@@ -366,7 +372,8 @@ export const PANEL_UI = {
   stepsUsing: 'trinn bruker',
   stepsCount: (count: number) => `${count} trinn`,
   aliasesShort: 'Også kalt',
-  sheetHandle: 'Endre høyde på arket',
+  sheetHandle: (now: string) => `Endre høyde på arket (nå: ${now})`,
+  sheetSnap: { peek: 'titt', half: 'halv høyde', full: 'full høyde' },
   sheetHandleTitle: 'Dra, eller trykk for å bytte mellom titt, halv og full høyde',
   topology: {
     linear: '',

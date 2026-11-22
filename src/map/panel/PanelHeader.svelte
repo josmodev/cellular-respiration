@@ -100,7 +100,8 @@
   let allTags = $state(false)
   let allOver = $state(false)
   const shownTags = $derived(allTags ? tags : tags.slice(0, KEY_TAGS))
-  const hiddenTags = $derived(allTags ? 0 : Math.max(0, tags.length - KEY_TAGS))
+  /** Merkene utover de to første. «+N» er en bryter som står, så fokus blir der den er. */
+  const extraTags = $derived(Math.max(0, tags.length - KEY_TAGS))
   const long = $derived(title.length > 28)
 
   const statusText = $derived(
@@ -194,14 +195,15 @@
     <p class="ip-over">
       {#if over.length > 0}
         {allOver ? over.join(' · ') : over[0]}
-        {#if over.length > 1 && !allOver}
+        {#if over.length > 1}
           <button
             type="button"
             class="ip-over-more"
-            aria-label={PANEL_UI.moreOver(over.length - 1)}
-            onclick={() => (allOver = true)}
+            aria-label={allOver ? PANEL_UI.fewerOver : PANEL_UI.moreOver(over.length - 1)}
+            aria-expanded={allOver}
+            onclick={() => (allOver = !allOver)}
           >
-            +{over.length - 1}
+            {allOver ? '−' : `+${over.length - 1}`}
           </button>
         {/if}
       {/if}
@@ -250,17 +252,17 @@
         </span>
       </li>
     {/each}
-    {#if hiddenTags > 0}
+    {#if extraTags > 0}
       <li>
         <button
           type="button"
           class="ip-badge ip-badge-more"
-          aria-label={PANEL_UI.moreTags(hiddenTags)}
+          aria-label={allTags ? PANEL_UI.fewerTags : PANEL_UI.moreTags(extraTags)}
           aria-controls="{uid}-tags"
-          aria-expanded="false"
-          onclick={() => (allTags = true)}
+          aria-expanded={allTags}
+          onclick={() => (allTags = !allTags)}
         >
-          +{hiddenTags}
+          {allTags ? '−' : `+${extraTags}`}
         </button>
       </li>
     {/if}

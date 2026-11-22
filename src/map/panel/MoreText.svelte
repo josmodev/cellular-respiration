@@ -39,7 +39,7 @@
 {:else}
   <p class={cls}>
     {parts.head}<span class="ip-rest" id="{uid}-rest" hidden={!open}>
-      {#if parts.rest}{SPACE}{parts.rest}{/if}{#if after}{@render after()}{/if}
+      {#if parts.rest}{SPACE}{parts.rest}{/if}{#if after}{SPACE}{@render after()}{/if}
     </span>{SPACE}<button
       type="button"
       class="ip-more"
