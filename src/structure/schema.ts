@@ -146,19 +146,23 @@ const AtomId = z
  *                          karbamylfosfat, og bindingen C–O (oksygenet har ikke `ester`)
  *   pyridine, aldehyde     ringen i pyridoksalfosfat, og aldehydgruppen (C, O, H) som binder
  *                          aminogruppen; phosphate-5 er fosfatgruppen på C5′
- *   malonyl, hmg           acylgruppen som bæres av CoA (som acetyl og succinyl)
+ *   malonyl, hmg,          acylgruppen som bæres av CoA (som acetyl og succinyl)
+ *   acetoacetyl
  *   added-carboxyl         karboksylgruppen acetyl-CoA-karboksylase setter på i malonyl-CoA
  *                          (og som går som CO₂ igjen i fettsyresyntasen), med bindingen
  *   reduced-carbon         karbonet HMG-CoA-reduktase reduserer, med sitt O: tioester-karbonet
  *                          i HMG-CoA og CH₂OH (C5) i mevalonat
- *   isoprene-unit          de fem karbonene i isopentenylpyrofosfat
- *   isoprene-1 … -6        de seks isoprenenhetene i skvalen; tail-to-tail er bindingen
+ *   isoprene-unit          de fem karbonene i isopentenylpyrofosfat og dimetylallylpyrofosfat
+ *   isoprene-1 … -6        isoprenenhetene i geranyl- og farnesylpyrofosfat (2 og 3) og de seks
+ *                          i skvalen, talt fra enden uten difosfat; tail-to-tail er bindingen
  *                          C12–C13 mellom de to farnesylhalvdelene (lærebøkene kaller
  *                          koblingen «hale mot hale» eller «hode mot hode»)
  *   ring-a … ring-d        de fire ringene i kolesterol (atomene på en sammenføyning hører
  *                          til begge ringene); steroid-nucleus er C1–C17, side-chain C20–C27
- *   delta-5                dobbeltbindingen C5=C6 i kolesterol
- * 3-OH i kolesterol utheves med `o3` (eller `hydroxyl`, som bare finnes der).
+ *   delta-5                dobbeltbindingen C5=C6 i kolesterol og 7α-hydroksykolesterol
+ *                          (lanosterol har ringtaggene, men ikke delta-5)
+ * 3-OH i kolesterol utheves med `o3` (eller `hydroxyl`, som bare finnes der). OH-gruppen
+ * kolesterol-7α-hydroksylase setter på, utheves med `o7` (O7 og bindingen C7–O7).
  *
  * Generiske lipider og fettsyrer (moduluke 15): kjeden er plassholderen R (`el: R`, se
  * ELEMENTS), som alltid tegnes som boks («R₁», «R», «ACP»). Glyserolipidene har ryggraden fra
@@ -169,7 +173,8 @@ const AtomId = z
  *                          Også på boksen («R₁»), så den lyser med
  *   head-group             hodegruppen i fosfatidylserin, -etanolamin og -kolin (atomene fra
  *                          serin, med bro-oksygenet til fosfatet, og metylgruppene i kolin)
- *   fatty-acyl             R–C(=O)– i acyl-CoA og acyl-ACP: karbonylkarbonet, =O og R
+ *   fatty-acyl             R–C(=O)– i acyl-CoA, acyl-ACP og kolesterolester: karbonylkarbonet,
+ *                          =O og R (i kolesterolesteren også bindingene og esterbindingen O3–C)
  *   cytosine               cytosinringen i CTP, CMP og CDP-diacylglyserol
  *   phosphate-alpha/-beta  i CDP-diacylglyserol: α er fosfatet fra CTP (på ribosen), β fosfatet
  *                          fra fosfatidat

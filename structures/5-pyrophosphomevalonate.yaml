@@ -1,0 +1,58 @@
+# 5-Pyrofosfomevalonat ((R)-5-difosfomevalonat). Ett stereosenter (C3, R).
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 439418 ((R)-5-difosfomevalonat).
+# Mevalonat med samme koordinater, og difosfatet på O5 tegnet som i isopentenylpyrofosfat
+# (samme avstander og retning, fosfatkjeden mot høyre).
+
+id: 5-pyrophosphomevalonate
+projection: skeletal
+drawnAs: '(R)-5-pyrofosfomevalonat, strekformel'
+note: >-
+  Mevalonat med en difosfatgruppe (pyrofosfat) på OH-gruppen ytterst (O5), som i forelesningens
+  figur (moduluke 15, kolesterolmetabolisme s. 13). To kinaser setter på hvert sitt fosfat fra
+  ATP. Karboksylgruppen, OH-gruppen og metylgruppen på C3 står der de står i mevalonat; i neste
+  trinn går karboksylgruppen som CO₂ og OH-gruppen går av (dekarboksylasen bruker ett ATP til),
+  og det blir isopentenylpyrofosfat. Forelesningens figur skriver fosfatgruppene som Ⓟ~Ⓟ og
+  viser ikke stereokjemi. Ikke fra forelesning: kilen og den stiplede bindingen på C3 og
+  ladningene ved pH 7 (difosfatet fullt deprotonert, karboksylgruppen som COO⁻). Karbonene er
+  nummerert som i mevalonat.
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: 0, y: 0, label: '1', tags: [c1, carboxylate] }
+  - { id: O1a, el: O, x: 0, y: -1, tags: [o1, carboxylate] }
+  - { id: O1b, el: O, x: -0.87, y: 0.5, charge: -1, tags: [o1, carboxylate] }
+  - { id: C2, el: C, x: 0.87, y: 0.5, label: '2', tags: [c2] }
+  - { id: C3, el: C, x: 1.74, y: 0, label: '3', tags: [c3] }
+  - { id: O3, el: O, x: 1.24, y: -0.87, hSide: left, tags: [o3, hydroxyl] }
+  - { id: CM3, el: C, x: 2.24, y: -0.87, show: true, tags: [methyl] }
+  - { id: C4, el: C, x: 2.61, y: 0.5, label: '4', tags: [c4] }
+  - { id: C5, el: C, x: 3.48, y: 0, label: '5', tags: [c5] }
+  - { id: O5, el: O, x: 4.35, y: 0.5, tags: [o5, ester] }
+  - { id: PA, el: P, x: 5.4, y: 0.5, tags: [phosphate-alpha, phosphate] }
+  - { id: OA1, el: O, x: 5.4, y: -0.42, charge: -1, tags: [phosphate-alpha, phosphate] }
+  - { id: OA2, el: O, x: 5.4, y: 1.42, tags: [phosphate-alpha, phosphate] }
+  - { id: OAB, el: O, x: 6.45, y: 0.5, tags: [anhydride] }
+  - { id: PB, el: P, x: 7.5, y: 0.5, tags: [phosphate-beta, phosphate] }
+  - { id: OB1, el: O, x: 7.5, y: -0.42, charge: -1, tags: [phosphate-beta, phosphate] }
+  - { id: OB2, el: O, x: 7.5, y: 1.42, tags: [phosphate-beta, phosphate] }
+  - { id: OB3, el: O, x: 8.42, y: 0.5, charge: -1, tags: [phosphate-beta, phosphate] }
+
+bonds:
+  - { a: C1, b: O1a, order: 2, tags: [carboxylate] }
+  - { a: C1, b: O1b, tags: [carboxylate] }
+  - { a: C1, b: C2 }
+  - { a: C2, b: C3 }
+  - { a: C3, b: O3, stereo: hash }
+  - { a: C3, b: CM3, stereo: wedge }
+  - { a: C3, b: C4 }
+  - { a: C4, b: C5 }
+  - { a: C5, b: O5 }
+  - { a: O5, b: PA }
+  - { a: PA, b: OA1 }
+  - { a: PA, b: OA2, order: 2 }
+  - { a: PA, b: OAB, tags: [anhydride] }
+  - { a: OAB, b: PB, tags: [anhydride] }
+  - { a: PB, b: OB1 }
+  - { a: PB, b: OB2, order: 2 }
+  - { a: PB, b: OB3 }

@@ -1,0 +1,98 @@
+# Farnesylpyrofosfat (FPP, farnesyldifosfat): tre isoprenenheter, 15 karbon. Kontrollert av
+# tests/structures-more.test.ts mot PubChem CID 445713 ((2E,6E)-farnesyldifosfat; dobbeltbindingen
+# C10=C11 har to metylgrupper på C11 og ingen geometri).
+# Difosfatet og C1–C8 har samme koordinater som i GPP (C1–C4 som i DMAPP og IPP), bare for at
+# difosfatenden skal ligge i samme punkt. Kjemisk er C1–C4 den nye IPP-enheten og C5–C12 GPP-delen
+# (uten difosfatet). C1–C12 er C12–C1 i skvalen forskjøvet 6,96 bindingslengder mot venstre, så
+# halvdelen av skvalen ligger likt.
+
+id: farnesyl-pyrophosphate
+projection: skeletal
+drawnAs: '(2E,6E)-farnesylpyrofosfat (FPP)'
+note: >-
+  Femten karbon: tolv i kjeden og tre metylgrupper. Prenyltransferasen setter GPP og enda en IPP
+  sammen (forelesningen, moduluke 15, kolesterolmetabolisme s. 13), og PPᵢ går av. To FPP blir
+  skvalen (skvalensyntase): de bindes sammen der difosfatet sitter, så kjeden her er den ene
+  halvdelen av skvalen, i samme stilling som i tegningen av skvalen. Delen nærmest difosfatet
+  (C1–C4 og metylgruppen på C3) står der den står i DMAPP, IPP og GPP bare for at difosfatenden
+  skal ligge i samme punkt; det betyr ikke at det er de samme atomene. Ikke fra forelesning:
+  hvilke atomer som kommer fra hvilket molekyl. Den nye IPP-enheten blir C1–C4 med difosfatet, og
+  GPP, som har mistet sitt difosfat, blir C5–C12. Forkortet er C5–C12 med metylgruppene på C7 og
+  C11 en boks merket «geranyl». Forelesningens figur skriver gruppene ut og fosfatgruppene som
+  Ⓟ~Ⓟ, og tegner kjeden trans over dobbeltbindingene C2=C3 og C6=C7; her er kjeden tegnet som
+  sikksakk. Heller ikke fra forelesning: betegnelsen E for trans-geometrien og ladningene ved
+  pH 7 (difosfatet fullt deprotonert). Karbonnumrene følger det systematiske navnet
+  (3,7,11-trimetyldodeka-2,6,10-trienyl), med C1 ved difosfatet.
+review:
+  status: draft
+
+atoms:
+  - {
+      id: C12,
+      el: C,
+      x: -6.96,
+      y: 0.5,
+      label: '12',
+      show: true,
+      hSide: left,
+      tags: [c12, isoprene-1, methyl],
+    }
+  - { id: C11, el: C, x: -6.09, y: 0, label: '11', labelOffset: [0, 0.45], tags: [c11, isoprene-1] }
+  - { id: CM11, el: C, x: -6.09, y: -1, show: true, tags: [methyl, isoprene-1] }
+  - { id: C10, el: C, x: -5.22, y: 0.5, label: '10', tags: [c10, isoprene-1] }
+  - { id: C9, el: C, x: -4.35, y: 0, label: '9', tags: [c9, isoprene-1] }
+  - { id: C8, el: C, x: -3.48, y: 0.5, label: '8', tags: [c8, isoprene-2] }
+  - { id: C7, el: C, x: -2.61, y: 0, label: '7', labelOffset: [0, 0.45], tags: [c7, isoprene-2] }
+  - { id: CM7, el: C, x: -2.61, y: -1, show: true, tags: [methyl, isoprene-2] }
+  - { id: C6, el: C, x: -1.74, y: 0.5, label: '6', tags: [c6, isoprene-2] }
+  - { id: C5, el: C, x: -0.87, y: 0, label: '5', tags: [c5, isoprene-2] }
+  - { id: C4, el: C, x: 0, y: 0.5, label: '4', labelOffset: [0.1, 0.45], tags: [c4, isoprene-3] }
+  - { id: C3, el: C, x: 0.87, y: 0, label: '3', labelOffset: [0, 0.45], tags: [c3, isoprene-3] }
+  - { id: CM3, el: C, x: 0.87, y: -1, show: true, tags: [methyl, isoprene-3] }
+  - { id: C2, el: C, x: 1.74, y: 0.5, label: '2', tags: [c2, isoprene-3] }
+  - { id: C1, el: C, x: 2.61, y: 0, label: '1', tags: [c1, isoprene-3] }
+  - { id: O1, el: O, x: 3.48, y: 0.5, tags: [o1, ester] }
+  - { id: PA, el: P, x: 4.53, y: 0.5, tags: [phosphate-alpha, phosphate] }
+  - { id: OA1, el: O, x: 4.53, y: -0.42, charge: -1, tags: [phosphate-alpha, phosphate] }
+  - { id: OA2, el: O, x: 4.53, y: 1.42, tags: [phosphate-alpha, phosphate] }
+  - { id: OAB, el: O, x: 5.58, y: 0.5, tags: [anhydride] }
+  - { id: PB, el: P, x: 6.63, y: 0.5, tags: [phosphate-beta, phosphate] }
+  - { id: OB1, el: O, x: 6.63, y: -0.42, charge: -1, tags: [phosphate-beta, phosphate] }
+  - { id: OB2, el: O, x: 6.63, y: 1.42, tags: [phosphate-beta, phosphate] }
+  - { id: OB3, el: O, x: 7.55, y: 0.5, charge: -1, tags: [phosphate-beta, phosphate] }
+
+bonds:
+  - { a: C12, b: C11 }
+  - { a: C11, b: CM11 }
+  - { a: C11, b: C10, order: 2 }
+  - { a: C10, b: C9 }
+  - { a: C9, b: C8 }
+  - { a: C8, b: C7 }
+  - { a: C7, b: CM7 }
+  - { a: C7, b: C6, order: 2 }
+  - { a: C6, b: C5 }
+  - { a: C5, b: C4 }
+  - { a: C4, b: C3 }
+  - { a: C3, b: CM3 }
+  - { a: C3, b: C2, order: 2 }
+  - { a: C2, b: C1 }
+  - { a: C1, b: O1 }
+  - { a: O1, b: PA }
+  - { a: PA, b: OA1 }
+  - { a: PA, b: OA2, order: 2 }
+  - { a: PA, b: OAB, tags: [anhydride] }
+  - { a: OAB, b: PB, tags: [anhydride] }
+  - { a: PB, b: OB1 }
+  - { a: PB, b: OB2, order: 2 }
+  - { a: PB, b: OB3 }
+
+abbreviations:
+  # De to ytterste isoprenenhetene (C5–C12 med metylgruppene på C7 og C11, C₁₀H₁₇). Boksen
+  # står under C4, ned mot venstre, ikke langs C4–C5 som i skvalen:
+  # da holder tegningen seg under 11 bindingslengder i bredden.
+  - id: geranyl
+    label: 'geranyl'
+    level: 2
+    at: [-1.3, 1.5]
+    tags: [isoprene-1, isoprene-2]
+    atoms: [C5, C6, C7, C8, C9, C10, C11, C12, CM7, CM11]

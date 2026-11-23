@@ -1374,3 +1374,198 @@
     charge: -4
     smiles: '[O-]P(=O)([O-])OP(=O)([O-])[O-]'
     derivation: 'diphosphate fully deprotonated (P2O7(4-)), as drawn in the lecture'
+
+# Module week 15, cholesterol synthesis and metabolism (acetoacetyl-CoA, 5-pyrophosphomevalonate,
+# DMAPP, GPP, FPP, lanosterol, 7alpha-hydroxycholesterol) and amino acids (threonine,
+# alpha-ketobutyrate, N-acetylglutamate). Retrieved 2026-11-23 with the same method: name -> CID
+# with PUG REST, record checked for stereoisomer and neutral parent, then property table and
+# 2D SDF by CID (saved as <id>.sdf), written by a script.
+- id: 5-pyrophosphomevalonate
+  pubchem:
+    cid: 439418
+    title: '(R)-5-Diphosphomevalonate'
+    iupacName: '(3R)-3-hydroxy-5-[hydroxy(phosphonooxy)phosphoryl]oxy-3-methylpentanoic acid'
+    formula: 'C6H14O10P2'
+    charge: 0
+    inchi: 'InChI=1S/C6H14O10P2/c1-6(9,4-5(7)8)2-3-15-18(13,14)16-17(10,11)12/h9H,2-4H2,1H3,(H,7,8)(H,13,14)(H2,10,11,12)/t6-/m1/s1'
+    inchiKey: 'SIGQQUBJQXSAMW-ZCFIWIBFSA-N'
+    smiles: 'C[C@@](CCOP(=O)(O)OP(=O)(O)O)(CC(=O)O)O'
+    sdf: '5-pyrophosphomevalonate.sdf'
+  stereocentres: 1
+  doubleBondStereo: 0
+  physiological:
+    formula: 'C6H10O10P2'
+    charge: -4
+    smiles: 'C[C@@](CCOP(=O)([O-])OP(=O)([O-])[O-])(CC(=O)[O-])O'
+    derivation: 'diphosphate fully deprotonated (bridging phosphate -1, terminal phosphate -2), carboxylate -1'
+
+- id: dimethylallyl-pyrophosphate
+  pubchem:
+    cid: 647
+    title: 'Dimethylallyl Pyrophosphate'
+    iupacName: '3-methylbut-2-enyl phosphono hydrogen phosphate'
+    formula: 'C5H12O7P2'
+    charge: 0
+    inchi: 'InChI=1S/C5H12O7P2/c1-5(2)3-4-11-14(9,10)12-13(6,7)8/h3H,4H2,1-2H3,(H,9,10)(H2,6,7,8)'
+    inchiKey: 'CBIDRCWHNCKSTO-UHFFFAOYSA-N'
+    smiles: 'CC(=CCOP(=O)(O)OP(=O)(O)O)C'
+    sdf: 'dimethylallyl-pyrophosphate.sdf'
+  stereocentres: 0
+  doubleBondStereo: 0
+  physiological:
+    formula: 'C5H9O7P2'
+    charge: -3
+    smiles: 'CC(=CCOP(=O)([O-])OP(=O)([O-])[O-])C'
+    derivation: 'diphosphate fully deprotonated: bridging phosphate -1, terminal phosphate -2'
+
+- id: geranyl-pyrophosphate
+  pubchem:
+    cid: 445995
+    title: 'Geranyl Diphosphate'
+    iupacName: '[(2E)-3,7-dimethylocta-2,6-dienyl] phosphono hydrogen phosphate'
+    formula: 'C10H20O7P2'
+    charge: 0
+    inchi: 'InChI=1S/C10H20O7P2/c1-9(2)5-4-6-10(3)7-8-16-19(14,15)17-18(11,12)13/h5,7H,4,6,8H2,1-3H3,(H,14,15)(H2,11,12,13)/b10-7+'
+    inchiKey: 'GVVPGTZRZFNKDS-JXMROGBWSA-N'
+    smiles: 'CC(=CCC/C(=C/COP(=O)(O)OP(=O)(O)O)/C)C'
+    sdf: 'geranyl-pyrophosphate.sdf'
+  stereocentres: 0
+  doubleBondStereo: 1
+  physiological:
+    formula: 'C10H17O7P2'
+    charge: -3
+    smiles: 'CC(=CCC/C(=C/COP(=O)([O-])OP(=O)([O-])[O-])/C)C'
+    derivation: 'diphosphate fully deprotonated: bridging phosphate -1, terminal phosphate -2'
+
+- id: farnesyl-pyrophosphate
+  pubchem:
+    cid: 445713
+    title: 'Farnesyl pyrophosphate'
+    iupacName: 'phosphono [(2E,6E)-3,7,11-trimethyldodeca-2,6,10-trienyl] hydrogen phosphate'
+    formula: 'C15H28O7P2'
+    charge: 0
+    inchi: 'InChI=1S/C15H28O7P2/c1-13(2)7-5-8-14(3)9-6-10-15(4)11-12-21-24(19,20)22-23(16,17)18/h7,9,11H,5-6,8,10,12H2,1-4H3,(H,19,20)(H2,16,17,18)/b14-9+,15-11+'
+    inchiKey: 'VWFJDQUYCIWHTN-YFVJMOTDSA-N'
+    smiles: 'CC(=CCC/C(=C/CC/C(=C/COP(=O)(O)OP(=O)(O)O)/C)/C)C'
+    sdf: 'farnesyl-pyrophosphate.sdf'
+  stereocentres: 0
+  doubleBondStereo: 2
+  physiological:
+    formula: 'C15H25O7P2'
+    charge: -3
+    smiles: 'CC(=CCC/C(=C/CC/C(=C/COP(=O)([O-])OP(=O)([O-])[O-])/C)/C)C'
+    derivation: 'diphosphate fully deprotonated: bridging phosphate -1, terminal phosphate -2'
+
+- id: lanosterol
+  pubchem:
+    cid: 246983
+    title: 'Lanosterol'
+    iupacName: '(3S,5R,10S,13R,14R,17R)-4,4,10,13,14-pentamethyl-17-[(2R)-6-methylhept-5-en-2-yl]-2,3,5,6,7,11,12,15,16,17-decahydro-1H-cyclopenta[a]phenanthren-3-ol'
+    formula: 'C30H50O'
+    charge: 0
+    inchi: 'InChI=1S/C30H50O/c1-20(2)10-9-11-21(3)22-14-18-30(8)24-12-13-25-27(4,5)26(31)16-17-28(25,6)23(24)15-19-29(22,30)7/h10,21-22,25-26,31H,9,11-19H2,1-8H3/t21-,22-,25+,26+,28-,29-,30+/m1/s1'
+    inchiKey: 'CAHGCLMLTWQZNJ-BQNIITSRSA-N'
+    smiles: 'C[C@H](CCC=C(C)C)[C@H]1CC[C@@]2([C@@]1(CCC3=C2CC[C@@H]4[C@@]3(CC[C@@H](C4(C)C)O)C)C)C'
+    sdf: 'lanosterol.sdf'
+  stereocentres: 7
+  doubleBondStereo: 0
+  physiological:
+    formula: 'C30H50O'
+    charge: 0
+    smiles: 'C[C@H](CCC=C(C)C)[C@H]1CC[C@@]2([C@@]1(CCC3=C2CC[C@@H]4[C@@]3(CC[C@@H](C4(C)C)O)C)C)C'
+    derivation: 'uncharged (the hydroxyl group is not ionised)'
+
+- id: 7-alpha-hydroxycholesterol
+  pubchem:
+    cid: 107722
+    title: '7Alpha-Hydroxycholesterol'
+    iupacName: '(3S,7S,8S,9S,10R,13R,14S,17R)-10,13-dimethyl-17-[(2R)-6-methylheptan-2-yl]-2,3,4,7,8,9,11,12,14,15,16,17-dodecahydro-1H-cyclopenta[a]phenanthrene-3,7-diol'
+    formula: 'C27H46O2'
+    charge: 0
+    inchi: 'InChI=1S/C27H46O2/c1-17(2)7-6-8-18(3)21-9-10-22-25-23(12-14-27(21,22)5)26(4)13-11-20(28)15-19(26)16-24(25)29/h16-18,20-25,28-29H,6-15H2,1-5H3/t18-,20+,21-,22+,23+,24-,25+,26+,27-/m1/s1'
+    inchiKey: 'OYXZMSRRJOYLLO-RVOWOUOISA-N'
+    smiles: 'C[C@H](CCCC(C)C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2[C@@H](C=C4[C@@]3(CC[C@@H](C4)O)C)O)C'
+    sdf: '7-alpha-hydroxycholesterol.sdf'
+  stereocentres: 9
+  doubleBondStereo: 0
+  physiological:
+    formula: 'C27H46O2'
+    charge: 0
+    smiles: 'C[C@H](CCCC(C)C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2[C@@H](C=C4[C@@]3(CC[C@@H](C4)O)C)O)C'
+    derivation: 'uncharged (the hydroxyl groups are not ionised)'
+
+- id: acetoacetyl-coa
+  pubchem:
+    cid: 92153
+    title: 'acetoacetyl-CoA'
+    iupacName: 'S-[2-[3-[[(2R)-4-[[[(2R,3S,4R,5R)-5-(6-aminopurin-9-yl)-4-hydroxy-3-phosphonooxyoxolan-2-yl]methoxy-hydroxyphosphoryl]oxy-hydroxyphosphoryl]oxy-2-hydroxy-3,3-dimethylbutanoyl]amino]propanoylamino]ethyl] 3-oxobutanethioate'
+    formula: 'C25H40N7O18P3S'
+    charge: 0
+    inchi: 'InChI=1S/C25H40N7O18P3S/c1-13(33)8-16(35)54-7-6-27-15(34)4-5-28-23(38)20(37)25(2,3)10-47-53(44,45)50-52(42,43)46-9-14-19(49-51(39,40)41)18(36)24(48-14)32-12-31-17-21(26)29-11-30-22(17)32/h11-12,14,18-20,24,36-37H,4-10H2,1-3H3,(H,27,34)(H,28,38)(H,42,43)(H,44,45)(H2,26,29,30)(H2,39,40,41)/t14-,18-,19-,20+,24-/m1/s1'
+    inchiKey: 'OJFDKHTZOUZBOS-CITAKDKDSA-N'
+    smiles: 'CC(=O)CC(=O)SCCNC(=O)CCNC(=O)[C@@H](C(C)(C)COP(=O)(O)OP(=O)(O)OC[C@@H]1[C@H]([C@H]([C@@H](O1)N2C=NC3=C(N=CN=C32)N)O)OP(=O)(O)O)O'
+    sdf: 'acetoacetyl-coa.sdf'
+  stereocentres: 5
+  doubleBondStereo: 0
+  physiological:
+    formula: 'C25H36N7O18P3S'
+    charge: -4
+    smiles: 'CC(=O)CC(=O)SCCNC(=O)CCNC(=O)[C@@H](C(C)(C)COP(=O)([O-])OP(=O)([O-])OC[C@@H]1[C@H]([C@H]([C@@H](O1)N2C=NC3=C(N=CN=C32)N)O)OP(=O)([O-])[O-])O'
+    derivation: "two bridging phosphates -1 each, 3'-phosphate monoester -2"
+
+- id: threonine
+  pubchem:
+    cid: 6288
+    title: 'L-Threonine'
+    iupacName: '(2S,3R)-2-amino-3-hydroxybutanoic acid'
+    formula: 'C4H9NO3'
+    charge: 0
+    inchi: 'InChI=1S/C4H9NO3/c1-2(6)3(5)4(7)8/h2-3,6H,5H2,1H3,(H,7,8)/t2-,3+/m1/s1'
+    inchiKey: 'AYFVYJQAPQTCCC-GBXIJSLDSA-N'
+    smiles: 'C[C@H]([C@@H](C(=O)O)N)O'
+    sdf: 'threonine.sdf'
+  stereocentres: 2
+  doubleBondStereo: 0
+  physiological:
+    formula: 'C4H9NO3'
+    charge: 0
+    smiles: 'C[C@H]([C@@H](C(=O)[O-])[NH3+])O'
+    derivation: 'zwitterion: amino group protonated (+1), carboxyl group as carboxylate (-1)'
+
+- id: alpha-ketobutyrate
+  pubchem:
+    cid: 58
+    title: '2-Oxobutanoic Acid'
+    iupacName: '2-oxobutanoic acid'
+    formula: 'C4H6O3'
+    charge: 0
+    inchi: 'InChI=1S/C4H6O3/c1-2-3(5)4(6)7/h2H2,1H3,(H,6,7)'
+    inchiKey: 'TYEYBOSBBBHJIV-UHFFFAOYSA-N'
+    smiles: 'CCC(=O)C(=O)O'
+    sdf: 'alpha-ketobutyrate.sdf'
+  stereocentres: 0
+  doubleBondStereo: 0
+  physiological:
+    formula: 'C4H5O3'
+    charge: -1
+    smiles: 'CCC(=O)C(=O)[O-]'
+    derivation: 'carboxyl group as carboxylate (-1)'
+
+- id: n-acetylglutamate
+  pubchem:
+    cid: 70914
+    title: 'N-acetyl-L-glutamic acid'
+    iupacName: '(2S)-2-acetamidopentanedioic acid'
+    formula: 'C7H11NO5'
+    charge: 0
+    inchi: 'InChI=1S/C7H11NO5/c1-4(9)8-5(7(12)13)2-3-6(10)11/h5H,2-3H2,1H3,(H,8,9)(H,10,11)(H,12,13)/t5-/m0/s1'
+    inchiKey: 'RFMMMVDNIPUKGG-YFKPBYRVSA-N'
+    smiles: 'CC(=O)N[C@@H](CCC(=O)O)C(=O)O'
+    sdf: 'n-acetylglutamate.sdf'
+  stereocentres: 1
+  doubleBondStereo: 0
+  physiological:
+    formula: 'C7H9NO5'
+    charge: -2
+    smiles: 'CC(=O)N[C@@H](CCC(=O)[O-])C(=O)[O-]'
+    derivation: '2 carboxyl groups as carboxylate; the acetylated nitrogen is an amide (uncharged)'

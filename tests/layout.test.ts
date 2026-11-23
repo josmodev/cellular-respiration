@@ -1449,37 +1449,26 @@ describe('layout/ (det ekte kartet)', () => {
       // Det samme gjelder mellomproduktene i β-oksidasjonen, acylkarnitin og ketonlegemene
       // (moduluke 14). HMG-CoA har en. Fettsyren og acyl-CoA har tegning, med kjeden som
       // plassholderen R, og det har acyl-ACP og glyserolipidene i lipidsyntesen, lipolysen og
-      // glyserofosfolipidene (moduluke 15, R₁, R₂, R₃) og serin også. Treonin og
-      // α-ketobutyrat (direkte deaminering, moduluke 15) har ingen tegning ennå.
-      // I kolesterolsyntesen (moduluke 15) har HMG-CoA, mevalonat, IPP, skvalen og kolesterol
-      // en tegning. Acetoacetyl-CoA, 5-pyrofosfomevalonat, DMAPP, GPP, FPP, lanosterol,
-      // kolesterolester og 7α-hydroksykolesterol har ingen ennå (ingen filer under structures/).
+      // glyserofosfolipidene (moduluke 15, R₁, R₂, R₃) og serin også, og treonin og
+      // α-ketobutyrat (direkte deaminering, moduluke 15). Hele kolesterolsyntesen (moduluke
+      // 15) har tegning, fra acetoacetyl-CoA til kolesterol, og kolesterolesteren (med
+      // fettsyrekjeden som R) og 7α-hydroksykolesterol også. Acetoacetyl-CoA har tegning
+      // både i cytosol og i ketogenesen; acetoacetat har ingen.
       expect([...map.nodes.keys()].filter((key) => !drawn.has(key)).sort()).toEqual([
-        '5-pyrophosphomevalonate',
-        '7-alpha-hydroxycholesterol',
         'acetoacetate',
-        'acetoacetyl-coa',
-        'acetoacetyl-coa@cytosol',
         'acetone',
-        'alpha-ketobutyrate',
         'beta-hydroxyacyl-coa',
         'beta-hydroxybutyrate',
         'beta-ketoacyl-coa',
-        'cholesteryl-ester',
         'cytochrome-c-reduced@ims',
-        'dimethylallyl-pyrophosphate',
         'enoyl-coa',
-        'farnesyl-pyrophosphate',
         'fatty-acyl-carnitine@ims',
         'fatty-acyl-carnitine@matrix',
-        'geranyl-pyrophosphate',
         'glucose-1-phosphate',
         'glycogen',
-        'lanosterol',
         'oxygen@matrix',
         'proton@ims',
         'proton@matrix',
-        'threonine',
         'ubiquinol@imm',
         'udp-glucose',
       ])

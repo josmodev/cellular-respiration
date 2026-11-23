@@ -32,7 +32,9 @@ nodes:
       structure: { side: SW, offset: [0, -8] },
     }
   threonine: { at: [-260, -160], label: S, short: mid }
-  alpha-ketobutyrate: { at: [180, -160], label: N, labelOffset: [16, -4] }
+  # Tegningen står mot sørøst, klar av pilhodet fra treonin og over sporet fra serin.
+  alpha-ketobutyrate:
+    { at: [180, -160], label: N, labelOffset: [16, -4], structure: { side: SE, offset: [0, -19] } }
   # Tegningen står mot nordøst: under serin er det for lite plass før peroksisomet.
   serine: { at: [360, 0], label: S, short: mid, structure: { side: NE, offset: [-8, 0] } }
 

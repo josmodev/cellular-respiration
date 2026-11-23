@@ -569,6 +569,20 @@
       - >-
         I tarmcellen forestrer ACAT2 kolesterolet fra kosten. Kolesterolesterne pakkes
         sammen med triacylglyserol inn i kylomikroner.
+  structureChange:
+    highlight:
+      cholesteryl-ester: [fatty-acyl]
+    align: { cholesterol: O3, cholesteryl-ester: O3 }
+    note: >-
+      Acylgruppen fra acyl-CoA (R med karbonylgruppen) bindes med en esterbinding til
+      oksygenet på C3. Resten av kolesterol er uendret.
+    review:
+      status: draft
+      sources:
+        - { source: lecture-cholesterol-metabolism, loc: 's. 6' }
+      note: >-
+        Figuren på s. 6 markerer OH-gruppen på C3 i kolesterol og R–C(=O)–O– i
+        kolesterolesteren; det er acylgruppen som utheves.
   review:
     status: draft
     sources:
@@ -615,6 +629,20 @@
       - >-
         Gallesyrene lagres i galleblæren, slippes ut i tarmen og løser opp fettet fra
         maten. Den delen som ikke tas opp igjen, skilles ut med avføringen.
+  structureChange:
+    highlight:
+      7-alpha-hydroxycholesterol: [o7]
+    align: { cholesterol: C3, 7-alpha-hydroxycholesterol: C3 }
+    note: >-
+      OH-gruppen settes på C7 i ring B, under ringplanet (α, stiplet). Resten av kolesterol
+      er uendret.
+    review:
+      status: draft
+      sources:
+        - { source: lecture-cholesterol-metabolism, loc: 's. 18' }
+      note: >-
+        Figuren på s. 18 tegner den nye OH-gruppen nede til høyre på ring B, men viser ikke
+        stereokjemi. Ikke fra forelesning: den stiplede bindingen (α).
   regulation:
     - by: bile-acids
       effect: inhibits

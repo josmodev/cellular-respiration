@@ -20,7 +20,9 @@ origin: [5620, 2800]
 template: { kind: free }
 
 nodes:
-  acetoacetyl-coa: { at: [0, 0], label: NW, labelOffset: [-24, -3] }
+  # Tegningen rett over stasjonen: mot nordvest lå den over pilhodet fra tiolasen.
+  acetoacetyl-coa:
+    { at: [0, 0], label: NW, labelOffset: [-24, -3], structure: { side: N, offset: [0, -10] } }
   hmg-coa: { at: [0, 240], label: W }
   acetoacetate: { at: [320, 240], label: SW, labelOffset: [0, 8] }
   beta-hydroxybutyrate: { at: [320, 0], label: N, labelOffset: [-35, -3] }

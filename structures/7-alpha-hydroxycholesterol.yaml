@@ -1,0 +1,89 @@
+# 7α-Hydroksykolesterol (kolest-5-en-3β,7α-diol): kolesterol med en OH-gruppe på C7, under
+# ringplanet (α). Kontrollert av tests/structures-more.test.ts mot PubChem CID 107722 (ni
+# stereosentre: de åtte i kolesterol og C7).
+# Samme koordinater og kiler som cholesterol.yaml; bare O7 og bindingen C7–O7 er nye.
+
+id: 7-alpha-hydroxycholesterol
+projection: skeletal
+drawnAs: '7α-hydroksykolesterol, strekformel med stereokjemi'
+note: >-
+  Kolesterol med en OH-gruppe til på C7 i ring B, som i forelesningens figur (moduluke 15,
+  kolesterolmetabolisme s. 18): OH nede til høyre på ring B, ved siden av dobbeltbindingen
+  C5=C6. Kolesterol-7α-hydroksylase setter den på med O₂ og NADPH; det er første trinn på veien
+  til gallesyrene, og resten av molekylet er uendret. α betyr at OH-gruppen peker bort fra
+  leseren (stiplet), på motsatt side av OH-gruppen på C3 og metylgruppene (kiler, β).
+  Forelesningens figur viser ikke stereokjemi; kilene og den stiplede bindingen er et tillegg
+  som ikke står i forelesningen, tegnet som i tegningen av kolesterol.
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: -0.87, y: -0.5, label: '1', tags: [c1, ring-a, steroid-nucleus] }
+  - { id: C2, el: C, x: -1.74, y: 0, label: '2', tags: [c2, ring-a, steroid-nucleus] }
+  - { id: C3, el: C, x: -1.74, y: 1, label: '3', tags: [c3, ring-a, steroid-nucleus] }
+  - { id: C4, el: C, x: -0.87, y: 1.5, label: '4', tags: [c4, ring-a, steroid-nucleus] }
+  - { id: C5, el: C, x: 0, y: 1, label: '5', tags: [c5, ring-a, ring-b, steroid-nucleus, delta-5] }
+  - { id: C6, el: C, x: 0.87, y: 1.5, label: '6', tags: [c6, ring-b, steroid-nucleus, delta-5] }
+  - { id: C7, el: C, x: 1.74, y: 1, label: '7', tags: [c7, ring-b, steroid-nucleus] }
+  - { id: C8, el: C, x: 1.74, y: 0, label: '8', tags: [c8, ring-b, ring-c, steroid-nucleus] }
+  - { id: C9, el: C, x: 0.87, y: -0.5, label: '9', tags: [c9, ring-b, ring-c, steroid-nucleus] }
+  - { id: C10, el: C, x: 0, y: 0, label: '10', tags: [c10, ring-a, ring-b, steroid-nucleus] }
+  - { id: C11, el: C, x: 0.87, y: -1.5, label: '11', tags: [c11, ring-c, steroid-nucleus] }
+  - { id: C12, el: C, x: 1.74, y: -2, label: '12', tags: [c12, ring-c, steroid-nucleus] }
+  - { id: C13, el: C, x: 2.61, y: -1.5, label: '13', tags: [c13, ring-c, ring-d, steroid-nucleus] }
+  - { id: C14, el: C, x: 2.61, y: -0.5, label: '14', tags: [c14, ring-c, ring-d, steroid-nucleus] }
+  - { id: C15, el: C, x: 3.56, y: -0.19, label: '15', tags: [c15, ring-d, steroid-nucleus] }
+  - { id: C16, el: C, x: 4.15, y: -1, label: '16', tags: [c16, ring-d, steroid-nucleus] }
+  - { id: C17, el: C, x: 3.56, y: -1.81, label: '17', tags: [c17, ring-d, steroid-nucleus] }
+  - { id: C18, el: C, x: 2.61, y: -2.5, label: '18', show: true, tags: [c18, methyl] }
+  - { id: C19, el: C, x: 0, y: -1, label: '19', show: true, hSide: left, tags: [c19, methyl] }
+  - { id: C20, el: C, x: 3.87, y: -2.76, label: '20', tags: [c20, side-chain] }
+  - { id: C21, el: C, x: 3.2, y: -3.5, label: '21', show: true, tags: [c21, side-chain, methyl] }
+  - { id: C22, el: C, x: 4.74, y: -3.26, label: '22', tags: [c22, side-chain] }
+  - { id: C23, el: C, x: 5.61, y: -2.76, label: '23', tags: [c23, side-chain] }
+  - { id: C24, el: C, x: 6.48, y: -3.26, label: '24', tags: [c24, side-chain] }
+  - { id: C25, el: C, x: 7.35, y: -2.76, label: '25', tags: [c25, side-chain] }
+  - { id: C26, el: C, x: 7.35, y: -1.76, label: '26', show: true, tags: [c26, side-chain, methyl] }
+  - { id: C27, el: C, x: 8.22, y: -3.26, label: '27', show: true, tags: [c27, side-chain, methyl] }
+  - { id: O3, el: O, x: -2.61, y: 1.5, tags: [o3, hydroxyl] }
+  - { id: O7, el: O, x: 2.61, y: 1.5, tags: [o7, hydroxyl] }
+  - { id: H8, el: H, x: 1.74, y: -0.85, tags: [h8] }
+  - { id: H9, el: H, x: 0.87, y: 0.35, tags: [h9] }
+  - { id: H14, el: H, x: 2.61, y: 0.35, tags: [h14] }
+
+bonds:
+  - { a: C1, b: C2 }
+  - { a: C2, b: C3 }
+  - { a: C3, b: C4 }
+  - { a: C4, b: C5 }
+  - { a: C5, b: C10 }
+  - { a: C1, b: C10 }
+  - { a: C5, b: C6, order: 2, tags: [delta-5] }
+  - { a: C6, b: C7 }
+  - { a: C7, b: C8 }
+  - { a: C8, b: C9 }
+  - { a: C9, b: C10 }
+  - { a: C9, b: C11 }
+  - { a: C11, b: C12 }
+  - { a: C12, b: C13 }
+  - { a: C13, b: C14 }
+  - { a: C8, b: C14 }
+  - { a: C14, b: C15 }
+  - { a: C15, b: C16 }
+  - { a: C16, b: C17 }
+  - { a: C13, b: C17 }
+  - { a: C20, b: C22 }
+  - { a: C22, b: C23 }
+  - { a: C23, b: C24 }
+  - { a: C24, b: C25 }
+  - { a: C25, b: C26 }
+  - { a: C25, b: C27 }
+  - { a: C3, b: O3, stereo: wedge }
+  - { a: C7, b: O7, stereo: hash, tags: [o7] }
+  - { a: C10, b: C19, stereo: wedge }
+  - { a: C13, b: C18, stereo: wedge }
+  - { a: C8, b: H8, stereo: wedge }
+  - { a: C9, b: H9, stereo: hash }
+  - { a: C14, b: H14, stereo: hash }
+  - { a: C17, b: C20, stereo: wedge }
+  - { a: C20, b: C21, stereo: hash }

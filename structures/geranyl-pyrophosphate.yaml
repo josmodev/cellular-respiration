@@ -1,0 +1,75 @@
+# Geranylpyrofosfat (GPP, geranyldifosfat): to isoprenenheter, ti karbon. Kontrollert av
+# tests/structures-more.test.ts mot PubChem CID 445995 ((2E)-geranyldifosfat; dobbeltbindingen
+# C6=C7 har to metylgrupper på C7 og ingen geometri).
+# Difosfatet og C1–C4 med metylgruppen på C3 har samme koordinater som i DMAPP og IPP, bare for at
+# difosfatenden skal ligge i samme punkt i hele rekken. Kjemisk er C1–C4 her den nye IPP-enheten;
+# DMAPP (uten difosfatet) er C5–C8. Kjeden går mot venstre i samme sikksakk som skvalen (C1–C8 her
+# er C12–C5 i skvalen, forskjøvet).
+
+id: geranyl-pyrophosphate
+projection: skeletal
+drawnAs: '(2E)-geranylpyrofosfat (GPP)'
+note: >-
+  Ti karbon: åtte i kjeden og to metylgrupper. Prenyltransferasen setter DMAPP og IPP sammen
+  (forelesningen, moduluke 15, kolesterolmetabolisme s. 13), og PPᵢ går av. Forelesningens figur
+  skriver gruppene ut og fosfatgruppene som Ⓟ~Ⓟ, og tegner kjeden trans over dobbeltbindingen
+  C2=C3 (C1 og C4 på hver sin side); her er kjeden tegnet som sikksakk. Delen nærmest difosfatet
+  (C1–C4 og metylgruppen på C3) står der den står i DMAPP og IPP bare for at difosfatenden skal
+  ligge i samme punkt gjennom hele rekken; det betyr ikke at det er de samme atomene. Ikke fra
+  forelesning: hvilke atomer som kommer fra hvilket molekyl. IPP blir C1–C4 med difosfatet, og
+  DMAPP, som har mistet sitt difosfat, blir den ytre enden (C5–C8 med metylgruppen på C7).
+  Heller ikke fra forelesning: betegnelsen E for trans-geometrien og ladningene ved pH 7
+  (difosfatet fullt deprotonert). Karbonnumrene følger det systematiske navnet
+  (3,7-dimetylokta-2,6-dienyl), med C1 ved difosfatet.
+review:
+  status: draft
+
+atoms:
+  - {
+      id: C8,
+      el: C,
+      x: -3.48,
+      y: 0.5,
+      label: '8',
+      show: true,
+      hSide: left,
+      tags: [c8, isoprene-1, methyl],
+    }
+  - { id: C7, el: C, x: -2.61, y: 0, label: '7', labelOffset: [0, 0.45], tags: [c7, isoprene-1] }
+  - { id: CM7, el: C, x: -2.61, y: -1, show: true, tags: [methyl, isoprene-1] }
+  - { id: C6, el: C, x: -1.74, y: 0.5, label: '6', tags: [c6, isoprene-1] }
+  - { id: C5, el: C, x: -0.87, y: 0, label: '5', tags: [c5, isoprene-1] }
+  - { id: C4, el: C, x: 0, y: 0.5, label: '4', tags: [c4, isoprene-2] }
+  - { id: C3, el: C, x: 0.87, y: 0, label: '3', labelOffset: [0, 0.45], tags: [c3, isoprene-2] }
+  - { id: CM3, el: C, x: 0.87, y: -1, show: true, tags: [methyl, isoprene-2] }
+  - { id: C2, el: C, x: 1.74, y: 0.5, label: '2', tags: [c2, isoprene-2] }
+  - { id: C1, el: C, x: 2.61, y: 0, label: '1', tags: [c1, isoprene-2] }
+  - { id: O1, el: O, x: 3.48, y: 0.5, tags: [o1, ester] }
+  - { id: PA, el: P, x: 4.53, y: 0.5, tags: [phosphate-alpha, phosphate] }
+  - { id: OA1, el: O, x: 4.53, y: -0.42, charge: -1, tags: [phosphate-alpha, phosphate] }
+  - { id: OA2, el: O, x: 4.53, y: 1.42, tags: [phosphate-alpha, phosphate] }
+  - { id: OAB, el: O, x: 5.58, y: 0.5, tags: [anhydride] }
+  - { id: PB, el: P, x: 6.63, y: 0.5, tags: [phosphate-beta, phosphate] }
+  - { id: OB1, el: O, x: 6.63, y: -0.42, charge: -1, tags: [phosphate-beta, phosphate] }
+  - { id: OB2, el: O, x: 6.63, y: 1.42, tags: [phosphate-beta, phosphate] }
+  - { id: OB3, el: O, x: 7.55, y: 0.5, charge: -1, tags: [phosphate-beta, phosphate] }
+
+bonds:
+  - { a: C8, b: C7 }
+  - { a: C7, b: CM7 }
+  - { a: C7, b: C6, order: 2 }
+  - { a: C6, b: C5 }
+  - { a: C5, b: C4 }
+  - { a: C4, b: C3 }
+  - { a: C3, b: CM3 }
+  - { a: C3, b: C2, order: 2 }
+  - { a: C2, b: C1 }
+  - { a: C1, b: O1 }
+  - { a: O1, b: PA }
+  - { a: PA, b: OA1 }
+  - { a: PA, b: OA2, order: 2 }
+  - { a: PA, b: OAB, tags: [anhydride] }
+  - { a: OAB, b: PB, tags: [anhydride] }
+  - { a: PB, b: OB1 }
+  - { a: PB, b: OB2, order: 2 }
+  - { a: PB, b: OB3 }

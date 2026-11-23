@@ -1,0 +1,105 @@
+# Kolesterolester (kolesterylester): en fettsyre bundet med esterbinding til OH-gruppen på C3 i
+# kolesterol. Fettsyrekjeden er plassholderen R (alltid en boks), så tegningen har ingen
+# PubChem-post. tests/structures-more.test.ts kontrollerer den mot kolesterol: samme koordinater
+# og kiler for kjernen, og uten acylgruppen (CA3, OCA3, R3) er den kolesterol.
+
+id: cholesteryl-ester
+projection: skeletal
+drawnAs: 'kolesterolester: R–C(=O)–O– på C3 i kolesterol'
+note: >-
+  Tegnet som i forelesningens figur (moduluke 15, kolesterolmetabolisme s. 6): kolesterol med
+  R–C(=O)–O– i stedet for OH på C3, ytterst til venstre. R står for hydrokarbonkjeden i
+  fettsyren, som kan ha ulik lengde og metning. ACAT flytter fettsyren fra acyl-CoA til
+  OH-gruppen på C3. Uten den frie OH-gruppen er molekylet ikke lenger amfipatisk, og det er
+  enda mer hydrofobt enn kolesterol. Steroidkjernen og sidekjeden står der de står i
+  tegningen av kolesterol. Forelesningens figur viser ikke stereokjemi; kilene og de stiplede
+  bindingene er et tillegg som ikke står i forelesningen, tegnet som i kolesterol.
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: -0.87, y: -0.5, label: '1', tags: [c1, ring-a, steroid-nucleus] }
+  - { id: C2, el: C, x: -1.74, y: 0, label: '2', tags: [c2, ring-a, steroid-nucleus] }
+  - { id: C3, el: C, x: -1.74, y: 1, label: '3', tags: [c3, ring-a, steroid-nucleus] }
+  - { id: C4, el: C, x: -0.87, y: 1.5, label: '4', tags: [c4, ring-a, steroid-nucleus] }
+  - { id: C5, el: C, x: 0, y: 1, label: '5', tags: [c5, ring-a, ring-b, steroid-nucleus, delta-5] }
+  - { id: C6, el: C, x: 0.87, y: 1.5, label: '6', tags: [c6, ring-b, steroid-nucleus, delta-5] }
+  - { id: C7, el: C, x: 1.74, y: 1, label: '7', tags: [c7, ring-b, steroid-nucleus] }
+  - { id: C8, el: C, x: 1.74, y: 0, label: '8', tags: [c8, ring-b, ring-c, steroid-nucleus] }
+  - { id: C9, el: C, x: 0.87, y: -0.5, label: '9', tags: [c9, ring-b, ring-c, steroid-nucleus] }
+  - { id: C10, el: C, x: 0, y: 0, label: '10', tags: [c10, ring-a, ring-b, steroid-nucleus] }
+  - { id: C11, el: C, x: 0.87, y: -1.5, label: '11', tags: [c11, ring-c, steroid-nucleus] }
+  - { id: C12, el: C, x: 1.74, y: -2, label: '12', tags: [c12, ring-c, steroid-nucleus] }
+  - { id: C13, el: C, x: 2.61, y: -1.5, label: '13', tags: [c13, ring-c, ring-d, steroid-nucleus] }
+  - { id: C14, el: C, x: 2.61, y: -0.5, label: '14', tags: [c14, ring-c, ring-d, steroid-nucleus] }
+  - { id: C15, el: C, x: 3.56, y: -0.19, label: '15', tags: [c15, ring-d, steroid-nucleus] }
+  - { id: C16, el: C, x: 4.15, y: -1, label: '16', tags: [c16, ring-d, steroid-nucleus] }
+  - { id: C17, el: C, x: 3.56, y: -1.81, label: '17', tags: [c17, ring-d, steroid-nucleus] }
+  - { id: C18, el: C, x: 2.61, y: -2.5, label: '18', show: true, tags: [c18, methyl] }
+  - { id: C19, el: C, x: 0, y: -1, label: '19', show: true, hSide: left, tags: [c19, methyl] }
+  - { id: C20, el: C, x: 3.87, y: -2.76, label: '20', tags: [c20, side-chain] }
+  - { id: C21, el: C, x: 3.2, y: -3.5, label: '21', show: true, tags: [c21, side-chain, methyl] }
+  - { id: C22, el: C, x: 4.74, y: -3.26, label: '22', tags: [c22, side-chain] }
+  - { id: C23, el: C, x: 5.61, y: -2.76, label: '23', tags: [c23, side-chain] }
+  - { id: C24, el: C, x: 6.48, y: -3.26, label: '24', tags: [c24, side-chain] }
+  - { id: C25, el: C, x: 7.35, y: -2.76, label: '25', tags: [c25, side-chain] }
+  - { id: C26, el: C, x: 7.35, y: -1.76, label: '26', show: true, tags: [c26, side-chain, methyl] }
+  - { id: C27, el: C, x: 8.22, y: -3.26, label: '27', show: true, tags: [c27, side-chain, methyl] }
+  - { id: O3, el: O, x: -2.61, y: 1.5, tags: [o3] }
+  - { id: CA3, el: C, x: -3.48, y: 1, tags: [fatty-acyl] }
+  - { id: OCA3, el: O, x: -3.48, y: 0, tags: [fatty-acyl] }
+  - { id: R3, el: R, x: -4.35, y: 1.5, tags: [fatty-acyl] }
+  - { id: H8, el: H, x: 1.74, y: -0.85, tags: [h8] }
+  - { id: H9, el: H, x: 0.87, y: 0.35, tags: [h9] }
+  - { id: H14, el: H, x: 2.61, y: 0.35, tags: [h14] }
+
+bonds:
+  - { a: C1, b: C2 }
+  - { a: C2, b: C3 }
+  - { a: C3, b: C4 }
+  - { a: C4, b: C5 }
+  - { a: C5, b: C10 }
+  - { a: C1, b: C10 }
+  - { a: C5, b: C6, order: 2, tags: [delta-5] }
+  - { a: C6, b: C7 }
+  - { a: C7, b: C8 }
+  - { a: C8, b: C9 }
+  - { a: C9, b: C10 }
+  - { a: C9, b: C11 }
+  - { a: C11, b: C12 }
+  - { a: C12, b: C13 }
+  - { a: C13, b: C14 }
+  - { a: C8, b: C14 }
+  - { a: C14, b: C15 }
+  - { a: C15, b: C16 }
+  - { a: C16, b: C17 }
+  - { a: C13, b: C17 }
+  - { a: C20, b: C22 }
+  - { a: C22, b: C23 }
+  - { a: C23, b: C24 }
+  - { a: C24, b: C25 }
+  - { a: C25, b: C26 }
+  - { a: C25, b: C27 }
+  - { a: C3, b: O3, stereo: wedge }
+  - { a: O3, b: CA3, tags: [fatty-acyl] }
+  - { a: CA3, b: OCA3, order: 2, tags: [fatty-acyl] }
+  - { a: CA3, b: R3, tags: [fatty-acyl] }
+  - { a: C10, b: C19, stereo: wedge }
+  - { a: C13, b: C18, stereo: wedge }
+  - { a: C8, b: H8, stereo: wedge }
+  - { a: C9, b: H9, stereo: hash }
+  - { a: C14, b: H14, stereo: hash }
+  - { a: C17, b: C20, stereo: wedge }
+  - { a: C20, b: C21, stereo: hash }
+
+abbreviations:
+  # Plassholderen for fettsyrekjeden (level 0: alltid en boks).
+  - { id: r, label: 'R', level: 0, atoms: [R3], tags: [fatty-acyl] }
+  # Kolesterol uten O3 (C₂₇H₄₅): på kartet og i trinnpanelet står bare esterbindingen og
+  # acylgruppen tegnet ut, R–C(=O)–O–[kolesteryl]. Stoffpanelet tegner alltid hele molekylet.
+  - id: cholesteryl
+    label: 'kolesteryl'
+    level: 2
+    # prettier-ignore
+    atoms: [C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16, C17, C18, C19,
+      C20, C21, C22, C23, C24, C25, C26, C27, H8, H9, H14]

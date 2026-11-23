@@ -5,10 +5,10 @@ Interaktivt kart over cellerespirasjon og metabolisme, laget som studiehjelp for
 ## Fremdrift
 
 ```text
-█████████████████████████████████░░░░░░░  ca. 83 %
+██████████████████████████████████░░░░░░  ca. 86 %
 ```
 
-Sist oppdatert 23.11.2026 kl. 13.45. Tallet er et skjønn over alt som er planlagt for metabolismen i moduluke 13–15 og 27, ikke en måling.
+Sist oppdatert 23.11.2026 kl. 23.40. Tallet er et skjønn over alt som er planlagt for metabolismen i moduluke 13–15 og 27, ikke en måling.
 
 **Ferdig**
 
@@ -18,18 +18,19 @@ Sist oppdatert 23.11.2026 kl. 13.45. Tallet er et skjønn over alt som er planla
 - Øving i kartet i fire trinn per tema, dagens repetisjon, eksamenssett og mestringsfarge.
 - Baneark, kinetikkøvelse og markering etter moduluke.
 - Designsystem med egne fonter, ikoner og et ryddigere informasjonspanel. Kartets tekst bruker samme font som resten av siden.
+- Innholdet om fettsyresyntesen følger forelesningen «Fettsyrer og fettsyresyntese» (moduluke 15).
+- Søk i kartet, og synkronisering av fremdriften mellom enheter uten innlogging.
+- Strukturformler for moduluke 15: glyserolipidene og fosfolipidene, kolesterolsyntesen, kolesterolester, 7α-hydroksykolesterol, treonin og α-ketobutyrat.
 
 **Pågår**
 
-- Innholdet om fettsyresyntesen rettes etter forelesningen «Fettsyrer og fettsyresyntese» (moduluke 15).
-- Søk i kartet.
-- Strukturformler for moduluke 15, fosfolipidene og triasylglyserol først.
+- Ingenting akkurat nå. Neste: raskere kart ved zooming, og navn som fortsatt lekker under «Skjul navn».
 
 **Ikke ferdig**
 
 - Ingen av de ca. 418 innføringene er kontrollert mot kilde. Alt er merket «utkast» til studenten har sjekket det.
 - Integrert metabolisme i moduluke 27 er ikke forelest ennå og ikke påbegynt.
-- Strukturformler og 3D-proteiner dekker bare en del av kartet.
+- Strukturformler mangler for ketonlegemene, karnitin, mellomproduktene i β-oksidasjonen og glykogenstoffene. 3D-proteiner dekker bare en del av kartet.
 
 ![Kartet i helcellevisning: glykolysen i cytosol, sitronsyresyklusen og oksidativ fosforylering i mitokondriet](docs/kart.png)
 

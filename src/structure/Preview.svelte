@@ -148,6 +148,11 @@
         'argininosuccinate',
         'arginine',
         'urea',
+        'n-acetylglutamate',
+        // Direkte deaminering: serin → pyruvat og treonin → α-ketobutyrat.
+        'serine',
+        'threonine',
+        'alpha-ketobutyrate',
       ],
     },
     {
@@ -190,7 +195,23 @@
     {
       key: 'cholesterol',
       title: 'Kolesterol',
-      ids: ['hmg-coa', 'mevalonate', 'isopentenyl-pyrophosphate', 'squalene', 'cholesterol'],
+      ids: [
+        'acetyl-coa',
+        'acetoacetyl-coa',
+        'hmg-coa',
+        'mevalonate',
+        '5-pyrophosphomevalonate',
+        'isopentenyl-pyrophosphate',
+        'dimethylallyl-pyrophosphate',
+        'geranyl-pyrophosphate',
+        'farnesyl-pyrophosphate',
+        'squalene',
+        'lanosterol',
+        'cholesterol',
+        // Kolesterolester (R er plassholderen for fettsyrekjeden) og første trinn mot gallesyrene.
+        'cholesteryl-ester',
+        '7-alpha-hydroxycholesterol',
+      ],
     },
   ]
   const grouped = new Set(GROUPS.flatMap((group) => group.ids))

@@ -45,7 +45,10 @@ nodes:
   # i fettsyresyntasen ender, og når kartet er zoomet ut (navnet er stort i verden), ble et
   # navn langt mot vest lest som kopiens. Enzymnavnet til HMG-CoA-syntasen står derfor under
   # raden, og navnet på HMG-CoA også.
-  acetoacetyl-coa@cytosol: { at: [100, 0], label: N, labelOffset: [-30, -4] }
+  # Tegningen står over raden, mot vest: øst for den står kofaktorbuen til HMG-CoA-syntasen,
+  # og høyere opp ble avstanden til acetyl-CoA (fettsyresyntesen) for stor for ett vindu.
+  acetoacetyl-coa@cytosol:
+    { at: [100, 0], label: N, labelOffset: [-30, -4], structure: { side: N, offset: [-97, -16] } }
   # HMG-CoA har navnet under raden: over raden fløt det sammen med navnet på acetoacetyl-CoA
   # når kartet er zoomet ut. Enzymnavnet og reguleringsmerkene til HMG-CoA-reduktase under
   # raden står derfor et stykke mot mevalonat (enzymeAt), og kinasene har enzymnavnet over
@@ -57,20 +60,49 @@ nodes:
     { at: [640, 0], label: N, labelOffset: [16, -6], structure: { side: N, offset: [0, -100] } }
   # Navnet mot øst, litt under raden: over går sporet opp til IPP og står navnet på
   # mitokondriet (layout/cell.yaml), under står navnet på palmitat.
-  5-pyrophosphomevalonate: { at: [920, 0], label: E, labelOffset: [0, 4] }
+  # Tegningen står mellom radene, vest for sporet opp til IPP: øst for stasjonen står
+  # mitokondriet, og under raden står palmitat.
+  5-pyrophosphomevalonate:
+    { at: [920, 0], label: E, labelOffset: [0, 4], structure: { side: N, offset: [-117, -138] } }
   # Rad 2: forkortelsene på «vei» (IPP og FPP fra forelesningen, DMAPP og GPP ikke). Navnene
   # over raden. Navnet på DMAPP står litt mot øst, klar av IPP-enden av kofaktorbuen til
   # trinn 7 på «reaksjon».
   isopentenyl-pyrophosphate: { at: [920, -280], label: N, labelOffset: [16, -10], short: mid }
-  dimethylallyl-pyrophosphate: { at: [620, -280], label: N, labelOffset: [8, -16], short: mid }
-  geranyl-pyrophosphate: { at: [320, -280], label: N, labelOffset: [-8, -16], short: mid }
+  # Tegningen til DMAPP står under raden mot sørvest (over raden står kolesterolets tegning),
+  # klar av enzymnavnene og av navnet på mevalonat.
+  dimethylallyl-pyrophosphate:
+    {
+      at: [620, -280],
+      label: N,
+      labelOffset: [8, -16],
+      short: mid,
+      structure: { side: SW, offset: [-14, 24] },
+    }
+  # Tegningen til GPP står høyt over raden, over kofaktorbuene til prenyltransferasene.
+  geranyl-pyrophosphate:
+    {
+      at: [320, -280],
+      label: N,
+      labelOffset: [-8, -16],
+      short: mid,
+      structure: { side: N, offset: [0, -80] },
+    }
   farnesyl-pyrophosphate: { at: [20, -280], label: W, short: mid }
   # Rad 3. Kolesterol har hele navnet også på «vei» (knutepunktet for tre veier), mot
   # nordvest, mellom enzymnavnet til trinn 11 og trinnummeret til gallesyretrinnet: under
   # stasjonen sto det i rad 2 når kartet er zoomet ut, mellom DMAPP og IPP. Navnet på
   # lanosterol står derfor et godt stykke mot vest.
   squalene: { at: [20, -560], label: W }
-  lanosterol: { at: [340, -560], label: N, labelOffset: [-80, -12] }
+  # Tegningen til lanosterol står høyt over raden, mot vest: over raden står kofaktorbuen til
+  # skvalenmonooksygenase og enzymnavnet til trinn 11, og mot øst tegningen til
+  # 7α-hydroksykolesterol. Høyere opp ble avstanden til kolesterolets tegning for stor for ett vindu.
+  lanosterol:
+    {
+      at: [340, -560],
+      label: N,
+      labelOffset: [-80, -12],
+      structure: { side: N, offset: [-111, -56] },
+    }
   cholesterol:
     { at: [700, -560], label: NW, labelOffset: [-16, -8], structure: { side: S, offset: [0, 70] } }
 

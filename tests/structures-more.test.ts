@@ -93,23 +93,40 @@ const NITROGEN = [
   'bicarbonate',
   'glutamine',
   'pyridoxal-phosphate',
+  'n-acetylglutamate',
 ] as const
+/** Direkte deaminering (serin står under PHOSPHOLIPID_PARTS): treonin → α-ketobutyrat. */
+const DEAMINATION = ['threonine', 'alpha-ketobutyrate'] as const
 const LIPIDS = ['malonyl-coa', 'palmitate', 'glycerol-3-phosphate', 'glycerol'] as const
 /** Glyserofosfolipidsyntesen: nukleotidet som aktiverer fosfatidat, og serin som hodegruppe. */
 const PHOSPHOLIPID_PARTS = ['ctp', 'cmp', 'serine'] as const
 const CHOLESTEROL = [
+  'acetoacetyl-coa',
   'hmg-coa',
   'mevalonate',
+  '5-pyrophosphomevalonate',
   'isopentenyl-pyrophosphate',
+  'dimethylallyl-pyrophosphate',
+  'geranyl-pyrophosphate',
+  'farnesyl-pyrophosphate',
   'squalene',
+  'lanosterol',
   'cholesterol',
+  '7-alpha-hydroxycholesterol',
 ] as const
 /**
  * Ekstra tegninger av et stoff som allerede har tegning, i en annen stilling (samme
  * molekyl snudd på arket). De står også i ALTERNATE_FORMS under.
  */
 const REDRAWN = ['glutamate-c5-top', 'alpha-ketoglutarate-c1-top'] as const
-const WEEK15 = [...NITROGEN, ...LIPIDS, ...PHOSPHOLIPID_PARTS, ...CHOLESTEROL, ...REDRAWN] as const
+const WEEK15 = [
+  ...NITROGEN,
+  ...DEAMINATION,
+  ...LIPIDS,
+  ...PHOSPHOLIPID_PARTS,
+  ...CHOLESTEROL,
+  ...REDRAWN,
+] as const
 const IDS = [
   ...TCA,
   ...SMALL,
@@ -364,6 +381,18 @@ describe('fasiten (structures/reference-more.yaml)', () => {
     expect(referenceFor('glycerol-3-phosphate').stereocentres).toBe(1)
     expect(referenceFor('serine').stereocentres).toBe(1)
     for (const id of ['cmp', 'ctp'] as const) expect(referenceFor(id).stereocentres, id).toBe(4)
+    // Lanosterol: C3, C5, C10, C13, C14, C17 og C20 (C8 og C9 er sp² i dobbeltbindingen).
+    expect(referenceFor('lanosterol').stereocentres).toBe(7)
+    // 7α-hydroksykolesterol: kolesterolets åtte og C7.
+    expect(referenceFor('7-alpha-hydroxycholesterol').stereocentres).toBe(9)
+    expect(referenceFor('threonine').stereocentres).toBe(2)
+    expect(referenceFor('n-acetylglutamate').stereocentres).toBe(1)
+    expect(referenceFor('5-pyrophosphomevalonate').stereocentres).toBe(1)
+    expect(referenceFor('acetoacetyl-coa').stereocentres).toBe(5)
+    // GPP: 2E. FPP: 2E og 6E. Dobbeltbindingen ytterst har to like metylgrupper.
+    expect(referenceFor('dimethylallyl-pyrophosphate').doubleBondStereo).toBe(0)
+    expect(referenceFor('geranyl-pyrophosphate').doubleBondStereo).toBe(1)
+    expect(referenceFor('farnesyl-pyrophosphate').doubleBondStereo).toBe(2)
   })
 
   test('den fysiologiske formen er PubChem-posten med protonene flyttet', () => {
@@ -433,6 +462,7 @@ describe('fasiten: pH 7-formen som SMILES', () => {
       'arginine',
       'glutamine',
       'serine',
+      'threonine',
     ]) {
       expect(matches(referenceFor(id).physiological.smiles, '[NX4+;H3][CX4]C(=O)[O-]'), id).toBe(1)
     }
@@ -818,6 +848,15 @@ describe('motprøver: en feiltegnet struktur blir oppdaget', () => {
     ['cholesterol', 'C14', 'H14'],
     ['cholesterol', 'C17', 'C20'],
     ['cholesterol', 'C20', 'C21'],
+    // Lanosterol: H på C5 og metylgruppen på C14 er α; 7α-OH snudd er 7β-hydroksykolesterol.
+    ['lanosterol', 'C3', 'O3'],
+    ['lanosterol', 'C5', 'H5'],
+    ['lanosterol', 'C14', 'CM14'],
+    ['lanosterol', 'C10', 'C19'],
+    ['lanosterol', 'C13', 'C18'],
+    ['lanosterol', 'C17', 'C20'],
+    ['lanosterol', 'C20', 'C21'],
+    ['7-alpha-hydroxycholesterol', 'C7', 'O7'],
     ['coenzyme-a', 'C10P', 'O10P'],
     ['lipoamide', 'C6', 'C5'],
     ['dihydrolipoamide', 'C6', 'C5'],
@@ -948,6 +987,17 @@ describe('motprøver: en feiltegnet struktur blir oppdaget', () => {
       charges: { N2: 0, O1b: 0 },
     },
     { id: 'glutamate', what: '–NH₂ og én –COOH', bonds: {}, charges: { N2: 0, O1b: 0 } },
+    {
+      id: 'threonine',
+      what: 'uten zwitterion (–NH₂ og –COOH)',
+      bonds: {},
+      charges: { N2: 0, O1b: 0 },
+    },
+    {
+      id: 'n-acetylglutamate',
+      what: 'amidet som iminol',
+      bonds: { 'CA–OA': 1, 'CA–N2': 2 },
+    },
     { id: 'aspartate', what: '–NH₂ og én –COOH', bonds: {}, charges: { N2: 0, O4b: 0 } },
     {
       id: 'glutathione',
@@ -1225,6 +1275,18 @@ Object.assign(CARBONS, {
     '3': ['C2', 'H2', 'OP'],
   },
   palmitate: { '1': ['=O', 'C2', 'O-'], ...methylenes(2, 15), '16': ['C15', 'H3'] },
+  threonine: {
+    '1': ['=O', 'C2', 'O-'],
+    '2': ['C1', 'C3', 'H1', 'N'],
+    '3': ['C2', 'C4', 'H1', 'OH'],
+    '4': ['C3', 'H3'],
+  },
+  'alpha-ketobutyrate': {
+    '1': ['=O', 'C2', 'O-'],
+    '2': ['=O', 'C1', 'C3'],
+    '3': ['C2', 'C4', 'H2'],
+    '4': ['C3', 'H3'],
+  },
   cholesterol: {
     '1': ['C2', 'C10', 'H2'],
     '2': ['C1', 'C3', 'H2'],
@@ -1254,6 +1316,11 @@ Object.assign(CARBONS, {
     '27': ['C25', 'H3'],
   },
 } satisfies Partial<Record<Id, Record<string, string[]>>>)
+// 7α-hydroksykolesterol: som kolesterol, med OH på C7.
+CARBONS['7-alpha-hydroxycholesterol'] = {
+  ...CARBONS.cholesterol,
+  '7': ['C6', 'C8', 'H1', 'OH'],
+}
 const NUMBERED = Object.keys(CARBONS) as Id[]
 
 type Index = ReturnType<typeof indexStructure>
@@ -1449,6 +1516,11 @@ const CHAIN_START: Partial<Record<Id, string>> = {
   'malonyl-coa': 'C5R',
   'hmg-coa': 'C5R',
   'isopentenyl-pyrophosphate': 'C1',
+  'acetoacetyl-coa': 'C5R',
+  '5-pyrophosphomevalonate': 'C5',
+  'dimethylallyl-pyrophosphate': 'C1',
+  'geranyl-pyrophosphate': 'C1',
+  'farnesyl-pyrophosphate': 'C1',
   ctp: 'C5R',
   cmp: 'C5R',
 }
@@ -1763,6 +1835,32 @@ Object.assign(SEMANTIC, {
     'reduced-carbon': { atoms: ['C5Y', 'O5Y'], bonds: [['C5Y', 'O5Y']] },
   },
   mevalonate: { 'reduced-carbon': { atoms: ['C5', 'O5'], bonds: [['C5', 'O5']] } },
+  '5-pyrophosphomevalonate': { 'reduced-carbon': { atoms: [] } },
+  'acetoacetyl-coa': {
+    acetoacetyl: { atoms: ['C3Y', 'C4Y', 'C5Y', 'CM3Y', 'O3Y', 'O5Y'] },
+    acetyl: { atoms: [] },
+    hmg: { atoms: [] },
+  },
+  threonine: ALPHA,
+  // Nitrogenet i N-acetylglutamat er et amid: α-karbonet er merket, ikke α-aminogruppen.
+  'n-acetylglutamate': {
+    'alpha-carbon': { atoms: ['C2'] },
+    'alpha-amino': { atoms: [] },
+    acetyl: { atoms: ['CA', 'CMA', 'OA'] },
+  },
+  'alpha-ketobutyrate': { 'alpha-carbon': { atoms: [] }, 'alpha-amino': { atoms: [] } },
+  'dimethylallyl-pyrophosphate': {
+    'isoprene-unit': { atoms: ['C1', 'C2', 'C3', 'C4', 'CM3'] },
+  },
+  'geranyl-pyrophosphate': {
+    'isoprene-1': { atoms: ['C5', 'C6', 'C7', 'C8', 'CM7'] },
+    'isoprene-2': { atoms: ['C1', 'C2', 'C3', 'C4', 'CM3'] },
+  },
+  'farnesyl-pyrophosphate': {
+    'isoprene-1': { atoms: ['C9', 'C10', 'C11', 'C12', 'CM11'] },
+    'isoprene-2': { atoms: ['C5', 'C6', 'C7', 'C8', 'CM7'] },
+    'isoprene-3': { atoms: ['C1', 'C2', 'C3', 'C4', 'CM3'] },
+  },
   'glycerol-3-phosphate': {
     'phosphate-3': { atoms: ['P3', 'OP3a', 'OP3b', 'OP3c'], bonds: [['O3', 'P3']] },
   },
@@ -1787,6 +1885,21 @@ Object.assign(SEMANTIC, {
     'steroid-nucleus': { atoms: carbons(...range(1, 17)) },
     'side-chain': { atoms: carbons(...range(20, 27)) },
     'delta-5': { atoms: ['C5', 'C6'], bonds: [['C5', 'C6']] },
+  },
+  lanosterol: {
+    'ring-a': { atoms: carbons(1, 2, 3, 4, 5, 10) },
+    'ring-b': { atoms: carbons(5, 6, 7, 8, 9, 10) },
+    'ring-c': { atoms: carbons(8, 9, 11, 12, 13, 14) },
+    'ring-d': { atoms: carbons(13, 14, 15, 16, 17) },
+    'steroid-nucleus': { atoms: carbons(...range(1, 17)) },
+    'side-chain': { atoms: carbons(...range(20, 27)) },
+    'delta-5': { atoms: [] },
+  },
+  '7-alpha-hydroxycholesterol': {
+    'ring-b': { atoms: carbons(5, 6, 7, 8, 9, 10) },
+    'delta-5': { atoms: ['C5', 'C6'], bonds: [['C5', 'C6']] },
+    // Det kolesterol-7α-hydroksylase setter på: O på C7 og bindingen C7–O7.
+    o7: { atoms: ['O7'], bonds: [['C7', 'O7']] },
   },
 } satisfies Partial<Record<Id, Record<string, Tagged>>>)
 
@@ -2910,6 +3023,19 @@ const ALIGN: {
     atoms: ['C2', 'C2'],
     shared: { R1: 'R1', P3: 'P3', C3S: 'C3S', N2S: 'N2S' },
   },
+  // Kolesterol (moduluke 15): kjernen står stille, bare det som settes på C3 og C7 er nytt.
+  {
+    first: 'cholesterol',
+    second: 'cholesteryl-ester',
+    atoms: ['O3', 'O3'],
+    shared: { C3: 'C3', C10: 'C10', C17: 'C17', C27: 'C27' },
+  },
+  {
+    first: 'cholesterol',
+    second: '7-alpha-hydroxycholesterol',
+    atoms: ['C3', 'C3'],
+    shared: { O3: 'O3', C7: 'C7', C17: 'C17', C27: 'C27' },
+  },
   // Veien fra pyruvat inn i syklusen og rundt.
   {
     first: 'pyruvate',
@@ -3260,6 +3386,10 @@ const BOXES: Partial<Record<Id, [Record<string, string>, Record<string, string>]
   // Halen i palmitat og den ene farnesylhalvdelen i skvalen.
   palmitate: [{}, { tail: 'C3' }],
   squalene: [{}, { farnesyl: 'C12' }],
+  // Den ytre delen av FPP, som «farnesyl» i skvalen. GPP har ingen boks: «dimetylallyl» er
+  // like bredt som de fem karbonene den skjuler.
+  'farnesyl-pyrophosphate': [{}, { geranyl: 'C4' }],
+  'acetoacetyl-coa': [{ 'adp-3-phosphate': 'O12P' }, { coa: 'S1P' }],
   ctp: [{ cytosine: 'C1R' }, { cytidine: 'O5R' }],
   cmp: [{ cytosine: 'C1R' }, { cytidine: 'O5R' }],
 }
@@ -3287,6 +3417,8 @@ const BUSINESS_END: Partial<Record<Id, string[]>> = {
   'hmg-coa': ['S1P', 'O5Y', 'O3Y', 'CM3Y', 'O1Ya', 'O1Yb'],
   palmitate: ['O1a', 'O1b'],
   squalene: ['C1', 'CM2', 'CM6', 'CM10'],
+  'farnesyl-pyrophosphate': ['CM3', 'O1', 'PA', 'OAB', 'PB', 'OB3'],
+  'acetoacetyl-coa': ['S1P', 'O5Y', 'O3Y', 'CM3Y'],
   ctp: ['PA', 'PB', 'PG', 'OAB', 'OBG'],
   cmp: ['PA', 'OA1', 'OA2', 'OA3'],
 }
@@ -3538,8 +3670,10 @@ describe('structureChange.align: substrat og produkt på linje i detaljpanelet',
       checked.push(reaction.id)
     }
     expect(checked.sort()).toEqual([
+      'acat',
       'aconitase',
       'alpha-ketoglutarate-dehydrogenase',
+      'cholesterol-7-alpha-hydroxylase',
       'citrate-synthase',
       'diacylglycerol-acyltransferase',
       'fumarase',
@@ -4530,6 +4664,187 @@ describe('moduluke 15: transaminering, ureasyklus, lipidsyntese og kolesterol', 
   })
 })
 
+describe('moduluke 15: kolesterolsyntesen trinn for trinn, og treonin', () => {
+  const stereoOf = (structure: Structure, a: string, b: string) =>
+    structure.bonds.find((bond) => bondKey(bond.a, bond.b) === bondKey(a, b))?.stereo
+  const DIPHOSPHATE = ['PA', 'OA1', 'OA2', 'OAB', 'PB', 'OB1', 'OB2', 'OB3']
+
+  test('acetoacetyl-CoA → HMG-CoA: CoA og tioesteren står stille, =O blir OH', () => {
+    const acetoacetyl = structureFor('acetoacetyl-coa')
+    const hmg = structureFor('hmg-coa')
+    const d = difference(acetoacetyl, hmg)
+    expect(d.onlyFirst).toEqual([])
+    // Acetylgruppen fra acetyl-CoA (C2Y og karboksylgruppen) er det eneste nye.
+    expect(d.onlySecond).toEqual(['C1Y', 'C2Y', 'O1Ya', 'O1Yb'])
+    // Metylgruppen og O på C3Y flyttes opp for å gi plass til den nye armen (som i s. 9).
+    expect(d.moved).toEqual(['CM3Y', 'O3Y'])
+    expect(d.changed).toEqual([])
+    expect(d.bonds).toEqual(['C1Y–C2Y', 'C1Y–O1Ya', 'C1Y–O1Yb', 'C2Y–C3Y', 'C3Y–O3Y'])
+    // Ketogruppen er =O i acetoacetyl-CoA, OH i HMG-CoA.
+    expect(at(acetoacetyl, 'O3Y').tags).toContain('carbonyl')
+    expect(at(hmg, 'O3Y').tags).toContain('hydroxyl')
+    // CoA-delen er den samme som i acetyl-CoA.
+    const coa = difference(structureFor('coenzyme-a'), acetoacetyl)
+    expect(coa.onlyFirst).toEqual([])
+    expect(coa.onlySecond).toEqual(['C3Y', 'C4Y', 'C5Y', 'CM3Y', 'O3Y', 'O5Y'])
+    expect([coa.moved, coa.changed]).toEqual([[], []])
+  })
+
+  test('mevalonat → 5-pyrofosfomevalonat: samme koordinater, difosfatet som i IPP', () => {
+    const mevalonate = structureFor('mevalonate')
+    const pp = structureFor('5-pyrophosphomevalonate')
+    const d = difference(mevalonate, pp)
+    expect(d.onlyFirst).toEqual([])
+    expect(d.onlySecond).toEqual([...DIPHOSPHATE].sort())
+    expect([d.moved, d.changed]).toEqual([[], []])
+    expect(stereoOf(pp, 'C3', 'O3')).toBe(stereoOf(mevalonate, 'C3', 'O3'))
+    expect(stereoOf(pp, 'C3', 'CM3')).toBe(stereoOf(mevalonate, 'C3', 'CM3'))
+    // Difosfatet står likt i forhold til oksygenet det sitter på (O5 her, O1 i IPP).
+    expect(
+      sameShape(structureFor('isopentenyl-pyrophosphate'), pp, {
+        O1: 'O5',
+        ...Object.fromEntries(DIPHOSPHATE.map((atomId) => [atomId, atomId])),
+      }),
+    ).toBe(true)
+  })
+
+  test('IPP → DMAPP → GPP → FPP: difosfatenden tegnes i samme punkt, tegningen forlenges mot venstre', () => {
+    const ipp = structureFor('isopentenyl-pyrophosphate')
+    const dmapp = structureFor('dimethylallyl-pyrophosphate')
+    const gpp = structureFor('geranyl-pyrophosphate')
+    const fpp = structureFor('farnesyl-pyrophosphate')
+    // Isomerasen flytter bare dobbeltbindingen.
+    const isomer = difference(ipp, dmapp)
+    expect([isomer.onlyFirst, isomer.onlySecond, isomer.moved, isomer.changed]).toEqual([
+      [],
+      [],
+      [],
+      [],
+    ])
+    expect(isomer.bonds).toEqual(['C2–C3', 'C3–C4'])
+    expect(implicitHydrogens(indexStructure(dmapp), 'C4')).toBe(3)
+    // Tegningen forlenges mot venstre, og alt som var tegnet, står stille, bare for at difosfatenden
+    // skal ligge i samme punkt. Kjemisk er det motsatt: den nye IPP-enheten blir C1–C4 med difosfatet,
+    // og det gamle molekylet (uten sitt difosfat) blir den ytre enden. Nummereringen følger navnet.
+    for (const [short, long, outerEnd] of [
+      [dmapp, gpp, ['C5', 'C6', 'C7', 'C8', 'CM7']],
+      [gpp, fpp, ['C9', 'C10', 'C11', 'C12', 'CM11']],
+    ] as const) {
+      const d = difference(short, long)
+      expect(d.onlyFirst, long.id).toEqual([])
+      expect(d.onlySecond, long.id).toEqual([...outerEnd].sort())
+      expect(d.moved, long.id).toEqual([])
+      for (const atom of long.atoms.filter((a) => outerEnd.includes(a.id as never))) {
+        expect(atom.x, atom.id).toBeLessThan(0)
+      }
+    }
+    // FPP er den ene halvdelen av skvalen: C(n) i FPP ligger som C(13 − n) i skvalen.
+    const squalene = structureFor('squalene')
+    const map: Record<string, string> = {}
+    for (let n = 1; n <= 12; n++) map[`C${n}`] = `C${13 - n}`
+    Object.assign(map, { CM3: 'CM10', CM7: 'CM6', CM11: 'CM2' })
+    expect(sameShape(fpp, squalene, map)).toBe(true)
+    // E: metylgruppen og kjeden byttet om på C3 gir Z (nerylpyrofosfat), et annet stoff.
+    const right = inchiOf(toMolfile(gpp))
+    const wrong = inchiOf(toMolfile(swapped(gpp, 'CM3', 'C4')))
+    expect(wrong.key.slice(0, 14)).toBe(right.key.slice(0, 14))
+    expect(wrong.key).not.toBe(right.key)
+    // Forkortet viser FPP difosfatet og IPP-delen, og boksen sier hva den skjuler.
+    const box = fpp.abbreviations.find((a) => a.id === 'geranyl')!
+    expect(box.label).toBe('geranyl')
+    expect(hillFormula(elementCountsOf(box.atoms.map((atomId) => at(fpp, atomId).el)))).toBe('C10')
+  })
+
+  test('lanosterol og 7α-hydroksykolesterol har kolesterolets koordinater og kiler', () => {
+    const cholesterol = structureFor('cholesterol')
+    const lanosterol = structureFor('lanosterol')
+    const hydroxy = structureFor('7-alpha-hydroxycholesterol')
+    // 7α-hydroksykolesterol: bare O7 er nytt, med stiplet binding (α).
+    const d = difference(cholesterol, hydroxy)
+    expect([d.onlyFirst, d.onlySecond, d.moved, d.changed]).toEqual([[], ['O7'], [], []])
+    expect(d.bonds).toEqual(['C7–O7'])
+    expect(stereoOf(hydroxy, 'C7', 'O7')).toBe('hash')
+    for (const bond of cholesterol.bonds) {
+      expect(stereoOf(hydroxy, bond.a, bond.b), `${bond.a}–${bond.b}`).toBe(bond.stereo)
+    }
+    // Lanosterol: C1–C27 og O3 står der de står i kolesterol, og de felles kilene er like.
+    const l = difference(cholesterol, lanosterol)
+    expect(l.onlyFirst).toEqual(['H14', 'H8', 'H9'])
+    expect(l.onlySecond).toEqual(['CM14', 'CM4a', 'CM4b', 'H5'])
+    expect([l.moved, l.changed]).toEqual([[], []])
+    expect(l.bonds.sort()).toEqual(
+      [
+        'C14–H14',
+        'C8–H8',
+        'C9–H9',
+        'C14–CM14',
+        'C4–CM4a',
+        'C4–CM4b',
+        'C5–H5',
+        'C5–C6',
+        'C8–C9',
+        'C24–C25',
+      ].sort(),
+    )
+    for (const [a, b] of [
+      ['C3', 'O3'],
+      ['C10', 'C19'],
+      ['C13', 'C18'],
+      ['C17', 'C20'],
+      ['C20', 'C21'],
+    ]) {
+      expect(stereoOf(lanosterol, a, b), `${a}–${b}`).toBe(stereoOf(cholesterol, a, b))
+    }
+    // α: H på C5 og metylgruppen på C14 er stiplet, som H på C14 i kolesterol.
+    expect(stereoOf(lanosterol, 'C5', 'H5')).toBe('hash')
+    expect(stereoOf(lanosterol, 'C14', 'CM14')).toBe('hash')
+    expect(molecularFormula(lanosterol)).toBe('C30H50O')
+    // Dobbeltbindingene: C8=C9 og C24=C25 (forelesningen s. 13), ikke C5=C6.
+    expect(
+      lanosterol.bonds
+        .filter((bond) => bond.order === 2)
+        .map((bond) => bondKey(bond.a, bond.b))
+        .sort(),
+    ).toEqual(['C24–C25', 'C8–C9'])
+  })
+
+  test('treonin → α-ketobutyrat: samme rader, =O der aminogruppen satt', () => {
+    const threonine = structureFor('threonine')
+    const keto = structureFor('alpha-ketobutyrate')
+    const d = difference(threonine, keto)
+    expect(d.onlyFirst).toEqual(['H2', 'H3', 'N2', 'O3'])
+    expect(d.onlySecond).toEqual(['O2'])
+    expect([d.moved, d.changed]).toEqual([[], []])
+    expect([at(keto, 'O2').x, at(keto, 'O2').y]).toEqual([
+      at(threonine, 'N2').x,
+      at(threonine, 'N2').y,
+    ])
+    // C1 nederst og CH₃ øverst (forelesningen s. 10). Da står aminogruppen i L-treonin til høyre.
+    expect(at(threonine, 'C1').y).toBeGreaterThan(at(threonine, 'C4').y)
+    expect(at(threonine, 'N2').x).toBeGreaterThan(at(threonine, 'C2').x)
+    expect(at(threonine, 'O3').x).toBeLessThan(at(threonine, 'C3').x)
+    // OH på C3 på den andre siden er allo-treonin, et annet stoff.
+    const right = inchiOf(toMolfile(threonine))
+    const allo = inchiOf(toMolfile(swapped(threonine, 'O3', 'H3')))
+    expect(allo.key.slice(0, 14)).toBe(right.key.slice(0, 14))
+    expect(allo.key).not.toBe(right.key)
+  })
+
+  test('N-acetylglutamat er glutamat med acetylgruppen på nitrogenet', () => {
+    const glutamate = structureFor('glutamate')
+    const nag = structureFor('n-acetylglutamate')
+    const d = difference(glutamate, nag)
+    expect(d.onlyFirst).toEqual([])
+    expect(d.onlySecond).toEqual(['CA', 'CMA', 'OA'])
+    expect(d.moved).toEqual([])
+    // Nitrogenet er et amid og har mistet ladningen.
+    expect(d.changed).toEqual(['N2'])
+    expect(at(nag, 'N2').charge).toBe(0)
+    expect(implicitHydrogens(indexStructure(nag), 'N2')).toBe(1)
+    expect(netCharge(nag)).toBe(-2)
+  })
+})
+
 /* ---------- generiske stoffer: plassholderen R ---------- */
 
 // Lipidene og fettsyrene har vilkårlige fettsyrekjeder. Kjeden er plassholderen R (el: R, alltid
@@ -4550,7 +4865,13 @@ const GLYCEROLIPIDS = [
   'phosphatidylethanolamine',
   'phosphatidylcholine',
 ] as const
-const GENERIC_IDS = [...GLYCEROLIPIDS, 'acyl-acp', 'fatty-acid', 'fatty-acyl-coa'] as const
+const GENERIC_IDS = [
+  ...GLYCEROLIPIDS,
+  'acyl-acp',
+  'fatty-acid',
+  'fatty-acyl-coa',
+  'cholesteryl-ester',
+] as const
 
 /** Atomene i `keep`, med bindingene, gruppene og ringene som ligger helt innenfor. */
 function fragment(structure: Structure, keep: ReadonlySet<string>): Structure {
@@ -4785,6 +5106,45 @@ describe('generiske stoffer: bygget av de entydige', () => {
     expect(inchi(coa)).toBe(inchi(structureFor('coenzyme-a')))
   })
 
+  test('kolesterolester er kolesterol med R–C(=O)– på O3, og kjernen står stille', () => {
+    const cholesterol = structureFor('cholesterol')
+    const ester = structureFor('cholesteryl-ester')
+    const d = difference(cholesterol, ester)
+    expect(d.onlyFirst).toEqual([])
+    expect(d.onlySecond).toEqual(['CA3', 'OCA3', 'R3'])
+    expect([d.moved, d.changed]).toEqual([[], []])
+    for (const bond of cholesterol.bonds) {
+      const twin = ester.bonds.find((b) => bondKey(b.a, b.b) === bondKey(bond.a, bond.b))
+      expect(twin?.stereo, `${bond.a}–${bond.b}`).toBe(bond.stereo)
+    }
+    // Acylgruppen sitter på O3: O3–CA3, CA3=OCA3 og CA3–R3, og O3 er ikke lenger en OH-gruppe.
+    const index = indexStructure(ester)
+    expect(
+      index.neighbours
+        .get('O3')!
+        .map((n) => n.atom.id)
+        .sort(),
+    ).toEqual(['C3', 'CA3'])
+    expect(
+      index.neighbours
+        .get('CA3')!
+        .map((n) => `${n.bond.order === 2 ? '=' : ''}${n.atom.id}`)
+        .sort(),
+    ).toEqual(['=OCA3', 'O3', 'R3'])
+    expect(at(ester, 'O3').tags).not.toContain('hydroxyl')
+    // Uten acylgruppen er det kolesterol, med alle stereosentrene.
+    expect(inchi(without(ester, isAcyl))).toBe(inchi(cholesterol))
+    // R–C(=O)–O– står ytterst til venstre, som på s. 6.
+    expect(at(ester, 'R3').x).toBe(Math.min(...ester.atoms.map((a) => a.x)))
+    expect(ester.abbreviations.find((a) => a.atoms.includes('R3'))?.label).toBe('R')
+    expect(
+      ester.atoms
+        .filter((a) => a.tags.includes('fatty-acyl'))
+        .map((a) => a.id)
+        .sort(),
+    ).toEqual(['CA3', 'OCA3', 'R3'])
+  })
+
   test('fettsyre og acyl-ACP står likt: R, karbonylkarbonet og =O i samme punkt', () => {
     const acid = structureFor('fatty-acid')
     const acp = structureFor('acyl-acp')
@@ -4956,6 +5316,8 @@ describe('generiske stoffer: bygget av de entydige', () => {
       'monoacylglycerol-lipase',
       // Aktiveringen av fettsyren (s. 7).
       'acyl-coa-synthetase',
+      // Kolesterolforestringen (kolesterolmetabolisme s. 6): acylgruppen flyttes fra CoA til O3.
+      'acat',
     ]
     for (const name of STEPS) {
       const reaction = graph.reactions.get(name)

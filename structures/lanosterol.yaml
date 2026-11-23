@@ -1,0 +1,102 @@
+# Lanosterol (lanosta-8,24-dien-3β-ol): det første sterolet, 30 karbon. Kontrollert av
+# tests/structures-more.test.ts mot PubChem CID 246983 (sju stereosentre: C3, C5, C10, C13, C14,
+# C17 og C20).
+# Samme koordinater og nummerering som cholesterol.yaml for C1–C27 og O3. I tillegg to
+# metylgrupper på C4 og én på C14, H på C5, og dobbeltbindingene C8=C9 og C24=C25 i stedet for
+# C5=C6. De tre ekstra metylgruppene har ikke karbonnummer på tegningen.
+
+id: lanosterol
+projection: skeletal
+drawnAs: 'lanosterol, strekformel med stereokjemi'
+note: >-
+  Tegnet som kolesterol, slik forelesningens figur (moduluke 15, kolesterolmetabolisme s. 13)
+  stiller dem ved siden av hverandre: OH-gruppen på C3, to metylgrupper på C4, en metylgruppe
+  på C14, dobbeltbindingen mellom C8 og C9 (der ring B og C møtes) og en dobbeltbinding ytterst
+  i sidekjeden (C24=C25). På veien til kolesterol (flere trinn) fjernes de tre ekstra
+  metylgruppene, så 30 karbon blir 27, og dobbeltbindingene flyttes til C5=C6 og forsvinner fra
+  sidekjeden. Forelesningens figur viser én stereobinding: metylgruppen på C14 er stiplet (α,
+  bort fra leseren), som her. Ikke fra forelesning: de andre kilene og stiplede bindingene
+  (kile = β, mot leseren; stiplet = α), tegnet som i kolesterol, med H på C5 stiplet (α).
+  Karbonnumrene 1–27 er de samme som i kolesterol; de tre
+  ekstra metylgruppene er ikke nummerert.
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: -0.87, y: -0.5, label: '1', tags: [c1, ring-a, steroid-nucleus] }
+  - { id: C2, el: C, x: -1.74, y: 0, label: '2', tags: [c2, ring-a, steroid-nucleus] }
+  - { id: C3, el: C, x: -1.74, y: 1, label: '3', tags: [c3, ring-a, steroid-nucleus] }
+  - { id: C4, el: C, x: -0.87, y: 1.5, label: '4', tags: [c4, ring-a, steroid-nucleus] }
+  - { id: C5, el: C, x: 0, y: 1, label: '5', tags: [c5, ring-a, ring-b, steroid-nucleus] }
+  - { id: C6, el: C, x: 0.87, y: 1.5, label: '6', tags: [c6, ring-b, steroid-nucleus] }
+  - { id: C7, el: C, x: 1.74, y: 1, label: '7', tags: [c7, ring-b, steroid-nucleus] }
+  - { id: C8, el: C, x: 1.74, y: 0, label: '8', tags: [c8, ring-b, ring-c, steroid-nucleus] }
+  - { id: C9, el: C, x: 0.87, y: -0.5, label: '9', tags: [c9, ring-b, ring-c, steroid-nucleus] }
+  - { id: C10, el: C, x: 0, y: 0, label: '10', tags: [c10, ring-a, ring-b, steroid-nucleus] }
+  - { id: C11, el: C, x: 0.87, y: -1.5, label: '11', tags: [c11, ring-c, steroid-nucleus] }
+  - { id: C12, el: C, x: 1.74, y: -2, label: '12', tags: [c12, ring-c, steroid-nucleus] }
+  - { id: C13, el: C, x: 2.61, y: -1.5, label: '13', tags: [c13, ring-c, ring-d, steroid-nucleus] }
+  - { id: C14, el: C, x: 2.61, y: -0.5, label: '14', tags: [c14, ring-c, ring-d, steroid-nucleus] }
+  - { id: C15, el: C, x: 3.56, y: -0.19, label: '15', tags: [c15, ring-d, steroid-nucleus] }
+  - { id: C16, el: C, x: 4.15, y: -1, label: '16', tags: [c16, ring-d, steroid-nucleus] }
+  - { id: C17, el: C, x: 3.56, y: -1.81, label: '17', tags: [c17, ring-d, steroid-nucleus] }
+  - { id: C18, el: C, x: 2.61, y: -2.5, label: '18', show: true, tags: [c18, methyl] }
+  - { id: C19, el: C, x: 0, y: -1, label: '19', show: true, hSide: left, tags: [c19, methyl] }
+  - { id: C20, el: C, x: 3.87, y: -2.76, label: '20', tags: [c20, side-chain] }
+  - { id: C21, el: C, x: 3.2, y: -3.5, label: '21', show: true, tags: [c21, side-chain, methyl] }
+  - { id: C22, el: C, x: 4.74, y: -3.26, label: '22', tags: [c22, side-chain] }
+  - { id: C23, el: C, x: 5.61, y: -2.76, label: '23', tags: [c23, side-chain] }
+  - { id: C24, el: C, x: 6.48, y: -3.26, label: '24', tags: [c24, side-chain] }
+  - {
+      id: C25,
+      el: C,
+      x: 7.35,
+      y: -2.76,
+      label: '25',
+      labelOffset: [0.4, 0.3],
+      tags: [c25, side-chain],
+    }
+  - { id: C26, el: C, x: 7.35, y: -1.76, label: '26', show: true, tags: [c26, side-chain, methyl] }
+  - { id: C27, el: C, x: 8.22, y: -3.26, label: '27', show: true, tags: [c27, side-chain, methyl] }
+  - { id: O3, el: O, x: -2.61, y: 1.5, tags: [o3, hydroxyl] }
+  - { id: H5, el: H, x: 0, y: 1.85, tags: [h5] }
+  - { id: CM4a, el: C, x: -1.74, y: 2, show: true, hSide: left, tags: [methyl] }
+  - { id: CM4b, el: C, x: -0.87, y: 2.5, show: true, tags: [methyl] }
+  - { id: CM14, el: C, x: 2.61, y: 0.5, show: true, tags: [methyl] }
+
+bonds:
+  - { a: C1, b: C2 }
+  - { a: C2, b: C3 }
+  - { a: C3, b: C4 }
+  - { a: C4, b: C5 }
+  - { a: C5, b: C10 }
+  - { a: C1, b: C10 }
+  - { a: C5, b: C6 }
+  - { a: C6, b: C7 }
+  - { a: C7, b: C8 }
+  - { a: C8, b: C9, order: 2 }
+  - { a: C9, b: C10 }
+  - { a: C9, b: C11 }
+  - { a: C11, b: C12 }
+  - { a: C12, b: C13 }
+  - { a: C13, b: C14 }
+  - { a: C8, b: C14 }
+  - { a: C14, b: C15 }
+  - { a: C15, b: C16 }
+  - { a: C16, b: C17 }
+  - { a: C13, b: C17 }
+  - { a: C20, b: C22 }
+  - { a: C22, b: C23 }
+  - { a: C23, b: C24 }
+  - { a: C24, b: C25, order: 2 }
+  - { a: C25, b: C26 }
+  - { a: C25, b: C27 }
+  - { a: C3, b: O3, stereo: wedge }
+  - { a: C10, b: C19, stereo: wedge }
+  - { a: C13, b: C18, stereo: wedge }
+  - { a: C17, b: C20, stereo: wedge }
+  - { a: C20, b: C21, stereo: hash }
+  - { a: C5, b: H5, stereo: hash }
+  - { a: C4, b: CM4a }
+  - { a: C4, b: CM4b }
+  - { a: C14, b: CM14, stereo: hash }

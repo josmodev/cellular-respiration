@@ -18,7 +18,9 @@ nodes:
   # kofaktorbuen til ACAT på «reaksjon». CE er ikke fra forelesning (den skriver «cholesteryl
   # ester»; se content/metabolites/cholesterol.yaml). Fra «reaksjon» står hele navnet med CE
   # etter.
-  cholesteryl-ester: { at: [0, 0], label: E, short: mid }
+  # Tegningen (forkortet: R–C(=O)–O–[kolesteryl]) står under raden, mellom kofaktorbuen til
+  # ACAT og tegningen til IPP. Hele molekylet fikk ikke plass før mitokondriet.
+  cholesteryl-ester: { at: [0, 0], label: E, short: mid, structure: { side: S, offset: [-60, 60] } }
 
 edges:
   # Enzymnavnet over sporet, litt mot kolesterolesteren: ved kolesterol går gallesyretrinnet

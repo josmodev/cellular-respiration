@@ -20,7 +20,12 @@ nodes:
   # Navnet mot vest, under cellemembranen: mot øst stakk det langt ut av området, og ved fokus
   # på en smal skjerm ble det skåret av. Mot øst står merket om veien videre til gallesyrene
   # (layout/cell.yaml).
-  7-alpha-hydroxycholesterol: { at: [0, 0], label: W }
+  # Tegningen står mot sørvest, vest for enzymnavnet: høyere opp kom den utenfor området, og
+  # substrat og produkt (kolesterolets tegning står under raden) måtte få plass i ett vindu.
+  # Nærmere går ikke: mot øst ligger enzymnavnet (ca. 10 enheter unna), øst for sporet står
+  # kofaktorbuen og merket «videre til gallesyrene», og høyere opp blir trinnet for høyt for
+  # ett vindu.
+  7-alpha-hydroxycholesterol: { at: [0, 0], label: W, structure: { side: W, offset: [-101, 111] } }
 
 edges:
   # Enzymnavnet og reguleringsmerket mot vest, kofaktorbuen mot øst. Trinnummeret står ved
