@@ -50,3 +50,31 @@ export function maskBlocked(
     week: RAIL_UI.weekInMask,
   }
 }
+
+/** Det som slår av «Søk». */
+export interface SearchMode {
+  /** En øvingsøkt går. */
+  quiz: boolean
+  /** En øktmaske står på kartet. */
+  mask: boolean
+  /** Et eksamenssett før levering eller dagens repetisjon står (også på pause): journeyLock. */
+  locked: 'set' | 'review' | null
+  /** En reise («Følg») pågår. Med «Spør meg først» ville søket røpe svaret. */
+  journey: boolean
+  /** Minst én navnegruppe (stoffer, enzymer, veinavn) er skjult med «Skjul navn». */
+  names: boolean
+}
+
+/**
+ * Grunnen til at «Søk» er slått av, eller null når det kan brukes. Treffene viser navnene
+ * (norsk, engelsk, forkortelse), så søket er av når noe skjuler dem eller spør etter dem, og
+ * mens en reise pågår (et valg ville flydd kartet bort fra reisen).
+ */
+export function searchBlocked(mode: SearchMode): string | null {
+  if (mode.quiz) return RAIL_UI.searchInQuiz
+  if (mode.mask) return RAIL_UI.searchInMask
+  if (mode.locked) return RAIL_UI.searchLocked[mode.locked]
+  if (mode.journey) return RAIL_UI.searchInJourney
+  if (mode.names) return RAIL_UI.searchNamesHidden
+  return null
+}

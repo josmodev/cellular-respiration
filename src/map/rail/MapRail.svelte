@@ -19,6 +19,10 @@
 
   Hvert verktøy har aria-expanded og aria-controls mot panelet. focusTool() setter fokus
   tilbake på knappen når panelet lukkes med Esc.
+
+  «Søk» står øverst, før verktøyene i RAIL_TOOLS. På smal skjerm (≤ 720 px) står den ikke i
+  linjen nederst (navnene på knappene ville gått i hverandre, og ved 320 px er det ikke
+  plass til en knapp til): søket åpnes fra panelet «Lag», som tegnforklaringen på telefon.
 -->
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity'
@@ -56,28 +60,37 @@
 
   /** På telefon står «Tegn» ikke i linjen (samme grense som `.wide-only` under). */
   const legendInLayers = new MediaQuery('max-width: 560px')
+  /** På smal skjerm står «Søk» ikke i linjen (samme grense som `.in-layers` under). */
+  const searchInLayers = new MediaQuery('max-width: 720px')
 
   /**
-   * Knappen som hører til et panel. Tegnforklaringen åpnes fra «Lag» på telefon: da står
-   * «Lag» som åpen, og et trykk på den lukker tegnforklaringen.
+   * Knappen som hører til et panel. Tegnforklaringen og søket åpnes fra «Lag» på telefon: da
+   * står «Lag» som åpen, og et trykk på den lukker panelet.
    */
   const owner = (tool: RailTool): RailTool =>
-    tool === 'layers' && open === 'legend' && legendInLayers.current ? 'legend' : tool
+    tool === 'layers' && open === 'legend' && legendInLayers.current
+      ? 'legend'
+      : tool === 'layers' && open === 'search' && searchInLayers.current
+        ? 'search'
+        : tool
+
+  /** Verktøyene i linjen: «Søk» først, så RAIL_TOOLS. */
+  const tools: readonly RailTool[] = ['search', ...RAIL_TOOLS]
 
   /**
-   * Sett fokus på knappen til et verktøy. På telefon står «Tegn» ikke i linjen (den åpnes
-   * fra panelet «Lag»): da går fokus til «Lag».
+   * Sett fokus på knappen til et verktøy. På telefon står «Tegn» og «Søk» ikke i linjen (de
+   * åpnes fra panelet «Lag»): da går fokus til «Lag».
    */
   export function focusTool(tool: RailTool): void {
     const button = buttons[tool]
     if (button && button.getClientRects().length > 0) button.focus()
-    else if (tool === 'legend') buttons.layers?.focus()
+    else if (tool === 'legend' || tool === 'search') buttons.layers?.focus()
   }
 </script>
 
 <nav class="rail" aria-label={RAIL_UI.rail}>
   <div class="tools">
-    {#each RAIL_TOOLS as tool (tool)}
+    {#each tools as tool (tool)}
       {@const badge = badges[tool]}
       {@const off = disabled[tool]}
       <button
@@ -86,6 +99,7 @@
         class:muted={muted.includes(tool)}
         class:live={live.includes(tool)}
         class:wide-only={tool === 'legend'}
+        class:in-layers={tool === 'search'}
         aria-expanded={open === owner(tool)}
         aria-controls="mk-rail-{owner(tool)}"
         aria-disabled={off ? 'true' : undefined}
@@ -262,8 +276,13 @@
     white-space: nowrap;
   }
 
-  /* Smal skjerm: en linje nederst. Zoom er med to fingre, så bare «Cellen» står igjen. */
+  /* Smal skjerm: en linje nederst. Zoom er med to fingre, så bare «Cellen» står igjen.
+     «Søk» åpnes fra panelet «Lag». */
   @media (max-width: 720px) {
+    .in-layers {
+      display: none;
+    }
+
     .rail {
       flex-direction: row;
       width: auto;

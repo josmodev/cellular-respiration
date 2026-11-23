@@ -178,7 +178,8 @@ Koblingen mellom reisen («Følg et molekyl») og øvingen (SPEC §2.0, §2.1, �
 - Tre zoomnivåer: celle → vei → reaksjon. Mer detalj dukker opp jo lenger inn man zoomer.
 - Klikk på en metabolitt, et enzym eller en reaksjon for å åpne et detaljpanel. Panelet åpner på «Kjernen» (det du må kunne), med regulering, klinikk og vev i egne faner.
 - Fast, håndlagt layout i kjente lærebokformer: glykolysen loddrett i cytosol, sitronsyresyklus som ring i matriks, elektrontransportkjeden i den indre mitokondriemembranen. Plasseringene flytter seg aldri, slik at posisjonen i seg selv blir en huskeknagg.
-- Søk med «fly til» og delbare lenker til enkeltreaksjoner.
+- Søk i kartet («Søk» øverst i skinnen, eller S eller /; på smal skjerm fra «Lag»): veier, trinn, enzymer og stoffer som er tegnet, på norsk og engelsk navn, forkortelse og synonymer (CO₂ = co2, α = alfa). Et treff flyr kartet dit og åpner detaljpanelet. Et stoff som står i flere veier, gir ett treff per vei (høyst tre); ATP, NADH, CO₂ og andre valutastoffer gir ett. Søket er slått av mens navn er skjult, under øving, eksamenssett, dagens repetisjon og en reise, så det ikke røper svar.
+- Delbare lenker til enkeltreaksjoner.
 
 **Klinikk og hemmere**
 

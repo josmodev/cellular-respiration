@@ -35,6 +35,9 @@
     <path d="M3 5.5H8M3 10H8M3 14.5H8" />
     <circle cx="13.5" cy="5.5" r="1.6" />
     <path d="M11 10H17M11 14.5H17" stroke-dasharray="1.2 2.2" />
+  {:else if name === 'search'}
+    <circle cx="8.5" cy="8.5" r="5.5" />
+    <path d="M12.6 12.6L17 17" />
   {:else if name === 'plus'}
     <path d="M10 4.5V15.5M4.5 10H15.5" />
   {:else if name === 'minus'}
