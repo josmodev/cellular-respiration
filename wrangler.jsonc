@@ -1,7 +1,8 @@
 // Oppsettet for Cloudflare Workers (statiske filer + synkronisering). Se docs/synkronisering.md.
 //
 // Workers Builds kjører `npm run build` og så `npx wrangler deploy`, som leser denne filen.
-// `name` må være det samme som navnet på Workeren i Cloudflare-dashbordet, ellers feiler bygget.
+// Workers Builds overstyrer `name` med navnet på Workeren som er koblet til repoet (med en
+// advarsel i byggeloggen når de er ulike). Hold dem like: se sjekklisten i docs/synkronisering.md.
 {
   "name": "cellular-respiration",
   "main": "worker/index.ts",

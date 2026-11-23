@@ -32,9 +32,22 @@
 //     round[trinn]    den høyeste runden
 //     seen, pretest, example[trinn]   den seneste dagen
 //
-//   sets[sett]        union av resultatene. Like resultater (samme dag, poeng, maks, minutter)
-//                     regnes som ett, sortert etter dag, de MAX_SET_RESULTS siste. KAN GI FEIL:
-//                     to helt like resultater samme dag på to enheter blir ett.
+//   sets[sett]        union av resultatene, sortert etter dag, de MAX_SET_RESULTS siste. Et
+//                     resultat har ingen id eller klokkeslett, bare dag, poeng, maks og minutter,
+//                     så to like resultater regnes som ett. KAN GI FEIL: to helt like resultater
+//                     samme dag (på én eller to enheter) blir ett etter første fletting.
+//                     Hvilke som beholdes, avgjøres av dag og så tekst. Rekkefølgen innen en
+//                     dag (den siste er «siste resultat» på Øv-siden): har én side alle
+//                     resultatene den dagen, står dens rekkefølge, og har begge det, må de
+//                     være enige. Ellers (begge sider har resultater den andre mangler, eller
+//                     dagen er kuttet av grensen) kan det ikke avgjøres hva som kom sist, og
+//                     de sorteres etter tekst. Listen normaliseres også når den bare finnes
+//                     på én side, så fletting med seg selv ikke endrer noe.
+//                     KAN GI FEIL: denne regelen er kommutativ, idempotent og absorberende
+//                     (å flette inn det som alt er med, endrer ingenting), men ikke alltid
+//                     assosiativ: har tre enheter flere resultater samme dag i ulik
+//                     rekkefølge, kan rekkefølgen den dagen avhenge av hvem som fletter
+//                     først. Tjeneren samler alt, så alle enheter ender likevel likt.
 //
 //   journey[steg]     det seneste svaret vinner. Samme dag med ulikt svar: «Kunne det ikke»
 //                     (forsiktig). KAN GI FEIL: samme dag vet vi ikke hvilket svar som kom sist.
@@ -48,7 +61,12 @@
 //
 //   scheduler         lik på begge sider («fsrs»); er de ulike, den første alfabetisk.
 //   settings          følger enheten: `local` sine står, `remote` sine brukes aldri.
-import { MAX_DAYS, PROGRESS_VERSION, type Progress } from './progress'
+//
+// Klokke foran: før flettingen klippes tidspunkter og dager som ligger mer enn ett døgn frem
+// i tid (etter `now`), til `now` (`clampFuture`). En enhet med klokken stilt år frem kan da ikke
+// la en vurdering vinne over alle ekte, eller fortrenge ekte dager fra historikken. Det
+// klippede er det som lagres, så senere ekte vurderinger vinner.
+import { dayKey, MAX_DAYS, PROGRESS_VERSION, type Progress } from './progress'
 import {
   type Attempt,
   type DayLog,
@@ -128,13 +146,15 @@ function mergeRecord<T>(
   a: Readonly<Record<string, T>>,
   b: Readonly<Record<string, T>>,
   merge: (x: T, y: T) => T,
+  /** Normaliserer en verdi som bare finnes på én side (så fletting med seg selv er lik). */
+  single: (x: T) => T = (x) => x,
 ): Record<string, T> {
   const out: Record<string, T> = {}
   const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].sort()
   for (const key of keys) {
     const x = Object.hasOwn(a, key) ? a[key] : undefined
     const y = Object.hasOwn(b, key) ? b[key] : undefined
-    out[key] = x !== undefined && y !== undefined ? merge(x, y) : ((x ?? y) as T)
+    out[key] = x !== undefined && y !== undefined ? merge(x, y) : single((x ?? y) as T)
   }
   return out
 }
@@ -221,13 +241,57 @@ export function mergeStair(a: StairRecord, b: StairRecord): StairRecord {
   return out
 }
 
+/** Fletter resultatene for ett eksamenssett (se regelen øverst). */
 export function mergeSetResults(a: readonly SetResult[], b: readonly SetResult[]): SetResult[] {
-  const unique = new Map<string, SetResult>()
-  for (const result of [...a, ...b]) unique.set(canonicalJson(result), result)
-  return [...unique.entries()]
-    .sort(([ka, ra], [kb, rb]) => ra.d.localeCompare(rb.d) || (ka < kb ? -1 : ka > kb ? 1 : 0))
-    .map(([, result]) => result)
-    .slice(-MAX_SET_RESULTS)
+  interface DayGroup {
+    items: Map<string, SetResult>
+    sides: [string[], string[]]
+  }
+  const days = new Map<string, DayGroup>()
+  const add = (list: readonly SetResult[], side: 0 | 1) => {
+    for (const result of list) {
+      const key = canonicalJson(result)
+      let group = days.get(result.d)
+      if (!group) {
+        group = { items: new Map(), sides: [[], []] }
+        days.set(result.d, group)
+      }
+      group.items.set(key, result)
+      // Like resultater på samme side: den siste plassen gjelder.
+      const order = group.sides[side]
+      const at = order.indexOf(key)
+      if (at >= 0) order.splice(at, 1)
+      order.push(key)
+    }
+  }
+  add(a, 0)
+  add(b, 1)
+  // Hvilke som beholdes, avgjøres av en fast orden (dag, så tekst), ikke av rekkefølgen på
+  // sidene, så det blir det samme uansett hvordan det flettes.
+  const kept = new Set(
+    [...days.entries()]
+      .flatMap(([day, group]) => [...group.items.keys()].map((key) => [day, key] as const))
+      .sort(([da, ka], [db, kb]) =>
+        da !== db ? (da < db ? -1 : 1) : ka < kb ? -1 : ka > kb ? 1 : 0,
+      )
+      .slice(-MAX_SET_RESULTS)
+      .map(([, key]) => key),
+  )
+  const out: SetResult[] = []
+  for (const day of [...days.keys()].sort()) {
+    const group = days.get(day) as DayGroup
+    const keys = [...group.items.keys()].filter((key) => kept.has(key))
+    if (keys.length === 0) continue
+    let order = keys.sort()
+    if (keys.length === group.items.size) {
+      // Sider som har alle dagens resultater. Er de enige, står deres rekkefølge.
+      const whole = group.sides.filter((side) => side.length === group.items.size)
+      const first = whole[0]
+      if (first && whole.every((side) => side.join('\n') === first.join('\n'))) order = first
+    }
+    for (const key of order) out.push(group.items.get(key) as SetResult)
+  }
+  return out
 }
 
 export function mergeJourney(a: JourneyEntry, b: JourneyEntry): JourneyEntry {
@@ -251,21 +315,113 @@ function lastDays(days: Record<string, DayLog>): Record<string, DayLog> {
   return Object.fromEntries(keys.slice(-MAX_DAYS).map((key) => [key, days[key]]))
 }
 
+/* ---------- klokke foran ---------- */
+
+/** Hvor langt frem i tid et tidspunkt kan ligge før det regnes som feil klokke. */
+export const FUTURE_SLACK_MS = 24 * 60 * 60 * 1000
+
+/**
+ * Fremdriften med tidspunkter og dager mer enn FUTURE_SLACK_MS frem i tid klippet til `now`
+ * (dager til dagen `now`). Gir samme objekt når ingenting ligger for langt frem.
+ */
+export function clampFuture(progress: Progress, now: Date): Progress {
+  const limit = now.getTime() + FUTURE_SLACK_MS
+  const lastDay = dayKey(new Date(limit))
+  const today = dayKey(now)
+  const nowIso = now.toISOString()
+  let changed = false
+  const day = (d: string): string => {
+    if (d <= lastDay) return d
+    changed = true
+    return today
+  }
+  const maybeDay = (d: string | undefined) => (d === undefined ? d : day(d))
+  const stamp = (iso: string | undefined): string | undefined => {
+    if (iso === undefined || !(time(iso) > limit)) return iso
+    changed = true
+    return nowIso
+  }
+
+  const results: Progress['results'] = {}
+  for (const [key, result] of Object.entries(progress.results)) {
+    const byDay = new Map<string, Attempt>()
+    for (const attempt of firstPerDay(result.history)) {
+      const d = day(attempt.d)
+      const other = byDay.get(d)
+      if (!other || attempt.s < other.s) byDay.set(d, { d, s: attempt.s })
+    }
+    const history = [...byDay.values()].sort((x, y) => x.d.localeCompare(y.d))
+    const full = maybeDay(result.full)
+    const shown = maybeDay(result.shown)
+    results[key] = defined({ ...result, history, full, shown })
+  }
+  const cards: Progress['cards'] = {}
+  for (const [key, card] of Object.entries(progress.cards)) {
+    const lastReview = stamp(card.lastReview)
+    cards[key] = lastReview === card.lastReview ? card : { ...card, lastReview }
+  }
+  const stairs: Progress['stairs'] = {}
+  for (const [key, stair] of Object.entries(progress.stairs)) {
+    const out: StairRecord = {
+      ...stair,
+      passed: defined({
+        '1': maybeDay(stair.passed['1']),
+        '2': maybeDay(stair.passed['2']),
+        '3': maybeDay(stair.passed['3']),
+        '4': maybeDay(stair.passed['4']),
+      }),
+    }
+    if (stair.seen !== undefined) out.seen = day(stair.seen)
+    if (stair.pretest !== undefined) out.pretest = day(stair.pretest)
+    if (stair.example) {
+      out.example = defined({
+        '3': maybeDay(stair.example['3']),
+        '4': maybeDay(stair.example['4']),
+      })
+    }
+    stairs[key] = out
+  }
+  const sets: Progress['sets'] = {}
+  for (const [key, list] of Object.entries(progress.sets)) {
+    sets[key] = list.map((result) => {
+      const d = day(result.d)
+      return d === result.d ? result : { ...result, d }
+    })
+  }
+  const journey: Progress['journey'] = {}
+  for (const [key, entry] of Object.entries(progress.journey)) {
+    const d = day(entry.d)
+    journey[key] = d === entry.d ? entry : { ...entry, d }
+  }
+  const days: Progress['days'] = {}
+  for (const [key, log] of Object.entries(progress.days)) {
+    const d = day(key)
+    days[d] = Object.hasOwn(days, d) ? mergeDay(days[d], log) : log
+  }
+  const milestones: Progress['milestones'] = {}
+  for (const [key, d] of Object.entries(progress.milestones)) milestones[key] = day(d)
+  if (!changed) return progress
+  return { ...progress, results, cards, stairs, sets, journey, days, milestones }
+}
+
 /**
  * Fremdriften med alt fra begge sider (regelen felt for felt står øverst i filen).
- * Innstillingene er `local` sine.
+ * Innstillingene er `local` sine. `now` brukes bare til å klippe tidspunkter fra en klokke
+ * som går for langt foran (`clampFuture`).
  */
-export function mergeProgress(local: Progress, remote: Progress): Progress {
+export function mergeProgress(local: Progress, remote: Progress, now: Date): Progress {
+  const a = clampFuture(local, now)
+  const b = clampFuture(remote, now)
   return {
     version: PROGRESS_VERSION,
-    scheduler: local.scheduler <= remote.scheduler ? local.scheduler : remote.scheduler,
-    results: mergeRecord(local.results, remote.results, mergeResult),
-    cards: mergeRecord(local.cards, remote.cards, mergeCard),
-    stairs: mergeRecord(local.stairs, remote.stairs, mergeStair),
-    sets: mergeRecord(local.sets, remote.sets, mergeSetResults),
-    journey: mergeRecord(local.journey, remote.journey, mergeJourney),
-    days: lastDays(mergeRecord(local.days, remote.days, mergeDay)),
+    scheduler: a.scheduler <= b.scheduler ? a.scheduler : b.scheduler,
+    results: mergeRecord(a.results, b.results, mergeResult),
+    cards: mergeRecord(a.cards, b.cards, mergeCard),
+    stairs: mergeRecord(a.stairs, b.stairs, mergeStair),
+    sets: mergeRecord(a.sets, b.sets, mergeSetResults, (list) => mergeSetResults(list, [])),
+    journey: mergeRecord(a.journey, b.journey, mergeJourney),
+    days: lastDays(mergeRecord(a.days, b.days, mergeDay)),
     settings: local.settings,
-    milestones: mergeRecord(local.milestones, remote.milestones, (a, b) => (a <= b ? a : b)),
+    milestones: mergeRecord(a.milestones, b.milestones, (x, y) => (x <= y ? x : y)),
   }
 }

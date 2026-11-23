@@ -1,6 +1,6 @@
 // Synkroniseringen på tjeneren (worker/handle.ts) med et falskt KV-lager: alle endepunkter,
 // grensene, 409-flyten og at koden aldri står i klartekst i lageret.
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import {
   cleanName,
   type Env,
@@ -378,5 +378,189 @@ describe('personvern i lageret', () => {
     const { code } = await newUser(env)
     const res = await send(env, '/api/sync/progress', { code })
     expect(Object.keys(res.body).sort()).toEqual(['data', 'name', 'rev', 'updatedAt'])
+  })
+})
+
+describe('lag bruker: én skriving, telleren først', () => {
+  test('med fremdriften i kroppen: brukeren lagres med data i én KV-skriving, og svaret har rev', async () => {
+    const { env, kv } = setup()
+    const order: string[] = []
+    const put = kv.put.bind(kv)
+    kv.put = async (key: string, value: string) => {
+      order.push(key.split(':')[0])
+      return put(key, value)
+    }
+    const created = await send(env, '/api/sync/users', {
+      method: 'POST',
+      body: { name: 'Kari', data: sample(3) },
+    })
+    expect(created.status).toBe(201)
+    expect(Object.keys(created.body).sort()).toEqual(['code', 'name', 'rev', 'updatedAt'])
+    // Døgntelleren først, så brukeren: to skrivinger, ingen GET/PUT etterpå trengs.
+    expect(order).toEqual(['limit', 'user'])
+    const got = await send(env, '/api/sync/progress', { code: created.body.code as string })
+    expect(got.body.rev).toBe(created.body.rev)
+    expect(got.body.data).toEqual(sample(3))
+  })
+
+  test('uten data: brukeren har data null; data i feil form avvises før noe skrives', async () => {
+    const { env, kv } = setup()
+    const empty = await send(env, '/api/sync/users', { method: 'POST', body: { name: 'Kari' } })
+    const got = await send(env, '/api/sync/progress', { code: empty.body.code as string })
+    expect(got.body.data).toBeNull()
+    const writes = kv.writes
+    for (const data of ['x', [1], { version: '2' }, { results: {} }]) {
+      const res = await send(env, '/api/sync/users', { method: 'POST', body: { name: 'K', data } })
+      expect(res.status).toBe(400)
+      expect(res.body.error).toBe('bad-data')
+    }
+    expect(kv.writes).toBe(writes)
+  })
+
+  test('feiler skrivingen av brukeren, finnes ingen bruker (bare telleren er talt opp)', async () => {
+    const { env, kv } = setup()
+    const put = kv.put.bind(kv)
+    kv.put = async (key: string, value: string) => {
+      if (key.startsWith('user:')) throw new Error('KV put failed')
+      return put(key, value)
+    }
+    const res = await send(env, '/api/sync/users', { method: 'POST', body: { name: 'Kari' } })
+    expect(res.status).toBe(503)
+    expect([...kv.map.keys()].filter((key) => key.startsWith('user:'))).toEqual([])
+  })
+
+  test('feiler skrivingen av telleren, lages ingen bruker', async () => {
+    const { env, kv } = setup()
+    kv.failNext = true
+    const res = await send(env, '/api/sync/users', { method: 'POST', body: { name: 'Kari' } })
+    expect(res.status).toBe(503)
+    expect([...kv.map.keys()]).toEqual([])
+  })
+
+  test('ingen oppslag av den nye koden før skrivingen (negative oppslag bufres i KV)', async () => {
+    const { env, kv } = setup()
+    const reads: string[] = []
+    const get = kv.get.bind(kv)
+    kv.get = async (key: string) => {
+      reads.push(key)
+      return get(key)
+    }
+    await newUser(env)
+    expect(reads.filter((key) => key.startsWith('user:'))).toEqual([])
+  })
+})
+
+describe('koden og nøklene', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  test('koden kommer fra crypto.getRandomValues, aldri fra Math.random', () => {
+    vi.spyOn(Math, 'random').mockImplementation(() => {
+      throw new Error('Math.random skal ikke brukes')
+    })
+    const values = [0, 1, 2, 3, 42]
+    let call = 0
+    const spy = vi
+      .spyOn(crypto, 'getRandomValues')
+      .mockImplementation(<T extends ArrayBufferView | null>(array: T): T => {
+        ;(array as unknown as Uint32Array)[0] = values[call++ % values.length]
+        return array
+      })
+    const code = generateCode()
+    expect(spy).toHaveBeenCalledTimes(5)
+    expect(code).toBe(`${WORDS[0]}-${WORDS[1]}-${WORDS[2]}-${WORDS[3]}-42`)
+  })
+
+  test('to ulike koder gir ulike nøkler, og bruker A når ikke bruker B', async () => {
+    const { env } = setup()
+    const a = await newUser(env, 'A')
+    const b = await newUser(env, 'B')
+    expect(a.code).not.toBe(b.code)
+    expect(await userKey(a.code)).not.toBe(await userKey(b.code))
+    const revB = (await send(env, '/api/sync/progress', { code: b.code })).body.rev as string
+    await send(env, '/api/sync/progress', {
+      method: 'PUT',
+      code: b.code,
+      rev: revB,
+      body: { data: sample(7) },
+    })
+    // A leser sin egen (tom), ikke B sin.
+    const gotA = await send(env, '/api/sync/progress', { code: a.code })
+    expect(gotA.body).toMatchObject({ name: 'A', data: null })
+    // A kan ikke skrive til B med B sin rev: det går til A sin post (409, A sin versjon).
+    const put = await send(env, '/api/sync/progress', {
+      method: 'PUT',
+      code: a.code,
+      rev: revB,
+      body: { data: sample(1) },
+    })
+    expect(put.status).toBe(409)
+    expect(put.body.name).toBe('A')
+    // Sletting med A sin kode lar B stå.
+    await send(env, '/api/sync/progress', { method: 'DELETE', code: a.code })
+    const gotB = await send(env, '/api/sync/progress', { code: b.code })
+    expect(gotB.body).toMatchObject({ name: 'B', data: sample(7) })
+  })
+
+  test('navn: retningsstyring og nullbreddetegn fjernes', () => {
+    expect(cleanName('\u202Eevil')).toBe('evil')
+    expect(cleanName('Ka\u200Bri\u2066\u2069')).toBe('Kari')
+    expect(cleanName('\uFEFFOla\u200E')).toBe('Ola')
+    expect(cleanName('\u200B\u200D')).toBeNull()
+  })
+})
+
+describe('kroppen leses som strøm', () => {
+  function streamed(body: string, code: string, headers: Record<string, string> = {}) {
+    let pulled = 0
+    const bytes = new TextEncoder().encode(body)
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (pulled >= bytes.length) return controller.close()
+        controller.enqueue(bytes.subarray(pulled, pulled + 64 * 1024))
+        pulled += 64 * 1024
+      },
+    })
+    const request = new Request(`${ORIGIN}/api/sync/progress`, {
+      method: 'PUT',
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${code}`,
+        'if-match': 'x',
+        ...headers,
+      },
+      body: stream,
+      duplex: 'half',
+    } as RequestInit)
+    return { request, read: () => pulled }
+  }
+
+  test('over grensen uten Content-Length: 413, og lesingen stanses før hele kroppen er lest', async () => {
+    const { env } = setup()
+    const { code } = await newUser(env)
+    const body = JSON.stringify({ data: { ...sample(), pad: 'x'.repeat(2 * LIMITS.bodyBytes) } })
+    const { request, read } = streamed(body, code)
+    const res = await handle(request, env)
+    expect(res.status).toBe(413)
+    expect(read()).toBeLessThan(body.length)
+    expect(read()).toBeLessThanOrEqual(LIMITS.bodyBytes + 2 * 64 * 1024)
+  })
+
+  test('Content-Length som lyver (for lav): 413 likevel', async () => {
+    const { env } = setup()
+    const { code } = await newUser(env)
+    const body = JSON.stringify({ data: { ...sample(), pad: 'x'.repeat(LIMITS.bodyBytes) } })
+    const { request } = streamed(body, code, { 'content-length': '10' })
+    expect((await handle(request, env)).status).toBe(413)
+  })
+
+  test('under grensen som strøm: leses som vanlig', async () => {
+    const { env } = setup()
+    const { code } = await newUser(env)
+    const rev = (await send(env, '/api/sync/progress', { code })).body.rev as string
+    const body = JSON.stringify({ data: sample(2) })
+    const { request } = streamed(body, code, { 'if-match': rev })
+    expect((await handle(request, env)).status).toBe(200)
   })
 })

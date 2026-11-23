@@ -2,7 +2,7 @@
 // som kan testes med et falskt KV-lager. worker/index.ts kobler den til Cloudflare.
 //
 //   GET    /api/sync/health     → { ok: true }
-//   POST   /api/sync/users      { name } → 201 { name, code }
+//   POST   /api/sync/users      { name, data? } → 201 { name, code, rev, updatedAt }
 //   GET    /api/sync/progress   Authorization: Bearer <kode> → { name, rev, updatedAt, data }
 //   PUT    /api/sync/progress   If-Match: <rev>, { data } → { rev, updatedAt }, eller 409 med
 //                               tjenerens versjon når rev ikke stemmer
@@ -40,7 +40,7 @@ export const LIMITS = {
   /** Nye brukere per døgn (UTC), til sammen. */
   usersPerDay: 20,
   /** Lagringer per bruker per døgn (UTC). */
-  savesPerDay: 300,
+  savesPerDay: 150,
 } as const
 
 export interface UserRecord {
@@ -60,10 +60,10 @@ const MESSAGES = {
   'no-code': 'Koden mangler.',
   'bad-name': `Navnet må være 1–${LIMITS.nameMax} tegn.`,
   'bad-json': 'Forespørselen kunne ikke leses.',
-  'bad-data': 'Progresjonen har feil form.',
-  'too-large': 'Progresjonen er for stor til å lagres.',
+  'bad-data': 'Fremdriften har feil form.',
+  'too-large': 'Fremdriften er for stor til å lagres.',
   'need-rev': 'Versjonen mangler (If-Match).',
-  conflict: 'Progresjonen er endret fra en annen enhet. Flett og prøv igjen.',
+  conflict: 'Fremdriften er endret fra en annen enhet. Flett og prøv igjen.',
   'too-many-users': 'Det er laget for mange nye brukere i dag. Prøv igjen i morgen.',
   'too-many-saves': 'Denne brukeren har lagret for mange ganger i dag. Prøv igjen i morgen.',
   'storage-failed': 'Lagringen på tjeneren svarte ikke. Prøv igjen litt senere.',
@@ -132,19 +132,47 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-/** Kroppen som JSON, eller en ferdig feil (for stor, ikke JSON). */
+/**
+ * Kroppen som JSON, eller en ferdig feil (for stor, ikke JSON). Kroppen leses som strøm og
+ * avbrytes så snart den passerer LIMITS.bodyBytes, også når `Content-Length` mangler eller
+ * er feil, så en stor kropp aldri leses helt inn i minnet.
+ */
 async function readJson(request: Request): Promise<{ ok: true; value: unknown } | Response> {
   const type = request.headers.get('content-type') ?? ''
   if (!/^application\/json\b/i.test(type)) return fail(415, 'wrong-type')
   const declared = Number(request.headers.get('content-length') ?? '0')
   if (declared > LIMITS.bodyBytes) return fail(413, 'too-large')
-  const buffer = await request.arrayBuffer()
-  if (buffer.byteLength > LIMITS.bodyBytes) return fail(413, 'too-large')
+  const chunks: Uint8Array[] = []
+  let size = 0
+  if (request.body) {
+    const reader = request.body.getReader()
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > LIMITS.bodyBytes) {
+        await reader.cancel().catch(() => undefined)
+        return fail(413, 'too-large')
+      }
+      chunks.push(value)
+    }
+  }
+  const buffer = new Uint8Array(size)
+  let offset = 0
+  for (const chunk of chunks) {
+    buffer.set(chunk, offset)
+    offset += chunk.byteLength
+  }
   try {
     return { ok: true, value: JSON.parse(new TextDecoder().decode(buffer)) }
   } catch {
     return fail(400, 'bad-json')
   }
+}
+
+/** `data` slik siden sender den: et objekt med `version` som tall, eller ingenting. */
+function validData(value: unknown): value is Record<string, unknown> {
+  return isRecord(value) && typeof value.version === 'number' && Number.isFinite(value.version)
 }
 
 /** Koden fra `Authorization: Bearer <kode>`, normalisert, eller en ferdig feil. */
@@ -156,59 +184,70 @@ function codeOf(request: Request): string | Response {
   return CODE_PATTERN.test(code) ? code : fail(401, 'bad-code')
 }
 
+/**
+ * Posten for en nøkkel, eller null når den ikke finnes. En post som ikke kan leses, kaster
+ * (svaret blir 503 og siden prøver igjen), så en ødelagt post aldri ser ut som en slettet
+ * bruker og får enhetene til å koble seg fra.
+ */
 async function readRecord(env: Env, key: string): Promise<UserRecord | null> {
   const raw = await env.SYNC.get(key)
   if (raw === null) return null
-  try {
-    const value = JSON.parse(raw) as UserRecord
-    return isRecord(value) && typeof value.rev === 'string' ? value : null
-  } catch {
-    return null
+  const value: unknown = JSON.parse(raw)
+  if (!isRecord(value) || typeof value.rev !== 'string' || typeof value.name !== 'string') {
+    throw new Error('unreadable record')
   }
+  return value as unknown as UserRecord
 }
 
-/** Navnet slik det lagres: uten kontrolltegn og med mellomrom slått sammen, 1–40 tegn. */
+/**
+ * Navnet slik det lagres: uten kontrolltegn (Cc), uten usynlige formateringstegn (Cf:
+ * retningsstyring som U+202E, nullbreddetegn, BOM), med mellomrom slått sammen, 1–40 tegn.
+ */
 export function cleanName(value: unknown): string | null {
   if (typeof value !== 'string') return null
   const name = value
-    // Kontrolltegn (Unicode-kategori Cc) blir mellomrom.
+    // Kontrolltegn blir mellomrom; usynlige formateringstegn fjernes.
     .replace(/\p{Cc}/gu, ' ')
+    .replace(/\p{Cf}/gu, '')
     .replace(/\s+/g, ' ')
     .trim()
   const length = [...name].length
   return length >= 1 && length <= LIMITS.nameMax ? name : null
 }
 
+/**
+ * Lager en bruker, med fremdriften fra enheten som laget den (`data`, kan mangle). Én
+ * KV-skriving for brukeren; døgntelleren skrives først, så en feil der aldri etterlater en
+ * bruker siden ikke fikk vite om. Ingen sjekk av om koden finnes fra før: med 47 bit er en
+ * kollisjon ikke realistisk, og KV husker et «finnes ikke»-svar en stund (et oppslag rett
+ * før kan gi feil svar likevel), så sjekken ville bare kostet lesinger.
+ */
 async function createUser(request: Request, env: Env, now: Date): Promise<Response> {
   const body = await readJson(request)
   if (body instanceof Response) return body
   const name = isRecord(body.value) ? cleanName(body.value.name) : null
   if (name === null) return fail(400, 'bad-name')
+  const data = isRecord(body.value) ? body.value.data : undefined
+  if (data !== undefined && data !== null && !validData(data)) return fail(400, 'bad-data')
 
   const day = utcDay(now)
   const counterKey = `limit:users:${day}`
   const created = Number((await env.SYNC.get(counterKey)) ?? '0') || 0
   if (created >= LIMITS.usersPerDay) return fail(429, 'too-many-users')
+  // Telleren trenger ikke være nøyaktig. Den forsvinner av seg selv etter to døgn.
+  await env.SYNC.put(counterKey, String(created + 1), { expirationTtl: 2 * 24 * 60 * 60 })
 
-  // En kode som alt finnes (svært usannsynlig), byttes.
-  let code = generateCode()
-  let key = await userKey(code)
-  for (let tries = 0; tries < 5 && (await env.SYNC.get(key)) !== null; tries += 1) {
-    code = generateCode()
-    key = await userKey(code)
-  }
+  const code = generateCode()
   const record: UserRecord = {
     name,
     rev: newRev(null),
     updatedAt: now.toISOString(),
-    data: null,
+    data: validData(data) ? data : null,
     day,
-    saves: 0,
+    saves: validData(data) ? 1 : 0,
   }
-  await env.SYNC.put(key, JSON.stringify(record))
-  // Telleren trenger ikke være nøyaktig. Den forsvinner av seg selv etter to døgn.
-  await env.SYNC.put(counterKey, String(created + 1), { expirationTtl: 2 * 24 * 60 * 60 })
-  return json({ name, code }, 201)
+  await env.SYNC.put(await userKey(code), JSON.stringify(record))
+  return json({ name, code, rev: record.rev, updatedAt: record.updatedAt }, 201)
 }
 
 function publicView(record: UserRecord): Record<string, unknown> {
@@ -238,7 +277,7 @@ async function progress(request: Request, env: Env, now: Date): Promise<Response
     const body = await readJson(request)
     if (body instanceof Response) return body
     const data = isRecord(body.value) ? body.value.data : undefined
-    if (!isRecord(data) || typeof data.version !== 'number') return fail(400, 'bad-data')
+    if (!validData(data)) return fail(400, 'bad-data')
 
     const record = await readRecord(env, key)
     if (!record) return fail(404, 'not-found')

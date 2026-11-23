@@ -3,11 +3,15 @@
 //
 //   oppstart                 finnes synkronisering? Er enheten koblet: hent og flett
 //   fanen synlig igjen       hent og flett (høyst hvert 5. minutt)
-//   endring i fremdriften    send om 60 s
-//   fanen skjules            send straks (`keepalive`)
+//   endring i fremdriften    send 3 min etter siste endring (bare endringer gjort i denne
+//                            fanen; en annen fane sender sine selv)
+//   fanen skjules            hent, flett og send straks
 //   nettet tilbake           prøv igjen
 //   `#/ov?synk=<kode>`       koden tas ut av adressen med en gang og venter på bekreftelse
 //                            på Øv-siden (`linkCode`)
+//
+// Bare én fane synkroniserer om gangen: hver runde kjøres under en Web Lock
+// (`navigator.locks`). Uten Web Locks kjøres den med en gang.
 import { quizProgress } from './progress.svelte'
 import { browserStorage } from './progressStorage'
 import { createSyncApi } from './syncApi'
@@ -15,6 +19,22 @@ import { takeSyncParam } from './syncCode'
 import { SYNC_STATE_KEY, SyncEngine, type SyncSnapshot } from './syncEngine'
 
 const inBrowser = typeof window !== 'undefined'
+
+/** Navnet på låsen som holder synkroniseringen til én fane om gangen. */
+export const SYNC_LOCK_NAME = 'metabolismekart:synk'
+
+/** Kjører `run` under Web Lock-låsen når nettleseren har den, ellers med en gang. */
+export function withSyncLock<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined
+    if (locks && typeof locks.request === 'function') {
+      return locks.request(SYNC_LOCK_NAME, run) as Promise<T>
+    }
+  } catch {
+    // Låsen finnes ikke her (eldre nettleser, sperret): kjør uten.
+  }
+  return run()
+}
 
 class QuizSyncStore {
   snapshot = $state<SyncSnapshot>({
@@ -35,16 +55,23 @@ class QuizSyncStore {
     this.engine = new SyncEngine({
       api: createSyncApi(),
       storage,
-      progress: () => quizProgress.saved,
+      progress: () => {
+        // En annen fane kan ha skrevet uten at hendelsen er kommet ennå.
+        quizProgress.reread()
+        return quizProgress.saved
+      },
       readOnly: () => quizProgress.readOnly,
       merge: (remote) => quizProgress.mergeRemote(remote),
       replace: (remote) => quizProgress.replaceWith(remote),
+      lock: withSyncLock,
     })
     this.snapshot = this.engine.snapshot
     this.engine.subscribe((snapshot) => (this.snapshot = snapshot))
     if (!inBrowser) return
     this.#takeLink()
-    quizProgress.onChange(() => this.engine.notifyLocalChange())
+    quizProgress.onChange((origin) => {
+      if (origin === 'local') this.engine.notifyLocalChange()
+    })
     try {
       window.addEventListener('hashchange', () => this.#takeLink())
       window.addEventListener('online', () => this.engine.onOnline())

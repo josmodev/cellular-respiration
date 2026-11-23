@@ -4,7 +4,10 @@
   slett brukeren på tjeneren. Logikken ligger i src/quiz/syncEngine.ts; her er bare visningen.
 
   Finnes ikke tjeneren (lokal `npm run dev`, eller publisert uten Worker), står det én rolig
-  linje, og resten av siden virker som før.
+  linje, og resten av siden virker som før. En lenke med kode sendes da ingen steder.
+
+  Tilstandslinjen er en `role="status"`-region, så skjermlesere får endringene. Når en
+  bekreftelse åpnes (tilkobling, valg ved «Lag bruker», sletting), flyttes fokus dit.
 -->
 <script lang="ts">
   import { untrack } from 'svelte'
@@ -33,17 +36,35 @@
   let confirmDelete = $state(false)
   let copied = $state<string | null>(null)
   let section = $state<HTMLElement>()
+  let confirmBox = $state<HTMLElement>()
+  let choiceBox = $state<HTMLElement>()
+  let deleteBox = $state<HTMLElement>()
 
-  // En lenke (`#/ov?synk=…`): slå opp koden og spør før noe skjer.
+  // En lenke (`#/ov?synk=…`): slå opp koden og spør før noe skjer. Venter til det er klart om
+  // tjeneren finnes; finnes den ikke, glemmes koden uten å sendes noe sted (linjen om at
+  // synkronisering ikke er satt opp, står alt).
   $effect(() => {
     const code = quizSync.linkCode
-    if (code === null) return
+    const status = snapshot.status
+    if (code === null || status === 'checking') return
     untrack(() => {
       quizSync.linkCode = null
+      if (!quizSync.engine.available) return
       fromLink = true
       void lookup(code)
       section?.scrollIntoView({ block: 'start' })
     })
+  })
+
+  // Fokus til bekreftelsen når den åpnes.
+  $effect(() => {
+    if (found) untrack(() => confirmBox?.focus())
+  })
+  $effect(() => {
+    if (createChoice) untrack(() => choiceBox?.focus())
+  })
+  $effect(() => {
+    if (confirmDelete) untrack(() => deleteBox?.focus())
   })
 
   async function lookup(code: string): Promise<void> {
@@ -184,7 +205,9 @@
   const tone = $derived(
     snapshot.status === 'synced'
       ? 'tone-green'
-      : snapshot.status === 'offline' || snapshot.status === 'paused'
+      : snapshot.status === 'offline' ||
+          snapshot.status === 'waiting' ||
+          snapshot.status === 'paused'
         ? 'tone-amber'
         : snapshot.status === 'error'
           ? 'tone-red'
@@ -201,8 +224,17 @@
   {:else if snapshot.status === 'unavailable' && !snapshot.connected}
     <p class="small muted">{snapshot.message}</p>
   {:else if !snapshot.connected}
+    {#if snapshot.message && snapshot.status === 'disconnected'}
+      <p class="small reason tone-red" role="status">{snapshot.message}</p>
+    {/if}
     {#if found}
-      <div class="box" role="group" aria-labelledby="sync-confirm">
+      <div
+        class="box"
+        role="group"
+        aria-labelledby="sync-confirm"
+        tabindex="-1"
+        bind:this={confirmBox}
+      >
         <p class="strong" id="sync-confirm">{SYNC_UI.confirmHeading(found.name)}</p>
         {#if fromLink}<p class="small muted">{SYNC_UI.confirmLink}</p>{/if}
         {#if found.needsChoice}
@@ -242,6 +274,7 @@
             </button>
           </div>
         {/if}
+        <p class="small muted">{SYNC_UI.trust}</p>
       </div>
     {:else}
       <p class="small muted intro">{SYNC_UI.intro}</p>
@@ -259,8 +292,10 @@
             />
           </label>
           {#if createChoice}
-            <p class="small">{SYNC_UI.choiceCreate}</p>
-            <p class="small muted">{SYNC_UI.choiceAsideHelp}</p>
+            <div class="choice" tabindex="-1" bind:this={choiceBox}>
+              <p class="small">{SYNC_UI.choiceCreate}</p>
+              <p class="small muted">{SYNC_UI.choiceAsideHelp}</p>
+            </div>
             <div class="row">
               <button
                 type="button"
@@ -313,7 +348,7 @@
       </div>
     {/if}
   {:else}
-    <div class="state">
+    <div class="state" role="status" aria-live="polite">
       <p class="who">
         <span class="muted">{SYNC_UI.connectedAs}</span>
         <strong>{snapshot.name}</strong>
@@ -389,7 +424,7 @@
       {/if}
     </div>
     {#if confirmDelete}
-      <div class="box danger-box" role="group">
+      <div class="box danger-box" role="group" tabindex="-1" bind:this={deleteBox}>
         <p class="small">{SYNC_UI.deleteConfirm(snapshot.name ?? '')}</p>
         <div class="row">
           <button type="button" class="btn danger" disabled={busy} onclick={deleteUser}>
@@ -515,6 +550,17 @@
 
   .danger-box {
     border-color: var(--problem-border);
+  }
+
+  .box:focus-visible,
+  .choice:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .choice {
+    display: grid;
+    gap: var(--space-2);
   }
 
   .code {

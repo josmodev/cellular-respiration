@@ -3,8 +3,10 @@
 //
 //   ok        svaret fra tjeneren
 //   network   ingen forbindelse (uten nett, tidsavbrudd)
-//   missing   ingen synkronisering her (lokal `npm run dev`, publisert uten Worker): svaret
-//             er ikke JSON fra tjeneren, f.eks. en HTML-side eller en 404 uten feilkode
+//   missing   svaret er ikke JSON fra tjeneren, f.eks. en HTML-side, en 404 uten feilkode
+//             eller Cloudflares egen 429 når gratisgrensen er nådd (`status`). Før enheten er
+//             koblet betyr det at synkronisering ikke finnes her (lokal `npm run dev`,
+//             publisert uten Worker); er den koblet, at tjeneren ikke svarer akkurat nå.
 //   http      tjeneren svarte med en feil; `message` er den norske teksten derfra
 import type { SyncData } from './progressMerge'
 
@@ -13,7 +15,7 @@ export const SYNC_API_BASE = '/api/sync'
 export type ApiResult<T> =
   | { ok: true; value: T }
   | { ok: false; kind: 'network' }
-  | { ok: false; kind: 'missing' }
+  | { ok: false; kind: 'missing'; status: number }
   | {
       ok: false
       kind: 'http'
@@ -33,7 +35,11 @@ export interface RemoteProgress {
 
 export interface SyncApi {
   health(): Promise<ApiResult<{ ok: true }>>
-  createUser(name: string): Promise<ApiResult<{ name: string; code: string }>>
+  /** Lager en bruker med fremdriften fra enheten (`data`, null når det ikke er noen). */
+  createUser(
+    name: string,
+    data: SyncData | null,
+  ): Promise<ApiResult<{ name: string; code: string; rev: string; updatedAt: string }>>
   getProgress(code: string): Promise<ApiResult<RemoteProgress>>
   putProgress(
     code: string,
@@ -95,7 +101,7 @@ export function createSyncApi(
       // Ikke JSON: ingen synkronisering her. Et tidsavbrudd fra Cloudflare (5xx) regnes som nett.
       return response.status >= 500
         ? { ok: false, kind: 'network' }
-        : { ok: false, kind: 'missing' }
+        : { ok: false, kind: 'missing', status: response.status }
     }
     if (!response.ok) {
       return {
@@ -113,11 +119,11 @@ export function createSyncApi(
   return {
     async health() {
       const result = await call<{ ok: true }>('/health', {})
-      if (result.ok && result.value.ok !== true) return { ok: false, kind: 'missing' }
+      if (result.ok && result.value.ok !== true) return { ok: false, kind: 'missing', status: 200 }
       return result
     },
-    createUser(name) {
-      return call('/users', { method: 'POST', body: JSON.stringify({ name }) })
+    createUser(name, data) {
+      return call('/users', { method: 'POST', body: JSON.stringify({ name, data }) })
     },
     getProgress(code) {
       return call('/progress', { code })

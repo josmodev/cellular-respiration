@@ -3,25 +3,53 @@
 // nettleserens hendelser (docs/synkronisering.md).
 //
 //  - Bygger på lagringen som finnes: fremdriften leses og skrives gjennom `SyncHost` (som er
-//    `quizProgress`), og sikkerhetskopien tas med `preserveCopy` (progressStorage.ts).
-//  - Fletter, overskriver aldri (progressMerge.ts). Innstillingene følger ikke med.
-//  - Når: hent og flett ved oppstart og når fanen blir synlig igjen (høyst hvert 5. minutt);
-//    send 60 s etter en endring, og straks når fanen skjules. Uten nett prøves det igjen
-//    senere; øvingen stanses aldri.
+//    `quizProgress`).
+//  - Fletter, overskriver aldri (progressMerge.ts). Hver runde er hent → flett → send: GET,
+//    `mergeProgress`, og PUT bare når tjeneren mangler noe. Det sendes aldri noe uten at
+//    tjenerens versjon er hentet og flettet inn først, så en nullstilt eller importert enhet
+//    kan ikke skrive over det som ligger på tjeneren.
+//  - Når: hent ved oppstart, når fanen blir synlig igjen (høyst hvert 5. minutt) og når det
+//    øves igjen etter minst 5 minutters pause; send 3 minutter etter siste endring (høyst
+//    15 minutter etter første usendte endring), og straks når fanen skjules. Uten nett
+//    prøves det igjen senere; øvingen stanses aldri.
+//  - Bare én fane synkroniserer om gangen (`SyncHost.lock`, Web Locks i nettleseren).
 //  - Koden lagres i nettleseren under SYNC_STATE_KEY og sendes bare i `Authorization`.
 //    Den logges aldri.
-import { type ParseOptions, parseProgress, type Progress, PROGRESS_STORAGE_KEY } from './progress'
-import { canonicalJson, hasSyncData, hashText, syncHash, toSyncData } from './progressMerge'
-import { type KeyValueStorage, preserveCopy, readRaw } from './progressStorage'
+import {
+  dayKey,
+  type ParseOptions,
+  parseProgress,
+  type Progress,
+  PROGRESS_STORAGE_KEY,
+} from './progress'
+import {
+  canonicalJson,
+  hasSyncData,
+  hashText,
+  mergeProgress,
+  syncHash,
+  toSyncData,
+} from './progressMerge'
+import { type KeyValueStorage, preserveCopy, readRaw, writeExact } from './progressStorage'
 import type { ApiResult, RemoteProgress, SyncApi } from './syncApi'
 import { CODE_PATTERN, normalizeCode } from './syncCode'
 
 /** Koblingen til en bruker på denne enheten. */
 export const SYNC_STATE_KEY = 'metabolismekart:synk'
-/** Fremdriften før første fletting på en enhet, eller før den legges til side. */
+/** Fremdriften før den ble lagt til side (nummerert som de andre kopiene, slettes aldri). */
 export const SYNC_BACKUP_KEY = 'metabolismekart:ov:for-synk'
+/**
+ * Kopiene før fletting: `<prefiks><ÅÅÅÅ-MM-DD>`, én per kalenderdag, tatt før dagens første
+ * fletting som endrer fremdriften på enheten. Bare de SYNC_COPIES siste beholdes.
+ */
+export const SYNC_COPY_PREFIX = 'metabolismekart:ov:for-synk:dag:'
+export const SYNC_COPIES = 3
 
-export const PUSH_DELAY_MS = 60_000
+/** Sending: 3 minutter etter siste endring … */
+export const PUSH_DELAY_MS = 3 * 60_000
+/** … men høyst 15 minutter etter første endring som ikke er sendt. */
+export const PUSH_MAX_WAIT_MS = 15 * 60_000
+/** Henting når fanen blir synlig igjen, eller det øves etter en pause: høyst så ofte. */
 export const PULL_INTERVAL_MS = 5 * 60_000
 /** Ventetiden før neste forsøk uten nett: 30 s, 1 min, 2 min, deretter hvert 5. minutt. */
 export const RETRY_DELAYS_MS = [30_000, 60_000, 120_000, 300_000] as const
@@ -33,18 +61,26 @@ export const SYNC_MESSAGES = {
   alreadyConnected: (name: string) => `Enheten er alt koblet til «${name}».`,
   otherUser: (name: string) =>
     `Enheten er koblet til «${name}». Koble fra denne enheten først for å bytte bruker.`,
-  newer: 'Progresjonen på tjeneren er lagret av en nyere versjon av siden. Last inn siden på nytt.',
-  unreadable: 'Progresjonen på tjeneren kunne ikke leses. Ingenting er endret her.',
+  newer: 'Fremdriften på tjeneren er lagret av en nyere versjon av siden. Last inn siden på nytt.',
+  unreadable: 'Fremdriften på tjeneren kunne ikke leses. Ingenting er endret her.',
   backupFailed:
-    'Progresjonen på enheten kunne ikke tas vare på først, så ingenting er flettet. Eksporter den, og prøv igjen.',
-  gone: 'Brukeren finnes ikke lenger på tjeneren. Koble fra denne enheten, eller lag en ny bruker.',
+    'Fremdriften på enheten kunne ikke tas vare på først, så ingenting er flettet. Eksporter den, og prøv igjen.',
+  gone: 'Brukeren finnes ikke lenger på tjeneren (den er slettet), så enheten er koblet fra. Fremdriften på enheten står. Lag en ny bruker for å synkronisere igjen, eller koble til en annen kode.',
   missing: 'Synkronisering er ikke satt opp her.',
   offline: 'Fikk ikke kontakt med tjeneren. Prøver igjen senere.',
-  conflicts: 'Progresjonen ble endret fra en annen enhet hele tiden. Prøver igjen senere.',
+  noAnswer: 'Tjeneren svarer ikke akkurat nå. Fremdriften står her, og det prøves igjen senere.',
+  freeLimit:
+    'Tjeneren har nådd gratisgrensen sin for i dag. Fremdriften står her, og det prøves igjen senere.',
+  tooManySaves:
+    'Brukeren har lagret for mange ganger i dag. Fremdriften står her og sendes i morgen, eller med «Synkroniser nå».',
+  conflicts: 'Fremdriften ble endret fra en annen enhet hele tiden. Prøver igjen senere.',
   paused:
     'Lagringen i nettleseren er sperret (se meldingen øverst), så synkroniseringen står stille.',
-  deleted: 'Brukeren er slettet på tjeneren. Progresjonen på denne enheten står.',
-  disconnected: 'Enheten er koblet fra. Progresjonen på enheten står.',
+  deleted:
+    'Brukeren er slettet på tjeneren, og enheten er koblet fra. Fremdriften på denne enheten står.',
+  disconnected: 'Enheten er koblet fra. Fremdriften på enheten står.',
+  notSent:
+    'De siste endringene her kom ikke frem til tjeneren, så enheten er ikke koblet fra. Prøv igjen når tjeneren svarer, eller eksporter fremdriften først.',
   connected: (name: string) => `Enheten er koblet til «${name}».`,
 } as const
 
@@ -60,6 +96,8 @@ export interface StoredSyncState {
   syncedAt?: string
   /** Fingeravtrykket av koden til brukeren enheten sist var koblet til (ikke koden selv). */
   lastUser?: string
+  /** Dagene det finnes en kopi før fletting for (SYNC_COPY_PREFIX), eldste først. */
+  copies?: string[]
 }
 
 /**
@@ -69,6 +107,7 @@ export interface StoredSyncState {
  *   syncing       henter eller sender
  *   synced        enig med tjeneren (`dirty` sier om nye endringer venter)
  *   offline       fikk ikke kontakt; prøver igjen
+ *   waiting       tjeneren svarte ikke som den skal (en HTML-side, gratisgrensen); prøver igjen
  *   error         feil med grunn (`message`)
  *   paused        lagringen i nettleseren er sperret
  */
@@ -79,12 +118,13 @@ export type SyncStatus =
   | 'syncing'
   | 'synced'
   | 'offline'
+  | 'waiting'
   | 'error'
   | 'paused'
 
 export interface SyncSnapshot {
   status: SyncStatus
-  /** Grunnen ved `error`, `offline` og `paused`. */
+  /** Grunnen ved `error`, `offline`, `waiting` og `paused`, og ved `disconnected` etter sletting. */
   message: string | null
   connected: boolean
   name: string | null
@@ -99,7 +139,7 @@ export interface SyncHost {
   api: SyncApi
   /** Nettleserens lagring (koblingen og sikkerhetskopiene). */
   storage: KeyValueStorage | null
-  /** Fremdriften slik den er lagret nå. */
+  /** Fremdriften slik den er lagret nå (lest på nytt, en annen fane kan ha skrevet). */
   progress(): Progress
   /** Sant når fremdriften ikke kan skrives (se `Blocked` i progressStorage.ts). */
   readOnly(): boolean
@@ -107,6 +147,10 @@ export interface SyncHost {
   merge(remote: Progress): void
   /** Erstatter fremdriften med `remote` (innstillingene står) og lagrer. */
   replace(remote: Progress): void
+  /**
+   * Kjører `run` mens ingen annen fane synkroniserer (Web Locks). Uten: kjøres med en gang.
+   */
+  lock?<T>(run: () => Promise<T>): Promise<T>
   parseOptions?(): ParseOptions
   now?(): Date
   setTimer?(run: () => void, ms: number): unknown
@@ -151,7 +195,16 @@ function asRemote(body: Record<string, unknown>): RemoteProgress | null {
   }
 }
 
-type Mode = 'pull' | 'push'
+/** UTC-døgnet (som grensene på tjeneren følger). */
+const utcDay = (date: Date): string => date.toISOString().slice(0, 10)
+
+/**
+ *   sync    hent, flett, send det tjeneren mangler (oppstart, «Synkroniser nå», synlig igjen)
+ *   push    som `sync`, men bare når noe er endret her siden sist (tidtakeren, skjult fane)
+ *   fetch   hent og flett, send ikke (det sendes av tidtakeren): når det øves igjen etter en
+ *           pause, så fanen ser det som er gjort på andre enheter
+ */
+type Mode = 'sync' | 'push' | 'fetch'
 
 export class SyncEngine {
   #host: SyncHost
@@ -161,18 +214,20 @@ export class SyncEngine {
   #available = false
   #listeners = new Set<(snapshot: SyncSnapshot) => void>()
   #running: Promise<void> | null = null
-  #queued: Mode | null = null
+  #queued: { mode: Mode; keepalive: boolean } | null = null
   #pushTimer: unknown = null
   #retryTimer: unknown = null
   #retries = 0
   #lastPullAt = 0
-  #gone = false
+  #lastChangeAt = 0
+  /** Første endring som ikke er sendt (for PUSH_MAX_WAIT_MS). */
+  #firstPendingAt = 0
   /** Helsesjekken feilet fordi nettet manglet (ikke fordi synkronisering mangler). */
   #healthOffline = false
   /** Kjente endringer som ikke er sendt (regnes ikke ut på nytt ved hver visning). */
   #pending = false
-  /** Øvingen på enheten er alt tatt vare på ved denne tilkoblingen. */
-  #backedUp = false
+  /** UTC-døgnet tjeneren sa «for mange lagringer i dag» (429); ingen sending før neste. */
+  #savesFullDay: string | null = null
 
   constructor(host: SyncHost) {
     this.#host = host
@@ -196,6 +251,11 @@ export class SyncEngine {
   /** Koden, bare til «Vis koden». */
   get code(): string | null {
     return this.#state.code ?? null
+  }
+
+  /** Sant når synkronisering finnes her (helsesjekken svarte, eller enheten er koblet). */
+  get available(): boolean {
+    return this.#available
   }
 
   subscribe(listener: (snapshot: SyncSnapshot) => void): () => void {
@@ -228,6 +288,11 @@ export class SyncEngine {
       for (const key of ['code', 'name', 'rev', 'syncedHash', 'syncedAt', 'lastUser'] as const) {
         if (typeof value[key] === 'string') state[key] = value[key]
       }
+      if (Array.isArray(value.copies)) {
+        state.copies = value.copies.filter(
+          (day): day is string => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day),
+        )
+      }
       if (state.code !== undefined && !CODE_PATTERN.test(state.code)) delete state.code
       return state
     } catch {
@@ -251,12 +316,25 @@ export class SyncEngine {
     if (!this.#available) return this.#emit()
     if (this.#state.code === undefined) {
       this.#clearTimers()
-      this.#set('disconnected')
+      this.#pending = false
+      if (this.#status !== 'disconnected') this.#set('disconnected', this.#goneMessage())
+      else this.#emit()
     } else if (before !== this.#state.code) {
       void this.pull()
     } else {
+      // En annen fane har sendt: ingenting å sende her hvis fremdriften er den samme.
+      if (this.#pending && !this.#dirty()) {
+        this.#pending = false
+        this.#cancel(this.#pushTimer)
+        this.#pushTimer = null
+      }
       this.#emit()
     }
+  }
+
+  /** Meldingen om sletting står til enheten kobles til igjen. */
+  #goneMessage(): string | null {
+    return this.#message === SYNC_MESSAGES.gone ? this.#message : null
   }
 
   #dirty(): boolean {
@@ -288,7 +366,7 @@ export class SyncEngine {
     this.#retries += 1
     this.#retryTimer = this.#schedule(() => {
       this.#retryTimer = null
-      void this.#run('pull')
+      void this.#run('sync')
     }, delay)
   }
 
@@ -297,45 +375,68 @@ export class SyncEngine {
   /** Ved oppstart: finnes synkronisering her? Er enheten koblet, hentes og flettes det. */
   async start(): Promise<void> {
     this.#set('checking')
+    this.#state = this.#readState()
     const health = await this.#host.api.health()
-    if (!health.ok && health.kind !== 'network') {
-      this.#available = false
-      return this.#set('unavailable', SYNC_MESSAGES.missing)
-    }
-    this.#available = health.ok
-    this.#healthOffline = !health.ok
-    if (!health.ok) {
-      // Uten nett vet vi ikke om synkronisering finnes. Er enheten koblet, prøves det igjen.
-      if (this.#state.code === undefined) return this.#set('unavailable', SYNC_MESSAGES.offline)
+    const connected = this.#state.code !== undefined
+    if (health.ok) {
       this.#available = true
-      this.#set('offline', SYNC_MESSAGES.offline)
-      return this.#scheduleRetry()
+      this.#healthOffline = false
+      if (!connected) return this.#set('disconnected')
+      return this.pull()
     }
-    if (this.#state.code === undefined) return this.#set('disconnected')
-    await this.pull()
+    if (!connected) {
+      // Ikke koblet: uten svar vet vi ikke om synkronisering finnes, og ingen kode sendes.
+      this.#available = false
+      this.#healthOffline = health.kind === 'network'
+      return this.#set(
+        'unavailable',
+        health.kind === 'network' ? SYNC_MESSAGES.offline : SYNC_MESSAGES.missing,
+      )
+    }
+    // Koblet: synkronisering fantes. Uten svar nå prøves det igjen senere.
+    this.#available = true
+    this.#healthOffline = false
+    this.#failed(health)
   }
 
-  /** Fremdriften er endret her: send om 60 s (tidtakeren startes ikke på nytt ved hver endring). */
+  /**
+   * Fremdriften er endret her (ikke i en annen fane): send 3 minutter etter siste endring,
+   * men høyst 15 minutter etter den første som ikke er sendt. Øves det igjen etter en pause
+   * på minst 5 minutter, hentes det først.
+   */
   notifyLocalChange(): void {
-    if (!this.#available || this.#state.code === undefined || this.#gone) return
-    // Tidtakeren går alt: ingen grunn til å regne ut fingeravtrykket ved hvert svar.
-    if (this.#pushTimer !== null) return
-    const dirty = this.#dirty()
-    if (dirty !== this.#pending) {
-      this.#pending = dirty
+    if (!this.#canSend()) return
+    const now = this.#now().getTime()
+    if (!this.#pending) {
+      if (!this.#dirty()) return
+      this.#pending = true
+      this.#firstPendingAt = now
       this.#emit()
     }
-    if (!dirty) return
+    const resumed =
+      now - this.#lastChangeAt >= PULL_INTERVAL_MS && now - this.#lastPullAt >= PULL_INTERVAL_MS
+    this.#lastChangeAt = now
+    if (resumed) void this.#run('fetch')
+    this.#cancel(this.#pushTimer)
+    const delay = Math.max(
+      0,
+      Math.min(PUSH_DELAY_MS, this.#firstPendingAt + PUSH_MAX_WAIT_MS - now),
+    )
     this.#pushTimer = this.#schedule(() => {
       this.#pushTimer = null
       void this.#run('push')
-    }, PUSH_DELAY_MS)
+    }, delay)
   }
 
-  /** Fanen skjules: det som ikke er sendt, sendes straks (med `keepalive`). */
+  #canSend(): boolean {
+    if (!this.#available || this.#state.code === undefined) return false
+    return this.#savesFullDay !== utcDay(this.#now())
+  }
+
+  /** Fanen skjules: det som ikke er sendt, hentes, flettes og sendes straks. */
   onHidden(): void {
-    if (!this.#available || this.#state.code === undefined || this.#gone) return
-    if (!this.#dirty()) return
+    if (!this.#canSend()) return
+    if (!this.#pending && !this.#dirty()) return
     this.#cancel(this.#pushTimer)
     this.#pushTimer = null
     void this.#run('push', true)
@@ -350,42 +451,56 @@ export class SyncEngine {
 
   /** Nettet er tilbake. */
   onOnline(): void {
-    if (this.#status === 'offline') void this.pull()
+    if (this.#status === 'offline' || this.#status === 'waiting') void this.pull()
     else if (this.#status === 'unavailable' && this.#healthOffline) void this.start()
   }
 
   /** Hent, flett og send det som mangler på tjeneren. */
   pull(): Promise<void> {
-    return this.#run('pull')
+    return this.#run('sync')
   }
 
   /** «Synkroniser nå». */
   syncNow(): Promise<void> {
-    this.#gone = false
     this.#retries = 0
-    return this.#run('pull')
+    this.#savesFullDay = null
+    return this.#run('sync')
   }
 
   /* ---------- selve synkroniseringen ---------- */
 
   #failed(result: Exclude<ApiResult<unknown>, { ok: true }>): void {
-    this.#pending = this.#dirty()
+    this.#pending = this.#state.code !== undefined && this.#dirty()
     if (result.kind === 'network') {
       this.#set('offline', SYNC_MESSAGES.offline)
       return this.#scheduleRetry()
     }
-    if (result.kind === 'missing') return this.#set('unavailable', SYNC_MESSAGES.missing)
+    if (result.kind === 'missing') {
+      // Enheten er koblet, så synkronisering fantes: en HTML-side eller Cloudflares egen 429
+      // betyr at tjeneren ikke svarer som den skal akkurat nå, ikke at den mangler.
+      if (result.status === 429) this.#retries = Math.max(this.#retries, RETRY_DELAYS_MS.length - 1)
+      this.#set('waiting', result.status === 429 ? SYNC_MESSAGES.freeLimit : SYNC_MESSAGES.noAnswer)
+      return this.#scheduleRetry()
+    }
     if (result.status === 404 && result.error === 'not-found') {
-      this.#gone = true
-      return this.#set('error', SYNC_MESSAGES.gone)
+      // Brukeren er slettet (fra en annen enhet): koble fra, fremdriften står.
+      this.#forget()
+      return this.#set('disconnected', SYNC_MESSAGES.gone)
+    }
+    if (result.status === 429 && result.error === 'too-many-saves') {
+      this.#savesFullDay = utcDay(this.#now())
+      this.#cancel(this.#pushTimer)
+      this.#pushTimer = null
+      return this.#set('error', SYNC_MESSAGES.tooManySaves)
     }
     this.#set('error', result.message)
     if (result.status === 503) this.#scheduleRetry()
   }
 
   /**
-   * Fletter tjenerens fremdrift inn i den på enheten. Første gang på en enhet tas den lokale
-   * fremdriften vare på først. Gir false (og setter feilen) når det ikke gikk.
+   * Fletter tjenerens fremdrift inn i den på enheten. Endrer flettingen fremdriften her, tas
+   * dagens kopi først (`#copyBeforeMerge`). Gir den leste fremdriften, null når tjeneren ikke
+   * har noen, eller false (og setter feilen) når det ikke gikk.
    */
   #mergeRemote(remote: RemoteProgress): Progress | null | false {
     if (remote.data === null) return null
@@ -398,19 +513,46 @@ export class SyncEngine {
       this.#set('error', SYNC_MESSAGES.unreadable)
       return false
     }
-    if (this.#state.syncedHash === undefined && !this.#backedUp) {
-      if (!this.#backupLocal()) {
-        this.#set('error', SYNC_MESSAGES.backupFailed)
-        return false
-      }
-      this.#backedUp = true
+    const local = this.#host.progress()
+    const merged = mergeProgress(local, parsed.progress, this.#now())
+    if (syncHash(merged) === syncHash(local)) return parsed.progress
+    if (!this.#copyBeforeMerge(local)) {
+      this.#set('error', SYNC_MESSAGES.backupFailed)
+      return false
     }
     this.#host.merge(parsed.progress)
     return parsed.progress
   }
 
-  /** Tar vare på fremdriften som ligger i nettleseren (SYNC_BACKUP_KEY, nummerert). */
-  #backupLocal(): boolean {
+  /**
+   * Dagens kopi av fremdriften før fletting (SYNC_COPY_PREFIX), hvis den ikke er tatt. De
+   * SYNC_COPIES siste dagene beholdes; eldre kopier av dette slaget slettes. Sant når kopien
+   * finnes (eller det ikke er noe å ta vare på).
+   */
+  #copyBeforeMerge(local: Progress): boolean {
+    if (!hasSyncData(local)) return true
+    const today = dayKey(this.#now())
+    const state = this.#readState()
+    const copies = state.copies ?? []
+    if (copies.includes(today)) return true
+    const read = readRaw(this.#host.storage, PROGRESS_STORAGE_KEY)
+    if (!read.ok) return false
+    if (read.raw === null) return true
+    if (!writeExact(this.#host.storage, `${SYNC_COPY_PREFIX}${today}`, read.raw)) return false
+    const next = [...copies, today].sort()
+    for (const old of next.slice(0, Math.max(0, next.length - SYNC_COPIES))) {
+      try {
+        this.#host.storage?.removeItem(`${SYNC_COPY_PREFIX}${old}`)
+      } catch {
+        // En kopi som ikke kan slettes, står.
+      }
+    }
+    this.#writeState({ ...state, copies: next.slice(-SYNC_COPIES) })
+    return true
+  }
+
+  /** Tar vare på fremdriften før den legges til side (SYNC_BACKUP_KEY, nummerert, slettes aldri). */
+  #backupAside(): boolean {
     if (!hasSyncData(this.#host.progress())) return true
     const read = readRaw(this.#host.storage, PROGRESS_STORAGE_KEY)
     if (!read.ok) return false
@@ -420,87 +562,92 @@ export class SyncEngine {
 
   #run(mode: Mode, keepalive = false, given: RemoteProgress | null = null): Promise<void> {
     if (this.#running) {
-      // Det som er i gang, gjøres ferdig; så én runde til (henting går foran sending).
-      this.#queued = this.#queued === 'pull' || mode === 'pull' ? 'pull' : 'push'
+      // Det som er i gang, gjøres ferdig; så én runde til (`sync` går foran `push` og `fetch`).
+      const queued = this.#queued
+      const next: Mode =
+        queued?.mode === 'sync' || mode === 'sync'
+          ? 'sync'
+          : queued?.mode === 'push'
+            ? 'push'
+            : mode
+      this.#queued = { mode: next, keepalive: keepalive || (queued?.keepalive ?? false) }
       return this.#running
     }
-    const run = this.#runOnce(mode, keepalive, given).finally(() => {
+    const once = () => this.#runOnce(mode, keepalive, given)
+    const run = (this.#host.lock ? this.#host.lock(once) : once()).finally(() => {
       this.#running = null
       const next = this.#queued
       this.#queued = null
-      if (next) void this.#run(next)
+      if (next) void this.#run(next.mode, next.keepalive)
     })
     this.#running = run
     return run
   }
 
   async #runOnce(mode: Mode, keepalive: boolean, given: RemoteProgress | null): Promise<void> {
+    // En annen fane kan ha koblet fra, eller sendt det samme, mens vi ventet på låsen.
     this.#state = this.#readState()
     const code = this.#state.code
     if (code === undefined || !this.#available) return
     if (this.#host.readOnly()) return this.#set('paused', SYNC_MESSAGES.paused)
+    if (mode === 'push') {
+      if (this.#savesFullDay === utcDay(this.#now())) return
+      if (!this.#dirty()) {
+        // Ingenting endret siden sist (en annen fane kan ha sendt det): ingen forespørsel.
+        this.#pending = false
+        return this.#emit()
+      }
+    }
     this.#set('syncing')
     this.#cancel(this.#retryTimer)
     this.#retryTimer = null
 
     let remote: RemoteProgress | null = given
-    if (remote === null && mode === 'pull') {
+    if (remote === null) {
       const got = await this.#host.api.getProgress(code)
       if (!got.ok) return this.#failed(got)
       remote = got.value
-      this.#lastPullAt = this.#now().getTime()
     }
+    this.#lastPullAt = this.#now().getTime()
 
     for (let round = 0; round < MAX_CONFLICT_ROUNDS; round += 1) {
-      // En annen fane kan ha koblet fra mens vi ventet.
       if (this.#readState().code !== code) return this.#emit()
-      let remoteHash: string | null = null
-      if (remote !== null) {
-        if (remote.name !== this.#state.name)
-          this.#writeState({ ...this.#state, name: remote.name })
-        const unchanged = remote.rev === this.#state.rev && !this.#dirty()
-        if (!unchanged) {
-          const merged = this.#mergeRemote(remote)
-          if (merged === false) return
-          remoteHash =
-            merged === null
-              ? null
-              : syncHash({ ...merged, settings: this.#host.progress().settings })
-        } else {
-          remoteHash = this.#state.syncedHash ?? null
-        }
-      }
+      if (remote.name !== this.#state.name) this.#writeState({ ...this.#state, name: remote.name })
+      const merged = this.#mergeRemote(remote)
+      if (merged === false) return
       const local = this.#host.progress()
       const localHash = syncHash(local)
-      const rev = remote?.rev ?? this.#state.rev
       const agreed =
-        remote !== null
-          ? remoteHash === localHash || (remote.data === null && !hasSyncData(local))
-          : localHash === this.#state.syncedHash
-      if (agreed || rev === undefined) {
-        if (rev !== undefined) this.#agree(rev, localHash)
+        merged === null
+          ? !hasSyncData(local)
+          : syncHash({ ...merged, settings: local.settings }) === localHash
+      if (agreed || mode === 'fetch') {
+        if (agreed) this.#agree(remote.rev, localHash)
         return this.#finish()
       }
-      const put = await this.#host.api.putProgress(code, rev, toSyncData(local), { keepalive })
+      if (this.#savesFullDay === utcDay(this.#now())) return this.#finish()
+      const put = await this.#host.api.putProgress(code, remote.rev, toSyncData(local), {
+        keepalive,
+      })
       if (put.ok) {
         this.#agree(put.value.rev, localHash)
         return this.#finish()
       }
       if (put.kind === 'http' && put.status === 409) {
-        remote = asRemote(put.body)
-        if (remote === null) return this.#set('error', put.message)
+        const next = asRemote(put.body)
+        if (next === null) return this.#set('error', put.message)
+        remote = next
         continue
       }
       return this.#failed(put)
     }
+    this.#pending = this.#dirty()
     this.#set('error', SYNC_MESSAGES.conflicts)
     this.#scheduleRetry()
   }
 
   #agree(rev: string, hash: string): void {
     this.#retries = 0
-    this.#pending = false
-    this.#gone = false
     this.#writeState({
       ...this.#readState(),
       rev,
@@ -510,13 +657,25 @@ export class SyncEngine {
   }
 
   #finish(): void {
-    // Endret mens det ble sendt: send igjen om litt.
     if (this.#dirty()) {
-      this.#pending = false
-      this.notifyLocalChange()
+      // Endret mens det ble sendt, eller hentet uten å sende: tidtakeren sender.
+      if (!this.#pending) {
+        this.#pending = true
+        this.#firstPendingAt = this.#now().getTime()
+      }
+      if (this.#pushTimer === null && this.#canSend()) {
+        this.#pushTimer = this.#schedule(() => {
+          this.#pushTimer = null
+          void this.#run('push')
+        }, PUSH_DELAY_MS)
+      }
     } else {
+      this.#pending = false
       this.#cancel(this.#pushTimer)
       this.#pushTimer = null
+    }
+    if (this.#savesFullDay === utcDay(this.#now()) && this.#pending) {
+      return this.#set('error', SYNC_MESSAGES.tooManySaves)
     }
     this.#set('synced')
   }
@@ -538,10 +697,22 @@ export class SyncEngine {
             : SYNC_MESSAGES.otherUser(name),
       }
     }
+    // Finnes ikke tjeneren her, sendes koden ingen steder.
+    if (!this.#available) {
+      return {
+        ok: false,
+        message: this.#healthOffline ? SYNC_MESSAGES.offline : SYNC_MESSAGES.missing,
+      }
+    }
     const got = await this.#host.api.getProgress(code)
     if (!got.ok) {
       if (got.kind === 'network') return { ok: false, message: SYNC_MESSAGES.offline }
-      if (got.kind === 'missing') return { ok: false, message: SYNC_MESSAGES.missing }
+      if (got.kind === 'missing') {
+        return {
+          ok: false,
+          message: got.status === 429 ? SYNC_MESSAGES.freeLimit : SYNC_MESSAGES.noAnswer,
+        }
+      }
       return { ok: false, message: got.message }
     }
     const localHasProgress = hasSyncData(this.#host.progress())
@@ -556,24 +727,14 @@ export class SyncEngine {
     }
   }
 
-  /** Øvingen på enheten skal legges til side: kopi først, så tom (eller tjenerens). */
-  #setAside(remote: Progress | null): boolean {
-    if (!this.#backupLocal()) return false
-    this.#backedUp = true
-    const empty = parseProgress(null).progress
-    this.#host.replace(remote ?? empty)
-    return true
-  }
-
   /** Kobler enheten til brukeren fra `lookup`. Gir meldingen som skal vises. */
   async connect(
     found: Extract<LookupResult, { ok: true }>,
     choice: LocalChoice = 'merge',
   ): Promise<{ ok: boolean; message: string }> {
     if (this.#host.readOnly()) return { ok: false, message: SYNC_MESSAGES.paused }
-    this.#backedUp = false
     if (choice === 'aside') {
-      let remote: Progress | null = null
+      let remote: Progress = parseProgress(null).progress
       if (found.remote.data !== null) {
         const parsed = parseProgress(
           JSON.stringify(found.remote.data),
@@ -585,14 +746,15 @@ export class SyncEngine {
         }
         remote = parsed.progress
       }
-      if (!this.#setAside(remote)) return { ok: false, message: SYNC_MESSAGES.backupFailed }
+      if (!this.#backupAside()) return { ok: false, message: SYNC_MESSAGES.backupFailed }
+      this.#host.replace(remote)
     }
     this.#retries = 0
-    this.#gone = false
+    this.#savesFullDay = null
     this.#available = true
-    // Ingen `syncedHash` ennå: første fletting tar sikkerhetskopi (er den ikke alt tatt).
-    this.#writeState({ v: 1, code: found.code, name: found.name })
-    await this.#run('pull', false, found.remote)
+    const { copies } = this.#readState()
+    this.#writeState({ v: 1, code: found.code, name: found.name, ...(copies ? { copies } : {}) })
+    await this.#run('sync', false, found.remote)
     return this.#status === 'synced'
       ? { ok: true, message: SYNC_MESSAGES.connected(found.name) }
       : { ok: true, message: this.#message ?? SYNC_MESSAGES.connected(found.name) }
@@ -604,7 +766,12 @@ export class SyncEngine {
     return hasSyncData(this.#host.progress()) && this.#state.lastUser !== undefined
   }
 
-  /** Lager en ny bruker på tjeneren og kobler enheten til den. */
+  /**
+   * Lager en ny bruker på tjeneren med fremdriften på enheten (én skriving der) og kobler
+   * enheten til den. Skal øvingen legges til side, tas kopien før brukeren lages, og
+   * enheten tømmes først når brukeren finnes; feiler noe, er ingen bruker laget, eller
+   * brukeren er laget og enheten koblet til den.
+   */
   async createUser(
     name: string,
     choice: LocalChoice = 'merge',
@@ -614,45 +781,80 @@ export class SyncEngine {
       return { ok: false, message: SYNC_MESSAGES.otherUser(this.#state.name ?? '') }
     }
     if (this.#host.readOnly()) return { ok: false, message: SYNC_MESSAGES.paused }
-    const created = await this.#host.api.createUser(name)
-    if (!created.ok) {
-      if (created.kind === 'network') return { ok: false, message: SYNC_MESSAGES.offline }
-      if (created.kind === 'missing') return { ok: false, message: SYNC_MESSAGES.missing }
-      return { ok: false, message: created.message }
+    if (!this.#available) {
+      return {
+        ok: false,
+        message: this.#healthOffline ? SYNC_MESSAGES.offline : SYNC_MESSAGES.missing,
+      }
     }
-    const { code } = created.value
-    this.#backedUp = false
-    if (choice === 'aside' && !this.#setAside(null)) {
+    if (choice === 'aside' && !this.#backupAside()) {
       return { ok: false, message: SYNC_MESSAGES.backupFailed }
     }
+    const empty = parseProgress(null).progress
+    const sent = choice === 'aside' ? empty : this.#host.progress()
+    const created = await this.#host.api.createUser(
+      name,
+      hasSyncData(sent) ? toSyncData(sent) : null,
+    )
+    if (!created.ok) {
+      if (created.kind === 'network') return { ok: false, message: SYNC_MESSAGES.offline }
+      if (created.kind === 'missing') {
+        return {
+          ok: false,
+          message: created.status === 429 ? SYNC_MESSAGES.freeLimit : SYNC_MESSAGES.noAnswer,
+        }
+      }
+      return { ok: false, message: created.message }
+    }
+    if (choice === 'aside') this.#host.replace(empty)
+    const { code } = created.value
     this.#retries = 0
-    this.#gone = false
-    this.#available = true
-    this.#writeState({ v: 1, code, name: created.value.name })
-    await this.#run('pull')
+    this.#savesFullDay = null
+    const { copies } = this.#readState()
+    this.#writeState({
+      v: 1,
+      code,
+      name: created.value.name,
+      rev: created.value.rev,
+      syncedHash: syncHash(sent),
+      syncedAt: this.#now().toISOString(),
+      ...(copies ? { copies } : {}),
+    })
+    this.#lastPullAt = this.#now().getTime()
+    // Endret mens brukeren ble laget: tidtakeren sender.
+    this.#finish()
     return { ok: true, code, name: created.value.name }
   }
 
   #forget(): void {
-    const code = this.#state.code
+    const { code, copies } = this.#readState()
     this.#clearTimers()
-    this.#gone = false
     this.#pending = false
-    this.#backedUp = false
-    this.#writeState({ v: 1, ...(code ? { lastUser: codeFingerprint(code) } : {}) })
+    this.#savesFullDay = null
+    this.#writeState({
+      v: 1,
+      ...(code ? { lastUser: codeFingerprint(code) } : {}),
+      ...(copies ? { copies } : {}),
+    })
     this.#set(
       this.#available ? 'disconnected' : 'unavailable',
       this.#available ? null : SYNC_MESSAGES.missing,
     )
   }
 
-  /** Kobler enheten fra. Det som ikke er sendt, prøves sendt først. Fremdriften står. */
-  async disconnect(): Promise<{ ok: true; message: string }> {
+  /**
+   * Kobler enheten fra. Det som ikke er sendt, prøves sendt først. Fremdriften står. Med
+   * `requireSent` (før nullstilling) kobles det ikke fra hvis noe ikke kom frem.
+   */
+  async disconnect(requireSent = false): Promise<{ ok: boolean; message: string }> {
     this.#state = this.#readState()
-    if (this.#state.code !== undefined && this.#available && !this.#gone && this.#dirty()) {
-      await this.#run('push')
+    if (this.#state.code !== undefined && this.#available && this.#dirty()) {
+      if (this.#canSend()) await this.#run('push')
+      if (requireSent && this.#readState().code !== undefined && this.#dirty()) {
+        return { ok: false, message: SYNC_MESSAGES.notSent }
+      }
     }
-    this.#forget()
+    if (this.#readState().code !== undefined) this.#forget()
     return { ok: true, message: SYNC_MESSAGES.disconnected }
   }
 
@@ -667,7 +869,12 @@ export class SyncEngine {
       return { ok: true, message: SYNC_MESSAGES.deleted }
     }
     if (result.kind === 'network') return { ok: false, message: SYNC_MESSAGES.offline }
-    if (result.kind === 'missing') return { ok: false, message: SYNC_MESSAGES.missing }
+    if (result.kind === 'missing') {
+      return {
+        ok: false,
+        message: result.status === 429 ? SYNC_MESSAGES.freeLimit : SYNC_MESSAGES.noAnswer,
+      }
+    }
     return { ok: false, message: result.message }
   }
 }

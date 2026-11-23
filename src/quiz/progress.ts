@@ -349,7 +349,8 @@ export const IMPORT_MESSAGES = {
 } as const
 
 export type ImportCheck =
-  { ok: true; parsed: ParseResult; summary: string } | { ok: false; message: string }
+  | { ok: true; parsed: ParseResult; summary: string; mergeSummary: (name: string) => string }
+  | { ok: false; message: string }
 
 /** Siste dag det er øvd, ut fra dagsloggen og resultatene. */
 export function lastPracticeDay(progress: Progress): string | null {
@@ -392,12 +393,25 @@ function hasProgress(progress: Progress): boolean {
   ].some((section) => Object.keys(section).length > 0)
 }
 
-/** Kvitteringen før import erstatter fremdriften (SPEC 5.6). */
-export function importSummary(progress: Progress): string {
+/** Hva filen har i seg (første setning i kvitteringene under). */
+function importFacts(progress: Progress): string {
   const count = taskCount(progress)
   const last = lastPracticeDay(progress)
   const when = last ? `, sist øvd ${shortDate(last)}` : '.'
-  return `Filen har ${count} oppgaver${when} Erstatt fremdriften på denne enheten?`
+  return `Filen har ${count} oppgaver${when}`
+}
+
+/** Kvitteringen før import erstatter fremdriften (SPEC 5.6). */
+export function importSummary(progress: Progress): string {
+  return `${importFacts(progress)} Erstatt fremdriften på denne enheten?`
+}
+
+/**
+ * Kvitteringen før import når enheten er koblet til en bruker (docs/synkronisering.md): da
+ * flettes filen inn, både her og hos brukeren på tjeneren, i stedet for å erstatte.
+ */
+export function importMergeSummary(progress: Progress, name: string): string {
+  return `${importFacts(progress)} Enheten er koblet til «${name}», så filen flettes inn i fremdriften her og hos brukeren på tjeneren. Ingenting erstattes eller slettes, og det som er øvd på andre enheter, står. Flette inn filen?`
 }
 
 /**
@@ -421,7 +435,12 @@ export function checkImport(text: string, options: ParseOptions = {}): ImportChe
         return { ok: false, message: IMPORT_MESSAGES.unreadable }
       }
       if (!hasProgress(parsed.progress)) return { ok: false, message: IMPORT_MESSAGES.noProgress }
-      return { ok: true, parsed, summary: importSummary(parsed.progress) }
+      return {
+        ok: true,
+        parsed,
+        summary: importSummary(parsed.progress),
+        mergeSummary: (name) => importMergeSummary(parsed.progress, name),
+      }
   }
 }
 

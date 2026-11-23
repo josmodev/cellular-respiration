@@ -24,6 +24,10 @@ import { MAX_HISTORY, MAX_SET_RESULTS } from '../src/quiz/progressSchema'
 import type { SrsState } from '../src/quiz/scheduler'
 
 /** Det som synkes, som tekst (innstillingene er utenfor). */
+/** Fast «nå» for flettingen (klokke foran klippes etter den). */
+const NOW = new Date('2026-11-23T12:00:00Z')
+const merge = (a: Progress, b: Progress): Progress => mergeProgress(a, b, NOW)
+
 const data = (progress: Progress): string => canonicalJson(toSyncData(progress))
 
 /** Slik fremdriften ser ut etter lagring og lesing (normalisert). */
@@ -121,7 +125,7 @@ describe('fletting: algebra', () => {
     for (const seed of SEEDS) {
       const a = randomProgress(seed)
       const b = randomProgress(seed + 1)
-      expect(data(mergeProgress(a, b)), `frø ${seed}`).toBe(data(mergeProgress(b, a)))
+      expect(data(merge(a, b)), `frø ${seed}`).toBe(data(merge(b, a)))
     }
   })
 
@@ -129,26 +133,24 @@ describe('fletting: algebra', () => {
     for (const seed of SEEDS) {
       const a = randomProgress(seed)
       const b = randomProgress(seed + 1)
-      expect(data(mergeProgress(a, a))).toBe(data(a))
-      const ab = mergeProgress(a, b)
-      expect(data(mergeProgress(ab, b))).toBe(data(ab))
-      expect(data(mergeProgress(ab, a))).toBe(data(ab))
-      expect(data(mergeProgress(ab, ab))).toBe(data(ab))
+      expect(data(merge(a, a))).toBe(data(a))
+      const ab = merge(a, b)
+      expect(data(merge(ab, b))).toBe(data(ab))
+      expect(data(merge(ab, a))).toBe(data(ab))
+      expect(data(merge(ab, ab))).toBe(data(ab))
     }
   })
 
   test('assosiativ: tre enheter gir samme svar uansett rekkefølge', () => {
     for (const seed of SEEDS.slice(0, 30)) {
       const [a, b, c] = [randomProgress(seed), randomProgress(seed + 1), randomProgress(seed + 2)]
-      expect(data(mergeProgress(mergeProgress(a, b), c))).toBe(
-        data(mergeProgress(a, mergeProgress(b, c))),
-      )
+      expect(data(merge(merge(a, b), c))).toBe(data(merge(a, merge(b, c))))
     }
   })
 
   test('resultatet er gyldig fremdrift: lagret og lest igjen er det uendret', () => {
     for (const seed of SEEDS) {
-      const merged = mergeProgress(randomProgress(seed), randomProgress(seed + 1))
+      const merged = merge(randomProgress(seed), randomProgress(seed + 1))
       const parsed = parseProgress(serializeProgress(merged))
       expect(parsed.status, `frø ${seed}`).toBe('ok')
       expect(data(parsed.progress)).toBe(data(merged))
@@ -158,8 +160,8 @@ describe('fletting: algebra', () => {
   test('innstillingene er alltid de lokale', () => {
     const local = withSettings(emptyProgress(), { dailyGoal: 50, uptoWeek: 14 })
     const remote = withSettings(emptyProgress(), { dailyGoal: 10, uptoWeek: 3 })
-    expect(mergeProgress(local, remote).settings).toEqual(local.settings)
-    expect(mergeProgress(remote, local).settings).toEqual(remote.settings)
+    expect(merge(local, remote).settings).toEqual(local.settings)
+    expect(merge(remote, local).settings).toEqual(remote.settings)
   })
 })
 
@@ -168,7 +170,7 @@ describe('fletting: ingen side mister registrert øving', () => {
     for (const seed of SEEDS) {
       const a = randomProgress(seed)
       const b = randomProgress(seed + 1)
-      const m = mergeProgress(a, b)
+      const m = merge(a, b)
       for (const side of [a, b]) {
         for (const [key, result] of Object.entries(side.results)) {
           const days = m.results[key].history.map((attempt) => attempt.d)
@@ -197,7 +199,7 @@ describe('fletting: ingen side mister registrert øving', () => {
     const base = recordAnswers(emptyProgress(), { 'q:q-pfk1': 1 }, new Date('2026-11-20T10:00'))
     const phone = recordAnswers(base, { 'q:q-hk': 0.5 }, new Date('2026-11-22T10:00'))
     const laptop = recordAnswers(base, { 'q:q-gapdh': 1 }, new Date('2026-11-23T10:00'))
-    const merged = mergeProgress(phone, laptop)
+    const merged = merge(phone, laptop)
     expect(Object.keys(merged.results).sort()).toEqual(['q:q-gapdh', 'q:q-hk', 'q:q-pfk1'])
     expect(Object.keys(merged.cards).sort()).toEqual(['q:q-gapdh', 'q:q-hk', 'q:q-pfk1'])
     expect(merged.days['2026-11-22'].done).toBe(1)
@@ -227,7 +229,7 @@ describe('fletting: regelen felt for felt', () => {
       full: '2026-11-21',
       shown: '2026-11-23',
     }
-    expect(mergeProgress(a, b).results['map:name:atp']).toEqual({
+    expect(merge(a, b).results['map:name:atp']).toEqual({
       n: 5,
       history: [
         { d: '2026-11-20', s: 1 },
@@ -251,7 +253,7 @@ describe('fletting: regelen felt for felt', () => {
       n: 5,
       history: days.filter((_, i) => i % 2 === 1).map((d) => ({ d, s: 1 })),
     }
-    const merged = mergeProgress(normal(a), normal(b)).results['q:x']
+    const merged = merge(normal(a), normal(b)).results['q:x']
     expect(merged.history.map((x) => x.d)).toEqual(days.slice(-MAX_HISTORY))
     expect(merged.n).toBe(MAX_HISTORY)
   })
@@ -296,7 +298,7 @@ describe('fletting: regelen felt for felt', () => {
       seen: '2026-11-22',
       pretest: '2026-11-18',
     }
-    expect(mergeProgress(a, b).stairs['area-tca']).toEqual({
+    expect(merge(a, b).stairs['area-tca']).toEqual({
       passed: { '1': '2026-11-20', '2': '2026-11-22', '3': '2026-11-23' },
       round: { '2': 'C', '3': 'B' },
       seen: '2026-11-22',
@@ -311,15 +313,15 @@ describe('fletting: regelen felt for felt', () => {
     a = recordSet(a, 'set-a', { points: 5, max: 10 }, new Date('2026-11-20T10:00'))
     b = recordSet(b, 'set-a', { points: 5, max: 10 }, new Date('2026-11-20T10:00'))
     b = recordSet(b, 'set-a', { points: 7, max: 10 }, new Date('2026-11-21T10:00'))
-    expect(mergeProgress(a, b).sets['set-a']).toEqual([
+    expect(merge(a, b).sets['set-a']).toEqual([
       { d: '2026-11-20', points: 5, max: 10 },
       { d: '2026-11-21', points: 7, max: 10 },
     ])
     for (let i = 0; i < 8; i += 1) {
       a = recordSet(a, 'set-b', { points: i, max: 10 }, new Date(`2026-11-${10 + i}T10:00`))
     }
-    expect(mergeProgress(a, b).sets['set-b']).toHaveLength(MAX_SET_RESULTS)
-    expect(mergeProgress(a, b).sets['set-b'].at(-1)?.points).toBe(7)
+    expect(merge(a, b).sets['set-b']).toHaveLength(MAX_SET_RESULTS)
+    expect(merge(a, b).sets['set-b'].at(-1)?.points).toBe(7)
   })
 
   test('journey: seneste dag vinner; samme dag med ulikt svar → «Kunne det ikke»', () => {
@@ -327,9 +329,9 @@ describe('fletting: regelen felt for felt', () => {
     const yes = recordJourney(emptyProgress(), key, true, new Date('2026-11-22T10:00'))
     const no = recordJourney(emptyProgress(), key, false, new Date('2026-11-22T12:00'))
     const later = recordJourney(emptyProgress(), key, true, new Date('2026-11-23T10:00'))
-    expect(mergeProgress(yes, no).journey[key]).toEqual({ d: '2026-11-22', ok: false })
-    expect(mergeProgress(no, yes).journey[key]).toEqual({ d: '2026-11-22', ok: false })
-    expect(mergeProgress(no, later).journey[key]).toEqual({ d: '2026-11-23', ok: true })
+    expect(merge(yes, no).journey[key]).toEqual({ d: '2026-11-22', ok: false })
+    expect(merge(no, yes).journey[key]).toEqual({ d: '2026-11-22', ok: false })
+    expect(merge(no, later).journey[key]).toEqual({ d: '2026-11-23', ok: true })
   })
 
   test('days: største per felt; høyst MAX_DAYS dager', () => {
@@ -337,7 +339,7 @@ describe('fletting: regelen felt for felt', () => {
     const b = emptyProgress()
     a.days['2026-11-23'] = { done: 12, newCards: 1, goal: 20 }
     b.days['2026-11-23'] = { done: 8, newCards: 4, goal: 30, min: 7 }
-    expect(mergeProgress(a, b).days['2026-11-23']).toEqual({
+    expect(merge(a, b).days['2026-11-23']).toEqual({
       done: 12,
       newCards: 4,
       goal: 30,
@@ -348,7 +350,7 @@ describe('fletting: regelen felt for felt', () => {
       const day = new Date(start + i * 86_400_000).toISOString().slice(0, 10)
       ;(i % 2 === 0 ? a : b).days[day] = { done: 1, newCards: 0, goal: 20 }
     }
-    expect(Object.keys(mergeProgress(a, b).days)).toHaveLength(MAX_DAYS)
+    expect(Object.keys(merge(a, b).days)).toHaveLength(MAX_DAYS)
   })
 
   test('milestones: tidligste dag', () => {
@@ -356,13 +358,13 @@ describe('fletting: regelen felt for felt', () => {
     const b = emptyProgress()
     a.milestones['q:first'] = '2026-11-22'
     b.milestones['q:first'] = '2026-11-20'
-    expect(mergeProgress(a, b).milestones['q:first']).toBe('2026-11-20')
+    expect(merge(a, b).milestones['q:first']).toBe('2026-11-20')
   })
 
   test('egne nøkler som «constructor» og «__proto__» er vanlige nøkler', () => {
     const a = emptyProgress()
     a.stairs['constructor'] = { passed: { '1': '2026-11-20' } }
-    const merged = mergeProgress(a, emptyProgress())
+    const merged = merge(a, emptyProgress())
     expect(merged.stairs['constructor']).toEqual({ passed: { '1': '2026-11-20' } })
     expect(Object.getPrototypeOf(merged.stairs)).toBe(Object.prototype)
   })
@@ -387,5 +389,119 @@ describe('det som synkes', () => {
   test('hasSyncData: tom fremdrift med bare innstillinger har ingenting', () => {
     expect(hasSyncData(withSettings(emptyProgress(), { dailyGoal: 50 }))).toBe(false)
     expect(hasSyncData(recordAnswers(emptyProgress(), { 'q:a': 1 }, new Date()))).toBe(true)
+  })
+})
+
+describe('sets: deterministisk og idempotent, rekkefølgen innen en dag står', () => {
+  const r = (d: string, points: number, minutes?: number) => ({
+    d,
+    points,
+    max: 10,
+    ...(minutes !== undefined ? { minutes } : {}),
+  })
+  const withSets = (list: ReturnType<typeof r>[]) => ({ ...emptyProgress(), sets: { s: list } })
+
+  test('to resultater samme dag på én enhet: «siste resultat» er det samme etter fletting', () => {
+    const phone = withSets([r('2026-11-20', 8), r('2026-11-20', 3)])
+    const server = withSets([r('2026-11-19', 1)])
+    expect(merge(phone, emptyProgress()).sets.s.at(-1)?.points).toBe(3)
+    expect(merge(phone, server).sets.s.map((x) => x.points)).toEqual([1, 8, 3])
+    expect(merge(server, phone).sets.s.map((x) => x.points)).toEqual([1, 8, 3])
+    // Og igjen med det flettede (tjeneren har nå alt): uendret.
+    const m = merge(phone, server)
+    expect(merge(m, phone)).toEqual(m)
+    expect(merge(m, m)).toEqual(m)
+  })
+
+  test('listen normaliseres også når den bare finnes på én side', () => {
+    const odd = withSets([r('2026-11-21', 4), r('2026-11-20', 8), r('2026-11-21', 4)])
+    const m = merge(odd, emptyProgress())
+    expect(m.sets.s).toEqual([r('2026-11-20', 8), r('2026-11-21', 4)])
+    expect(merge(m, m)).toEqual(m)
+    expect(data(merge(emptyProgress(), odd))).toBe(data(m))
+  })
+
+  test('ulike resultater samme dag på to enheter: samme rekkefølge uansett hvem som fletter', () => {
+    const a = withSets([r('2026-11-20', 8)])
+    const b = withSets([r('2026-11-20', 3)])
+    expect(merge(a, b).sets.s).toEqual(merge(b, a).sets.s)
+    expect(merge(a, b).sets.s).toHaveLength(2)
+  })
+
+  test('KJENT BEGRENSNING: to helt like resultater samme dag blir ett (de har ingen id)', () => {
+    const a = withSets([r('2026-11-20', 5), r('2026-11-20', 5)])
+    expect(merge(a, a).sets.s).toEqual([r('2026-11-20', 5)])
+  })
+
+  test('egenskaper over mange samme-dag-tilfeller: kommutativ, idempotent og absorberende', () => {
+    const random = rng(7)
+    const pick = <T>(xs: readonly T[]): T => xs[Math.floor(random() * xs.length)]
+    const gen = () =>
+      withSets(
+        Array.from({ length: Math.floor(random() * 7) }, () =>
+          r(
+            pick(['2026-11-19', '2026-11-20', '2026-11-21']),
+            pick([3, 5, 8]),
+            pick([undefined, 10]),
+          ),
+        ),
+      )
+    for (let i = 0; i < 2000; i += 1) {
+      const [a, b] = [gen(), gen()]
+      const m = merge(a, b)
+      expect(data(m), `nr. ${i}`).toBe(data(merge(b, a)))
+      expect(data(merge(m, m)), `nr. ${i}`).toBe(data(m))
+      expect(data(merge(m, a)), `nr. ${i}`).toBe(data(m))
+      expect(data(merge(m, b)), `nr. ${i}`).toBe(data(m))
+      expect(m.sets.s?.length ?? 0).toBeLessThanOrEqual(MAX_SET_RESULTS)
+    }
+  })
+})
+
+describe('klokke foran', () => {
+  const future = card({
+    due: '2027-03-05T00:00:00.000Z',
+    reps: 1,
+    lastReview: '2027-03-01T00:00:00.000Z',
+  })
+  const real = card({
+    due: '2026-12-20T00:00:00.000Z',
+    reps: 9,
+    lastReview: '2026-11-20T00:00:00.000Z',
+  })
+
+  test('en vurdering datert 2027 klippes til nå, og en senere ekte vurdering vinner over den', () => {
+    const wrong = { ...emptyProgress(), cards: { 'q:x': future } }
+    const right = { ...emptyProgress(), cards: { 'q:x': real } }
+    const m = merge(right, wrong)
+    expect(m.cards['q:x'].lastReview).toBe(NOW.toISOString())
+    // Neste dag vurderes kortet på riktig enhet: den vurderingen vinner (den ville ikke det
+    // mot 2027).
+    const later = card({ reps: 10, lastReview: '2026-11-24T09:00:00.000Z' })
+    const next = mergeProgress(
+      { ...emptyProgress(), cards: { 'q:x': later } },
+      m,
+      new Date('2026-11-24T10:00:00Z'),
+    )
+    expect(next.cards['q:x'].reps).toBe(10)
+  })
+
+  test('fremtidige dager blir dagen i dag og fortrenger ikke den ekte historikken med år', () => {
+    const wrong = emptyProgress()
+    wrong.results['q:x'] = { n: 1, history: [{ d: '2027-03-01', s: 0 }] }
+    wrong.days['2027-03-01'] = { done: 5, newCards: 0, goal: 20 }
+    wrong.journey['journey:a:b'] = { d: '2027-03-01', ok: true }
+    const m = merge(emptyProgress(), wrong)
+    expect(m.results['q:x'].history).toEqual([{ d: '2026-11-23', s: 0 }])
+    expect(Object.keys(m.days)).toEqual(['2026-11-23'])
+    expect(m.journey['journey:a:b'].d).toBe('2026-11-23')
+  })
+
+  test('innenfor ett døgn frem (tidssoner) røres ingenting', () => {
+    const p = {
+      ...emptyProgress(),
+      cards: { 'q:x': card({ lastReview: '2026-11-24T08:00:00.000Z' }) },
+    }
+    expect(merge(p, emptyProgress()).cards['q:x'].lastReview).toBe('2026-11-24T08:00:00.000Z')
   })
 })
