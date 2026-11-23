@@ -7,14 +7,25 @@ import { describe, expect, test } from 'vitest'
 import { computeLayout } from '../src/derive/layout'
 import {
   buildSearchIndex,
+  indexName,
   matchedAlso,
   normalize,
   search,
+  type SearchEntry,
+  type SearchHit,
+  type SearchKind,
   SEARCH_LIMIT,
   SEARCH_MAX_PER_METABOLITE,
-  type SearchHit,
+  searchWithTotal,
 } from '../src/derive/search'
-import { blockedTools, maskBlocked, openTool, searchBlocked } from '../src/map/rail/blocked'
+import {
+  blockedTools,
+  maskBlocked,
+  nameGroupsHidden,
+  openTool,
+  searchBlocked,
+} from '../src/map/rail/blocked'
+import { searchStatus } from '../src/map/rail/searchCombo.svelte'
 import LayerPanel from '../src/map/rail/LayerPanel.svelte'
 import MapRail from '../src/map/rail/MapRail.svelte'
 import { RAIL_UI } from '../src/map/rail/text'
@@ -62,6 +73,7 @@ describe('normalisering', () => {
     expect(search(index, '')).toEqual([])
     expect(search(index, '   ')).toEqual([])
     expect(search(index, '-')).toEqual([])
+    expect(search(index, '+')).toEqual([])
     expect(search(index, 'xyz')).toEqual([])
   })
 })
@@ -123,29 +135,109 @@ describe('indeksen', () => {
   })
 })
 
+/** En liten indeks laget i testen, så rekkefølgen kan skrives ut for hånd. */
+function entry(
+  kind: SearchKind,
+  id: string,
+  nb: string,
+  extra: { en?: string; abbr?: string; aliases?: string[]; pathwayName?: string } = {},
+): SearchEntry {
+  const name = {
+    nb,
+    en: extra.en ?? nb,
+    aliases: extra.aliases ?? [],
+    ...(extra.abbr ? { abbr: extra.abbr } : {}),
+  }
+  return {
+    kind,
+    id,
+    name,
+    ...(extra.pathwayName ? { pathway: 'p', pathwayName: extra.pathwayName } : {}),
+    fields: indexName(name),
+  }
+}
+
+describe('rangering i en fast indeks', () => {
+  const small: SearchEntry[] = [
+    entry('enzyme', 'pgi', 'fosfoglukoseisomerase', {
+      en: 'phosphoglucose isomerase',
+      abbr: 'PGI',
+      aliases: ['glukose-6-fosfat-isomerase'],
+    }),
+    entry('metabolite', 'g6p', 'glukose-6-fosfat', { en: 'glucose 6-phosphate', abbr: 'G6P' }),
+    entry('reaction', 'g6pase', 'defosforylering av glukose-6-fosfat'),
+    entry('pathway', 'glycolysis', 'glykolysen', { en: 'glycolysis' }),
+    entry('metabolite', 'glucose', 'glukose', { en: 'glucose' }),
+    entry('enzyme', 'gk', 'glukokinase', { en: 'glucokinase', abbr: 'GK' }),
+    entry('metabolite', 'gal', 'galaktose', { en: 'galactose', abbr: 'Gal' }),
+    entry('enzyme', 'ald', 'aldolase', { en: 'aldolase', aliases: ['A'] }),
+    entry('metabolite', 'dhap', 'dihydroksyacetonfosfat', { abbr: 'DHAP' }),
+  ]
+
+  test('ved likt nivå: norsk navn foran alias, selv om aliaset er et enzym', () => {
+    // «glukose 6»: begge starter med det (nivå 1), stoffet i norsk navn, enzymet i et alias.
+    // Trinnet har det bare inne i navnet (nivå 2).
+    expect(ids(search(small, 'glukose 6'))).toEqual([
+      'metabolite:g6p',
+      'enzyme:pgi',
+      'reaction:g6pase',
+    ])
+  })
+
+  test('ved likt nivå og felt: vei, så enzym og trinn, så stoff, så alfabetisk', () => {
+    // «gl» (to tegn): nivå 0–2. De fire første starter med «gl» i norsk navn.
+    expect(ids(search(small, 'gl'))).toEqual([
+      'pathway:glycolysis',
+      'enzyme:gk',
+      'metabolite:glucose',
+      'metabolite:g6p',
+      // så nivå 1 i et alias, og nivå 2 (et ord starter med «gl»)
+      'enzyme:pgi',
+      'reaction:g6pase',
+    ])
+  })
+
+  test('forkortelse foran engelsk navn ved likt nivå', () => {
+    // «ga»: forkortelsen Gal (nivå 1) og det engelske navnet «galactose» (nivå 1) i samme rad;
+    // det norske navnet «galaktose» starter også med «ga» og vinner.
+    expect(search(small, 'ga')[0].field).toBe('nb')
+    // «gk»: eksakt på forkortelsen.
+    expect(search(small, 'gk')[0]).toMatchObject({ field: 'abbr', tier: 0 })
+  })
+
+  test('ett tegn gir bare eksakte treff', () => {
+    expect(ids(search(small, 'a'))).toEqual(['enzyme:ald'])
+    expect(search(small, 'g')).toEqual([])
+  })
+
+  test('to tegn gir nivå 0–2, men ikke «inneholder»', () => {
+    // «os» står inne i «glukose» og «fosfoglukoseisomerase», men starter ingen ord.
+    expect(search(small, 'os')).toEqual([])
+    // «fo» starter et ord i «glukose-6-fosfat» (nivå 2).
+    expect(search(small, 'fo').every((h) => h.tier <= 2)).toBe(true)
+    expect(ids(search(small, 'fo'))).toContain('metabolite:g6p')
+  })
+
+  test('fra tre tegn også «inneholder»', () => {
+    const hits = search(small, 'ose')
+    expect(hits.some((h) => h.tier === 3)).toBe(true)
+    expect(ids(hits)).toContain('metabolite:glucose')
+  })
+
+  test('totalen telles før listen kuttes', () => {
+    expect(searchWithTotal(small, 'gl', 2)).toMatchObject({ total: 6 })
+    expect(searchWithTotal(small, 'gl', 2).hits).toHaveLength(2)
+    expect(searchWithTotal(small, '  ')).toEqual({ hits: [], total: 0 })
+  })
+})
+
 describe('rangering', () => {
-  const KIND = { pathway: 0, enzyme: 1, reaction: 1, metabolite: 2 } as const
   const collator = new Intl.Collator('nb')
 
-  test.each(['pfk', 'atp', 'glukose', 'hmg', 'citrate', 'urea', 'koa', 'a'])(
-    '«%s»: nivå, så type, så alfabetisk',
-    (query) => {
-      const hits = search(index, query)
-      expect(hits.length).toBeLessThanOrEqual(SEARCH_LIMIT)
-      for (let i = 1; i < hits.length; i++) {
-        const [a, b] = [hits[i - 1], hits[i]]
-        const order =
-          a.tier - b.tier ||
-          KIND[a.entry.kind] - KIND[b.entry.kind] ||
-          collator.compare(a.entry.name.nb, b.entry.name.nb) ||
-          collator.compare(a.entry.pathwayName ?? '', b.entry.pathwayName ?? '')
-        expect(order).toBeLessThanOrEqual(0)
-      }
-    },
-  )
-
-  test('høyst tolv treff', () => {
-    expect(search(index, 'a')).toHaveLength(SEARCH_LIMIT)
+  test('høyst tolv treff, og totalen sier hvor mange det var', () => {
+    const { hits, total } = searchWithTotal(index, 'ase')
+    expect(hits).toHaveLength(SEARCH_LIMIT)
+    expect(total).toBeGreaterThan(SEARCH_LIMIT)
   })
 
   test('eksakt treff først, også på forkortelse og engelsk navn', () => {
@@ -238,6 +330,23 @@ describe('sperring', () => {
     expect(searchBlocked({ ...free, names: true, quiz: true })).toBe(RAIL_UI.searchInQuiz)
   })
 
+  test('stoffer, enzymer og veinavn skjult sperrer; strukturformlene alene gjør det ikke', () => {
+    const none = {
+      enzymes: false,
+      metabolites: false,
+      cofactors: false,
+      regulation: false,
+      structures: false,
+      routes: false,
+    }
+    expect(nameGroupsHidden(none)).toBe(false)
+    expect(nameGroupsHidden({ ...none, structures: true })).toBe(false)
+    expect(nameGroupsHidden({ ...none, cofactors: true, regulation: true })).toBe(false)
+    expect(nameGroupsHidden({ ...none, metabolites: true })).toBe(true)
+    expect(nameGroupsHidden({ ...none, enzymes: true })).toBe(true)
+    expect(nameGroupsHidden({ ...none, routes: true })).toBe(true)
+  })
+
   test('et åpent søk lukkes når det slås av', () => {
     const off = { ...blockedTools({ quiz: true, journey: false }), search: RAIL_UI.searchInQuiz }
     expect(openTool('search', off)).toBeNull()
@@ -247,9 +356,8 @@ describe('sperring', () => {
   test('MapView kobler sperringen til knappen, hurtigtastene og «Lag» på telefon', () => {
     const view = read('src/views/MapView.svelte')
     expect(view).toContain('searchBlocked({')
-    expect(view).toMatch(
-      /names: app\.hidden\.metabolites \|\| app\.hidden\.enzymes \|\| app\.hidden\.routes/,
-    )
+    expect(view).toContain('names: namesHidden,')
+    expect(view).toContain('const namesHidden = $derived(nameGroupsHidden(app.hidden))')
     expect(view).toMatch(/case 's':\s*case 'S':\s*case '\/':[\s\S]*?if \(blocked\.search\) return/)
     expect(view).toContain('searchOff={blocked.search ?? null}')
   })
@@ -299,11 +407,31 @@ describe('panelet', () => {
     expect(panel).toContain('role="option"')
   })
 
-  test('et valg går gjennom app.flyTo, som en dyplenke', () => {
+  test('et valg går gjennom app.flyTo, som en dyplenke, og fokus går til panelets overskrift', () => {
     const view = read('src/views/MapView.svelte')
     expect(view).toMatch(
-      /function pickSearch[\s\S]*?closeTool\(\)\s*app\.flyTo\(\{ kind, id \}, node\)/,
+      /function pickSearch[\s\S]*?tool = null\s*app\.flyTo\(\{ kind, id \}, node\)\s*focusPanelTitle\(\)/,
     )
+    expect(view).toMatch(
+      /function focusPanelTitle[\s\S]*?querySelector<HTMLElement>\('\.ip-title'\)/,
+    )
+    expect(read('src/map/panel/PanelHeader.svelte')).toMatch(
+      /<h2 class="ip-title"[^>]*tabindex="-1"/,
+    )
+  })
+
+  test('statuslinjen: antall treff, kuttet liste, ingen treff, og ingenting uten spørring', () => {
+    expect(searchStatus('glukose', 3, 3)).toBe('3 treff')
+    expect(searchStatus('ase', 12, 107)).toBe('Viser 12 av 107. Skriv mer for å snevre inn.')
+    expect(searchStatus('xyz', 0, 0)).toBe(RAIL_UI.searchNone)
+    for (const q of ['', '  ', '-', '+']) expect(searchStatus(q, 0, 0)).toBe('')
+  })
+
+  test('Lag-raden «Søk i kartet» er minst 44 px på berøringsskjerm, og hintet skjules der', () => {
+    const layers = read('src/map/rail/LayerPanel.svelte')
+    expect(layers).toMatch(/\(pointer: coarse\) \{[\s\S]*?\.search \.rl-btn \{\s*min-height: 44px/)
+    const panel = read('src/map/rail/SearchPanel.svelte')
+    expect(panel).toMatch(/@media \(hover: none\) \{\s*\.keys \{\s*display: none/)
   })
 
   test('ingen faste tekster i komponenten: de står i text.ts', () => {

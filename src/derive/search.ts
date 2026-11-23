@@ -12,9 +12,17 @@
 //                  vanlige tegn (CO₂ = co2, NAD⁺ = nad+ = nad); greske bokstaver skrives ut
 //                  (α = alfa = alpha, β = beta, γ = gamma, Δ = delta); æ, ø og å beholdes,
 //                  andre aksenter faller bort.
-//   rangering      eksakt > starter med > et ord starter med > inneholder (inne i ett ord,
-//                  så «atp» ikke treffer «that phosphorylate»). Ved likt: vei >
-//                  enzym og trinn > stoff, så alfabetisk (nb), så veien treffet står i.
+//   nivåer         0 eksakt, 1 starter med, 2 et ord starter med, 3 inneholder (inne i ett
+//                  ord, så «atp» ikke treffer «that phosphorylate»). Korte spørringer gir
+//                  færre nivåer, så listen ikke fylles av tilfeldige treff: ett tegn (etter
+//                  normaliseringen) bare eksakt, to tegn nivå 0–2, «inneholder» fra tre tegn.
+//   rangering      lavest nivå først. Ved likt nivå: feltet som traff (norsk navn >
+//                  forkortelse > engelsk navn og alias), så typen (vei > enzym og trinn >
+//                  stoff), så alfabetisk (nb), så veien treffet står i. Feltet før typen gjør
+//                  at stoffet glukose-6-fosfat (norsk navn) står foran et enzym som bare har
+//                  «glukose-6-fosfat-isomerase» som alias, ved «glukose 6».
+//   antall         høyst SEARCH_LIMIT treff vises; searchWithTotal sier også hvor mange det
+//                  var i alt.
 //   stoffer        et stoff som står som stasjon i flere veier, gir én rad per vei (høyst
 //                  tre), med veien som undertekst og stasjonen som mål. Valutastoffer,
 //                  ioner og elektronbærere (`kind` currency, ion, electron-carrier: ATP,
@@ -48,7 +56,7 @@ export interface SearchEntry {
   fields: readonly IndexedField[]
 }
 
-interface IndexedField {
+export interface IndexedField {
   field: SearchField
   text: string
   norm: string
@@ -129,7 +137,8 @@ function wordStarts(text: string): string[] {
   return out
 }
 
-function indexName(name: Name): IndexedField[] {
+/** Navnefeltene slik søket leter i dem: normalisert, med ordstarter og ord. */
+export function indexName(name: Name): IndexedField[] {
   const raw: [SearchField, string][] = [
     ['nb', name.nb],
     ...(name.abbr ? ([['abbr', name.abbr]] as [SearchField, string][]) : []),
@@ -250,18 +259,28 @@ const KIND_RANK: Readonly<Record<SearchKind, number>> = {
   metabolite: 2,
 }
 
+/** Rangen til feltet som traff, ved likt nivå: norsk navn > forkortelse > engelsk og alias. */
+const FIELD_RANK: Readonly<Record<SearchField, number>> = { nb: 0, abbr: 1, en: 2, alias: 2 }
+
+/** Det høyeste nivået en spørring av denne lengden (normalisert) kan treffe på. */
+export function maxTier(query: string): SearchHit['tier'] {
+  const length = [...query].length
+  return length <= 1 ? 0 : length === 2 ? 2 : 3
+}
+
 /** Det beste feltet i en rad for spørringen, eller null når ingenting treffer. */
 function matchEntry(entry: SearchEntry, query: string): Omit<SearchHit, 'entry'> | null {
+  const top = maxTier(query)
   let best: Omit<SearchHit, 'entry'> | null = null
   for (const f of entry.fields) {
     const tier =
       f.norm === query
         ? 0
-        : f.norm.startsWith(query)
+        : top >= 1 && f.norm.startsWith(query)
           ? 1
-          : f.words.some((w) => w.startsWith(query))
+          : top >= 2 && f.words.some((w) => w.startsWith(query))
             ? 2
-            : f.tokens.some((t) => t.includes(query))
+            : top >= 3 && f.tokens.some((t) => t.includes(query))
               ? 3
               : null
     // Feltene står i rekkefølgen nb, forkortelse, engelsk, alias: ved likt vinner det første.
@@ -272,16 +291,16 @@ function matchEntry(entry: SearchEntry, query: string): Omit<SearchHit, 'entry'>
 }
 
 /**
- * Treffene for en spørring, best først (se reglene øverst). Tom spørring (eller bare
- * tegn som faller bort) gir ingen treff.
+ * Treffene for en spørring, best først (se reglene øverst), høyst `limit`, og antallet i
+ * alt. Tom spørring (eller bare tegn som faller bort) gir ingen treff.
  */
-export function search(
+export function searchWithTotal(
   index: readonly SearchEntry[],
   query: string,
   limit = SEARCH_LIMIT,
-): SearchHit[] {
+): { hits: SearchHit[]; total: number } {
   const q = normalize(query)
-  if (q === '') return []
+  if (q === '') return { hits: [], total: 0 }
   const hits: SearchHit[] = []
   for (const entry of index) {
     const match = matchEntry(entry, q)
@@ -290,11 +309,21 @@ export function search(
   hits.sort(
     (a, b) =>
       a.tier - b.tier ||
+      FIELD_RANK[a.field] - FIELD_RANK[b.field] ||
       KIND_RANK[a.entry.kind] - KIND_RANK[b.entry.kind] ||
       collator.compare(a.entry.name.nb, b.entry.name.nb) ||
       collator.compare(a.entry.pathwayName ?? '', b.entry.pathwayName ?? ''),
   )
-  return hits.slice(0, limit)
+  return { hits: hits.slice(0, limit), total: hits.length }
+}
+
+/** Treffene for en spørring, best først, høyst `limit` (se searchWithTotal). */
+export function search(
+  index: readonly SearchEntry[],
+  query: string,
+  limit = SEARCH_LIMIT,
+): SearchHit[] {
+  return searchWithTotal(index, query, limit).hits
 }
 
 /**

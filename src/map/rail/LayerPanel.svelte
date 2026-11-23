@@ -281,5 +281,10 @@
     .fam {
       min-height: 36px;
     }
+
+    /* Treffmålet på berøringsskjerm. */
+    .search .rl-btn {
+      min-height: 44px;
+    }
   }
 </style>

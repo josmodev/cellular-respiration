@@ -1,6 +1,7 @@
 // Hvilke verktøy i skinnen som er slått av en stund, og hvorfor. MapView bruker svaret til
 // knappene (MapRail `disabled`), til hurtigtastene, til å lukke et panel som står åpent når
 // verktøyet slås av, og til å avvise et valg i et slikt panel.
+import type { HideGroup } from '../../store/app.svelte'
 import { RAIL_UI, type RailTool } from './text'
 
 /** Det som slår av verktøy: en øvingsøkt (`quiz`, tidligere kartquizen) og en reise. */
@@ -77,4 +78,12 @@ export function searchBlocked(mode: SearchMode): string | null {
   if (mode.journey) return RAIL_UI.searchInJourney
   if (mode.names) return RAIL_UI.searchNamesHidden
   return null
+}
+
+/**
+ * Sant når «Skjul navn» skjuler navn søket ville vist: stoffer, enzymer eller veinavn.
+ * Strukturformlene (og kolonnene i banearket) er ikke navn: de alene slår ikke av søket.
+ */
+export function nameGroupsHidden(hidden: Readonly<Record<HideGroup, boolean>>): boolean {
+  return hidden.metabolites || hidden.enzymes || hidden.routes
 }

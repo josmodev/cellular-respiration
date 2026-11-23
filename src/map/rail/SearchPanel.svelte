@@ -1,9 +1,11 @@
 <!--
   Panelet «Søk» i skinnen: et tekstfelt og treffene under (src/derive/search.ts). Feltet er
-  en combobox som styrer listen (aria-activedescendant): pil opp og ned flytter markeringen,
-  Enter velger det markerte treffet (eller det første), Esc lukker panelet. Et klikk på et
-  treff velger det. MapView lukker panelet, flyr kartet dit og velger tingen (app.flyTo),
-  som en dyplenke.
+  en combobox som styrer listen (aria-activedescendant). Tilstanden og tastene står i
+  ./searchCombo.svelte.ts: første treff er markert når listen endres, pil opp og ned flytter
+  markeringen, Enter velger det markerte treffet og Esc lukker panelet (ingenting under en
+  IME-sammensetning). Statuslinjen sier hvor mange treff det er. Et klikk på et treff velger
+  det. MapView lukker panelet, flyr kartet dit og velger tingen (app.flyTo), som en dyplenke,
+  og flytter fokus til overskriften i informasjonspanelet.
 
   Props
     index    indeksen over det som er tegnet (buildSearchIndex)
@@ -11,7 +13,8 @@
     onclose  Esc i feltet
 -->
 <script lang="ts">
-  import { matchedAlso, search, type SearchEntry, type SearchHit } from '../../derive/search'
+  import { matchedAlso, type SearchEntry, type SearchHit } from '../../derive/search'
+  import { SearchCombo } from './searchCombo.svelte'
   import { RAIL_UI } from './text'
 
   interface Props {
@@ -22,14 +25,9 @@
 
   let { index, onpick, onclose }: Props = $props()
 
-  let query = $state('')
-  /** Det markerte treffet (piltastene), eller -1 før piltastene er brukt. */
-  let active = $state(-1)
+  const combo = new SearchCombo(() => index)
   let input = $state<HTMLInputElement>()
   let list = $state<HTMLUListElement>()
-
-  const hits = $derived(search(index, query))
-  const empty = $derived(query.trim() !== '' && hits.length === 0)
 
   export function focusInput(): void {
     input?.focus({ preventScroll: true })
@@ -44,55 +42,36 @@
     return ''
   }
 
-  function move(to: number): void {
-    if (hits.length === 0) return
-    active = (to + hits.length) % hits.length
-    list
-      ?.querySelector(`#mk-search-${active}`)
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }
-
   function onkeydown(event: KeyboardEvent): void {
-    switch (event.key) {
-      case 'ArrowDown':
-        move(active + 1)
-        break
-      case 'ArrowUp':
-        move(active < 0 ? hits.length - 1 : active - 1)
-        break
-      case 'Enter': {
-        const hit = hits[active] ?? hits[0]
-        if (!hit) return
-        onpick(hit)
-        break
-      }
-      case 'Escape':
-        onclose()
-        break
-      default:
-        return
-    }
+    const result = combo.key(event)
+    if (!result) return
     event.preventDefault()
+    if (result.kind === 'pick') onpick(result.hit)
+    else if (result.kind === 'close') onclose()
+    else
+      list
+        ?.querySelector(`#mk-search-${result.to}`)
+        ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }
 </script>
 
 <input
   bind:this={input}
-  bind:value={query}
+  value={combo.query}
   class="field"
   type="search"
   role="combobox"
   aria-label={RAIL_UI.searchLabel}
-  aria-expanded={hits.length > 0}
+  aria-expanded={combo.hits.length > 0}
   aria-controls="mk-search-list"
   aria-autocomplete="list"
-  aria-activedescendant={active >= 0 && hits[active] ? `mk-search-${active}` : undefined}
+  aria-activedescendant={combo.hits[combo.active] ? `mk-search-${combo.active}` : undefined}
   placeholder={RAIL_UI.searchPlaceholder}
   autocomplete="off"
   autocapitalize="off"
   spellcheck="false"
   enterkeyhint="search"
-  oninput={() => (active = -1)}
+  oninput={(event) => combo.setQuery(event.currentTarget.value)}
   {onkeydown}
 />
 
@@ -103,7 +82,7 @@
   role="listbox"
   aria-label={RAIL_UI.searchResults}
 >
-  {#each hits as hit, i (`${hit.entry.kind}:${hit.entry.id}:${hit.entry.node ?? ''}`)}
+  {#each combo.hits as hit, i (`${hit.entry.kind}:${hit.entry.id}:${hit.entry.node ?? ''}`)}
     {@const also = matchedAlso(hit)}
     {@const sub = subOf(hit)}
     <li
@@ -111,10 +90,10 @@
       class="hit"
       role="option"
       tabindex="-1"
-      aria-selected={i === active}
+      aria-selected={i === combo.active}
       onclick={() => onpick(hit)}
       onkeydown={(event) => event.key === 'Enter' && onpick(hit)}
-      onpointermove={() => (active = i)}
+      onpointermove={() => combo.point(i)}
     >
       <span class="name">
         {hit.entry.name.nb}{#if also}<span class="also">{` (${also})`}</span>{/if}
@@ -125,8 +104,8 @@
   {/each}
 </ul>
 
-<p class="rl-p rl-muted none" role="status">{empty ? RAIL_UI.searchNone : ''}</p>
-{#if hits.length > 0}
+<p class="rl-p rl-muted rl-small count" role="status">{combo.status}</p>
+{#if combo.hits.length > 0}
   <p class="rl-p rl-muted rl-small keys">{RAIL_UI.searchKeys}</p>
 {/if}
 
@@ -200,12 +179,23 @@
     color: var(--text-muted);
   }
 
-  .none:empty {
+  .count {
+    margin-top: var(--space-2);
+  }
+
+  .count:empty {
     display: none;
   }
 
   .keys {
-    margin-top: var(--space-3);
+    margin-top: var(--space-1);
+  }
+
+  /* Berøringsskjerm uten tastatur: hintet om piltastene sier ingenting. */
+  @media (hover: none) {
+    .keys {
+      display: none;
+    }
   }
 
   @media (max-width: 720px), (pointer: coarse) {

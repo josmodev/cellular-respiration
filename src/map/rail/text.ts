@@ -118,9 +118,16 @@ export const RAIL_UI = {
   searchKinds: { pathway: 'vei', enzyme: 'enzym', reaction: 'trinn', metabolite: 'stoff' },
   /** Underteksten til et trinn: veien og trinnummeret. */
   searchStep: (pathway: string, number: number) => `${pathway}, trinn ${number}`,
-  /** Underteksten til et stoff uten stasjon: det står som sidebue ved trinnene. */
+  /**
+   * Underteksten til et stoff uten stasjon: det står som sidebue ved trinnene, og et valg
+   * åpner beskrivelsen uten å flytte kartet.
+   */
   searchSideArc: (steps: number) =>
-    steps === 1 ? 'sidebue ved 1 trinn' : `sidebue ved ${steps} trinn`,
+    `ingen egen stasjon (sidebue ved ${steps} trinn) · åpner beskrivelsen`,
+  /** Statuslinjen under treffene: antallet, og om listen er kuttet. */
+  searchCount: (total: number) => `${total} treff`,
+  searchMore: (shown: number, total: number) =>
+    `Viser ${shown} av ${total}. Skriv mer for å snevre inn.`,
   /** Knappen i «Lag» på smal skjerm, der «Søk» ikke står i linjen nederst. */
   searchOpen: 'Søk i kartet',
   /** Titlene når søket er slått av (selvtesten skal ikke lekke, reisen ikke forstyrres). */

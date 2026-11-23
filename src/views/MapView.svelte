@@ -90,7 +90,13 @@
   import '../map/map.css'
   import MapCanvas from '../map/MapCanvas.svelte'
   import { FAR_UI, FOCUS_UI, PANEL_UI, UI, WEEK_UI } from '../map/nb'
-  import { blockedTools, maskBlocked, openTool, searchBlocked } from '../map/rail/blocked'
+  import {
+    blockedTools,
+    maskBlocked,
+    nameGroupsHidden,
+    openTool,
+    searchBlocked,
+  } from '../map/rail/blocked'
   import FocusPanel from '../map/rail/FocusPanel.svelte'
   import FollowPanel from '../map/rail/FollowPanel.svelte'
   import HidePanel from '../map/rail/HidePanel.svelte'
@@ -374,7 +380,7 @@
       mask: app.mask !== null,
       locked: journeyLocked,
       journey: journey.active,
-      names: app.hidden.metabolites || app.hidden.enzymes || app.hidden.routes,
+      names: namesHidden,
     })
     return search ? { ...locked, search } : locked
   })
@@ -382,11 +388,33 @@
   /** Søkeindeksen: det som er tegnet på kartet (src/derive/search.ts). */
   const searchIndex = $derived(buildSearchIndex(graph, map))
 
-  /** Et treff i «Søk»: panelet lukkes, og kartet flyr dit og velger det (som en dyplenke). */
+  /**
+   * Et treff i «Søk»: panelet lukkes, og kartet flyr dit og velger det (som en dyplenke).
+   * Fokus går til overskriften i informasjonspanelet (tabindex="-1" i PanelHeader), så
+   * tastaturet og skjermleseren står der det nye er, ikke på BODY.
+   */
   function pickSearch(hit: SearchHit): void {
     const { kind, id, node } = hit.entry
-    closeTool()
+    tool = null
     app.flyTo({ kind, id }, node)
+    focusPanelTitle()
+  }
+
+  let panelEl = $state<HTMLDivElement>()
+
+  /**
+   * Fokus til overskriften i informasjonspanelet når det er tegnet. Står det ikke etter noen
+   * rammer (ingenting å vise), går fokus tilbake til «Søk», som når panelet lukkes med Esc.
+   */
+  function focusPanelTitle(): void {
+    let tries = 0
+    const attempt = () => {
+      const title = panelEl?.querySelector<HTMLElement>('.ip-title')
+      if (title) title.focus({ preventScroll: true })
+      else if (++tries < 10) requestAnimationFrame(attempt)
+      else rail?.focusTool('search')
+    }
+    void tick().then(attempt)
   }
   // Slås et verktøy av mens panelet står åpent (quizen starter, eller en reise starter eller
   // står i adressen mens «Fokus» er åpent), lukkes panelet, så det ikke virker i mellomtiden.
@@ -1573,7 +1601,7 @@
 
   /* ---------- skjul navn ---------- */
 
-  const namesHidden = $derived(app.hidden.enzymes || app.hidden.metabolites || app.hidden.routes)
+  const namesHidden = $derived(nameGroupsHidden(app.hidden))
   // Det som er skjult, må være tegnet på gjeldende nivå for at man skal kunne klikke på det.
   // Veinavnene står som streker også når hele cellen vises.
   const hint = $derived.by(() => {
@@ -2625,6 +2653,7 @@
 
   {#if panelOpen}
     <div
+      bind:this={panelEl}
       class="panel"
       class:exam={examShown}
       class:exam-low={examShown && narrow && examLowered}
