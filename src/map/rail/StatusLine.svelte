@@ -7,7 +7,8 @@
   Props
     lod      gjeldende zoomnivå
     chips    merkene (StatusChip i ./chips.ts): tekst, farge og hva × gjør. Et merke kan ha en knapp ved siden av seg
-             (`action`), for eksempel «hele området» ved fokus.
+             (`action`), for eksempel «hele området» ved fokus, og et «gå»-merke en egen ×
+             (`dismiss`), for eksempel «Fortsett reisen · steg n →  ×».
     hint     en kort, stille tekst etter merkene (for eksempel «Zoom inn for å se navnene»)
 -->
 <script lang="ts">
@@ -43,7 +44,7 @@
   {#if chips.length > 0}
     <ul class="chips" aria-label={RAIL_UI.chips}>
       {#each chips as chip (chip.id)}
-        <li class:pair={chip.action !== undefined}>
+        <li class:pair={chip.action !== undefined || chip.dismiss !== undefined}>
           {#if chip.info}
             <span class="chip info" data-chip={chip.id} title={chip.title}>{chip.label}</span>
           {:else}
@@ -57,6 +58,18 @@
             >
               {chip.label}
               {#if !chip.go}<span class="x" aria-hidden="true">×</span>{/if}
+            </button>
+          {/if}
+          {#if chip.dismiss}
+            <button
+              type="button"
+              class="chip close {chip.tone ?? 'plain'}"
+              data-chip-dismiss={chip.id}
+              aria-label={chip.dismiss.label}
+              title={chip.dismiss.title}
+              onclick={chip.dismiss.onclick}
+            >
+              <span class="x" aria-hidden="true">×</span>
             </button>
           {/if}
           {#if chip.action}
@@ -221,6 +234,20 @@
     line-height: 1;
   }
 
+  /* × ved et «gå»-merke: samme farge som merket, bare tegnet. */
+  .chip.close {
+    justify-content: center;
+    padding-inline: var(--space-1-5);
+  }
+
+  /* Berøringsskjerm: × er et eget treffmål, minst 44 × 44 px. */
+  @media (pointer: coarse) {
+    .chip.close {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
   .hint {
     color: var(--text-muted);
   }
@@ -254,6 +281,11 @@
       padding: var(--space-0-5) var(--space-3);
       font-size: var(--fs-sm);
       line-height: var(--lh-sm);
+    }
+
+    .chip.close {
+      min-width: 44px;
+      padding-inline: var(--space-2);
     }
 
     .hint {

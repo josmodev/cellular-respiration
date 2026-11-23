@@ -183,6 +183,41 @@ describe('reisen gjennom lageret', () => {
     expect(next.store.stepId).toBe('pyruvate-carrier')
   })
 
+  test('× på merket: merket forsvinner, men trinnet huskes og kan tas opp igjen', () => {
+    const { store, storage } = makeStore()
+    store.start('glucose')
+    store.goTo('gapdh')
+    store.leave()
+    expect(store.left).toBe(true)
+    store.dismiss()
+    expect(store.left).toBe(false)
+    expect(store.saved?.step).toBe('gapdh')
+    expect(JSON.parse(storage.data.get(journeyStorageKey('glucose'))!).step).toBe('gapdh')
+    expect(store.savedStepNumber('glucose')).toBe(8)
+    // «Fortsett fra steg 8» i «Følg».
+    store.resume('glucose')
+    expect(store.stepId).toBe('gapdh')
+    // Forlates den på nytt midtveis, kommer merket tilbake.
+    store.leave()
+    expect(store.left).toBe(true)
+  })
+
+  test('forlatt på siste steg: ingen merke, men trinnet huskes', () => {
+    const { store } = makeStore()
+    store.start('glucose')
+    store.go(store.route.length - 1)
+    const last = store.stepId
+    store.leave()
+    expect(store.active).toBe(false)
+    expect(store.left).toBe(false)
+    expect(store.saved?.step).toBe(last)
+    // Ett steg før slutten: merket står.
+    store.resume('glucose')
+    store.go(store.route.length - 2)
+    store.leave()
+    expect(store.left).toBe(true)
+  })
+
   test('en reise åpnet fra en lenke huskes også når den forlates', () => {
     const { store, storage } = makeStore(memoryStorage(), {
       id: 'glucose',

@@ -5,8 +5,9 @@
     graph: Graph   hele det lastede innholdet og layouten (src/model/graph.ts). Statisk.
 
   Kontrollene (src/map/rail, INTEGRATION.md del 6):
-    - skinnen (MapRail) langs venstre kant: Følg, Øv, Moduluke, Fokus, Skjul navn, Lag og Tegn, så
-      zoom, «Tilpass» og «Cellen». På smal skjerm (≤ 720 px) en linje nederst.
+    - skinnen (MapRail) langs venstre kant: Søk, Følg, Øv, Moduluke, Fokus, Skjul navn, Lag og
+      Tegn, så zoom, «Tilpass» og «Cellen». På smal skjerm (≤ 720 px) en linje nederst. På
+      smal skjerm står «Søk» i panelet «Lag», på telefon også «Tegn».
     - ett panel om gangen (RailFlyout) ved siden av skinnen, eller som et ark over linjen
       nederst på smal skjerm. Esc lukker panelet, så detaljpanelet.
     - statuslinjen (StatusLine) nederst i midten: zoomnivået og det som er slått på
@@ -27,8 +28,9 @@
   «Følg et molekyl» (src/store/journey.svelte.ts): startes fra «Følg» i skinnen. Mens reisen
   pågår, er høyre panel reiseloggen (DetailPanel i modusen «reise»), kartet flyr til hvert
   steg, og tastene ← → Home End 1–9 A B styrer reisen. Esc lukker først en detalj som er
-  åpnet fra kartet, så forlates reisen. Er reisen forlatt, står «Fortsett reisen · steg n →»
-  i statuslinjen.
+  åpnet fra kartet, så forlates reisen. Er reisen forlatt midtveis, står «Fortsett reisen ·
+  steg n →» i statuslinjen, med en egen × ved siden av som fjerner merket (reisen huskes
+  under «Følg»). Forlates reisen på siste steg, står ikke merket (journey.leave).
 
   Øving (src/quiz/practice.svelte.ts, SPEC.md §2–3): «Øv» i skinnen (Ø eller O) viser
   trappen for temaet i fokus og starter trinn 1, 2 og 3. Mens økten går, står oppgavelinjen
@@ -39,6 +41,11 @@
   settes på pause når den andre starter. Første gang i et tema kan «Se veien først» åpne
   reisen på riktig etappe (økten venter på pause). Adressen #/kart?ov=<tema>&trinn=1
   starter en økt (src/quiz/practiceLink.ts).
+
+  Søk (src/derive/search.ts, SearchPanel): S eller / åpner panelet med feltet i fokus. Et
+  treff lukker panelet og går gjennom app.flyTo, som en dyplenke. Søket er slått av under en
+  økt, en maske, et eksamenssett eller dagens repetisjon, en reise og når navn er skjult
+  (searchBlocked), så det ikke røper svar.
 
   Layoutmodus: `npm run dev` og åpne /?layout=1. Da kan stasjonene dras, og en knapp
   kopierer layout-YAML-en. Finnes bare i utviklingsbygget.
@@ -84,7 +91,13 @@
   import '../map/map.css'
   import MapCanvas from '../map/MapCanvas.svelte'
   import { FAR_UI, FOCUS_UI, PANEL_UI, UI, WEEK_UI } from '../map/nb'
-  import { blockedTools, maskBlocked, openTool } from '../map/rail/blocked'
+  import {
+    blockedTools,
+    maskBlocked,
+    nameGroupsHidden,
+    openTool,
+    searchBlocked,
+  } from '../map/rail/blocked'
   import FocusPanel from '../map/rail/FocusPanel.svelte'
   import FollowPanel from '../map/rail/FollowPanel.svelte'
   import HidePanel from '../map/rail/HidePanel.svelte'
@@ -92,6 +105,8 @@
   import MapRail from '../map/rail/MapRail.svelte'
   import '../map/rail/rail.css'
   import RailFlyout from '../map/rail/RailFlyout.svelte'
+  import SearchPanel from '../map/rail/SearchPanel.svelte'
+  import { buildSearchIndex, type SearchHit } from '../derive/search'
   import { visibleRects } from '../map/rail/rects'
   import StatusLine from '../map/rail/StatusLine.svelte'
   import { RAIL_UI, type RailTool } from '../map/rail/text'
@@ -240,6 +255,7 @@
 
   let rail = $state<MapRail>()
   let flyout = $state<RailFlyout>()
+  let searchPanel = $state<SearchPanel>()
   /** Verktøyet som har panelet sitt åpent, eller null. */
   let tool = $state<RailTool | null>(null)
   let railWidth = $state(0)
@@ -259,7 +275,9 @@
     }
     tool = next
     await tick()
-    flyout?.focusHeading()
+    // Søket: feltet får fokus med en gang, så man kan skrive.
+    if (next === 'search') searchPanel?.focusInput()
+    else flyout?.focusHeading()
   }
 
   /** Lukk panelet og sett fokus tilbake på verktøyet det hørte til. */
@@ -355,8 +373,50 @@
       blockedTools({ quiz: practice.active, journey: journey.active }),
       app.mask !== null,
     )
-    return journeyLocked ? { ...out, follow: PRACTICE_UI.journeyLocked[journeyLocked] } : out
+    const locked = journeyLocked
+      ? { ...out, follow: PRACTICE_UI.journeyLocked[journeyLocked] }
+      : out
+    const search = searchBlocked({
+      quiz: practice.active,
+      mask: app.mask !== null,
+      locked: journeyLocked,
+      journey: journey.active,
+      names: namesHidden,
+    })
+    return search ? { ...locked, search } : locked
   })
+
+  /** Søkeindeksen: det som er tegnet på kartet (src/derive/search.ts). */
+  const searchIndex = $derived(buildSearchIndex(graph, map))
+
+  /**
+   * Et treff i «Søk»: panelet lukkes, og kartet flyr dit og velger det (som en dyplenke).
+   * Fokus går til overskriften i informasjonspanelet (tabindex="-1" i PanelHeader), så
+   * tastaturet og skjermleseren står der det nye er, ikke på BODY.
+   */
+  function pickSearch(hit: SearchHit): void {
+    const { kind, id, node } = hit.entry
+    tool = null
+    app.flyTo({ kind, id }, node)
+    focusPanelTitle()
+  }
+
+  let panelEl = $state<HTMLDivElement>()
+
+  /**
+   * Fokus til overskriften i informasjonspanelet når det er tegnet. Står det ikke etter noen
+   * rammer (ingenting å vise), går fokus tilbake til «Søk», som når panelet lukkes med Esc.
+   */
+  function focusPanelTitle(): void {
+    let tries = 0
+    const attempt = () => {
+      const title = panelEl?.querySelector<HTMLElement>('.ip-title')
+      if (title) title.focus({ preventScroll: true })
+      else if (++tries < 10) requestAnimationFrame(attempt)
+      else rail?.focusTool('search')
+    }
+    void tick().then(attempt)
+  }
   // Slås et verktøy av mens panelet står åpent (quizen starter, eller en reise starter eller
   // står i adressen mens «Fokus» er åpent), lukkes panelet, så det ikke virker i mellomtiden.
   $effect(() => {
@@ -1290,6 +1350,15 @@
     })
   })
 
+  /**
+   * × ved merket «Fortsett reisen»: bare merket forsvinner, reisen huskes. Fokus går til
+   * «Følg», der reisen kan tas opp igjen, så det ikke faller til BODY med merket.
+   */
+  function dismissJourneyChip(): void {
+    journey.dismiss()
+    void tick().then(() => rail?.focusTool('follow'))
+  }
+
   /** Merket «Fortsett reisen»: en økt som går, settes på pause først. */
   function resumeJourney(): void {
     if (practice.active) pausePractice()
@@ -1542,7 +1611,7 @@
 
   /* ---------- skjul navn ---------- */
 
-  const namesHidden = $derived(app.hidden.enzymes || app.hidden.metabolites || app.hidden.routes)
+  const namesHidden = $derived(nameGroupsHidden(app.hidden))
   // Det som er skjult, må være tegnet på gjeldende nivå for at man skal kunne klikke på det.
   // Veinavnene står som streker også når hele cellen vises.
   const hint = $derived.by(() => {
@@ -1632,8 +1701,9 @@
         onremove: clearMask,
       })
     }
-    // En reise som er forlatt i denne økten: merket tar en tilbake dit (og setter en økt
-    // som går, på pause først: de to går aldri samtidig). Under et eksamenssett og dagens
+    // En reise som er forlatt midtveis i denne økten: merket tar en tilbake dit (og setter
+    // en økt som går, på pause først: de to går aldri samtidig). × ved merket fjerner det
+    // (journey.dismiss); reisen huskes under «Følg». Under et eksamenssett og dagens
     // repetisjon står det ikke: reisen er stengt der (journeyLocked), og kommer tilbake når
     // settet er levert eller repetisjonen avsluttet.
     const resumeAt =
@@ -1642,7 +1712,7 @@
         : null
     if (resumeAt !== null) {
       const title = journey.journeys.find((item) => item.id === journey.saved?.id)?.title
-      out.push(journeyChip(resumeAt, resumeJourney, title))
+      out.push(journeyChip(resumeAt, resumeJourney, title, dismissJourneyChip))
     }
     // Ett merke «utkast» mens en økt går, så lenge alt innhold er utkast (SPEC 2.0).
     if (practice.active && allDraft) out.push(draftChip())
@@ -2161,6 +2231,13 @@
       case 'L':
         void toggleTool('layers')
         break
+      case 's':
+      case 'S':
+      case '/':
+        // Slått av under en økt, en reise og når navn er skjult (searchBlocked).
+        if (blocked.search) return
+        void toggleTool('search')
+        break
       case 'f':
       case 'F':
         if (blocked.follow) return
@@ -2295,7 +2372,12 @@
       {/if}
 
       {#if tool && barShown}
-        <div class="flyout-slot" bind:offsetWidth={flyoutWidth} bind:offsetHeight={flyoutHeight}>
+        <div
+          class="flyout-slot"
+          class:top={tool === 'search'}
+          bind:offsetWidth={flyoutWidth}
+          bind:offsetHeight={flyoutHeight}
+        >
           <RailFlyout
             bind:this={flyout}
             {tool}
@@ -2333,6 +2415,13 @@
               />
             {:else if tool === 'week'}
               <WeekPanel {graph} {map} onfit={() => void fitWeek()} />
+            {:else if tool === 'search'}
+              <SearchPanel
+                bind:this={searchPanel}
+                index={searchIndex}
+                onpick={pickSearch}
+                onclose={closeTool}
+              />
             {:else if tool === 'hide'}
               <HidePanel {hint} />
             {:else if tool === 'layers'}
@@ -2343,6 +2432,8 @@
                 {narrow}
                 onstructures={() => void toggleStructures()}
                 onlegend={() => void toggleTool('legend')}
+                onsearch={() => void toggleTool('search')}
+                searchOff={blocked.search ?? null}
                 mastery={quizProgress.settings.masteryOnMap}
                 masteryBlocked={app.mask !== null}
                 onmastery={setMasteryOnMap}
@@ -2573,6 +2664,7 @@
 
   {#if panelOpen}
     <div
+      bind:this={panelEl}
       class="panel"
       class:exam={examShown}
       class:exam-low={examShown && narrow && examLowered}
@@ -2947,6 +3039,13 @@
       bottom: calc(var(--bar-height) + 16px + env(safe-area-inset-bottom, 0px));
       left: 8px;
       max-height: 45%;
+    }
+
+    /* Søket står øverst, så tastaturet på telefonen (nederst) ikke dekker treffene. */
+    .flyout-slot.top {
+      top: 8px;
+      bottom: auto;
+      max-height: 50%;
     }
 
     .status-slot {

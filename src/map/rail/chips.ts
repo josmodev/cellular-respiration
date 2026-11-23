@@ -4,6 +4,8 @@
 //   gå      «Fortsett reisen · steg 11 →», «Fortsett øvingen →»: et klikk tar deg tilbake
 //
 // «Gå»-merket deles av reisen og øvingen (SPEC.md §2.0), så de ser og oppfører seg likt.
+// Reisens merke har i tillegg en egen ×-knapp ved siden av (`dismiss`): den fjerner bare
+// merket, og reisen kan tas opp igjen fra «Følg» («Fortsett fra steg n»).
 // Rene funksjoner, så reglene kan testes uten nettleser.
 import { MASTERY_UI, PRACTICE_UI } from '../../quiz/practiceText'
 import type { StepNo } from '../../quiz/stair'
@@ -24,6 +26,11 @@ export interface StatusChip {
   info?: boolean
   /** En knapp ved siden av merket, som endrer det i stedet for å fjerne det. */
   action?: { label: string; title: string; onclick: () => void }
+  /**
+   * En ×-knapp ved siden av et «gå»-merke, som fjerner merket uten å gjøre det merket sier
+   * («Fortsett reisen»). `label` er for skjermlesere, `title` for pekeren.
+   */
+  dismiss?: { label: string; title: string; onclick: () => void }
 }
 
 /** Et «gå»-merke: teksten slutter med →, og et klikk tar deg tilbake dit. */
@@ -37,10 +44,27 @@ export function goChip(
   return { id, label, title, tone, go: true, onremove: onclick }
 }
 
-/** «Fortsett reisen · steg 11 →». Reisens navn står i merkets tittel. */
-export function journeyChip(step: number, onclick: () => void, title?: string): StatusChip {
+/**
+ * «Fortsett reisen · steg 11 →». Reisens navn står i merkets tittel. Med `ondismiss` får
+ * merket en ×-knapp ved siden av: den fjerner merket, og reisen huskes under «Følg».
+ */
+export function journeyChip(
+  step: number,
+  onclick: () => void,
+  title?: string,
+  ondismiss?: () => void,
+): StatusChip {
   const hint = title ? RAIL_UI.followChipTitleFor(title) : RAIL_UI.followChipTitle
-  return goChip('journey', RAIL_UI.followChip(step), hint, 'journey', onclick)
+  const chip = goChip('journey', RAIL_UI.followChip(step), hint, 'journey', onclick)
+  if (!ondismiss) return chip
+  return {
+    ...chip,
+    dismiss: {
+      label: RAIL_UI.followChipDismiss,
+      title: RAIL_UI.followChipDismiss,
+      onclick: ondismiss,
+    },
+  }
 }
 
 export interface PracticeChipState {

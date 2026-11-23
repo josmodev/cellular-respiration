@@ -12,7 +12,12 @@ export const RAIL_TOOLS = [
   'layers',
   'legend',
 ] as const
-export type RailTool = (typeof RAIL_TOOLS)[number]
+/**
+ * Et verktøy med panel. «Søk» (`search`) står for seg selv: øverst i skinnen på bred skjerm
+ * og i panelet «Lag» på smal skjerm (≤ 720 px), der linjen nederst ikke har plass til en
+ * knapp til.
+ */
+export type RailTool = (typeof RAIL_TOOLS)[number] | 'search'
 
 export const RAIL_UI = {
   rail: 'Kartverktøy',
@@ -24,6 +29,10 @@ export const RAIL_UI = {
     hide: { label: 'Skjul navn', title: 'Skjul navn og test deg selv' },
     layers: { label: 'Lag', title: 'Velg hva kartet viser (L)' },
     legend: { label: 'Tegn', title: 'Tegnforklaring' },
+    search: {
+      label: 'Søk',
+      title: 'Søk etter en vei, et enzym, et trinn eller et stoff (S eller /)',
+    },
   } satisfies Record<RailTool, { label: string; title: string }>,
   headings: {
     follow: 'Følg et molekyl',
@@ -33,6 +42,7 @@ export const RAIL_UI = {
     hide: 'Skjul navn',
     layers: 'Lag',
     legend: 'Tegnforklaring',
+    search: 'Søk i kartet',
   } satisfies Record<RailTool, string>,
   zoomIn: 'Zoom inn',
   zoomInTitle: 'Zoom inn (+). Helt inne vises strukturformlene.',
@@ -67,6 +77,8 @@ export const RAIL_UI = {
   followChipTitle: 'Fortsett reisen der du gikk ut',
   /** Med reisens navn, når det er kjent. Navnet kommer fra reisefilen. */
   followChipTitleFor: (title: string) => `Fortsett reisen «${title}» der du gikk ut`,
+  /** × ved merket: fjerner bare merket. */
+  followChipDismiss: 'Fjern merket. Reisen huskes under «Følg».',
   /** Merket ved «Følg» i skinnen mens en reise pågår. */
   followActive: 'en reise pågår',
 
@@ -97,6 +109,38 @@ export const RAIL_UI = {
   focusInQuiz: 'Fokus er slått av mens du øver',
   /** Tittelen på «Fokus» i skinnen mens en reise pågår. */
   focusInJourney: 'Reisen toner ned kartet selv. Fokus venter til du går ut av reisen.',
+
+  /* ----- Søk ----- */
+  searchLabel: 'Søk etter vei, enzym, trinn eller stoff',
+  searchPlaceholder: 'Vei, enzym, trinn eller stoff',
+  searchResults: 'Treff',
+  searchNone: 'Ingen treff på kartet.',
+  searchKeys: 'Pil opp og ned velger, Enter flyr dit, og Esc lukker.',
+  /** Typen ved hvert treff. */
+  searchKinds: { pathway: 'vei', enzyme: 'enzym', reaction: 'trinn', metabolite: 'stoff' },
+  /** Underteksten til et trinn: veien og trinnummeret. */
+  searchStep: (pathway: string, number: number) => `${pathway}, trinn ${number}`,
+  /**
+   * Underteksten til et stoff uten stasjon: det står som sidebue ved trinnene, og et valg
+   * åpner beskrivelsen uten å flytte kartet.
+   */
+  searchSideArc: (steps: number) =>
+    `ingen egen stasjon (sidebue ved ${steps} trinn) · åpner beskrivelsen`,
+  /** Statuslinjen under treffene: antallet, og om listen er kuttet. */
+  searchCount: (total: number) => `${total} treff`,
+  searchMore: (shown: number, total: number) =>
+    `Viser ${shown} av ${total}. Skriv mer for å snevre inn.`,
+  /** Knappen i «Lag» på smal skjerm, der «Søk» ikke står i linjen nederst. */
+  searchOpen: 'Søk i kartet',
+  /** Titlene når søket er slått av (selvtesten skal ikke lekke, reisen ikke forstyrres). */
+  searchInQuiz: 'Søket er slått av mens du øver: treffene ville vist navnene.',
+  searchInMask: 'Søket er slått av mens du øver: treffene ville vist navnene.',
+  searchLocked: {
+    set: 'Søket venter til eksamenssettet er levert.',
+    review: 'Søket venter til dagens repetisjon er ferdig.',
+  },
+  searchInJourney: 'Søket venter til du går ut av reisen.',
+  searchNamesHidden: 'Søket er slått av mens navn er skjult: treffene ville vist dem.',
 
   /* ----- Skjul navn ----- */
   hideIntro: 'Navnene blir til streker. Klikk på en strek for å se svaret.',

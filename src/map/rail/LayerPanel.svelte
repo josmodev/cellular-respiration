@@ -21,6 +21,9 @@
     onstructures    knappen til strukturformlene
     onlegend        knappen «Tegnforklaring», som bare står på telefon (der «Tegn» ikke står
                     i linjen nederst)
+    onsearch        knappen «Søk i kartet», øverst og bare på smal skjerm (der «Søk» ikke står
+                    i linjen nederst)
+    searchOff       søket er slått av: grunnen (knappen står, men er av, med grunnen under)
     mastery         «Farg veiene etter mestring» er på
     masteryBlocked  en øvingsmaske står på kartet: fargen er av så lenge
     onmastery       bryteren
@@ -35,6 +38,7 @@
   import { THEME_CHOICES, THEME_LABELS } from '../../store/theme'
   import FamilyGlyph from '../FamilyGlyph.svelte'
   import RailSwitch from './RailSwitch.svelte'
+  import RailIcon from './RailIcon.svelte'
   import { RAIL_UI } from './text'
 
   interface Props {
@@ -44,6 +48,8 @@
     narrow: boolean
     onstructures: () => void
     onlegend?: () => void
+    onsearch?: () => void
+    searchOff?: string | null
     mastery?: boolean
     masteryBlocked?: boolean
     onmastery?: (on: boolean) => void
@@ -56,6 +62,8 @@
     narrow,
     onstructures,
     onlegend,
+    onsearch,
+    searchOff = null,
     mastery = false,
     masteryBlocked = false,
     onmastery,
@@ -69,6 +77,26 @@
     }),
   )
 </script>
+
+{#if onsearch && narrow}
+  <!-- Smal skjerm: «Søk» står ikke i linjen nederst. Første rad, så den synes uten rulling. -->
+  <div class="search">
+    <button
+      type="button"
+      class="rl-btn"
+      aria-disabled={searchOff ? 'true' : undefined}
+      aria-describedby={searchOff ? 'mk-layers-search-off' : undefined}
+      title={searchOff ?? RAIL_UI.tools.search.title}
+      onclick={() => !searchOff && onsearch()}
+    >
+      <RailIcon name="search" />
+      {RAIL_UI.searchOpen}
+    </button>
+    {#if searchOff}
+      <p class="rl-p rl-muted rl-small" id="mk-layers-search-off">{searchOff}</p>
+    {/if}
+  </div>
+{/if}
 
 {#if onmastery}
   <!-- Øverst, så bryteren står over bretten også i arket på en lav telefon. -->
@@ -231,9 +259,32 @@
     }
   }
 
+  .search {
+    margin: var(--space-1) 0 var(--space-2);
+  }
+
+  .search .rl-btn {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .search .rl-btn[aria-disabled='true'] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .search .rl-p {
+    margin-top: var(--space-1);
+  }
+
   @media (max-width: 720px), (pointer: coarse) {
     .fam {
       min-height: 36px;
+    }
+
+    /* Treffmålet på berøringsskjerm. */
+    .search .rl-btn {
+      min-height: 44px;
     }
   }
 </style>

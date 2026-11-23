@@ -567,6 +567,49 @@ describe('merkene med handling (SPEC 2.0)', () => {
     expect(Object.keys(paused).sort()).toEqual(Object.keys(journey).sort())
   })
 
+  test('«Fortsett reisen» har en egen × som bare fjerner merket', () => {
+    let resumed = 0
+    let dismissed = 0
+    const chip = journeyChip(
+      11,
+      () => (resumed += 1),
+      undefined,
+      () => (dismissed += 1),
+    )
+    // Selve merket er det samme «gå»-merket: et klikk fortsetter reisen.
+    expect(chip.go).toBe(true)
+    expect(chip.label).toBe('Fortsett reisen · steg 11 →')
+    expect(chip.dismiss).toMatchObject({
+      label: RAIL_UI.followChipDismiss,
+      title: RAIL_UI.followChipDismiss,
+    })
+    chip.dismiss!.onclick()
+    expect(dismissed).toBe(1)
+    expect(resumed).toBe(0)
+    chip.onremove()
+    expect(resumed).toBe(1)
+    expect(dismissed).toBe(1)
+  })
+
+  test('StatusLine tegner × ved merket som egen knapp, med tekst til skjermlesere', async () => {
+    const StatusLine = (await import('../src/map/rail/StatusLine.svelte')).default
+    const body = render(StatusLine, {
+      props: { lod: 'mid', chips: [journeyChip(4, noop, undefined, noop)] },
+    }).body
+    const close = body.match(/<button[^>]*data-chip-dismiss="journey"[^>]*>/)?.[0] ?? ''
+    expect(close).toContain(`aria-label="${RAIL_UI.followChipDismiss}"`)
+    expect(close).toContain(`title="${RAIL_UI.followChipDismiss}"`)
+    // Merket selv er fortsatt én knapp uten × inni.
+    const go = body.match(/<button[^>]*data-chip="journey"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? ''
+    expect(go).toContain('Fortsett reisen · steg 4 →')
+    expect(go).not.toContain('×')
+    // Minst 44 × 44 px på berøringsskjerm.
+    const css = read('src/map/rail/StatusLine.svelte')
+    expect(css).toMatch(
+      /@media \(pointer: coarse\) \{\s*\.chip\.close \{\s*min-width: 44px;\s*min-height: 44px/,
+    )
+  })
+
   test('«utkast» er ett merke uten knapp', () => {
     expect(draftChip()).toMatchObject({ id: 'draft', label: 'utkast', info: true })
     const status = read('src/map/rail/StatusLine.svelte')
@@ -578,7 +621,7 @@ describe('merkene med handling (SPEC 2.0)', () => {
     expect(view).toMatch(
       /function resumeJourney\(\): void \{\s*if \(practice\.active\) pausePractice\(\)\s*journey\.resume\(\)/,
     )
-    expect(view).toContain('journeyChip(resumeAt, resumeJourney, title)')
+    expect(view).toContain('journeyChip(resumeAt, resumeJourney, title, dismissJourneyChip)')
     // Starter en reise (eller står den i adressen), settes økten på pause.
     expect(view).toMatch(
       /if \(!journey\.active\) return\s*untrack\(\(\) => \{\s*if \(practice\.active\) practice\.pause\(\)/,
