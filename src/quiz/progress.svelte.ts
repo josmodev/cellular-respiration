@@ -272,8 +272,8 @@ class QuizProgressStore {
   }
 
   /** Synkronisering: fremdriften fra en annen enhet flettes inn (se progressMerge.ts). */
-  mergeRemote(remote: Progress, now = new Date()): void {
-    this.#session.mergeRemote(remote, now)
+  mergeRemote(remote: Progress, reference?: Date, now = new Date()): void {
+    this.#session.mergeRemote(remote, now, reference ?? now)
     this.#sync('sync')
   }
 

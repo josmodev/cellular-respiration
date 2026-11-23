@@ -24,7 +24,7 @@ import { MAX_HISTORY, MAX_SET_RESULTS } from '../src/quiz/progressSchema'
 import type { SrsState } from '../src/quiz/scheduler'
 
 /** Det som synkes, som tekst (innstillingene er utenfor). */
-/** Fast «nå» for flettingen (klokke foran klippes etter den). */
+/** Fast «nå» for flettingen (en vurdering mer enn ett døgn etter den regnes som fremtid). */
 const NOW = new Date('2026-11-23T12:00:00Z')
 const merge = (a: Progress, b: Progress): Progress => mergeProgress(a, b, NOW)
 
@@ -458,7 +458,7 @@ describe('sets: deterministisk og idempotent, rekkefølgen innen en dag står', 
   })
 })
 
-describe('klokke foran', () => {
+describe('klokker: ingen dato skrives om, en vurdering fra fremtiden taper bare mot en ekte', () => {
   const future = card({
     due: '2027-03-05T00:00:00.000Z',
     reps: 1,
@@ -470,38 +470,110 @@ describe('klokke foran', () => {
     lastReview: '2026-11-20T00:00:00.000Z',
   })
 
-  test('en vurdering datert 2027 klippes til nå, og en senere ekte vurdering vinner over den', () => {
+  test('en vurdering datert 2027 taper mot en ekte, og ingen av dem endres', () => {
     const wrong = { ...emptyProgress(), cards: { 'q:x': future } }
     const right = { ...emptyProgress(), cards: { 'q:x': real } }
-    const m = merge(right, wrong)
-    expect(m.cards['q:x'].lastReview).toBe(NOW.toISOString())
-    // Neste dag vurderes kortet på riktig enhet: den vurderingen vinner (den ville ikke det
-    // mot 2027).
-    const later = card({ reps: 10, lastReview: '2026-11-24T09:00:00.000Z' })
-    const next = mergeProgress(
-      { ...emptyProgress(), cards: { 'q:x': later } },
-      m,
-      new Date('2026-11-24T10:00:00Z'),
+    expect(merge(right, wrong).cards['q:x']).toEqual(real)
+    expect(merge(wrong, right).cards['q:x']).toEqual(real)
+    // Når tiden har nådd 2027, er det en vanlig vurdering igjen, og den nyeste vinner.
+    expect(mergeProgress(right, wrong, new Date('2027-03-01T12:00:00Z')).cards['q:x']).toEqual(
+      future,
     )
-    expect(next.cards['q:x'].reps).toBe(10)
   })
 
-  test('fremtidige dager blir dagen i dag og fortrenger ikke den ekte historikken med år', () => {
+  test('begge i fremtiden, eller bare én versjon: vanlig regel, ingenting klippes', () => {
+    const later = card({ reps: 2, lastReview: '2027-04-01T00:00:00.000Z' })
+    const a = { ...emptyProgress(), cards: { 'q:x': future } }
+    const b = { ...emptyProgress(), cards: { 'q:x': later } }
+    expect(merge(a, b).cards['q:x']).toEqual(later)
+    expect(merge(a, emptyProgress()).cards['q:x']).toEqual(future)
+  })
+
+  test('en vurdering fra fremtiden vinner over et kort uten vurdering (den taper bare mot en ekte)', () => {
+    const unreviewed = card({ reps: 0, lastReview: undefined })
+    const a = { ...emptyProgress(), cards: { 'q:x': future } }
+    const b = { ...emptyProgress(), cards: { 'q:x': unreviewed } }
+    expect(merge(a, b).cards['q:x']).toEqual(future)
+  })
+
+  test('dager i fremtiden står som de er (historikk, dagslogg, reise, trapp)', () => {
     const wrong = emptyProgress()
     wrong.results['q:x'] = { n: 1, history: [{ d: '2027-03-01', s: 0 }] }
     wrong.days['2027-03-01'] = { done: 5, newCards: 0, goal: 20 }
     wrong.journey['journey:a:b'] = { d: '2027-03-01', ok: true }
-    const m = merge(emptyProgress(), wrong)
-    expect(m.results['q:x'].history).toEqual([{ d: '2026-11-23', s: 0 }])
-    expect(Object.keys(m.days)).toEqual(['2026-11-23'])
-    expect(m.journey['journey:a:b'].d).toBe('2026-11-23')
+    wrong.stairs['area-x'] = { passed: { '1': '2027-03-01' } }
+    const right = emptyProgress()
+    right.results['q:x'] = { n: 1, history: [{ d: '2026-11-20', s: 1 }] }
+    const m = merge(right, wrong)
+    expect(m.results['q:x'].history).toEqual([
+      { d: '2026-11-20', s: 1 },
+      { d: '2027-03-01', s: 0 },
+    ])
+    expect(Object.keys(m.days)).toEqual(['2027-03-01'])
+    expect(m.journey['journey:a:b'].d).toBe('2027-03-01')
+    expect(m.stairs['area-x'].passed['1']).toBe('2027-03-01')
   })
 
-  test('innenfor ett døgn frem (tidssoner) røres ingenting', () => {
-    const p = {
-      ...emptyProgress(),
-      cards: { 'q:x': card({ lastReview: '2026-11-24T08:00:00.000Z' }) },
+  test('innenfor ett døgn frem (tidssoner) er det en vanlig vurdering', () => {
+    const soon = card({ reps: 1, lastReview: '2026-11-24T08:00:00.000Z' })
+    const a = { ...emptyProgress(), cards: { 'q:x': soon } }
+    const b = { ...emptyProgress(), cards: { 'q:x': real } }
+    expect(merge(a, b).cards['q:x']).toEqual(soon)
+  })
+
+  /** Tilfeldig fremdrift der noen kort og dager ligger i fremtiden (klokke foran). */
+  function withFuture(seed: number): Progress {
+    const p = randomProgress(seed)
+    const r = rng(seed * 31 + 7)
+    for (const [key, c] of Object.entries(p.cards)) {
+      if (r() < 0.4) {
+        p.cards[key] = {
+          ...c,
+          lastReview: `2027-0${1 + Math.floor(r() * 3)}-01T00:00:00.000Z`,
+        }
+      }
     }
-    expect(merge(p, emptyProgress()).cards['q:x'].lastReview).toBe('2026-11-24T08:00:00.000Z')
+    for (const result of Object.values(p.results)) {
+      if (r() < 0.3) result.history = [...result.history, { d: '2027-02-01', s: 1 }].slice(-6)
+    }
+    if (r() < 0.3) p.days['2027-02-01'] = { done: 3, newCards: 0, goal: 20 }
+    return normal(p)
+  }
+
+  test('egenskaper for en gitt now: kommutativ, idempotent, absorberende, assosiativ for kort', () => {
+    for (const seed of SEEDS) {
+      const a = withFuture(seed)
+      const b = withFuture(seed + 1)
+      const c = withFuture(seed + 2)
+      const ab = merge(a, b)
+      expect(data(ab), `frø ${seed}`).toBe(data(merge(b, a)))
+      expect(data(merge(a, a))).toBe(data(a))
+      expect(data(merge(ab, ab))).toBe(data(ab))
+      expect(data(merge(ab, a))).toBe(data(ab))
+      expect(data(merge(ab, b))).toBe(data(ab))
+      expect(data(merge(a, ab))).toBe(data(ab))
+      expect(canonicalJson(merge(ab, c).cards)).toBe(canonicalJson(merge(a, merge(b, c)).cards))
+    }
+  })
+
+  test('ren fletting: hvert kort i svaret er nøyaktig ett av kortene som kom inn, og hver dag fantes', () => {
+    for (const seed of SEEDS) {
+      const a = withFuture(seed)
+      const b = withFuture(seed + 1)
+      const m = merge(a, b)
+      for (const [key, c] of Object.entries(m.cards)) {
+        const inputs = [a.cards[key], b.cards[key]].filter(Boolean).map(canonicalJson)
+        expect(inputs).toContain(canonicalJson(c))
+      }
+      for (const [key, result] of Object.entries(m.results)) {
+        const days = new Set(
+          [...(a.results[key]?.history ?? []), ...(b.results[key]?.history ?? [])].map((h) => h.d),
+        )
+        for (const attempt of result.history) expect(days.has(attempt.d)).toBe(true)
+      }
+      for (const day of Object.keys(m.days)) {
+        expect(Object.hasOwn(a.days, day) || Object.hasOwn(b.days, day)).toBe(true)
+      }
+    }
   })
 })

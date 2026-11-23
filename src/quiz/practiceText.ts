@@ -896,6 +896,7 @@ export const SYNC_UI = {
   connectedAs: 'Koblet til',
   status: {
     checking: 'Ser etter tjeneren …',
+    queued: 'Venter på en annen fane …',
     syncing: 'Synkroniserer …',
     synced: 'Synkronisert',
     offline: 'Venter på nett',
@@ -907,7 +908,9 @@ export const SYNC_UI = {
   },
   lastSynced: (when: string) => `Sist synkronisert ${when}.`,
   neverSynced: 'Ikke synkronisert ennå.',
-  pending: 'Endringer sendes etter noen minutter uten ny øving, og når fanen lukkes.',
+  /** Merket når alt annet er i orden, men endringer her ikke er sendt ennå. */
+  statusPending: 'Endringer venter på sending',
+  pending: 'Endringer sendes etter noen minutter uten ny øving, og når fanen skjules.',
   syncNow: 'Synkroniser nå',
   showCode: 'Vis koden',
   hideCode: 'Skjul koden',
@@ -926,15 +929,16 @@ export const SYNC_UI = {
   resetHeading: (name: string) => `Nullstille fremdriften? Enheten er koblet til «${name}».`,
   resetLocal: 'Koble fra og nullstill denne enheten',
   resetLocalHelp: (name: string) =>
-    `Enheten kobles fra, og fremdriften her slettes. «${name}» på tjeneren og de andre enhetene står urørt; koble til igjen med koden for å hente fremdriften tilbake.`,
+    `Først synkroniseres enheten, så alt som er øvd her, ligger hos «${name}» på tjeneren. Så kobles den fra, og fremdriften her slettes (en kopi står igjen i nettleseren). De andre enhetene står urørt; koble til igjen med koden for å hente fremdriften tilbake.`,
   resetEverywhere: 'Slett fremdriften også på tjeneren',
   resetEverywhereHelp: (name: string) =>
     `Brukeren «${name}» slettes på tjeneren, og fremdriften her slettes. Andre enheter beholder sin egen kopi, men får beskjed om at brukeren er borte og kobles fra. Det kan ikke angres.`,
-  resetLocalDone:
-    'Enheten er koblet fra, og fremdriften her er slettet. Brukeren på tjeneren står.',
   resetEverywhereDone:
     'Brukeren er slettet på tjeneren, enheten er koblet fra, og fremdriften her er slettet.',
   resetNotDone: (reason: string) => `Ingenting er nullstilt. ${reason}`,
+  resetBusy: 'Synkroniserer først, så nullstilles enheten …',
+  resetBackupFailed:
+    'Fremdriften kunne ikke kopieres i nettleseren først. Eksporter den, og prøv igjen.',
 } as const
 
 /** Navnene de gamle fanene hadde, til beskjeden etter videresendingen. */

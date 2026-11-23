@@ -227,20 +227,36 @@
 
   async function resetConnected(everywhere: boolean): Promise<void> {
     resetBusy = true
+    message = everywhere ? null : SYNC_UI.resetBusy
     try {
-      const outcome = everywhere
-        ? await quizSync.engine.deleteUser()
-        : await quizSync.engine.disconnect(true)
-      if (!outcome.ok) {
-        message = SYNC_UI.resetNotDone(outcome.message)
+      if (everywhere) {
+        // Kopi først, som ellers før fremdriften slettes her.
+        if (!quizSync.engine.backupBeforeReset()) {
+          message = SYNC_UI.resetNotDone(SYNC_UI.resetBackupFailed)
+          return
+        }
+        const outcome = await quizSync.engine.deleteUser()
+        if (!outcome.ok) {
+          message = SYNC_UI.resetNotDone(outcome.message)
+          return
+        }
+      } else {
+        // Full runde først (hent → flett → send); nullstilles bare når den ender synkronisert
+        // mot en bruker som finnes. Meldingen derfra er en hel setning. Bekreftelsen må
+        // fortsatt gjelde når en annen fane har holdt låsen.
+        const outcome = await quizSync.engine.resetLocal(() => confirmReset)
+        if (!outcome.ok) {
+          message = outcome.message
+          confirmReset = false
+          return
+        }
+        const cleared = quizProgress.reset()
+        message = cleared.ok ? outcome.message : cleared.message
+        confirmReset = false
         return
       }
       const cleared = quizProgress.reset()
-      message = !cleared.ok
-        ? cleared.message
-        : everywhere
-          ? SYNC_UI.resetEverywhereDone
-          : SYNC_UI.resetLocalDone
+      message = cleared.ok ? SYNC_UI.resetEverywhereDone : cleared.message
       confirmReset = false
     } finally {
       resetBusy = false
@@ -906,7 +922,7 @@
     cursor: pointer;
   }
 
-  .btn:hover {
+  .btn:hover:not(:disabled) {
     border-color: var(--ink);
   }
 
@@ -1240,6 +1256,12 @@
     display: grid;
     justify-items: start;
     gap: var(--space-1);
+  }
+
+  /* Som ellers i designsystemet: en avslått knapp er tydelig avslått. */
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
 
   .message {

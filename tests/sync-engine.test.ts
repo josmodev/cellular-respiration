@@ -210,6 +210,15 @@ async function serverKeys(net: Server, code: string): Promise<string[]> {
   return Object.keys(record.data?.results ?? {}).sort()
 }
 
+/** Kopien før fletting som enheten tok den dagen (nøkkelen har også et løpenummer). */
+function copyOn(storage: KeyValueStorage, day: string): string | null | undefined {
+  const state = JSON.parse(storage.getItem(SYNC_STATE_KEY) ?? '{}') as {
+    copies?: { key: string; day: string }[]
+  }
+  const copy = state.copies?.find((item) => item.day === day)
+  return copy ? storage.getItem(copy.key) : undefined
+}
+
 const count = (net: Server, method: string, from = 0) =>
   net.calls.slice(from).filter((call) => call.method === method).length
 
@@ -268,7 +277,7 @@ describe('hele flyten mellom to enheter', () => {
     expect(b.keys()).toEqual(['q:q-hk', 'q:q-pfk1'])
     expect(b.engine.snapshot.status).toBe('synced')
     // Den lokale øvingen på B ble tatt vare på, uendret, før flettingen.
-    expect(b.storage.map.get(`${SYNC_COPY_PREFIX}${dayKey(net.clock.now)}`)).toBe(localBefore)
+    expect(copyOn(b.storage, dayKey(net.clock.now))).toBe(localBefore)
 
     // B øver: sendes 3 minutter etter siste endring.
     b.answer('q:q-gapdh')
@@ -738,7 +747,7 @@ describe('kopien før fletting', () => {
     const merge = a.session.mergeRemote.bind(a.session)
     let copyAtMerge: string | null | undefined
     a.session.mergeRemote = (remote, now) => {
-      copyAtMerge = a.storage.getItem(`${SYNC_COPY_PREFIX}${dayKey(net.clock.now)}`)
+      copyAtMerge = copyOn(a.storage, dayKey(net.clock.now))
       merge(remote, now)
     }
     await a.engine.syncNow()
@@ -748,7 +757,7 @@ describe('kopien før fletting', () => {
     b.answer('q:b2')
     await b.tick()
     await a.engine.syncNow()
-    expect(a.storage.getItem(`${SYNC_COPY_PREFIX}${dayKey(net.clock.now)}`)).toBe(before)
+    expect(copyOn(a.storage, dayKey(net.clock.now))).toBe(before)
   })
 
   test('går ikke kopien, flettes det ikke', async () => {
@@ -823,7 +832,7 @@ describe('tjeneren svarer ikke som den skal', () => {
     a.answer('q:x')
     await a.tick()
     expect(a.engine.snapshot).toMatchObject({ status: 'waiting', message: SYNC_MESSAGES.freeLimit })
-    expect(a.delays()).toEqual([300_000])
+    expect(a.delays()).toEqual([15 * 60_000])
   })
 
   test('HTML ved oppstart på en koblet enhet: venter på tjeneren, ikke «ikke satt opp»', async () => {

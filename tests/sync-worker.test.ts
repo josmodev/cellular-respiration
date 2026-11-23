@@ -377,7 +377,7 @@ describe('personvern i lageret', () => {
     const { env } = setup()
     const { code } = await newUser(env)
     const res = await send(env, '/api/sync/progress', { code })
-    expect(Object.keys(res.body).sort()).toEqual(['data', 'name', 'rev', 'updatedAt'])
+    expect(Object.keys(res.body).sort()).toEqual(['data', 'name', 'now', 'rev', 'updatedAt'])
   })
 })
 
@@ -395,7 +395,7 @@ describe('lag bruker: én skriving, telleren først', () => {
       body: { name: 'Kari', data: sample(3) },
     })
     expect(created.status).toBe(201)
-    expect(Object.keys(created.body).sort()).toEqual(['code', 'name', 'rev', 'updatedAt'])
+    expect(Object.keys(created.body).sort()).toEqual(['code', 'name', 'now', 'rev', 'updatedAt'])
     // Døgntelleren først, så brukeren: to skrivinger, ingen GET/PUT etterpå trengs.
     expect(order).toEqual(['limit', 'user'])
     const got = await send(env, '/api/sync/progress', { code: created.body.code as string })

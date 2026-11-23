@@ -400,10 +400,11 @@ export class ProgressSession {
   /**
    * Synkronisering: fremdriften fra en annen enhet flettes inn (progressMerge.ts). Ingenting
    * registrert går tapt, og innstillingene står. Leser det lagrede på nytt først, som ellers.
+   * `reference` er det pålitelige «nå» flettingen bruker (tjenerens tid når den er kjent).
    */
-  mergeRemote(remote: Progress, now: Date): void {
+  mergeRemote(remote: Progress, now: Date, reference: Date = now): void {
     this.#commit(now, (progress, sameDay) => ({
-      next: mergeProgress(progress, remote, now),
+      next: mergeProgress(progress, remote, reference),
       sameDay,
     }))
   }

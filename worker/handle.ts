@@ -2,11 +2,14 @@
 // som kan testes med et falskt KV-lager. worker/index.ts kobler den til Cloudflare.
 //
 //   GET    /api/sync/health     → { ok: true }
-//   POST   /api/sync/users      { name, data? } → 201 { name, code, rev, updatedAt }
-//   GET    /api/sync/progress   Authorization: Bearer <kode> → { name, rev, updatedAt, data }
-//   PUT    /api/sync/progress   If-Match: <rev>, { data } → { rev, updatedAt }, eller 409 med
-//                               tjenerens versjon når rev ikke stemmer
-//   DELETE /api/sync/progress   sletter brukeren
+//   POST   /api/sync/users      { name, data? } → 201 { name, code, rev, updatedAt, now }
+//   GET    /api/sync/progress   Authorization: Bearer <kode> → { name, rev, updatedAt, data, now }
+//   PUT    /api/sync/progress   If-Match: <rev>, { data } → { rev, updatedAt, now }, eller 409
+//                               med tjenerens versjon (og `now`) når rev ikke stemmer
+//   DELETE /api/sync/progress   sletter posten (uten å lese den)
+//
+// `now` er tjenerens klokke (ISO 8601). Siden bruker den som pålitelig «nå» i flettingen,
+// så en enhet med klokken feil ikke kan avgjøre hva som er «i fremtiden» (progressMerge.ts).
 //
 // Lagringen: nøkkelen er `user:` + SHA-256 av koden (koden selv lagres aldri), verdien er
 // { name, rev, updatedAt, data, day, saves }. Navnet er bare til visning. Koder logges aldri.
@@ -218,7 +221,9 @@ export function cleanName(value: unknown): string | null {
 /**
  * Lager en bruker, med fremdriften fra enheten som laget den (`data`, kan mangle). Én
  * KV-skriving for brukeren; døgntelleren skrives først, så en feil der aldri etterlater en
- * bruker siden ikke fikk vite om. Ingen sjekk av om koden finnes fra før: med 47 bit er en
+ * bruker siden ikke fikk vite om. Feiler skrivingen av brukeren, settes telleren tilbake
+ * (så godt KV tillater: ingen atomiske tellere, så en samtidig «Lag bruker» kan bli talt
+ * bort, og feiler også tilbakestillingen, står telleren ett for høyt til døgnet er omme). Ingen sjekk av om koden finnes fra før: med 47 bit er en
  * kollisjon ikke realistisk, og KV husker et «finnes ikke»-svar en stund (et oppslag rett
  * før kan gi feil svar likevel), så sjekken ville bare kostet lesinger.
  */
@@ -246,12 +251,28 @@ async function createUser(request: Request, env: Env, now: Date): Promise<Respon
     day,
     saves: validData(data) ? 1 : 0,
   }
-  await env.SYNC.put(await userKey(code), JSON.stringify(record))
-  return json({ name, code, rev: record.rev, updatedAt: record.updatedAt }, 201)
+  try {
+    await env.SYNC.put(await userKey(code), JSON.stringify(record))
+  } catch (error) {
+    await env.SYNC.put(counterKey, String(created), { expirationTtl: 2 * 24 * 60 * 60 }).catch(
+      () => undefined,
+    )
+    throw error
+  }
+  return json(
+    { name, code, rev: record.rev, updatedAt: record.updatedAt, now: now.toISOString() },
+    201,
+  )
 }
 
-function publicView(record: UserRecord): Record<string, unknown> {
-  return { name: record.name, rev: record.rev, updatedAt: record.updatedAt, data: record.data }
+function publicView(record: UserRecord, now: Date): Record<string, unknown> {
+  return {
+    name: record.name,
+    rev: record.rev,
+    updatedAt: record.updatedAt,
+    data: record.data,
+    now: now.toISOString(),
+  }
 }
 
 async function progress(request: Request, env: Env, now: Date): Promise<Response> {
@@ -261,12 +282,12 @@ async function progress(request: Request, env: Env, now: Date): Promise<Response
 
   if (request.method === 'GET') {
     const record = await readRecord(env, key)
-    return record ? json(publicView(record)) : fail(404, 'not-found')
+    return record ? json(publicView(record, now)) : fail(404, 'not-found')
   }
 
   if (request.method === 'DELETE') {
-    const record = await readRecord(env, key)
-    if (!record) return fail(404, 'not-found')
+    // Posten tolkes ikke, så også en post som ikke kan leses, kan slettes av den som har koden.
+    if ((await env.SYNC.get(key)) === null) return fail(404, 'not-found')
     await env.SYNC.delete(key)
     return json({ ok: true })
   }
@@ -281,7 +302,7 @@ async function progress(request: Request, env: Env, now: Date): Promise<Response
 
     const record = await readRecord(env, key)
     if (!record) return fail(404, 'not-found')
-    if (record.rev !== rev) return fail(409, 'conflict', publicView(record))
+    if (record.rev !== rev) return fail(409, 'conflict', publicView(record, now))
     const day = utcDay(now)
     const saves = record.day === day ? record.saves : 0
     if (saves >= LIMITS.savesPerDay) return fail(429, 'too-many-saves')
@@ -295,7 +316,7 @@ async function progress(request: Request, env: Env, now: Date): Promise<Response
       saves: saves + 1,
     }
     await env.SYNC.put(key, JSON.stringify(next))
-    return json({ rev: next.rev, updatedAt: next.updatedAt })
+    return json({ rev: next.rev, updatedAt: next.updatedAt, now: now.toISOString() })
   }
 
   return fail(405, 'not-allowed')

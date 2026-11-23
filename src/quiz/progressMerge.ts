@@ -23,9 +23,13 @@
 //     så flest `lapses`, så tidligst `due` (en oppgave som er hentet frem, `pullForward`,
 //     kommer tidligere), og til slutt teksten, så valget alltid er det samme. Tilstanden er
 //     regnet ut av hele historien, så to tilstander kan ikke slås sammen felt for felt.
+//     Men først: en vurdering datert mer enn ett døgn etter `now` taper mot en som ikke er det
+//     (se «Klokker» under).
 //     KAN GI FEIL: ble samme kort vurdert på begge enheter uten nett, gjelder bare den siste
 //     vurderingen for planen (forsøket fra den andre står likevel i `results`). En klokke som
-//     går feil på én enhet, kan få en eldre vurdering til å vinne.
+//     går feil på én enhet, kan få en eldre vurdering til å vinne (innenfor ett døgn frem,
+//     eller når klokken går bak), og en enhet med klokken langt foran får sine vurderinger
+//     valgt bort når en ekte vurdering av samme kort finnes.
 //
 //   stairs[tema]
 //     passed[trinn]   den tidligste dagen (bestått står)
@@ -62,11 +66,15 @@
 //   scheduler         lik på begge sider («fsrs»); er de ulike, den første alfabetisk.
 //   settings          følger enheten: `local` sine står, `remote` sine brukes aldri.
 //
-// Klokke foran: før flettingen klippes tidspunkter og dager som ligger mer enn ett døgn frem
-// i tid (etter `now`), til `now` (`clampFuture`). En enhet med klokken stilt år frem kan da ikke
-// la en vurdering vinne over alle ekte, eller fortrenge ekte dager fra historikken. Det
-// klippede er det som lagres, så senere ekte vurderinger vinner.
-import { dayKey, MAX_DAYS, PROGRESS_VERSION, type Progress } from './progress'
+// Klokker: flettingen skriver ALDRI om datoer eller tidspunkter. Det som lagres og sendes, er
+// alltid en ren fletting av det de to sidene faktisk hadde. Eneste vern mot en klokke som går
+// feil: når to versjoner av samme kort sammenlignes, taper en vurdering som ligger mer enn
+// FUTURE_SLACK_MS (ett døgn) etter `now` mot en vurdering som ikke gjør det; den tapende
+// verdien endres ikke, den velges bare ikke. Er begge i fremtiden, eller ingen, gjelder
+// vanlig regel. `now` er et pålitelig «nå»: tjenerens tid når den er kjent (syncEngine.ts),
+// ellers enhetens klokke. For en gitt `now` er flettingen kommutativ, idempotent og
+// absorberende.
+import { MAX_DAYS, PROGRESS_VERSION, type Progress } from './progress'
 import {
   type Attempt,
   type DayLog,
@@ -188,9 +196,31 @@ const time = (iso: string | undefined): number => {
   return Number.isNaN(t) ? Number.NEGATIVE_INFINITY : t
 }
 
-/** Den nyeste vurderingen av et kort (se regelen øverst). */
-export function mergeCard(a: SrsState, b: SrsState): SrsState {
+/** Hvor langt frem i tid en vurdering kan ligge før den regnes som feil klokke. */
+export const FUTURE_SLACK_MS = 24 * 60 * 60 * 1000
+
+/**
+ * Klassen en kortversjon sammenlignes i først: 0 uten vurdering, 1 vurdert «i fremtiden»
+ * (etter `limit`), 2 vurdert. En vurdering fra fremtiden taper bare mot en ekte vurdering.
+ */
+function reviewClass(card: SrsState, limit: number): number {
+  const t = time(card.lastReview)
+  if (t === Number.NEGATIVE_INFINITY) return 0
+  return t > limit ? 1 : 2
+}
+
+/**
+ * Den nyeste vurderingen av et kort (se regelen øverst). `limit` er det seneste tidspunktet
+ * som regnes som ekte (et pålitelig «nå» pluss FUTURE_SLACK_MS); uten den gjelder vanlig
+ * regel. Ingen av versjonene endres: den ene velges.
+ */
+export function mergeCard(
+  a: SrsState,
+  b: SrsState,
+  limit: number = Number.POSITIVE_INFINITY,
+): SrsState {
   const order = [
+    reviewClass(a, limit) - reviewClass(b, limit),
     time(a.lastReview) - time(b.lastReview),
     a.reps - b.reps,
     a.lapses - b.lapses,
@@ -315,108 +345,20 @@ function lastDays(days: Record<string, DayLog>): Record<string, DayLog> {
   return Object.fromEntries(keys.slice(-MAX_DAYS).map((key) => [key, days[key]]))
 }
 
-/* ---------- klokke foran ---------- */
-
-/** Hvor langt frem i tid et tidspunkt kan ligge før det regnes som feil klokke. */
-export const FUTURE_SLACK_MS = 24 * 60 * 60 * 1000
-
-/**
- * Fremdriften med tidspunkter og dager mer enn FUTURE_SLACK_MS frem i tid klippet til `now`
- * (dager til dagen `now`). Gir samme objekt når ingenting ligger for langt frem.
- */
-export function clampFuture(progress: Progress, now: Date): Progress {
-  const limit = now.getTime() + FUTURE_SLACK_MS
-  const lastDay = dayKey(new Date(limit))
-  const today = dayKey(now)
-  const nowIso = now.toISOString()
-  let changed = false
-  const day = (d: string): string => {
-    if (d <= lastDay) return d
-    changed = true
-    return today
-  }
-  const maybeDay = (d: string | undefined) => (d === undefined ? d : day(d))
-  const stamp = (iso: string | undefined): string | undefined => {
-    if (iso === undefined || !(time(iso) > limit)) return iso
-    changed = true
-    return nowIso
-  }
-
-  const results: Progress['results'] = {}
-  for (const [key, result] of Object.entries(progress.results)) {
-    const byDay = new Map<string, Attempt>()
-    for (const attempt of firstPerDay(result.history)) {
-      const d = day(attempt.d)
-      const other = byDay.get(d)
-      if (!other || attempt.s < other.s) byDay.set(d, { d, s: attempt.s })
-    }
-    const history = [...byDay.values()].sort((x, y) => x.d.localeCompare(y.d))
-    const full = maybeDay(result.full)
-    const shown = maybeDay(result.shown)
-    results[key] = defined({ ...result, history, full, shown })
-  }
-  const cards: Progress['cards'] = {}
-  for (const [key, card] of Object.entries(progress.cards)) {
-    const lastReview = stamp(card.lastReview)
-    cards[key] = lastReview === card.lastReview ? card : { ...card, lastReview }
-  }
-  const stairs: Progress['stairs'] = {}
-  for (const [key, stair] of Object.entries(progress.stairs)) {
-    const out: StairRecord = {
-      ...stair,
-      passed: defined({
-        '1': maybeDay(stair.passed['1']),
-        '2': maybeDay(stair.passed['2']),
-        '3': maybeDay(stair.passed['3']),
-        '4': maybeDay(stair.passed['4']),
-      }),
-    }
-    if (stair.seen !== undefined) out.seen = day(stair.seen)
-    if (stair.pretest !== undefined) out.pretest = day(stair.pretest)
-    if (stair.example) {
-      out.example = defined({
-        '3': maybeDay(stair.example['3']),
-        '4': maybeDay(stair.example['4']),
-      })
-    }
-    stairs[key] = out
-  }
-  const sets: Progress['sets'] = {}
-  for (const [key, list] of Object.entries(progress.sets)) {
-    sets[key] = list.map((result) => {
-      const d = day(result.d)
-      return d === result.d ? result : { ...result, d }
-    })
-  }
-  const journey: Progress['journey'] = {}
-  for (const [key, entry] of Object.entries(progress.journey)) {
-    const d = day(entry.d)
-    journey[key] = d === entry.d ? entry : { ...entry, d }
-  }
-  const days: Progress['days'] = {}
-  for (const [key, log] of Object.entries(progress.days)) {
-    const d = day(key)
-    days[d] = Object.hasOwn(days, d) ? mergeDay(days[d], log) : log
-  }
-  const milestones: Progress['milestones'] = {}
-  for (const [key, d] of Object.entries(progress.milestones)) milestones[key] = day(d)
-  if (!changed) return progress
-  return { ...progress, results, cards, stairs, sets, journey, days, milestones }
-}
-
 /**
  * Fremdriften med alt fra begge sider (regelen felt for felt står øverst i filen).
- * Innstillingene er `local` sine. `now` brukes bare til å klippe tidspunkter fra en klokke
- * som går for langt foran (`clampFuture`).
+ * Innstillingene er `local` sine. `now` (et pålitelig «nå», se «Klokker» øverst) brukes bare
+ * til å kjenne igjen en kortvurdering datert for langt frem i tid; ingen dato skrives om.
  */
 export function mergeProgress(local: Progress, remote: Progress, now: Date): Progress {
-  const a = clampFuture(local, now)
-  const b = clampFuture(remote, now)
+  const a = local
+  const b = remote
+  const limit = now.getTime() + FUTURE_SLACK_MS
   return {
     version: PROGRESS_VERSION,
     scheduler: a.scheduler <= b.scheduler ? a.scheduler : b.scheduler,
     results: mergeRecord(a.results, b.results, mergeResult),
-    cards: mergeRecord(a.cards, b.cards, mergeCard),
+    cards: mergeRecord(a.cards, b.cards, (x, y) => mergeCard(x, y, limit)),
     stairs: mergeRecord(a.stairs, b.stairs, mergeStair),
     sets: mergeRecord(a.sets, b.sets, mergeSetResults, (list) => mergeSetResults(list, [])),
     journey: mergeRecord(a.journey, b.journey, mergeJourney),

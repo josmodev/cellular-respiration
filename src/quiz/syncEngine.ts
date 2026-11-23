@@ -10,9 +10,13 @@
 //    kan ikke skrive over det som ligger på tjeneren.
 //  - Når: hent ved oppstart, når fanen blir synlig igjen (høyst hvert 5. minutt) og når det
 //    øves igjen etter minst 5 minutters pause; send 3 minutter etter siste endring (høyst
-//    15 minutter etter første usendte endring), og straks når fanen skjules. Uten nett
-//    prøves det igjen senere; øvingen stanses aldri.
-//  - Bare én fane synkroniserer om gangen (`SyncHost.lock`, Web Locks i nettleseren).
+//    15 minutter etter første usendte endring), og straks når fanen skjules. Feiler en
+//    runde, trappes forsøkene ned (RETRY_DELAYS_MS), og ingen ny øving utløser forespørsler
+//    før ventetiden er ute; øvingen stanses aldri.
+//  - Klokken: flettingen bruker tjenerens tid (`now` i svaret) som pålitelig «nå», så en enhet
+//    med klokken feil ikke avgjør hva som er «i fremtiden» (progressMerge.ts).
+//  - Bare én fane synkroniserer om gangen (`SyncHost.lock`, Web Locks i nettleseren). En fane
+//    som venter på låsen, viser det (`queued`).
 //  - Koden lagres i nettleseren under SYNC_STATE_KEY og sendes bare i `Authorization`.
 //    Den logges aldri.
 import {
@@ -39,8 +43,10 @@ export const SYNC_STATE_KEY = 'metabolismekart:synk'
 /** Fremdriften før den ble lagt til side (nummerert som de andre kopiene, slettes aldri). */
 export const SYNC_BACKUP_KEY = 'metabolismekart:ov:for-synk'
 /**
- * Kopiene før fletting: `<prefiks><ÅÅÅÅ-MM-DD>`, én per kalenderdag, tatt før dagens første
- * fletting som endrer fremdriften på enheten. Bare de SYNC_COPIES siste beholdes.
+ * Kopiene før fletting: `<prefiks><ÅÅÅÅ-MM-DD>:<løpenummer>`, høyst én per kalenderdag (etter
+ * enhetens klokke), tatt før dagens første fletting som endrer fremdriften på enheten. Bare
+ * de SYNC_COPIES siste etter løpenummeret beholdes (ikke etter dagen, som kan være feil når
+ * klokken går feil), og kopien som nettopp ble tatt, slettes aldri.
  */
 export const SYNC_COPY_PREFIX = 'metabolismekart:ov:for-synk:dag:'
 export const SYNC_COPIES = 3
@@ -51,8 +57,13 @@ export const PUSH_DELAY_MS = 3 * 60_000
 export const PUSH_MAX_WAIT_MS = 15 * 60_000
 /** Henting når fanen blir synlig igjen, eller det øves etter en pause: høyst så ofte. */
 export const PULL_INTERVAL_MS = 5 * 60_000
-/** Ventetiden før neste forsøk uten nett: 30 s, 1 min, 2 min, deretter hvert 5. minutt. */
-export const RETRY_DELAYS_MS = [30_000, 60_000, 120_000, 300_000] as const
+/**
+ * Ventetiden etter en runde som feilet (uten nett, tjeneren svarer ikke, feil fra tjeneren):
+ * 30 s, 2 min, 5 min, deretter hvert 15. minutt. Ny øving gir ingen forespørsler i mellomtiden.
+ */
+export const RETRY_DELAYS_MS = [30_000, 120_000, 300_000, 900_000] as const
+/** «Koble fra og nullstill» avbrytes hvis en annen fane holder låsen lenger enn dette. */
+export const RESET_LOCK_WAIT_MS = 5_000
 /** Så mange ganger på rad prøves en lagring som støter på en nyere versjon (409). */
 export const MAX_CONFLICT_ROUNDS = 4
 
@@ -81,6 +92,18 @@ export const SYNC_MESSAGES = {
   disconnected: 'Enheten er koblet fra. Fremdriften på enheten står.',
   notSent:
     'De siste endringene her kom ikke frem til tjeneren, så enheten er ikke koblet fra. Prøv igjen når tjeneren svarer, eller eksporter fremdriften først.',
+  waitingTab: 'Venter på en annen fane som synkroniserer …',
+  resetGone: 'Brukeren finnes ikke lenger på tjeneren. Fremdriften på denne enheten er beholdt.',
+  /** Svarene fra `resetLocal` er hele setninger og vises som de er. */
+  resetNotDone: (reason: string) => `Ingenting er nullstilt. ${reason}`,
+  resetWaited:
+    'Ingenting er nullstilt: en annen fane holdt synkroniseringen i mer enn noen sekunder. Prøv igjen.',
+  resetCancelled: 'Ingenting er nullstilt: nullstillingen ble avbrutt før den startet.',
+  resetNotConnected: 'Ingenting er nullstilt: enheten er ikke koblet til en bruker lenger.',
+  resetBackupFailed:
+    'Ingenting er nullstilt: fremdriften kunne ikke kopieres i nettleseren først. Eksporter den, og prøv igjen.',
+  resetDone:
+    'Enheten er koblet fra, og fremdriften her er slettet. Brukeren på tjeneren står, med alt som var øvd her.',
   connected: (name: string) => `Enheten er koblet til «${name}».`,
 } as const
 
@@ -96,14 +119,22 @@ export interface StoredSyncState {
   syncedAt?: string
   /** Fingeravtrykket av koden til brukeren enheten sist var koblet til (ikke koden selv). */
   lastUser?: string
-  /** Dagene det finnes en kopi før fletting for (SYNC_COPY_PREFIX), eldste først. */
-  copies?: string[]
+  /** Kopiene før fletting (SYNC_COPY_PREFIX), eldste (lavest løpenummer) først. */
+  copies?: SyncCopy[]
+}
+
+/** En kopi før fletting: nøkkelen, dagen etter enhetens klokke og løpenummeret. */
+export interface SyncCopy {
+  key: string
+  day: string
+  n: number
 }
 
 /**
  *   checking      finner ut om synkronisering finnes her
  *   unavailable   ikke satt opp her (ingen Worker), eller ikke tilgjengelig
  *   disconnected  satt opp, men enheten er ikke koblet til en bruker
+ *   queued        venter på at en annen fane slipper låsen
  *   syncing       henter eller sender
  *   synced        enig med tjeneren (`dirty` sier om nye endringer venter)
  *   offline       fikk ikke kontakt; prøver igjen
@@ -115,6 +146,7 @@ export type SyncStatus =
   | 'checking'
   | 'unavailable'
   | 'disconnected'
+  | 'queued'
   | 'syncing'
   | 'synced'
   | 'offline'
@@ -143,14 +175,18 @@ export interface SyncHost {
   progress(): Progress
   /** Sant når fremdriften ikke kan skrives (se `Blocked` i progressStorage.ts). */
   readOnly(): boolean
-  /** Fletter `remote` inn i fremdriften og lagrer (progressSession.ts). */
-  merge(remote: Progress): void
+  /**
+   * Fletter `remote` inn i fremdriften og lagrer (progressSession.ts). `reference` er det
+   * pålitelige «nå» flettingen skal bruke (tjenerens tid når den er kjent).
+   */
+  merge(remote: Progress, reference: Date): void
   /** Erstatter fremdriften med `remote` (innstillingene står) og lagrer. */
   replace(remote: Progress): void
   /**
    * Kjører `run` mens ingen annen fane synkroniserer (Web Locks). Uten: kjøres med en gang.
+   * `onWait` kalles når låsen er tatt av en annen fane og det må ventes.
    */
-  lock?<T>(run: () => Promise<T>): Promise<T>
+  lock?<T>(run: () => Promise<T>, onWait?: () => void): Promise<T>
   parseOptions?(): ParseOptions
   now?(): Date
   setTimer?(run: () => void, ms: number): unknown
@@ -192,7 +228,29 @@ function asRemote(body: Record<string, unknown>): RemoteProgress | null {
     rev: body.rev,
     updatedAt: typeof body.updatedAt === 'string' ? body.updatedAt : '',
     data: isRecord(body.data) ? body.data : null,
+    ...(typeof body.now === 'string' ? { now: body.now } : {}),
   }
+}
+
+/** Kopiene i lagret form; eldre utgaver lagret bare dagen (`<prefiks><dag>`). */
+function readCopies(value: unknown[]): SyncCopy[] {
+  const copies: SyncCopy[] = []
+  for (const item of value) {
+    if (typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item)) {
+      copies.push({ key: `${SYNC_COPY_PREFIX}${item}`, day: item, n: 0 })
+    } else if (
+      isRecord(item) &&
+      typeof item.key === 'string' &&
+      item.key.startsWith(SYNC_COPY_PREFIX) &&
+      typeof item.day === 'string' &&
+      typeof item.n === 'number' &&
+      Number.isInteger(item.n)
+    ) {
+      copies.push({ key: item.key, day: item.day, n: item.n })
+    }
+  }
+  // Stabil sortering: eldre utgaver (n = 0) beholder sin rekkefølge (etter dag).
+  return copies.sort((a, b) => a.n - b.n)
 }
 
 /** UTC-døgnet (som grensene på tjeneren følger). */
@@ -214,7 +272,17 @@ export class SyncEngine {
   #available = false
   #listeners = new Set<(snapshot: SyncSnapshot) => void>()
   #running: Promise<void> | null = null
-  #queued: { mode: Mode; keepalive: boolean } | null = null
+  /** Runden som venter på den som er i gang; `done` er løftet de som ba om den, får. */
+  #queued: {
+    mode: Mode
+    keepalive: boolean
+    done: Promise<void>
+    resolve: (run: Promise<void>) => void
+  } | null = null
+  /** Ingen nye forsøk før dette (ms) etter en runde som feilet; 0 når ingen feil. */
+  #blockedUntil = 0
+  /** Sant mens en runde i denne fanen har låsen (ikke bare venter på den). */
+  #holding = false
   #pushTimer: unknown = null
   #retryTimer: unknown = null
   #retries = 0
@@ -288,11 +356,7 @@ export class SyncEngine {
       for (const key of ['code', 'name', 'rev', 'syncedHash', 'syncedAt', 'lastUser'] as const) {
         if (typeof value[key] === 'string') state[key] = value[key]
       }
-      if (Array.isArray(value.copies)) {
-        state.copies = value.copies.filter(
-          (day): day is string => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day),
-        )
-      }
+      if (Array.isArray(value.copies)) state.copies = readCopies(value.copies)
       if (state.code !== undefined && !CODE_PATTERN.test(state.code)) delete state.code
       return state
     } catch {
@@ -360,14 +424,30 @@ export class SyncEngine {
     this.#retryTimer = null
   }
 
-  #scheduleRetry(): void {
+  /**
+   * En runde feilet: neste forsøk etter RETRY_DELAYS_MS (30 s, 2 min, 5 min, så hvert 15.
+   * minutt). Til da gir ny øving ingen forespørsler (bare «Synkroniser nå» og nettet tilbake
+   * går foran), og 15-minutterstaket for sending regnes fra nå.
+   */
+  #backoff(): void {
     this.#cancel(this.#retryTimer)
+    this.#cancel(this.#pushTimer)
+    this.#pushTimer = null
     const delay = RETRY_DELAYS_MS[Math.min(this.#retries, RETRY_DELAYS_MS.length - 1)]
     this.#retries += 1
+    const now = this.#now().getTime()
+    this.#blockedUntil = now + delay
+    this.#firstPendingAt = now
     this.#retryTimer = this.#schedule(() => {
       this.#retryTimer = null
+      this.#blockedUntil = 0
       void this.#run('sync')
     }, delay)
+  }
+
+  /** Sant mens det ventes etter en runde som feilet. */
+  #backingOff(): boolean {
+    return this.#now().getTime() < this.#blockedUntil
   }
 
   /* ---------- hendelser ---------- */
@@ -413,6 +493,8 @@ export class SyncEngine {
       this.#firstPendingAt = now
       this.#emit()
     }
+    // Etter en runde som feilet: forsøket som er satt opp, sender også dette.
+    if (this.#backingOff()) return
     const resumed =
       now - this.#lastChangeAt >= PULL_INTERVAL_MS && now - this.#lastPullAt >= PULL_INTERVAL_MS
     this.#lastChangeAt = now
@@ -435,7 +517,7 @@ export class SyncEngine {
 
   /** Fanen skjules: det som ikke er sendt, hentes, flettes og sendes straks. */
   onHidden(): void {
-    if (!this.#canSend()) return
+    if (!this.#canSend() || this.#backingOff()) return
     if (!this.#pending && !this.#dirty()) return
     this.#cancel(this.#pushTimer)
     this.#pushTimer = null
@@ -444,15 +526,17 @@ export class SyncEngine {
 
   /** Fanen er synlig igjen: hent, men høyst hvert 5. minutt. */
   onVisible(): void {
-    if (!this.#available || this.#state.code === undefined) return
+    if (!this.#available || this.#state.code === undefined || this.#backingOff()) return
     if (this.#now().getTime() - this.#lastPullAt < PULL_INTERVAL_MS) return
     void this.pull()
   }
 
   /** Nettet er tilbake. */
   onOnline(): void {
-    if (this.#status === 'offline' || this.#status === 'waiting') void this.pull()
-    else if (this.#status === 'unavailable' && this.#healthOffline) void this.start()
+    if (this.#status === 'offline' || this.#status === 'waiting') {
+      this.#blockedUntil = 0
+      void this.pull()
+    } else if (this.#status === 'unavailable' && this.#healthOffline) void this.start()
   }
 
   /** Hent, flett og send det som mangler på tjeneren. */
@@ -463,6 +547,7 @@ export class SyncEngine {
   /** «Synkroniser nå». */
   syncNow(): Promise<void> {
     this.#retries = 0
+    this.#blockedUntil = 0
     this.#savesFullDay = null
     return this.#run('sync')
   }
@@ -472,15 +557,18 @@ export class SyncEngine {
   #failed(result: Exclude<ApiResult<unknown>, { ok: true }>): void {
     this.#pending = this.#state.code !== undefined && this.#dirty()
     if (result.kind === 'network') {
-      this.#set('offline', SYNC_MESSAGES.offline)
-      return this.#scheduleRetry()
+      this.#backoff()
+      return this.#set('offline', SYNC_MESSAGES.offline)
     }
     if (result.kind === 'missing') {
       // Enheten er koblet, så synkronisering fantes: en HTML-side eller Cloudflares egen 429
       // betyr at tjeneren ikke svarer som den skal akkurat nå, ikke at den mangler.
       if (result.status === 429) this.#retries = Math.max(this.#retries, RETRY_DELAYS_MS.length - 1)
-      this.#set('waiting', result.status === 429 ? SYNC_MESSAGES.freeLimit : SYNC_MESSAGES.noAnswer)
-      return this.#scheduleRetry()
+      this.#backoff()
+      return this.#set(
+        'waiting',
+        result.status === 429 ? SYNC_MESSAGES.freeLimit : SYNC_MESSAGES.noAnswer,
+      )
     }
     if (result.status === 404 && result.error === 'not-found') {
       // Brukeren er slettet (fra en annen enhet): koble fra, fremdriften står.
@@ -493,8 +581,15 @@ export class SyncEngine {
       this.#pushTimer = null
       return this.#set('error', SYNC_MESSAGES.tooManySaves)
     }
+    this.#backoff()
     this.#set('error', result.message)
-    if (result.status === 503) this.#scheduleRetry()
+  }
+
+  /** En runde feilet her på siden (kan ikke leses, nyere versjon, kopien gikk ikke). */
+  #failedHere(message: string): void {
+    this.#pending = this.#state.code !== undefined && this.#dirty()
+    this.#backoff()
+    this.#set('error', message)
   }
 
   /**
@@ -506,22 +601,33 @@ export class SyncEngine {
     if (remote.data === null) return null
     const parsed = parseProgress(JSON.stringify(remote.data), this.#host.parseOptions?.() ?? {})
     if (parsed.status === 'newer') {
-      this.#set('error', SYNC_MESSAGES.newer)
+      this.#failedHere(SYNC_MESSAGES.newer)
       return false
     }
     if (parsed.status === 'invalid' || parsed.status === 'migration-failed') {
-      this.#set('error', SYNC_MESSAGES.unreadable)
+      this.#failedHere(SYNC_MESSAGES.unreadable)
       return false
     }
     const local = this.#host.progress()
-    const merged = mergeProgress(local, parsed.progress, this.#now())
+    const reference = this.#reference(remote)
+    const merged = mergeProgress(local, parsed.progress, reference)
     if (syncHash(merged) === syncHash(local)) return parsed.progress
     if (!this.#copyBeforeMerge(local)) {
-      this.#set('error', SYNC_MESSAGES.backupFailed)
+      this.#failedHere(SYNC_MESSAGES.backupFailed)
       return false
     }
-    this.#host.merge(parsed.progress)
+    this.#host.merge(parsed.progress, reference)
     return parsed.progress
+  }
+
+  /**
+   * Det pålitelige «nå» for flettingen: tjenerens tid fra svaret når den er med, ellers
+   * enhetens klokke. (Ikke det seneste av de to: da ville en enhet med klokken foran og en
+   * med riktig klokke valgt ulikt og sendt kortet frem og tilbake, se docs/synkronisering.md.)
+   */
+  #reference(remote: RemoteProgress): Date {
+    const server = remote.now === undefined ? Number.NaN : Date.parse(remote.now)
+    return Number.isNaN(server) ? this.#now() : new Date(server)
   }
 
   /**
@@ -534,15 +640,29 @@ export class SyncEngine {
     const today = dayKey(this.#now())
     const state = this.#readState()
     const copies = state.copies ?? []
-    if (copies.includes(today)) return true
+    if (copies.some((copy) => copy.day === today)) return true
     const read = readRaw(this.#host.storage, PROGRESS_STORAGE_KEY)
     if (!read.ok) return false
     if (read.raw === null) return true
-    if (!writeExact(this.#host.storage, `${SYNC_COPY_PREFIX}${today}`, read.raw)) return false
-    const next = [...copies, today].sort()
-    for (const old of next.slice(0, Math.max(0, next.length - SYNC_COPIES))) {
+    // Løpenummeret etter den siste kopien; en nøkkel som er i bruk (koblingen er tapt og
+    // laget på nytt), hoppes over, så ingen kopi skrives over.
+    let n = copies.reduce((most, copy) => Math.max(most, copy.n), 0) + 1
+    let key = `${SYNC_COPY_PREFIX}${today}:${n}`
+    for (;;) {
+      const existing = readRaw(this.#host.storage, key)
+      if (!existing.ok) return false
+      if (existing.raw === null) break
+      n += 1
+      key = `${SYNC_COPY_PREFIX}${today}:${n}`
+    }
+    if (!writeExact(this.#host.storage, key, read.raw)) return false
+    const next = [...copies, { key, day: today, n }]
+    const drop = next.slice(0, Math.max(0, next.length - SYNC_COPIES))
+    for (const old of drop) {
+      // Bare kopier av dette slaget, og aldri den som nettopp ble tatt.
+      if (old.key === key || !old.key.startsWith(SYNC_COPY_PREFIX)) continue
       try {
-        this.#host.storage?.removeItem(`${SYNC_COPY_PREFIX}${old}`)
+        this.#host.storage?.removeItem(old.key)
       } catch {
         // En kopi som ikke kan slettes, står.
       }
@@ -560,6 +680,10 @@ export class SyncEngine {
     return preserveCopy(this.#host.storage, SYNC_BACKUP_KEY, read.raw)
   }
 
+  /**
+   * Starter en runde, eller køer én runde etter den som er i gang. Løftet er det for runden
+   * som faktisk dekker forespørselen (den køede når en runde alt var i gang).
+   */
   #run(mode: Mode, keepalive = false, given: RemoteProgress | null = null): Promise<void> {
     if (this.#running) {
       // Det som er i gang, gjøres ferdig; så én runde til (`sync` går foran `push` og `fetch`).
@@ -570,18 +694,53 @@ export class SyncEngine {
           : queued?.mode === 'push'
             ? 'push'
             : mode
-      this.#queued = { mode: next, keepalive: keepalive || (queued?.keepalive ?? false) }
-      return this.#running
+      if (queued) {
+        queued.mode = next
+        queued.keepalive = queued.keepalive || keepalive
+        return queued.done
+      }
+      let resolve: (run: Promise<void>) => void = () => undefined
+      const done = new Promise<void>((settle) => (resolve = settle))
+      this.#queued = { mode: next, keepalive, done, resolve }
+      return done
     }
-    const once = () => this.#runOnce(mode, keepalive, given)
-    const run = (this.#host.lock ? this.#host.lock(once) : once()).finally(() => {
+    return this.#exclusive(() => this.#runOnce(mode, keepalive, given))
+  }
+
+  /**
+   * Kjører `body` under låsen, som den eneste i denne fanen (`#running`). Må det ventes på en
+   * annen fane, står det `queued` til låsen er tatt. Etterpå startes en køet runde.
+   */
+  #exclusive<T>(body: () => Promise<T>): Promise<T> {
+    const before = { status: this.#status, message: this.#message }
+    let waited = false
+    const once = () => {
+      this.#holding = true
+      if (waited && this.#status === 'queued') this.#set(before.status, before.message)
+      return body()
+    }
+    const onWait = () => {
+      waited = true
+      this.#set('queued', SYNC_MESSAGES.waitingTab)
+    }
+    let run: Promise<T>
+    try {
+      run = this.#host.lock ? this.#host.lock(once, onWait) : once()
+    } catch (error) {
+      run = Promise.reject(error)
+    }
+    const done = run.finally(() => {
+      this.#holding = false
       this.#running = null
       const next = this.#queued
       this.#queued = null
-      if (next) void this.#run(next.mode, next.keepalive)
+      if (next) next.resolve(this.#run(next.mode, next.keepalive))
     })
-    this.#running = run
-    return run
+    this.#running = done.then(
+      () => undefined,
+      () => undefined,
+    )
+    return done
   }
 
   async #runOnce(mode: Mode, keepalive: boolean, given: RemoteProgress | null): Promise<void> {
@@ -635,19 +794,18 @@ export class SyncEngine {
       }
       if (put.kind === 'http' && put.status === 409) {
         const next = asRemote(put.body)
-        if (next === null) return this.#set('error', put.message)
+        if (next === null) return this.#failedHere(put.message)
         remote = next
         continue
       }
       return this.#failed(put)
     }
-    this.#pending = this.#dirty()
-    this.#set('error', SYNC_MESSAGES.conflicts)
-    this.#scheduleRetry()
+    this.#failedHere(SYNC_MESSAGES.conflicts)
   }
 
   #agree(rev: string, hash: string): void {
     this.#retries = 0
+    this.#blockedUntil = 0
     this.#writeState({
       ...this.#readState(),
       rev,
@@ -856,6 +1014,97 @@ export class SyncEngine {
     }
     if (this.#readState().code !== undefined) this.#forget()
     return { ok: true, message: SYNC_MESSAGES.disconnected }
+  }
+
+  /**
+   * «Koble fra og nullstill denne enheten», alt unntatt selve nullstillingen (som siden gjør
+   * når svaret er `ok`): en full runde (hent → flett → send) under låsen, og bare hvis den
+   * ender synkronisert mot en bruker som finnes, tas en kopi av fremdriften
+   * (SYNC_BACKUP_KEY, som ved «legg til side») og enheten kobles fra.
+   *
+   *   brukeren er slettet (404)   ikke `ok`; enheten er koblet fra, fremdriften beholdt
+   *   uten nett, 503, 429, …      ikke `ok`, med grunnen; enheten står koblet
+   *   en annen fane holder låsen  avbrytes etter RESET_LOCK_WAIT_MS, med melding
+   *   `stillWanted()` usann       når låsen endelig er tatt: avbrytes (bekreftelsen gjelder ikke)
+   */
+  async resetLocal(stillWanted: () => boolean = () => true): Promise<{
+    ok: boolean
+    message: string
+  }> {
+    this.#state = this.#readState()
+    if (this.#state.code === undefined) {
+      return { ok: false, message: SYNC_MESSAGES.resetNotConnected }
+    }
+    if (this.#host.readOnly()) {
+      return { ok: false, message: SYNC_MESSAGES.resetNotDone(SYNC_MESSAGES.paused) }
+    }
+    // Ventes det på låsen (her eller i en runde i denne fanen som venter på den) lenger enn
+    // RESET_LOCK_WAIT_MS, avbrytes nullstillingen. En runde i denne fanen som har låsen, er
+    // bundet av tidsavbruddet i syncApi.ts, og den ventes det på.
+    let started = false
+    let abandoned = false
+    let timer: unknown = null
+    const late = new Promise<null>((resolve) => {
+      const arm = () => {
+        timer = this.#schedule(() => {
+          if (started) return
+          if (this.#holding) return arm()
+          resolve(null)
+        }, RESET_LOCK_WAIT_MS)
+      }
+      arm()
+    })
+    const work = (async () => {
+      while (this.#running) await this.#running
+      if (abandoned) return null
+      return this.#exclusive(async () => this.#resetRound(stillWanted, () => abandoned))
+    })()
+    const result = await Promise.race([work, late])
+    started = true
+    this.#cancel(timer)
+    if (result === null) {
+      abandoned = true
+      return { ok: false, message: SYNC_MESSAGES.resetWaited }
+    }
+    return result
+  }
+
+  /** Runden i `resetLocal`, under låsen. Null når nullstillingen alt er oppgitt. */
+  async #resetRound(
+    stillWanted: () => boolean,
+    abandoned: () => boolean,
+  ): Promise<{ ok: boolean; message: string } | null> {
+    if (abandoned()) return null
+    if (!stillWanted()) return { ok: false, message: SYNC_MESSAGES.resetCancelled }
+    this.#retries = 0
+    this.#blockedUntil = 0
+    this.#savesFullDay = null
+    await this.#runOnce('sync', false, null)
+    const state = this.#readState()
+    if (state.code === undefined) {
+      // Slettet på tjeneren (404): `#failed` har koblet fra, og fremdriften står.
+      if (this.#message === SYNC_MESSAGES.gone) {
+        this.#set('disconnected', SYNC_MESSAGES.resetGone)
+        return { ok: false, message: SYNC_MESSAGES.resetGone }
+      }
+      return { ok: false, message: SYNC_MESSAGES.resetNotConnected }
+    }
+    if (this.#status !== 'synced' || this.#dirty()) {
+      const reason =
+        this.#status === 'synced' || this.#message === null ? SYNC_MESSAGES.notSent : this.#message
+      return { ok: false, message: SYNC_MESSAGES.resetNotDone(reason) }
+    }
+    if (!this.#backupAside()) return { ok: false, message: SYNC_MESSAGES.resetBackupFailed }
+    this.#forget()
+    return { ok: true, message: SYNC_MESSAGES.resetDone }
+  }
+
+  /**
+   * Kopi av fremdriften før den slettes her (SYNC_BACKUP_KEY, nummerert, slettes aldri). Sant
+   * når kopien finnes, eller det ikke er noe å ta vare på.
+   */
+  backupBeforeReset(): boolean {
+    return this.#backupAside()
   }
 
   /** Sletter brukeren på tjeneren og kobler enheten fra. Fremdriften på enheten står. */

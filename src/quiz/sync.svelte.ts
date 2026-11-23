@@ -5,7 +5,7 @@
 //   fanen synlig igjen       hent og flett (høyst hvert 5. minutt)
 //   endring i fremdriften    send 3 min etter siste endring (bare endringer gjort i denne
 //                            fanen; en annen fane sender sine selv)
-//   fanen skjules            hent, flett og send straks
+//   fanen skjules            hent, flett og send straks (ikke mens det ventes etter en feil)
 //   nettet tilbake           prøv igjen
 //   `#/ov?synk=<kode>`       koden tas ut av adressen med en gang og venter på bekreftelse
 //                            på Øv-siden (`linkCode`)
@@ -23,12 +23,21 @@ const inBrowser = typeof window !== 'undefined'
 /** Navnet på låsen som holder synkroniseringen til én fane om gangen. */
 export const SYNC_LOCK_NAME = 'metabolismekart:synk'
 
-/** Kjører `run` under Web Lock-låsen når nettleseren har den, ellers med en gang. */
-export function withSyncLock<T>(run: () => Promise<T>): Promise<T> {
+/**
+ * Kjører `run` under Web Lock-låsen når nettleseren har den, ellers med en gang. Er låsen
+ * tatt av en annen fane, kalles `onWait` før det ventes (så siden kan si det).
+ */
+export function withSyncLock<T>(run: () => Promise<T>, onWait?: () => void): Promise<T> {
   try {
     const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined
     if (locks && typeof locks.request === 'function') {
-      return locks.request(SYNC_LOCK_NAME, run) as Promise<T>
+      // Først uten å vente: er låsen ledig, kjøres runden straks; ellers sies det fra, og så
+      // ventes det i kø som vanlig.
+      return locks.request(SYNC_LOCK_NAME, { ifAvailable: true }, async (lock) => {
+        if (lock) return run()
+        onWait?.()
+        return locks.request(SYNC_LOCK_NAME, run)
+      }) as Promise<T>
     }
   } catch {
     // Låsen finnes ikke her (eldre nettleser, sperret): kjør uten.
@@ -61,7 +70,7 @@ class QuizSyncStore {
         return quizProgress.saved
       },
       readOnly: () => quizProgress.readOnly,
-      merge: (remote) => quizProgress.mergeRemote(remote),
+      merge: (remote, reference) => quizProgress.mergeRemote(remote, reference),
       replace: (remote) => quizProgress.replaceWith(remote),
       lock: withSyncLock,
     })

@@ -144,6 +144,8 @@
     }
   }
 
+  // Venter fanen på en annen fane, står «Venter på en annen fane …» i tilstandslinjen
+  // (`queued`, en role="status"-region) til låsen er ledig.
   async function syncNow(): Promise<void> {
     message = null
     await quizSync.engine.syncNow()
@@ -202,8 +204,11 @@
       : `${date.getDate()}.${date.getMonth() + 1}. ${time}`
   }
 
+  /** «Synkronisert» bare når ingenting venter på sending. */
+  const pendingOnly = $derived(snapshot.status === 'synced' && snapshot.dirty)
+  const label = $derived(pendingOnly ? SYNC_UI.statusPending : SYNC_UI.status[snapshot.status])
   const tone = $derived(
-    snapshot.status === 'synced'
+    snapshot.status === 'synced' && !pendingOnly
       ? 'tone-green'
       : snapshot.status === 'offline' ||
           snapshot.status === 'waiting' ||
@@ -352,7 +357,7 @@
       <p class="who">
         <span class="muted">{SYNC_UI.connectedAs}</span>
         <strong>{snapshot.name}</strong>
-        <span class="pill {tone}">{SYNC_UI.status[snapshot.status]}</span>
+        <span class="pill {tone}">{label}</span>
       </p>
       <p class="small muted">
         {snapshot.syncedAt ? SYNC_UI.lastSynced(when(snapshot.syncedAt)) : SYNC_UI.neverSynced}
@@ -424,8 +429,14 @@
       {/if}
     </div>
     {#if confirmDelete}
-      <div class="box danger-box" role="group" tabindex="-1" bind:this={deleteBox}>
-        <p class="small">{SYNC_UI.deleteConfirm(snapshot.name ?? '')}</p>
+      <div
+        class="box danger-box"
+        role="group"
+        aria-labelledby="sync-delete"
+        tabindex="-1"
+        bind:this={deleteBox}
+      >
+        <p class="small" id="sync-delete">{SYNC_UI.deleteConfirm(snapshot.name ?? '')}</p>
         <div class="row">
           <button type="button" class="btn danger" disabled={busy} onclick={deleteUser}>
             {SYNC_UI.deleteYes}
@@ -625,7 +636,7 @@
   }
 
   .btn:disabled {
-    opacity: 0.6;
+    opacity: 0.45;
     cursor: default;
   }
 
