@@ -554,6 +554,28 @@ describe('forbehold «ikke fra forelesning» (CLAUDE.md: «Merk det som tillegg�
     expect(body).toContain('class="ip-weekinfo')
   })
 
+  test('planlagt vei med sammendrag: sammendraget står i panelet, utkastmerket består', () => {
+    const withSummary = [...graph.pathways.values()].filter(
+      (p) => p.status === 'planned' && p.summary,
+    )
+    expect(withSummary.map((p) => p.id)).toContain('fatty-acid-elongation-desaturation')
+    for (const pathway of withSummary) {
+      const body = panel({ kind: 'pathway', id: pathway.id })
+      // Første del vises uten klikk; resten ligger i siden bak «Les mer».
+      expect(has(body, splitLead(pathway.summary!, 260).head)).toBe(true)
+      expect(has(body, pathway.summary!)).toBe(true)
+      expect(has(body, UI.planned)).toBe(true)
+      expect(pathway.review.status).toBe('draft')
+      expect(text(body)).toMatch(/utkast/i)
+    }
+  })
+
+  test('planlagt vei uten sammendrag: «planlagt» er fortsatt ingressen', () => {
+    const bare = [...graph.pathways.values()].find((p) => p.status === 'planned' && !p.summary)!
+    const body = panel({ kind: 'pathway', id: bare.id })
+    expect(body).toMatch(new RegExp(`class="ip-lead"[^>]*>${UI.planned.slice(0, 20)}`))
+  })
+
   test('reguleringsnotatet kuttes ikke: et forbehold i en senere setning står synlig', () => {
     const ucp1 = reaction('ucp1')
     const regulation = ucp1.regulation.find((r) => /ikke fra forelesning/i.test(r.note))!

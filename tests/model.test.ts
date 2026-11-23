@@ -521,7 +521,7 @@ describe('laster', () => {
     ).toEqual([])
   })
 
-  test('fagstoffet om celletegningen ligger i innholdet, som utkast og ikke fra forelesning', () => {
+  test('fagstoffet om celletegningen ligger i innholdet, som utkast og nesten bare tillegg', () => {
     const { graph } = loadGraph()
     // tallene i listen «Virkelige størrelser»
     for (const id of [
@@ -535,8 +535,11 @@ describe('laster', () => {
     }
     expect(graph.facts.size).toBeGreaterThan(5)
     // Omregningstallene og tellemåtene i regnskapet («Følg et molekyl», content/journeys) er
-    // de eneste fakta fra forelesningene. Alt annet er tillegg.
+    // fakta fra forelesningene, og tykkelsen på lipidlaget, som står som påskrift i
+    // membranfiguren i forelesningen om fettsyrer og fettsyresyntese (s. 2). Alt annet er
+    // tillegg.
     const fromLecture = [
+      'lipid-bilayer-thickness',
       'atp-per-nadh',
       'atp-per-fadh2',
       'gtp-counted-as-atp',

@@ -2,9 +2,10 @@
 # tegnforklaringen, og tallet ved målestreken på lipidlaget. Hvilke som vises hvor, står under
 # `facts` i layout/cell.yaml.
 #
-# Ingen av disse står i forelesningene (lecture: false). De er vanlig lærebokstoff i
+# Nesten ingen av disse står i forelesningene (lecture: false). De er vanlig lærebokstoff i
 # cellebiologi som ikke er kontrollert mot kilde, og vises merket «Ikke fra forelesning» og
-# «utkast».
+# «utkast». Unntakene er tykkelsen på lipidlaget, som står som påskrift i en figur i
+# forelesningen om fettsyrer og fettsyresyntese, og omregningstallene nederst.
 #
 # about = hva opplysningen gjelder (ledetekst). Deretter enten value = et tall slik det
 # vises (med enhet), eller text = én eller flere hele setninger.
@@ -101,10 +102,14 @@
 - id: lipid-bilayer-thickness
   about: tykkelsen på et dobbelt lipidlag (én membran)
   value: ca. 5 nm
-  lecture: false
+  lecture: true
   review:
     status: draft
-    note: 'Ikke fra forelesning: vanlig læreboktall, ikke kontrollert mot kilde.'
+    sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 2' }
+    note: >-
+      Tallet står bare som påskrift ved lipidlaget i membranfiguren på s. 2, en lånt
+      illustrasjon. Teksten omtaler det ikke.
 
 - id: hepatocyte-diameter
   about: diameteren på en levercelle (hepatocytt)

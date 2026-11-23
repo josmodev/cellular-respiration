@@ -128,7 +128,34 @@
     22 sider. Lysbildene oppgir tittel og foreleser, men ikke moduluke eller semester.
     Moduluken følger mappen filen ligger i. Mappen er merket «ukomplett», så flere
     forelesninger kan komme. Forelesningen dekker syntese av triacylglyserol, fettvev
-    og lipolyse, og glyserofosfolipider. Fettsyresyntesen er ikke gjennomgått.
+    og lipolyse, og glyserofosfolipider. Fettsyresyntesen er ikke gjennomgått i denne
+    forelesningen. Den har en egen forelesning, «Fettsyrer og fettsyresyntese»
+    (lecture-fatty-acid-synthesis).
+
+- id: lecture-fatty-acid-synthesis
+  kind: lecture
+  citation: >-
+    Forelesning «Fettsyrer og fettsyresyntese / Fatty Acids and their Synthesis», Thomas
+    Küntziger, moduluke 15, høsten 2026.
+  moduleWeek: 15
+  short: Forelesning «Fettsyrer og fettsyresyntese», moduluke 15
+  note: >-
+    Lokal fil: SkoleForelesninger/Uke 15 (ukomplett)/fasynthesis.pdf (ikke i git), 21
+    sider. Lysbildene oppgir tittel og foreleser, men ikke moduluke eller semester.
+    Moduluken følger mappen filen ligger i. Mappen er merket «ukomplett», så flere
+    forelesninger kan komme. Forelesningen dekker fettsyrenes bygning og navn (s. 2–7),
+    fettsyresyntesen trinn for trinn med regnskap, sitratskyttel og regulering (s. 8–19),
+    forlengelse og desaturering i glatt ER (s. 20) og en tabell som stiller syntesen mot
+    nedbrytningen (s. 21). Lysbildene er uenige med seg selv noen steder: vev «lever og
+    fettceller» (s. 7 og 8) mot «primært lever» (s. 21) og «liver cytoplasm» (s. 9);
+    domeneforkortelsene i fettsyresyntasen er KS, MAT, KR, DH, ER og TE på s. 8, men AT,
+    MT, KS, KR, HD og ER på s. 13; punktteksten på s. 18 skriver «AMPK kinase», mens
+    figuren skiller AMP-aktivert proteinkinase (AMPK) fra «AMPK kinases» lenger opp;
+    hemmeren heter palmitoyl-CoA på s. 17 og langkjedet fettacyl-CoA på s. 21;
+    punktteksten på s. 13 sier at acetyl og malonyl fester seg til ACP, mens figuren
+    viser acetylgruppen på en cystein i KS og malonyl på ACP; ligningen på s. 10 har
+    HCO₃⁻, mens teksten på s. 15 skriver CO₂. S. 19 er samme lysbilde som s. 13 i
+    forelesningen om β-oksidasjon.
 
 # Lærebok: fylles inn av deg, med utgaven du faktisk bruker.
 # Forsiden på forelesningene over lister anbefalt litteratur. Sjekk tittel, utgave og

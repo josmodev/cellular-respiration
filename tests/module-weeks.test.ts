@@ -1209,26 +1209,29 @@ describe('det ekte innholdet: moduluker', () => {
     }
   })
 
-  test('fettsyresyntesen er et læreboktillegg og står i moduluke 15 med overstyring', () => {
+  test('fettsyresyntesen står i moduluke 15 etter sin egen forelesning, uten overstyring', () => {
+    // Veien var et læreboktillegg satt til moduluke 15 med en overstyring. Forelesningen
+    // «Fettsyrer og fettsyresyntese» står nå først i kildene til veien og trinnene, og
+    // utregningen gir samme uke. Moduluke 13 og 14 er kryssreferanser (oversikten og
+    // lysbildet om malonyl-CoA i forelesningen om β-oksidasjon).
     const synthesis = pathway(real.graph, 'fatty-acid-synthesis')
     const weeks = weeksFor('fatty-acid-synthesis')
     expect([weeks.primary, weeks.also, weeks.cited, weeks.basis]).toEqual([
       15,
       [],
       [13, 14],
-      'override',
+      'sources',
     ])
-    expect(weeks.note).toContain('LSB-arket for moduluke 15')
-    expect(weeks.note).toContain('læreboktillegg')
-    expect(weeks.note).toContain('bekreftes mot timeplanen')
-    // Uten overstyringen ville kildene gitt moduluke 14: første forelesning veien viser
-    // til, er den om β-oksidasjon og ketogenese.
-    const derived = pathwayWeeks(real.graph, { ...synthesis, moduleWeeks: undefined })
-    expect([derived.primary, derived.basis]).toEqual([14, 'sources'])
-    // Trinnene følger veien inn i moduluke 15.
+    expect(synthesis.moduleWeeks).toBeUndefined()
+    expect(weeks.sources[0].id).toBe('lecture-fatty-acid-synthesis')
+    expect(real.graph.sources.get('lecture-fatty-acid-synthesis')?.moduleWeek).toBe(15)
+    // Trinnene hører til moduluke 15 og markeres ikke lenger i moduluke 14. Sitraten ut av
+    // mitokondriet markeres i tillegg i støtteuken for membrantransport (moduluke 11).
     expect(synthesis.steps.length).toBeGreaterThan(3)
     for (const step of synthesis.steps) {
       expect(reactionLitWeeks(index, step.reaction), step.reaction).toContain(15)
+      expect(reactionLitWeeks(index, step.reaction), step.reaction).not.toContain(14)
+      expect(index.reactions.get(step.reaction)?.primary, step.reaction).toBe(15)
     }
   })
 
@@ -1243,6 +1246,8 @@ describe('det ekte innholdet: moduluker', () => {
     // under.
     const expected: Record<string, number[]> = {
       '2-3-bpg-shunt': [],
+      // Forlengelse og desaturering: forelesningen om fettsyresyntese, s. 9 og 20.
+      'fatty-acid-elongation-desaturation': [15],
       'fructose-metabolism': [13],
       'galactose-metabolism': [13],
       'heme-synthesis': [],
@@ -1261,15 +1266,15 @@ describe('det ekte innholdet: moduluker', () => {
 
   test('hver overstyring sier hva den bygger på', () => {
     const overridden = [...real.graph.pathways.values()].filter((p) => p.moduleWeeks)
-    // Fasit: fire planlagte veier uten trinn, fettsyrenedbrytningen og ketonlegemene (også
-    // moduluke 15), og fettsyresyntesen (læreboktillegg uten egen forelesning). De tre
-    // veiene fra moduluke 15 som har fått forelesninger som kilder, har ikke lenger
-    // overstyring: uken regnes ut.
+    // Fasit: fem planlagte veier uten trinn (blant dem forlengelse og desaturering av
+    // fettsyrer), og fettsyrenedbrytningen og ketonlegemene (også moduluke 15). Veiene fra
+    // moduluke 15 som har fått forelesninger som kilder, også fettsyresyntesen, har ikke
+    // lenger overstyring: uken regnes ut.
     expect(overridden.map((p) => p.id).sort()).toEqual([
       'beta-oxidation',
       'carnitine-shuttle',
       'fatty-acid-activation',
-      'fatty-acid-synthesis',
+      'fatty-acid-elongation-desaturation',
       'fructose-metabolism',
       'galactose-metabolism',
       'ketogenesis',
@@ -1331,22 +1336,21 @@ describe('det ekte innholdet: moduluker', () => {
     // 14 (oksidativ fosforylering, skytlene, og glukoneogenesens egne trinn: de tre
     // omgåelsene, inngangene for alanin og glyserol, og PFK-2/FBPase-2) eller 15
     // (glutamatdehydrogenase, direkte deaminering av serin og treonin, de sju trinnene i
-    // ureasyklusen, 13 fra lipidene: de fire reaksjonene i syntesen av triacylglyserol, de
-    // fire i glyserofosfolipidene, de tre lipasene, sitrattransporten og ATP-sitratlyase, og 13
-    // fra kolesterolet: de elleve trinnene i kolesterolsyntesen, ACAT og
+    // ureasyklusen, 17 fra lipidene: de fire reaksjonene i syntesen av triacylglyserol, de
+    // fire i glyserofosfolipidene, de tre lipasene, og de seks trinnene i fettsyresyntesen,
+    // og 13 fra kolesterolet: de elleve trinnene i kolesterolsyntesen, ACAT og
     // kolesterol-7α-hydroksylase).
     expect(inWeek(13).size + inWeek(14).size + inWeek(15).size).toBe(drawn.length)
-    expect(inWeek(15).size).toBe(36)
+    expect(inWeek(15).size).toBe(40)
     // 22, og glukoseopptaket (membrantransporten, forelest i glykolyseforelesningen).
     expect(inWeek(13).size).toBe(23)
     // 26 fra glukoneogenesen, oksidativ fosforylering og skytlene, 7 fra
     // glykogenmetabolismen (pyrofosfatase henger på buen og er ikke en egen kant), 14 fra
     // nedbrytningen av fettsyrer og ketonlegemene: aktiveringen (1), karnitinskyttelen (3),
     // β-oksidasjonen (5, med siste runde), ketogenesen (4) og acetonet (1), og 8 fra
-    // pentosefosfatveien (3 i den oksidative fasen og 5 i den ikke-oksidative). Fra
-    // fettsyresyntesen (moduluke 15) står acetyl-CoA-karboksylase og de tre trinnene i
-    // fettsyresyntasen i moduluke 14: de er bare vist i forelesningen om β-oksidasjon.
-    expect(inWeek(14).size).toBe(59)
+    // pentosefosfatveien (3 i den oksidative fasen og 5 i den ikke-oksidative). Trinnene i
+    // fettsyresyntesen står i moduluke 15 etter sin egen forelesning, ikke lenger i 14.
+    expect(inWeek(14).size).toBe(55)
     for (const id of ['fbpase1', 'glucose-6-phosphatase', 'pep-carboxykinase', 'pfk2']) {
       expect(inWeek(14).has(id), id).toBe(true)
     }
@@ -1494,15 +1498,17 @@ describe('det ekte innholdet: moduluker', () => {
     ])
     // Tre er skrevet, men ikke tegnet: opptaket av kolesterol fra kosten (i tarmcellen) og de
     // to veiene mellom organene (glutamintransporten og glukose-alanin-syklusen). Ingen av dem
-    // har et reservert område på kartet.
+    // har et reservert område på kartet. Forlengelse og desaturering av fettsyrer er
+    // planlagt uten trinn, med området til fettsyresyntesen (within).
     expect(week15.undrawn.filter((hit) => !hit.secondary).map((hit) => hit.pathway.id)).toEqual([
+      'fatty-acid-elongation-desaturation',
       'glutamine-nitrogen-transport',
       'glucose-alanine-cycle',
       'dietary-cholesterol-uptake',
     ])
     expect(
       week15.undrawn.filter((hit) => !hit.secondary && hit.onMap).map((hit) => hit.pathway.id),
-    ).toEqual([])
+    ).toEqual(['fatty-acid-elongation-desaturation'])
     // Bruken av ketonlegemer skjer i andre vev og tegnes ikke i levercellen: den er bare
     // stubben fra β-hydroksybutyrat.
     expect(
@@ -1561,10 +1567,10 @@ describe('det ekte innholdet: moduluker', () => {
     expect(week14.reactions).toEqual([])
     expect(week14.zones).toEqual([])
     // I moduluke 15 er ureasyklusen og lipidene tegnet og står ikke bare med området.
-    // Kolesterol er skrevet, men har ikke noe område ennå: ingen vei i uken står bare med
-    // området sitt.
+    // Forlengelse og desaturering av fettsyrer er planlagt uten trinn og står bare med
+    // området sitt (det samme som fettsyresyntesens).
     const week15 = weekArea(weekSummary(real.graph, realMap, only(15)))
-    expect(week15.zones).toEqual([])
+    expect(week15.zones).toEqual(['fatty-acid-elongation-desaturation'])
     expect(week15.drawn).toEqual(
       expect.arrayContaining(['urea-cycle', 'lipid-synthesis', 'fatty-acid-synthesis']),
     )

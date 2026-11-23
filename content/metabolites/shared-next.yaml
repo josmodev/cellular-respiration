@@ -258,13 +258,18 @@
   kind: signal
   note: >-
     Hormon som, i likhet med glukagon, øker nivået av cAMP og dermed setter i gang
-    nedbrytning av glykogen.
+    nedbrytning av glykogen. I fettsyresyntesen fører adrenalin, sammen med glukagon og
+    gjennom AMP-aktivert proteinkinase, til at acetyl-CoA-karboksylase fosforyleres og blir
+    inaktiv.
   review:
     status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 19 og 20' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 17 og 18' }
     note: >-
-      Forelesningen bruker det amerikanske navnet «epinephrine».
+      Forelesningen bruker det amerikanske navnet «epinephrine». I forelesningen om
+      fettsyresyntese virker adrenalin på AMPK-kinasene (s. 18). Forelesningen nevner ikke
+      cAMP her.
 
 - id: protein-kinase-a
   name:

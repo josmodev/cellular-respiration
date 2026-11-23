@@ -228,7 +228,8 @@ stages:
     pathway: carnitine-shuttle
     mark: [2880, 3500]
     steps:
-      # β-oksidasjon s. 13: malonyl-CoA hemmer CPT-I.
+      # β-oksidasjon s. 13: malonyl-CoA hemmer CPT-I. Det samme lysbildet står i forelesningen
+      # om fettsyresyntese (s. 19), og tabellen der (s. 21) gjentar hemmingen.
       - reaction: cpt1
         zoom: atom
         frame: [[2640, 3300], [3360, 3800]]
@@ -466,6 +467,7 @@ review:
     - { source: lecture-citric-acid-cycle, loc: 's. 2, 18, 19, 22, 25 og 28' }
     - { source: lecture-electron-transport-chain, loc: 's. 2, 8, 12, 15, 17 og 18' }
     - { source: lecture-membrane-transport-2, loc: 's. 4' }
+    - { source: lecture-fatty-acid-synthesis, loc: 's. 16, 19 og 21' }
   note: >-
     Reisen følger forelesningens regnskap for én palmitat (β-oksidasjon s. 15), som sier
     «about 106» ATP. Ikke fra forelesning: at palmitat er en av de tre fettsyrene i

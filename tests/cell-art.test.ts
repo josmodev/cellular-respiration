@@ -353,6 +353,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     // Fettsyresyntesen (moduluke 15): raden i cytosol over mitokondriet. Sitrat går ut av
     // mitokondriet nedenfra, men sporet ligger utenfor området.
     'fatty-acid-synthesis': { in: 'cytosol' },
+    // Forlengelse og desaturering (planlagt, uten trinn) ligger i området til
+    // fettsyresyntesen (within). Bare stubben fra palmitat peker dit.
+    'fatty-acid-elongation-desaturation': { in: 'cytosol' },
     // Kolesterolsyntesen (moduluke 15): serpentinen i cytosol over fettsyresyntesen, under
     // cellemembranen og vest for det lille mitokondriet. Forestringen og gallesyrene ligger i
     // området (within).
@@ -568,6 +571,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       // var [4780, 520, 1220, 1000]. Da fettsyresyntesen ble tegnet (moduluke 15), ble det en
       // lavere stripe like over mitokondriet, med raden og sitrat i cytosol.
       'fatty-acid-synthesis': [4800, 1300, 1340, 540],
+      // Forlengelse og desaturering av fettsyrer (planlagt) har samme område som
+      // fettsyresyntesen (within).
+      'fatty-acid-elongation-desaturation': [4800, 1300, 1340, 540],
       // Kolesterolsyntesen (moduluke 15) er ny: cytosol over fettsyresyntesen, fra øst for
       // pentosefosfatveien til vest for det lille mitokondriet. Forestringen og gallesyrene
       // ligger i området (within). Ingen andre områder flyttet seg.
@@ -1151,8 +1157,10 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     expect(facts.notes.length).toBeGreaterThan(0)
     expect(facts.sizes.length).toBeGreaterThan(0)
     for (const fact of all) {
-      // tillegg, ikke forelesningsstoff, og aldri merket som kontrollert av andre enn studenten
-      expect(fact?.lecture, fact?.id).toBe(false)
+      // tillegg, ikke forelesningsstoff, og aldri merket som kontrollert av andre enn studenten.
+      // Unntaket er tykkelsen på lipidlaget, som står som påskrift i membranfiguren i
+      // forelesningen om fettsyrer og fettsyresyntese (s. 2).
+      expect(fact?.lecture, fact?.id).toBe(fact?.id === 'lipid-bilayer-thickness')
       expect(fact?.review.status, fact?.id).toBe('draft')
     }
     // størrelsene er tall, resten er setninger

@@ -1461,7 +1461,7 @@ describe('kort', () => {
       'card:compartment-pathway:glutamine-nitrogen-transport',
       // Membrantransport skjer i alle membraner, ikke bare i plasmamembranen.
       'card:compartment-pathway:membrane-transport',
-      // Delreaksjonene i fettsyresyntasen er læreboktillegg.
+      // Delreaksjonene i fettsyresyntasen: holdt tilbake til studenten har avgjort det.
       'card:enzyme-of:fatty-acid-synthase-elongation',
       'card:enzyme-of:fatty-acid-synthase-priming',
       'card:enzyme-of:fatty-acid-synthase-release',
@@ -1599,6 +1599,9 @@ describe('kort', () => {
     expect(cardById.get('card:cofactors:transketolase-enzyme')?.week).toBe(14)
     const synthase = cardById.get('card:cofactors:fatty-acid-synthase-enzyme')?.back ?? []
     expect(synthase[0]).toBe('NADPH – kosubstrat, fra vitamin B3')
+    // Fosfopantetein står i tabellen i forelesningen om fettsyresyntese (s. 21), men ikke at
+    // den kommer fra vitamin B5. Linjen sier det, så merket står fortsatt, og det lages ikke
+    // noe vitaminkort for den.
     expect(synthase[1]).toBe(
       'fosfopantetein (phosphopantetheine) – prostetisk gruppe, fra vitamin B5 (ikke fra forelesning)',
     )
@@ -1658,36 +1661,37 @@ describe('kort', () => {
     }
   })
 
-  test('funn: fettsyresyntesen er et læreboktillegg, og oppgavene om den sier det', () => {
-    // Forelesningen (β-oksidasjon s. 13) viser bare at AMP-aktivert kinase hemmer
-    // acetyl-CoA-karboksylase. Sitrat, acyl-CoA, insulin og glukagon er lærebokstoff.
+  test('funn: reguleringen av fettsyresyntesen er forelest, og oppgavene om den er ikke omstridt', () => {
+    // Forelesningen om fettsyresyntese (s. 17 og 18) gir sitrat, palmitoyl-CoA, AMPK,
+    // glukagon, adrenalin og insulin. Ingen av radene er lenger merket som omstridte.
     const lipids = catalog.index.byId.get('area-lipids')
     const contested = (lipids?.contested ?? []).filter(
       (entry) => entry.reaction === 'acetyl-coa-carboxylase',
     )
-    expect(contested.map((entry) => entry.by).sort()).toEqual([
-      'citrate',
-      'fatty-acyl-coa',
-      'glucagon',
-      'insulin',
-    ])
-    for (const entry of contested) expect(entry.note).toMatch(/^Ikke fra forelesning: /)
+    expect(contested).toEqual([])
     const back = cardById.get('card:regulators:acetyl-coa-carboxylase')?.back ?? []
-    // Samme notat på fire rader står én gang på kortet.
-    expect(back.filter((line) => line.startsWith('Ikke fra forelesning'))).toHaveLength(1)
+    expect(back.filter((line) => line.startsWith('Ikke fra forelesning'))).toHaveLength(0)
     expect(back.join(' ')).toContain('AMP-aktivert')
     const rows = catalog.regulation
       .filter((item) => item.area.id === 'area-lipids')
       .flatMap((item) => item.rows.map((row) => ({ item, row })))
       .filter(({ row }) => row.reaction.id === 'acetyl-coa-carboxylase')
     for (const { item, row } of rows) {
-      const lectured = item.regulator.id === 'amp-activated-protein-kinase'
-      expect(row.contested === undefined, row.key).toBe(lectured)
-      // Den som svarer «påvirkes ikke» ut fra forelesningen, får ikke feil.
-      if (row.expected !== 'none') expect(scoreRow(row, 'none'), row.key).toBe(lectured ? 0 : 1)
+      expect(row.contested, row.key).toBeUndefined()
+      // Den som svarer «påvirkes ikke», får ikke uttelling.
+      if (row.expected !== 'none') expect(scoreRow(row, 'none'), `${item.id} ${row.key}`).toBe(0)
     }
-    expect(rows.length).toBeGreaterThanOrEqual(5)
-    // Fettsyresyntasen er én boks i forelesningen. Delreaksjonene spørres det ikke om.
+    const regulators = new Set(
+      catalog.regulation
+        .filter((item) => item.rows.some((row) => row.reaction.id === 'acetyl-coa-carboxylase'))
+        .map((item) => item.regulator.id),
+    )
+    for (const id of ['citrate', 'fatty-acyl-coa', 'insulin', 'glucagon', 'adrenaline']) {
+      expect(regulators.has(id), id).toBe(true)
+    }
+    expect(rows.length).toBeGreaterThanOrEqual(6)
+    // Delreaksjonene i fettsyresyntasen er forelest, men kortene om hvilket enzym som gjør
+    // dem, er holdt tilbake til studenten har avgjort om de skal stilles (areas.yaml).
     for (const part of ['priming', 'elongation', 'release']) {
       expect(cardById.has(`card:enzyme-of:fatty-acid-synthase-${part}`), part).toBe(false)
     }
@@ -1726,7 +1730,8 @@ describe('kort', () => {
     expect(rate('urea-cycle')).toContain('karbamylfosfatsyntetase I')
     expect(rate('lipolysis')).toContain('hormonsensitiv lipase')
     expect(rate('cholesterol-synthesis')).toContain('HMG-CoA-reduktase')
-    // Fettsyresyntesen er et læreboktillegg, og kortet sier det.
+    // Forelesningen om fettsyresyntese sier «commitment step», ikke «hastighetsbegrensende»,
+    // og kortet sier det.
     expect(rate('fatty-acid-synthesis')).toContain('acetyl-CoA-karboksylase')
     expect(backOf('card:rate-limiting:fatty-acid-synthesis')).toContain('Ikke fra forelesning')
     // Kortet står på hovedveien i området, ikke på en fase eller en variant av den.
@@ -2495,12 +2500,15 @@ describe('moduluker: samme kilde som ukevisningen på kartet', () => {
   })
 
   test('«til og med» i Øv dekker det samme som «til og med» på kartet', () => {
-    const stricter = new Set([
+    // Trinnene i fettsyresyntesen var markert på kartet fra moduluke 14 og ble øvd fra 15.
+    // Siden forelesningen om fettsyresyntese kom, viser de til den først og hører til
+    // moduluke 15 begge steder. Ingen trinn er unntatt lenger.
+    const fattyAcidSteps = [
       'acetyl-coa-carboxylase',
       'fatty-acid-synthase-priming',
       'fatty-acid-synthase-elongation',
       'fatty-acid-synthase-release',
-    ])
+    ]
     for (const upto of [10, 11, 12, 13, 14, 15, 16, 30]) {
       const filter = pensumAsWeekFilter(upto)
       for (const [pathwayId, week] of index.weekOfPathway) {
@@ -2513,18 +2521,15 @@ describe('moduluker: samme kilde som ukevisningen på kartet', () => {
         // pensum for trinnet, så Øv kan være strengere enn kartet, men aldri rausere.
         const onMap = reactionInFilter(weeks, reactionId, filter)
         const own = weekMatches(weeksOf(weeks.reactions.get(reactionId)!), filter)
-        // Trinnene i fettsyresyntesen (et læreboktillegg med egen moduluke på veien) er
-        // markert på kartet fra moduluke 14, men øves først fra moduluke 15.
-        if (!stricter.has(reactionId)) {
-          expect(inPensum(week, upto), `${reactionId} t.o.m. ${upto}`).toBe(own)
-        }
+        expect(inPensum(week, upto), `${reactionId} t.o.m. ${upto}`).toBe(own)
         if (inPensum(week, upto)) expect(own, `${reactionId} t.o.m. ${upto}`).toBe(true)
         if (inPensum(week, upto)) expect(onMap, `${reactionId} t.o.m. ${upto}`).toBe(true)
       }
     }
-    for (const reactionId of stricter) {
+    for (const reactionId of fattyAcidSteps) {
       expect(inPensum(index.weekOfReaction.get(reactionId) ?? 0, 14), reactionId).toBe(false)
-      expect(reactionInFilter(weeks, reactionId, pensumAsWeekFilter(14)), reactionId).toBe(true)
+      expect(reactionInFilter(weeks, reactionId, pensumAsWeekFilter(14)), reactionId).toBe(false)
+      expect(reactionInFilter(weeks, reactionId, pensumAsWeekFilter(15)), reactionId).toBe(true)
     }
     expect(inPensum(14, null)).toBe(true)
     expect(inPensum(14, 14)).toBe(true)
@@ -2543,14 +2548,15 @@ describe('moduluker: samme kilde som ukevisningen på kartet', () => {
 
   test('funn: et trinn i en vei med egen moduluke øves ikke før veien', () => {
     // Acetyl-CoA-karboksylase og fettsyresyntasen er vist på ett lysbilde i forelesningen
-    // om β-oksidasjon (moduluke 14, s. 13), og er derfor markert på kartet fra moduluke 14.
-    // Fettsyresyntesen er likevel et læreboktillegg som veien uttrykkelig setter til
-    // moduluke 15. Kort og reguleringsrader om trinnene ville ellers bragt lærebokstoff
-    // (sitrat, insulin, ACP) inn i «til og med moduluke 14».
+    // om β-oksidasjon (moduluke 14, s. 13). De har nå sin egen forelesning i moduluke 15,
+    // som står først i kildene, så både kartet og Øv regner dem til moduluke 15. Veien
+    // trenger ingen overstyring lenger. Kort og reguleringsrader om trinnene hører ikke til
+    // «til og med moduluke 14».
     const lipids = index.byId.get('area-lipids')
     expect(lipids?.moduleWeek).toBe(15)
-    expect(graph.pathways.get('fatty-acid-synthesis')?.moduleWeeks?.primary).toBe(15)
-    expect(weeksOf(weeks.reactions.get('acetyl-coa-carboxylase')!)).toEqual([14, 15])
+    expect(graph.pathways.get('fatty-acid-synthesis')?.moduleWeeks).toBeUndefined()
+    expect(weeksOf(weeks.reactions.get('acetyl-coa-carboxylase')!)).toEqual([15])
+    expect(weeks.reactions.get('acetyl-coa-carboxylase')?.cited).toContain(14)
     for (const id of [
       'acetyl-coa-carboxylase',
       'fatty-acid-synthase-priming',

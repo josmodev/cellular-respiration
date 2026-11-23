@@ -68,8 +68,9 @@
     og lipolysen under dem. Lipolysen er unntaket fra regelen om veier mellom organer: den
     skjer i fettvev, men står i levercellen som et lån derfra, merket med «fettvev» i navnet
     og under raden. Glyserol og fettsyrer går egentlig ut i blodet og tas opp av leveren.
-    Fettsyresyntesen er et læreboktillegg: ingen av forelesningene går gjennom den trinn for
-    trinn. Kolesterolsyntesen er tegnet med alle elleve trinnene som en serpentin i tre rader
+    Fettsyresyntesen er forelest trinn for trinn i forelesningen «Fettsyrer og
+    fettsyresyntese». Forlengelsen og desatureringen av fettsyrer i glatt ER er en planlagt
+    vei uten trinn, med en stubb fra palmitat. Kolesterolsyntesen er tegnet med alle elleve trinnene som en serpentin i tre rader
     i cytosol over fettsyresyntesen, etter mønster av forelesningens figur (som begynner ved
     mevalonat), og første trinn går fra acetyl-CoA i cytosol. Forestringen (ACAT) og første trinn mot gallesyrene
     (kolesterol-7α-hydroksylase) går ut fra kolesterol. Trinnene videre fra
@@ -81,10 +82,9 @@
     status: draft
     note: >-
       Tittelen er fra blokkplanen. Hvilke veier som hører til moduluken, regnes ut fra
-      forelesningene om aminosyre-, lipid- og kolesterolmetabolisme, som er ført til
-      moduluke 15 etter blokkplanen og mappen filene ligger i. Det må bekreftes mot
-      timeplanen. Fettsyresyntesen er satt til moduluke 15 med en overstyring som bygger
-      på LSB-arket.
+      forelesningene om aminosyre-, lipid- og kolesterolmetabolisme og om fettsyrer og
+      fettsyresyntese, som er ført til moduluke 15 etter blokkplanen og mappen filene
+      ligger i. Det må bekreftes mot timeplanen.
 
 - week: 16
   title: Arvestoffet

@@ -69,6 +69,7 @@
     status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 12 og 13' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 19 og 21' }
     note: >-
       Forelesningen bruker to navn om samme enzym: «Carnitine acyltransferase I» i
       figuren på s. 12 og «Carnitine Palmitoyl Transferase I» og «CPT-1» på s. 13.

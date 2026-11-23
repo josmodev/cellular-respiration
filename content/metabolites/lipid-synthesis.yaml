@@ -3,7 +3,9 @@
 # Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Sidetall viser til forelesningen «Fettmetabolisme / Lipid Metabolism» (moduluke 15) når
-# ikke annet står. Det som ikke står i forelesningene, er merket «Ikke fra forelesning».
+# ikke annet står. I delen om fettsyresyntesen viser sidetallene til forelesningen
+# «Fettsyrer og fettsyresyntese» (moduluke 15). Det som ikke står i forelesningene, er
+# merket «Ikke fra forelesning».
 #
 # Felles stoffer som brukes her, men står andre steder:
 #   fatty-acid, fatty-acyl-coa og malonyl-coa   content/metabolites/beta-oxidation.yaml
@@ -14,7 +16,7 @@
 #   dihydroxyacetone-phosphate, atp, adp, amp,
 #   pi, nad, nadh, proton, water, insulin og
 #   glucagon                                    content/metabolites.yaml
-#   nadph og nadp                               content/metabolites/cholesterol.yaml
+#   nadph og nadp                               content/metabolites/pentose-phosphate.yaml
 #   serine                                      content/metabolites/amino-acids.yaml
 #
 # Lipidene her er generiske (R–), som i forelesningens figurer: fettsyrene kan ha ulik
@@ -211,7 +213,7 @@
   name:
     nb: palmitat
     en: palmitate
-    aliases: [palmitinsyre, palmitic acid, 'C16:0', heksadekanoat]
+    aliases: [palmitinsyre, palmitic acid, 'C16:0', heksadekanoat, heksadekansyre]
   kind: main
   carbons: 16
   junctions:
@@ -224,17 +226,26 @@
         Malonyl-CoA hemmer CPT-I mens fettsyresyntesen går. Derfor fraktes ikke nylaget
         palmitat inn i mitokondriet for å brytes ned igjen.
   note: >-
-    Mettet fettsyre med 16 karbon. Sluttproduktet fra fettsyresyntasen. Palmitat er en fettsyre som alle andre når det skal aktiveres, lagres eller brytes
-    ned.
+    Mettet fettsyre med 16 karbon (C16:0, heksadekansyre). Sluttproduktet fra
+    fettsyresyntasen. Palmitat er en fettsyre som alle andre når det skal aktiveres, lagres
+    eller brytes ned. I glatt ER kan det forlenges (til stearat, C18:0) og få
+    dobbeltbindinger (desaturering), og slik blir det utgangspunkt for andre fettsyrer.
   review:
     status: draft
     sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 4, 9, 14, 15, 19, 20 og 21' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13, 14 og 15' }
+      - { source: lecture-lipid-metabolism, loc: 's. 11 og 15' }
     note: >-
-      Forelesningen om β-oksidasjon viser palmitat som produktet av fettsyresyntasen
-      og sier at nylaget palmitat ikke kan fraktes inn i mitokondriet (s. 13). At
-      palmitat har 16 karbon, står i gjennomgangen av nedbrytningen (s. 14 og 15).
-      Forelesningen om lipidmetabolisme (moduluke 15) nevner ikke palmitat.
+      Forelesningen om fettsyresyntese gir palmitat som C16:0, heksadekansyre (s. 4), og
+      som sluttproduktet (s. 9, 15 og 21) som tioesterasen spalter av (s. 14). Nylaget
+      palmitat kan ikke tas inn i mitokondriet fordi malonyl-CoA hemmer CPT-I (s. 19, samme
+      lysbilde som s. 13 i forelesningen om β-oksidasjon). Forlengelsen og desatureringen i
+      glatt ER står på s. 20 (og i figuren på s. 9), og er ikke lagt inn som trinn.
+      Forelesningen om lipidmetabolisme sier at fettsyrene til fettvevet for det meste
+      kommer fra leveren og kosten, fraktet i VLDL (s. 11 og figuren på s. 15), men nevner
+      ikke palmitat. At nylaget palmitat bygges inn i triacylglyserol og sendes ut i VLDL,
+      er en sammenstilling av de to forelesningene.
 
 - id: acyl-acp
   name:
@@ -245,18 +256,28 @@
       - acylbærerprotein
       - acyl carrier protein
       - ACP
+      - fettacyl-ACP
+      - fatty acyl ACP
   kind: main
   enzymeBound: true
   note: >-
     Den voksende fettsyrekjeden mens den sitter bundet til fettsyresyntasen. ACP
-    (acylbærerprotein) er den delen av enzymet som holder kjeden. Kjeden forlenges med
-    to karbon per runde til den har 16 karbon.
+    (acylbærerprotein) er den delen av enzymet som holder kjeden. ACP har samme
+    funksjonelle gruppe som koenzym A, og kjeden er bundet til en SH-gruppe som tioester.
+    Kjeden forlenges med to karbon per runde til den har 16 karbon.
   review:
     status: draft
+    sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 8, 12, 13, 14 og 21' }
     note: >-
-      Ikke fra forelesning: forelesningene viser bare «Fatty acid synthase» som én boks
-      mellom malonyl-CoA og palmitat. Stoffet er lagt inn for at rundene i
-      fettsyresyntasen skal kunne regnes ut. Samme stoff står for kjeden uansett lengde.
+      Forelesningen viser mellomproduktene bundet til ACP (s. 8 og 13, med navn for første
+      runde, som butyryl-ACP), og kaller utgangsstoffet for avspaltingen «Fatty Acyl ACP»
+      (s. 14). ACP deler funksjonell gruppe med CoA (s. 13), og tabellen på s. 21 kaller
+      ACP-domenet og koenzym A bærere med fosfopantetein. Modellvalg: samme stoff står for
+      kjeden uansett lengde, slik at rundene i fettsyresyntasen kan regnes ut. Avvik i
+      lysbildet: punktteksten på s. 13 sier at acetyl- og malonylgruppen fester seg til
+      ACP, mens figuren tegner acetyl- eller acylgruppen på en cystein i KS mellom rundene
+      og malonylgruppen på ACP.
 
 # ---------- signaler som bare står som regulatorer ----------
 
@@ -268,18 +289,25 @@
     aliases: [AMP-kinase, AMPKinase, AMP-avhengig proteinkinase]
   kind: signal
   note: >-
-    Proteinkinase som slås på når cellen har lite energi (mye AMP). Den hemmer
-    acetyl-CoA-karboksylase. Da faller malonyl-CoA, CPT-I slipper opp, og fettsyrer
-    brytes ned i stedet for å bygges opp.
+    Proteinkinase som slås på når cellen har lite energi. AMP aktiverer den allosterisk, og
+    glukagon og adrenalin aktiverer den kovalent gjennom AMPK-kinaser lenger opp i kjeden.
+    Den fosforylerer acetyl-CoA-karboksylase, og den fosforylerte formen er inaktiv. Da
+    faller malonyl-CoA, CPT-I slipper opp, og fettsyrer brytes ned i stedet for å bygges
+    opp.
   review:
     status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
       - { source: lecture-cellular-energy-atp, loc: 's. 22' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 18 og 19' }
     note: >-
-      Forelesningens figur (moduluke 14, s. 13) viser bare at «AMPKinase» hemmer
-      acetyl-CoA-karboksylase. Forelesningen om cellulær energi (moduluke 13, s. 22)
-      fører AMPK opp som «AMP-sensor». Ikke fra forelesning: at hemmingen skjer ved
-      fosforylering. To skrivemåter er i bruk for samme signal: her er kinasen selv
-      regulatoren (acetyl-CoA-karboksylase), mens CPT-I og HMG-CoA-reduktase har AMP
-      som regulator med AMPK i forklaringen.
+      Forelesningen om β-oksidasjon (moduluke 14, s. 13) viser at «AMPKinase» hemmer
+      acetyl-CoA-karboksylase. Forelesningen om cellulær energi (moduluke 13, s. 22) fører
+      AMPK opp som «AMP-sensor». Forelesningen om fettsyresyntese gir mekanismen (s. 18):
+      AMPK fosforylerer enzymet, og AMP og hormonene slår AMPK på. Navnene spriker:
+      punktteksten på s. 18 skriver «AMPK kinase» om kinasen som fosforylerer enzymet,
+      figuren kaller den AMP-activated protein kinase (AMPK) og bruker «AMPK kinases» om
+      enzymene lenger opp, og figuren på s. 19 skriver «AMPKinase». To skrivemåter er i
+      bruk for samme signal: på acetyl-CoA-karboksylase er kinasen selv regulatoren, med
+      glukagon og adrenalin som ledd foran, mens CPT-I og HMG-CoA-reduktase har AMP som
+      regulator med AMPK i forklaringen.

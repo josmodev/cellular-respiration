@@ -3,17 +3,17 @@
 # Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Sidetall viser til forelesningen «Fettmetabolisme / Lipid Metabolism» (moduluke 15) når
-# ikke annet står.
+# ikke annet står. I delen om fettsyresyntesen viser sidetallene til forelesningen
+# «Fettsyrer og fettsyresyntese» (lecture-fatty-acid-synthesis, moduluke 15).
 #
-# Hva forelesningen dekker: syntese av triacylglyserol (s. 6–9 og 11), fettvev og
-# lipolyse med hormonsensitiv lipase (s. 10–15) og glyserofosfolipider (s. 16–22).
-# Fettsyresyntesen (acetyl-CoA → malonyl-CoA → palmitat) er IKKE gjennomgått i denne
-# forelesningen. Den står på stikkordlisten til LSB-oppgaven for moduluke 15, og bitene
-# som er forelest, er spredt: oversiktsfiguren med sitrat og ATP-sitratlyase (s. 3),
-# setningen om sitrateksport i forelesningen om sitronsyresyklusen (moduluke 13, s. 20),
-# figuren «Metabolic Roles of Malonyl CoA» i forelesningen om β-oksidasjon (moduluke 14,
-# s. 13) og tabellene over vev og kompartment (moduluke 13). Resten av fettsyresyntesen
-# er læreboktillegg, og hver innføring sier hva som er «Ikke fra forelesning».
+# Hva forelesningen om lipidmetabolisme dekker: syntese av triacylglyserol (s. 6–9 og 11),
+# fettvev og lipolyse med hormonsensitiv lipase (s. 10–15) og glyserofosfolipider
+# (s. 16–22). Fettsyresyntesen (acetyl-CoA → malonyl-CoA → palmitat) har sin egen
+# forelesning: sitratskyttelen (s. 3 og 16), acetyl-CoA-karboksylase (s. 10), runden i
+# fettsyresyntasen (s. 8, 12 og 13), avspaltingen (s. 14), regnskapet (s. 15) og
+# reguleringen (s. 17–19). Det som fortsatt ikke står der (byttet mot malat i
+# sitrattransporten, hva som skjer med oksaloacetatet, ordet «hastighetsbegrensende»),
+# er merket «Ikke fra forelesning» i innføringen.
 #
 # Reaksjoner som veiene her gjenbruker, men som står andre steder:
 #   acyl-coa-synthetase                             content/reactions/beta-oxidation.yaml
@@ -369,28 +369,36 @@
   flags: [transport]
   core:
     oneLiner: >-
-      Acetyl-CoA dannes i matriks og kan ikke krysse den indre mitokondriemembranen.
-      Acetylgruppen fraktes derfor ut til cytosol som sitrat.
+      Fettsyrer lages i cytosol, men acetyl-CoA dannes i mitokondriet. Acetylgruppene
+      fraktes ut til cytosol som sitrat.
     mustKnow:
       - >-
         Fettsyresyntesen skjer i cytosol, men acetyl-CoA lages i matriks (fra pyruvat
         via PDH). Sitrat er transportformen ut.
       - >-
-        Sitrat hoper seg opp og sendes ut når cellen har overskudd av energi, altså i
-        mett tilstand.
+        Karnitin frakter bare langkjedede fettsyrer (inn i mitokondriet). Acetylgruppene
+        går ut som sitrat.
+      - >-
+        Syntesen krever overskudd av karbohydrat. Da hoper sitrat seg opp og sendes ut
+        til cytosol.
   review:
     status: draft
     sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 3, 16, 17 og 21' }
       - { source: lecture-lipid-metabolism, loc: 's. 3' }
       - { source: lecture-citric-acid-cycle, loc: 's. 20' }
     note: >-
-      Forelesningen om sitronsyresyklusen (moduluke 13, s. 20) sier at sitrat også fraktes ut
-      til cytoplasma for syntese av fettsyrer. Oversiktsfiguren (s. 3, samme figur i flere
-      forelesninger) viser pilen. Ikke fra forelesning: at acetyl-CoA ikke kan krysse
-      membranen, at sitrat sendes ut ved energioverskudd, og at transportøren bytter sitrat
-      mot malat. Byttet mot malat er ikke lagt inn i støkiometrien. Passasjen gjennom den ytre
-      membranen er ikke et eget trinn. Reversibel: oversiktsfiguren (s. 3 i forelesningen om
-      lipidmetabolisme) tegner transporten med dobbeltpil.
+      Forelesningen om fettsyresyntese sier at fettsyrer lages i cytosol av acetyl-CoA fra
+      mitokondriet, at karnitin bare frakter langkjedede fettsyrer, og at sitrat bærer
+      acetylgruppene ut (s. 16 og tabellen på s. 21). At sitrat hoper seg opp ved overskudd
+      av karbohydrat, står på s. 17. Forelesningen om sitronsyresyklusen (moduluke 13, s.
+      20) sier også at sitrat fraktes ut til cytoplasma for syntese av fettsyrer.
+      Forelesningen sier ikke med rene ord at acetyl-CoA ikke kan krysse den indre
+      membranen. Det er en slutning fra s. 16. Ikke fra forelesning: navnet på
+      transportøren, og at den bytter sitrat mot malat. Byttet mot malat er ikke lagt inn i
+      støkiometrien. Passasjen gjennom den ytre membranen er ikke et eget trinn.
+      Reversibel: oversiktsfiguren (s. 3 i begge forelesningene) tegner transporten med
+      dobbeltpil.
 
 - id: atp-citrate-lyase
   name:
@@ -416,23 +424,31 @@
         Forløperen for fettsyrer er acetyl-CoA i cytosol. Den kommer fra sitrat som er
         fraktet ut av mitokondriet.
       - >-
-        Reaksjonen er den motsatte av sitratsyntasen i matriks, men koster ett ATP.
+        Spaltingen bruker koenzym A og koster ett ATP per sitrat.
   explanation: >-
-    Oksaloacetatet som blir igjen i cytosol, kan ikke gå rett tilbake til matriks. Det
-    reduseres til malat. Malat kan gå tilbake til mitokondriet, eller gjøres om til
-    pyruvat av malatenzymet (malic enzyme), som samtidig lager NADPH.
+    Forelesningen kaller enzymet sitratlyase (citrate lyase). Figuren over reguleringen
+    viser at insulin aktiverer det, men sier ikke hvordan. Reaksjonen ligner sitratsyntasen
+    i matriks baklengs, men koster ett ATP. Oksaloacetatet som blir igjen i cytosol, kan
+    ikke gå rett tilbake til matriks. Det reduseres til malat. Malat kan gå tilbake til
+    mitokondriet, eller gjøres om til pyruvat av malatenzymet (malic enzyme), som samtidig
+    lager NADPH.
   review:
     status: draft
     sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 3, 16 og 17' }
       - { source: lecture-lipid-metabolism, loc: 's. 3' }
       - { source: lecture-metabolism-overview, loc: 's. 4' }
     note: >-
-      Oversiktsfiguren viser sitrat → oksaloacetat + acetyl-CoA med enzymnavnet, og
-      malatenzymet (malat → pyruvat, NADP⁺ → NADPH). Ikke fra forelesning: støkiometrien med
-      ATP og koenzym A, og hvordan oksaloacetatet kommer tilbake til mitokondriet.
-      Malatenzymet er forelest sammen med pentosefosfatveien (moduluke 14) og er ikke lagt inn
-      som reaksjon her. Irreversibel: oversiktsfiguren (s. 3 i forelesningen om
-      lipidmetabolisme) tegner trinnet med enveispiler.
+      Ligningen med ATP og koenzym A står på s. 16, der enzymet heter «citrate lyase» og
+      det står at ett ATP brukes. At insulin aktiverer enzymet, står bare i figuren på s. 17,
+      uten mekanisme. Det er derfor ikke lagt inn som regulering (skjemaet krever en
+      mekanisme). Oversiktsfiguren (s. 3) viser sitrat → oksaloacetat + acetyl-CoA, og
+      malatenzymet (malat → pyruvat, NADP⁺ → NADPH) uten å utheve det. Ikke fra forelesning:
+      at reaksjonen er sitratsyntasen baklengs, og hvordan oksaloacetatet kommer tilbake til
+      mitokondriet (s. 16 sier ingenting om oksaloacetatet). Malatenzymet er forelest sammen
+      med pentosefosfatveien (moduluke 14) og er ikke lagt inn som reaksjon her.
+      Irreversibel: ligningen på s. 16 og oversiktsfiguren (s. 3) tegner trinnet med
+      enveispil.
 
 # ---------- fettsyresyntesen (cytosol) ----------
 
@@ -461,79 +477,139 @@
         Forløper og sluttprodukt i fettsyresyntesen: acetyl-CoA → malonyl-CoA →
         palmitat (16 karbon).
       - >-
+        Det forpliktende trinnet (commitment step) i fettsyresyntesen: en irreversibel
+        karboksylering som bruker ATP, med biotin (vitamin B7) som prostetisk gruppe.
+      - >-
         Malonyl-CoA hemmer CPT-I i karnitinskyttelen. Når fettsyresyntesen går, slipper
         derfor ikke fettsyrene inn i mitokondriet, og β-oksidasjonen stopper. Det
         hindrer at nylaget palmitat brytes ned igjen.
       - >-
-        Fettsyresyntesen skjer i cytosol, først og fremst i leveren (og noe i fettvev),
-        i mett tilstand når det er overskudd av glukose og insulin er høyt.
+        Fettsyresyntesen skjer i cytosol, i leveren og fettcellene (oppsummeringstabellen
+        sier primært leveren). Den går i mett tilstand og er størst etter et
+        karbohydratrikt måltid, når forholdet mellom insulin og glukagon er høyt.
       - >-
-        AMP-aktivert proteinkinase (AMPK) hemmer acetyl-CoA-karboksylase. Lite energi i
-        cellen gir mindre malonyl-CoA, CPT-I slipper opp, og fettsyrer brytes ned.
+        Allosterisk regulering: sitrat aktiverer, og palmitoyl-CoA (langkjedet
+        fettacyl-CoA) hemmer.
       - >-
-        Enzymet bruker biotin (vitamin B7), som de andre karboksylasene, og er det
-        regulerte trinnet i fettsyresyntesen.
+        Kovalent regulering: den fosforylerte formen er inaktiv. AMP-aktivert
+        proteinkinase (AMPK) fosforylerer enzymet. AMPK slås på av AMP, og av glukagon og
+        adrenalin gjennom AMPK-kinaser. En proteinfosfatase, stimulert av insulin, fjerner
+        fosfatgruppen igjen.
+      - >-
+        Lite energi i cellen gir mindre malonyl-CoA, CPT-I slipper opp, og fettsyrer
+        brytes ned.
+      - >-
+        Mengden enzym: insulin øker den, mens lavkalori- eller fettrik kost senker den.
   explanation: >-
-    Reaksjonen ligner den pyruvatkarboksylase gjør: CO₂ (fra bikarbonat) bindes først
-    til biotin med energi fra ATP og flyttes så over på substratet. CO₂-gruppen
-    spaltes av igjen i fettsyresyntasen. Den er altså ikke med i den ferdige
-    fettsyren, men gjør kondenseringen energetisk gunstig.
+    Reaksjonen ligner den pyruvatkarboksylase gjør. Biotin sitter bundet til en lysinrest i
+    enzymet, og CO₂-gruppen festes til et nitrogen i biotinringen før den flyttes over på
+    acetyl-CoA. Forelesningens ligning har bikarbonat (HCO₃⁻) inn og H⁺ ut. Her er den
+    skrevet med CO₂, som forelesningen selv gjør når den regner opp syntesen. CO₂-gruppen
+    spaltes av igjen i fettsyresyntasen. Den er altså ikke med i den ferdige fettsyren,
+    men gjør kondensasjonen energetisk gunstig. Enzymet finnes i en aktiv form
+    (ufosforylert) og en inaktiv form (fosforylert).
   regulation:
-    - by: amp-activated-protein-kinase
-      effect: inhibits
-      mechanism: covalent
-      note: >-
-        Slås på når cellen har lite energi. Da skal fettsyrer brytes ned, ikke bygges
-        opp. Forelesningens figur viser hemmingen, men ikke mekanismen. Ikke fra
-        forelesning: at den skjer ved fosforylering.
     - by: citrate
       effect: activates
       mechanism: allosteric
       note: >-
-        Ikke fra forelesning: mye sitrat i cytosol betyr overskudd av acetyl-CoA og
-        energi, og fettsyresyntesen skrus opp.
+        Overskudd av karbohydrat gir opphopning av sitrat, og sitrat skrur opp det første
+        trinnet i fettsyresyntesen.
     - by: fatty-acyl-coa
       effect: inhibits
       mechanism: allosteric
       note: >-
-        Ikke fra forelesning: langkjedet acyl-CoA (som palmitoyl-CoA) er sluttproduktet
-        i aktivert form og hemmer det første trinnet (endeprodukthemming).
+        Palmitoyl-CoA og annen langkjedet fettacyl-CoA er sluttproduktet i aktivert form og
+        hemmer det første trinnet (endeprodukthemming).
     - by: insulin
       effect: activates
       mechanism: covalent
       via: >-
-        Insulin fører til at fosfatgruppen fjernes fra acetyl-CoA-karboksylase, og den
-        ufosforylerte formen er den aktive.
+        Insulin stimulerer en proteinfosfatase som fjerner fosfatgruppen fra
+        acetyl-CoA-karboksylase. Den ufosforylerte formen er den aktive.
       note: >-
-        Ikke fra forelesning: signal om mett tilstand. Overskudd av glukose gjøres om
-        til fett.
-    - by: glucagon
+        Signal om mett tilstand: overskudd av karbohydrat gjøres om til fett.
+    - by: insulin
+      effect: activates
+      mechanism: induction
+      note: >-
+        Insulin øker mengden enzym (genuttrykket). Lavkalori- eller fettrik kost senker
+        den.
+    - by: amp-activated-protein-kinase
       effect: inhibits
       mechanism: covalent
       via: >-
-        Glukagon (og adrenalin) fører gjennom cAMP og proteinkinaser til at
-        acetyl-CoA-karboksylase fosforyleres og blir inaktiv.
+        AMPK fosforylerer acetyl-CoA-karboksylase (ATP → ADP), og den fosforylerte formen
+        er inaktiv.
       note: >-
-        Ikke fra forelesning: signal om faste. Fettsyrer skal brytes ned, ikke lages.
+        Slås på når cellen har lite energi: AMP aktiverer AMPK allosterisk, og glukagon og
+        adrenalin aktiverer den kovalent gjennom AMPK-kinaser. Da skal fettsyrer brytes
+        ned, ikke bygges opp.
+    - by: glucagon
+      effect: inhibits
+      mechanism: covalent
+      through: amp-activated-protein-kinase
+      via: >-
+        Glukagon → AMPK-kinaser → AMP-aktivert proteinkinase (AMPK) → AMPK fosforylerer
+        acetyl-CoA-karboksylase, som blir inaktiv.
+      note: >-
+        Signal om faste. Fettsyrer skal brytes ned, ikke lages.
+    - by: adrenaline
+      effect: inhibits
+      mechanism: covalent
+      through: amp-activated-protein-kinase
+      via: >-
+        Adrenalin → AMPK-kinaser → AMP-aktivert proteinkinase (AMPK) → AMPK fosforylerer
+        acetyl-CoA-karboksylase, som blir inaktiv.
+      note: >-
+        Virker som glukagon. Forelesningen nevner de to hormonene sammen.
+    - by: amp
+      effect: inhibits
+      mechanism: covalent
+      through: amp-activated-protein-kinase
+      via: >-
+        AMP aktiverer AMP-aktivert proteinkinase (AMPK) allosterisk → AMPK fosforylerer
+        acetyl-CoA-karboksylase, som blir inaktiv.
+      note: >-
+        Mye AMP betyr lite energi i cellen. Da skal fettsyrer brytes ned, ikke lages.
   review:
     status: draft
     sources:
+      - source: lecture-fatty-acid-synthesis
+        loc: 's. 7, 8, 9, 10, 11, 12, 15, 17, 18, 19 og 21'
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
       - { source: lecture-metabolism-overview, loc: 's. 13, 14, 15 og 20' }
     note: >-
-      Fra forelesningene: acetyl-CoA → malonyl-CoA med acetyl-CoA-karboksylase, AMPK hemmer
-      enzymet, malonyl-CoA går til fettsyresyntasen og hemmer CPT-I (moduluke 14, s. 13).
-      Fettsyresyntese skjer i cytosol og mest i lever (moduluke 13, s. 13 til 15: vevstabellen
-      gir lever +++ og hjerne og fettvev +. Den samme tabellen i forelesningen om
-      sitronsyresyklusen, s. 7, gir hjerne −). Biotin er koenzym for karboksyleringer
-      (moduluke 13, s. 20). Ikke fra forelesning: støkiometrien med CO₂ og ATP, at dette er
-      det hastighetsbegrensende og forpliktende trinnet (flaggene), at syntesen går i mett
-      tilstand med høyt insulin, og reguleringen med sitrat, acyl-CoA, insulin og glukagon.
-      Dette er lærebokstoff og må kontrolleres mot boka. LSB-oppgaven for moduluke 15
-      anbefaler kapittel 16 i Lippincott til temaet. CO₂ er skrevet som karbondioksid, på
-      samme måte som for pyruvatkarboksylase. Substratet er egentlig bikarbonat. Irreversibel:
-      figuren på s. 13 i forelesningen om β-oksidasjon (moduluke 14) tegner trinnet med
-      enveispil.
+      Forelesningen om fettsyresyntese gir ligningen (s. 10), kaller trinnet irreversibelt
+      med biotin som prostetisk gruppe (s. 10 og 11) og «commitment step» (s. 17 og 18), og
+      gir reguleringen: sitrat og palmitoyl-CoA allosterisk (s. 17), fosforylering ved AMPK
+      og defosforylering ved en proteinfosfatase stimulert av insulin (s. 18), og
+      enzymmengden (s. 18). At sitrat aktiverer og palmitoyl-CoA hemmer, står i figuren på
+      s. 17 og i tabellen på s. 21. Punktteksten lister dem bare under «allosteric
+      regulation». Hemmeren heter palmitoyl-CoA på s. 17 og «long-chain fatty acyl CoA» på
+      s. 21. Samme regulator (acyl-CoA) dekker begge. Punktteksten på s. 18 skriver «AMPK
+      kinase» om kinasen som fosforylerer enzymet, mens figuren kaller den AMP-activated
+      protein kinase (AMPK) og bruker «AMPK kinases» om enzymene lenger opp, som glukagon og
+      adrenalin virker på. Kjeden er lagt inn slik figuren tegner den (through). AMP
+      aktiverer AMPK allosterisk (s. 18) og er ført som ledd i samme kjede (through AMPK).
+      Mekanismen på AMP-reguleringen er kovalent fordi det er fosforyleringen som virker
+      på acetyl-CoA-karboksylase; selve virkningen på AMPK er allosterisk.
+      Proteinfosfatasen er ikke navngitt i forelesningen, og er derfor ikke ført som eget
+      ledd. Lysbildet skriver «gene synthesis» om enzymmengden. Her er det tolket som
+      genuttrykk (induction). Vev og tilstand: lever og fettceller (s. 7 og 8), primært
+      lever (s. 21, og tittelen på s. 9), størst etter karbohydratrikt måltid med høyt
+      forhold insulin/glukagon (s. 21). Vevstabellen fra moduluke 13 (s. 13 til 15) gir
+      lever +++ og fettvev +. Ikke fra forelesning: at trinnet er hastighetsbegrensende
+      (flagget rate-limiting). Forelesningen sier bare «commitment step». Ikke fra
+      forelesning: at glukagon og adrenalin også virker gjennom cAMP og proteinkinase A,
+      som lærebøker beskriver. Forelesningen nevner ikke cAMP her. Ikke fra forelesning:
+      rekkefølgen i mekanismen (CO₂ bindes til biotin før det flyttes over). Ikke fra
+      forelesning: at CO₂-gruppen gjør kondensasjonen energetisk gunstig. Forelesningen
+      sier bare at CO₂ fra karboksyleringen tapes i kondensasjonen (s. 12 og 15). Avvik:
+      ligningen på s. 10 har HCO₃⁻ inn og H⁺ ut, mens s. 15 omtaler den samme gruppen som
+      «CO₂ used in carboxylation». Reaksjonen er ført med CO₂ og uten H⁺, på samme måte som
+      pyruvatkarboksylase. Da går CO₂ i null mot kondensasjonen, og summen blir
+      totalligningen på s. 15. Irreversibel: ordet står på s. 10.
 
 - id: fatty-acid-synthase-priming
   name:
@@ -546,7 +622,6 @@
     - { m: acyl-acp, side: out, role: main }
     - { m: coa, side: out, role: co }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Én acetyl-CoA gir de to første karbonene i fettsyren. Acetylgruppen flyttes fra
@@ -556,17 +631,23 @@
       - >-
         Palmitat bygges av 1 acetyl-CoA (startmolekyl) og 7 malonyl-CoA. Alle åtte
         kommer opprinnelig fra acetyl-CoA.
+      - >-
+        Syntesen har tre deler på fettsyresyntasen: start med acetyl-CoA, sju runder med
+        malonyl-CoA, og avspalting når kjeden har 16 karbon.
   review:
     status: draft
     sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 8, 13 og 15' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
     note: >-
-      Ikke fra forelesning: forelesningen viser fettsyresyntasen bare som én boks mellom
-      malonyl-CoA og palmitat. Delingen i start, runder og avspalting er læreboktillegg, lagt
-      inn så regnskapet for palmitat kan regnes ut. Eksamen spør ikke om trinnene i
-      fettsyresyntasen. Ikke fra forelesning: at trinnet er irreversibelt. Forelesningen
-      tegner ikke dette trinnet. Den tegner bare hele syntasen, med to enveispiler (malonyl-CoA
-      → fettsyresyntase → palmitat, β-oksidasjon s. 13).
+      Delingen i start, forlengelse og avspalting følger figuren på s. 8 (start ved n = 0,
+      forlengelse for n = 0 til 6, avspalting ved n = 6), og s. 15 regner sju runder og 8
+      acetyl-CoA per palmitat. Figuren på s. 13 viser at acetyl-CoA lastes på enzymet og at
+      CoA-SH frigjøres. Avvik i lysbildet: punktteksten på s. 13 sier at både acetyl-CoA og
+      malonyl-CoA fester seg til ACP via en SH-gruppe, mens figuren tegner acetylgruppen
+      på SH-gruppen til en cystein i KS og malonylgruppen på ACP. Produktet heter acyl-ACP
+      her, som en forenkling som følger punktteksten. Irreversibel: figuren på s. 13 tegner
+      lastingen med enveispil.
 
 - id: fatty-acid-synthase-elongation
   name:
@@ -585,41 +666,55 @@
     - { m: nadp, side: out, role: co, n: 2 }
     - { m: water, side: out, role: co }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
       Én runde i fettsyresyntasen: malonyl-CoA gir to karbon til kjeden, CO₂ spaltes av,
       og to NADPH reduserer den nye biten. Sju runder gir palmitat.
     mustKnow:
       - >-
+        Fire delreaksjoner i hver runde: kondensasjon (CO₂ spaltes av), reduksjon
+        (NADPH), dehydrering (H₂O spaltes av) og reduksjon (NADPH).
+      - >-
         Fettsyresyntesen bruker NADPH, ikke NADH. Hver runde koster 2 NADPH, altså 14
         NADPH per palmitat.
       - >-
+        Første runde gir butyryl (4 karbon), som går inn i neste runde med et nytt
+        malonyl-CoA.
+      - >-
         NADPH kommer først og fremst fra pentosefosfatveien, og fra malatenzymet.
       - >-
-        Rundene er β-oksidasjonen baklengs i kjemi (kondensering, reduksjon,
-        dehydrering, reduksjon), men med andre enzymer, i cytosol og med NADPH.
+        De fire trinnene svarer til β-oksidasjonens fire (dehydrogenering, hydrering,
+        dehydrogenering, tiolyse) i motsatt retning, men med andre enzymer, i cytosol og
+        med NADPH i stedet for NAD⁺ og FAD.
   explanation: >-
     I hver runde kondenseres malonylgruppen med kjeden, og CO₂-gruppen som
     acetyl-CoA-karboksylase satte på, spaltes av. Ketogruppen reduseres med NADPH til en
     OH-gruppe, vann spaltes av så det blir en dobbeltbinding, og dobbeltbindingen
-    reduseres med en ny NADPH. Kjeden er da to karbon lengre og mettet.
+    reduseres med en ny NADPH. Kjeden er da to karbon lengre og mettet. I første runde
+    heter mellomproduktene β-ketobutyryl-ACP, β-hydroksybutyryl-ACP, trans-Δ²-butenoyl-ACP
+    og butyryl-ACP. Mellom rundene flyttes kjeden fra ACP til en cystein i KS, så ACP er
+    ledig for neste malonylgruppe.
   review:
     status: draft
     sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 8, 12, 13, 15 og 21' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 6, 13 og 22' }
     note: >-
-      Ikke fra forelesning: støkiometrien per runde og de fire delreaksjonene. Forelesningen
-      viser bare malonyl-CoA → fettsyresyntase → palmitat. Protonene er ført som «NADPH + H⁺»
-      (2 H⁺ per runde, 14 per palmitat), med CO₂ og ikke bikarbonat i acetyl-CoA-karboksylase.
-      Lærebøker som skriver bikarbonat, får et annet antall H⁺ i totalligningen. At
-      fettsyresyntesen bruker NADPH, og at NADPH lages i pentosefosfatveien og av
-      malatenzymet, er forelest i moduluke 14 (pentosefosfatveien: forbrukerne av NADPH på s.
-      6 og 22, malatenzymet på s. 13). Samme stoff (acyl-ACP) står på begge sider fordi kjeden
-      er generisk. Ikke fra forelesning: at trinnet er irreversibelt. Forelesningen tegner
-      ikke dette trinnet. Den tegner bare hele syntasen, med to enveispiler (malonyl-CoA →
-      fettsyresyntase → palmitat, β-oksidasjon s. 13).
+      De fire delreaksjonene, CO₂ ut i kondensasjonen og NADPH i begge reduksjonene står
+      på s. 12 og 13. S. 13 navngir mellomproduktene for første runde og viser at CoA-SH
+      frigjøres når malonyl-CoA lastes på. Sju runder og 14 NADPH står på s. 15, og
+      tabellen på s. 21 stiller de fire trinnene opp mot β-oksidasjonens. Protonene er ført
+      som «NADPH + H⁺» slik figuren på s. 13 skriver det (2 H⁺ per runde, 14 per palmitat),
+      med CO₂ og ikke bikarbonat i acetyl-CoA-karboksylase. Ligningen for
+      acetyl-CoA-karboksylase på s. 10 har bikarbonat og H⁺ ut. Fulgt bokstavelig ville
+      den gitt et annet antall H⁺ i summen. Totalligningen på s. 15 fører ikke H⁺.
+      Forelesningen om fettsyresyntese sier ikke hvor NADPH kommer fra (oversiktsfiguren på
+      s. 3 viser kildene uten å utheve dem). At fettsyresyntesen bruker NADPH, og at NADPH
+      lages i pentosefosfatveien og av malatenzymet, er forelest i moduluke 14
+      (pentosefosfatveien: forbrukerne av NADPH på s. 6 og 22, malatenzymet på s. 13). Samme
+      stoff (acyl-ACP) står på begge sider fordi kjeden er generisk. Irreversibel: figurene
+      på s. 12 og 13 tegner alle fire delreaksjonene med enveispil.
 
 - id: fatty-acid-synthase-release
   name:
@@ -632,25 +727,35 @@
     - { m: water, side: in, role: co }
     - { m: palmitate, side: out, role: main }
   reversible: false
-  reversibleInLecture: false
   core:
     oneLiner: >-
-      Når kjeden har 16 karbon, spaltes den av enzymet med vann. Sluttproduktet fra
-      fettsyresyntesen er palmitat.
+      Når kjeden har 16 karbon, spalter tioesterase (thioesterase) den av enzymet med
+      vann. Sluttproduktet fra fettsyresyntesen er palmitat.
     mustKnow:
       - Sluttproduktet fra fettsyresyntasen er palmitat, en mettet fettsyre med 16 karbon.
+      - >-
+        Avspaltingen er en hydrolyse ved tioesterase-delen av fettsyresyntasen. Acyl-ACP
+        med 16 karbon er et godt substrat for den.
       - >-
         Palmitat aktiveres til acyl-CoA og bygges inn i triacylglyserol. Malonyl-CoA
         hindrer at det i stedet fraktes inn i mitokondriet og brytes ned.
   review:
     status: draft
     sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 8, 14 og 19' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
+      - { source: lecture-lipid-metabolism, loc: 's. 7 og 9' }
     note: >-
-      Ikke fra forelesning: at palmitat spaltes av med vann (tioesterase). Forelesningen viser
-      bare at palmitat er produktet av fettsyresyntasen. Ikke fra forelesning: at trinnet er
-      irreversibelt. Forelesningen tegner ikke dette trinnet. Den tegner bare hele syntasen,
-      med to enveispiler (malonyl-CoA → fettsyresyntase → palmitat, β-oksidasjon s. 13).
+      Tioesterasen, hydrolysen og at C16-acyl-ACP er et godt substrat står på s. 14.
+      Figuren på s. 8 kaller domenet TE og avslutter ved n = 6. At malonyl-CoA hindrer at
+      nylaget palmitat tas inn i mitokondriet, står på s. 19. Avvik: figuren på s. 14 har
+      ACP-SH og H⁺ som produkter og tegner fettsyren som anion (R–COO⁻). Her er fettsyren
+      skrevet uten ladning, som i lipolysen, så protonet er ikke ført. ACP er ikke et eget
+      stoff i innholdet. Totalligningen på s. 15 fører heller ikke H⁺. At nylaget palmitat
+      aktiveres og bygges inn i triacylglyserol, er en sammenstilling: forelesningen om
+      lipidmetabolisme viser aktiveringen og syntesen av triacylglyserol for fettsyrer
+      generelt (s. 7 og 9) og nevner ikke palmitat. Irreversibel: figuren på s. 14 tegner
+      hydrolysen med enveispil.
 
 # ---------- syntese av glyserofosfolipider (glatt ER) ----------
 

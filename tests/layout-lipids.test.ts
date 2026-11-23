@@ -11,7 +11,8 @@ import { describe, expect, test } from 'vitest'
 import { cellArtFor, nearestOn } from '../src/cell/build'
 import { computeFar } from '../src/derive/far'
 import { computeLayout, ghostViewKey, type PlacedEdge } from '../src/derive/layout'
-import { buildEdgeViews } from '../src/map/view'
+import { buildEdgeViews, uniqueChips } from '../src/map/view'
+import type { Regulation } from '../src/model/schema'
 import { pathwaySteps } from '../src/model/graph'
 import { buildFromFiles, loadGraph, type RawFiles } from '../src/model/load'
 import { formatProblem } from '../src/model/problem'
@@ -188,6 +189,66 @@ describe('lipidene på kartet', () => {
       const out = map.ports.find((p) => p.from === 'palmitate')
       expect(out?.toPathway).toBe('lipid-synthesis')
       expect(out?.dir).toBe('out')
+    })
+
+    test('insulin har ett merke ved acetyl-CoA-karboksylase, men begge innføringene står i innholdet', () => {
+      const acc = graph.reactions.get('acetyl-coa-carboxylase')
+      if (!acc) throw new Error('acetyl-CoA-karboksylase mangler')
+      const insulin = acc.regulation.filter((r) => r.by === 'insulin')
+      expect(insulin.map((r) => [r.effect, r.mechanism])).toEqual([
+        ['activates', 'covalent'],
+        ['activates', 'induction'],
+      ])
+      const v = views.find((x) => x.reaction.id === 'acetyl-coa-carboxylase')
+      expect(v?.chips.filter((c) => c.by === 'insulin')).toHaveLength(1)
+      expect(v?.chips.map((c) => [c.by, c.effect])).toEqual([
+        ['citrate', 'activates'],
+        ['fatty-acyl-coa', 'inhibits'],
+        ['insulin', 'activates'],
+      ])
+    })
+  })
+
+  test('ingen trinn på kartet har to merker med samme regulator og fortegn', () => {
+    for (const v of views) {
+      const keys = v.chips.map((c) => `${c.by}|${c.effect}|${c.label}`)
+      expect(new Set(keys).size, v.reaction.id).toBe(keys.length)
+    }
+  })
+
+  describe('uniqueChips', () => {
+    const reg = (r: Partial<Regulation>): Regulation =>
+      ({ by: 'x', effect: 'activates', mechanism: 'allosteric', note: '', ...r }) as Regulation
+
+    test('samme regulator og fortegn gir ett merke, på plassen til den første', () => {
+      const out = uniqueChips([
+        reg({ by: 'a' }),
+        reg({ by: 'insulin', mechanism: 'covalent' }),
+        reg({ by: 'b', effect: 'inhibits' }),
+        reg({ by: 'insulin', mechanism: 'induction' }),
+      ])
+      expect(out.map((r) => [r.by, r.mechanism])).toEqual([
+        ['a', 'allosteric'],
+        ['insulin', 'covalent'],
+        ['b', 'allosteric'],
+      ])
+    })
+
+    test('ulikt fortegn eller ulikt vev gir egne merker', () => {
+      const out = uniqueChips([
+        reg({ by: 'amp' }),
+        reg({ by: 'amp', effect: 'inhibits' }),
+        reg({ by: 'amp', tissues: ['muscle'] as Regulation['tissues'] }),
+      ])
+      expect(out).toHaveLength(3)
+    })
+
+    test('en direkte innføring vinner over en indirekte (heltrukket ramme)', () => {
+      const out = uniqueChips([
+        reg({ by: 'a', mechanism: 'indirect' }),
+        reg({ by: 'a', mechanism: 'covalent' }),
+      ])
+      expect(out.map((r) => r.mechanism)).toEqual(['covalent'])
     })
   })
 

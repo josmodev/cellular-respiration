@@ -127,11 +127,14 @@
     note: >-
       Bygger på LSB-arkene: β-oksidasjon står i tittelen og stikkordene for moduluke 14,
       og er stikkord igjen i moduluke 15, som motstykke til fettsyresyntesen. Arkene er
-      eldre utgaver, så dette må bekreftes mot timeplanen.
+      eldre utgaver, så dette må bekreftes mot timeplanen. Forelesningen om fettsyresyntese
+      i moduluke 15 tar opp igjen malonyl-CoA og CPT-I (s. 19) og stiller nedbrytningen
+      mot syntesen (s. 21).
   review:
     status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 8, 9, 11, 12 og 13' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 16, 19 og 21' }
     note: >-
       Forelesningens figur (s. 12) nummererer fire trinn: 1 CPT-I, 2 acylkarnitin inn, 3
       CPT-II og 4 karnitin ut. Her er 2 og 4 slått sammen til én reaksjon i
@@ -207,19 +210,24 @@
     Forelesningen oppgir ingen regulering av de fire enzymene i selve β-oksidasjonen.
     Farten styres før fettsyren kommer inn i matriks: malonyl-CoA hemmer CPT-I i
     karnitinskyttelen. Veien er dessuten avhengig av at FADH₂ og NADH reoksideres i
-    elektrontransportkjeden, altså av oksygen.
+    elektrontransportkjeden, altså av oksygen. Nedbrytningen er størst ved sult, når
+    forholdet mellom insulin og glukagon er lavt (oppsummeringstabellen i forelesningen om
+    fettsyresyntese).
   moduleWeeks:
     primary: 14
     also: [15]
     note: >-
       Bygger på LSB-arkene: β-oksidasjon står i tittelen og stikkordene for moduluke 14,
       og er stikkord igjen i moduluke 15, som motstykke til fettsyresyntesen. Arkene er
-      eldre utgaver, så dette må bekreftes mot timeplanen.
+      eldre utgaver, så dette må bekreftes mot timeplanen. Forelesningen om fettsyresyntese
+      i moduluke 15 tar opp igjen malonyl-CoA og CPT-I (s. 19) og stiller nedbrytningen
+      mot syntesen (s. 21).
   review:
     status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 7, 9, 14, 15, 16 og 17' }
       - { source: lecture-metabolism-overview, loc: 's. 13' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 19 og 21' }
     note: >-
       Veien er regnet for palmitoyl-CoA (C16), som i forelesningens tabell (s. 15).
       Mellomproduktene er generiske, så skjemaet kan ikke uttrykke kjedelengden. Den

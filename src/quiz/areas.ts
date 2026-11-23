@@ -54,12 +54,12 @@ export function earliestWeek(weeks: Weeks | undefined, fallback: number): number
  * uken til lysbildet trinnet viser til.
  *
  * Overstyringen på veien er en vurdering av når stoffet foreleses, og den vet mer enn
- * kildelisten. Fettsyresyntesen er satt til moduluke 15 som læreboktillegg, men
- * acetyl-CoA-karboksylase og fettsyresyntasen viser til ett lysbilde fra moduluke 14.
- * Kartet markerer dem fra moduluke 14, og det er riktig for et kart. Oppgaver om dem
- * spør derimot etter regulering og kofaktorer som ikke står på det lysbildet. «Øv» er
- * derfor strengere enn kartet her, og aldri rausere: uken er alltid en av ukene kartet
- * markerer trinnet i.
+ * kildelisten. Trinn i β-oksidasjonen (`primary: 14`, `also: [15]`) øves slik fra
+ * moduluke 14. «Øv» kan være strengere enn kartet, men aldri rausere: uken er alltid en
+ * av ukene kartet markerer trinnet i (docs/innholdsguide.md, «Moduluker i Øv»).
+ * Fettsyresyntesen var eksempelet her så lenge den var et læreboktillegg med
+ * overstyring. Nå har den egen forelesning i moduluke 15 først i kildene, uten
+ * overstyring, og kart og «Øv» er enige.
  */
 export function practiceWeekOfReaction(
   graph: Graph,

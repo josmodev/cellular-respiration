@@ -233,11 +233,17 @@
       - loc: 's. 3, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20 og 22'
         source: lecture-pentose-phosphate-pathway
       - { source: lecture-cholesterol-metabolism, loc: 's. 8, 11, 13, 14 og 18' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 3, 8, 12, 13, 15, 20 og 21' }
     note: >-
       Fettsyresyntesen og kolesterolsyntesen er lagt inn som forgreninger, fordi de er forbrukerne som finnes som veier. Forgreningen går ikke til lipidsyntesen, fordi den veien er syntesen av triacylglyserol og bruker ikke
       NADPH. Kolesterolforelesningen (moduluke 15) sier ikke hvor NADPH kommer fra. At
-      det lages i pentosefosfatveien, er forelest i moduluke 14. Fettsyresyntesen er
-      ikke forelest trinn for trinn, se veien. Glutationsystemet (s. 14–16), cytokrom
+      det lages i pentosefosfatveien, er forelest i moduluke 14. Forelesningen om
+      fettsyresyntese har NADPH som den eneste elektrongiveren (s. 8), brukt i begge
+      reduksjonene i hver runde (s. 12 og 13), til forlengelsen i glatt ER (s. 20, og
+      NAD(P)H til desatureringen) og stilt mot NAD⁺ og FAD i nedbrytningen (s. 21). Den
+      sier ikke hvor NADPH kommer fra. Oversiktsfiguren (s. 3) tegner pentosefosfatveien,
+      malatenzymet og cytosolisk isositratdehydrogenase som kilder uten å utheve dem.
+      Isositratdehydrogenase i cytosol står bare i figuren og er ikke lagt inn. Glutationsystemet (s. 14–16), cytokrom
       P450 (s. 20), NADPH-oksidase (s. 18), NO-syntase (s. 19) og malatenzymet (s. 13)
       står bare i teksten. Avvik i forelesningen: ligningen for NADPH-oksidase på s. 18
       (NADPH + O₂ → NADP⁺ + O₂·⁻) er ikke balansert. Ikke fra forelesning: balansert

@@ -147,8 +147,9 @@
       through: malonyl-coa
       via: >-
         AMP er signal om lite energi og registreres av AMP-aktivert proteinkinase (AMPK,
-        i forelesningen skrevet «AMPKinase»). AMPK hemmer acetyl-CoA-karboksylase, det
-        dannes mindre malonyl-CoA, og hemmingen av CPT-I letter.
+        i forelesningen skrevet «AMPKinase»). AMPK fosforylerer og hemmer
+        acetyl-CoA-karboksylase, det dannes mindre malonyl-CoA, og hemmingen av CPT-I
+        letter.
       note: >-
         Kobler fettsyreoksidasjonen til cellens energinivå: lite energi gir mer
         nedbrytning av fettsyrer.
@@ -157,6 +158,7 @@
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 8, 12 og 13' }
       - { source: lecture-cellular-energy-atp, loc: 's. 22' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 16, 18, 19 og 21' }
     note: >-
       Forelesningens figur (s. 12) tegner reaksjonen på cytosolsiden av den ytre
       membranen og lar acylkarnitin og karnitin passere den ytre membranen som del av
@@ -168,11 +170,15 @@
       hastighetsbegrensende. Forelesningen (s. 13) kaller det «main control step for FA
       oxidation». Lærebøker regner CPT-I som det hastighetsbegrensende trinnet, og
       flagget følger dem. Ikke fra
-      forelesning: at hemmingen er allosterisk (forelesningen sier bare «inhibits»), og
-      at AMP aktiverer AMP-aktivert proteinkinase (AMPK). AMPK må ikke forveksles med
-      adenylatkinase, som lager AMP (cellulær energi s. 22). Forelesningen om cellulær
-      energi (s. 22) kaller AMPK en «AMP-sensor», og figuren på s. 13 viser bare at «AMPKinase» hemmer
-      acetyl-CoA-karboksylase. Figuren på s. 13 merker hemmingen av CPT-1 med «Muscle»
+      forelesning: at hemmingen er allosterisk (forelesningen sier bare «inhibits»). AMPK
+      må ikke forveksles med adenylatkinase, som lager AMP (cellulær energi s. 22).
+      Forelesningen om cellulær energi (s. 22) kaller AMPK en «AMP-sensor», og figuren på
+      s. 13 viser at «AMPKinase» hemmer acetyl-CoA-karboksylase. Forelesningen om
+      fettsyresyntese (moduluke 15) gir resten av kjeden: AMP aktiverer AMPK allosterisk, og
+      AMPK fosforylerer acetyl-CoA-karboksylase, som da er inaktiv (s. 18). Den gjentar
+      lysbildet om malonyl-CoA og CPT-I (s. 19), fører malonyl-CoA som hemmer av
+      nedbrytningen i tabellen på s. 21, og sier at karnitin bare frakter langkjedede
+      fettsyrer (s. 16). Figuren på s. 13 merker hemmingen av CPT-1 med «Muscle»
       og veien til palmitat med «Liver, fat», mens teksten på samme side er generell.
       Det er derfor ikke satt vev på reguleringen. Ikke fra forelesning: at cytosol og
       matriks har atskilte beholdninger av koenzym A. Figuren på s. 12 viser bare at

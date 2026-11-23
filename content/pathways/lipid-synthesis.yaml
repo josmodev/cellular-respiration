@@ -9,17 +9,19 @@
 #   fatty-acid-synthesis   fra content/pathways/tca.yaml (området i cytosol over mitokondriet)
 #
 # Forelesningen «Fettmetabolisme / Lipid Metabolism» dekker syntese av triacylglyserol,
-# lipolyse og glyserofosfolipider. Hver vei har ett regnskap:
+# lipolyse og glyserofosfolipider. Fettsyresyntesen har sin egen forelesning, «Fettsyrer og
+# fettsyresyntese» (moduluke 15). Hver vei har ett regnskap:
 #   lipid-synthesis                 DHAP + 3 fettsyrer → triacylglyserol (lever og fettvev)
 #   lipid-synthesis-from-glycerol   glyserol + 3 fettsyrer → triacylglyserol (bare lever)
 #   lipolysis                       triacylglyserol → glyserol + 3 fettsyrer (fettvev)
 #   glycerophospholipid-synthesis   fosfatidat → fosfatidylkolin (glatt ER)
 #   fatty-acid-synthesis            8 sitrat → palmitat (cytosol, lever)
 #
-# Fettsyresyntesen er IKKE gjennomgått trinn for trinn i forelesningene. Den er med
-# fordi LSB-oppgaven for moduluke 15 og eksamen spør om den (sted, betingelser, forløper
-# og sluttprodukt, og hvorfor den ikke går samtidig med β-oksidasjonen). Alt som ikke
-# står i forelesningene, er merket «Ikke fra forelesning».
+# Fettsyresyntesen følger forelesningen «Fettsyrer og fettsyresyntese» trinn for trinn:
+# sitratskyttelen, acetyl-CoA-karboksylase, fettsyresyntasen og reguleringen. Det som
+# fortsatt ikke står i forelesningene (byttet mot malat, hva som skjer med oksaloacetatet,
+# ordet «hastighetsbegrensende»), er merket «Ikke fra forelesning». Moduluken regnes ut
+# fra kildene: forelesningen står først i review.sources på veien og trinnene.
 
 # ---------- syntese av triacylglyserol ----------
 
@@ -349,7 +351,7 @@
       phase: 'Acetylgruppene ut av mitokondriet (sitratskyttelen)'
     - reaction: acetyl-coa-carboxylase
       times: 7
-      phase: 'Malonyl-CoA dannes (det regulerte trinnet)'
+      phase: 'Malonyl-CoA dannes (det forpliktende trinnet)'
     - reaction: fatty-acid-synthase-priming
       phase: 'Fettsyresyntasen: sju runder gir palmitat'
     - reaction: fatty-acid-synthase-elongation
@@ -369,63 +371,83 @@
     proton: -14
     water: 6
   summary: >-
-    Fettsyrer lages fra acetyl-CoA i cytosol, først og fremst i leveren (og noe i
-    fettvev), i mett tilstand når det er overskudd av glukose og insulin er høyt.
-    Acetyl-CoA dannes i matriks og fraktes ut som sitrat, som ATP-sitratlyase spalter
-    til acetyl-CoA og oksaloacetat. Acetyl-CoA-karboksylase gjør acetyl-CoA om til
-    malonyl-CoA. Fettsyresyntasen bygger så palmitat (16 karbon) av én acetyl-CoA og
-    sju malonyl-CoA, med NADPH som reduksjonsmiddel. Forløper, mellomprodukt og
-    sluttprodukt er altså acetyl-CoA → malonyl-CoA → palmitat. Fra acetyl-CoA i cytosol
-    er regnskapet 8 acetyl-CoA + 7 ATP + 14 NADPH + 14 H⁺ → palmitat + 8 CoA + 7 ADP +
-    7 Pᵢ + 14 NADP⁺ + 6 H₂O. Regnet fra sitrat kommer 8 ATP til for ATP-sitratlyase.
-    NADPH kommer fra pentosefosfatveien og fra malatenzymet. Malonyl-CoA hemmer CPT-I,
-    slik at nylaget palmitat ikke fraktes inn i mitokondriet og brytes ned igjen.
-    Palmitat aktiveres i stedet til acyl-CoA og bygges inn i triacylglyserol, som
-    leveren sender ut i VLDL.
+    Fettsyrer lages i cytosol, først og fremst i leveren og fettcellene, og også i
+    melkekjertelen under amming og i nervesystemet (oligodendrocytter og Schwann-celler).
+    Syntesen går i mett tilstand og er størst etter et karbohydratrikt måltid, når
+    forholdet mellom insulin og glukagon er høyt. Veien har én karbonkilde (acetyl-CoA) og
+    én elektrongiver (NADPH). Den er endergon: energien kommer fra tioesterbindingen i
+    acetyl-CoA og fra ATP. Acetyl-CoA dannes i matriks og fraktes ut som sitrat, som
+    ATP-sitratlyase spalter til acetyl-CoA og oksaloacetat. Acetyl-CoA-karboksylase gjør
+    acetyl-CoA om til malonyl-CoA. Fettsyresyntasen bygger så palmitat (16 karbon) av én
+    acetyl-CoA og sju malonyl-CoA i sju runder, med NADPH som reduksjonsmiddel. Forløper,
+    mellomprodukt og sluttprodukt er altså acetyl-CoA → malonyl-CoA → palmitat.
+    Forelesningens regnskap begynner ved acetyl-CoA i cytosol: 8 acetyl-CoA, 7 ATP og 14
+    NADPH per palmitat. Regnskapet for veien her begynner ved sitrat i matriks, og da
+    kommer ett ATP per sitrat til for ATP-sitratlyase. NADPH kommer fra
+    pentosefosfatveien og fra malatenzymet. Malonyl-CoA hemmer CPT-I, slik at nylaget
+    palmitat ikke fraktes inn i mitokondriet og brytes ned igjen. Palmitat aktiveres i
+    stedet til acyl-CoA og bygges inn i triacylglyserol, som leveren sender ut i VLDL.
+    Videre i glatt ER kan palmitat forlenges med to karbon om gangen (malonyl-CoA gir
+    karbonene, NADPH elektronene) og få dobbeltbindinger av desaturaser, som bruker O₂ og
+    NAD(P)H. Slik blir palmitat til blant annet stearat (C18:0) og oleat (C18:1). Hjernen
+    har ekstra kapasitet til å forlenge og lager svært langkjedede fettsyrer. Mennesker kan
+    ikke desaturere mellom ω-1 og ω-9, og linolsyre og linolensyre må derfor komme fra
+    kosten (essensielle fettsyrer).
   regulationSummary: >-
-    Det regulerte trinnet er acetyl-CoA-karboksylase. Forelesningen viser at
-    AMP-aktivert proteinkinase (AMPK) hemmer enzymet: lite energi i cellen gir mindre
-    malonyl-CoA, mindre fettsyresyntese og mer β-oksidasjon. Malonyl-CoA er selve
-    bryteren mellom syntese og nedbrytning, fordi det både er byggestein i syntesen og
-    hemmer CPT-I. Ikke fra forelesning: sitrat aktiverer og langkjedet acyl-CoA hemmer
-    acetyl-CoA-karboksylase allosterisk, insulin aktiverer enzymet og glukagon hemmer
-    det.
-  moduleWeeks:
-    primary: 15
-    note: >-
-      Bygger på LSB-arket for moduluke 15, der syntese av fettsyrer er stikkord. Ingen av
-      forelesningene som er lest, går gjennom fettsyresyntesen trinn for trinn, så veien
-      er et læreboktillegg. Forelesningene den viser til, er fra moduluke 13 og 14, og
-      uten denne overstyringen ville veien blitt regnet til moduluke 14. Må bekreftes mot
-      timeplanen.
+    Det regulerte trinnet er acetyl-CoA-karboksylase, som katalyserer det forpliktende
+    trinnet (commitment step). Allosterisk: sitrat aktiverer, og palmitoyl-CoA (langkjedet
+    fettacyl-CoA) hemmer. Overskudd av karbohydrat gir opphopning av sitrat. Kovalent: den
+    fosforylerte formen er inaktiv. AMP-aktivert proteinkinase (AMPK) fosforylerer enzymet.
+    AMPK slås på allosterisk av AMP og kovalent av glukagon og adrenalin gjennom
+    AMPK-kinaser. En proteinfosfatase, stimulert av insulin, fjerner fosfatgruppen igjen.
+    Mengden enzym: insulin øker den, og lavkalori- eller fettrik kost senker den. Insulin
+    aktiverer også sitratlyasen (vist i en figur, uten mekanisme). Syntesen er størst etter
+    et karbohydratrikt måltid, når forholdet mellom insulin og glukagon er høyt. Malonyl-CoA
+    er selve bryteren mellom syntese og nedbrytning: det er byggestein i syntesen og hemmer
+    CPT-I, hovedkontrolltrinnet for fettsyreoksidasjonen. Lite energi i cellen gir mindre
+    malonyl-CoA, mindre fettsyresyntese og mer β-oksidasjon.
   review:
     status: draft
     sources:
+      - source: lecture-fatty-acid-synthesis
+        loc: 's. 3, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20 og 21'
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
-      - { source: lecture-lipid-metabolism, loc: 's. 3' }
+      - { source: lecture-lipid-metabolism, loc: 's. 3, 11 og 15' }
       - { source: lecture-metabolism-overview, loc: 's. 4, 13, 14 og 15' }
       - { source: lecture-citric-acid-cycle, loc: 's. 7 og 20' }
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 6, 13 og 22' }
     note: >-
-      Ikke fra forelesning: fettsyresyntesen er ikke gjennomgått trinn for trinn i
-      noen av forelesningene. Fra forelesningene kommer: sitrat ut av mitokondriet
-      (sitronsyresyklusforelesningen s. 20 og oversiktsfiguren) og ATP-sitratlyase
-      (oversiktsfiguren), acetyl-CoA-karboksylase → malonyl-CoA → fettsyresyntase →
-      palmitat, hemmingen fra AMPK og hemmingen av CPT-I (moduluke 14, s. 13), og at
-      fettsyresyntesen skjer i cytosol og mest i lever (moduluke 13, s. 13 til 15:
-      vevstabellen gir lever +++ og hjerne og fettvev +. Den samme tabellen i
-      forelesningen om sitronsyresyklusen, s. 7, gir hjerne −. Lever +++ og fettvev +
-      er like i begge). Forelesningen om lipidmetabolisme bruker «lipogenesis» om
-      lagringen av triacylglyserol i fettcellen (s. 12 og 15). Lærebøker bruker ordet
-      også om nysyntesen av fettsyrer. Aliaset står derfor på begge veiene.
-      Totalligningen er skrevet med CO₂ i acetyl-CoA-karboksylase og «NADPH + H⁺»
-      (14 H⁺ og 6 H₂O). Lærebøker som skriver bikarbonat, får et annet antall H⁺.
-      Støkiometrien, totalligningen for palmitat og resten av reguleringen er
-      lærebokstoff og må kontrolleres mot boka. LSB-oppgaven for
-      moduluke 15 anbefaler kapittel 16 i Lippincott til dette temaet. Forelesningene
-      oppgir ingen totalligning. Oksaloacetatet som blir igjen i cytosol (8 per palmitat), står i
-      regnskapet fordi veien tilbake til mitokondriet ikke er lagt inn: det reduseres
-      til malat, som går tilbake eller blir til pyruvat i malatenzymet (som gir NADPH).
-      Malatenzymet og pentosefosfatveien er derfor bare nevnt som kilder til NADPH.
-      topology er satt til branched fordi acetyl-CoA går to veier, én som startmolekyl
-      og sju via malonyl-CoA. Veien erstatter en tidligere planlagt vei. Eksamen spør om sted, betingelser, forløper og
-      sluttprodukt og om malonyl-CoA, ikke om trinnene i fettsyresyntasen.
+      Veien følger forelesningen «Fettsyrer og fettsyresyntese»: oversikten (s. 8),
+      sitratskyttelen (s. 3 og 16), acetyl-CoA-karboksylase (s. 10), runden i
+      fettsyresyntasen (s. 12 og 13), avspaltingen (s. 14), regnskapet (s. 15),
+      reguleringen (s. 17 og 18), malonyl-CoA og CPT-I (s. 19), forlengelse og desaturering
+      (s. 9 og 20) og sammenligningen med nedbrytningen (s. 21). Regnskapet: forelesningens
+      totalligning (s. 15) har 8 acetyl-CoA, 7 ATP og 14 NADPH inn og palmitat, 14 NADP⁺, 7
+      ADP og 7 Pᵢ ut, og utelater koenzym A, H⁺ og H₂O. Den regner fra acetyl-CoA i
+      cytosol. Veien her begynner ved sitrat i matriks og får ett ATP til per sitrat for
+      sitratlyasen, som forelesningen nevner for seg (s. 16) og ikke legger til totalen.
+      Hele regnskapet regnes ut fra trinnene, med CO₂ i acetyl-CoA-karboksylase og «NADPH +
+      H⁺» i runden, så koenzym A, H⁺ og H₂O er med. Avvik: ligningen for
+      acetyl-CoA-karboksylase på s. 10 har bikarbonat inn og H⁺ ut, mens s. 15 omtaler
+      gruppen som CO₂. Fulgt bokstavelig ville ligningen på s. 10 gitt et annet antall H⁺.
+      Vev: s. 7 og 8 sier lever og fettceller, mens s. 21 sier primært lever og tittelen på
+      s. 9 levercellens cytoplasma. Vevstabellen fra moduluke 13 (s. 13 til 15) gir lever
+      +++ og fettvev +. Forelesningen om lipidmetabolisme sier at fettvevet lager lite fett
+      helt fra grunnen, og at fettsyrene dit for det meste kommer fra leveren og kosten
+      (s. 11). Forelesningene legger altså ulik vekt på fettvevet. Forelesningen om
+      fettsyresyntese sier ikke hvor NADPH kommer fra. Oversiktsfiguren (s. 3) viser
+      pentosefosfatveien, malatenzymet og cytosolisk isositratdehydrogenase som kilder
+      uten å utheve dem. At NADPH lages i pentosefosfatveien og av malatenzymet, er
+      forelest i moduluke 14. Isositratdehydrogenase i cytosol står bare i figuren og er
+      ikke lagt inn. Forlengelsen og desatureringen i glatt ER står i sammendraget, ikke
+      som trinn: forelesningen gir ingen ligninger og navngir bare «desaturaser». At
+      mennesker ikke kan desaturere mellom ω-1 og ω-9, står slik på s. 20. Tolkning, ikke
+      fra forelesning: at det betyr at det ikke kan settes inn dobbeltbindinger nærmere
+      metylenden enn ω-9. Forelesningen om lipidmetabolisme bruker «lipogenesis» om
+      lagringen av triacylglyserol i fettcellen (s. 12 og 15). Lærebøker bruker ordet også
+      om nysyntesen av fettsyrer. Aliaset står derfor på begge veiene. Oksaloacetatet som
+      blir igjen i cytosol (8 per palmitat), står i regnskapet fordi veien tilbake til
+      mitokondriet ikke er lagt inn. Ikke fra forelesning: at det reduseres til malat, som
+      går tilbake eller blir til pyruvat i malatenzymet (som gir NADPH). topology er satt
+      til branched fordi acetyl-CoA går to veier, én som startmolekyl og sju via
+      malonyl-CoA. Veien erstatter en tidligere planlagt vei.

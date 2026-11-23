@@ -161,6 +161,41 @@
       fra trinn. Sjekk mot forelesningen.
   review: { status: draft }
 
+# Forlengelse og desaturering av fettsyrer i glatt ER (forelesningen om fettsyrer og
+# fettsyresyntese, s. 9 og 20). Forelesningen gir ingen ligninger og navngir ingen
+# enkeltenzymer utover «desaturaser», så veien har ingen trinn. Den finnes for at stubben
+# fra palmitat (layout/fatty-acid-synthesis.yaml) har noe å peke på.
+
+- id: fatty-acid-elongation-desaturation
+  name:
+    nb: forlengelse og desaturering av fettsyrer
+    en: elongation and desaturation of fatty acids
+    aliases: [kjedeforlengelse, desaturering, elongation, desaturation]
+  status: planned
+  summary: >-
+    Palmitat fra fettsyresyntesen kan forlenges og få dobbeltbindinger i glatt ER.
+    Forlengelsen bruker malonyl-CoA som giver av to karbon om gangen og NADPH som
+    elektrongiver, med egne enzymer. Hjernen har ekstra kapasitet til å forlenge og lager
+    svært langkjedede fettsyrer. Desaturasene setter inn dobbeltbindinger og bruker O₂ og
+    NAD(P)H. Slik blir palmitat til blant annet palmitoleat (C16:1), stearat (C18:0) og
+    oleat (C18:1). Mennesker kan ikke desaturere mellom ω-1 og ω-9, og kan derfor ikke lage
+    linolsyre og linolensyre. De er essensielle og må komme fra kosten.
+  moduleWeeks:
+    primary: 15
+    note: >-
+      Forelesningen «Fettsyrer og fettsyresyntese» (moduluke 15) tar opp forlengelse og
+      desaturering på s. 9 og 20. Veien er ikke skrevet som trinn, så uken er satt for
+      hånd. Moduluken følger mappen forelesningen ligger i og må bekreftes mot timeplanen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 7, 9 og 20' }
+    note: >-
+      Figuren på s. 20 viser også veien videre fra linoleat (γ-linolenat, eikosatrienoat
+      og arakidonat). Den står bare i figuren og er ikke tatt med. Tolkning, ikke fra
+      forelesning: at «mellom ω-1 og ω-9» betyr at det ikke kan settes inn dobbeltbindinger
+      nærmere metylenden enn ω-9.
+
 - id: membrane-transport
   name:
     nb: membrantransport

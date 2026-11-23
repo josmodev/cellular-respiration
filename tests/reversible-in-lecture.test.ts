@@ -136,10 +136,14 @@ const SAID_IN_LECTURE: Record<string, string> = {
   npc1l1: 'pil: kolesterol s. 7, enveispil',
   acat: 'pil: kolesterol s. 6, enveispil',
   'cholesterol-7-alpha-hydroxylase': 'pil: kolesterol s. 18, enveispil',
-  // Lipidsyntese og lipolyse (moduluke 15), og acetyl-CoA-karboksylase (β-oksidasjon s. 13).
-  'citrate-export': 'pil: lipidmetabolisme s. 3, dobbeltpil i oversiktsfiguren',
-  'atp-citrate-lyase': 'pil: lipidmetabolisme s. 3, enveispil i oversiktsfiguren',
-  'acetyl-coa-carboxylase': 'pil: β-oksidasjon s. 13, enveispil',
+  // Fettsyresyntesen (moduluke 15, forelesningen om fettsyrer og fettsyresyntese).
+  'citrate-export': 'pil: fettsyresyntese og lipidmetabolisme s. 3, dobbeltpil i oversiktsfiguren',
+  'atp-citrate-lyase': 'pil: fettsyresyntese s. 16, enveispil i ligningen',
+  'acetyl-coa-carboxylase': 'ord: fettsyresyntese s. 10, «Irreversible»',
+  'fatty-acid-synthase-priming': 'pil: fettsyresyntese s. 13, enveispil',
+  'fatty-acid-synthase-elongation': 'pil: fettsyresyntese s. 12 og 13, enveispiler',
+  'fatty-acid-synthase-release': 'pil: fettsyresyntese s. 14, enveispil',
+  // Lipidsyntese og lipolyse (moduluke 15).
   'glycerol-3-phosphate-acyltransferase': 'pil: lipidmetabolisme s. 9, enveispil',
   'lysophosphatidic-acid-acyltransferase': 'pil: lipidmetabolisme s. 9, enveispil',
   'phosphatidic-acid-phosphatase': 'pil: lipidmetabolisme s. 9, enveispil',

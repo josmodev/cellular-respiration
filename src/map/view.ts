@@ -824,9 +824,32 @@ export function quizStations(graph: Graph, map: MapLayout): Set<string> {
  * bare resten (de allosteriske effektorene) står som merker.
  */
 export function chipRegulations(map: MapLayout, reaction: Reaction): Regulation[] {
-  if (!map.cascades.some((c) => c.steps.includes(reaction.id))) return reaction.regulation
+  if (!map.cascades.some((c) => c.steps.includes(reaction.id))) {
+    return uniqueChips(reaction.regulation)
+  }
   const drawn = cascadeEntries(reaction)
-  return reaction.regulation.filter((_, i) => !drawn.has(i))
+  return uniqueChips(reaction.regulation.filter((_, i) => !drawn.has(i)))
+}
+
+/**
+ * Ett merke per regulator og fortegn ved et trinn. Samme regulator kan stå flere ganger i
+ * innholdet med ulik mekanisme (insulin ved acetyl-CoA-karboksylase: kovalent og
+ * induksjon), og panelet viser dem samlet; på kartet ville det gitt to like merker. Et merke
+ * med vev i parentes (chipLabel) er et annet merke og slås ikke sammen med et uten. Merket
+ * står der den første innføringen står. Er bare noen av innføringene indirekte, er det en
+ * direkte som tegnes (heltrukket ramme).
+ */
+export function uniqueChips(regulations: readonly Regulation[]): Regulation[] {
+  const key = (r: Regulation) => `${r.by}|${r.effect}|${(r.tissues ?? []).join(',')}`
+  const groups = new Map<string, Regulation[]>()
+  for (const regulation of regulations) {
+    const group = groups.get(key(regulation))
+    if (group) group.push(regulation)
+    else groups.set(key(regulation), [regulation])
+  }
+  return [...groups.values()].map(
+    (group) => group.find((r) => r.mechanism !== 'indirect') ?? group[0],
+  )
 }
 
 /**

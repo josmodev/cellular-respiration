@@ -220,22 +220,6 @@
   conditions:
     protein-kinase-a: aktiv proteinkinase A
     amp-activated-protein-kinase: aktiv AMP-aktivert proteinkinase (AMPK)
-  contested:
-    - by: citrate
-      reaction: acetyl-coa-carboxylase
-      note: &acc-note >-
-        Ikke fra forelesning: forelesningen (β-oksidasjon s. 13) viser bare at AMP-aktivert
-        kinase hemmer acetyl-CoA-karboksylase. Sitrat, acyl-CoA, insulin og glukagon er
-        lærebokstoff.
-    - by: fatty-acyl-coa
-      reaction: acetyl-coa-carboxylase
-      note: *acc-note
-    - by: insulin
-      reaction: acetyl-coa-carboxylase
-      note: *acc-note
-    - by: glucagon
-      reaction: acetyl-coa-carboxylase
-      note: *acc-note
   cardNotes:
     - card: card:compartment-pathway:lipolysis
       note: >-
@@ -249,16 +233,11 @@
       note: >-
         Forelesningen (s. 4) sier bare at lipidsyntesen skjer i glatt ER. Fordelingen på
         cytosol, ytre mitokondriemembran og ER-membranen er ikke fra forelesningen.
-    - card: card:cofactors:acetyl-coa-carboxylase-enzyme
-      note: >-
-        Forelesningens tabell over koenzymer (moduluke 13, s. 20) oppgir biotin for
-        karboksyleringer generelt. Ikke fra forelesning: at akkurat acetyl-CoA-karboksylase
-        bruker biotin.
     - card: card:rate-limiting:fatty-acid-synthesis
       note: >-
-        Ikke fra forelesning: at acetyl-CoA-karboksylase er det hastighetsbegrensende
-        trinnet, er lærebokstoff. Forelesningen (β-oksidasjon s. 13) viser enzymet, og at
-        AMP-aktivert kinase hemmer det.
+        Ikke fra forelesning: ordet «hastighetsbegrensende». Forelesningen kaller
+        acetyl-CoA-karboksylase det forpliktende trinnet (commitment step, fettsyresyntese
+        s. 17 og 18), og sier at det er irreversibelt (s. 10).
     - card: card:rate-limiting:lipolysis
       note: >-
         Forelesningen (s. 14) kaller hormonsensitiv lipase det hastighetsbegrensende
@@ -267,33 +246,31 @@
   omitCards:
     - card: card:irreversible:fatty-acid-synthesis
       reason: >-
-        Fettsyresyntesen er et læreboktillegg, og eksamen spør ikke om trinnene i den.
-        Svaret ville vært fem linjer lærebokstoff, tre av dem delreaksjoner i
-        fettsyresyntasen.
+        Forelesningen om fettsyresyntese kaller bare acetyl-CoA-karboksylase irreversibel
+        med ord (s. 10). De andre trinnene er tegnet med enveispil, men svaret ville vært
+        fem linjer, tre av dem delreaksjoner i fettsyresyntasen. Om kortet skal stilles, er
+        studentens valg.
     - card: card:enzyme-of:fatty-acid-synthase-priming
-      reason: >-
-        Læreboktillegg: forelesningen (β-oksidasjon s. 13) viser fettsyresyntasen som én
-        boks mellom malonyl-CoA og palmitat, uten delreaksjoner.
+      reason: &fas-parts >-
+        Delreaksjonene i fettsyresyntasen er forelest (fettsyresyntese s. 8 og 12 til 14),
+        og svaret «fettsyresyntase» står på s. 13. Kortene er holdt tilbake til studenten
+        har avgjort om de skal stilles: alle tre har samme svar.
     - card: card:enzyme-of:fatty-acid-synthase-elongation
-      reason: >-
-        Læreboktillegg: forelesningen (β-oksidasjon s. 13) viser fettsyresyntasen som én
-        boks mellom malonyl-CoA og palmitat, uten delreaksjoner.
+      reason: *fas-parts
     - card: card:enzyme-of:fatty-acid-synthase-release
-      reason: >-
-        Læreboktillegg: forelesningen (β-oksidasjon s. 13) viser fettsyresyntasen som én
-        boks mellom malonyl-CoA og palmitat, uten delreaksjoner.
+      reason: *fas-parts
   note: >-
-    Fettsyresyntesen er et læreboktillegg: ingen av forelesningene går gjennom den trinn
-    for trinn. Acetyl-CoA-karboksylase og fettsyresyntasen er vist på ett lysbilde i
-    forelesningen om β-oksidasjon (moduluke 14, s. 13), og kartet markerer dem derfor fra
-    moduluke 14. Oppgavene om trinnene regnes likevel til moduluke 15, som veien selv er
-    satt til: de spør etter regulering og kofaktorer som ikke står på det lysbildet. Det
-    lysbildet faktisk viser (malonyl-CoA hemmer CPT-I, AMP-aktivert kinase hemmer
-    karboksylasen), øves i området for fettsyrenedbrytning.
+    Fettsyresyntesen har sin egen forelesning, «Fettsyrer og fettsyresyntese» (moduluke 15),
+    som går gjennom sitratskyttelen, acetyl-CoA-karboksylase med reguleringen,
+    fettsyresyntasen og regnskapet. Trinnene viser til den først og hører derfor til
+    moduluke 15. Lysbildet om malonyl-CoA og CPT-I fra forelesningen om β-oksidasjon
+    (moduluke 14, s. 13) går igjen der (s. 19). Det lysbildet viser, øves også i området
+    for fettsyrenedbrytning, med spørsmålet q-malonyl-coa i moduluke 14.
   review:
     status: draft
     sources:
       - { source: lecture-lipid-metabolism }
+      - { source: lecture-fatty-acid-synthesis }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
 
 - id: area-cholesterol

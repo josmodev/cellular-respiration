@@ -66,11 +66,16 @@
       - { source: lecture-gluconeogenesis, loc: 's. 7, 11 og 12' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 14' }
       - { source: lecture-metabolism-overview, loc: 's. 15' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 8, 10, 15 og 16' }
     note: >-
-      Ikke fra forelesning: at acetyl-CoA ikke kan krysse den indre
-      mitokondriemembranen. Forelesningen sier bare at sitrat fraktes ut til cytosol for
-      fettsyresyntese (s. 20), og at den indre membranen er tett for de fleste polare
-      molekyler (s. 9). Karbontallet (2) teller bare acetylgruppen, ikke karbonene i
+      Forelesningen om fettsyresyntese sier at fettsyrer lages i cytosol av acetyl-CoA fra
+      mitokondriet, at karnitin bare frakter langkjedede fettsyrer, og at sitrat derfor
+      bærer acetylgruppene ut (s. 16). Acetyl-CoA er den eneste karbonkilden i syntesen, og
+      tioesterbindingen gir sammen med ATP energien (s. 8), 8 acetyl-CoA per palmitat
+      (s. 15). Ikke fra forelesning, med rene ord: at acetyl-CoA ikke kan krysse den indre
+      mitokondriemembranen. Forelesningen om sitronsyresyklusen sier at sitrat fraktes ut
+      til cytosol for fettsyresyntese (s. 20), og at den indre membranen er tett for de
+      fleste polare molekyler (s. 9). Karbontallet (2) teller bare acetylgruppen, ikke karbonene i
       koenzym A. Det er en regnekonvensjon for karbonsjekken, slik at regnskapet går opp
       når CoA står for seg som kofaktor. Samme konvensjon gjelder alle acyl-CoA-er: bare
       acylgruppen telles.
@@ -109,8 +114,11 @@
       - { source: lecture-citric-acid-cycle, loc: 's. 18, 20, 25, 33 og 35' }
       - { source: lecture-gluconeogenesis, loc: 's. 7, 9, 11 og 12' }
       - { source: lecture-electron-transport-chain, loc: 's. 33' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 3 og 16' }
     note: >-
-      Ikke fra forelesning: at påfyllingen først og fremst skjer med pyruvatkarboksylase.
+      I fettsyresyntesen dannes oksaloacetat i cytosol når sitratlyasen spalter sitrat
+      (forelesningen om fettsyresyntese, s. 3 og 16). Hva som skjer med det videre, sier den
+      ikke. Ikke fra forelesning: at påfyllingen først og fremst skjer med pyruvatkarboksylase.
       Forelesningen fremhever den (s. 35), men rangerer ikke de anaplerotiske
       reaksjonene. Forelesningen om glukoneogenese (s. 12) skriver «cannot cross the
       mitochondrial membrane» uten å si hvilken membran. Ikke fra forelesning: at det er
@@ -309,12 +317,15 @@
     Bærer av acylgrupper (acetyl-CoA, fettsyre-acyl-CoA). Den reaktive delen er
     SH-gruppen (tiolgruppen) i enden av molekylet, som binder acylgruppen som tioester.
     Inneholder vitaminet pantotensyre (B5). Fritt koenzym A skrives ofte CoA-SH.
+    Acylbærerproteinet (ACP) i fettsyresyntasen har samme funksjonelle gruppe, og begge
+    er bærere med fosfopantetein.
   review:
     status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 11 og 14' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 10 og 14' }
       - { source: lecture-metabolism-overview, loc: 's. 20' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 13 og 21' }
 
 - id: carbon-dioxide
   name:
@@ -327,12 +338,14 @@
   note: >-
     Sluttproduktet for karbonet i næringsstoffene. Per pyruvat frigjøres ett CO₂ i
     PDH-reaksjonen og to i sitronsyresyklusen. I glukoneogenesen settes ett CO₂ på
-    pyruvat av pyruvatkarboksylase og spaltes av igjen av PEP-karboksykinase.
+    pyruvat av pyruvatkarboksylase og spaltes av igjen av PEP-karboksykinase. På samme
+    måte settes CO₂ på acetyl-CoA i fettsyresyntesen og spaltes av igjen i kondensasjonen.
   review:
     status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 6, 8, 18 og 19' }
       - { source: lecture-gluconeogenesis, loc: 's. 12' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 12 og 15' }
 
 - id: bicarbonate
   name:
@@ -343,19 +356,23 @@
   kind: currency
   carbons: 1
   note: >-
-    Pyruvatkarboksylase bruker bikarbonat som kilde til CO₂-gruppen og fester den til
-    pyruvat ved hjelp av biotin.
+    Pyruvatkarboksylase og acetyl-CoA-karboksylase bruker bikarbonat som kilde til
+    CO₂-gruppen og fester den til substratet ved hjelp av biotin.
   review:
     status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 35' }
       - { source: lecture-gluconeogenesis, loc: 's. 3 og 9' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 10' }
     note: >-
       Bikarbonat er ikke deltaker i noen reaksjon her. Foreleserens ligning for
       pyruvatkarboksylase har HCO₃⁻ (glukoneogenese s. 3 og 9, sitronsyresyklus s. 35), mens
       figurene i forelesningen om glukoneogenese (s. 12, 21 og 24) har CO₂. Reaksjonen er
       ført med CO₂, slik at CO₂ går i null mot PEP-karboksykinase i glukoneogenesen og
-      summen blir foreleserens totalligning. Innføringen står for at stoffet skal kunne
+      summen blir foreleserens totalligning. Det samme gjelder acetyl-CoA-karboksylase:
+      ligningen i forelesningen om fettsyresyntese har HCO₃⁻ inn og H⁺ ut (s. 10), mens s. 15
+      skriver CO₂, som spaltes av igjen i kondensasjonen. Reaksjonen er ført med CO₂, og
+      summen blir totalligningen på s. 15. Innføringen står for at stoffet skal kunne
       søkes opp.
 
 - id: gtp

@@ -8,7 +8,7 @@ Interaktivt kart over cellerespirasjon og metabolisme, laget som studiehjelp for
 █████████████████████████████████░░░░░░░  ca. 83 %
 ```
 
-Sist oppdatert 23.11.2026 kl. 14.30. Tallet er et skjønn over alt som er planlagt for metabolismen i moduluke 13–15 og 27, ikke en måling.
+Sist oppdatert 23.11.2026 kl. 13.45. Tallet er et skjønn over alt som er planlagt for metabolismen i moduluke 13–15 og 27, ikke en måling.
 
 **Ferdig**
 
@@ -396,22 +396,22 @@ Alle 22 forelesnings-PDF-ene er lest gjennom. Emnet er MED1100 (UiO).
 
 **Viktigste funn: «kjernen» og «utvidelsene» er allerede forelest, trinn for trinn.** Glykolyse, PDH, sitronsyresyklus, elektrontransportkjede, glukoneogenese, glykogen, β-oksidasjon, ketogenese og pentosefosfatveien står alle i stikkordene til LSB-oppgaven for moduluke 14 og er dermed eksamensrelevante nå. «Kjerne først» er derfor en byggerekkefølge, ikke en avgrensning av pensum.
 
-Bare nevnt, ikke gjennomgått ennå: fettsyresyntese, kolesterolsyntese, ureasyklus, aminosyrekatabolisme, lipolyse, nukleotidsyntese. De tegnes som grå bokser inntil de foreleses.
+Bare nevnt, ikke gjennomgått i moduluke 11–14: fettsyresyntese, kolesterolsyntese, ureasyklus, aminosyrekatabolisme, lipolyse, nukleotidsyntese. De tegnes som grå bokser inntil de foreleses. Alle unntatt nukleotidsyntesen er siden forelest i moduluke 15 (se under).
 
 ### Moduluke 15–18 og introen
 
 Lest 19.11.2026. Ingen av filene er høst 2026-utgaver, så de brukes for innhold og rekkefølge, ikke for datoer.
 
-| Moduluke            | Innhold                                                                                                                          | På kartet                                                     |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Intro (2024-utgave) | Ukeplanen for blokken og en overflatisk oversikt. Ingen datoer                                                                   | Bekrefter at ukenumrene er moduluker                          |
-| 15 (ukomplett)      | Aminosyre- og nitrogenmetabolisme med ureasyklus, lipidmetabolisme (opptak, triacylglyserol, lipolyse, fosfolipider), kolesterol | Ja, neste utvidelse                                           |
-| 16 (ukomplett)      | DNA, replikasjon og reparasjon, og nukleotidmetabolisme                                                                          | Bare nukleotidmetabolismen, senere                            |
-| 17                  | Transkripsjon, genregulering, translasjon del 1                                                                                  | Nei                                                           |
-| 18 (ukomplett)      | Mitokondrielt DNA, translasjon del 2, molekylærbiologiske teknikker                                                              | Bare mitokondrielt DNA, som merker på elektrontransportkjeden |
+| Moduluke            | Innhold                                                                                                                                                        | På kartet                                                     |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Intro (2024-utgave) | Ukeplanen for blokken og en overflatisk oversikt. Ingen datoer                                                                                                 | Bekrefter at ukenumrene er moduluker                          |
+| 15 (ukomplett)      | Aminosyre- og nitrogenmetabolisme med ureasyklus, lipidmetabolisme (opptak, triacylglyserol, lipolyse, fosfolipider), fettsyrer og fettsyresyntese, kolesterol | Ja, neste utvidelse                                           |
+| 16 (ukomplett)      | DNA, replikasjon og reparasjon, og nukleotidmetabolisme                                                                                                        | Bare nukleotidmetabolismen, senere                            |
+| 17                  | Transkripsjon, genregulering, translasjon del 1                                                                                                                | Nei                                                           |
+| 18 (ukomplett)      | Mitokondrielt DNA, translasjon del 2, molekylærbiologiske teknikker                                                                                            | Bare mitokondrielt DNA, som merker på elektrontransportkjeden |
 
 - **β-oksidasjon** hører etter LSB-arkene til moduluke 14, med repetisjon i moduluke 15. Ketogenese står som stikkord for moduluke 15. Dette må bekreftes mot timeplanen.
-- **Fettsyresyntese** står i stikkordene for moduluke 15, men ingen av de opplastede forelesningene dekker den. Det mangler trolig en fil.
+- **Fettsyresyntese** har sin egen forelesning i moduluke 15, «Fettsyrer og fettsyresyntese»: fettsyrenes bygning og navn, essensielle fettsyrer, sitratskyttelen, acetyl-CoA-karboksylase med regulering, fettsyresyntasen, regnskapet for palmitat, forlengelse og desaturering i glatt ER, og en tabell som stiller syntesen mot β-oksidasjonen. Innholdet om fettsyresyntesen var skrevet som læreboktillegg før forelesningen kom, og er nå lagt om etter den.
 - **Lipolyse og hormonsensitiv lipase** er nå forelest, med adrenalin og glukagon via cAMP og PKA, og insulin som hemmer.
 
 ### Foreleserens tall og konvensjoner

@@ -38,6 +38,7 @@
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9–11' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 12–14' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 19' }
 
 - id: q-malonyl-coa
   area: area-fat
@@ -68,8 +69,13 @@
     pathways: [carnitine-shuttle]
   review:
     status: draft
+    note: >-
+      Forelesningen om fettsyresyntese (moduluke 15) gjentar lysbildet om malonyl-CoA og
+      CPT-I (s. 19), fører malonyl-CoA som hemmer av nedbrytningen i tabellen på s. 21, og
+      forklarer at AMPK hemmer ved å fosforylere acetyl-CoA-karboksylase (s. 18).
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 18, 19 og 21' }
 
 - id: q-fatty-acid-where-when
   area: area-fat

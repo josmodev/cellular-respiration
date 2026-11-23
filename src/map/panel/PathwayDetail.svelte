@@ -1,8 +1,8 @@
 <!--
   Informasjonspanelet for én vei (design/SPEC.md 3.5). En bygget vei viser sammendraget,
   nettolikningen (regnet ut fra trinnene), nøkkeltall og trinnlisten, med reguleringen og
-  kildene i egne faner. En planlagt vei viser hvor den kobles til kartet, merknaden og
-  moduluken åpent, og kildene i en seksjon nederst. En vei som er skrevet, men ikke tegnet ennå (status drafted), vises som
+  kildene i egne faner. En planlagt vei viser sammendraget (om det finnes), hvor den kobles
+  til kartet, merknaden og moduluken åpent, og kildene i en seksjon nederst. En vei som er skrevet, men ikke tegnet ennå (status drafted), vises som
   en bygget vei, med et notat om at trinnene foreløpig bare står i banearket.
 -->
 <script lang="ts">
@@ -191,9 +191,15 @@
 
 {#if planned}
   <div class="ip-body ip-stack">
-    <p class="ip-lead">{UI.planned}</p>
-    {#if aliasesHeld && aliases}
-      <HeldText text={aliases} force><p class="ip-muted">{aliases}</p></HeldText>
+    <!-- Har veien et sammendrag, er det ingressen, og «planlagt» står dempet over. -->
+    <p class={pathway.summary ? 'ip-muted' : 'ip-lead'}>{UI.planned}</p>
+    {#if (aliasesHeld && aliases) || pathway.summary}
+      <HeldText text={pathway.summary ?? ''} force={aliasesHeld}>
+        {#if aliasesHeld && aliases}<p class="ip-muted">{aliases}</p>{/if}
+        {#if pathway.summary}
+          <MoreText text={pathway.summary} max={260} class="ip-lead" />
+        {/if}
+      </HeldText>
     {/if}
     {#if pathway.review.note}<OpenNote note={pathway.review.note} />{/if}
     {#if connections.length > 0}

@@ -9,9 +9,12 @@
 // Lipid Metabolism» (moduluke 15). Forelesningen oppgir ingen totalligninger, så
 // fasiten for dem er summen av reaksjonene slik figurene viser dem.
 //
-// Fettsyresyntesen er IKKE gjennomgått trinn for trinn i forelesningene. Fasiten for
-// palmitat er lærebokas totalligning (ikke foreleserens), og testene krever at
-// innføringene sier fra om det («Ikke fra forelesning»).
+// Fettsyresyntesen følger forelesningen «Fettsyrer og fettsyresyntese» (moduluke 15):
+// trinnene, regnskapet (s. 15) og reguleringen (s. 17–18). Forelesningens totalligning
+// utelater koenzym A, H⁺ og H₂O. Fasiten her er hele ligningen, regnet ut fra trinnene, og
+// testene krever at det som fortsatt ikke står i forelesningen (ordet
+// «hastighetsbegrensende», byttet mot malat, skjebnen til oksaloacetat, pantotensyre i
+// fosfopantetein, forkortelsene), er merket «Ikke fra forelesning».
 import { describe, expect, test } from 'vitest'
 import {
   addLedgers,
@@ -23,6 +26,7 @@ import {
 import { pathwaySteps, pathwaysOfReaction, reactionById } from '../src/model/graph'
 import { loadGraph } from '../src/model/load'
 import { formatProblem } from '../src/model/problem'
+import { loadQuiz } from '../src/quiz/load'
 import type { Reaction, Regulation } from '../src/model/schema'
 
 const { graph, problems } = loadGraph()
@@ -30,6 +34,7 @@ const { graph, problems } = loadGraph()
 /* ---------- fasit ---------- */
 
 const LECTURE = 'lecture-lipid-metabolism'
+const FA_LECTURE = 'lecture-fatty-acid-synthesis'
 
 /** De fire reaksjonene i glatt ER som bygger triacylglyserol av glyserol-3-fosfat. */
 const FOUR_REACTIONS = [
@@ -52,7 +57,7 @@ const PHOSPHOLIPID = [
   'phosphatidylethanolamine-n-methyltransferase',
 ]
 
-/** Fettsyresyntesen: læreboktillegg, bare delvis forelest. */
+/** Fettsyresyntesen: forelest i «Fettsyrer og fettsyresyntese» (moduluke 15). */
 const FATTY_ACID_SYNTHESIS = [
   'citrate-export',
   'atp-citrate-lyase',
@@ -167,8 +172,10 @@ const LIPOLYSIS_NET: Ledger = {
 }
 
 /**
- * Lærebokas totalligning for palmitat fra acetyl-CoA i cytosol (ikke fra forelesning):
+ * Totalligningen for palmitat fra acetyl-CoA i cytosol, med alt som er med i trinnene:
  * 8 acetyl-CoA + 7 ATP + 14 NADPH + 14 H⁺ → palmitat + 8 CoA + 7 ADP + 7 Pᵢ + 14 NADP⁺ + 6 H₂O
+ * Forelesningen (fettsyresyntese s. 15) har 8 acetyl-CoA, 7 ATP og 14 NADPH, og utelater
+ * koenzym A, H⁺ og H₂O.
  */
 const PALMITATE_FROM_ACETYL_COA: Ledger = {
   'acetyl-coa': -8,
@@ -184,7 +191,7 @@ const PALMITATE_FROM_ACETYL_COA: Ledger = {
 }
 
 /**
- * Fettsyresyntasen alene (ikke fra forelesning):
+ * Fettsyresyntasen alene (start, sju runder og avspalting, fettsyresyntese s. 8 og 12–15):
  * acetyl-CoA + 7 malonyl-CoA + 14 NADPH + 14 H⁺ → palmitat + 7 CO₂ + 8 CoA + 14 NADP⁺ + 6 H₂O
  */
 const SYNTHASE_ALONE: Ledger = {
@@ -279,6 +286,7 @@ describe('lipidmetabolismen: innholdet er gyldig', () => {
       ...OWN_PATHWAYS.map((id) => `pathway:${id}`),
       ...OWN_METABOLITES.map((id) => `metabolite:${id}`),
       `source:${LECTURE}`,
+      `source:${FA_LECTURE}`,
     ])
     const own = problems.filter(
       (p) =>
@@ -785,7 +793,7 @@ describe('syntese av glyserofosfolipider', () => {
 
 /* ---------- fettsyresyntesen ---------- */
 
-describe('fettsyresyntesen (læreboktillegg, bare delvis forelest)', () => {
+describe('fettsyresyntesen (forelest i moduluke 15)', () => {
   const pathway = graph.pathways.get('fatty-acid-synthesis')
   const ledger = pathwayLedger(graph, 'fatty-acid-synthesis')
 
@@ -801,7 +809,7 @@ describe('fettsyresyntesen (læreboktillegg, bare delvis forelest)', () => {
     expect(pathway?.per).toBe('palmitate')
   })
 
-  test('fra acetyl-CoA i cytosol: lærebokas totalligning for palmitat', () => {
+  test('fra acetyl-CoA i cytosol: totalligningen for palmitat (forelesningen s. 15, med CoA, H⁺ og H₂O)', () => {
     const fromAcetylCoa = partialLedger('fatty-acid-synthesis', [
       'acetyl-coa-carboxylase',
       'fatty-acid-synthase-priming',
@@ -875,6 +883,11 @@ describe('fettsyresyntesen (læreboktillegg, bare delvis forelest)', () => {
       expect(flags.includes('rate-limiting'), id).toBe(isCarboxylase)
       expect(flags.includes('committed'), id).toBe(isCarboxylase)
     }
+    // «Commitment step» og irreversibel er forelest (s. 10, 17 og 18). Ordet
+    // «hastighetsbegrensende» står ikke i forelesningen, og flagget er merket som tillegg.
+    const note = reaction('acetyl-coa-carboxylase').review.note ?? ''
+    expect(note).toMatch(/commitment step/)
+    expect(note).toMatch(/Ikke fra forelesning: at trinnet er hastighetsbegrensende/)
   })
 
   test('acetyl-CoA-karboksylase har biotin (vitamin B7) som prostetisk gruppe', () => {
@@ -882,6 +895,8 @@ describe('fettsyresyntesen (læreboktillegg, bare delvis forelest)', () => {
     expect(cofactors.map((c) => [c.name.nb, c.role, c.vitamin])).toEqual([
       ['biotin', 'prosthetic-group', 'B7'],
     ])
+    // Forelest: «Biotin prosthetic group» (s. 10) og biotin som vitamin B7 (s. 11).
+    expect(cofactors[0].note ?? '').not.toMatch(/^Ikke fra forelesning/)
     // Samme vitamin som den andre karboksylasen i innholdet.
     const pc = graph.enzymes.get('pyruvate-carboxylase-enzyme')?.cofactors ?? []
     expect(pc.map((c) => c.vitamin)).toContain('B7')
@@ -993,28 +1008,182 @@ describe('malonyl-CoA: bryteren mellom syntese og nedbrytning av fettsyrer', () 
     expect(summary).toMatch(/acetyl-CoA → malonyl-CoA → palmitat/)
   })
 
-  test('AMPK hemmer acetyl-CoA-karboksylase (forelest), resten av reguleringen er merket som tillegg', () => {
+  test('reguleringen av acetyl-CoA-karboksylase følger forelesningen (s. 17 og 18)', () => {
     const id = 'acetyl-coa-carboxylase'
-    expect(effectOf(id, 'amp-activated-protein-kinase', 'covalent')).toEqual(['inhibits'])
+    // Allosterisk (s. 17): sitrat aktiverer, palmitoyl-CoA (langkjedet acyl-CoA) hemmer.
     expect(effectOf(id, 'citrate', 'allosteric')).toEqual(['activates'])
     expect(effectOf(id, 'fatty-acyl-coa', 'allosteric')).toEqual(['inhibits'])
-    expect(effectOf(id, 'insulin', 'covalent')).toEqual(['activates'])
-    expect(effectOf(id, 'glucagon', 'covalent')).toEqual(['inhibits'])
-    for (const by of ['citrate', 'fatty-acyl-coa', 'insulin', 'glucagon']) {
-      expect(regulationBy(id, by)[0].note, by).toMatch(/^Ikke fra forelesning/)
+    // Kovalent (s. 18): AMPK fosforylerer og hemmer. Glukagon og adrenalin virker gjennom
+    // AMPK (via AMPK-kinaser), ikke gjennom cAMP. Insulin aktiverer via en proteinfosfatase.
+    expect(effectOf(id, 'amp-activated-protein-kinase', 'covalent')).toEqual(['inhibits'])
+    for (const hormone of ['glucagon', 'adrenaline']) {
+      const [entry] = regulationBy(id, hormone)
+      expect([entry.effect, entry.mechanism, entry.through], hormone).toEqual([
+        'inhibits',
+        'covalent',
+        'amp-activated-protein-kinase',
+      ])
+      expect(entry.via ?? '', hormone).toMatch(/AMPK-kinaser/)
     }
+    expect(effectOf(id, 'insulin', 'covalent')).toEqual(['activates'])
+    expect(regulationBy(id, 'insulin').find((r) => r.mechanism === 'covalent')?.via).toMatch(
+      /proteinfosfatase/,
+    )
+    // Enzymmengden (s. 18): insulin øker den.
+    expect(effectOf(id, 'insulin', 'induction')).toEqual(['activates'])
+    // Alt dette er forelest, og ingen av reguleringene er merket som tillegg. cAMP og
+    // proteinkinase A står ikke i forelesningen og er bare nevnt som tillegg i notatet.
+    for (const regulation of reaction(id).regulation) {
+      expect(regulation.note, regulation.by).not.toMatch(/Ikke fra forelesning/)
+      expect(regulation.via ?? '', regulation.by).not.toMatch(/cAMP/)
+    }
+    expect(reaction(id).review.note ?? '').toMatch(
+      /Ikke fra forelesning: at glukagon og adrenalin også virker gjennom cAMP/,
+    )
     expect(graph.metabolites.get('amp-activated-protein-kinase')?.kind).toBe('signal')
+    // Insulin på sitratlyasen står bare i en figur, uten mekanisme: i teksten, ikke som
+    // regulering.
+    expect(reaction('atp-citrate-lyase').regulation).toEqual([])
+    expect(reaction('atp-citrate-lyase').explanation ?? '').toMatch(/insulin aktiverer/)
   })
 
-  test('hver innføring i fettsyresyntesen sier hva som ikke er fra forelesningen', () => {
+  test('trinnene viser først til forelesningen om fettsyresyntese, og det som ikke står der, er merket', () => {
     for (const id of FATTY_ACID_SYNTHESIS) {
-      expect(reaction(id).review.note ?? '', id).toMatch(/Ikke fra forelesning/)
+      expect(reaction(id).review.sources[0]?.source, id).toBe(FA_LECTURE)
     }
-    expect(graph.pathways.get('fatty-acid-synthesis')?.review.note ?? '').toMatch(
-      /^Ikke fra forelesning/,
+    const note = (id: string) => (reaction(id).review.note ?? '').replace(/\s+/g, ' ')
+    expect(note('citrate-export')).toMatch(
+      /Ikke fra forelesning: navnet på transportøren, og at den bytter sitrat mot malat/,
     )
-    expect(graph.pathways.get('fatty-acid-synthesis')?.regulationSummary ?? '').toMatch(
-      /Ikke fra forelesning/,
+    expect(note('atp-citrate-lyase')).toMatch(
+      /Ikke fra forelesning:[^.]*hvordan oksaloacetatet kommer tilbake/,
     )
+    expect(note('acetyl-coa-carboxylase')).toMatch(
+      /Ikke fra forelesning: at trinnet er hastighetsbegrensende/,
+    )
+    // Delreaksjonene, regnskapet per runde og avspaltingen er forelest (s. 8 og 12–15).
+    for (const id of [
+      'fatty-acid-synthase-priming',
+      'fatty-acid-synthase-elongation',
+      'fatty-acid-synthase-release',
+    ]) {
+      expect(note(id), id).not.toMatch(/Ikke fra forelesning/)
+    }
+    const pathway = graph.pathways.get('fatty-acid-synthesis')
+    const pathwayNote = (pathway?.review.note ?? '').replace(/\s+/g, ' ')
+    expect(pathwayNote).not.toMatch(/^Ikke fra forelesning/)
+    expect(pathwayNote).toMatch(/Ikke fra forelesning: at det reduseres til malat/)
+    expect(pathway?.review.sources[0]?.source).toBe(FA_LECTURE)
+    // Reguleringen i veien følger s. 17–18 og er ikke lenger merket som tillegg.
+    const regulationSummary = (pathway?.regulationSummary ?? '').replace(/\s+/g, ' ')
+    expect(regulationSummary).not.toMatch(/Ikke fra forelesning/)
+    for (const word of [
+      /commitment step/,
+      /sitrat aktiverer/,
+      /adrenalin/,
+      /proteinfosfatase/,
+      /lavkalori- eller fettrik kost/,
+      /sitratlyasen/,
+    ]) {
+      expect(regulationSummary).toMatch(word)
+    }
+    // Enzymene: det som er forelest, er ikke lenger merket. Det som ikke er det, er merket.
+    const fas = graph.enzymes.get('fatty-acid-synthase-enzyme')
+    // Fosfopantetein står i tabellen på s. 21, men ikke at den kommer fra vitamin B5. Kortet
+    // sier «fra vitamin B5», så notatet begynner fortsatt med merket.
+    const ppant = (fas?.cofactors.find((c) => c.name.nb === 'fosfopantetein')?.note ?? '').replace(
+      /\s+/g,
+      ' ',
+    )
+    expect(ppant).toMatch(/^Ikke fra forelesning: at armen er laget av pantotensyre/)
+    expect(ppant).toMatch(/bærere med fosfopantetein/)
+    expect(fas?.review.sources[0]?.source).toBe(FA_LECTURE)
+    const acc = graph.enzymes.get('acetyl-coa-carboxylase-enzyme')
+    expect(acc?.review.note ?? '').toMatch(/Ikke fra forelesning: forkortelsen ACC/)
+    expect(acc?.review.sources[0]?.source).toBe(FA_LECTURE)
+  })
+
+  test('regnskapsspørsmålet bruker tallene som regnes ut fra trinnene', () => {
+    // Forelesningens tall (s. 15) er de samme som utregningen fra acetyl-CoA i cytosol.
+    // Spørsmålet skriver dem i stikkordene, og her kontrolleres de mot støkiometrien.
+    const { content } = loadQuiz()
+    const question = content.questions.find((q) => q.id === 'q-palmitate-synthesis-balance')
+    if (!question) throw new Error('q-palmitate-synthesis-balance finnes ikke')
+    const text = question.keywords.map((k) => k.text).join(' | ')
+    const fromAcetylCoa = partialLedger('fatty-acid-synthesis', [
+      'acetyl-coa-carboxylase',
+      'fatty-acid-synthase-priming',
+      'fatty-acid-synthase-elongation',
+      'fatty-acid-synthase-release',
+    ])
+    const rounds = pathwaySteps(graph, 'fatty-acid-synthesis').find(
+      (s) => s.reaction.id === 'fatty-acid-synthase-elongation',
+    )?.step.times
+    const malonyl = pathwaySteps(graph, 'fatty-acid-synthesis').find(
+      (s) => s.reaction.id === 'acetyl-coa-carboxylase',
+    )?.step.times
+    expect(text).toContain(`${rounds} runder`)
+    expect(text).toContain(`${malonyl} malonyl-CoA`)
+    expect(text).toContain(`${-amount(fromAcetylCoa, 'acetyl-coa')} acetyl-CoA`)
+    expect(text).toContain(`${-amount(fromAcetylCoa, 'atp')} ATP`)
+    expect(text).toContain(`${-amount(fromAcetylCoa, 'nadph')} NADPH`)
+  })
+
+  /** Tallord slik teksten skriver dem (én/ett for 1, sju for 7). */
+  const WORDS: Record<number, readonly string[]> = { 1: ['én', 'ett'], 7: ['sju'] }
+  const spelled = (n: number) => WORDS[n] ?? [String(n)]
+  const timesOf = (reactionId: string) => {
+    const step = pathwaySteps(graph, 'fatty-acid-synthesis').find(
+      (s) => s.reaction.id === reactionId,
+    )
+    if (!step) throw new Error(`${reactionId} er ikke et trinn i fettsyresyntesen`)
+    return step.step.times
+  }
+  const oneLine = (text: string | undefined) => (text ?? '').replace(/\s+/g, ' ')
+
+  test('sammendraget for fettsyresyntesen bruker tallene som regnes ut fra trinnene', () => {
+    const summary = oneLine(graph.pathways.get('fatty-acid-synthesis')?.summary)
+    const fromAcetylCoa = partialLedger('fatty-acid-synthesis', [
+      'acetyl-coa-carboxylase',
+      'fatty-acid-synthase-priming',
+      'fatty-acid-synthase-elongation',
+      'fatty-acid-synthase-release',
+    ])
+    // «8 acetyl-CoA, 7 ATP og 14 NADPH per palmitat» (forelesningen s. 15).
+    expect(summary).toContain(
+      `${-amount(fromAcetylCoa, 'acetyl-coa')} acetyl-CoA, ${-amount(fromAcetylCoa, 'atp')} ATP og ${-amount(fromAcetylCoa, 'nadph')} NADPH per palmitat`,
+    )
+    // «av én acetyl-CoA og sju malonyl-CoA i sju runder».
+    const primer = spelled(timesOf('fatty-acid-synthase-priming'))
+    const malonyl = spelled(timesOf('acetyl-coa-carboxylase'))
+    const rounds = spelled(timesOf('fatty-acid-synthase-elongation'))
+    const phrase = primer.flatMap((p) =>
+      malonyl.flatMap((m) =>
+        rounds.map((r) => `${p} acetyl-CoA og ${m} malonyl-CoA i ${r} runder`),
+      ),
+    )
+    expect(
+      phrase.some((p) => summary.includes(p)),
+      phrase.join(' | '),
+    ).toBe(true)
+    // «ett ATP per sitrat» for ATP-sitratlyase, og forskjellen mellom de to regnskapene.
+    const lyase = reactionLedger(reaction('atp-citrate-lyase'), 'forward', 1)
+    expect(lyase.citrate).toBe(-1)
+    const perCitrate = spelled(-amount(lyase, 'atp'))
+    expect(perCitrate.some((w) => summary.includes(`${w} ATP per sitrat`))).toBe(true)
+    const whole = pathwayLedger(graph, 'fatty-acid-synthesis')
+    expect(-amount(whole, 'atp')).toBe(
+      -amount(fromAcetylCoa, 'atp') - amount(lyase, 'atp') * timesOf('atp-citrate-lyase'),
+    )
+  })
+
+  test('forlengelsestrinnet: «2 NADPH per runde, altså 14 NADPH» regnes ut fra trinnet', () => {
+    const elongation = reaction('fatty-acid-synthase-elongation')
+    const perRound = -amount(reactionLedger(elongation, 'forward', 1), 'nadph')
+    const total = perRound * timesOf('fatty-acid-synthase-elongation')
+    const mustKnow = elongation.core?.mustKnow.map(oneLine) ?? []
+    const line = mustKnow.find((m) => m.includes('NADPH per palmitat'))
+    expect(line).toBeDefined()
+    expect(line).toContain(`Hver runde koster ${perRound} NADPH, altså ${total} NADPH per palmitat`)
   })
 })

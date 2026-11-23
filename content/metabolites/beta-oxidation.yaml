@@ -34,16 +34,35 @@
         mitokondriet og brytes ned igjen.
   note: >-
     Generisk fettsyre (R–COO⁻): en hydrokarbonkjede med en karboksylgruppe i enden.
-    Forelesningen deler dem inn etter kjedelengde: kortkjedede (SCFA) under 6 karbon,
-    mellomkjedede (MCFA) 8–12, langkjedede (LCFA) 13–21 og svært langkjedede (VLCFA)
-    over 22. Eksempelet som brukes gjennom hele forelesningen er palmitat, C16:0.
+    Lipidene har fire hovedroller: fosfo- og glykolipider bygger membranene, lipider som
+    festes kovalent til proteiner styrer dem til membranen, fett er brensel, og noen
+    lipider er hormoner eller budbringere inne i cellen.
+    Forelesningen om β-oksidasjon deler dem inn etter kjedelengde: kortkjedede (SCFA) under
+    6 karbon, mellomkjedede (MCFA) 8–12, langkjedede (LCFA) 13–21 og svært langkjedede
+    (VLCFA) over 22. Eksempelet som brukes gjennom hele forelesningen er palmitat, C16:0.
+    Fettsyrer er amfipatiske: kjeden er hydrofob og karboksylatgruppen (COO⁻) hydrofil. I
+    biologiske systemer har de 14–24 karbon. De kan være mettede eller ha dobbeltbindinger
+    (umettede), og dobbeltbindingene er nesten alltid cis, som gir en knekk i kjeden.
+    Umettede fettsyrer har lavere smeltepunkt og gir mer flytende membraner. Har en
+    fettsyre flere dobbeltbindinger, står de med tre karbons avstand. Navnet sier antall
+    karbon, antall dobbeltbindinger og hvor de står: Δ teller fra karboksylenden og ω fra
+    metylenden. Oljesyre er C18:1 Δ9, og linolsyre C18:2 Δ9,12 eller ω-6. En stor del av
+    fettsyrene kommer fra kosten. Linolsyre (forløper for ω-6-fettsyrene) og linolensyre
+    (forløper for ω-3-fettsyrene) kan ikke lages i kroppen og er essensielle.
   review:
     status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 5, 6, 9 og 10' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 2, 4, 5, 6, 7 og 20' }
     note: >-
-      Inndelingen på s. 6 har hull: 6–7 karbon og nøyaktig 22 karbon er ikke plassert i
-      noen gruppe. Antall karbon er ikke oppgitt, fordi stoffet er generisk.
+      Lipidenes fire roller står på s. 2 i forelesningen om fettsyresyntese. Inndelingen på s. 6 i forelesningen om β-oksidasjon har hull: 6–7 karbon og nøyaktig
+      22 karbon er ikke plassert i noen gruppe. Antall karbon er ikke oppgitt, fordi stoffet
+      er generisk. Bygning, metning, cis-dobbeltbindinger og navnene står i forelesningen om
+      fettsyresyntese (s. 4 til 6), de essensielle fettsyrene på s. 7, og at mennesker ikke
+      kan desaturere mellom ω-1 og ω-9, på s. 20. Forelesningen sier at kjedene kan ha 2–40
+      karbon, og 14–24 i biologiske systemer. Figuren på s. 5 viser også en
+      trans-fettsyre (elaidinsyre), men teksten omtaler den ikke, og den er ikke tatt med.
+      Stearat, oleat, linoleat og linolenat er ikke lagt inn som egne stoffer.
 
 - id: fatty-acyl-coa
   name:
@@ -60,14 +79,19 @@
     (R–CO–S–CoA). Kan ikke selv krysse den indre mitokondriemembranen. Langkjedede
     acyl-CoA fraktes derfor inn som acylkarnitin. I β-oksidasjonen kommer det ut en
     acyl-CoA som er to karbon kortere for hver runde. I regnskapet for β-oksidasjonen
-    står stoffet for palmitoyl-CoA (C16), som er eksempelet i forelesningen.
+    står stoffet for palmitoyl-CoA (C16), som er eksempelet i forelesningen. Langkjedet
+    acyl-CoA, som palmitoyl-CoA, hemmer acetyl-CoA-karboksylase allosterisk og bremser
+    dermed fettsyresyntesen.
   review:
     status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 10, 12 og 14' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 17 og 21' }
     note: >-
       Generisk stoff uten oppgitt antall karbon. Samme stoff brukes for alle kjedelengder, så modellen kan ikke uttrykke at det er nettopp palmitoyl-CoA (C16) som går inn i veien. Det
-      står i teksten til veien og følger av at rundene går sju ganger.
+      står i teksten til veien og følger av at rundene går sju ganger. Forelesningen om
+      fettsyresyntese kaller hemmeren av acetyl-CoA-karboksylase palmitoyl-CoA (s. 17) og
+      langkjedet fettacyl-CoA (s. 21).
 
 - id: carnitine
   name:
@@ -185,15 +209,25 @@
   note: >-
     Hemmer CPT-I, og det er det viktigste kontrollpunktet for fettsyreoksidasjonen.
     Malonyl-CoA dannes når fettsyresyntesen går. Slik hindres det at syntese og
-    nedbrytning av fettsyrer går samtidig.
+    nedbrytning av fettsyrer går samtidig. Malonyl-CoA dannes ved en irreversibel
+    karboksylering av acetyl-CoA og gir to karbon til kjeden i hver runde i
+    fettsyresyntasen, og ved forlengelsen av fettsyrer i glatt ER. CO₂-gruppen som settes
+    på, spaltes av igjen i kondensasjonen.
   review:
     status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 10, 12, 15, 19, 20 og 21' }
     note: >-
-      Reaksjonen som danner malonyl-CoA (acetyl-CoA-karboksylase) og fettsyresyntasen står som trinn i fettsyresyntesen. Forelesningen viser dem bare som
-      piler med enzymnavn (s. 13), uten kofaktorer. Støkiometrien der er læreboktillegg.
-      Karbontallet teller bare acylgruppen (3 karbon), som for de andre CoA-esterne.
+      Reaksjonen som danner malonyl-CoA (acetyl-CoA-karboksylase) og fettsyresyntasen står
+      som trinn i fettsyresyntesen. Forelesningen om β-oksidasjon viser dem som piler med
+      enzymnavn (s. 13). Forelesningen om fettsyresyntese gir ligningen (s. 10), runden
+      (s. 12), regnskapet (s. 15), forlengelsen i glatt ER (s. 20) og tabellen der
+      malonyl-CoA er giveren av tokarbonenhetene og hemmeren av CPT-I (s. 21). S. 19 er
+      samme lysbilde som s. 13 i forelesningen om β-oksidasjon. Figuren merker hemmingen av
+      CPT-I med «Muscle» og grenen til fettsyresyntasen med «Liver, fat», mens punktteksten
+      er generell. Karbontallet teller bare acylgruppen (3 karbon), som for de andre
+      CoA-esterne.
 
 - id: propionyl-coa
   name:

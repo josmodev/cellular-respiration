@@ -269,6 +269,14 @@ zones:
     # Over midten av streken på alle trinn. Streken står så høyt at navnet på
     # «ATP til cellens arbeid» får stå over prikken fra trinn 1.
     name: { at: [5490, 1240], anchor: middle, offset: [0, -17] }
+  # Forlengelse og desaturering av fettsyrer (moduluke 15) er planlagt uten trinn. Den har
+  # bare stubben fra palmitat (layout/fatty-acid-synthesis.yaml), og området er det samme som
+  # fettsyresyntesens (within), uten eget navn eller kort.
+  - pathway: fatty-acid-elongation-desaturation
+    rect: [4800, 1300, 1340, 540]
+    within: fatty-acid-synthesis
+    family: lipid
+    rank: 2
   # Kolesterolsyntesen (moduluke 15): en serpentin i tre rader i cytosol over fettsyresyntesen
   # (layout/cholesterol-synthesis.yaml), etter mønster av forelesningens figur. Området går fra øst
   # for pentosefosfatveien til vest for det lille mitokondriet (fra x ca. 6180) og

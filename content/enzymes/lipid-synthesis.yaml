@@ -3,7 +3,9 @@
 # Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Sidetall viser til forelesningen «Fettmetabolisme / Lipid Metabolism» (moduluke 15) når
-# ikke annet står. EC-numre og gennavn er utelatt fordi de ikke er slått opp.
+# ikke annet står. I delen om fettsyresyntesen viser sidetallene til forelesningen
+# «Fettsyrer og fettsyresyntese» (moduluke 15). EC-numre og gennavn er utelatt fordi de
+# ikke er slått opp.
 #
 # Enzymer som brukes av veiene her, men står andre steder:
 #   acyl-coa-synthetase-enzyme                             content/enzymes/beta-oxidation.yaml
@@ -162,33 +164,40 @@
   review:
     status: draft
     sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 16 og 21' }
       - { source: lecture-lipid-metabolism, loc: 's. 3' }
       - { source: lecture-citric-acid-cycle, loc: 's. 20' }
     note: >-
-      Ikke fra forelesning: transportøren har ikke noe navn i forelesningene.
-      Forelesningen om sitronsyresyklusen (moduluke 13, s. 20) sier at sitrat fraktes ut
-      til cytoplasma for syntese av fettsyrer, og oversiktsfiguren viser en pil for
-      sitrat mellom matriks og cytoplasma.
+      Ikke fra forelesning: transportøren har ikke noe navn i forelesningene. Forelesningen
+      om fettsyresyntese sier at sitrat bærer acetylgruppene fra mitokondriet til cytosol
+      (s. 16 og tabellen på s. 21). Forelesningen om sitronsyresyklusen (moduluke 13, s. 20)
+      sier at sitrat fraktes ut til cytoplasma for syntese av fettsyrer, og oversiktsfiguren
+      viser en pil for sitrat mellom matriks og cytoplasma.
 
 - id: atp-citrate-lyase-enzyme
   name:
     nb: ATP-sitratlyase
     en: ATP-citrate lyase
     abbr: ACL
-    aliases: [sitratlyase, ATP citrate lyase, ACLY, ATP-citrase lyase]
+    aliases: [sitratlyase, citrate lyase, ATP citrate lyase, ACLY, ATP-citrase lyase]
   kind: enzyme
   note: >-
-    Spalter sitrat i cytosol til acetyl-CoA og oksaloacetat. Slik kommer acetylgruppene
-    som skal bli til fettsyrer og kolesterol, ut av mitokondriet.
+    Spalter sitrat i cytosol til acetyl-CoA og oksaloacetat, med koenzym A og ett ATP. Slik
+    kommer acetylgruppene som skal bli til fettsyrer og kolesterol, ut av mitokondriet.
+    Insulin aktiverer enzymet.
   review:
     status: draft
     sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 3, 16 og 17' }
       - { source: lecture-lipid-metabolism, loc: 's. 3' }
       - { source: lecture-metabolism-overview, loc: 's. 4' }
     note: >-
-      Enzymet står bare som navn i oversiktsfiguren som går igjen i forelesningene.
-      Figuren skriver «ATP-citrase lyase». Ikke fra forelesning: at reaksjonen bruker
-      ATP og koenzym A, og forkortelsen.
+      Forelesningen om fettsyresyntese kaller enzymet «citrate lyase» i teksten på s. 16 og
+      i figuren på s. 17. Navnet ATP-sitratlyase står bare i oversiktsfiguren (s. 3), der
+      påskriften er delvis dekket. Oversiktsfiguren i de andre forelesningene skriver
+      «ATP-citrase lyase». Reaksjonen med koenzym A og ATP står på s. 16. At insulin
+      aktiverer enzymet, står bare i figuren på s. 17, uten mekanisme. Ikke fra forelesning:
+      forkortelsene ACL og ACLY.
 
 # ---------- fettsyresyntesen (cytosol) ----------
 
@@ -197,6 +206,7 @@
     nb: acetyl-CoA-karboksylase
     en: acetyl-CoA carboxylase
     abbr: ACC
+    aliases: [acetyl CoA carboxylase]
   kind: enzyme
   cofactors:
     - name:
@@ -206,27 +216,42 @@
       role: prosthetic-group
       vitamin: B7
       note: >-
-        Bærer CO₂-gruppen som settes på acetyl-CoA. Forelesningens tabell over
-        koenzymer (moduluke 13, s. 20) oppgir biotin som koenzym for karboksyleringer.
-        Ikke fra forelesning: at akkurat dette enzymet bruker biotin.
+        Prostetisk gruppe som bærer CO₂-gruppen som settes på acetyl-CoA. Biotin er
+        bundet til en lysinrest i enzymet, og CO₂ festes til et nitrogen i ringen. Biotin er
+        vitamin B7 (også kalt vitamin H), er vannløselig, og den viktigste kilden er
+        bakteriene i tarmen. Det trengs også i nedbrytningen av forgrenede aminosyrer og i
+        glukoneogenesen (pyruvatkarboksylase).
   note: >-
     Lager malonyl-CoA av acetyl-CoA. Malonyl-CoA er byggesteinen i fettsyresyntesen og
-    hemmer samtidig CPT-I. Enzymet hemmes av AMP-aktivert proteinkinase.
+    hemmer samtidig CPT-I. Enzymet finnes i en aktiv form (ufosforylert) og en inaktiv form
+    (fosforylert). Sitrat aktiverer det og palmitoyl-CoA hemmer det allosterisk.
+    AMP-aktivert proteinkinase fosforylerer og inaktiverer det, og en proteinfosfatase
+    stimulert av insulin aktiverer det igjen. Insulin øker også mengden enzym.
   review:
     status: draft
     sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 10, 11, 17, 18, 19 og 21' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
       - { source: lecture-metabolism-overview, loc: 's. 20' }
     note: >-
-      Forelesningen viser enzymet bare i figuren «Metabolic Roles of Malonyl CoA»
-      (moduluke 14, s. 13). Reaksjonen og reguleringen ellers er ikke gjennomgått.
+      Biotin som prostetisk gruppe står på s. 10. S. 11 gir biotin (vitamin B7, vitamin H,
+      vannløselig, fra tarmbakterier, bundet til en lysylrest) og lister enzymet blant
+      biotinenzymene, skrevet «acetyl carboxylase». Reguleringen står på s. 17 og 18, og
+      figuren «Metabolic Roles of Malonyl CoA» går igjen fra forelesningen om β-oksidasjon
+      (s. 19 her, s. 13 der). Lysbildene skriver «Acetyl CoA carboxylase». Ikke fra
+      forelesning: forkortelsen ACC.
 
 - id: fatty-acid-synthase-enzyme
   name:
     nb: fettsyresyntase
     en: fatty acid synthase
     abbr: FAS
-    aliases: [fettsyresyntasekomplekset, fatty acid synthase complex, FASN]
+    aliases:
+      - fettsyresyntasekomplekset
+      - fatty acid synthase complex
+      - FASN
+      - tioesterase
+      - thioesterase
   kind: enzyme
   cofactors:
     - name:
@@ -244,20 +269,32 @@
       role: prosthetic-group
       vitamin: B5
       note: >-
-        Ikke fra forelesning: armen på acylbærerproteinet (ACP) som holder den
-        voksende kjeden. Den er laget av pantotensyre, som også inngår i koenzym A.
+        Ikke fra forelesning: at armen er laget av pantotensyre (vitamin B5), som også inngår
+        i koenzym A, og at den er en prostetisk gruppe. Forelest er at acylbærerproteinet
+        (ACP), som holder den voksende kjeden, og koenzym A begge er bærere med
+        fosfopantetein (oppsummeringstabellen i forelesningen om fettsyresyntese).
   note: >-
-    Stort enzym i cytosol som bygger palmitat av én acetyl-CoA og sju malonyl-CoA.
-    Finnes først og fremst i lever og fettvev.
+    Ett multifunksjonelt enzym i cytosol som bygger palmitat av én acetyl-CoA og sju
+    malonyl-CoA. Det er en homodimer. Hver monomer har seks enzymaktiviteter og i tillegg
+    acylbærerproteinet (ACP), som har samme funksjonelle gruppe som koenzym A. Delene er
+    ketoacylsyntase (KS), malonyl/acetyltransferase (MAT), ketoacylreduktase (KR),
+    dehydratase (DH), enoylreduktase (ER) og tioesterase (TE). Finnes først og fremst i
+    lever og fettvev.
   review:
     status: draft
     sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 8, 12, 13, 14, 15, 19 og 21' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
       - { source: lecture-metabolism-overview, loc: 's. 13, 14 og 15' }
     note: >-
-      Forelesningene viser enzymet som én boks mellom malonyl-CoA og palmitat, merket
-      «Liver, fat» (moduluke 14, s. 13). Ikke fra forelesning: at det er ett
-      multifunksjonelt enzym med flere delaktiviteter, og kofaktoren fosfopantetein.
+      S. 13 sier at enzymet er multifunksjonelt, en homodimer med seks aktiviteter per
+      monomer pluss ACP, og at ACP deler funksjonell gruppe med CoA. Domenenavnene er fra
+      figuren på s. 8. Figuren på s. 13 bruker andre forkortelser (AT, MT, KS, KR, HD og
+      ER). Tioesterasen står på s. 14 og er her et søkbart navn på delen som spalter av
+      palmitat, ikke et eget enzym. Fosfopantetein står bare i tabellen på s. 21. Figuren
+      «Metabolic Roles of Malonyl CoA» (s. 19 her, s. 13 i forelesningen om β-oksidasjon)
+      merker enzymet «Liver, fat». Ikke fra forelesning: forkortelsene FAS og FASN, som
+      lysbildene ikke bruker.
 
 # ---------- syntese av glyserofosfolipider (glatt ER) ----------
 

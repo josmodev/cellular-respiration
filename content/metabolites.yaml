@@ -428,13 +428,16 @@
   note: >-
     Første mellomprodukt i sitronsyresyklusen (6 karbon). Sitrat virker også som signal
     om at cellen har nok: det hemmer PFK-1 i glykolysen og sitt eget enzym,
-    sitratsyntase.
+    sitratsyntase. Sitrat bærer acetylgruppene ut av mitokondriet til fettsyresyntesen,
+    hoper seg opp ved overskudd av karbohydrat, og aktiverer acetyl-CoA-karboksylase
+    allosterisk.
   review:
     status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 17' }
       - { source: lecture-gluconeogenesis, loc: 's. 15 og 18' }
       - { source: lecture-citric-acid-cycle, loc: 's. 3, 20, 21, 32 og 33' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 3, 16, 17 og 21' }
     note: >-
       Sitrat ble først lagt inn som hemmer av PFK-1 i glykolysen og aktivator av FBPase-1
       i glukoneogenesen, og er nå også hovedstoff i sitronsyresyklusen.
@@ -462,11 +465,14 @@
     en: insulin
   kind: signal
   note: >-
-    Hormon som signaliserer overflod (høyt blodsukker).
+    Hormon som signaliserer overflod (høyt blodsukker). I fettsyresyntesen aktiverer
+    insulin acetyl-CoA-karboksylase gjennom en proteinfosfatase, øker mengden av enzymet og
+    aktiverer sitratlyasen. Høyt forhold mellom insulin og glukagon fremmer syntesen.
   review:
     status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 31 og 33' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 17, 18 og 21' }
 
 - id: glucagon
   name:
@@ -474,8 +480,11 @@
     en: glucagon
   kind: signal
   note: >-
-    Hormon som signaliserer faste (lavt blodsukker).
+    Hormon som signaliserer faste (lavt blodsukker). I fettsyresyntesen fører glukagon,
+    gjennom AMP-aktivert proteinkinase, til at acetyl-CoA-karboksylase fosforyleres og blir
+    inaktiv. Lavt forhold mellom insulin og glukagon fremmer nedbrytningen av fettsyrer.
   review:
     status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 31 og 33' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 17, 18 og 21' }

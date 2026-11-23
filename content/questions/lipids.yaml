@@ -4,8 +4,9 @@
 # Fettsyrer og triacylglyserol var det største metabolismetemaet på eksamen i 2026. Fra
 # denne moduluken er det lipolysen med hormonsensitiv lipase, skjebnen til glyserol og
 # fettsyrer, og samspillet mellom fettsyresyntese og β-oksidasjon som kan spørres etter.
-# Fettsyresyntesen er et læreboktillegg: ingen av forelesningene går gjennom den trinn for
-# trinn, og eksamen spør bare om sted, betingelser, malonyl-CoA og palmitat.
+# Fettsyresyntesen har sin egen forelesning, «Fettsyrer og fettsyresyntese»
+# (lecture-fatty-acid-synthesis), som også tar opp fettsyrenes bygning og navn og de
+# essensielle fettsyrene.
 
 - id: q-lipolysis-hormonal-control
   area: area-lipids
@@ -103,6 +104,10 @@
     status: draft
     note: >-
       Spørsmål 4 på LSB-arket for moduluke 15 ber om en drøfting av dette utsagnet.
+      Bonuspunktet om at lite fett lages i fettcellen selv, bygger på forelesningen om
+      lipidmetabolisme (s. 11). Forelesningen om fettsyresyntese legger mer vekt på
+      fettvevet: den kaller lever og fettceller hovedstedene for syntesen (s. 7 og 8), men
+      sier «primært lever» i tabellen på s. 21.
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 8' }
       - { source: lecture-lipid-metabolism, loc: 's. 11' }
@@ -164,11 +169,7 @@
     - 'Fettsyresyntesen går i cytosol, mest i leveren, mens β-oksidasjonen går i mitokondriematriks'
     - 'Acetyl-CoA gjøres om til malonyl-CoA av acetyl-CoA-karboksylase, og fettsyresyntasen bygger palmitat (C16)'
     - 'Malonyl-CoA hemmer karnitin-palmitoyltransferase I (CPT-I), så fettsyrene ikke kommer inn i mitokondriet'
-    - text: 'Syntesen går i mett tilstand, når det er overskudd av glukose og insulin er høyt'
-      lecture: false
-      note: >-
-        Ikke fra forelesning: lærebokstoff. LSB-arket for moduluke 15 viser til
-        Lippincott, kapittel 16, for syntese av fettsyrer.
+    - 'Syntesen går i mett tilstand: den er størst etter et karbohydratrikt måltid, når forholdet mellom insulin og glukagon er høyt'
     - text: 'AMP-aktivert kinase hemmer acetyl-CoA-karboksylase når cellen har lite energi. Da faller malonyl-CoA, og β-oksidasjonen slipper til'
       bonus: true
     - text: 'Acetyl-CoA kommer ut av mitokondriet som sitrat, og reduksjonskraften er NADPH'
@@ -182,14 +183,282 @@
     note: >-
       Spørsmål 3 på LSB-arket for moduluke 15, og en gjenganger på eksamen i formen «hva
       hindrer at β-oksidasjon og fettsyresyntese går samtidig» (se også q-malonyl-coa,
-      moduluke 14). Fettsyresyntesen er ikke gjennomgått trinn for trinn i noen
-      forelesning. Fra forelesningene kommer: acetyl-CoA-karboksylase → malonyl-CoA →
-      fettsyresyntase → palmitat, hemmingen av CPT-I og hemmingen fra AMP-aktivert kinase
-      (β-oksidasjon s. 13), at syntesen går i cytosol og mest i leveren (oversikten s.
-      13–15), at sitrat sendes ut til cytosol for fettsyresyntese (sitronsyresyklusen s.
-      20), og at NADPH brukes til fettsyresyntese (pentosefosfatveien s. 6).
+      moduluke 14). Forelesningen om fettsyresyntese gir sted og vev (s. 7, 8, 9 og 21),
+      tilstanden (s. 17 og 21), acetyl-CoA → malonyl-CoA → palmitat (s. 10 og 15),
+      sitratskyttelen (s. 16), NADPH (s. 8), at malonyl-CoA hemmer CPT-I (s. 19) og at
+      AMPK inaktiverer karboksylasen (s. 18 og 19). De samme bitene står også spredt i
+      forelesningene fra moduluke 13 og 14. «Mest i leveren» følger tabellen på s. 21. S. 7
+      og 8 nevner lever og fettceller som hovedsteder.
     sources:
+      - source: lecture-fatty-acid-synthesis
+        loc: 's. 7, 8, 9, 10, 15, 16, 17, 18, 19 og 21'
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
       - { source: lecture-metabolism-overview, loc: 's. 13–15' }
       - { source: lecture-citric-acid-cycle, loc: 's. 20' }
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 6' }
+
+# ---------- forelesningen «Fettsyrer og fettsyresyntese» ----------
+
+- id: q-fatty-acid-synthesis-vs-breakdown
+  area: area-lipids
+  moduleWeek: 15
+  topic: Syntese mot nedbrytning av fettsyrer
+  type: compare
+  points: 4
+  origin: lecture
+  prompt: >-
+    Sammenlign fettsyresyntesen og nedbrytningen av fettsyrer (β-oksidasjonen): når og hvor
+    de går, hvilke bærere og koenzymer de bruker, hva tokarbonenheten er, og hva som
+    regulerer dem.
+  keywords:
+    - 'Når: syntesen etter et karbohydratrikt måltid med høyt forhold insulin/glukagon, nedbrytningen ved sult med lavt forhold'
+    - 'Hvor: syntesen i cytosol, primært i leveren. Nedbrytningen primært i mitokondriene, i muskel og lever'
+    - 'Over mitokondriemembranen: sitrat bærer acetylgrupper ut til syntesen, karnitin bærer acylgrupper inn til nedbrytningen'
+    - 'Redokskoenzymer: syntesen bruker NADPH (reduksjon), nedbrytningen NAD⁺ og FAD (oksidasjon)'
+    - 'Tokarbonenhet: malonyl-CoA gir to karbon i syntesen, mens acetyl-CoA er produktet av nedbrytningen'
+    - 'Regulering: sitrat aktiverer og langkjedet acyl-CoA hemmer acetyl-CoA-karboksylase. Malonyl-CoA hemmer CPT-I i nedbrytningen'
+    - text: 'Bærerne med fosfopantetein: ACP-domenet og koenzym A i syntesen, bare koenzym A i nedbrytningen'
+      bonus: true
+    - text: 'De fire gjentatte trinnene: kondensasjon, reduksjon, dehydrering, reduksjon mot dehydrogenering, hydrering, dehydrogenering, tiolyse'
+      bonus: true
+  links:
+    pathways: [fatty-acid-synthesis, beta-oxidation, carnitine-shuttle]
+    reactions: [acetyl-coa-carboxylase, cpt1, citrate-export]
+    metabolites: [malonyl-coa, palmitate, acetyl-coa, citrate]
+  review:
+    status: draft
+    note: >-
+      Bygger på tabellen på siste lysbilde (s. 21), skrevet om med egne ord. Tabellen sier
+      «primært lever» om syntesen, mens s. 7 og 8 nevner lever og fettceller.
+    sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 21' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 16 og 19' }
+
+- id: q-acetyl-coa-carboxylase-regulation
+  area: area-lipids
+  moduleWeek: 15
+  topic: Regulering av acetyl-CoA-karboksylase
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: >-
+    Acetyl-CoA-karboksylase styrer fettsyresyntesen. Gjør rede for de tre måtene enzymet
+    reguleres på, og hvordan hormonene virker.
+  keywords:
+    - 'Enzymet katalyserer det forpliktende trinnet (commitment step): acetyl-CoA → malonyl-CoA'
+    - 'Allosterisk: sitrat aktiverer (hoper seg opp ved overskudd av karbohydrat), palmitoyl-CoA (langkjedet acyl-CoA) hemmer'
+    - 'Kovalent: den fosforylerte formen er inaktiv. AMP-aktivert proteinkinase (AMPK) fosforylerer enzymet'
+    - 'AMPK slås på av AMP (allosterisk) og av glukagon og adrenalin (kovalent, via AMPK-kinaser)'
+    - 'Insulin stimulerer en proteinfosfatase som fjerner fosfatgruppen, så enzymet blir aktivt'
+    - 'Enzymmengde: insulin øker den, lavkalori- eller fettrik kost senker den'
+    - text: 'Insulin aktiverer også sitratlyasen, som gir acetyl-CoA i cytosol'
+      bonus: true
+  links:
+    pathways: [fatty-acid-synthesis]
+    reactions: [acetyl-coa-carboxylase, atp-citrate-lyase]
+    metabolites:
+      [citrate, fatty-acyl-coa, amp-activated-protein-kinase, insulin, glucagon, adrenaline]
+  review:
+    status: draft
+    note: >-
+      Punktteksten på s. 18 skriver «AMPK kinase» om kinasen som fosforylerer enzymet,
+      mens figuren kaller den AMP-aktivert proteinkinase (AMPK) og bruker «AMPK kinases» om
+      enzymene lenger opp som hormonene virker på. Proteinfosfatasen er ikke navngitt.
+      Hemmeren heter palmitoyl-CoA på s. 17 og langkjedet fettacyl-CoA på s. 21. At
+      insulin aktiverer sitratlyasen, står bare i figuren på s. 17.
+    sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 17 og 18' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 21' }
+
+- id: q-palmitate-synthesis-balance
+  area: area-lipids
+  moduleWeek: 15
+  topic: Regnskapet for palmitat
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hva koster det å lage ett palmitat fra acetyl-CoA i cytosol? Gjør rede for hvor mange
+    runder fettsyresyntasen går, og hva som brukes av acetyl-CoA, ATP og NADPH.
+  keywords:
+    - '7 runder i fettsyresyntasen, så det må lages 7 malonyl-CoA'
+    - 'Forbruket er 8 acetyl-CoA: én som startmolekyl og 7 som blir malonyl-CoA'
+    - '7 ATP, ett for hver karboksylering i acetyl-CoA-karboksylase'
+    - '14 NADPH, to i hver runde'
+    - text: 'CO₂ som settes på i karboksyleringen, spaltes av igjen i kondensasjonen og blir ikke med i fettsyren'
+      bonus: true
+    - text: 'Regnet fra sitrat kommer ett ATP per sitrat til for sitratlyasen. Forelesningens regnskap tar ikke med det'
+      bonus: true
+  notExpected:
+    - 'Koenzym A, H⁺ og H₂O i regnskapet'
+  links:
+    pathways: [fatty-acid-synthesis]
+    reactions: [acetyl-coa-carboxylase, fatty-acid-synthase-priming, fatty-acid-synthase-elongation]
+    metabolites: [acetyl-coa, malonyl-coa, palmitate]
+  review:
+    status: draft
+    note: >-
+      Tallene i stikkordene er de forelesningen gir (s. 15), og tests/content-lipid-synthesis.test.ts
+      kontrollerer dem mot regnskapet som regnes ut fra trinnene. Forelesningens ligning
+      utelater koenzym A, H⁺ og H₂O. Ett ATP per sitrat i sitratlyasen står for seg på s. 16.
+    sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 15' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 10, 12 og 16' }
+
+- id: q-citrate-shuttle
+  area: area-lipids
+  moduleWeek: 15
+  topic: Sitratskyttelen
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Acetyl-CoA lages i mitokondriet, men fettsyrene lages i cytosol. Forklar hvordan
+    acetylgruppene kommer ut, og hvorfor karnitin ikke kan brukes til det.
+  keywords:
+    - 'Karnitin frakter bare langkjedede fettsyrer (og inn i mitokondriet)'
+    - 'Acetylgruppene går ut som sitrat'
+    - 'I cytosol spalter sitratlyase sitrat til acetyl-CoA og oksaloacetat, med koenzym A og ett ATP'
+    - text: 'Overskudd av karbohydrat gjør at sitrat hoper seg opp, og sitrat aktiverer acetyl-CoA-karboksylase'
+      bonus: true
+    - text: 'Oksaloacetatet går tilbake som malat, eller blir til pyruvat i malatenzymet, som gir NADPH'
+      bonus: true
+      lecture: false
+      note: >-
+        Ikke fra forelesning: forelesningen sier ikke hva som skjer med oksaloacetatet
+        etter sitratlyasen. Malatenzymet står uten utheving i oversiktsfiguren (s. 3) og er
+        forelest i pentosefosfatveien (moduluke 14).
+  links:
+    pathways: [fatty-acid-synthesis, carnitine-shuttle]
+    reactions: [citrate-export, atp-citrate-lyase]
+    metabolites: [citrate, acetyl-coa, oxaloacetate]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 16' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 3, 17 og 21' }
+
+- id: q-malonyl-coa-formation
+  area: area-lipids
+  moduleWeek: 15
+  topic: Første trinn i fettsyresyntesen og biotin
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Beskriv det første trinnet i fettsyresyntesen: hva som skjer, hvilket enzym og hvilken
+    prostetisk gruppe som trengs, og hva slags vitamin den kommer fra.
+  keywords:
+    - 'Acetyl-CoA-karboksylase karboksylerer acetyl-CoA til malonyl-CoA, og det koster ett ATP'
+    - 'Trinnet er irreversibelt og er det forpliktende trinnet'
+    - 'Biotin er prostetisk gruppe og bærer CO₂-gruppen'
+    - 'Biotin er vitamin B7 (vitamin H), vannløselig, og kommer mest fra bakteriene i tarmen'
+    - text: 'Biotin trengs også i nedbrytningen av forgrenede aminosyrer og i glukoneogenesen (pyruvatkarboksylase)'
+      bonus: true
+    - text: 'Biotin er bundet til en lysinrest i enzymet'
+      bonus: true
+  links:
+    pathways: [fatty-acid-synthesis]
+    reactions: [acetyl-coa-carboxylase, pyruvate-carboxylase]
+    enzymes: [acetyl-coa-carboxylase-enzyme]
+    metabolites: [acetyl-coa, malonyl-coa]
+  review:
+    status: draft
+    note: >-
+      Ligningen på s. 10 har bikarbonat inn og H⁺ ut. Figuren på s. 11 skriver enzymet
+      «acetyl carboxylase».
+    sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 10 og 11' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 17' }
+
+- id: q-fatty-acid-synthase-round
+  area: area-lipids
+  moduleWeek: 15
+  topic: En runde i fettsyresyntasen
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: >-
+    Beskriv fettsyresyntasen og én runde i den, fra malonylgruppen kommer inn til kjeden er
+    mettet igjen. Hvordan avsluttes syntesen?
+  keywords:
+    - 'Fettsyresyntasen er ett multifunksjonelt enzym (en homodimer) med flere enzymaktiviteter og et acylbærerprotein (ACP)'
+    - 'Kondensasjon: malonylgruppen kobles til kjeden, og CO₂ spaltes av'
+    - 'Reduksjon med NADPH, dehydrering (vann spaltes av) og ny reduksjon med NADPH'
+    - 'Kjeden blir to karbon lengre hver runde. Første runde gir butyryl (4 karbon)'
+    - 'Når kjeden har 16 karbon, spalter tioesterase palmitat av ved hydrolyse'
+    - text: 'ACP har samme funksjonelle gruppe som koenzym A, og kjeden sitter som tioester'
+      bonus: true
+  links:
+    pathways: [fatty-acid-synthesis]
+    reactions:
+      [fatty-acid-synthase-priming, fatty-acid-synthase-elongation, fatty-acid-synthase-release]
+    enzymes: [fatty-acid-synthase-enzyme]
+    metabolites: [malonyl-coa, acyl-acp, palmitate]
+  review:
+    status: draft
+    note: >-
+      Punktteksten på s. 13 sier at acetyl og malonyl fester seg til ACP, mens figuren
+      tegner acetylgruppen på en cystein i KS og malonylgruppen på ACP. Domeneforkortelsene
+      er ulike på s. 8 og s. 13. Fosfopantetein står bare i tabellen på s. 21.
+    sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 12 og 13' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 8 og 14' }
+
+- id: q-essential-fatty-acids
+  area: area-lipids
+  moduleWeek: 15
+  topic: Essensielle fettsyrer
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Kroppen kan lage fettsyrer selv. Hvilke fettsyrer er likevel essensielle, og hvorfor?
+  keywords:
+    - 'Linolsyre (forløper for ω-6-fettsyrene) og linolensyre (forløper for ω-3-fettsyrene)'
+    - 'Mennesker kan ikke desaturere mellom ω-1 og ω-9, så de kan ikke lage disse fettsyrene'
+    - 'De må komme fra kosten'
+    - text: 'Palmitat forlenges og desatureres i glatt ER: palmitat → stearat → oleat'
+      bonus: true
+  links:
+    pathways: [fatty-acid-synthesis]
+    metabolites: [fatty-acid, palmitate]
+  review:
+    status: draft
+    note: >-
+      S. 20 sier at desaturering ikke er mulig mellom ω-1 og ω-9 hos mennesker, men
+      forklarer det ikke. Den vanlige lesningen er at det ikke kan settes inn
+      dobbeltbindinger nærmere metylenden enn ω-9. Figuren på s. 20 merker trinnene til
+      linoleat og α-linolenat «in plants only». Forelesningen nevner ingen klinikk ved mangel.
+    sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 7' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 20' }
+
+- id: q-fatty-acid-structure-naming
+  area: area-lipids
+  moduleWeek: 15
+  topic: Fettsyrenes bygning og navn
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Forklar hvordan fettsyrer navngis med Δ og ω, og hva cis-dobbeltbindinger gjør med
+    fettsyrene og med membranene.
+  keywords:
+    - 'Navnet gir antall karbon og antall dobbeltbindinger, for eksempel palmitat C16:0 og oljesyre C18:1'
+    - 'Δ teller fra karboksylenden og ω fra metylenden: linolsyre er C18:2 Δ9,12 eller ω-6'
+    - 'Dobbeltbindingene er nesten alltid cis og gir en knekk i kjeden'
+    - 'Dobbeltbindinger senker smeltepunktet, og mange flerumettede fettsyrer gir lavere tetthet og mer flytende membraner'
+    - text: 'Fettsyrer er amfipatiske: hydrofob kjede og hydrofil karboksylatgruppe'
+      bonus: true
+    - text: 'Har en fettsyre flere dobbeltbindinger, står de med tre karbons avstand'
+      bonus: true
+  links:
+    metabolites: [fatty-acid, palmitate]
+  review:
+    status: draft
+    note: >-
+      Figuren på s. 5 viser også en trans-fettsyre (elaidinsyre). Teksten omtaler den ikke,
+      og den er ikke tatt med i fasiten.
+    sources:
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 4, 5 og 6' }
