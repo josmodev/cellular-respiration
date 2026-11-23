@@ -28,8 +28,9 @@
   «Følg et molekyl» (src/store/journey.svelte.ts): startes fra «Følg» i skinnen. Mens reisen
   pågår, er høyre panel reiseloggen (DetailPanel i modusen «reise»), kartet flyr til hvert
   steg, og tastene ← → Home End 1–9 A B styrer reisen. Esc lukker først en detalj som er
-  åpnet fra kartet, så forlates reisen. Er reisen forlatt, står «Fortsett reisen · steg n →»
-  i statuslinjen.
+  åpnet fra kartet, så forlates reisen. Er reisen forlatt midtveis, står «Fortsett reisen ·
+  steg n →» i statuslinjen, med en egen × ved siden av som fjerner merket (reisen huskes
+  under «Følg»). Forlates reisen på siste steg, står ikke merket (journey.leave).
 
   Øving (src/quiz/practice.svelte.ts, SPEC.md §2–3): «Øv» i skinnen (Ø eller O) viser
   trappen for temaet i fokus og starter trinn 1, 2 og 3. Mens økten går, står oppgavelinjen
@@ -1349,6 +1350,15 @@
     })
   })
 
+  /**
+   * × ved merket «Fortsett reisen»: bare merket forsvinner, reisen huskes. Fokus går til
+   * «Følg», der reisen kan tas opp igjen, så det ikke faller til BODY med merket.
+   */
+  function dismissJourneyChip(): void {
+    journey.dismiss()
+    void tick().then(() => rail?.focusTool('follow'))
+  }
+
   /** Merket «Fortsett reisen»: en økt som går, settes på pause først. */
   function resumeJourney(): void {
     if (practice.active) pausePractice()
@@ -1691,8 +1701,9 @@
         onremove: clearMask,
       })
     }
-    // En reise som er forlatt i denne økten: merket tar en tilbake dit (og setter en økt
-    // som går, på pause først: de to går aldri samtidig). Under et eksamenssett og dagens
+    // En reise som er forlatt midtveis i denne økten: merket tar en tilbake dit (og setter
+    // en økt som går, på pause først: de to går aldri samtidig). × ved merket fjerner det
+    // (journey.dismiss); reisen huskes under «Følg». Under et eksamenssett og dagens
     // repetisjon står det ikke: reisen er stengt der (journeyLocked), og kommer tilbake når
     // settet er levert eller repetisjonen avsluttet.
     const resumeAt =
@@ -1701,7 +1712,7 @@
         : null
     if (resumeAt !== null) {
       const title = journey.journeys.find((item) => item.id === journey.saved?.id)?.title
-      out.push(journeyChip(resumeAt, resumeJourney, title))
+      out.push(journeyChip(resumeAt, resumeJourney, title, dismissJourneyChip))
     }
     // Ett merke «utkast» mens en økt går, så lenge alt innhold er utkast (SPEC 2.0).
     if (practice.active && allDraft) out.push(draftChip())

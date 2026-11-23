@@ -77,6 +77,8 @@ export const RAIL_UI = {
   followChipTitle: 'Fortsett reisen der du gikk ut',
   /** Med reisens navn, når det er kjent. Navnet kommer fra reisefilen. */
   followChipTitleFor: (title: string) => `Fortsett reisen «${title}» der du gikk ut`,
+  /** × ved merket: fjerner bare merket. */
+  followChipDismiss: 'Fjern merket. Reisen huskes under «Følg».',
   /** Merket ved «Følg» i skinnen mens en reise pågår. */
   followActive: 'en reise pågår',
 

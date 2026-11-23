@@ -5,7 +5,10 @@
 //
 // Forlates reisen (Esc eller ×), forsvinner den fra adressen, men trinnet og valgene
 // huskes: i nettleseren under nøkkelen `kart-reise` (så «Fortsett fra steg n» virker også
-// neste dag), og i `left` for merket «Fortsett reisen · steg n →» i statuslinjen.
+// neste dag), og i `left` for merket «Fortsett reisen · steg n →» i statuslinjen. Merket
+// står ikke når reisen forlates på siste steg (den er fullført), og × ved merket fjerner
+// det (`dismiss`). I begge tilfeller huskes trinnet som før, og reisen kan tas opp igjen
+// fra «Følg». `left` gjelder bare denne økten: etter en omlasting står ikke merket.
 //
 // Til kartlagene (spor, markør, etappetall): `entry`, `reaction`, `pathway` og `route` sier
 // hvor man er og hvor reisen går. Ingenting her kjenner kartet.
@@ -174,7 +177,10 @@ export class JourneyStore {
   /** Det som er husket per reise i denne økten (`kart-reise:<id>`), når det er skrevet her. */
   #savedById = $state.raw<Readonly<Record<string, SavedJourney>>>({})
 
-  /** Sant når reisen er forlatt i denne økten (merket «Fortsett reisen» i statuslinjen). */
+  /**
+   * Sant når reisen er forlatt midtveis i denne økten (merket «Fortsett reisen» i
+   * statuslinjen). Usant etter × på merket, og når reisen ble forlatt på siste steg.
+   */
   left = $state(false)
 
   /** Bunnarket på smal skjerm. */
@@ -669,18 +675,24 @@ export class JourneyStore {
     this.#go(positionOf(def.id, route.at(-1)?.id ?? null, choices, this.expand, this.recall))
   }
 
-  /** Forlat reisen. Trinnet og valgene huskes. */
+  /**
+   * Forlat reisen. Trinnet og valgene huskes. Merket «Fortsett reisen» står bare når reisen
+   * forlates før siste steg: en fullført reise har ingenting å fortsette.
+   */
   leave(): void {
     if (!this.def) return
     this.playing = false
     // Også en reise som ble åpnet fra en lenke, huskes der den ble forlatt.
     this.#remember(this.normalized)
-    this.left = true
+    this.left = this.index < this.route.length - 1
     this.sheet = 'normal'
     this.#write(null)
   }
 
-  /** Glem at reisen ble forlatt (merket i statuslinjen forsvinner). */
+  /**
+   * × ved merket «Fortsett reisen»: merket forsvinner, men trinnet er fortsatt husket
+   * («Fortsett fra steg n» i «Følg»). Det kommer bare tilbake når en reise forlates på nytt.
+   */
   dismiss(): void {
     this.left = false
   }
