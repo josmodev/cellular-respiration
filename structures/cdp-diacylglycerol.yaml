@@ -1,0 +1,124 @@
+# CDP-diacylglyserol. Generisk: R₁ og R₂ er fettsyrekjedene.
+# Ikke kontrollert mot PubChem (R er en plassholder). tests/structures-more.test.ts
+# (GENERIC_IDS) krever at ryggraden er glyserol-3-fosfat og at cytidinfosfatet har
+# nøyaktig koordinatene i cmp.yaml, forskjøvet.
+
+id: cdp-diacylglycerol
+projection: skeletal
+drawnAs: 'CDP-diacylglyserol, strekformel med glyserol som Fischer-kryss'
+note: >-
+  Fosfatidat koblet til CMP: fosfatgruppen i fosfatidat og α-fosfatet fra CTP er bundet sammen
+  med en fosfoanhydridbinding, og β- og γ-fosfatet i CTP er gått som pyrofosfat (s. 19).
+  Cytidindelen er tegnet som CMP (ribose som ring, cytosin øverst), og CMP er det som går av når
+  serin bindes. R₁ og R₂ står for hydrokarbonkjeden i hver fettsyre, som kan ha ulik lengde og
+  metning. Karbonylgruppen (C=O) i acylgruppen er tegnet ut, som i forelesningens figur. Tegnet
+  som figuren av TAG-syntesen i forelesningen om lipidmetabolisme (moduluke 15, s. 9), i samme
+  stilling som glyserol-3-fosfat: C1 øverst med R₁ til høyre, R₂ til venstre på C2 og C3
+  nederst. Alle glyserolipidene er tegnet med samme ryggrad, så bare det som endres i hvert
+  trinn, er forskjellig. Figuren på s. 17 tegner begge halene til venstre. Med C1 øverst står O
+  på C2 til venstre, som i glyserol-3-fosfat (sn-glyserol); betegnelsen «sn» er et tillegg som
+  ikke står i forelesningen. Fosfatgruppene er tegnet med én negativ ladning hver, som i
+  forelesningen (s. 19).
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: 0, y: 0, label: '1', show: true, tags: [c1] }
+  - { id: O1, el: O, x: 1, y: 0, tags: [o1] }
+  - { id: C2, el: C, x: 0, y: 1.1, label: '2', show: true, tags: [c2] }
+  - { id: O2, el: O, x: -1, y: 1.1, tags: [o2] }
+  - { id: H2, el: H, x: 1, y: 1.1, tags: [h2] }
+  - { id: C3, el: C, x: 0, y: 2.2, label: '3', show: true, tags: [c3] }
+  - { id: O3, el: O, x: 1.15, y: 2.2, tags: [o3, ester] }
+  - { id: CA1, el: C, x: 2, y: 0, show: true, tags: [acyl-1] }
+  - { id: OCA1, el: O, x: 2, y: -1, tags: [acyl-1] }
+  - { id: R1, el: R, x: 3, y: 0, tags: [acyl-1] }
+  - { id: CA2, el: C, x: -2, y: 1.1, show: true, tags: [acyl-2] }
+  - { id: OCA2, el: O, x: -2, y: 0.1, tags: [acyl-2] }
+  - { id: R2, el: R, x: -3, y: 1.1, tags: [acyl-2] }
+  - { id: P3, el: P, x: 2.3, y: 2.2, tags: [phosphate, phosphate-beta] }
+  - { id: OP3a, el: O, x: 2.3, y: 1.28, tags: [phosphate, phosphate-beta] }
+  - { id: OP3c, el: O, x: 2.3, y: 3.12, charge: -1, tags: [phosphate, phosphate-beta] }
+  - { id: OA3, el: O, x: 3.48, y: 2.2, tags: [anhydride] }
+  - { id: PA, el: P, x: 4.4, y: 2.2, tags: [phosphate-alpha, phosphate] }
+  - { id: OA1, el: O, x: 4.4, y: 1.28, charge: -1, tags: [phosphate-alpha, phosphate] }
+  - { id: OA2, el: O, x: 4.4, y: 3.12, tags: [phosphate-alpha, phosphate] }
+  - { id: O5R, el: O, x: 5.45, y: 2.2, tags: [ribose, ester] }
+  - { id: C5R, el: C, x: 6.45, y: 2.2, label: "5'", show: true, tags: [ribose] }
+  - { id: C4R, el: C, x: 7.2, y: 3.15, label: "4'", tags: [ribose] }
+  - { id: O4R, el: O, x: 8.5, y: 2.53, tags: [ribose] }
+  - { id: C1R, el: C, x: 9.8, y: 3.15, label: "1'", tags: [ribose] }
+  - { id: C2R, el: C, x: 9.12, y: 4.1, label: "2'", tags: [ribose] }
+  - { id: C3R, el: C, x: 7.88, y: 4.1, label: "3'", tags: [ribose] }
+  - { id: O2R, el: O, x: 9.12, y: 5.05, tags: [ribose, hydroxyl] }
+  - { id: O3R, el: O, x: 7.88, y: 5.05, hSide: left, tags: [ribose, hydroxyl] }
+  - { id: N1C, el: N, x: 9.8, y: 1.85, tags: [cytosine] }
+  - { id: C2C, el: C, x: 8.934, y: 1.35, tags: [cytosine] }
+  - { id: O2C, el: O, x: 8.068, y: 1.85, tags: [cytosine] }
+  - { id: N3C, el: N, x: 8.934, y: 0.35, tags: [cytosine] }
+  - { id: C4C, el: C, x: 9.8, y: -0.15, tags: [cytosine] }
+  - { id: N4C, el: N, x: 9.8, y: -1.15, tags: [cytosine] }
+  - { id: C5C, el: C, x: 10.666, y: 0.35, tags: [cytosine] }
+  - { id: C6C, el: C, x: 10.666, y: 1.35, tags: [cytosine] }
+
+bonds:
+  - { a: C1, b: O1 }
+  - { a: C1, b: C2 }
+  - { a: C2, b: O2 }
+  - { a: C2, b: H2 }
+  - { a: C2, b: C3 }
+  - { a: C3, b: O3 }
+  - { a: O1, b: CA1, tags: [acyl-1] }
+  - { a: CA1, b: OCA1, order: 2, tags: [acyl-1] }
+  - { a: CA1, b: R1, tags: [acyl-1] }
+  - { a: O2, b: CA2, tags: [acyl-2] }
+  - { a: CA2, b: OCA2, order: 2, tags: [acyl-2] }
+  - { a: CA2, b: R2, tags: [acyl-2] }
+  - { a: O3, b: P3 }
+  - { a: P3, b: OP3a, order: 2 }
+  - { a: P3, b: OP3c }
+  - { a: P3, b: OA3, tags: [anhydride] }
+  - { a: OA3, b: PA, tags: [anhydride] }
+  - { a: PA, b: OA1 }
+  - { a: PA, b: OA2, order: 2 }
+  - { a: PA, b: O5R }
+  - { a: O5R, b: C5R }
+  - { a: C5R, b: C4R }
+  - { a: C1R, b: C2R, perspective: wedge }
+  - { a: C2R, b: C3R, perspective: bold }
+  - { a: C4R, b: C3R, perspective: wedge }
+  - { a: C4R, b: O4R }
+  - { a: O4R, b: C1R }
+  - { a: C2R, b: O2R }
+  - { a: C3R, b: O3R }
+  - { a: C1R, b: N1C }
+  - { a: N1C, b: C2C }
+  - { a: C2C, b: O2C, order: 2 }
+  - { a: C2C, b: N3C }
+  - { a: N3C, b: C4C, order: 2 }
+  - { a: C4C, b: N4C }
+  - { a: C4C, b: C5C }
+  - { a: C5C, b: C6C, order: 2 }
+  - { a: C6C, b: N1C }
+
+fischerCentres: [C2]
+
+haworthRings:
+  - [C1R, C2R, C3R, C4R, O4R]
+
+abbreviations:
+  # Plassholderne for fettsyrekjedene (level 0: alltid en boks).
+  - { id: r1, label: 'R₁', level: 0, atoms: [R1], tags: [acyl-1] }
+  - { id: r2, label: 'R₂', level: 0, atoms: [R2], tags: [acyl-2] }
+  - id: cytosine
+    label: 'cytosin'
+    level: 1
+    tags: [cytosine]
+    atoms: [N1C, C2C, O2C, N3C, C4C, N4C, C5C, C6C]
+  - id: cmp
+    label: 'CMP'
+    level: 2
+    tags: [cytosine, ribose]
+    # prettier-ignore
+    atoms: [OA3, PA, OA1, OA2, O5R, C1R, C2R, C3R, C4R, O4R, C5R, O2R, O3R,
+      N1C, C2C, O2C, N3C, C4C, N4C, C5C, C6C]

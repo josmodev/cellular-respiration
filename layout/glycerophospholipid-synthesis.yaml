@@ -19,9 +19,16 @@ template: { kind: free }
 nodes:
   # På den runde enden av cisternen. Navnet står nordøst for den, utenfor cisternen.
   cdp-diacylglycerol@er-membrane: { at: [0, 0], label: NE }
-  phosphatidylserine@er-membrane: { at: [-300, 20], label: N, short: true }
-  phosphatidylethanolamine@er-membrane: { at: [-540, 20], label: N, short: true }
-  phosphatidylcholine@er-membrane: { at: [-780, 20], label: N, short: true }
+  # Strukturformlene står over cisternen (offset), i cytosol mellom den og reguleringen av
+  # fruktose-2,6-bisfosfat, så de ikke står oppå membranen. Tegningen av fosfatidylkolin er
+  # skjøvet mot øst, innenfor vestkanten av området (plasmamembranen), og fosfatidyletanolamin
+  # litt etter, så de to ikke står i hverandre.
+  phosphatidylserine@er-membrane:
+    { at: [-300, 20], label: N, short: true, structure: { offset: [0, -62] } }
+  phosphatidylethanolamine@er-membrane:
+    { at: [-540, 20], label: N, short: true, structure: { offset: [24, -62] } }
+  phosphatidylcholine@er-membrane:
+    { at: [-780, 20], label: N, short: true, structure: { offset: [60, -62] } }
 
 edges:
   # Opp fra fosfatidat, østover gjennom korridoren og opp øst for raden til enden av

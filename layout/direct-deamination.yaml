@@ -33,7 +33,8 @@ nodes:
     }
   threonine: { at: [-260, -160], label: S, short: mid }
   alpha-ketobutyrate: { at: [180, -160], label: N, labelOffset: [16, -4] }
-  serine: { at: [360, 0], label: S, short: mid }
+  # Tegningen står mot nordøst: under serin er det for lite plass før peroksisomet.
+  serine: { at: [360, 0], label: S, short: mid, structure: { side: NE, offset: [-8, 0] } }
 
 ghosts:
   - { node: pyruvate, at: [60, -70], label: N, labelOffset: [-12, 0] }

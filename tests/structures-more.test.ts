@@ -62,7 +62,7 @@ const TCA = [
   'malate',
   'oxaloacetate',
 ] as const
-const SMALL = ['carbon-dioxide', 'water', 'pi'] as const
+const SMALL = ['carbon-dioxide', 'water', 'pi', 'ppi'] as const
 const NUCLEOTIDES = ['atp', 'adp', 'amp', 'gtp', 'gdp'] as const
 const REDOX = ['nad', 'nadh', 'nadp', 'nadph', 'fad', 'fadh2'] as const
 const COA = ['coenzyme-a', 'acetyl-coa', 'succinyl-coa'] as const
@@ -95,6 +95,8 @@ const NITROGEN = [
   'pyridoxal-phosphate',
 ] as const
 const LIPIDS = ['malonyl-coa', 'palmitate', 'glycerol-3-phosphate', 'glycerol'] as const
+/** Glyserofosfolipidsyntesen: nukleotidet som aktiverer fosfatidat, og serin som hodegruppe. */
+const PHOSPHOLIPID_PARTS = ['ctp', 'cmp', 'serine'] as const
 const CHOLESTEROL = [
   'hmg-coa',
   'mevalonate',
@@ -107,7 +109,7 @@ const CHOLESTEROL = [
  * molekyl snudd på arket). De står også i ALTERNATE_FORMS under.
  */
 const REDRAWN = ['glutamate-c5-top', 'alpha-ketoglutarate-c1-top'] as const
-const WEEK15 = [...NITROGEN, ...LIPIDS, ...CHOLESTEROL, ...REDRAWN] as const
+const WEEK15 = [...NITROGEN, ...LIPIDS, ...PHOSPHOLIPID_PARTS, ...CHOLESTEROL, ...REDRAWN] as const
 const IDS = [
   ...TCA,
   ...SMALL,
@@ -360,10 +362,16 @@ describe('fasiten (structures/reference-more.yaml)', () => {
     }
     expect(referenceFor('glycerol').stereocentres).toBe(0)
     expect(referenceFor('glycerol-3-phosphate').stereocentres).toBe(1)
+    expect(referenceFor('serine').stereocentres).toBe(1)
+    for (const id of ['cmp', 'ctp'] as const) expect(referenceFor(id).stereocentres, id).toBe(4)
   })
 
   test('den fysiologiske formen er PubChem-posten med protonene flyttet', () => {
-    const hydrogens = (formula: string) => Number(/H(\d*)/.exec(formula)?.[1] || 1)
+    // Ingen H i formelen (difosfat, P₂O₇⁴⁻) er null H, ikke ett.
+    const hydrogens = (formula: string) => {
+      const match = /H(\d*)/.exec(formula)
+      return match ? Number(match[1] || 1) : 0
+    }
     for (const entry of reference.values()) {
       const shift = entry.physiological.charge - entry.pubchem.charge
       const before = entry.pubchem.formula.replace(/[+-]\d*$/, '')
@@ -424,6 +432,7 @@ describe('fasiten: pH 7-formen som SMILES', () => {
       'argininosuccinate',
       'arginine',
       'glutamine',
+      'serine',
     ]) {
       expect(matches(referenceFor(id).physiological.smiles, '[NX4+;H3][CX4]C(=O)[O-]'), id).toBe(1)
     }
@@ -1069,6 +1078,11 @@ const CARBONS: Partial<Record<Id, Record<string, string[]>>> = {
     '2': ['C1', 'C3', 'H1', 'N'],
     '3': ['C2', 'H3'],
   },
+  serine: {
+    '1': ['=O', 'C2', 'O-'],
+    '2': ['C1', 'C3', 'H1', 'N'],
+    '3': ['C2', 'H2', 'OH'],
+  },
   glutamate: {
     '1': ['=O', 'C2', 'O-'],
     '2': ['C1', 'C3', 'H1', 'N'],
@@ -1435,6 +1449,8 @@ const CHAIN_START: Partial<Record<Id, string>> = {
   'malonyl-coa': 'C5R',
   'hmg-coa': 'C5R',
   'isopentenyl-pyrophosphate': 'C1',
+  ctp: 'C5R',
+  cmp: 'C5R',
 }
 
 /** P-atomene i kjeden i rekkefølge fra startkarbonet. */
@@ -1655,6 +1671,7 @@ const isoprene = (n: number, methyl: number): Tagged => ({
 // Moduluke 15 (ordforrådet står i src/structure/schema.ts).
 Object.assign(SEMANTIC, {
   alanine: ALPHA,
+  serine: ALPHA,
   aspartate: { ...ALPHA, 'urea-n-aspartate': { atoms: ['N2'] } },
   glutamate: ALPHA,
   'glutamate-c5-top': ALPHA,
@@ -1776,6 +1793,7 @@ Object.assign(SEMANTIC, {
 /** Delene av de store molekylene: tagg → grunnstoffene delen består av (tegnede atomer). */
 const PARTS: Record<string, string> = {
   adenine: 'C5N5',
+  cytosine: 'C4N3O',
   guanine: 'C5N5O',
   ribose: 'C5O4',
   nicotinamide: 'C6N2O',
@@ -1794,20 +1812,24 @@ const PARTS: Record<string, string> = {
   glycine: 'C2NO2',
 }
 
+/** Taggene i GENERIC sitter nøyaktig der genericTags regner dem ut. */
+function expectGenericTags(structure: Structure) {
+  const expected = genericTags(structure)
+  for (const atom of structure.atoms) {
+    const actual = atom.tags.filter((tag) => GENERIC.has(tag)).sort()
+    expect(actual, atom.id).toEqual([...expected.atoms.get(atom.id)!].sort())
+  }
+  for (const bond of structure.bonds) {
+    const actual = bond.tags.filter((tag) => GENERIC.has(tag)).sort()
+    expect(actual, `${bond.a}–${bond.b}`).toEqual(
+      [...expected.bonds.get(bondKey(bond.a, bond.b))!].sort(),
+    )
+  }
+}
+
 describe.each(IDS)('tagger: %s', (id) => {
   test('funksjonelle grupper er merket etter regelen', () => {
-    const structure = structureFor(id)
-    const expected = genericTags(structure)
-    for (const atom of structure.atoms) {
-      const actual = atom.tags.filter((tag) => GENERIC.has(tag)).sort()
-      expect(actual, atom.id).toEqual([...expected.atoms.get(atom.id)!].sort())
-    }
-    for (const bond of structure.bonds) {
-      const actual = bond.tags.filter((tag) => GENERIC.has(tag)).sort()
-      expect(actual, `${bond.a}–${bond.b}`).toEqual(
-        [...expected.bonds.get(bondKey(bond.a, bond.b))!].sort(),
-      )
-    }
+    expectGenericTags(structureFor(id))
   })
 
   test('tagger med betydning i reaksjonene sitter på riktige atomer', () => {
@@ -2856,6 +2878,38 @@ const ALIGN: {
     atoms: ['S1P', 'S1P'],
     shared: { C2P: 'C2P', PA: 'PA', N9A: 'N9A' },
   },
+  // Glyserolipidene (moduluke 15): ryggraden står stille, bare det som settes på eller
+  // endres i hodegruppen, er nytt.
+  {
+    first: 'glycerol-3-phosphate',
+    second: 'lysophosphatidic-acid',
+    atoms: ['C2', 'C2'],
+    shared: { C1: 'C1', O1: 'O1', C3: 'C3', P3: 'P3' },
+  },
+  {
+    first: 'lysophosphatidic-acid',
+    second: 'phosphatidic-acid',
+    atoms: ['C2', 'C2'],
+    shared: { C1: 'C1', R1: 'R1', O2: 'O2', P3: 'P3' },
+  },
+  {
+    first: 'diacylglycerol',
+    second: 'triacylglycerol',
+    atoms: ['C2', 'C2'],
+    shared: { C1: 'C1', R1: 'R1', R2: 'R2', O3: 'O3' },
+  },
+  {
+    first: 'phosphatidylserine',
+    second: 'phosphatidylethanolamine',
+    atoms: ['C2', 'C2'],
+    shared: { R1: 'R1', P3: 'P3', C3S: 'C3S', N2S: 'N2S' },
+  },
+  {
+    first: 'phosphatidylethanolamine',
+    second: 'phosphatidylcholine',
+    atoms: ['C2', 'C2'],
+    shared: { R1: 'R1', P3: 'P3', C3S: 'C3S', N2S: 'N2S' },
+  },
   // Veien fra pyruvat inn i syklusen og rundt.
   {
     first: 'pyruvate',
@@ -3206,6 +3260,8 @@ const BOXES: Partial<Record<Id, [Record<string, string>, Record<string, string>]
   // Halen i palmitat og den ene farnesylhalvdelen i skvalen.
   palmitate: [{}, { tail: 'C3' }],
   squalene: [{}, { farnesyl: 'C12' }],
+  ctp: [{ cytosine: 'C1R' }, { cytidine: 'O5R' }],
+  cmp: [{ cytosine: 'C1R' }, { cytidine: 'O5R' }],
 }
 
 /** Det som må være synlig også på det mest forkortede nivået: der reaksjonen skjer. */
@@ -3231,6 +3287,8 @@ const BUSINESS_END: Partial<Record<Id, string[]>> = {
   'hmg-coa': ['S1P', 'O5Y', 'O3Y', 'CM3Y', 'O1Ya', 'O1Yb'],
   palmitate: ['O1a', 'O1b'],
   squalene: ['C1', 'CM2', 'CM6', 'CM10'],
+  ctp: ['PA', 'PB', 'PG', 'OAB', 'OBG'],
+  cmp: ['PA', 'OA1', 'OA2', 'OA3'],
 }
 
 const overlaps = (a: Box, b: Box, slack: number) =>
@@ -3269,62 +3327,67 @@ const VARIANTS: { name: string; options: StructureRenderOptions }[] = LEVELS.fla
   },
 ])
 
+/** Ingen tekst oppå tekst, ingen bokstav i en boks, ingen strek gjennom tekst eller boks. */
+function expectClearDrawing(structure: Structure, options: StructureRenderOptions) {
+  const geometry = layoutStructure(structure, options)
+  const { box } = geometry
+  const inside = (inner: Box, what: string) => {
+    expect(inner.x, what).toBeGreaterThanOrEqual(box.x)
+    expect(inner.y, what).toBeGreaterThanOrEqual(box.y)
+    expect(inner.x + inner.width, what).toBeLessThanOrEqual(box.x + box.width)
+    expect(inner.y + inner.height, what).toBeLessThanOrEqual(box.y + box.height)
+  }
+  for (const text of geometry.texts) {
+    for (const value of [text.x, text.y, text.size]) expect(Number.isFinite(value)).toBe(true)
+    inside(text.box, `«${text.text}»`)
+  }
+  for (const group of geometry.boxes) inside(group, `boksen ${group.id}`)
+  for (const line of geometry.lines) {
+    for (const [x, y] of [
+      [line.x1, line.y1],
+      [line.x2, line.y2],
+    ]) {
+      expect(Number.isFinite(x) && Number.isFinite(y)).toBe(true)
+      expect(x).toBeGreaterThanOrEqual(box.x)
+      expect(x).toBeLessThanOrEqual(box.x + box.width)
+      expect(y).toBeGreaterThanOrEqual(box.y)
+      expect(y).toBeLessThanOrEqual(box.y + box.height)
+    }
+  }
+  // Ingen tekstbiter oppå hverandre, og ingen bokstav inni en boks.
+  const labels = geometry.texts.filter((text) => text.kind !== 'group')
+  for (const [i, a] of labels.entries()) {
+    for (const b of labels.slice(i + 1)) {
+      expect(
+        overlaps(a.box, b.box, 0.005),
+        `«${a.text}» (${a.atom}) og «${b.text}» (${b.atom})`,
+      ).toBe(false)
+    }
+    for (const group of geometry.boxes) {
+      expect(overlaps(a.box, group, 0.005), `«${a.text}» (${a.atom}) i boksen ${group.id}`).toBe(
+        false,
+      )
+    }
+  }
+  for (const [i, a] of geometry.boxes.entries()) {
+    for (const b of geometry.boxes.slice(i + 1)) expect(overlaps(a, b, 0)).toBe(false)
+  }
+  // Ingen strek gjennom en bokstav eller gjennom en boks.
+  for (const line of geometry.lines) {
+    for (const text of labels) {
+      expect(crosses(line, text.box, 0.01), `strek gjennom «${text.text}» (${text.atom})`).toBe(
+        false,
+      )
+    }
+    for (const group of geometry.boxes) {
+      expect(crosses(line, group, 0.02), `strek gjennom boksen ${group.id}`).toBe(false)
+    }
+  }
+}
+
 describe.each(IDS)('tegningen av %s', (id) => {
   test.each(VARIANTS)('$name: ingenting overlapper, og alt ligger i boksen', ({ options }) => {
-    const geometry = layoutStructure(structureFor(id), options)
-    const { box } = geometry
-    const inside = (inner: Box, what: string) => {
-      expect(inner.x, what).toBeGreaterThanOrEqual(box.x)
-      expect(inner.y, what).toBeGreaterThanOrEqual(box.y)
-      expect(inner.x + inner.width, what).toBeLessThanOrEqual(box.x + box.width)
-      expect(inner.y + inner.height, what).toBeLessThanOrEqual(box.y + box.height)
-    }
-    for (const text of geometry.texts) {
-      for (const value of [text.x, text.y, text.size]) expect(Number.isFinite(value)).toBe(true)
-      inside(text.box, `«${text.text}»`)
-    }
-    for (const group of geometry.boxes) inside(group, `boksen ${group.id}`)
-    for (const line of geometry.lines) {
-      for (const [x, y] of [
-        [line.x1, line.y1],
-        [line.x2, line.y2],
-      ]) {
-        expect(Number.isFinite(x) && Number.isFinite(y)).toBe(true)
-        expect(x).toBeGreaterThanOrEqual(box.x)
-        expect(x).toBeLessThanOrEqual(box.x + box.width)
-        expect(y).toBeGreaterThanOrEqual(box.y)
-        expect(y).toBeLessThanOrEqual(box.y + box.height)
-      }
-    }
-    // Ingen tekstbiter oppå hverandre, og ingen bokstav inni en boks.
-    const labels = geometry.texts.filter((text) => text.kind !== 'group')
-    for (const [i, a] of labels.entries()) {
-      for (const b of labels.slice(i + 1)) {
-        expect(
-          overlaps(a.box, b.box, 0.005),
-          `«${a.text}» (${a.atom}) og «${b.text}» (${b.atom})`,
-        ).toBe(false)
-      }
-      for (const group of geometry.boxes) {
-        expect(overlaps(a.box, group, 0.005), `«${a.text}» (${a.atom}) i boksen ${group.id}`).toBe(
-          false,
-        )
-      }
-    }
-    for (const [i, a] of geometry.boxes.entries()) {
-      for (const b of geometry.boxes.slice(i + 1)) expect(overlaps(a, b, 0)).toBe(false)
-    }
-    // Ingen strek gjennom en bokstav eller gjennom en boks.
-    for (const line of geometry.lines) {
-      for (const text of labels) {
-        expect(crosses(line, text.box, 0.01), `strek gjennom «${text.text}» (${text.atom})`).toBe(
-          false,
-        )
-      }
-      for (const group of geometry.boxes) {
-        expect(crosses(line, group, 0.02), `strek gjennom boksen ${group.id}`).toBe(false)
-      }
-    }
+    expectClearDrawing(structureFor(id), options)
   })
 
   test('forkortingsnivåene gir de riktige boksene, og tegningen krymper', () => {
@@ -3478,9 +3541,14 @@ describe('structureChange.align: substrat og produkt på linje i detaljpanelet',
       'aconitase',
       'alpha-ketoglutarate-dehydrogenase',
       'citrate-synthase',
+      'diacylglycerol-acyltransferase',
       'fumarase',
+      'glycerol-3-phosphate-acyltransferase',
       'isocitrate-dehydrogenase',
+      'lysophosphatidic-acid-acyltransferase',
       'malate-dehydrogenase',
+      'phosphatidylethanolamine-n-methyltransferase',
+      'phosphatidylserine-decarboxylase',
       'pyruvate-carboxylase',
       'pyruvate-dehydrogenase',
       'succinate-dehydrogenase',
@@ -4459,5 +4527,468 @@ describe('moduluke 15: transaminering, ureasyklus, lipidsyntese og kolesterol', 
       'H9',
       'H14',
     ])
+  })
+})
+
+/* ---------- generiske stoffer: plassholderen R ---------- */
+
+// Lipidene og fettsyrene har vilkårlige fettsyrekjeder. Kjeden er plassholderen R (el: R, alltid
+// en boks: «R₁», «R», «ACP»), så tegningene har ingen PubChem-post og står ikke i IDS. I stedet
+// kontrolleres de mot de entydige stoffene de bygger på: ryggraden atom for atom mot
+// glyserol-3-fosfat og glyserol, hodegruppen mot serin, cytidinfosfatet mot CMP, CoA-delen mot
+// acetyl-CoA, og atomregnskapet i hvert trinn med R som eget «grunnstoff».
+
+/** Glyserolipidene i moduluke 15, i den rekkefølgen syntesen lager dem. */
+const GLYCEROLIPIDS = [
+  'lysophosphatidic-acid',
+  'phosphatidic-acid',
+  'diacylglycerol',
+  'triacylglycerol',
+  'monoacylglycerol',
+  'cdp-diacylglycerol',
+  'phosphatidylserine',
+  'phosphatidylethanolamine',
+  'phosphatidylcholine',
+] as const
+const GENERIC_IDS = [...GLYCEROLIPIDS, 'acyl-acp', 'fatty-acid', 'fatty-acyl-coa'] as const
+
+/** Atomene i `keep`, med bindingene, gruppene og ringene som ligger helt innenfor. */
+function fragment(structure: Structure, keep: ReadonlySet<string>): Structure {
+  return {
+    ...structure,
+    atoms: structure.atoms.filter((atom) => keep.has(atom.id)),
+    bonds: structure.bonds.filter((bond) => keep.has(bond.a) && keep.has(bond.b)),
+    groups: structure.groups.filter(
+      (group) => keep.has(group.anchor) && group.atoms.every((id) => keep.has(id)),
+    ),
+    haworthRings: structure.haworthRings.filter((ring) => ring.every((id) => keep.has(id))),
+    fischerCentres: structure.fischerCentres.filter((id) => keep.has(id)),
+    abbreviations: [],
+    pair: undefined,
+  }
+}
+
+const without = (structure: Structure, drop: (id: string) => boolean) =>
+  fragment(structure, new Set(structure.atoms.map((atom) => atom.id).filter((id) => !drop(id))))
+
+/** Acylgruppen på glyserol: karbonylkarbonet, oksygenet og kjeden (CA1, OCA1, R1 …). */
+const isAcyl = (id: string) => /^(CA|OCA|R)[123]$/.test(id)
+/** Hodegruppen i fosfatidylserin, -etanolamin og -kolin: atomene fra serin og metylgruppene. */
+const isHead = (id: string) => /^(C[123]S|O3S|N2S|H2Sb?|O1S[ab]|CM[123])$/.test(id)
+
+describe.each(GENERIC_IDS)('generisk: %s', (id) => {
+  test('er utkast, har gyldig kjemi, og hver R er en boks på alle nivåer', () => {
+    const structure = structureFor(id)
+    expect(structure.review.status).toBe('draft')
+    expect(checkChemistry(structure)).toEqual([])
+    const placeholders = structure.atoms.filter((atom) => atom.el === 'R')
+    expect(placeholders.length).toBeGreaterThan(0)
+    for (const level of LEVELS) {
+      const geometry = layoutStructure(structure, { abbreviation: level })
+      for (const atom of placeholders) {
+        const box = structure.abbreviations.find((a) => a.atoms.includes(atom.id))!
+        expect(box.level, atom.id).toBe(0)
+        expect(
+          geometry.boxes.map((b) => b.id),
+          `${atom.id} på nivå ${level}`,
+        ).toContain(box.id)
+        expect(
+          geometry.texts.some((text) => text.atom === atom.id && text.kind !== 'group'),
+          atom.id,
+        ).toBe(false)
+      }
+    }
+    // En plassholder er ikke et atom: molfil og InChI skal ikke lages av den.
+    expect(() => toMolfile(structure)).toThrow(/plassholder/)
+  })
+
+  test('funksjonelle grupper er merket etter regelen', () => {
+    expectGenericTags(structureFor(id))
+  })
+
+  test('ingen atomer ligger oppå hverandre, og bindingene har fornuftig lengde', () => {
+    const structure = structureFor(id)
+    const index = indexStructure(structure)
+    for (const [i, a] of structure.atoms.entries()) {
+      for (const b of structure.atoms.slice(i + 1)) {
+        expect(Math.hypot(a.x - b.x, a.y - b.y), `${a.id} og ${b.id}`).toBeGreaterThan(0.66)
+      }
+    }
+    for (const bond of structure.bonds) {
+      const a = index.atoms.get(bond.a)!
+      const b = index.atoms.get(bond.b)!
+      const length = Math.hypot(a.x - b.x, a.y - b.y)
+      expect(length, `${bond.a}–${bond.b}`).toBeGreaterThanOrEqual(0.8)
+      expect(length, `${bond.a}–${bond.b}`).toBeLessThanOrEqual(1.55)
+    }
+  })
+
+  test.each(VARIANTS)('$name: ingenting overlapper, og alt ligger i boksen', ({ options }) => {
+    expectClearDrawing(structureFor(id), options)
+  })
+})
+
+describe('generiske stoffer: bygget av de entydige', () => {
+  const inchi = (structure: Structure, neutralise = false) =>
+    inchiOf(toMolfile(structure, { neutralise })).inchi
+
+  test('hver fil i structures/ er kontrollert: i IDS, i glykolysen eller i GENERIC_IDS', () => {
+    const glycolysis = (parse(glycolysisReferenceRaw) as { id: string }[]).map((entry) => entry.id)
+    const listed = new Set<string>([...IDS, ...glycolysis, ...GENERIC_IDS])
+    const files = new Set(Object.values(loadStructures().structures).map((s) => s.id))
+    expect([...files].filter((file) => !listed.has(file)).sort()).toEqual([])
+    // Bare de generiske har plassholdere, og de har ingen PubChem-fasit.
+    for (const file of files) {
+      const generic = structureFor(file).atoms.some((atom) => atom.el === 'R')
+      expect(generic, file).toBe((GENERIC_IDS as readonly string[]).includes(file))
+    }
+    for (const generic of GENERIC_IDS) expect(reference.has(generic), generic).toBe(false)
+  })
+
+  test('glyserolipidene har ryggraden fra glyserol-3-fosfat, og acylgruppene står likt', () => {
+    const g3p = structureFor('glycerol-3-phosphate')
+    const glycerol = structureFor('glycerol')
+    const acyl = new Map<string, Structure['atoms'][number]>()
+    for (const id of GLYCEROLIPIDS) {
+      const structure = structureFor(id)
+      for (const atomId of ['C1', 'O1', 'C2', 'O2', 'H2', 'C3']) {
+        const { x, y, el, label } = at(g3p, atomId)
+        const atom = at(structure, atomId)
+        expect([atom.x, atom.y, atom.el, atom.label], `${id}: ${atomId}`).toEqual([x, y, el, label])
+      }
+      // O på C3 står der det står i glyserol-3-fosfat når det bærer P, ellers som i glyserol.
+      const phosphorylated = structure.bonds.some((b) => b.a === 'O3' && b.b === 'P3')
+      const o3 = at(phosphorylated ? g3p : glycerol, 'O3')
+      expect([at(structure, 'O3').x, at(structure, 'O3').y], id).toEqual([o3.x, o3.y])
+      if (phosphorylated) {
+        for (const atomId of ['P3', 'OP3a', 'OP3c']) {
+          const { x, y } = at(g3p, atomId)
+          expect([at(structure, atomId).x, at(structure, atomId).y], `${id}: ${atomId}`).toEqual([
+            x,
+            y,
+          ])
+        }
+      }
+      // Hver acylgruppe (R₁, R₂, R₃) står på samme sted i alle filene der den finnes.
+      for (const atom of structure.atoms.filter((a) => isAcyl(a.id))) {
+        const first = acyl.get(atom.id)
+        if (first) expect([atom.x, atom.y], `${id}: ${atom.id}`).toEqual([first.x, first.y])
+        else acyl.set(atom.id, atom)
+      }
+    }
+    // R₁ øverst til høyre, R₂ til venstre og R₃ nederst til høyre, som i forelesningen (s. 9).
+    expect(acyl.get('R1')!.x).toBeGreaterThan(0)
+    expect(acyl.get('R2')!.x).toBeLessThan(0)
+    expect(acyl.get('R3')!.y).toBeGreaterThan(acyl.get('R1')!.y)
+    expect(structureFor('monoacylglycerol').atoms.filter((a) => a.el === 'R')).toHaveLength(1)
+    expect(at(structureFor('monoacylglycerol'), 'R2').el).toBe('R')
+  })
+
+  test('uten acylgruppene er LPA og PA glyserol-3-fosfat, og DAG, TAG og MAG glyserol', () => {
+    const g3p = inchi(structureFor('glycerol-3-phosphate'))
+    const glycerol = inchi(structureFor('glycerol'))
+    for (const id of ['lysophosphatidic-acid', 'phosphatidic-acid'] as const) {
+      expect(inchi(without(structureFor(id), isAcyl)), id).toBe(g3p)
+    }
+    for (const id of ['diacylglycerol', 'triacylglycerol', 'monoacylglycerol'] as const) {
+      expect(inchi(without(structureFor(id), isAcyl)), id).toBe(glycerol)
+    }
+    // Motprøve: med OH på C2 til høyre er det ikke lenger sn-glyserol-3-fosfat.
+    const flipped = swapped(structureFor('phosphatidic-acid'), 'O2', 'H2')
+    expect(inchi(without(flipped, (atomId) => isAcyl(atomId) || atomId === 'CA2'))).not.toBe(g3p)
+  })
+
+  test('fosfolipidene: glyserol-3-fosfat + hodegruppe, og hodegruppen i PS er L-serin', () => {
+    const g3p = inchi(structureFor('glycerol-3-phosphate'), true)
+    for (const id of [
+      'phosphatidylserine',
+      'phosphatidylethanolamine',
+      'phosphatidylcholine',
+    ] as const) {
+      const structure = structureFor(id)
+      // Kuttet mellom fosfatet og hodegruppen, med bro-oksygenet på fosfatet.
+      const glycerolPart = without(structure, (a) => isAcyl(a) || (isHead(a) && a !== 'O3S'))
+      expect(inchi(glycerolPart, true), id).toBe(g3p)
+    }
+    const head = (id: string) =>
+      fragment(
+        structureFor(id),
+        new Set(
+          structureFor(id)
+            .atoms.map((a) => a.id)
+            .filter(isHead),
+        ),
+      )
+    // Serin med OH-gruppen på C3: samme stoff, samme stereo og samme ladninger.
+    expect(inchi(head('phosphatidylserine'))).toBe(inchi(structureFor('serine')))
+    expect(canonicalSmiles(toMolfile(head('phosphatidylserine')))).toBe(
+      canonicalSmiles(toMolfile(structureFor('serine'))),
+    )
+    // Etanolamin (HO–CH₂–CH₂–NH₃⁺) og kolin (HO–CH₂–CH₂–N⁺(CH₃)₃).
+    expect(molecularFormula(head('phosphatidylethanolamine'))).toBe('C2H8NO')
+    expect(netCharge(head('phosphatidylethanolamine'))).toBe(1)
+    expect(molecularFormula(head('phosphatidylcholine'))).toBe('C5H14NO')
+    expect(netCharge(head('phosphatidylcholine'))).toBe(1)
+    // Ladningen på hele molekylet: O⁻ på fosfatet, og NH₃⁺/N⁺ og COO⁻ i hodegruppen.
+    expect(netCharge(structureFor('phosphatidylserine'))).toBe(-1)
+    expect(netCharge(structureFor('phosphatidylethanolamine'))).toBe(0)
+    expect(netCharge(structureFor('phosphatidylcholine'))).toBe(0)
+    // PS → PE → PC: hodegruppen står på samme sted, bare det som endres er forskjellig.
+    const ps = structureFor('phosphatidylserine')
+    for (const id of ['phosphatidylethanolamine', 'phosphatidylcholine'] as const) {
+      for (const atomId of ['O3S', 'C3S', 'C2S', 'N2S', 'H2S']) {
+        expect([at(structureFor(id), atomId).x, at(structureFor(id), atomId).y], atomId).toEqual([
+          at(ps, atomId).x,
+          at(ps, atomId).y,
+        ])
+      }
+    }
+  })
+
+  test('CDP-diacylglyserol: cytidinfosfatet er CMP forskjøvet, og resten er fosfatidat', () => {
+    const cdp = structureFor('cdp-diacylglycerol')
+    const cmp = structureFor('cmp')
+    const [dx, dy] = [at(cdp, 'PA').x - at(cmp, 'PA').x, at(cdp, 'PA').y - at(cmp, 'PA').y]
+    for (const atom of cmp.atoms) {
+      const twin = at(cdp, atom.id)
+      expect(twin.el, atom.id).toBe(atom.el)
+      expect(twin.x, atom.id).toBeCloseTo(atom.x + dx, 6)
+      expect(twin.y, atom.id).toBeCloseTo(atom.y + dy, 6)
+    }
+    expect(cdp.haworthRings).toEqual(cmp.haworthRings)
+    // CMP-delen (med bro-oksygenet) er CMP, og resten med fosfatet er glyserol-3-fosfat.
+    const cmpIds = new Set(cmp.atoms.map((atom) => atom.id))
+    expect(inchi(fragment(cdp, cmpIds), true)).toBe(inchi(cmp, true))
+    const rest = without(
+      cdp,
+      (atomId) => isAcyl(atomId) || (cmpIds.has(atomId) && atomId !== 'OA3'),
+    )
+    expect(inchi(rest, true)).toBe(inchi(structureFor('glycerol-3-phosphate'), true))
+    // Boksen «CMP» på nivå 2 er nøyaktig CMP-atomene, og den henger på fosfatet fra fosfatidat.
+    const box = cdp.abbreviations.find((a) => a.id === 'cmp')!
+    expect(new Set(box.atoms)).toEqual(cmpIds)
+    expect(
+      layoutStructure(cdp, { abbreviation: 2 }).boxes.find((b) => b.id === 'cmp')?.attach,
+    ).toBe('P3')
+  })
+
+  test('acyl-CoA er acetyl-CoA med R i stedet for metylgruppen, og uten acylgruppen CoA', () => {
+    const acylCoA = structureFor('fatty-acyl-coa')
+    const acetylCoA = structureFor('acetyl-coa')
+    for (const atom of acetylCoA.atoms) {
+      const twin = at(acylCoA, atom.id === 'C2Y' ? 'RY' : atom.id)
+      expect([twin.x, twin.y], atom.id).toEqual([atom.x, atom.y])
+      expect(twin.el, atom.id).toBe(atom.id === 'C2Y' ? 'R' : atom.el)
+    }
+    expect(acylCoA.atoms).toHaveLength(acetylCoA.atoms.length)
+    const coa = without(acylCoA, (atomId) => ['C1Y', 'O1Y', 'RY'].includes(atomId))
+    expect(inchi(coa)).toBe(inchi(structureFor('coenzyme-a')))
+  })
+
+  test('fettsyre og acyl-ACP står likt: R, karbonylkarbonet og =O i samme punkt', () => {
+    const acid = structureFor('fatty-acid')
+    const acp = structureFor('acyl-acp')
+    for (const [a, b] of [
+      ['R', 'R'],
+      ['C1', 'C1'],
+      ['O1a', 'O1'],
+      ['O1b', 'S'],
+    ]) {
+      expect([at(acid, a).x, at(acid, a).y], a).toEqual([at(acp, b).x, at(acp, b).y])
+    }
+    expect(acp.abbreviations.map((a) => a.label).sort()).toEqual(['ACP', 'R'])
+  })
+
+  test('acylgruppene sitter på riktig oksygen, og boksen R₁/R₂/R₃ hører til riktig kjede', () => {
+    /** Hvilke karboner i glyserol som bærer en acylgruppe (forelesningen s. 9; MAG: se noten). */
+    const ACYLATED: Record<(typeof GLYCEROLIPIDS)[number], number[]> = {
+      'lysophosphatidic-acid': [1],
+      'phosphatidic-acid': [1, 2],
+      diacylglycerol: [1, 2],
+      triacylglycerol: [1, 2, 3],
+      monoacylglycerol: [2],
+      'cdp-diacylglycerol': [1, 2],
+      phosphatidylserine: [1, 2],
+      phosphatidylethanolamine: [1, 2],
+      phosphatidylcholine: [1, 2],
+    }
+    /** Det som står på O3 når C3 ikke er acylert: fosfat (med eller uten hodegruppe) eller OH. */
+    const PHOSPHORYLATED = new Set<string>([
+      'lysophosphatidic-acid',
+      'phosphatidic-acid',
+      'cdp-diacylglycerol',
+      'phosphatidylserine',
+      'phosphatidylethanolamine',
+      'phosphatidylcholine',
+    ])
+    const SUBSCRIPT = ['₀', '₁', '₂', '₃']
+    for (const id of GLYCEROLIPIDS) {
+      const structure = structureFor(id)
+      const index = indexStructure(structure)
+      const neighbours = (atomId: string) =>
+        structure.bonds
+          .filter((bond) => bond.a === atomId || bond.b === atomId)
+          .map((bond) => index.atoms.get(bond.a === atomId ? bond.b : bond.a)!)
+      const acylated = ACYLATED[id]
+      // Like mange kjeder som acylgrupper, og ingen acyltagg på en posisjon uten acylgruppe.
+      expect(structure.atoms.filter((a) => a.el === 'R').length, id).toBe(acylated.length)
+      for (const n of [1, 2, 3]) {
+        const where = `${id}: C${n}`
+        const oxygen = at(structure, `O${n}`)
+        expect(oxygen.el, where).toBe('O')
+        // Oksygenet sitter på karbon n i ryggraden.
+        expect(
+          neighbours(`O${n}`).map((a) => a.id),
+          where,
+        ).toContain(`C${n}`)
+        const others = neighbours(`O${n}`).filter((a) => a.id !== `C${n}` && a.el !== 'H')
+        const tagged = structure.atoms.filter((a) => a.tags.includes(`acyl-${n}`))
+        if (acylated.includes(n)) {
+          // Esteren: On–CAn, CAn=OCAn og CAn–Rn, og ingenting annet har taggen acyl-n.
+          expect(
+            others.map((a) => a.id),
+            where,
+          ).toEqual([`CA${n}`])
+          const carbonyl = neighbours(`CA${n}`)
+          expect(carbonyl.map((a) => a.id).sort(), where).toEqual(
+            [`O${n}`, `OCA${n}`, `R${n}`].sort(),
+          )
+          const double = structure.bonds.find(
+            (b) =>
+              (b.a === `CA${n}` && b.b === `OCA${n}`) || (b.b === `CA${n}` && b.a === `OCA${n}`),
+          )
+          expect(double?.order, where).toBe(2)
+          expect(at(structure, `R${n}`).el, where).toBe('R')
+          expect(tagged.map((a) => a.id).sort(), where).toEqual(
+            [`CA${n}`, `OCA${n}`, `R${n}`].sort(),
+          )
+          // Boksen rundt kjeden på dette oksygenet heter Rn.
+          const box = structure.abbreviations.find((a) => a.atoms.includes(`R${n}`))
+          expect(box?.label, where).toBe(`R${SUBSCRIPT[n]}`)
+          expect(box?.atoms, where).toEqual([`R${n}`])
+          expect(box?.tags, where).toContain(`acyl-${n}`)
+        } else {
+          expect(tagged, where).toEqual([])
+          if (n === 3 && PHOSPHORYLATED.has(id)) {
+            // Fosfatgruppen (med eller uten hodegruppe) på C3.
+            expect(
+              others.map((a) => a.id),
+              where,
+            ).toEqual(['P3'])
+          } else {
+            // Fri OH-gruppe: oksygenet har bare karbonet som tungt naboatom.
+            expect(others, where).toEqual([])
+          }
+        }
+      }
+    }
+  })
+
+  test('atomregnskapet går opp i hvert trinn, med deltakerne fra innholdet', () => {
+    const { graph } = loadGraph()
+    /** Summen av atomer (med H og R) og ladning for stoffene på én side av reaksjonen. */
+    const side = (
+      participants: readonly { m: string; n: number }[],
+      extra: Record<string, number> = {},
+      charge = 0,
+    ) => {
+      const counts: Record<string, number> = { ...extra }
+      let total = charge
+      for (const { m, n } of participants) {
+        if (m === 'proton') {
+          counts.H = (counts.H ?? 0) + n
+          total += n
+          continue
+        }
+        const structure = getStructure(m)
+        if (!structure) throw new Error(`${m} har ingen strukturformel`)
+        for (const [el, k] of Object.entries(elementCounts(structure))) {
+          counts[el] = (counts[el] ?? 0) + k * n
+        }
+        total += netCharge(structure) * n
+      }
+      return { formula: hillFormula(counts), charge: total }
+    }
+    type Implicit = {
+      side: 'in' | 'out'
+      atoms: Record<string, number>
+      charge: number
+      why: string
+    }
+    const PROTON_OUT: Implicit = { side: 'out', atoms: { H: 1 }, charge: 1, why: 'H⁺ ut' }
+    /**
+     * Trinnene der noe er underforstått i innholdet. Stoffene er tegnet med ladning (R–COO⁻,
+     * O⁻ på fosfatet), så H⁺ som ikke står blant deltakerne, må med for at regnskapet skal gå
+     * opp. Endres deltakerne i innholdet (H⁺ føres inn), skal trinnet strykes her.
+     */
+    const IMPLICIT: Record<string, Implicit> = {
+      // PS-syntase (s. 19): serinets OH angriper fosfatet, og H⁺ går av.
+      'phosphatidylserine-synthase': PROTON_OUT,
+      // Lipolysen (s. 13): hver lipase spalter av én fettsyre som R–COO⁻, og H⁺ går av.
+      'adipose-triglyceride-lipase': PROTON_OUT,
+      'hormone-sensitive-lipase': PROTON_OUT,
+      'monoacylglycerol-lipase': PROTON_OUT,
+      // Aktiveringen (s. 7): R–COO⁻ + CoA-SH + ATP → R–CO–S–CoA + AMP + PPᵢ, og H⁺ fra CoA-SH.
+      'acyl-coa-synthetase': PROTON_OUT,
+      // PE-N-metyltransferase (s. 20): innholdet fører «3 H⁺» ut, men ikke de tre CH₃ inn
+      // (fra S-adenosylmetionin, som ikke er en deltaker). De legges til her som 3 CH₃⁺.
+      'phosphatidylethanolamine-n-methyltransferase': {
+        side: 'in',
+        atoms: { C: 3, H: 9 },
+        charge: 3,
+        why: '3 CH₃ inn',
+      },
+    }
+    const STEPS = [
+      // TAG-syntesen (s. 9): tre acyltransferaser og en fosfatase.
+      'glycerol-3-phosphate-acyltransferase',
+      'lysophosphatidic-acid-acyltransferase',
+      'phosphatidic-acid-phosphatase',
+      'diacylglycerol-acyltransferase',
+      // Glyserofosfolipidene (s. 19 og 20).
+      'cdp-diacylglycerol-synthase',
+      'phosphatidylserine-synthase',
+      'phosphatidylserine-decarboxylase',
+      'phosphatidylethanolamine-n-methyltransferase',
+      // Lipolysen (s. 13).
+      'adipose-triglyceride-lipase',
+      'hormone-sensitive-lipase',
+      'monoacylglycerol-lipase',
+      // Aktiveringen av fettsyren (s. 7).
+      'acyl-coa-synthetase',
+    ]
+    for (const name of STEPS) {
+      const reaction = graph.reactions.get(name)
+      if (!reaction) throw new Error(`${name} finnes ikke i innholdet`)
+      const implicit = IMPLICIT[name]
+      const of = (s: 'in' | 'out') => {
+        const participants = reaction.participants.filter((p) => p.side === s)
+        return implicit?.side === s
+          ? side(participants, implicit.atoms, implicit.charge)
+          : side(participants)
+      }
+      expect(of('in'), `${name}${implicit ? ` (${implicit.why})` : ''}`).toEqual(of('out'))
+    }
+    for (const name of Object.keys(IMPLICIT)) expect(STEPS, name).toContain(name)
+    // Alle trinnene med et generisk stoff der alle deltakerne har tegning, er med, unntatt
+    // fettsyresyntasen: der er R ikke den samme kjeden før og etter (acetyl → R, R → R + C₂,
+    // R → palmitat), så R kan ikke telles som et «grunnstoff».
+    const NOT_CONSERVED = [
+      'fatty-acid-synthase-priming',
+      'fatty-acid-synthase-elongation',
+      'fatty-acid-synthase-release',
+    ]
+    const generic = new Set<string>(GENERIC_IDS)
+    const covered = [...graph.reactions.values()]
+      .filter(
+        (r) =>
+          r.participants.some((p) => generic.has(p.m)) &&
+          r.participants.every((p) => p.m === 'proton' || getStructure(p.m)),
+      )
+      .map((r) => r.id)
+    expect(covered.sort()).toEqual([...STEPS, ...NOT_CONSERVED].sort())
+    // R telles som eget «grunnstoff»: én per fettsyrekjede.
+    expect(elementCounts(structureFor('triacylglycerol')).R).toBe(3)
+    expect(molecularFormula(structureFor('fatty-acid'))).toBe('CO2R')
   })
 })

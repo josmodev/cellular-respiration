@@ -23,12 +23,20 @@ pathway: lipid-synthesis
 origin: [740, 1880]
 template: { kind: free }
 
+# Strukturformlene står under cisternen (offset), i cytosol, så de ikke står oppå membranen.
+# Tegningen av triacylglyserol må skyves mot øst for å holde seg innenfor vestkanten av området
+# (x 220, der stasjonen står), og de andre er skjøvet like langt, så hele raden står likt i
+# forhold til stasjonene.
 nodes:
-  lysophosphatidic-acid@er-membrane: { at: [260, 0], label: S, short: true }
+  lysophosphatidic-acid@er-membrane:
+    { at: [260, 0], label: S, short: true, structure: { offset: [72, 82] } }
   # Glyserofosfolipidene går opp herfra (layout/glycerophospholipid-synthesis.yaml).
-  phosphatidic-acid@er-membrane: { at: [0, 0], label: S, short: true }
-  diacylglycerol@er-membrane: { at: [-260, 0], label: S, short: true }
-  triacylglycerol@er-membrane: { at: [-520, 0], label: S, short: true }
+  phosphatidic-acid@er-membrane:
+    { at: [0, 0], label: S, short: true, structure: { offset: [72, 82] } }
+  diacylglycerol@er-membrane:
+    { at: [-260, 0], label: S, short: true, structure: { offset: [72, 82] } }
+  triacylglycerol@er-membrane:
+    { at: [-520, 0], label: S, short: true, structure: { offset: [72, 82] } }
 
 ghosts:
   # Rett under DHAP, i høyde med raden. Navnet står under kopien.

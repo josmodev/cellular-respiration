@@ -171,6 +171,13 @@ function embeddedHaworth(structure: Structure, index: StructureIndex) {
 }
 
 export function toMolfile(structure: Structure, options: MolfileOptions = {}): string {
+  const placeholder = structure.atoms.find((atom) => atom.el === 'R')
+  if (placeholder) {
+    // En generisk gruppe (R₁, ACP) er ikke et atom; molfilen og InChI ville blitt feil.
+    throw new Error(
+      `${structure.id}: ${placeholder.id} er en plassholder (R) og kan ikke skrives som molfil`,
+    )
+  }
   const index = indexStructure(structure)
   const numberOf = new Map(structure.atoms.map((atom, i) => [atom.id, i + 1]))
   const threeD = structure.projection === 'haworth'

@@ -511,10 +511,11 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       // glyserol ligger i området (within). Fruktosen og 2,3-BPG (bare antydninger) var
       // [320, 1720, 900, 190] og [320, 1950, 900, 190] og er flyttet ned og gjort lavere, i
       // samme rekkefølge som før (fruktosen øverst, så antydningene ikke krysser hverandre).
-      // Lipolysen er ny, under dem.
-      'lipid-synthesis': [220, 1250, 1040, 730],
-      'glycerophospholipid-synthesis': [220, 1250, 1040, 730],
-      'lipid-synthesis-from-glycerol': [220, 1250, 1040, 730],
+      // Lipolysen er ny, under dem. Høyden var 730 og er 829 (ned til fruktosen), så
+      // strukturformlene får plass under den nedre cisternen.
+      'lipid-synthesis': [220, 1250, 1040, 829],
+      'glycerophospholipid-synthesis': [220, 1250, 1040, 829],
+      'lipid-synthesis-from-glycerol': [220, 1250, 1040, 829],
       // Toppen av de to står så lavt at navnet ved enden av hver antydning går klar av den
       // nedre cisternen og av hverandre.
       'fructose-metabolism': [320, 2080, 900, 150],
@@ -524,9 +525,10 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       // glykolysen, der antydningen «aminosyrer» sto. Den er flyttet til matriks øst for
       // α-ketoglutarat, der glutamatdehydrogenase er tegnet, med et andre område for glutamat
       // over ureasyklusen. Den direkte deamineringen står i cytosol under linjen fra pyruvat,
-      // over peroksisomet, og hører til aminosyremetabolismen (partOf).
+      // over peroksisomet, og hører til aminosyremetabolismen (partOf). Den var 860 bred og er
+      // 880, så strukturformelen av serin får plass nordøst for stasjonen.
       'amino-acid-metabolism': [5110, 3295, 570, 300],
-      'direct-deamination': [2020, 2930, 860, 210],
+      'direct-deamination': [2020, 2930, 880, 210],
       gluconeogenesis: [2420, 520, 460, 2400],
       // Inne i returløpet til glukoneogenesen (within).
       'gluconeogenesis-from-glycerol': [2440, 1700, 440, 420],
@@ -554,7 +556,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       // det, inntil den indre membranen: aktiveringen og karnitinskyttelen ligger langs
       // vestveggen (deres egne områder, partOf), og ringen med de fire reaksjonene under.
       'beta-oxidation': [3120, 3680, 880, 440],
-      'fatty-acid-activation': [2770, 3490, 160, 430],
+      // Aktiveringen var [2770, 3490, 160, 430]: 60 høyere, så strukturformelen av fettsyren
+      // får plass under stasjonen.
+      'fatty-acid-activation': [2770, 3490, 160, 490],
       'carnitine-shuttle': [2940, 3460, 400, 220],
       'gluconeogenesis-from-lactate': [3090, 3070, 830, 240],
       // Ureasyklusen (moduluke 15) var [5250, 3300, 1500, 900]. Den er tegnet som en sløyfe

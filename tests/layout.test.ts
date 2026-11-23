@@ -1446,11 +1446,11 @@ describe('layout/ (det ekte kartet)', () => {
       // strukturformler (ingen filer under structures/). Stasjonene står da med navnet sitt.
       // Glykogen er en polymer: kornet er tegnet som figur, ikke som strukturformel.
       // Glukose-1-fosfat og UDP-glukose har ingen tegning ennå (ingen filer under structures/).
-      // Det samme gjelder fettsyren, acyl-CoA og mellomproduktene i β-oksidasjonen (de har en
-      // vilkårlig lang kjede), acylkarnitin og ketonlegemene (moduluke 14). HMG-CoA har en.
-      // Serin, treonin og α-ketobutyrat (direkte deaminering, moduluke 15) har ingen tegning
-      // ennå. Det samme gjelder acyl-ACP og glyserolipidene i lipidsyntesen, lipolysen og
-      // glyserofosfolipidene (moduluke 15): de har vilkårlige fettsyrekjeder (R₁, R₂, R₃).
+      // Det samme gjelder mellomproduktene i β-oksidasjonen, acylkarnitin og ketonlegemene
+      // (moduluke 14). HMG-CoA har en. Fettsyren og acyl-CoA har tegning, med kjeden som
+      // plassholderen R, og det har acyl-ACP og glyserolipidene i lipidsyntesen, lipolysen og
+      // glyserofosfolipidene (moduluke 15, R₁, R₂, R₃) og serin også. Treonin og
+      // α-ketobutyrat (direkte deaminering, moduluke 15) har ingen tegning ennå.
       // I kolesterolsyntesen (moduluke 15) har HMG-CoA, mevalonat, IPP, skvalen og kolesterol
       // en tegning. Acetoacetyl-CoA, 5-pyrofosfomevalonat, DMAPP, GPP, FPP, lanosterol,
       // kolesterolester og 7α-hydroksykolesterol har ingen ennå (ingen filer under structures/).
@@ -1461,41 +1461,25 @@ describe('layout/ (det ekte kartet)', () => {
         'acetoacetyl-coa',
         'acetoacetyl-coa@cytosol',
         'acetone',
-        'acyl-acp',
         'alpha-ketobutyrate',
         'beta-hydroxyacyl-coa',
         'beta-hydroxybutyrate',
         'beta-ketoacyl-coa',
-        'cdp-diacylglycerol@er-membrane',
         'cholesteryl-ester',
         'cytochrome-c-reduced@ims',
-        'diacylglycerol@cytosol',
-        'diacylglycerol@er-membrane',
         'dimethylallyl-pyrophosphate',
         'enoyl-coa',
         'farnesyl-pyrophosphate',
-        'fatty-acid',
         'fatty-acyl-carnitine@ims',
         'fatty-acyl-carnitine@matrix',
-        'fatty-acyl-coa@cytosol',
-        'fatty-acyl-coa@matrix',
         'geranyl-pyrophosphate',
         'glucose-1-phosphate',
         'glycogen',
         'lanosterol',
-        'lysophosphatidic-acid@er-membrane',
-        'monoacylglycerol',
         'oxygen@matrix',
-        'phosphatidic-acid@er-membrane',
-        'phosphatidylcholine@er-membrane',
-        'phosphatidylethanolamine@er-membrane',
-        'phosphatidylserine@er-membrane',
         'proton@ims',
         'proton@matrix',
-        'serine',
         'threonine',
-        'triacylglycerol@cytosol',
-        'triacylglycerol@er-membrane',
         'ubiquinol@imm',
         'udp-glucose',
       ])

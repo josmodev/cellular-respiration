@@ -1,0 +1,35 @@
+# Acyl-ACP (generisk): fettsyrekjeden bundet som tioester til ACP i fettsyresyntasen.
+# Ikke kontrollert mot PubChem (R og ACP er plassholdere); se GENERIC_IDS i
+# tests/structures-more.test.ts. Samme stilling som fettsyren: R til venstre, =O opp.
+
+id: acyl-acp
+projection: skeletal
+drawnAs: 'acyl-ACP: fettsyrekjede (R) bundet som tioester til ACP'
+note: >-
+  R står for kjeden uansett lengde, fra acetylgruppen i første runde til 16 karbon. Det er
+  samme modellvalg som i innholdet: ett stoff for kjeden mens den sitter på enzymet. Tegnet
+  som «Fatty Acyl ACP» i forelesningen om fettsyresyntese (moduluke 15, s. 14): R til
+  venstre, =O opp og S–ACP til høyre. Kjeden er bundet som tioester til en SH-gruppe på ACP,
+  og ACP har samme funksjonelle gruppe som koenzym A (s. 13); sammenlign med tioesteren i
+  acetyl-CoA. ACP er en del av enzymet, og armen som bærer SH-gruppen er ikke tegnet ut: boksen
+  «ACP» står for resten av proteinet, slik forelesningen skriver «S–ACP».
+review:
+  status: draft
+
+atoms:
+  - { id: R, el: R, x: 0, y: 0.5, tags: [fatty-acyl] }
+  - { id: C1, el: C, x: 0.87, y: 0, tags: [thioester, fatty-acyl] }
+  - { id: O1, el: O, x: 0.87, y: -1, tags: [thioester, fatty-acyl] }
+  - { id: S, el: S, x: 1.74, y: 0.5, tags: [thioester] }
+  - { id: ACP, el: R, x: 2.61, y: 0 }
+
+bonds:
+  - { a: R, b: C1, tags: [fatty-acyl] }
+  - { a: C1, b: O1, order: 2, tags: [thioester, fatty-acyl] }
+  - { a: C1, b: S, tags: [thioester] }
+  - { a: S, b: ACP }
+
+abbreviations:
+  # Plassholderne for kjeden og for proteinet (level 0: alltid en boks).
+  - { id: r, label: 'R', level: 0, atoms: [R], tags: [fatty-acyl] }
+  - { id: acp, label: 'ACP', level: 0, atoms: [ACP] }

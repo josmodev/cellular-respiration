@@ -12,9 +12,15 @@ pathway: fatty-acid-activation
 origin: [2780, 3500]
 template: { kind: free }
 
+# Strukturformlene: vest for stasjonene er peroksisomet og ru ER, utenfor det reserverte
+# området (world.yaml), og øst for acyl-CoA går sporet inn i karnitinskyttelen med
+# kofaktorbuen «karnitin/CoA» til CPT-I. Acyl-CoA står derfor sørøst, mellom sporet fra
+# acyl-CoA-syntetase og mitokondriet, så langt ned under kofaktorbuen at «CoA»-boksen i
+# tegningen ikke leses som kofaktoren, og over navnet acylkarnitin. Fettsyren står rett under
+# stasjonen. Begge får plass i samme vindu.
 nodes:
-  fatty-acid: { at: [0, 400], label: W }
-  fatty-acyl-coa@cytosol: { at: [0, 0], label: W }
+  fatty-acid: { at: [0, 400], label: W, structure: { side: S, offset: [22, 6] } }
+  fatty-acyl-coa@cytosol: { at: [0, 0], label: W, structure: { side: SE, offset: [64, 74] } }
 
 edges:
   acyl-coa-synthetase:

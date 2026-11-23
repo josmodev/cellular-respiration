@@ -1,0 +1,74 @@
+# Fosfatidyletanolamin. Generisk: R₁ og R₂ er fettsyrekjedene.
+# Ikke kontrollert mot PubChem (R er en plassholder). Hodegruppen har atom-id-ene fra serin
+# i fosfatidylserin (C3S, C2S, N2S), som den dannes av.
+
+id: phosphatidylethanolamine
+projection: fischer
+drawnAs: 'fosfatidyletanolamin, Fischer-projeksjon'
+note: >-
+  Fosfatidylserin uten karboksylgruppen: dekarboksylasen spalter den av som CO₂, og karbonet får
+  en H i stedet (s. 20). Hodegruppen er etanolamin. R₁ og R₂ står for hydrokarbonkjeden i hver
+  fettsyre, som kan ha ulik lengde og metning. Karbonylgruppen (C=O) i acylgruppen er tegnet ut,
+  som i forelesningens figur. Tegnet som figuren av TAG-syntesen i forelesningen om
+  lipidmetabolisme (moduluke 15, s. 9), i samme stilling som glyserol-3-fosfat: C1 øverst med R₁
+  til høyre, R₂ til venstre på C2 og C3 nederst. Alle glyserolipidene er tegnet med samme
+  ryggrad, så bare det som endres i hvert trinn, er forskjellig. Figuren på s. 17 tegner begge
+  halene til venstre. Med C1 øverst står O på C2 til venstre, som i glyserol-3-fosfat
+  (sn-glyserol); betegnelsen «sn» er et tillegg som ikke står i forelesningen. Ladningen på
+  NH₃⁺ er tegnet som i forelesningen (s. 20). Ikke fra forelesning: O⁻ på fosfatet. Lysbildene
+  tegner fosfatet i fosfatidyletanolamin og fosfatidylkolin som Ⓟ uten ladning, og ladningen er
+  hentet fra fosfatidylserin og CDP-diacylglyserol på s. 19.
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: 0, y: 0, label: '1', show: true, tags: [c1] }
+  - { id: O1, el: O, x: 1, y: 0, tags: [o1] }
+  - { id: C2, el: C, x: 0, y: 1.1, label: '2', show: true, tags: [c2] }
+  - { id: O2, el: O, x: -1, y: 1.1, tags: [o2] }
+  - { id: H2, el: H, x: 1, y: 1.1, tags: [h2] }
+  - { id: C3, el: C, x: 0, y: 2.2, label: '3', show: true, tags: [c3] }
+  - { id: O3, el: O, x: 1.15, y: 2.2, tags: [o3, ester] }
+  - { id: CA1, el: C, x: 2, y: 0, show: true, tags: [acyl-1] }
+  - { id: OCA1, el: O, x: 2, y: -1, tags: [acyl-1] }
+  - { id: R1, el: R, x: 3, y: 0, tags: [acyl-1] }
+  - { id: CA2, el: C, x: -2, y: 1.1, show: true, tags: [acyl-2] }
+  - { id: OCA2, el: O, x: -2, y: 0.1, tags: [acyl-2] }
+  - { id: R2, el: R, x: -3, y: 1.1, tags: [acyl-2] }
+  - { id: P3, el: P, x: 2.3, y: 2.2, tags: [phosphate] }
+  - { id: OP3a, el: O, x: 2.3, y: 1.28, tags: [phosphate] }
+  - { id: OP3c, el: O, x: 2.3, y: 3.12, charge: -1, tags: [phosphate] }
+  - { id: O3S, el: O, x: 3.55, y: 2.2, tags: [ester, head-group] }
+  - { id: C3S, el: C, x: 4.85, y: 2.2, show: true, tags: [head-group] }
+  - { id: C2S, el: C, x: 4.85, y: 1.1, show: true, tags: [head-group] }
+  - { id: N2S, el: N, x: 4.85, y: 0, charge: 1, hSide: right, tags: [head-group, amino] }
+  - { id: H2S, el: H, x: 3.85, y: 1.1, tags: [head-group] }
+  - { id: H2Sb, el: H, x: 5.85, y: 1.1, tags: [head-group] }
+
+bonds:
+  - { a: C1, b: O1 }
+  - { a: C1, b: C2 }
+  - { a: C2, b: O2 }
+  - { a: C2, b: H2 }
+  - { a: C2, b: C3 }
+  - { a: C3, b: O3 }
+  - { a: O1, b: CA1, tags: [acyl-1] }
+  - { a: CA1, b: OCA1, order: 2, tags: [acyl-1] }
+  - { a: CA1, b: R1, tags: [acyl-1] }
+  - { a: O2, b: CA2, tags: [acyl-2] }
+  - { a: CA2, b: OCA2, order: 2, tags: [acyl-2] }
+  - { a: CA2, b: R2, tags: [acyl-2] }
+  - { a: O3, b: P3 }
+  - { a: P3, b: OP3a, order: 2 }
+  - { a: P3, b: OP3c }
+  - { a: P3, b: O3S }
+  - { a: O3S, b: C3S }
+  - { a: C3S, b: C2S }
+  - { a: C2S, b: N2S }
+  - { a: C2S, b: H2S }
+  - { a: C2S, b: H2Sb }
+
+abbreviations:
+  # Plassholderne for fettsyrekjedene (level 0: alltid en boks).
+  - { id: r1, label: 'R₁', level: 0, atoms: [R1], tags: [acyl-1] }
+  - { id: r2, label: 'R₂', level: 0, atoms: [R2], tags: [acyl-2] }

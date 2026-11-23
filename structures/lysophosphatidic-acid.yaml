@@ -1,0 +1,58 @@
+# Lysofosfatidat (1-acyl-sn-glyserol-3-fosfat). Generisk: R₁ er fettsyrekjeden.
+# Ikke kontrollert mot PubChem (R er en plassholder). tests/structures-more.test.ts
+# (GENERIC_IDS) krever at ryggraden er glyserol-3-fosfat, atom for atom.
+
+id: lysophosphatidic-acid
+projection: fischer
+drawnAs: 'lysofosfatidat (1-acylglyserol-3-fosfat), Fischer-projeksjon'
+note: >-
+  Glyserol-3-fosfat med én fettsyre, bundet med en esterbinding til O på C1. R₁ står for
+  hydrokarbonkjeden i fettsyren, som kan ha ulik lengde og metning. Karbonylgruppen (C=O) i
+  acylgruppen er tegnet ut, som i forelesningens figur. Tegnet som figuren av TAG-syntesen i
+  forelesningen om lipidmetabolisme (moduluke 15, s. 9), i samme stilling som glyserol-3-fosfat:
+  C1 øverst med R₁ til høyre, OH på C2 til venstre og C3 nederst. Alle glyserolipidene er
+  tegnet med samme ryggrad, så bare det som endres i hvert trinn, er forskjellig; i de andre
+  bærer O på C2 acylgruppen med R₂. Figuren på s. 17 tegner halene til venstre. Med C1
+  øverst står O på C2 til venstre, som i glyserol-3-fosfat (sn-glyserol); betegnelsen «sn» er
+  et tillegg som ikke står i forelesningen.
+  Fosfatgruppen er tegnet med to negative ladninger, som i forelesningen.
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: 0, y: 0, label: '1', show: true, tags: [c1] }
+  - { id: O1, el: O, x: 1, y: 0, tags: [o1] }
+  - { id: C2, el: C, x: 0, y: 1.1, label: '2', show: true, tags: [c2] }
+  - { id: O2, el: O, x: -1, y: 1.1, tags: [o2, hydroxyl] }
+  - { id: H2, el: H, x: 1, y: 1.1, tags: [h2] }
+  - { id: C3, el: C, x: 0, y: 2.2, label: '3', show: true, tags: [c3] }
+  - { id: O3, el: O, x: 1.15, y: 2.2, tags: [o3, ester] }
+  - { id: CA1, el: C, x: 2, y: 0, show: true, tags: [acyl-1] }
+  - { id: OCA1, el: O, x: 2, y: -1, tags: [acyl-1] }
+  - { id: R1, el: R, x: 3, y: 0, tags: [acyl-1] }
+  - { id: P3, el: P, x: 2.3, y: 2.2, tags: [phosphate, phosphate-3] }
+  - { id: OP3a, el: O, x: 2.3, y: 1.28, tags: [phosphate, phosphate-3] }
+  - { id: OP3b, el: O, x: 3.22, y: 2.2, charge: -1, tags: [phosphate, phosphate-3] }
+  - { id: OP3c, el: O, x: 2.3, y: 3.12, charge: -1, tags: [phosphate, phosphate-3] }
+
+bonds:
+  - { a: C1, b: O1 }
+  - { a: C1, b: C2 }
+  - { a: C2, b: O2 }
+  - { a: C2, b: H2 }
+  - { a: C2, b: C3 }
+  - { a: C3, b: O3 }
+  - { a: O1, b: CA1, tags: [acyl-1] }
+  - { a: CA1, b: OCA1, order: 2, tags: [acyl-1] }
+  - { a: CA1, b: R1, tags: [acyl-1] }
+  - { a: O3, b: P3, tags: [phosphate-3] }
+  - { a: P3, b: OP3a, order: 2 }
+  - { a: P3, b: OP3b }
+  - { a: P3, b: OP3c }
+
+groups:
+  - { id: p3, kind: phosphate, anchor: O3, atoms: [P3, OP3a, OP3b, OP3c] }
+
+abbreviations:
+  # Plassholderne for fettsyrekjedene (level 0: alltid en boks).
+  - { id: r1, label: 'R₁', level: 0, atoms: [R1], tags: [acyl-1] }

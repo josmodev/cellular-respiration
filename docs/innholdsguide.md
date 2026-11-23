@@ -611,6 +611,22 @@ Slik vises de:
 - **I detaljpanelet for et trinn:** substrat og produkt under «Strukturer» (`structureChange`), og koenzymenes tegninger under «Kofaktorer» eller «Delenzymer og koenzymer» (`structures` på kofaktoren).
 - **Selvtest:** med «Skjul navn → Metabolitter» står tegningene igjen uten navn («hvilket molekyl er dette?»). Knappen «Strukturer» skjuler tegningene i stedet («tegn molekylet selv»). Et klikk avslører ett navn eller én tegning. Navnene ved kofaktorbuene følger samme regel som reguleringsmerkene: bare et stoff som også er en stasjon på kartet, blir «?». Med «Strukturer» skjult holdes også parene og koenzymtegningene i panelet tilbake.
 
+### Generiske stoffer: plassholderen R
+
+Lipidene og fettsyrene har fettsyrekjeder av vilkårlig lengde, slik forelesningen tegner dem (R₁, R₂, R₃). Kjeden står som et eget «atom» med `el: R`, som alltid tegnes som en boks:
+
+```yaml
+atoms:
+  - { id: R1, el: R, x: 3, y: 0, tags: [acyl-1] }
+abbreviations:
+  - { id: r1, label: 'R₁', level: 0, atoms: [R1], tags: [acyl-1] }
+```
+
+- R har nøyaktig én binding og ingen ladning, `label` eller `show`. Den står alene i en forkortelse med `level: 0`, som betyr «alltid en boks», også når resten av molekylet tegnes helt ut.
+- Samme mekanisme brukes for proteinet ACP i acyl-ACP («ACP» er en del av enzymet).
+- Formelen regnes med R som eget «grunnstoff»: triacylglyserol har tre R i formelen. Det finnes ingen PubChem-post for et generisk stoff, så tegningene kontrolleres i stedet mot de entydige stoffene de bygger på: ryggraden atom for atom mot glyserol-3-fosfat og glyserol, hodegruppen i fosfatidylserin mot serin, cytidinfosfatet i CDP-diacylglyserol mot CMP og CoA-delen i acyl-CoA mot acetyl-CoA (`GENERIC_IDS` i `tests/structures-more.test.ts`). En ny generisk fil må stå der.
+- Alle ni glyserolipidene har samme ryggrad med samme koordinater: R₁ øverst til høyre, R₂ til venstre og fosfat, hodegruppe eller R₃ nederst til høyre, som figuren av TAG-syntesen i forelesningen. Da er det bare det som endres i hvert trinn, som er forskjellig fra tegning til tegning.
+
 ### To former av samme molekyl (`pair`)
 
 NAD⁺ og NADH, FAD og FADH₂, ATP og ADP, GTP og GDP, NADP⁺ og NADPH, lipoamid og dihydrolipoamid er samme molekyl i to former. `pair` i strukturfilen kobler dem sammen, og detaljpanelet tegner dem side om side med forskjellen uthevet:

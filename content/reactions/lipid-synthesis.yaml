@@ -60,6 +60,20 @@
     Fettsyren bindes med en esterbinding til den første OH-gruppen i glyserol-3-fosfat,
     og koenzym A frigjøres. Forelesningen kaller alle de tre enzymene som overfører en
     fettsyre, bare acyltransferaser.
+  structureChange:
+    highlight:
+      lysophosphatidic-acid: [acyl-1]
+    align: { glycerol-3-phosphate: C2, lysophosphatidic-acid: C2 }
+    note: >-
+      Acylgruppen fra acyl-CoA (R₁ med karbonylgruppen) bindes med en esterbinding til
+      oksygenet på C1. Resten av glyserol-3-fosfat, med fosfatgruppen på C3, er uendret.
+    review:
+      status: draft
+      sources:
+        - { source: lecture-lipid-metabolism, loc: 's. 9' }
+      note: >-
+        Figuren på s. 9 farger alle acylgruppene blå. Hvilken som er ny i trinnet, følger av
+        R₁, R₂ og R₃ og rekkefølgen i figuren, og det er den som utheves.
   review:
     status: draft
     sources:
@@ -94,6 +108,20 @@
         Her deler veien seg: fjernes fosfatgruppen, går det mot triacylglyserol
         (lagerfett). Beholdes den og får en polar hodegruppe, blir det et fosfolipid
         (membranlipid).
+  structureChange:
+    highlight:
+      phosphatidic-acid: [acyl-2]
+    align: { lysophosphatidic-acid: C2, phosphatidic-acid: C2 }
+    note: >-
+      Den andre acylgruppen (R₂ med karbonylgruppen) bindes med en esterbinding til
+      oksygenet på C2. Acylgruppen på C1 og fosfatgruppen på C3 er uendret.
+    review:
+      status: draft
+      sources:
+        - { source: lecture-lipid-metabolism, loc: 's. 9' }
+      note: >-
+        Figuren på s. 9 farger alle acylgruppene blå. Hvilken som er ny i trinnet, følger av
+        R₁, R₂ og R₃ og rekkefølgen i figuren, og det er den som utheves.
   review:
     status: draft
     sources:
@@ -170,6 +198,20 @@
     Forelesningen nevner også melkekjertelen under amming og tarmslimhinnen som steder
     der triacylglyserol lages. I tarmslimhinnen settes fettet fra kosten sammen igjen
     og pakkes i kylomikroner.
+  structureChange:
+    highlight:
+      triacylglycerol: [acyl-3]
+    align: { diacylglycerol: C2, triacylglycerol: C2 }
+    note: >-
+      Den tredje acylgruppen (R₃ med karbonylgruppen) bindes med en esterbinding til
+      oksygenet på C3, der fosfatgruppen satt før fosfatasen spaltet den av.
+    review:
+      status: draft
+      sources:
+        - { source: lecture-lipid-metabolism, loc: 's. 9' }
+      note: >-
+        Figuren på s. 9 farger alle acylgruppene blå. Hvilken som er ny i trinnet, følger av
+        R₁, R₂ og R₃ og rekkefølgen i figuren, og det er den som utheves.
   review:
     status: draft
     sources:
@@ -839,6 +881,19 @@
       - >-
         Glyserofosfolipidene kan gjøres om til hverandre: fosfatidylserin →
         fosfatidyletanolamin → fosfatidylkolin.
+  structureChange:
+    highlight:
+      phosphatidylserine: [carboxylate]
+    align: { phosphatidylserine: C2, phosphatidylethanolamine: C2 }
+    note: >-
+      Karboksylatgruppen (COO⁻) på serinresten går av som CO₂, og karbonet får en H i
+      stedet. Resten av molekylet er uendret.
+    review:
+      status: draft
+      sources:
+        - { source: lecture-lipid-metabolism, loc: 's. 20' }
+      note: >-
+        Figuren på s. 20 farger COO⁻ og CO₂ røde. Uthevingen følger den.
   review:
     status: draft
     sources:
@@ -872,6 +927,19 @@
       - >-
         Reaksjonen er en metylering. Metylgruppene kommer fra metionin (som
         S-adenosylmetionin).
+  structureChange:
+    highlight:
+      phosphatidylcholine: [methyl]
+    align: { phosphatidylethanolamine: C2, phosphatidylcholine: C2 }
+    note: >-
+      Nitrogenet i etanolamin får tre metylgrupper i stedet for de tre H-ene i NH₃⁺, og
+      hodegruppen blir kolin med en fast positiv ladning.
+    review:
+      status: draft
+      sources:
+        - { source: lecture-lipid-metabolism, loc: 's. 20' }
+      note: >-
+        Figuren på s. 20 farger de tre metylgruppene grønne. Uthevingen følger den.
   review:
     status: draft
     sources:

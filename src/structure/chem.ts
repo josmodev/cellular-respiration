@@ -43,7 +43,8 @@ export function bondOrderSum(index: StructureIndex, atomId: string): number {
 
 /**
  * Hvor mange bindinger atomet skal ha med den formelle ladningen det har.
- * Dekker det som trengs for metabolismen: C, H, O, N, S, P i vanlige tilstander.
+ * Dekker det som trengs for metabolismen: C, H, O, N, S, P i vanlige tilstander, og
+ * plassholderen R. R har ikke implisitte H, så `checkChemistry` krever nøyaktig én binding.
  * `null` betyr at kombinasjonen ikke er støttet og regnes som feil.
  */
 export function targetValence(el: Element, charge: number): number | null {
@@ -60,6 +61,9 @@ export function targetValence(el: Element, charge: number): number | null {
       return charge === 0 ? 2 : charge === -1 ? 1 : charge === 1 ? 3 : null
     case 'P':
       return charge === 0 ? 5 : null
+    case 'R':
+      // Plassholderen for en generisk gruppe (fettsyrekjede, protein) har én binding.
+      return charge === 0 ? 1 : null
   }
 }
 
@@ -79,7 +83,10 @@ export function implicitHydrogens(index: StructureIndex, atomId: string): number
   return IMPLICIT_H.has(atom.el) ? free : Math.min(free, 0)
 }
 
-/** Antall atomer per grunnstoff, medregnet H som ikke er tegnet. */
+/**
+ * Antall atomer per grunnstoff, medregnet H som ikke er tegnet. Plassholderen R telles
+ * som et eget «grunnstoff», så summeformelen til et generisk lipid får R i seg.
+ */
 export function elementCounts(structure: Structure): Record<string, number> {
   const index = indexStructure(structure)
   const counts: Record<string, number> = {}

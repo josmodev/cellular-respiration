@@ -1,0 +1,56 @@
+# Diacylglyserol (1,2-diacyl-sn-glyserol). Generisk: R₁ og R₂ er fettsyrekjedene.
+# Ikke kontrollert mot PubChem (R er en plassholder). tests/structures-more.test.ts
+# (GENERIC_IDS) krever at ryggraden er glyserol, atom for atom.
+
+id: diacylglycerol
+projection: fischer
+drawnAs: '1,2-diacylglyserol, Fischer-projeksjon'
+note: >-
+  Fosfatidat uten fosfatgruppen: fosfatasen har spaltet den av, og C3 har en OH-gruppe (s. 9).
+  R₁ og R₂ står for hydrokarbonkjeden i hver fettsyre, som kan ha ulik lengde og metning.
+  Karbonylgruppen (C=O) i acylgruppen er tegnet ut, som i forelesningens figur. Tegnet som
+  figuren av TAG-syntesen i forelesningen om lipidmetabolisme (moduluke 15, s. 9), i samme
+  stilling som glyserol-3-fosfat: C1 øverst med R₁ til høyre, R₂ til venstre på C2 og C3
+  nederst. Alle glyserolipidene er tegnet med samme ryggrad, så bare det som endres i hvert
+  trinn, er forskjellig. Figuren på s. 17 tegner begge halene til venstre. Med C1 øverst står O
+  på C2 til venstre, som i glyserol-3-fosfat (sn-glyserol); betegnelsen «sn» er et tillegg som
+  ikke står i forelesningen. Ikke fra forelesning: diacylglyserolet i lipolysen er tegnet som
+  det samme 1,2-diacylglyserolet. Forelesningen viser ikke hvilken esterbinding lipasene spalter
+  (s. 13 og 14). Posisjonene i lipolysen (1,2-diacylglyserol og 2-monoacylglyserol) er valgt for
+  tegningens skyld og står ikke i forelesningen.
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: 0, y: 0, label: '1', show: true, tags: [c1] }
+  - { id: O1, el: O, x: 1, y: 0, tags: [o1] }
+  - { id: C2, el: C, x: 0, y: 1.1, label: '2', show: true, tags: [c2] }
+  - { id: O2, el: O, x: -1, y: 1.1, tags: [o2] }
+  - { id: H2, el: H, x: 1, y: 1.1, tags: [h2] }
+  - { id: C3, el: C, x: 0, y: 2.2, label: '3', show: true, tags: [c3] }
+  - { id: O3, el: O, x: 1, y: 2.2, tags: [o3, hydroxyl] }
+  - { id: CA1, el: C, x: 2, y: 0, show: true, tags: [acyl-1] }
+  - { id: OCA1, el: O, x: 2, y: -1, tags: [acyl-1] }
+  - { id: R1, el: R, x: 3, y: 0, tags: [acyl-1] }
+  - { id: CA2, el: C, x: -2, y: 1.1, show: true, tags: [acyl-2] }
+  - { id: OCA2, el: O, x: -2, y: 0.1, tags: [acyl-2] }
+  - { id: R2, el: R, x: -3, y: 1.1, tags: [acyl-2] }
+
+bonds:
+  - { a: C1, b: O1 }
+  - { a: C1, b: C2 }
+  - { a: C2, b: O2 }
+  - { a: C2, b: H2 }
+  - { a: C2, b: C3 }
+  - { a: C3, b: O3 }
+  - { a: O1, b: CA1, tags: [acyl-1] }
+  - { a: CA1, b: OCA1, order: 2, tags: [acyl-1] }
+  - { a: CA1, b: R1, tags: [acyl-1] }
+  - { a: O2, b: CA2, tags: [acyl-2] }
+  - { a: CA2, b: OCA2, order: 2, tags: [acyl-2] }
+  - { a: CA2, b: R2, tags: [acyl-2] }
+
+abbreviations:
+  # Plassholderne for fettsyrekjedene (level 0: alltid en boks).
+  - { id: r1, label: 'R₁', level: 0, atoms: [R1], tags: [acyl-1] }
+  - { id: r2, label: 'R₂', level: 0, atoms: [R2], tags: [acyl-2] }

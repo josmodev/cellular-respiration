@@ -1,0 +1,30 @@
+# Fettsyre (generisk), tegnet som karboksylat R–COO⁻. R er hydrokarbonkjeden.
+# Ikke kontrollert mot PubChem (R er en plassholder); se GENERIC_IDS i
+# tests/structures-more.test.ts. Samme stilling som acyl-ACP: R til venstre, =O opp.
+
+id: fatty-acid
+projection: skeletal
+drawnAs: 'fettsyre, R–COO⁻'
+note: >-
+  R står for hydrokarbonkjeden, som kan ha ulik lengde og metning; palmitat er en fettsyre
+  med 16 karbon. Ved pH 7 er karboksylgruppen deprotonert (–COO⁻), som i forelesningen om
+  lipidmetabolisme (moduluke 15, s. 7: «R COO⁻»). Tegnet som fettsyren i forelesningen om
+  fettsyresyntese (s. 14): R til venstre, =O opp og O⁻ ned til høyre, i samme stilling som
+  acyl-ACP, som den spaltes av fra.
+review:
+  status: draft
+
+atoms:
+  - { id: R, el: R, x: 0, y: 0.5 }
+  - { id: C1, el: C, x: 0.87, y: 0, tags: [carboxylate] }
+  - { id: O1a, el: O, x: 0.87, y: -1, tags: [carboxylate] }
+  - { id: O1b, el: O, x: 1.74, y: 0.5, charge: -1, tags: [carboxylate] }
+
+bonds:
+  - { a: R, b: C1 }
+  - { a: C1, b: O1a, order: 2, tags: [carboxylate] }
+  - { a: C1, b: O1b, tags: [carboxylate] }
+
+abbreviations:
+  # Plassholderen for kjeden (level 0: alltid en boks).
+  - { id: r, label: 'R', level: 0, atoms: [R] }

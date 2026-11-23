@@ -388,10 +388,11 @@ labels:
       lod: mid,
       anchor: start,
     }
-  # Under den nedre av de to rette cisternene i vest, midt over navnet på ER-membranen
+  # Under den nedre av de to rette cisternene i vest, rett over navnet på ER-membranen
   # (layout/world.yaml). I korridoren mellom cisternene står trinnummerne når kartet er zoomet
-  # ut.
-  - { text: glatt ER, at: [500, 2050], kind: part, lod: mid }
+  # ut. Den sto på y 2050: nå står den under raden av strukturformler som står under cisternen,
+  # så den ikke står mellom to tegninger og leses som navnet på et molekyl.
+  - { text: glatt ER, at: [500, 2082], kind: part, lod: mid }
   # Gallesyresyntesen (layout/bile-acid-synthesis.yaml) har bare første trinn på kartet, og
   # merket sier at veien går videre (content/reactions/cholesterol.yaml: 7α-hydroksykolesterol
   # blir videre til gallesyrene). Øst for 7α-hydroksykolesterol, under cellemembranen.

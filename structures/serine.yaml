@@ -1,0 +1,35 @@
+# Serin (L-serin), tegnet som zwitterion: –NH₃⁺ og –COO⁻.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 5951 (L-serin, 2S).
+# Samme rader som alanin: karboksylgruppen øverst, aminogruppen til venstre på C2.
+
+id: serine
+projection: fischer
+drawnAs: 'L-serin (Fischer-projeksjon)'
+note: >-
+  Alanin med en OH-gruppe på C3. Ved pH 7 er aminogruppen protonert (–NH₃⁺) og
+  karboksylgruppen deprotonert (–COO⁻). L-aminosyre: aminogruppen til venstre når
+  karboksylgruppen står øverst. Forelesningene tegner serin som strekformel (lipidmetabolisme
+  s. 19, der OH-gruppen på C3 bindes til fosfatgruppen i fosfatidylserin) og som
+  strekformel med karboksylgruppen øverst (aminosyremetabolisme s. 10); her er det tegnet som
+  Fischer-projeksjon i samme rader som alanin og pyruvat.
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: 0, y: 0, label: '1', show: true, tags: [carboxylate, c1] }
+  - { id: O1a, el: O, x: -0.75, y: -0.66, tags: [carboxylate, o1] }
+  - { id: O1b, el: O, x: 0.75, y: -0.66, charge: -1, tags: [carboxylate, o1] }
+  - { id: C2, el: C, x: 0, y: 1.1, label: '2', show: true, tags: [c2, alpha-carbon] }
+  - { id: N2, el: N, x: -1, y: 1.1, charge: 1, tags: [amino, n2, alpha-amino] }
+  - { id: H2, el: H, x: 1, y: 1.1, tags: [h2] }
+  - { id: C3, el: C, x: 0, y: 2.2, label: '3', show: true, tags: [c3] }
+  - { id: O3, el: O, x: 1, y: 2.2, tags: [hydroxyl, o3] }
+
+bonds:
+  - { a: C1, b: O1a, order: 2, tags: [carboxylate] }
+  - { a: C1, b: O1b, tags: [carboxylate] }
+  - { a: C1, b: C2 }
+  - { a: C2, b: N2 }
+  - { a: C2, b: H2 }
+  - { a: C2, b: C3 }
+  - { a: C3, b: O3 }

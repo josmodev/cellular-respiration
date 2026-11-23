@@ -79,7 +79,7 @@
         'water',
       ],
     },
-    { key: 'energy', title: 'Energibærere', ids: ['atp', 'adp', 'amp', 'pi', 'gtp', 'gdp'] },
+    { key: 'energy', title: 'Energibærere', ids: ['atp', 'adp', 'amp', 'pi', 'ppi', 'gtp', 'gdp'] },
     {
       key: 'redox',
       title: 'Redoks-koenzymer',
@@ -156,10 +156,35 @@
       ids: [
         'acetyl-coa',
         'malonyl-coa',
+        'acyl-acp',
         'palmitate',
+        'fatty-acid',
+        'fatty-acyl-coa',
         'dihydroxyacetone-phosphate',
         'glycerol-3-phosphate',
         'glycerol',
+        // Generiske lipider (R₁, R₂, R₃ er plassholdere for fettsyrekjedene): TAG-syntesen og
+        // lipolysen.
+        'lysophosphatidic-acid',
+        'phosphatidic-acid',
+        'diacylglycerol',
+        'triacylglycerol',
+        'monoacylglycerol',
+      ],
+    },
+    {
+      key: 'phospholipids',
+      title: 'Glyserofosfolipider',
+      ids: [
+        'phosphatidic-acid',
+        'ctp',
+        'cdp-diacylglycerol',
+        'ppi',
+        'serine',
+        'phosphatidylserine',
+        'cmp',
+        'phosphatidylethanolamine',
+        'phosphatidylcholine',
       ],
     },
     {

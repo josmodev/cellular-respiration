@@ -52,8 +52,9 @@ compartments:
   # kartet er zoomet ut (stasjonsnavnene stikker da ut av cisternen), og i korridoren mellom
   # cisternene står trinnummerne. Navnet er midtstilt med fast størrelse på skjermen, så
   # midten står så langt øst at hele navnet er innenfor plasmamembranen ved den minste zoomen
-  # i nivået «vei», og en linjehøyde under «glatt ER» der.
-  er-membrane: { rect: [200, 1340, 890, 640], labelAt: [500, 2125], nameFrom: mid }
+  # i nivået «vei», og en linjehøyde under «glatt ER» der. Det sto på y 2125: det er flyttet
+  # ned sammen med «glatt ER», som nå står under raden av strukturformler under cisternen.
+  er-membrane: { rect: [200, 1340, 890, 640], labelAt: [500, 2151], nameFrom: mid }
 
 zones:
   # cytosol: glykolysen og det som grener av vestover fra den, ovenfra og ned
@@ -151,9 +152,11 @@ zones:
   # Lipidsyntesen (moduluke 15): to rette cisterner av glatt ER vest for glykolysen
   # (layout/cell.yaml), med syntesen av triacylglyserol på den nedre og glyserofosfolipidene
   # på den øvre. Området var [320, 1460, 900, 220] med antydningen «lipidsyntese». De to
-  # andre veiene ligger i området (within) og har ikke egen linje eller eget navn.
+  # andre veiene ligger i området (within) og har ikke egen linje eller eget navn. Høyden var
+  # 730: den går nå ned til like over fruktosen (y 2080), så strukturformlene får plass i
+  # cytosol under den nedre cisternen.
   - pathway: lipid-synthesis
-    rect: [220, 1250, 1040, 730]
+    rect: [220, 1250, 1040, 829]
     family: lipid
     rank: 3
     # Navnet i nivået «celle» står under streken (src/derive/far.ts finner plassen). Fremhevet
@@ -169,12 +172,12 @@ zones:
         from: 1
         until: 1
   - pathway: glycerophospholipid-synthesis
-    rect: [220, 1250, 1040, 730]
+    rect: [220, 1250, 1040, 829]
     within: lipid-synthesis
     family: lipid
     rank: 3
   - pathway: lipid-synthesis-from-glycerol
-    rect: [220, 1250, 1040, 730]
+    rect: [220, 1250, 1040, 829]
     within: lipid-synthesis
     family: lipid
     rank: 3
@@ -438,9 +441,10 @@ zones:
     rank: 3
   # Direkte deaminering av serin og treonin: en liten figur i cytosol under linjen fra pyruvat
   # og over peroksisomet. Den er en del av aminosyremetabolismen (partOf) og har ikke egen
-  # linje eller eget navn i nivået «celle».
+  # linje eller eget navn i nivået «celle». Bredden var 860: den er 20 større, så
+  # strukturformelen av serin får plass nordøst for stasjonen.
   - pathway: direct-deamination
-    rect: [2020, 2930, 860, 210]
+    rect: [2020, 2930, 880, 210]
     partOf: amino-acid-metabolism
     family: nitrogen
     rank: 3
@@ -547,8 +551,10 @@ zones:
   # vestveggen av mitokondriet, før β-oksidasjonen i matriks. De hører til β-oksidasjonen
   # (partOf) og har ikke eget navn: linjen og navnet til β-oksidasjonen står for dem.
   # Aktiveringen står i cytosol mellom peroksisomet og ru ER, helt inntil den ytre membranen.
+  # Høyden var 430: den er 60 større, så strukturformelen av fettsyren får plass under
+  # stasjonen (vest for den er peroksisomet og ru ER, øst for den kommer sporet inn).
   - pathway: fatty-acid-activation
-    rect: [2770, 3490, 160, 430]
+    rect: [2770, 3490, 160, 490]
     partOf: beta-oxidation
     family: lipid
     rank: 3

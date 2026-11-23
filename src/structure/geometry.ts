@@ -195,6 +195,7 @@ const GLYPH_WIDTH: Record<Element, number> = {
   P: 0.667,
   N: 0.722,
   S: 0.667,
+  R: 0.722,
 }
 const DIGIT_WIDTH = 0.556
 const SIGN_WIDTH = 0.584

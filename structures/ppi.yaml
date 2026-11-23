@@ -1,0 +1,36 @@
+# Pyrofosfat (PPᵢ), tegnet som difosfat P₂O₇⁴⁻.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 1023 (pyrofosforsyre) minus fire
+# protoner.
+
+id: ppi
+projection: skeletal
+drawnAs: 'pyrofosfat, difosfat (P₂O₇⁴⁻)'
+note: >-
+  To fosfatgrupper bundet sammen med en fosfoanhydridbinding. Tegnet helt deprotonert, som i
+  forelesningen om lipidmetabolisme (moduluke 15, s. 7), der pyrofosfat fra aktiveringen av
+  fettsyrene spaltes til to Pᵢ av uorganisk pyrofosfatase. Ikke fra forelesning: ved
+  pH 7 har det meste av pyrofosfatet ett proton igjen (HP₂O₇³⁻), og i cellen er mye av det
+  bundet til Mg²⁺.
+review:
+  status: draft
+
+atoms:
+  - { id: P1, el: P, x: 0, y: 0, tags: [phosphate] }
+  - { id: O1a, el: O, x: 0, y: -0.92, tags: [phosphate] }
+  - { id: O1b, el: O, x: -0.92, y: 0, charge: -1, hSide: left, tags: [phosphate] }
+  - { id: O1c, el: O, x: 0, y: 0.92, charge: -1, tags: [phosphate] }
+  - { id: O12, el: O, x: 1.05, y: 0, tags: [anhydride] }
+  - { id: P2, el: P, x: 2.1, y: 0, tags: [phosphate] }
+  - { id: O2a, el: O, x: 2.1, y: -0.92, tags: [phosphate] }
+  - { id: O2b, el: O, x: 3.02, y: 0, charge: -1, tags: [phosphate] }
+  - { id: O2c, el: O, x: 2.1, y: 0.92, charge: -1, tags: [phosphate] }
+
+bonds:
+  - { a: P1, b: O1a, order: 2 }
+  - { a: P1, b: O1b }
+  - { a: P1, b: O1c }
+  - { a: P1, b: O12, tags: [anhydride] }
+  - { a: O12, b: P2, tags: [anhydride] }
+  - { a: P2, b: O2a, order: 2 }
+  - { a: P2, b: O2b }
+  - { a: P2, b: O2c }

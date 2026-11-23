@@ -1,0 +1,46 @@
+# Monoacylglyserol, tegnet som 2-monoacylglyserol. Generisk: R₂ er fettsyrekjeden.
+# Ikke kontrollert mot PubChem (R er en plassholder). tests/structures-more.test.ts
+# (GENERIC_IDS) krever at ryggraden er glyserol, atom for atom.
+
+id: monoacylglycerol
+projection: fischer
+drawnAs: '2-monoacylglyserol, Fischer-projeksjon'
+note: >-
+  Ikke fra forelesning: hvilken posisjon fettsyren sitter på. Forelesningen nevner
+  monoacylglyserol bare med navn (s. 13 og 14). Her er fettsyren tegnet på C2, slik at lipolysen
+  går triacylglyserol → 1,2-diacylglyserol → 2-monoacylglyserol med samme ryggrad som syntesen;
+  kjeden heter derfor R₂. Posisjonene i lipolysen (1,2-diacylglyserol og
+  2-monoacylglyserol) er valgt for tegningens skyld og står ikke i forelesningen. R₂ står for hydrokarbonkjeden i fettsyren, som kan ha ulik lengde og
+  metning. Karbonylgruppen (C=O) i acylgruppen er tegnet ut, som i forelesningens figur. Tegnet
+  som figuren av TAG-syntesen i forelesningen om lipidmetabolisme (moduluke 15, s. 9), i samme
+  stilling som glyserol-3-fosfat: C1 øverst, R₂ til venstre på C2 og C3 nederst. Alle glyserolipidene er tegnet med samme ryggrad, så bare det som endres i hvert
+  trinn, er forskjellig. Figuren på s. 17 tegner begge halene til venstre.
+review:
+  status: draft
+
+atoms:
+  - { id: C1, el: C, x: 0, y: 0, label: '1', show: true, tags: [c1] }
+  - { id: O1, el: O, x: 1, y: 0, tags: [o1, hydroxyl] }
+  - { id: C2, el: C, x: 0, y: 1.1, label: '2', show: true, tags: [c2] }
+  - { id: O2, el: O, x: -1, y: 1.1, tags: [o2] }
+  - { id: H2, el: H, x: 1, y: 1.1, tags: [h2] }
+  - { id: C3, el: C, x: 0, y: 2.2, label: '3', show: true, tags: [c3] }
+  - { id: O3, el: O, x: 1, y: 2.2, tags: [o3, hydroxyl] }
+  - { id: CA2, el: C, x: -2, y: 1.1, show: true, tags: [acyl-2] }
+  - { id: OCA2, el: O, x: -2, y: 0.1, tags: [acyl-2] }
+  - { id: R2, el: R, x: -3, y: 1.1, tags: [acyl-2] }
+
+bonds:
+  - { a: C1, b: O1 }
+  - { a: C1, b: C2 }
+  - { a: C2, b: O2 }
+  - { a: C2, b: H2 }
+  - { a: C2, b: C3 }
+  - { a: C3, b: O3 }
+  - { a: O2, b: CA2, tags: [acyl-2] }
+  - { a: CA2, b: OCA2, order: 2, tags: [acyl-2] }
+  - { a: CA2, b: R2, tags: [acyl-2] }
+
+abbreviations:
+  # Plassholderne for fettsyrekjedene (level 0: alltid en boks).
+  - { id: r2, label: 'R₂', level: 0, atoms: [R2], tags: [acyl-2] }

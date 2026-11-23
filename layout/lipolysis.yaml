@@ -21,10 +21,13 @@ pathway: lipolysis
 origin: [360, 2400]
 template: { kind: free }
 
+# Strukturformlene står under stasjonene, alle tre like langt ned (offset), så navnet over
+# tegningen går klar av vannbuen til ATGL. Tegningen av triacylglyserol er skjøvet mot øst,
+# innenfor vestkanten av området.
 nodes:
-  triacylglycerol@cytosol: { at: [0, 0], label: S, short: true }
-  diacylglycerol@cytosol: { at: [340, 0], label: S, short: true }
-  monoacylglycerol: { at: [680, 0], label: S, short: true }
+  triacylglycerol@cytosol: { at: [0, 0], label: S, short: true, structure: { offset: [31, 60] } }
+  diacylglycerol@cytosol: { at: [340, 0], label: S, short: true, structure: { offset: [0, 60] } }
+  monoacylglycerol: { at: [680, 0], label: S, short: true, structure: { offset: [0, 60] } }
 
 ghosts:
   - { node: glycerol, at: [980, 0], label: N }

@@ -1,0 +1,91 @@
+# Cytidinmonofosfat (CMP). Samme tegning som AMP med cytosin i stedet for adenin.
+# Kontrollert av tests/structures-more.test.ts mot PubChem CID 6131.
+# Ribosen er en Haworth-ring (haworthRings): basen og C5′ står over ringplanet (β-D-ribofuranose),
+# OH-gruppene på C2′ og C3′ under. CDP-diacylglyserol har cytidinfosfatet med nøyaktig disse
+# koordinatene, forskjøvet.
+
+id: cmp
+projection: skeletal
+drawnAs: 'CMP (cytidinmonofosfat), CMP²⁻'
+note: >-
+  Frigjøres når serin bindes til CDP-diacylglyserol (forelesningen om lipidmetabolisme,
+  moduluke 15, s. 19). Tegnet som AMP: fosfatgruppen til venstre, ribose som ring og basen
+  øverst til høyre. Basen er cytosin, festet til C1′ med N1. Forelesningen (s. 19) tegner
+  fosfatgruppen i CMP med én OH og én O⁻; her er den tegnet helt deprotonert, slik lærebøkene
+  skriver fosfatgrupper ved pH 7.
+review:
+  status: draft
+
+atoms:
+  - { id: C1R, el: C, x: 1.3, y: -0.1, label: "1'", tags: [ribose] }
+  - { id: C2R, el: C, x: 0.62, y: 0.85, label: "2'", tags: [ribose] }
+  - { id: C3R, el: C, x: -0.62, y: 0.85, label: "3'", tags: [ribose] }
+  - { id: C4R, el: C, x: -1.3, y: -0.1, label: "4'", tags: [ribose] }
+  - { id: O4R, el: O, x: 0, y: -0.72, tags: [ribose] }
+  - { id: C5R, el: C, x: -2.05, y: -1.05, label: "5'", show: true, tags: [ribose] }
+  - { id: O2R, el: O, x: 0.62, y: 1.8, tags: [ribose, hydroxyl] }
+  - { id: O3R, el: O, x: -0.62, y: 1.8, hSide: left, tags: [ribose, hydroxyl] }
+  - { id: O5R, el: O, x: -3.05, y: -1.05, tags: [ribose, ester] }
+  - { id: PA, el: P, x: -4.1, y: -1.05, tags: [phosphate-alpha, phosphate] }
+  - { id: OA1, el: O, x: -4.1, y: -1.97, charge: -1, tags: [phosphate-alpha, phosphate] }
+  - { id: OA2, el: O, x: -4.1, y: -0.13, tags: [phosphate-alpha, phosphate] }
+  - {
+      id: OA3,
+      el: O,
+      x: -5.02,
+      y: -1.05,
+      charge: -1,
+      hSide: left,
+      tags: [phosphate-alpha, phosphate],
+    }
+  - { id: N1C, el: N, x: 1.3, y: -1.4, tags: [cytosine] }
+  - { id: C2C, el: C, x: 0.434, y: -1.9, tags: [cytosine] }
+  - { id: O2C, el: O, x: -0.432, y: -1.4, tags: [cytosine] }
+  - { id: N3C, el: N, x: 0.434, y: -2.9, tags: [cytosine] }
+  - { id: C4C, el: C, x: 1.3, y: -3.4, tags: [cytosine] }
+  - { id: N4C, el: N, x: 1.3, y: -4.4, tags: [cytosine] }
+  - { id: C5C, el: C, x: 2.166, y: -2.9, tags: [cytosine] }
+  - { id: C6C, el: C, x: 2.166, y: -1.9, tags: [cytosine] }
+
+bonds:
+  - { a: C1R, b: C2R, perspective: wedge }
+  - { a: C2R, b: C3R, perspective: bold }
+  - { a: C4R, b: C3R, perspective: wedge }
+  - { a: C4R, b: O4R }
+  - { a: O4R, b: C1R }
+  - { a: C4R, b: C5R }
+  - { a: C2R, b: O2R }
+  - { a: C3R, b: O3R }
+  - { a: C5R, b: O5R }
+  - { a: O5R, b: PA }
+  - { a: PA, b: OA1 }
+  - { a: PA, b: OA2, order: 2 }
+  - { a: PA, b: OA3 }
+  - { a: C1R, b: N1C }
+  - { a: N1C, b: C2C }
+  - { a: C2C, b: O2C, order: 2 }
+  - { a: C2C, b: N3C }
+  - { a: N3C, b: C4C, order: 2 }
+  - { a: C4C, b: N4C }
+  - { a: C4C, b: C5C }
+  - { a: C5C, b: C6C, order: 2 }
+  - { a: C6C, b: N1C }
+
+groups:
+  - { id: p5, kind: phosphate, anchor: O5R, atoms: [PA, OA2, OA1, OA3] }
+
+haworthRings:
+  - [C1R, C2R, C3R, C4R, O4R]
+
+abbreviations:
+  - id: cytosine
+    label: 'cytosin'
+    level: 1
+    tags: [cytosine]
+    atoms: [N1C, C2C, O2C, N3C, C4C, N4C, C5C, C6C]
+  - id: cytidine
+    label: 'cytidin'
+    level: 2
+    tags: [cytosine, ribose]
+    # prettier-ignore
+    atoms: [N1C, C2C, O2C, N3C, C4C, N4C, C5C, C6C, C1R, C2R, C3R, C4R, O4R, C5R, O2R, O3R]

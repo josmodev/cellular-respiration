@@ -159,10 +159,30 @@ const AtomId = z
  *                          til begge ringene); steroid-nucleus er C1–C17, side-chain C20–C27
  *   delta-5                dobbeltbindingen C5=C6 i kolesterol
  * 3-OH i kolesterol utheves med `o3` (eller `hydroxyl`, som bare finnes der).
+ *
+ * Generiske lipider og fettsyrer (moduluke 15): kjeden er plassholderen R (`el: R`, se
+ * ELEMENTS), som alltid tegnes som boks («R₁», «R», «ACP»). Glyserolipidene har ryggraden fra
+ * glyserol-3-fosfat (c1 …, o1 …, h2 som der), og i tillegg:
+ *
+ *   acyl-1, acyl-2, acyl-3 acylgruppen på oksygenet på C1, C2 eller C3 i glyserol: karbonyl-
+ *                          karbonet, =O og R, bindingene mellom dem og esterbindingen O–C.
+ *                          Også på boksen («R₁»), så den lyser med
+ *   head-group             hodegruppen i fosfatidylserin, -etanolamin og -kolin (atomene fra
+ *                          serin, med bro-oksygenet til fosfatet, og metylgruppene i kolin)
+ *   fatty-acyl             R–C(=O)– i acyl-CoA og acyl-ACP: karbonylkarbonet, =O og R
+ *   cytosine               cytosinringen i CTP, CMP og CDP-diacylglyserol
+ *   phosphate-alpha/-beta  i CDP-diacylglyserol: α er fosfatet fra CTP (på ribosen), β fosfatet
+ *                          fra fosfatidat
  */
 const Tag = z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/, 'tag må være kebab-case')
 
-export const ELEMENTS = ['C', 'H', 'O', 'P', 'N', 'S'] as const
+/**
+ * Grunnstoffene, pluss plassholderen `R`: en generisk gruppe (fettsyrekjeden R₁, R₂, R₃ i
+ * lipidene, proteinet ACP) som ikke er et bestemt atom. R har alltid én binding, står alene i
+ * en forkortelse med `level: 0` og tegnes derfor alltid som boks («R₁», «ACP»). En struktur
+ * med R kan ikke skrives som molfil (molfile.ts), og kontrolleres ikke mot PubChem.
+ */
+export const ELEMENTS = ['C', 'H', 'O', 'P', 'N', 'S', 'R'] as const
 export const Element = z.enum(ELEMENTS)
 export type Element = z.infer<typeof Element>
 
@@ -251,6 +271,8 @@ export type Group = z.infer<typeof Group>
  *
  * `atoms` er atomene som skjules. Nøyaktig én binding skal gå fra disse til resten av
  * molekylet; boksen henger i den bindingen. `level` sier når delen slås sammen:
+ *   0  alltid, også når resten av molekylet tegnes helt ut. Bare for plassholderen `R`:
+ *      forkortelsen har nøyaktig ett atom, og det er et R-atom («R₁», «ACP»)
  *   1  ved første forkortingsnivå (`abbreviation: 1`), og også ved nivå 2
  *   2  bare ved det mest forkortede nivået (`abbreviation: 2`)
  * Forkortelser kan ligge inni hverandre (adenin i adenosin i ADP-ribose); da vinner den ytterste.
@@ -264,7 +286,7 @@ export const Abbreviation = z.strictObject({
     ),
   /** Teksten i boksen, f.eks. «adenosin» eller «CoA». */
   label: z.string().min(1).max(28),
-  level: z.union([z.literal(1), z.literal(2)]),
+  level: z.union([z.literal(0), z.literal(1), z.literal(2)]),
   atoms: z.array(AtomId).min(1),
   /** Midten av boksen [x, y]. Utelatt = i forlengelsen av bindingen boksen henger i. */
   at: z.tuple([z.number(), z.number()]).optional(),
@@ -345,6 +367,23 @@ export const Structure = z
         })
       }
       ids.add(atom.id)
+      if (atom.el === 'R') {
+        for (const field of ['label', 'labelOffset', 'hSide'] as const) {
+          if (atom[field] === undefined) continue
+          ctx.addIssue({
+            code: 'custom',
+            path: ['atoms', i, field],
+            message: `${field} brukes ikke på plassholderen R (den tegnes som boks)`,
+          })
+        }
+        if (atom.charge !== 0 || atom.show) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['atoms', i],
+            message: 'plassholderen R har ikke ladning og ikke show',
+          })
+        }
+      }
       if (atom.origin && atom.el !== 'C') {
         ctx.addIssue({
           code: 'custom',
@@ -541,6 +580,31 @@ export const Structure = z
           code: 'custom',
           path: ['abbreviations', i, 'atoms'],
           message: `nøyaktig én binding skal gå ut av forkortelsen «${abbreviation.id}», fant ${crossing.length}`,
+        })
+      }
+      if (abbreviation.level === 0) {
+        const only = abbreviation.atoms.length === 1 ? abbreviation.atoms[0] : undefined
+        if (!only || s.atoms.find((atom) => atom.id === only)?.el !== 'R') {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['abbreviations', i, 'atoms'],
+            message: `forkortelsen «${abbreviation.id}» har level 0 og skal bestå av nøyaktig ett R-atom`,
+          })
+        }
+      }
+    })
+
+    // Hver plassholder står i nøyaktig én forkortelse med level 0, så den alltid er en boks.
+    s.atoms.forEach((atom, i) => {
+      if (atom.el !== 'R') return
+      const boxes = s.abbreviations.filter(
+        (abbreviation) => abbreviation.level === 0 && abbreviation.atoms.includes(atom.id),
+      )
+      if (boxes.length !== 1) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['atoms', i],
+          message: `plassholderen «${atom.id}» skal stå i nøyaktig én forkortelse med level 0, fant ${boxes.length}`,
         })
       }
     })

@@ -36,7 +36,8 @@ nodes:
   # kofaktorbuen til forlengelsen.
   malonyl-coa:
     { at: [360, 0], label: S, labelOffset: [10, 8], structure: { side: S, offset: [30, 0] } }
-  acyl-acp: { at: [880, 0], label: S, labelOffset: [16, 6] }
+  # Tegningen står litt ned, så navnet over den går klar av pilhodet fra forlengelsen.
+  acyl-acp: { at: [880, 0], label: S, labelOffset: [16, 6], structure: { offset: [0, 12] } }
   palmitate: { at: [1140, 0], label: N, labelOffset: [16, -6] }
 
 ghosts:
