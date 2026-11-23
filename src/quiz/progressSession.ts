@@ -43,6 +43,7 @@ import {
   withSameDay,
   withSettings,
 } from './progress'
+import { mergeProgress } from './progressMerge'
 import type { GradeDetail, ReviewFamily } from './review'
 import {
   type Blocked,
@@ -321,10 +322,17 @@ export class ProgressSession {
     return this.exportText(now)
   }
 
-  /** Kvitteringen før import (SPEC 5.6), eller hvorfor filen ikke kan leses. */
-  previewImport(text: string): ImportOutcome {
+  /**
+   * Kvitteringen før import (SPEC 5.6), eller hvorfor filen ikke kan leses. Med `mergeInto`
+   * (navnet på brukeren enheten er koblet til) er det kvitteringen før `importMerge`.
+   */
+  previewImport(text: string, mergeInto: string | null = null): ImportOutcome {
     const checked = checkImport(text, this.#parseOptions())
-    return checked.ok ? { ok: true, message: checked.summary } : checked
+    if (!checked.ok) return checked
+    return {
+      ok: true,
+      message: mergeInto === null ? checked.summary : checked.mergeSummary(mergeInto),
+    }
   }
 
   /**
@@ -359,6 +367,57 @@ export class ProgressSession {
       ok: true,
       message: `Importerte resultater for ${taskCount(this.#progress)} oppgaver og kort.${dropped}`,
     }
+  }
+
+  /**
+   * Import når enheten er koblet til en bruker: filen flettes inn (progressMerge.ts) i stedet
+   * for å erstatte, så synkroniseringen etterpå fletter den inn hos brukeren også, og ingenting
+   * som er øvd her eller på andre enheter, forsvinner. Kopien tas først, som ved vanlig import.
+   */
+  importMerge(text: string, now: Date): ImportOutcome {
+    const checked = checkImport(text, this.#parseOptions())
+    if (!checked.ok) return checked
+    if (this.#blocked !== null) return { ok: false, message: IMPORT_REFUSED_BACKUP }
+    if (this.#storage) {
+      const read = readRaw(this.#storage, PROGRESS_STORAGE_KEY)
+      if (!read.ok) return { ok: false, message: IMPORT_REFUSED_BACKUP }
+      if (read.raw !== null && !writeExact(this.#storage, PROGRESS_IMPORT_BACKUP_KEY, read.raw)) {
+        return { ok: false, message: IMPORT_REFUSED_BACKUP }
+      }
+    }
+    this.mergeRemote(checked.parsed.progress, now)
+    if (this.#storageFailed) return { ok: false, message: IMPORT_NOT_SAVED }
+    const dropped =
+      checked.parsed.dropped > 0
+        ? ` ${checked.parsed.dropped} ugyldige innføringer ble hoppet over.`
+        : ''
+    return {
+      ok: true,
+      message: `Flettet inn resultater for ${taskCount(checked.parsed.progress)} oppgaver og kort.${dropped}`,
+    }
+  }
+
+  /**
+   * Synkronisering: fremdriften fra en annen enhet flettes inn (progressMerge.ts). Ingenting
+   * registrert går tapt, og innstillingene står. Leser det lagrede på nytt først, som ellers.
+   * `reference` er det pålitelige «nå» flettingen bruker (tjenerens tid når den er kjent).
+   */
+  mergeRemote(remote: Progress, now: Date, reference: Date = now): void {
+    this.#commit(now, (progress, sameDay) => ({
+      next: mergeProgress(progress, remote, reference),
+      sameDay,
+    }))
+  }
+
+  /**
+   * Synkronisering: fremdriften erstattes med `remote` (innstillingene står). Brukes bare når
+   * det som lå her, alt er tatt vare på (se `SYNC_BACKUP_KEY` i syncEngine.ts).
+   */
+  replaceWith(remote: Progress, now: Date): void {
+    this.#commit(now, (progress) => ({
+      next: { ...remote, settings: progress.settings },
+      sameDay: {},
+    }))
   }
 
   /**

@@ -44,6 +44,15 @@ function parseOptions(): ParseOptions {
 // Milepælene stemples ikke lenger (SPEC 1.1, etappe Ø7). Datoene
 // som alt er lagret i `milestones`, røres ikke og blir med i eksporten.
 
+/**
+ * Hvor en endring kom fra:
+ *   local     gjort i denne fanen (svar, innstillinger, import, nullstilling)
+ *   external  en annen fane har skrevet (lest på nytt fra lagringen)
+ *   sync      flettet inn fra tjeneren
+ * Synkroniseringen sender bare for `local`, så to faner ikke sender den samme endringen.
+ */
+export type ChangeOrigin = 'local' | 'external' | 'sync'
+
 export interface StoreOptions {
   /** Lytt etter endringer fra andre faner (bare i nettleseren). */
   listen?: boolean
@@ -70,6 +79,7 @@ class QuizProgressStore {
   blocked = $state<Blocked | null>(null)
 
   #session: ProgressSession
+  #listeners = new Set<(origin: ChangeOrigin) => void>()
 
   constructor(
     storage: KeyValueStorage | null = inBrowser ? browserStorage() : null,
@@ -239,9 +249,12 @@ class QuizProgressStore {
     return text
   }
 
-  /** Kvitteringen før import (SPEC 5.6), eller hvorfor filen ikke kan leses. */
-  previewImport(text: string): ImportOutcome {
-    return this.#session.previewImport(text)
+  /**
+   * Kvitteringen før import (SPEC 5.6), eller hvorfor filen ikke kan leses. `mergeInto` er
+   * navnet på brukeren enheten er koblet til (da flettes filen inn, se `importMerge`).
+   */
+  previewImport(text: string, mergeInto: string | null = null): ImportOutcome {
+    return this.#session.previewImport(text, mergeInto)
   }
 
   /** Erstatter fremdriften med innholdet i en eksportfil. Det som lå der, kopieres først. */
@@ -251,12 +264,46 @@ class QuizProgressStore {
     return outcome
   }
 
-  #refresh(): void {
-    this.#session.refresh()
+  /** Import når enheten er koblet til en bruker: filen flettes inn i stedet for å erstatte. */
+  importMerge(text: string, now = new Date()): ImportOutcome {
+    const outcome = this.#session.importMerge(text, now)
     this.#sync()
+    return outcome
   }
 
-  #sync(): void {
+  /** Synkronisering: fremdriften fra en annen enhet flettes inn (se progressMerge.ts). */
+  mergeRemote(remote: Progress, reference?: Date, now = new Date()): void {
+    this.#session.mergeRemote(remote, now, reference ?? now)
+    this.#sync('sync')
+  }
+
+  /** Synkronisering: fremdriften erstattes (innstillingene står). Kopien er tatt først. */
+  replaceWith(remote: Progress, now = new Date()): void {
+    this.#session.replaceWith(remote, now)
+    this.#sync('sync')
+  }
+
+  /** Leser det lagrede på nytt hvis en annen fane har skrevet (før synkroniseringen leser). */
+  reread(): void {
+    this.#refresh()
+  }
+
+  /**
+   * Kalles etter hver endring av fremdriften, med hvor den kom fra (`ChangeOrigin`). Gir en
+   * funksjon som slutter å lytte.
+   */
+  onChange(listener: (origin: ChangeOrigin) => void): () => void {
+    this.#listeners.add(listener)
+    return () => this.#listeners.delete(listener)
+  }
+
+  #refresh(): void {
+    const before = this.#session.progress
+    this.#session.refresh()
+    if (this.#session.progress !== before) this.#sync('external')
+  }
+
+  #sync(origin: ChangeOrigin = 'local'): void {
     const view = this.#session.view
     this.current = view
     this.saved = this.#session.progress
@@ -266,6 +313,13 @@ class QuizProgressStore {
     this.status = this.#session.status
     this.blocked = this.#session.blocked
     this.storageFailed = this.#session.storageFailed
+    for (const listener of this.#listeners) {
+      try {
+        listener(origin)
+      } catch {
+        // En lytter som feiler, skal ikke stanse øvingen.
+      }
+    }
   }
 }
 

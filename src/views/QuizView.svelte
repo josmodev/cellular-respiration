@@ -13,7 +13,7 @@
                              kartet (#/kart?ov=sett:<id>). Et sett som er i gang i fanen
                              (utkastet i sessionStorage), får «Fortsett settet →»
     Nederst                  pensum hittil, tidsramme, nye kort, rekke, eksport, import og
-                             nullstilling
+                             nullstilling, og så «Synkronisering» (src/views/SyncPanel.svelte)
 
   De gamle fanene (#/ov/kort osv.) sendes videre hit (src/store/route.ts, quizRedirect).
   Tallene regnes ut av fremdriften (stair.ts, todayReview.ts, overview.ts), aldri lagret.
@@ -37,6 +37,7 @@
     PRACTICE_UI,
     SET_UI,
     setResultText,
+    SYNC_UI,
     shortDay,
   } from '../quiz/practiceText'
   import { formatPoints } from '../quiz/scoring'
@@ -53,6 +54,7 @@
     streakOf,
   } from '../quiz/progress'
   import { quizProgress } from '../quiz/progress.svelte'
+  import { quizSync } from '../quiz/sync.svelte'
   import { buildStairs, MINUTES_PER_DAY_CHOICES, STEP_NAMES, type StepState } from '../quiz/stair'
   import {
     daysToCatchUp,
@@ -62,6 +64,7 @@
     planReview,
   } from '../quiz/todayReview'
   import StepRing from '../quiz/ui/StepRing.svelte'
+  import SyncPanel from './SyncPanel.svelte'
   import { mapHrefForPensum, pensumFromMapWeek, sameSelection } from '../quiz/weekLink'
   import { app } from '../store/app.svelte'
 
@@ -187,8 +190,10 @@
     if (!file) return
     try {
       const text = await file.text()
-      // Kvitteringen før import erstatter fremdriften (SPEC 5.6).
-      const preview = quizProgress.previewImport(text)
+      // Kvitteringen før import erstatter fremdriften (SPEC 5.6). Er enheten koblet til en
+      // bruker, flettes filen inn i stedet (her og på tjeneren), og kvitteringen sier det.
+      const into = quizSync.snapshot.connected ? (quizSync.snapshot.name ?? '') : null
+      const preview = quizProgress.previewImport(text, into)
       if (!preview.ok) {
         message = preview.message
         return
@@ -197,7 +202,10 @@
         message = OV_PAGE.importCancelled
         return
       }
-      message = quizProgress.importText(text).message
+      message =
+        into === null
+          ? quizProgress.importText(text).message
+          : quizProgress.importMerge(text).message
     } catch {
       message = OV_PAGE.importUnreadable
     }
@@ -206,6 +214,53 @@
   function reset(): void {
     confirmReset = false
     message = quizProgress.reset().message
+  }
+
+  // «Nullstill» på en koblet enhet: et uttrykkelig valg mellom å koble fra og nullstille bare
+  // her, og å slette fremdriften på tjeneren også (docs/synkronisering.md).
+  let resetBusy = $state(false)
+  let resetBox = $state<HTMLElement>()
+
+  $effect(() => {
+    if (confirmReset && quizSync.snapshot.connected) resetBox?.focus()
+  })
+
+  async function resetConnected(everywhere: boolean): Promise<void> {
+    resetBusy = true
+    message = everywhere ? null : SYNC_UI.resetBusy
+    try {
+      if (everywhere) {
+        // Kopi først, som ellers før fremdriften slettes her.
+        if (!quizSync.engine.backupBeforeReset()) {
+          message = SYNC_UI.resetNotDone(SYNC_UI.resetBackupFailed)
+          return
+        }
+        const outcome = await quizSync.engine.deleteUser()
+        if (!outcome.ok) {
+          message = SYNC_UI.resetNotDone(outcome.message)
+          return
+        }
+      } else {
+        // Full runde først (hent → flett → send); nullstilles bare når den ender synkronisert
+        // mot en bruker som finnes. Meldingen derfra er en hel setning. Bekreftelsen må
+        // fortsatt gjelde når en annen fane har holdt låsen.
+        const outcome = await quizSync.engine.resetLocal(() => confirmReset)
+        if (!outcome.ok) {
+          message = outcome.message
+          confirmReset = false
+          return
+        }
+        const cleared = quizProgress.reset()
+        message = cleared.ok ? outcome.message : cleared.message
+        confirmReset = false
+        return
+      }
+      const cleared = quizProgress.reset()
+      message = cleared.ok ? SYNC_UI.resetEverywhereDone : cleared.message
+      confirmReset = false
+    } finally {
+      resetBusy = false
+    }
   }
 
   const unsavedDays = $derived(practiceDaysSinceBackup(quizProgress.current))
@@ -599,7 +654,11 @@
       {/if}
     </p>
     <p class="small muted">
-      {OV_PAGE.storage} <code>{PROGRESS_STORAGE_KEY}</code>{OV_PAGE.storageEnd}
+      {#if quizSync.snapshot.connected}
+        {SYNC_UI.storageSynced(quizSync.snapshot.name ?? '')}
+      {:else}
+        {OV_PAGE.storage} <code>{PROGRESS_STORAGE_KEY}</code>{OV_PAGE.storageEnd}
+      {/if}
       {settings.lastBackup
         ? OV_PAGE.lastBackup(shortDay(settings.lastBackup))
         : OV_PAGE.neverBackup}
@@ -617,7 +676,53 @@
         aria-label={OV_PAGE.importLabel}
         onchange={importFile}
       />
-      {#if confirmReset}
+      {#if confirmReset && quizSync.snapshot.connected}
+        <div
+          class="reset-box"
+          role="group"
+          aria-labelledby="reset-heading"
+          tabindex="-1"
+          bind:this={resetBox}
+        >
+          <p class="strong" id="reset-heading">
+            {SYNC_UI.resetHeading(quizSync.snapshot.name ?? '')}
+          </p>
+          <div class="reset-choice">
+            <button
+              type="button"
+              class="btn"
+              disabled={resetBusy}
+              onclick={() => resetConnected(false)}
+            >
+              {SYNC_UI.resetLocal}
+            </button>
+            <p class="small muted">{SYNC_UI.resetLocalHelp(quizSync.snapshot.name ?? '')}</p>
+          </div>
+          <div class="reset-choice">
+            <button
+              type="button"
+              class="btn danger"
+              disabled={resetBusy}
+              onclick={() => resetConnected(true)}
+            >
+              {SYNC_UI.resetEverywhere}
+            </button>
+            <p class="small muted">
+              {SYNC_UI.resetEverywhereHelp(quizSync.snapshot.name ?? '')}
+            </p>
+          </div>
+          <div>
+            <button
+              type="button"
+              class="btn quiet"
+              disabled={resetBusy}
+              onclick={() => (confirmReset = false)}
+            >
+              {OV_PAGE.resetNo}
+            </button>
+          </div>
+        </div>
+      {:else if confirmReset}
         <span class="confirm">
           {OV_PAGE.resetConfirm}
           <button type="button" class="btn danger" onclick={reset}>{OV_PAGE.resetYes}</button>
@@ -639,6 +744,8 @@
       {allDraft ? OV_PAGE.draftNote : OV_PAGE.draftNoteSome}
     </p>
   </section>
+
+  <SyncPanel />
 </div>
 
 <style>
@@ -815,7 +922,7 @@
     cursor: pointer;
   }
 
-  .btn:hover {
+  .btn:hover:not(:disabled) {
     border-color: var(--ink);
   }
 
@@ -1119,6 +1226,42 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-1-5);
+  }
+
+  .reset-box {
+    flex-basis: 100%;
+    display: grid;
+    gap: var(--space-3);
+    max-width: 40rem;
+    padding: var(--space-4);
+    border: 1px solid var(--problem-border);
+    border-radius: var(--radius-md);
+    background: var(--c-surface-sunken);
+  }
+
+  .reset-box:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .reset-box p {
+    margin: 0;
+  }
+
+  .reset-box .strong {
+    font-weight: var(--weight-semibold);
+  }
+
+  .reset-choice {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-1);
+  }
+
+  /* Som ellers i designsystemet: en avslått knapp er tydelig avslått. */
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
 
   .message {

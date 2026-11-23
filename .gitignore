@@ -19,3 +19,6 @@ test-results/
 # OS / editor
 .DS_Store
 *.log
+
+# Lokal kjøring av Workeren (`npx wrangler dev`)
+.wrangler/

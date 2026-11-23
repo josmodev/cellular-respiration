@@ -1,0 +1,25 @@
+// Oppsettet for Cloudflare Workers (statiske filer + synkronisering). Se docs/synkronisering.md.
+//
+// Workers Builds kjører `npm run build` og så `npx wrangler deploy`, som leser denne filen.
+// Workers Builds overstyrer `name` med navnet på Workeren som er koblet til repoet (med en
+// advarsel i byggeloggen når de er ulike). Hold dem like: se sjekklisten i docs/synkronisering.md.
+{
+  "name": "cellular-respiration",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Workeren kjøres bare for /api/*. Alle andre forespørsler serveres som statiske filer
+    // uten å kjøre den (og uten å bruke av gratiskvoten for Workers).
+    "run_worker_first": ["/api/*"],
+  },
+  "kv_namespaces": [
+    {
+      "binding": "SYNC",
+      // KV-lageret (trolig «cellular-respiration-sync» i dashbordet). Bindingnavnet SYNC er
+      // det koden bruker (env.SYNC i worker/handle.ts). Se docs/synkronisering.md.
+      "id": "18c40e76b08c44dcb0c0f5884d128e44",
+    },
+  ],
+}

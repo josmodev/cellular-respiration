@@ -854,6 +854,93 @@ export const OV_PAGE = {
     'Spørsmål og stikkordlister er skrevet av en AI-assistent. Det som ikke er kontrollert mot kilde ennå, er merket «Utkast».',
 } as const
 
+/** Synkroniseringen på Øv-siden (src/views/SyncPanel.svelte, docs/synkronisering.md). */
+export const SYNC_UI = {
+  heading: 'Synkronisering',
+  checking: 'Ser etter synkronisering …',
+  intro:
+    'Hold fremdriften lik på flere enheter: lag en bruker her, og koble de andre enhetene til med koden.',
+  createHeading: 'Lag bruker',
+  nameLabel: 'Navn',
+  namePlaceholder: 'f.eks. Kari',
+  createButton: 'Lag bruker',
+  connectHeading: 'Koble til en bruker',
+  codeLabel: 'Kode',
+  codePlaceholder: 'ord-ord-ord-ord-12',
+  connectButton: 'Koble til',
+  trust: 'Alle som har koden, kan se og endre fremdriften. Ingen passord, ingen e-post.',
+  codeHeading: (name: string) => `Koden til «${name}»`,
+  codeHelp:
+    'Skriv koden inn på en annen enhet under «Koble til en bruker», eller åpne lenken der. Koden står også under «Vis koden» senere.',
+  copyCode: 'Kopier kode',
+  copyLink: 'Kopier lenke',
+  copied: 'Kopiert.',
+  copyFailed: 'Fikk ikke kopiert. Merk teksten og kopier den selv.',
+  done: 'Ferdig',
+  confirmHeading: (name: string) => `Koble denne enheten til «${name}»?`,
+  confirmMerge:
+    'Fremdriften som alt ligger på enheten, flettes inn i brukerens fremdrift. Ingen øving går tapt, og en kopi tas vare på i nettleseren først.',
+  confirmEmpty: 'Brukerens fremdrift hentes til denne enheten.',
+  confirmLink: 'Lenken du åpnet, kobler denne enheten til en bruker.',
+  confirmYes: 'Koble til',
+  cancel: 'Avbryt',
+  choiceConnect: (name: string) =>
+    `Enheten har fremdrift fra en annen bruker den var koblet til før. Skal den flettes inn i «${name}», eller legges til side?`,
+  choiceCreate:
+    'Enheten har fremdrift fra en annen bruker den var koblet til før. Skal den tas med inn i den nye brukeren, eller legges til side?',
+  choiceMerge: (name: string) => `Flett inn i «${name}»`,
+  choiceTake: 'Ta den med',
+  choiceAside: 'Legg den til side',
+  choiceAsideHelp:
+    'Legges den til side, tas en kopi vare på i nettleseren, og enheten starter med brukerens fremdrift.',
+  connectedAs: 'Koblet til',
+  status: {
+    checking: 'Ser etter tjeneren …',
+    queued: 'Venter på en annen fane …',
+    syncing: 'Synkroniserer …',
+    synced: 'Synkronisert',
+    offline: 'Venter på nett',
+    waiting: 'Venter på tjeneren',
+    error: 'Feil',
+    paused: 'Står stille',
+    unavailable: 'Ikke tilgjengelig',
+    disconnected: 'Ikke koblet',
+  },
+  lastSynced: (when: string) => `Sist synkronisert ${when}.`,
+  neverSynced: 'Ikke synkronisert ennå.',
+  /** Merket når alt annet er i orden, men endringer her ikke er sendt ennå. */
+  statusPending: 'Endringer venter på sending',
+  pending: 'Endringer sendes etter noen minutter uten ny øving, og når fanen skjules.',
+  syncNow: 'Synkroniser nå',
+  showCode: 'Vis koden',
+  hideCode: 'Skjul koden',
+  disconnect: 'Koble fra denne enheten',
+  deleteUser: 'Slett brukeren på tjeneren',
+  deleteConfirm: (name: string) =>
+    `Slette «${name}» på tjeneren? Fremdriften på enhetene står, men ingen av dem kan synkronisere med denne koden lenger. Det kan ikke angres.`,
+  deleteYes: 'Ja, slett',
+  nameMissing: 'Skriv inn et navn.',
+  codeMissing: 'Skriv inn koden.',
+  /** Linjen om lagringen på Øv-siden når enheten er koblet (i stedet for OV_PAGE.storage). */
+  storageSynced: (name: string) =>
+    `Fremdriften lagres i denne nettleseren og synkroniseres med brukeren «${name}» (se «Synkronisering» under). Eksporter den for å ta en egen sikkerhetskopi.`,
+  settingsNote: 'Innstillingene (pensum, tidsramme, dagsmål) følger enheten og synkroniseres ikke.',
+  /** «Nullstill» når enheten er koblet: et uttrykkelig valg (QuizView.svelte). */
+  resetHeading: (name: string) => `Nullstille fremdriften? Enheten er koblet til «${name}».`,
+  resetLocal: 'Koble fra og nullstill denne enheten',
+  resetLocalHelp: (name: string) =>
+    `Først synkroniseres enheten, så alt som er øvd her, ligger hos «${name}» på tjeneren. Så kobles den fra, og fremdriften her slettes (en kopi står igjen i nettleseren). De andre enhetene står urørt; koble til igjen med koden for å hente fremdriften tilbake.`,
+  resetEverywhere: 'Slett fremdriften også på tjeneren',
+  resetEverywhereHelp: (name: string) =>
+    `Brukeren «${name}» slettes på tjeneren, og fremdriften her slettes. Andre enheter beholder sin egen kopi, men får beskjed om at brukeren er borte og kobles fra. Det kan ikke angres.`,
+  resetEverywhereDone:
+    'Brukeren er slettet på tjeneren, enheten er koblet fra, og fremdriften her er slettet.',
+  resetNotDone: (reason: string) => `Ingenting er nullstilt. ${reason}`,
+  resetBusy: 'Synkroniserer først, så nullstilles enheten …',
+  resetBackupFailed:
+    'Fremdriften kunne ikke kopieres i nettleseren først. Eksporter den, og prøv igjen.',
+} as const
+
 /** Navnene de gamle fanene hadde, til beskjeden etter videresendingen. */
 const OLD_TAB_NAMES: Readonly<Record<string, string>> = {
   forklar: 'Forklar kort',
