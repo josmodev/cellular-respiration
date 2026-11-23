@@ -28,11 +28,16 @@
   const TEXT_X = 26
   /** Med `align: start` står trekanten over landemerket, og flagget går til høyre. */
   const START_X = 15
+  /**
+   * textWidth() regnet om til kartets font (Source Sans 3, SPEC trinn 8a): målt gir 0,98
+   * samme luft til høyre for teksten som systemfonten gav med 1,06.
+   */
+  const TEXT_SCALE = 0.98
 </script>
 
 <g class="mk-start-flags">
   {#each flags as flag (flag.journey)}
-    {@const w = Math.ceil(TEXT_X + textWidth(flag.text, FONT) * 1.06 + 12)}
+    {@const w = Math.ceil(TEXT_X + textWidth(flag.text, FONT) * TEXT_SCALE + 12)}
     <g
       class="mk-start-flag"
       style:transform="translate({flag.x}px, {flag.y}px) scale(var(--jk))"

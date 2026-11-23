@@ -221,6 +221,13 @@ export function chipLabel(graph: Graph, regulation: Regulation): string {
 }
 
 /**
+ * Tabellen i chipTextWidth() ble målt mot systemfonten. Kartets tekst står nå i Source
+ * Sans 3 (SPEC trinn 8a), som er smalere: målt tekst / tabell ca. 0,92 i median og høyst
+ * 1,0. Faktoren gir merkene omtrent samme luft til høyre som før.
+ */
+const CHIP_TEXT_SCALE = 0.95
+
+/**
  * Anslått bredde på teksten i et reguleringsmerke. Merkene er korte, og en fast bredde
  * per tegn (textWidth) bommer da synlig: «NADH» ble for trangt og «sitrat» fikk en tom
  * hale. Her regnes store bokstaver og tall bredere enn små, og smale tegn smalere.
@@ -235,7 +242,7 @@ export function chipTextWidth(label: string): number {
     else if (/[0-9α-ω]/.test(char)) units += 0.64
     else units += 0.58
   }
-  return units * GLYPH.chipFont
+  return units * GLYPH.chipFont * CHIP_TEXT_SCALE
 }
 
 /** Bredden på et reguleringsmerke: skiven med tegnet (+ eller ⊣), teksten og luft. */

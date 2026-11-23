@@ -266,12 +266,98 @@ describe('tegnene i innholdet og koden', () => {
   })
 })
 
-describe('kartet og strukturformlene beholder sin font', () => {
-  test('kartets SVG-tekst bruker --font-map, som er systemfonten', () => {
+/** Stabelen med `var(--x)` slått opp, slik nettleseren ser den. */
+function resolvedStack(name: string): string[] {
+  return stack(name).flatMap((family) => {
+    const m = /^var\(--([\w-]+)\)$/.exec(family)
+    return m ? resolvedStack(m[1]) : [family]
+  })
+}
+
+/** Kartets SVG-stilark (tekst i kartet). panel.css, ip.css, journey.css og rail.css er HTML. */
+const MAP_SHEETS = [
+  'src/map/map.css',
+  'src/map/far.css',
+  'src/map/complex.css',
+  'src/map/pathwayName.css',
+  'src/map/journey/journeyMap.css',
+]
+
+/** Svelte-filene under src/map som er HTML ved siden av kartet, med sine egne fonter. */
+const MAP_HTML_DIRS = ['src/map/panel/', 'src/map/rail/']
+
+/** Hver `font-family:` og `font:` i et stilark (ikke egendefinerte egenskaper som --x-font:). */
+const fontDecls = (css: string): { prop: string; value: string }[] =>
+  [...stripCss(css).matchAll(/(?<![\w-])(font(?:-family)?)\s*:\s*([^;{}]+)/g)].map(
+    ([, prop, value]) => ({ prop, value: value.trim() }),
+  )
+
+/** Lovlig i kartet: arve, eller kartfonten (for `font:` med stil, vekt og størrelse foran). */
+function mapFontOk(prop: string, value: string): boolean {
+  if (value === 'inherit' || value === 'var(--font-map)') return true
+  if (prop !== 'font') return false
+  const lead = String.raw`(?:normal|italic|oblique|small-caps|bold|bolder|lighter|\d{3}|[\d.]+(?:px|em|rem|%)(?:\/[\d.]+(?:px|em|rem|%)?)?)`
+  return new RegExp(String.raw`^(?:${lead}\s+)+var\(--font-map\)$`).test(value)
+}
+
+describe('kartet bruker grensesnittfonten, strukturformlene sin egen', () => {
+  // Stabelen er den samme som --font-ui, så tegntestene for --font-ui over gjelder kartet.
+  test('kartets SVG-tekst bruker --font-map, som er --font-ui (SPEC trinn 8a)', () => {
     const map = read('src/map/map.css')
     expect(map).toMatch(/\.mk-svg \{[^}]*font-family: var\(--font-map\);/)
-    expect(map).not.toContain('var(--font-ui)')
-    expect(stack('font-map')[0]).toBe('system-ui')
+    expect(appCss).toMatch(/--font-map:\s*var\(--font-ui\);/)
+    expect(resolvedStack('font-map')).toEqual(stack('font-ui'))
+  })
+
+  test('kartets stilark setter bare inherit eller var(--font-map) som font', () => {
+    const wrong = MAP_SHEETS.flatMap((file) =>
+      fontDecls(read(file))
+        .filter(({ prop, value }) => !mapFontOk(prop, value))
+        .map(({ prop, value }) => `${file}: ${prop}: ${value}`),
+    )
+    expect(wrong).toEqual([])
+    expect(fontDecls(read('src/map/map.css')).length).toBeGreaterThan(0)
+  })
+
+  test('kartets komponenter setter ingen annen font (strukturformlene ligger i src/structure)', () => {
+    const wrong: string[] = []
+    for (const file of files('src/map')) {
+      if (file.endsWith('.ts')) {
+        // Fonten settes i stilarkene, ikke fra kode (style.fontFamily, setAttribute('font-family')).
+        const strings = new Set<string>()
+        tsStrings(read(file), strings)
+        const hits = [...strings].filter((text) => /(?<![\w-])font(?:-family)?(?![\w-])/.test(text))
+        if (/\bfontFamily\b/.test(read(file))) hits.push('fontFamily')
+        wrong.push(...hits.map((hit) => `${file}: ${hit}`))
+        continue
+      }
+      if (!file.endsWith('.svelte')) continue
+      const source = read(file)
+      let markup = source.replace(/<script[^>]*>[\s\S]*?<\/script>/g, '')
+      const styles = [...markup.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(
+        ([, body]) => body,
+      )
+      markup = markup.replace(/<style[^>]*>[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '')
+      // Attributter (font-family="…", font="…"), style:font-family og style="font-…".
+      for (const [hit] of markup.matchAll(
+        /(?<![\w-])(?:style:)?font(?:-family)?\s*=|style\s*=\s*["'{][^"'}]*(?<![\w-])font(?:-family)?\s*:/g,
+      )) {
+        wrong.push(`${file}: ${hit}`)
+      }
+      if (MAP_HTML_DIRS.some((dir) => file.startsWith(dir))) continue
+      for (const body of styles) {
+        for (const { prop, value } of fontDecls(body)) {
+          if (!mapFontOk(prop, value)) wrong.push(`${file}: ${prop}: ${value}`)
+        }
+      }
+    }
+    expect(wrong).toEqual([])
+  })
+
+  test('x-høyden i kartet justeres, men ikke i strukturformlene', () => {
+    const map = stripCss(read('src/map/map.css'))
+    expect(map).toMatch(/\.mk-svg \{[^}]*font-size-adjust: ex-height [\d.]+;/)
+    expect(map).toMatch(/\.mk-svg \.structure \{[^}]*font-size-adjust: none;/)
   })
 
   test('strukturformlene bruker Helvetica-stabelen breddetabellen er laget for', () => {

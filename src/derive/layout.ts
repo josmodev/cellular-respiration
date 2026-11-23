@@ -2330,8 +2330,9 @@ export function timesBox(edge: Pick<PlacedEdge, 'timesAt'>, scale: number): Box 
 
 /** Bredden på rammen rundt teksten på en stubb (etikettenheter). */
 export function portPillWidth(label: string): number {
-  // Kursiv tekst er smalere enn anslaget i textWidth().
-  return Math.ceil(textWidth(label, GLYPH.portFont) * 0.93) + 2 * GLYPH.portPillPad
+  // Kartets kursiv (Source Sans 3, SPEC trinn 8a) er smalere enn anslaget i textWidth():
+  // målt tekst / textWidth er ca. 0,85 i median og høyst 0,90 på stubbene.
+  return Math.ceil(textWidth(label, GLYPH.portFont) * 0.88) + 2 * GLYPH.portPillPad
 }
 
 /**

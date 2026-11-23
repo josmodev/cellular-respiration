@@ -144,6 +144,12 @@ export function insideExtent(box: Box, x: number, y: number): boolean {
 /** Mål på merket, i etikettenheter (skaleres med --ls som navnene). */
 export const FOCUS_TAG = {
   font: 10.5,
+  /**
+   * Kartets kursiv (Source Sans 3, SPEC trinn 8a) er smalere enn textWidth() regner med.
+   * Målt på alle merkene: tekst / textWidth ca. 0,78 i median og høyst 0,90. Med faktoren
+   * får merkene samme luft som med systemfonten før.
+   */
+  textScale: 0.92,
   /** Luft mellom teksten og kanten av rammen. */
   pad: 5,
   height: 15,
@@ -163,7 +169,7 @@ export function focusTagText(dir: FocusDirection, name: string): string {
 
 /** Bredden på merket (etikettenheter). */
 export function focusTagWidth(text: string): number {
-  return textWidth(text, FOCUS_TAG.font) + 2 * FOCUS_TAG.pad
+  return textWidth(text, FOCUS_TAG.font) * FOCUS_TAG.textScale + 2 * FOCUS_TAG.pad
 }
 
 /** Et merke klart til å tegnes. */

@@ -5,23 +5,25 @@ Interaktivt kart over cellerespirasjon og metabolisme, laget som studiehjelp for
 ## Fremdrift
 
 ```text
-███████████████████████████████░░░░░░░░░  ca. 78 %
+█████████████████████████████████░░░░░░░  ca. 83 %
 ```
 
-Sist oppdatert 22.11.2026 kl. 00.45. Tallet er et skjønn over alt som er planlagt for metabolismen i moduluke 13–15 og 27, ikke en måling.
+Sist oppdatert 23.11.2026 kl. 14.30. Tallet er et skjønn over alt som er planlagt for metabolismen i moduluke 13–15 og 27, ikke en måling.
 
 **Ferdig**
 
 - Kartet for moduluke 13 og 14: glykolysen, PDH og sitronsyresyklusen, oksidativ fosforylering, glukoneogenesen, glykogen, β-oksidasjon, ketonlegemer og pentosefosfatveien.
-- Kartet for moduluke 15: aminosyrer og ureasyklus, fettsyresyntese, triasylglyserol, glyserofosfolipider og lipolyse.
+- Kartet for moduluke 15: aminosyrer og ureasyklus, fettsyresyntese, triasylglyserol, glyserofosfolipider, lipolyse og kolesterolsyntese med første trinn mot gallesyrene.
 - «Følg et molekyl» med to reiser: ett glukosemolekyl og én fettsyre (palmitat).
 - Øving i kartet i fire trinn per tema, dagens repetisjon, eksamenssett og mestringsfarge.
 - Baneark, kinetikkøvelse og markering etter moduluke.
+- Designsystem med egne fonter, ikoner og et ryddigere informasjonspanel. Kartets tekst bruker samme font som resten av siden.
 
 **Pågår**
 
-- Kolesterol og gallesyrer på kartet (siste del av moduluke 15).
-- Nytt designsystem med nye fonter og et ryddigere informasjonspanel.
+- Innholdet om fettsyresyntesen rettes etter forelesningen «Fettsyrer og fettsyresyntese» (moduluke 15).
+- Søk i kartet.
+- Strukturformler for moduluke 15, fosfolipidene og triasylglyserol først.
 
 **Ikke ferdig**
 

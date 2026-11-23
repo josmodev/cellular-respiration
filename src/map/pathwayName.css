@@ -5,7 +5,7 @@
  */
 
 .mk-pathway-name-text {
-  font-weight: 650;
+  font-weight: 700;
   font-style: italic;
   letter-spacing: 0.02em;
   fill: var(--compartment-label);

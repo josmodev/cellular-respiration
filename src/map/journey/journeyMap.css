@@ -128,7 +128,7 @@
 
 .mk-trip-name text {
   font-size: 11.5px;
-  font-weight: 750;
+  font-weight: 800;
   fill: var(--ink);
   paint-order: stroke fill;
   stroke: var(--paper-solid);
@@ -281,7 +281,7 @@
 }
 
 .mk-sign-key {
-  font-weight: 850;
+  font-weight: 900;
 }
 
 .mk-sign-current .mk-sign-board {

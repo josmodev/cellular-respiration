@@ -233,13 +233,14 @@
 
 /* Hovedvei: sperrede store bokstaver, med undertittel. */
 .mk-far-rank1 .mk-far-text {
-  font-weight: 760;
+  font-weight: 800;
   text-transform: uppercase;
 }
 
 .mk-far-sub {
   font-style: italic;
-  font-weight: 500;
+  /* Source Sans Italic er lysere enn systemfonten; 600 ligner mest på før (trinn 8a). */
+  font-weight: 600;
   fill: var(--ink-soft);
 }
 
@@ -249,12 +250,13 @@
 }
 
 .mk-far-rank2 .mk-far-text {
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: 0.01em;
 }
 
 .mk-far-rank3 .mk-far-text {
-  font-weight: 560;
+  /* Source Sans Italic ser lysere ut enn systemfonten gjorde ved samme vekt (trinn 8a). */
+  font-weight: 700;
   font-style: italic;
 }
 
@@ -273,7 +275,7 @@
 .mk-far-flag {
   fill: var(--week);
   font-style: normal;
-  font-weight: 750;
+  font-weight: 800;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -361,7 +363,7 @@
 }
 
 .mk-landmark:is(.mk-landmark-start, .mk-landmark-goal) .mk-far-text {
-  font-weight: 760;
+  font-weight: 800;
 }
 
 /* Telefonen: et landemerke uten navn er en liten prikk. */
@@ -396,7 +398,7 @@
 
 .mk-blood-label text {
   font-size: 11.5px;
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   fill: var(--compartment-label);
@@ -501,7 +503,7 @@
 .mk-far-badge {
   fill: var(--mastery-3);
   font-style: normal;
-  font-weight: 750;
+  font-weight: 800;
   letter-spacing: 0;
   text-transform: none;
   font-variant-numeric: tabular-nums;

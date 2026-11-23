@@ -22,7 +22,7 @@
 }
 
 .mk-complex-cofactor {
-  font-weight: 550;
+  font-weight: 600;
   fill: var(--cofactor);
   paint-order: stroke fill;
   stroke: var(--mk-halo);
