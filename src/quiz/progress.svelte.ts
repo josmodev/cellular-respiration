@@ -70,6 +70,7 @@ class QuizProgressStore {
   blocked = $state<Blocked | null>(null)
 
   #session: ProgressSession
+  #listeners = new Set<() => void>()
 
   constructor(
     storage: KeyValueStorage | null = inBrowser ? browserStorage() : null,
@@ -251,6 +252,27 @@ class QuizProgressStore {
     return outcome
   }
 
+  /** Synkronisering: fremdriften fra en annen enhet flettes inn (se progressMerge.ts). */
+  mergeRemote(remote: Progress, now = new Date()): void {
+    this.#session.mergeRemote(remote, now)
+    this.#sync()
+  }
+
+  /** Synkronisering: fremdriften erstattes (innstillingene står). Kopien er tatt først. */
+  replaceWith(remote: Progress, now = new Date()): void {
+    this.#session.replaceWith(remote, now)
+    this.#sync()
+  }
+
+  /**
+   * Kalles etter hver endring av fremdriften (også fra en annen fane). Gir en funksjon som
+   * slutter å lytte.
+   */
+  onChange(listener: () => void): () => void {
+    this.#listeners.add(listener)
+    return () => this.#listeners.delete(listener)
+  }
+
   #refresh(): void {
     this.#session.refresh()
     this.#sync()
@@ -266,6 +288,13 @@ class QuizProgressStore {
     this.status = this.#session.status
     this.blocked = this.#session.blocked
     this.storageFailed = this.#session.storageFailed
+    for (const listener of this.#listeners) {
+      try {
+        listener()
+      } catch {
+        // En lytter som feiler, skal ikke stanse øvingen.
+      }
+    }
   }
 }
 

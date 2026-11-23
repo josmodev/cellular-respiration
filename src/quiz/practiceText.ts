@@ -854,6 +854,75 @@ export const OV_PAGE = {
     'Spørsmål og stikkordlister er skrevet av en AI-assistent. Det som ikke er kontrollert mot kilde ennå, er merket «Utkast».',
 } as const
 
+/** Synkroniseringen på Øv-siden (src/views/SyncPanel.svelte, docs/synkronisering.md). */
+export const SYNC_UI = {
+  heading: 'Synkronisering',
+  checking: 'Ser etter synkronisering …',
+  intro:
+    'Hold progresjonen lik på flere enheter: lag en bruker her, og koble de andre enhetene til med koden.',
+  createHeading: 'Lag bruker',
+  nameLabel: 'Navn',
+  namePlaceholder: 'f.eks. Kari',
+  createButton: 'Lag bruker',
+  connectHeading: 'Koble til en bruker',
+  codeLabel: 'Kode',
+  codePlaceholder: 'ord-ord-ord-ord-12',
+  connectButton: 'Koble til',
+  trust: 'Alle som har koden, kan se og endre progresjonen. Ingen passord, ingen e-post.',
+  codeHeading: (name: string) => `Koden til «${name}»`,
+  codeHelp:
+    'Skriv koden inn på en annen enhet under «Koble til en bruker», eller åpne lenken der. Koden står også under «Vis koden» senere.',
+  copyCode: 'Kopier kode',
+  copyLink: 'Kopier lenke',
+  copied: 'Kopiert.',
+  copyFailed: 'Fikk ikke kopiert. Merk teksten og kopier den selv.',
+  done: 'Ferdig',
+  confirmHeading: (name: string) => `Koble denne enheten til «${name}»?`,
+  confirmMerge:
+    'Progresjonen som alt ligger på enheten, flettes inn i brukerens progresjon. Ingen øving går tapt, og en kopi tas vare på i nettleseren først.',
+  confirmEmpty: 'Brukerens progresjon hentes til denne enheten.',
+  confirmLink: 'Lenken du åpnet, kobler denne enheten til en bruker.',
+  confirmYes: 'Koble til',
+  cancel: 'Avbryt',
+  choiceConnect: (name: string) =>
+    `Enheten har progresjon fra en annen bruker den var koblet til før. Skal den flettes inn i «${name}», eller legges til side?`,
+  choiceCreate:
+    'Enheten har progresjon fra en annen bruker den var koblet til før. Skal den tas med inn i den nye brukeren, eller legges til side?',
+  choiceMerge: (name: string) => `Flett inn i «${name}»`,
+  choiceTake: 'Ta den med',
+  choiceAside: 'Legg den til side',
+  choiceAsideHelp:
+    'Legges den til side, tas en kopi vare på i nettleseren, og enheten starter med brukerens progresjon.',
+  connectedAs: 'Koblet til',
+  status: {
+    checking: 'Ser etter tjeneren …',
+    syncing: 'Synkroniserer …',
+    synced: 'Synkronisert',
+    offline: 'Venter på nett',
+    error: 'Feil',
+    paused: 'Står stille',
+    unavailable: 'Ikke tilgjengelig',
+    disconnected: 'Ikke koblet',
+  },
+  lastSynced: (when: string) => `Sist synkronisert ${when}.`,
+  neverSynced: 'Ikke synkronisert ennå.',
+  pending: 'Endringer sendes innen ett minutt.',
+  syncNow: 'Synkroniser nå',
+  showCode: 'Vis koden',
+  hideCode: 'Skjul koden',
+  disconnect: 'Koble fra denne enheten',
+  deleteUser: 'Slett brukeren på tjeneren',
+  deleteConfirm: (name: string) =>
+    `Slette «${name}» på tjeneren? Progresjonen på enhetene står, men ingen av dem kan synkronisere med denne koden lenger. Det kan ikke angres.`,
+  deleteYes: 'Ja, slett',
+  nameMissing: 'Skriv inn et navn.',
+  codeMissing: 'Skriv inn koden.',
+  /** Etter «Fremdriften lagres bare i denne nettleseren …» på Øv-siden, når enheten er koblet. */
+  storageSynced: (name: string) =>
+    `Den synkroniseres også med brukeren «${name}» (se «Synkronisering» under).`,
+  settingsNote: 'Innstillingene (pensum, tidsramme, dagsmål) følger enheten og synkroniseres ikke.',
+} as const
+
 /** Navnene de gamle fanene hadde, til beskjeden etter videresendingen. */
 const OLD_TAB_NAMES: Readonly<Record<string, string>> = {
   forklar: 'Forklar kort',

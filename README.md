@@ -212,6 +212,7 @@ Koblingen mellom reisen («Følg et molekyl») og øvingen (SPEC §2.0, §2.1, �
 - Knutepunkter («På tvers»): veiene inn til og ut fra et stoff, i helcellevisningen.
 - «Farg veiene etter mestring» (Øv-siden og Lag-panelet, standard av): helcellevisningen farger hver vei etter temaets trinn og viser merket «2/4» ved veinavnet; nærmere inn får trinn med svake oppgaver en stiplet ring (se «Mestringsfargen» under).
 - Fremdriften lagres i nettleseren, med eksport, import og nullstilling nederst på Øv-siden. Spredt repetisjon med FSRS for alle oppgavetyper.
+- Synkronisering mellom enheter uten innlogging: «Lag bruker» på Øv-siden gir en synkkode (fire ord og to sifre); en annen enhet kobles til med koden eller en lenke. Progresjonen flettes, aldri overskrevet, og innstillingene følger enheten. Krever en liten Cloudflare Worker med KV-lager foran de statiske filene; uten den (f.eks. `npm run dev`) står det bare «Synkronisering er ikke satt opp her». Se [docs/synkronisering.md](docs/synkronisering.md).
 - De gamle fanene (`#/ov/forklar`, `#/ov/regulering`, `#/ov/knutepunkter`, `#/ov/kort`) finnes ikke lenger. Gamle lenker sendes videre til `#/ov` med en kort beskjed.
 
 **Energiregnskap og vev**

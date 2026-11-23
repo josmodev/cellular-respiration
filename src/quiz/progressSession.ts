@@ -43,6 +43,7 @@ import {
   withSameDay,
   withSettings,
 } from './progress'
+import { mergeProgress } from './progressMerge'
 import type { GradeDetail, ReviewFamily } from './review'
 import {
   type Blocked,
@@ -359,6 +360,25 @@ export class ProgressSession {
       ok: true,
       message: `Importerte resultater for ${taskCount(this.#progress)} oppgaver og kort.${dropped}`,
     }
+  }
+
+  /**
+   * Synkronisering: fremdriften fra en annen enhet flettes inn (progressMerge.ts). Ingenting
+   * registrert går tapt, og innstillingene står. Leser det lagrede på nytt først, som ellers.
+   */
+  mergeRemote(remote: Progress, now: Date): void {
+    this.#commit(now, (progress, sameDay) => ({ next: mergeProgress(progress, remote), sameDay }))
+  }
+
+  /**
+   * Synkronisering: fremdriften erstattes med `remote` (innstillingene står). Brukes bare når
+   * det som lå her, alt er tatt vare på (se `SYNC_BACKUP_KEY` i syncEngine.ts).
+   */
+  replaceWith(remote: Progress, now: Date): void {
+    this.#commit(now, (progress) => ({
+      next: { ...remote, settings: progress.settings },
+      sameDay: {},
+    }))
   }
 
   /**

@@ -13,7 +13,7 @@
                              kartet (#/kart?ov=sett:<id>). Et sett som er i gang i fanen
                              (utkastet i sessionStorage), får «Fortsett settet →»
     Nederst                  pensum hittil, tidsramme, nye kort, rekke, eksport, import og
-                             nullstilling
+                             nullstilling, og så «Synkronisering» (src/views/SyncPanel.svelte)
 
   De gamle fanene (#/ov/kort osv.) sendes videre hit (src/store/route.ts, quizRedirect).
   Tallene regnes ut av fremdriften (stair.ts, todayReview.ts, overview.ts), aldri lagret.
@@ -37,6 +37,7 @@
     PRACTICE_UI,
     SET_UI,
     setResultText,
+    SYNC_UI,
     shortDay,
   } from '../quiz/practiceText'
   import { formatPoints } from '../quiz/scoring'
@@ -53,6 +54,7 @@
     streakOf,
   } from '../quiz/progress'
   import { quizProgress } from '../quiz/progress.svelte'
+  import { quizSync } from '../quiz/sync.svelte'
   import { buildStairs, MINUTES_PER_DAY_CHOICES, STEP_NAMES, type StepState } from '../quiz/stair'
   import {
     daysToCatchUp,
@@ -62,6 +64,7 @@
     planReview,
   } from '../quiz/todayReview'
   import StepRing from '../quiz/ui/StepRing.svelte'
+  import SyncPanel from './SyncPanel.svelte'
   import { mapHrefForPensum, pensumFromMapWeek, sameSelection } from '../quiz/weekLink'
   import { app } from '../store/app.svelte'
 
@@ -603,6 +606,7 @@
       {settings.lastBackup
         ? OV_PAGE.lastBackup(shortDay(settings.lastBackup))
         : OV_PAGE.neverBackup}
+      {#if quizSync.snapshot.connected}{SYNC_UI.storageSynced(quizSync.snapshot.name ?? '')}{/if}
     </p>
     <div class="io">
       <button type="button" class="btn" onclick={exportFile}>{OV_PAGE.exportButton}</button>
@@ -639,6 +643,8 @@
       {allDraft ? OV_PAGE.draftNote : OV_PAGE.draftNoteSome}
     </p>
   </section>
+
+  <SyncPanel />
 </div>
 
 <style>
