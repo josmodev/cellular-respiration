@@ -11,6 +11,8 @@
   import type { MembraneSpec } from '../cell/bilayer'
   import { type CellArt, GLYPHS, MEMBRANE_GROUPS } from '../cell/build'
   import type { MembraneGroup } from '../model/schema'
+  import { buildVessel, type VesselLayout, vesselReach } from '../cell/blood'
+  import { MIN_ZOOM } from './lod'
   import LipidLayer from './LipidLayer.svelte'
 
   interface Props {
@@ -25,44 +27,17 @@
      * bak membranbåndet, så membranen selv tegnes som før.
      */
     marked?: readonly MembraneGroup[]
-    /** Blodbåndet over cellen [fra y, til y] (layout/world.yaml), eller null uten. */
-    blood?: readonly [number, number] | null
+    /** Blodkaret over cellen (layout/world.yaml, blood.vessel), eller null uten. */
+    vessel?: VesselLayout | null
   }
 
-  let { art, spec, size, view, marked = [], blood = null }: Props = $props()
+  let { art, spec, size, view, marked = [], vessel = null }: Props = $props()
 
   /**
-   * Blodet: et bølget bånd tvers over ekstracellulærrommet, langt ut på begge sider, med
-   * noen røde blodceller. Pynt: formen er regnet ut av båndets kanter og verdens bredde.
+   * Blodet: en leversinusoid langs cellens overside (src/cell/blood.ts). Regnes ut én gang;
+   * ingenting her avhenger av zoomen utenom CSS-variablene for veggens bredde.
    */
-  const bloodArt = $derived.by(() => {
-    if (!blood) return null
-    const [top, bottom] = blood
-    const w = size[0]
-    const wave = (y: number, phase: number) => {
-      const step = w / 6
-      let d = ''
-      for (let i = -12; i <= 18; i++) {
-        const x = i * step
-        const dy = Math.sin(i * 1.7 + phase) * 14
-        d +=
-          i === -12
-            ? `${x.toFixed(0)} ${(y + dy).toFixed(1)}`
-            : ` L ${x.toFixed(0)} ${(y + dy).toFixed(1)}`
-      }
-      return d
-    }
-    const upper = wave(top, 0)
-    const lower = wave(bottom, 2.1).split(' L ').reverse().join(' L ')
-    const d = `M ${upper} L ${lower} Z`
-    const mid = (top + bottom) / 2
-    const cells = Array.from({ length: 9 }, (_, i) => ({
-      x: ((i + 0.6) / 9) * w,
-      y: mid + Math.sin(i * 2.3) * (bottom - top) * 0.16,
-      rotate: Math.sin(i * 1.3) * 14,
-    }))
-    return { d, cells }
-  })
+  const blood = $derived(vessel ? buildVessel(vessel, vesselReach(size[0], MIN_ZOOM)) : null)
 
   /**
    * Proteinene i fire bunker: faste eller plassholdere, og nivået de tegnes fra (lod i
@@ -112,19 +87,74 @@
   </defs>
 
   <rect class="mk-cell-extracellular" x="0" y="0" width={size[0]} height={size[1]} />
-  {#if bloodArt}
+  {#if blood}
+    <!--
+      Blodkaret: plasma, røde blodceller, så veggen oppå. Veggen er to membraner med
+      endotelcellens cytoplasma imellom, tegnet som strøk av samme sti (--mw som membranene).
+      I nivået «celle» er veggen hel og blodcellene få og flate; fra «vei» får veggen åpninger
+      og blodcellene bikonkav form.
+    -->
     <g class="mk-blood">
-      <path class="mk-blood-band" d={bloodArt.d} />
-      {#each bloodArt.cells as cell, i (i)}
-        <g
-          transform="translate({cell.x.toFixed(0)} {cell.y.toFixed(0)}) rotate({cell.rotate.toFixed(
-            1,
-          )})"
+      <defs>
+        <linearGradient
+          id="mk-g-plasma"
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          x2="0"
+          y1={blood.gradient.y1}
+          y2={blood.gradient.y2}
         >
-          <ellipse class="mk-blood-cell" rx="74" ry="34" />
-          <ellipse class="mk-blood-cell-in" rx="36" ry="13" />
-        </g>
+          <stop offset="0" class="mk-plasma-edge" />
+          <stop offset="0.45" class="mk-plasma-mid" />
+          <stop offset="1" class="mk-plasma-edge" />
+        </linearGradient>
+        <!-- plasmaet i en åpning, tonet ut fra veggen (nedover og oppover) -->
+        <radialGradient id="mk-g-seep" cx="0.5" cy="0" r="0.5" gradientTransform="scale(1 2)">
+          <stop offset="0" class="mk-seep-0" />
+          <stop offset="0.45" class="mk-seep-1" />
+          <stop offset="0.75" class="mk-seep-2" />
+          <stop offset="1" class="mk-seep-3" />
+        </radialGradient>
+        <radialGradient
+          id="mk-g-seep-up"
+          href="#mk-g-seep"
+          cx="0.5"
+          cy="0.5"
+          r="0.5"
+          gradientTransform="scale(1 2)"
+        />
+      </defs>
+      <path class="mk-plasma" d={blood.plasma} />
+      <g class="lod-far">
+        <path class="mk-rbc" d={blood.redFar.rim} />
+        <path class="mk-rbc-pale" d={blood.redFar.pale} />
+      </g>
+      <g class="lod-mid">
+        <path class="mk-rbc" d={blood.red.rim} />
+        <path class="mk-rbc-ring" d={blood.red.ring} />
+        <path class="mk-rbc-pale" d={blood.red.pale} />
+        <path class="mk-rbc-shine" d={blood.red.shine} />
+        {#each blood.seeps as s, i (i)}
+          {#if !s.always}<path class="mk-seep" class:mk-seep-up={s.up} d={s.d} />{/if}
+        {/each}
+      </g>
+      {#each blood.seeps as s, i (i)}
+        {#if s.always}<path class="mk-seep" class:mk-seep-up={s.up} d={s.d} />{/if}
       {/each}
+      <!--
+        Veggen: strøkene av samme sti, ytterst til innerst (far.css). Utbulingene er med i
+        stien, så membranen går rundt kjernen og cytoplasmaet henger sammen med veggens.
+      -->
+      <path class="mk-vw-edge lod-far" d={blood.walls} />
+      <g class="lod-mid">
+        <path class="mk-vw-edge" d={blood.fenestrated} />
+        <path class="mk-vw-core" d={blood.fenestrated} />
+        <path class="mk-vw-head" d={blood.fenestrated} />
+      </g>
+      <path class="mk-endo-bulge" d={blood.bulges} />
+      <path class="mk-vw-in lod-far" d={blood.walls} />
+      <path class="mk-vw-in lod-mid" d={blood.fenestrated} />
+      <path class="mk-endo-nucleus" d={blood.nuclei} />
     </g>
   {/if}
   <use href="#mk-m-plasma" class="mk-cell-cytosol" />

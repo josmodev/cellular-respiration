@@ -2685,7 +2685,7 @@
         size={map.size}
         view={lipidView}
         marked={markedMembranes}
-        blood={far.blood}
+        vessel={graph.layout.world?.blood?.vessel ?? null}
       />
     {:else}
       <g class="mk-compartments">

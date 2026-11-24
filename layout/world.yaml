@@ -620,7 +620,69 @@ landmarks:
     label: E
     role: goal
 
-# Blodbåndet over cellen (y fra og til). Boksen «hele cellen» tilpasses tar det med. Navnet
-# står øst for glukose i blodet, der navnet på landemerket ikke kommer.
-blood: { band: [-240, 180], name: blodet, labelAt: [4300, 30] }
+# Blodet over cellen: en leversinusoid (karet tegnes av src/cell/blood.ts). band = lumen
+# (y fra og til) der navnene får blodfargen bak seg. Boksen «hele cellen» tilpasses tar med
+# den nedre delen av karet. Navnet står øst for glukose i blodet, der navnet på landemerket
+# ikke kommer. Båndet var [-240, 180] før karet ble tegnet.
+blood:
+  band: [-520, 180]
+  name: blodet
+  labelAt: [4300, 30]
+  vessel:
+    # Veggen mot cellen følger cellens overside i omtrent fast avstand. Vest for x 1800 står
+    # den der båndet sluttet (y 165): mellom veggen og cellen står navnene på
+    # ekstracellulærrommet og membrantransporten, glukose i ekstracellulærvæsken og GLUT. Over
+    # navnet på membrantransporten (x 2100-2800) er den løftet litt, så navnet får luft når
+    # hele cellen vises. Øst for cellen bøyer den ned langs skulderen. Punktene går fra x -3000
+    # til 10200; utenfor fortsetter veggene rett til de aldri kan ses (src/cell/blood.ts).
+    near:
+      [
+        [-3000, 165],
+        [0, 165],
+        [1000, 163],
+        [1800, 158],
+        [2450, 142],
+        [2950, 172],
+        [3400, 198],
+        [4300, 212],
+        [5300, 186],
+        [5900, 190],
+        [6350, 212],
+        [6700, 262],
+        [7050, 370],
+        [7500, 455],
+        [10200, 460],
+      ]
+    # Den ytterste veggen: synlig over karet når hele cellen vises (1440 × 900).
+    far:
+      [
+        [-3000, -515],
+        [1200, -520],
+        [3300, -505],
+        [5300, -525],
+        [6400, -500],
+        [7100, -400],
+        [7700, -330],
+        [10200, -320],
+      ]
+    # Åpningene (fenestrasjonene) fra nivået «vei». En bredere der etappen fra glukose i blodet
+    # går gjennom veggen (x 1800), så navnet på glukose under har plass i åpningen helt inne.
+    openings: { length: 110, spacing: 700, seed: 23, at: [1800], atLength: 230 }
+    nuclei:
+      - { wall: near, x: 3150, length: 520, height: 120 }
+      - { wall: far, x: 6000, length: 480, height: 110 }
+    cells:
+      seed: 41
+      size: [210, 290]
+      step: [150, 260]
+      margin: 46
+      maxTurn: 55
+      # Hver n-te tegnes også i nivået «celle», som flate skiver. 1 = alle (utenom
+      # keepClearFar), så antallet ikke faller brått når man zoomer ut fra «vei».
+      farEvery: 1
+      # Startflagget og etappen fra glukose i blodet, og navnet «blodet».
+      keepClear: [[1400, -120, 800, 330], [4230, -70, 760, 190]]
+      # I nivået «celle» er navnene større i verden: landemerket med navnet og flagget, og
+      # navnet på karet (telefonen tar mest plass).
+      keepClearFar: [[500, -430, 2400, 620], [4100, -260, 1700, 440]]
 fit: [0, -175, 7200, 5700]

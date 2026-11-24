@@ -821,7 +821,8 @@
                 <p>
                   <b>{fact.about}.</b>
                   {fact.text ?? fact.value}
-                  {@render marks(fact)}
+                  <!-- som størrelsene: hvert avsnitt viser selv om det er forelest -->
+                  {@render marks(fact, true)}
                 </p>
               {/each}
               {#if facts.sizes.length > 0}

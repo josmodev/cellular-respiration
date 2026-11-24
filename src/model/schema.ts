@@ -842,6 +842,58 @@ export const WorldLayout = z.strictObject({
       band: z.tuple([z.number(), z.number()]),
       name: Nb.optional(),
       labelAt: Pt.optional(),
+      /**
+       * Tegningen av karet (src/cell/blood.ts). Utelatt = båndet tegnes ikke. Alle tall er
+       * verdensenheter.
+       */
+      vessel: z
+        .strictObject({
+          /** Midtlinjen i veggen mot cellen, fra vest mot øst (Catmull-Rom). */
+          near: z.array(Pt).min(2),
+          /** Midtlinjen i veggen på motsatt side av karet, fra vest mot øst. */
+          far: z.array(Pt).min(2),
+          /**
+           * Åpningene i veggen: lengde, omtrentlig avstand, frø, og x der det alltid er en
+           * (med lengden atLength, utelatt = length).
+           */
+          openings: z.strictObject({
+            length: z.number().positive(),
+            atLength: z.number().positive().optional(),
+            spacing: z.number().positive(),
+            seed: z.number().int(),
+            at: z.array(z.number()).default([]),
+          }),
+          /** Utbulingene der en endotelcelle har kjernen sin. */
+          nuclei: z
+            .array(
+              z.strictObject({
+                wall: z.enum(['near', 'far']),
+                x: z.number(),
+                length: z.number().positive(),
+                height: z.number().positive(),
+              }),
+            )
+            .default([]),
+          /** De røde blodcellene: plassert med fast frø, aldri over tekst (keepClear). */
+          cells: z.strictObject({
+            seed: z.number().int(),
+            /** Diameter fra og til. */
+            size: z.tuple([z.number().positive(), z.number().positive()]),
+            /** Avstand langs karet fra og til. */
+            step: z.tuple([z.number().positive(), z.number().positive()]),
+            /** Luft mot veggens midtlinje. */
+            margin: z.number().nonnegative(),
+            /** Største vinkel (grader) en celle sett fra siden eller på skrå er vridd. */
+            maxTurn: z.number().nonnegative(),
+            /** Hver n-te celle tegnes også i nivået «celle». */
+            farEvery: z.number().int().positive(),
+            /** Ingen celle her (navn og merker fra nivået «vei»). */
+            keepClear: z.array(Rect).default([]),
+            /** Ingen celle i nivået «celle» her (navnene er større i verden der). */
+            keepClearFar: z.array(Rect).default([]),
+          }),
+        })
+        .optional(),
     })
     .optional(),
   /** Boksen «hele cellen» tilpasses til. Utelatt = hele verden. */

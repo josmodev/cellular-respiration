@@ -501,8 +501,15 @@
   --mastery-4: light-dark(#0a4440, #b8efe5);
   /* Det som bør repeteres (klokken i merket, ringen ved svake trinn): varm, ikke blågrønn. */
   --mastery-due: light-dark(#9a5b00, #f2b54a);
+  /* Blodkaret: plasmaet (lysest midt i karet), de røde blodcellene og endotelet i veggen. */
   --blood: light-dark(#f1dcd8, #2b1d1f);
-  --blood-cell: light-dark(#e3b3ad, #4a2a2d);
+  --blood-deep: light-dark(#ead0ca, #251a1c);
+  --blood-cell: light-dark(#d98f87, #5e2e30);
+  --blood-cell-light: light-dark(#efc3bc, #432427);
+  --blood-cell-edge: light-dark(#b66a63, #7a4143);
+  --endothelium: light-dark(#f8f0ea, #2a2427);
+  /* Navn som står over plasmaet: mørkere enn --compartment-label (4,5:1 mot --blood-deep). */
+  --blood-label: light-dark(#5e5645, #a79c84);
   /* Titlene i panelene, reisen og øvingen: tidsskriftserifen. Under 18 px og i kursiv brukes --font-ui. */
   --font-atlas: var(--font-display);
 }

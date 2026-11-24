@@ -387,11 +387,125 @@
 
 /* ---------- blodet ---------- */
 
-.mk-blood-band {
-  fill: var(--blood);
+/*
+ * Karet (CellScenery.svelte, src/cell/blood.ts). Veggen er fire strøk av samme midtlinje,
+ * som membranene bredere med --mw: ytterst membranfargen (3 --mw, to membraner og
+ * cytoplasmaet), så kjernen i hver membran (--mc, fra nivået «vei»), og innerst endotelcellens
+ * cytoplasma (1 --mw). Runde ender, så membranen går rundt kanten av hver åpning.
+ */
+.mk-plasma {
+  fill: url(#mk-g-plasma);
 }
 
-/* Navnet på båndet, som et kompartmentnavn (.mk-compartment-label i map.css). */
+.mk-plasma-edge {
+  stop-color: var(--blood-deep);
+}
+
+.mk-plasma-mid {
+  stop-color: var(--blood);
+}
+
+/*
+ * Plasmaet i en åpning (fenestrasjon): fortsetter ut gjennom veggen og toner ut mot
+ * ekstracellulærrommet (Disses rom), så kanten ikke står rett og hard i hullet.
+ */
+.mk-seep {
+  fill: url(#mk-g-seep);
+}
+
+.mk-seep.mk-seep-up {
+  fill: url(#mk-g-seep-up);
+}
+
+.mk-seep-0,
+.mk-seep-1,
+.mk-seep-2,
+.mk-seep-3 {
+  stop-color: var(--blood-deep);
+}
+
+.mk-seep-1 {
+  stop-opacity: 0.95;
+}
+
+.mk-seep-2 {
+  stop-opacity: 0.4;
+}
+
+.mk-seep-3 {
+  stop-opacity: 0;
+}
+
+/* Klasser som liste, ikke :is(): en :is() ytterst prøves mot hvert element i kartet. */
+.mk-vw-edge,
+.mk-vw-core,
+.mk-vw-head,
+.mk-vw-in {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mk-vw-edge {
+  stroke: var(--compartment-membrane);
+  stroke-width: calc(var(--mw, 28px) * 3);
+}
+
+.mk-vw-core {
+  stroke: var(--membrane-core);
+  stroke-width: calc(var(--mw, 28px) * 2 + var(--mc, 18.5px));
+}
+
+.mk-vw-head {
+  stroke: var(--compartment-membrane);
+  stroke-width: calc(var(--mw, 28px) * 2 - var(--mc, 18.5px));
+}
+
+.mk-vw-in {
+  stroke: var(--endothelium);
+  stroke-width: var(--mw, 28px);
+}
+
+/*
+ * Utbulingen der endotelcellen har kjernen: omrisset er med i veggens strøk (membranen går
+ * rundt), og fyllet her gjør innsiden til cytoplasma i ett med veggens.
+ */
+.mk-endo-bulge {
+  fill: var(--endothelium);
+}
+
+.mk-endo-nucleus {
+  fill: var(--compartment-nucleus);
+  stroke: var(--cell-chromatin);
+  stroke-width: 5px;
+  stroke-opacity: 0.6;
+}
+
+/* De røde blodcellene: kant, mørk ring og lys midte (bikonkav skive). */
+.mk-rbc {
+  fill: var(--blood-cell);
+  stroke: var(--blood-cell-edge);
+  stroke-width: 4px;
+}
+
+.mk-rbc-ring {
+  fill: var(--blood-cell-light);
+  fill-opacity: 0.45;
+}
+
+.mk-rbc-pale {
+  fill: var(--blood-cell-light);
+}
+
+.mk-rbc-shine {
+  fill: none;
+  stroke: var(--blood-cell-light);
+  stroke-width: 6px;
+  stroke-opacity: 0.8;
+  stroke-linecap: round;
+}
+
+/* Navnet på karet, som et kompartmentnavn (.mk-compartment-label i map.css). */
 .mk-blood-label {
   pointer-events: none;
 }
@@ -401,21 +515,7 @@
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  fill: var(--compartment-label);
-}
-
-.mk-blood-cell {
-  fill: var(--blood-cell);
-  fill-opacity: 0.55;
-}
-
-.mk-blood-cell-in {
-  fill: var(--blood);
-  fill-opacity: 0.8;
-}
-
-.mk-svg:is([data-lod='near'], [data-lod='atom']) :is(.mk-blood-cell, .mk-blood-cell-in) {
-  fill-opacity: 0.3;
+  fill: var(--blood-label);
 }
 
 /* ---------- mestringsfargen (SPEC.md §5.7) ---------- */

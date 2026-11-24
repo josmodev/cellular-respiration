@@ -1,7 +1,10 @@
 // Celletegningen (layout/cell.yaml): geometrien, og kontrollen av at organellene ikke
 // kommer i veien for veiene. Alt regnes ut fra de ekte layoutfilene.
+import { readFileSync } from 'node:fs'
+import { render } from 'svelte/server'
 import { describe, expect, test } from 'vitest'
 import { indexBilayer, TileCache, tilePaths, tileRange, tilesIn } from '../src/cell/bilayer'
+import { buildVessel, vesselReach, wallY, WIDEST_SCREEN } from '../src/cell/blood'
 import {
   buildCellArt,
   type CellArt,
@@ -24,6 +27,7 @@ import {
   membraneWidth,
   MIN_ZOOM,
 } from '../src/map/lod'
+import Legend from '../src/map/Legend.svelte'
 import { buildCompartmentViews, buildLegendFacts, targetOf } from '../src/map/view'
 import { buildFromFiles, loadGraph } from '../src/model/load'
 import { formatProblem } from '../src/model/problem'
@@ -1143,6 +1147,32 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
 
   /* ---------- fagstoffet som følger tegningen ---------- */
 
+  test('hvert avsnitt i tegnforklaringen viser merkene sine, som størrelsene', () => {
+    const facts = buildLegendFacts(graph, cell)
+    // Et forelest avsnitt (finnes ikke i cell.yaml i dag) skal ikke få «Ikke fra forelesning».
+    const lectured = {
+      ...facts.notes[0],
+      id: 'test-lectured',
+      about: 'Forelest avsnitt',
+      lecture: true,
+    }
+    const notes = [...facts.notes, lectured]
+    const body = render(Legend, {
+      props: { open: true, embedded: true, cell: true, lod: 'far', facts: { ...facts, notes } },
+    }).body.replace(/<!--[\s\S]*?-->/g, '')
+    const part = body.slice(body.indexOf('class="notes'))
+    for (const fact of notes) {
+      const start = part.search(new RegExp(`<b[^>]*>${fact.about}\\.</b>`))
+      expect(start, fact.id).toBeGreaterThan(-1)
+      const paragraph = part.slice(start, part.indexOf('</p>', start))
+      expect(paragraph.includes('badge-addition'), fact.id).toBe(!fact.lecture)
+      expect(paragraph.includes('Ikke fra forelesning'), fact.id).toBe(!fact.lecture)
+      expect(paragraph.includes('badge-draft'), fact.id).toBe(fact.review.status === 'draft')
+    }
+    // Blodkaret er ikke forelest, og står merket.
+    expect(facts.notes.find((f) => f.id === 'blood-vessel-sinusoid')?.lecture).toBe(false)
+  })
+
   test('alt fagstoff tegnforklaringen viser om cellen, ligger i content/facts.yaml', () => {
     const facts = buildLegendFacts(graph, cell)
     const all = [
@@ -1408,5 +1438,142 @@ er: { halfWidth: 10 }
       'layout/cell.yaml': minimal + 'compartments: { finnes-ikke: plasma }\n',
     })
     expect(problems.map((p) => p.code)).toEqual(['unknown-reference'])
+  })
+})
+
+/* ---------- blodkaret (layout/world.yaml, blood.vessel) ---------- */
+
+describe('blodkaret over cellen', () => {
+  const { graph } = loadGraph()
+  const map = computeLayout(graph)
+  const cell = graph.layout.cell
+  const blood = graph.layout.world?.blood
+  if (!cell || !blood?.vessel) throw new Error('cell.yaml eller blood.vessel mangler')
+  const vessel = blood.vessel
+  const zoneRects: Rect[] = map.zones.map((z) => [z.box.x, z.box.y, z.box.w, z.box.h])
+  const art = buildCellArt(cell, { size: map.size, zones: zoneRects })
+  const v = buildVessel(vessel, vesselReach(map.size[0], MIN_ZOOM))
+  const T = cell.membrane.thickness
+  /** Veggen er tre membranbredder bred (src/map/far.css): halvparten på hver side av midtlinjen. */
+  const HALF_NEAR = 1.5 * T
+  const plasma = art.groups.plasma[0].pts
+  /** Øverste punkt på plasmamembranen ved x (midtlinjen). */
+  const cellTop = (x: number) =>
+    Math.min(...plasma.filter((p) => Math.abs(p[0] - x) < 12).map((p) => p[1]))
+
+  test('tegnes likt hver gang (fast frø)', () => {
+    expect(buildVessel(vessel, vesselReach(map.size[0], MIN_ZOOM))).toEqual(v)
+  })
+
+  test('går ut av bildet på begge sider, også helt zoomet ut på en bred skjerm', () => {
+    const [w] = map.size
+    // Panoreringsflaten i MapCanvas (translateExtent) går fra -¼ til 1¼ av bredden. Er den
+    // smalere enn skjermen, sentrerer d3 den: midten av bildet er da midten av verden.
+    const half = Math.max(0.75 * w, WIDEST_SCREEN / MIN_ZOOM / 2)
+    for (const line of [v.near, v.far]) {
+      expect(line[0][0]).toBeLessThan(w / 2 - half)
+      expect(line[line.length - 1][0]).toBeGreaterThan(w / 2 + half)
+    }
+    // Ute i forlengelsen er veggen rett og hel: åpningene og blodcellene står bare der karet
+    // er tegnet i layout/world.yaml.
+    const x0 = vessel.near[0][0]
+    const x1 = vessel.near[vessel.near.length - 1][0]
+    for (const p of [...v.openings.near, ...v.openings.far, ...v.cells.map((c) => [c.x, c.y])]) {
+      expect(p[0]).toBeGreaterThanOrEqual(x0)
+      expect(p[0]).toBeLessThanOrEqual(x1)
+    }
+  })
+
+  test('veggen mot cellen følger cellens overside med et smalt rom imellom, og krysser den aldri', () => {
+    const gaps: number[] = []
+    for (let x = 600; x <= 6700; x += 50) {
+      const top = cellTop(x)
+      // Fra veggens kant mot cellen til membranens kant, med full bredde (nivået «reaksjon»).
+      gaps.push(top - T / 2 - (wallY(v.near, x) + HALF_NEAR))
+    }
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(40)
+    // Øst for membrantransporten ligger veggen tett inntil (vest for den står navnene, og
+    // ved skulderen i øst gir den litt mer luft). Over navnet på membrantransporten (x 2100
+    // til 2800) er veggen løftet litt, så navnet får luft.
+    const east = gaps.slice(Math.round((3000 - 600) / 50), Math.round((6400 - 600) / 50) + 1)
+    expect(Math.max(...east)).toBeLessThanOrEqual(110)
+  })
+
+  test('proteinene i plasmamembranen stikker ikke inn i veggen', () => {
+    for (const p of art.proteins.filter((p) => p.membrane === 'plasma' && p.p[1] < 700)) {
+      expect(p.p[1] - 50 - (wallY(v.near, p.p[0]) + HALF_NEAR), p.kind).toBeGreaterThan(0)
+    }
+  })
+
+  test('glukose i ekstracellulærvæsken står under veggen, og glukose i blodet inne i karet', () => {
+    const outside = map.nodes.get('glucose@extracellular')!
+    expect(outside.y - 20).toBeGreaterThan(wallY(v.near, outside.x) + HALF_NEAR)
+    const at = graph.layout.world?.landmarks['glucose@blood']?.at
+    if (!at) throw new Error('glukose i blodet mangler')
+    expect(at[1]).toBeGreaterThan(wallY(v.far, at[0]) + HALF_NEAR)
+    expect(at[1]).toBeLessThan(wallY(v.near, at[0]) - HALF_NEAR)
+    // Båndet (fargen bak navnene) dekker lumen der glukosen er.
+    expect(blood.band[0]).toBeLessThanOrEqual(wallY(v.far, at[0]))
+    expect(blood.band[1]).toBeGreaterThanOrEqual(wallY(v.near, at[0]))
+  })
+
+  test('etappen fra blodet går gjennom en åpning i veggen', () => {
+    for (const x of vessel.openings.at) {
+      expect(v.openings.near.some((p) => Math.abs(p[0] - x) < 2)).toBe(true)
+    }
+    // Åpningene ligger ikke ved kjernene, og det er få av dem: veggen er hel det meste av veien.
+    for (const n of vessel.nuclei) {
+      const along = n.wall === 'near' ? v.openings.near : v.openings.far
+      expect(along.every((p) => Math.abs(p[0] - n.x) > n.length / 2)).toBe(true)
+    }
+    const span = v.near[v.near.length - 1][0] - v.near[0][0]
+    expect(v.openings.near.length * vessel.openings.length).toBeLessThan(span * 0.25)
+  })
+
+  test('de røde blodcellene ligger i karet, aldri over navnene, og de fleste vises i nivået «celle»', () => {
+    const thickness = { face: 1, tilt: 0.62, side: 0.3 }
+    for (const c of v.cells) {
+      const across = (c.size * thickness[c.view]) / 2
+      expect(c.y - across).toBeGreaterThan(wallY(v.far, c.x))
+      expect(c.y + across).toBeLessThan(wallY(v.near, c.x))
+      const box = [c.x - c.size / 2, c.y - c.size / 2, c.size, c.size]
+      const hits = (k: readonly number[]) =>
+        box[0] < k[0] + k[2] &&
+        k[0] < box[0] + box[2] &&
+        box[1] < k[1] + k[3] &&
+        k[1] < box[1] + box[3]
+      expect(vessel.cells.keepClear.some(hits)).toBe(false)
+      if (c.far) expect(vessel.cells.keepClearFar.some(hits)).toBe(false)
+    }
+    // I nivået «celle» er de fleste med (flate skiver), så antallet ikke faller brått når man
+    // zoomer ut fra «vei». Bare de som ville stått over navnene der, er borte.
+    const far = v.cells.filter((c) => c.far).length
+    expect(far).toBeGreaterThan(v.cells.length / 2)
+    // Alle tre tegningene er med.
+    expect(new Set(v.cells.map((c) => c.view))).toEqual(new Set(['face', 'tilt', 'side']))
+    // Færrest sett fra siden.
+    const count = (view: string) => v.cells.filter((c) => c.view === view).length
+    expect(count('side')).toBeLessThan(count('face'))
+    expect(count('side')).toBeLessThan(count('tilt'))
+    // Ingen ligger oppå hverandre (sentrene er minst en halv diameter fra hverandre).
+    for (let i = 1; i < v.cells.length; i++) {
+      const [a, b] = [v.cells[i - 1], v.cells[i]]
+      expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(Math.min(a.size, b.size) / 2)
+    }
+    // Nøkternt: kulissen tegnes om ved panorering.
+    expect(v.cells.length).toBeLessThan(80)
+  })
+
+  test('karet er noen få stier, ikke ett element per blodcelle eller <use>', () => {
+    // Kulissen stilberegnes på nytt hver gang man tar tak i kartet (markøren arves), og det
+    // koster etter antall elementer. <use> regnes med sitt eget kopierte tre.
+    const source = readFileSync(new URL('../src/map/CellScenery.svelte', import.meta.url), 'utf8')
+    const from = source.indexOf('<g class="mk-blood">')
+    const block = source.slice(from, source.indexOf('\n  {/if}', from))
+    expect(block).toContain('mk-endo-nucleus')
+    expect(block).not.toContain('<use')
+    expect(block).not.toMatch(/#each blood\.cells/)
+    for (const d of [v.red.rim, v.red.ring, v.red.pale, v.redFar.rim, v.redFar.pale])
+      expect(d.length).toBeGreaterThan(0)
   })
 })

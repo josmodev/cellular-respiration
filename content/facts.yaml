@@ -87,6 +87,19 @@
     status: draft
     note: 'Ikke fra forelesning: et valg i tegningen, ikke kontrollert mot kilde.'
 
+- id: blood-vessel-sinusoid
+  about: Blodkaret over cellen
+  text: >-
+    Blodet er tegnet som et blodkar i leveren, en leversinusoide (sinusoid). Veggen er av flate
+    endotelceller med åpninger (fenestrasjoner, fenestrae), så blodplasmaet når helt inn til
+    levercellen gjennom det smale rommet mellom veggen og cellen (Disses rom, space of Disse).
+    De røde blodcellene (erytrocytter) er bikonkave skiver, tegnet forfra, fra siden og på
+    skrå. Karet og blodcellene er ikke tegnet i målestokk.
+  lecture: false
+  review:
+    status: draft
+    note: 'Ikke fra forelesning: vanlig lærebokstoff, ikke kontrollert mot kilde.'
+
 - id: cell-drawing-not-to-scale
   about: Skjematisk, ikke i målestokk
   text: >-

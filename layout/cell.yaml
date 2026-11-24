@@ -510,6 +510,7 @@ facts:
     - cell-drawing-is-section
     - enlarged-organelles
     - cell-drawing-not-to-scale
+    - blood-vessel-sinusoid
   sizes:
     - lipid-bilayer-thickness
     - hepatocyte-diameter
