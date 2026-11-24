@@ -1540,10 +1540,26 @@ describe('det ekte innholdet: moduluker', () => {
     // glukoseopptaket er forelest. Trinnet markeres i moduluke 11 som transport.
     expect(week11.undrawn.map((hit) => hit.pathway.id)).toEqual([])
     expect(week11.compartments.map((c) => c.id)).toEqual(['plasma-membrane'])
-    // Moduluke 16 har ingenting på kartet, og innholdet sier det rett ut.
+    // Moduluke 16: nukleotidmetabolismen er skrevet, men ikke tegnet og uten område på
+    // kartet. Veiene står som ikke tegnet, og innholdet sier det rett ut.
     const week16 = weekSummary(real.graph, realMap, only(16))
     expect(week16.hasArea).toBe(false)
-    expect(week16.entry?.note).toContain('ingenting er markert')
+    expect(week16.drawn).toEqual([])
+    expect(week16.undrawn.map((hit) => hit.pathway.id).sort()).toEqual([
+      'amp-from-imp',
+      'deoxyribonucleotide-synthesis',
+      'gmp-from-imp',
+      'nucleotide-phosphorylation',
+      'prpp-synthesis',
+      'purine-degradation-amp-via-adenosine',
+      'purine-degradation-amp-via-imp',
+      'purine-degradation-gmp',
+      'purine-salvage',
+      'purine-synthesis',
+      'pyrimidine-synthesis',
+      'thymidylate-synthesis',
+    ])
+    expect(week16.entry?.note).toContain('ikke tegnet på kartet')
   })
 
   test('«vis området»: en vei som ikke er tegnet, står bare med området sitt', () => {

@@ -138,12 +138,13 @@
     status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 18, 19, 21 og 23' }
+      - { source: lecture-nucleotide-metabolism, loc: 's. 44' }
     note: >-
       Teksten på lysbildene skriver «Carbamoyl phosphate synthetase». Figurene skriver
       «carbamoyl phosphate synthetase-I» (s. 18 og 23) og «Carbamoyl phosphate
-      synthetase I» (s. 19). Forkortelsen CPS I er ikke fra forelesningen. Ikke fra
-      forelesning: romertallet skiller enzymet fra karbamylfosfatsyntetase II i
-      cytosol, som hører til pyrimidinsyntesen. Skrivemåten karbamyl- følger Store
+      synthetase I» (s. 19). Forkortelsen CPS I står i forelesningen om
+      nukleotidmetabolismen (moduluke 16, s. 44), i en tabell som sammenligner enzymet med
+      karbamylfosfatsyntetase II i cytosol, som hører til pyrimidinsyntesen. Skrivemåten karbamyl- følger Store
       norske leksikon (karbamylfosfat). Forelesningen skriver «carbamoyl».
 
 - id: ornithine-transcarbamoylase-enzyme

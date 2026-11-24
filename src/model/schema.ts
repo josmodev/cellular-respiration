@@ -289,6 +289,13 @@ export const Regulation = z.strictObject({
      * (et hormon som styrer nivået av en allosterisk effektor). Kjeden står i `via`.
      */
     'indirect',
+    /**
+     * Et legemiddel (eller et annet fremmedstoff) som hemmer enzymet: metotreksat,
+     * allopurinol. Hvordan det hemmer (kompetitivt, irreversibelt, via et omdannet stoff),
+     * står i `note`, fordi forelesningene som regel bare sier «hemmer». Regulatoren er en
+     * metabolitt med `kind: regulator-only`, slik 2,4-dinitrofenol er.
+     */
+    'drug',
   ]),
   /** Kjeden frem til enzymet, f.eks. «glukagon → cAMP → PKA fosforylerer ...». */
   via: Nb.optional(),

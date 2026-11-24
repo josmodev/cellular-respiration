@@ -157,6 +157,43 @@
     HCO₃⁻, mens teksten på s. 15 skriver CO₂. S. 19 er samme lysbilde som s. 13 i
     forelesningen om β-oksidasjon.
 
+# Moduluke 16 (Arvestoffet). To forelesninger dekker nukleotidmetabolismen. Jahnsen viser
+# trinnene i lærebokfigurer, Sekulić gir en oversikt med regulering og forkortelser. Begge
+# er kilder. Der de er uenige, følger innholdet Jahnsens figurer for støkiometrien, og
+# avviket står i notatet på det det gjelder.
+
+- id: lecture-nucleotide-metabolism
+  kind: lecture
+  citation: >-
+    Forelesning «Nukleotidmetabolismen», Tore Jahnsen, moduluke 16 (Arvestoffet), lysbilder
+    fra høsten 2023.
+  moduleWeek: 16
+  short: Forelesning «Nukleotidmetabolismen», moduluke 16
+  note: >-
+    Lokal fil: SkoleForelesninger/Uke 16 (ukomplett)/nukleotidmetabolismenhost2023.pdf (ikke
+    i git), 52 sider. Lysbildene er fra høsten 2023, og s. 1 lister forelesningene Jahnsen
+    da holdt i modulukene 16–18. Moduluken følger mappen filen ligger i. Mappen er merket
+    «ukomplett», så flere forelesninger kan komme. Nesten alle lysbildene er figurer fra
+    læreboka (Lippincott, kapittel 22) med tekst bare i figurene. Hovedtemaene står på s. 2
+    og 52.
+
+- id: lecture-dna-nucleotides
+  kind: lecture
+  citation: >-
+    Forelesning «Nucleotides, nucleotide metabolism, DNA structure», Nikolina Sekulić,
+    moduluke 16 (Arvestoffet), tittelsiden datert 1.12.2025.
+  moduleWeek: 16
+  short: Forelesning «Nukleotider og DNA», moduluke 16
+  note: >-
+    Lokal fil: SkoleForelesninger/Uke 16 (ukomplett)/20250504-dna-nucleotides.pdf (ikke i
+    git), 82 sider. Filnavnet og tittelsiden har ulike datoer. Moduluken følger mappen
+    filen ligger i. Nukleotidmetabolismen står på s. 58–82, læringsmålene på s. 2. Lysbildene
+    er uenige med Jahnsens forelesning noen steder: hva som aktiverer karbamylfosfatsyntetase
+    II, hvor mye ATP purinsyntesen koster (s. 68 og 75 er også uenige med hverandre), hvor
+    dihydroorotatdehydrogenase sitter og hvilken kofaktor den bruker, og om PRPP-syntetase
+    hemmes av purin- eller også pyrimidinribonukleotider. Ligningen for dUTPase på s. 74 har
+    dUMP på begge sider. Avvikene står i notatene på trinnene.
+
 # Lærebok: fylles inn av deg, med utgaven du faktisk bruker.
 # Forsiden på forelesningene over lister anbefalt litteratur. Sjekk tittel, utgave og
 # kapittel mot din egen bok før du fjerner kommentartegnene.

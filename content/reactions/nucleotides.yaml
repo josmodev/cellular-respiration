@@ -1,0 +1,1354 @@
+# Reaksjoner i nukleotidmetabolismen (moduluke 16). Alt er utkast (draft) til du selv har
+# kontrollert det mot kilden.
+#
+# J = forelesningen «Nukleotidmetabolismen» (Jahnsen), S = forelesningen «Nukleotider og
+# DNA» (Sekulić), begge moduluke 16. Jahnsen viser trinnene i lærebokfigurer, og
+# støkiometrien følger dem. Der Sekulić skriver trinnet annerledes, står avviket i
+# review.note.
+#
+# Ingen av veiene er tegnet på kartet ennå (content/pathways/nucleotides.yaml).
+#
+# Reaksjonene er skrevet i den retningen forelesningens figur tegner dem. Kinasene har
+# dobbeltpil (J s. 28, S s. 67 og 71) og er reversible. Alle andre trinn har enveispil.
+#
+# Tall for ATP og annen energi skrives ikke for hånd: de regnes ut fra deltakerne. Tallene
+# som står i teksten (2 ATP i karbamylfosfatsyntetase II og 4 ATP fra
+# 5-fosforibosylamin til IMP), er låst mot støkiometrien i tests/content-nucleotides.test.ts.
+
+# ---------- PRPP ----------
+
+- id: prpp-synthetase
+  name:
+    nb: aktivering av ribose-5-fosfat til PRPP
+    en: activation of ribose 5-phosphate to PRPP
+  enzyme: prpp-synthetase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: ribose-5-phosphate, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: prpp, side: out, role: main }
+    - { m: amp, side: out, role: co }
+  reversible: false
+  flags: [rate-limiting]
+  skipChecks:
+    which: [pairs]
+    reason: >-
+      ATP gir fra seg et pyrofosfat og blir til AMP, ikke ADP. ATP/ADP-paret går derfor ikke
+      opp i dette trinnet.
+  core:
+    oneLiner: >-
+      Et pyrofosfat fra ATP settes på C1 i ribose-5-fosfat, og ATP blir til AMP. Produktet
+      PRPP er den aktiverte ribosen som alle nukleotidsyntesene bruker.
+    mustKnow:
+      - >-
+        Ribose-5-fosfat kommer fra pentosefosfatveien.
+      - >-
+        PRPP brukes i nysyntesen av både puriner og pyrimidiner og i gjenbruksveien.
+      - >-
+        Uorganisk fosfat (Pᵢ) aktiverer, purinribonukleotidene hemmer
+        (tilbakekobling).
+      - >-
+        Sekulić kaller PRPP-syntetase det hastighetsbegrensende trinnet i syntesen av både
+        puriner og pyrimidiner.
+  regulation:
+    - by: pi
+      effect: activates
+      mechanism: allosteric
+      note: Figuren viser Pᵢ som aktivator.
+    - by: purine-ribonucleotides
+      effect: inhibits
+      mechanism: allosteric
+      note: >-
+        Tilbakekobling: når det er nok purinnukleotider, lages det mindre PRPP.
+        Purinribonukleotidene er blant annet AMP, GMP og IMP. Enkelte av dem regulerer også
+        andre enzymer: ATP ribonukleotidreduktase, AMP adenylosuksinatsyntetase og GMP
+        IMP-dehydrogenase.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 23 og 24' }
+      - { source: lecture-dna-nucleotides, loc: 's. 62, 63, 64 og 65' }
+    note: >-
+      Enveispil i figuren (J s. 23, S s. 65). Ikke fra forelesning: at reguleringen er
+      allosterisk. Figurene viser bare aktivator og hemmere. S s. 64 skriver at også
+      pyrimidinribonukleotider hemmer. J s. 23 og S s. 65 skriver bare purinribonukleotider,
+      og innholdet følger dem.
+
+# ---------- purinsyntesen til IMP ----------
+
+- id: glutamine-prpp-amidotransferase
+  name:
+    nb: aminogruppe fra glutamin settes på PRPP
+    en: transfer of the amide nitrogen of glutamine to PRPP
+  enzyme: glutamine-prpp-amidotransferase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: prpp, side: in, role: main }
+    - { m: glutamine, side: in, role: co }
+    - { m: water, side: in, role: co }
+    - { m: 5-phosphoribosylamine, side: out, role: main }
+    - { m: glutamate, side: out, role: co }
+    - { m: ppi, side: out, role: co }
+  reversible: false
+  flags: [committed]
+  core:
+    oneLiner: >-
+      Amidnitrogenet fra glutamin erstatter pyrofosfatet på C1 i PRPP, og det dannes
+      5-fosforibosylamin. Dette er det første forpliktende trinnet i purinsyntesen.
+    mustKnow:
+      - >-
+        Purinringen bygges direkte på ribose-5-fosfat (PRPP). Pyrimidinringen bygges
+        derimot ferdig først og settes på PRPP etterpå.
+      - >-
+        AMP, GMP og IMP hemmer enzymet (tilbakekobling), PRPP aktiverer.
+      - >-
+        Forpliktende trinn (committed step): etter dette går 5-fosforibosylamin bare videre
+        mot IMP.
+  regulation:
+    - by: amp
+      effect: inhibits
+      mechanism: allosteric
+      note: Sluttprodukt i den ene grenen. Tilbakekobling.
+    - by: gmp
+      effect: inhibits
+      mechanism: allosteric
+      note: Sluttprodukt i den andre grenen. Tilbakekobling.
+    - by: imp
+      effect: inhibits
+      mechanism: allosteric
+      note: Første ferdige nukleotid i veien. Tilbakekobling.
+    - by: prpp
+      effect: activates
+      mechanism: allosteric
+      note: Mer PRPP gir raskere syntese. PRPP er samtidig substratet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 25' }
+      - { source: lecture-dna-nucleotides, loc: 's. 64 og 75' }
+    note: >-
+      Enveispil i figuren (J s. 25). «First-committed step» står på S s. 64. Ikke fra
+      forelesning: at hemmingen og aktiveringen er allosterisk. Figurene viser bare
+      hemmere og aktivator.
+
+- id: phosphoribosylamine-to-imp
+  name:
+    nb: fra 5-fosforibosylamin til IMP (ni trinn)
+    en: from 5-phosphoribosylamine to IMP (nine steps)
+  enzyme: phosphoribosylamine-to-imp-enzyme
+  compartment: cytosol
+  participants:
+    - { m: 5-phosphoribosylamine, side: in, role: main }
+    - { m: glycine, side: in, role: co }
+    - { m: glutamine, side: in, role: co }
+    - { m: aspartate, side: in, role: co }
+    - { m: carbon-dioxide, side: in, role: co }
+    - { m: n10-formyl-thf, side: in, role: co, n: 2 }
+    - { m: atp, side: in, role: co, n: 4 }
+    - { m: imp, side: out, role: main }
+    - { m: glutamate, side: out, role: co }
+    - { m: fumarate, side: out, role: co }
+    - { m: tetrahydrofolate, side: out, role: co, n: 2 }
+    - { m: adp, side: out, role: co, n: 4 }
+    - { m: pi, side: out, role: co, n: 4 }
+  reversible: false
+  skipChecks:
+    which: [carbon]
+    reason: >-
+      Folatformene har ikke karbontall, så de to karbonatomene fra N¹⁰-formyltetrahydrofolat
+      telles ikke. Med dem går regnskapet opp: 5-fosforibosylamin (5) + glysin (2) + CO₂
+      (1) + 2 formyl (2) gir purinringen og ribosen i IMP (10), og glutamin og aspartat blir
+      til glutamat og fumarat.
+  core:
+    oneLiner: >-
+      Purinringen bygges atom for atom på 5-fosforibosylamin i ni trinn, til det første
+      ferdige purinnukleotidet, IMP. Forelesningen viser alle trinnene, men læringsmålet er
+      hovedtrekkene.
+    mustKnow:
+      - >-
+        Atomene i purinringen kommer fra glysin (hele molekylet), glutamin (to
+        nitrogen), aspartat (ett nitrogen), CO₂ (ett karbon) og N¹⁰-formyltetrahydrofolat
+        (to karbon).
+      - >-
+        Bruker 4 ATP (til ADP og Pᵢ) fra 5-fosforibosylamin til IMP, i tillegg til ATP-et
+        som ble til AMP da PRPP ble laget.
+      - >-
+        Aspartat gir nitrogenet sitt og går ut igjen som fumarat (adenylosuksinatlyase),
+        samme mønster som i grenen fra IMP til AMP.
+      - >-
+        Trenger tetrahydrofolat. Derfor bremser legemidler mot folatmetabolismen
+        (metotreksat, og sulfonamider hos bakterier) purinsyntesen.
+  explanation: >-
+    Trinnene i Jahnsens figur (s. 25): glysin settes på med ATP (syntetase), en formylgruppe
+    kommer fra N¹⁰-formyltetrahydrofolat (formyltransferase), glutamin gir et nitrogen med
+    ATP (syntetase), imidazolringen lukkes med ATP (syntetase), CO₂ settes på
+    (karboksylase), aspartat settes på med ATP (syntetase), fumarat spaltes av
+    (adenylosuksinatlyase), en formylgruppe til kommer fra N¹⁰-formyltetrahydrofolat
+    (formyltransferase), og ringen lukkes til IMP mens vann spaltes av (syklohydrolase).
+    Sulfonamider ligner p-aminobenzoesyre (PABA) og hemmer bakterienes egen syntese av
+    folsyre. Mennesket lager ikke folsyre selv, men får den fra kosten, og derfor påvirker
+    sulfonamidene ikke menneskets purinsyntese. Metotreksat hemmer dihydrofolatreduktase og
+    gir lite tetrahydrofolat, og det bremser purinsyntesen i alle celler som deler seg.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 22, 25 og 26' }
+      - { source: lecture-dna-nucleotides, loc: 's. 60, 61, 64, 68 og 75' }
+    note: >-
+      Samlereaksjon for ni trinn, etter mønsteret fra enzymene fra lanosterol til kolesterol.
+      Forelesningene viser trinnene (J s. 25) eller forkortelsene for enzymene (S s. 75), men
+      læringsmålet og LSB-arket ber om hovedtrekk. Deltakerne er summen av Jahnsens figur
+      (4 ATP inn, 4 ADP og 4 Pᵢ ut), med ett unntak for vann. Figuren tegner H₂O tre steder
+      i de ni trinnene: inn ved syntetasen som henter nitrogen fra glutamin, inn ved
+      adenylosuksinatlyasen og ut ved syklohydrolasen. Summen av figuren blir dermed netto
+      ett H₂O inn. Ikke fra forelesning: vannet ved lyasen er utelatt, fordi spaltingen av
+      fumarat ikke bruker vann. Da går vannet i null, og samlereaksjonen står uten vann. Mg²⁺,
+      K⁺ og Mn²⁺, som figuren viser ved noen av syntetasene, er ikke lagt inn. Enveispiler i figuren (J s. 25). Foreleserne er uenige om energikostnaden. S s. 68
+      skriver «5-6 ATPs» for nysyntesen, og S s. 75 «8 to 9 ATP». Tallet som regnes ut fra
+      Jahnsens figur, står i regnskapet til veien. S s. 75 skriver HCO₃⁻ der Jahnsen skriver
+      CO₂, og S s. 60 gir N⁵,N¹⁰-metenyltetrahydrofolat som kilde til ett av karbonene.
+
+# ---------- fra IMP til AMP og GMP ----------
+
+- id: adenylosuccinate-synthetase
+  name:
+    nb: aspartat settes på IMP
+    en: addition of aspartate to IMP
+  enzyme: adenylosuccinate-synthetase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: imp, side: in, role: main }
+    - { m: aspartate, side: in, role: co }
+    - { m: gtp, side: in, role: co }
+    - { m: adenylosuccinate, side: out, role: main }
+    - { m: gdp, side: out, role: co }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Aspartat kobles til IMP der aminogruppen i adenin skal sitte, og det dannes
+      adenylosuksinat. Energien kommer fra GTP.
+    mustKnow:
+      - >-
+        Grenen til AMP bruker GTP, og grenen til GMP bruker ATP. Slik holdes produksjonen
+        av de to i balanse.
+      - >-
+        AMP hemmer enzymet: sluttproduktet bremser sin egen gren.
+  regulation:
+    - by: amp
+      effect: inhibits
+      mechanism: allosteric
+      note: Tilbakekobling fra sluttproduktet i grenen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
+      - { source: lecture-dna-nucleotides, loc: 's. 64 og 66' }
+    note: >-
+      Enveispil i figuren (J s. 27). Ikke fra forelesning: at krysningen (GTP til AMP, ATP
+      til GMP) holder de to i balanse. S s. 64 skriver bare «Need for GTP» og «Need for
+      ATP». Ikke fra forelesning: at hemmingen er allosterisk.
+
+- id: adenylosuccinate-lyase
+  name:
+    nb: fumarat spaltes av adenylosuksinat
+    en: cleavage of fumarate from adenylosuccinate
+  enzyme: adenylosuccinate-lyase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: adenylosuccinate, side: in, role: main }
+    - { m: amp, side: out, role: main }
+    - { m: fumarate, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Fumarat spaltes av, og nitrogenet fra aspartat blir igjen som aminogruppen i AMP.
+    mustKnow:
+      - >-
+        Samme enzym spalter av fumarat på veien til IMP, i trinnet etter at aspartat er satt
+        på.
+      - >-
+        I muskel går AMP → IMP → adenylosuksinat → AMP som en syklus (purinnukleotidsyklusen)
+        som gir fumarat til sitronsyresyklusen (bare hos Sekulić).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 25 og 27' }
+      - { source: lecture-dna-nucleotides, loc: 's. 66 og 78' }
+    note: >-
+      Enveispil i figuren (J s. 27). Purinnukleotidsyklusen (S s. 78) står bare hos Sekulić
+      og er ikke lagt inn som egen vei ennå.
+
+- id: imp-dehydrogenase
+  name:
+    nb: oksidasjon av IMP til XMP
+    en: oxidation of IMP to XMP
+  enzyme: imp-dehydrogenase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: imp, side: in, role: main }
+    - { m: nad, side: in, role: co }
+    - { m: water, side: in, role: co }
+    - { m: xmp, side: out, role: main }
+    - { m: nadh, side: out, role: co }
+    - { m: proton, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      IMP oksideres på C2 med NAD⁺ og blir til xantosinmonofosfat (XMP), første trinn mot
+      GMP.
+    mustKnow:
+      - >-
+        GMP hemmer enzymet: sluttproduktet bremser sin egen gren.
+      - >-
+        Mykofenolsyre hemmer IMP-dehydrogenase. T- og B-celler som deler seg raskt, får for
+        lite byggesteiner til nukleinsyrene, og legemiddelet brukes for å hindre avstøting
+        etter transplantasjon.
+  regulation:
+    - by: gmp
+      effect: inhibits
+      mechanism: allosteric
+      note: Tilbakekobling fra sluttproduktet i grenen.
+    - by: mycophenolic-acid
+      effect: inhibits
+      mechanism: drug
+      note: >-
+        Reversibel, ukompetitiv hemmer (J s. 27). Brukes som immundempende legemiddel.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
+      - { source: lecture-dna-nucleotides, loc: 's. 64 og 66' }
+    note: >-
+      Enveispil i figuren (J s. 27). Ikke fra forelesning: at oksidasjonen skjer på C2, og at
+      hemmingen fra GMP er allosterisk.
+
+- id: gmp-synthetase
+  name:
+    nb: aminering av XMP til GMP
+    en: amination of XMP to GMP
+  enzyme: gmp-synthetase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: xmp, side: in, role: main }
+    - { m: glutamine, side: in, role: co }
+    - { m: atp, side: in, role: co }
+    - { m: gmp, side: out, role: main }
+    - { m: glutamate, side: out, role: co }
+    - { m: amp, side: out, role: co }
+    - { m: ppi, side: out, role: co }
+  reversible: false
+  skipChecks:
+    which: [pairs]
+    reason: >-
+      ATP blir til AMP og pyrofosfat, ikke ADP. ATP/ADP-paret går derfor ikke opp i dette
+      trinnet.
+  core:
+    oneLiner: >-
+      Amidnitrogenet fra glutamin settes på XMP, og det blir GMP. Energien kommer fra ATP,
+      som spaltes til AMP og pyrofosfat.
+    mustKnow:
+      - >-
+        Grenen til GMP bruker ATP, og grenen til AMP bruker GTP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
+      - { source: lecture-dna-nucleotides, loc: 's. 64 og 66' }
+    note: >-
+      Enveispil i figuren (J s. 27). Foreleserne skriver trinnet ulikt. J s. 27 har ATP →
+      AMP + PPᵢ uten vann, og innholdet følger det. S s. 66 har vann på substratsiden, og
+      S s. 64 skriver ATP → ADP + Pᵢ.
+
+# ---------- kinasene ----------
+
+- id: adenylate-kinase
+  name:
+    nb: fosforylering av AMP til ADP
+    en: phosphorylation of AMP to ADP
+  enzyme: adenylate-kinase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: amp, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: adp, side: out, role: main, n: 2 }
+  reversible: true
+  skipChecks:
+    which: [pairs]
+    reason: >-
+      Begge ADP-molekylene er produkter, det ene fra AMP og det andre fra ATP. ATP/ADP-paret
+      går derfor ikke opp.
+  core:
+    oneLiner: >-
+      En fosfatgruppe flyttes fra ATP til AMP, og det blir to ADP. Reaksjonen går begge
+      veier.
+    mustKnow:
+      - >-
+        Nukleosidmonofosfater blir til difosfater med basespesifikke kinaser, og
+        difosfatene blir til trifosfater med én felles nukleosiddifosfatkinase.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 28 og 29' }
+      - { source: lecture-dna-nucleotides, loc: 's. 67' }
+    note: Dobbeltpil i figuren (J s. 28, S s. 67).
+
+- id: guanylate-kinase
+  name:
+    nb: fosforylering av GMP til GDP
+    en: phosphorylation of GMP to GDP
+  enzyme: guanylate-kinase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: gmp, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: gdp, side: out, role: main }
+    - { m: adp, side: out, role: co }
+  reversible: true
+  skipChecks:
+    which: [pairs]
+    reason: >-
+      GDP dannes fra GMP, ikke fra GTP. GTP/GDP-paret går derfor ikke opp i dette trinnet.
+  core:
+    oneLiner: >-
+      En fosfatgruppe flyttes fra ATP til GMP, og det blir GDP. Reaksjonen går begge veier.
+    mustKnow:
+      - >-
+        Basespesifikk: adenylatkinase tar AMP, guanylatkinase GMP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 28 og 29' }
+      - { source: lecture-dna-nucleotides, loc: 's. 67' }
+    note: Dobbeltpil i figuren (J s. 28, S s. 67).
+
+- id: ndp-kinase-gdp
+  name:
+    nb: fosforylering av GDP til GTP
+    en: phosphorylation of GDP to GTP
+  enzyme: nucleoside-diphosphate-kinase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: gdp, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: gtp, side: out, role: main }
+    - { m: adp, side: out, role: co }
+  reversible: true
+  core:
+    oneLiner: >-
+      Nukleosiddifosfatkinase flytter en fosfatgruppe fra ATP til GDP, og det blir GTP.
+    mustKnow:
+      - >-
+        Samme enzym gjør alle difosfatene til trifosfater, også deoksyformene.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 28 og 29' }
+      - { source: lecture-dna-nucleotides, loc: 's. 67' }
+    note: Dobbeltpil i figuren (J s. 28, S s. 67).
+
+- id: ndp-kinase-cdp
+  name:
+    nb: fosforylering av CDP til CTP
+    en: phosphorylation of CDP to CTP
+  enzyme: nucleoside-diphosphate-kinase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: cdp, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: ctp, side: out, role: main }
+    - { m: adp, side: out, role: co }
+  reversible: true
+  core:
+    oneLiner: >-
+      Nukleosiddifosfatkinase flytter en fosfatgruppe fra ATP til CDP, og det blir CTP.
+    mustKnow:
+      - >-
+        Eksempelet viser at nukleosiddifosfatkinasen ikke er basespesifikk.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 28' }
+      - { source: lecture-dna-nucleotides, loc: 's. 67' }
+    note: Dobbeltpil i figuren (J s. 28, S s. 67).
+
+- id: ndp-kinase-udp
+  name:
+    nb: fosforylering av UDP til UTP
+    en: phosphorylation of UDP to UTP
+  enzyme: nucleoside-diphosphate-kinase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: udp, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: utp, side: out, role: main }
+    - { m: adp, side: out, role: co }
+  reversible: true
+  core:
+    oneLiner: >-
+      En fosfatgruppe flyttes fra ATP til UDP, og det blir UTP.
+    mustKnow:
+      - >-
+        UTP brukes i RNA og gjøres om til CTP. UTP hemmer også det første trinnet i
+        pyrimidinsyntesen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-dna-nucleotides, loc: 's. 71' }
+      - { source: lecture-nucleotide-metabolism, loc: 's. 28, 29 og 46' }
+    note: >-
+      Ligningen med likevektspil står på S s. 71, uten enzymnavn. Jahnsen viser trinnet som
+      en pil (s. 46). At det er nukleosiddifosfatkinase, er en slutning fra J s. 28 og 29.
+
+- id: ump-kinase
+  name:
+    nb: fosforylering av UMP til UDP
+    en: phosphorylation of UMP to UDP
+  enzyme: nucleoside-monophosphate-kinase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: ump, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: udp, side: out, role: main }
+    - { m: adp, side: out, role: co }
+  reversible: true
+  core:
+    oneLiner: >-
+      En fosfatgruppe flyttes fra ATP til UMP, og det blir UDP.
+    mustKnow:
+      - >-
+        Første av to fosforyleringer fra UMP til UTP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-dna-nucleotides, loc: 's. 71' }
+      - { source: lecture-nucleotide-metabolism, loc: 's. 46' }
+    note: >-
+      Ligningen med likevektspil står på S s. 71, uten enzymnavn. Jahnsen viser trinnet som
+      en pil (s. 46).
+
+# ---------- deoksyribonukleotidene ----------
+
+- id: ribonucleotide-reductase
+  name:
+    nb: reduksjon av ribonukleotid til deoksyribonukleotid
+    en: reduction of a ribonucleotide to a deoxyribonucleotide
+  enzyme: ribonucleotide-reductase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: ribonucleoside-diphosphate, side: in, role: main }
+    - { m: thioredoxin-reduced, side: in, role: co }
+    - { m: deoxyribonucleoside-diphosphate, side: out, role: main }
+    - { m: thioredoxin-oxidized, side: out, role: co }
+    - { m: water, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      OH-gruppen på C2′ i riboseringen byttes med H, så et ribonukleosiddifosfat (NDP) blir
+      et deoksyribonukleosiddifosfat (dNDP). Elektronene kommer fra tioredoksin.
+    mustKnow:
+      - >-
+        Alle deoksyribonukleotidene til DNA lages her, og substratet er difosfatet (NDP),
+        ikke trifosfatet.
+      - >-
+        Tioredoksin oksideres (SH-grupper blir en disulfidbro) og gjenopprettes av
+        tioredoksinreduktase med NADPH.
+      - >-
+        Aktivitetssetet: ATP aktiverer, dATP hemmer. Substratspesifisitetssetene: ATP,
+        dATP, dTTP og dGTP bestemmer hvilket ribonukleotid som reduseres.
+      - >-
+        Ved ADA-mangel hoper dATP seg opp og stanser enzymet, og det gir alvorlig kombinert
+        immunsvikt (SCID).
+      - >-
+        Hydroksyurea hemmer enzymet og brukes i kreftbehandling (bare hos Sekulić).
+  regulation:
+    - by: atp
+      effect: activates
+      mechanism: allosteric
+      note: Binder i aktivitetssetet.
+    - by: datp
+      effect: inhibits
+      mechanism: allosteric
+      note: >-
+        Binder i aktivitetssetet og slår av enzymet. Hoper seg opp ved ADA-mangel.
+    - by: hydroxyurea
+      effect: inhibits
+      mechanism: drug
+      note: Cellegift (S s. 73).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 29, 30, 31, 39 og 40' }
+      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+    note: >-
+      Enveispil i figuren (J s. 30, S s. 73). Ett generisk trinn (NDP → dNDP), slik figuren
+      tegner det med «Base». Hvilke nukleotider spesifisitetssetene styrer mot hverandre, står
+      ikke i forelesningene. Jahnsen tegner også dUDP fra UDP (s. 46), og dADP og dGDP (s.
+      29). Ikke fra forelesning: at reguleringen fra ATP og dATP er allosterisk. Figurene
+      (J s. 31, S s. 73) viser regulatoriske seter, men bruker ikke ordet.
+
+- id: thioredoxin-reductase
+  name:
+    nb: reduksjon av tioredoksin
+    en: reduction of thioredoxin
+  enzyme: thioredoxin-reductase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: thioredoxin-oxidized, side: in, role: main }
+    - { m: nadph, side: in, role: co }
+    - { m: proton, side: in, role: co }
+    - { m: thioredoxin-reduced, side: out, role: main }
+    - { m: nadp, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Tioredoksin reduseres tilbake (disulfidbroen blir to SH-grupper) med NADPH, så det
+      kan gi elektroner til ribonukleotidreduktase igjen.
+    mustKnow:
+      - >-
+        Elektronene til deoksyribonukleotidene kommer til slutt fra NADPH.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 30' }
+      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+    note: Enveispil i figuren (J s. 30, S s. 73).
+
+# ---------- gjenbruk av puriner ----------
+
+- id: hgprt-hypoxanthine
+  name:
+    nb: gjenbruk av hypoksantin til IMP
+    en: salvage of hypoxanthine to IMP
+  enzyme: hgprt-enzyme
+  compartment: cytosol
+  participants:
+    - { m: hypoxanthine, side: in, role: main }
+    - { m: prpp, side: in, role: co }
+    - { m: imp, side: out, role: main }
+    - { m: ppi, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Den frie basen hypoksantin settes på ribose-5-fosfat fra PRPP, og det blir IMP.
+    mustKnow:
+      - >-
+        Gjenbruk sparer energi (nysyntesen er dyr) og tar vare på baser fra nedbrytningen
+        av DNA og RNA. Særlig viktig for hjernen og røde blodceller, som har lite nysyntese.
+      - >-
+        Lesch–Nyhans syndrom: X-bundet, recessiv, nesten total mangel på HGPRT. PRPP øker,
+        IMP og GMP synker, nysyntesen øker, og det lages mye urinsyre. Gir også
+        nevrologiske symptomer med selvskading og ufrivillige bevegelser.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 35, 36 og 37' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68 og 75' }
+    note: >-
+      Enveispil i figuren (J s. 36 og 37, S s. 68).
+
+- id: hgprt-guanine
+  name:
+    nb: gjenbruk av guanin til GMP
+    en: salvage of guanine to GMP
+  enzyme: hgprt-enzyme
+  compartment: cytosol
+  participants:
+    - { m: guanine, side: in, role: main }
+    - { m: prpp, side: in, role: co }
+    - { m: gmp, side: out, role: main }
+    - { m: ppi, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Den frie basen guanin settes på ribose-5-fosfat fra PRPP, og det blir GMP.
+    mustKnow:
+      - >-
+        Samme enzym (HGPRT) gjenbruker hypoksantin og guanin. Mangel på det gir
+        Lesch–Nyhans syndrom.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 35, 36 og 37' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68 og 75' }
+    note: Enveispil i figuren (J s. 36 og 37, S s. 68).
+
+- id: aprt
+  name:
+    nb: gjenbruk av adenin til AMP
+    en: salvage of adenine to AMP
+  enzyme: aprt-enzyme
+  compartment: cytosol
+  participants:
+    - { m: adenine, side: in, role: main }
+    - { m: prpp, side: in, role: co }
+    - { m: amp, side: out, role: main }
+    - { m: ppi, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Den frie basen adenin settes på ribose-5-fosfat fra PRPP, og det blir AMP.
+    mustKnow:
+      - >-
+        Adenin har sitt eget enzym (APRT), og det rammes ikke ved Lesch–Nyhans syndrom.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 35, 36 og 37' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68 og 75' }
+    note: Enveispil i figuren (J s. 36 og 37, S s. 68).
+
+- id: adenosine-kinase
+  name:
+    nb: fosforylering av adenosin til AMP
+    en: phosphorylation of adenosine to AMP
+  enzyme: adenosine-kinase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: adenosine, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: amp, side: out, role: main }
+    - { m: adp, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Adenosin fosforyleres direkte tilbake til AMP med ATP.
+    mustKnow:
+      - >-
+        Av purinnukleosidene er det bare adenosin som kan fosforyleres rett tilbake til et
+        nukleotid.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 35' }
+    note: >-
+      Enveispil i figuren (J s. 35). Står bare i Jahnsens figur fra Marks, ikke i
+      Lippincott-figuren av gjenbruksveien (s. 36) eller hos Sekulić.
+
+# ---------- nedbrytning av puriner til urinsyre ----------
+
+- id: amp-deaminase
+  name:
+    nb: deaminering av AMP til IMP
+    en: deamination of AMP to IMP
+  enzyme: amp-deaminase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: amp, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: imp, side: out, role: main }
+    - { m: ammonium, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Aminogruppen i AMP spaltes av, og det blir IMP. Det er den ene av to veier AMP kan
+      brytes ned.
+    mustKnow:
+      - >-
+        AMP brytes ned enten via IMP (AMP-deaminase, så 5′-nukleotidase) eller via adenosin
+        (5′-nukleotidase, så adenosindeaminase). Begge ender i inosin.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32, 35 og 38' }
+    note: >-
+      Enveispil i figuren (J s. 32). Figuren skriver NH₃. Innholdet fører ammoniakk og
+      ammonium som ett stoff. Sekulić viser AMP-deaminase bare i purinnukleotidsyklusen i
+      muskel (S s. 78).
+
+- id: nucleotidase-amp
+  name:
+    nb: fosfatet spaltes av AMP
+    en: dephosphorylation of AMP
+  enzyme: 5-nucleotidase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: amp, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: adenosine, side: out, role: main }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      5′-nukleotidase spalter fosfatet av AMP, og det blir nukleosidet adenosin.
+    mustKnow:
+      - >-
+        Et nukleotid er nukleosid + fosfat. Å fjerne fosfatet gir nukleosidet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+    note: Enveispil i figuren (J s. 32, S s. 78).
+
+- id: nucleotidase-imp
+  name:
+    nb: fosfatet spaltes av IMP
+    en: dephosphorylation of IMP
+  enzyme: 5-nucleotidase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: imp, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: inosine, side: out, role: main }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      5′-nukleotidase spalter fosfatet av IMP, og det blir nukleosidet inosin.
+    mustKnow:
+      - >-
+        Samme enzym som spalter fosfatet av AMP og GMP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
+    note: Enveispil i figuren (J s. 32).
+
+- id: nucleotidase-gmp
+  name:
+    nb: fosfatet spaltes av GMP
+    en: dephosphorylation of GMP
+  enzyme: 5-nucleotidase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: gmp, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: guanosine, side: out, role: main }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      5′-nukleotidase spalter fosfatet av GMP, og det blir nukleosidet guanosin.
+    mustKnow:
+      - >-
+        Første trinn når guaninnukleotidene brytes ned.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+    note: Enveispil i figuren (J s. 32, S s. 78).
+
+- id: adenosine-deaminase
+  name:
+    nb: deaminering av adenosin til inosin
+    en: deamination of adenosine to inosine
+  enzyme: adenosine-deaminase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: adenosine, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: inosine, side: out, role: main }
+    - { m: ammonium, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Aminogruppen i adenosin spaltes av, og det blir inosin.
+    mustKnow:
+      - >-
+        ADA-mangel (autosomal recessiv) gir en type alvorlig kombinert immunsvikt (SCID),
+        med for få T-, B- og NK-celler. Ubehandlet dør barna oftest av infeksjoner før
+        de er to år.
+      - >-
+        Mekanismen: uten ADA hoper dATP seg opp og hemmer ribonukleotidreduktase, så
+        lymfocyttene ikke får deoksyribonukleotider til DNA.
+      - >-
+        Behandling: benmargstransplantasjon, enzymerstatning eller genterapi. I genterapien
+        tas blodstamceller ut, får et normalt ADA-gen med et retrovirus og settes tilbake.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32, 38, 40, 41 og 42' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78 og 79' }
+    note: >-
+      Enveispil i figuren (J s. 32, S s. 78). Genterapien står på J s. 41 og 42 og S s. 79.
+
+- id: pnp-inosine
+  name:
+    nb: fosforolyse av inosin til hypoksantin
+    en: phosphorolysis of inosine to hypoxanthine
+  enzyme: purine-nucleoside-phosphorylase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: inosine, side: in, role: main }
+    - { m: pi, side: in, role: co }
+    - { m: hypoxanthine, side: out, role: main }
+    - { m: ribose-1-phosphate, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Purinnukleosidfosforylase spalter inosin med fosfat. Basen hypoksantin frigjøres, og
+      sukkeret blir ribose-1-fosfat.
+    mustKnow:
+      - >-
+        PNP-mangel (autosomal recessiv) er sjeldnere og mildere enn ADA-mangel. Den rammer
+        først og fremst T-cellene og gir gjentatte infeksjoner og forsinket nevrologisk
+        utvikling.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+    note: Enveispil i figuren (J s. 32, S s. 78).
+
+- id: pnp-guanosine
+  name:
+    nb: fosforolyse av guanosin til guanin
+    en: phosphorolysis of guanosine to guanine
+  enzyme: purine-nucleoside-phosphorylase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: guanosine, side: in, role: main }
+    - { m: pi, side: in, role: co }
+    - { m: guanine, side: out, role: main }
+    - { m: ribose-1-phosphate, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Purinnukleosidfosforylase spalter guanosin med fosfat. Basen guanin frigjøres, og
+      sukkeret blir ribose-1-fosfat.
+    mustKnow:
+      - >-
+        Samme enzym som spalter inosin.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+    note: Enveispil i figuren (J s. 32, S s. 78).
+
+- id: guanase
+  name:
+    nb: deaminering av guanin til xantin
+    en: deamination of guanine to xanthine
+  enzyme: guanase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: guanine, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: xanthine, side: out, role: main }
+    - { m: ammonium, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Aminogruppen i guanin spaltes av, og det blir xantin. Her møter guaninveien
+      adeninveien.
+    mustKnow:
+      - >-
+        Guanin går rett til xantin uten å gå via hypoksantin.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+    note: >-
+      Enveispil i figuren (J s. 32, S s. 78). Figuren skriver NH₃, som her er ført som
+      ammonium.
+
+- id: xanthine-oxidase-hypoxanthine
+  name:
+    nb: oksidasjon av hypoksantin til xantin
+    en: oxidation of hypoxanthine to xanthine
+  enzyme: xanthine-oxidase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: hypoxanthine, side: in, role: main }
+    - { m: oxygen, side: in, role: co }
+    - { m: water, side: in, role: co }
+    - { m: xanthine, side: out, role: main }
+    - { m: hydrogen-peroxide, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Xantinoksidase oksiderer hypoksantin til xantin med O₂, og det dannes
+      hydrogenperoksid.
+    mustKnow:
+      - >-
+        Xantinoksidase gjør begge de to siste trinnene: hypoksantin til xantin og xantin
+        til urinsyre.
+      - >-
+        Allopurinol hemmer xantinoksidase og brukes mot urinsyregikt.
+  regulation:
+    - by: allopurinol
+      effect: inhibits
+      mechanism: drug
+      note: >-
+        Legemiddel mot urinsyregikt. Hypoksantin og xantin hoper seg opp i stedet for
+        urinsyre, og de løses lettere.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+    note: >-
+      Enveispil i figuren (J s. 32, S s. 78). J s. 32 har O₂ og H₂O inn, S s. 78 bare O₂.
+      Innholdet følger Jahnsen. Hvordan allopurinol hemmer, står ikke i forelesningene.
+
+- id: xanthine-oxidase-xanthine
+  name:
+    nb: oksidasjon av xantin til urinsyre
+    en: oxidation of xanthine to uric acid
+  enzyme: xanthine-oxidase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: xanthine, side: in, role: main }
+    - { m: oxygen, side: in, role: co }
+    - { m: water, side: in, role: co }
+    - { m: uric-acid, side: out, role: main }
+    - { m: hydrogen-peroxide, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Xantinoksidase oksiderer xantin videre til urinsyre, sluttproduktet av
+      purinnedbrytningen hos mennesket.
+    mustKnow:
+      - >-
+        Urinsyre skilles ut i urinen. Urinsyregikt (podagra) skyldes for mye urinsyre i
+        blodet (hyperurikemi), og natriumuratkrystaller felles ut i ledd, bløtvev og nyrer.
+      - >-
+        Hyperurikemien skyldes oftest at nyrene skiller ut for lite urinsyre, sjeldnere at
+        det lages for mye.
+  regulation:
+    - by: allopurinol
+      effect: inhibits
+      mechanism: drug
+      note: >-
+        Legemiddel mot urinsyregikt. Hypoksantin og xantin hoper seg opp i stedet for
+        urinsyre, og de løses lettere.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32, 33 og 34' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78 og 80' }
+    note: >-
+      Enveispil i figuren (J s. 32, S s. 78). J s. 32 har O₂ og H₂O inn, S s. 78 bare O₂.
+      Innholdet følger Jahnsen. J s. 32 sier at for liten utskillelse er den vanligste
+      årsaken, mens S s. 80 nevner for liten utskillelse og økt nedbrytning av puriner side
+      om side.
+
+# ---------- pyrimidinsyntesen ----------
+
+- id: carbamoyl-phosphate-synthetase-2
+  name:
+    nb: dannelse av karbamylfosfat fra glutamin og CO₂ (cytosol)
+    en: formation of carbamoyl phosphate from glutamine and CO₂ (cytosol)
+  enzyme: carbamoyl-phosphate-synthetase-2-enzyme
+  compartment: cytosol
+  participants:
+    - { m: glutamine, side: in, role: main }
+    - { m: carbon-dioxide, side: in, role: co }
+    - { m: atp, side: in, role: co, n: 2 }
+    - { m: carbamoyl-phosphate, side: out, role: main }
+    - { m: glutamate, side: out, role: co }
+    - { m: adp, side: out, role: co, n: 2 }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  flags: [rate-limiting]
+  core:
+    oneLiner: >-
+      Amidnitrogenet fra glutamin og CO₂ settes sammen til karbamylfosfat i cytosol, med
+      2 ATP. Dette er det første og regulerte trinnet i pyrimidinsyntesen.
+    mustKnow:
+      - >-
+        Glutamin + CO₂ + 2 ATP → karbamylfosfat + glutamat + 2 ADP + Pᵢ.
+      - >-
+        CPS II og CPS I: CPS II sitter i cytosol, hører til pyrimidinsyntesen, får
+        nitrogenet fra amidgruppen i glutamin og hemmes av UTP. CPS I sitter i
+        mitokondriene, hører til ureasyklusen, bruker fritt ammonium og aktiveres av
+        N-acetylglutamat.
+      - >-
+        UTP hemmer (tilbakekobling) og PRPP aktiverer. Hos bakterier er det
+        aspartattranskarbamoylase som reguleres (CTP hemmer).
+  regulation:
+    - by: utp
+      effect: inhibits
+      mechanism: allosteric
+      note: Tilbakekobling fra et sluttprodukt i veien.
+    - by: prpp
+      effect: activates
+      mechanism: allosteric
+      note: >-
+        Mye PRPP gjør enzymet mer aktivt (J s. 45 og 46).
+    - by: atp
+      effect: activates
+      mechanism: allosteric
+      note: >-
+        Bare tabellen på J s. 44 viser ATP som aktivator. Figurene på s. 45 og 46 viser PRPP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 43, 44, 45 og 46' }
+      - { source: lecture-dna-nucleotides, loc: 's. 69, 70 og 75' }
+    note: >-
+      Enveispil i figuren (J s. 45). «The rate-limiting step» står på S s. 70. Foreleserne
+      er uenige om ligningen. Jahnsen (s. 45 og 46) skriver CO₂ og ingen vann, og innholdet
+      følger det, slik karbamylfosfatsyntetase I er skrevet. Sekulić (s. 70 og 75) skriver
+      HCO₃⁻ og H₂O. Aktivatoren er også uklar: tabellen på J s. 44 sier ATP, figurene på J s.
+      45 og 46 sier PRPP. Begge er lagt inn, og ATP er merket som omstridt i «Øv». Ikke fra
+      forelesning: at reguleringen er allosterisk.
+
+- id: aspartate-transcarbamoylase
+  name:
+    nb: karbamylgruppen settes på aspartat
+    en: transfer of the carbamoyl group to aspartate
+  enzyme: aspartate-transcarbamoylase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: carbamoyl-phosphate, side: in, role: main }
+    - { m: aspartate, side: in, role: main }
+    - { m: carbamoyl-aspartate, side: out, role: main }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Karbamylgruppen fra karbamylfosfat settes på aspartat, og det blir karbamoylaspartat.
+      Aspartat gir resten av ringatomene.
+    mustKnow:
+      - >-
+        Pyrimidinringen kommer fra karbamylfosfat (CO₂ og amidnitrogenet fra glutamin) og
+        aspartat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 43 og 45' }
+      - { source: lecture-dna-nucleotides, loc: 's. 69, 70 og 75' }
+    note: Enveispil i figuren (J s. 45).
+
+- id: dihydroorotase
+  name:
+    nb: ringslutning til dihydroorotat
+    en: ring closure to dihydroorotate
+  enzyme: dihydroorotase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: carbamoyl-aspartate, side: in, role: main }
+    - { m: dihydroorotate, side: out, role: main }
+    - { m: water, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Vann spaltes av, og karbamoylaspartat lukkes til ringen dihydroorotat.
+    mustKnow:
+      - >-
+        Pyrimidinringen bygges ferdig før den settes på ribose, motsatt av purinene.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
+      - { source: lecture-dna-nucleotides, loc: 's. 69, 70 og 75' }
+    note: >-
+      Enveispil i figuren (J s. 45). J s. 45 og S s. 75 skriver H₂O ut, S s. 70 OH⁻.
+
+- id: dihydroorotate-dehydrogenase
+  name:
+    nb: oksidasjon av dihydroorotat til orotat
+    en: oxidation of dihydroorotate to orotate
+  enzyme: dihydroorotate-dehydrogenase-enzyme
+  compartment: imm
+  participants:
+    - { m: dihydroorotate, side: in, role: main, at: cytosol }
+    - { m: fmn, side: in, role: co, at: imm }
+    - { m: orotate, side: out, role: main, at: cytosol }
+    - { m: fmnh2, side: out, role: co, at: imm }
+  reversible: false
+  core:
+    oneLiner: >-
+      Dihydroorotat oksideres til orotat, og elektronene går til en flavin. Det er det
+      eneste trinnet i pyrimidinsyntesen som Sekulić plasserer i mitokondriet.
+    mustKnow:
+      - >-
+        Orotat er den ferdige pyrimidinringen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
+      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
+    note: >-
+      Enveispil i figuren (J s. 45). Foreleserne er uenige. Jahnsen (s. 45) tegner FMN →
+      FMNH₂ og ingen plassering, og støkiometrien følger ham. Sekulić tegner enzymet i
+      mitokondriet med kinon (koenzym Q) som elektronmottaker (s. 70 og 75). Den versjonen
+      er ikke lagt inn som egen reaksjon. Ikke fra forelesning: at enzymet sitter i den
+      indre mitokondriemembranen. Dihydroorotat og orotat er ført i cytosol, slik
+      suksinatdehydrogenase har suksinat og fumarat i matriks: da viser banearket ingen
+      transport av dem over en membran, som ingen av forelesningene har. Hvilken side av
+      membranen stoffene egentlig er på, står ikke i forelesningene.
+
+- id: orotate-phosphoribosyltransferase
+  name:
+    nb: orotat settes på PRPP
+    en: attachment of orotate to PRPP
+  enzyme: ump-synthase-enzyme
+  activity: orotatfosforibosyltransferase
+  compartment: cytosol
+  participants:
+    - { m: orotate, side: in, role: main }
+    - { m: prpp, side: in, role: co }
+    - { m: omp, side: out, role: main }
+    - { m: ppi, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Den ferdige ringen, orotat, settes på ribose-5-fosfat fra PRPP, og det blir
+      orotidinmonofosfat (OMP).
+    mustKnow:
+      - >-
+        Første av de to aktivitetene i UMP-syntase.
+      - >-
+        Orotsyreuri: svikt i UMP-syntase gir mye orotat i urinen, dårlig vekst og
+        megaloblastisk anemi. Behandles med uridin.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
+      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
+    note: Enveispil i figuren (J s. 45, S s. 70).
+
+- id: omp-decarboxylase
+  name:
+    nb: dekarboksylering av OMP til UMP
+    en: decarboxylation of OMP to UMP
+  enzyme: ump-synthase-enzyme
+  activity: OMP-dekarboksylase
+  compartment: cytosol
+  participants:
+    - { m: omp, side: in, role: main }
+    - { m: ump, side: out, role: main }
+    - { m: carbon-dioxide, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      OMP mister karboksylgruppen som CO₂, og det blir UMP, det første ferdige
+      pyrimidinnukleotidet.
+    mustKnow:
+      - >-
+        Andre aktivitet i UMP-syntase. Svikt gir orotsyreuri, som behandles med uridin.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 45 og 46' }
+      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
+    note: Enveispil i figuren (J s. 45, S s. 70).
+
+- id: ctp-synthetase
+  name:
+    nb: aminering av UTP til CTP
+    en: amination of UTP to CTP
+  enzyme: ctp-synthetase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: utp, side: in, role: main }
+    - { m: glutamine, side: in, role: co }
+    - { m: atp, side: in, role: co }
+    - { m: ctp, side: out, role: main }
+    - { m: glutamate, side: out, role: co }
+    - { m: adp, side: out, role: co }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Amidnitrogenet fra glutamin settes på uracilringen i UTP, og det blir CTP. Energien
+      kommer fra ATP.
+    mustKnow:
+      - >-
+        CTP lages fra trifosfatet UTP, ikke fra UMP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 46 og 47' }
+      - { source: lecture-dna-nucleotides, loc: 's. 71' }
+    note: >-
+      Enveispil i figuren (J s. 47, S s. 71). S s. 71 viser Mg²⁺ ved enzymet og NH₃ fra
+      glutamin som mellomledd. Begge figurene (J s. 47, S s. 71) utelater vann, og
+      innholdet følger dem. Ikke fra forelesning: at amidnitrogenet frigjøres fra glutamin
+      ved hydrolyse, så trinnet egentlig bruker ett H₂O. Oksygenet går derfor ikke opp i
+      ligningen slik den står.
+
+# ---------- tymidylat og folatkretsløpet ----------
+
+- id: thymidylate-synthase
+  name:
+    nb: metylering av dUMP til dTMP
+    en: methylation of dUMP to dTMP
+  enzyme: thymidylate-synthase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: dump, side: in, role: main }
+    - { m: methylene-thf, side: in, role: co }
+    - { m: dtmp, side: out, role: main }
+    - { m: dihydrofolate, side: out, role: main }
+  reversible: false
+  skipChecks:
+    which: [carbon]
+    reason: >-
+      Folatformene har ikke karbontall, så metylgruppen fra N⁵,N¹⁰-metylentetrahydrofolat
+      telles ikke. dUMP har 9 karbon og dTMP 10.
+  core:
+    oneLiner: >-
+      dUMP får en metylgruppe fra N⁵,N¹⁰-metylentetrahydrofolat og blir dTMP. Folatet blir
+      til dihydrofolat.
+    mustKnow:
+      - >-
+        Gir tymin-nukleotidet (dTMP) som DNA trenger.
+      - >-
+        Folatet blir til dihydrofolat og må reduseres tilbake til tetrahydrofolat av
+        dihydrofolatreduktase før det kan brukes igjen.
+      - >-
+        5-fluoruracil omdannes til 5-FdUMP, som hemmer tymidylatsyntase (cellegift).
+  regulation:
+    - by: 5-fluorouracil
+      effect: inhibits
+      mechanism: drug
+      note: >-
+        Omdannes i cellen til 5-FdUMP, som er stoffet som hemmer enzymet. Brukes mot kreft.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 46, 48 og 51' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+    note: >-
+      Enveispil i figuren (J s. 48 og 51, S s. 74). Dihydrofolat er ført som hovedprodukt ved
+      siden av dTMP, slik at neste trinn i veien (dihydrofolatreduktase) henger sammen med
+      dette.
+
+- id: dihydrofolate-reductase
+  name:
+    nb: reduksjon av dihydrofolat til tetrahydrofolat
+    en: reduction of dihydrofolate to tetrahydrofolate
+  enzyme: dihydrofolate-reductase-enzyme
+  compartment: cytosol
+  participants:
+    - { m: dihydrofolate, side: in, role: main }
+    - { m: nadph, side: in, role: co }
+    - { m: proton, side: in, role: co }
+    - { m: tetrahydrofolate, side: out, role: main }
+    - { m: nadp, side: out, role: co }
+  reversible: false
+  core:
+    oneLiner: >-
+      Dihydrofolat reduseres med NADPH til tetrahydrofolat, som igjen kan bære
+      én-karbonfragmenter.
+    mustKnow:
+      - >-
+        Metotreksat hemmer dihydrofolatreduktase. Da blir det lite tetrahydrofolat, både til
+        tymidylat og til purinsyntesen, og DNA-syntesen bremses. Det virker på alle celler
+        som deler seg raskt, også kreftceller.
+      - >-
+        Mennesket kan ikke lage folsyre og må få den fra kosten.
+  regulation:
+    - by: methotrexate
+      effect: inhibits
+      mechanism: drug
+      note: >-
+        Folsyreanalog. Cellegift, giftig for alle celler som deler seg.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 25, 48, 49, 50 og 51' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+    note: >-
+      Enveispil i figuren (J s. 48 og 51). J s. 49 (figur fra Marks) har dobbeltpiler.
+      Trimetoprim og aminopterin (S s. 74) er ikke lagt inn som regulatorer, se
+      enzymet. Hvordan tetrahydrofolat blir til N⁵,N¹⁰-metylentetrahydrofolat igjen, er ikke
+      lagt inn: Jahnsen viser det som en pil uten enzym, og serinhydroksymetyltransferase
+      (serin → glysin) står bare hos Sekulić (s. 74).

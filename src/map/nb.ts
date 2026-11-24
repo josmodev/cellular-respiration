@@ -77,6 +77,7 @@ export const MECHANISM_LABELS: Record<Regulation['mechanism'], string> = {
   sequestration: 'sekvestrering (enzymet holdes unna)',
   'respiratory-control': 'respirasjonskontroll',
   indirect: 'indirekte (via en annen regulator)',
+  drug: 'legemiddel',
 }
 
 export const COFACTOR_ROLE_LABELS: Record<Cofactor['role'], string> = {

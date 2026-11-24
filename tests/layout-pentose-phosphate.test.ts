@@ -250,8 +250,19 @@ describe('den ikke-oksidative fasen: karbonbyttene som i foreleserens figur', ()
       'fructose-6-phosphate',
       'glyceraldehyde-3-phosphate',
       'glyceraldehyde-3-phosphate',
+      'ribose-5-phosphate',
       'xylulose-5-phosphate',
     ])
+    // Kopien av ribose-5-fosfat brukes ikke av noe trinn. Den bærer bare stubben «til
+    // nukleotidsyntese» (moduluke 16), som ikke får plass fra stasjonen: strukturformelen
+    // står rett over den, og sporene og navnene står tett rundt.
+    for (const id of ['ribose-5-phosphate-isomerase', 'transketolase-1']) {
+      expect(edge(id).nodes, id).toContain('ribose-5-phosphate')
+      expect(
+        edge(id).ghostEnds.some((k) => k.includes('ribose-5-phosphate')),
+        id,
+      ).toBe(false)
+    }
     for (const id of ['transaldolase', 'transketolase-2']) {
       expect(edge(id).nodes, id).not.toContain('fructose-6-phosphate')
       expect(
@@ -356,16 +367,19 @@ describe('produktene tilbake til glykolysen', () => {
     const starts = map.ports
       .filter((p) => p.owner === 'pentose-phosphate-pathway')
       .map((p) => {
-        expect(p.toPathway).toBe('glycolysis')
         const ghost = own.find((g) => g.x === p.x1 && g.y === p.y1)
         expect(ghost, `${p.from}`).toBeDefined()
-        return `${ghost?.key} ${ghost?.index}`
+        return `${ghost?.key} ${ghost?.index} → ${p.toPathway}`
       })
       .sort()
+    // Stubben fra kopien av ribose-5-fosfat går til nukleotidsyntesen (moduluke 16), som er
+    // skrevet, men ikke tegnet.
     expect(starts).toEqual([
-      'fructose-6-phosphate 1',
-      'fructose-6-phosphate 4',
-      'glyceraldehyde-3-phosphate 0',
+      'fructose-6-phosphate 1 → glycolysis',
+      'fructose-6-phosphate 4 → glycolysis',
+      'glyceraldehyde-3-phosphate 0 → glycolysis',
+      'ribose-5-phosphate 5 → prpp-synthesis',
     ])
+    expect(graph.pathways.get('prpp-synthesis')?.status).toBe('drafted')
   })
 })

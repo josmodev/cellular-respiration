@@ -370,9 +370,13 @@ describe('tekstene', () => {
   })
 
   test('trinn 2 i et tema uten tegnet vei gir beskjed i stedet for en økt', () => {
-    // Alle temaene har en tegnet vei etter at kolesterolet ble tegnet (moduluke 15). Kartet
-    // slik det var før det (de tre veiene skrevet, ikke tegnet), har fortsatt et slikt tema.
-    expect(stairs.areas.some((stair) => stair.steps[1].unavailable === 'not-drawn')).toBe(false)
+    // Nukleotidene (moduluke 16) er skrevet, men ikke tegnet, og er det eneste slike temaet.
+    // Kartet slik det var før kolesterolet ble tegnet (moduluke 15), har ett til.
+    expect(
+      stairs.areas
+        .filter((stair) => stair.steps[1].unavailable === 'not-drawn')
+        .map((s) => s.area.id),
+    ).toEqual(['area-nucleotides'])
     const undrawn = new Set([
       'cholesterol-synthesis',
       'cholesterol-esterification',
@@ -390,7 +394,7 @@ describe('tekstene', () => {
     const old = buildStairs(before, catalog, null)
     expect(
       old.areas.filter((stair) => stair.steps[1].unavailable === 'not-drawn').map((s) => s.area.id),
-    ).toEqual(['area-cholesterol'])
+    ).toEqual(['area-cholesterol', 'area-nucleotides'])
     const view = read('src/views/MapView.svelte')
     expect(view).toMatch(
       /step === 2 && stair\?\.steps\[1\]\.unavailable === 'not-drawn'\) \{\s*showNotice\(PRACTICE_UI\.notBuilt\.notDrawn\)/,

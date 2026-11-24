@@ -90,10 +90,16 @@
   title: Arvestoffet
   role: core
   note: >-
-    Bare nukleotidmetabolismen fra moduluken hører til kartet. Den er ikke lagt inn ennå og har
-    ikke noe område, så ingenting er markert.
+    Nukleotidmetabolismen er skrevet, men ikke tegnet på kartet ennå: PRPP, nysyntesen av
+    puriner (til IMP, og videre til AMP og GMP), kinasene, ribonukleotidreduktase, gjenbruk og
+    nedbrytning av puriner til urinsyre, nysyntesen av pyrimidiner og tymidylat med folat.
+    Veiene står i banearket og øves i «Øv» (området Nukleotider). På kartet er bare stubben
+    «til nukleotidsyntese» ved ribose-5-fosfat i pentosefosfatveien tegnet. Resten av
+    moduluken (DNA-struktur, kjernen, replikasjon og reparasjon) er planlagt, men har ingen
+    plass i kartet ennå.
   review:
     status: draft
     note: >-
-      Tittelen er fra blokkplanen. At nukleotidmetabolismen foreleses i moduluke 16,
-      bygger på gjennomgangen av forelesningene og må bekreftes mot timeplanen.
+      Tittelen er fra blokkplanen. Forelesningene om nukleotidmetabolismen (Jahnsen og
+      Sekulić) ligger i mappen for moduluke 16, og moduluken er satt etter den. Det må
+      bekreftes mot timeplanen.

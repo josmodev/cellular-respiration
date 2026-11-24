@@ -1,0 +1,333 @@
+# «Forklar kort»-spørsmål om nukleotidmetabolismen (moduluke 16).
+#
+# Nivået er hovedtrekk, slik læringsmålene (Sekulić s. 2) og LSB-arket for moduluke 16 ber om:
+# nukleotidenes struktur, nysyntese og gjenbruk, purinnedbrytning og urinsyre. Ingen av
+# spørsmålene er omskrevet fra et eksamenssett (origin: lecture). Stikkordene er kontrollert
+# mot lysbildene i review.sources.
+#
+# J = forelesningen «Nukleotidmetabolismen» (Jahnsen), S = forelesningen «Nukleotider og
+# DNA» (Sekulić), begge moduluke 16.
+
+- id: q-nucleoside-nucleotide
+  area: area-nucleotides
+  moduleWeek: 16
+  topic: Nukleosid og nukleotid
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Forklar forskjellen på en base, et nukleosid og et nukleotid, og hva som skiller
+    byggesteinene i DNA fra dem i RNA.
+  keywords:
+    - 'Basene er puriner (adenin, guanin: to ringer) eller pyrimidiner (cytosin, tymin, uracil: én ring)'
+    - 'Nukleosid = base bundet til et sukker (ribose eller deoksyribose) med en glykosidbinding. Nukleotid = nukleosid med én eller flere fosfatgrupper på C5′'
+    - 'DNA har deoksyribose (H i stedet for OH på C2′) og tymin. RNA har ribose og uracil'
+    - text: 'Fosfatene i et nukleosidtrifosfat er bundet med energirike bindinger, og nukleotidene polymeriseres via fosfat på 3′'
+      bonus: true
+  links:
+    metabolites: [adenine, guanine, adenosine, amp, ribose-5-phosphate]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 6–9' }
+      - { source: lecture-dna-nucleotides, loc: 's. 5–8' }
+      - { source: lecture-dna-nucleotides, loc: 's. 14' }
+    note: >-
+      At tymin er i DNA og uracil i RNA, står i figuren på J s. 8 («DNA Pyrimidines» og «RNA
+      Pyrimidines»).
+
+- id: q-nucleotide-functions
+  area: area-nucleotides
+  moduleWeek: 16
+  topic: Nukleotidenes funksjoner
+  type: list
+  points: 3
+  origin: lecture
+  prompt: >-
+    Nukleotider er mer enn byggesteiner i DNA og RNA. Gjør kort rede for tre andre
+    funksjoner nukleotidene har i cellen, med et eksempel på hver.
+  need: 3
+  keywords:
+    - 'Energibærere: ATP (og GTP) overfører energi med fosfatgruppene sine'
+    - 'Del av koenzymer: NAD⁺, NADP⁺, FAD og koenzym A er bygget på et nukleotid'
+    - 'Signalformidling og regulering av cellefunksjoner: cAMP og cGMP'
+    - 'Aktiverte bærere i biosyntesen: UDP-glukose (karbohydrater) og CDP-diacylglyserol (lipider)'
+    - 'Metyldonor: S-adenosylmetionin gir metylgrupper'
+    - text: 'Syntetiske analoger av nukleotidene brukes i behandlingen av enkelte sykdommer'
+      bonus: true
+  links:
+    metabolites: [atp, gtp, nad, amp]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 5' }
+      - { source: lecture-dna-nucleotides, loc: 's. 11 og 12' }
+      - { source: lecture-nucleotide-metabolism, loc: 's. 2' }
+    note: >-
+      Læringsmålene (S s. 2) og hovedtemaene på J s. 2 nevner nukleotidenes struktur og
+      funksjon. Stikkordene følger punktlisten på J s. 5 og de tre overskriftene på S s. 11.
+
+- id: q-de-novo-vs-salvage
+  area: area-nucleotides
+  moduleWeek: 16
+  topic: Nysyntese og gjenbruk
+  type: compare
+  points: 3
+  origin: lecture
+  prompt: >-
+    Cellene har to måter å skaffe seg nukleotider på. Beskriv kort de to, hva de har felles,
+    og hvorfor den ene er særlig viktig for enkelte vev.
+  keywords:
+    - 'Nysyntese (de novo): nukleotidene bygges fra små molekyler (aminosyrer, CO₂, folat). Purinringen bygges på PRPP, pyrimidinringen bygges ferdig og settes på PRPP'
+    - 'Gjenbruk (salvage): frie baser fra nedbrytning av DNA og RNA eller fra kosten settes rett på PRPP (HGPRT for hypoksantin og guanin, APRT for adenin)'
+    - 'Begge trenger PRPP (aktivert ribose-5-fosfat). Gjenbruk sparer energi, og hjernen og røde blodceller har lite nysyntese og er avhengige av gjenbruk'
+  links:
+    pathways: [purine-synthesis, purine-salvage, pyrimidine-synthesis, prpp-synthesis]
+    reactions: [prpp-synthetase, hgprt-hypoxanthine, aprt]
+    metabolites: [prpp]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 2' }
+      - { source: lecture-nucleotide-metabolism, loc: 's. 22–25' }
+      - { source: lecture-nucleotide-metabolism, loc: 's. 36' }
+      - { source: lecture-dna-nucleotides, loc: 's. 59' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68–69' }
+
+- id: q-purine-synthesis-regulation
+  area: area-nucleotides
+  moduleWeek: 16
+  topic: PRPP og reguleringen av purinsyntesen
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Gjør kort rede for syntesen av PRPP og det første trinnet i purinsyntesen, og forklar
+    hvordan syntesen holdes i takt med behovet.
+  keywords:
+    - 'PRPP-syntetase aktiverer ribose-5-fosfat (fra pentosefosfatveien) med ATP til PRPP. Pᵢ aktiverer, purinribonukleotidene hemmer'
+    - 'Glutamin-PRPP-amidotransferase setter amidnitrogenet fra glutamin på PRPP (5-fosforibosylamin). Dette er det forpliktende trinnet'
+    - 'Tilbakekobling: AMP, GMP og IMP hemmer amidotransferasen, og PRPP aktiverer den. AMP og GMP hemmer i tillegg hver sin gren fra IMP'
+    - text: 'Grenen til AMP bruker GTP og grenen til GMP bruker ATP'
+      bonus: true
+  links:
+    pathways: [prpp-synthesis, purine-synthesis, amp-from-imp, gmp-from-imp]
+    reactions:
+      - prpp-synthetase
+      - glutamine-prpp-amidotransferase
+      - adenylosuccinate-synthetase
+      - imp-dehydrogenase
+    metabolites: [prpp, imp, amp, gmp]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 23–25' }
+      - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
+      - { source: lecture-dna-nucleotides, loc: 's. 64–66' }
+
+- id: q-ribonucleotide-reductase
+  area: area-nucleotides
+  moduleWeek: 16
+  topic: Ribonukleotidreduktase
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    DNA er bygget av deoksyribonukleotider. Forklar hvordan cellen lager dem, hvor
+    elektronene kommer fra, og hvordan enzymet reguleres.
+  keywords:
+    - 'Ribonukleotidreduktase reduserer ribonukleosiddifosfater (NDP) til deoksyribonukleosiddifosfater (dNDP): OH på C2′ erstattes med H'
+    - 'Elektronene kommer fra tioredoksin (2 SH → S–S), som reduseres tilbake av tioredoksinreduktase med NADPH'
+    - 'ATP aktiverer og dATP hemmer (aktivitetssetet). ATP, dATP, dTTP og dGTP i spesifisitetssetene bestemmer hvilket ribonukleotid som reduseres'
+    - text: 'Hydroksyurea hemmer enzymet og brukes i kreftbehandling'
+      bonus: true
+  links:
+    pathways: [deoxyribonucleotide-synthesis]
+    reactions: [ribonucleotide-reductase, thioredoxin-reductase]
+    metabolites: [datp, thioredoxin-reduced]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 29–31' }
+      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+
+- id: q-thymidylate-folate-drugs
+  area: area-nucleotides
+  moduleWeek: 16
+  topic: Tymidylat, folat og cellegifter
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: >-
+    To mye brukte cellegifter virker på syntesen av tymidinnukleotidet til DNA. Beskriv
+    syntesen av dTMP og folatets rolle, og forklar hvor de to legemidlene griper inn.
+  keywords:
+    - 'Tymidylatsyntase metylerer dUMP til dTMP. Metylgruppen kommer fra N⁵,N¹⁰-metylentetrahydrofolat, som blir til dihydrofolat'
+    - 'Dihydrofolatreduktase reduserer dihydrofolat tilbake til tetrahydrofolat med NADPH, så folatet kan bære et nytt én-karbonfragment'
+    - '5-fluoruracil omdannes til 5-FdUMP og hemmer tymidylatsyntase. Metotreksat (en folsyreanalog) hemmer dihydrofolatreduktase'
+    - 'Uten dTMP (og med lite tetrahydrofolat også til purinsyntesen) stopper DNA-syntesen. Det rammer alle celler som deler seg raskt, både kreftceller og normale'
+    - text: 'Mennesket kan ikke lage folsyre selv. Sulfonamider hemmer bakterienes folsyresyntese og påvirker derfor ikke menneskets purinsyntese'
+      bonus: true
+  links:
+    pathways: [thymidylate-synthesis]
+    reactions: [thymidylate-synthase, dihydrofolate-reductase]
+    metabolites:
+      [dump, dtmp, methylene-thf, dihydrofolate, tetrahydrofolate, methotrexate, 5-fluorouracil]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 2' }
+      - { source: lecture-nucleotide-metabolism, loc: 's. 25' }
+      - { source: lecture-nucleotide-metabolism, loc: 's. 48–51' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+
+- id: q-purine-degradation
+  area: area-nucleotides
+  moduleWeek: 16
+  topic: Purinnedbrytning til urinsyre
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Beskriv i hovedtrekk hvordan AMP og GMP brytes ned i kroppen, og hva sluttproduktet er.
+  keywords:
+    - 'Fosfatet spaltes av (5′-nukleotidase), og aminogruppen i adenin fjernes (AMP-deaminase eller adenosindeaminase). AMP ender som inosin, GMP som guanosin'
+    - 'Purinnukleosidfosforylase spalter av ribosen (som ribose-1-fosfat): inosin gir hypoksantin, guanosin gir guanin. Guanin deamineres til xantin'
+    - 'Xantinoksidase oksiderer hypoksantin til xantin og xantin til urinsyre (med O₂, og det dannes H₂O₂). Urinsyre skilles ut i urinen'
+  links:
+    pathways:
+      - purine-degradation-amp-via-imp
+      - purine-degradation-amp-via-adenosine
+      - purine-degradation-gmp
+    reactions:
+      - amp-deaminase
+      - nucleotidase-amp
+      - adenosine-deaminase
+      - pnp-inosine
+      - guanase
+      - xanthine-oxidase-hypoxanthine
+      - xanthine-oxidase-xanthine
+    metabolites: [hypoxanthine, xanthine, uric-acid]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+
+- id: q-gout-allopurinol
+  area: area-nucleotides
+  moduleWeek: 16
+  topic: Urinsyregikt og allopurinol
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hva er urinsyregikt (podagra), hva skyldes det oftest, og hvordan virker allopurinol?
+  keywords:
+    - 'For mye urinsyre i blodet (hyperurikemi), så natriumuratkrystaller felles ut i ledd (akutte leddbetennelser), bløtvev og nyrer'
+    - 'Oftest for liten utskillelse av urinsyre i nyrene. Sjeldnere at det lages for mye (arvelige enzymfeil, mye puriner)'
+    - 'Allopurinol hemmer xantinoksidase, så det lages mindre urinsyre. Hypoksantin og xantin hoper seg opp i stedet, og de er lettere løselige'
+  links:
+    pathways:
+      - purine-degradation-amp-via-imp
+      - purine-degradation-amp-via-adenosine
+      - purine-degradation-gmp
+    reactions: [xanthine-oxidase-hypoxanthine, xanthine-oxidase-xanthine]
+    metabolites: [uric-acid, allopurinol]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32–34' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+      - { source: lecture-dna-nucleotides, loc: 's. 80' }
+    note: >-
+      Forelesningene er ikke helt enige om årsaken. J s. 32 sier at for liten utskillelse er
+      det vanligste. S s. 80 nevner for liten utskillelse og økt nedbrytning av puriner side
+      om side. Begge svarene bør godtas.
+
+- id: q-lesch-nyhan
+  area: area-nucleotides
+  moduleWeek: 16
+  topic: Lesch–Nyhans syndrom
+  type: predict
+  points: 3
+  origin: lecture
+  prompt: >-
+    En gutt har nesten ingen aktivitet av hypoksantin-guanin-fosforibosyltransferase (HGPRT).
+    Hva skjer med nukleotidmetabolismen, og hvilke følger får det?
+  keywords:
+    - 'Hypoksantin og guanin kan ikke gjenbrukes. De brytes ned til urinsyre i stedet'
+    - 'PRPP hoper seg opp, og IMP og GMP synker. Begge deler øker nysyntesen av puriner, som gir enda mer urinsyre'
+    - 'Lesch–Nyhans syndrom: X-bundet recessiv. Mye urinsyre og nevrologiske trekk med selvskading og ufrivillige bevegelser'
+  links:
+    pathways:
+      - purine-salvage
+      - purine-synthesis
+      - purine-degradation-amp-via-imp
+      - purine-degradation-gmp
+    reactions: [hgprt-hypoxanthine, hgprt-guanine, glutamine-prpp-amidotransferase]
+    metabolites: [prpp, hypoxanthine, guanine, uric-acid]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 37' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68' }
+    note: >-
+      Ikke fra forelesning i ord: at mer PRPP og mindre IMP og GMP øker nysyntesen gjennom
+      amidotransferasen (aktivator og hemmere, J s. 25). J s. 37 sier bare at nysyntesen øker.
+
+- id: q-ada-scid
+  area: area-nucleotides
+  moduleWeek: 16
+  topic: ADA-mangel og SCID
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Mangel på adenosindeaminase (ADA) gir alvorlig kombinert immunsvikt (SCID). Forklar
+    sammenhengen og hvordan sykdommen kan behandles.
+  keywords:
+    - 'ADA deaminerer adenosin til inosin i purinnedbrytningen. Mangelen er autosomal recessiv'
+    - 'Uten ADA hoper dATP seg opp og hemmer ribonukleotidreduktase, så det blir for lite deoksyribonukleotider til DNA-syntese. T-, B- og NK-cellene blir for få'
+    - 'Behandling: benmargstransplantasjon, enzymerstatning eller genterapi (blodstamceller får et normalt ADA-gen med et retrovirus og settes tilbake)'
+    - text: 'PNP-mangel er sjeldnere og mildere og rammer først og fremst T-cellene'
+      bonus: true
+  links:
+    pathways: [purine-degradation-amp-via-adenosine, deoxyribonucleotide-synthesis]
+    reactions: [adenosine-deaminase, ribonucleotide-reductase]
+    metabolites: [adenosine, datp]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
+      - { source: lecture-nucleotide-metabolism, loc: 's. 38–42' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78–79' }
+
+- id: q-cps1-vs-cps2
+  area: area-nucleotides
+  moduleWeek: 16
+  topic: Karbamylfosfatsyntetase I og II
+  type: compare
+  points: 3
+  origin: lecture
+  prompt: >-
+    Levercellen lager karbamylfosfat med to ulike enzymer. Sammenlign dem: hvor de sitter,
+    hvilken vei de hører til, hvor nitrogenet kommer fra, og hvordan de reguleres.
+  keywords:
+    - 'CPS I sitter i mitokondriene og hører til ureasyklusen. CPS II sitter i cytosol og hører til pyrimidinsyntesen'
+    - 'CPS I bruker fritt ammonium. CPS II henter nitrogenet fra amidgruppen i glutamin'
+    - 'CPS I aktiveres av N-acetylglutamat. CPS II hemmes av UTP og aktiveres av PRPP (eller ATP, etter tabellen på J s. 44)'
+    - text: 'CPS II er det regulerte trinnet i pyrimidinsyntesen hos pattedyr'
+      bonus: true
+  links:
+    pathways: [pyrimidine-synthesis, urea-cycle]
+    reactions: [carbamoyl-phosphate-synthetase-2, carbamoyl-phosphate-synthetase-1]
+    metabolites: [carbamoyl-phosphate, glutamine, ammonium]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 44–46' }
+      - { source: lecture-dna-nucleotides, loc: 's. 70' }
+    note: >-
+      Tabellen på J s. 44 sier at ATP aktiverer CPS II, figurene på J s. 45 og 46 sier PRPP.
+      Begge bør godtas.

@@ -1,0 +1,598 @@
+# Veiene i nukleotidmetabolismen (moduluke 16). Alt er utkast (draft) til du selv har
+# kontrollert det mot kilden.
+#
+# Ingen av veiene er tegnet på kartet ennå (status: drafted). De vises i banearket, og
+# øvingsområdet «Nukleotider» i «Øv» lages av dem. Ribose-5-fosfat i pentosefosfatveien har
+# en stubb «til nukleotidsyntese» som peker på PRPP-syntesen.
+#
+#   prpp-synthesis                 ribose-5-fosfat → PRPP
+#   purine-synthesis               PRPP → 5-fosforibosylamin → (ni trinn) → IMP
+#   amp-from-imp                   IMP → adenylosuksinat → AMP
+#   gmp-from-imp                   IMP → XMP → GMP
+#   nucleotide-phosphorylation     NMP → NDP → NTP (kinasene)
+#   deoxyribonucleotide-synthesis  NDP → dNDP (ribonukleotidreduktase og tioredoksin)
+#   purine-salvage                 frie baser og adenosin → nukleotider
+#   purine-degradation-amp-via-imp       AMP → IMP → inosin → … → urinsyre
+#   purine-degradation-amp-via-adenosine AMP → adenosin → inosin → … → urinsyre
+#   purine-degradation-gmp               GMP → guanosin → guanin → xantin → urinsyre
+#   pyrimidine-synthesis           glutamin + CO₂ → … → UMP → UDP → UTP → CTP
+#   thymidylate-synthesis          dUMP → dTMP, og dihydrofolat → tetrahydrofolat
+#
+# Purinsyntesen er delt i tre veier (til IMP, fra IMP til AMP og fra IMP til GMP). Som én vei
+# ville IMP blitt brukt to ganger og laget én gang, og regnskapet hadde vist −1 IMP. Hver av
+# de tre har nå et regnskap som går opp. Nedbrytningen av puriner er delt på samme måte i tre
+# veier (AMP via IMP, AMP via adenosin og GMP), som deler trinnene fra inosin og xantin.
+#
+# Kinasene og gjenbruksveien er samlinger av uavhengige reaksjoner. Modellen har ingen måte å
+# si at en vei ikke har noen meningsfull nettoligning på: banearket viser alltid summen. Det
+# står derfor i sammendraget til de to veiene.
+#
+# Forelesningene oppgir sted bare for karbamylfosfatsyntetase II (cytosol) og, hos Sekulić,
+# for dihydroorotatdehydrogenase (mitokondriet). At de andre veiene går i cytosol, står i
+# notatet på hver vei som «Ikke fra forelesning».
+#
+# Det som bare står hos Sekulić (S), er ikke lagt inn som trinn: gjenbruk og nedbrytning av
+# pyrimidiner (S s. 72, 81 og 82), purinnukleotidsyklusen i muskel (S s. 78),
+# serinhydroksymetyltransferase i folatkretsløpet (S s. 74) og dihydroorotatdehydrogenase i
+# mitokondriet med kinon (S s. 70 og 75). Det står i notatene på veiene.
+#
+# `net` er skrevet for hånd og testes mot summen som regnes ut fra reaksjonene.
+#
+# J = forelesningen «Nukleotidmetabolismen» (Jahnsen), S = forelesningen «Nukleotider og
+# DNA» (Sekulić), begge moduluke 16.
+
+# ---------- PRPP ----------
+
+- id: prpp-synthesis
+  name:
+    nb: syntesen av PRPP
+    en: PRPP synthesis
+    aliases: [PRPP-syntese, aktivering av ribose-5-fosfat]
+  status: drafted
+  topology: linear
+  compartments: [cytosol]
+  per: ribose-5-phosphate
+  steps:
+    - { reaction: prpp-synthetase }
+  net:
+    ribose-5-phosphate: -1
+    atp: -1
+    prpp: 1
+    amp: 1
+  summary: >-
+    Ribose-5-fosfat fra pentosefosfatveien aktiveres til
+    5-fosforibosyl-1-pyrofosfat (PRPP). ATP gir et pyrofosfat og blir til AMP. PRPP er
+    utgangspunktet for alle nukleotidsyntesene: purinringen bygges på PRPP, den ferdige
+    pyrimidinringen settes på PRPP, og gjenbruksveien setter frie baser på PRPP.
+  regulationSummary: >-
+    PRPP-syntetase aktiveres av uorganisk fosfat og hemmes av purinribonukleotidene
+    (tilbakekobling). Sekulić kaller trinnet hastighetsbegrensende for både purin- og
+    pyrimidinsyntesen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 23 og 24' }
+      - { source: lecture-dna-nucleotides, loc: 's. 61, 62, 63, 64 og 65' }
+    note: >-
+      Ikke fra forelesning: at veien går i cytosol. Forelesningene oppgir sted bare for
+      karbamylfosfatsyntetase II.
+
+# ---------- purinsyntesen ----------
+
+- id: purine-synthesis
+  name:
+    nb: nysyntesen av puriner
+    en: de novo purine synthesis
+    aliases:
+      - purinsyntesen
+      - purinsyntese
+      - de novo-syntese av puriner
+      - syntesen av IMP
+  status: drafted
+  topology: linear
+  compartments: [cytosol]
+  per: prpp
+  steps:
+    - { reaction: glutamine-prpp-amidotransferase, phase: Det forpliktende trinnet }
+    - { reaction: phosphoribosylamine-to-imp, phase: Ni trinn til IMP }
+  net:
+    prpp: -1
+    glutamine: -2
+    water: -1
+    glycine: -1
+    aspartate: -1
+    carbon-dioxide: -1
+    n10-formyl-thf: -2
+    atp: -4
+    imp: 1
+    glutamate: 2
+    fumarate: 1
+    tetrahydrofolate: 2
+    adp: 4
+    pi: 4
+    ppi: 1
+  summary: >-
+    Purinringen bygges atom for atom direkte på ribose-5-fosfat, i form av PRPP. Første trinn
+    (glutamin-PRPP-amidotransferase) setter amidnitrogenet fra glutamin på PRPP og er det
+    forpliktende trinnet. Deretter går det ni trinn til inosinmonofosfat (IMP), det første
+    ferdige purinnukleotidet. Atomene i ringen kommer fra glysin, glutamin, aspartat, CO₂ og
+    N¹⁰-formyltetrahydrofolat. Fra IMP går veien videre til AMP og GMP (egne veier). Fordi
+    syntesen trenger tetrahydrofolat, bremses den av legemidler mot folatmetabolismen.
+  regulationSummary: >-
+    Glutamin-PRPP-amidotransferase hemmes av AMP, GMP og IMP (tilbakekobling) og aktiveres av
+    PRPP. Før det er PRPP-syntetase regulert (se syntesen av PRPP).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 22 og 25' }
+      - { source: lecture-dna-nucleotides, loc: 's. 60, 61, 64 og 75' }
+    note: >-
+      Veien går bare til IMP. Grenene til AMP og GMP er egne veier, så hvert regnskap går opp.
+      Energikostnaden i regnskapet er regnet ut fra Jahnsens figur (s. 25) fra PRPP. Sekulić
+      oppgir andre tall (S s. 68 og 75), se notatet på samlereaksjonen. Ikke lagt inn ennå:
+      purinnukleotidsyklusen i muskel (AMP → IMP → adenylosuksinat → AMP, som gir fumarat til
+      sitronsyresyklusen), som bare står hos Sekulić (S s. 78). Ikke fra forelesning: at
+      veien går i cytosol. Forelesningene oppgir sted bare for karbamylfosfatsyntetase II.
+
+- id: amp-from-imp
+  name:
+    nb: fra IMP til AMP
+    en: IMP to AMP
+    aliases: [syntesen av AMP, AMP-syntese]
+  status: drafted
+  topology: linear
+  compartments: [cytosol]
+  per: imp
+  steps:
+    - { reaction: adenylosuccinate-synthetase }
+    - { reaction: adenylosuccinate-lyase }
+  net:
+    imp: -1
+    aspartate: -1
+    gtp: -1
+    amp: 1
+    fumarate: 1
+    gdp: 1
+    pi: 1
+  summary: >-
+    IMP får aminogruppen sin fra aspartat i to trinn: aspartat settes på med energi fra GTP
+    (adenylosuksinat), og fumarat spaltes av, så nitrogenet blir igjen som aminogruppen i
+    AMP.
+  regulationSummary: >-
+    AMP hemmer adenylosuksinatsyntetase og bremser dermed sin egen gren.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
+      - { source: lecture-dna-nucleotides, loc: 's. 64 og 66' }
+    note: >-
+      Ikke fra forelesning: at veien går i cytosol. Forelesningene oppgir sted bare for
+      karbamylfosfatsyntetase II.
+
+- id: gmp-from-imp
+  name:
+    nb: fra IMP til GMP
+    en: IMP to GMP
+    aliases: [syntesen av GMP, GMP-syntese]
+  status: drafted
+  topology: linear
+  compartments: [cytosol]
+  per: imp
+  steps:
+    - { reaction: imp-dehydrogenase }
+    - { reaction: gmp-synthetase }
+  net:
+    imp: -1
+    nad: -1
+    water: -1
+    glutamine: -1
+    atp: -1
+    gmp: 1
+    nadh: 1
+    proton: 1
+    glutamate: 1
+    amp: 1
+    ppi: 1
+  summary: >-
+    IMP oksideres til xantosinmonofosfat (XMP) med NAD⁺, og amidnitrogenet fra glutamin
+    settes på med energi fra ATP, så det blir GMP. Grenen til GMP bruker ATP, og grenen til
+    AMP bruker GTP.
+  regulationSummary: >-
+    GMP hemmer IMP-dehydrogenase og bremser dermed sin egen gren. Legemiddelet mykofenolsyre
+    hemmer også IMP-dehydrogenase og brukes for å hindre avstøting etter transplantasjon.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
+      - { source: lecture-dna-nucleotides, loc: 's. 64 og 66' }
+    note: >-
+      Ikke fra forelesning: at veien går i cytosol. Forelesningene oppgir sted bare for
+      karbamylfosfatsyntetase II.
+
+# ---------- kinasene ----------
+
+- id: nucleotide-phosphorylation
+  name:
+    nb: fosforylering av nukleotidene til di- og trifosfater
+    en: phosphorylation of nucleotides to di- and triphosphates
+    aliases: [nukleotidkinasene, NMP til NTP]
+  status: drafted
+  topology: branched
+  compartments: [cytosol]
+  steps:
+    - { reaction: adenylate-kinase, phase: Monofosfat til difosfat }
+    - { reaction: guanylate-kinase, phase: Monofosfat til difosfat }
+    - { reaction: ndp-kinase-gdp, phase: Difosfat til trifosfat }
+    - { reaction: ndp-kinase-cdp, phase: Difosfat til trifosfat }
+  net:
+    amp: -1
+    gmp: -1
+    cdp: -1
+    atp: -4
+    adp: 5
+    gtp: 1
+    ctp: 1
+  summary: >-
+    Nukleotidene lages som monofosfater og må fosforyleres for å brukes. Basespesifikke
+    nukleosidmonofosfatkinaser (adenylatkinase for AMP, guanylatkinase for GMP) gjør dem til
+    difosfater, og én felles nukleosiddifosfatkinase gjør difosfatene til trifosfater. ATP
+    gir fosfatgruppene, og alle trinnene går begge veier. Veien er en samling av fire
+    uavhengige eksempler, ikke en vei fra ett stoff til et annet. Nettoligningen som regnes ut for veien, er
+    bare summen av de fire reaksjonene og har ingen egen mening.
+  regulationSummary: >-
+    Forelesningene oppgir ingen regulering av kinasene.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 28 og 29' }
+      - { source: lecture-dna-nucleotides, loc: 's. 67 og 71' }
+    note: >-
+      Trinnene er de fire eksemplene i figuren (J s. 28, S s. 67), og de er uavhengige av
+      hverandre. Regnskapet er derfor summen av fire reaksjoner, ikke en vei fra ett stoff til
+      et annet. Fosforyleringen av UMP og UDP står i pyrimidinsyntesen. Ikke fra
+      forelesning: at veien går i cytosol. Forelesningene oppgir sted bare for
+      karbamylfosfatsyntetase II.
+
+# ---------- deoksyribonukleotidene ----------
+
+- id: deoxyribonucleotide-synthesis
+  name:
+    nb: syntesen av deoksyribonukleotider
+    en: deoxyribonucleotide synthesis
+    aliases: [dNTP-syntese, deoksyribonukleotidsyntese]
+  status: drafted
+  topology: branched
+  compartments: [cytosol]
+  per: ribonucleoside-diphosphate
+  steps:
+    - { reaction: ribonucleotide-reductase, phase: Reduksjonen }
+    - { reaction: thioredoxin-reductase, phase: Tioredoksin gjenopprettes }
+  net:
+    ribonucleoside-diphosphate: -1
+    nadph: -1
+    proton: -1
+    deoxyribonucleoside-diphosphate: 1
+    nadp: 1
+    water: 1
+  summary: >-
+    DNA trenger deoksyribonukleotider. Ribonukleotidreduktase fjerner OH-gruppen på C2′ i
+    riboseringen i et ribonukleosiddifosfat (NDP), og det blir et deoksyribonukleosiddifosfat
+    (dNDP). Elektronene kommer fra tioredoksin, som tioredoksinreduktase reduserer tilbake
+    med NADPH. Nukleosiddifosfatkinase gjør så dNDP til dNTP. dTTP lages ikke direkte slik,
+    men via dUMP (tymidylatsyntesen).
+  regulationSummary: >-
+    Ribonukleotidreduktase har to slags regulatoriske seter. I aktivitetssetet aktiverer ATP
+    og hemmer dATP. I substratspesifisitetssetene bestemmer ATP, dATP, dTTP og dGTP hvilket
+    ribonukleotid som reduseres, slik at de fire deoksyribonukleotidene lages i balanse. Ved
+    ADA-mangel hoper dATP seg opp og slår av enzymet (SCID). Hydroksyurea hemmer enzymet
+    (Sekulić).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 29, 30, 31, 39 og 40' }
+      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+    note: >-
+      Ikke fra forelesning: «i balanse». Figuren (J s. 31) sier bare at setene regulerer
+      hvilke ribonukleotider som reduseres. Tioredoksin tas opp og dannes igjen og går i null
+      i regnskapet. De to trinnene henger sammen gjennom tioredoksin, som er kofaktor i det
+      ene trinnet og hovedstoff i det andre. Ikke fra forelesning: at dTTP ikke lages med
+      ribonukleotidreduktase direkte. Jahnsen tegner dUMP fra dUDP og dCDP, og dTTP fra dTMP (s.
+      46). Ikke fra forelesning: at veien går i cytosol. Forelesningene oppgir sted bare
+      for karbamylfosfatsyntetase II.
+
+# ---------- gjenbruk av puriner ----------
+
+- id: purine-salvage
+  name:
+    nb: gjenbruk av puriner
+    en: purine salvage pathway
+    aliases: [sparesyntese, gjenbruksveien, salvage pathway, sparesyntese av puriner]
+  status: drafted
+  topology: branched
+  compartments: [cytosol]
+  steps:
+    - { reaction: hgprt-hypoxanthine, phase: HGPRT }
+    - { reaction: hgprt-guanine, phase: HGPRT }
+    - { reaction: aprt, phase: APRT }
+    - { reaction: adenosine-kinase, phase: Adenosinkinase }
+  net:
+    hypoxanthine: -1
+    guanine: -1
+    adenine: -1
+    adenosine: -1
+    prpp: -3
+    atp: -1
+    imp: 1
+    gmp: 1
+    amp: 2
+    ppi: 3
+    adp: 1
+  summary: >-
+    Frie purinbaser fra nedbrytningen av DNA og RNA (og fra kosten) settes rett på
+    ribose-5-fosfat fra PRPP, og blir nukleotider igjen. HGPRT gjenbruker hypoksantin (til
+    IMP) og guanin (til GMP), og APRT gjenbruker adenin (til AMP). Adenosin kan fosforyleres
+    direkte til AMP. Gjenbruk sparer energi, fordi nysyntesen er dyr, og den er særlig
+    viktig for hjernen og de røde blodcellene, som har lite nysyntese. Mangel på HGPRT gir
+    Lesch–Nyhans syndrom: PRPP hoper seg opp, IMP og GMP synker, nysyntesen øker, og det
+    lages mye urinsyre. Veien er en samling av fire uavhengige reaksjoner, én per base eller
+    nukleosid. Nettoligningen som regnes ut for veien, er bare summen av dem og har ingen egen mening.
+  regulationSummary: >-
+    Forelesningene oppgir ingen regulering av gjenbruksenzymene.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 35, 36 og 37' }
+      - { source: lecture-dna-nucleotides, loc: 's. 59, 68 og 75' }
+    note: >-
+      Trinnene er uavhengige av hverandre, så regnskapet er summen av fire reaksjoner.
+      Adenosinkinase står bare i Jahnsens figur fra Marks (s. 35). Ikke lagt inn ennå:
+      gjenbruk av pyrimidiner (tymin via tymidin og tymidinkinase), som bare står hos Sekulić
+      (S s. 72), og transportørene som tar opp nukleosider i cellen (ENT og CNT, S s. 59),
+      som heller ikke er lagt inn. Ikke fra forelesning: at veien går i cytosol.
+      Forelesningene oppgir sted bare for karbamylfosfatsyntetase II.
+
+# ---------- nedbrytning av puriner ----------
+#
+# Tre veier med hvert sitt regnskap: AMP via IMP, AMP via adenosin og GMP. Trinnene fra
+# inosin til urinsyre (purinnukleosidfosforylase og xantinoksidase) står i begge AMP-veiene,
+# og xantin til urinsyre i alle tre. En reaksjon kan stå i flere veier, slik glykolysens
+# trinn står i glukoneogenesen.
+
+- id: purine-degradation-amp-via-imp
+  name:
+    nb: nedbrytning av AMP til urinsyre via IMP
+    en: degradation of AMP to uric acid via IMP
+    aliases:
+      - purinnedbrytning
+      - purinkatabolisme
+      - purine catabolism
+      - nedbrytning av puriner til urinsyre
+  status: drafted
+  topology: linear
+  compartments: [cytosol]
+  per: amp
+  steps:
+    - { reaction: amp-deaminase, phase: AMP til inosin via IMP }
+    - { reaction: nucleotidase-imp, phase: AMP til inosin via IMP }
+    - { reaction: pnp-inosine, phase: Inosin til urinsyre }
+    - { reaction: xanthine-oxidase-hypoxanthine, phase: Inosin til urinsyre }
+    - { reaction: xanthine-oxidase-xanthine, phase: Inosin til urinsyre }
+  net:
+    amp: -1
+    water: -4
+    oxygen: -2
+    uric-acid: 1
+    ammonium: 1
+    ribose-1-phosphate: 1
+    hydrogen-peroxide: 2
+  summary: >-
+    Purinnukleotidene brytes ned til urinsyre, som skilles ut i urinen. AMP kan gå to veier
+    til inosin. Her spaltes aminogruppen av først (AMP-deaminase, til IMP), og så fosfatet
+    (5′-nukleotidase, til inosin). Purinnukleosidfosforylase spalter inosin til hypoksantin
+    og ribose-1-fosfat, og xantinoksidase oksiderer hypoksantin til xantin og xantin til
+    urinsyre, med O₂, og lager H₂O₂ i begge trinnene. For mye urinsyre i blodet
+    (hyperurikemi) gir urinsyregikt, oftest fordi nyrene skiller ut for lite. Allopurinol
+    hemmer xantinoksidase.
+  regulationSummary: >-
+    Forelesningene oppgir ingen fysiologisk regulering av nedbrytningen. Allopurinol hemmer
+    xantinoksidase og brukes mot urinsyregikt.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 2, 32, 33, 34 og 35' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78 og 80' }
+    note: >-
+      Trinnene i Jahnsens figur (s. 32). Sekulić (S s. 78) viser AMP bare via adenosin, og
+      AMP-deaminase bare i purinnukleotidsyklusen i muskel. Ikke fra forelesning: at veien
+      går i cytosol. Forelesningene oppgir sted bare for karbamylfosfatsyntetase II. Ikke
+      lagt inn ennå: nedbrytningen av pyrimidiner (til β-alanin og β-aminoisobutyrat, og
+      videre til malonyl-CoA), som bare står hos Sekulić (S s. 72, 81 og 82).
+
+- id: purine-degradation-amp-via-adenosine
+  name:
+    nb: nedbrytning av AMP til urinsyre via adenosin
+    en: degradation of AMP to uric acid via adenosine
+  status: drafted
+  topology: linear
+  compartments: [cytosol]
+  per: amp
+  steps:
+    - { reaction: nucleotidase-amp, phase: AMP til inosin via adenosin }
+    - { reaction: adenosine-deaminase, phase: AMP til inosin via adenosin }
+    - { reaction: pnp-inosine, phase: Inosin til urinsyre }
+    - { reaction: xanthine-oxidase-hypoxanthine, phase: Inosin til urinsyre }
+    - { reaction: xanthine-oxidase-xanthine, phase: Inosin til urinsyre }
+  net:
+    amp: -1
+    water: -4
+    oxygen: -2
+    uric-acid: 1
+    ammonium: 1
+    ribose-1-phosphate: 1
+    hydrogen-peroxide: 2
+  summary: >-
+    Den andre veien fra AMP til inosin: her spaltes fosfatet av først (5′-nukleotidase, til
+    adenosin), og så aminogruppen (adenosindeaminase, ADA, til inosin). Fra inosin er
+    trinnene de samme som i veien via IMP: hypoksantin, xantin og urinsyre. Mangel på
+    adenosindeaminase gir alvorlig kombinert immunsvikt (SCID), og mangel på
+    purinnukleosidfosforylase (PNP) gir en mildere immunsvikt som først og fremst rammer
+    T-cellene.
+  regulationSummary: >-
+    Forelesningene oppgir ingen fysiologisk regulering av nedbrytningen. Allopurinol hemmer
+    xantinoksidase og brukes mot urinsyregikt.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32, 35, 38, 40 og 41' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78 og 79' }
+    note: >-
+      Trinnene i Jahnsens figur (s. 32) og Sekulić sin (S s. 78), som viser AMP bare denne
+      veien. Ikke fra forelesning: at veien går i cytosol. Forelesningene oppgir sted bare
+      for karbamylfosfatsyntetase II.
+
+- id: purine-degradation-gmp
+  name:
+    nb: nedbrytning av GMP til urinsyre
+    en: degradation of GMP to uric acid
+  status: drafted
+  topology: linear
+  compartments: [cytosol]
+  per: gmp
+  steps:
+    - { reaction: nucleotidase-gmp, phase: GMP til xantin }
+    - { reaction: pnp-guanosine, phase: GMP til xantin }
+    - { reaction: guanase, phase: GMP til xantin }
+    - { reaction: xanthine-oxidase-xanthine, phase: Xantin til urinsyre }
+  net:
+    gmp: -1
+    water: -3
+    oxygen: -1
+    uric-acid: 1
+    ammonium: 1
+    ribose-1-phosphate: 1
+    hydrogen-peroxide: 1
+  summary: >-
+    GMP mister fosfatet (5′-nukleotidase) og blir guanosin. Purinnukleosidfosforylase
+    spalter guanosin til guanin og ribose-1-fosfat, og guanase deaminerer guanin til xantin.
+    Her møter guaninveien adeninveien, og xantinoksidase oksiderer xantin til urinsyre.
+  regulationSummary: >-
+    Forelesningene oppgir ingen fysiologisk regulering av nedbrytningen. Allopurinol hemmer
+    xantinoksidase og brukes mot urinsyregikt.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+    note: >-
+      Trinnene i Jahnsens figur (s. 32) og Sekulić sin (S s. 78). Ikke fra forelesning: at
+      veien går i cytosol. Forelesningene oppgir sted bare for karbamylfosfatsyntetase II.
+
+# ---------- pyrimidinsyntesen ----------
+
+- id: pyrimidine-synthesis
+  name:
+    nb: nysyntesen av pyrimidiner
+    en: de novo pyrimidine synthesis
+    aliases: [pyrimidinsyntesen, pyrimidinsyntese, de novo-syntese av pyrimidiner]
+  status: drafted
+  topology: linear
+  compartments: [cytosol, imm]
+  per: ctp
+  steps:
+    - { reaction: carbamoyl-phosphate-synthetase-2, phase: Ringen bygges }
+    - { reaction: aspartate-transcarbamoylase, phase: Ringen bygges }
+    - { reaction: dihydroorotase, phase: Ringen bygges }
+    - { reaction: dihydroorotate-dehydrogenase, phase: Ringen bygges }
+    - { reaction: orotate-phosphoribosyltransferase, phase: Ringen settes på PRPP }
+    - { reaction: omp-decarboxylase, phase: Ringen settes på PRPP }
+    - { reaction: ump-kinase, phase: Fra UMP til CTP }
+    - { reaction: ndp-kinase-udp, phase: Fra UMP til CTP }
+    - { reaction: ctp-synthetase, phase: Fra UMP til CTP }
+  net:
+    glutamine: -2
+    aspartate: -1
+    prpp: -1
+    atp: -5
+    fmn: -1
+    ctp: 1
+    glutamate: 2
+    adp: 5
+    pi: 3
+    ppi: 1
+    fmnh2: 1
+    water: 1
+  summary: >-
+    Pyrimidinringen bygges ferdig før den settes på ribose, motsatt av purinene.
+    Karbamylfosfatsyntetase II (CPS II) lager karbamylfosfat i cytosol fra glutamin, CO₂ og
+    ATP. Aspartat settes på, ringen lukkes til dihydroorotat og oksideres til orotat. Orotat
+    settes på PRPP (OMP) og dekarboksyleres til UMP. UMP fosforyleres til UDP og UTP, og
+    UTP gjøres om til CTP med nitrogen fra glutamin. CPS II, aspartattranskarbamoylase og
+    dihydroorotase er tre aktiviteter i ett enzym (CAD), og de to siste trinnene til UMP er
+    to aktiviteter i UMP-syntase. Svikt i UMP-syntase gir orotsyreuri.
+  regulationSummary: >-
+    CPS II er det regulerte trinnet hos pattedyr: UTP hemmer og PRPP aktiverer (tabellen
+    på J s. 44 sier ATP). Hos bakterier er det aspartattranskarbamoylase som reguleres, og
+    CTP hemmer den.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 43, 44, 45, 46 og 47' }
+      - { source: lecture-dna-nucleotides, loc: 's. 69, 70, 71 og 75' }
+    note: >-
+      Ringen bygges i cytosol, bortsett fra dihydroorotatdehydrogenase. Jahnsen tegner den
+      med FMN og uten sted (s. 45), Sekulić i mitokondriet med kinon (s. 70 og 75).
+      Støkiometrien følger Jahnsen, stedet Sekulić. Sekulić sin versjon med kinon er ikke lagt
+      inn. Ikke fra forelesning: den indre mitokondriemembranen som sted. S s. 75 oppgir en
+      ATP-kostnad for pyrimidinsyntesen («4 to 7 ATP») som ikke er brukt. Regnskapet regnes ut
+      fra trinnene. Ikke lagt inn ennå: gjenbruk og nedbrytning av pyrimidiner, som bare står
+      hos Sekulić (S s. 72, 81 og 82). S s. 69 tegner karbamylfosfat fra bikarbonat og NH₃,
+      mens Jahnsen (s. 45) og S s. 70 har glutamin. Den tegningen er ikke lagt
+      inn. Dihydroorotat og orotat er ført i cytosol også i trinnet i mitokondriet, se
+      notatet på reaksjonen. Ikke fra forelesning: at de andre trinnene enn CPS II skjer i
+      cytosol.
+
+# ---------- tymidylat og folat ----------
+
+- id: thymidylate-synthesis
+  name:
+    nb: syntesen av tymidylat (dTMP)
+    en: thymidylate synthesis
+    aliases: [dTMP-syntese, tymidylatsyntesen, folatkretsløpet]
+  status: drafted
+  topology: linear
+  compartments: [cytosol]
+  per: dump
+  steps:
+    - { reaction: thymidylate-synthase }
+    - { reaction: dihydrofolate-reductase }
+  net:
+    dump: -1
+    methylene-thf: -1
+    nadph: -1
+    proton: -1
+    dtmp: 1
+    tetrahydrofolate: 1
+    nadp: 1
+  summary: >-
+    DNA trenger tymin. Tymidylatsyntase metylerer dUMP til dTMP med en metylgruppe fra
+    N⁵,N¹⁰-metylentetrahydrofolat, og folatet blir til dihydrofolat. Dihydrofolatreduktase
+    reduserer dihydrofolatet tilbake til tetrahydrofolat med NADPH, så det kan bære et nytt
+    én-karbonfragment. Begge enzymene er mål for cellegifter: 5-fluoruracil (som 5-FdUMP)
+    hemmer tymidylatsyntase, og metotreksat hemmer dihydrofolatreduktase. Da stopper
+    DNA-syntesen i alle celler som deler seg raskt, også kreftceller.
+  regulationSummary: >-
+    Forelesningene oppgir ingen fysiologisk regulering. Legemidlene: 5-fluoruracil hemmer
+    tymidylatsyntase, og metotreksat hemmer dihydrofolatreduktase.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 2, 46, 48, 49, 50 og 51' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+    note: >-
+      Kretsløpet er ikke lukket i innholdet: trinnet fra tetrahydrofolat tilbake til
+      N⁵,N¹⁰-metylentetrahydrofolat har ikke enzym i Jahnsens figur (s. 48 og 51), og
+      serinhydroksymetyltransferase (serin → glysin) står bare hos Sekulić (S s. 74). Det er
+      ikke lagt inn ennå. Hvor dUMP kommer fra (fra dUDP eller dCMP, J s. 48), er heller ikke
+      lagt inn. S s. 74 skriver ligningen for dUTPase med dUMP på begge sider, en skrivefeil.
+      Ikke fra forelesning: at veien går i cytosol. Forelesningene oppgir sted bare for
+      karbamylfosfatsyntetase II.

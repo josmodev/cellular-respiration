@@ -328,3 +328,122 @@
     status: draft
     sources:
       - { source: lecture-cholesterol-metabolism }
+
+- id: area-nucleotides
+  name: { nb: Nukleotider, en: Nucleotides }
+  moduleWeek: 16
+  # Ingen av veiene er tegnet på kartet ennå (status: drafted). Kortene, «Hva skjer når» og
+  # knutepunktene lages likevel av innholdet. Læringsmålene (Sekulić s. 2) og LSB-arket for
+  # moduluke 16 ber om hovedtrekk i nysyntese og gjenbruk, og om purinnedbrytningen og
+  # urinsyre.
+  pathways:
+    - purine-synthesis
+    - prpp-synthesis
+    - amp-from-imp
+    - gmp-from-imp
+    - nucleotide-phosphorylation
+    - deoxyribonucleotide-synthesis
+    - purine-salvage
+    - purine-degradation-amp-via-imp
+    - purine-degradation-amp-via-adenosine
+    - purine-degradation-gmp
+    - pyrimidine-synthesis
+    - thymidylate-synthesis
+  contested:
+    - by: atp
+      reaction: carbamoyl-phosphate-synthetase-2
+      note: >-
+        Bare tabellen hos Jahnsen (s. 44) har ATP som aktivator av karbamylfosfatsyntetase
+        II. Figurene på s. 45 og 46 har PRPP som aktivator, og Sekulić nevner ingen av dem.
+  cardNotes:
+    - card: card:rate-limiting:pyrimidine-synthesis
+      note: >-
+        Gjelder pattedyr. Hos bakterier er det aspartattranskarbamoylase som reguleres (J s.
+        45).
+  omitCards:
+    - card: card:rate-limiting:prpp-synthesis
+      reason: >-
+        Syntesen av PRPP har bare ett trinn, så spørsmålet røper svaret. At Sekulić (s. 64)
+        kaller PRPP-syntetase hastighetsbegrensende for både purin- og pyrimidinsyntesen,
+        står i «må kunne» på trinnet.
+    - card: card:enzyme-of:orotate-phosphoribosyltransferase
+      reason: &ump-synthase >-
+        Fasiten blir «UMP-syntase» for begge trinnene, mens figurene (J s. 45, S s. 70)
+        navngir aktiviteten ved hver pil (orotatfosforibosyltransferase og
+        OMP-dekarboksylase). Aktiviteten (`activity` på reaksjonen) vises ikke på kortet.
+        Holdt tilbake til studenten har avgjort det, slik delreaksjonene i fettsyresyntasen.
+    - card: card:enzyme-of:omp-decarboxylase
+      reason: *ump-synthase
+    - card: card:irreversible:pyrimidine-synthesis
+      reason: >-
+        Ingen av forelesningene kaller trinnene i pyrimidinsyntesen irreversible med ord.
+        Innholdet bygger på enveispilene i figurene, og et kort med sju linjer spør om mer
+        enn forelesningen sier (samme valg som for kolesterolsyntesen).
+    - card: card:enzyme-of:phosphoribosylamine-to-imp
+      reason: &nine-steps >-
+        Samlereaksjonen for de ni trinnene til IMP har et samleenzym som ikke er et
+        enzymnavn. Forelesningen spør ikke om det.
+    - card: card:reaction-of:phosphoribosylamine-to-imp
+      reason: *nine-steps
+    - card: card:enzyme-of:ump-kinase
+      reason: &unnamed-kinase >-
+        Forelesningene navngir ikke kinasen som gjør UMP til UDP (S s. 71 viser bare
+        ligningen, J s. 46 bare en pil). Navnet i innholdet er gruppenavnet.
+    - card: card:reaction-of:ump-kinase
+      reason: *unnamed-kinase
+    - card: card:compartment-enzyme:nucleoside-monophosphate-kinase-enzyme
+      reason: *unnamed-kinase
+    - card: card:enzyme-of:ndp-kinase-udp
+      reason: >-
+        S s. 71 viser UDP → UTP uten enzymnavn. At det er nukleosiddifosfatkinase, er en
+        slutning fra J s. 28 og 29.
+    - card: card:compartment-enzyme:dihydroorotate-dehydrogenase-enzyme
+      reason: &dhodh >-
+        Sekulić tegner enzymet i mitokondriet (s. 75), Jahnsen oppgir ikke sted. Svaret
+        innholdet gir (indre mitokondriemembran), er ikke fra forelesning.
+    - card: card:compartment-pathway:pyrimidine-synthesis
+      reason: *dhodh
+    - card: card:compartment-enzyme:aspartate-transcarbamoylase-enzyme
+      reason: &no-place >-
+        Forelesningene oppgir ikke kompartment for dette. Bare karbamylfosfatsyntetase II
+        har sted på lysbildet (cytosol, J s. 44 og S s. 70).
+    - card: card:compartment-enzyme:dihydroorotase-enzyme
+      reason: *no-place
+    - card: card:compartment-enzyme:ump-synthase-enzyme
+      reason: *no-place
+    - card: card:compartment-enzyme:ctp-synthetase-enzyme
+      reason: *no-place
+    - card: card:compartment-pathway:purine-synthesis
+      reason: *no-place
+    - card: card:compartment-pathway:prpp-synthesis
+      reason: *no-place
+    - card: card:compartment-pathway:amp-from-imp
+      reason: *no-place
+    - card: card:compartment-pathway:gmp-from-imp
+      reason: *no-place
+    - card: card:compartment-pathway:nucleotide-phosphorylation
+      reason: *no-place
+    - card: card:compartment-pathway:deoxyribonucleotide-synthesis
+      reason: *no-place
+    - card: card:compartment-pathway:purine-salvage
+      reason: *no-place
+    - card: card:compartment-pathway:purine-degradation-amp-via-imp
+      reason: *no-place
+    - card: card:compartment-pathway:purine-degradation-amp-via-adenosine
+      reason: *no-place
+    - card: card:compartment-pathway:purine-degradation-gmp
+      reason: *no-place
+    - card: card:compartment-pathway:thymidylate-synthesis
+      reason: *no-place
+  note: >-
+    Nukleotidmetabolismen har to forelesninger i moduluke 16: Jahnsen viser trinnene, Sekulić
+    gir en oversikt med regulering. Veiene er skrevet, men ikke tegnet på kartet. Det som bare
+    står hos Sekulić (gjenbruk og nedbrytning av pyrimidiner, purinnukleotidsyklusen,
+    serinhydroksymetyltransferase), er ikke lagt inn ennå. LSB-arket for moduluken
+    (Xeroderma pigmentosum) har stikkordene «hovedtrekk i nukleotiders ny-syntese og
+    sparesyntese» og «purinnedbrytning og dannelse av urinsyre».
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism }
+      - { source: lecture-dna-nucleotides }

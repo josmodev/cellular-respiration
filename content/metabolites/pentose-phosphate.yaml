@@ -86,6 +86,11 @@
     aliases: [ribose-5-P, Ribose 5-P]
   kind: main
   carbons: 5
+  junctions:
+    - pathway: prpp-synthesis
+      note: >-
+        Ribose-5-fosfat aktiveres til PRPP, som er utgangspunktet for nysyntesen av puriner
+        og pyrimidiner og for gjenbruk av purinbaser (nukleotidmetabolismen, moduluke 16).
   note: >-
     Det ene av de to sluttproduktene pentosefosfatveien er til for (det andre er
     NADPH). Ribose-5-fosfat er pentosen i ryggraden til RNA og, som deoksyribose, DNA.
@@ -98,10 +103,11 @@
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 3, 4, 7, 8, 12 og 22' }
     note: >-
-      Forgreningen til nukleotidsyntesen (s. 2, 7 og 12) står bare i teksten her. Den er ikke lagt inn som forgrening, fordi det ikke finnes noen vei for
-      nukleotidsyntese å peke på ennå. En planlagt vei må ha et reservert område på kartet, og det er ikke lagt inn i denne runden. Ikke fra
-      forelesning: forkortelsen R5P, og at pentosen i DNA er deoksyribose. Forelesningen
-      (s. 7) skriver «Pentose in the backbone of RNA (and DNA)».
+      Forgreningen til nukleotidsyntesen (s. 2, 7 og 12) peker på syntesen av PRPP, som er
+      skrevet, men ikke tegnet på kartet ennå. På kartet står den som en stubb «til
+      nukleotidsyntese». Ikke fra forelesning: forkortelsen R5P, og at pentosen i DNA er
+      deoksyribose. Forelesningen (s. 7) skriver «Pentose in the backbone of RNA (and
+      DNA)».
 
 - id: xylulose-5-phosphate
   name:

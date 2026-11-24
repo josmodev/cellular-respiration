@@ -1442,33 +1442,70 @@ describe('kort', () => {
     const omitted = catalog.index.areas.flatMap((area) =>
       area.omitCards.map((entry) => ({ area, entry })),
     )
-    expect(omitted.map(({ entry }) => entry.card).sort()).toEqual([
-      // Forelesningen oppgir ikke kompartment for disse enzymene (se testen under).
-      'card:compartment-enzyme:glutaminase-enzyme',
-      'card:compartment-enzyme:glutamine-synthetase-enzyme',
-      'card:compartment-enzyme:isopentenyl-pyrophosphate-isomerase-enzyme',
-      'card:compartment-enzyme:lanosterol-to-cholesterol-enzyme',
-      'card:compartment-enzyme:mevalonate-kinases-enzyme',
-      'card:compartment-enzyme:prenyltransferase-enzyme',
-      'card:compartment-enzyme:pyrophosphomevalonate-decarboxylase-enzyme',
-      'card:compartment-enzyme:squalene-monooxygenase-enzyme',
-      'card:compartment-enzyme:squalene-synthase-enzyme',
-      // Veier der «hvor i cellen» ikke har et svar forelesningen gir.
-      'card:compartment-pathway:bile-acid-synthesis',
-      'card:compartment-pathway:dietary-cholesterol-uptake',
-      'card:compartment-pathway:direct-deamination',
-      'card:compartment-pathway:glucose-alanine-cycle',
-      'card:compartment-pathway:glutamine-nitrogen-transport',
-      // Membrantransport skjer i alle membraner, ikke bare i plasmamembranen.
-      'card:compartment-pathway:membrane-transport',
-      // Delreaksjonene i fettsyresyntasen: holdt tilbake til studenten har avgjort det.
-      'card:enzyme-of:fatty-acid-synthase-elongation',
-      'card:enzyme-of:fatty-acid-synthase-priming',
-      'card:enzyme-of:fatty-acid-synthase-release',
-      'card:irreversible:cholesterol-synthesis',
-      'card:irreversible:fatty-acid-synthesis',
-      'card:irreversible:urea-cycle',
-    ])
+    expect(omitted.map(({ entry }) => entry.card).sort()).toEqual(
+      [
+        // Forelesningen oppgir ikke kompartment for disse enzymene (se testen under).
+        'card:compartment-enzyme:glutaminase-enzyme',
+        'card:compartment-enzyme:glutamine-synthetase-enzyme',
+        'card:compartment-enzyme:isopentenyl-pyrophosphate-isomerase-enzyme',
+        'card:compartment-enzyme:lanosterol-to-cholesterol-enzyme',
+        'card:compartment-enzyme:mevalonate-kinases-enzyme',
+        'card:compartment-enzyme:prenyltransferase-enzyme',
+        'card:compartment-enzyme:pyrophosphomevalonate-decarboxylase-enzyme',
+        'card:compartment-enzyme:squalene-monooxygenase-enzyme',
+        'card:compartment-enzyme:squalene-synthase-enzyme',
+        // Veier der «hvor i cellen» ikke har et svar forelesningen gir.
+        'card:compartment-pathway:bile-acid-synthesis',
+        'card:compartment-pathway:dietary-cholesterol-uptake',
+        'card:compartment-pathway:direct-deamination',
+        'card:compartment-pathway:glucose-alanine-cycle',
+        'card:compartment-pathway:glutamine-nitrogen-transport',
+        // Membrantransport skjer i alle membraner, ikke bare i plasmamembranen.
+        'card:compartment-pathway:membrane-transport',
+        // Delreaksjonene i fettsyresyntasen: holdt tilbake til studenten har avgjort det.
+        'card:enzyme-of:fatty-acid-synthase-elongation',
+        'card:enzyme-of:fatty-acid-synthase-priming',
+        'card:enzyme-of:fatty-acid-synthase-release',
+        'card:irreversible:cholesterol-synthesis',
+        'card:irreversible:fatty-acid-synthesis',
+        'card:irreversible:urea-cycle',
+        // Nukleotidene (moduluke 16): forelesningene oppgir sted bare for CPS II (cytosol) og
+        // dihydroorotatdehydrogenase (mitokondriet, bare Sekulić). Samleenzymet for de ni
+        // trinnene til IMP og kinasen for UMP har ikke navn i forelesningene, og at
+        // nukleosiddifosfatkinase gjør UDP til UTP, er en slutning. Ingen forelesning kaller
+        // trinnene i pyrimidinsyntesen irreversible med ord.
+        'card:compartment-enzyme:aspartate-transcarbamoylase-enzyme',
+        'card:compartment-enzyme:ctp-synthetase-enzyme',
+        'card:compartment-enzyme:dihydroorotase-enzyme',
+        'card:compartment-enzyme:dihydroorotate-dehydrogenase-enzyme',
+        'card:compartment-enzyme:nucleoside-monophosphate-kinase-enzyme',
+        'card:compartment-enzyme:ump-synthase-enzyme',
+        'card:compartment-pathway:amp-from-imp',
+        'card:compartment-pathway:deoxyribonucleotide-synthesis',
+        'card:compartment-pathway:gmp-from-imp',
+        'card:compartment-pathway:nucleotide-phosphorylation',
+        'card:compartment-pathway:prpp-synthesis',
+        'card:compartment-pathway:purine-degradation-amp-via-adenosine',
+        'card:compartment-pathway:purine-degradation-amp-via-imp',
+        'card:compartment-pathway:purine-degradation-gmp',
+        'card:compartment-pathway:purine-salvage',
+        'card:compartment-pathway:purine-synthesis',
+        'card:compartment-pathway:pyrimidine-synthesis',
+        'card:compartment-pathway:thymidylate-synthesis',
+        'card:enzyme-of:ndp-kinase-udp',
+        // UMP-syntase: fasiten blir enzymet for begge trinnene, mens figurene navngir
+        // aktiviteten ved hver pil. Holdt tilbake, som delreaksjonene i fettsyresyntasen.
+        'card:enzyme-of:omp-decarboxylase',
+        'card:enzyme-of:orotate-phosphoribosyltransferase',
+        'card:enzyme-of:phosphoribosylamine-to-imp',
+        'card:enzyme-of:ump-kinase',
+        'card:irreversible:pyrimidine-synthesis',
+        // Syntesen av PRPP har bare ett trinn, så spørsmålet røper svaret.
+        'card:rate-limiting:prpp-synthesis',
+        'card:reaction-of:phosphoribosylamine-to-imp',
+        'card:reaction-of:ump-kinase',
+      ].sort(),
+    )
     for (const { area, entry } of omitted) {
       expect(cardById.has(entry.card), entry.card).toBe(false)
       expect(allById.get(entry.card)?.area.id, entry.card).toBe(area.id)
@@ -2469,7 +2506,8 @@ describe('moduluker: samme kilde som ukevisningen på kartet', () => {
     }
     // Hver uke i katalogen er en uke ukevisningen også kjenner.
     for (const week of catalog.weeks) expect(weeks.weeks, String(week)).toContain(week)
-    expect(catalog.weeks).toEqual([13, 14, 15])
+    // Moduluke 16: nukleotidmetabolismen, skrevet, men ikke tegnet.
+    expect(catalog.weeks).toEqual([13, 14, 15, 16])
   })
 
   test('knutepunkter: en inngang eller utgang har den tidligste uken blant veiene sine', () => {
@@ -2581,7 +2619,11 @@ describe('moduluker: samme kilde som ukevisningen på kartet', () => {
     expect(open(14)).toContain('area-pentose-phosphate')
     expect(open(14)).not.toContain('area-cholesterol')
     expect(open(14)).not.toContain('area-amino-acids')
-    expect(open(15)).toEqual(index.areas.map((area) => area.id))
+    // Nukleotidene foreleses i moduluke 16 og er det eneste området som kommer etter.
+    expect(open(15)).toEqual(
+      index.areas.map((area) => area.id).filter((id) => id !== 'area-nucleotides'),
+    )
+    expect(open(16)).toEqual(index.areas.map((area) => area.id))
     expect(open(null)).toEqual(index.areas.map((area) => area.id))
 
     // Ingenting som lages for området, er med til og med moduluke 14.
@@ -2604,9 +2646,10 @@ describe('moduluker: samme kilde som ukevisningen på kartet', () => {
     expect(index.weekOfReaction.get('cpt1')).toBe(14)
 
     // En oppgave der bare noen av radene er i pensum, stilles med de radene (fikstur
-    // under). Med alle radene i pensum er oppgaven urørt.
+    // under). Med alle radene i pensum (til og med den seneste uken, nå moduluke 16) er
+    // oppgaven urørt.
     for (const item of catalog.regulation) {
-      const full = regulationItemUpTo(item, 15)
+      const full = regulationItemUpTo(item, Math.max(...catalog.weeks))
       expect(full, item.id).toBe(item)
       expect(regulationItemUpTo(item, null), item.id).toBe(item)
     }
@@ -2694,8 +2737,10 @@ describe('koblingen mellom pensumvalget i Øv og ukevalget på kartet', () => {
     expect(pensumFromMapWeek({ week: 14, mode: 'upto' }, weeks)).toBe(14)
     // Øv har bare «til og med». Knappen sier det.
     expect(pensumFromMapWeek({ week: 14, mode: 'only' }, weeks)).toBe(14)
-    // Moduluke 16 har ingen oppgaver ennå, og støtteukene 11 og 12 har aldri noen.
-    expect(pensumFromMapWeek({ week: 16, mode: 'upto' }, weeks)).toBe(15)
+    // Moduluke 16 har oppgaver (nukleotidene), moduluke 17 ingen ennå, og støtteukene 11 og
+    // 12 har aldri noen.
+    expect(pensumFromMapWeek({ week: 16, mode: 'upto' }, weeks)).toBe(16)
+    expect(pensumFromMapWeek({ week: 17, mode: 'upto' }, weeks)).toBe(16)
     expect(pensumFromMapWeek({ week: 12, mode: 'upto' }, weeks)).toBeNull()
   })
 

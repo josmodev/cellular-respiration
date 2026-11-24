@@ -252,6 +252,7 @@ const CARD_MECHANISMS: Partial<Record<Regulation['mechanism'], string>> = {
   covalent: 'kovalent modifisering',
   induction: 'induksjon',
   repression: 'represjon',
+  drug: 'legemiddel',
 }
 
 /** Mekanismene der kjeden (`via`) også skrives ut på kortet. Kovalente kaskader er for lange. */

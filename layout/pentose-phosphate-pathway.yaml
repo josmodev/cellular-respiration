@@ -99,6 +99,12 @@ ghosts:
     short: true
     steps: [transketolase-1, transaldolase]
   - { node: fructose-6-phosphate, at: [740, 240], label: S, short: true, steps: [transaldolase] }
+  # Ribose-5-fosfat går videre til nukleotidsyntesen (moduluke 16), som er skrevet, men ikke
+  # tegnet. Stubben dit får ikke plass fra stasjonen: strukturformelen står rett over den (og
+  # må stå i samme høyde som naboene), og sporene og navnene står tett rundt. Stubben går
+  # derfor fra en kopi rett over stasjonen, over strukturformelen, som ikke noe trinn bruker
+  # (steps: []).
+  - { node: ribose-5-phosphate, at: [260, -240], label: W, short: true, steps: [] }
 
 # Produktene går tilbake til glykolysen, som står over 1000 enheter unna. En stubb fra hver
 # kopi som er et produkt av fasen sier det, så det synes uten å klikke på kopien. Kopien av
@@ -109,6 +115,14 @@ ghosts:
 # høyere enn før ([1080, 220]): rett øst for rammen begynner kolesterolsyntesen (moduluke 15),
 # og navnet på acetoacetyl-CoA der står ellers oppå rammen når kartet er zoomet ut.
 ports:
+  # Fra kopien av ribose-5-fosfat (se ghosts) til syntesen av PRPP, den første veien i
+  # nukleotidmetabolismen.
+  - {
+      from: ribose-5-phosphate,
+      toPathway: prpp-synthesis,
+      at: [260, -420],
+      label: til nukleotidsyntese,
+    }
   - {
       from: glyceraldehyde-3-phosphate,
       toPathway: glycolysis,

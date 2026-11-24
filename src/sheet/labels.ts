@@ -25,6 +25,7 @@ export const MECHANISM_LABELS: Record<Regulation['mechanism'], string> = {
   sequestration: 'sekvestrering',
   'respiratory-control': 'respirasjonskontroll',
   indirect: 'indirekte',
+  drug: 'legemiddel',
 }
 
 export const COLUMN_LABELS: Record<HideableColumn, string> = {

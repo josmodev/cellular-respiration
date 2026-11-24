@@ -86,11 +86,14 @@
   note: >-
     Dannes i mitokondriematriks fra ammonium, CO₂ og 2 ATP. Bindingen mellom
     karbamylgruppen og fosfat er energirik, og den energien driver overføringen av
-    karbamylgruppen til ornitin i neste trinn.
+    karbamylgruppen til ornitin i neste trinn. Dannes også i cytosol, av
+    karbamylfosfatsyntetase II fra glutamin, CO₂ og 2 ATP, som første trinn i
+    pyrimidinsyntesen. Der går karbamylgruppen til aspartat.
   review:
     status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 17, 18, 19 og 23' }
+      - { source: lecture-nucleotide-metabolism, loc: 's. 44 og 45' }
     note: >-
       Forelesningen kaller bindingen «high-energy phosphoanhydride bond» (s. 18 og 23).
       Ikke fra forelesning: lærebøker kaller den en blandet anhydridbinding (mellom

@@ -385,13 +385,22 @@
     nb: AMP
     en: AMP
     aliases: [adenosinmonofosfat, adenosine monophosphate]
-  kind: regulator-only
+  kind: currency
   note: >-
-    Signal om lite energi i cellen.
+    Signal om lite energi i cellen. Dannes når ATP spaltes til AMP og pyrofosfat
+    (aktiveringen av fettsyrer, argininosuksinatsyntetase), og når PRPP-syntetase flytter
+    pyrofosfatet fra ATP over på ribose-5-fosfat (da frigjøres ikke PPᵢ). I
+    nukleotidmetabolismen er AMP også et purinnukleotid som lages fra IMP og fra adenin, og
+    som brytes ned til urinsyre.
   review:
     status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 17' }
+      - { source: lecture-nucleotide-metabolism, loc: 's. 23, 27, 32 og 36' }
+    note: >-
+      Var ført som ren regulator. Nå er AMP også deltaker og står som kofaktor, slik ATP og
+      ADP gjør. Karbontall er ikke satt: ATP og ADP er et konservert par som karbonsjekken
+      hopper over, og et tall på AMP alene ville gitt feil i trinnene der ATP blir til AMP.
 
 - id: fructose-2-6-bisphosphate
   name:

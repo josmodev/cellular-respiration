@@ -1,0 +1,702 @@
+# Metabolitter for nukleotidmetabolismen (moduluke 16). Alt er utkast (draft) til du selv
+# har kontrollert det mot kilden.
+#
+# Veiene er skrevet, men ikke tegnet på kartet (status: drafted i
+# content/pathways/nucleotides.yaml).
+#
+# Stoffer som finnes fra før og IKKE står her: ribose-5-phosphate
+# (content/metabolites/pentose-phosphate.yaml), glutamine og ammonium og carbamoyl-phosphate
+# (amino-acids.yaml), glutamate, aspartate, utp, udp, ppi og oxygen (shared-next.yaml),
+# fumarate, carbon-dioxide, gtp og gdp (tca.yaml), ctp (lipid-synthesis.yaml), nadph og nadp
+# (pentose-phosphate.yaml), og amp, atp, adp, pi, nad, nadh, proton og water
+# (content/metabolites.yaml). AMP var bare regulator før. Nå er den også deltaker, og står
+# som kofaktor (kind: currency), som ATP og ADP.
+#
+# `carbons` står på stoffene der tallet følger av strukturen (baser 5, nukleosider og
+# nukleosidmonofosfater 9 eller 10). Det slår på karbonsjekken i reaksjonene der alle
+# hovedstoffene har tallet. Nukleotidene som finnes fra før (AMP, GDP, UDP, UTP, CTP), har
+# ikke tallet, fordi ATP/ADP og GTP/GDP er konserverte par som karbonsjekken hopper over.
+# Folatformene har heller ikke tallet: forelesningen (Jahnsen s. 49) viser at de har en
+# kjede av glutamatrester med varierende lengde.
+#
+# J = forelesningen «Nukleotidmetabolismen» (Jahnsen), S = forelesningen «Nukleotider og
+# DNA» (Sekulić), begge moduluke 16. Sidetallene står i review.sources.
+
+# ---------- PRPP og purinsyntesen ----------
+
+- id: prpp
+  name:
+    nb: 5-fosforibosyl-1-pyrofosfat
+    en: 5-phosphoribosyl-1-pyrophosphate
+    abbr: PRPP
+    aliases: [fosforibosylpyrofosfat, phosphoribosyl pyrophosphate]
+  kind: main
+  carbons: 5
+  note: >-
+    Aktivert ribose-5-fosfat: et pyrofosfat på C1 gjør riboseringen klar til å ta imot en
+    base. PRPP brukes både i nysyntesen av puriner (basen bygges på PRPP), i nysyntesen av
+    pyrimidiner (den ferdige ringen, orotat, settes på PRPP) og i gjenbruksveien (frie
+    baser settes på PRPP). Mangler HGPRT (Lesch–Nyhan), hoper PRPP seg opp.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 23, 25, 36, 37 og 45' }
+      - { source: lecture-dna-nucleotides, loc: 's. 64, 68 og 70' }
+    note: >-
+      Ikke merket som knutepunkt (hub). Figurene av HGPRT, APRT og
+      orotatfosforibosyltransferase (J s. 35, 36, 37 og 45, S s. 68 og 70) tegner PRPP som
+      sidestoff i en bue over pilen, ikke på hovedpilen, og der står PRPP derfor som
+      sidestoff (role: co). Et sidestoff som blir til PPᵢ, gir ingen inngang eller utgang i
+      «Knutepunkter», så oppgaven ville bare fått syntesen av PRPP og purinsyntesen, og det
+      er for lite til en oppgave. At PRPP brukes i alle tre, står i teksten over.
+
+- id: 5-phosphoribosylamine
+  name:
+    nb: 5-fosforibosylamin
+    en: 5-phosphoribosylamine
+    aliases: [5′-fosforibosylamin, fosforibosylamin]
+  kind: main
+  carbons: 5
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 25' }
+      - { source: lecture-dna-nucleotides, loc: 's. 64' }
+
+- id: glycine
+  name:
+    nb: glysin
+    en: glycine
+    abbr: Gly
+  kind: main
+  carbons: 2
+  note: >-
+    Hele glysinmolekylet (to karbon og ett nitrogen) bygges inn i purinringen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 22 og 25' }
+      - { source: lecture-dna-nucleotides, loc: 's. 61 og 75' }
+    note: >-
+      Står her fordi purinsyntesen er den første veien som bruker glysin. Aminosyreinnholdet
+      nevner glysin bare i teksten (som aminosyre som brytes ned via serin).
+
+- id: imp
+  name:
+    nb: IMP
+    en: IMP
+    aliases: [inosinmonofosfat, inosine monophosphate, inosin-5′-monofosfat]
+  kind: main
+  carbons: 10
+  hub: true
+  note: >-
+    Det første ferdige purinnukleotidet i nysyntesen, med hypoksantin som base. IMP er
+    forgreningspunktet: herfra lages både AMP og GMP. Gjenbruksveien lager også IMP fra
+    hypoksantin. IMP hemmer det første enzymet i purinsyntesen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 25, 27, 32 og 36' }
+      - { source: lecture-dna-nucleotides, loc: 's. 61, 64 og 66' }
+
+- id: adenylosuccinate
+  name:
+    nb: adenylosuksinat
+    en: adenylosuccinate
+  kind: main
+  carbons: 14
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
+      - { source: lecture-dna-nucleotides, loc: 's. 64 og 66' }
+
+- id: xmp
+  name:
+    nb: XMP
+    en: XMP
+    aliases: [xantosinmonofosfat, xanthosine monophosphate]
+  kind: main
+  carbons: 10
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
+      - { source: lecture-dna-nucleotides, loc: 's. 64 og 66' }
+
+- id: gmp
+  name:
+    nb: GMP
+    en: GMP
+    aliases: [guanosinmonofosfat, guanosine monophosphate]
+  kind: main
+  carbons: 10
+  note: >-
+    Lages fra IMP (via XMP) i nysyntesen og fra guanin i gjenbruksveien. Hemmer sin egen
+    gren (IMP-dehydrogenase) og det første enzymet i purinsyntesen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 25, 27, 28 og 36' }
+      - { source: lecture-dna-nucleotides, loc: 's. 64, 66 og 67' }
+
+# ---------- folatformene (én-karbonfragmenter) ----------
+
+- id: n10-formyl-thf
+  name:
+    nb: N¹⁰-formyltetrahydrofolat
+    en: N10-formyltetrahydrofolate
+    abbr: N¹⁰-formyl-THF
+    aliases: [N10-formyl-THF, 10-formyl-THF, formyl-THF]
+  kind: currency
+  note: >-
+    Folatformen som gir to av karbonatomene i purinringen (C2 og C8, numrene står hos
+    Sekulić), som formylgrupper. Blir til tetrahydrofolat når formylgruppen er gitt fra seg.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 22 og 25' }
+      - { source: lecture-dna-nucleotides, loc: 's. 60, 61 og 75' }
+    note: >-
+      Atomnumrene C2 og C8 står i Sekulić sine figurer (S s. 60 og 61). Jahnsens figur (J s.
+      22) viser hvilke atomer folatet gir, men uten numre. S s. 60 oppgir
+      N⁵,N¹⁰-metenyltetrahydrofolat som kilde til C8, mens J s. 22 og S s. 61 og 75 oppgir
+      N¹⁰-formyltetrahydrofolat for begge. Innholdet følger det siste.
+      Ikke satt opp som par med tetrahydrofolat (pairedWith): tetrahydrofolat er også
+      produkt av dihydrofolatreduktase, og da går et par ikke opp.
+
+- id: tetrahydrofolate
+  name:
+    nb: tetrahydrofolat
+    en: tetrahydrofolate
+    abbr: THF
+    aliases: [FH₄, FH4, tetrahydrofolsyre, tetrahydrofolic acid]
+  kind: currency
+  note: >-
+    Den fullt reduserte formen av folat (vitaminet folsyre), og bæreren av
+    én-karbonfragmenter. Mennesket kan ikke lage folat selv og må få det fra kosten.
+    Dihydrofolatreduktase lager tetrahydrofolat fra dihydrofolat med NADPH.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 2, 25, 48 og 49' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+
+- id: methylene-thf
+  name:
+    nb: N⁵,N¹⁰-metylentetrahydrofolat
+    en: N5,N10-methylenetetrahydrofolate
+    abbr: N⁵,N¹⁰-metylen-THF
+    aliases: [metylen-THF, methylene-THF, '5,10-metylen-THF', '5,10-methylene-FH4']
+  kind: currency
+  note: >-
+    Folatformen som gir metylgruppen når dUMP blir til dTMP. Den gir samtidig fra seg to
+    elektroner, og blir derfor til dihydrofolat, ikke tetrahydrofolat.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 46, 48 og 51' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+    note: >-
+      Ikke fra forelesning: at metylengruppen også gir to elektroner. Figurene viser bare at
+      produktet er dihydrofolat. Hvordan tetrahydrofolat blir til metylen-THF igjen, er ikke
+      lagt inn som trinn: Jahnsens figur (s. 48 og 51) har bare en pil uten enzym, og
+      serinhydroksymetyltransferase står bare hos Sekulić (s. 74).
+
+- id: dihydrofolate
+  name:
+    nb: dihydrofolat
+    en: dihydrofolate
+    abbr: DHF
+    aliases: [FH₂, FH2, dihydrofolsyre, dihydrofolic acid]
+  kind: currency
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 48 og 49' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+
+# ---------- deoksyribonukleotidene ----------
+
+- id: ribonucleoside-diphosphate
+  name:
+    nb: ribonukleosiddifosfat
+    en: ribonucleoside diphosphate
+    abbr: NDP
+    aliases: [ribonukleotid, ribonucleotide]
+  kind: main
+  note: >-
+    Samlenavn for ADP, GDP, CDP og UDP slik ribonukleotidreduktase bruker dem. Enzymet
+    reduserer difosfatene, ikke trifosfatene.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 9, 29, 30 og 46' }
+      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+    note: >-
+      Et generisk stoff, slik forelesningens figur (J s. 30, S s. 73) tegner trinnet med
+      «Base». ADP, GDP og UDP finnes også som egne stoffer, men er ikke koblet hit.
+
+- id: deoxyribonucleoside-diphosphate
+  name:
+    nb: deoksyribonukleosiddifosfat
+    en: deoxyribonucleoside diphosphate
+    abbr: dNDP
+    aliases: [deoksyribonukleotid, deoxyribonucleotide]
+  kind: main
+  note: >-
+    Samlenavn for dADP, dGDP, dCDP og dUDP. Nukleosiddifosfatkinase gjør dem til
+    trifosfatene som DNA-polymerasen bruker.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 29, 30 og 46' }
+      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+
+- id: thioredoxin-reduced
+  name:
+    nb: tioredoksin (redusert)
+    en: thioredoxin (reduced)
+    aliases: [tioredoksin, thioredoxin, tioredoksin (2 SH)]
+  kind: electron-carrier
+  pairedWith: thioredoxin-oxidized
+  note: >-
+    Et lite protein med to SH-grupper. Gir elektronene til ribonukleotidreduktase og blir
+    selv oksidert til en disulfidbro.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 30' }
+      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+    note: 'Ikke fra forelesning: at tioredoksin er et protein. Figuren viser bare «2 SH».'
+
+- id: thioredoxin-oxidized
+  name:
+    nb: tioredoksin (oksidert)
+    en: thioredoxin (oxidized)
+    aliases: [tioredoksin (S–S), tioredoksin (S-S)]
+  kind: electron-carrier
+  pairedWith: thioredoxin-reduced
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 30' }
+      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+
+- id: datp
+  name:
+    nb: dATP
+    en: dATP
+    aliases: [deoksyadenosintrifosfat, deoxyadenosine triphosphate]
+  kind: regulator-only
+  note: >-
+    Hemmer ribonukleotidreduktase. Ved mangel på adenosindeaminase (ADA) hoper dATP seg
+    opp, og da stanser produksjonen av deoksyribonukleotidene. Det gir alvorlig kombinert
+    immunsvikt (SCID).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 29, 30, 31 og 40' }
+      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+    note: >-
+      Står bare som regulator. Hvordan dATP lages fra dADP (nukleosiddifosfatkinase, J s.
+      29), er ikke lagt inn som eget trinn, fordi ribonukleotidreduktase her er ett generisk
+      trinn (NDP → dNDP).
+
+- id: dump
+  name:
+    nb: dUMP
+    en: dUMP
+    aliases: [deoksyuridinmonofosfat, deoxyuridine monophosphate]
+  kind: main
+  carbons: 9
+  note: >-
+    Utgangsstoffet for tymidylat. Lages fra dUDP (ved at et fosfat spaltes av) eller fra dCMP
+    (ved deaminering), slik figuren viser.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 46 og 48' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+    note: >-
+      Veiene til dUMP (fra dUDP og fra dCMP, J s. 48) er ikke lagt inn som trinn: figuren
+      navngir ingen enzymer. S s. 74 skriver ligningen for dUTPase med dUMP på begge sider
+      («dUMP + H₂O ⇌ dUMP + PPᵢ»), som må være en skrivefeil for dUTP. Den er heller ikke
+      lagt inn.
+
+- id: dtmp
+  name:
+    nb: dTMP
+    en: dTMP
+    aliases: [tymidylat, thymidylate, deoksytymidinmonofosfat, deoxythymidine monophosphate, TMP]
+  kind: main
+  carbons: 10
+  note: >-
+    Tymin-nukleotidet DNA trenger (tymin er en av de fire basene i DNA). I nysyntesen lages
+    det ved å metylere dUMP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 6, 46, 48 og 51' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+    note: >-
+      S s. 72 viser også gjenbruk av tymin via tymidin og tymidinkinase. Det er ikke lagt inn
+      ennå, fordi det bare står hos Sekulić.
+
+# ---------- gjenbruk og nedbrytning av puriner ----------
+
+- id: adenine
+  name:
+    nb: adenin
+    en: adenine
+    abbr: A
+  kind: main
+  carbons: 5
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 6, 35 og 36' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68' }
+
+- id: guanine
+  name:
+    nb: guanin
+    en: guanine
+    abbr: G
+  kind: main
+  carbons: 5
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 6, 32 og 36' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68 og 78' }
+
+- id: hypoxanthine
+  name:
+    nb: hypoksantin
+    en: hypoxanthine
+  kind: main
+  carbons: 5
+  hub: true
+  note: >-
+    Purinbasen i IMP og inosin. Kan gjenbrukes til IMP (HGPRT) eller brytes ned videre til
+    xantin og urinsyre (xantinoksidase).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32, 35 og 36' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68 og 78' }
+
+- id: xanthine
+  name:
+    nb: xantin
+    en: xanthine
+  kind: main
+  carbons: 5
+  note: >-
+    Her møtes nedbrytningen av adenin- og guaninnukleotidene: hypoksantin og guanin blir
+    begge til xantin.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+
+- id: uric-acid
+  name:
+    nb: urinsyre
+    en: uric acid
+    aliases: [urat, urate, mononatriumurat]
+  kind: main
+  carbons: 5
+  note: >-
+    Sluttproduktet når mennesket bryter ned puriner, og det skilles ut i urinen. For mye
+    urinsyre i blodet (hyperurikemi) kan gi krystaller av natriumurat i ledd og vev:
+    urinsyregikt (podagra).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 2, 32, 33 og 34' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78 og 80' }
+    note: >-
+      S s. 78 viser også at uratoksidase (uricase) gjør urinsyre til allantoin, og at
+      mennesker, aper, fugler og reptiler bare skiller ut urinsyren. Allantoin er ikke lagt
+      inn, fordi trinnet ikke finnes hos mennesket.
+
+- id: adenosine
+  name:
+    nb: adenosin
+    en: adenosine
+  kind: main
+  carbons: 10
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+
+- id: inosine
+  name:
+    nb: inosin
+    en: inosine
+  kind: main
+  carbons: 10
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+
+- id: guanosine
+  name:
+    nb: guanosin
+    en: guanosine
+  kind: main
+  carbons: 10
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+
+- id: ribose-1-phosphate
+  name:
+    nb: ribose-1-fosfat
+    en: ribose 1-phosphate
+    aliases: [R-1-P, R1P]
+  kind: main
+  carbons: 5
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
+
+- id: hydrogen-peroxide
+  name:
+    nb: hydrogenperoksid
+    en: hydrogen peroxide
+    abbr: H₂O₂
+    aliases: [H2O2]
+  kind: currency
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+
+# ---------- pyrimidinsyntesen ----------
+
+- id: carbamoyl-aspartate
+  name:
+    nb: karbamoylaspartat
+    en: carbamoyl aspartate
+    aliases: [karbamylaspartat, N-karbamoylaspartat, N-carbamoyl-L-aspartate]
+  kind: main
+  carbons: 5
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
+      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
+
+- id: dihydroorotate
+  name:
+    nb: dihydroorotat
+    en: dihydroorotate
+    abbr: DHO
+  kind: main
+  carbons: 5
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
+      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
+
+- id: orotate
+  name:
+    nb: orotat
+    en: orotate
+    aliases: [orotsyre, orotic acid]
+  kind: main
+  carbons: 5
+  note: >-
+    Den ferdige pyrimidinringen, før den settes på ribose. Ved orotsyreuri skilles store
+    mengder orotat ut i urinen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 45 og 46' }
+      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
+
+- id: omp
+  name:
+    nb: OMP
+    en: OMP
+    aliases: [orotidinmonofosfat, orotidine monophosphate, orotidin-5′-monofosfat]
+  kind: main
+  carbons: 10
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
+      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
+
+- id: ump
+  name:
+    nb: UMP
+    en: UMP
+    aliases: [uridinmonofosfat, uridine monophosphate]
+  kind: main
+  carbons: 9
+  note: >-
+    Det første ferdige pyrimidinnukleotidet. Fosforyleres videre til UDP og UTP, og UTP
+    gjøres om til CTP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 45 og 46' }
+      - { source: lecture-dna-nucleotides, loc: 's. 70, 71 og 75' }
+
+- id: cdp
+  name:
+    nb: CDP
+    en: CDP
+    aliases: [cytidindifosfat, cytidine diphosphate]
+  kind: currency
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 28' }
+      - { source: lecture-dna-nucleotides, loc: 's. 67' }
+
+- id: fmn
+  name:
+    nb: FMN
+    en: FMN
+    aliases: [flavinmononukleotid, flavin mononucleotide]
+  kind: currency
+  arc: redox
+  pairedWith: fmnh2
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
+    note: >-
+      Bare Jahnsens figur (s. 45) viser FMN ved dihydroorotatdehydrogenase. Sekulić (S s. 70
+      og 75) tegner koenzym Q (kinon) som elektronmottaker i stedet. FMN i kompleks I er
+      ført som prostetisk gruppe på enzymet, ikke som eget stoff.
+
+- id: fmnh2
+  name:
+    nb: FMNH₂
+    en: FMNH₂
+    aliases: [FMNH2]
+  kind: currency
+  arc: redox
+  pairedWith: fmn
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
+
+# ---------- regulatorer og legemidler ----------
+
+- id: purine-ribonucleotides
+  name:
+    nb: purinribonukleotider
+    en: purine ribonucleotides
+  kind: regulator-only
+  note: >-
+    Samlenavn slik figuren av PRPP-syntetase skriver det: purinnukleotidene (AMP, GMP, IMP
+    og trifosfatene) hemmer syntesen av PRPP når det er nok av dem.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 23' }
+      - { source: lecture-dna-nucleotides, loc: 's. 64 og 65' }
+    note: >-
+      S s. 64 skriver «Purine & Pyrimidine Ribonucleotides» som hemmere, mens J s. 23 og
+      S s. 65 bare skriver purinribonukleotider. Innholdet følger de to siste. Ikke fra
+      forelesning: hvilke nukleotider samlenavnet omfatter.
+
+- id: allopurinol
+  name:
+    nb: allopurinol
+    en: allopurinol
+  kind: regulator-only
+  note: >-
+    Legemiddel mot urinsyregikt. Hemmer xantinoksidase, så det lages mindre urinsyre.
+    Hypoksantin og xantin hoper seg opp i stedet, og de er lettere løselige enn urinsyre.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
+    note: >-
+      Ikke et stoff kroppen lager selv. Skjemaet har ikke noe eget slag for legemidler, så
+      det står som regulator-only, slik 2,4-dinitrofenol gjør.
+
+- id: methotrexate
+  name:
+    nb: metotreksat
+    en: methotrexate
+    aliases: [MTX]
+  kind: regulator-only
+  note: >-
+    Cellegift som ligner folsyre. Hemmer dihydrofolatreduktase, så det blir lite
+    tetrahydrofolat til syntesen av puriner og tymidylat. Det bremser DNA-syntesen i alle
+    celler som deler seg, og derfor også i kreftceller.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 25, 48, 50 og 51' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+    note: >-
+      Ikke et stoff kroppen lager selv (se allopurinol). S s. 74 viser også aminopterin og
+      trimetoprim som hemmere av dihydrofolatreduktase. De er ikke lagt inn. Ikke fra
+      forelesning: forkortelsen MTX.
+
+- id: 5-fluorouracil
+  name:
+    nb: 5-fluoruracil
+    en: 5-fluorouracil
+    abbr: 5-FU
+  kind: regulator-only
+  note: >-
+    Cellegift. Omdannes i cellen til 5-FdUMP, som hemmer tymidylatsyntase. Da lages det
+    ikke dTMP, og DNA-syntesen stopper.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 48 og 51' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+    note: >-
+      Det er 5-FdUMP som hemmer enzymet. Regulatoren er ført som 5-fluoruracil, legemiddelet
+      som gis, og omdanningen står i teksten. S s. 74 viser bare FdUMP.
+
+- id: mycophenolic-acid
+  name:
+    nb: mykofenolsyre
+    en: mycophenolic acid
+  kind: regulator-only
+  note: >-
+    Legemiddel som hemmer IMP-dehydrogenase. T- og B-celler som deler seg raskt, får for lite
+    byggesteiner til nukleinsyrene. Brukes for å hindre avstøting etter transplantasjon.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
+      - { source: lecture-dna-nucleotides, loc: 's. 66' }
+
+- id: hydroxyurea
+  name:
+    nb: hydroksyurea
+    en: hydroxyurea
+    aliases: [hydroxy urea]
+  kind: regulator-only
+  note: >-
+    Cellegift som hemmer ribonukleotidreduktase og brukes i kreftbehandling.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+    note: Bare Sekulić nevner hydroksyurea. Jahnsens forelesning har det ikke.

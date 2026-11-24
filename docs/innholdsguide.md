@@ -38,6 +38,8 @@ Plasseringen bestemmer hvilken type filen leses som. En fil et annet sted under 
 
 En listefil er en YAML-liste der hver innføring starter med `- id: ...`. Bruk én fil per område når listen blir lang, for eksempel `content/reactions/glycolysis.yaml` og `content/enzymes/glycolysis.yaml`. Alle metabolitter kan ligge i `content/metabolites.yaml`, siden de deles mellom veier.
 
+Nukleotidmetabolismen (moduluke 16) har filene `content/*/nucleotides.yaml`. Veiene der er skrevet, men ikke tegnet (`drafted`): syntesen av PRPP, nysyntesen av puriner til IMP, grenene fra IMP til AMP og til GMP, kinasene, syntesen av deoksyribonukleotider, gjenbruk av puriner, nedbrytningen av puriner (tre veier: AMP via IMP, AMP via adenosin og GMP), nysyntesen av pyrimidiner og tymidylatsyntesen. På kartet står bare stubben «til nukleotidsyntese» ved ribose-5-fosfat. I «Øv» er de området `area-nucleotides`.
+
 Veiene etter glykolysen har én fil per område i hver mappe: `content/pathways/<område>.yaml`, `content/reactions/<område>.yaml`, `content/enzymes/<område>.yaml` og `content/metabolites/<område>.yaml` for stoffer bare det området bruker. Stoffer flere områder deler, står i `content/metabolites/shared-next.yaml`, unntatt dem som er mellomprodukter eller kofaktorer i sitronsyresyklusen: de står i `content/metabolites/tca.yaml` (acetyl-CoA, oksaloacetat, malat, CoA, CO₂, GTP, FAD med flere). Et stoff, et enzym eller en reaksjon har alltid bare én innføring, også når flere veier bruker den: malatdehydrogenase i matriks er én reaksjon for sitronsyresyklusen, malat-aspartat-skyttelen og glukoneogenesen, og suksinatdehydrogenase er ett enzym for trinn 6 i syklusen og kompleks II. En vei som står som `planned` i `content/pathways.yaml`, tas over ved å flytte innføringen til områdets egen fil. Den kan ikke stå begge steder (`duplicate-id`).
 
 ## Id-er og navn
@@ -258,7 +260,7 @@ regulation:
   - by: amp # * metabolitt-id (hormoner er metabolitter med kind: signal)
     effect: activates # * activates | inhibits
     mechanism: allosteric # * allosteric | covalent | induction | repression | product-inhibition
-    #   | substrate-availability | sequestration | respiratory-control | indirect
+    #   | substrate-availability | sequestration | respiratory-control | indirect | drug
     via: ... # kjeden frem til enzymet, for hormoner
     through: camp # leddet regulatoren virker gjennom (en annen regulator i samme liste)
     tissues: [liver] # utelatt = overalt der enzymet finnes
@@ -267,6 +269,8 @@ regulation:
 ```
 
 Skriv påstander med vev eller isoform når de ikke gjelder overalt.
+
+**Legemidler (`mechanism: drug`).** Et legemiddel eller et annet fremmedstoff som hemmer et enzym (allopurinol på xantinoksidase, metotreksat på dihydrofolatreduktase), legges inn som metabolitt med `kind: regulator-only`, slik 2,4-dinitrofenol er, og som regulering med `effect: inhibits` og `mechanism: drug`. Forelesningene sier som regel bare «hemmer», så hvordan legemiddelet virker (kompetitivt, via et omdannet stoff som 5-FdUMP), står i `note`. Står legemiddelet på lysbildet, men virker på et enzym som ikke er menneskets (trimetoprim og sulfonamider på bakterienes folatvei), legges det ikke inn som regulator: det står i teksten. Sykdommer (gikt, Lesch–Nyhan, ADA-mangel) har ikke eget felt. De står i `mustKnow` på trinnet de gjelder, og i `summary` på veien.
 
 Bruk `mechanism: indirect` når regulatoren ikke virker på enzymet selv, men endrer mengden av en annen regulator. Insulin og glukagon binder for eksempel ikke til PFK-1: de styrer nivået av fruktose-2,6-bisfosfat, som er den allosteriske effektoren. Skriv kjeden i `via`.
 
