@@ -843,6 +843,29 @@ export function recallMask(
   }
 }
 
+/**
+ * Kantene der veiens eget «×n»-merke skjules mens reisen pågår: trinn reisen går gjennom,
+ * der merket sier noe annet enn reisen selv. Veiens `times` er per enhet av veien (to
+ * aminosyrer per urea ved ALT), mens reisen følger ett molekyl, og merket ville stått rett
+ * ved markøren. Reisens eget tall er det kortet viser: ganger trinnet går (`times`) for et
+ * trinn i regnskapet, ellers 1. Der tallene er like (de nedre trinnene i glykolysen, × 2 per
+ * glukose), står merket. Trinn i en vei vist steg for steg (β-oksidasjonen) røres ikke.
+ */
+export function timesHiddenOn(map: MapLayout, result: JourneyRun): Set<string> {
+  const marked = new Map<string, number>()
+  for (const edge of map.edges) if (edge.showTimes) marked.set(edge.reaction, edge.times)
+  const out = new Set<string>()
+  for (const run of result.steps) {
+    const step = run.entry.step
+    if (!step || !('reaction' in step)) continue
+    const times = marked.get(step.reaction)
+    if (times === undefined) continue
+    const own = step.account ? run.times : 1
+    if (own !== times) out.add(step.reaction)
+  }
+  return out
+}
+
 /** Alt kartet tegner for reisen som pågår. */
 export interface TripScene {
   paths: readonly StepPath[]
@@ -867,14 +890,19 @@ export interface TripScene {
   reaction: string | null
   /** Det som står blankt mens spørsmålet venter, eller null. */
   mask: RecallMask | null
+  /** Reaksjonene der veiens «×n» ikke vises (timesHiddenOn). */
+  timesHidden: ReadonlySet<string>
 }
 
 /** «Følg glukosen» ved landemerket reisen starter fra (`flag` i reisefilen). */
 export interface StartFlag extends Point {
   journey: string
   text: string
-  /** `start`: flagget står til høyre fra stasjonen, ellers midt over den. */
-  align?: 'center' | 'start'
+  /**
+   * `start`: flagget står til høyre fra stasjonen, ellers midt over den. `right`: flagget
+   * begynner et stykke til høyre for stasjonen.
+   */
+  align?: 'center' | 'start' | 'right'
 }
 
 /** Det et klikk på kartet ber reisen om: start, gå til et trinn, eller velg. */

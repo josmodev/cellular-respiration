@@ -842,6 +842,11 @@
   color: var(--text-muted);
 }
 
+/* Fast forklaringslinje under tallet (`note` på sluttkortet): en hel setning, ikke kursiv. */
+.js-hero .js-note {
+  font-style: normal;
+}
+
 .js-table td {
   padding: var(--space-1) var(--space-1) var(--space-1) 0;
   border-bottom: 1px solid var(--paper-rule);

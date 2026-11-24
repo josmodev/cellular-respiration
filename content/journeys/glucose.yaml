@@ -34,6 +34,8 @@
 # ATP ut til cytosol. Kartet (src/derive/journeyMap.ts) bruker dem.
 
 id: glucose
+# Plassen i listen «Følg».
+order: 1
 title: Ett glukosemolekyl
 subtitle: fra blodet til ATP
 flag: { text: Følg glukosen, at: glucose@blood }

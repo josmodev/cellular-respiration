@@ -48,6 +48,11 @@ const StepCommon = {
    * ikke avgjort, og kortet sier bare at teksten er reisens utkast.
    */
   lecture: z.boolean().optional(),
+  /**
+   * Om `aside` står i forelesningene, når det er annerledes enn `lecture`: den ene setningen
+   * er reisens egen, mens resten av trinnet er forelest. Da merkes bare den.
+   */
+  asideLecture: z.boolean().optional(),
 }
 
 /** Et trinn som er en reaksjon i innholdet. */
@@ -96,6 +101,8 @@ const PlaceStep = z.strictObject({
   title: Nb,
   text: Nb.optional(),
   points: z.array(Nb).default([]),
+  /** Én setning fra reisen selv etter teksten, med sitt eget merke (`asideLecture`). */
+  aside: Nb.optional(),
   ...StepCommon,
 })
 
@@ -229,6 +236,11 @@ const SummaryStep = z.strictObject({
   kind: z.literal('summary'),
   at: NodeKey,
   title: Nb,
+  /**
+   * Fast linje under det store tallet, i stedet for navnet på det siste veivalget: der
+   * valget ikke endrer tallet, og tallet trenger en forklaring (alanin: bare nitrogenet).
+   */
+  note: Nb.optional(),
   ...StepCommon,
 })
 
@@ -257,6 +269,12 @@ export const JourneyStage = z.strictObject({
    * vei. Lipolysen i fettreisen, der temaet er hele lipidstoffskiftet.
    */
   practice: z.boolean().default(true),
+  /**
+   * `false`: etappen tilbyr ikke linjen inn til øvingen (heller ikke midt i etappen på
+   * telefon), men temaet kan fortsatt åpne reisen her («Se veien først»). Første etappe i
+   * aminosyrereisen, der linjen ellers ville kommet etter ett trinn.
+   */
+  practiceLine: z.boolean().default(true),
   steps: z.array(JourneyStep).min(1),
 })
 
@@ -299,6 +317,11 @@ export const JourneyCheck = z.strictObject({
 
 export const Journey = z.strictObject({
   id: Id,
+  /**
+   * Plassen i listen «Følg» (lavest først). Reiser uten feltet kommer etter, og like plasser
+   * sorteres på filnavnet.
+   */
+  order: z.number().int().optional(),
   title: Nb,
   /** Kort tittel til reiseloggen på telefon, der `title` ellers kuttes. */
   short: Nb.optional(),
@@ -306,9 +329,16 @@ export const Journey = z.strictObject({
   /**
    * Startflagget på kartet. `align: start`: flagget står til høyre fra stasjonen i stedet for
    * midt over den (en stasjon helt i vest, der et midtstilt flagg havner utenfor skjermen).
+   * `align: right`: som `start`, men flagget begynner et stykke til høyre for stasjonen, så
+   * det som står like til venstre for den, er fritt (veinavnet «pyruvatoksidasjon» under
+   * pyruvat i den utzoomede cellen, over alanin).
    */
   flag: z
-    .strictObject({ text: Nb, at: NodeKey, align: z.enum(['center', 'start']).optional() })
+    .strictObject({
+      text: Nb,
+      at: NodeKey,
+      align: z.enum(['center', 'start', 'right']).optional(),
+    })
     .optional(),
   start: z.strictObject({
     metabolite: Id,
@@ -395,7 +425,7 @@ const YAML_EXT = /\.ya?ml$/
 
 /**
  * Leser reisefilene. Med `graph` kontrolleres også at alt reisen peker på, finnes i
- * innholdet (se checkJourney).
+ * innholdet (se checkJourney). Reisene kommer i rekkefølgen `order` gir, så filnavnet.
  */
 export function parseJourneys(files: Record<string, string>, graph?: Graph): JourneyLoad {
   const out: JourneyLoad = { journeys: [], problems: [] }
@@ -429,6 +459,9 @@ export function parseJourneys(files: Record<string, string>, graph?: Graph): Jou
         out.problems.push({ file, ...problem })
     }
   }
+  // Filene er lest i filnavnrekkefølge, og sort er stabil: like plasser beholder den.
+  const rank = (journey: Journey) => journey.order ?? Number.MAX_SAFE_INTEGER
+  out.journeys.sort((a, b) => rank(a) - rank(b))
   return out
 }
 

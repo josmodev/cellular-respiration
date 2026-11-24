@@ -56,7 +56,7 @@ describe('reisefilen', () => {
   test('leses uten feil, er utkast og kommer etter glukose', () => {
     expect(problems).toEqual([])
     expect(palmitate.review.status).toBe('draft')
-    expect(journeys.map((journey) => journey.id)).toEqual(['glucose', 'palmitate'])
+    expect(journeys.map((journey) => journey.id)).toEqual(['glucose', 'palmitate', 'alanine'])
   })
 
   test('regnskapet er per palmitat, ikke per fettsyre', () => {
@@ -255,8 +255,9 @@ describe('kartet', () => {
         }
       })
     }
-    // nadh-in og fadh2-in (lead), monoacylglyserollipasen og kompleks II (follow).
-    expect(seen).toBe(4)
+    // nadh-in og fadh2-in (lead), monoacylglyserollipasen og kompleks II (follow), og i
+    // aminosyrereisen glutamatdehydrogenase og arginase (follow).
+    expect(seen).toBe(6)
   })
 
   test('markøren følger fettsyren fra monoacylglyserollipasen, ikke glyserolen', () => {

@@ -29,6 +29,12 @@
   /** Med `align: start` står trekanten over landemerket, og flagget går til høyre. */
   const START_X = 15
   /**
+   * Med `align: right` begynner flagget så langt til høyre for landemerket (piksler). Målt i
+   * den utzoomede cellen fra 1280 × 720 til 1920 × 1080: veinavnet «pyruvatoksidasjon» står
+   * der under pyruvat og slutter omtrent 50 piksler til høyre for alanin.
+   */
+  const RIGHT_X = -55
+  /**
    * textWidth() regnet om til kartets font (Source Sans 3, SPEC trinn 8a): målt gir 0,98
    * samme luft til høyre for teksten som systemfonten gav med 1,06.
    */
@@ -46,7 +52,13 @@
       tabindex="0"
       aria-label={JOURNEY_MAP_UI.startFlag(flag.text)}
     >
-      <g transform="translate({flag.align === 'start' ? -START_X : -w / 2} {-GAP - HEIGHT / 2})">
+      <g
+        transform="translate({flag.align === 'right'
+          ? -RIGHT_X
+          : flag.align === 'start'
+            ? -START_X
+            : -w / 2} {-GAP - HEIGHT / 2})"
+      >
         <rect
           class="mk-start-pill"
           x="0"

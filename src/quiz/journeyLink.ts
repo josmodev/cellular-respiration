@@ -39,7 +39,7 @@ export function journeyAnswers(
  */
 export interface LinkedEntry {
   id: string
-  stage: { pathway?: string; practice?: boolean }
+  stage: { pathway?: string; practice?: boolean; practiceLine?: boolean }
 }
 
 /** Veien etappen kobles til øvingen gjennom, eller undefined. */
@@ -58,6 +58,8 @@ export function stageEndArea(
   index: number,
   areaOf: (pathwayId: string) => string | null,
 ): string | null {
+  // En etappe med `practiceLine: false` tilbyr ingen linje, men teller som tema for steget før.
+  if (route[index]?.stage.practiceLine === false) return null
   const here = linkedPathway(route[index])
   const area = here ? areaOf(here) : null
   if (!area) return null
@@ -77,6 +79,7 @@ export function stageAreaAt(
   index: number,
   areaOf: (pathwayId: string) => string | null,
 ): { area: string; end: boolean } | null {
+  if (route[index]?.stage.practiceLine === false) return null
   const here = linkedPathway(route[index])
   const area = here ? areaOf(here) : null
   if (!area) return null

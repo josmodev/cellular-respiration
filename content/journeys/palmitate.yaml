@@ -40,6 +40,8 @@
 # steget. tests/journey-palmitate.test.ts regner det ut.
 
 id: palmitate
+# Plassen i listen «Følg».
+order: 2
 title: Én fettsyre (palmitat)
 # Kortformen står i reiseloggen på telefon, der tittelen ellers kuttes på 320 px.
 short: Én fettsyre
@@ -151,14 +153,15 @@ stages:
         # s. 12 og 13 (lipolysen i fettvev); β-oksidasjon s. 5 (palmitat, 16 karbon). At
         # reisen velger palmitat som én av de tre, og lar den være den siste som spaltes av
         # (markøren står på DAG og MAG, og monoacylglyserollipasen har `follow`), er reisens
-        # eget valg.
+        # eget valg. Teksten nevner ikke DAG og MAG: DAG er produktet i neste trinn («Spør meg
+        # først»).
         lecture: false
         text: >-
           Vi følger ett fettmolekyl: et triacylglyserol i en fettcelle, bygd av glyserol og
           tre fettsyrer. Ved faste spaltes det. Vi følger én av fettsyrene videre: palmitat,
           med 16 karbonatomer. Her er det den siste som spaltes av, så markøren står på resten
-          av molekylet (DAG, så MAG) til fettsyren er fri. Alt som føres i regnskapet, er per
-          denne ene fettsyren.
+          av molekylet til fettsyren er fri. Alt som føres i regnskapet, er per denne ene
+          fettsyren.
         ask: Når spaltes fettlageret?
       # Lipid s. 13 og 14: tre lipaser, én fettsyre hver.
       - reaction: adipose-triglyceride-lipase
@@ -407,8 +410,8 @@ stages:
         lecture: true
         text: >-
           FADH₂ fra første trinn i β-oksidasjonen leverer elektronene sine til koenzym Q, ved
-          siden av kompleks II. Derfra går de videre gjennom kompleks III og IV. De regnes
-          med samme tall som FADH₂ fra sitronsyresyklusen.
+          siden av kompleks II. Derfra går de videre i kjeden. De regnes med samme tall som
+          FADH₂ fra sitronsyresyklusen.
         note: Den prikkede linjen er en ledestrek, ikke en reaksjon.
       - reaction: complex-iii
         account: false

@@ -1,0 +1,7066 @@
+{
+ "glucose/one": {
+  "totals": {
+   "atp": 1,
+   "nadh": 0,
+   "co2": -1
+  },
+  "stalled": [],
+  "steps": [
+   {
+    "id": "start",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "alanine": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "alanine",
+      "x": 1820,
+      "y": 3160,
+      "label": "E"
+     },
+     "from": {
+      "key": "alanine",
+      "x": 1820,
+      "y": 3160,
+      "label": "E"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 1490,
+      "y": 2896,
+      "w": 660,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 1610,
+      "y": 2992,
+      "w": 420,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "alanine-aminotransferase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "3 C",
+     "count": null
+    },
+    "path": {
+     "d": "M 1820 3160 C 1820 2980 1800 2980 1800 2800",
+     "farD": "M 2700 2540 L 2700 1140",
+     "branches": "",
+     "to": {
+      "key": "pyruvate",
+      "x": 1800,
+      "y": 2800,
+      "label": "SE"
+     },
+     "from": {
+      "x": 1820,
+      "y": 3160
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 1470,
+      "y": 2536,
+      "w": 680,
+      "h": 888
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 1500,
+      "y": 2680,
+      "w": 740,
+      "h": 580
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "pyruvate-carrier",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "3 C",
+     "count": null
+    },
+    "path": {
+     "d": "M 1800 2800 L 3320 2800",
+     "farD": "M 1800 2800 L 3320 2800",
+     "branches": "",
+     "to": {
+      "key": "pyruvate@matrix",
+      "x": 3320,
+      "y": 2800,
+      "label": "N"
+     },
+     "from": {
+      "x": 1800,
+      "y": 2800
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 1470,
+      "y": 2536,
+      "w": 2180,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 2040,
+      "y": 2560,
+      "w": 1420,
+      "h": 520
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "fate",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "3 C",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "pyruvate@matrix",
+      "x": 3320,
+      "y": 2800,
+      "label": "N"
+     },
+     "from": {
+      "key": "pyruvate@matrix",
+      "x": 3320,
+      "y": 2800,
+      "label": "N"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 2990,
+      "y": 2536,
+      "w": 660,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 3110,
+      "y": 2632,
+      "w": 420,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "pyruvate-carboxylase",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "4 C",
+     "count": null
+    },
+    "path": {
+     "d": "M 3320 2800 L 3320 2991.3 C 3320 3051.3 3320 3051.3 3380 3051.3 L 4291.299 3051.299",
+     "farD": "M 3320 2800 L 3320 2991.3 C 3320 3051.3 3320 3051.3 3380 3051.3 L 4291.299 3051.299",
+     "branches": "",
+     "to": {
+      "key": "oxaloacetate",
+      "x": 4291.299,
+      "y": 3051.299,
+      "label": "NW"
+     },
+     "from": {
+      "x": 3320,
+      "y": 2800
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 2990,
+      "y": 2536,
+      "w": 1631.299,
+      "h": 779.299
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 3110,
+      "y": 2632,
+      "w": 1391.299,
+      "h": 587.299
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "glucose-on",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "4 C",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "oxaloacetate",
+      "x": 4291.299,
+      "y": 3051.299,
+      "label": "NW"
+     },
+     "from": {
+      "key": "oxaloacetate",
+      "x": 4291.299,
+      "y": 3051.299,
+      "label": "NW"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 3961.299,
+      "y": 2787.299,
+      "w": 660,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 4081.299,
+      "y": 2883.299,
+      "w": 420,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "glutamate",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "glutamate@matrix",
+      "x": 5760,
+      "y": 3320,
+      "label": "SE"
+     },
+     "from": {
+      "key": "glutamate@matrix",
+      "x": 5760,
+      "y": 3320,
+      "label": "SE"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 5000,
+      "y": 3020,
+      "w": 1420,
+      "h": 960
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 5300,
+      "y": 3060,
+      "w": 760,
+      "h": 520
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "glutamate-dehydrogenase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 1,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 1,
+     "co2": 0
+    },
+    "worth": 2.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "ammonium": 1
+    },
+    "terms": [
+     {
+      "row": "nadh",
+      "reaction": "glutamate-dehydrogenase",
+      "metabolite": "nadh",
+      "compartment": "matrix",
+      "perRun": 1,
+      "times": 1,
+      "amount": 1
+     }
+    ],
+    "cash": [],
+    "worthNote": {
+     "worth": 2.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 5760 3320 L 5540 3320 L 5540 3500",
+     "farD": "M 4940 3320 L 5760 3320",
+     "branches": "M 5760 3320 L 4940 3320",
+     "to": {
+      "key": "ammonium@matrix",
+      "x": 5540,
+      "y": 3500,
+      "label": "E"
+     },
+     "from": {
+      "x": 5760,
+      "y": 3320
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 4610,
+      "y": 3056,
+      "w": 1480,
+      "h": 708
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 5400,
+      "y": 3200,
+      "w": 500,
+      "h": 360
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "carbamoyl-phosphate-synthetase-1",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": -2,
+     "nadh": 0,
+     "co2": -1
+    },
+    "totals": {
+     "atp": -2,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": 0.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "carbamoyl-phosphate": 1
+    },
+    "terms": [
+     {
+      "row": "co2",
+      "reaction": "carbamoyl-phosphate-synthetase-1",
+      "metabolite": "carbon-dioxide",
+      "compartment": "matrix",
+      "perRun": -1,
+      "times": 1,
+      "amount": -1
+     },
+     {
+      "row": "atp",
+      "reaction": "carbamoyl-phosphate-synthetase-1",
+      "metabolite": "atp",
+      "compartment": "matrix",
+      "perRun": -2,
+      "times": 1,
+      "amount": -2
+     }
+    ],
+    "cash": [],
+    "worthNote": {
+     "worth": 0.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 5540 3500 L 5540 3800",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "",
+     "to": {
+      "key": "carbamoyl-phosphate",
+      "x": 5540,
+      "y": 3800,
+      "label": "W"
+     },
+     "from": {
+      "x": 5540,
+      "y": 3500
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 5210,
+      "y": 3236,
+      "w": 660,
+      "h": 828
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 5260,
+      "y": 3380,
+      "w": 580,
+      "h": 540
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "ornithine-transcarbamoylase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -2,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": 0.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "ornithine": -1,
+     "citrulline": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 5960 3600 L 5960 3840",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "M 5540 3800 L 5960 3665 L 5960 3840",
+     "to": {
+      "key": "citrulline@matrix",
+      "x": 5960,
+      "y": 3840,
+      "label": "SW"
+     },
+     "from": {
+      "x": 5960,
+      "y": 3600
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 5210,
+      "y": 3336,
+      "w": 1080,
+      "h": 768
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 5330,
+      "y": 3432,
+      "w": 840,
+      "h": 576
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "citrulline-export",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -2,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": 0.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "ornithine": -1,
+     "citrulline": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 5960 3840 L 6360 3840",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "",
+     "to": {
+      "key": "citrulline@cytosol",
+      "x": 6360,
+      "y": 3840,
+      "label": "S"
+     },
+     "from": {
+      "x": 5960,
+      "y": 3840
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 5630,
+      "y": 3576,
+      "w": 1060,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 5750,
+      "y": 3672,
+      "w": 820,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "second-n",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -2,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": 0.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "ornithine": -1,
+     "citrulline": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "citrulline@cytosol",
+      "x": 6360,
+      "y": 3840,
+      "label": "S"
+     },
+     "from": {
+      "key": "citrulline@cytosol",
+      "x": 6360,
+      "y": 3840,
+      "label": "S"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 6030,
+      "y": 3576,
+      "w": 660,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 6150,
+      "y": 3672,
+      "w": 420,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "argininosuccinate-synthetase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": -2,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "ornithine": -1,
+     "aspartate": -1,
+     "argininosuccinate": 1
+    },
+    "terms": [
+     {
+      "row": "atp",
+      "reaction": "argininosuccinate-synthetase",
+      "metabolite": "atp",
+      "compartment": "cytosol",
+      "perRun": -1,
+      "times": 1,
+      "amount": -1
+     },
+     {
+      "row": "atp",
+      "reaction": "argininosuccinate-synthetase",
+      "metabolite": "amp",
+      "compartment": "cytosol",
+      "perRun": -1,
+      "times": 1,
+      "amount": -1,
+      "as": "atp"
+     }
+    ],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 6360 3840 L 6760 3840",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "M 6380 3740 C 6416.07 3759.339 6391.943 3840 6420 3840 L 6760 3840",
+     "to": {
+      "key": "argininosuccinate",
+      "x": 6760,
+      "y": 3840,
+      "label": "S"
+     },
+     "from": {
+      "x": 6360,
+      "y": 3840
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 6030,
+      "y": 3476,
+      "w": 1060,
+      "h": 628
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 6280,
+      "y": 3660,
+      "w": 560,
+      "h": 260
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "argininosuccinate-lyase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "ornithine": -1,
+     "aspartate": -1,
+     "arginine": 1,
+     "fumarate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 6760 3840 L 6760 3600",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "M 6760 3840 L 6760 3690 L 6980 3690",
+     "to": {
+      "key": "arginine",
+      "x": 6760,
+      "y": 3600,
+      "label": "N"
+     },
+     "from": {
+      "x": 6760,
+      "y": 3840
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 6430,
+      "y": 3336,
+      "w": 880,
+      "h": 768
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 6550,
+      "y": 3432,
+      "w": 640,
+      "h": 576
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "arginase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "aspartate": -1,
+     "fumarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 6760 3600 L 6560 3600 C 6530 3600 6595.737 3413.032 6520 3360",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "M 6760 3600 L 6360 3600",
+     "to": {
+      "key": "urea",
+      "x": 6520,
+      "y": 3360,
+      "label": "N"
+     },
+     "from": {
+      "x": 6760,
+      "y": 3600
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 6030,
+      "y": 3096,
+      "w": 1060,
+      "h": 768
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 6150,
+      "y": 3192,
+      "w": 820,
+      "h": 576
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "urea-out",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "aspartate": -1,
+     "fumarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "urea",
+      "x": 6520,
+      "y": 3360,
+      "label": "N"
+     },
+     "from": {
+      "key": "urea",
+      "x": 6520,
+      "y": 3360,
+      "label": "N"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 6190,
+      "y": 3096,
+      "w": 660,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 6310,
+      "y": 3192,
+      "w": 420,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "ornithine-import",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "aspartate": -1,
+     "fumarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "Orn",
+     "count": null
+    },
+    "path": {
+     "d": "M 6360 3600 L 5960 3600",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "",
+     "to": {
+      "key": "ornithine@matrix",
+      "x": 5960,
+      "y": 3600,
+      "label": "W"
+     },
+     "from": {
+      "x": 6360,
+      "y": 3600
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 5630,
+      "y": 3336,
+      "w": 1060,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 5750,
+      "y": 3432,
+      "w": 820,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "fumarate",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "aspartate": -1,
+     "fumarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "4 C",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "fumarate",
+      "x": 4291.299,
+      "y": 3588.701,
+      "label": "SW"
+     },
+     "from": {
+      "key": "fumarate",
+      "x": 4291.299,
+      "y": 3588.701,
+      "label": "SW"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 3961.299,
+      "y": 3324.701,
+      "w": 660,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 4081.299,
+      "y": 3420.701,
+      "w": 420,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "fumarase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "aspartate": -1,
+     "urea": 1,
+     "malate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "4 C",
+     "count": null
+    },
+    "path": {
+     "d": "M 4291.299 3588.701 C 4220.035 3517.437 4180 3420.782 4180 3320",
+     "farD": "M 4291.299 3588.701 C 4220.035 3517.437 4180 3420.782 4180 3320",
+     "branches": "",
+     "to": {
+      "key": "malate",
+      "x": 4180,
+      "y": 3320,
+      "label": "W"
+     },
+     "from": {
+      "x": 4291.299,
+      "y": 3588.701
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 3850,
+      "y": 3056,
+      "w": 771.299,
+      "h": 796.701
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 3970,
+      "y": 3152,
+      "w": 531.299,
+      "h": 604.701
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "malate-dehydrogenase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 1,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 2,
+     "co2": -1
+    },
+    "worth": 1,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "aspartate": -1,
+     "urea": 1,
+     "oxaloacetate": 1
+    },
+    "terms": [
+     {
+      "row": "nadh",
+      "reaction": "malate-dehydrogenase",
+      "metabolite": "nadh",
+      "compartment": "matrix",
+      "perRun": 1,
+      "times": 1,
+      "amount": 1
+     }
+    ],
+    "cash": [],
+    "worthNote": {
+     "worth": 1,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "4 C",
+     "count": null
+    },
+    "path": {
+     "d": "M 4180 3320 C 4180 3219.218 4220.035 3122.563 4291.299 3051.299",
+     "farD": "M 4180 3320 C 4180 3219.218 4220.035 3122.563 4291.299 3051.299",
+     "branches": "",
+     "to": {
+      "key": "oxaloacetate",
+      "x": 4291.299,
+      "y": 3051.299,
+      "label": "NW"
+     },
+     "from": {
+      "x": 4180,
+      "y": 3320
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 3850,
+      "y": 2787.299,
+      "w": 771.299,
+      "h": 796.701
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 3970,
+      "y": 2883.299,
+      "w": 531.299,
+      "h": 604.701
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "aspartate-aminotransferase-mitochondrial",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 2,
+     "co2": -1
+    },
+    "worth": 1,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "glutamate": -1,
+     "alpha-ketoglutarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 1,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 3180 2420 L 3400 2420",
+     "farD": "M 2880 2560 L 3280 2560 C 3460 2560 3560 2520 3680 2520",
+     "branches": "",
+     "to": {
+      "key": "aspartate@matrix",
+      "x": 3400,
+      "y": 2420,
+      "label": "E"
+     },
+     "from": {
+      "x": 3180,
+      "y": 2420
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 3000,
+      "y": 2240,
+      "w": 1560,
+      "h": 960
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 3040,
+      "y": 2240,
+      "w": 640,
+      "h": 420
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "atp-synthase",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 5,
+     "nadh": -2,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 1,
+     "nadh": 0,
+     "co2": -1
+    },
+    "worth": 1,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "glutamate": -1,
+     "alpha-ketoglutarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [
+     {
+      "carrier": "nadh@matrix",
+      "metabolite": "nadh",
+      "compartment": "matrix",
+      "source": "frigjøringen av aminogruppen",
+      "count": 1,
+      "rateKey": "nadh",
+      "rate": 2.5,
+      "amount": 2.5
+     },
+     {
+      "carrier": "nadh@matrix",
+      "metabolite": "nadh",
+      "compartment": "matrix",
+      "source": "fumaratet",
+      "count": 1,
+      "rateKey": "nadh",
+      "rate": 2.5,
+      "amount": 2.5
+     }
+    ],
+    "worthNote": {
+     "worth": 1,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      },
+      {
+       "metabolite": null,
+       "compartment": null,
+       "settled": true,
+       "amount": 5
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     true,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "H⁺",
+     "count": null
+    },
+    "path": {
+     "d": "M 5260 2540 L 5369.227 2385.402 C 5390 2356 5390 2356 5410.773 2385.402 L 5520 2540",
+     "farD": "",
+     "branches": "M 5020 2480 C 5101.033 2396.963 5258.621 2541.952 5323.816 2449.676 L 5369.227 2385.402 C 5390 2356 5390 2356 5410.773 2385.402 L 5520 2540",
+     "to": {
+      "key": "atp@matrix",
+      "x": 5520,
+      "y": 2540,
+      "label": "S"
+     },
+     "from": {
+      "x": 5260,
+      "y": 2540
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 4690,
+      "y": 2216,
+      "w": 1160,
+      "h": 588
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 4810,
+      "y": 2312,
+      "w": 920,
+      "h": 396
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "sum-urea",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 1,
+     "nadh": 0,
+     "co2": -1
+    },
+    "worth": 1,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "glutamate": -1,
+     "alpha-ketoglutarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 1,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      },
+      {
+       "metabolite": null,
+       "compartment": null,
+       "settled": true,
+       "amount": 5
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     true,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "urea",
+      "x": 6520,
+      "y": 3360,
+      "label": "N"
+     },
+     "from": {
+      "key": "urea",
+      "x": 6520,
+      "y": 3360,
+      "label": "N"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 1400,
+      "y": 2100,
+      "w": 5800,
+      "h": 2200
+     },
+     "maxK": 0.2,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 1400,
+      "y": 2100,
+      "w": 5800,
+      "h": 2200
+     },
+     "maxK": 0.2,
+     "minK": 0.05
+    }
+   }
+  ],
+  "sourceRows": [
+   {
+    "kind": "direct",
+    "stage": "matrix",
+    "source": "ureasyklusen",
+    "metabolite": "atp",
+    "amounts": [
+     -2
+    ],
+    "count": 0,
+    "rate": 0,
+    "via": null,
+    "amount": -2
+   },
+   {
+    "kind": "direct",
+    "stage": "cytosol",
+    "source": "ureasyklusen",
+    "metabolite": "atp",
+    "amounts": [
+     -1
+    ],
+    "count": 0,
+    "rate": 0,
+    "via": null,
+    "amount": -1
+   },
+   {
+    "kind": "direct",
+    "stage": "cytosol",
+    "source": "ureasyklusen",
+    "metabolite": "amp",
+    "amounts": [
+     -1
+    ],
+    "count": 0,
+    "rate": 0,
+    "via": null,
+    "amount": -1
+   },
+   {
+    "kind": "cash",
+    "stage": null,
+    "source": "frigjøringen av aminogruppen",
+    "metabolite": "nadh",
+    "amounts": [],
+    "count": 1,
+    "rate": 2.5,
+    "via": null,
+    "amount": 2.5
+   },
+   {
+    "kind": "cash",
+    "stage": null,
+    "source": "fumaratet",
+    "metabolite": "nadh",
+    "amounts": [],
+    "count": 1,
+    "rate": 2.5,
+    "via": null,
+    "amount": 2.5
+   }
+  ],
+  "atpTerms": [
+   {
+    "source": "ureasyklusen",
+    "metabolite": "atp",
+    "amount": -2
+   },
+   {
+    "source": "ureasyklusen",
+    "metabolite": "atp",
+    "amount": -1
+   },
+   {
+    "source": "ureasyklusen",
+    "metabolite": "amp",
+    "amount": -1
+   },
+   {
+    "source": "frigjøringen av aminogruppen",
+    "metabolite": "nadh",
+    "amount": 2.5,
+    "cash": {
+     "carrier": "nadh@matrix",
+     "metabolite": "nadh",
+     "compartment": "matrix",
+     "source": "frigjøringen av aminogruppen",
+     "count": 1,
+     "rateKey": "nadh",
+     "rate": 2.5,
+     "amount": 2.5
+    }
+   },
+   {
+    "source": "fumaratet",
+    "metabolite": "nadh",
+    "amount": 2.5,
+    "cash": {
+     "carrier": "nadh@matrix",
+     "metabolite": "nadh",
+     "compartment": "matrix",
+     "source": "fumaratet",
+     "count": 1,
+     "rateKey": "nadh",
+     "rate": 2.5,
+     "amount": 2.5
+    }
+   }
+  ],
+  "math": {
+   "stages": [
+    {
+     "stage": "deamination",
+     "rows": [
+      {
+       "row": "nadh",
+       "terms": [
+        {
+         "reaction": "glutamate-dehydrogenase",
+         "metabolite": "nadh",
+         "perRun": 1,
+         "times": 1,
+         "amount": 1
+        }
+       ],
+       "sum": 1
+      }
+     ]
+    },
+    {
+     "stage": "matrix",
+     "rows": [
+      {
+       "row": "atp",
+       "terms": [
+        {
+         "reaction": "carbamoyl-phosphate-synthetase-1",
+         "metabolite": "atp",
+         "perRun": -2,
+         "times": 1,
+         "amount": -2
+        }
+       ],
+       "sum": -2
+      },
+      {
+       "row": "co2",
+       "terms": [
+        {
+         "reaction": "carbamoyl-phosphate-synthetase-1",
+         "metabolite": "carbon-dioxide",
+         "perRun": -1,
+         "times": 1,
+         "amount": -1
+        }
+       ],
+       "sum": -1
+      }
+     ]
+    },
+    {
+     "stage": "cytosol",
+     "rows": [
+      {
+       "row": "atp",
+       "terms": [
+        {
+         "reaction": "argininosuccinate-synthetase",
+         "metabolite": "atp",
+         "perRun": -1,
+         "times": 1,
+         "amount": -1
+        },
+        {
+         "reaction": "argininosuccinate-synthetase",
+         "metabolite": "amp",
+         "perRun": -1,
+         "times": 1,
+         "amount": -1,
+         "as": "atp"
+        }
+       ],
+       "sum": -2
+      }
+     ]
+    },
+    {
+     "stage": "bicycle",
+     "rows": [
+      {
+       "row": "nadh",
+       "terms": [
+        {
+         "reaction": "malate-dehydrogenase",
+         "metabolite": "nadh",
+         "perRun": 1,
+         "times": 1,
+         "amount": 1
+        }
+       ],
+       "sum": 1
+      }
+     ]
+    }
+   ],
+   "cash": [
+    {
+     "carrier": "nadh@matrix",
+     "metabolite": "nadh",
+     "compartment": "matrix",
+     "source": "frigjøringen av aminogruppen",
+     "count": 1,
+     "rateKey": "nadh",
+     "rate": 2.5,
+     "amount": 2.5
+    },
+    {
+     "carrier": "nadh@matrix",
+     "metabolite": "nadh",
+     "compartment": "matrix",
+     "source": "fumaratet",
+     "count": 1,
+     "rateKey": "nadh",
+     "rate": 2.5,
+     "amount": 2.5
+    }
+   ]
+  },
+  "lecture": false
+ },
+ "burn/one": {
+  "totals": {
+   "atp": 1,
+   "nadh": 0,
+   "co2": -1
+  },
+  "stalled": [],
+  "steps": [
+   {
+    "id": "start",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "alanine": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "alanine",
+      "x": 1820,
+      "y": 3160,
+      "label": "E"
+     },
+     "from": {
+      "key": "alanine",
+      "x": 1820,
+      "y": 3160,
+      "label": "E"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 1490,
+      "y": 2896,
+      "w": 660,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 1610,
+      "y": 2992,
+      "w": 420,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "alanine-aminotransferase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "3 C",
+     "count": null
+    },
+    "path": {
+     "d": "M 1820 3160 C 1820 2980 1800 2980 1800 2800",
+     "farD": "M 2700 2540 L 2700 1140",
+     "branches": "",
+     "to": {
+      "key": "pyruvate",
+      "x": 1800,
+      "y": 2800,
+      "label": "SE"
+     },
+     "from": {
+      "x": 1820,
+      "y": 3160
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 1470,
+      "y": 2536,
+      "w": 680,
+      "h": 888
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 1500,
+      "y": 2680,
+      "w": 740,
+      "h": 580
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "pyruvate-carrier",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "3 C",
+     "count": null
+    },
+    "path": {
+     "d": "M 1800 2800 L 3320 2800",
+     "farD": "M 1800 2800 L 3320 2800",
+     "branches": "",
+     "to": {
+      "key": "pyruvate@matrix",
+      "x": 3320,
+      "y": 2800,
+      "label": "N"
+     },
+     "from": {
+      "x": 1800,
+      "y": 2800
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 1470,
+      "y": 2536,
+      "w": 2180,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 2040,
+      "y": 2560,
+      "w": 1420,
+      "h": 520
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "fate",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "3 C",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "pyruvate@matrix",
+      "x": 3320,
+      "y": 2800,
+      "label": "N"
+     },
+     "from": {
+      "key": "pyruvate@matrix",
+      "x": 3320,
+      "y": 2800,
+      "label": "N"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 2990,
+      "y": 2536,
+      "w": 660,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 3110,
+      "y": 2632,
+      "w": 420,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "pyruvate-dehydrogenase",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "2 C",
+     "count": null
+    },
+    "path": {
+     "d": "M 3320 2800 L 4240 2800",
+     "farD": "M 3320 2800 L 4240 2800",
+     "branches": "",
+     "to": {
+      "key": "acetyl-coa",
+      "x": 4240,
+      "y": 2800,
+      "label": "NE"
+     },
+     "from": {
+      "x": 3320,
+      "y": 2800
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 2990,
+      "y": 2536,
+      "w": 1580,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 3110,
+      "y": 2632,
+      "w": 1340,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "burn-on",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "2 C",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "acetyl-coa",
+      "x": 4240,
+      "y": 2800,
+      "label": "NE"
+     },
+     "from": {
+      "key": "acetyl-coa",
+      "x": 4240,
+      "y": 2800,
+      "label": "NE"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 3910,
+      "y": 2536,
+      "w": 660,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 4030,
+      "y": 2632,
+      "w": 420,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "glutamate",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "glutamate@matrix",
+      "x": 5760,
+      "y": 3320,
+      "label": "SE"
+     },
+     "from": {
+      "key": "glutamate@matrix",
+      "x": 5760,
+      "y": 3320,
+      "label": "SE"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 5000,
+      "y": 3020,
+      "w": 1420,
+      "h": 960
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 5300,
+      "y": 3060,
+      "w": 760,
+      "h": 520
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "glutamate-dehydrogenase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 1,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 1,
+     "co2": 0
+    },
+    "worth": 2.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "ammonium": 1
+    },
+    "terms": [
+     {
+      "row": "nadh",
+      "reaction": "glutamate-dehydrogenase",
+      "metabolite": "nadh",
+      "compartment": "matrix",
+      "perRun": 1,
+      "times": 1,
+      "amount": 1
+     }
+    ],
+    "cash": [],
+    "worthNote": {
+     "worth": 2.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 5760 3320 L 5540 3320 L 5540 3500",
+     "farD": "M 4940 3320 L 5760 3320",
+     "branches": "M 5760 3320 L 4940 3320",
+     "to": {
+      "key": "ammonium@matrix",
+      "x": 5540,
+      "y": 3500,
+      "label": "E"
+     },
+     "from": {
+      "x": 5760,
+      "y": 3320
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 4610,
+      "y": 3056,
+      "w": 1480,
+      "h": 708
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 5400,
+      "y": 3200,
+      "w": 500,
+      "h": 360
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "carbamoyl-phosphate-synthetase-1",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": -2,
+     "nadh": 0,
+     "co2": -1
+    },
+    "totals": {
+     "atp": -2,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": 0.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "carbamoyl-phosphate": 1
+    },
+    "terms": [
+     {
+      "row": "co2",
+      "reaction": "carbamoyl-phosphate-synthetase-1",
+      "metabolite": "carbon-dioxide",
+      "compartment": "matrix",
+      "perRun": -1,
+      "times": 1,
+      "amount": -1
+     },
+     {
+      "row": "atp",
+      "reaction": "carbamoyl-phosphate-synthetase-1",
+      "metabolite": "atp",
+      "compartment": "matrix",
+      "perRun": -2,
+      "times": 1,
+      "amount": -2
+     }
+    ],
+    "cash": [],
+    "worthNote": {
+     "worth": 0.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 5540 3500 L 5540 3800",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "",
+     "to": {
+      "key": "carbamoyl-phosphate",
+      "x": 5540,
+      "y": 3800,
+      "label": "W"
+     },
+     "from": {
+      "x": 5540,
+      "y": 3500
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 5210,
+      "y": 3236,
+      "w": 660,
+      "h": 828
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 5260,
+      "y": 3380,
+      "w": 580,
+      "h": 540
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "ornithine-transcarbamoylase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -2,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": 0.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "ornithine": -1,
+     "citrulline": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 5960 3600 L 5960 3840",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "M 5540 3800 L 5960 3665 L 5960 3840",
+     "to": {
+      "key": "citrulline@matrix",
+      "x": 5960,
+      "y": 3840,
+      "label": "SW"
+     },
+     "from": {
+      "x": 5960,
+      "y": 3600
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 5210,
+      "y": 3336,
+      "w": 1080,
+      "h": 768
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 5330,
+      "y": 3432,
+      "w": 840,
+      "h": 576
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "citrulline-export",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -2,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": 0.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "ornithine": -1,
+     "citrulline": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 5960 3840 L 6360 3840",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "",
+     "to": {
+      "key": "citrulline@cytosol",
+      "x": 6360,
+      "y": 3840,
+      "label": "S"
+     },
+     "from": {
+      "x": 5960,
+      "y": 3840
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 5630,
+      "y": 3576,
+      "w": 1060,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 5750,
+      "y": 3672,
+      "w": 820,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "second-n",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -2,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": 0.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "ornithine": -1,
+     "citrulline": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "citrulline@cytosol",
+      "x": 6360,
+      "y": 3840,
+      "label": "S"
+     },
+     "from": {
+      "key": "citrulline@cytosol",
+      "x": 6360,
+      "y": 3840,
+      "label": "S"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 6030,
+      "y": 3576,
+      "w": 660,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 6150,
+      "y": 3672,
+      "w": 420,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "argininosuccinate-synthetase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": -2,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "ornithine": -1,
+     "aspartate": -1,
+     "argininosuccinate": 1
+    },
+    "terms": [
+     {
+      "row": "atp",
+      "reaction": "argininosuccinate-synthetase",
+      "metabolite": "atp",
+      "compartment": "cytosol",
+      "perRun": -1,
+      "times": 1,
+      "amount": -1
+     },
+     {
+      "row": "atp",
+      "reaction": "argininosuccinate-synthetase",
+      "metabolite": "amp",
+      "compartment": "cytosol",
+      "perRun": -1,
+      "times": 1,
+      "amount": -1,
+      "as": "atp"
+     }
+    ],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 6360 3840 L 6760 3840",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "M 6380 3740 C 6416.07 3759.339 6391.943 3840 6420 3840 L 6760 3840",
+     "to": {
+      "key": "argininosuccinate",
+      "x": 6760,
+      "y": 3840,
+      "label": "S"
+     },
+     "from": {
+      "x": 6360,
+      "y": 3840
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 6030,
+      "y": 3476,
+      "w": 1060,
+      "h": 628
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 6280,
+      "y": 3660,
+      "w": 560,
+      "h": 260
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "argininosuccinate-lyase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "ornithine": -1,
+     "aspartate": -1,
+     "arginine": 1,
+     "fumarate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 6760 3840 L 6760 3600",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "M 6760 3840 L 6760 3690 L 6980 3690",
+     "to": {
+      "key": "arginine",
+      "x": 6760,
+      "y": 3600,
+      "label": "N"
+     },
+     "from": {
+      "x": 6760,
+      "y": 3840
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 6430,
+      "y": 3336,
+      "w": 880,
+      "h": 768
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 6550,
+      "y": 3432,
+      "w": 640,
+      "h": 576
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "arginase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "aspartate": -1,
+     "fumarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 6760 3600 L 6560 3600 C 6530 3600 6595.737 3413.032 6520 3360",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "M 6760 3600 L 6360 3600",
+     "to": {
+      "key": "urea",
+      "x": 6520,
+      "y": 3360,
+      "label": "N"
+     },
+     "from": {
+      "x": 6760,
+      "y": 3600
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 6030,
+      "y": 3096,
+      "w": 1060,
+      "h": 768
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 6150,
+      "y": 3192,
+      "w": 820,
+      "h": 576
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "urea-out",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "aspartate": -1,
+     "fumarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "urea",
+      "x": 6520,
+      "y": 3360,
+      "label": "N"
+     },
+     "from": {
+      "key": "urea",
+      "x": 6520,
+      "y": 3360,
+      "label": "N"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 6190,
+      "y": 3096,
+      "w": 660,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 6310,
+      "y": 3192,
+      "w": 420,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "ornithine-import",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "aspartate": -1,
+     "fumarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "Orn",
+     "count": null
+    },
+    "path": {
+     "d": "M 6360 3600 L 5960 3600",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "",
+     "to": {
+      "key": "ornithine@matrix",
+      "x": 5960,
+      "y": 3600,
+      "label": "W"
+     },
+     "from": {
+      "x": 6360,
+      "y": 3600
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 5630,
+      "y": 3336,
+      "w": 1060,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 5750,
+      "y": 3432,
+      "w": 820,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "fumarate",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "aspartate": -1,
+     "fumarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "4 C",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "fumarate",
+      "x": 4291.299,
+      "y": 3588.701,
+      "label": "SW"
+     },
+     "from": {
+      "key": "fumarate",
+      "x": 4291.299,
+      "y": 3588.701,
+      "label": "SW"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 3961.299,
+      "y": 3324.701,
+      "w": 660,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 4081.299,
+      "y": 3420.701,
+      "w": 420,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "fumarase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "aspartate": -1,
+     "urea": 1,
+     "malate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "4 C",
+     "count": null
+    },
+    "path": {
+     "d": "M 4291.299 3588.701 C 4220.035 3517.437 4180 3420.782 4180 3320",
+     "farD": "M 4291.299 3588.701 C 4220.035 3517.437 4180 3420.782 4180 3320",
+     "branches": "",
+     "to": {
+      "key": "malate",
+      "x": 4180,
+      "y": 3320,
+      "label": "W"
+     },
+     "from": {
+      "x": 4291.299,
+      "y": 3588.701
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 3850,
+      "y": 3056,
+      "w": 771.299,
+      "h": 796.701
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 3970,
+      "y": 3152,
+      "w": 531.299,
+      "h": 604.701
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "malate-dehydrogenase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 1,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 2,
+     "co2": -1
+    },
+    "worth": 1,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "aspartate": -1,
+     "urea": 1,
+     "oxaloacetate": 1
+    },
+    "terms": [
+     {
+      "row": "nadh",
+      "reaction": "malate-dehydrogenase",
+      "metabolite": "nadh",
+      "compartment": "matrix",
+      "perRun": 1,
+      "times": 1,
+      "amount": 1
+     }
+    ],
+    "cash": [],
+    "worthNote": {
+     "worth": 1,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "4 C",
+     "count": null
+    },
+    "path": {
+     "d": "M 4180 3320 C 4180 3219.218 4220.035 3122.563 4291.299 3051.299",
+     "farD": "M 4180 3320 C 4180 3219.218 4220.035 3122.563 4291.299 3051.299",
+     "branches": "",
+     "to": {
+      "key": "oxaloacetate",
+      "x": 4291.299,
+      "y": 3051.299,
+      "label": "NW"
+     },
+     "from": {
+      "x": 4180,
+      "y": 3320
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 3850,
+      "y": 2787.299,
+      "w": 771.299,
+      "h": 796.701
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 3970,
+      "y": 2883.299,
+      "w": 531.299,
+      "h": 604.701
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "aspartate-aminotransferase-mitochondrial",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 2,
+     "co2": -1
+    },
+    "worth": 1,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "glutamate": -1,
+     "alpha-ketoglutarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 1,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 3180 2420 L 3400 2420",
+     "farD": "M 2880 2560 L 3280 2560 C 3460 2560 3560 2520 3680 2520",
+     "branches": "",
+     "to": {
+      "key": "aspartate@matrix",
+      "x": 3400,
+      "y": 2420,
+      "label": "E"
+     },
+     "from": {
+      "x": 3180,
+      "y": 2420
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 3000,
+      "y": 2240,
+      "w": 1560,
+      "h": 960
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 3040,
+      "y": 2240,
+      "w": 640,
+      "h": 420
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "atp-synthase",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 5,
+     "nadh": -2,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 1,
+     "nadh": 0,
+     "co2": -1
+    },
+    "worth": 1,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "glutamate": -1,
+     "alpha-ketoglutarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [
+     {
+      "carrier": "nadh@matrix",
+      "metabolite": "nadh",
+      "compartment": "matrix",
+      "source": "frigjøringen av aminogruppen",
+      "count": 1,
+      "rateKey": "nadh",
+      "rate": 2.5,
+      "amount": 2.5
+     },
+     {
+      "carrier": "nadh@matrix",
+      "metabolite": "nadh",
+      "compartment": "matrix",
+      "source": "fumaratet",
+      "count": 1,
+      "rateKey": "nadh",
+      "rate": 2.5,
+      "amount": 2.5
+     }
+    ],
+    "worthNote": {
+     "worth": 1,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      },
+      {
+       "metabolite": null,
+       "compartment": null,
+       "settled": true,
+       "amount": 5
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     true,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "H⁺",
+     "count": null
+    },
+    "path": {
+     "d": "M 5260 2540 L 5369.227 2385.402 C 5390 2356 5390 2356 5410.773 2385.402 L 5520 2540",
+     "farD": "",
+     "branches": "M 5020 2480 C 5101.033 2396.963 5258.621 2541.952 5323.816 2449.676 L 5369.227 2385.402 C 5390 2356 5390 2356 5410.773 2385.402 L 5520 2540",
+     "to": {
+      "key": "atp@matrix",
+      "x": 5520,
+      "y": 2540,
+      "label": "S"
+     },
+     "from": {
+      "x": 5260,
+      "y": 2540
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 4690,
+      "y": 2216,
+      "w": 1160,
+      "h": 588
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 4810,
+      "y": 2312,
+      "w": 920,
+      "h": 396
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "sum-urea",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 1,
+     "nadh": 0,
+     "co2": -1
+    },
+    "worth": 1,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "glutamate": -1,
+     "alpha-ketoglutarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 1,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      },
+      {
+       "metabolite": null,
+       "compartment": null,
+       "settled": true,
+       "amount": 5
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     true,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "urea",
+      "x": 6520,
+      "y": 3360,
+      "label": "N"
+     },
+     "from": {
+      "key": "urea",
+      "x": 6520,
+      "y": 3360,
+      "label": "N"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 1400,
+      "y": 2100,
+      "w": 5800,
+      "h": 2200
+     },
+     "maxK": 0.2,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 1400,
+      "y": 2100,
+      "w": 5800,
+      "h": 2200
+     },
+     "maxK": 0.2,
+     "minK": 0.05
+    }
+   }
+  ],
+  "sourceRows": [
+   {
+    "kind": "direct",
+    "stage": "matrix",
+    "source": "ureasyklusen",
+    "metabolite": "atp",
+    "amounts": [
+     -2
+    ],
+    "count": 0,
+    "rate": 0,
+    "via": null,
+    "amount": -2
+   },
+   {
+    "kind": "direct",
+    "stage": "cytosol",
+    "source": "ureasyklusen",
+    "metabolite": "atp",
+    "amounts": [
+     -1
+    ],
+    "count": 0,
+    "rate": 0,
+    "via": null,
+    "amount": -1
+   },
+   {
+    "kind": "direct",
+    "stage": "cytosol",
+    "source": "ureasyklusen",
+    "metabolite": "amp",
+    "amounts": [
+     -1
+    ],
+    "count": 0,
+    "rate": 0,
+    "via": null,
+    "amount": -1
+   },
+   {
+    "kind": "cash",
+    "stage": null,
+    "source": "frigjøringen av aminogruppen",
+    "metabolite": "nadh",
+    "amounts": [],
+    "count": 1,
+    "rate": 2.5,
+    "via": null,
+    "amount": 2.5
+   },
+   {
+    "kind": "cash",
+    "stage": null,
+    "source": "fumaratet",
+    "metabolite": "nadh",
+    "amounts": [],
+    "count": 1,
+    "rate": 2.5,
+    "via": null,
+    "amount": 2.5
+   }
+  ],
+  "atpTerms": [
+   {
+    "source": "ureasyklusen",
+    "metabolite": "atp",
+    "amount": -2
+   },
+   {
+    "source": "ureasyklusen",
+    "metabolite": "atp",
+    "amount": -1
+   },
+   {
+    "source": "ureasyklusen",
+    "metabolite": "amp",
+    "amount": -1
+   },
+   {
+    "source": "frigjøringen av aminogruppen",
+    "metabolite": "nadh",
+    "amount": 2.5,
+    "cash": {
+     "carrier": "nadh@matrix",
+     "metabolite": "nadh",
+     "compartment": "matrix",
+     "source": "frigjøringen av aminogruppen",
+     "count": 1,
+     "rateKey": "nadh",
+     "rate": 2.5,
+     "amount": 2.5
+    }
+   },
+   {
+    "source": "fumaratet",
+    "metabolite": "nadh",
+    "amount": 2.5,
+    "cash": {
+     "carrier": "nadh@matrix",
+     "metabolite": "nadh",
+     "compartment": "matrix",
+     "source": "fumaratet",
+     "count": 1,
+     "rateKey": "nadh",
+     "rate": 2.5,
+     "amount": 2.5
+    }
+   }
+  ],
+  "math": {
+   "stages": [
+    {
+     "stage": "deamination",
+     "rows": [
+      {
+       "row": "nadh",
+       "terms": [
+        {
+         "reaction": "glutamate-dehydrogenase",
+         "metabolite": "nadh",
+         "perRun": 1,
+         "times": 1,
+         "amount": 1
+        }
+       ],
+       "sum": 1
+      }
+     ]
+    },
+    {
+     "stage": "matrix",
+     "rows": [
+      {
+       "row": "atp",
+       "terms": [
+        {
+         "reaction": "carbamoyl-phosphate-synthetase-1",
+         "metabolite": "atp",
+         "perRun": -2,
+         "times": 1,
+         "amount": -2
+        }
+       ],
+       "sum": -2
+      },
+      {
+       "row": "co2",
+       "terms": [
+        {
+         "reaction": "carbamoyl-phosphate-synthetase-1",
+         "metabolite": "carbon-dioxide",
+         "perRun": -1,
+         "times": 1,
+         "amount": -1
+        }
+       ],
+       "sum": -1
+      }
+     ]
+    },
+    {
+     "stage": "cytosol",
+     "rows": [
+      {
+       "row": "atp",
+       "terms": [
+        {
+         "reaction": "argininosuccinate-synthetase",
+         "metabolite": "atp",
+         "perRun": -1,
+         "times": 1,
+         "amount": -1
+        },
+        {
+         "reaction": "argininosuccinate-synthetase",
+         "metabolite": "amp",
+         "perRun": -1,
+         "times": 1,
+         "amount": -1,
+         "as": "atp"
+        }
+       ],
+       "sum": -2
+      }
+     ]
+    },
+    {
+     "stage": "bicycle",
+     "rows": [
+      {
+       "row": "nadh",
+       "terms": [
+        {
+         "reaction": "malate-dehydrogenase",
+         "metabolite": "nadh",
+         "perRun": 1,
+         "times": 1,
+         "amount": 1
+        }
+       ],
+       "sum": 1
+      }
+     ]
+    }
+   ],
+   "cash": [
+    {
+     "carrier": "nadh@matrix",
+     "metabolite": "nadh",
+     "compartment": "matrix",
+     "source": "frigjøringen av aminogruppen",
+     "count": 1,
+     "rateKey": "nadh",
+     "rate": 2.5,
+     "amount": 2.5
+    },
+    {
+     "carrier": "nadh@matrix",
+     "metabolite": "nadh",
+     "compartment": "matrix",
+     "source": "fumaratet",
+     "count": 1,
+     "rateKey": "nadh",
+     "rate": 2.5,
+     "amount": 2.5
+    }
+   ]
+  },
+  "lecture": false
+ },
+ "none/one": {
+  "totals": {
+   "atp": 1,
+   "nadh": 0,
+   "co2": -1
+  },
+  "stalled": [],
+  "steps": [
+   {
+    "id": "start",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "alanine": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "alanine",
+      "x": 1820,
+      "y": 3160,
+      "label": "E"
+     },
+     "from": {
+      "key": "alanine",
+      "x": 1820,
+      "y": 3160,
+      "label": "E"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 1490,
+      "y": 2896,
+      "w": 660,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 1610,
+      "y": 2992,
+      "w": 420,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "alanine-aminotransferase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "3 C",
+     "count": null
+    },
+    "path": {
+     "d": "M 1820 3160 C 1820 2980 1800 2980 1800 2800",
+     "farD": "M 2700 2540 L 2700 1140",
+     "branches": "",
+     "to": {
+      "key": "pyruvate",
+      "x": 1800,
+      "y": 2800,
+      "label": "SE"
+     },
+     "from": {
+      "x": 1820,
+      "y": 3160
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 1470,
+      "y": 2536,
+      "w": 680,
+      "h": 888
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 1500,
+      "y": 2680,
+      "w": 740,
+      "h": 580
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "pyruvate-carrier",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "3 C",
+     "count": null
+    },
+    "path": {
+     "d": "M 1800 2800 L 3320 2800",
+     "farD": "M 1800 2800 L 3320 2800",
+     "branches": "",
+     "to": {
+      "key": "pyruvate@matrix",
+      "x": 3320,
+      "y": 2800,
+      "label": "N"
+     },
+     "from": {
+      "x": 1800,
+      "y": 2800
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 1470,
+      "y": 2536,
+      "w": 2180,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 2040,
+      "y": 2560,
+      "w": 1420,
+      "h": 520
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "fate",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "3 C",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "pyruvate@matrix",
+      "x": 3320,
+      "y": 2800,
+      "label": "N"
+     },
+     "from": {
+      "key": "pyruvate@matrix",
+      "x": 3320,
+      "y": 2800,
+      "label": "N"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 2990,
+      "y": 2536,
+      "w": 660,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 3110,
+      "y": 2632,
+      "w": 420,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "pyruvate-carboxylase",
+    "provisional": true,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "4 C",
+     "count": null
+    },
+    "path": {
+     "d": "M 3320 2800 L 3320 2991.3 C 3320 3051.3 3320 3051.3 3380 3051.3 L 4291.299 3051.299",
+     "farD": "M 3320 2800 L 3320 2991.3 C 3320 3051.3 3320 3051.3 3380 3051.3 L 4291.299 3051.299",
+     "branches": "",
+     "to": {
+      "key": "oxaloacetate",
+      "x": 4291.299,
+      "y": 3051.299,
+      "label": "NW"
+     },
+     "from": {
+      "x": 3320,
+      "y": 2800
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 2990,
+      "y": 2536,
+      "w": 1631.299,
+      "h": 779.299
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 3110,
+      "y": 2632,
+      "w": 1391.299,
+      "h": 587.299
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "glucose-on",
+    "provisional": true,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "4 C",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "oxaloacetate",
+      "x": 4291.299,
+      "y": 3051.299,
+      "label": "NW"
+     },
+     "from": {
+      "key": "oxaloacetate",
+      "x": 4291.299,
+      "y": 3051.299,
+      "label": "NW"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 3961.299,
+      "y": 2787.299,
+      "w": 660,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 4081.299,
+      "y": 2883.299,
+      "w": 420,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "glutamate",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "worth": 0,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "glutamate@matrix",
+      "x": 5760,
+      "y": 3320,
+      "label": "SE"
+     },
+     "from": {
+      "key": "glutamate@matrix",
+      "x": 5760,
+      "y": 3320,
+      "label": "SE"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 5000,
+      "y": 3020,
+      "w": 1420,
+      "h": 960
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 5300,
+      "y": 3060,
+      "w": 760,
+      "h": 520
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "glutamate-dehydrogenase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 1,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 0,
+     "nadh": 1,
+     "co2": 0
+    },
+    "worth": 2.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "ammonium": 1
+    },
+    "terms": [
+     {
+      "row": "nadh",
+      "reaction": "glutamate-dehydrogenase",
+      "metabolite": "nadh",
+      "compartment": "matrix",
+      "perRun": 1,
+      "times": 1,
+      "amount": 1
+     }
+    ],
+    "cash": [],
+    "worthNote": {
+     "worth": 2.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 5760 3320 L 5540 3320 L 5540 3500",
+     "farD": "M 4940 3320 L 5760 3320",
+     "branches": "M 5760 3320 L 4940 3320",
+     "to": {
+      "key": "ammonium@matrix",
+      "x": 5540,
+      "y": 3500,
+      "label": "E"
+     },
+     "from": {
+      "x": 5760,
+      "y": 3320
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 4610,
+      "y": 3056,
+      "w": 1480,
+      "h": 708
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 5400,
+      "y": 3200,
+      "w": 500,
+      "h": 360
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "carbamoyl-phosphate-synthetase-1",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": -2,
+     "nadh": 0,
+     "co2": -1
+    },
+    "totals": {
+     "atp": -2,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": 0.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "carbamoyl-phosphate": 1
+    },
+    "terms": [
+     {
+      "row": "co2",
+      "reaction": "carbamoyl-phosphate-synthetase-1",
+      "metabolite": "carbon-dioxide",
+      "compartment": "matrix",
+      "perRun": -1,
+      "times": 1,
+      "amount": -1
+     },
+     {
+      "row": "atp",
+      "reaction": "carbamoyl-phosphate-synthetase-1",
+      "metabolite": "atp",
+      "compartment": "matrix",
+      "perRun": -2,
+      "times": 1,
+      "amount": -2
+     }
+    ],
+    "cash": [],
+    "worthNote": {
+     "worth": 0.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 5540 3500 L 5540 3800",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "",
+     "to": {
+      "key": "carbamoyl-phosphate",
+      "x": 5540,
+      "y": 3800,
+      "label": "W"
+     },
+     "from": {
+      "x": 5540,
+      "y": 3500
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 5210,
+      "y": 3236,
+      "w": 660,
+      "h": 828
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 5260,
+      "y": 3380,
+      "w": 580,
+      "h": 540
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "ornithine-transcarbamoylase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -2,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": 0.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "ornithine": -1,
+     "citrulline": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 5960 3600 L 5960 3840",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "M 5540 3800 L 5960 3665 L 5960 3840",
+     "to": {
+      "key": "citrulline@matrix",
+      "x": 5960,
+      "y": 3840,
+      "label": "SW"
+     },
+     "from": {
+      "x": 5960,
+      "y": 3600
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 5210,
+      "y": 3336,
+      "w": 1080,
+      "h": 768
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 5330,
+      "y": 3432,
+      "w": 840,
+      "h": 576
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "citrulline-export",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -2,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": 0.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "ornithine": -1,
+     "citrulline": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 5960 3840 L 6360 3840",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "",
+     "to": {
+      "key": "citrulline@cytosol",
+      "x": 6360,
+      "y": 3840,
+      "label": "S"
+     },
+     "from": {
+      "x": 5960,
+      "y": 3840
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 5630,
+      "y": 3576,
+      "w": 1060,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 5750,
+      "y": 3672,
+      "w": 820,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "second-n",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -2,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": 0.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "ornithine": -1,
+     "citrulline": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 0.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "citrulline@cytosol",
+      "x": 6360,
+      "y": 3840,
+      "label": "S"
+     },
+     "from": {
+      "key": "citrulline@cytosol",
+      "x": 6360,
+      "y": 3840,
+      "label": "S"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 6030,
+      "y": 3576,
+      "w": 660,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 6150,
+      "y": 3672,
+      "w": 420,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "argininosuccinate-synthetase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": -2,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "ornithine": -1,
+     "aspartate": -1,
+     "argininosuccinate": 1
+    },
+    "terms": [
+     {
+      "row": "atp",
+      "reaction": "argininosuccinate-synthetase",
+      "metabolite": "atp",
+      "compartment": "cytosol",
+      "perRun": -1,
+      "times": 1,
+      "amount": -1
+     },
+     {
+      "row": "atp",
+      "reaction": "argininosuccinate-synthetase",
+      "metabolite": "amp",
+      "compartment": "cytosol",
+      "perRun": -1,
+      "times": 1,
+      "amount": -1,
+      "as": "atp"
+     }
+    ],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 6360 3840 L 6760 3840",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "M 6380 3740 C 6416.07 3759.339 6391.943 3840 6420 3840 L 6760 3840",
+     "to": {
+      "key": "argininosuccinate",
+      "x": 6760,
+      "y": 3840,
+      "label": "S"
+     },
+     "from": {
+      "x": 6360,
+      "y": 3840
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 6030,
+      "y": 3476,
+      "w": 1060,
+      "h": 628
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 6280,
+      "y": 3660,
+      "w": 560,
+      "h": 260
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "argininosuccinate-lyase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "ornithine": -1,
+     "aspartate": -1,
+     "arginine": 1,
+     "fumarate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 6760 3840 L 6760 3600",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "M 6760 3840 L 6760 3690 L 6980 3690",
+     "to": {
+      "key": "arginine",
+      "x": 6760,
+      "y": 3600,
+      "label": "N"
+     },
+     "from": {
+      "x": 6760,
+      "y": 3840
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 6430,
+      "y": 3336,
+      "w": 880,
+      "h": 768
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 6550,
+      "y": 3432,
+      "w": 640,
+      "h": 576
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "arginase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "aspartate": -1,
+     "fumarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 6760 3600 L 6560 3600 C 6530 3600 6595.737 3413.032 6520 3360",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "M 6760 3600 L 6360 3600",
+     "to": {
+      "key": "urea",
+      "x": 6520,
+      "y": 3360,
+      "label": "N"
+     },
+     "from": {
+      "x": 6760,
+      "y": 3600
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 6030,
+      "y": 3096,
+      "w": 1060,
+      "h": 768
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 6150,
+      "y": 3192,
+      "w": 820,
+      "h": 576
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "urea-out",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "aspartate": -1,
+     "fumarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "urea",
+      "x": 6520,
+      "y": 3360,
+      "label": "N"
+     },
+     "from": {
+      "key": "urea",
+      "x": 6520,
+      "y": 3360,
+      "label": "N"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 6190,
+      "y": 3096,
+      "w": 660,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 6310,
+      "y": 3192,
+      "w": 420,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "ornithine-import",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "aspartate": -1,
+     "fumarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "Orn",
+     "count": null
+    },
+    "path": {
+     "d": "M 6360 3600 L 5960 3600",
+     "farD": "M 6040 3660 L 6040 3780 C 6040 3820 6060 3840 6100 3840 L 6700 3840 C 6740 3840 6760 3820 6760 3780 L 6760 3660 C 6760 3620 6740 3600 6700 3600 L 6100 3600 C 6060 3600 6040 3620 6040 3660",
+     "branches": "",
+     "to": {
+      "key": "ornithine@matrix",
+      "x": 5960,
+      "y": 3600,
+      "label": "W"
+     },
+     "from": {
+      "x": 6360,
+      "y": 3600
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 5630,
+      "y": 3336,
+      "w": 1060,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 5750,
+      "y": 3432,
+      "w": 820,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "fumarate",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "aspartate": -1,
+     "fumarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "4 C",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "fumarate",
+      "x": 4291.299,
+      "y": 3588.701,
+      "label": "SW"
+     },
+     "from": {
+      "key": "fumarate",
+      "x": 4291.299,
+      "y": 3588.701,
+      "label": "SW"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 3961.299,
+      "y": 3324.701,
+      "w": 660,
+      "h": 528
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 4081.299,
+      "y": 3420.701,
+      "w": 420,
+      "h": 336
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "fumarase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 1,
+     "co2": -1
+    },
+    "worth": -1.5,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "aspartate": -1,
+     "urea": 1,
+     "malate": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": -1.5,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "4 C",
+     "count": null
+    },
+    "path": {
+     "d": "M 4291.299 3588.701 C 4220.035 3517.437 4180 3420.782 4180 3320",
+     "farD": "M 4291.299 3588.701 C 4220.035 3517.437 4180 3420.782 4180 3320",
+     "branches": "",
+     "to": {
+      "key": "malate",
+      "x": 4180,
+      "y": 3320,
+      "label": "W"
+     },
+     "from": {
+      "x": 4291.299,
+      "y": 3588.701
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 3850,
+      "y": 3056,
+      "w": 771.299,
+      "h": 796.701
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 3970,
+      "y": 3152,
+      "w": 531.299,
+      "h": 604.701
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "malate-dehydrogenase",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 1,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 2,
+     "co2": -1
+    },
+    "worth": 1,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "aspartate": -1,
+     "urea": 1,
+     "oxaloacetate": 1
+    },
+    "terms": [
+     {
+      "row": "nadh",
+      "reaction": "malate-dehydrogenase",
+      "metabolite": "nadh",
+      "compartment": "matrix",
+      "perRun": 1,
+      "times": 1,
+      "amount": 1
+     }
+    ],
+    "cash": [],
+    "worthNote": {
+     "worth": 1,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "4 C",
+     "count": null
+    },
+    "path": {
+     "d": "M 4180 3320 C 4180 3219.218 4220.035 3122.563 4291.299 3051.299",
+     "farD": "M 4180 3320 C 4180 3219.218 4220.035 3122.563 4291.299 3051.299",
+     "branches": "",
+     "to": {
+      "key": "oxaloacetate",
+      "x": 4291.299,
+      "y": 3051.299,
+      "label": "NW"
+     },
+     "from": {
+      "x": 4180,
+      "y": 3320
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 3850,
+      "y": 2787.299,
+      "w": 771.299,
+      "h": 796.701
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 3970,
+      "y": 2883.299,
+      "w": 531.299,
+      "h": 604.701
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "aspartate-aminotransferase-mitochondrial",
+    "provisional": false,
+    "times": 1,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": -4,
+     "nadh": 2,
+     "co2": -1
+    },
+    "worth": 1,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "glutamate": -1,
+     "alpha-ketoglutarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 1,
+     "open": true,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     false,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "M 3180 2420 L 3400 2420",
+     "farD": "M 2880 2560 L 3280 2560 C 3460 2560 3560 2520 3680 2520",
+     "branches": "",
+     "to": {
+      "key": "aspartate@matrix",
+      "x": 3400,
+      "y": 2420,
+      "label": "E"
+     },
+     "from": {
+      "x": 3180,
+      "y": 2420
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 3000,
+      "y": 2240,
+      "w": 1560,
+      "h": 960
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 3040,
+      "y": 2240,
+      "w": 640,
+      "h": 420
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "atp-synthase",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 5,
+     "nadh": -2,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 1,
+     "nadh": 0,
+     "co2": -1
+    },
+    "worth": 1,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "glutamate": -1,
+     "alpha-ketoglutarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [
+     {
+      "carrier": "nadh@matrix",
+      "metabolite": "nadh",
+      "compartment": "matrix",
+      "source": "frigjøringen av aminogruppen",
+      "count": 1,
+      "rateKey": "nadh",
+      "rate": 2.5,
+      "amount": 2.5
+     },
+     {
+      "carrier": "nadh@matrix",
+      "metabolite": "nadh",
+      "compartment": "matrix",
+      "source": "fumaratet",
+      "count": 1,
+      "rateKey": "nadh",
+      "rate": 2.5,
+      "amount": 2.5
+     }
+    ],
+    "worthNote": {
+     "worth": 1,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      },
+      {
+       "metabolite": null,
+       "compartment": null,
+       "settled": true,
+       "amount": 5
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     true,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "H⁺",
+     "count": null
+    },
+    "path": {
+     "d": "M 5260 2540 L 5369.227 2385.402 C 5390 2356 5390 2356 5410.773 2385.402 L 5520 2540",
+     "farD": "",
+     "branches": "M 5020 2480 C 5101.033 2396.963 5258.621 2541.952 5323.816 2449.676 L 5369.227 2385.402 C 5390 2356 5390 2356 5410.773 2385.402 L 5520 2540",
+     "to": {
+      "key": "atp@matrix",
+      "x": 5520,
+      "y": 2540,
+      "label": "S"
+     },
+     "from": {
+      "x": 5260,
+      "y": 2540
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 4690,
+      "y": 2216,
+      "w": 1160,
+      "h": 588
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 4810,
+      "y": 2312,
+      "w": 920,
+      "h": 396
+     },
+     "maxK": 0.6,
+     "minK": 0.05
+    }
+   },
+   {
+    "id": "sum-urea",
+    "provisional": false,
+    "times": 0,
+    "pairs": null,
+    "delta": {
+     "atp": 0,
+     "nadh": 0,
+     "co2": 0
+    },
+    "totals": {
+     "atp": 1,
+     "nadh": 0,
+     "co2": -1
+    },
+    "worth": 1,
+    "underway": null,
+    "pool": {
+     "pyruvate": 1,
+     "glutamate": -1,
+     "alpha-ketoglutarate": 1,
+     "urea": 1
+    },
+    "terms": [],
+    "cash": [],
+    "worthNote": {
+     "worth": 1,
+     "open": false,
+     "provisional": null
+    },
+    "split": {
+     "atp": [
+      {
+       "metabolite": "atp",
+       "compartment": null,
+       "settled": false,
+       "amount": -3
+      },
+      {
+       "metabolite": "amp",
+       "compartment": null,
+       "settled": false,
+       "as": "atp",
+       "amount": -1
+      },
+      {
+       "metabolite": null,
+       "compartment": null,
+       "settled": true,
+       "amount": 5
+      }
+     ],
+     "nadh": [],
+     "co2": []
+    },
+    "settled": [
+     false,
+     true,
+     false
+    ],
+    "doubling": null,
+    "marker": {
+     "text": "N",
+     "count": null
+    },
+    "path": {
+     "d": "",
+     "farD": null,
+     "branches": null,
+     "to": {
+      "key": "urea",
+      "x": 6520,
+      "y": 3360,
+      "label": "N"
+     },
+     "from": {
+      "key": "urea",
+      "x": 6520,
+      "y": 3360,
+      "label": "N"
+     }
+    },
+    "camera": {
+     "box": {
+      "x": 1400,
+      "y": 2100,
+      "w": 5800,
+      "h": 2200
+     },
+     "maxK": 0.2,
+     "minK": 0.05
+    },
+    "cameraPhone": {
+     "box": {
+      "x": 1400,
+      "y": 2100,
+      "w": 5800,
+      "h": 2200
+     },
+     "maxK": 0.2,
+     "minK": 0.05
+    }
+   }
+  ],
+  "sourceRows": [
+   {
+    "kind": "direct",
+    "stage": "matrix",
+    "source": "ureasyklusen",
+    "metabolite": "atp",
+    "amounts": [
+     -2
+    ],
+    "count": 0,
+    "rate": 0,
+    "via": null,
+    "amount": -2
+   },
+   {
+    "kind": "direct",
+    "stage": "cytosol",
+    "source": "ureasyklusen",
+    "metabolite": "atp",
+    "amounts": [
+     -1
+    ],
+    "count": 0,
+    "rate": 0,
+    "via": null,
+    "amount": -1
+   },
+   {
+    "kind": "direct",
+    "stage": "cytosol",
+    "source": "ureasyklusen",
+    "metabolite": "amp",
+    "amounts": [
+     -1
+    ],
+    "count": 0,
+    "rate": 0,
+    "via": null,
+    "amount": -1
+   },
+   {
+    "kind": "cash",
+    "stage": null,
+    "source": "frigjøringen av aminogruppen",
+    "metabolite": "nadh",
+    "amounts": [],
+    "count": 1,
+    "rate": 2.5,
+    "via": null,
+    "amount": 2.5
+   },
+   {
+    "kind": "cash",
+    "stage": null,
+    "source": "fumaratet",
+    "metabolite": "nadh",
+    "amounts": [],
+    "count": 1,
+    "rate": 2.5,
+    "via": null,
+    "amount": 2.5
+   }
+  ],
+  "atpTerms": [
+   {
+    "source": "ureasyklusen",
+    "metabolite": "atp",
+    "amount": -2
+   },
+   {
+    "source": "ureasyklusen",
+    "metabolite": "atp",
+    "amount": -1
+   },
+   {
+    "source": "ureasyklusen",
+    "metabolite": "amp",
+    "amount": -1
+   },
+   {
+    "source": "frigjøringen av aminogruppen",
+    "metabolite": "nadh",
+    "amount": 2.5,
+    "cash": {
+     "carrier": "nadh@matrix",
+     "metabolite": "nadh",
+     "compartment": "matrix",
+     "source": "frigjøringen av aminogruppen",
+     "count": 1,
+     "rateKey": "nadh",
+     "rate": 2.5,
+     "amount": 2.5
+    }
+   },
+   {
+    "source": "fumaratet",
+    "metabolite": "nadh",
+    "amount": 2.5,
+    "cash": {
+     "carrier": "nadh@matrix",
+     "metabolite": "nadh",
+     "compartment": "matrix",
+     "source": "fumaratet",
+     "count": 1,
+     "rateKey": "nadh",
+     "rate": 2.5,
+     "amount": 2.5
+    }
+   }
+  ],
+  "math": {
+   "stages": [
+    {
+     "stage": "deamination",
+     "rows": [
+      {
+       "row": "nadh",
+       "terms": [
+        {
+         "reaction": "glutamate-dehydrogenase",
+         "metabolite": "nadh",
+         "perRun": 1,
+         "times": 1,
+         "amount": 1
+        }
+       ],
+       "sum": 1
+      }
+     ]
+    },
+    {
+     "stage": "matrix",
+     "rows": [
+      {
+       "row": "atp",
+       "terms": [
+        {
+         "reaction": "carbamoyl-phosphate-synthetase-1",
+         "metabolite": "atp",
+         "perRun": -2,
+         "times": 1,
+         "amount": -2
+        }
+       ],
+       "sum": -2
+      },
+      {
+       "row": "co2",
+       "terms": [
+        {
+         "reaction": "carbamoyl-phosphate-synthetase-1",
+         "metabolite": "carbon-dioxide",
+         "perRun": -1,
+         "times": 1,
+         "amount": -1
+        }
+       ],
+       "sum": -1
+      }
+     ]
+    },
+    {
+     "stage": "cytosol",
+     "rows": [
+      {
+       "row": "atp",
+       "terms": [
+        {
+         "reaction": "argininosuccinate-synthetase",
+         "metabolite": "atp",
+         "perRun": -1,
+         "times": 1,
+         "amount": -1
+        },
+        {
+         "reaction": "argininosuccinate-synthetase",
+         "metabolite": "amp",
+         "perRun": -1,
+         "times": 1,
+         "amount": -1,
+         "as": "atp"
+        }
+       ],
+       "sum": -2
+      }
+     ]
+    },
+    {
+     "stage": "bicycle",
+     "rows": [
+      {
+       "row": "nadh",
+       "terms": [
+        {
+         "reaction": "malate-dehydrogenase",
+         "metabolite": "nadh",
+         "perRun": 1,
+         "times": 1,
+         "amount": 1
+        }
+       ],
+       "sum": 1
+      }
+     ]
+    }
+   ],
+   "cash": [
+    {
+     "carrier": "nadh@matrix",
+     "metabolite": "nadh",
+     "compartment": "matrix",
+     "source": "frigjøringen av aminogruppen",
+     "count": 1,
+     "rateKey": "nadh",
+     "rate": 2.5,
+     "amount": 2.5
+    },
+    {
+     "carrier": "nadh@matrix",
+     "metabolite": "nadh",
+     "compartment": "matrix",
+     "source": "fumaratet",
+     "count": 1,
+     "rateKey": "nadh",
+     "rate": 2.5,
+     "amount": 2.5
+    }
+   ]
+  },
+  "lecture": false
+ },
+ "checks": [
+  {
+   "id": "cps",
+   "label": "Karbamylfosfat dannes",
+   "expect": -2,
+   "value": -2,
+   "ok": true,
+   "lecture": true
+  },
+  {
+   "id": "urea-atp",
+   "label": "ATP brukt i ureasyklusen",
+   "expect": -4,
+   "value": -4,
+   "ok": true,
+   "lecture": true
+  },
+  {
+   "id": "nadh",
+   "label": "NADH per runde",
+   "expect": 2,
+   "value": 2,
+   "ok": true,
+   "lecture": true
+  },
+  {
+   "id": "nadh-atp",
+   "label": "ATP fra de to NADH (ca.)",
+   "expect": 5,
+   "value": 5,
+   "ok": true,
+   "lecture": true
+  },
+  {
+   "id": "co2",
+   "label": "CO₂ bygd inn i urea",
+   "expect": -1,
+   "value": -1,
+   "ok": true,
+   "lecture": true
+  },
+  {
+   "id": "net",
+   "label": "Netto per urea",
+   "expect": 1,
+   "value": 1,
+   "ok": true,
+   "lecture": false
+  }
+ ]
+}

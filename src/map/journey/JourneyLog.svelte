@@ -446,13 +446,14 @@
               know={reactionStep?.know ?? entry?.sub?.inner?.know}
               aside={reactionStep?.aside ?? inner?.aside ?? null}
               {lecture}
+              asideLecture={reactionStep?.asideLecture}
               doubled={reactionStep?.account || entry.sub
                 ? doublingAt(journey.result, index)
                 : null}
               headingId={HEADING_ID}
             />
           {:else if step && 'kind' in step && step.kind === 'summary'}
-            <JourneySummary {graph} title={step.title} headingId={HEADING_ID} />
+            <JourneySummary {graph} title={step.title} note={step.note} headingId={HEADING_ID} />
           {:else if choice}
             <header class="jr-head">
               <p class="jr-kicker">{kicker}</p>
@@ -581,6 +582,13 @@
                 <p class="jr-note">{step.note}</p>
               {/if}
               <p class="jr-help"><JourneyTextTag {lecture} /></p>
+              <!-- Etter merket for teksten: setningen har sitt eget merke (`asideLecture`). -->
+              {#if step.kind === 'place' && step.aside}
+                <p class="jr-aside">
+                  {step.aside}
+                  <JourneyTextTag lecture={step.asideLecture ?? lecture} />
+                </p>
+              {/if}
             </div>
           {:else}
             <header class="jr-head">

@@ -218,7 +218,8 @@ Koblingen mellom reisen («Følg et molekyl») og øvingen (SPEC §2.0, §2.1, �
 
 **Energiregnskap og vev**
 
-- Løpende regnskap for ATP, NADH og FADH₂ langs en valgt rute. To reiser finnes: «Ett glukosemolekyl» og «Én fettsyre (palmitat)».
+- Løpende regnskap for ATP, NADH og FADH₂ langs en valgt rute. Tre reiser finnes: «Ett glukosemolekyl», «Én fettsyre (palmitat)» og «Én aminosyre (alanin)».
+- Aminosyrereisen følger nitrogenet i ett alanin fra muskelen gjennom ALT, glutamatdehydrogenase og ureasyklusen til urea, og regnskapet er per urea (forelesningens 4 ATP brukt og ca. 5 ATP fra to NADH). Karbonskjelettet (pyruvat) er et kort sidespor med veivalg mellom glukoneogenese og forbrenning, uten eget regnskap.
 - Tallene regnes ut fra støkiometrien i innholdet, de skrives aldri inn for hånd.
 - Bryter for P/O-forhold (2,5/1,5 mot 3/2) og for malat-aspartat- mot glyserol-3-fosfat-shuttle, slik at forskjellen mellom 30–32 og 36–38 ATP per glukose blir forklart i stedet for skjult.
 - Vevsforskjeller: lever, muskel, hjerne, erytrocytter, fettvev (for eksempel heksokinase mot glukokinase, ingen mitokondrier i erytrocytter).

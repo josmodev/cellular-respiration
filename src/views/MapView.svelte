@@ -74,6 +74,7 @@
     markerToken,
     placeOf,
     recallMask,
+    timesHiddenOn,
     routeMarks,
     type StartFlag,
     stageMarks,
@@ -1893,6 +1894,11 @@
   )
   const tripMarks = $derived(routeMarks(map, tripPaths))
 
+  /** Veienes «×n» som ikke stemmer med reisen (timesHiddenOn). Regnes ut når regnskapet endres. */
+  const tripTimesHidden = $derived(
+    tripPaths.length > 0 ? timesHiddenOn(map, journey.result) : new Set<string>(),
+  )
+
   /** Alt kartet tegner for reisen, eller null. Mens en økt går, står ingenting. */
   const tripScene = $derived.by((): TripScene | null => {
     const def = journey.def
@@ -1931,6 +1937,7 @@
       markerAt,
       reaction: tripPaths[index]?.reaction ?? null,
       mask: asking ? recallMask(tripPaths, index, markerAt) : null,
+      timesHidden: tripTimesHidden,
     }
   })
 

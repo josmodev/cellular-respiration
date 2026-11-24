@@ -631,6 +631,10 @@
         halvdelen av reaksjonen.
       - >-
         Bruker ikke ATP og ikke NADH.
+      - >-
+        Kobler ureasyklusen til sitronsyresyklusen («Krebs bicycle»): aspartatet herfra gir
+        det andre nitrogenet i urea. Det første kommer fra fritt ammonium, så begge kommer
+        til sjuende og sist fra glutamat.
   structureChange:
     highlight:
       oxaloacetate: [carbonyl]
@@ -654,10 +658,14 @@
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 33' }
       - { source: lecture-gluconeogenesis, loc: 's. 12' }
-      - { source: lecture-amino-acid-metabolism, loc: 's. 7 og 8' }
+      - { source: lecture-amino-acid-metabolism, loc: 's. 7, 8, 19, 20 og 21' }
     note: >-
-      Forelesningen om elektrontransportkjeden kaller enzymet «Transaminase» (nummer 4
-      i figuren på s. 33). Reversibel fordi forelesningen sier at hele skyttelen er
+      Det fjerde «Må kunne»-punktet (ureasyklusen) står i forelesningen om
+      aminosyremetabolismen: «Krebs bicycle» og AST på s. 20, aspartatets nitrogen i urea på
+      s. 19, og «ultimately both from Glutamate» på s. 21.
+
+      Forelesningen om elektrontransportkjeden kaller enzymet «Transaminase» (nummer 4 i
+      figuren på s. 33). Reversibel fordi forelesningen sier at hele skyttelen er
       reversibel. At oksaloacetat ikke kan krysse mitokondriemembranen, står i
       forelesningen om glukoneogenese (s. 12). Forklaringen av hva en transaminering er
       (aminogruppen flyttes fra en aminosyre til en α-ketosyre), står i forelesningen om

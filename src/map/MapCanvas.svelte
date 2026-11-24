@@ -3097,6 +3097,7 @@
           {step}
           beadScale={picked ? labelNow : 0}
           now={trip !== null && trip.reaction === view.reaction.id}
+          hideTimes={trip?.timesHidden.has(view.reaction.id) ?? false}
           blank={maskedReaction === view.reaction.id}
           weak={mastery?.weak.has(view.reaction.id) ?? false}
         />

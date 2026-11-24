@@ -182,6 +182,29 @@ describe('«Se veien først» åpner reisen på temaets etappe (SPEC 2.1)', () =
   })
 })
 
+describe('reise nummer tre (alanin): «Se veien først» for aminosyrene', () => {
+  const stageFor = (areaId: string) =>
+    journeyStageFor(
+      graph,
+      journeys,
+      themePathways(graph, catalog, stairOfArea(stairs, areaId)!.area, null),
+    )
+
+  test('aminosyretemaet åpner aminosyrereisen ved starten', () => {
+    expect(stageFor('area-amino-acids')).toEqual({ journey: 'alanine', step: 'start' })
+  })
+
+  test('de andre temaene åpner det samme som før', () => {
+    for (const area of ['area-glycolysis', 'area-pdh-tca', 'area-oxphos']) {
+      expect(stageFor(area)?.journey, area).toBe('glucose')
+    }
+    expect(stageFor('area-fat')).toEqual({ journey: 'palmitate', step: 'acyl-coa-synthetase' })
+    for (const area of ['area-gluconeogenesis', 'area-lipids', 'area-glycogen']) {
+      expect(stageFor(area), area).toBeNull()
+    }
+  })
+})
+
 describe('linjen til øvingen når en etappe er ferdig (SPEC 3.3)', () => {
   const route = routeOf(graph, glucose, {})
   const lastOf = (stage: string): number => route.findLastIndex((entry) => entry.stage.id === stage)

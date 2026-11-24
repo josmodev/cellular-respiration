@@ -544,6 +544,7 @@ describe('laster', () => {
       'atp-per-fadh2',
       'gtp-counted-as-atp',
       'fatty-acid-activation-two-atp',
+      'urea-cycle-four-atp',
     ]
     for (const fact of graph.facts.values()) {
       expect(fact.lecture, fact.id).toBe(fromLecture.includes(fact.id))

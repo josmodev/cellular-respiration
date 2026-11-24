@@ -19,6 +19,7 @@
     know       hvilke «må kunne»-punkter som står først
     aside      reisens egen setning, eller null
     lecture    om reisens tekst er fra forelesning (false gir «Ikke fra forelesning»)
+    asideLecture  det samme for `aside` alene, når det er annerledes enn `lecture`
     doubled    når bassenget nettopp ble til flere like molekyler
     headingId  id til overskriften (fokus flyttes dit ved nytt steg)
 -->
@@ -48,6 +49,7 @@
     know?: readonly number[]
     aside?: string | null
     lecture?: boolean
+    asideLecture?: boolean
     doubled?: { metabolite: string; count: number } | null
     headingId: string
   }
@@ -63,6 +65,7 @@
     know,
     aside = null,
     lecture,
+    asideLecture,
     doubled = null,
     headingId,
   }: Props = $props()
@@ -189,7 +192,7 @@
   <div class="jr-body">
     <p class="dp-lead">{reaction.core.oneLiner}</p>
     {#if aside}
-      <p class="jr-aside">{aside} <JourneyTextTag {lecture} /></p>
+      <p class="jr-aside">{aside} <JourneyTextTag lecture={asideLecture ?? lecture} /></p>
     {/if}
     {#if doubled}
       <p class="jr-doubled">

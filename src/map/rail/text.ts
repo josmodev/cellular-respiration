@@ -67,8 +67,11 @@ export const RAIL_UI = {
   followStart: 'Start',
   followRestart: 'Start på nytt',
   followResume: (step: number) => `Fortsett fra steg ${step}`,
-  /** Reiser som er planlagt, men ikke lagt inn. Bare navnet: ingen løfter om innhold. */
-  followPlanned: ['En aminosyre (alanin)'],
+  /**
+   * Reiser som er planlagt, men ikke lagt inn. Bare navnet: ingen løfter om innhold. Tom nå
+   * som aminosyrereisen (content/journeys/alanine.yaml) er lagt inn.
+   */
+  followPlanned: [] as string[],
   followPlannedNote: 'planlagt',
   followKeys:
     'Tastatur: ← og → blar, Home og End går til start og slutt, 1–9 hopper til etappen med det tallet, A og B velger ved et veivalg, og Esc går ut. Reisen huskes, så du kan gå ut og fortsette senere.',

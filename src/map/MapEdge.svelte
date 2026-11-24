@@ -70,6 +70,11 @@
      */
     blank?: boolean
     /**
+     * En reise pågår og følger ett molekyl, mens veiens «×n» gjelder per enhet av veien
+     * (timesHiddenOn i src/derive/journeyMap.ts): merket står ikke.
+     */
+    hideTimes?: boolean
+    /**
      * Mestringsfargen er på, og oppgavene om trinnet er svake (SPEC 5.7). Ringen står i et
      * eget lag uten treff (MapCanvas); her står det samme i etiketten til trinnummeret.
      */
@@ -85,6 +90,7 @@
     beadScale = 0,
     now = false,
     blank = false,
+    hideTimes = false,
     weak = false,
   }: Props = $props()
 
@@ -338,7 +344,7 @@
 
   <!-- «×n»: her begynner trinnene som går flere ganger. Fra tre ganger (rundene i
        β-oksidasjonen) står merket også i nivået «vei»: dobbeltsporet sier bare «flere». -->
-  {#if edge.showTimes && !neutral}
+  {#if edge.showTimes && !neutral && !hideTimes}
     <g
       class="mk-times {edge.times >= 3 ? 'lod-mid' : 'lod-near'}"
       style:transform={glyph(edge.timesAt.x, edge.timesAt.y)}

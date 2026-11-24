@@ -225,3 +225,20 @@
       Pᵢ. Tabellen er fulgt. Koblingen mellom AMP og tallet 2 (reisen for palmitat trekker
       én ATP fra for hvert AMP som dannes, i tillegg til ATP-et som brukes) er appens måte
       å få mekanismen og tabellen til å gå opp, og er ikke fra forelesning.
+
+- id: urea-cycle-four-atp
+  about: Ureasyklusen regnes som 4 ATP i forelesningens regnskap
+  text: >-
+    Ureasyklusen bruker tre ATP-molekyler per runde: to når karbamylfosfat lages, og ett
+    som blir til AMP og PPᵢ. Forelesningens regnskap sier 4 ATP per runde.
+  lecture: true
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 21' }
+    note: >-
+      Tallet 4 og de to enzymene står på s. 21, med PPᵢ i parentes ved
+      argininosuksinatsyntetase, og ligningen der har 3 ATP → 2 ADP + AMP. Koblingen mellom
+      AMP og tallet 4 (reisen for alanin trekker én ATP fra for hvert AMP som dannes, i
+      tillegg til ATP-et som brukes) er appens måte å få ligningen og tallet til å gå opp, og
+      er ikke fra forelesning. Samme tellemåte som fatty-acid-activation-two-atp.

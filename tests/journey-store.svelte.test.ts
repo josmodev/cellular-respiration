@@ -580,6 +580,48 @@ describe('flere reiser: hver reise huskes for seg', () => {
     expect(JSON.parse(storage.data.get(JOURNEY_STORAGE_KEY)!).id).toBe('palmitate')
   })
 
+  test('en tredje reise (alanin) huskes for seg, uten å røre de to andre', () => {
+    const { store, storage } = makeStore()
+    store.start('glucose')
+    store.goTo('gapdh')
+    store.leave()
+    store.start('palmitate')
+    store.goTo('cpt2')
+    store.leave()
+    store.start('alanine')
+    store.goTo('arginase')
+    store.leave()
+    expect(store.saved?.id).toBe('alanine')
+    expect(JSON.parse(storage.data.get(journeyStorageKey('alanine'))!).step).toBe('arginase')
+    expect(store.savedStepNumber('glucose')).toBe(8)
+    expect(store.savedStepNumber('palmitate')).toBe(9)
+    expect(store.savedStepNumber('alanine')).toBe(15)
+    const next = makeStore(memoryStorage(Object.fromEntries(storage.data)))
+    expect(next.store.savedStepNumber('alanine')).toBe(15)
+    next.store.resume('alanine')
+    expect(next.store.stepId).toBe('arginase')
+    next.store.resume('glucose')
+    expect(next.store.stepId).toBe('gapdh')
+  })
+
+  test('aminosyrereisen hele veien med Neste: 1 per urea til slutt, med begge valg', () => {
+    for (const option of [null, 'burn']) {
+      const { store } = makeStore()
+      store.start('alanine')
+      expect(store.stepId).toBe('start')
+      let guard = 0
+      while (store.index < store.route.length - 1 && guard++ < 100) {
+        if (option && store.stepId === 'fate') store.choose('fate', option, false)
+        store.next()
+      }
+      expect(store.stepId).toBe('sum-urea')
+      expect(store.route).toHaveLength(23)
+      expect(store.route.some((entry) => entry.id === 'pyruvate-dehydrogenase')).toBe(!!option)
+      expect(store.result.totals).toEqual({ atp: 1, nadh: 0, co2: -1 })
+      expect(store.checks.every((check) => check.ok)).toBe(true)
+    }
+  })
+
   test('palmitatreisen hele veien med Neste: 106 til slutt', () => {
     const { store } = makeStore()
     store.start('palmitate')

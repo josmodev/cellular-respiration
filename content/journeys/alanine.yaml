@@ -1,0 +1,501 @@
+# «Følg et molekyl»: én aminosyre (alanin) fra muskelen til urea.
+#
+# Skjema: src/model/journey.ts. Regnskapet: src/derive/journey.ts. Byggeplanen for reisen
+# ligger utenfor repoet. Det som er bestemt der, står i kommentarene her.
+#
+# Sidetallene viser til forelesningen om aminosyremetabolismen (lecture-amino-acid-metabolism)
+# når ikke noe annet står.
+#
+# Hovedlinjen er nitrogenet. Alanin kommer fra muskelen (glukose-alanin-syklusen, s. 14 og
+# 15), og ALT i leveren flytter aminogruppen til glutamat. Karbonskjelettet (pyruvat) følges
+# rett etter, et kort stykke med et veivalg, men føres ikke i regnskapet (`account: false`):
+# ellers ville oksaloacetatet fra pyruvatkarboksylase gjort at AST gikk to ganger, og summen
+# ville avhengt av valget. Deretter følges nitrogenet gjennom glutamatdehydrogenase og
+# ureasyklusen til urea.
+#
+# Regnskapet er per urea (`start.as: urea`), forelesningens egen enhet (s. 21 og 22). Urea
+# har to nitrogen. Det ene er alaninets, gjennom glutamatdehydrogenase (figuren på s. 14).
+# Det andre kommer med aspartat i argininosuksinatsyntetase. Reisen har ikke laget det
+# aspartatet, så bøkene står på −1 aspartat til etappen «Fumaratet går videre» betaler det
+# tilbake: fumarat → malat → oksaloacetat → aspartat, med aminogruppen fra et glutamat til.
+# Til slutt står bøkene på −1 glutamat og +1 α-ketoglutarat. Det er forelesningens «ultimately
+# both from Glutamate» (s. 21).
+#
+# Regnskapet (ATP, NADH, CO₂) står ikke her. Det regnes ut fra deltakerne i reaksjonene.
+# ATP-raden trekker én ATP fra for hver AMP som dannes (`minus`), med faktumet
+# urea-cycle-four-atp som begrunnelse, slik palmitatreisen gjør med aktiveringen. De to NADH
+# gjøres om til ATP i ATP-syntasen (`settle`) med forelesningens tall per NADH.
+#
+# Unntaket fra «ingen tall i filen» er `expect` under `checks`: fasiten utregningen
+# kontrolleres mot. 2 ATP for karbamylfosfatsyntetase (s. 18), 4 ATP i ureasyklusen og ett
+# CO₂ bygd inn i urea (s. 21), 2 NADH og ca. 5 ATP fra dem (s. 22). Netto per urea er appens
+# egen utregning (`lecture: false`).
+#
+# Kostnaden for glukoneogenesen føres ikke: forelesningen har ikke tallet per alanin,
+# glukoneogenesen kan ikke gås trinn for trinn i reisen, og ett pyruvat er bare halvparten
+# av det som trengs til én glukose.
+#
+# `lecture` på et trinn sier om trinnets egne tekster (text, points, aside, ask,
+# alternativene) står i forelesningene. `asideLecture` gjelder bare `aside` og brukes der den
+# ene setningen er reisens egen mens resten av trinnet er forelest: da merkes bare den «Ikke
+# fra forelesning». Kilden står i en kommentar ved trinnet. Spørsmålene (`ask`) er lest som
+# påstander om at svaret står i forelesningen.
+#
+# «Spør meg først»: et sted eller et veivalg nevner ikke enzymet, produktet eller de andre
+# substratene i trinnet etter. Etappetitlene, `short` og `source` nevner ikke produktene eller
+# kompartmentene i etappens egne trinn (de står i tidslinjen og på kartet mens spørsmålet
+# venter), og de, alternativene og `aside` nevner ingen enzymer («Skjul navn»).
+#
+# Kamerafeltene (mark, frame, framePhone) er verdenskoordinater. Etappetallene (mark) står
+# der de ikke dekker veinavnene i den utzoomede cellen (sett i sluttregnskapet på 1440 px). På telefon skal
+# hvert steg unntatt regnskapet stå i nivået «vei», også på 320 × 568, der bare en stripe
+# på omtrent 308 × 132 piksler er fri over bunnarket. tests/journey-alanine.test.ts regner
+# det ut.
+
+id: alanine
+# Plassen i listen «Følg».
+order: 3
+title: Én aminosyre (alanin)
+short: Én aminosyre
+subtitle: fra muskelen til urea
+# Flagget begynner et stykke til høyre for alanin (`align: right`): i den utzoomede cellen
+# på 1280 px står veinavnet «pyruvatoksidasjon» under pyruvat og slutter like til høyre for
+# alanin, og «acetyl-CoA» står like etter. «Følg aminosyren» var for langt til å få plass
+# mellom dem (målt i nettleseren på 1280 × 720), så flagget sier «Følg alanin».
+flag: { text: Følg alanin, at: alanine, align: right }
+start: { metabolite: alanine, count: 1, as: urea }
+
+ledger:
+  - key: atp
+    label: ATP
+    head: ATP
+    from: [atp]
+    minus: [{ metabolite: amp, basis: urea-cycle-four-atp }]
+  - { key: nadh, label: NADH, head: NADH, from: [nadh] }
+  - { key: co2, label: CO₂, head: CO₂, from: [carbon-dioxide] }
+
+rates: { nadh: atp-per-nadh }
+
+checks:
+  # s. 18 og 23: karbamylfosfatsyntetase bruker 2 ATP.
+  - id: cps
+    label: Karbamylfosfat dannes
+    stages: [matrix]
+    row: atp
+    expect: -2
+    lecture: true
+  # s. 21: «4 ATP» (karbamylfosfatsyntetase og argininosuksinatsyntetase med PPᵢ).
+  - id: urea-atp
+    label: ATP brukt i ureasyklusen
+    stages: [matrix, cytosol]
+    row: atp
+    expect: -4
+    lecture: true
+  # s. 22: ett NADH fra glutamatdehydrogenase og ett fra malatdehydrogenase.
+  - id: nadh
+    label: NADH per runde
+    stages: [deamination, matrix, cytosol, bicycle]
+    row: nadh
+    expect: 2
+    lecture: true
+  # s. 22: «≈ 5 ATP».
+  - id: nadh-atp
+    label: ATP fra de to NADH (ca.)
+    stages: [atp]
+    row: atp
+    expect: 5
+    lecture: true
+  # s. 19 og 21: CO₂ gir karbonet i urea.
+  - id: co2
+    label: CO₂ bygd inn i urea
+    total: {}
+    row: co2
+    expect: -1
+    lecture: true
+  # Appens utregning: forelesningen sier 4 ATP brukt og ca. 5 ATP fra de to NADH, men
+  # trekker aldri det ene fra det andre.
+  - id: net
+    label: Netto per urea
+    total: {}
+    expect: 1
+    lecture: false
+
+stages:
+  - id: liver
+    title: Fra muskelen til leveren
+    short: Alanin
+    pathway: amino-acid-metabolism
+    mark: [1640, 3000]
+    # Linjen til øvingen kommer først når ureasyklusen er ferdig (etappen `cytosol`), ikke
+    # rett etter det første trinnet. Temaet åpner fortsatt reisen her («Se veien først»).
+    practiceLine: false
+    steps:
+      # s. 14 og 15 (nitrogenet fra muskelprotein fraktes med blodet til leveren, blant
+      # annet som alanin; glutamin er den andre formen på s. 14), s. 19 og 21 (urea har to
+      # nitrogen). Teksten nevner ikke pyruvat og glutamat: de er produktene i neste trinn
+      # («Spør meg først»). Hvordan alanin kommer inn i levercellen, står ikke i
+      # forelesningen, og heller ikke at kartets celle er en levercelle som tar imot alanin:
+      # den setningen står i `aside`, merket for seg.
+      - id: start
+        kind: place
+        at: alanine
+        token: N
+        title: Et alanin fra muskelen
+        lecture: true
+        text: >-
+          Når muskelen bryter ned protein, sendes nitrogenet med blodet til leveren, blant
+          annet som alanin. Vi følger nitrogenet i ett alanin til det skilles ut som urea.
+          Urea har to nitrogen, så regnskapet er per urea: for nitrogenet i to aminosyrer.
+        aside: Hvordan alaninet kommer inn i levercellen, står ikke i forelesningen.
+        asideLecture: false
+      # s. 7 (transaminering, PLP, vitamin B6) og s. 8 (ALT, glutamat og pyruvat); s. 14
+      # (pyruvat videre, glutamat til ammonium).
+      # Ingen `token`: markøren står ved pyruvat, som ikke har nitrogen, og viser
+      # karbontallet. Nitrogenet sitter på glutamat, og `aside` sier at det hentes igjen.
+      # Telefon: alanin og pyruvat står 360 fra hverandre rett over hverandre, og endene med
+      # luft blir for høye for stripen over bunnarket.
+      - reaction: alanine-aminotransferase
+        framePhone: [[1500, 2680], [2240, 3260]]
+        lecture: true
+        aside: >-
+          Nitrogenet sitter nå på glutamat. Markøren følger først karbonskjelettet (pyruvat)
+          et stykke, og henter nitrogenet igjen etterpå.
+        ask: Hvilket koenzym trengs, og hvilket stoff tar imot aminogruppen?
+
+  - id: carbon
+    title: Karbonskjelettet
+    short: Karbonskjelettet
+    pathway: pyruvate-oxidation
+    mark: [2900, 2900]
+    # Bare et sidespor: temaet for pyruvatoksidasjonen skal ikke åpnes herfra.
+    practice: false
+    steps:
+      # Sitronsyresyklusen s. 8 og 9 (pyruvat inn i mitokondriet); glukoneogenese s. 11 og 12
+      # (pyruvatkarboksylase og PDH i matriks).
+      # Telefon: steget er 1520 bredt. Rammen står rundt enden i matriks.
+      - reaction: pyruvate-carrier
+        account: false
+        framePhone: [[2040, 2560], [3460, 3080]]
+        lecture: true
+        aside: >-
+          Karbonskjelettet går inn i mitokondriet. Det føres ikke i regnskapet, som er per
+          urea.
+
+  - id: fork
+    title: Veivalg
+    short: Veivalg
+    steps:
+      # s. 14 og 15 (glukose-alanin-syklusen), s. 25 og 26 (glukogene aminosyrer: karbonene
+      # kan havne i glukose; figuren s. 26 viser pyruvat videre både mot glukose og mot
+      # acetyl-CoA). Glukoneogenese s. 3 (leveren). At alanin er glukogen, er lest av
+      # fargene i figuren på s. 26 (rosa boks = glukogen, gul = ketogen): en tolkning.
+      - id: fate
+        kind: choice
+        at: pyruvate@matrix
+        preset: glucose
+        title: 'Karbonskjelettet: to veier videre'
+        lecture: true
+        text: >-
+          Alanin er en glukogen aminosyre: karbonene kan havne i glukose. I leveren kan
+          karbonskjelettet bli til ny glukose, eller det kan forbrennes i
+          sitronsyresyklusen. Valget endrer ikke regnskapet, for det er per urea.
+        options:
+          - id: glucose
+            label: Til glukose
+            sub: Glukoneogenese i leveren
+            hint: Glukosen går med blodet tilbake til muskelen.
+            preview: pyruvate-carboxylase
+          - id: burn
+            label: Forbrennes
+            sub: Sitronsyresyklusen
+            hint: Som pyruvat fra glykolysen.
+            preview: pyruvate-dehydrogenase
+
+  - id: to-glucose
+    title: Mot glukose
+    short: Mot glukose
+    when: { fate: glucose }
+    pathway: anaplerosis
+    mark: [3200, 3000]
+    practice: false
+    steps:
+      # Glukoneogenese s. 9 og 11 (pyruvat → oksaloacetat i matriks).
+      - reaction: pyruvate-carboxylase
+        account: false
+        lecture: true
+        aside: 'Føres ikke i regnskapet: karbonskjelettet er et sidespor.'
+      # Glukoneogenese s. 2 og 3 (to pyruvat per glukose, i leveren), s. 9 og 12 (videre fra
+      # oksaloacetat); aminosyremetabolisme s. 14 og 15 (glukosen går tilbake til muskelen).
+      - id: glucose-on
+        kind: place
+        at: oxaloacetate
+        title: Videre til glukose
+        lecture: true
+        text: >-
+          Herfra går karbonskjelettet videre i glukoneogenesen. Det trengs to pyruvat for å
+          lage én glukose. Glukosen går med blodet tilbake til muskelen, og syklusen er
+          fullført. Glukoneogenesen koster energi, men den føres ikke her: se veien
+          glukoneogenese fra alanin.
+
+  - id: to-tca
+    title: Forbrennes
+    short: Forbrennes
+    when: { fate: burn }
+    pathway: pyruvate-oxidation
+    mark: [3800, 2700]
+    practice: false
+    steps:
+      # s. 25 og 26 (karbonskjelettene kan også oksideres i sitronsyresyklusen).
+      - reaction: pyruvate-dehydrogenase
+        account: false
+        lecture: true
+        aside: 'Føres ikke i regnskapet: karbonskjelettet er et sidespor.'
+      - id: burn-on
+        kind: place
+        at: acetyl-coa
+        title: Videre i sitronsyresyklusen
+        lecture: true
+        text: >-
+          Acetyl-CoA forbrennes i sitronsyresyklusen, som i reisen for glukose. Det føres
+          ikke her, for regnskapet er per urea.
+
+  - id: deamination
+    title: Aminogruppen frigjøres
+    short: Frigjøringen
+    source: frigjøringen av aminogruppen
+    pathway: amino-acid-metabolism
+    mark: [6000, 3300]
+    steps:
+      # s. 7 (aminogruppene samles på glutamat) og s. 9 (oksidativ deaminering i matriks).
+      # Hvordan glutamatet går inn i mitokondriet, står ikke i forelesningen (`aside`).
+      # Kameraet hopper fra karbonskjelettet til glutamat i matriks. Rammen viser glutamat,
+      # NH₄⁺ og starten på ureasyklusen, så man ser hvor reisen er kommet.
+      - id: glutamate
+        kind: place
+        at: glutamate@matrix
+        token: N
+        frame: [[5000, 3020], [6420, 3980]]
+        framePhone: [[5300, 3060], [6060, 3580]]
+        title: Nitrogenet sitter på glutamat
+        lecture: true
+        text: >-
+          Aminogruppen fra alaninet sitter nå på glutamat, der aminogruppene fra de fleste
+          aminosyrene samles. Neste trinn skjer i mitokondriematriks.
+        aside: Hvordan glutamatet kommer inn i mitokondriet, står ikke i forelesningen.
+        asideLecture: false
+      # s. 9 (NAD⁺, lav energiladning) og s. 22 (ett NADH).
+      # Telefon: rammen står tett rundt glutamat og NH₄⁺, så markøren ikke dekker
+      # «NADH + H⁺» ved buen.
+      - reaction: glutamate-dehydrogenase
+        follow: ammonium
+        token: N
+        framePhone: [[5400, 3200], [5900, 3560]]
+        lecture: true
+        ask: Hvilket koenzym reduseres her, og når er enzymet mest aktivt?
+
+  # Titlene sier ikke hvor delene av syklusen går: det spør trinnet `citrulline-export` om.
+  - id: matrix
+    title: 'Ureasyklusen, første del'
+    short: Ureasyklus 1
+    source: ureasyklusen
+    pathway: urea-cycle
+    mark: [5760, 3960]
+    steps:
+      # s. 18, 19 og 23 (2 ATP, N-acetylglutamat).
+      - reaction: carbamoyl-phosphate-synthetase-1
+        token: N
+        framePhone: [[5260, 3380], [5840, 3920]]
+        lecture: true
+        ask: Hvor mange ATP brukes, og hvilket stoff må være til stede?
+      # s. 19 (ornitin tar imot karbamylfosfatet).
+      - reaction: ornithine-transcarbamoylase
+        token: N
+      # s. 17 og 19 (citrullin ut, resten av syklusen i cytosol). Spørsmålet nevner ikke
+      # citrullin, som er produktet her.
+      - reaction: citrulline-export
+        token: N
+        lecture: true
+        ask: Hvor i cellen skjer de neste trinnene i syklusen?
+
+  - id: cytosol
+    title: 'Ureasyklusen, andre del'
+    short: Ureasyklus 2
+    source: ureasyklusen
+    pathway: urea-cycle
+    mark: [6700, 3240]
+    steps:
+      # s. 19 (punkt 2 og 5: ett nitrogen fra ammoniakk, det andre fra aminogruppen i en
+      # aminosyre) og s. 21. Teksten nevner ikke aspartat: det er substratet i neste trinn.
+      - id: second-n
+        kind: place
+        at: citrulline@cytosol
+        token: N
+        title: Nitrogen nummer to
+        lecture: true
+        text: >-
+          Citrullin har nå det ene av de to nitrogenene urea skal ha. Det andre kommer inn i
+          neste trinn, fra aminogruppen i en annen aminosyre. Hvor den kommer fra, ser vi
+          etter urea.
+      # s. 19 (ATP → AMP + PPᵢ) og s. 21 (4 ATP for karbamylfosfatsyntetase og
+      # argininosuksinatsyntetase til sammen, «(PPᵢ)» ved det siste). Spørsmålet er forelest.
+      # At AMP teller som ett ATP til, er appens tellemåte (urea-cycle-four-atp), og den
+      # løpende summen («Verdt»), som går i minus her for første gang, er appens utregning:
+      # derfor `asideLecture: false`.
+      # Telefon: tettere enn endene av trinnet, så «AMP + PPᵢ» ikke kolliderer med pilen til
+      # arginin.
+      - reaction: argininosuccinate-synthetase
+        token: N
+        framePhone: [[6280, 3660], [6840, 3920]]
+        lecture: true
+        aside: >-
+          Forelesningen regner de to trinnene i syklusen som bruker ATP, som 4 ATP til
+          sammen. For å få det til å gå opp, teller appen AMP som ett ATP til. «Verdt» er en
+          løpende sum: syklusen har kostet ATP før de to NADH er regnet om, så den står i
+          minus en stund. Den summen er appens utregning.
+        asideLecture: false
+        ask: Hva blir ATP til i dette trinnet?
+      # s. 19 og 20 (fumarat går til sitronsyresyklusen).
+      - reaction: argininosuccinate-lyase
+        token: N
+        lecture: true
+        ask: Hva blir igjen av aspartatet, og hvor går det videre?
+      # s. 19 og 21 (karbonet fra CO₂, ett N fra ammoniakk og ett fra aspartat). Spørsmålet
+      # nevner ikke urea (produktet) og spør om det teksten før ikke har sagt. Markøren
+      # følger grenen til urea, ikke hovedsporet til ornitin.
+      - reaction: arginase
+        follow: urea
+        token: N
+        lecture: true
+        ask: Hvor kommer de to nitrogenene og karbonet i stoffet som spaltes av her, fra?
+      # s. 13 og 17 (urea: lever → blod → nyre). Teksten nevner ikke ornitinet: det er
+      # produktet i neste trinn («Spør meg først»).
+      - id: urea-out
+        kind: place
+        at: urea
+        token: N
+        title: Urea går ut i blodet
+        lecture: true
+        text: >-
+          Nitrogenet er fremme. Urea går med blodet til nyrene og skilles ut i urinen.
+      # s. 19 (ornitin dannes på nytt og går inn i mitokondriet). Føres ikke: bassenget
+      # summerer over kompartmentene, og trinnet ville ellers stått fast (planen, del 3).
+      - reaction: ornithine-import
+        account: false
+        token: Orn
+        lecture: true
+        aside: >-
+          Ornitinet går tilbake til matriks og tar imot neste karbamylfosfat, og en ny runde
+          kan begynne. Det føres ikke i regnskapet: det er det samme ornitinet som gikk inn.
+
+  # Titlen nevner ikke aspartat: det er produktet i det siste trinnet i etappen. Linjen til
+  # øvingen kommer etter ureasyklusen, ikke her (`practice: false`).
+  - id: bicycle
+    title: Fumaratet går videre
+    short: Fumaratet
+    source: fumaratet
+    practice: false
+    pathway: aspartate-argininosuccinate-shunt
+    mark: [4000, 3640]
+    steps:
+      # s. 20 («Krebs bicycle»: fumarat → oksaloacetat i sitronsyresyklusen). Hvordan fumarat
+      # kommer inn i mitokondriet, står ikke i forelesningen (`aside`).
+      - id: fumarate
+        kind: place
+        at: fumarate
+        title: Fumarat inn i sitronsyresyklusen
+        lecture: true
+        text: >-
+          Fumaratet fra ureasyklusen går over i sitronsyresyklusen. Det er koblingen
+          forelesningen kaller «Krebs bicycle».
+        aside: Hvordan fumaratet kommer inn i mitokondriet, står ikke i forelesningen.
+        asideLecture: false
+      - reaction: fumarase
+      # s. 22 (malatdehydrogenase i matriks, 1 NADH per runde, 2 med glutamatdehydrogenase).
+      # Figuren på s. 19 tegner trinnet i cytosol; s. 22 er fulgt (avviket står i
+      # content/pathways/amino-acids.yaml). Spørsmålet spør ikke hvor: det sa teksten før.
+      - reaction: malate-dehydrogenase
+        lecture: true
+        aside: >-
+          Forelesningens figur av ureasyklusen (s. 19) tegner fumarat → malat → oksaloacetat i
+          cytosol-delen, mens s. 22 legger enzymet til mitokondriematriks. Kartet følger s. 22.
+        ask: Hvilken kofaktor reduseres, og hvor mange slike gir én runde i ureasyklusen?
+      # s. 8 og 20 (AST lager aspartat fra oksaloacetat og glutamat) og s. 21 («ultimately
+      # both from Glutamate»): spørsmålet og «Må kunne»-punktet om ureasyklusen (`know: [3]`,
+      # i reaksjonen) er forelest. At glutamatet kommer fra en annen aminosyre, for eksempel
+      # et alanin til, er reisens formulering, og setningen om kartet er appens: derfor
+      # `asideLecture: false`.
+      # Kameraet hopper fra oksaloacetat på ringen til AST i malat-aspartat-skyttelen i
+      # nordvest. Rammen tar med begge, så man ser at det er samme stoff (stiplet kopi).
+      - reaction: aspartate-aminotransferase-mitochondrial
+        token: N
+        frame: [[3000, 2240], [4560, 3200]]
+        framePhone: [[3040, 2240], [3680, 2660]]
+        know: [3, 1, 2]
+        lecture: true
+        aside: >-
+          Kartet tegner reaksjonen i malat-aspartat-skyttelen, men oksaloacetatet er det samme
+          som på ringen. Glutamatet her har fått aminogruppen fra en annen aminosyre, for
+          eksempel et alanin til.
+        asideLecture: false
+        ask: Hvor kommer aminogruppen fra?
+
+  # Titlen nevner ikke ATP: det er produktet i trinnet.
+  - id: atp
+    title: NADH regnes om
+    short: Omregning
+    pathway: atp-synthesis
+    practice: false
+    mark: [5290, 2220]
+    steps:
+      # s. 22: 2 NADH i matriks per runde, omtrent 5 ATP.
+      - reaction: atp-synthase
+        account: false
+        token: H⁺
+        settle: [{ carrier: nadh@matrix, rate: nadh }]
+        lecture: true
+        aside: >-
+          De to NADH fra denne runden leverer elektronene til elektrontransportkjeden, og det
+          gir ATP. Forelesningen sier omtrent 5 ATP.
+
+  - id: sum
+    title: Regnskapet
+    short: Regnskapet
+    steps:
+      # `lecture` gjelder `note`: to aminogrupper per urea står på s. 19 og 21. Tallet selv
+      # er merket appens utregning på kortet (kontrollen `net`).
+      - id: sum-urea
+        kind: summary
+        at: urea
+        token: N
+        title: Regnskapet for én urea
+        lecture: true
+        frame: [[1400, 2100], [7200, 4300]]
+        # Under tallet i stedet for navnet på veivalget: valget endrer ikke tallet, og tallet
+        # gjelder bare nitrogenet. «ca.» fordi forelesningen skriver «≈ 5» for de to NADH.
+        note: >-
+          Tallet er omtrentlig og gjelder bare nitrogenet: to aminogrupper, fra dette alaninet og
+          én aminosyre til, blir én urea. Karbonskjelettet er ikke med.
+
+review:
+  status: draft
+  sources:
+    - { source: lecture-amino-acid-metabolism, loc: 's. 7, 8, 9, 12, 13, 14, 15, 17–23, 25 og 26' }
+    - { source: lecture-gluconeogenesis, loc: 's. 2, 3, 9, 11 og 12' }
+    - { source: lecture-citric-acid-cycle, loc: 's. 8 og 9' }
+  note: >-
+    Reisen følger forelesningens regnskap per runde i ureasyklusen: 4 ATP brukt (s. 21) og
+    2 NADH i matriks, ca. 5 ATP (s. 22). Ikke fra forelesning: hvordan alanin kommer inn i
+    levercellen, glutamat og fumarat inn i mitokondriet; at det andre glutamatet kommer fra
+    en annen aminosyre (for eksempel et alanin til); at AMP teller som ett ATP til, så tre
+    ATP-molekyler blir forelesningens 4 ATP; den løpende summen («Verdt») og nettotallet per
+    urea (ca. 5 minus 4); og setningen om at AST er tegnet i malat-aspartat-skyttelen. At
+    leverens ALT-trinn er cytosolisk, er lest ut av s. 7, som sier det om transaminering
+    generelt. Forelesningen er uenig med seg selv om malatdehydrogenase: figuren på s. 19
+    tegner fumarat → malat → oksaloacetat i cytosol, mens s. 22 legger trinnet til matriks.
+    s. 22 er fulgt. Karbonskjelettet er et sidespor uten regnskap; kostnaden for
+    glukoneogenesen står ikke per alanin i forelesningen. Aspartat ut av matriks er ikke
+    tatt med som eget trinn. At alanin er glukogen, er lest av fargene i figuren på s. 26
+    (rosa boks = glukogen, gul = ketogen), som ikke har noen forklaring av fargene: en
+    tolkning, støttet av teksten på samme side (karbonene i glukogene aminosyrer finnes
+    igjen i glukose) og av figuren på s. 14 og 15. Overskriftene på etappene og
+    trinnene er reisens egne og ikke fagstoff.

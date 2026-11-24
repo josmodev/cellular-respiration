@@ -10,6 +10,7 @@
     graph      innholdet
     title      kortets overskrift (trinnets tittel)
     headingId  id til overskriften
+    note       fast linje under tallet (`note` i reisefilen), i stedet for navnet på valget
 -->
 <script lang="ts">
   import {
@@ -32,9 +33,10 @@
     graph: Graph
     title: string
     headingId: string
+    note?: string | null
   }
 
-  let { graph, title, headingId }: Props = $props()
+  let { graph, title, headingId, note = null }: Props = $props()
 
   const def = $derived(journey.def)
   const result = $derived(journey.result)
@@ -139,7 +141,7 @@
     <b>{formatAmount(total)}</b>
     <span>
       {JOURNEY_UI.heroUnit(per)}
-      {#if lastLabel}<i>{lastLabel}</i>{/if}
+      {#if note}<i class="js-note">{note}</i>{:else if lastLabel}<i>{lastLabel}</i>{/if}
       {#if def && totalLecture(def, journey.choices) === false}
         <span class="jr-src jr-not-lecture">{JOURNEY_UI.notLectureNumber}</span>
       {/if}

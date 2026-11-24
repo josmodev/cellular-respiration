@@ -5,6 +5,7 @@ import { render } from 'svelte/server'
 import { afterEach, describe, expect, test } from 'vitest'
 import JourneyLedger from '../src/map/journey/JourneyLedger.svelte'
 import JourneyLog from '../src/map/journey/JourneyLog.svelte'
+import JourneySummary from '../src/map/journey/JourneySummary.svelte'
 import { loadGraph } from '../src/model/load'
 import { app } from '../src/store/app.svelte'
 import { journey } from '../src/store/journey.svelte'
@@ -53,5 +54,60 @@ describe('skyttelkortet med «Skjul navn»', () => {
     expect(hidden).not.toContain(summaryStart)
     expect(hidden).not.toContain(pathway.name.nb)
     for (const name of enzymeNames(reactions)) expect(hidden).not.toContain(`>${name}<`)
+  })
+})
+
+describe('aminosyrereisen med «Skjul navn»', () => {
+  const text = (html: string) =>
+    html
+      .replace(/<!--[^]*?-->/g, '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+  const def = journey.journeys.find((trip) => trip.id === 'alanine')!
+  const reactions = def.stages.flatMap((stage) =>
+    stage.steps.flatMap((step) => ('reaction' in step ? [step.reaction] : [])),
+  )
+  const names = enzymeNames(reactions)
+  const hideAll = () => {
+    for (const group of ['enzymes', 'metabolites', 'routes'] as const) app.setHidden(group, true)
+  }
+
+  test('regnskapet, kontrollene og sluttabellen nevner ingen enzymer', () => {
+    app.setTrip({ id: 'alanine', step: 'sum-urea', choices: {} })
+    const props = { graph, title: 'T', headingId: 'h' }
+    const shown = text(render(JourneySummary, { props }).body)
+    expect(shown).toContain('ureasyklusen')
+    hideAll()
+    const hidden = [
+      text(render(JourneySummary, { props }).body),
+      text(render(JourneyLedger, { props: { graph } }).body),
+    ].join(' ')
+    for (const name of names) expect(hidden, name).not.toContain(name)
+  })
+
+  test('stedene, veivalget og etappene underveis nevner ingen enzymer', () => {
+    hideAll()
+    for (const step of [
+      'start',
+      'fate',
+      'glucose-on',
+      'glutamate',
+      'second-n',
+      'urea-out',
+      'fumarate',
+    ]) {
+      for (const choices of [{}, { fate: 'burn' }] as Record<string, string>[]) {
+        app.setTrip({
+          id: 'alanine',
+          step: step === 'glucose-on' && choices.fate ? 'burn-on' : step,
+          choices,
+        })
+        const body = text(
+          render(JourneyLog, { props: { graph, narrow: false } }).body +
+            render(JourneyLedger, { props: { graph } }).body,
+        )
+        for (const name of names) expect(body, `${step}: ${name}`).not.toContain(name)
+      }
+    }
   })
 })
