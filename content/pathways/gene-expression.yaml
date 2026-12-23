@@ -32,6 +32,7 @@
     status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 10, 13, 17, 18, 23 og 26' }
+      - { source: lecture-transcription-1, loc: 's. 8, 9 og 14–21' }
       - { source: lecture-gene-regulation, loc: 's. 67 og 81' }
 
 - id: mrna-processing

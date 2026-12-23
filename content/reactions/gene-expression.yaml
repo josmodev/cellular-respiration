@@ -40,6 +40,7 @@
     status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 10, 13, 14, 15, 16, 17 og 21' }
+      - { source: lecture-transcription-1, loc: 's. 28 og 29' }
       - { source: lecture-gene-regulation, loc: 's. 19 og 67' }
 
 - id: promoter-opening
@@ -93,6 +94,7 @@
     status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 22, 23, 25 og 26' }
+      - { source: lecture-transcription-1, loc: 's. 9, 18, 19 og 20' }
 
 # ---------- prosessering av mRNA ----------
 

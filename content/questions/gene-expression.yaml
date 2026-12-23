@@ -4,8 +4,88 @@
 # utenfor pensum (torpedo- og allosterisk modell, selvspleisende introner, SR-proteiner og
 # hnRNP, og detaljene om RISC), er ikke tatt med.
 #
-# T2 og T3 = forelesningene om transkripsjon, del II og III (Schink). K = forelesningen om
+# T1, T2 og T3 = forelesningene om transkripsjon, del I, II og III (Schink). K = forelesningen om
 # kjernen (Eskeland). G = forelesningen om genregulering (Eskeland).
+
+- id: q-template-strand
+  area: area-gene-expression
+  moduleWeek: 17
+  topic: Malstreng og kodende streng
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hvilken av de to DNA-trådene leser RNA-polymerasen, og hvordan er mRNA-et i forhold til den
+    andre tråden?
+  keywords:
+    - 'RNA-polymerasen bruker den ikke-kodende tråden (antisense) som mal'
+    - 'mRNA får samme sekvens som den kodende tråden'
+    - 'RNA har uracil der DNA har tymin, og ribose i stedet for deoksyribose'
+    - text: 'RNA-polymerasen trenger ingen primer'
+      bonus: true
+  links:
+    reactions: [transcript-elongation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-1, loc: 's. 9, 10, 11 og 18' }
+
+- id: q-bacterial-transcription-initiation
+  area: area-gene-expression
+  moduleWeek: 17
+  topic: Initiering av transkripsjon i bakterier
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: Forklar hvordan transkripsjonen starter i en bakterie.
+  keywords:
+    - 'Sigmafaktoren (σ) gjenkjenner promoteren (−35 og −10) og henter RNA-polymerasen'
+    - 'Først dannes et lukket kompleks, der DNA-et fortsatt er dobbelttrådet'
+    - 'RNA-polymerasen åpner selv DNA-et rundt startstedet (åpent kompleks)'
+    - 'Korte RNA lages og slippes (abortiv initiering) før polymerasen kommer fri fra promoteren'
+    - text: 'Området rundt −10 er rikt på A og T og er lett å åpne'
+      bonus: true
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-1, loc: 's. 24, 25, 27, 28, 29, 31, 32, 33 og 35' }
+
+- id: q-bacterial-transcription-termination
+  area: area-gene-expression
+  moduleWeek: 17
+  topic: Terminering av transkripsjon i bakterier
+  type: explain
+  points: 2
+  origin: lecture
+  prompt: Hvilke to måter kan transkripsjonen avsluttes på i bakterier?
+  keywords:
+    - 'Rho-avhengig: Rho er en helikase med seks subenheter som bruker ATP til å fjerne RNA fra polymerasen'
+    - 'Rho-uavhengig: en hårnål i RNA-et trekker det U-rike området ut av polymerasen'
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-1, loc: 's. 37, 38, 39 og 40' }
+
+- id: q-bacterial-versus-eukaryotic-transcription
+  area: area-gene-expression
+  moduleWeek: 17
+  topic: Transkripsjon i bakterier og eukaryote celler
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: Hva er de viktigste forskjellene mellom transkripsjon i bakterier og i eukaryote celler?
+  keywords:
+    - 'Bakterier har én RNA-polymerase, eukaryote celler har tre'
+    - 'Bakterier bruker en sigmafaktor, eukaryote celler generelle transkripsjonsfaktorer'
+    - 'Bakterielt mRNA har verken 5′-cap eller poly(A)-hale'
+    - 'I bakterier starter translasjonen mens transkripsjonen fortsatt pågår'
+    - text: 'Bakterielt mRNA koder ofte for flere proteiner (polycistronisk)'
+      bonus: true
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-1, loc: 's. 23, 28, 44 og 54' }
+      - { source: lecture-transcription-2, loc: 's. 10, 13 og 27' }
 
 - id: q-rna-polymerases
   area: area-gene-expression

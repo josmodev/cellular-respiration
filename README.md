@@ -38,7 +38,7 @@ Sist oppdatert 23.12.2026. Tallet er et skjønn over alt som er planlagt for met
 **Pågår**
 
 - Raskere kart ved zooming: ytelsen er målt, men tiltakene er ikke bygget.
-- Moduluke 16–18: nukleotidmetabolismen er tegnet, men strukturformler mangler for de fleste av stasjonene der. Cellekjernen, translasjonen, modifikasjonene av proteiner og mitokondrielt DNA er tegnet. Transkripsjon og translasjon i bakterier, lac-operonet og laboratorieteknikkene er ikke tegnet; de er tenkt som oppgaver i «Øv».
+- Moduluke 16–18: nukleotidmetabolismen er tegnet, men strukturformler mangler for de fleste av stasjonene der. Cellekjernen, translasjonen, modifikasjonene av proteiner og mitokondrielt DNA er tegnet. Transkripsjonen i bakterier er ikke tegnet, men har egne spørsmål i «Øv». Translasjonen i bakterier, lac-operonet og laboratorieteknikkene er ikke tegnet; de er også tenkt som oppgaver i «Øv».
 
 **Ikke ferdig**
 
@@ -423,7 +423,7 @@ Lest 19.11.2026, i utgaver fra før høsten 2026. Forelesningen «Nukleotider og
 | Moduluke            | Innhold                                                                                                                                                        | På kartet                                                                                                            |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Intro (2024-utgave) | Ukeplanen for blokken og en overflatisk oversikt. Ingen datoer                                                                                                 | Bekrefter at ukenumrene er moduluker                                                                                 |
-| 15 (ukomplett)      | Aminosyre- og nitrogenmetabolisme med ureasyklus, lipidmetabolisme (opptak, triacylglyserol, lipolyse, fosfolipider), fettsyrer og fettsyresyntese, kolesterol | Ja, neste utvidelse                                                                                                  |
+| 15                  | Aminosyre- og nitrogenmetabolisme med ureasyklus, lipidmetabolisme (opptak, triacylglyserol, lipolyse, fosfolipider), fettsyrer og fettsyresyntese, kolesterol | Ja, neste utvidelse                                                                                                  |
 | 16 (ukomplett)      | DNA, replikasjon og reparasjon, og nukleotidmetabolisme                                                                                                        | Nukleotidmetabolismen, replikasjonen og reparasjonen er tegnet                                                       |
 | 17                  | Transkripsjon, genregulering, translasjon del 1                                                                                                                | Transkripsjon, RNA-prosessering, genregulering og lading av tRNA er tegnet. Regulering av ferdig mRNA er ikke tegnet |
 | 18 (ukomplett)      | Mitokondrielt DNA, translasjon del 2, molekylærbiologiske teknikker                                                                                            | Translasjon del 2, modifikasjonene av proteiner og mitokondrielt DNA er tegnet. Teknikkene tegnes ikke               |

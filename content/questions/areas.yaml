@@ -475,6 +475,7 @@
   review:
     status: draft
     sources:
+      - { source: lecture-transcription-1 }
       - { source: lecture-transcription-2 }
       - { source: lecture-transcription-3 }
       - { source: lecture-nucleus-replication-repair }

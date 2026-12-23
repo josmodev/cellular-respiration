@@ -251,7 +251,7 @@
   review:
     status: draft
     sources:
-      - { source: lecture-amino-acid-metabolism, loc: 's. 10, 25, 27, 30 og 40' }
+      - { source: lecture-amino-acid-metabolism, loc: 's. 10, 25, 27, 30 og 41' }
     note: >-
       Forelesningen (s. 27) skriver at treonin kommer inn ved pyruvat «via Aminocetone»,
       mens figuren på samme side tegner veien via 2-amino-3-ketobutyrat til glysin.

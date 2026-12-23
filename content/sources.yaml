@@ -42,7 +42,7 @@
     (Intermediær metabolisme II), høsten 2026.
   moduleWeek: 14
   short: Forelesning «Gluconeogenesen», moduluke 14
-  note: 'Lokal fil: SkoleForelesninger/Uke 14/gluconeogenesis.pdf (ikke i git).'
+  note: 'Lokal fil: SkoleForelesninger/Moduluke 14/gluconeogenesis.pdf (ikke i git).'
 
 - id: lecture-electron-transport-chain
   kind: lecture
@@ -52,7 +52,7 @@
     metabolisme II), høsten 2026.
   moduleWeek: 14
   short: Forelesning «Elektrontransportkjeden», moduluke 14
-  note: 'Lokal fil: SkoleForelesninger/Uke 14/elektrontransportkjeden.pdf (ikke i git).'
+  note: 'Lokal fil: SkoleForelesninger/Moduluke 14/elektrontransportkjeden.pdf (ikke i git).'
 
 - id: lecture-glycogen-metabolism
   kind: lecture
@@ -61,7 +61,7 @@
     14 (Intermediær metabolisme II), høsten 2026.
   moduleWeek: 14
   short: Forelesning «Glykogenmetabolisme», moduluke 14
-  note: 'Lokal fil: SkoleForelesninger/Uke 14/glycogenmetabolism.pdf (ikke i git).'
+  note: 'Lokal fil: SkoleForelesninger/Moduluke 14/glycogenmetabolism.pdf (ikke i git).'
 
 - id: lecture-beta-oxidation-ketogenesis
   kind: lecture
@@ -70,7 +70,7 @@
     Küntziger, moduluke 14 (Intermediær metabolisme II), høsten 2026.
   moduleWeek: 14
   short: Forelesning «β-oksidasjon og ketogenese», moduluke 14
-  note: 'Lokal fil: SkoleForelesninger/Uke 14/betaoxidationketogenesis.pdf (ikke i git).'
+  note: 'Lokal fil: SkoleForelesninger/Moduluke 14/betaoxidationketogenesis.pdf (ikke i git).'
 
 - id: lecture-pentose-phosphate-pathway
   kind: lecture
@@ -79,7 +79,7 @@
     Küntziger, moduluke 14 (Intermediær metabolisme II), høsten 2026.
   moduleWeek: 14
   short: Forelesning «Pentosfosfatshunten», moduluke 14
-  note: 'Lokal fil: SkoleForelesninger/Uke 14/pentosephosphatepathway.pdf (ikke i git).'
+  note: 'Lokal fil: SkoleForelesninger/Moduluke 14/pentosephosphatepathway.pdf (ikke i git).'
 
 - id: lecture-enzyme-regulation
   kind: lecture
@@ -98,10 +98,9 @@
   moduleWeek: 15
   short: Forelesning «Aminosyremetabolismen», moduluke 15
   note: >-
-    Lokal fil: SkoleForelesninger/Uke 15 (ukomplett)/aminoacidmetabolism.pdf (ikke i
-    git), 40 sider. Lysbildene oppgir tittel og foreleser, men ikke moduluke eller
-    semester. Moduluken følger mappen filen ligger i. Mappen er merket «ukomplett», så
-    flere forelesninger kan komme.
+    Lokal fil: SkoleForelesninger/Moduluke 15/aminoacidmetabolism.pdf (ikke i
+    git), 41 sider. Lysbildene oppgir tittel og foreleser, men ikke moduluke eller
+    semester. Moduluken følger mappen filen ligger i.
 
 - id: lecture-cholesterol-metabolism
   kind: lecture
@@ -111,10 +110,9 @@
   moduleWeek: 15
   short: Forelesning «Kolesterolmetabolisme», moduluke 15
   note: >-
-    Lokal fil: SkoleForelesninger/Uke 15 (ukomplett)/cholesterolmetabolism.pdf (ikke i
+    Lokal fil: SkoleForelesninger/Moduluke 15/cholesterolmetabolism.pdf (ikke i
     git), 22 sider. Lysbildene oppgir tittel og foreleser, men ikke moduluke eller
-    semester. Moduluken følger mappen filen ligger i. Mappen er merket «ukomplett», så
-    flere forelesninger kan komme.
+    semester. Moduluken følger mappen filen ligger i.
 
 - id: lecture-lipid-metabolism
   kind: lecture
@@ -124,10 +122,9 @@
   moduleWeek: 15
   short: Forelesning «Fettmetabolisme», moduluke 15
   note: >-
-    Lokal fil: SkoleForelesninger/Uke 15 (ukomplett)/lipidmetabolism.pdf (ikke i git),
+    Lokal fil: SkoleForelesninger/Moduluke 15/lipidmetabolism.pdf (ikke i git),
     22 sider. Lysbildene oppgir tittel og foreleser, men ikke moduluke eller semester.
-    Moduluken følger mappen filen ligger i. Mappen er merket «ukomplett», så flere
-    forelesninger kan komme. Forelesningen dekker syntese av triacylglyserol, fettvev
+    Moduluken følger mappen filen ligger i. Forelesningen dekker syntese av triacylglyserol, fettvev
     og lipolyse, og glyserofosfolipider. Fettsyresyntesen er ikke gjennomgått i denne
     forelesningen. Den har en egen forelesning, «Fettsyrer og fettsyresyntese»
     (lecture-fatty-acid-synthesis).
@@ -140,10 +137,9 @@
   moduleWeek: 15
   short: Forelesning «Fettsyrer og fettsyresyntese», moduluke 15
   note: >-
-    Lokal fil: SkoleForelesninger/Uke 15 (ukomplett)/fasynthesis.pdf (ikke i git), 21
+    Lokal fil: SkoleForelesninger/Moduluke 15/fasynthesis.pdf (ikke i git), 21
     sider. Lysbildene oppgir tittel og foreleser, men ikke moduluke eller semester.
-    Moduluken følger mappen filen ligger i. Mappen er merket «ukomplett», så flere
-    forelesninger kan komme. Forelesningen dekker fettsyrenes bygning og navn (s. 2–7),
+    Moduluken følger mappen filen ligger i. Forelesningen dekker fettsyrenes bygning og navn (s. 2–7),
     fettsyresyntesen trinn for trinn med regnskap, sitratskyttel og regulering (s. 8–19),
     forlengelse og desaturering i glatt ER (s. 20) og en tabell som stiller syntesen mot
     nedbrytningen (s. 21). Lysbildene er uenige med seg selv noen steder: vev «lever og
