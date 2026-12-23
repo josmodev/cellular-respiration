@@ -104,7 +104,7 @@ export const Compartment = z.strictObject({
   parent: Id.optional(),
   /** Bare for membraner: [ytre side, indre side]. */
   separates: z.tuple([Id, Id]).optional(),
-  organelle: z.enum(['mitochondrion', 'er', 'peroxisome', 'nucleus']).optional(),
+  organelle: z.enum(['mitochondrion', 'er', 'peroxisome', 'nucleus', 'golgi']).optional(),
   /** Kort navn der plassen er liten (regnskapet i reisen: «8 matriks»). Utelatt: `name.nb`. */
   short: Nb.optional(),
   note: Nb.optional(),
@@ -640,6 +640,8 @@ export const CompartmentShape = z
   .strictObject({
     /** Rektangel i verdenskoordinater. */
     rect: Rect.optional(),
+    /** Flere steder på kartet der samme rom er tegnet (ER-lumen i det ru ER-et). */
+    also: z.array(Rect).optional(),
     /** Hjørneradius for `rect` (mitokondriet tegnes som avrundet rektangel). */
     radius: z.number().nonnegative().optional(),
     /** SVG-path i verdenskoordinater, som alternativ til `rect`. */
@@ -1345,6 +1347,8 @@ export const CellLabel = z
     anchor: z.enum(['start', 'middle', 'end']).default('middle'),
     /** Skjules når hele cellen er svært liten (smal skjerm). */
     minor: z.boolean().default(false),
+    /** Vises bare når hele cellen vises: fra nivået «vei» tar kompartmentnavnet over. */
+    farOnly: z.boolean().default(false),
     /** Rommet navnet står i (fargen bak teksten). Utelatt = cytosol. */
     halo: z.enum(['extracellular', 'ims', 'matrix', 'nucleus']).optional(),
     /** Fest pekestreken til nærmeste pore/ribosom, eller navnet til nærmeste polysom. */

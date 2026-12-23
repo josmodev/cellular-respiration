@@ -1,0 +1,14 @@
+# DNA-metylering (moduluke 17), over kromatinet: ny metylering fra vest, vedlikehold etter
+# replikasjonen fra øst, og ned til lukket kromatin. origin er den metylerte promoteren.
+
+pathway: dna-methylation
+origin: [-2180, 1600]
+template: { kind: free }
+
+nodes:
+  unmethylated-promoter: { at: [-380, 0], label: N, labelOffset: [0, -8], short: true }
+  methylated-promoter: { at: [0, 0], label: N, labelOffset: [0, -8], short: true }
+  hemimethylated-dna: { at: [440, 0], label: N, labelOffset: [0, -8], short: true }
+
+edges:
+  maintenance-dna-methylation: { enzymeAt: 0.58 }

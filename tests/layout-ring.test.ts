@@ -1531,7 +1531,11 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         'carnitine-shuttle',
         'cholesterol-esterification',
         'direct-deamination',
+        // Metyleringen hører til kromatinet (partOf). Moduluke 17.
+        'dna-methylation',
         'end-joining-repair',
+        // Enhanceren ligger i området til kromatinet (within). Moduluke 17.
+        'enhancer-activation',
         'fatty-acid-activation',
         'gluconeogenesis',
         'gluconeogenesis-from-alanine',
@@ -1551,16 +1555,22 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         'lipid-synthesis-from-glycerol',
         // Ferdig mRNA og de ribosomale subenhetene i cytosol (partOf). Moduluke 17.
         'mismatch-repair',
+        // Replikasjonen av mtDNA ligger i området til uttrykket (within). Moduluke 18.
+        'mitochondrial-dna-replication',
         'mrna-processing',
         'oxphos-succinate',
         // Pentosefosfatveien: de to fasene ligger i området til hele veien (within).
         'pentose-phosphate-non-oxidative-phase',
         'pentose-phosphate-oxidative-phase',
+        // Fosforyleringen hører til proteinene i cytosol (partOf). Moduluke 18.
+        'protein-phosphorylation',
         'prpp-synthesis',
         // Nedbrytningen av puriner deler område (within).
         'purine-degradation-amp-via-adenosine',
         'purine-degradation-gmp',
         'rrna-synthesis',
+        // Glykoproteinet i ER er et ekstra område (partOf). Moduluke 18.
+        'secretory-protein-modification',
         // Initieringen og termineringen hører til elongeringen (partOf): én linje. Moduluke 18.
         'translation-initiation',
         'translation-termination',
@@ -1568,6 +1578,8 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         'urea-cycle',
         'urea-cycle',
         'urea-synthesis-from-glutamate',
+        // Karboksyleringen i ER hører til veien fra ER til Golgi (partOf). Moduluke 18.
+        'vitamin-k-carboxylation',
       ])
       expect(built).toEqual(expect.arrayContaining(['gluconeogenesis', 'f26bp-regulation']))
       expect(built).toEqual(expect.arrayContaining(['malate-aspartate-shuttle', 'oxphos']))

@@ -1,0 +1,130 @@
+# «Forklar kort»-spørsmål om genregulering og epigenetikk (moduluke 17). Ingen av dem er omskrevet
+# fra et eksamenssett (origin: lecture).
+
+- id: q-histone-acetylation
+  area: area-gene-regulation
+  moduleWeek: 17
+  topic: Histonacetylering
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hvordan gjør acetylering av histoner at et gen kan slås på?
+  keywords:
+    - 'HAT setter acetylgrupper på lysin i histonhalene'
+    - 'Den positive ladningen på lysin blir borte, så DNA-et bindes løsere'
+    - 'Kromatinet åpner seg, og transkripsjonsfaktorer kommer til'
+    - text: 'HDAC fjerner acetylgruppene og lukker kromatinet'
+      bonus: true
+  links:
+    reactions: [histone-acetylation, histone-deacetylation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 121, 122 og 124' }
+
+- id: q-dna-methylation
+  area: area-gene-regulation
+  moduleWeek: 17
+  topic: DNA-metylering
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: >-
+    Hva er DNA-metylering, og hva betyr den for genuttrykket?
+  keywords:
+    - 'En metylgruppe settes på cytosin i CpG'
+    - 'Metyldonoren er SAM'
+    - 'Metylert promoter henger sammen med at genet er av'
+    - 'Metylert DNA trekker til seg proteiner som pakker kromatinet tettere'
+  links:
+    reactions: [de-novo-dna-methylation, methylation-dependent-compaction]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 95, 96, 98 og 112' }
+
+- id: q-dnmt1-dnmt3
+  area: area-gene-regulation
+  moduleWeek: 17
+  topic: DNMT1 og DNMT3
+  type: compare
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hva er forskjellen på DNMT1 og DNMT3?
+  keywords:
+    - 'DNMT3 metylerer DNA som ikke var metylert (de novo), under utviklingen'
+    - 'DNMT1 vedlikeholder mønsteret'
+    - 'DNMT1 kjenner igjen halvmetylert DNA etter replikasjonen, så dattercellene får samme mønster'
+  links:
+    reactions: [de-novo-dna-methylation, maintenance-dna-methylation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 99 og 100' }
+
+- id: q-cis-trans
+  area: area-gene-regulation
+  moduleWeek: 17
+  topic: Cis-elementer og trans-faktorer
+  type: compare
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hva er forskjellen på cis-regulatoriske elementer og trans-virkende faktorer? Gi
+    eksempler.
+  keywords:
+    - 'Cis-elementer er DNA-sekvenser på samme molekyl som genet'
+    - 'Eksempler: promoter, enhancer, hormonresponselement'
+    - 'Trans-virkende faktorer er andre molekyler som regulerer genet, for eksempel transkripsjonsfaktorer'
+  links:
+    reactions: [enhancer-binding]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 62, 63 og 81' }
+
+- id: q-enhancer
+  area: area-gene-regulation
+  moduleWeek: 17
+  topic: Enhancere
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hvordan kan en enhancer langt fra genet øke transkripsjonen?
+  keywords:
+    - 'Spesifikke transkripsjonsfaktorer binder enhanceren'
+    - 'DNA-et danner en løkke, så enhanceren møter promoteren'
+    - 'Det øker initieringen med RNA-polymerase II'
+    - text: 'Enhanceren kan ligge oppstrøms, nedstrøms eller inne i genet'
+      bonus: true
+  links:
+    reactions: [enhancer-binding, enhancer-promoter-looping]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 70, 71, 72 og 73' }
+
+- id: q-epigenetics
+  area: area-gene-regulation
+  moduleWeek: 17
+  topic: Epigenetikk
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hva er epigenetikk, og hvilke to typer merker er viktigst?
+  keywords:
+    - 'Arvelige og reversible endringer som påvirker genuttrykket uten å endre DNA-sekvensen'
+    - 'DNA-metylering på cytosin i CpG'
+    - 'Modifikasjoner av histoner'
+    - text: 'Eksempler: X-inaktivering, imprinting, celledifferensiering'
+      bonus: true
+  links:
+    reactions: [de-novo-dna-methylation, histone-acetylation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 93, 94 og 96' }

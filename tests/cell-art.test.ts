@@ -436,6 +436,16 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     'translation-elongation': { in: 'cytosol' },
     'translation-termination': { in: 'cytosol' },
     'er-targeting': { crosses: ['er'] },
+    // Modulukene 17 og 18: genreguleringen, modifikasjonene av proteiner og mitokondrielt DNA.
+    'chromatin-remodeling': { in: 'nucleus' },
+    'dna-methylation': { in: 'nucleus' },
+    'enhancer-activation': { in: 'nucleus' },
+    'secretory-protein-modification': { crosses: ['golgi', 'vesicle'] },
+    'vitamin-k-carboxylation': { crosses: ['er'] },
+    'protein-phosphorylation': { in: 'cytosol' },
+    'ubiquitin-proteasome-pathway': { in: 'cytosol' },
+    'mitochondrial-gene-expression': { in: 'matrix' },
+    'mitochondrial-dna-replication': { in: 'matrix' },
   }
 
   interface Area {
@@ -456,6 +466,8 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     // Utenfor kjerneporene: ferdig mRNA og de ribosomale subenhetene i cytosol.
     'mrna-processing': { in: 'cytosol' },
     'rrna-synthesis': { in: 'cytosol' },
+    // Glykoproteinet i den øverste cisternen i det ru ER-et.
+    'secretory-protein-modification': { crosses: ['er'] },
     // Stripen vest for reguleringen av fruktose-2,6-bisfosfat, der avgreningen ender i glukose.
     glycogenolysis: { in: 'cytosol' },
     // Ureasyklusens matriks-del og karbamylfosfat, og glutamat over sløyfen i
@@ -540,6 +552,8 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       // Moduluke 17: ferdig mRNA og de ribosomale subenhetene i cytosol, utenfor kjerneporene.
       [160, 3620, 440, 300],
       [160, 4360, 440, 280],
+      // Moduluke 18: glykoproteinet i ER-lumen.
+      [2620, 4600, 220, 140],
     ])
     expect(cell.proposedZones.map((z) => z.id)).toEqual(['peroxisomal-oxidation'])
     expect(rects).toEqual({
@@ -680,7 +694,16 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       'translation-initiation': [620, 3620, 720, 300],
       'translation-elongation': [1340, 3620, 780, 900],
       'translation-termination': [2120, 3620, 520, 260],
-      'er-targeting': [2140, 4160, 660, 580],
+      'er-targeting': [2120, 4160, 500, 580],
+      'chromatin-remodeling': [-2420, 1740, 1460, 360],
+      'dna-methylation': [-2660, 1500, 1540, 210],
+      'enhancer-activation': [-2420, 1740, 1460, 360],
+      'secretory-protein-modification': [3380, 4860, 860, 340],
+      'vitamin-k-carboxylation': [1260, 4600, 600, 140],
+      'protein-phosphorylation': [2080, 5190, 760, 160],
+      'ubiquitin-proteasome-pathway': [560, 5200, 1140, 240],
+      'mitochondrial-gene-expression': [4820, 4145, 1160, 100],
+      'mitochondrial-dna-replication': [4820, 4145, 1160, 100],
     })
   })
 
@@ -1325,6 +1348,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     // «frie ribosomer (polysom)» står nå sør for lysosomene, like under stubben «til muskel,
     // hjerte og hjerne», og navnet har flyttet ca. 1050 ned (layout/cell.yaml).
     //
+    // Moduluke 18 (mitokondrielt DNA): én crista er kortere, så raden får plass i matriks, og
+    // områdene i ER og Golgi holder bundne ribosomer borte.
+    //
     // Slår denne testen feil etter en bevisst endring i layout/cell.yaml (for eksempel når
     // GLUT-plassholderen fjernes fordi membrantransporten er bygget): se over tegningen i
     // nettleseren, og skriv så inn de nye tallene her.
@@ -1378,11 +1404,11 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
         lysosome: 3,
         peroxisome: 4,
       },
-      totalLength: 143853,
+      totalLength: 143624,
       plasma: [-3726, 312, 7128, 6343],
       mitoOuter: [2949, 1880, 6256, 4770],
       mitoInner: [3061, 2215, 6143, 4658],
-      boundRibosomes: 558,
+      boundRibosomes: 526,
       // 115 (9 polysomer) før purinene (moduluke 16) tok cytosol øst og sør for mitokondriet.
       freeRibosomes: 85,
       clearance: {
@@ -1393,15 +1419,15 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
         glycolysis: 145,
         'peroxisomal-oxidation': 28,
       },
-      minRadius: 15.1,
+      minRadius: 15,
       // 39941 med plassholderen for GLUT. Bæreren for glukoseopptaket er smalere.
       // 41172 med de to cisternene i lipidsyntesen (moduluke 15).
       // 39026 og 232 fliser (251 før) da tre lysosomer og et lite mitokondrie ble tatt bort for
       // nedbrytningen av puriner (moduluke 16).
       // Så ble cellen 800 høyere nederst, med ett lysosom og ett lite mitokondrie til.
       // Så fikk cellekjernen et eget rom i vest (moduluke 16–18): 40864 og 245 før.
-      lipids: 50223,
-      tiles: 313,
+      lipids: 50144,
+      tiles: 312,
       largestTile: 622,
     })
   })

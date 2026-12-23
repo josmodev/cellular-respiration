@@ -1206,13 +1206,13 @@ describe('layout/ (det ekte kartet)', () => {
           )
           continue
         }
-        const rect = world?.compartments[compartment]?.rect
-        if (!rect) continue
-        expect(
-          node.x > rect[0] && node.x < rect[0] + rect[2] && node.y > rect[1],
-          `${key} i ${compartment}`,
-        ).toBe(true)
-        expect(node.y < rect[1] + rect[3], `${key} i ${compartment}`).toBe(true)
+        const shape = world?.compartments[compartment]
+        if (!shape?.rect) continue
+        // ER-lumen er tegnet to steder (also).
+        const inside = [shape.rect, ...(shape.also ?? [])].some(
+          ([x, y, w, h]) => node.x > x && node.x < x + w && node.y > y && node.y < y + h,
+        )
+        expect(inside, `${key} i ${compartment}`).toBe(true)
       }
     }
   })

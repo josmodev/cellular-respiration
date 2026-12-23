@@ -671,7 +671,7 @@ describe('pilene på det ekte kartet', () => {
           ? 'cytosol'
           : v.reaction.id === 'cotranslational-translocation'
             ? 'er-lumen'
-            : ['cytosol', 'er-lumen', 'nucleus'].includes(v.reaction.compartment)
+            : ['cytosol', 'er-lumen', 'golgi-lumen', 'nucleus'].includes(v.reaction.compartment)
               ? v.reaction.compartment
               : v.reaction.compartment === 'er-membrane'
                 ? 'cytosol'

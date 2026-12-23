@@ -2,15 +2,15 @@
 # ru ER-et (layout/cell.yaml). Proteinet går inn i lumen. origin er ribosomet med SRP.
 
 pathway: er-targeting
-origin: [2440, 4240]
+origin: [2280, 4240]
 template: { kind: free }
 
 nodes:
   srp-ribosome-complex: { at: [0, 0], label: E, short: true }
-  translocon-bound-ribosome: { at: [0, 380], label: W, short: true }
-  secretory-protein: { at: [240, 440], label: E, short: true }
+  translocon-bound-ribosome: { at: [-140, 380], label: W, short: true }
+  secretory-protein: { at: [100, 440], label: N, labelOffset: [0, -8], short: true }
 
 edges:
   srp-binding: { side: left }
-  ribosome-docking: { side: left }
+  ribosome-docking: { side: left, via: [[0, 280], [-140, 280]], corner: 40, enzymeAt: 0.46 }
   cotranslational-translocation: { side: left }

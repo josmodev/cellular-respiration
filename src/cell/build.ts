@@ -89,6 +89,8 @@ export interface PlacedCellLabel {
   kind: CellLabel['kind'] | 'protein' | 'scale'
   lod: CellLabel['lod']
   minor: boolean
+  /** Vises bare når hele cellen vises. */
+  farOnly?: boolean
   halo: CellLabel['halo']
   onDark: boolean
   /** Pekestrek fra navnet til et punkt i tegningen. */
@@ -1124,6 +1126,7 @@ export function buildCellArt(C: CellLayout, options: BuildOptions): CellArt {
       kind: l.kind,
       lod: l.lod,
       minor: l.minor,
+      farOnly: l.farOnly,
       halo: l.halo,
       onDark: l.onDark,
       leader: to ? { x1: at[0], y1: at[1], x2: to[0], y2: to[1] } : null,

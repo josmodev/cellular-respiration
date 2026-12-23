@@ -21,7 +21,8 @@
   short: Forelesning om genregulering, moduluke 17
   note: >-
     Lokal fil: SkoleForelesninger/Moduluke 17/gene_reg_lecture_v2026s.pdf (ikke i git), 133
-    sider.
+    sider. Regulering hos eukaryoter står på s. 62–89, epigenetikk på s. 91–128. Flere sider er
+    merket EKSTRA.
 
 - id: lecture-transcription-2
   kind: lecture
@@ -70,3 +71,23 @@
     Lokal fil: SkoleForelesninger/Moduluke 18/translation_ii_h2026_revised2_new.pdf (ikke i
     git), 79 sider. Initiering står på s. 15–30, elongering på s. 32–40, terminering på s.
     42–45, kvalitetskontroll på s. 50–66 og veien til ER på s. 67–78.
+
+- id: lecture-ptm
+  kind: lecture
+  citation: >-
+    Forelesning «Posttranslational modifications», Kay Oliver Schink, moduluke 18, høsten 2026.
+  moduleWeek: 18
+  short: Forelesning om posttranslasjonelle modifikasjoner, moduluke 18
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke 18/ptm_2026_restructured_v2.pdf (ikke i git), 56
+    sider. Sidetallene i notatene er sidene i filen. Tallet trykt på lysbildet er ett lavere.
+
+- id: lecture-mitochondrial-dna
+  kind: lecture
+  citation: >-
+    Forelesning «Mitochondrial DNA», Nikolina Sekulić, moduluke 18, 14.12.2026.
+  moduleWeek: 18
+  short: Forelesning om mitokondrielt DNA, moduluke 18
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke 18/2026-12-14-mitochondrialdna.pdf (ikke i git), 35
+    sider.

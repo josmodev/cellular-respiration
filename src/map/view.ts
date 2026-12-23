@@ -1396,11 +1396,11 @@ export function spaceColour(graph: Graph, map: MapLayout, x: number, y: number):
   let id = 'cytosol'
   // Kompartmentene står ytterst først, så det siste som treffer, er det innerste.
   for (const { id: candidate, shape } of map.compartments) {
-    const rect = shape.rect
-    if (!rect || graph.compartments.get(candidate)?.kind === 'membrane') continue
-    if (x >= rect[0] && x <= rect[0] + rect[2] && y >= rect[1] && y <= rect[1] + rect[3]) {
-      id = candidate
-    }
+    if (!shape.rect || graph.compartments.get(candidate)?.kind === 'membrane') continue
+    const inside = [shape.rect, ...(shape.also ?? [])].some(
+      (r) => x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3],
+    )
+    if (inside) id = candidate
   }
   return `var(--compartment-${id}, var(--compartment-cytosol))`
 }

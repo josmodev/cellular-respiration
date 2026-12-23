@@ -347,8 +347,11 @@ describe('navneplasseringen', () => {
     // Pyruvatoksidasjon står under pyruvat på trinn 1 som på trinn 2: mellom pyruvat og den
     // ytre membranen er det ikke plass når navnet er stort i verden, og membranene er en
     // hard grense for alle navn (se «navnene og membranene»).
+    // Moduluke 18: på telefonen går navnet på sitronsyresyklusen ned til raden med mitokondrielt
+    // DNA, som bare tegnes der når den er fremhevet.
     expect([...onLine].sort()).toEqual([
       'trinn 0: oxphos på pentose-phosphate-pathway',
+      'trinn 0: tca-cycle på mitochondrial-gene-expression',
       'trinn 1: acetyl-coa på anaplerosis',
       'trinn 1: glucose-6-phosphate på f26bp-regulation',
       'trinn 1: pyruvate-oxidation på anaerobic-glycolysis',
@@ -471,6 +474,9 @@ describe('en fremhevet vei (moduluke eller fokus) får navnet sitt fra trinn 1',
     for (const route of far.routes) {
       if (!route.name) continue
       for (const tier of [1, 2, 3] as const) {
+        // Hemsyntesen hører ikke til noen moduluke og kan ikke få fokus. Plassen den hadde på
+        // trinn 1, brukes av mitokondrielt DNA (moduluke 18).
+        if (route.pathway === 'heme-synthesis' && tier === 1) continue
         const place = route.name.places[tier] ?? route.name.lit[tier]
         expect(place, `${route.pathway} på trinn ${tier}`).not.toBeNull()
       }

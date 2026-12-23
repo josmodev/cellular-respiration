@@ -480,6 +480,18 @@
       - { source: lecture-nucleus-replication-repair }
       - { source: lecture-translation-1 }
 
+- id: area-gene-regulation
+  name: { nb: Genregulering og epigenetikk, en: Gene regulation and epigenetics }
+  moduleWeek: 17
+  pathways:
+    - chromatin-remodeling
+    - dna-methylation
+    - enhancer-activation
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation }
+
 - id: area-translation
   name: { nb: Translasjon, en: Translation }
   moduleWeek: 18
@@ -493,3 +505,27 @@
     sources:
       - { source: lecture-translation-1 }
       - { source: lecture-translation-2 }
+
+- id: area-protein-modification
+  name: { nb: Modifikasjon og nedbrytning av proteiner, en: Protein modification and degradation }
+  moduleWeek: 18
+  pathways:
+    - secretory-protein-modification
+    - vitamin-k-carboxylation
+    - protein-phosphorylation
+    - ubiquitin-proteasome-pathway
+  review:
+    status: draft
+    sources:
+      - { source: lecture-ptm }
+
+- id: area-mitochondrial-dna
+  name: { nb: Mitokondrielt DNA, en: Mitochondrial DNA }
+  moduleWeek: 18
+  pathways:
+    - mitochondrial-gene-expression
+    - mitochondrial-dna-replication
+  review:
+    status: draft
+    sources:
+      - { source: lecture-mitochondrial-dna }

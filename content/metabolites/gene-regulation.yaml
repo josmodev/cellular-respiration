@@ -1,0 +1,124 @@
+# Stasjonene i genregulering og epigenetikk (moduluke 17): kromatin og promotorer i ulike
+# tilstander, ikke metabolitter i vanlig forstand. Alt er utkast
+# (draft) til du selv har kontrollert det mot kilden.
+
+- id: closed-chromatin
+  name:
+    nb: 'lukket kromatin'
+    en: 'closed chromatin'
+    abbr: 'lukket'
+    aliases: ['heterokromatin', 'heterochromatin']
+  kind: main
+  note: >-
+    Tett pakket. Transkripsjonsfaktorene kommer ikke til, så genet er slått av.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 112 og 121' }
+
+- id: open-chromatin
+  name:
+    nb: 'åpent kromatin'
+    en: 'open chromatin'
+    abbr: 'åpent'
+    aliases: ['eukromatin', 'euchromatin']
+  kind: main
+  note: >-
+    Løsere pakket. Transkripsjonsfaktorene kommer til, så genet kan være aktivt.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 112, 121 og 122' }
+
+- id: enhancer-bound-gene
+  name:
+    nb: 'gen med transkripsjonsfaktor på enhanceren'
+    en: 'gene with an enhancer-bound transcription factor'
+    abbr: 'enhancer'
+  kind: main
+  note: >-
+    Enhanceren kan ligge oppstrøms, nedstrøms eller inne i genet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 70 og 73' }
+
+- id: looped-active-gene
+  name:
+    nb: 'gen med enhancer–promoter-løkke'
+    en: 'gene with an enhancer–promoter loop'
+    abbr: 'løkke'
+    aliases: ['kromatinløkke', 'chromatin loop']
+  kind: main
+  note: >-
+    Enhanceren ligger tett på promoteren, og transkripsjonen starter oftere.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 70, 71, 72 og 73' }
+
+- id: unmethylated-promoter
+  name:
+    nb: 'umetylert promoter'
+    en: 'unmethylated promoter'
+    abbr: 'umetylert'
+  kind: main
+  note: >-
+    Genet kan være på. Husholdningsgener har CpG-øyer som ikke er metylert.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 96 og 113' }
+
+- id: hemimethylated-dna
+  name:
+    nb: 'halvmetylert DNA'
+    en: 'hemimethylated DNA'
+    abbr: 'halvmetylert'
+  kind: main
+  note: >-
+    Etter replikasjonen har den gamle tråden metylgruppene, men den nye mangler dem.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 99 og 100' }
+
+- id: methylated-promoter
+  name:
+    nb: 'metylert promoter'
+    en: 'methylated promoter'
+    abbr: 'metylert'
+  kind: main
+  note: >-
+    Metylgruppene sitter på cytosin i CpG-dinukleotider. Metylering av promoteren henger
+    sammen med at genet er av.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 95, 96 og 97' }
+
+- id: s-adenosylmethionine
+  name:
+    nb: 'S-adenosylmetionin'
+    en: 'S-adenosylmethionine'
+    abbr: 'SAM'
+  kind: currency
+  note: >-
+    Giveren av metylgruppen når DNA metyleres.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 98' }
+
+- id: s-adenosylhomocysteine
+  name:
+    nb: 'S-adenosylhomocystein'
+    en: 'S-adenosylhomocysteine'
+    abbr: 'SAH'
+  kind: currency
+  note: >-
+    Det som er igjen av SAM når metylgruppen er gitt bort.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 98' }

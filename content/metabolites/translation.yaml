@@ -205,7 +205,7 @@
   name:
     nb: 'ribosom på translokonet'
     en: 'ribosome docked at the translocon'
-    abbr: 'på Sec61'
+    abbr: 'Sec61'
   kind: main
   note: >-
     Kjeden går inn i kanalen (Sec61) i ER-membranen mens den lages.
@@ -218,7 +218,7 @@
   name:
     nb: 'protein i ER-lumen'
     en: 'protein in the ER lumen'
-    abbr: 'protein i ER'
+    abbr: 'i ER'
     aliases: ['sekretorisk protein', 'secretory protein']
   kind: main
   note: >-

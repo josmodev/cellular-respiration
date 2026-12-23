@@ -112,7 +112,9 @@
     cellekjernen vest i cellen, med ferdig mRNA og ribosomale subenheter ut gjennom
     kjerneporene. Trinnene er prosesser uten balansert ligning, så de har ikke noe
     energiregnskap. Transkripsjon i bakterier, lac-operonet og laboratoriemetodene tegnes ikke
-    i levercellen. Genregulering og epigenetikk er planlagt.
+    i levercellen. Genreguleringen og epigenetikken er tegnet øverst i kjernen: DNA-metylering,
+    åpning og lukking av kromatin, og enhancere. Reguleringen av ferdig mRNA (mikroRNA,
+    redigering, stabilitet) er ikke tegnet.
   review:
     status: draft
     note: Tittelen er fra blokkplanen. Moduluken følger mappen forelesningene ligger i.
@@ -124,7 +126,9 @@
     Translasjonen er tegnet i cytosol mellom cellekjernen og det ru ER-et: initieringen,
     elongeringen som en ring med én runde for hvert kodon, og termineringen. Veien inn i ER for
     sekretoriske proteiner går ned til den øverste cisternen. Ladingen av tRNA er forelest i
-    moduluke 17. Bakteriell translasjon og de molekylærbiologiske teknikkene tegnes ikke i
+    moduluke 17. Videre fra ER går proteinet til Golgi. Karboksyleringen med vitamin K,
+    fosforylering og ubiquitin med proteasomet er også tegnet, og mitokondrielt DNA i matriks.
+    Bakteriell translasjon og de molekylærbiologiske teknikkene tegnes ikke i
     levercellen.
   review:
     status: draft

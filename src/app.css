@@ -336,6 +336,7 @@
   /* ER-lumen som kompartment (glukose-6-fosfatase): samme farge bak tekst og buer der */
   --compartment-er-lumen: var(--compartment-er);
   --compartment-golgi: light-dark(#f1dc9c, #453b1c);
+  --compartment-golgi-lumen: var(--compartment-golgi);
   --compartment-vesicle: light-dark(#f6e9bd, #4c4324);
   --compartment-lysosome: light-dark(#e6b7c0, #4b2b33);
   --compartment-peroxisome: light-dark(#c9dfb9, #2a3e2b);

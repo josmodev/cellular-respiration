@@ -1,0 +1,242 @@
+# Trinnene i de posttranslasjonelle modifikasjonene (moduluke 18). Alt er utkast
+# (draft) til du selv har kontrollert det mot kilden.
+#
+# Alle er prosesstrinn (`flags: [process]`): ligningene er ikke balansert og teller ikke i et
+# energiregnskap.
+
+- id: n-linked-glycosylation
+  name:
+    nb: 'N-glykosylering og folding'
+    en: 'N-linked glycosylation and folding'
+  enzyme: oligosaccharyltransferase
+  compartment: er-lumen
+  participants:
+    - { m: secretory-protein, side: in, role: main }
+    - { m: er-glycoprotein, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Et ferdig oligosakkarid settes på asparagin, og proteinet folder seg med
+      disulfidbindinger.
+    mustKnow:
+      - >-
+        Glykosyleringen starter i ER og fortsetter i Golgi.
+      - >-
+        Cystein oksideres til disulfidbindinger i ER. De gjør proteiner som skal ut av
+        cellen stabile.
+      - >-
+        GPI-ankere settes også på i ER.
+  review:
+    status: draft
+    note: >-
+      Glykosylering og folding er samlet i ett trinn. De skjer om hverandre, og
+      glykosyleringen kan starte mens kjeden lages.
+    sources:
+      - { source: lecture-ptm, loc: 's. 9, 38 og 40' }
+
+- id: er-to-golgi-transport
+  name:
+    nb: 'transport fra ER til Golgi'
+    en: 'ER to Golgi transport'
+  enzyme: null
+  compartment: cytosol
+  participants:
+    - { m: er-glycoprotein, side: in, role: main, at: er-lumen }
+    - { m: golgi-glycoprotein, side: out, role: main, at: golgi-lumen }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Ferdig foldede proteiner går i vesikler fra ER til Golgi.
+    mustKnow:
+      - >-
+        Proteiner som ikke folder seg riktig, blir igjen og brytes ned (ER-assosiert
+        nedbrytning).
+  review:
+    status: draft
+    note: >-
+      Forelesningen sier at glykosyleringen starter i ER og fortsetter i Golgi. At
+      transporten skjer i vesikler, er lagt til og står ikke der.
+    sources:
+      - { source: lecture-ptm, loc: 's. 38 og 53' }
+
+- id: golgi-glycan-processing
+  name:
+    nb: 'bearbeiding av sukkerkjedene i Golgi'
+    en: 'glycan processing in the Golgi'
+  enzyme: null
+  compartment: golgi-lumen
+  participants:
+    - { m: golgi-glycoprotein, side: in, role: main }
+    - { m: mature-secretory-protein, side: out, role: main, at: golgi-lumen }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Enzymer i Golgi endrer sukkerkjedene, og noen proteiner kløyves til slutt til aktiv
+      form.
+    mustKnow:
+      - >-
+        Forskjellen på blodtypene A og B er det siste sukkeret på H-antigenet. O mangler
+        en aktiv transferase.
+      - >-
+        Proinsulin kløyves i sekretoriske vesikler til insulin og C-peptid. C-peptid
+        viser derfor hvor mye insulin kroppen selv lager.
+  review:
+    status: draft
+    note: >-
+      Kløyvingen av proinsulin skjer i sekretoriske granula, etter Golgi.
+    sources:
+      - { source: lecture-ptm, loc: 's. 7, 8, 10, 38 og 39' }
+
+- id: gamma-carboxylation
+  name:
+    nb: 'γ-karboksylering av glutamat'
+    en: 'γ-carboxylation of glutamate'
+  enzyme: gamma-glutamyl-carboxylase
+  compartment: er-lumen
+  participants:
+    - { m: clotting-factor-precursor, side: in, role: main }
+    - { m: carbon-dioxide, side: in, role: co }
+    - { m: oxygen, side: in, role: co }
+    - { m: vitamin-k-hydroquinone, side: in, role: co }
+    - { m: gla-clotting-factor, side: out, role: main }
+    - { m: vitamin-k-epoxide, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Glutamat får en ekstra karboksylgruppe, så koagulasjonsfaktoren kan binde Ca²⁺.
+    mustKnow:
+      - >-
+        Gjelder faktor II, VII, IX og X.
+      - >-
+        Redusert vitamin K trengs. Warfarin hemmer VKOR, som lager det på nytt.
+      - >-
+        Nyfødte får vitamin K₁ for å hindre blødning, fordi de har lite lager og
+        morsmelk inneholder lite.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-ptm, loc: 's. 26 og 27' }
+
+- id: protein-phosphorylation-step
+  name:
+    nb: 'fosforylering av et protein'
+    en: 'protein phosphorylation'
+  enzyme: generic-protein-kinase
+  compartment: cytosol
+  participants:
+    - { m: unphosphorylated-protein, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: phosphorylated-protein, side: out, role: main }
+    - { m: adp, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      En kinase flytter en fosfatgruppe fra ATP til serin, treonin eller tyrosin.
+    mustKnow:
+      - >-
+        Noen proteiner slås på av fosforylering, andre av.
+      - >-
+        Fosforylert tyrosin kan være festepunkt for andre proteiner (SH2-domener).
+      - >-
+        I glykogenmetabolismen aktiverer fosforylering nedbrytningen og hemmer syntesen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-ptm, loc: 's. 14, 15, 17, 18 og 19' }
+
+- id: protein-dephosphorylation-step
+  name:
+    nb: 'fjerning av fosfatgruppen'
+    en: 'protein dephosphorylation'
+  enzyme: generic-protein-phosphatase
+  compartment: cytosol
+  participants:
+    - { m: phosphorylated-protein, side: in, role: main }
+    - { m: unphosphorylated-protein, side: out, role: main }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      En fosfatase fjerner fosfatgruppen, så reguleringen er reversibel.
+    mustKnow:
+      - >-
+        Cellen kan styre proteiner som alt finnes, uten å lage nye.
+      - >-
+        Proteinfosfatase 1 fremmer glykogensyntesen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-ptm, loc: 's. 14 og 20' }
+
+- id: protein-ubiquitination
+  name:
+    nb: 'merking med ubiquitin'
+    en: 'protein ubiquitination'
+  enzyme: ubiquitin-ligase-cascade
+  compartment: cytosol
+  participants:
+    - { m: ubiquitination-target, side: in, role: main }
+    - { m: ubiquitin, side: in, role: co }
+    - { m: atp, side: in, role: co }
+    - { m: polyubiquitinated-protein, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      E1 aktiverer ubiquitin med ATP, E2 bærer det, og E3 fester det på proteinet.
+    mustKnow:
+      - >-
+        E3-ligasen bestemmer hvilket protein som merkes.
+      - >-
+        K48-kjeder er ofte et signal om nedbrytning i proteasomet.
+  review:
+    status: draft
+    note: >-
+      Forelesningen sier bare at E1 bruker ATP. Hva ATP blir til, er ikke ført.
+    sources:
+      - { source: lecture-ptm, loc: 's. 48, 49 og 50' }
+
+- id: proteasomal-degradation
+  name:
+    nb: 'nedbrytning i proteasomet'
+    en: 'proteasomal degradation'
+  enzyme: proteasome
+  compartment: cytosol
+  participants:
+    - { m: polyubiquitinated-protein, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: proteasome-peptides, side: out, role: main }
+    - { m: ubiquitin, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Proteasomet kjenner igjen ubiquitinkjeden, folder ut proteinet med ATP og klipper
+      det til peptider.
+    mustKnow:
+      - >-
+        Ubiquitin tas av og brukes på nytt.
+      - >-
+        Lysosomene bryter ned mange membranproteiner og det som kommer inn med
+        endocytose og autofagi.
+  review:
+    status: draft
+    note: >-
+      Forelesningen sier at maskineriet er avhengig av ATP. Hva ATP blir til, er ikke
+      ført.
+    sources:
+      - { source: lecture-ptm, loc: 's. 49, 52 og 53' }

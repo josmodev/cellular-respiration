@@ -127,12 +127,12 @@ mitochondrion:
     - { at: [4275, 4650], len: 705, tilt: -2, bend: 14, sway: -18 }
     - { at: [4500, 4655], len: 600, tilt: 3, bend: -12, sway: 18, w: 30 }
     - { at: [4735, 4655], len: 680, tilt: -3, bend: 16, sway: -16, w: 34 }
-    - { at: [4965, 4650], len: 455, tilt: -4, bend: -10, sway: 12 }
+    - { at: [4965, 4650], len: 340, tilt: -4, bend: -10, sway: 12 }
     - { at: [5190, 4640], len: 350, tilt: 5, bend: 8, sway: -10, w: 30 }
     - { at: [5425, 4625], len: 285, tilt: -3, bend: -8, sway: 8 }
     - { at: [5655, 4585], len: 235, tilt: 7, bend: 8, sway: 0, w: 30 }
     - { at: [6027, 4350], len: 205, tilt: -74, bend: -12, sway: 6 }
-  mtDNA: { c: [5640, 2500], rx: 74, ry: 30, seed: 6 }
+  mtDNA: { c: [5520, 4186], rx: 84, ry: 34, seed: 6 }
 
 # Små mitokondrier i omtrent riktig størrelse. c = senter, rot = grader, bend = bønnekrumning,
 # cristae = antall folder (vekselvis fra hver side).
@@ -362,13 +362,27 @@ labels:
   # venstrestilt øst for etappen der ATP går ut av mitokondriet, så streken ikke krysser navnet,
   # og under navnet «ATP til cellens arbeid», like over det nordøstre hjørnet av mitokondriet.
   - { text: mitokondrie, at: [5700, 1905], kind: organelle, lod: far, anchor: start }
-  - { text: cellekjerne, at: [-1880, 1240], kind: organelle, lod: far, halo: nucleus }
+  - {
+      text: cellekjerne,
+      at: [-1880, 1240],
+      kind: organelle,
+      lod: far,
+      farOnly: true,
+      halo: nucleus,
+    }
   # Høyrestilt vest for linjen til β-oksidasjonen (x 2780), som går ned langs ru ER-et.
   - { text: ru ER, at: [2010, 5170], kind: organelle, lod: far, minor: true }
   - { text: glatt ER, at: [4010, 1222], kind: organelle, lod: far, minor: true }
   # Under Golgi-stabelen, men klar av cellemembranen også når navnet er stort i verden (k 0,1):
   # testen «organellnavnene står ikke på cellemembranen» i tests/far.test.ts.
-  - { text: Golgi-apparatet, at: [3800, 5405], kind: organelle, lod: far, minor: true }
+  - {
+      text: Golgi-apparatet,
+      at: [3800, 5405],
+      kind: organelle,
+      lod: far,
+      farOnly: true,
+      minor: true,
+    }
   - { text: lysosom, at: [6370, 4710], kind: organelle, lod: far, minor: true }
   - { text: peroksisom, at: [2165, 3480], kind: organelle, lod: far, anchor: end, minor: true }
   # To linjer, så navnet går klar av sporet opp til IPP i kolesterolsyntesen (x 6060) også
@@ -454,7 +468,6 @@ labels:
       anchor: start,
       halo: matrix,
     }
-  - { text: mtDNA, at: [5640, 2572], kind: part, lod: mid, halo: matrix }
   - { text: vesikler, at: [4215, 4930], kind: part, lod: mid }
   - { text: eksocytose, at: [2100, 6248], to: [1980, 6268], kind: part, lod: mid, anchor: start }
   - { text: cis-siden, at: [3380, 4900], kind: part, lod: near }

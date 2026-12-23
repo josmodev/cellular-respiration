@@ -1,0 +1,13 @@
+# Vitamin K-avhengig karboksylering (moduluke 18), i lumen i den øverste cisternen i det ru ER-et,
+# vest for translokonet. origin er forstadiet.
+
+pathway: vitamin-k-carboxylation
+origin: [1340, 4680]
+template: { kind: free }
+
+nodes:
+  clotting-factor-precursor: { at: [0, 0], label: S, labelOffset: [0, 8], short: true }
+  gla-clotting-factor: { at: [360, 0], label: S, labelOffset: [0, 8], short: true }
+
+edges:
+  gamma-carboxylation: { side: left }
