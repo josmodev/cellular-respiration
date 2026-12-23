@@ -35,7 +35,7 @@ const world = graph.layout.world!
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
 describe('familiene (layout/world.yaml)', () => {
-  test('de fire som kan velges, har navn, én bokstav og en form, alle forskjellige', () => {
+  test('de fem som kan velges, har navn, én bokstav og en form, alle forskjellige', () => {
     // Betydningen bæres aldri av fargen alene: bokstav og form skiller familiene.
     const infos = FAMILY_CHOICES.map((id) => world.families?.[id])
     for (const info of infos) {
@@ -43,8 +43,8 @@ describe('familiene (layout/world.yaml)', () => {
       expect(info!.letter).toMatch(/^[A-ZÆØÅ]$/)
       expect(info!.shape).not.toBe('none')
     }
-    expect(new Set(infos.map((info) => info!.letter)).size).toBe(4)
-    expect(new Set(infos.map((info) => info!.shape)).size).toBe(4)
+    expect(new Set(infos.map((info) => info!.letter)).size).toBe(5)
+    expect(new Set(infos.map((info) => info!.shape)).size).toBe(5)
     // Familiene som kan velges, er familiene i skjemaet uten «annet».
     expect([...FAMILY_CHOICES, 'other'].sort()).toEqual([...RouteFamily.options].sort())
   })

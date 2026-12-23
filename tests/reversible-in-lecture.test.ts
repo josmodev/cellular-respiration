@@ -250,6 +250,8 @@ describe('reversibleInLecture følger forelesningen', () => {
   test('notatet til en reaksjon med feltet sier hva retningen bygger på', () => {
     const silent = reactions
       .filter((reaction) => reaction.reversibleInLecture === false)
+      // Et prosesstrinn har merket «prosess» og sier ingenting om reversibilitet.
+      .filter((reaction) => !reaction.flags.includes('process'))
       .filter((reaction) => !/reversib|énveis|enveis/iu.test(reaction.review.note ?? ''))
       .map((reaction) => reaction.id)
     expect(silent).toEqual([])

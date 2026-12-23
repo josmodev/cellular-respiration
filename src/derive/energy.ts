@@ -20,6 +20,8 @@ function tidy(raw: Map<string, number>): Ledger {
 
 /** Regnskapet for én reaksjon kjørt `times` ganger i retningen `dir`. */
 export function reactionLedger(reaction: Reaction, dir: Direction = 'forward', times = 1): Ledger {
+  // Et prosesstrinn har ingen balansert ligning, og teller ikke.
+  if (reaction.flags.includes('process')) return {}
   const sign = dir === 'forward' ? 1 : -1
   const sum = new Map<string, number>()
   for (const p of reaction.participants) {
@@ -92,7 +94,7 @@ export function pathwayCrossings(graph: Graph, pathwayId: string): CompartmentAm
   const sums = new Map<string, Map<string, number>>()
   for (const step of pathway.steps) {
     const reaction = graph.reactions.get(step.reaction)
-    if (!reaction) continue
+    if (!reaction || reaction.flags.includes('process')) continue
     const sign = step.dir === 'forward' ? 1 : -1
     for (const p of reaction.participants) {
       const compartment = p.at ?? reaction.compartment

@@ -644,7 +644,11 @@ describe('pilene på det ekte kartet', () => {
         expect(v.onMembrane, v.reaction.id).toBe(false)
         continue
       }
-      const carrier = v.reaction.id === 'pyruvate-carrier' || v.reaction.id === 'dnp-uncoupling'
+      const carrier =
+        v.reaction.id === 'pyruvate-carrier' ||
+        v.reaction.id === 'dnp-uncoupling' ||
+        // Eksporten går gjennom en kjernepore, i kjernehylsteret.
+        v.reaction.compartment === 'nuclear-envelope'
       expect(v.onMembrane, v.reaction.id).toBe(carrier)
       // Rommet reaksjonen står i. Sitter enzymet i en membran med substrat og produkt i
       // samme rom (suksinatdehydrogenase), er det matriks.
@@ -656,7 +660,7 @@ describe('pilene på det ekte kartet', () => {
       const room =
         v.reaction.id === 'dihydroorotate-dehydrogenase'
           ? 'cytosol'
-          : v.reaction.compartment === 'cytosol' || v.reaction.compartment === 'er-lumen'
+          : ['cytosol', 'er-lumen', 'nucleus'].includes(v.reaction.compartment)
             ? v.reaction.compartment
             : v.reaction.compartment === 'er-membrane'
               ? 'cytosol'

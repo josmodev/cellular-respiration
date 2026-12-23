@@ -446,3 +446,18 @@
     sources:
       - { source: lecture-nucleotide-metabolism }
       - { source: lecture-dna-nucleotides }
+
+- id: area-gene-expression
+  name: { nb: Fra gen til protein, en: Gene expression }
+  moduleWeek: 17
+  pathways:
+    - transcription
+    - mrna-processing
+    - trna-synthesis
+    - rrna-synthesis
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-2 }
+      - { source: lecture-transcription-3 }
+      - { source: lecture-nucleus-replication-repair }

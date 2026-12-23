@@ -1,0 +1,338 @@
+# Trinnene i transkripsjon og RNA-prosessering (moduluke 17). Alt er utkast (draft) til du selv
+# har kontrollert det mot kilden.
+#
+# Alle trinnene er prosesstrinn (`flags: [process]`): deltakerne sier hva som går inn og ut, men
+# ligningen er ikke balansert, og ingen av dem teller i et energiregnskap. Forelesningene
+# oppgir ingen tall.
+#
+# Det meste av prosesseringen skjer mens RNA-polymerase II fortsatt transkriberer (T2 s. 27 og
+# 30). Kartet viser likevel trinnene etter hverandre, i samme rekkefølge som figuren på T2 s. 27.
+
+# ---------- transkripsjon ----------
+
+- id: preinitiation-complex-assembly
+  name:
+    nb: samling av preinitieringskomplekset
+    en: assembly of the preinitiation complex
+  enzyme: general-transcription-factors
+  compartment: nucleus
+  participants:
+    - { m: protein-coding-gene, side: in, role: main }
+    - { m: preinitiation-complex, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      TBP i TFIID binder promoteren. Så kommer resten av de generelle transkripsjonsfaktorene,
+      og de henter RNA-polymerase II.
+    mustKnow:
+      - RNA-polymerase II lager mRNA. Polymerase I lager rRNA, og polymerase III lager tRNA og 5S rRNA.
+      - TBP binder TATA-boksen og bøyer DNA-et. Mange promotorer har ingen TATA-boks.
+      - >-
+        Generelle transkripsjonsfaktorer trengs ved alle promotorene. Regulatoriske faktorer
+        bestemmer når og hvor mye genet uttrykkes.
+      - Mediator kobler faktorene som sitter på enhancere, til RNA-polymerase II.
+  explanation: >-
+    Bakterier bruker en sigmafaktor til å finne promoteren. Eukaryote celler har ingen
+    sigmafaktor, men de generelle transkripsjonsfaktorene.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-2, loc: 's. 10, 13, 14, 15, 16, 17 og 21' }
+      - { source: lecture-gene-regulation, loc: 's. 19 og 67' }
+
+- id: promoter-opening
+  name: { nb: åpning av promoteren, en: promoter opening }
+  enzyme: tfiih
+  compartment: nucleus
+  participants:
+    - { m: preinitiation-complex, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: open-promoter-complex, side: out, role: main }
+    - { m: adp, side: out, role: co }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: TFIIE og TFIIH kommer til, og TFIIH skiller DNA-trådene ved startstedet med energi fra ATP.
+    mustKnow:
+      - Komplekset går fra lukket til åpent når trådene skilles.
+      - TFIIH bruker ATP.
+  review:
+    status: draft
+    note: >-
+      Forelesningen sier at TFIIH bruker ATP, men viser ikke ADP og Pᵢ. De er satt inn som
+      produktene av ATP-hydrolysen (ikke fra forelesning).
+    sources:
+      - { source: lecture-transcription-2, loc: 's. 18' }
+
+- id: transcript-elongation
+  name:
+    nb: promoterfrigjøring og elongering
+    en: promoter clearance and elongation
+  enzyme: rna-polymerase-2
+  compartment: nucleus
+  participants:
+    - { m: open-promoter-complex, side: in, role: main }
+    - { m: pre-mrna, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Halen på RNA-polymerase II (CTD) fosforyleres. Polymerasen slipper promoteren og kopierer
+      malen til pre-mRNA.
+    mustKnow:
+      - Først kan polymerasen lage flere korte transkripter som slippes (abortive transcripts).
+      - Fosforyleringen av CTD hjelper polymerasen fri fra promoteren.
+      - Den fosforylerte halen henter enzymene for cap, spleising og poly(A).
+      - FACT hjelper polymerasen forbi nukleosomene og setter dem tilbake bak den.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-2, loc: 's. 22, 23, 25 og 26' }
+
+# ---------- prosessering av mRNA ----------
+
+- id: five-prime-capping
+  name: { nb: 5′-capping, en: 5′ capping, aliases: [påsetting av 5′-cap] }
+  enzyme: capping-enzyme
+  compartment: nucleus
+  participants:
+    - { m: pre-mrna, side: in, role: main }
+    - { m: capped-pre-mrna, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      7-metylguanosin settes på 5′-enden av RNA-et gjennom en 5′–5′-trifosfatbro.
+    mustKnow:
+      - Det skjer tidlig, mens polymerasen fortsatt transkriberer.
+      - 5′-cap beskytter mRNA-et og trengs i eksporten og når translasjonen starter.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-2, loc: 's. 26, 27, 28 og 31' }
+
+- id: pre-mrna-splicing
+  name: { nb: spleising, en: splicing }
+  enzyme: spliceosome
+  compartment: nucleus
+  participants:
+    - { m: capped-pre-mrna, side: in, role: main }
+    - { m: spliced-pre-mrna, side: out, role: main }
+    - { m: intron-lariat, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: Spleisosomet klipper ut intronene som lassoer og skjøter eksonene sammen.
+    mustKnow:
+      - De fleste introner begynner med GU og slutter med AG.
+      - >-
+        Første transesterifisering: 2′-OH på adenosin i forgreningspunktet angriper
+        5′-spleisesetet. Det dannes en lasso (lariat).
+      - >-
+        Andre transesterifisering: fritt 3′-OH på det første eksonet angriper 3′-spleisesetet.
+      - snRNP-ene gjenkjenner spleisesetene.
+      - Alternativ spleising gir flere mRNA og proteiner fra samme gen.
+  explanation: >-
+    Eksonene blir igjen i det modne mRNA-et, men ikke alt i dem kodes til protein: UTR-ene
+    ligger også i eksoner. Mesteparten av spleisingen skjer under transkripsjonen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-3, loc: 's. 5, 6, 9, 10, 11, 13, 14, 19 og 20' }
+
+- id: cleavage-polyadenylation
+  name:
+    nb: kløyving og polyadenylering
+    en: cleavage and polyadenylation
+  enzyme: polya-polymerase
+  compartment: nucleus
+  participants:
+    - { m: spliced-pre-mrna, side: in, role: main }
+    - { m: mrna, side: out, role: main, at: nucleus }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      RNA-et kløyves ved poly(A)-signalet, og poly(A)-polymerase setter en hale av adenosin på
+      3′-enden.
+    mustKnow:
+      - CPSF og CstF gjenkjenner poly(A)-signalet i RNA-et.
+      - Poly(A)-polymerase trenger ingen mal.
+      - Poly(A)-bindende protein dekker halen, beskytter mRNA-et og støtter translasjonen.
+      - Poly(A)-signalet fremmer også terminering av transkripsjonen.
+  review:
+    status: draft
+    note: >-
+      Lengden på halen er oppgitt ulikt i to figurer: 150–250 (s. 31) og omtrent 200 (s. 35).
+    sources:
+      - { source: lecture-transcription-2, loc: 's. 31, 32, 33, 34 og 35' }
+
+- id: mrna-export
+  name: { nb: eksport av mRNA, en: mRNA export }
+  enzyme: nuclear-pore-complex
+  compartment: nuclear-envelope
+  participants:
+    - { m: mrna, side: in, role: main, at: nucleus }
+    - { m: mrna, side: out, role: main, at: cytosol }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: Ferdig prosessert mRNA bindes av en eksportreseptor og går ut gjennom kjerneporen.
+    mustKnow:
+      - Bare ferdig prosessert mRNA eksporteres.
+      - Det er en aktiv prosess.
+      - Eksportreseptoren slipper mRNA-et i cytosol og går tilbake til kjernen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 28' }
+      - { source: lecture-transcription-2, loc: 's. 41 og 42' }
+
+# ---------- tRNA ----------
+
+- id: trna-transcription
+  name: { nb: transkripsjon av tRNA, en: tRNA transcription }
+  enzyme: rna-polymerase-3
+  compartment: nucleus
+  participants:
+    - { m: trna-gene, side: in, role: main }
+    - { m: pre-trna, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: RNA-polymerase III transkriberer tRNA-genene.
+    mustKnow:
+      - RNA-polymerase III lager også 5S rRNA og U6 i spleisosomet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-3, loc: 's. 31, 37 og 38' }
+
+- id: trna-maturation
+  name: { nb: modning av tRNA, en: tRNA maturation }
+  enzyme: null
+  compartment: nucleus
+  participants:
+    - { m: pre-trna, side: in, role: main }
+    - { m: trna, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      5′-enden klippes, 3′-enden får CCA der aminosyren skal festes, og flere baser modifiseres.
+    mustKnow:
+      - Alle pre-tRNA må modnes, men bare noen har et intron som spleises ut.
+  review:
+    status: draft
+    note: >-
+      Forelesningen navngir ingen enzymer for modningen, så trinnet står uten enzym. Det betyr
+      ikke at det går av seg selv. Figuren viser tRNA fra gjær.
+    sources:
+      - { source: lecture-transcription-3, loc: 's. 38' }
+
+# ---------- rRNA og ribosomer ----------
+
+- id: rrna-transcription
+  name: { nb: transkripsjon av rRNA, en: rRNA transcription }
+  enzyme: rna-polymerase-1
+  compartment: nucleus
+  participants:
+    - { m: rrna-genes, side: in, role: main }
+    - { m: pre-rrna-47s, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: RNA-polymerase I transkriberer rRNA-genene til én lang forløper (47S) i nukleolus.
+    mustKnow:
+      - Forløperen inneholder 18S, 5,8S og 28S rRNA.
+      - 5S rRNA lages for seg av RNA-polymerase III.
+      - rRNA-genene ligger i mange kopier.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-3, loc: 's. 32, 33 og 34' }
+
+- id: rrna-processing
+  name: { nb: modifisering og kløyving av rRNA, en: rRNA modification and cleavage }
+  enzyme: snornp
+  compartment: nucleus
+  participants:
+    - { m: pre-rrna-47s, side: in, role: main }
+    - { m: mature-rrna, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      snoRNP-er viser hvor rRNA skal modifiseres. Deretter kløyves forløperen til 18S, 5,8S og
+      28S.
+    mustKnow:
+      - 47S blir først til 45S pre-rRNA.
+      - 'Modifiseringene er metylering av 2′-OH og omdanning av uridin til pseudouridin.'
+  review:
+    status: draft
+    note: >-
+      snoRNP står som enzym fordi forelesningen knytter det til modifiseringen. Hvilke enzymer
+      som kløyver forløperen, står ikke i forelesningen.
+    sources:
+      - { source: lecture-transcription-3, loc: 's. 35 og 36' }
+      - { source: lecture-nucleus-replication-repair, loc: 's. 38' }
+
+- id: ribosome-subunit-assembly
+  name: { nb: samling av ribosomale subenheter, en: ribosomal subunit assembly }
+  enzyme: null
+  compartment: nucleus
+  participants:
+    - { m: mature-rrna, side: in, role: main }
+    - { m: rrna-5s, side: in, role: co }
+    - { m: ribosomal-proteins, side: in, role: co }
+    - { m: ribosomal-subunits, side: out, role: main, at: nucleus }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: rRNA settes sammen med ribosomale proteiner til den store (60S) og den lille (40S) subenheten.
+    mustKnow:
+      - Den store subenheten har 28S, 5,8S og 5S rRNA. Den lille har 18S.
+      - Nukleolus er cellens ribosomfabrikk og har ingen membran.
+  review:
+    status: draft
+    note: >-
+      Forelesningen nevner faktorer som hjelper til med samlingen, men navngir dem ikke. Trinnet
+      står derfor uten enzym.
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 33, 34 og 36' }
+
+- id: ribosome-subunit-export
+  name: { nb: eksport av ribosomale subenheter, en: export of ribosomal subunits }
+  enzyme: nuclear-pore-complex
+  compartment: nuclear-envelope
+  participants:
+    - { m: ribosomal-subunits, side: in, role: main, at: nucleus }
+    - { m: ribosomal-subunits, side: out, role: main, at: cytosol }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: De ribosomale subenhetene går hver for seg ut gjennom kjerneporene.
+    mustKnow:
+      - Ribosomene arbeider fritt i cytosol eller på ru ER, ikke i kjernen.
+  review:
+    status: draft
+    note: >-
+      At subenhetene eksporteres hver for seg, er ikke fra forelesning. Forelesningen sier at
+      stor og liten enhet går gjennom kjerneporene.
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 23 og 35' }

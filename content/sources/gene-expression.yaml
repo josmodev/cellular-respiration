@@ -1,0 +1,49 @@
+# Forelesningene om cellekjernen, transkripsjon og translasjon (modulukene 16–18).
+# Moduluken følger mappen filen ligger i.
+
+- id: lecture-nucleus-replication-repair
+  kind: lecture
+  citation: >-
+    Forelesninger om cellekjernen, cellesyklus, DNA-replikasjon og DNA-reparasjon, Ragnhild
+    Eskeland, moduluke 16 (Arvestoffet), høsten 2026.
+  moduleWeek: 16
+  short: Forelesning om kjernen, replikasjon og reparasjon, moduluke 16
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke 16/kjernednarep-osloh26.pdf (ikke i git), 131 sider.
+    Kjernen står på s. 7–40, kromatin og cellesyklus på s. 43–68, replikasjon på s. 69–99 og
+    reparasjon på s. 102–125.
+
+- id: lecture-gene-regulation
+  kind: lecture
+  citation: >-
+    Forelesninger om genregulering og epigenetikk, Ragnhild Eskeland, moduluke 17, høsten 2026.
+  moduleWeek: 17
+  short: Forelesning om genregulering, moduluke 17
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke 17/gene_reg_lecture_v2026s.pdf (ikke i git), 133
+    sider.
+
+- id: lecture-transcription-2
+  kind: lecture
+  citation: >-
+    Forelesning «Transcription and RNA processing in eukaryotic cells» (del II), Kay Oliver
+    Schink, moduluke 17, høsten 2026.
+  moduleWeek: 17
+  short: Forelesning om transkripsjon, del II, moduluke 17
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke
+    17/transcription_rna_processing_part_ii_h2026revised.pdf (ikke i git), 48 sider. Den første
+    av de tre forelesningene om transkripsjon mangler i mappen. S. 37 og 38 er merket som
+    utenfor pensum.
+
+- id: lecture-transcription-3
+  kind: lecture
+  citation: >-
+    Forelesning «Transcription and RNA processing in eukaryotic cells» (del III), Kay Oliver
+    Schink, moduluke 17, høsten 2026.
+  moduleWeek: 17
+  short: Forelesning om transkripsjon, del III, moduluke 17
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke
+    17/transcription_rna_processing_part_iii_h2026revised.pdf (ikke i git). S. 16–18, 22 og
+    42–44 er merket som utenfor pensum.

@@ -329,7 +329,10 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
    * Hvor hver vei ligger i cellen: rommet den ligger helt inne i, eller membranene den
    * går over. Sonene selv står i layout/world.yaml.
    */
-  const ZONES: Record<string, { in?: 'cytosol' | 'matrix'; crosses?: MembraneGroup[] }> = {
+  const ZONES: Record<
+    string,
+    { in?: 'cytosol' | 'matrix' | 'nucleus'; crosses?: MembraneGroup[] }
+  > = {
     'membrane-transport': { crosses: ['plasma'] },
     glycolysis: { in: 'cytosol' },
     'anaerobic-glycolysis': { in: 'cytosol' },
@@ -415,20 +418,31 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     'deoxyribonucleotide-synthesis': { in: 'cytosol' },
     'purine-salvage': { in: 'cytosol' },
     'nucleotide-phosphorylation': { in: 'cytosol' },
+    // Moduluke 17: innenfor kjernehylsteret (ingen membran går gjennom).
+    transcription: { in: 'nucleus' },
+    'mrna-processing': { in: 'nucleus' },
+    'trna-synthesis': { in: 'nucleus' },
+    'rrna-synthesis': { in: 'nucleus' },
   }
 
   interface Area {
     label: string
     rect: Rect
-    in?: 'cytosol' | 'matrix' | 'peroxisome'
+    in?: 'cytosol' | 'matrix' | 'peroxisome' | 'nucleus'
     crosses?: readonly MembraneGroup[]
   }
   /**
    * Ekstra områder for en vei som alt har et hovedområde (`partOf` veien selv): trinnet i
    * ER-lumen i glukoneogenesen ligger på tvers av en cisterne i det glatte ER-et.
    */
-  const EXTRA: Record<string, { in?: 'cytosol' | 'matrix'; crosses?: MembraneGroup[] }> = {
+  const EXTRA: Record<
+    string,
+    { in?: 'cytosol' | 'matrix' | 'nucleus'; crosses?: MembraneGroup[] }
+  > = {
     gluconeogenesis: { crosses: ['er'] },
+    // Utenfor kjerneporene: ferdig mRNA og de ribosomale subenhetene i cytosol.
+    'mrna-processing': { in: 'cytosol' },
+    'rrna-synthesis': { in: 'cytosol' },
     // Stripen vest for reguleringen av fruktose-2,6-bisfosfat, der avgreningen ender i glukose.
     glycogenolysis: { in: 'cytosol' },
     // Ureasyklusens matriks-del og karbamylfosfat, og glutamat over sløyfen i
@@ -455,6 +469,7 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       !art.groups['mito-outer'].some((m) => G.inside(p, m.pts)) &&
       !G.inside(p, art.nucleusMid),
     matrix: (p: G.Point) => G.inside(p, bigInner.pts),
+    nucleus: (p: G.Point) => G.inside(p, art.nucleusMid),
     peroxisome: (p: G.Point) => art.groups.peroxisome.some((m) => G.inside(p, m.pts)),
   }
   const corners = ([x, y, w, h]: Rect): G.Point[] => [
@@ -509,6 +524,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       [5680, 3500, 380, 640],
       [5300, 3700, 380, 440],
       [3040, 1300, 520, 330],
+      // Moduluke 17: ferdig mRNA og de ribosomale subenhetene i cytosol, utenfor kjerneporene.
+      [160, 3620, 440, 300],
+      [160, 4360, 440, 280],
     ])
     expect(cell.proposedZones.map((z) => z.id)).toEqual(['peroxisomal-oxidation'])
     expect(rects).toEqual({
@@ -634,6 +652,10 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       'deoxyribonucleotide-synthesis': [2980, 5990, 1480, 190],
       'purine-salvage': [560, 5600, 1060, 440],
       'nucleotide-phosphorylation': [1740, 5600, 1180, 440],
+      transcription: [-3420, 3620, 1280, 300],
+      'mrna-processing': [-2140, 3620, 1560, 300],
+      'trna-synthesis': [-1560, 4110, 1000, 260],
+      'rrna-synthesis': [-2940, 4560, 1700, 340],
     })
   })
 
@@ -1331,11 +1353,11 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
         lysosome: 3,
         peroxisome: 4,
       },
-      totalLength: 144331,
+      totalLength: 143583,
       plasma: [-3726, 312, 7128, 6343],
       mitoOuter: [2949, 1880, 6256, 4770],
       mitoInner: [3061, 2215, 6143, 4658],
-      boundRibosomes: 603,
+      boundRibosomes: 587,
       // 115 (9 polysomer) før purinene (moduluke 16) tok cytosol øst og sør for mitokondriet.
       freeRibosomes: 88,
       clearance: {
@@ -1353,7 +1375,7 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       // nedbrytningen av puriner (moduluke 16).
       // Så ble cellen 800 høyere nederst, med ett lysosom og ett lite mitokondrie til.
       // Så fikk cellekjernen et eget rom i vest (moduluke 16–18): 40864 og 245 før.
-      lipids: 50390,
+      lipids: 50128,
       tiles: 313,
       largestTile: 622,
     })

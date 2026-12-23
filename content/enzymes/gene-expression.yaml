@@ -1,0 +1,123 @@
+# Enzymer og komplekser i transkripsjon og RNA-prosessering (moduluke 17). Alt er utkast
+# (draft) til du selv har kontrollert det mot kilden.
+#
+# Forkortelsene for kildene er de samme som i content/metabolites/gene-expression.yaml.
+# EC-numre og gennavn er utelatt, fordi de ikke er slått opp.
+
+- id: general-transcription-factors
+  name:
+    nb: generelle transkripsjonsfaktorer
+    en: general transcription factors
+    abbr: GTF
+    aliases: [TFIID, TFIIB]
+  kind: protein-complex
+  note: >-
+    TBP er en del av TFIID. Det binder TATA-boksen og bøyer DNA-et.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-2, loc: 's. 13, 14, 15, 16 og 17' }
+
+- id: tfiih
+  name: { nb: TFIIH, en: TFIIH, aliases: [transkripsjonsfaktor IIH, transcription factor IIH] }
+  kind: protein-complex
+  note: Åpner DNA ved startstedet og bruker ATP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-2, loc: 's. 18' }
+
+- id: rna-polymerase-2
+  name:
+    nb: RNA-polymerase II
+    en: RNA polymerase II
+    abbr: Pol II
+  kind: protein-complex
+  note: >-
+    Transkriberer pre-mRNA og mange ikke-kodende RNA. Halen (C-terminalt domene, CTD)
+    fosforyleres og henter enzymene som prosesserer RNA-et.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-2, loc: 's. 10, 23 og 26' }
+
+- id: capping-enzyme
+  name: { nb: capping-enzym, en: capping enzyme }
+  kind: enzyme
+  note: Bindes til den fosforylerte halen på RNA-polymerase II.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-2, loc: 's. 26 og 28' }
+
+- id: spliceosome
+  name: { nb: spleisosom, en: spliceosome }
+  kind: ribonucleoprotein
+  note: >-
+    Består av snRNP-er (små kjerne-RNA med proteiner: U1, U2, U4, U5 og U6) og andre proteiner.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-3, loc: 's. 10, 11 og 13' }
+
+- id: polya-polymerase
+  name:
+    nb: poly(A)-polymerase
+    en: poly(A) polymerase
+    abbr: PAP
+  kind: enzyme
+  note: >-
+    Trenger ingen mal. Kløyvingsfaktorene CPSF og CstF gjenkjenner poly(A)-signalet, kløyver
+    RNA-et og henter PAP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-2, loc: 's. 33, 34 og 35' }
+
+- id: nuclear-pore-complex
+  name:
+    nb: kjerneporekompleks
+    en: nuclear pore complex
+    abbr: NPC
+    aliases: [kjernepore, nuclear pore]
+  kind: protein-complex
+  note: >-
+    Omtrent 30 ulike proteiner. All transport av mRNA, ribosomale subenheter og proteiner
+    mellom kjernen og cytosol går her.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 14, 23, 24 og 28' }
+
+- id: rna-polymerase-3
+  name: { nb: RNA-polymerase III, en: RNA polymerase III, abbr: Pol III }
+  kind: protein-complex
+  note: Transkriberer tRNA, 5S rRNA og noen andre små RNA.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-2, loc: 's. 10' }
+      - { source: lecture-transcription-3, loc: 's. 31 og 37' }
+
+- id: rna-polymerase-1
+  name: { nb: RNA-polymerase I, en: RNA polymerase I, abbr: Pol I }
+  kind: protein-complex
+  note: Transkriberer den store rRNA-forløperen i nukleolus.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-2, loc: 's. 10' }
+      - { source: lecture-transcription-3, loc: 's. 31, 33 og 34' }
+
+- id: snornp
+  name:
+    nb: snoRNP
+    en: small nucleolar ribonucleoprotein
+    abbr: snoRNP
+    aliases: [snoRNA]
+  kind: ribonucleoprotein
+  note: Viser hvilke nukleotider i rRNA som skal modifiseres.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-3, loc: 's. 36' }

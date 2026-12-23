@@ -13,6 +13,7 @@ export const FLAG_LABELS: Record<ReactionFlag, string> = {
   'proton-pumping': 'protonpumping',
   uncoupling: 'frakobling',
   anaplerotic: 'anaplerotisk',
+  process: 'prosess, uten balansert ligning',
 }
 
 export const MECHANISM_LABELS: Record<Regulation['mechanism'], string> = {

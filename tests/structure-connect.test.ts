@@ -304,6 +304,8 @@ describe('sidestoffene ved kofaktorbuen kan velges hver for seg', () => {
     // kroppen lager) er ikke tegnet. Alt annet ved buene skal ha en tegning.
     const undrawn = new Set<string>()
     for (const view of edgeViews) {
+      // Prosesstrinnene (modulukene 16–18) har makromolekyler ved buene.
+      if (view.reaction.flags.includes('process')) continue
       for (const part of [...view.inParts, ...view.outParts]) {
         if (!getStructure(part.id)) undrawn.add(part.id)
       }

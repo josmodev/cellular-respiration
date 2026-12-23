@@ -169,9 +169,9 @@ nucleus:
 er:
   halfWidth: 28
   sheets:
-    - { offset: 148, from: 24, to: 62, attach: 20 }
-    - { offset: 300, from: 28, to: 58 }
-    - { offset: 452, from: 32, to: 50 }
+    - { offset: 148, from: 44, to: 80, attach: 40 }
+    - { offset: 300, from: 48, to: 76 }
+    - { offset: 452, from: 52, to: 70 }
   # Cisternene ved translasjonen: den øverste har rett overside, der ribosomet fester seg.
   rough:
     - { pts: [[1300, 4660], [2000, 4640], [2700, 4660]] }

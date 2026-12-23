@@ -308,6 +308,14 @@
           </li>
           <li>
             <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
+              <g class="mk-edge mk-irreversible mk-process">
+                <MapArrow {...irreversible} step={STEP} />
+              </g>
+            </svg>
+            <span>Prosess (transkripsjon, translasjon): én vei, uten balansert ligning</span>
+          </li>
+          <li>
+            <svg class="mk-key" viewBox="0 0 {W} 26" style:--ls={KEY} aria-hidden="true">
               <g class="mk-edge"><MapArrow {...reversible} step={STEP} /></g>
             </svg>
             <span>

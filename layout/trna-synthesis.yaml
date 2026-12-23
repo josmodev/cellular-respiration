@@ -1,0 +1,14 @@
+# Syntesen av tRNA (moduluke 17), mellom raden for mRNA og nukleolus. origin er tRNA-genet.
+
+pathway: trna-synthesis
+origin: [-1480, 4240]
+template: { kind: free }
+
+nodes:
+  trna-gene: { at: [0, 0], label: S, labelOffset: [0, 8] }
+  pre-trna: { at: [420, 0], label: S, labelOffset: [0, 8] }
+  trna: { at: [840, 0], label: S, labelOffset: [0, 8] }
+
+edges:
+  trna-transcription: { side: left }
+  trna-maturation: { side: left }

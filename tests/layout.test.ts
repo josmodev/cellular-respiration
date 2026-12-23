@@ -1165,8 +1165,8 @@ describe('layout/ (det ekte kartet)', () => {
       // Nodene på en ring plasseres av malen og står på sirkelen, ikke på rutenettet.
       // De har sine egne tester i tests/layout-ring.test.ts.
       if (!onRing(node.key)) {
-        expect(node.x % map.grid, `${node.key} x`).toBe(0)
-        expect(node.y % map.grid, `${node.key} y`).toBe(0)
+        expect(Math.abs(node.x % map.grid), `${node.key} x`).toBe(0)
+        expect(Math.abs(node.y % map.grid), `${node.key} y`).toBe(0)
       }
       // En vei kan ha et ekstra område (`partOf` veien selv): trinnet i ER-lumen hører
       // til glukoneogenesen, men ligger ikke i returløpet. Stasjonen står i ett av dem.
@@ -1458,7 +1458,16 @@ describe('layout/ (det ekte kartet)', () => {
       // Nysyntesen av puriner (moduluke 16) har bare tegning av AMP, og nedbrytningen
       // av puriner har ingen. Det har heller ingen av de nye stasjonene i de fem andre
       // nukleotidveiene.
-      expect([...map.nodes.keys()].filter((key) => !drawn.has(key)).sort()).toEqual([
+      // Gener, RNA og komplekser (modulukene 16–18) er makromolekyler uten strukturformel.
+      const gene = new Set(
+        (graph.layout.world?.zones ?? [])
+          .filter((zone) => zone.family === 'gene')
+          .map((zone) => zone.pathway),
+      )
+      const missing = [...map.nodes.values()].filter(
+        (node) => !drawn.has(node.key) && !gene.has(node.owner),
+      )
+      expect(missing.map((node) => node.key).sort()).toEqual([
         '5-phosphoribosylamine',
         'acetoacetate',
         'acetone',

@@ -216,6 +216,10 @@ export const EnzymeKind = z.enum([
   'respiratory-complex',
   'transporter',
   'uncoupling-protein',
+  /** Flere proteiner som arbeider sammen (RNA-polymerasene, transkripsjonsfaktorene). */
+  'protein-complex',
+  /** RNA og protein sammen (spleisosomet, ribosomet). */
+  'ribonucleoprotein',
 ])
 
 export const Enzyme = z
@@ -339,6 +343,13 @@ export const ReactionFlag = z.enum([
   'proton-pumping',
   'uncoupling',
   'anaplerotic',
+  /**
+   * Et prosesstrinn (transkripsjon, spleising, translasjon): deltakerne sier hva som går inn
+   * og kommer ut, men ligningen er ikke balansert, fordi antallet avhenger av lengden på
+   * genet eller mRNA-et. Trinnet teller ikke i noe regnskap, og par- og karbonsjekken
+   * gjelder ikke. `reversible` skal være false, og trinnet får merket «prosess».
+   */
+  'process',
 ])
 
 /**
@@ -659,7 +670,7 @@ export const CompartmentShape = z
  * Familien en vei hører til på kartet: en redaksjonell gruppering for kartet, ikke
  * foreleserens inndeling.
  */
-export const RouteFamily = z.enum(['carb', 'energy', 'lipid', 'nitrogen', 'other'])
+export const RouteFamily = z.enum(['carb', 'energy', 'lipid', 'nitrogen', 'gene', 'other'])
 
 /** Rang på kartet: 1 hovedvei, 2 vei, 3 sidevei. */
 export const RouteRank = z.union([z.literal(1), z.literal(2), z.literal(3)])
@@ -795,7 +806,7 @@ export const WorldLayout = z.strictObject({
       z.strictObject({
         name: Nb,
         letter: z.string().max(1),
-        shape: z.enum(['hex', 'circle', 'square', 'diamond', 'none']),
+        shape: z.enum(['hex', 'circle', 'square', 'diamond', 'triangle', 'none']),
       }),
     )
     .optional(),

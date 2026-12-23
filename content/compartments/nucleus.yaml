@@ -1,0 +1,35 @@
+# Cellekjernen (modulukene 16–18). Nukleolus har ingen membran, så den er en del av kjernen og
+# ikke et eget kompartment.
+
+- id: nuclear-envelope
+  name:
+    nb: kjernehylsteret
+    en: nuclear envelope
+    aliases: [kjernemembranen, nuclear membrane]
+  kind: membrane
+  separates: [cytosol, nucleus]
+  organelle: nucleus
+  note: >-
+    To membraner med et smalt rom mellom. Den ytre henger sammen med ru ER. Kjerneporene går
+    gjennom begge.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 14 og 40' }
+
+- id: nucleus
+  name:
+    nb: cellekjernen
+    en: nucleus
+    aliases: [kjernen, nukleus]
+  short: kjernen
+  kind: space
+  parent: cytosol
+  organelle: nucleus
+  note: >-
+    Rommet innenfor kjernehylsteret, med det meste av cellens DNA. Her skjer replikasjon,
+    transkripsjon og prosessering av RNA. Nukleolus, der ribosomene lages, har ingen membran.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 13, 33, 34 og 40' }

@@ -1546,6 +1546,8 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         'glycogenolysis-liver',
         'gmp-from-imp',
         'lipid-synthesis-from-glycerol',
+        // Ferdig mRNA og de ribosomale subenhetene i cytosol (partOf). Moduluke 17.
+        'mrna-processing',
         'oxphos-succinate',
         // Pentosefosfatveien: de to fasene ligger i området til hele veien (within).
         'pentose-phosphate-non-oxidative-phase',
@@ -1554,6 +1556,7 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         // Nedbrytningen av puriner deler område (within).
         'purine-degradation-amp-via-adenosine',
         'purine-degradation-gmp',
+        'rrna-synthesis',
         'uncoupling',
         'urea-cycle',
         'urea-cycle',

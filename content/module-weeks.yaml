@@ -95,11 +95,24 @@
     sør for mitokondriet. Nederst i cytosol står nysyntesen av pyrimidiner, tymidylat med
     folat, ribonukleotidreduktase, gjenbruk av puriner og kinasene. Alle veiene står også i
     banearket og øves i «Øv» (området Nukleotider). Resten av
-    moduluken (DNA-struktur, kjernen, replikasjon og reparasjon) er planlagt, men har ingen
-    plass i kartet ennå.
+    moduluken (DNA-struktur, replikasjon og reparasjon) er planlagt i cellekjernen vest i
+    cellen.
   review:
     status: draft
     note: >-
       Tittelen er fra blokkplanen. Forelesningene om nukleotidmetabolismen (Jahnsen og
       Sekulić) ligger i mappen for moduluke 16, og moduluken er satt etter den. Det må
       bekreftes mot timeplanen.
+
+- week: 17
+  title: Transkripsjon, genregulering, epigenetikk
+  role: core
+  note: >-
+    Transkripsjonen, prosesseringen av mRNA, tRNA og rRNA med ribosomene er tegnet i
+    cellekjernen vest i cellen, med ferdig mRNA og ribosomale subenheter ut gjennom
+    kjerneporene. Trinnene er prosesser uten balansert ligning, så de har ikke noe
+    energiregnskap. Transkripsjon i bakterier, lac-operonet og laboratoriemetodene tegnes ikke
+    i levercellen. Genregulering og epigenetikk er planlagt.
+  review:
+    status: draft
+    note: Tittelen er fra blokkplanen. Moduluken følger mappen forelesningene ligger i.

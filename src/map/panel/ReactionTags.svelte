@@ -40,6 +40,8 @@
       })
     } else if (kind === 'reversible') {
       out.push({ key: 'kind', text: cap(UI.reversible), tone: 'neutral', addition })
+    } else if (kind === 'process') {
+      out.push({ key: 'kind', text: cap(UI.processTag), tone: 'neutral' })
     } else if (kind === 'transport') {
       out.push({ key: 'kind', text: cap(UI.transportTag), tone: 'neutral' })
     } else {
@@ -57,9 +59,9 @@
         micro: 'rate-limiting',
       })
     }
-    // Transport står allerede i merket for hva slags trinn det er.
+    // Transport og prosess står allerede i merket for hva slags trinn det er.
     for (const flag of reaction.flags) {
-      if (flag === 'rate-limiting' || flag === 'transport') continue
+      if (flag === 'rate-limiting' || flag === 'transport' || flag === 'process') continue
       out.push({ key: flag, ...labelParts(FLAG_LABELS[flag]), tone: 'neutral' })
     }
     return out

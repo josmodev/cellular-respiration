@@ -1,0 +1,18 @@
+# Prosesseringen av mRNA (moduluke 17), i samme rad som transkripsjonen og ut gjennom
+# kjerneporen til cytosol. origin er pre-mRNA (plassert av layout/transcription.yaml).
+
+pathway: mrna-processing
+origin: [-2140, 3760]
+template: { kind: free }
+
+nodes:
+  capped-pre-mrna: { at: [440, 0], label: S, labelOffset: [0, 8], short: true }
+  spliced-pre-mrna: { at: [880, 0], label: S, labelOffset: [0, 8] }
+  mrna@nucleus: { at: [1340, 0], label: S, labelOffset: [0, 8], short: true }
+  mrna@cytosol: { at: [2520, 0], label: N, labelOffset: [0, -8], short: true }
+
+edges:
+  five-prime-capping: { side: left }
+  pre-mrna-splicing: { side: left }
+  cleavage-polyadenylation: { side: left }
+  mrna-export: { side: left, enzymeAt: 0.75 }

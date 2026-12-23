@@ -1,0 +1,94 @@
+# Transkripsjon og RNA-prosessering i cellekjernen (moduluke 17). Alt er utkast (draft) til du
+# selv har kontrollert det mot kilden.
+#
+#   transcription     gen → preinitieringskompleks → åpent kompleks → pre-mRNA
+#   mrna-processing   pre-mRNA → 5′-cap → spleising → poly(A) → ut i cytosol
+#   trna-synthesis    tRNA-gen → pre-tRNA → tRNA
+#   rrna-synthesis    rRNA-gener → 47S → 18S, 5,8S og 28S → subenheter → ut i cytosol
+#
+# Alle trinnene er prosesstrinn, så veiene har ikke noe nettoregnskap (`net`).
+# Transkripsjon i bakterier, lac-operonet og laboratoriemetodene er ikke tegnet: kartet er en
+# levercelle.
+
+- id: transcription
+  name:
+    nb: transkripsjon
+    en: transcription
+    aliases: [transkripsjon av mRNA, RNA-polymerase II]
+  status: active
+  topology: linear
+  compartments: [nucleus]
+  steps:
+    - { reaction: preinitiation-complex-assembly, phase: Initiering }
+    - { reaction: promoter-opening, phase: Initiering }
+    - { reaction: transcript-elongation, phase: Elongering }
+  summary: >-
+    RNA-polymerase II kopierer genet til pre-mRNA. Generelle transkripsjonsfaktorer samles på
+    promoteren og henter polymerasen, TFIIH åpner DNA-et, og fosforylering av halen på
+    polymerasen slipper den løs. Termineringen henger sammen med poly(A)-signalet og står i
+    prosesseringen av mRNA.
+  tagline: DNA → pre-mRNA
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-2, loc: 's. 10, 13, 17, 18, 23 og 26' }
+      - { source: lecture-gene-regulation, loc: 's. 67 og 81' }
+
+- id: mrna-processing
+  name:
+    nb: prosessering av mRNA
+    en: mRNA processing
+    aliases: [RNA-prosessering, mRNA-modning]
+  status: active
+  topology: linear
+  compartments: [nucleus, nuclear-envelope, cytosol]
+  steps:
+    - { reaction: five-prime-capping }
+    - { reaction: pre-mrna-splicing }
+    - { reaction: cleavage-polyadenylation }
+    - { reaction: mrna-export }
+  summary: >-
+    Pre-mRNA får 5′-cap, intronene spleises ut, og 3′-enden kløyves og får en poly(A)-hale. Det
+    meste skjer mens genet fortsatt transkriberes. Bare ferdig mRNA går ut gjennom kjerneporen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-2, loc: 's. 27, 28, 30, 31, 34, 35 og 41' }
+      - { source: lecture-transcription-3, loc: 's. 5, 13 og 14' }
+      - { source: lecture-nucleus-replication-repair, loc: 's. 28' }
+
+- id: trna-synthesis
+  name: { nb: syntese av tRNA, en: tRNA synthesis, aliases: [tRNA-syntese] }
+  status: active
+  topology: linear
+  compartments: [nucleus]
+  steps:
+    - { reaction: trna-transcription }
+    - { reaction: trna-maturation }
+  summary: RNA-polymerase III lager pre-tRNA, som klippes og modifiseres til ferdig tRNA.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-3, loc: 's. 37 og 38' }
+
+- id: rrna-synthesis
+  name:
+    nb: rRNA og ribosomer
+    en: rRNA and ribosome synthesis
+    aliases: [rRNA-syntese, ribosombiogenese, ribosome biogenesis]
+  status: active
+  topology: linear
+  compartments: [nucleus, nuclear-envelope, cytosol]
+  steps:
+    - { reaction: rrna-transcription }
+    - { reaction: rrna-processing }
+    - { reaction: ribosome-subunit-assembly }
+    - { reaction: ribosome-subunit-export }
+  summary: >-
+    I nukleolus lager RNA-polymerase I én lang rRNA-forløper. Den modifiseres og kløyves, og
+    rRNA settes sammen med proteiner til ribosomale subenheter som går ut i cytosol.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-3, loc: 's. 32, 33, 34, 35 og 36' }
+      - { source: lecture-nucleus-replication-repair, loc: 's. 23, 34 og 36' }
