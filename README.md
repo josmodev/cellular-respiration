@@ -413,7 +413,7 @@ Bare nevnt, ikke gjennomgått i moduluke 11–14: fettsyresyntese, kolesterolsyn
 
 ### Moduluke 15–18 og introen
 
-Lest 19.11.2026. Ingen av filene er høst 2026-utgaver, så de brukes for innhold og rekkefølge, ikke for datoer.
+Lest 19.11.2026, i utgaver fra før høsten 2026. Forelesningen «Nukleotider og DNA» (moduluke 16) er 23.12.2026 byttet til utgaven fra 30.11.2026, og nukleotidinnholdet er kontrollert mot den. De andre nye utgavene for moduluke 16–18 er ikke gjennomgått ennå.
 
 | Moduluke            | Innhold                                                                                                                                                        | På kartet                                                                                                     |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |

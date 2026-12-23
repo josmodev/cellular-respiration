@@ -91,8 +91,8 @@
       - { source: lecture-nucleotide-metabolism, loc: 's. 2' }
       - { source: lecture-nucleotide-metabolism, loc: 's. 22–25' }
       - { source: lecture-nucleotide-metabolism, loc: 's. 36' }
-      - { source: lecture-dna-nucleotides, loc: 's. 59' }
-      - { source: lecture-dna-nucleotides, loc: 's. 68–69' }
+      - { source: lecture-dna-nucleotides, loc: 's. 63' }
+      - { source: lecture-dna-nucleotides, loc: 's. 72–73' }
 
 - id: q-purine-synthesis-regulation
   area: area-nucleotides
@@ -123,7 +123,7 @@
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 23–25' }
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
-      - { source: lecture-dna-nucleotides, loc: 's. 64–66' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68–70' }
 
 - id: q-ribonucleotide-reductase
   area: area-nucleotides
@@ -149,7 +149,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 29–31' }
-      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
 
 - id: q-thymidylate-folate-drugs
   area: area-nucleotides
@@ -179,7 +179,7 @@
       - { source: lecture-nucleotide-metabolism, loc: 's. 2' }
       - { source: lecture-nucleotide-metabolism, loc: 's. 25' }
       - { source: lecture-nucleotide-metabolism, loc: 's. 48–51' }
-      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+      - { source: lecture-dna-nucleotides, loc: 's. 79' }
 
 - id: q-purine-degradation
   area: area-nucleotides
@@ -212,7 +212,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83' }
 
 - id: q-gout-allopurinol
   area: area-nucleotides
@@ -238,12 +238,12 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32–34' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78' }
-      - { source: lecture-dna-nucleotides, loc: 's. 80' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83' }
+      - { source: lecture-dna-nucleotides, loc: 's. 85' }
     note: >-
       Forelesningene er ikke helt enige om årsaken. J s. 32 sier at for liten utskillelse er
-      det vanligste. S s. 80 nevner for liten utskillelse og økt nedbrytning av puriner side
-      om side. Begge svarene bør godtas.
+      det vanligste. Overskriften på S s. 85 sier at urinsyregikt skyldes feil i
+      purinnedbrytningen. Begge svarene bør godtas.
 
 - id: q-lesch-nyhan
   area: area-nucleotides
@@ -271,7 +271,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 37' }
-      - { source: lecture-dna-nucleotides, loc: 's. 68' }
+      - { source: lecture-dna-nucleotides, loc: 's. 72' }
     note: >-
       Ikke fra forelesning i ord: at mer PRPP og mindre IMP og GMP øker nysyntesen gjennom
       amidotransferasen (aktivator og hemmere, J s. 25). J s. 37 sier bare at nysyntesen øker.
@@ -301,7 +301,7 @@
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
       - { source: lecture-nucleotide-metabolism, loc: 's. 38–42' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78–79' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83–84' }
 
 - id: q-cps1-vs-cps2
   area: area-nucleotides
@@ -327,7 +327,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 44–46' }
-      - { source: lecture-dna-nucleotides, loc: 's. 70' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74' }
     note: >-
       Tabellen på J s. 44 sier at ATP aktiverer CPS II, figurene på J s. 45 og 46 sier PRPP.
       Begge bør godtas.

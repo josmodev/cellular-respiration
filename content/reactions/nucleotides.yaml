@@ -9,7 +9,7 @@
 # Ingen av veiene er tegnet på kartet ennå (content/pathways/nucleotides.yaml).
 #
 # Reaksjonene er skrevet i den retningen forelesningens figur tegner dem. Kinasene har
-# dobbeltpil (J s. 28, S s. 67 og 71) og er reversible. Alle andre trinn har enveispil.
+# dobbeltpil (J s. 28, S s. 71 og 75) og er reversible. Alle andre trinn har enveispil.
 #
 # Tall for ATP og annen energi skrives ikke for hånd: de regnes ut fra deltakerne. Tallene
 # som står i teksten (2 ATP i karbamylfosfatsyntetase II og 4 ATP fra
@@ -67,11 +67,11 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 23 og 24' }
-      - { source: lecture-dna-nucleotides, loc: 's. 62, 63, 64 og 65' }
+      - { source: lecture-dna-nucleotides, loc: 's. 66, 67, 68 og 69' }
     note: >-
-      Enveispil i figuren (J s. 23, S s. 65). Ikke fra forelesning: at reguleringen er
-      allosterisk. Figurene viser bare aktivator og hemmere. S s. 64 skriver at også
-      pyrimidinribonukleotider hemmer. J s. 23 og S s. 65 skriver bare purinribonukleotider,
+      Enveispil i figuren (J s. 23, S s. 69). Ikke fra forelesning: at reguleringen er
+      allosterisk. Figurene viser bare aktivator og hemmere. S s. 68 skriver at også
+      pyrimidinribonukleotider hemmer. J s. 23 og S s. 69 skriver bare purinribonukleotider,
       og innholdet følger dem.
 
 # ---------- purinsyntesen til IMP ----------
@@ -125,9 +125,9 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25' }
-      - { source: lecture-dna-nucleotides, loc: 's. 64 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68 og 80' }
     note: >-
-      Enveispil i figuren (J s. 25). «First-committed step» står på S s. 64. Ikke fra
+      Enveispil i figuren (J s. 25). «First-committed step» står på S s. 68. Ikke fra
       forelesning: at hemmingen og aktiveringen er allosterisk. Figurene viser bare
       hemmere og aktivator.
 
@@ -193,20 +193,20 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 22, 25 og 26' }
-      - { source: lecture-dna-nucleotides, loc: 's. 60, 61, 64, 68 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 64, 65, 68, 72 og 80' }
     note: >-
       Samlereaksjon for ni trinn, etter mønsteret fra enzymene fra lanosterol til kolesterol.
-      Forelesningene viser trinnene (J s. 25) eller forkortelsene for enzymene (S s. 75), men
+      Forelesningene viser trinnene (J s. 25) eller forkortelsene for enzymene (S s. 80), men
       læringsmålet og LSB-arket ber om hovedtrekk. Deltakerne er summen av Jahnsens figur
       (4 ATP inn, 4 ADP og 4 Pᵢ ut), med ett unntak for vann. Figuren tegner H₂O tre steder
       i de ni trinnene: inn ved syntetasen som henter nitrogen fra glutamin, inn ved
       adenylosuksinatlyasen og ut ved syklohydrolasen. Summen av figuren blir dermed netto
       ett H₂O inn. Ikke fra forelesning: vannet ved lyasen er utelatt, fordi spaltingen av
       fumarat ikke bruker vann. Da går vannet i null, og samlereaksjonen står uten vann. Mg²⁺,
-      K⁺ og Mn²⁺, som figuren viser ved noen av syntetasene, er ikke lagt inn. Enveispiler i figuren (J s. 25). Foreleserne er uenige om energikostnaden. S s. 68
-      skriver «5-6 ATPs» for nysyntesen, og S s. 75 «8 to 9 ATP». Tallet som regnes ut fra
-      Jahnsens figur, står i regnskapet til veien. S s. 75 skriver HCO₃⁻ der Jahnsen skriver
-      CO₂, og S s. 60 gir N⁵,N¹⁰-metenyltetrahydrofolat som kilde til ett av karbonene.
+      K⁺ og Mn²⁺, som figuren viser ved noen av syntetasene, er ikke lagt inn. Enveispiler i figuren (J s. 25). Foreleserne er uenige om energikostnaden: S s. 80
+      skriver «8 to 9 ATP» for nysyntesen. Tallet som regnes ut fra Jahnsens figur, står i
+      regnskapet til veien. S s. 80 skriver HCO₃⁻ der Jahnsen skriver
+      CO₂, og S s. 64 gir N⁵,N¹⁰-metenyltetrahydrofolat som kilde til ett av karbonene.
 
 # ---------- fra IMP til AMP og GMP ----------
 
@@ -243,10 +243,10 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
-      - { source: lecture-dna-nucleotides, loc: 's. 64 og 66' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68 og 70' }
     note: >-
       Enveispil i figuren (J s. 27). Ikke fra forelesning: at krysningen (GTP til AMP, ATP
-      til GMP) holder de to i balanse. S s. 64 skriver bare «Need for GTP» og «Need for
+      til GMP) holder de to i balanse. S s. 68 skriver bare «Need for GTP» og «Need for
       ATP». Ikke fra forelesning: at hemmingen er allosterisk.
 
 - id: adenylosuccinate-lyase
@@ -274,9 +274,9 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25 og 27' }
-      - { source: lecture-dna-nucleotides, loc: 's. 66 og 78' }
+      - { source: lecture-dna-nucleotides, loc: 's. 70 og 83' }
     note: >-
-      Enveispil i figuren (J s. 27). Purinnukleotidsyklusen (S s. 78) står bare hos Sekulić
+      Enveispil i figuren (J s. 27). Purinnukleotidsyklusen (S s. 83) står bare hos Sekulić
       og er ikke lagt inn som egen vei ennå.
 
 - id: imp-dehydrogenase
@@ -318,7 +318,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
-      - { source: lecture-dna-nucleotides, loc: 's. 64 og 66' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68 og 70' }
     note: >-
       Enveispil i figuren (J s. 27). Ikke fra forelesning: at oksidasjonen skjer på C2, og at
       hemmingen fra GMP er allosterisk.
@@ -354,11 +354,11 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
-      - { source: lecture-dna-nucleotides, loc: 's. 64 og 66' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68 og 70' }
     note: >-
       Enveispil i figuren (J s. 27). Foreleserne skriver trinnet ulikt. J s. 27 har ATP →
-      AMP + PPᵢ uten vann, og innholdet følger det. S s. 66 har vann på substratsiden, og
-      S s. 64 skriver ATP → ADP + Pᵢ.
+      AMP + PPᵢ uten vann, og innholdet følger det. S s. 70 har to figurer: den ene har vann
+      på substratsiden, den andre ikke. S s. 68 skriver ATP → ADP + Pᵢ.
 
 # ---------- kinasene ----------
 
@@ -390,8 +390,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28 og 29' }
-      - { source: lecture-dna-nucleotides, loc: 's. 67' }
-    note: Dobbeltpil i figuren (J s. 28, S s. 67).
+      - { source: lecture-dna-nucleotides, loc: 's. 71' }
+    note: Dobbeltpil i figuren (J s. 28, S s. 71).
 
 - id: guanylate-kinase
   name:
@@ -419,8 +419,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28 og 29' }
-      - { source: lecture-dna-nucleotides, loc: 's. 67' }
-    note: Dobbeltpil i figuren (J s. 28, S s. 67).
+      - { source: lecture-dna-nucleotides, loc: 's. 71' }
+    note: Dobbeltpil i figuren (J s. 28, S s. 71).
 
 - id: ndp-kinase-gdp
   name:
@@ -444,8 +444,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28 og 29' }
-      - { source: lecture-dna-nucleotides, loc: 's. 67' }
-    note: Dobbeltpil i figuren (J s. 28, S s. 67).
+      - { source: lecture-dna-nucleotides, loc: 's. 71' }
+    note: Dobbeltpil i figuren (J s. 28, S s. 71).
 
 - id: ndp-kinase-cdp
   name:
@@ -469,8 +469,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28' }
-      - { source: lecture-dna-nucleotides, loc: 's. 67' }
-    note: Dobbeltpil i figuren (J s. 28, S s. 67).
+      - { source: lecture-dna-nucleotides, loc: 's. 71' }
+    note: Dobbeltpil i figuren (J s. 28, S s. 71).
 
 - id: ndp-kinase-udp
   name:
@@ -494,10 +494,10 @@
   review:
     status: draft
     sources:
-      - { source: lecture-dna-nucleotides, loc: 's. 71' }
+      - { source: lecture-dna-nucleotides, loc: 's. 75' }
       - { source: lecture-nucleotide-metabolism, loc: 's. 28, 29 og 46' }
     note: >-
-      Ligningen med likevektspil står på S s. 71, uten enzymnavn. Jahnsen viser trinnet som
+      Ligningen med likevektspil står på S s. 75, uten enzymnavn. Jahnsen viser trinnet som
       en pil (s. 46). At det er nukleosiddifosfatkinase, er en slutning fra J s. 28 og 29.
 
 - id: ump-kinase
@@ -521,10 +521,10 @@
   review:
     status: draft
     sources:
-      - { source: lecture-dna-nucleotides, loc: 's. 71' }
+      - { source: lecture-dna-nucleotides, loc: 's. 75' }
       - { source: lecture-nucleotide-metabolism, loc: 's. 46' }
     note: >-
-      Ligningen med likevektspil står på S s. 71, uten enzymnavn. Jahnsen viser trinnet som
+      Ligningen med likevektspil står på S s. 75, uten enzymnavn. Jahnsen viser trinnet som
       en pil (s. 46).
 
 # ---------- deoksyribonukleotidene ----------
@@ -574,18 +574,18 @@
     - by: hydroxyurea
       effect: inhibits
       mechanism: drug
-      note: Cellegift (S s. 73).
+      note: Cellegift (S s. 78).
   review:
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 29, 30, 31, 39 og 40' }
-      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
     note: >-
-      Enveispil i figuren (J s. 30, S s. 73). Ett generisk trinn (NDP → dNDP), slik figuren
+      Enveispil i figuren (J s. 30, S s. 78). Ett generisk trinn (NDP → dNDP), slik figuren
       tegner det med «Base». Hvilke nukleotider spesifisitetssetene styrer mot hverandre, står
       ikke i forelesningene. Jahnsen tegner også dUDP fra UDP (s. 46), og dADP og dGDP (s.
       29). Ikke fra forelesning: at reguleringen fra ATP og dATP er allosterisk. Figurene
-      (J s. 31, S s. 73) viser regulatoriske seter, men bruker ikke ordet.
+      (J s. 31, S s. 78) viser regulatoriske seter, men bruker ikke ordet.
 
 - id: thioredoxin-reductase
   name:
@@ -611,8 +611,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 30' }
-      - { source: lecture-dna-nucleotides, loc: 's. 73' }
-    note: Enveispil i figuren (J s. 30, S s. 73).
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+    note: Enveispil i figuren (J s. 30, S s. 78).
 
 # ---------- gjenbruk av puriner ----------
 
@@ -643,9 +643,9 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 35, 36 og 37' }
-      - { source: lecture-dna-nucleotides, loc: 's. 68 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 72 og 80' }
     note: >-
-      Enveispil i figuren (J s. 36 og 37, S s. 68).
+      Enveispil i figuren (J s. 36 og 37, S s. 72).
 
 - id: hgprt-guanine
   name:
@@ -670,8 +670,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 35, 36 og 37' }
-      - { source: lecture-dna-nucleotides, loc: 's. 68 og 75' }
-    note: Enveispil i figuren (J s. 36 og 37, S s. 68).
+      - { source: lecture-dna-nucleotides, loc: 's. 72 og 80' }
+    note: Enveispil i figuren (J s. 36 og 37, S s. 72).
 
 - id: aprt
   name:
@@ -695,8 +695,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 35, 36 og 37' }
-      - { source: lecture-dna-nucleotides, loc: 's. 68 og 75' }
-    note: Enveispil i figuren (J s. 36 og 37, S s. 68).
+      - { source: lecture-dna-nucleotides, loc: 's. 72 og 80' }
+    note: Enveispil i figuren (J s. 36 og 37, S s. 72).
 
 - id: adenosine-kinase
   name:
@@ -751,10 +751,12 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32, 35 og 38' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83 og 84' }
     note: >-
-      Enveispil i figuren (J s. 32). Figuren skriver NH₃. Innholdet fører ammoniakk og
-      ammonium som ett stoff. Sekulić viser AMP-deaminase bare i purinnukleotidsyklusen i
-      muskel (S s. 78).
+      Enveispil i figuren (J s. 32, S s. 84). Figuren skriver NH₃. Innholdet fører ammoniakk
+      og ammonium som ett stoff. Sekulić viser AMP-deaminase i figuren om ADA-mangel (S s.
+      84) og i purinnukleotidsyklusen i muskel (S s. 83), men ikke i oversikten over
+      nedbrytningen (S s. 83).
 
 - id: nucleotidase-amp
   name:
@@ -778,8 +780,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78' }
-    note: Enveispil i figuren (J s. 32, S s. 78).
+      - { source: lecture-dna-nucleotides, loc: 's. 83' }
+    note: Enveispil i figuren (J s. 32, S s. 83).
 
 - id: nucleotidase-imp
   name:
@@ -803,7 +805,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
-    note: Enveispil i figuren (J s. 32).
+      - { source: lecture-dna-nucleotides, loc: 's. 84' }
+    note: Enveispil i figuren (J s. 32, S s. 84).
 
 - id: nucleotidase-gmp
   name:
@@ -827,8 +830,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78' }
-    note: Enveispil i figuren (J s. 32, S s. 78).
+      - { source: lecture-dna-nucleotides, loc: 's. 83' }
+    note: Enveispil i figuren (J s. 32, S s. 83).
 
 - id: adenosine-deaminase
   name:
@@ -860,9 +863,9 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32, 38, 40, 41 og 42' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78 og 79' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83 og 84' }
     note: >-
-      Enveispil i figuren (J s. 32, S s. 78). Genterapien står på J s. 41 og 42 og S s. 79.
+      Enveispil i figuren (J s. 32, S s. 83). Genterapien står på J s. 41 og 42 og S s. 84.
 
 - id: pnp-inosine
   name:
@@ -889,8 +892,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78' }
-    note: Enveispil i figuren (J s. 32, S s. 78).
+      - { source: lecture-dna-nucleotides, loc: 's. 83' }
+    note: Enveispil i figuren (J s. 32, S s. 83).
 
 - id: pnp-guanosine
   name:
@@ -915,8 +918,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78' }
-    note: Enveispil i figuren (J s. 32, S s. 78).
+      - { source: lecture-dna-nucleotides, loc: 's. 83' }
+    note: Enveispil i figuren (J s. 32, S s. 83).
 
 - id: guanase
   name:
@@ -941,9 +944,9 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83' }
     note: >-
-      Enveispil i figuren (J s. 32, S s. 78). Figuren skriver NH₃, som her er ført som
+      Enveispil i figuren (J s. 32, S s. 83). Figuren skriver NH₃, som her er ført som
       ammonium.
 
 - id: xanthine-oxidase-hypoxanthine
@@ -980,9 +983,9 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83' }
     note: >-
-      Enveispil i figuren (J s. 32, S s. 78). J s. 32 har O₂ og H₂O inn, S s. 78 bare O₂.
+      Enveispil i figuren (J s. 32, S s. 83). J s. 32 har O₂ og H₂O inn, S s. 83 bare O₂.
       Innholdet følger Jahnsen. Hvordan allopurinol hemmer, står ikke i forelesningene.
 
 - id: xanthine-oxidase-xanthine
@@ -1020,12 +1023,12 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32, 33 og 34' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78 og 80' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83 og 85' }
     note: >-
-      Enveispil i figuren (J s. 32, S s. 78). J s. 32 har O₂ og H₂O inn, S s. 78 bare O₂.
+      Enveispil i figuren (J s. 32, S s. 83). J s. 32 har O₂ og H₂O inn, S s. 83 bare O₂.
       Innholdet følger Jahnsen. J s. 32 sier at for liten utskillelse er den vanligste
-      årsaken, mens S s. 80 nevner for liten utskillelse og økt nedbrytning av puriner side
-      om side.
+      årsaken, mens overskriften på S s. 85 bare sier at urinsyregikt skyldes feil i
+      purinnedbrytningen. Innholdet følger Jahnsen.
 
 # ---------- pyrimidinsyntesen ----------
 
@@ -1079,11 +1082,11 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 43, 44, 45 og 46' }
-      - { source: lecture-dna-nucleotides, loc: 's. 69, 70 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 73, 74 og 80' }
     note: >-
-      Enveispil i figuren (J s. 45). «The rate-limiting step» står på S s. 70. Foreleserne
+      Enveispil i figuren (J s. 45). «The rate-limiting step» står på S s. 74. Foreleserne
       er uenige om ligningen. Jahnsen (s. 45 og 46) skriver CO₂ og ingen vann, og innholdet
-      følger det, slik karbamylfosfatsyntetase I er skrevet. Sekulić (s. 70 og 75) skriver
+      følger det, slik karbamylfosfatsyntetase I er skrevet. Sekulić (s. 74 og 80) skriver
       HCO₃⁻ og H₂O. Aktivatoren er også uklar: tabellen på J s. 44 sier ATP, figurene på J s.
       45 og 46 sier PRPP. Begge er lagt inn, og ATP er merket som omstridt i «Øv». Ikke fra
       forelesning: at reguleringen er allosterisk.
@@ -1112,7 +1115,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 43 og 45' }
-      - { source: lecture-dna-nucleotides, loc: 's. 69, 70 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 73, 74 og 80' }
     note: Enveispil i figuren (J s. 45).
 
 - id: dihydroorotase
@@ -1136,9 +1139,9 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
-      - { source: lecture-dna-nucleotides, loc: 's. 69, 70 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 73, 74 og 80' }
     note: >-
-      Enveispil i figuren (J s. 45). J s. 45 og S s. 75 skriver H₂O ut, S s. 70 OH⁻.
+      Enveispil i figuren (J s. 45). J s. 45 og S s. 80 skriver H₂O ut, S s. 74 OH⁻.
 
 - id: dihydroorotate-dehydrogenase
   name:
@@ -1163,11 +1166,11 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
-      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
     note: >-
       Enveispil i figuren (J s. 45). Foreleserne er uenige. Jahnsen (s. 45) tegner FMN →
       FMNH₂ og ingen plassering, og støkiometrien følger ham. Sekulić tegner enzymet i
-      mitokondriet med kinon (koenzym Q) som elektronmottaker (s. 70 og 75). Den versjonen
+      mitokondriet med kinon (koenzym Q) som elektronmottaker (s. 74 og 80). Den versjonen
       er ikke lagt inn som egen reaksjon. Ikke fra forelesning: at enzymet sitter i den
       indre mitokondriemembranen. Dihydroorotat og orotat er ført i cytosol, slik
       suksinatdehydrogenase har suksinat og fumarat i matriks: da viser banearket ingen
@@ -1201,8 +1204,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
-      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
-    note: Enveispil i figuren (J s. 45, S s. 70).
+      - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
+    note: Enveispil i figuren (J s. 45, S s. 74).
 
 - id: omp-decarboxylase
   name:
@@ -1227,8 +1230,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45 og 46' }
-      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
-    note: Enveispil i figuren (J s. 45, S s. 70).
+      - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
+    note: Enveispil i figuren (J s. 45, S s. 74).
 
 - id: ctp-synthetase
   name:
@@ -1256,10 +1259,10 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 46 og 47' }
-      - { source: lecture-dna-nucleotides, loc: 's. 71' }
+      - { source: lecture-dna-nucleotides, loc: 's. 75' }
     note: >-
-      Enveispil i figuren (J s. 47, S s. 71). S s. 71 viser Mg²⁺ ved enzymet og NH₃ fra
-      glutamin som mellomledd. Begge figurene (J s. 47, S s. 71) utelater vann, og
+      Enveispil i figuren (J s. 47, S s. 75). S s. 75 viser Mg²⁺ ved enzymet og NH₃ fra
+      glutamin som mellomledd. Begge figurene (J s. 47, S s. 75) utelater vann, og
       innholdet følger dem. Ikke fra forelesning: at amidnitrogenet frigjøres fra glutamin
       ved hydrolyse, så trinnet egentlig bruker ett H₂O. Oksygenet går derfor ikke opp i
       ligningen slik den står.
@@ -1305,9 +1308,9 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 46, 48 og 51' }
-      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+      - { source: lecture-dna-nucleotides, loc: 's. 79' }
     note: >-
-      Enveispil i figuren (J s. 48 og 51, S s. 74). Dihydrofolat er ført som hovedprodukt ved
+      Enveispil i figuren (J s. 48 og 51, S s. 79). Dihydrofolat er ført som hovedprodukt ved
       siden av dTMP, slik at neste trinn i veien (dihydrofolatreduktase) henger sammen med
       dette.
 
@@ -1345,10 +1348,10 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25, 48, 49, 50 og 51' }
-      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+      - { source: lecture-dna-nucleotides, loc: 's. 79' }
     note: >-
       Enveispil i figuren (J s. 48 og 51). J s. 49 (figur fra Marks) har dobbeltpiler.
-      Trimetoprim og aminopterin (S s. 74) er ikke lagt inn som regulatorer, se
+      Trimetoprim og aminopterin (S s. 79) er ikke lagt inn som regulatorer, se
       enzymet. Hvordan tetrahydrofolat blir til N⁵,N¹⁰-metylentetrahydrofolat igjen, er ikke
       lagt inn: Jahnsen viser det som en pil uten enzym, og serinhydroksymetyltransferase
-      (serin → glysin) står bare hos Sekulić (s. 74).
+      (serin → glysin) står bare hos Sekulić (s. 79).

@@ -32,9 +32,9 @@
 # notatet på hver vei som «Ikke fra forelesning».
 #
 # Det som bare står hos Sekulić (S), er ikke lagt inn som trinn: gjenbruk og nedbrytning av
-# pyrimidiner (S s. 72, 81 og 82), purinnukleotidsyklusen i muskel (S s. 78),
-# serinhydroksymetyltransferase i folatkretsløpet (S s. 74) og dihydroorotatdehydrogenase i
-# mitokondriet med kinon (S s. 70 og 75). Det står i notatene på veiene.
+# pyrimidiner (S s. 76, 86 og 87), purinnukleotidsyklusen i muskel (S s. 83),
+# serinhydroksymetyltransferase i folatkretsløpet (S s. 79) og dihydroorotatdehydrogenase i
+# mitokondriet med kinon (S s. 74 og 80). Det står i notatene på veiene.
 #
 # `net` er skrevet for hånd og testes mot summen som regnes ut fra reaksjonene.
 #
@@ -72,7 +72,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 23 og 24' }
-      - { source: lecture-dna-nucleotides, loc: 's. 61, 62, 63, 64 og 65' }
+      - { source: lecture-dna-nucleotides, loc: 's. 65, 66, 67, 68 og 69' }
     note: >-
       Ikke fra forelesning: at veien går i cytosol. Forelesningene oppgir sted bare for
       karbamylfosfatsyntetase II.
@@ -125,14 +125,16 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 22 og 25' }
-      - { source: lecture-dna-nucleotides, loc: 's. 60, 61, 64 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 64, 65, 68 og 80' }
     note: >-
       Veien går bare til IMP. Grenene til AMP og GMP er egne veier, så hvert regnskap går opp.
       Energikostnaden i regnskapet er regnet ut fra Jahnsens figur (s. 25) fra PRPP. Sekulić
-      oppgir andre tall (S s. 68 og 75), se notatet på samlereaksjonen. Ikke lagt inn ennå:
+      oppgir et annet tall (S s. 80), se notatet på samlereaksjonen. Ikke lagt inn ennå:
       purinnukleotidsyklusen i muskel (AMP → IMP → adenylosuksinat → AMP, som gir fumarat til
-      sitronsyresyklusen), som bare står hos Sekulić (S s. 78). Ikke fra forelesning: at
-      veien går i cytosol. Forelesningene oppgir sted bare for karbamylfosfatsyntetase II.
+      sitronsyresyklusen), som bare står hos Sekulić (S s. 83). Den ene figuren på S s. 70
+      viser også ADP, ATP, GDP og GTP som hemmere ved tilbakekobling. De er ikke lagt inn som
+      egne regulatorer, fordi Jahnsen (s. 25 og 27) og S s. 68 viser monofosfatene. Ikke fra
+      forelesning: at veien går i cytosol. Forelesningene oppgir sted bare for karbamylfosfatsyntetase II.
 
 - id: amp-from-imp
   name:
@@ -164,7 +166,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
-      - { source: lecture-dna-nucleotides, loc: 's. 64 og 66' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68 og 70' }
     note: >-
       Ikke fra forelesning: at veien går i cytosol. Forelesningene oppgir sted bare for
       karbamylfosfatsyntetase II.
@@ -204,7 +206,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
-      - { source: lecture-dna-nucleotides, loc: 's. 64 og 66' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68 og 70' }
     note: >-
       Ikke fra forelesning: at veien går i cytosol. Forelesningene oppgir sted bare for
       karbamylfosfatsyntetase II.
@@ -245,9 +247,9 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28 og 29' }
-      - { source: lecture-dna-nucleotides, loc: 's. 67 og 71' }
+      - { source: lecture-dna-nucleotides, loc: 's. 71 og 75' }
     note: >-
-      Trinnene er de fire eksemplene i figuren (J s. 28, S s. 67), og de er uavhengige av
+      Trinnene er de fire eksemplene i figuren (J s. 28, S s. 71), og de er uavhengige av
       hverandre. Regnskapet er derfor summen av fire reaksjoner, ikke en vei fra ett stoff til
       et annet. Fosforyleringen av UMP og UDP står i pyrimidinsyntesen. Ikke fra
       forelesning: at veien går i cytosol. Forelesningene oppgir sted bare for
@@ -290,7 +292,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 29, 30, 31, 39 og 40' }
-      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
     note: >-
       Ikke fra forelesning: «i balanse». Figuren (J s. 31) sier bare at setene regulerer
       hvilke ribonukleotider som reduseres. Tioredoksin tas opp og dannes igjen og går i null
@@ -342,12 +344,12 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 35, 36 og 37' }
-      - { source: lecture-dna-nucleotides, loc: 's. 59, 68 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 63, 72 og 80' }
     note: >-
       Trinnene er uavhengige av hverandre, så regnskapet er summen av fire reaksjoner.
       Adenosinkinase står bare i Jahnsens figur fra Marks (s. 35). Ikke lagt inn ennå:
-      gjenbruk av pyrimidiner (tymin via tymidin og tymidinkinase), som bare står hos Sekulić
-      (S s. 72), og transportørene som tar opp nukleosider i cellen (ENT og CNT, S s. 59),
+      gjenbruk av pyrimidiner (tymin via tymidin og tymidinkinase, med tymidinkinase som mål
+      for legemidler mot virus og kreft), som bare står hos Sekulić (S s. 76 og 77), og transportørene som tar opp nukleosider i cellen (ENT og CNT, S s. 63),
       som heller ikke er lagt inn. Ikke fra forelesning: at veien går i cytosol.
       Forelesningene oppgir sted bare for karbamylfosfatsyntetase II.
 
@@ -400,13 +402,14 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 2, 32, 33, 34 og 35' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78 og 80' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83, 84 og 85' }
     note: >-
-      Trinnene i Jahnsens figur (s. 32). Sekulić (S s. 78) viser AMP bare via adenosin, og
-      AMP-deaminase bare i purinnukleotidsyklusen i muskel. Ikke fra forelesning: at veien
+      Trinnene i Jahnsens figur (s. 32). Sekulić viser begge veiene fra AMP til inosin i
+      figuren om ADA-mangel (S s. 84), men oversikten over nedbrytningen (S s. 83) har bare
+      veien via adenosin. Ikke fra forelesning: at veien
       går i cytosol. Forelesningene oppgir sted bare for karbamylfosfatsyntetase II. Ikke
       lagt inn ennå: nedbrytningen av pyrimidiner (til β-alanin og β-aminoisobutyrat, og
-      videre til malonyl-CoA), som bare står hos Sekulić (S s. 72, 81 og 82).
+      videre til malonyl-CoA), som bare står hos Sekulić (S s. 76, 86 og 87).
 
 - id: purine-degradation-amp-via-adenosine
   name:
@@ -444,10 +447,10 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32, 35, 38, 40 og 41' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78 og 79' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83 og 84' }
     note: >-
-      Trinnene i Jahnsens figur (s. 32) og Sekulić sin (S s. 78), som viser AMP bare denne
-      veien. Ikke fra forelesning: at veien går i cytosol. Forelesningene oppgir sted bare
+      Trinnene i Jahnsens figur (s. 32) og Sekulić sin oversikt (S s. 83), som bare har
+      denne veien fra AMP. Figuren på S s. 84 har begge. Ikke fra forelesning: at veien går i cytosol. Forelesningene oppgir sted bare
       for karbamylfosfatsyntetase II.
 
 - id: purine-degradation-gmp
@@ -482,9 +485,9 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83' }
     note: >-
-      Trinnene i Jahnsens figur (s. 32) og Sekulić sin (S s. 78). Ikke fra forelesning: at
+      Trinnene i Jahnsens figur (s. 32) og Sekulić sin (S s. 83). Ikke fra forelesning: at
       veien går i cytosol. Forelesningene oppgir sted bare for karbamylfosfatsyntetase II.
 
 # ---------- pyrimidinsyntesen ----------
@@ -537,16 +540,16 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 43, 44, 45, 46 og 47' }
-      - { source: lecture-dna-nucleotides, loc: 's. 69, 70, 71 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 73, 74, 75 og 80' }
     note: >-
       Ringen bygges i cytosol, bortsett fra dihydroorotatdehydrogenase. Jahnsen tegner den
-      med FMN og uten sted (s. 45), Sekulić i mitokondriet med kinon (s. 70 og 75).
+      med FMN og uten sted (s. 45), Sekulić i mitokondriet med kinon (s. 74 og 80).
       Støkiometrien følger Jahnsen, stedet Sekulić. Sekulić sin versjon med kinon er ikke lagt
-      inn. Ikke fra forelesning: den indre mitokondriemembranen som sted. S s. 75 oppgir en
+      inn. Ikke fra forelesning: den indre mitokondriemembranen som sted. S s. 80 oppgir en
       ATP-kostnad for pyrimidinsyntesen («4 to 7 ATP») som ikke er brukt. Regnskapet regnes ut
       fra trinnene. Ikke lagt inn ennå: gjenbruk og nedbrytning av pyrimidiner, som bare står
-      hos Sekulić (S s. 72, 81 og 82). S s. 69 tegner karbamylfosfat fra bikarbonat og NH₃,
-      mens Jahnsen (s. 45) og S s. 70 har glutamin. Den tegningen er ikke lagt
+      hos Sekulić (S s. 76, 86 og 87). S s. 73 tegner karbamylfosfat fra bikarbonat og NH₃,
+      mens Jahnsen (s. 45) og S s. 74 har glutamin. Den tegningen er ikke lagt
       inn. Dihydroorotat og orotat er ført i cytosol også i trinnet i mitokondriet, se
       notatet på reaksjonen. Ikke fra forelesning: at de andre trinnene enn CPS II skjer i
       cytosol.
@@ -587,12 +590,12 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 2, 46, 48, 49, 50 og 51' }
-      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+      - { source: lecture-dna-nucleotides, loc: 's. 79' }
     note: >-
       Kretsløpet er ikke lukket i innholdet: trinnet fra tetrahydrofolat tilbake til
       N⁵,N¹⁰-metylentetrahydrofolat har ikke enzym i Jahnsens figur (s. 48 og 51), og
-      serinhydroksymetyltransferase (serin → glysin) står bare hos Sekulić (S s. 74). Det er
+      serinhydroksymetyltransferase (serin → glysin) står bare hos Sekulić (S s. 79). Det er
       ikke lagt inn ennå. Hvor dUMP kommer fra (fra dUDP eller dCMP, J s. 48), er heller ikke
-      lagt inn. S s. 74 skriver ligningen for dUTPase med dUMP på begge sider, en skrivefeil.
+      lagt inn. S s. 79 skriver ligningen for dUTPase med dUMP på begge sider, en skrivefeil.
       Ikke fra forelesning: at veien går i cytosol. Forelesningene oppgir sted bare for
       karbamylfosfatsyntetase II.

@@ -363,12 +363,12 @@
   omitCards:
     - card: card:rate-limiting:prpp-synthesis
       reason: >-
-        Syntesen av PRPP har bare ett trinn, så spørsmålet røper svaret. At Sekulić (s. 64)
+        Syntesen av PRPP har bare ett trinn, så spørsmålet røper svaret. At Sekulić (s. 68)
         kaller PRPP-syntetase hastighetsbegrensende for både purin- og pyrimidinsyntesen,
         står i «må kunne» på trinnet.
     - card: card:enzyme-of:orotate-phosphoribosyltransferase
       reason: &ump-synthase >-
-        Fasiten blir «UMP-syntase» for begge trinnene, mens figurene (J s. 45, S s. 70)
+        Fasiten blir «UMP-syntase» for begge trinnene, mens figurene (J s. 45, S s. 74)
         navngir aktiviteten ved hver pil (orotatfosforibosyltransferase og
         OMP-dekarboksylase). Aktiviteten (`activity` på reaksjonen) vises ikke på kortet.
         Holdt tilbake til studenten har avgjort det, slik delreaksjonene i fettsyresyntasen.
@@ -387,7 +387,7 @@
       reason: *nine-steps
     - card: card:enzyme-of:ump-kinase
       reason: &unnamed-kinase >-
-        Forelesningene navngir ikke kinasen som gjør UMP til UDP (S s. 71 viser bare
+        Forelesningene navngir ikke kinasen som gjør UMP til UDP (S s. 75 viser bare
         ligningen, J s. 46 bare en pil). Navnet i innholdet er gruppenavnet.
     - card: card:reaction-of:ump-kinase
       reason: *unnamed-kinase
@@ -395,18 +395,18 @@
       reason: *unnamed-kinase
     - card: card:enzyme-of:ndp-kinase-udp
       reason: >-
-        S s. 71 viser UDP → UTP uten enzymnavn. At det er nukleosiddifosfatkinase, er en
+        S s. 75 viser UDP → UTP uten enzymnavn. At det er nukleosiddifosfatkinase, er en
         slutning fra J s. 28 og 29.
     - card: card:compartment-enzyme:dihydroorotate-dehydrogenase-enzyme
       reason: &dhodh >-
-        Sekulić tegner enzymet i mitokondriet (s. 75), Jahnsen oppgir ikke sted. Svaret
+        Sekulić tegner enzymet i mitokondriet (s. 80), Jahnsen oppgir ikke sted. Svaret
         innholdet gir (indre mitokondriemembran), er ikke fra forelesning.
     - card: card:compartment-pathway:pyrimidine-synthesis
       reason: *dhodh
     - card: card:compartment-enzyme:aspartate-transcarbamoylase-enzyme
       reason: &no-place >-
         Forelesningene oppgir ikke kompartment for dette. Bare karbamylfosfatsyntetase II
-        har sted på lysbildet (cytosol, J s. 44 og S s. 70).
+        har sted på lysbildet (cytosol, J s. 44 og S s. 74).
     - card: card:compartment-enzyme:dihydroorotase-enzyme
       reason: *no-place
     - card: card:compartment-enzyme:ump-synthase-enzyme
