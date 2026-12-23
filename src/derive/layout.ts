@@ -373,6 +373,8 @@ export interface PlacedZone {
 
 export interface MapLayout {
   size: [number, number]
+  /** Øvre venstre hjørne av verden. */
+  origin: [number, number]
   grid: number
   nodes: ReadonlyMap<string, PlacedNode>
   ghosts: PlacedGhost[]
@@ -1788,6 +1790,7 @@ export function computeLayout(graph: Graph, overrides: NodeOverrides = {}): MapL
 
   return {
     size: world ? [world.size[0], world.size[1]] : [0, 0],
+    origin: world ? [world.origin[0], world.origin[1]] : [0, 0],
     grid: world?.grid ?? 20,
     nodes,
     ghosts,

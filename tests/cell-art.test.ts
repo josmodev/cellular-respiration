@@ -317,7 +317,12 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
   const cell = graph.layout.cell
   if (!cell) throw new Error('layout/cell.yaml mangler')
   const zoneRects: Rect[] = map.zones.map((z) => [z.box.x, z.box.y, z.box.w, z.box.h])
-  const art: CellArt = buildCellArt(cell, { size: map.size, zones: zoneRects, scaleText: 'ca.' })
+  const art: CellArt = buildCellArt(cell, {
+    size: map.size,
+    origin: map.origin,
+    zones: zoneRects,
+    scaleText: 'ca.',
+  })
   const T = cell.membrane.thickness
 
   /**
@@ -482,8 +487,8 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     for (const zone of extra) expect(main.some((z) => z.pathway === zone.pathway)).toBe(true)
   })
 
-  test('verden har vokst nedover, og ingen sone har flyttet seg', () => {
-    expect(map.size).toEqual([7200, 6500])
+  test('verden har vokst nedover og mot vest, og ingen sone har flyttet seg', () => {
+    expect(map.size).toEqual([11000, 6500])
     // Et andre område for samme vei står som «vei (2)».
     const rects: Record<string, Rect> = {}
     map.zones.forEach((z, i) => {
@@ -643,9 +648,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
 
   test('tegningen ligger inne i verden', () => {
     const [x0, y0, x1, y1] = G.bbox(art.membranes.flatMap((m) => m.pts))
-    expect(x0 - T / 2).toBeGreaterThan(0)
+    expect(x0 - T / 2).toBeGreaterThan(map.origin[0])
     expect(y0 - T / 2).toBeGreaterThan(0)
-    expect(x1 + T / 2).toBeLessThan(map.size[0])
+    expect(x1 + T / 2).toBeLessThan(map.origin[0] + map.size[0])
     expect(y1 + T / 2).toBeLessThan(map.size[1])
   })
 
@@ -672,7 +677,12 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
   })
 
   test('tegningen er den samme hver gang den regnes ut', () => {
-    const again = buildCellArt(cell, { size: map.size, zones: zoneRects, scaleText: 'ca.' })
+    const again = buildCellArt(cell, {
+      size: map.size,
+      origin: map.origin,
+      zones: zoneRects,
+      scaleText: 'ca.',
+    })
     expect(again.groupPath).toEqual(art.groupPath)
     expect(again.free).toEqual(art.free)
     expect(again.nucleus).toEqual(art.nucleus)
@@ -841,7 +851,7 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     expect(T).toBe(GLYPH_THICKNESS)
     const thick = buildCellArt(
       { ...cell, membrane: { ...cell.membrane, thickness: 2 * T } },
-      { size: map.size, zones: zoneRects },
+      { size: map.size, origin: map.origin, zones: zoneRects },
     )
     const scaleOf = (transform: string) => {
       const [a, b] = transform.slice(7).split(' ').map(Number)
@@ -886,8 +896,8 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     expect(organelles.every((l) => l.lod === 'far')).toBe(true)
     for (const l of art.labels) {
       expect(Number.isFinite(l.x) && Number.isFinite(l.y), l.text).toBe(true)
-      expect(l.x).toBeGreaterThan(0)
-      expect(l.x).toBeLessThan(map.size[0])
+      expect(l.x).toBeGreaterThan(map.origin[0])
+      expect(l.x).toBeLessThan(map.origin[0] + map.size[0])
       expect(l.y).toBeGreaterThan(0)
       expect(l.y).toBeLessThan(map.size[1])
     }
@@ -900,7 +910,7 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     expect(scale).toHaveLength(art.scaleMarks.length)
     expect(scale.every((l) => l.text === 'ca.' && l.lod === 'atom')).toBe(true)
     expect(
-      buildCellArt(cell, { size: map.size, zones: zoneRects }).labels.filter(
+      buildCellArt(cell, { size: map.size, origin: map.origin, zones: zoneRects }).labels.filter(
         (l) => l.kind === 'scale',
       ),
     ).toEqual([])
@@ -997,7 +1007,7 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     covers('cytosol', art.groups.plasma[0].pts, 140)
     covers('omm', art.groups['mito-outer'][0].pts, 70)
     covers('matrix', bigInner.pts, 70)
-    expect(boxOf('extracellular')).toEqual({ x: 0, y: 0, w: 7200, h: 6500 })
+    expect(boxOf('extracellular')).toEqual({ x: -3800, y: 0, w: 11000, h: 6500 })
   })
 
   /* ---------- lipidlaget ---------- */
@@ -1016,8 +1026,8 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
 
     test('antallet lipider og fliser er innenfor budsjettet', () => {
       expect(index.lipids).toBeGreaterThan(0)
-      expect(index.lipids).toBeLessThan(45000)
-      expect(index.tiles.size).toBeLessThan(300)
+      expect(index.lipids).toBeLessThan(55000)
+      expect(index.tiles.size).toBeLessThan(340)
       const largest = Math.max(...[...index.tiles.values()].map((t) => t.length / 5))
       expect(largest).toBeLessThan(700)
       expect([...index.tiles.values()].reduce((sum, t) => sum + t.length / 5, 0)).toBe(index.lipids)
@@ -1309,25 +1319,25 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       tiles: index.tiles.size,
       largestTile: Math.max(...[...index.tiles.values()].map((t) => t.length / 5)),
     }).toEqual({
-      membranes: 67,
+      membranes: 74,
       groups: {
         plasma: 1,
-        'mito-outer': 5,
-        'mito-inner': 5,
-        envelope: 14,
-        er: 15,
+        'mito-outer': 6,
+        'mito-inner': 6,
+        envelope: 18,
+        er: 16,
         golgi: 6,
         vesicle: 14,
         lysosome: 3,
         peroxisome: 4,
       },
-      totalLength: 117172,
-      plasma: [73, 312, 7128, 6343],
+      totalLength: 144331,
+      plasma: [-3726, 312, 7128, 6343],
       mitoOuter: [2949, 1880, 6256, 4770],
       mitoInner: [3061, 2215, 6143, 4658],
-      boundRibosomes: 358,
+      boundRibosomes: 603,
       // 115 (9 polysomer) før purinene (moduluke 16) tok cytosol øst og sør for mitokondriet.
-      freeRibosomes: 51,
+      freeRibosomes: 88,
       clearance: {
         oxphos: 4,
         'beta-oxidation': 12,
@@ -1342,8 +1352,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       // 39026 og 232 fliser (251 før) da tre lysosomer og et lite mitokondrie ble tatt bort for
       // nedbrytningen av puriner (moduluke 16).
       // Så ble cellen 800 høyere nederst, med ett lysosom og ett lite mitokondrie til.
-      lipids: 40864,
-      tiles: 245,
+      // Så fikk cellekjernen et eget rom i vest (moduluke 16–18): 40864 og 245 før.
+      lipids: 50390,
+      tiles: 313,
       largestTile: 622,
     })
   })
@@ -1485,8 +1496,8 @@ describe('blodkaret over cellen', () => {
   if (!cell || !blood?.vessel) throw new Error('cell.yaml eller blood.vessel mangler')
   const vessel = blood.vessel
   const zoneRects: Rect[] = map.zones.map((z) => [z.box.x, z.box.y, z.box.w, z.box.h])
-  const art = buildCellArt(cell, { size: map.size, zones: zoneRects })
-  const v = buildVessel(vessel, vesselReach(map.size[0], MIN_ZOOM))
+  const art = buildCellArt(cell, { size: map.size, origin: map.origin, zones: zoneRects })
+  const v = buildVessel(vessel, vesselReach(map.size[0], MIN_ZOOM, map.origin[0]))
   const T = cell.membrane.thickness
   /** Veggen er tre membranbredder bred (src/map/far.css): halvparten på hver side av midtlinjen. */
   const HALF_NEAR = 1.5 * T
@@ -1496,17 +1507,18 @@ describe('blodkaret over cellen', () => {
     Math.min(...plasma.filter((p) => Math.abs(p[0] - x) < 12).map((p) => p[1]))
 
   test('tegnes likt hver gang (fast frø)', () => {
-    expect(buildVessel(vessel, vesselReach(map.size[0], MIN_ZOOM))).toEqual(v)
+    expect(buildVessel(vessel, vesselReach(map.size[0], MIN_ZOOM, map.origin[0]))).toEqual(v)
   })
 
   test('går ut av bildet på begge sider, også helt zoomet ut på en bred skjerm', () => {
     const [w] = map.size
+    const middle = map.origin[0] + w / 2
     // Panoreringsflaten i MapCanvas (translateExtent) går fra -¼ til 1¼ av bredden. Er den
     // smalere enn skjermen, sentrerer d3 den: midten av bildet er da midten av verden.
     const half = Math.max(0.75 * w, WIDEST_SCREEN / MIN_ZOOM / 2)
     for (const line of [v.near, v.far]) {
-      expect(line[0][0]).toBeLessThan(w / 2 - half)
-      expect(line[line.length - 1][0]).toBeGreaterThan(w / 2 + half)
+      expect(line[0][0]).toBeLessThan(middle - half)
+      expect(line[line.length - 1][0]).toBeGreaterThan(middle + half)
     }
     // Ute i forlengelsen er veggen rett og hel: åpningene og blodcellene står bare der karet
     // er tegnet i layout/world.yaml.

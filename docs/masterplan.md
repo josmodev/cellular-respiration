@@ -4,7 +4,7 @@ Skisse av hele det ferdige kartet, med et reservert område for hver vei. Poenge
 
 ## Skisse
 
-Verden er 7200 × 6500 enheter. Rutenettet er 20. Nord er opp, og y øker nedover.
+Verden er 11000 × 6500 enheter, og x går fra −3800 til 7200 (`origin` i `layout/world.yaml`). Rutenettet er 20. Nord er opp, og y øker nedover.
 
 ```
  EKSTRACELLULÆRROMMET                [membrantransport: GLUT, MCT]
@@ -34,16 +34,17 @@ Verden er 7200 × 6500 enheter. Rutenettet er 20. Nord er opp, og y øker nedove
 ║                                      ╱          ║ ║ └─────────┘                     ║ ║
 ║ (etanol)                        laktat          ║ ║   cristae (folder fra bunnen)   ║ ║
 ║                          (peroksisom)           ║ ╚═════════════════════════════════╝ ║
-║  ╭───────────────╮                              ╚═════════════════════════════════════╝
-║  │  CELLEKJERNE  │ ru ER      sentrosom     Golgi-apparatet     lysosomer             ║
-║  ╰───────────────╯ glatt ER                 vesikler            små mitokondrier      ║
+║                                                 ╚═════════════════════════════════════╝
+║                    ru ER      sentrosom     Golgi-apparatet     lysosomer             ║
+║                    glatt ER                 vesikler            små mitokondrier      ║
 ╚══════════════════════════════════════════════════════════════════════════════════════╝
 ```
 
-Skissen er ikke i målestokk. Glykolysen står lenger til venstre og mitokondriet lenger ned enn tegnet her. Det glatte ER-et med glukose-6-fosfatase ligger i korridoren mellom pentosefosfatveien og mitokondriet (ikke tegnet i skissen).
+Skissen er ikke i målestokk, og viser ikke rommet i vest: cellekjernen fyller x −3540 til −220 og y 990 til 5670. Glykolysen står lenger til venstre og mitokondriet lenger ned enn tegnet her. Det glatte ER-et med glukose-6-fosfatase ligger i korridoren mellom pentosefosfatveien og mitokondriet (ikke tegnet i skissen).
 
 ## Faste valg
 
+- **Cellekjernen er et eget rom vest for metabolismen**, omtrent like stort som mitokondriet, med nukleolus nederst. Her kommer moduluke 16–18: kromatin og genregulering øverst, så replikasjon, reparasjon og transkripsjon. Mellom kjernen og ru ER (x 300 til 2700, y 3300 til 4500) er det holdt av plass til translasjonen. På telefonen viser «hele cellen» metabolismen (`fitNarrow`), og kjernen nås ved å dra kartet.
 - **Glykolysen går loddrett ned i cytosol**, venstre for midten, med glukose øverst under plasmamembranen og pyruvat nederst. Dihydroksyacetonfosfat henger på vestsiden i høyde med glyseraldehyd-3-fosfat.
 - **Vest for glykolysen** ligger det som grener av fra de øverste trinnene: glykogen ved glukose-6-fosfat, galaktose, regulering av fruktose-2,6-bisfosfat, fruktose og lipidsyntese ved triosene, 2,3-BPG-shunten og aminosyrene lenger ned.
 - **Øst for glykolysen** ligger returen og det oksidative: glukoneogenesen som returspor tett inntil glykolysen, pentosefosfatveien ut fra glukose-6-fosfat, og mitokondriet nede til høyre.
@@ -140,7 +141,7 @@ Forslag til et nytt, lite område på en organell. Det står som `proposedZones`
 
 Cellen er en levercelle (hepatocytt), tegnet som bakgrunn bak veiene. Organellene er kulisser: de kan ikke velges, og de er skjult for skjermlesere. Alt er tall og navn i `layout/cell.yaml`. Formene regnes ut av `src/cell/`.
 
-- **Verden vokste bare nedover** (fra 4800 til 5700, og med moduluke 16 til 6500). Ingen koordinat og ingen sone flyttet seg. Den nye stripen nederst har cellekjernen med ru og glatt ER, sentrosomet, Golgi-apparatet, lysosomer og små mitokondrier, og gir plass til cristae nederst i det store mitokondriet.
+- **Verden vokste nedover** (fra 4800 til 5700, og med moduluke 16 til 6500) **og så mot vest** (fra x 0 til −3800). Ingen koordinat og ingen sone flyttet seg. Stripen nederst har ru og glatt ER, sentrosomet, Golgi-apparatet, lysosomer og små mitokondrier, og gir plass til cristae nederst i det store mitokondriet.
 - **Kompartmentene i `world.yaml` beholder `rect`**, men det er nå den logiske boksen (det man flyr til). Formen som tegnes, kommer fra `cell.yaml`.
 - **Det store mitokondriet og det store peroksisomet er forstørret** for å gi plass til veiene. De små mitokondriene viser omtrent riktig størrelse.
 - **Indre mitokondriemembran er rett på y = 2220** fra x 3560 til 5840, der elektrontransportkjeden skal stå. Cristae kommer nedenfra og når ikke inn i noen sone.

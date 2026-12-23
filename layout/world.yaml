@@ -9,7 +9,10 @@
 # cell.yaml mangler. labelSide (bare membraner): navnet festes til nærmeste punkt på den
 # tegnede membranen og står like utenfor (1) eller innenfor (-1).
 
-size: [7200, 6500]
+# Øvre venstre hjørne. Verden vokste mot vest da cellekjernen ble et eget rom (moduluke 16–18):
+# x går fra -3800 til 7200, og ingen koordinat i det som fantes, er endret.
+origin: [-3800, 0]
+size: [11000, 6500]
 grid: 20
 # Cellen kartet tegner, er en levercelle (hepatocytt). En regulering som bare gjelder i andre
 # vev (AMP på glykogenfosforylase i muskel), får vevet i parentes på kartet.
@@ -18,13 +21,13 @@ tissue: liver
 compartments:
   # Navnet står over cellen, der glukosen i blodet kommer inn. På de små trinnene ville
   # landemerket stått oppå det, så det vises først fra navnetrinn 3 (1440 × 900).
-  extracellular: { rect: [0, 0, 7200, 6500], labelAt: [260, 250], nameFrom: 3 }
+  extracellular: { rect: [-3800, 0, 11000, 6500], labelAt: [260, 250], nameFrom: 3 }
   # Langs vestveggen under sideveiene (som i den godkjente prototypen): øverst i hjørnet
   # trengs plassen til navnene på membrantransporten og galaktosen når de er fremhevet.
   # Litt lavere enn før ([330, 2760]): over står nå lipolysen og navnet på den i nivået
   # «celle».
-  cytosol: { rect: [200, 360, 6800, 5920], labelAt: [330, 2880] }
-  plasma-membrane: { rect: [200, 360, 6800, 5920], labelAt: [4600, 330], labelSide: 1 }
+  cytosol: { rect: [-3700, 360, 10700, 5920], labelAt: [330, 2880] }
+  plasma-membrane: { rect: [-3700, 360, 10700, 5920], labelAt: [4600, 330], labelSide: 1 }
   # Navnet på intermembranrommet vises først fra nivået «vei» (nameFrom: mid): når hele
   # cellen vises, står navnet på oksidativ fosforylering i intermembranrommet. Navnet slutter
   # vest for der sitrat går ut av mitokondriet (x 4920) også når kartet er zoomet ut. Det sto
@@ -113,13 +116,13 @@ zones:
     rank: 2
     # Over linjen, vest for glukose-1-fosfat: der går antydningen til galaktosen opp, og
     # under linjen står navnet på glukose-6-fosfat. På trinn 1 litt høyere, så ukeflagget
-    # får plass på linjen under navnet.
+    # får plass på linjen under navnet, og øst for glukose-1-fosfat.
     name:
       text: Glykogen
       at: [1140, 860]
       anchor: end
       offset: [-8, -13]
-      alt: { at: [1140, 860], anchor: end, offset: [-8, -22], from: 1, until: 1 }
+      alt: { at: [1485, 866], anchor: end, offset: [-24, -14], from: 1, until: 1 }
   - pathway: glycogenesis
     rect: [180, 720, 1100, 310]
     within: glycogenolysis
@@ -148,7 +151,8 @@ zones:
     rect: [320, 1040, 900, 190]
     family: carb
     rank: 3
-    name: { text: 'F2,6BP-regulering' }
+    # Fra trinn 3: på trinn 2 ville linjen presset navnet på glukose-6-fosfat opp på galaktosen.
+    name: { text: 'F2,6BP-regulering', at: [800, 1120], anchor: middle, offset: [0, 21], from: 3 }
   # Lipidsyntesen (moduluke 15): to rette cisterner av glatt ER vest for glykolysen
   # (layout/cell.yaml), med syntesen av triacylglyserol på den nedre og glyserofosfolipidene
   # på den øvre. Området var [320, 1460, 900, 220] med antydningen «lipidsyntese». De to
@@ -395,8 +399,13 @@ zones:
     # I matriks rett over linjen der den kommer inn gjennom den indre membranen, så navnet
     # står ved linjen og ikke leses som en del av sitronsyresyklusen (navnet på den står under
     # ringen, sørøst for linjeenden). Familietegnet står foran navnet, klar av vestveggen. Fra
-    # trinn 2; på trinn 1 finner src/derive/far.ts plassen selv.
-    name: { text: β-oksidasjon, at: [3300, 3660], anchor: start, offset: [0, -22] }
+    # trinn 2; på trinn 1 står det vest for mitokondriet.
+    name:
+      text: β-oksidasjon
+      at: [3300, 3660]
+      anchor: start
+      offset: [0, -22]
+      alt: { at: [2780, 3600], anchor: end, offset: [-27, 0], from: 1, until: 1 }
   # Korridoren mellom PDH og β-oksidasjonen: linjen fra pyruvat til oksaloacetat.
   - { pathway: anaplerosis, rect: [3160, 2970, 830, 100], family: energy, rank: 3 }
   # Ketonlegemene (moduluke 14), i matriks øst for sitronsyresyklusen: den østre delen av
@@ -730,11 +739,11 @@ blood:
     # den der båndet sluttet (y 165): mellom veggen og cellen står navnene på
     # ekstracellulærrommet og membrantransporten, glukose i ekstracellulærvæsken og GLUT. Over
     # navnet på membrantransporten (x 2100-2800) er den løftet litt, så navnet får luft når
-    # hele cellen vises. Øst for cellen bøyer den ned langs skulderen. Punktene går fra x -3000
+    # hele cellen vises. Øst for cellen bøyer den ned langs skulderen. Punktene går fra x -7000
     # til 10200; utenfor fortsetter veggene rett til de aldri kan ses (src/cell/blood.ts).
     near:
       [
-        [-3000, 165],
+        [-7000, 165],
         [0, 165],
         [1000, 163],
         [1800, 158],
@@ -753,7 +762,7 @@ blood:
     # Den ytterste veggen: synlig over karet når hele cellen vises (1440 × 900).
     far:
       [
-        [-3000, -515],
+        [-7000, -515],
         [1200, -520],
         [3300, -505],
         [5300, -525],
@@ -782,4 +791,6 @@ blood:
       # I nivået «celle» er navnene større i verden: landemerket med navnet og flagget, og
       # navnet på karet (telefonen tar mest plass).
       keepClearFar: [[500, -430, 2400, 620], [4100, -260, 1700, 440]]
-fit: [0, -175, 7200, 6500]
+fit: [-3800, -175, 11000, 6500]
+# Telefonen viser metabolismen. Cellekjernen i vest nås ved å dra kartet.
+fitNarrow: [0, -175, 7200, 6500]

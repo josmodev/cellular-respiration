@@ -46,9 +46,9 @@ title: Én fettsyre (palmitat)
 # Kortformen står i reiseloggen på telefon, der tittelen ellers kuttes på 320 px.
 short: Én fettsyre
 subtitle: fra fettvevet til ATP
-# Flagget står til høyre fra triacylglyserolet: stasjonen ligger helt i vest, og et midtstilt
-# flagg havnet delvis utenfor skjermen i hele cellen på telefon.
-flag: { text: Følg fettsyren, at: triacylglycerol@cytosol, align: start }
+# Flagget står til venstre for triacylglyserolet, så det ikke dekker navnet på 2,3-BPG. På en
+# smal skjerm står det til høyre fra stasjonen, ellers havner det utenfor skjermen.
+flag: { text: Følg fettsyren, at: triacylglycerol@cytosol, align: left }
 start: { metabolite: fatty-acid, count: 1, as: palmitate }
 
 ledger:

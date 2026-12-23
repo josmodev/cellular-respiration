@@ -18,9 +18,13 @@ compartments: { plasma-membrane: plasma, omm: mito-outer, imm: mito-inner, er-me
 cell:
   outline:
     [
-      [170, 520],
-      [330, 380],
-      [860, 338],
+      [-3640, 620],
+      [-3420, 420],
+      [-2700, 344],
+      [-1700, 362],
+      [-700, 340],
+      [300, 356],
+      [860, 344],
       [1400, 358],
       [1800, 358],
       [2200, 358],
@@ -42,15 +46,18 @@ cell:
       [3850, 6336],
       [2850, 6290],
       [1850, 6340],
-      [1010, 6300],
-      [420, 6100],
-      [128, 5600],
-      [84, 4780],
-      [78, 3950],
-      [150, 3050],
-      [92, 2150],
-      [140, 1250],
-      [112, 800],
+      [900, 6310],
+      [-100, 6336],
+      [-1200, 6300],
+      [-2400, 6336],
+      [-3100, 6270],
+      [-3520, 6020],
+      [-3690, 5500],
+      [-3726, 4600],
+      [-3690, 3600],
+      [-3724, 2600],
+      [-3680, 1700],
+      [-3712, 1100],
     ]
   exocytosis:
     - { at: [1960, 6322], depth: 96, neck: 19, r: 40 }
@@ -133,22 +140,25 @@ miniMitochondria:
   - { c: [6300, 6070], rot: -4, length: 600, width: 262, bend: 16, cristae: 3 }
   - { c: [6500, 800], rot: -24, length: 680, width: 270, bend: 26, cristae: 4 }
   - { c: [6710, 4660], rot: -72, length: 640, width: 262, bend: -22, cristae: 4 }
-  - { c: [690, 3270], rot: -13, length: 660, width: 266, bend: -24, cristae: 4 }
+  - { c: [-3180, 1010], rot: -42, length: 660, width: 266, bend: -24, cristae: 4 }
+  - { c: [-3170, 5830], rot: 38, length: 620, width: 262, bend: 20, cristae: 4 }
 
 # Cellekjernen. Kjernehylsteret blir en ring av flate sekker (envelopeHalfWidth = halv avstand mellom
 # de to membranene) med en kjernepore i hvert mellomrom (poreGap = åpning fra membran til membran).
 # nucleolus.at er relativt til c.
 nucleus:
-  c: [1230, 4380]
-  rx: 880
-  ry: 780
-  rot: -6
-  wobble: 0.022
+  c: [-1880, 3330]
+  rx: 1660
+  ry: 2340
+  rot: 0
+  wobble: 0.008
   seed: 11
   envelopeHalfWidth: 30
-  pores: 14
+  pores: 18
+  clumps: 0
+  threads: 0
   poreGap: 116
-  nucleolus: { at: [-170, 30], rx: 200, ry: 175, seed: 5 }
+  nucleolus: { at: [-220, 1410], rx: 860, ry: 400, seed: 5 }
 
 # ER. sheets = ru ER som buer rundt kjernen: offset = avstand ut fra midten av kjernehylsteret,
 # from/to = vinkler, attach = vinkelen der flaket er skjøtet til den ytre kjernemembranen,
@@ -159,19 +169,15 @@ nucleus:
 er:
   halfWidth: 28
   sheets:
-    - { offset: 148, from: -6, to: 62, attach: -13 }
-    - { offset: 148, from: -50, to: -24 }
-    - { offset: 300, from: -44, to: 47 }
-    - {
-        offset: 452,
-        from: -34,
-        to: 22,
-        tail: [[2475, 5010], [2560, 5150], [2700, 5250], [2850, 5300], [2930, 5385]],
-      }
-    - { offset: 604, from: -26, to: 12 }
+    - { offset: 148, from: 24, to: 62, attach: 20 }
+    - { offset: 300, from: 28, to: 58 }
+    - { offset: 452, from: 32, to: 50 }
+  # Cisternene ved translasjonen: den øverste har rett overside, der ribosomet fester seg.
+  rough:
+    - { pts: [[1300, 4660], [2000, 4640], [2700, 4660]] }
+    - { pts: [[1340, 4850], [2000, 4830], [2700, 4850]] }
+    - { pts: [[1400, 5040], [2000, 5020], [2660, 5040]] }
   smooth:
-    branches:
-      - { host: 3, pts: [[2560, 5150], [2520, 5260], [2410, 5330], [2290, 5325]], halfWidth: 28 }
     profiles:
       - { c: [2700, 5420], rx: 52, ry: 36 }
       - { c: [2180, 5430], rx: 46, ry: 36 }
@@ -260,13 +266,13 @@ peroxisomes:
   - { c: [2490, 3360], rx: 340, ry: 200, seed: 4, wobble: 0.02 }
   - { c: [6690, 1300], rx: 96, ry: 90, seed: 9, wobble: 0.04 }
   - { c: [6290, 1330], rx: 80, ry: 76, seed: 12, wobble: 0.04 }
-  - { c: [1090, 3440], rx: 84, ry: 80, seed: 15, wobble: 0.04 }
+  - { c: [-420, 900], rx: 90, ry: 86, seed: 15, wobble: 0.04 }
 
 # Sentrosom: to vinkelrette sentrioler uten membran. microtubules = endepunkter.
 centrosome: { c: [2985, 4850], halo: 125, microtubules: [[2856, 3640], [3085, 5455], [2770, 5040]] }
 
 # Frie ribosomer og polysomer: antall, radius og frø. clearance = luft rundt soner og reserverte områder.
-ribosomes: { free: 24, polysomes: 4, r: 10.5, seed: 42, clearance: 40 }
+ribosomes: { free: 44, polysomes: 7, r: 10.5, seed: 42, clearance: 40 }
 
 # Membranproteiner. near = omtrentlig sted (festes til nærmeste punkt på membranen).
 # placeholder = stiplet plassholder som fjernes når veien som eier proteinet, er bygget.
@@ -285,8 +291,8 @@ proteins:
   - { membrane: plasma, near: [5400, 315], kind: receptor }
   - { membrane: plasma, near: [7100, 1400], kind: channel }
   - { membrane: plasma, near: [7090, 3100], kind: carrier }
-  - { membrane: plasma, near: [100, 1700], kind: receptor }
-  - { membrane: plasma, near: [110, 2700], kind: channel }
+  - { membrane: plasma, near: [-3700, 1900], kind: receptor }
+  - { membrane: plasma, near: [-3700, 3300], kind: channel }
   - { membrane: plasma, near: [5000, 6312], kind: channel }
   - { membrane: plasma, near: [2300, 6310], kind: carrier }
   - { membrane: mito-outer, near: [3900, 1892], kind: porin, label: 'porin (VDAC)' }
@@ -355,9 +361,9 @@ labels:
   # venstrestilt øst for etappen der ATP går ut av mitokondriet, så streken ikke krysser navnet,
   # og under navnet «ATP til cellens arbeid», like over det nordøstre hjørnet av mitokondriet.
   - { text: mitokondrie, at: [5700, 1905], kind: organelle, lod: far, anchor: start }
-  - { text: cellekjerne, at: [1230, 3900], kind: organelle, lod: far, halo: nucleus }
+  - { text: cellekjerne, at: [-1880, 1240], kind: organelle, lod: far, halo: nucleus }
   # Høyrestilt vest for linjen til β-oksidasjonen (x 2780), som går ned langs ru ER-et.
-  - { text: ru ER, at: [2740, 3800], kind: organelle, lod: far, anchor: end, minor: true }
+  - { text: ru ER, at: [2010, 5170], kind: organelle, lod: far, minor: true }
   - { text: glatt ER, at: [4010, 1222], kind: organelle, lod: far, minor: true }
   # Under Golgi-stabelen, men klar av cellemembranen også når navnet er stort i verden (k 0,1):
   # testen «organellnavnene står ikke på cellemembranen» i tests/far.test.ts.
@@ -368,13 +374,14 @@ labels:
   # når kartet er zoomet ut og navnet er stort i verden.
   - { text: "mitokondrie\n(omtrent riktig størrelse)", at: [6500, 1050], kind: part, lod: mid }
   - { text: mitokondrie, at: [6900, 4700], kind: part, lod: mid, rotate: -72 }
-  - { text: mitokondrie, at: [690, 3460], kind: part, lod: mid }
+  - { text: mitokondrie, at: [-3330, 1270], kind: part, lod: mid, rotate: -42 }
+  - { text: mitokondrie, at: [-2960, 6100], kind: part, lod: mid }
   - { text: lysosom, at: [6590, 5325], kind: part, lod: mid }
   - { text: lysosom, at: [5880, 6230], kind: part, lod: mid }
   - { text: mitokondrie, at: [6300, 6240], kind: part, lod: mid }
   - { text: peroksisom, at: [6690, 1440], kind: part, lod: mid }
   - { text: peroksisom, at: [6290, 1455], kind: part, lod: mid }
-  - { text: peroksisom, at: [1195, 3444], kind: part, lod: mid, anchor: start }
+  - { text: peroksisom, at: [-310, 904], kind: part, lod: mid, anchor: start }
   - { text: glatt ER, at: [2440, 5440], kind: part, lod: mid }
   # Lipolysen (layout/lipolysis.yaml) skjer i fettvev, ikke i levercellen kartet tegner
   # (sammendraget av lipolysen i content/pathways/lipid-synthesis.yaml). Raden står her som et
@@ -401,13 +408,13 @@ labels:
   # Dihydroorotatdehydrogenase (layout/pyrimidine-synthesis.yaml): stoffene står i cytosol, men
   # Sekulić plasserer trinnet i mitokondriet (content/reactions/nucleotides.yaml).
   - { text: "dette trinnet skjer\ni mitokondriet", at: [4730, 5840], kind: callout, lod: mid }
-  - { text: nukleolus, at: [1060, 4410], kind: part, lod: mid, onDark: true }
-  - { text: kromatin, at: [1620, 4660], kind: part, lod: mid, halo: nucleus }
-  - { text: kjernehylster, at: [330, 3640], to: [640, 3830], kind: part, lod: mid, anchor: start }
+  - { text: nukleolus, at: [-2100, 4470], kind: part, lod: mid, onDark: true }
+  - { text: heterokromatin, at: [-1880, 1130], kind: part, lod: mid, halo: nucleus }
+  - { text: kjernehylster, at: [-240, 1500], to: [-560, 1880], kind: part, lod: mid, anchor: start }
   - {
       text: kjernepore,
-      at: [1500, 3500],
-      to: [1418, 3618],
+      at: [160, 3560],
+      to: [-220, 3400],
       kind: part,
       lod: mid,
       anchor: start,
@@ -415,8 +422,8 @@ labels:
     }
   - {
       text: ribosomer,
-      at: [2800, 4130],
-      to: [2640, 4050],
+      at: [900, 4560],
+      to: [1340, 4620],
       kind: part,
       lod: mid,
       anchor: start,
@@ -453,11 +460,11 @@ labels:
   - { text: trans-siden, at: [3960, 4900], kind: part, lod: near }
   - {
       text: perinukleært rom,
-      at: [1930, 4610],
-      to: [2099, 4516],
+      at: [-3260, 3200],
+      to: [-3536, 3200],
       kind: part,
       lod: near,
-      anchor: end,
+      anchor: start,
       halo: nucleus,
     }
   - {

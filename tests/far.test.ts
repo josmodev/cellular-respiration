@@ -59,7 +59,7 @@ describe('navnetrinnene', () => {
       for (const k of checks) expect(nameTier(k), `skala ${k}`).toBe(tier)
     })
     // Telefonen: hele cellen i et vindu som er 390 piksler bredt, med 10 piksler luft.
-    expect((390 - 20) / far.fit!.w).toBeGreaterThanOrEqual(PHONE_MIN_K)
+    expect((390 - 20) / far.fitNarrow!.w).toBeGreaterThanOrEqual(PHONE_MIN_K)
   })
 })
 
@@ -136,7 +136,8 @@ describe('dataene for nivået «celle» (layout/world.yaml)', () => {
     expect(far.blood).not.toBeNull()
     expect(blood.y).toBeGreaterThan(far.blood![0])
     expect(blood.y).toBeLessThan(far.blood![1])
-    expect(far.fit).toEqual({ x: 0, y: -175, w: 7200, h: 6500 })
+    expect(far.fit).toEqual({ x: -3800, y: -175, w: 11000, h: 6500 })
+    expect(far.fitNarrow).toEqual({ x: 0, y: -175, w: 7200, h: 6500 })
     expect(far.fit!.y).toBeLessThan(blood.y)
     const atp = far.landmarks.find((l) => l.key === 'atp@cytosol')!
     const omm = world.compartments.omm!.rect!
@@ -588,7 +589,7 @@ describe('navnene og membranene (steg 3, rest e)', () => {
 
   test('telefonen: ingen navn stikker ut over cellemembranen (GLYKOLYSEN ved vestveggen)', () => {
     // Hele cellen på en telefon som er 390 piksler bred.
-    const k = (390 - 20) / far.fit!.w
+    const k = (390 - 20) / far.fitNarrow!.w
     expect(crossing(k)).toEqual([])
     expect(crossing(PHONE_MIN_K)).toEqual([])
     const glycolysis = far.routes.find((r) => r.pathway === 'glycolysis')!.name!.places[0]!

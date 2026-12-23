@@ -1088,11 +1088,12 @@ describe('layout/ (det ekte kartet)', () => {
 
   test('de reserverte områdene ligger inne i verden og overlapper ikke hverandre', () => {
     const [w, h] = map.size
+    const [x0, y0] = map.origin
     for (const zone of map.zones) {
-      expect(zone.box.x, zone.pathway).toBeGreaterThanOrEqual(0)
-      expect(zone.box.y, zone.pathway).toBeGreaterThanOrEqual(0)
-      expect(zone.box.x + zone.box.w, zone.pathway).toBeLessThanOrEqual(w)
-      expect(zone.box.y + zone.box.h, zone.pathway).toBeLessThanOrEqual(h)
+      expect(zone.box.x, zone.pathway).toBeGreaterThanOrEqual(x0)
+      expect(zone.box.y, zone.pathway).toBeGreaterThanOrEqual(y0)
+      expect(zone.box.x + zone.box.w, zone.pathway).toBeLessThanOrEqual(x0 + w)
+      expect(zone.box.y + zone.box.h, zone.pathway).toBeLessThanOrEqual(y0 + h)
     }
     const found: string[] = []
     for (let i = 0; i < map.zones.length; i++) {

@@ -328,6 +328,8 @@ export function membraneLabelPlace(
 export interface BuildOptions {
   /** Verdens størrelse [bredde, høyde]. */
   size: readonly [number, number]
+  /** Øvre venstre hjørne av verden. Utelatt: [0, 0]. */
+  origin?: readonly [number, number]
   /** Veisonene fra layout/world.yaml. Frie ribosomer holdes unna dem. */
   zones: readonly Rect[]
   /** Teksten ved målestrekene («ca. 5 nm»). Uten den tegnes bare strekene. */
@@ -547,9 +549,11 @@ export function buildCellArt(C: CellLayout, options: BuildOptions): CellArt {
     if (attach && attachDeg !== undefined && attachDeg + 360 > a0 && attachDeg + 360 < a1) {
       // ru ER skjøtes inn i den YTRE kjernemembranen: lumen henger sammen med det perinukleære rommet
       const a = attachDeg
+      // Halsen har samme lengde langs hylsteret uansett hvor stor kjernen er.
+      const turn = 5200 / perimeter
       const center = G.spline(
-        [nPt(a, -6), nPt(a, 46), nPt(a + 1.2, 92), nPt(a + 3.6, 130)].concat(
-          nArc(a + 7.5, attach.to, attach.offset, 2),
+        [nPt(a, -6), nPt(a, 46), nPt(a + 1.2 * turn, 92), nPt(a + 3.6 * turn, 130)].concat(
+          nArc(a + 7.5 * turn, attach.to, attach.offset, 2),
         ),
         false,
         6,
@@ -588,6 +592,12 @@ export function buildCellArt(C: CellLayout, options: BuildOptions): CellArt {
     }
     mem('er', pts)
   })
+  // frie cisterner av ru ER, ved ribosomene i translasjonen
+  for (const cisterna of E.rough) {
+    const o = G.ribbon(G.spline(cisterna.pts, false, 6), E.halfWidth)
+    pending.push([o.pts, () => true])
+    mem('er', o.pts)
+  }
   for (const p of E.smooth.profiles) {
     mem('er', G.blob({ c: p.c, rx: p.rx, ry: p.ry, wobble: 0.05, seed: p.c[0], n: 60 }))
   }
@@ -774,14 +784,15 @@ export function buildCellArt(C: CellLayout, options: BuildOptions): CellArt {
     const rnd = G.rng(R.seed)
     const size = 50
     const [W, H] = options.size
+    const [X0, Y0] = options.origin ?? [0, 0]
     const cols = Math.ceil(W / size)
     const rows = Math.ceil(H / size)
     const busy = new Uint8Array(cols * rows)
     const mark = (x: number, y: number, reach: number) => {
-      const c0 = Math.max(0, Math.floor((x - reach) / size))
-      const c1 = Math.min(cols - 1, Math.floor((x + reach) / size))
-      const r0 = Math.max(0, Math.floor((y - reach) / size))
-      const r1 = Math.min(rows - 1, Math.floor((y + reach) / size))
+      const c0 = Math.max(0, Math.floor((x - X0 - reach) / size))
+      const c1 = Math.min(cols - 1, Math.floor((x - X0 + reach) / size))
+      const r0 = Math.max(0, Math.floor((y - Y0 - reach) / size))
+      const r1 = Math.min(rows - 1, Math.floor((y - Y0 + reach) / size))
       for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) busy[r * cols + c] = 1
     }
     for (const m of membranes) for (const p of m.pts) mark(p[0], p[1], 95)
@@ -809,8 +820,8 @@ export function buildCellArt(C: CellLayout, options: BuildOptions): CellArt {
       .map((m) => m.pts)
       .concat([nucleusMid])
     const isFree = (x: number, y: number): boolean => {
-      if (x < 0 || y < 0 || x >= W || y >= H) return false
-      if (busy[Math.floor(y / size) * cols + Math.floor(x / size)]) return false
+      if (x < X0 || y < Y0 || x >= X0 + W || y >= Y0 + H) return false
+      if (busy[Math.floor((y - Y0) / size) * cols + Math.floor((x - X0) / size)]) return false
       for (const r of rects) {
         if (x > r[0] - pad && x < r[0] + r[2] + pad && y > r[1] - pad && y < r[1] + r[3] + pad) {
           return false
@@ -847,8 +858,8 @@ export function buildCellArt(C: CellLayout, options: BuildOptions): CellArt {
     let n = 0
     let guard = 0
     while (n < R.free && guard++ < 40000) {
-      const x = rnd() * W
-      const y = rnd() * H
+      const x = X0 + rnd() * W
+      const y = Y0 + rnd() * H
       if (isFree(x, y)) {
         put(x, y, rnd() * 6.28)
         mark(x, y, 30)
@@ -858,8 +869,8 @@ export function buildCellArt(C: CellLayout, options: BuildOptions): CellArt {
     n = 0
     guard = 0
     while (n < R.polysomes && guard++ < 20000) {
-      const x = rnd() * W
-      const y = rnd() * H
+      const x = X0 + rnd() * W
+      const y = Y0 + rnd() * H
       const a0 = rnd() * 6.28
       const curl = (rnd() - 0.5) * 0.7
       const len = 5 + Math.floor(rnd() * 4)
@@ -929,7 +940,7 @@ export function buildCellArt(C: CellLayout, options: BuildOptions): CellArt {
   const nc = N.c
   const no = N.nucleolus
   let clumps = ''
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < N.clumps; i++) {
     const a = chrRnd() * 6.28
     const r = 180 + chrRnd() * 440
     const p: Point = [nc[0] + Math.cos(a) * r * 1.05, nc[1] + Math.sin(a) * r * 0.9]
@@ -949,7 +960,7 @@ export function buildCellArt(C: CellLayout, options: BuildOptions): CellArt {
   }
   // eukromatin: tynne, slyngede tråder
   let threads = ''
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < N.threads; i++) {
     const a = chrRnd() * 6.28
     const r = 120 + chrRnd() * 470
     let p: Point = [nc[0] + Math.cos(a) * r, nc[1] + Math.sin(a) * r * 0.88]
@@ -1242,6 +1253,7 @@ export function cellArtFor(
       }
       const art = buildCellArt(cell, {
         size: world.size,
+        origin: world.origin,
         zones: world.zones.map((zone) => zone.rect),
         scaleText: scale?.value,
         cutouts,

@@ -735,6 +735,8 @@ export const RouteHint = z.strictObject({
 export const WorldLayout = z.strictObject({
   /** Verdens størrelse [bredde, høyde], f.eks. [6000, 4000]. */
   size: z.tuple([z.number().positive(), z.number().positive()]),
+  /** Verdens øvre venstre hjørne. Negativ x når verden har vokst mot vest. */
+  origin: z.tuple([z.number(), z.number()]).default([0, 0]),
   /** Rutenett for snapping. Ingen vinkelregler. */
   grid: z.number().positive().default(20),
   /**
@@ -905,6 +907,11 @@ export const WorldLayout = z.strictObject({
     .optional(),
   /** Boksen «hele cellen» tilpasses til. Utelatt = hele verden. */
   fit: Rect.optional(),
+  /**
+   * Boksen «hele cellen» tilpasses til på en smal skjerm (telefon). Navnene må ha en minste
+   * skala, så der vises metabolismen, og resten av cellen nås ved å dra kartet.
+   */
+  fitNarrow: Rect.optional(),
 })
 
 export const LayoutTemplate = z.discriminatedUnion('kind', [
@@ -1438,6 +1445,9 @@ export const CellLayout = z.strictObject({
     pores: z.number().int().min(2),
     /** Åpningen i en pore, fra membran til membran. */
     poreGap: z.number().positive(),
+    /** Løse klumper og tråder av kromatin inne i kjernen. 0 der veier står i stedet. */
+    clumps: z.number().int().nonnegative().default(9),
+    threads: z.number().int().nonnegative().default(10),
     /** `at` er relativt til c. */
     nucleolus: z.strictObject({
       at: Pt,
@@ -1463,6 +1473,8 @@ export const CellLayout = z.strictObject({
         }),
       )
       .default([]),
+    /** Ru ER uavhengig av kjernen: cisterner langs egne senterlinjer, med ribosomer. */
+    rough: z.array(z.strictObject({ pts: z.array(Pt).min(2) })).default([]),
     smooth: z
       .strictObject({
         /** Greiner skjøtet inn i flak nummer `host`. */

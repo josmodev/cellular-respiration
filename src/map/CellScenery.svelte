@@ -20,6 +20,8 @@
     spec: MembraneSpec
     /** Verdens størrelse [bredde, høyde]. */
     size: readonly [number, number]
+    /** Øvre venstre hjørne av verden. */
+    origin: readonly [number, number]
     /** Synsfeltet i verdensenheter mens lipidene tegnes, ellers null (lipidlaget tegnes ikke). */
     view: readonly [number, number, number, number] | null
     /**
@@ -31,13 +33,15 @@
     vessel?: VesselLayout | null
   }
 
-  let { art, spec, size, view, marked = [], vessel = null }: Props = $props()
+  let { art, spec, size, origin, view, marked = [], vessel = null }: Props = $props()
 
   /**
    * Blodet: en leversinusoid langs cellens overside (src/cell/blood.ts). Regnes ut én gang;
    * ingenting her avhenger av zoomen utenom CSS-variablene for veggens bredde.
    */
-  const blood = $derived(vessel ? buildVessel(vessel, vesselReach(size[0], MIN_ZOOM)) : null)
+  const blood = $derived(
+    vessel ? buildVessel(vessel, vesselReach(size[0], MIN_ZOOM, origin[0])) : null,
+  )
 
   /**
    * Proteinene i fire bunker: faste eller plassholdere, og nivået de tegnes fra (lod i
@@ -86,7 +90,13 @@
     </radialGradient>
   </defs>
 
-  <rect class="mk-cell-extracellular" x="0" y="0" width={size[0]} height={size[1]} />
+  <rect
+    class="mk-cell-extracellular"
+    x={origin[0]}
+    y={origin[1]}
+    width={size[0]}
+    height={size[1]}
+  />
   {#if blood}
     <!--
       Blodkaret: plasma, røde blodceller, så veggen oppå. Veggen er to membraner med
