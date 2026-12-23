@@ -395,6 +395,11 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     'urea-cycle': { crosses: ['mito-outer', 'mito-inner'] },
     'aspartate-argininosuccinate-shunt': { crosses: ['mito-outer', 'mito-inner'] },
     'urea-synthesis-from-glutamate': { crosses: ['mito-outer', 'mito-inner'] },
+    // Nysyntesen av puriner (moduluke 16) i cytosol øst for mitokondriet.
+    'purine-synthesis': { in: 'cytosol' },
+    'prpp-synthesis': { in: 'cytosol' },
+    'amp-from-imp': { in: 'cytosol' },
+    'gmp-from-imp': { in: 'cytosol' },
   }
 
   interface Area {
@@ -599,6 +604,11 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       // 260]). Den ligger nå mellom ringen og karbamylfosfat (moduluke 15).
       'heme-synthesis': [5120, 3600, 160, 100],
       anaplerosis: [3160, 2970, 830, 100],
+      // Nysyntesen av puriner (moduluke 16) er ny. Ingen andre områder flyttet seg.
+      'purine-synthesis': [6300, 1500, 740, 1380],
+      'prpp-synthesis': [6300, 1500, 740, 1380],
+      'amp-from-imp': [6300, 1500, 740, 1380],
+      'gmp-from-imp': [6300, 1500, 740, 1380],
     })
   })
 
@@ -1296,7 +1306,8 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       mitoOuter: [2949, 1880, 6256, 4770],
       mitoInner: [3061, 2215, 6143, 4658],
       boundRibosomes: 358,
-      freeRibosomes: 115,
+      // 115 (9 polysomer) før purinsyntesen (moduluke 16) tok stripen øst for mitokondriet.
+      freeRibosomes: 93,
       clearance: {
         oxphos: 4,
         'beta-oxidation': 12,
@@ -1308,8 +1319,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       minRadius: 15.1,
       // 39941 med plassholderen for GLUT. Bæreren for glukoseopptaket er smalere.
       // 41172 med de to cisternene i lipidsyntesen (moduluke 15).
-      lipids: 41172,
-      tiles: 251,
+      // 41171 og 243 fliser (251 før) da to lysosomer og et peroksisom ble flyttet (moduluke 16).
+      lipids: 41171,
+      tiles: 243,
       largestTile: 622,
     })
   })

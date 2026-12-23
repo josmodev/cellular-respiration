@@ -1454,9 +1454,12 @@ describe('layout/ (det ekte kartet)', () => {
       // 15) har tegning, fra acetoacetyl-CoA til kolesterol, og kolesterolesteren (med
       // fettsyrekjeden som R) og 7α-hydroksykolesterol også. Acetoacetyl-CoA har tegning
       // både i cytosol og i ketogenesen; acetoacetat har ingen.
+      // Nysyntesen av puriner (moduluke 16) har bare tegning av AMP.
       expect([...map.nodes.keys()].filter((key) => !drawn.has(key)).sort()).toEqual([
+        '5-phosphoribosylamine',
         'acetoacetate',
         'acetone',
+        'adenylosuccinate',
         'beta-hydroxyacyl-coa',
         'beta-hydroxybutyrate',
         'beta-ketoacyl-coa',
@@ -1466,11 +1469,15 @@ describe('layout/ (det ekte kartet)', () => {
         'fatty-acyl-carnitine@matrix',
         'glucose-1-phosphate',
         'glycogen',
+        'gmp',
+        'imp',
         'oxygen@matrix',
         'proton@ims',
         'proton@matrix',
+        'prpp',
         'ubiquinol@imm',
         'udp-glucose',
+        'xmp',
       ])
     })
 

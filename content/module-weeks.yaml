@@ -90,11 +90,11 @@
   title: Arvestoffet
   role: core
   note: >-
-    Nukleotidmetabolismen er skrevet, men ikke tegnet på kartet ennå: PRPP, nysyntesen av
-    puriner (til IMP, og videre til AMP og GMP), kinasene, ribonukleotidreduktase, gjenbruk og
-    nedbrytning av puriner til urinsyre, nysyntesen av pyrimidiner og tymidylat med folat.
-    Veiene står i banearket og øves i «Øv» (området Nukleotider). På kartet er bare stubben
-    «til nukleotidsyntese» ved ribose-5-fosfat i pentosefosfatveien tegnet. Resten av
+    Nysyntesen av puriner er tegnet i cytosol øst for mitokondriet: PRPP fra ribose-5-fosfat,
+    IMP, og videre til AMP og GMP. Resten av nukleotidmetabolismen er skrevet, men
+    ikke tegnet på kartet ennå: kinasene, ribonukleotidreduktase, gjenbruk og nedbrytning av
+    puriner til urinsyre, nysyntesen av pyrimidiner og tymidylat med folat. Alle veiene står i
+    banearket og øves i «Øv» (området Nukleotider). Resten av
     moduluken (DNA-struktur, kjernen, replikasjon og reparasjon) er planlagt, men har ingen
     plass i kartet ennå.
   review:

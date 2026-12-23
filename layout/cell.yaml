@@ -241,10 +241,11 @@ golgi:
 # Sekretoriske vesikler mellom trans-Golgi og plasmamembranen: [x, y, radius].
 vesicles: [[4332, 5302, 36], [4362, 5400, 36]]
 
-# Lysosomer: én membran, grove og tette inneslutninger.
+# Lysosomer: én membran, grove og tette inneslutninger. De to første sto i stripen øst for
+# mitokondriet, der purinsyntesen står nå (moduluke 16).
 lysosomes:
-  - { c: [6640, 2340], r: 160, seed: 3 }
-  - { c: [6500, 2830], r: 104, seed: 8 }
+  - { c: [6330, 4850], r: 160, seed: 3 }
+  - { c: [5250, 4960], r: 104, seed: 8 }
   - { c: [4760, 5040], r: 118, seed: 14 }
   - { c: [5010, 5300], r: 92, seed: 17 }
   - { c: [6500, 5130], r: 124, seed: 21 }
@@ -256,7 +257,7 @@ peroxisomes:
   # navnet på pyruvatoksidasjonen får plass mellom dem når hele cellen vises, og den østre
   # kanten går klar av linjen til β-oksidasjonen (x 2780).
   - { c: [2490, 3360], rx: 340, ry: 200, seed: 4, wobble: 0.02 }
-  - { c: [6690, 1520], rx: 96, ry: 90, seed: 9, wobble: 0.04 }
+  - { c: [6690, 1300], rx: 96, ry: 90, seed: 9, wobble: 0.04 }
   - { c: [6290, 1330], rx: 80, ry: 76, seed: 12, wobble: 0.04 }
   - { c: [1090, 3440], rx: 84, ry: 80, seed: 15, wobble: 0.04 }
 
@@ -264,7 +265,7 @@ peroxisomes:
 centrosome: { c: [2985, 4850], halo: 125, microtubules: [[2856, 3640], [3085, 5455], [2770, 5040]] }
 
 # Frie ribosomer og polysomer: antall, radius og frø. clearance = luft rundt soner og reserverte områder.
-ribosomes: { free: 64, polysomes: 9, r: 10.5, seed: 42, clearance: 40 }
+ribosomes: { free: 64, polysomes: 5, r: 10.5, seed: 42, clearance: 40 }
 
 # Membranproteiner. near = omtrentlig sted (festes til nærmeste punkt på membranen).
 # placeholder = stiplet plassholder som fjernes når veien som eier proteinet, er bygget.
@@ -299,7 +300,7 @@ proteins:
   - { membrane: mito-outer, near: [4300, 4765], kind: porin }
   - { membrane: mito-inner, near: [3086, 4040], kind: carrier }
   - { membrane: mito-inner, near: [6134, 2860], kind: carrier }
-  - { membrane: lysosome, near: [6640, 2180], kind: vatpase, label: 'V-ATPase (H⁺-pumpe)' }
+  - { membrane: lysosome, near: [4760, 4920], kind: vatpase, label: 'V-ATPase (H⁺-pumpe)' }
   - { membrane: peroxisome, near: [2490, 3160], kind: carrier }
 
 # Målestreker tvers over en membran (bare der lipidene tegnes). Tallet ved streken er
@@ -359,7 +360,7 @@ labels:
   # Under Golgi-stabelen, men klar av cellemembranen også når navnet er stort i verden (k 0,1):
   # testen «organellnavnene står ikke på cellemembranen» i tests/far.test.ts.
   - { text: Golgi-apparatet, at: [3800, 5405], kind: organelle, lod: far, minor: true }
-  - { text: lysosom, at: [6640, 2570], kind: organelle, lod: far, minor: true }
+  - { text: lysosom, at: [6330, 4650], kind: organelle, lod: far, minor: true }
   - { text: peroksisom, at: [2165, 3480], kind: organelle, lod: far, anchor: end, minor: true }
   # To linjer, så navnet går klar av sporet opp til IPP i kolesterolsyntesen (x 6060) også
   # når kartet er zoomet ut og navnet er stort i verden.
@@ -367,11 +368,11 @@ labels:
   - { text: mitokondrie, at: [5700, 5375], kind: part, lod: mid }
   - { text: mitokondrie, at: [6900, 4700], kind: part, lod: mid, rotate: -72 }
   - { text: mitokondrie, at: [690, 3460], kind: part, lod: mid }
-  - { text: lysosom, at: [6500, 2985], kind: part, lod: mid }
+  - { text: lysosom, at: [5250, 5085], kind: part, lod: mid }
   - { text: lysosom, at: [4760, 5210], kind: part, lod: mid }
   - { text: lysosom, at: [5010, 5440], kind: part, lod: mid }
   - { text: lysosom, at: [6500, 5305], kind: part, lod: mid }
-  - { text: peroksisom, at: [6690, 1660], kind: part, lod: mid }
+  - { text: peroksisom, at: [6690, 1440], kind: part, lod: mid }
   - { text: peroksisom, at: [6290, 1455], kind: part, lod: mid }
   - { text: peroksisom, at: [1195, 3444], kind: part, lod: mid, anchor: start }
   - { text: glatt ER, at: [2440, 5440], kind: part, lod: mid }
@@ -418,10 +419,8 @@ labels:
       anchor: start,
       snap: ribosome,
     }
-  # Ribosomene ble strødd på nytt da sonene for moduluke 15 kom til. Etter kolesterolsyntesen
-  # (moduluke 15) er polysomet nærmest `near` et annet enn før: det står sør for begge
-  # lysosomene, like under rammen «til muskel, hjerte og hjerne» fra ketogenesen, og navnet
-  # står under det (omtrent [6490–6720, 3240]; før sto det nord for lysosomet, ved y 2190).
+  # Ribosomene strøs på nytt når en sone kommer til. Med purinsyntesen (moduluke 16) er det
+  # mindre fri cytosol, og antallet polysomer er satt ned fra 9 til 5.
   # Navnet slutter ved polysomet (anchor: end) og går mot vest, så det ikke stikker ut over
   # membranen.
   - {

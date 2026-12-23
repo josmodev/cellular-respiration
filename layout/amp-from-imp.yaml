@@ -1,0 +1,16 @@
+# Fra IMP til AMP (moduluke 16): den vestre grenen under IMP, som i forelesningenes figurer.
+# Grenen går vannrett ut fra IMP og rett ned, så kofaktorene til de to grenene får plass mellom
+# dem.
+#
+# origin er IMP, som layout/purine-synthesis.yaml plasserer.
+
+pathway: amp-from-imp
+origin: [6660, 2320]
+template: { kind: free }
+
+nodes:
+  adenylosuccinate: { at: [-180, 260], label: W }
+  amp: { at: [-180, 500], label: W }
+
+edges:
+  adenylosuccinate-synthetase: { via: [[-180, 0]], corner: 40, enzymeAt: 0.64 }

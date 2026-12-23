@@ -332,8 +332,8 @@
 - id: area-nucleotides
   name: { nb: Nukleotider, en: Nucleotides }
   moduleWeek: 16
-  # Ingen av veiene er tegnet på kartet ennå (status: drafted). Kortene, «Hva skjer når» og
-  # knutepunktene lages likevel av innholdet. Læringsmålene (Sekulić s. 2) og LSB-arket for
+  # Bare nysyntesen av puriner er tegnet på kartet (status: active). Kortene, «Hva skjer når»
+  # og knutepunktene lages av innholdet også for veiene som ikke er tegnet. Læringsmålene (Sekulić s. 2) og LSB-arket for
   # moduluke 16 ber om hovedtrekk i nysyntese og gjenbruk, og om purinnedbrytningen og
   # urinsyre.
   pathways:
@@ -437,7 +437,7 @@
       reason: *no-place
   note: >-
     Nukleotidmetabolismen har to forelesninger i moduluke 16: Jahnsen viser trinnene, Sekulić
-    gir en oversikt med regulering. Veiene er skrevet, men ikke tegnet på kartet. Det som bare
+    gir en oversikt med regulering. Nysyntesen av puriner er tegnet på kartet, resten er bare skrevet. Det som bare
     står hos Sekulić (gjenbruk og nedbrytning av pyrimidiner, purinnukleotidsyklusen,
     serinhydroksymetyltransferase), er ikke lagt inn ennå. LSB-arket for moduluken
     (Xeroderma pigmentosum) har stikkordene «hovedtrekk i nukleotiders ny-syntese og

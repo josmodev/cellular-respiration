@@ -99,8 +99,8 @@ ghosts:
     short: true
     steps: [transketolase-1, transaldolase]
   - { node: fructose-6-phosphate, at: [740, 240], label: S, short: true, steps: [transaldolase] }
-  # Ribose-5-fosfat går videre til nukleotidsyntesen (moduluke 16), som er skrevet, men ikke
-  # tegnet. Stubben dit får ikke plass fra stasjonen: strukturformelen står rett over den (og
+  # Ribose-5-fosfat går videre til nukleotidsyntesen (moduluke 16), som står øst for
+  # mitokondriet (layout/prpp-synthesis.yaml). Stubben dit får ikke plass fra stasjonen: strukturformelen står rett over den (og
   # må stå i samme høyde som naboene), og sporene og navnene står tett rundt. Stubben går
   # derfor fra en kopi rett over stasjonen, over strukturformelen, som ikke noe trinn bruker
   # (steps: []).

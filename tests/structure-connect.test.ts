@@ -313,12 +313,16 @@ describe('sidestoffene ved kofaktorbuen kan velges hver for seg', () => {
     // CMP, serin, pyrofosfat og acyl-CoA (med kjeden som plassholderen R) fra lipidsyntesen
     // (moduluke 15) har tegning. Fra kolesterolet (moduluke 15): O₂ ved buene til
     // skvalenmonooksygenase og kolesterol-7α-hydroksylase har ingen tegning (ingen fil under
-    // structures/; i elektrontransportkjeden står oksygen som stasjon, ikke ved en bue).
+    // structures/; i elektrontransportkjeden står oksygen som stasjon, ikke ved en bue). Fra
+    // purinsyntesen (moduluke 16): glysin, N¹⁰-formyl-THF og THF har ingen tegning.
     expect([...undrawn].sort()).toEqual([
       '2-4-dinitrophenol',
       'carnitine',
+      'glycine',
+      'n10-formyl-thf',
       'oxygen',
       'proton',
+      'tetrahydrofolate',
       'udp',
       'utp',
     ])

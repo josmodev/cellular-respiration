@@ -1,0 +1,17 @@
+# Syntesen av PRPP (moduluke 16): første trinn i nukleotidmetabolismen, øverst i stripen av
+# cytosol øst for mitokondriet. Ribose-5-fosfat har stasjonen sin i pentosefosfatveien
+# (layout/pentose-phosphate-pathway.yaml), langt mot nordvest, og står her som en stiplet kopi.
+# Stubben «til nukleotidsyntese» der viser hit. Purinsyntesen går videre rett ned fra PRPP
+# (layout/purine-synthesis.yaml).
+#
+# origin er kopien av ribose-5-fosfat.
+
+pathway: prpp-synthesis
+origin: [6660, 1580]
+template: { kind: free }
+
+nodes:
+  prpp: { at: [0, 240], label: E, short: mid }
+
+ghosts:
+  - { node: ribose-5-phosphate, at: [0, 0], label: E, short: true }

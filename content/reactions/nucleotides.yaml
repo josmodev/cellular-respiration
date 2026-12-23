@@ -6,7 +6,7 @@
 # støkiometrien følger dem. Der Sekulić skriver trinnet annerledes, står avviket i
 # review.note.
 #
-# Ingen av veiene er tegnet på kartet ennå (content/pathways/nucleotides.yaml).
+# Bare nysyntesen av puriner er tegnet på kartet (content/pathways/nucleotides.yaml).
 #
 # Reaksjonene er skrevet i den retningen forelesningens figur tegner dem. Kinasene har
 # dobbeltpil (J s. 28, S s. 71 og 75) og er reversible. Alle andre trinn har enveispil.

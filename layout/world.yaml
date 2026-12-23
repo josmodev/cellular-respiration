@@ -402,7 +402,13 @@ zones:
   # Ketonlegemene (moduluke 14), i matriks øst for sitronsyresyklusen: den østre delen av
   # området mellom ringen og den indre membranen, fra oksidativ fosforylering ned til
   # urinstoffsyklusen. Firkanten med de fire stasjonene står her, og acetonet nederst.
-  - { pathway: ketogenesis, rect: [5440, 2650, 660, 640], family: lipid, rank: 3 }
+  - pathway: ketogenesis
+    rect: [5440, 2650, 660, 640]
+    family: lipid
+    rank: 3
+    # Over buen, et stykke mot øst: lenger vest tar navnet plassen til ukeflagget på
+    # «NADH-skytlene» på trinn 2.
+    name: { at: [5520, 2660], anchor: start, offset: [-20, -16] }
   # Hemsyntesen starter og slutter i matriks. Den er ikke tegnet ennå: antydningen går fra
   # stubben «til hemsyntese» ved suksinyl-CoA (layout/tca-cycle.yaml), sørøst for ringen.
   # Området lå øst for ringen ([5140, 2920, 280, 260]), der glutamatdehydrogenase står nå
@@ -569,6 +575,31 @@ zones:
     rect: [5440, 2650, 660, 640]
     within: ketogenesis
     family: lipid
+    rank: 3
+
+  # Nukleotidene (moduluke 16): purinsyntesen loddrett i stripen av cytosol mellom
+  # mitokondriet og cellemembranen, over ureasyklusen. PRPP-syntesen står øverst, og grenene
+  # til AMP og GMP nederst. De tre ligger i området til purinsyntesen (within).
+  - pathway: purine-synthesis
+    rect: [6300, 1500, 740, 1380]
+    family: nitrogen
+    rank: 2
+    # Kort navn, som «aminosyrer»: «purinsyntese» får ikke plass i stripen når hele cellen vises.
+    name: { text: puriner }
+  - pathway: prpp-synthesis
+    rect: [6300, 1500, 740, 1380]
+    within: purine-synthesis
+    family: nitrogen
+    rank: 3
+  - pathway: amp-from-imp
+    rect: [6300, 1500, 740, 1380]
+    within: purine-synthesis
+    family: nitrogen
+    rank: 3
+  - pathway: gmp-from-imp
+    rect: [6300, 1500, 740, 1380]
+    within: purine-synthesis
+    family: nitrogen
     rank: 3
 
 # ---------- nivået «celle»: veiene som linjer og navn ----------

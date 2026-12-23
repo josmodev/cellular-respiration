@@ -1518,6 +1518,9 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         // karbamylfosfat), og shunten og ureasyntesen fra glutamat ligger i området (within).
         // Moduluke 15.
         'amino-acid-metabolism',
+        // PRPP-syntesen og grenene til AMP og GMP ligger i området til purinsyntesen (within).
+        // Moduluke 16.
+        'amp-from-imp',
         'aspartate-argininosuccinate-shunt',
         'atp-synthesis',
         // Forestringen av kolesterol og gallesyrene ligger i området til kolesterolsyntesen
@@ -1541,11 +1544,13 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         'glycogenesis',
         'glycogenolysis',
         'glycogenolysis-liver',
+        'gmp-from-imp',
         'lipid-synthesis-from-glycerol',
         'oxphos-succinate',
         // Pentosefosfatveien: de to fasene ligger i området til hele veien (within).
         'pentose-phosphate-non-oxidative-phase',
         'pentose-phosphate-oxidative-phase',
+        'prpp-synthesis',
         'uncoupling',
         'urea-cycle',
         'urea-cycle',

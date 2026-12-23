@@ -1340,7 +1340,9 @@ describe('det ekte innholdet: moduluker', () => {
     // fire i glyserofosfolipidene, de tre lipasene, og de seks trinnene i fettsyresyntesen,
     // og 13 fra kolesterolet: de elleve trinnene i kolesterolsyntesen, ACAT og
     // kolesterol-7α-hydroksylase).
-    expect(inWeek(13).size + inWeek(14).size + inWeek(15).size).toBe(drawn.length)
+    // Moduluke 16 har de sju trinnene i nysyntesen av puriner.
+    expect(inWeek(13).size + inWeek(14).size + inWeek(15).size + inWeek(16).size).toBe(drawn.length)
+    expect(inWeek(16).size).toBe(7)
     expect(inWeek(15).size).toBe(40)
     // 22, og glukoseopptaket (membrantransporten, forelest i glykolyseforelesningen).
     expect(inWeek(13).size).toBe(23)
@@ -1358,7 +1360,9 @@ describe('det ekte innholdet: moduluker', () => {
     const week13 = weekMarks(real.graph, realMap, only(13))
     expect(week13?.reactions).toEqual(inWeek(13))
     expect([...(week13?.borrowed ?? [])]).toEqual([])
-    expect(weekEdgeStates(realMap, week13).size).toBe(inWeek(14).size + inWeek(15).size)
+    expect(weekEdgeStates(realMap, week13).size).toBe(
+      inWeek(14).size + inWeek(15).size + inWeek(16).size,
+    )
     // Moduluke 14: ukens egne trinn, og trinnene fra moduluke 13 som de TEGNEDE veiene i
     // uken bruker. Glukoneogenesen kjører glykolysens reversible trinn baklengs, og da
     // tegnes de fremhevet med det store pilhodet oppover. De tre irreversible trinnene i
@@ -1392,8 +1396,8 @@ describe('det ekte innholdet: moduluker', () => {
     const states14 = weekEdgeStates(realMap, week14)
     const dimmed14 = [...states14].filter(([, state]) => state.dimmed).map(([id]) => id)
     // De nedtonede: trinnene fra moduluke 13 som veiene i uken ikke låner, og alt fra moduluke
-    // 15.
-    expect(dimmed14).toHaveLength(inWeek(13).size - 10 + inWeek(15).size)
+    // 15 og 16.
+    expect(dimmed14).toHaveLength(inWeek(13).size - 10 + inWeek(15).size + inWeek(16).size)
     expect(states14.get('enolase')).toEqual({ flow: 'reverse' })
     expect(states14.get('malate-dehydrogenase')).toEqual({ flow: 'none' })
     expect(states14.has('pyruvate-carboxylase')).toBe(false)
@@ -1540,22 +1544,23 @@ describe('det ekte innholdet: moduluker', () => {
     // glukoseopptaket er forelest. Trinnet markeres i moduluke 11 som transport.
     expect(week11.undrawn.map((hit) => hit.pathway.id)).toEqual([])
     expect(week11.compartments.map((c) => c.id)).toEqual(['plasma-membrane'])
-    // Moduluke 16: nukleotidmetabolismen er skrevet, men ikke tegnet og uten område på
-    // kartet. Veiene står som ikke tegnet, og innholdet sier det rett ut.
+    // Moduluke 16: nysyntesen av puriner er tegnet. De andre nukleotidveiene står som ikke
+    // tegnet, og innholdet sier det rett ut.
     const week16 = weekSummary(real.graph, realMap, only(16))
-    expect(week16.hasArea).toBe(false)
-    expect(week16.drawn).toEqual([])
-    expect(week16.undrawn.map((hit) => hit.pathway.id).sort()).toEqual([
+    expect(week16.hasArea).toBe(true)
+    expect(week16.drawn.map((hit) => hit.pathway.id).sort()).toEqual([
       'amp-from-imp',
-      'deoxyribonucleotide-synthesis',
       'gmp-from-imp',
-      'nucleotide-phosphorylation',
       'prpp-synthesis',
+      'purine-synthesis',
+    ])
+    expect(week16.undrawn.map((hit) => hit.pathway.id).sort()).toEqual([
+      'deoxyribonucleotide-synthesis',
+      'nucleotide-phosphorylation',
       'purine-degradation-amp-via-adenosine',
       'purine-degradation-amp-via-imp',
       'purine-degradation-gmp',
       'purine-salvage',
-      'purine-synthesis',
       'pyrimidine-synthesis',
       'thymidylate-synthesis',
     ])

@@ -1,8 +1,9 @@
 # Veiene i nukleotidmetabolismen (moduluke 16). Alt er utkast (draft) til du selv har
 # kontrollert det mot kilden.
 #
-# Ingen av veiene er tegnet på kartet ennå (status: drafted). De vises i banearket, og
-# øvingsområdet «Nukleotider» i «Øv» lages av dem. Ribose-5-fosfat i pentosefosfatveien har
+# De fire første veiene (nysyntesen av puriner) er tegnet på kartet (status: active). De andre
+# er ikke tegnet ennå (status: drafted). Alle vises i banearket, og øvingsområdet
+# «Nukleotider» i «Øv» lages av dem. Ribose-5-fosfat i pentosefosfatveien har
 # en stubb «til nukleotidsyntese» som peker på PRPP-syntesen.
 #
 #   prpp-synthesis                 ribose-5-fosfat → PRPP
@@ -48,7 +49,7 @@
     nb: syntesen av PRPP
     en: PRPP synthesis
     aliases: [PRPP-syntese, aktivering av ribose-5-fosfat]
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol]
   per: ribose-5-phosphate
@@ -88,7 +89,7 @@
       - purinsyntese
       - de novo-syntese av puriner
       - syntesen av IMP
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol]
   per: prpp
@@ -141,7 +142,7 @@
     nb: fra IMP til AMP
     en: IMP to AMP
     aliases: [syntesen av AMP, AMP-syntese]
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol]
   per: imp
@@ -176,7 +177,7 @@
     nb: fra IMP til GMP
     en: IMP to GMP
     aliases: [syntesen av GMP, GMP-syntese]
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol]
   per: imp

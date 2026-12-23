@@ -370,17 +370,21 @@ describe('tekstene', () => {
   })
 
   test('trinn 2 i et tema uten tegnet vei gir beskjed i stedet for en økt', () => {
-    // Nukleotidene (moduluke 16) er skrevet, men ikke tegnet, og er det eneste slike temaet.
-    // Kartet slik det var før kolesterolet ble tegnet (moduluke 15), har ett til.
+    // Alle temaene har nå minst én tegnet vei. Kartet slik det var før kolesterolet (moduluke
+    // 15) og purinsyntesen (moduluke 16) ble tegnet, har to uten.
     expect(
       stairs.areas
         .filter((stair) => stair.steps[1].unavailable === 'not-drawn')
         .map((s) => s.area.id),
-    ).toEqual(['area-nucleotides'])
+    ).toEqual([])
     const undrawn = new Set([
       'cholesterol-synthesis',
       'cholesterol-esterification',
       'bile-acid-synthesis',
+      'prpp-synthesis',
+      'purine-synthesis',
+      'amp-from-imp',
+      'gmp-from-imp',
     ])
     const before = {
       ...graph,
