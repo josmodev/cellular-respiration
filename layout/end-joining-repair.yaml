@@ -1,0 +1,12 @@
+# Ikke-homolog endeskjøting (moduluke 16): fra det samme bruddet og oppover. origin er
+# dobbelttrådbruddet (layout/homologous-recombination.yaml).
+
+pathway: end-joining-repair
+origin: [-1240, 3140]
+template: { kind: free }
+
+nodes:
+  end-joined-dna: { at: [620, -220], label: S, labelOffset: [0, 8], short: true }
+
+edges:
+  non-homologous-end-joining: { side: left, via: [[0, -220]], corner: 40, enzymeAt: 0.6 }

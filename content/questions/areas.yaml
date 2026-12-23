@@ -447,6 +447,22 @@
       - { source: lecture-nucleotide-metabolism }
       - { source: lecture-dna-nucleotides }
 
+- id: area-dna
+  name: { nb: DNA-replikasjon og reparasjon, en: DNA replication and repair }
+  moduleWeek: 16
+  pathways:
+    - dna-replication
+    - telomere-maintenance
+    - base-excision-repair
+    - nucleotide-excision-repair
+    - mismatch-repair
+    - end-joining-repair
+    - homologous-recombination
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair }
+
 - id: area-gene-expression
   name: { nb: Fra gen til protein, en: Gene expression }
   moduleWeek: 17

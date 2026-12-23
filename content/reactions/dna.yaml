@@ -1,0 +1,480 @@
+# Trinnene i DNA-replikasjon, telomerforlengelse og DNA-reparasjon (moduluke 16). Alt er utkast
+# (draft) til du selv har kontrollert det mot kilden.
+#
+# Alle er prosesstrinn (`flags: [process]`): DNA-et er ikke et stoff med en fast formel, så
+# ligningene er ikke balansert og teller ikke i et energiregnskap.
+
+- id: replication-fork-opening
+  name:
+    nb: 'åpning av replikasjonsgaffelen'
+    en: 'opening of the replication fork'
+  enzyme: dna-helicase
+  compartment: nucleus
+  participants:
+    - { m: parental-dna, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: replication-fork, side: out, role: main }
+    - { m: adp, side: out, role: co }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      DNA-helikase skiller trådene med energi fra ATP, og enkelttrådbindende proteiner
+      holder dem fra hverandre.
+    mustKnow:
+      - >-
+        Eukaryote kromosomer har mange startsteder. Prokaryote har ett.
+      - >-
+        Startstedene er rike på A og T.
+      - >-
+        Foran gaffelen blir DNA-et overtvunnet (supercoiling). Topoisomerase I kutter én
+        tråd og topoisomerase II begge, og de limer igjen etterpå.
+      - >-
+        Kreftmedisiner kan hemme topoisomerasene. Bakterienes topoisomerase II heter
+        DNA-gyrase og er mål for antibiotika.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 74, 75, 76, 78, 93, 94 og 95' }
+
+- id: leading-strand-synthesis
+  name:
+    nb: 'syntese av den ledende tråden'
+    en: 'leading-strand synthesis'
+  enzyme: dna-polymerase-epsilon
+  compartment: nucleus
+  participants:
+    - { m: replication-fork, side: in, role: main }
+    - { m: dntp, side: in, role: co }
+    - { m: leading-strand, side: out, role: main }
+    - { m: ppi, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Den ledende tråden lages sammenhengende i 5′→3′-retning, samme vei som gaffelen
+      åpnes.
+    mustKnow:
+      - >-
+        DNA-polymerase bygger bare i 5′→3′-retning og trenger en primer med fritt 3′-OH.
+      - >-
+        Substratene er dATP, dCTP, dGTP og dTTP.
+      - >-
+        Et feil nukleotid klippes bort av 3′→5′-eksonukleasen (korrekturlesning).
+      - >-
+        Syntesen har omtrent 1 feil per 10⁵ nukleotider. Med korrekturlesning og
+        feilparingsreparasjon blir det omtrent 1 per 10⁹.
+  review:
+    status: draft
+    note: >-
+      Forelesningens tabell sier at Pol ε «trolig» lager den ledende tråden. Den ledende
+      tråden trenger også en primer. Den er ikke tegnet for seg.
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 76, 79, 80, 84 og 89' }
+
+- id: lagging-strand-priming
+  name:
+    nb: 'RNA-primer på lagging-malen'
+    en: 'priming of the lagging strand'
+  enzyme: dna-polymerase-alpha
+  compartment: nucleus
+  participants:
+    - { m: replication-fork, side: in, role: main }
+    - { m: primed-lagging-template, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Primase lager en kort RNA-primer på den malen som må leses bort fra gaffelen.
+    mustKnow:
+      - >-
+        DNA-polymerase kan ikke starte en ny kjede selv.
+      - >-
+        Hvert Okazaki-fragment trenger sin egen primer.
+      - >-
+        Primeren er RNA og må fjernes igjen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 79, 80, 81 og 83' }
+
+- id: okazaki-fragment-synthesis
+  name:
+    nb: 'syntese av Okazaki-fragmenter'
+    en: 'Okazaki fragment synthesis'
+  enzyme: dna-polymerase-delta
+  compartment: nucleus
+  participants:
+    - { m: primed-lagging-template, side: in, role: main }
+    - { m: dntp, side: in, role: co }
+    - { m: okazaki-fragments, side: out, role: main }
+    - { m: ppi, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Lagging-tråden lages i korte biter, for syntesen går motsatt vei av gaffelen.
+    mustKnow:
+      - >-
+        Hver bit lages i 5′→3′-retning.
+      - >-
+        Nye fragmenter starter etter hvert som gaffelen åpnes.
+  review:
+    status: draft
+    note: >-
+      Forelesningens tabell sier at Pol δ «trolig» forlenger Okazaki-fragmentene.
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 79, 80 og 83' }
+
+- id: okazaki-fragment-ligation
+  name:
+    nb: 'sammenføyning av Okazaki-fragmentene'
+    en: 'joining of Okazaki fragments'
+  enzyme: dna-ligase
+  compartment: nucleus
+  participants:
+    - { m: okazaki-fragments, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: lagging-strand, side: out, role: main }
+    - { m: amp, side: out, role: co }
+    - { m: ppi, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      RNA-primerne fjernes, gapene fylles med DNA, og DNA-ligase limer bitene sammen.
+    mustKnow:
+      - >-
+        DNA-ligase bruker ATP, som blir til AMP og PPᵢ.
+      - >-
+        Resultatet er to like DNA-molekyler, hvert med én gammel og én ny tråd.
+  review:
+    status: draft
+    note: >-
+      Figuren på s. 86 viser fjerning av primeren med bakterienes DNA-polymerase I.
+      Forelesningen navngir ikke enzymet hos eukaryoter, så det er ikke ført.
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 74, 86 og 87' }
+
+- id: telomere-extension
+  name:
+    nb: 'forlengelse av telomeren'
+    en: 'telomere extension'
+  enzyme: telomerase
+  compartment: nucleus
+  participants:
+    - { m: telomere-overhang, side: in, role: main }
+    - { m: dntp, side: in, role: co }
+    - { m: extended-telomere, side: out, role: main }
+    - { m: ppi, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Telomerase forlenger 3′-enden med sin egen RNA-mal.
+    mustKnow:
+      - >-
+        Telomerase har revers transkriptaseaktivitet: den lager DNA fra en RNA-mal.
+      - >-
+        Uten telomerase blir endene kortere for hver celledeling.
+      - >-
+        Kreftceller har en vekstfordel av aktiv telomerase.
+  review:
+    status: draft
+    note: >-
+      PPᵢ er satt inn som produkt av DNA-syntesen, som på s. 81. Den er ikke vist for
+      telomerase.
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 96, 97, 98 og 99' }
+
+- id: telomere-fill-in
+  name:
+    nb: 'utfylling av den andre tråden'
+    en: 'fill-in of the complementary strand'
+  enzyme: dna-polymerase-alpha
+  compartment: nucleus
+  participants:
+    - { m: extended-telomere, side: in, role: main }
+    - { m: dntp, side: in, role: co }
+    - { m: filled-telomere, side: out, role: main }
+    - { m: ppi, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Primase legger en ny primer på den forlengede enden, og DNA-polymerase fyller inn
+      den andre tråden.
+    mustKnow:
+      - >-
+        Når primeren fjernes, står det igjen et 3′-overheng.
+      - >-
+        Telomerene beskytter kromosomendene mot nukleaser.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 98 og 99' }
+
+- id: uracil-removal
+  name:
+    nb: 'fjerning av uracil'
+    en: 'uracil removal'
+  enzyme: uracil-dna-glycosylase
+  compartment: nucleus
+  participants:
+    - { m: uracil-in-dna, side: in, role: main }
+    - { m: ap-site, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Uracil-DNA-glykosylase klipper av uracil, så ryggraden står igjen uten base.
+    mustKnow:
+      - >-
+        Uracil oppstår når cytosin mister aminogruppen.
+      - >-
+        Uten reparasjon blir et G–C-par til A–T i det ene dattermolekylet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 105, 112 og 114' }
+
+- id: ap-site-incision
+  name:
+    nb: 'fjerning av sukkerfosfatet'
+    en: 'removal of the sugar phosphate'
+  enzyme: ap-endonuclease
+  compartment: nucleus
+  participants:
+    - { m: ap-site, side: in, role: main }
+    - { m: gapped-dna, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      AP-endonuklease og fosfodiesterase fjerner sukkerfosfatet, så det blir et gap på ett
+      nukleotid.
+    mustKnow:
+      - >-
+        Baseeksisjon fjerner bare det ene skadde nukleotidet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 114 og 119' }
+
+- id: dimer-incision
+  name:
+    nb: 'kutting på begge sider av dimeren'
+    en: 'dual incision around the dimer'
+  enzyme: excision-nuclease
+  compartment: nucleus
+  participants:
+    - { m: pyrimidine-dimer, side: in, role: main }
+    - { m: incised-damaged-strand, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Eksisjonsnuklease finner pyrimidindimeren og kutter den skadde tråden på begge
+      sider.
+    mustKnow:
+      - >-
+        Dimeren dannes av UV-stråling, særlig i hudceller.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 108 og 116' }
+
+- id: damaged-oligonucleotide-removal
+  name:
+    nb: 'fjerning av den skadde biten'
+    en: 'removal of the damaged segment'
+  enzyme: dna-helicase
+  compartment: nucleus
+  participants:
+    - { m: incised-damaged-strand, side: in, role: main }
+    - { m: gapped-dna, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      DNA-helikase løsner biten med skaden, så det blir et gap på flere nukleotider.
+    mustKnow:
+      - >-
+        Nukleotideksisjon fjerner omtrent 25–30 nukleotider.
+  review:
+    status: draft
+    note: >-
+      Teksten på s. 116 sier 25–30 nukleotider. Figuren på samme side viser et gap på 12.
+      Teksten er fulgt.
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 116 og 119' }
+
+- id: mismatch-excision
+  name:
+    nb: 'fjerning av feilparingen'
+    en: 'mismatch excision'
+  enzyme: mismatch-repair-proteins
+  compartment: nucleus
+  participants:
+    - { m: mismatched-dna, side: in, role: main }
+    - { m: gapped-dna, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Reparasjonsproteinene finner feilparingen og fjerner et større område av den nye
+      tråden.
+    mustKnow:
+      - >-
+        Små brudd (nicks) viser hvilken tråd som er ny. Bakterier bruker også metylering
+        av adenin på den gamle tråden.
+      - >-
+        Feil i disse proteinene er knyttet til arvelig tykktarmskreft.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 117 og 119' }
+
+- id: repair-gap-filling
+  name:
+    nb: 'utfylling av gapet'
+    en: 'gap filling'
+  enzyme: dna-polymerase-repair
+  compartment: nucleus
+  participants:
+    - { m: gapped-dna, side: in, role: main }
+    - { m: dntp, side: in, role: co }
+    - { m: nicked-dna, side: out, role: main }
+    - { m: ppi, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      DNA-polymerase fyller gapet med den uskadde tråden som mal.
+    mustKnow:
+      - >-
+        Trinnet er felles for baseeksisjon, nukleotideksisjon og feilparingsreparasjon.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 110, 114, 116, 117 og 119' }
+
+- id: repair-ligation
+  name:
+    nb: 'lukking av bruddet'
+    en: 'nick sealing'
+  enzyme: dna-ligase
+  compartment: nucleus
+  participants:
+    - { m: nicked-dna, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: repaired-dna, side: out, role: main }
+    - { m: amp, side: out, role: co }
+    - { m: ppi, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      DNA-ligase lager den siste fosfodiesterbindingen.
+    mustKnow:
+      - >-
+        All reparasjon av skade på én tråd følger tre steg: fjern skaden, fyll gapet,
+        lim igjen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 110, 111 og 119' }
+
+- id: non-homologous-end-joining
+  name:
+    nb: 'direkte skjøting av endene'
+    en: 'joining of the broken ends'
+  enzyme: null
+  compartment: nucleus
+  participants:
+    - { m: double-strand-break, side: in, role: main }
+    - { m: end-joined-dna, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      De to endene limes rett sammen uten mal.
+    mustKnow:
+      - >-
+        Rask, og den vanligste måten å reparere dobbelttrådbrudd på.
+      - >-
+        Fører ofte til mutasjon, fordi nukleotider går tapt.
+  review:
+    status: draft
+    note: >-
+      Forelesningen navngir ingen enzymer, så trinnet står uten.
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 123 og 125' }
+
+- id: break-end-resection
+  name:
+    nb: 'klargjøring av endene'
+    en: 'end resection'
+  enzyme: dna-end-exonuclease
+  compartment: nucleus
+  participants:
+    - { m: double-strand-break, side: in, role: main }
+    - { m: resected-dna-ends, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      En eksonuklease tygger tilbake 5′-endene, så det blir 3′-enkelttråder.
+    mustKnow:
+      - >-
+        Homolog rekombinasjon trenger et søsterkromatid og skjer derfor i G2.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 123 og 124' }
+
+- id: strand-invasion-repair
+  name:
+    nb: 'reparasjon med søsterkromatidet som mal'
+    en: 'sister-chromatid templated repair'
+  enzyme: null
+  compartment: nucleus
+  participants:
+    - { m: resected-dna-ends, side: in, role: main }
+    - { m: dntp, side: in, role: co }
+    - { m: recombined-dna, side: out, role: main }
+    - { m: ppi, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      3′-enden går inn i søsterkromatidet, DNA-et lages etter den malen, og trådene
+      ligeres.
+    mustKnow:
+      - >-
+        Homolog rekombinasjon er presis og gir ingen mutasjon.
+  review:
+    status: draft
+    note: >-
+      Trådinvasjon, DNA-syntese, forskyvning av forgreningspunktet og ligering er samlet i
+      ett trinn. Forelesningen navngir ingen av enzymene.
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 123, 124 og 125' }

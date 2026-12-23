@@ -1,0 +1,15 @@
+# Feilparingsreparasjon (moduluke 16): raden under nukleotideksisjonen, og opp i det felles gapet.
+# De to siste trinnene tegnes av layout/nucleotide-excision-repair.yaml (shared). origin er DNA
+# med feilparing.
+
+pathway: mismatch-repair
+origin: [-3260, 3380]
+template: { kind: free }
+
+nodes:
+  mismatched-dna: { at: [0, 0], label: S, labelOffset: [0, 8], short: true }
+
+shared: [repair-gap-filling, repair-ligation]
+
+edges:
+  mismatch-excision: { via: [[880, 0]], corner: 40, enzymeAt: 0.35 }

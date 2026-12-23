@@ -723,6 +723,51 @@ zones:
       rank: 3,
     }
 
+  # DNA-replikasjonen og reparasjonen (moduluke 16), over transkripsjonen i cellekjernen.
+  - pathway: dna-replication
+    rect: [-3260, 2200, 1960, 520]
+    family: gene
+    rank: 2
+    name: { text: replikasjon, at: [-3160, 2460], anchor: start, offset: [0, -16] }
+  - pathway: telomere-maintenance
+    rect: [-1300, 2340, 860, 240]
+    family: gene
+    rank: 3
+    name: { text: telomerer, at: [-1200, 2460], anchor: start, offset: [0, -16] }
+  # De tre veiene som klipper ut en skade på én tråd, deler gapet og de to siste trinnene.
+  - pathway: nucleotide-excision-repair
+    rect: [-3380, 2780, 1900, 720]
+    family: gene
+    rank: 2
+    name:
+      text: DNA-reparasjon
+      at: [-2300, 3140]
+      anchor: start
+      offset: [0, 16]
+      from: 2
+      # På trinn 1 (bare når veien er fremhevet): mellom replikasjonen og den øverste raden.
+      alt: { at: [-3060, 2900], anchor: start, offset: [0, -12], until: 1 }
+  - pathway: base-excision-repair
+    rect: [-3380, 2780, 1900, 720]
+    within: nucleotide-excision-repair
+    family: gene
+    rank: 3
+  - pathway: mismatch-repair
+    rect: [-3380, 2780, 1900, 720]
+    within: nucleotide-excision-repair
+    family: gene
+    rank: 3
+  # Dobbelttrådbrudd: to veier fra det samme bruddet.
+  - pathway: homologous-recombination
+    rect: [-1460, 2780, 1120, 720]
+    family: gene
+    rank: 3
+    name: { text: dobbelttrådbrudd, at: [-1160, 3140], anchor: start, offset: [0, 0] }
+  - pathway: end-joining-repair
+    rect: [-1460, 2780, 1120, 720]
+    within: homologous-recombination
+    family: gene
+    rank: 3
   # Translasjonen (modulukene 17 og 18) i cytosol mellom cellekjernen og det ru ER-et: samme
   # høyde som kjerneporen mRNA kommer ut gjennom, og ringen i midten.
   - pathway: trna-charging

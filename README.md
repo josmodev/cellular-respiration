@@ -17,6 +17,7 @@ Sist oppdatert 23.12.2026. Tallet er et skjønn over alt som er planlagt for met
 - Nukleotidmetabolismen for moduluke 16 er skrevet som innhold (syntese av PRPP, puriner og pyrimidiner, deoksyribonukleotider, tymidylat, gjenbruk og nedbrytning av puriner), med baneark og øvingsområde i «Øv». Nysyntesen av puriner (ribose-5-fosfat → PRPP → IMP → AMP og GMP) er tegnet på kartet øst for mitokondriet, og nedbrytningen til urinsyre sør for det. De andre fem veiene står nederst i cytosol, der cellen er gjort høyere.
 - Cellekjernen er et eget, stort rom vest i cellen. Transkripsjonen, prosesseringen av mRNA, tRNA og rRNA med ribosomene (moduluke 17) er tegnet der, og ferdig mRNA og ribosomale subenheter går ut gjennom kjerneporene. Trinnene er en ny type, «prosess», uten balansert ligning og uten energiregnskap.
 - Translasjonen (moduluke 17 og 18) er tegnet i cytosol mellom kjernen og det ru ER-et: lading av tRNA, initiering, elongeringen som en ring med én runde per kodon, terminering, og veien inn i ER med SRP og Sec61. «Øv» har fått området Translasjon.
+- DNA-replikasjonen (moduluke 16) er tegnet i kjernen, over transkripsjonen: replikasjonsgaffelen med ledende og lagging-tråd, telomerase, og reparasjonen. Baseeksisjon, nukleotideksisjon og mismatch-reparasjon møtes i samme gap i tråden, og dobbelttrådbrudd skjøtes direkte eller med homolog rekombinasjon. «Øv» har fått området DNA-replikasjon og reparasjon.
 - Planen for moduluke 16–18 står under «Moduluke 15–18 og introen» og i blokkplanen.
 
 **Ferdig**
@@ -35,11 +36,11 @@ Sist oppdatert 23.12.2026. Tallet er et skjønn over alt som er planlagt for met
 **Pågår**
 
 - Raskere kart ved zooming: ytelsen er målt, men tiltakene er ikke bygget.
-- Moduluke 16–18: nukleotidmetabolismen er tegnet, men strukturformler mangler for de fleste av stasjonene der. Transkripsjonen og translasjonen er tegnet. Replikasjon, reparasjon, genregulering, posttranslasjonelle modifikasjoner og mitokondrielt DNA kommer i den rekkefølgen.
+- Moduluke 16–18: nukleotidmetabolismen er tegnet, men strukturformler mangler for de fleste av stasjonene der. Replikasjonen, reparasjonen, transkripsjonen og translasjonen er tegnet. Genregulering, posttranslasjonelle modifikasjoner og mitokondrielt DNA kommer i den rekkefølgen.
 
 **Ikke ferdig**
 
-- Ingen av de ca. 630 innføringene er kontrollert mot kilde. Alt er merket «utkast» til studenten har sjekket det.
+- Ingen av de ca. 690 innføringene er kontrollert mot kilde. Alt er merket «utkast» til studenten har sjekket det.
 - Integrert metabolisme i moduluke 27 er ikke forelest ennå og ikke påbegynt.
 - Strukturformler mangler for ketonlegemene, karnitin, mellomproduktene i β-oksidasjonen og glykogenstoffene. 3D-proteiner dekker bare en del av kartet.
 - Navn som fortsatt lekker under «Skjul navn».
@@ -375,7 +376,7 @@ Blokken går over moduluke 10–30. **Moduluke** er ukenummeret i blokken; **kal
 | 13       | Intermediær metabolisme I                           | **Kjerne**                                               |
 | 14       | Intermediær metabolisme II ← _vi er her_            | **Kjerne og utvidelse**                                  |
 | 15       | Intermediær metabolisme III                         | **Utvidelse** (kommer neste uke)                         |
-| 16       | Arvestoffet                                         | Nukleotidmetabolismen skrevet og tegnet. Resten planlagt |
+| 16       | Arvestoffet                                         | Nukleotider, replikasjon og reparasjon tegnet            |
 | 17       | Transkripsjon, genregulering, epigenetikk           | Transkripsjon og lading av tRNA tegnet. Resten planlagt  |
 | 18       | Proteinsyntese, genteknologi                        | Translasjonen tegnet                                     |
 | 19       | Proteiners skjebne, sekresjon                       | Utenfor kartet                                           |
@@ -421,7 +422,7 @@ Lest 19.11.2026, i utgaver fra før høsten 2026. Forelesningen «Nukleotider og
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Intro (2024-utgave) | Ukeplanen for blokken og en overflatisk oversikt. Ingen datoer                                                                                                 | Bekrefter at ukenumrene er moduluker                                               |
 | 15 (ukomplett)      | Aminosyre- og nitrogenmetabolisme med ureasyklus, lipidmetabolisme (opptak, triacylglyserol, lipolyse, fosfolipider), fettsyrer og fettsyresyntese, kolesterol | Ja, neste utvidelse                                                                |
-| 16 (ukomplett)      | DNA, replikasjon og reparasjon, og nukleotidmetabolisme                                                                                                        | Nukleotidmetabolismen er skrevet og tegnet på kartet. Resten planlagt              |
+| 16 (ukomplett)      | DNA, replikasjon og reparasjon, og nukleotidmetabolisme                                                                                                        | Nukleotidmetabolismen, replikasjonen og reparasjonen er tegnet                     |
 | 17                  | Transkripsjon, genregulering, translasjon del 1                                                                                                                | Transkripsjon, RNA-prosessering og lading av tRNA er tegnet. Resten planlagt       |
 | 18 (ukomplett)      | Mitokondrielt DNA, translasjon del 2, molekylærbiologiske teknikker                                                                                            | Translasjon del 2 er tegnet. Mitokondrielt DNA er planlagt. Teknikkene tegnes ikke |
 

@@ -1,0 +1,23 @@
+# Nukleotideksisjon (moduluke 16), og de to trinnene de tre eksisjonsveiene deler (utfylling og
+# ligering). Baseeksisjonen kommer inn i gapet ovenfra og feilparingsreparasjonen nedenfra.
+# origin er pyrimidindimeren.
+
+pathway: nucleotide-excision-repair
+origin: [-3260, 3140]
+template: { kind: free }
+
+nodes:
+  pyrimidine-dimer: { at: [0, 0], label: S, labelOffset: [0, 8] }
+  incised-damaged-strand: { at: [440, 0], label: S, labelOffset: [0, 8], short: true }
+  gapped-dna: { at: [880, 0], label: SE, short: true }
+  nicked-dna: { at: [1280, 0], label: S, labelOffset: [0, 8], short: true }
+  repaired-dna: { at: [1660, 0], label: S, labelOffset: [0, 8] }
+
+edges:
+  dimer-incision: { side: left }
+  damaged-oligonucleotide-removal: { side: left }
+  repair-gap-filling: { side: left }
+  repair-ligation: { side: left }
+
+# Nivået «celle»: alle tre veiene inn i gapet, og ut som reparert DNA.
+far: 'M -3260 3140 L -1600 3140 M -3260 2900 L -2420 2900 C -2390 2900 -2380 2920 -2380 2950 L -2380 3140 M -3260 3380 L -2420 3380 C -2390 3380 -2380 3360 -2380 3330 L -2380 3140'

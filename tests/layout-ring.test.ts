@@ -1523,12 +1523,15 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         'amp-from-imp',
         'aspartate-argininosuccinate-shunt',
         'atp-synthesis',
+        // Reparasjonsveiene i kjernen deler områder (within). Moduluke 16.
+        'base-excision-repair',
         // Forestringen av kolesterol og gallesyrene ligger i området til kolesterolsyntesen
         // (within). Moduluke 15.
         'bile-acid-synthesis',
         'carnitine-shuttle',
         'cholesterol-esterification',
         'direct-deamination',
+        'end-joining-repair',
         'fatty-acid-activation',
         'gluconeogenesis',
         'gluconeogenesis-from-alanine',
@@ -1547,6 +1550,7 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         'gmp-from-imp',
         'lipid-synthesis-from-glycerol',
         // Ferdig mRNA og de ribosomale subenhetene i cytosol (partOf). Moduluke 17.
+        'mismatch-repair',
         'mrna-processing',
         'oxphos-succinate',
         // Pentosefosfatveien: de to fasene ligger i området til hele veien (within).

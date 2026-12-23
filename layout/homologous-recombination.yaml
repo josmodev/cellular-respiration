@@ -1,0 +1,18 @@
+# Homolog rekombinasjon (moduluke 16), øst for eksisjonsveiene: fra dobbelttrådbruddet og
+# nedover. origin er dobbelttrådbruddet.
+
+pathway: homologous-recombination
+origin: [-1240, 3140]
+template: { kind: free }
+
+nodes:
+  double-strand-break: { at: [0, 0], label: E, short: true }
+  resected-dna-ends: { at: [340, 220], label: S, labelOffset: [0, 8], short: true }
+  recombined-dna: { at: [780, 220], label: S, labelOffset: [0, 8], short: true }
+
+# Nivået «celle»: de to måtene å reparere bruddet på.
+far: 'M -1240 3140 L -1240 3320 C -1240 3345 -1225 3360 -1200 3360 L -460 3360 M -1240 3140 L -1240 2960 C -1240 2935 -1225 2920 -1200 2920 L -620 2920'
+
+edges:
+  strand-invasion-repair: { side: left }
+  break-end-resection: { via: [[0, 220]], corner: 40, enzymeAt: 0.6 }

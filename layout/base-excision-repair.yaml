@@ -1,0 +1,17 @@
+# Baseeksisjon (moduluke 16): raden over nukleotideksisjonen, og ned i det felles gapet. De to
+# siste trinnene tegnes av layout/nucleotide-excision-repair.yaml (shared). origin er DNA med
+# uracil.
+
+pathway: base-excision-repair
+origin: [-3260, 2900]
+template: { kind: free }
+
+nodes:
+  uracil-in-dna: { at: [0, 0], label: N, labelOffset: [0, -8], short: true }
+  ap-site: { at: [440, 0], label: N, labelOffset: [0, -8], short: true }
+
+shared: [repair-gap-filling, repair-ligation]
+
+edges:
+  uracil-removal: { side: left, enzymeAt: 0.62 }
+  ap-site-incision: { side: left, via: [[880, 0]], corner: 40, enzymeAt: 0.35 }

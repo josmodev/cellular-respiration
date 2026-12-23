@@ -488,7 +488,15 @@ describe('pilene på det ekte kartet', () => {
     // et lite og blekt (`returnHead: faint`, suksinat under kompleks II).
     // I β-oksidasjonen møtes tre hoder i β-ketoacyl-CoA, men den siste runden kommer inn
     // fra en side der ingen andre hoder står (crowd: false), så hodene der er som ellers.
-    const others = views.flatMap((v) => v.heads).filter((h) => !meeting.includes(h))
+    // I kjernen møtes de tre utskjæringsveiene i gapet i DNA-tråden, og de er trange på
+    // samme måte.
+    const gap = map.nodes.get('gapped-dna')
+    if (!gap) throw new Error('Gapet i DNA-tråden er ikke plassert')
+    const repair = views.flatMap((v) => v.heads.filter((h) => h.x === gap.x && h.y === gap.y))
+    expect(repair.map((h) => h.factor)).toEqual([CROWDED_FACTOR, CROWDED_FACTOR, CROWDED_FACTOR])
+    const others = views
+      .flatMap((v) => v.heads)
+      .filter((h) => !meeting.includes(h) && !repair.includes(h))
     expect(others.every((h) => h.factor === (h.faint ? FAINT_RETURN_FACTOR : 1))).toBe(true)
     expect(others.filter((h) => h.faint)).toHaveLength(1)
   })

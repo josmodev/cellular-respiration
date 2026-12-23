@@ -2626,7 +2626,10 @@ describe('moduluker: samme kilde som ukevisningen på kartet', () => {
       index.areas
         .map((area) => area.id)
         .filter(
-          (id) => !['area-nucleotides', 'area-gene-expression', 'area-translation'].includes(id),
+          (id) =>
+            !['area-nucleotides', 'area-dna', 'area-gene-expression', 'area-translation'].includes(
+              id,
+            ),
         ),
     )
     expect(open(17)).not.toContain('area-translation')

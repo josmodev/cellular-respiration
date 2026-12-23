@@ -1346,11 +1346,12 @@ describe('det ekte innholdet: moduluker', () => {
     // pyrimidinsyntesen, fire kinasetrinn, fire i gjenbruket og to hver for tymidylat og
     // deoksyribonukleotidene. Eksporten av mRNA, og samlingen og eksporten av de ribosomale
     // subenhetene er forelest med cellekjernen i moduluke 16.
+    // Replikasjonen har fem trinn, telomerene to og reparasjonen ti, også i moduluke 16.
     // Moduluke 17 har transkripsjonen (tre trinn), prosesseringen av mRNA, tRNA og rRNA,
     // og ladingen av tRNA. Moduluke 18 har translasjonen og veien til ER.
     const all = [13, 14, 15, 16, 17, 18].map((week) => inWeek(week).size)
     expect(all.reduce((sum, n) => sum + n, 0)).toBe(drawn.length)
-    expect(inWeek(16).size).toBe(41)
+    expect(inWeek(16).size).toBe(58)
     expect(inWeek(15).size).toBe(40)
     // 22, og glukoseopptaket (membrantransporten, forelest i glykolyseforelesningen).
     expect(inWeek(13).size).toBe(23)
@@ -1554,13 +1555,19 @@ describe('det ekte innholdet: moduluker', () => {
     // glukoseopptaket er forelest. Trinnet markeres i moduluke 11 som transport.
     expect(week11.undrawn.map((hit) => hit.pathway.id)).toEqual([])
     expect(week11.compartments.map((c) => c.id)).toEqual(['plasma-membrane'])
-    // Moduluke 16: alle nukleotidveiene er tegnet.
+    // Moduluke 16: alle nukleotidveiene er tegnet, og DNA-replikasjonen og reparasjonen.
     const week16 = weekSummary(real.graph, realMap, only(16))
     expect(week16.hasArea).toBe(true)
     expect(week16.drawn.map((hit) => hit.pathway.id).sort()).toEqual([
       'amp-from-imp',
+      'base-excision-repair',
       'deoxyribonucleotide-synthesis',
+      'dna-replication',
+      'end-joining-repair',
       'gmp-from-imp',
+      'homologous-recombination',
+      'mismatch-repair',
+      'nucleotide-excision-repair',
       'nucleotide-phosphorylation',
       'prpp-synthesis',
       'purine-degradation-amp-via-adenosine',
@@ -1569,6 +1576,7 @@ describe('det ekte innholdet: moduluker', () => {
       'purine-salvage',
       'purine-synthesis',
       'pyrimidine-synthesis',
+      'telomere-maintenance',
       'thymidylate-synthesis',
     ])
     expect(week16.undrawn).toEqual([])
