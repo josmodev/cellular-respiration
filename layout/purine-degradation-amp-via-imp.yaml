@@ -1,0 +1,32 @@
+# Nedbrytningen av AMP til urinsyre via IMP (moduluke 16), i cytosol sør for mitokondriet.
+# Raden øverst går vannrett mot øst: inosin, hypoksantin, xantin og urinsyre. AMP og IMP har
+# stasjonene sine i purinsyntesen (layout/amp-from-imp.yaml og layout/purine-synthesis.yaml)
+# og står her som stiplede kopier. Veien via adenosin
+# (layout/purine-degradation-amp-via-adenosine.yaml) går rett fram i den samme raden, og GMP
+# (layout/purine-degradation-gmp.yaml) kommer inn nedenfra ved xantin.
+#
+# origin er kopien av AMP.
+
+pathway: purine-degradation-amp-via-imp
+origin: [4560, 4940]
+template: { kind: free }
+
+nodes:
+  inosine: { at: [720, 0], label: N, labelOffset: [0, -6] }
+  hypoxanthine: { at: [1080, 0], label: N, labelOffset: [0, -6] }
+  xanthine: { at: [1440, 0], label: N, labelOffset: [0, -6] }
+  uric-acid: { at: [1800, 0], label: N, labelOffset: [0, -6] }
+
+ghosts:
+  - { node: amp, at: [0, 0], label: N }
+  - { node: imp, at: [360, 220], label: N }
+
+edges:
+  amp-deaminase: { via: [[0, 220]], corner: 40, enzymeAt: 0.62, badgeAside: false }
+  nucleotidase-imp: { via: [[720, 220]], corner: 40, enzymeAt: 0.34, badgeAside: false }
+  pnp-inosine: { side: left, badgeAside: false }
+  xanthine-oxidase-hypoxanthine: { side: left, badgeAside: false }
+  xanthine-oxidase-xanthine: { side: left, badgeAside: false }
+
+# Nivået «celle»: raden fra AMP til urinsyre, og GMP som kommer inn ved xantin.
+far: 'M 4560 4940 L 6360 4940 M 4920 5360 L 5940 5360 C 5980 5360 6000 5340 6000 5300 L 6000 4940'

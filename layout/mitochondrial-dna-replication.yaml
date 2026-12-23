@@ -1,0 +1,12 @@
+# Replikasjon av mitokondrielt DNA (moduluke 18), østover fra mtDNA-et. origin er mtDNA-et
+# (layout/mitochondrial-gene-expression.yaml).
+
+pathway: mitochondrial-dna-replication
+origin: [5520, 4220]
+template: { kind: free }
+
+nodes:
+  replicated-mitochondrial-dna: { at: [320, 0], label: S, labelOffset: [0, 8], short: true }
+
+edges:
+  mitochondrial-dna-replication-step: { side: left }

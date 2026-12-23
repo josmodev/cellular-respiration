@@ -1,0 +1,16 @@
+# Fosforylering av proteiner (moduluke 18), i cytosol under det ru ER-et: to motsatte trinn som
+# et øye. origin er det ufosforylerte proteinet.
+
+pathway: protein-phosphorylation
+origin: [2240, 5280]
+template: { kind: free }
+
+nodes:
+  unphosphorylated-protein: { at: [0, 0], label: W, short: true }
+  phosphorylated-protein: { at: [440, 0], label: E, short: true }
+
+edges:
+  protein-phosphorylation-step:
+    { side: left, via: [[60, -60], [380, -60]], corner: 40, enzymeAt: 0.35 }
+  protein-dephosphorylation-step:
+    { side: left, via: [[380, 60], [60, 60]], corner: 40, enzymeAt: 0.35 }

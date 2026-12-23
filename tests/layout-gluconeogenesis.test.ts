@@ -549,12 +549,13 @@ describe('glukoneogenesen på det ekte kartet', () => {
         expect(e.d, e.reaction).toBe(`M 1800 ${e.start.y} L 1800 ${e.end.y}`)
       }
       // Uten valg er ingen pil snudd eller tonet ned, og hodene har samme størrelse som før:
-      // de tre som møtes i glyseraldehyd-3-fosfat er de eneste trange.
-      const g3p = node('glyceraldehyde-3-phosphate')
+      // de tre som møtes i glyseraldehyd-3-fosfat er trange, og de tre utskjæringsveiene som
+      // møtes i gapet i DNA-tråden. Ingen andre.
+      const tight = [node('glyceraldehyde-3-phosphate'), node('gapped-dna')]
       for (const v of views) {
         expect([v.flow, v.dimmed], v.reaction.id).toEqual(['forward', false])
         for (const head of v.heads) {
-          const crowded = head.x === g3p.x && head.y === g3p.y
+          const crowded = tight.some((n) => head.x === n.x && head.y === n.y)
           // Hodet tilbake mot suksinat under kompleks II er lite og blekt (returnHead: faint).
           expect(head.factor, v.reaction.id).toBe(
             crowded ? 0.85 : head.faint ? FAINT_RETURN_FACTOR : 1,

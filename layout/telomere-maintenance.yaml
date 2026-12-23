@@ -1,0 +1,11 @@
+# Telomerene (moduluke 16), øst for replikasjonsgaffelen: der lagging-tråden ender. origin er
+# 3′-overhenget.
+
+pathway: telomere-maintenance
+origin: [-1200, 2460]
+template: { kind: free }
+
+nodes:
+  telomere-overhang: { at: [0, 0], label: N, labelOffset: [0, -8], short: true }
+  extended-telomere: { at: [380, 0], label: N, labelOffset: [0, -8], short: true }
+  filled-telomere: { at: [700, 0], label: N, labelOffset: [0, -8], short: true }

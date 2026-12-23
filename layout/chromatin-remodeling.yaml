@@ -1,0 +1,14 @@
+# Åpning og lukking av kromatin (moduluke 17), øverst i cellekjernen: to motsatte trinn mellom de
+# samme to stasjonene, som et øye. origin er det lukkede kromatinet.
+
+pathway: chromatin-remodeling
+origin: [-2180, 1900]
+template: { kind: free }
+
+nodes:
+  closed-chromatin: { at: [0, 0], label: W, short: true }
+  open-chromatin: { at: [440, 0], label: SE, short: true }
+
+edges:
+  histone-acetylation: { side: left, via: [[80, -80], [360, -80]], corner: 40 }
+  histone-deacetylation: { side: left, via: [[360, 80], [80, 80]], corner: 40 }

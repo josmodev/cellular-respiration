@@ -1,0 +1,29 @@
+# Gjenbruk av puriner (moduluke 16), under cellekjernen. HGPRT øverst: hypoksantin til IMP og
+# guanin til GMP. Under: adenin (APRT) og adenosin (adenosinkinase) til AMP, fra hver sin side.
+# Bare adenin har stasjonen sin her. Resten er stiplede kopier fra syntesen og nedbrytningen.
+#
+# origin er hypoksantin.
+
+pathway: purine-salvage
+origin: [620, 5700]
+template: { kind: free }
+
+nodes:
+  adenine: { at: [0, 260], label: N, labelOffset: [0, -6] }
+
+ghosts:
+  - { node: hypoxanthine, at: [0, 0], label: N }
+  - { node: imp, at: [380, 0], label: N, labelOffset: [0, -6] }
+  - { node: guanine, at: [560, 0], label: N }
+  - { node: gmp, at: [940, 0], label: N, labelOffset: [0, -6] }
+  - { node: amp, at: [380, 260], label: N, labelOffset: [0, -10] }
+  - { node: adenosine, at: [760, 260], label: N }
+
+edges:
+  hgprt-hypoxanthine: { side: left, badgeAside: false }
+  hgprt-guanine: { side: left, badgeAside: false }
+  aprt: { side: left, badgeAside: false }
+  adenosine-kinase: { badgeAside: false }
+
+# Nivået «celle»: én strek for de fire korte trinnene.
+far: 'M 620 5830 L 1560 5830'

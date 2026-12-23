@@ -8,13 +8,18 @@ Interaktivt kart over cellerespirasjon og metabolisme, laget som studiehjelp for
 ███████████████████████████████████░░░░░  ca. 87 %
 ```
 
-Sist oppdatert 24.11.2026 kl. 05.41. Tallet er et skjønn over alt som er planlagt for metabolismen i moduluke 13–15 og 27, ikke en måling. Moduluke 16–18 er utenfor dette tallet og nettopp påbegynt.
+Sist oppdatert 23.12.2026. Tallet er et skjønn over alt som er planlagt for metabolismen i moduluke 13–15 og 27, ikke en måling. Moduluke 16–18 er utenfor dette tallet: veiene derfra er tegnet, og ingenting av det er kontrollert ennå.
 
 **Nytt siden sist**
 
 - Blodet er tegnet som et blodkar langs toppen av cellen.
 - «Følg et molekyl» har fått en tredje reise: én aminosyre (alanin) fra muskel til urea.
-- Nukleotidmetabolismen for moduluke 16 er skrevet som innhold (syntese av PRPP, puriner og pyrimidiner, deoksyribonukleotider, tymidylat, gjenbruk og nedbrytning av puriner), med baneark og øvingsområde i «Øv». Den er ikke tegnet på kartet ennå: bare en stubb fra ribose-5-fosfat viser hvor den hører til.
+- Nukleotidmetabolismen for moduluke 16 er skrevet som innhold (syntese av PRPP, puriner og pyrimidiner, deoksyribonukleotider, tymidylat, gjenbruk og nedbrytning av puriner), med baneark og øvingsområde i «Øv». Nysyntesen av puriner (ribose-5-fosfat → PRPP → IMP → AMP og GMP) er tegnet på kartet øst for mitokondriet, og nedbrytningen til urinsyre sør for det. De andre fem veiene står nederst i cytosol, der cellen er gjort høyere.
+- Cellekjernen er et eget, stort rom vest i cellen. Transkripsjonen, prosesseringen av mRNA, tRNA og rRNA med ribosomene (moduluke 17) er tegnet der, og ferdig mRNA og ribosomale subenheter går ut gjennom kjerneporene. Trinnene er en ny type, «prosess», uten balansert ligning og uten energiregnskap.
+- Translasjonen (moduluke 17 og 18) er tegnet i cytosol mellom kjernen og det ru ER-et: lading av tRNA, initiering, elongeringen som en ring med én runde per kodon, terminering, og veien inn i ER med SRP og Sec61. «Øv» har fått området Translasjon.
+- DNA-replikasjonen (moduluke 16) er tegnet i kjernen, over transkripsjonen: replikasjonsgaffelen med ledende og lagging-tråd, telomerase, og reparasjonen. Baseeksisjon, nukleotideksisjon og mismatch-reparasjon møtes i samme gap i tråden, og dobbelttrådbrudd skjøtes direkte eller med homolog rekombinasjon. «Øv» har fått området DNA-replikasjon og reparasjon.
+- Genreguleringen (moduluke 17) er tegnet øverst i kjernen: åpning og lukking av kromatinet, DNA-metylering, og aktivering fra en enhancer med pil ned til transkripsjonen.
+- Modifikasjonene av ferdige proteiner (moduluke 18) er tegnet ved ru ER: veien fra ER til Golgi-apparatet, vitamin K-avhengig karboksylering, fosforylering, og ubiquitin og proteasomet. Mitokondrielt DNA har fått replikasjonen og genuttrykket sitt i matriks. «Øv» har fått tre nye områder.
 - Planen for moduluke 16–18 står under «Moduluke 15–18 og introen» og i blokkplanen.
 
 **Ferdig**
@@ -33,11 +38,11 @@ Sist oppdatert 24.11.2026 kl. 05.41. Tallet er et skjønn over alt som er planla
 **Pågår**
 
 - Raskere kart ved zooming: ytelsen er målt, men tiltakene er ikke bygget.
-- Moduluke 16–18: nukleotidmetabolismen er skrevet, men ikke tegnet. Resten av moduluke 16–18 er planlagt.
+- Moduluke 16–18: nukleotidmetabolismen er tegnet, men strukturformler mangler for de fleste av stasjonene der. Cellekjernen, translasjonen, modifikasjonene av proteiner og mitokondrielt DNA er tegnet. Transkripsjonen i bakterier er ikke tegnet, men har egne spørsmål i «Øv». Translasjonen i bakterier, lac-operonet og laboratorieteknikkene er ikke tegnet; de er også tenkt som oppgaver i «Øv».
 
 **Ikke ferdig**
 
-- Ingen av de ca. 540 innføringene er kontrollert mot kilde. Alt er merket «utkast» til studenten har sjekket det.
+- Ingen av de ca. 760 innføringene er kontrollert mot kilde. Alt er merket «utkast» til studenten har sjekket det.
 - Integrert metabolisme i moduluke 27 er ikke forelest ennå og ikke påbegynt.
 - Strukturformler mangler for ketonlegemene, karnitin, mellomproduktene i β-oksidasjonen og glykogenstoffene. 3D-proteiner dekker bare en del av kartet.
 - Navn som fortsatt lekker under «Skjul navn».
@@ -365,29 +370,29 @@ Følger det som allerede er forelest (moduluke 14), deretter resten:
 
 Blokken går over moduluke 10–30. **Moduluke** er ukenummeret i blokken; **kalenderuke** er uke i året. Alle ukenummer i dette dokumentet er moduluker hvis ikke annet står. Moduluke 14 er kalenderuke 47 i 2026, så moduluke 15 er kalenderuke 48. Hvordan modulukene faller på kalenderuker etter jul må sjekkes mot timeplanen.
 
-| Moduluke | Tema                                                | Rolle på kartet                                             |
-| -------- | --------------------------------------------------- | ----------------------------------------------------------- |
-| 10       | Introduksjon. Cellen, organeller, kjemi             | Bakgrunn: kompartmentene kartet tegnes i                    |
-| 11       | Membraner, membranfysiologi                         | Støtte: transportører og membraner                          |
-| 12       | Proteiner, enzymer, enzymkinetikk                   | Støtte: regulering, kinetikk, ΔG                            |
-| 13       | Intermediær metabolisme I                           | **Kjerne**                                                  |
-| 14       | Intermediær metabolisme II ← _vi er her_            | **Kjerne og utvidelse**                                     |
-| 15       | Intermediær metabolisme III                         | **Utvidelse** (kommer neste uke)                            |
-| 16       | Arvestoffet                                         | Nukleotidmetabolismen skrevet, ikke tegnet. Resten planlagt |
-| 17       | Transkripsjon, genregulering, epigenetikk           | Planlagt                                                    |
-| 18       | Proteinsyntese, genteknologi                        | Planlagt                                                    |
-| 19       | Proteiners skjebne, sekresjon                       | Utenfor kartet                                              |
-| 20       | Mitose/meiose, genomets anatomi, kromosomavvik      | Utenfor kartet                                              |
-| 21       | Formalgenetikk, mutasjoner, variasjon, genomanalyse | Utenfor kartet                                              |
-| 22       | Genomanalyse, bioinformatikk, populasjonsgenetikk   | Utenfor kartet                                              |
-| 23       | Cytoskjelett, cellebevegelse, muskel                | Støtte: muskel som vev                                      |
-| 24       | Cellens nære forbindelser, binde-/støttevev         | Utenfor kartet                                              |
-| 25       | Nervevev, synapser                                  | Støtte: hjerne som vev                                      |
-| 26       | Cellulære signalsystemer                            | Støtte: hormonsignalering (insulin, glukagon, adrenalin)    |
-| 27       | Integrert metabolisme                               | **Tilstander og vev** (mett/faste/arbeid, organsamspill)    |
-| 28       | Cellesyklus, celledød, kreftutvikling, virus        | Utenfor kartet                                              |
-| 29       | Stamceller, generell embryologi                     | Utenfor kartet                                              |
-| 30       | Eksamen                                             |                                                             |
+| Moduluke | Tema                                                | Rolle på kartet                                          |
+| -------- | --------------------------------------------------- | -------------------------------------------------------- |
+| 10       | Introduksjon. Cellen, organeller, kjemi             | Bakgrunn: kompartmentene kartet tegnes i                 |
+| 11       | Membraner, membranfysiologi                         | Støtte: transportører og membraner                       |
+| 12       | Proteiner, enzymer, enzymkinetikk                   | Støtte: regulering, kinetikk, ΔG                         |
+| 13       | Intermediær metabolisme I                           | **Kjerne**                                               |
+| 14       | Intermediær metabolisme II ← _vi er her_            | **Kjerne og utvidelse**                                  |
+| 15       | Intermediær metabolisme III                         | **Utvidelse** (kommer neste uke)                         |
+| 16       | Arvestoffet                                         | Nukleotider, replikasjon og reparasjon tegnet            |
+| 17       | Transkripsjon, genregulering, epigenetikk           | Transkripsjon, genregulering og lading av tRNA tegnet    |
+| 18       | Proteinsyntese, genteknologi                        | Translasjon, modifikasjoner og mitokondrielt DNA tegnet  |
+| 19       | Proteiners skjebne, sekresjon                       | Utenfor kartet                                           |
+| 20       | Mitose/meiose, genomets anatomi, kromosomavvik      | Utenfor kartet                                           |
+| 21       | Formalgenetikk, mutasjoner, variasjon, genomanalyse | Utenfor kartet                                           |
+| 22       | Genomanalyse, bioinformatikk, populasjonsgenetikk   | Utenfor kartet                                           |
+| 23       | Cytoskjelett, cellebevegelse, muskel                | Støtte: muskel som vev                                   |
+| 24       | Cellens nære forbindelser, binde-/støttevev         | Utenfor kartet                                           |
+| 25       | Nervevev, synapser                                  | Støtte: hjerne som vev                                   |
+| 26       | Cellulære signalsystemer                            | Støtte: hormonsignalering (insulin, glukagon, adrenalin) |
+| 27       | Integrert metabolisme                               | **Tilstander og vev** (mett/faste/arbeid, organsamspill) |
+| 28       | Cellesyklus, celledød, kreftutvikling, virus        | Utenfor kartet                                           |
+| 29       | Stamceller, generell embryologi                     | Utenfor kartet                                           |
+| 30       | Eksamen                                             |                                                          |
 
 Hva dette betyr for planen:
 
@@ -409,19 +414,19 @@ Alle 22 forelesnings-PDF-ene er lest gjennom. Emnet er MED1100 (UiO).
 
 **Viktigste funn: «kjernen» og «utvidelsene» er allerede forelest, trinn for trinn.** Glykolyse, PDH, sitronsyresyklus, elektrontransportkjede, glukoneogenese, glykogen, β-oksidasjon, ketogenese og pentosefosfatveien står alle i stikkordene til LSB-oppgaven for moduluke 14 og er dermed eksamensrelevante nå. «Kjerne først» er derfor en byggerekkefølge, ikke en avgrensning av pensum.
 
-Bare nevnt, ikke gjennomgått i moduluke 11–14: fettsyresyntese, kolesterolsyntese, ureasyklus, aminosyrekatabolisme, lipolyse, nukleotidsyntese. De tegnes som grå bokser inntil de foreleses. Alle unntatt nukleotidsyntesen er siden forelest i moduluke 15 (se under). Nukleotidsyntesen er forelest i moduluke 16 og er skrevet, men ikke tegnet.
+Bare nevnt, ikke gjennomgått i moduluke 11–14: fettsyresyntese, kolesterolsyntese, ureasyklus, aminosyrekatabolisme, lipolyse, nukleotidsyntese. De tegnes som grå bokser inntil de foreleses. Alle unntatt nukleotidsyntesen er siden forelest i moduluke 15 (se under). Nukleotidsyntesen er forelest i moduluke 16. Den er skrevet og tegnet.
 
 ### Moduluke 15–18 og introen
 
-Lest 19.11.2026. Ingen av filene er høst 2026-utgaver, så de brukes for innhold og rekkefølge, ikke for datoer.
+Lest 19.11.2026, i utgaver fra før høsten 2026. Forelesningen «Nukleotider og DNA» (moduluke 16) er 23.12.2026 byttet til utgaven fra 30.11.2026, og nukleotidinnholdet er kontrollert mot den. Innholdet om transkripsjon bygger på utgavene fra høsten 2026.
 
-| Moduluke            | Innhold                                                                                                                                                        | På kartet                                                                                                     |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Intro (2024-utgave) | Ukeplanen for blokken og en overflatisk oversikt. Ingen datoer                                                                                                 | Bekrefter at ukenumrene er moduluker                                                                          |
-| 15 (ukomplett)      | Aminosyre- og nitrogenmetabolisme med ureasyklus, lipidmetabolisme (opptak, triacylglyserol, lipolyse, fosfolipider), fettsyrer og fettsyresyntese, kolesterol | Ja, neste utvidelse                                                                                           |
-| 16 (ukomplett)      | DNA, replikasjon og reparasjon, og nukleotidmetabolisme                                                                                                        | Nukleotidmetabolismen er skrevet (banearket og «Øv»), ikke tegnet. Stubb fra ribose-5-fosfat. Resten planlagt |
-| 17                  | Transkripsjon, genregulering, translasjon del 1                                                                                                                | Planlagt                                                                                                      |
-| 18 (ukomplett)      | Mitokondrielt DNA, translasjon del 2, molekylærbiologiske teknikker                                                                                            | Planlagt, først mitokondrielt DNA som merker på elektrontransportkjeden                                       |
+| Moduluke            | Innhold                                                                                                                                                        | På kartet                                                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Intro (2024-utgave) | Ukeplanen for blokken og en overflatisk oversikt. Ingen datoer                                                                                                 | Bekrefter at ukenumrene er moduluker                                                                                 |
+| 15                  | Aminosyre- og nitrogenmetabolisme med ureasyklus, lipidmetabolisme (opptak, triacylglyserol, lipolyse, fosfolipider), fettsyrer og fettsyresyntese, kolesterol | Ja, neste utvidelse                                                                                                  |
+| 16 (ukomplett)      | DNA, replikasjon og reparasjon, og nukleotidmetabolisme                                                                                                        | Nukleotidmetabolismen, replikasjonen og reparasjonen er tegnet                                                       |
+| 17                  | Transkripsjon, genregulering, translasjon del 1                                                                                                                | Transkripsjon, RNA-prosessering, genregulering og lading av tRNA er tegnet. Regulering av ferdig mRNA er ikke tegnet |
+| 18 (ukomplett)      | Mitokondrielt DNA, translasjon del 2, molekylærbiologiske teknikker                                                                                            | Translasjon del 2, modifikasjonene av proteiner og mitokondrielt DNA er tegnet. Teknikkene tegnes ikke               |
 
 - **β-oksidasjon** hører etter LSB-arkene til moduluke 14, med repetisjon i moduluke 15. Ketogenese står som stikkord for moduluke 15. Dette må bekreftes mot timeplanen.
 - **Fettsyresyntese** har sin egen forelesning i moduluke 15, «Fettsyrer og fettsyresyntese»: fettsyrenes bygning og navn, essensielle fettsyrer, sitratskyttelen, acetyl-CoA-karboksylase med regulering, fettsyresyntasen, regnskapet for palmitat, forlengelse og desaturering i glatt ER, og en tabell som stiller syntesen mot β-oksidasjonen. Innholdet om fettsyresyntesen var skrevet som læreboktillegg før forelesningen kom, og er nå lagt om etter den.

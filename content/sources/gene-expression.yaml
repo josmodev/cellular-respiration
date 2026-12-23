@@ -1,0 +1,105 @@
+# Forelesningene om cellekjernen, transkripsjon og translasjon (modulukene 16–18).
+# Moduluken følger mappen filen ligger i.
+
+- id: lecture-nucleus-replication-repair
+  kind: lecture
+  citation: >-
+    Forelesninger om cellekjernen, cellesyklus, DNA-replikasjon og DNA-reparasjon, Ragnhild
+    Eskeland, moduluke 16 (Arvestoffet), høsten 2026.
+  moduleWeek: 16
+  short: Forelesning om kjernen, replikasjon og reparasjon, moduluke 16
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke 16/kjernednarep-osloh26.pdf (ikke i git), 131 sider.
+    Kjernen står på s. 7–40, kromatin og cellesyklus på s. 43–68, replikasjon på s. 69–99 og
+    reparasjon på s. 102–125.
+
+- id: lecture-gene-regulation
+  kind: lecture
+  citation: >-
+    Forelesninger om genregulering og epigenetikk, Ragnhild Eskeland, moduluke 17, høsten 2026.
+  moduleWeek: 17
+  short: Forelesning om genregulering, moduluke 17
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke 17/gene_reg_lecture_v2026s.pdf (ikke i git), 133
+    sider. Regulering hos eukaryoter står på s. 62–89, epigenetikk på s. 91–128. Flere sider er
+    merket EKSTRA.
+
+- id: lecture-transcription-1
+  kind: lecture
+  citation: >-
+    Forelesning «Transcription and RNA processing» (del I), Kay Oliver Schink, moduluke 17,
+    høsten 2026.
+  moduleWeek: 17
+  short: Forelesning om transkripsjon, del I, moduluke 17
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke 17/transcription_prokaryoticcells.pdf (ikke i git),
+    54 sider. Lysbildene oppgir tittel, del og foreleser, men ikke moduluke eller semester.
+    Moduluken følger mappen filen ligger i. S. 5–21 er generelt om transkripsjon, og s. 22–44 om
+    bakterier. S. 45–53 er kontrollspørsmål, og s. 54 er en oppsummering.
+
+- id: lecture-transcription-2
+  kind: lecture
+  citation: >-
+    Forelesning «Transcription and RNA processing in eukaryotic cells» (del II), Kay Oliver
+    Schink, moduluke 17, høsten 2026.
+  moduleWeek: 17
+  short: Forelesning om transkripsjon, del II, moduluke 17
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke
+    17/transcription_rna_processing_part_ii_h2026revised.pdf (ikke i git), 48 sider.  S. 37 og 38 er merket som
+    utenfor pensum.
+
+- id: lecture-transcription-3
+  kind: lecture
+  citation: >-
+    Forelesning «Transcription and RNA processing in eukaryotic cells» (del III), Kay Oliver
+    Schink, moduluke 17, høsten 2026.
+  moduleWeek: 17
+  short: Forelesning om transkripsjon, del III, moduluke 17
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke
+    17/transcription_rna_processing_part_iii_h2026revised.pdf (ikke i git). S. 16–18, 22 og
+    42–44 er merket som utenfor pensum.
+
+- id: lecture-translation-1
+  kind: lecture
+  citation: >-
+    Forelesning «Translating the genetic code» (del I), Kay Oliver Schink, moduluke 17, høsten
+    2026.
+  moduleWeek: 17
+  short: Forelesning om translasjon, del I, moduluke 17
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke 17/translation_i_revised_2026.pdf (ikke i git), 52
+    sider. Lading av tRNA står på s. 19–24, ribosomene på s. 46–50.
+
+- id: lecture-translation-2
+  kind: lecture
+  citation: >-
+    Forelesning «Translating the genetic code» (del II), Kay Oliver Schink, moduluke 18, høsten
+    2026.
+  moduleWeek: 18
+  short: Forelesning om translasjon, del II, moduluke 18
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke 18/translation_ii_h2026_revised2_new.pdf (ikke i
+    git), 79 sider. Initiering står på s. 15–30, elongering på s. 32–40, terminering på s.
+    42–45, kvalitetskontroll på s. 50–66 og veien til ER på s. 67–78.
+
+- id: lecture-ptm
+  kind: lecture
+  citation: >-
+    Forelesning «Posttranslational modifications», Kay Oliver Schink, moduluke 18, høsten 2026.
+  moduleWeek: 18
+  short: Forelesning om posttranslasjonelle modifikasjoner, moduluke 18
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke 18/ptm_2026_restructured_v2.pdf (ikke i git), 56
+    sider. Sidetallene i notatene er sidene i filen. Tallet trykt på lysbildet er ett lavere.
+
+- id: lecture-mitochondrial-dna
+  kind: lecture
+  citation: >-
+    Forelesning «Mitochondrial DNA», Nikolina Sekulić, moduluke 18, 14.12.2026.
+  moduleWeek: 18
+  short: Forelesning om mitokondrielt DNA, moduluke 18
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke 18/2026-12-14-mitochondrialdna.pdf (ikke i git), 35
+    sider.

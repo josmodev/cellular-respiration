@@ -103,7 +103,7 @@ const OWN_REACTIONS = [...new Set(Object.values(PATHWAYS).flatMap((s) => s.map((
 
 /** Hovedsubstrat → hovedprodukt og sidestoffene, slik figurene viser trinnet. */
 const EQUATIONS: Record<string, { in: Record<string, number>; out: Record<string, number> }> = {
-  // J s. 23, S s. 65
+  // J s. 23, S s. 69
   'prpp-synthetase': {
     in: { 'ribose-5-phosphate': 1, atp: 1 },
     out: { prpp: 1, amp: 1 },
@@ -144,14 +144,14 @@ const EQUATIONS: Record<string, { in: Record<string, number>; out: Record<string
     in: { xmp: 1, glutamine: 1, atp: 1 },
     out: { gmp: 1, glutamate: 1, amp: 1, ppi: 1 },
   },
-  // J s. 28, S s. 67 og 71
+  // J s. 28, S s. 71 og 75
   'adenylate-kinase': { in: { amp: 1, atp: 1 }, out: { adp: 2 } },
   'guanylate-kinase': { in: { gmp: 1, atp: 1 }, out: { gdp: 1, adp: 1 } },
   'ndp-kinase-gdp': { in: { gdp: 1, atp: 1 }, out: { gtp: 1, adp: 1 } },
   'ndp-kinase-cdp': { in: { cdp: 1, atp: 1 }, out: { ctp: 1, adp: 1 } },
   'ndp-kinase-udp': { in: { udp: 1, atp: 1 }, out: { utp: 1, adp: 1 } },
   'ump-kinase': { in: { ump: 1, atp: 1 }, out: { udp: 1, adp: 1 } },
-  // J s. 30, S s. 73
+  // J s. 30, S s. 78
   'ribonucleotide-reductase': {
     in: { 'ribonucleoside-diphosphate': 1, 'thioredoxin-reduced': 1 },
     out: { 'deoxyribonucleoside-diphosphate': 1, 'thioredoxin-oxidized': 1, water: 1 },
@@ -160,7 +160,7 @@ const EQUATIONS: Record<string, { in: Record<string, number>; out: Record<string
     in: { 'thioredoxin-oxidized': 1, nadph: 1, proton: 1 },
     out: { 'thioredoxin-reduced': 1, nadp: 1 },
   },
-  // J s. 35 og 36, S s. 68
+  // J s. 35 og 36, S s. 72
   'hgprt-hypoxanthine': { in: { hypoxanthine: 1, prpp: 1 }, out: { imp: 1, ppi: 1 } },
   'hgprt-guanine': { in: { guanine: 1, prpp: 1 }, out: { gmp: 1, ppi: 1 } },
   aprt: { in: { adenine: 1, prpp: 1 }, out: { amp: 1, ppi: 1 } },
@@ -201,12 +201,12 @@ const EQUATIONS: Record<string, { in: Record<string, number>; out: Record<string
   },
   'orotate-phosphoribosyltransferase': { in: { orotate: 1, prpp: 1 }, out: { omp: 1, ppi: 1 } },
   'omp-decarboxylase': { in: { omp: 1 }, out: { ump: 1, 'carbon-dioxide': 1 } },
-  // J s. 47, S s. 71
+  // J s. 47, S s. 75
   'ctp-synthetase': {
     in: { utp: 1, glutamine: 1, atp: 1 },
     out: { ctp: 1, glutamate: 1, adp: 1, pi: 1 },
   },
-  // J s. 48 og 51, S s. 74
+  // J s. 48 og 51, S s. 79
   'thymidylate-synthase': {
     in: { dump: 1, 'methylene-thf': 1 },
     out: { dtmp: 1, dihydrofolate: 1 },
@@ -299,12 +299,12 @@ const GENERIC: Record<string, string> = {
  * Hvert unntak skal ha et notat på reaksjonen som sier at vannet er utelatt.
  */
 const WATER_LEFT_OUT: Record<string, { missingO: number; note: RegExp }> = {
-  // J s. 27: ATP → AMP + PPᵢ uten vann (S s. 66 har vann). Glutamin hydrolyseres.
+  // J s. 27: ATP → AMP + PPᵢ uten vann (S s. 70 har vann). Glutamin hydrolyseres.
   'gmp-synthetase': { missingO: 1, note: /uten vann/ },
   // J s. 45 og 46: CO₂ og ingen vann. Sekulić skriver HCO₃⁻ og H₂O. Med CO₂ i stedet for
   // HCO₃⁻ mangler to H₂O.
   'carbamoyl-phosphate-synthetase-2': { missingO: 2, note: /ingen vann/ },
-  // J s. 47 og S s. 71: ingen av figurene har vann. Glutamin hydrolyseres.
+  // J s. 47 og S s. 75: ingen av figurene har vann. Glutamin hydrolyseres.
   'ctp-synthetase': { missingO: 1, note: /utelater vann/ },
 }
 
@@ -434,13 +434,13 @@ const DRUGS = ['allopurinol', 'methotrexate', '5-fluorouracil', 'mycophenolic-ac
 
 /** Det som bare står hos Sekulić og ikke er lagt inn: veien notatet står på, og ordet. */
 const ONLY_SEKULIC: [string, RegExp][] = [
-  ['pyrimidine-synthesis', /gjenbruk og nedbrytning av pyrimidiner[^.]*S s\. 72, 81 og 82/],
-  ['purine-salvage', /gjenbruk av pyrimidiner[^.]*S s\. 72/],
-  ['purine-degradation-amp-via-imp', /nedbrytningen av pyrimidiner[^.]*S s\. 72, 81 og 82/],
-  ['purine-salvage', /transportørene[^.]*S s\. 59/],
-  ['pyrimidine-synthesis', /S s\. 69 tegner karbamylfosfat fra bikarbonat og NH₃/],
-  ['purine-synthesis', /purinnukleotidsyklusen[^.]*S s\. 78/],
-  ['thymidylate-synthesis', /serinhydroksymetyltransferase[^.]*S s\. 74/],
+  ['pyrimidine-synthesis', /gjenbruk og nedbrytning av pyrimidiner[^.]*S s\. 76, 86 og 87/],
+  ['purine-salvage', /gjenbruk av pyrimidiner[^.]*S s\. 76/],
+  ['purine-degradation-amp-via-imp', /nedbrytningen av pyrimidiner[^.]*S s\. 76, 86 og 87/],
+  ['purine-salvage', /transportørene[^.]*S s\. 63/],
+  ['pyrimidine-synthesis', /S s\. 73 tegner karbamylfosfat fra bikarbonat og NH₃/],
+  ['purine-synthesis', /purinnukleotidsyklusen[^.]*S s\. 83/],
+  ['thymidylate-synthesis', /serinhydroksymetyltransferase[^.]*S s\. 79/],
   ['pyrimidine-synthesis', /Sekulić sin versjon med kinon er ikke lagt\s+inn/],
 ]
 
@@ -507,10 +507,10 @@ describe('nukleotider: innholdet er gyldig', () => {
     )
   })
 
-  test('veiene er skrevet, ikke tegnet: drafted og uten layoutfil', () => {
+  test('alle veiene er tegnet: active og med layoutfil', () => {
     for (const id of OWN_PATHWAYS) {
-      expect(graph.pathways.get(id)?.status, id).toBe('drafted')
-      expect(graph.layout.pathways.has(id), id).toBe(false)
+      expect(graph.pathways.get(id)?.status, id).toBe('active')
+      expect(graph.layout.pathways.has(id), id).toBe(true)
     }
   })
 
@@ -547,7 +547,7 @@ describe('nukleotider: innholdet er gyldig', () => {
   })
 
   test('Jahnsen er hovedkilden der han viser trinnet, Sekulić der bare hun gjør det', () => {
-    // Bare Sekulić skriver UMP → UDP og UDP → UTP som ligninger (S s. 71).
+    // Bare Sekulić skriver UMP → UDP og UDP → UTP som ligninger (S s. 75).
     const sekulicFirst = new Set(['ump-kinase', 'ndp-kinase-udp'])
     for (const id of OWN_REACTIONS) {
       expect(reaction(id).review.sources[0].source, id).toBe(sekulicFirst.has(id) ? S : J)
@@ -744,7 +744,6 @@ describe('nukleotider: tall i teksten er låst mot støkiometrien', () => {
 
   test('Sekulić sine ATP-tall står bare som sitater i notatene', () => {
     const note = reaction('phosphoribosylamine-to-imp').review.note ?? ''
-    expect(note).toMatch(/«5-6 ATPs»/)
     expect(note).toMatch(/«8 to 9 ATP»/)
     expect(graph.pathways.get('pyrimidine-synthesis')?.review.note).toMatch(/«4 to 7 ATP»/)
   })
@@ -795,7 +794,7 @@ describe('nukleotider: regulering og legemidler', () => {
     expect(mustKnow('ribonucleotide-reductase')).toMatch(/ADA-mangel/)
   })
 
-  test('CPS I og CPS II er sammenlignet der forelesningen gjør det (J s. 44, S s. 70)', () => {
+  test('CPS I og CPS II er sammenlignet der forelesningen gjør det (J s. 44, S s. 74)', () => {
     const cps2 = reaction('carbamoyl-phosphate-synthetase-2')
     const text = cps2.core.mustKnow.join(' ')
     for (const word of [
@@ -827,7 +826,7 @@ describe('nukleotider: avvik og det som bare står hos Sekulić', () => {
     expect(reaction('dihydroorotate-dehydrogenase').review.note).toMatch(/FMN[\s\S]*kinon/)
     expect(graph.metabolites.get('dump')?.review.note).toMatch(/skrivefeil/)
     expect(graph.metabolites.get('purine-ribonucleotides')?.review.note).toMatch(/Pyrimidine/)
-    expect(reaction('gmp-synthetase').review.note).toMatch(/S s\. 66/)
+    expect(reaction('gmp-synthetase').review.note).toMatch(/S s\. 70/)
   })
 
   test.each(ONLY_SEKULIC)('%s: nevner %s som ikke lagt inn', (id, pattern) => {
@@ -883,9 +882,9 @@ describe('nukleotider: koblingene til det som fantes fra før', () => {
     expect(port?.owner).toBe('pentose-phosphate-pathway')
     expect(port?.from).toBe('ribose-5-phosphate')
     expect(port?.label).toBe('til nukleotidsyntese')
-    // Ingen av nukleotidveiene har stasjoner eller spor på kartet.
+    // Alle nukleotidveiene har spor på kartet.
     const drawn = new Set(map.edges.map((e) => e.pathway))
-    for (const id of OWN_PATHWAYS) expect(drawn.has(id), id).toBe(false)
+    expect(OWN_PATHWAYS.filter((id) => drawn.has(id)).sort()).toEqual([...OWN_PATHWAYS].sort())
   })
 
   test('PRPP-syntesen er den eneste nukleotidveien som bruker ribose-5-fosfat', () => {

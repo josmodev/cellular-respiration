@@ -241,7 +241,7 @@ export function withFocusQuery(hash: string, filter: FocusFilter | null): string
 const FAMILY_PARAM = 'tema'
 
 /** Familiene som kan fremheves. */
-export const FAMILY_CHOICES = ['carb', 'energy', 'lipid', 'nitrogen'] as const
+export const FAMILY_CHOICES = ['carb', 'energy', 'lipid', 'nitrogen', 'gene'] as const
 export type FamilyChoice = (typeof FAMILY_CHOICES)[number]
 
 /** Sant når temaet hører hjemme i adressen til ruten: bare kartet. */

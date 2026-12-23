@@ -1,0 +1,24 @@
+# Syntesen av tRNA (moduluke 17), mellom raden for mRNA og nukleolus. origin er tRNA-genet.
+
+pathway: trna-synthesis
+origin: [-1480, 4240]
+template: { kind: free }
+
+nodes:
+  trna-gene: { at: [0, 0], label: S, labelOffset: [0, 8] }
+  pre-trna: { at: [420, 0], label: S, labelOffset: [0, 8] }
+  trna: { at: [840, 0], label: S, labelOffset: [0, 8] }
+
+edges:
+  trna-transcription: { side: left }
+  trna-maturation: { side: left }
+
+# Ferdig tRNA går ut gjennom en kjernepore og lades i cytosol (layout/trna-charging.yaml).
+# Forelesningene beskriver ikke eksporten, så den er en ledestrek og ikke et trinn.
+leads:
+  - {
+      from: [840, -30],
+      to: trna@cytosol,
+      via: [[840, -440], [1680, -440], [1680, -180]],
+      corner: 40,
+    }

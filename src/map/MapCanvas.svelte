@@ -103,6 +103,7 @@
     nextArrowStep,
     nextLod,
     nextStructureLod,
+    PHONE_MIN_K,
     STRUCTURES_MIN_K,
     TINY_K,
   } from './lod'
@@ -470,6 +471,10 @@
     farKept = farLayout(graph, map)
     return farKept
   })
+  /** Smal skjerm: hele verden ville gitt navn under minste skala (se worldBox). */
+  const narrowSurface = $derived(
+    far.fit !== null && surface.w > 0 && (surface.w - 20) / far.fit.w < PHONE_MIN_K,
+  )
   /** Navnetrinnet (data-tier). Skifter bare når zoomen krysser en grense. */
   const tier = $derived(nameTier(transform.k))
   /** Skalaen navnene i nivået «celle» tegnes i (--nk), i trinn på 2,5 %. */
@@ -947,7 +952,14 @@
 
   /** Boksen «Hele cellen» tilpasses: med blodbåndet over cellen når det finnes. */
   function worldBox(): Box {
-    return far.fit ?? { x: 0, y: 0, w: map.size[0], h: map.size[1] }
+    return (
+      (narrowSurface ? far.fitNarrow : far.fit) ?? {
+        x: map.origin[0],
+        y: map.origin[1],
+        w: map.size[0],
+        h: map.size[1],
+      }
+    )
   }
 
   /**
@@ -2123,9 +2135,10 @@
     const resized = new ResizeObserver(measure)
     resized.observe(svgEl)
     const [w, h] = map.size
+    const [x0, y0] = map.origin
     behavior.translateExtent([
-      [-w * 0.25, -h * 0.25],
-      [w * 1.25, h * 1.25],
+      [x0 - w * 0.25, y0 - h * 0.25],
+      [x0 + w * 1.25, y0 + h * 1.25],
     ])
 
     // Kartet starter på det som er valgt: en dyplenke (#/r/<id>), eller det som sto
@@ -2683,6 +2696,7 @@
         art={cellArt}
         spec={cellLayout.membrane}
         size={map.size}
+        origin={map.origin}
         view={lipidView}
         marked={markedMembranes}
         vessel={graph.layout.world?.blood?.vessel ?? null}
@@ -3373,7 +3387,7 @@
             <JourneyMarker at={markerPoint} side={markerDirection} face={trip.marker} />
           {/if}
         {:else}
-          <StartFlag flags={startFlags} />
+          <StartFlag flags={startFlags} narrow={narrowSurface} />
         {/if}
       </g>
     {/if}

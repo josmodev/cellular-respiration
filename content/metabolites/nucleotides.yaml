@@ -1,8 +1,7 @@
 # Metabolitter for nukleotidmetabolismen (moduluke 16). Alt er utkast (draft) til du selv
 # har kontrollert det mot kilden.
 #
-# Veiene er skrevet, men ikke tegnet på kartet (status: drafted i
-# content/pathways/nucleotides.yaml).
+# Alle veiene er tegnet på kartet (status i content/pathways/nucleotides.yaml).
 #
 # Stoffer som finnes fra før og IKKE står her: ribose-5-phosphate
 # (content/metabolites/pentose-phosphate.yaml), glutamine og ammonium og carbamoyl-phosphate
@@ -41,10 +40,10 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 23, 25, 36, 37 og 45' }
-      - { source: lecture-dna-nucleotides, loc: 's. 64, 68 og 70' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68, 72 og 74' }
     note: >-
       Ikke merket som knutepunkt (hub). Figurene av HGPRT, APRT og
-      orotatfosforibosyltransferase (J s. 35, 36, 37 og 45, S s. 68 og 70) tegner PRPP som
+      orotatfosforibosyltransferase (J s. 35, 36, 37 og 45, S s. 72 og 74) tegner PRPP som
       sidestoff i en bue over pilen, ikke på hovedpilen, og der står PRPP derfor som
       sidestoff (role: co). Et sidestoff som blir til PPᵢ, gir ingen inngang eller utgang i
       «Knutepunkter», så oppgaven ville bare fått syntesen av PRPP og purinsyntesen, og det
@@ -61,7 +60,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25' }
-      - { source: lecture-dna-nucleotides, loc: 's. 64' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68' }
 
 - id: glycine
   name:
@@ -76,7 +75,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 22 og 25' }
-      - { source: lecture-dna-nucleotides, loc: 's. 61 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 65 og 80' }
     note: >-
       Står her fordi purinsyntesen er den første veien som bruker glysin. Aminosyreinnholdet
       nevner glysin bare i teksten (som aminosyre som brytes ned via serin).
@@ -97,7 +96,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25, 27, 32 og 36' }
-      - { source: lecture-dna-nucleotides, loc: 's. 61, 64 og 66' }
+      - { source: lecture-dna-nucleotides, loc: 's. 65, 68 og 70' }
 
 - id: adenylosuccinate
   name:
@@ -109,7 +108,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
-      - { source: lecture-dna-nucleotides, loc: 's. 64 og 66' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68 og 70' }
 
 - id: xmp
   name:
@@ -122,7 +121,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
-      - { source: lecture-dna-nucleotides, loc: 's. 64 og 66' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68 og 70' }
 
 - id: gmp
   name:
@@ -138,7 +137,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25, 27, 28 og 36' }
-      - { source: lecture-dna-nucleotides, loc: 's. 64, 66 og 67' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68, 70 og 71' }
 
 # ---------- folatformene (én-karbonfragmenter) ----------
 
@@ -156,11 +155,11 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 22 og 25' }
-      - { source: lecture-dna-nucleotides, loc: 's. 60, 61 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 64, 65 og 80' }
     note: >-
-      Atomnumrene C2 og C8 står i Sekulić sine figurer (S s. 60 og 61). Jahnsens figur (J s.
-      22) viser hvilke atomer folatet gir, men uten numre. S s. 60 oppgir
-      N⁵,N¹⁰-metenyltetrahydrofolat som kilde til C8, mens J s. 22 og S s. 61 og 75 oppgir
+      Atomnumrene C2 og C8 står i Sekulić sine figurer (S s. 64 og 65). Jahnsens figur (J s.
+      22) viser hvilke atomer folatet gir, men uten numre. S s. 64 oppgir
+      N⁵,N¹⁰-metenyltetrahydrofolat som kilde til C8, mens J s. 22 og S s. 65 og 80 oppgir
       N¹⁰-formyltetrahydrofolat for begge. Innholdet følger det siste.
       Ikke satt opp som par med tetrahydrofolat (pairedWith): tetrahydrofolat er også
       produkt av dihydrofolatreduktase, og da går et par ikke opp.
@@ -180,7 +179,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 2, 25, 48 og 49' }
-      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+      - { source: lecture-dna-nucleotides, loc: 's. 79' }
 
 - id: methylene-thf
   name:
@@ -196,12 +195,12 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 46, 48 og 51' }
-      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+      - { source: lecture-dna-nucleotides, loc: 's. 79' }
     note: >-
       Ikke fra forelesning: at metylengruppen også gir to elektroner. Figurene viser bare at
       produktet er dihydrofolat. Hvordan tetrahydrofolat blir til metylen-THF igjen, er ikke
       lagt inn som trinn: Jahnsens figur (s. 48 og 51) har bare en pil uten enzym, og
-      serinhydroksymetyltransferase står bare hos Sekulić (s. 74).
+      serinhydroksymetyltransferase står bare hos Sekulić (s. 79).
 
 - id: dihydrofolate
   name:
@@ -214,7 +213,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 48 og 49' }
-      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+      - { source: lecture-dna-nucleotides, loc: 's. 79' }
 
 # ---------- deoksyribonukleotidene ----------
 
@@ -232,9 +231,9 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 9, 29, 30 og 46' }
-      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
     note: >-
-      Et generisk stoff, slik forelesningens figur (J s. 30, S s. 73) tegner trinnet med
+      Et generisk stoff, slik forelesningens figur (J s. 30, S s. 78) tegner trinnet med
       «Base». ADP, GDP og UDP finnes også som egne stoffer, men er ikke koblet hit.
 
 - id: deoxyribonucleoside-diphosphate
@@ -251,7 +250,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 29, 30 og 46' }
-      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
 
 - id: thioredoxin-reduced
   name:
@@ -267,7 +266,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 30' }
-      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
     note: 'Ikke fra forelesning: at tioredoksin er et protein. Figuren viser bare «2 SH».'
 
 - id: thioredoxin-oxidized
@@ -281,7 +280,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 30' }
-      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
 
 - id: datp
   name:
@@ -297,7 +296,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 29, 30, 31 og 40' }
-      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
     note: >-
       Står bare som regulator. Hvordan dATP lages fra dADP (nukleosiddifosfatkinase, J s.
       29), er ikke lagt inn som eget trinn, fordi ribonukleotidreduktase her er ett generisk
@@ -317,10 +316,10 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 46 og 48' }
-      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+      - { source: lecture-dna-nucleotides, loc: 's. 79' }
     note: >-
       Veiene til dUMP (fra dUDP og fra dCMP, J s. 48) er ikke lagt inn som trinn: figuren
-      navngir ingen enzymer. S s. 74 skriver ligningen for dUTPase med dUMP på begge sider
+      navngir ingen enzymer. S s. 79 skriver ligningen for dUTPase med dUMP på begge sider
       («dUMP + H₂O ⇌ dUMP + PPᵢ»), som må være en skrivefeil for dUTP. Den er heller ikke
       lagt inn.
 
@@ -338,9 +337,9 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 6, 46, 48 og 51' }
-      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+      - { source: lecture-dna-nucleotides, loc: 's. 79' }
     note: >-
-      S s. 72 viser også gjenbruk av tymin via tymidin og tymidinkinase. Det er ikke lagt inn
+      S s. 76 viser også gjenbruk av tymin via tymidin og tymidinkinase. Det er ikke lagt inn
       ennå, fordi det bare står hos Sekulić.
 
 # ---------- gjenbruk og nedbrytning av puriner ----------
@@ -356,7 +355,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 6, 35 og 36' }
-      - { source: lecture-dna-nucleotides, loc: 's. 68' }
+      - { source: lecture-dna-nucleotides, loc: 's. 72' }
 
 - id: guanine
   name:
@@ -369,7 +368,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 6, 32 og 36' }
-      - { source: lecture-dna-nucleotides, loc: 's. 68 og 78' }
+      - { source: lecture-dna-nucleotides, loc: 's. 72 og 83' }
 
 - id: hypoxanthine
   name:
@@ -385,7 +384,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32, 35 og 36' }
-      - { source: lecture-dna-nucleotides, loc: 's. 68 og 78' }
+      - { source: lecture-dna-nucleotides, loc: 's. 72 og 83' }
 
 - id: xanthine
   name:
@@ -400,7 +399,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83' }
 
 - id: uric-acid
   name:
@@ -417,9 +416,9 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 2, 32, 33 og 34' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78 og 80' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83 og 85' }
     note: >-
-      S s. 78 viser også at uratoksidase (uricase) gjør urinsyre til allantoin, og at
+      S s. 83 viser også at uratoksidase (uricase) gjør urinsyre til allantoin, og at
       mennesker, aper, fugler og reptiler bare skiller ut urinsyren. Allantoin er ikke lagt
       inn, fordi trinnet ikke finnes hos mennesket.
 
@@ -433,7 +432,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83' }
 
 - id: inosine
   name:
@@ -445,7 +444,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83' }
 
 - id: guanosine
   name:
@@ -457,7 +456,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83' }
 
 - id: ribose-1-phosphate
   name:
@@ -482,7 +481,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83' }
 
 # ---------- pyrimidinsyntesen ----------
 
@@ -497,7 +496,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
-      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
 
 - id: dihydroorotate
   name:
@@ -510,7 +509,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
-      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
 
 - id: orotate
   name:
@@ -526,7 +525,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45 og 46' }
-      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
 
 - id: omp
   name:
@@ -539,7 +538,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
-      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
 
 - id: ump
   name:
@@ -555,7 +554,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45 og 46' }
-      - { source: lecture-dna-nucleotides, loc: 's. 70, 71 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74, 75 og 80' }
 
 - id: cdp
   name:
@@ -567,7 +566,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28' }
-      - { source: lecture-dna-nucleotides, loc: 's. 67' }
+      - { source: lecture-dna-nucleotides, loc: 's. 71' }
 
 - id: fmn
   name:
@@ -582,8 +581,8 @@
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
     note: >-
-      Bare Jahnsens figur (s. 45) viser FMN ved dihydroorotatdehydrogenase. Sekulić (S s. 70
-      og 75) tegner koenzym Q (kinon) som elektronmottaker i stedet. FMN i kompleks I er
+      Bare Jahnsens figur (s. 45) viser FMN ved dihydroorotatdehydrogenase. Sekulić (S s. 74
+      og 80) tegner koenzym Q (kinon) som elektronmottaker i stedet. FMN i kompleks I er
       ført som prostetisk gruppe på enzymet, ikke som eget stoff.
 
 - id: fmnh2
@@ -613,10 +612,10 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 23' }
-      - { source: lecture-dna-nucleotides, loc: 's. 64 og 65' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68 og 69' }
     note: >-
-      S s. 64 skriver «Purine & Pyrimidine Ribonucleotides» som hemmere, mens J s. 23 og
-      S s. 65 bare skriver purinribonukleotider. Innholdet følger de to siste. Ikke fra
+      S s. 68 skriver «Purine & Pyrimidine Ribonucleotides» som hemmere, mens J s. 23 og
+      S s. 69 bare skriver purinribonukleotider. Innholdet følger de to siste. Ikke fra
       forelesning: hvilke nukleotider samlenavnet omfatter.
 
 - id: allopurinol
@@ -649,9 +648,9 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25, 48, 50 og 51' }
-      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+      - { source: lecture-dna-nucleotides, loc: 's. 79' }
     note: >-
-      Ikke et stoff kroppen lager selv (se allopurinol). S s. 74 viser også aminopterin og
+      Ikke et stoff kroppen lager selv (se allopurinol). S s. 79 viser også aminopterin og
       trimetoprim som hemmere av dihydrofolatreduktase. De er ikke lagt inn. Ikke fra
       forelesning: forkortelsen MTX.
 
@@ -668,10 +667,10 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 48 og 51' }
-      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+      - { source: lecture-dna-nucleotides, loc: 's. 79' }
     note: >-
       Det er 5-FdUMP som hemmer enzymet. Regulatoren er ført som 5-fluoruracil, legemiddelet
-      som gis, og omdanningen står i teksten. S s. 74 viser bare FdUMP.
+      som gis, og omdanningen står i teksten. S s. 79 viser bare FdUMP.
 
 - id: mycophenolic-acid
   name:
@@ -685,7 +684,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
-      - { source: lecture-dna-nucleotides, loc: 's. 66' }
+      - { source: lecture-dna-nucleotides, loc: 's. 70' }
 
 - id: hydroxyurea
   name:
@@ -698,5 +697,5 @@
   review:
     status: draft
     sources:
-      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
     note: Bare Sekulić nevner hydroksyurea. Jahnsens forelesning har det ikke.

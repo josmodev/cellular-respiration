@@ -241,10 +241,10 @@
   {/each}
 {/snippet}
 
-{#snippet arrow(reversible: boolean)}
-  <span class="arrow" class:irreversible={!reversible}>
+{#snippet arrow(reversible: boolean, process: boolean)}
+  <span class="arrow" class:irreversible={!reversible && !process}>
     <span aria-hidden="true">{reversible ? '⇌' : '→'}</span><span class="sr-only">
-      {reversible ? ' reversibelt til ' : ' irreversibelt til '}
+      {process ? ' til ' : reversible ? ' reversibelt til ' : ' irreversibelt til '}
     </span>
   </span>{NBSP}
 {/snippet}
@@ -539,7 +539,11 @@
               <td data-label="Substrat → produkt">
                 <span class="equation">
                   {@render termList(row.substrates, false, rowKey)}
-                  {@render arrow(row.reversible)}{@render termList(row.products, false, rowKey)}
+                  {@render arrow(row.reversible, row.flags.includes('process'))}{@render termList(
+                    row.products,
+                    false,
+                    rowKey,
+                  )}
                 </span>
                 <!-- Reaksjonsnavnet nevner både stoffene og antyder enzymet. -->
                 {#if !cellBlank(row, 'equation') && !cellBlank(row, 'enzyme')}
@@ -574,13 +578,15 @@
 
               <td data-label="Type">
                 <ul class="marks">
-                  <li class="mark" class:mark-irreversible={!row.reversible}>
-                    <span aria-hidden="true">{row.reversible ? '⇌' : '→'}</span>
-                    {row.reversible ? 'reversibel' : 'irreversibel'}
-                    {#if !row.reversibleInLecture}
-                      <span class="badge badge-addition">{UI.notFromLecture}</span>
-                    {/if}
-                  </li>
+                  {#if !row.flags.includes('process')}
+                    <li class="mark" class:mark-irreversible={!row.reversible}>
+                      <span aria-hidden="true">{row.reversible ? '⇌' : '→'}</span>
+                      {row.reversible ? 'reversibel' : 'irreversibel'}
+                      {#if !row.reversibleInLecture}
+                        <span class="badge badge-addition">{UI.notFromLecture}</span>
+                      {/if}
+                    </li>
+                  {/if}
                   {#each row.flags as flag (flag)}
                     <li class="mark" class:mark-rate={flag === 'rate-limiting'}>
                       <span aria-hidden="true">{flag === 'rate-limiting' ? '★' : '•'}</span>

@@ -1,0 +1,152 @@
+# DNA-replikasjon, telomerer og DNA-reparasjon i cellekjernen (moduluke 16). Alt er utkast (draft)
+# til du selv har kontrollert det mot kilden.
+#
+#   dna-replication             DNA → gaffel → ledende tråd, og primer → Okazaki → lagging-tråd
+#   telomere-maintenance        3′-overheng → telomerase → utfylling
+#   base-excision-repair        uracil → AP-sete → gap → reparert
+#   nucleotide-excision-repair  pyrimidindimer → kuttet tråd → gap → reparert
+#   mismatch-repair             feilparing → gap → reparert
+#   end-joining-repair          dobbelttrådbrudd → skjøtet
+#   homologous-recombination    dobbelttrådbrudd → 3′-ender → nøyaktig reparert
+#
+# De tre første reparasjonsveiene deler de to siste trinnene (utfylling og ligering). Alle
+# trinnene er prosesstrinn, så veiene har ikke noe nettoregnskap (`net`).
+
+- id: dna-replication
+  name:
+    nb: 'DNA-replikasjon'
+    en: 'DNA replication'
+    aliases: ['replikasjon', 'replication']
+  status: active
+  topology: branched
+  compartments: [nucleus]
+  steps:
+    - { reaction: replication-fork-opening }
+    - { reaction: leading-strand-synthesis }
+    - { reaction: lagging-strand-priming }
+    - { reaction: okazaki-fragment-synthesis }
+    - { reaction: okazaki-fragment-ligation }
+  summary: >-
+    Helikase åpner DNA-et, og begge trådene kopieres i 5′→3′-retning. Den ledende tråden
+    lages i ett stykke, lagging-tråden som Okazaki-fragmenter med hver sin RNA-primer.
+    DNA-ligase limer dem sammen.
+  tagline: DNA → to like DNA
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 73, 74, 78, 79, 80, 86, 87 og 128' }
+
+- id: telomere-maintenance
+  name:
+    nb: 'forlengelse av telomerene'
+    en: 'telomere maintenance'
+    aliases: ['telomerer', 'telomeres']
+  status: active
+  topology: linear
+  compartments: [nucleus]
+  steps:
+    - { reaction: telomere-extension }
+    - { reaction: telomere-fill-in }
+  summary: >-
+    Lagging-tråden kan ikke kopieres helt ut til enden av kromosomet. Telomerase forlenger
+    3′-enden med sin egen RNA-mal, og den andre tråden fylles inn.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 96, 97, 98 og 99' }
+
+- id: base-excision-repair
+  name:
+    nb: 'baseeksisjonsreparasjon'
+    en: 'base excision repair'
+    aliases: ['BER']
+  status: active
+  topology: linear
+  compartments: [nucleus]
+  steps:
+    - { reaction: uracil-removal }
+    - { reaction: ap-site-incision }
+    - { reaction: repair-gap-filling }
+    - { reaction: repair-ligation }
+  summary: >-
+    Én skadd base fjernes, ryggraden åpnes, og gapet på ett nukleotid fylles og limes.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 113, 114, 118 og 119' }
+
+- id: nucleotide-excision-repair
+  name:
+    nb: 'nukleotideksisjonsreparasjon'
+    en: 'nucleotide excision repair'
+    aliases: ['NER']
+  status: active
+  topology: linear
+  compartments: [nucleus]
+  steps:
+    - { reaction: dimer-incision }
+    - { reaction: damaged-oligonucleotide-removal }
+    - { reaction: repair-gap-filling }
+    - { reaction: repair-ligation }
+  summary: >-
+    En bit på flere nukleotider rundt skaden, for eksempel en pyrimidindimer, klippes ut og
+    erstattes.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 113, 116, 118 og 119' }
+
+- id: mismatch-repair
+  name:
+    nb: 'feilparingsreparasjon'
+    en: 'mismatch repair'
+    aliases: ['MMR']
+  status: active
+  topology: linear
+  compartments: [nucleus]
+  steps:
+    - { reaction: mismatch-excision }
+    - { reaction: repair-gap-filling }
+    - { reaction: repair-ligation }
+  summary: >-
+    Retter feil fra replikasjonen som korrekturlesningen ikke fanget. Et område av den nye
+    tråden fjernes og lages på nytt.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 113, 117, 118 og 119' }
+
+- id: end-joining-repair
+  name:
+    nb: 'ikke-homolog endeskjøting'
+    en: 'non-homologous end joining'
+    aliases: ['NHEJ']
+  status: active
+  topology: linear
+  compartments: [nucleus]
+  steps:
+    - { reaction: non-homologous-end-joining }
+  summary: >-
+    Endene ved et dobbelttrådbrudd limes rett sammen. Det er raskt, men gir ofte mutasjon.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 122, 123 og 125' }
+
+- id: homologous-recombination
+  name:
+    nb: 'homolog rekombinasjon'
+    en: 'homologous recombination'
+    aliases: ['HR']
+  status: active
+  topology: linear
+  compartments: [nucleus]
+  steps:
+    - { reaction: break-end-resection }
+    - { reaction: strand-invasion-repair }
+  summary: >-
+    Et dobbelttrådbrudd repareres nøyaktig med søsterkromatidet som mal.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 122, 123, 124 og 125' }

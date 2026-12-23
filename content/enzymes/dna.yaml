@@ -1,0 +1,158 @@
+# Enzymene i DNA-replikasjon og DNA-reparasjon (moduluke 16). Alt er utkast (draft) til du selv
+# har kontrollert det mot kilden. EC-numre og gennavn er utelatt, fordi de ikke er slått opp.
+
+- id: dna-helicase
+  name:
+    nb: 'DNA-helikase'
+    en: 'DNA helicase'
+    aliases: ['helikase', 'helicase']
+  kind: enzyme
+  note: >-
+    Skiller DNA-trådene fra hverandre og bruker ATP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 78' }
+
+- id: dna-polymerase-alpha
+  name:
+    nb: 'DNA-polymerase α'
+    en: 'DNA polymerase α'
+    abbr: 'Pol α/primase'
+    aliases: ['primase']
+  kind: protein-complex
+  note: >-
+    Inneholder primase, som lager RNA-primeren, og starter DNA-syntesen. Leser ikke
+    korrektur.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 79 og 80' }
+
+- id: dna-polymerase-epsilon
+  name:
+    nb: 'DNA-polymerase ε'
+    en: 'DNA polymerase ε'
+    abbr: 'Pol ε'
+  kind: enzyme
+  note: >-
+    Lager trolig den ledende tråden. Leser korrektur med 3′→5′-eksonuklease.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 80 og 84' }
+
+- id: dna-polymerase-delta
+  name:
+    nb: 'DNA-polymerase δ'
+    en: 'DNA polymerase δ'
+    abbr: 'Pol δ'
+  kind: enzyme
+  note: >-
+    Forlenger trolig Okazaki-fragmentene. Leser korrektur med 3′→5′-eksonuklease.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 80 og 84' }
+
+- id: dna-ligase
+  name:
+    nb: 'DNA-ligase'
+    en: 'DNA ligase'
+    abbr: 'ligase'
+  kind: enzyme
+  note: >-
+    Lager den siste fosfodiesterbindingen, både i replikasjonen og i reparasjonen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 87, 110 og 111' }
+
+- id: telomerase
+  name:
+    nb: 'telomerase'
+    en: 'telomerase'
+  kind: ribonucleoprotein
+  note: >-
+    En revers transkriptase med sin egen RNA-mal. Celler med aktiv telomerase har en
+    vekstfordel, og det ses ved kreft.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 97 og 99' }
+
+- id: uracil-dna-glycosylase
+  name:
+    nb: 'uracil-DNA-glykosylase'
+    en: 'uracil-DNA glycosylase'
+  kind: enzyme
+  note: >-
+    Går langs DNA-et, finner uracil og klipper av basen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 114' }
+
+- id: ap-endonuclease
+  name:
+    nb: 'AP-endonuklease'
+    en: 'AP endonuclease'
+  kind: enzyme
+  note: >-
+    Åpner ryggraden der basen mangler. En fosfodiesterase fjerner sukkerfosfatet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 114' }
+
+- id: excision-nuclease
+  name:
+    nb: 'eksisjonsnuklease'
+    en: 'excision nuclease'
+  kind: protein-complex
+  note: >-
+    Leter etter pyrimidindimerer og kutter tråden på begge sider.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 116' }
+
+- id: mismatch-repair-proteins
+  name:
+    nb: 'feilparingsreparasjonsproteiner'
+    en: 'mismatch repair proteins'
+    abbr: 'MMR-proteiner'
+    aliases: ['MMR', 'mut-proteiner']
+  kind: protein-complex
+  note: >-
+    Feil i disse proteinene er knyttet til arvelig tykktarmskreft.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 117' }
+
+- id: dna-polymerase-repair
+  name:
+    nb: 'DNA-polymerase i reparasjonen'
+    en: 'repair DNA polymerase'
+    abbr: 'DNA-pol'
+  kind: enzyme
+  note: >-
+    Forelesningens tabell oppgir reparasjon som oppgaven til DNA-polymerase β.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 80, 110 og 114' }
+
+- id: dna-end-exonuclease
+  name:
+    nb: 'eksonuklease på 5′-endene'
+    en: '5′ end exonuclease'
+    abbr: 'eksonuklease'
+  kind: enzyme
+  note: >-
+    Tygger tilbake 5′-endene ved et dobbelttrådbrudd.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 124' }

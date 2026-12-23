@@ -44,7 +44,7 @@ nodes:
   ornithine@matrix: { at: [0, 0], label: W, structure: { side: W } }
   citrulline@matrix: { at: [0, 240], label: SW, structure: { side: W, offset: [0, 20] } }
   # Rett under NH₄⁺.
-  carbamoyl-phosphate: { at: [-420, 200], label: W }
+  carbamoyl-phosphate@matrix: { at: [-420, 200], label: W }
   citrulline@cytosol:
     { at: [400, 240], label: S, labelOffset: [2, 3], structure: { side: S, offset: [12, 8] } }
   argininosuccinate:

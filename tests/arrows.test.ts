@@ -488,7 +488,15 @@ describe('pilene på det ekte kartet', () => {
     // et lite og blekt (`returnHead: faint`, suksinat under kompleks II).
     // I β-oksidasjonen møtes tre hoder i β-ketoacyl-CoA, men den siste runden kommer inn
     // fra en side der ingen andre hoder står (crowd: false), så hodene der er som ellers.
-    const others = views.flatMap((v) => v.heads).filter((h) => !meeting.includes(h))
+    // I kjernen møtes de tre utskjæringsveiene i gapet i DNA-tråden, og de er trange på
+    // samme måte.
+    const gap = map.nodes.get('gapped-dna')
+    if (!gap) throw new Error('Gapet i DNA-tråden er ikke plassert')
+    const repair = views.flatMap((v) => v.heads.filter((h) => h.x === gap.x && h.y === gap.y))
+    expect(repair.map((h) => h.factor)).toEqual([CROWDED_FACTOR, CROWDED_FACTOR, CROWDED_FACTOR])
+    const others = views
+      .flatMap((v) => v.heads)
+      .filter((h) => !meeting.includes(h) && !repair.includes(h))
     expect(others.every((h) => h.factor === (h.faint ? FAINT_RETURN_FACTOR : 1))).toBe(true)
     expect(others.filter((h) => h.faint)).toHaveLength(1)
   })
@@ -644,19 +652,30 @@ describe('pilene på det ekte kartet', () => {
         expect(v.onMembrane, v.reaction.id).toBe(false)
         continue
       }
-      const carrier = v.reaction.id === 'pyruvate-carrier' || v.reaction.id === 'dnp-uncoupling'
+      const carrier =
+        v.reaction.id === 'pyruvate-carrier' ||
+        v.reaction.id === 'dnp-uncoupling' ||
+        // Eksporten går gjennom en kjernepore, i kjernehylsteret.
+        v.reaction.compartment === 'nuclear-envelope'
       expect(v.onMembrane, v.reaction.id).toBe(carrier)
       // Rommet reaksjonen står i. Sitter enzymet i en membran med substrat og produkt i
       // samme rom (suksinatdehydrogenase), er det matriks.
       // Glukose-6-fosfatase står i ER-lumen, og fargen der følger cisternen. Lipidsyntesen og
       // glyserofosfolipidene (moduluke 15) skjer i ER-membranen uten å frakte noe over den:
       // sporene, navnene og buene står i cytosol.
+      // Dihydroorotatdehydrogenase (moduluke 16) sitter også i den indre membranen, men
+      // stoffene og sporet står i cytosol, i raden til pyrimidinsyntesen.
+      // Proteinet som lages på translokonet (moduluke 18), ender i ER-lumen.
       const room =
-        v.reaction.compartment === 'cytosol' || v.reaction.compartment === 'er-lumen'
-          ? v.reaction.compartment
-          : v.reaction.compartment === 'er-membrane'
-            ? 'cytosol'
-            : 'matrix'
+        v.reaction.id === 'dihydroorotate-dehydrogenase'
+          ? 'cytosol'
+          : v.reaction.id === 'cotranslational-translocation'
+            ? 'er-lumen'
+            : ['cytosol', 'er-lumen', 'golgi-lumen', 'nucleus'].includes(v.reaction.compartment)
+              ? v.reaction.compartment
+              : v.reaction.compartment === 'er-membrane'
+                ? 'cytosol'
+                : 'matrix'
       expect(v.halo, v.reaction.id).toBe(
         carrier
           ? 'var(--compartment-membrane)'

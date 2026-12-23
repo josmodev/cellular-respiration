@@ -1,0 +1,17 @@
+# Nysyntesen av puriner (moduluke 16): loddrett ned fra PRPP til IMP, som glykolysen. De ni
+# trinnene fra 5-fosforibosylamin til IMP er én samlereaksjon. Under IMP deler veien seg i
+# grenen til AMP (layout/amp-from-imp.yaml) og grenen til GMP (layout/gmp-from-imp.yaml).
+#
+# origin er PRPP, som layout/prpp-synthesis.yaml plasserer.
+
+pathway: purine-synthesis
+origin: [6660, 1820]
+template: { kind: free }
+
+nodes:
+  5-phosphoribosylamine: { at: [0, 240], label: E }
+  imp: { at: [0, 500], label: NE }
+
+# Nivået «celle»: én rett strek ned stripen, uten grenene til AMP og GMP. Den begynner under
+# navnet på landemerket «ATP til cellens arbeid», så navnet får stå øst for prikken.
+far: 'M 6660 1800 L 6660 2760'

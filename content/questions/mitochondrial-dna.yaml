@@ -1,0 +1,108 @@
+# «Forklar kort»-spørsmål om mitokondrielt DNA (moduluke 18). Ingen av dem er omskrevet fra et
+# eksamenssett (origin: lecture).
+
+- id: q-mtdna-vs-nuclear
+  area: area-mitochondrial-dna
+  moduleWeek: 18
+  topic: mtDNA og DNA i kjernen
+  type: compare
+  points: 4
+  origin: lecture
+  prompt: >-
+    Nevn fire forskjeller på mitokondrielt DNA og DNA i cellekjernen.
+  keywords:
+    - 'mtDNA er sirkulært, kjerne-DNA er lineært'
+    - 'mtDNA er lite: 16 569 basepar og 37 gener'
+    - 'mtDNA har ingen introner'
+    - 'mtDNA har ingen histoner, men pakkes av TFAM'
+    - text: 'mtDNA arves bare fra moren'
+      bonus: true
+  links:
+    reactions: [mitochondrial-dna-replication-step, mitochondrial-transcription]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-mitochondrial-dna, loc: 's. 14, 17, 20, 22 og 26' }
+
+- id: q-mtdna-genes
+  area: area-mitochondrial-dna
+  moduleWeek: 18
+  topic: Genene i mtDNA
+  type: list
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hva koder de 37 genene i mitokondrielt DNA for?
+  keywords:
+    - '13 proteiner'
+    - '22 tRNA'
+    - '2 rRNA'
+    - text: 'Proteinene hører til kompleks I, III, IV og ATP-syntase'
+      bonus: true
+  links:
+    reactions: [mitochondrial-transcription, mitochondrial-translation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-mitochondrial-dna, loc: 's. 22' }
+
+- id: q-pol-gamma
+  area: area-mitochondrial-dna
+  moduleWeek: 18
+  topic: DNA-polymerase γ
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hva gjør DNA-polymerase γ, og hva skjer når den er defekt?
+  keywords:
+    - 'Er den eneste polymerasen som kopierer mtDNA'
+    - 'Leser korrektur med 3′→5′-eksonuklease'
+    - 'Mutasjoner i POLG er den vanligste årsaken til arvelig mitokondriesykdom'
+  links:
+    reactions: [mitochondrial-dna-replication-step]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-mitochondrial-dna, loc: 's. 28' }
+
+- id: q-heteroplasmy
+  area: area-mitochondrial-dna
+  moduleWeek: 18
+  topic: Arv av mtDNA og heteroplasmi
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hvordan arves mitokondrielt DNA, og hvorfor kan søsken få ulik grad av en
+    mitokondriesykdom?
+  keywords:
+    - 'mtDNA arves fra moren'
+    - 'En celle kan ha både friskt og mutert mtDNA (heteroplasmi)'
+    - 'Mitokondriene fordeles tilfeldig, så andelen mutert mtDNA varierer'
+  links:
+    reactions: [mitochondrial-dna-replication-step]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-mitochondrial-dna, loc: 's. 17, 26 og 31' }
+
+- id: q-mitoribosome
+  area: area-mitochondrial-dna
+  moduleWeek: 18
+  topic: Translasjon i mitokondriet
+  type: compare
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hvordan skiller translasjonen i mitokondriet seg fra den i cytosol?
+  keywords:
+    - 'Mitokondriets ribosomer er 55S (28S og 39S), i cytosol er de 80S'
+    - 'Noen kodoner betyr noe annet enn i den universelle koden'
+    - 'De ribosomale proteinene kodes i kjernen og må importeres'
+  links:
+    reactions: [mitochondrial-translation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-mitochondrial-dna, loc: 's. 24 og 25' }

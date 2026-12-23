@@ -1088,11 +1088,12 @@ describe('layout/ (det ekte kartet)', () => {
 
   test('de reserverte områdene ligger inne i verden og overlapper ikke hverandre', () => {
     const [w, h] = map.size
+    const [x0, y0] = map.origin
     for (const zone of map.zones) {
-      expect(zone.box.x, zone.pathway).toBeGreaterThanOrEqual(0)
-      expect(zone.box.y, zone.pathway).toBeGreaterThanOrEqual(0)
-      expect(zone.box.x + zone.box.w, zone.pathway).toBeLessThanOrEqual(w)
-      expect(zone.box.y + zone.box.h, zone.pathway).toBeLessThanOrEqual(h)
+      expect(zone.box.x, zone.pathway).toBeGreaterThanOrEqual(x0)
+      expect(zone.box.y, zone.pathway).toBeGreaterThanOrEqual(y0)
+      expect(zone.box.x + zone.box.w, zone.pathway).toBeLessThanOrEqual(x0 + w)
+      expect(zone.box.y + zone.box.h, zone.pathway).toBeLessThanOrEqual(y0 + h)
     }
     const found: string[] = []
     for (let i = 0; i < map.zones.length; i++) {
@@ -1164,8 +1165,8 @@ describe('layout/ (det ekte kartet)', () => {
       // Nodene på en ring plasseres av malen og står på sirkelen, ikke på rutenettet.
       // De har sine egne tester i tests/layout-ring.test.ts.
       if (!onRing(node.key)) {
-        expect(node.x % map.grid, `${node.key} x`).toBe(0)
-        expect(node.y % map.grid, `${node.key} y`).toBe(0)
+        expect(Math.abs(node.x % map.grid), `${node.key} x`).toBe(0)
+        expect(Math.abs(node.y % map.grid), `${node.key} y`).toBe(0)
       }
       // En vei kan ha et ekstra område (`partOf` veien selv): trinnet i ER-lumen hører
       // til glukoneogenesen, men ligger ikke i returløpet. Stasjonen står i ett av dem.
@@ -1205,13 +1206,13 @@ describe('layout/ (det ekte kartet)', () => {
           )
           continue
         }
-        const rect = world?.compartments[compartment]?.rect
-        if (!rect) continue
-        expect(
-          node.x > rect[0] && node.x < rect[0] + rect[2] && node.y > rect[1],
-          `${key} i ${compartment}`,
-        ).toBe(true)
-        expect(node.y < rect[1] + rect[3], `${key} i ${compartment}`).toBe(true)
+        const shape = world?.compartments[compartment]
+        if (!shape?.rect) continue
+        // ER-lumen er tegnet to steder (also).
+        const inside = [shape.rect, ...(shape.also ?? [])].some(
+          ([x, y, w, h]) => node.x > x && node.x < x + w && node.y > y && node.y < y + h,
+        )
+        expect(inside, `${key} i ${compartment}`).toBe(true)
       }
     }
   })
@@ -1454,23 +1455,65 @@ describe('layout/ (det ekte kartet)', () => {
       // 15) har tegning, fra acetoacetyl-CoA til kolesterol, og kolesterolesteren (med
       // fettsyrekjeden som R) og 7α-hydroksykolesterol også. Acetoacetyl-CoA har tegning
       // både i cytosol og i ketogenesen; acetoacetat har ingen.
-      expect([...map.nodes.keys()].filter((key) => !drawn.has(key)).sort()).toEqual([
+      // Nysyntesen av puriner (moduluke 16) har bare tegning av AMP, og nedbrytningen
+      // av puriner har ingen. Det har heller ingen av de nye stasjonene i de fem andre
+      // nukleotidveiene.
+      // Gener, RNA og komplekser (modulukene 16–18) er makromolekyler uten strukturformel.
+      const gene = new Set(
+        (graph.layout.world?.zones ?? [])
+          .filter((zone) => zone.family === 'gene')
+          .map((zone) => zone.pathway),
+      )
+      const missing = [...map.nodes.values()].filter(
+        (node) => !drawn.has(node.key) && !gene.has(node.owner),
+      )
+      expect(missing.map((node) => node.key).sort()).toEqual([
+        '5-phosphoribosylamine',
         'acetoacetate',
         'acetone',
+        'adenine',
+        'adenosine',
+        'adenylosuccinate',
         'beta-hydroxyacyl-coa',
         'beta-hydroxybutyrate',
         'beta-ketoacyl-coa',
+        'carbamoyl-aspartate',
+        'cdp',
         'cytochrome-c-reduced@ims',
+        'deoxyribonucleoside-diphosphate',
+        'dihydrofolate',
+        'dihydroorotate',
+        'dtmp',
+        'dump',
         'enoyl-coa',
         'fatty-acyl-carnitine@ims',
         'fatty-acyl-carnitine@matrix',
         'glucose-1-phosphate',
         'glycogen',
+        'gmp',
+        'guanine',
+        'guanosine',
+        'hypoxanthine',
+        'imp',
+        'inosine',
+        'omp',
+        'orotate',
         'oxygen@matrix',
         'proton@ims',
         'proton@matrix',
+        'prpp',
+        'ribonucleoside-diphosphate',
+        'tetrahydrofolate',
+        'thioredoxin-oxidized',
+        'thioredoxin-reduced',
         'ubiquinol@imm',
+        'udp',
         'udp-glucose',
+        'ump',
+        'uric-acid',
+        'utp',
+        'xanthine',
+        'xmp',
       ])
     })
 

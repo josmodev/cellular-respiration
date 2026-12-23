@@ -1,0 +1,206 @@
+# Trinnene i genregulering og epigenetikk (moduluke 17). Alt er utkast
+# (draft) til du selv har kontrollert det mot kilden.
+#
+# Alle er prosesstrinn (`flags: [process]`): kromatinet er ikke et stoff med en fast formel, så
+# ligningene er ikke balansert og teller ikke i et energiregnskap.
+
+- id: histone-acetylation
+  name:
+    nb: 'acetylering av histonhalene'
+    en: 'histone acetylation'
+  enzyme: histone-acetyltransferase
+  compartment: nucleus
+  participants:
+    - { m: closed-chromatin, side: in, role: main }
+    - { m: acetyl-coa, side: in, role: co }
+    - { m: open-chromatin, side: out, role: main }
+    - { m: coa, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      HAT setter acetylgrupper på lysin i histonhalene, og kromatinet åpner seg.
+    mustKnow:
+      - >-
+        Lysin er positivt ladd og holder på det negativt ladde DNA-et. Acetylgruppen
+        nuller ut ladningen.
+      - >-
+        Åpent kromatin slipper til transkripsjonsfaktorer, og genet kan slås på.
+      - >-
+        Histoner kan også metyleres. Det endrer ladningen lite, men gir bindingssteder
+        for proteiner. Noen slike merker slår gener på, andre av.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 118, 119, 121, 122, 123 og 124' }
+
+- id: histone-deacetylation
+  name:
+    nb: 'deacetylering av histonhalene'
+    en: 'histone deacetylation'
+  enzyme: histone-deacetylase
+  compartment: nucleus
+  participants:
+    - { m: open-chromatin, side: in, role: main }
+    - { m: closed-chromatin, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      HDAC fjerner acetylgruppene, og kromatinet lukker seg.
+    mustKnow:
+      - >-
+        Lysin får tilbake den positive ladningen og binder DNA-et tettere.
+      - >-
+        Lukket kromatin gir gener som er slått av.
+  review:
+    status: draft
+    note: >-
+      Figuren på s. 121 viser CoA inn og acetyl-CoA ut også for HDAC. Andre stoffer enn
+      kromatinet er derfor utelatt her til det er kontrollert.
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 121 og 124' }
+
+- id: de-novo-dna-methylation
+  name:
+    nb: 'ny DNA-metylering'
+    en: 'de novo DNA methylation'
+  enzyme: dna-methyltransferase-3
+  compartment: nucleus
+  participants:
+    - { m: unmethylated-promoter, side: in, role: main }
+    - { m: s-adenosylmethionine, side: in, role: co }
+    - { m: methylated-promoter, side: out, role: main }
+    - { m: s-adenosylhomocysteine, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      DNMT3 setter metylgrupper på cytosin i CpG der det ikke var noen fra før.
+    mustKnow:
+      - >-
+        Metylgruppen kommer fra SAM, som blir til SAH.
+      - >-
+        Skjer under utviklingen, så ulike celletyper får ulike gener slått av.
+      - >-
+        I kreftceller er mønsteret forstyrret: promotorer til tumorsuppressorgener kan
+        være metylert (av), og promotorer til onkogener umetylert (på).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 95, 96, 98 og 100' }
+
+- id: maintenance-dna-methylation
+  name:
+    nb: 'vedlikehold av DNA-metyleringen'
+    en: 'maintenance DNA methylation'
+  enzyme: dna-methyltransferase-1
+  compartment: nucleus
+  participants:
+    - { m: hemimethylated-dna, side: in, role: main }
+    - { m: s-adenosylmethionine, side: in, role: co }
+    - { m: methylated-promoter, side: out, role: main }
+    - { m: s-adenosylhomocysteine, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      DNMT1 metylerer den nye tråden etter replikasjonen, så dattercellene får samme
+      mønster.
+    mustKnow:
+      - >-
+        Slik kan epigenetiske merker arves ved celledeling uten at DNA-sekvensen endres.
+      - >-
+        Metyleringen slettes to ganger i livsløpet: i kjønnscellene og tidlig i
+        fosterutviklingen. Pregede gener (imprinting) beholder merkene etter
+        befruktningen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 94, 99, 100, 105 og 106' }
+
+- id: methylation-dependent-compaction
+  name:
+    nb: 'pakking av metylert DNA'
+    en: 'compaction of methylated DNA'
+  enzyme: methyl-cpg-binding-proteins
+  compartment: nucleus
+  participants:
+    - { m: methylated-promoter, side: in, role: main }
+    - { m: closed-chromatin, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Metylert DNA trekker til seg proteiner som pakker kromatinet tettere.
+    mustKnow:
+      - >-
+        DNA-metylering og histonmodifikasjoner virker sammen.
+      - >-
+        Metylering brukes til å slå gener av over lang tid, for eksempel på det inaktive
+        X-kromosomet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 96 og 112' }
+
+- id: enhancer-binding
+  name:
+    nb: 'binding av transkripsjonsfaktorer til enhanceren'
+    en: 'transcription factor binding to the enhancer'
+  enzyme: specific-transcription-factors
+  compartment: nucleus
+  participants:
+    - { m: open-chromatin, side: in, role: main }
+    - { m: enhancer-bound-gene, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Spesifikke transkripsjonsfaktorer binder enhanceren. De generelle binder promoteren.
+    mustKnow:
+      - >-
+        Enhancer og promoter er cis-elementer: de ligger på samme DNA-molekyl som genet.
+        Transkripsjonsfaktorene virker i trans.
+      - >-
+        Steroidhormoner virker gjennom reseptorer i cellen som binder et
+        hormonresponselement.
+      - >-
+        Signaler fra reseptorer på celleoverflaten kan gi fosforylert CREB, som binder
+        CRE.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 62, 63, 64, 73, 77 og 78' }
+
+- id: enhancer-promoter-looping
+  name:
+    nb: 'løkke mellom enhancer og promoter'
+    en: 'enhancer–promoter looping'
+  enzyme: null
+  compartment: nucleus
+  participants:
+    - { m: enhancer-bound-gene, side: in, role: main }
+    - { m: looped-active-gene, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      DNA-et danner en løkke, så enhanceren møter promoteren og øker initieringen med
+      RNA-polymerase II.
+    mustKnow:
+      - >-
+        Én promoter kan møte flere enhancere, og én enhancer flere promotorer.
+      - >-
+        Kombinasjonen av transkripsjonsfaktorer bestemmer hvor mye genet uttrykkes.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 70, 71, 72 og 73' }

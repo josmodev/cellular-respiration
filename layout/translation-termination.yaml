@@ -1,0 +1,12 @@
+# Termineringen (moduluke 18): fra ribosomet øverst på ringen og østover. origin er ribosomet med
+# ledig A-sete (layout/translation-elongation.yaml).
+
+pathway: translation-termination
+origin: [1700, 3760]
+template: { kind: free }
+
+nodes:
+  polypeptide: { at: [640, 0], label: N, labelOffset: [0, -8], short: true }
+
+edges:
+  translation-release: { side: left }

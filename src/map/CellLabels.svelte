@@ -38,7 +38,7 @@
 
 <g class="mk-cell-labels" aria-hidden="true">
   {#each shown as label, i (i)}
-    {@const lod = LOD_CLASS[label.lod]}
+    {@const lod = label.farOnly ? 'lod-far' : LOD_CLASS[label.lod]}
     {#if label.leader}
       <line
         class="mk-cell-leader mk-cell-leader-{label.kind} {lod}"

@@ -304,6 +304,8 @@ describe('sidestoffene ved kofaktorbuen kan velges hver for seg', () => {
     // kroppen lager) er ikke tegnet. Alt annet ved buene skal ha en tegning.
     const undrawn = new Set<string>()
     for (const view of edgeViews) {
+      // Prosesstrinnene (modulukene 16–18) har makromolekyler ved buene.
+      if (view.reaction.flags.includes('process')) continue
       for (const part of [...view.inParts, ...view.outParts]) {
         if (!getStructure(part.id)) undrawn.add(part.id)
       }
@@ -313,12 +315,26 @@ describe('sidestoffene ved kofaktorbuen kan velges hver for seg', () => {
     // CMP, serin, pyrofosfat og acyl-CoA (med kjeden som plassholderen R) fra lipidsyntesen
     // (moduluke 15) har tegning. Fra kolesterolet (moduluke 15): O₂ ved buene til
     // skvalenmonooksygenase og kolesterol-7α-hydroksylase har ingen tegning (ingen fil under
-    // structures/; i elektrontransportkjeden står oksygen som stasjon, ikke ved en bue).
+    // structures/; i elektrontransportkjeden står oksygen som stasjon, ikke ved en bue). Fra
+    // purinsyntesen (moduluke 16): glysin, N¹⁰-formyl-THF og THF har ingen tegning, og fra
+    // nedbrytningen har H₂O₂ og ribose-1-fosfat ingen. Fra de andre nukleotidveiene: FMN,
+    // FMNH₂, metylen-THF, PRPP og tioredoksin har ingen.
     expect([...undrawn].sort()).toEqual([
       '2-4-dinitrophenol',
       'carnitine',
+      'fmn',
+      'fmnh2',
+      'glycine',
+      'hydrogen-peroxide',
+      'methylene-thf',
+      'n10-formyl-thf',
       'oxygen',
       'proton',
+      'prpp',
+      'ribose-1-phosphate',
+      'tetrahydrofolate',
+      'thioredoxin-oxidized',
+      'thioredoxin-reduced',
       'udp',
       'utp',
     ])

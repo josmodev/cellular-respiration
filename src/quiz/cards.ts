@@ -197,12 +197,14 @@ const QUESTION_WORDS: Record<Enzyme['kind'], string> = {
   'respiratory-complex': 'Hvilket kompleks katalyserer',
   transporter: 'Hvilken transportør står for',
   'uncoupling-protein': 'Hvilket protein står for',
+  'protein-complex': 'Hvilket kompleks står for',
+  ribonucleoprotein: 'Hvilket kompleks står for',
 }
 
 /** «Hvilket trinn …»: et enzym katalyserer, en transportør eller et protein står for. */
 function stepQuestion(enzyme: Enzyme): string {
   const name = fullName(enzyme.name)
-  return enzyme.kind === 'transporter' || enzyme.kind === 'uncoupling-protein'
+  return QUESTION_WORDS[enzyme.kind].endsWith('står for')
     ? `Hvilket trinn står ${name} for?`
     : `Hvilket trinn katalyserer ${name}?`
 }
@@ -261,10 +263,14 @@ const CARD_VIA: ReadonlySet<Regulation['mechanism']> = new Set(['respiratory-con
 /** «glukokinase (GK)»: det norske navnet, med forkortelsen når isoenzymet har en. */
 /**
  * Sant når trinnet regnes som irreversibelt i kortene og i kjernen: `reversible: false` og
- * ikke transport over en membran (`transport`), som ikke er et trinn i den forstand.
+ * ikke transport over en membran (`transport`) eller et prosesstrinn (`process`).
  */
 export function countsAsIrreversible(reaction: Reaction): boolean {
-  return !reaction.reversible && !reaction.flags.includes('transport')
+  return (
+    !reaction.reversible &&
+    !reaction.flags.includes('transport') &&
+    !reaction.flags.includes('process')
+  )
 }
 
 function isozymeLabel(isozyme: Isozyme): string {

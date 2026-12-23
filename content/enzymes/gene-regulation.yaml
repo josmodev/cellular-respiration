@@ -1,0 +1,84 @@
+# Enzymene og proteinene i genregulering og epigenetikk (moduluke 17). Alt er utkast
+# (draft) til du selv har kontrollert det mot kilden.
+# EC-numre og gennavn er utelatt, fordi de ikke er slått opp.
+
+- id: histone-acetyltransferase
+  name:
+    nb: 'histonacetyltransferase'
+    en: 'histone acetyltransferase'
+    abbr: 'HAT'
+  kind: enzyme
+  note: >-
+    Setter acetylgrupper på lysin i histonhalene.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 121 og 122' }
+
+- id: histone-deacetylase
+  name:
+    nb: 'histondeacetylase'
+    en: 'histone deacetylase'
+    abbr: 'HDAC'
+  kind: enzyme
+  note: >-
+    Fjerner acetylgrupper fra lysin i histonhalene.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 121' }
+
+- id: dna-methyltransferase-3
+  name:
+    nb: 'DNA-metyltransferase 3'
+    en: 'DNA methyltransferase 3'
+    abbr: 'DNMT3'
+  kind: enzyme
+  note: >-
+    De novo-metyltransferase: metylerer DNA som ikke var metylert fra før, under
+    utviklingen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 100' }
+
+- id: dna-methyltransferase-1
+  name:
+    nb: 'DNA-metyltransferase 1'
+    en: 'DNA methyltransferase 1'
+    abbr: 'DNMT1'
+  kind: enzyme
+  note: >-
+    Vedlikeholder mønsteret: kjenner igjen halvmetylert DNA etter replikasjonen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 100' }
+
+- id: methyl-cpg-binding-proteins
+  name:
+    nb: 'proteiner som binder metylert DNA'
+    en: 'methyl-DNA binding proteins'
+    abbr: 'MeCP2/HDAC'
+    aliases: ['MeCP2']
+  kind: protein-complex
+  note: >-
+    Forelesningens figur viser MeCP2 sammen med HDAC.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 112' }
+
+- id: specific-transcription-factors
+  name:
+    nb: 'spesifikke transkripsjonsfaktorer'
+    en: 'specific transcription factors'
+    abbr: 'TF'
+  kind: protein-complex
+  note: >-
+    Proteiner som kjenner igjen en DNA-sekvens og endrer transkripsjonen. Mange binder som
+    dimerer.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation, loc: 's. 64 og 73' }

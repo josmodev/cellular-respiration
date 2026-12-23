@@ -1,0 +1,58 @@
+# Stasjonene i uttrykk og replikasjon av mitokondrielt DNA (moduluke 18). Alt er utkast
+# (draft) til du selv har kontrollert det mot kilden.
+
+- id: mitochondrial-dna
+  name:
+    nb: 'mitokondrielt DNA'
+    en: 'mitochondrial DNA'
+    abbr: 'mtDNA'
+  kind: main
+  note: >-
+    Et sirkulært DNA-molekyl på 16 569 basepar uten introner og uten histoner. Det har 37
+    gener: 13 for proteiner, 22 for tRNA og 2 for rRNA. TFAM pakker det sammen. Det arves
+    fra moren.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-mitochondrial-dna, loc: 's. 14, 17, 20, 22 og 26' }
+
+- id: replicated-mitochondrial-dna
+  name:
+    nb: 'to kopier av mtDNA'
+    en: 'replicated mitochondrial DNA'
+    abbr: 'nytt mtDNA'
+  kind: main
+  note: >-
+    Kopiene fordeles tilfeldig når mitokondriene og cellen deler seg. En celle kan ha flere
+    varianter av mtDNA samtidig (heteroplasmi).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-mitochondrial-dna, loc: 's. 17, 27 og 31' }
+
+- id: mitochondrial-transcript
+  name:
+    nb: 'mitokondrielt RNA-transkript'
+    en: 'mitochondrial transcript'
+    abbr: 'mt-RNA'
+  kind: main
+  note: >-
+    Begge trådene leses sammenhengende til lange, polycistroniske transkripter.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-mitochondrial-dna, loc: 's. 17' }
+
+- id: mitochondrial-encoded-proteins
+  name:
+    nb: 'de 13 proteinene fra mtDNA'
+    en: 'the 13 mtDNA-encoded proteins'
+    abbr: '13 proteiner'
+  kind: main
+  note: >-
+    Sju ND-proteiner i kompleks I, CYB i kompleks III, tre COX-proteiner i kompleks IV og to
+    i ATP-syntase. Resten av proteinene i mitokondriet kodes i cellekjernen og importeres.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-mitochondrial-dna, loc: 's. 19 og 22' }

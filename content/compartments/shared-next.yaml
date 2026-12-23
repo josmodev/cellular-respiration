@@ -33,3 +33,18 @@
     status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 19' }
+
+- id: golgi-lumen
+  name:
+    nb: Golgi-apparatet
+    en: Golgi apparatus
+    aliases: [Golgi-lumen, Golgi lumen]
+  kind: space
+  parent: cytosol
+  organelle: golgi
+  note: >-
+    Rommet inne i Golgi-apparatet. Sukkerkjedene på proteinene fra ER bearbeides videre her.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-ptm, loc: 's. 38' }

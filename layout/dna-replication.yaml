@@ -1,0 +1,21 @@
+# DNA-replikasjonen (moduluke 16): dobbelttrådet DNA kommer fra vest og deler seg i gaffelen. Den
+# ledende tråden går rett fram i den øvre raden, lagging-tråden i trinn i den nedre. origin er
+# det dobbelttrådede DNA-et.
+
+pathway: dna-replication
+origin: [-3160, 2460]
+template: { kind: free }
+
+nodes:
+  parental-dna: { at: [0, 0], label: S, labelOffset: [0, 8], short: true }
+  replication-fork: { at: [460, 0], label: N, labelOffset: [0, -8] }
+  leading-strand: { at: [1400, -140], label: N, labelOffset: [0, -8] }
+  primed-lagging-template: { at: [940, 140], label: S, labelOffset: [0, 8], short: true }
+  okazaki-fragments: { at: [1340, 140], label: S, labelOffset: [0, 8], short: true }
+  lagging-strand: { at: [1740, 140], label: S, labelOffset: [0, 8], short: true }
+
+edges:
+  okazaki-fragment-synthesis: { side: left }
+  okazaki-fragment-ligation: { side: left }
+  leading-strand-synthesis: { side: left, via: [[620, 0], [780, -140]], corner: 40, enzymeAt: 0.7 }
+  lagging-strand-priming: { via: [[620, 0], [780, 140]], corner: 40 }

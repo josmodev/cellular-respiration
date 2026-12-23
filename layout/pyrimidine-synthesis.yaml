@@ -1,0 +1,37 @@
+# Nysyntesen av pyrimidiner (moduluke 16), i stripen nederst i cytosol: én vannrett rad fra
+# glutamin til CTP. Aspartat har stasjonen sin et annet sted og kommer inn nedenfra som en
+# stiplet kopi. Dihydroorotatdehydrogenase sitter i den indre mitokondriemembranen, men
+# stoffene er i cytosol på begge sider av trinnet, så trinnet står i raden. En merknad ved
+# trinnet sier det (layout/cell.yaml).
+#
+# origin er glutamin.
+
+pathway: pyrimidine-synthesis
+origin: [3000, 5720]
+template: { kind: free }
+
+nodes:
+  glutamine: { at: [0, 0], label: N, labelOffset: [0, -6] }
+  carbamoyl-phosphate@cytosol: { at: [440, 0], label: N, labelOffset: [0, -6] }
+  carbamoyl-aspartate: { at: [920, 0], label: S, labelOffset: [0, 22] }
+  dihydroorotate: { at: [1400, 0], label: N, labelOffset: [0, -14] }
+  orotate: { at: [1880, 0], label: N, labelOffset: [0, -6] }
+  omp: { at: [2260, 0], label: N, labelOffset: [0, -6] }
+  ump: { at: [2620, 0], label: N, labelOffset: [0, -6] }
+  udp: { at: [2980, 0], label: N, labelOffset: [0, -6] }
+  utp: { at: [3340, 0], label: N, labelOffset: [0, -6] }
+  ctp: { at: [3700, 0], label: N, labelOffset: [0, -6] }
+
+ghosts:
+  - { node: aspartate@cytosol, at: [560, 140], label: S }
+
+edges:
+  carbamoyl-phosphate-synthetase-2: { side: left, badgeAside: false }
+  aspartate-transcarbamoylase: { side: left, badgeAside: false, forkAt: 260 }
+  dihydroorotase: { side: left, badgeAside: false }
+  dihydroorotate-dehydrogenase: { side: left, badgeAside: false }
+  orotate-phosphoribosyltransferase: { side: left, badgeAside: false }
+  omp-decarboxylase: { side: left, badgeAside: false }
+  ump-kinase: { side: left, badgeAside: false }
+  ndp-kinase-udp: { side: left, badgeAside: false }
+  ctp-synthetase: { side: left, badgeAside: false }

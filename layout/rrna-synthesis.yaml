@@ -1,0 +1,28 @@
+# rRNA og ribosomer (moduluke 17): raden ligger i nukleolus, og subenhetene går ut gjennom
+# kjerneporen sørøst i kjernen. origin er rRNA-genene.
+
+pathway: rrna-synthesis
+origin: [-2800, 4740]
+template: { kind: free }
+
+nodes:
+  rrna-genes: { at: [0, 0], label: S, labelOffset: [0, 8] }
+  pre-rrna-47s: { at: [440, 0], label: S, labelOffset: [0, 8] }
+  mature-rrna: { at: [880, 0], label: S, labelOffset: [0, 8], short: true }
+  ribosomal-subunits@nucleus: { at: [1340, 0], label: S, labelOffset: [0, 8], short: true }
+  ribosomal-subunits@cytosol: { at: [3180, -240], label: N, labelOffset: [0, -8], short: true }
+
+edges:
+  rrna-transcription: { side: left }
+  rrna-processing: { side: left }
+  ribosome-subunit-assembly: { side: left }
+  ribosome-subunit-export: { side: left, enzymeAt: 0.8, via: [[1780, 0], [2220, -240]] }
+
+# Den lille subenheten er med når initieringen starter (layout/translation-initiation.yaml).
+leads:
+  - {
+      from: [3210, -240],
+      to: cap-initiation-complex,
+      carries: ribosomal-subunits,
+      via: [[3340, -240], [3340, -860], [3600, -860]],
+    }

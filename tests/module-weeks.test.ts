@@ -1081,15 +1081,15 @@ describe('det ekte innholdet: moduluker', () => {
     }
   })
 
-  test('ukene som kan velges, er moduluke 11 til 16', () => {
-    expect(index.weeks).toEqual([11, 12, 13, 14, 15, 16])
+  test('ukene som kan velges, er moduluke 11 til 18', () => {
+    expect(index.weeks).toEqual([11, 12, 13, 14, 15, 16, 17, 18])
     for (const week of index.weeks) {
       expect(week).toBeGreaterThanOrEqual(MODULE_WEEK_MIN)
       expect(week).toBeLessThanOrEqual(MODULE_WEEK_MAX)
     }
   })
 
-  test('moduluke 11 og 12 er støtteuker, og 13 til 16 har egne temaer', () => {
+  test('moduluke 11 og 12 er støtteuker, og 13 til 18 har egne temaer', () => {
     const roles = [...real.graph.moduleWeeks.values()].map((entry) => [entry.week, entry.role])
     expect(roles).toEqual([
       [11, 'support'],
@@ -1098,6 +1098,8 @@ describe('det ekte innholdet: moduluker', () => {
       [14, 'core'],
       [15, 'core'],
       [16, 'core'],
+      [17, 'core'],
+      [18, 'core'],
     ])
     expect(real.graph.moduleWeeks.get(12)?.link).toBe('kinetics')
   })
@@ -1340,7 +1342,16 @@ describe('det ekte innholdet: moduluker', () => {
     // fire i glyserofosfolipidene, de tre lipasene, og de seks trinnene i fettsyresyntesen,
     // og 13 fra kolesterolet: de elleve trinnene i kolesterolsyntesen, ACAT og
     // kolesterol-7α-hydroksylase).
-    expect(inWeek(13).size + inWeek(14).size + inWeek(15).size).toBe(drawn.length)
+    // Moduluke 16 har de sju trinnene i nysyntesen av puriner, ti i nedbrytningen, ni i
+    // pyrimidinsyntesen, fire kinasetrinn, fire i gjenbruket og to hver for tymidylat og
+    // deoksyribonukleotidene. Eksporten av mRNA, og samlingen og eksporten av de ribosomale
+    // subenhetene er forelest med cellekjernen i moduluke 16.
+    // Replikasjonen har fem trinn, telomerene to og reparasjonen ti, også i moduluke 16.
+    // Moduluke 17 har transkripsjonen (tre trinn), prosesseringen av mRNA, tRNA og rRNA,
+    // og ladingen av tRNA. Moduluke 18 har translasjonen og veien til ER.
+    const all = [13, 14, 15, 16, 17, 18].map((week) => inWeek(week).size)
+    expect(all.reduce((sum, n) => sum + n, 0)).toBe(drawn.length)
+    expect(inWeek(16).size).toBe(58)
     expect(inWeek(15).size).toBe(40)
     // 22, og glukoseopptaket (membrantransporten, forelest i glykolyseforelesningen).
     expect(inWeek(13).size).toBe(23)
@@ -1358,7 +1369,9 @@ describe('det ekte innholdet: moduluker', () => {
     const week13 = weekMarks(real.graph, realMap, only(13))
     expect(week13?.reactions).toEqual(inWeek(13))
     expect([...(week13?.borrowed ?? [])]).toEqual([])
-    expect(weekEdgeStates(realMap, week13).size).toBe(inWeek(14).size + inWeek(15).size)
+    expect(weekEdgeStates(realMap, week13).size).toBe(
+      inWeek(14).size + inWeek(15).size + inWeek(16).size + inWeek(17).size + inWeek(18).size,
+    )
     // Moduluke 14: ukens egne trinn, og trinnene fra moduluke 13 som de TEGNEDE veiene i
     // uken bruker. Glukoneogenesen kjører glykolysens reversible trinn baklengs, og da
     // tegnes de fremhevet med det store pilhodet oppover. De tre irreversible trinnene i
@@ -1392,8 +1405,10 @@ describe('det ekte innholdet: moduluker', () => {
     const states14 = weekEdgeStates(realMap, week14)
     const dimmed14 = [...states14].filter(([, state]) => state.dimmed).map(([id]) => id)
     // De nedtonede: trinnene fra moduluke 13 som veiene i uken ikke låner, og alt fra moduluke
-    // 15.
-    expect(dimmed14).toHaveLength(inWeek(13).size - 10 + inWeek(15).size)
+    // 15, 16, 17 og 18.
+    expect(dimmed14).toHaveLength(
+      inWeek(13).size - 10 + inWeek(15).size + inWeek(16).size + inWeek(17).size + inWeek(18).size,
+    )
     expect(states14.get('enolase')).toEqual({ flow: 'reverse' })
     expect(states14.get('malate-dehydrogenase')).toEqual({ flow: 'none' })
     expect(states14.has('pyruvate-carboxylase')).toBe(false)
@@ -1540,15 +1555,19 @@ describe('det ekte innholdet: moduluker', () => {
     // glukoseopptaket er forelest. Trinnet markeres i moduluke 11 som transport.
     expect(week11.undrawn.map((hit) => hit.pathway.id)).toEqual([])
     expect(week11.compartments.map((c) => c.id)).toEqual(['plasma-membrane'])
-    // Moduluke 16: nukleotidmetabolismen er skrevet, men ikke tegnet og uten område på
-    // kartet. Veiene står som ikke tegnet, og innholdet sier det rett ut.
+    // Moduluke 16: alle nukleotidveiene er tegnet, og DNA-replikasjonen og reparasjonen.
     const week16 = weekSummary(real.graph, realMap, only(16))
-    expect(week16.hasArea).toBe(false)
-    expect(week16.drawn).toEqual([])
-    expect(week16.undrawn.map((hit) => hit.pathway.id).sort()).toEqual([
+    expect(week16.hasArea).toBe(true)
+    expect(week16.drawn.map((hit) => hit.pathway.id).sort()).toEqual([
       'amp-from-imp',
+      'base-excision-repair',
       'deoxyribonucleotide-synthesis',
+      'dna-replication',
+      'end-joining-repair',
       'gmp-from-imp',
+      'homologous-recombination',
+      'mismatch-repair',
+      'nucleotide-excision-repair',
       'nucleotide-phosphorylation',
       'prpp-synthesis',
       'purine-degradation-amp-via-adenosine',
@@ -1557,9 +1576,11 @@ describe('det ekte innholdet: moduluker', () => {
       'purine-salvage',
       'purine-synthesis',
       'pyrimidine-synthesis',
+      'telomere-maintenance',
       'thymidylate-synthesis',
     ])
-    expect(week16.entry?.note).toContain('ikke tegnet på kartet')
+    expect(week16.undrawn).toEqual([])
+    expect(week16.entry?.note).not.toContain('ikke tegnet')
   })
 
   test('«vis området»: en vei som ikke er tegnet, står bare med området sitt', () => {

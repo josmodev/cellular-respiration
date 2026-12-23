@@ -729,6 +729,12 @@
   --w: 5.2;
 }
 
+/* Prosesstrinn: formen til en enveispil, i egen farge. */
+.mk-edge.mk-process {
+  --c: var(--process);
+  --e: var(--process-edge);
+}
+
 .mk-edge.mk-double {
   --w: 9.4;
 }

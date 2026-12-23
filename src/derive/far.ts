@@ -92,6 +92,10 @@ export interface FarNamePlace {
   flagRoom: boolean
 }
 
+/** Et rektangel fra layoutfilene som boks. */
+const rectBox = (r: readonly [number, number, number, number] | undefined): Box | null =>
+  r ? { x: r[0], y: r[1], w: r[2], h: r[3] } : null
+
 /** Boksen en plassering tar: med ukeflagget når det er plass til det (flagRoom). */
 export function takenBox(place: Pick<FarNamePlace, 'box' | 'flagBox' | 'flagRoom'>): Box {
   return place.flagRoom ? place.flagBox : place.box
@@ -194,6 +198,8 @@ export interface FarLayout {
   /** Blodbåndet [fra y, til y] og boksen «hele cellen» tilpasses (fra layout/world.yaml). */
   blood: [number, number] | null
   fit: Box | null
+  /** Boksen på en smal skjerm (fitNarrow), eller den samme som `fit`. */
+  fitNarrow: Box | null
   /** Navn som ikke fikk plass. Skal være tom. */
   conflicts: FarConflict[]
   /** Feil i dataene (ukjent stasjon, antydning uten stasjon). Skal være tom. */
@@ -955,15 +961,21 @@ export function computeFar(graph: Graph, map: MapLayout): FarLayout {
     const spec = specs.find((s) => s.id === id)
     return spec ? order.indexOf(spec.kind) : -1
   }
-  // Navnene står innenfor boksen «hele cellen» tilpasses (eller verden uten den).
-  const frame: Box = world?.fit
-    ? { x: world.fit[0], y: world.fit[1], w: world.fit[2], h: world.fit[3] }
-    : { x: 0, y: 0, w: map.size[0], h: map.size[1] }
-  const inside = (b: Box, slack: number) =>
-    b.x >= frame.x - slack &&
-    b.y >= frame.y - slack &&
-    b.x + b.w <= frame.x + frame.w + slack &&
-    b.y + b.h <= frame.y + frame.h + slack
+  // Navnene står innenfor boksen «hele cellen» tilpasses (eller verden uten den). Kanten av
+  // telefonutsnittet (fitNarrow) krysses heller ikke: et navn er helt innenfor eller helt utenfor.
+  const frame: Box = rectBox(world?.fit) ?? {
+    x: map.origin[0],
+    y: map.origin[1],
+    w: map.size[0],
+    h: map.size[1],
+  }
+  const phoneFrame = rectBox(world?.fitNarrow) ?? frame
+  const within = (b: Box, f: Box, slack: number) =>
+    b.x >= f.x - slack &&
+    b.y >= f.y - slack &&
+    b.x + b.w <= f.x + f.w + slack &&
+    b.y + b.h <= f.y + f.h + slack
+  const crossesPhone = (name: Box) => boxesOverlap(name, phoneFrame) && !within(name, phoneFrame, 0)
   const mainline = new Set(routeSpecs.filter((r) => r.route.mainline).map((r) => r.spec.id))
 
   // Punktene langs linjene, regnet ut én gang: et navn står aldri oppå en linje.
@@ -1057,7 +1069,8 @@ export function computeFar(graph: Graph, map: MapLayout): FarLayout {
             hits.push(o)
         }
       }
-      if (!inside(box, FAR_TYPE.slack / c.k)) hits.push({ label: 'kanten av kartet', box })
+      if (!within(box, frame, FAR_TYPE.slack / c.k) || crossesPhone(name))
+        hits.push({ label: 'kanten av kartet', box })
     }
     return hits
   }
@@ -1289,7 +1302,8 @@ export function computeFar(graph: Graph, map: MapLayout): FarLayout {
     landmarks,
     mainline: [],
     blood: world?.blood ? [world.blood.band[0], world.blood.band[1]] : null,
-    fit: world?.fit ? { x: world.fit[0], y: world.fit[1], w: world.fit[2], h: world.fit[3] } : null,
+    fit: rectBox(world?.fit),
+    fitNarrow: rectBox(world?.fitNarrow ?? world?.fit),
     conflicts,
     problems,
   }

@@ -900,9 +900,10 @@ export interface StartFlag extends Point {
   text: string
   /**
    * `start`: flagget står til høyre fra stasjonen, ellers midt over den. `right`: flagget
-   * begynner et stykke til høyre for stasjonen.
+   * begynner et stykke til høyre for stasjonen. `left`: flagget slutter ved stasjonen (på en
+   * smal skjerm som `start`).
    */
-  align?: 'center' | 'start' | 'right'
+  align?: 'center' | 'start' | 'right' | 'left'
 }
 
 /** Det et klikk på kartet ber reisen om: start, gå til et trinn, eller velg. */

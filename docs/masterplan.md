@@ -4,7 +4,7 @@ Skisse av hele det ferdige kartet, med et reservert område for hver vei. Poenge
 
 ## Skisse
 
-Verden er 7200 × 5700 enheter. Rutenettet er 20. Nord er opp, og y øker nedover.
+Verden er 11000 × 6500 enheter, og x går fra −3800 til 7200 (`origin` i `layout/world.yaml`). Rutenettet er 20. Nord er opp, og y øker nedover.
 
 ```
  EKSTRACELLULÆRROMMET                [membrantransport: GLUT, MCT]
@@ -34,16 +34,17 @@ Verden er 7200 × 5700 enheter. Rutenettet er 20. Nord er opp, og y øker nedove
 ║                                      ╱          ║ ║ └─────────┘                     ║ ║
 ║ (etanol)                        laktat          ║ ║   cristae (folder fra bunnen)   ║ ║
 ║                          (peroksisom)           ║ ╚═════════════════════════════════╝ ║
-║  ╭───────────────╮                              ╚═════════════════════════════════════╝
-║  │  CELLEKJERNE  │ ru ER      sentrosom     Golgi-apparatet     lysosomer             ║
-║  ╰───────────────╯ glatt ER                 vesikler            små mitokondrier      ║
+║                                                 ╚═════════════════════════════════════╝
+║                    ru ER      sentrosom     Golgi-apparatet     lysosomer             ║
+║                    glatt ER                 vesikler            små mitokondrier      ║
 ╚══════════════════════════════════════════════════════════════════════════════════════╝
 ```
 
-Skissen er ikke i målestokk. Glykolysen står lenger til venstre og mitokondriet lenger ned enn tegnet her. Det glatte ER-et med glukose-6-fosfatase ligger i korridoren mellom pentosefosfatveien og mitokondriet (ikke tegnet i skissen).
+Skissen er ikke i målestokk, og viser ikke rommet i vest: cellekjernen fyller x −3540 til −220 og y 990 til 5670. Glykolysen står lenger til venstre og mitokondriet lenger ned enn tegnet her. Det glatte ER-et med glukose-6-fosfatase ligger i korridoren mellom pentosefosfatveien og mitokondriet (ikke tegnet i skissen).
 
 ## Faste valg
 
+- **Cellekjernen er et eget rom vest for metabolismen**, omtrent like stort som mitokondriet, med nukleolus nederst. Transkripsjonen, prosesseringen av mRNA, tRNA og rRNA (i nukleolus) er bygget: én rad mot øst i høyde med kjerneporen mRNA går ut gjennom (y 3760). Over den står replikasjonen (y 2320–2600), med telomerasen mot øst, og reparasjonen (y 2900–3380): de tre utskjæringsveiene møtes i ett gap i vest, og dobbelttrådbruddene står i øst. Øverst (y 1500–2100) står genreguleringen: kromatinet, DNA-metyleringen og aktiveringen fra en enhancer, med port ned til transkripsjonen. Mellom kjernen og ru ER (x 300 til 2800, y 3600 til 4600) står translasjonen: samme rad fra mRNA (y 3760), elongeringen som en ring rundt [1700, 4080], og veien til ER ned til den øverste cisternen. Modifikasjonene av ferdige proteiner følger stedene de skjer: karboksyleringen i ER, veien videre til Golgi-apparatet, og fosforyleringen og proteasomet i cytosol under det ru ER-et (y 5190–5440). Mitokondrielt DNA står i matriks ved det tegnede mtDNA-et (y 4145–4245); én crista er kortet inn for å gi plass. Når hele cellen vises, er initiering, ring og terminering én linje med ett navn. På telefonen viser «hele cellen» metabolismen (`fitNarrow`), og kjernen nås ved å dra kartet.
 - **Glykolysen går loddrett ned i cytosol**, venstre for midten, med glukose øverst under plasmamembranen og pyruvat nederst. Dihydroksyacetonfosfat henger på vestsiden i høyde med glyseraldehyd-3-fosfat.
 - **Vest for glykolysen** ligger det som grener av fra de øverste trinnene: glykogen ved glukose-6-fosfat, galaktose, regulering av fruktose-2,6-bisfosfat, fruktose og lipidsyntese ved triosene, 2,3-BPG-shunten og aminosyrene lenger ned.
 - **Øst for glykolysen** ligger returen og det oksidative: glukoneogenesen som returspor tett inntil glykolysen, pentosefosfatveien ut fra glukose-6-fosfat, og mitokondriet nede til høyre.
@@ -123,6 +124,8 @@ Pentosefosfatveien kom også med moduluke 14. Området var `[2960, 520, 1500, 70
 
 Aminosyrene og ureasyklusen kom med moduluke 15 (del 1). Området til aminosyremetabolismen var `[320, 2180, 900, 380]` i cytosol vest for glykolysen, der antydningen «aminosyrer» sto. Glutamatdehydrogenase og NH₄⁺ står nå i matriks øst for α-ketoglutarat, og glutamat i et ekstra område over ureasyklusen. Den direkte deamineringen er en liten figur i cytosol under linjen fra pyruvat (`partOf` aminosyremetabolismen). Ureasyklusen var `[5250, 3300, 1500, 900]` med en antydning, og er nå en sløyfe over østveggen av mitokondriet med matriks i vest og cytosol i øst; matriks-delen og karbamylfosfat er ekstra områder. Shunten og ureasyntesen fra glutamat har ingen egne streker og ligger i området til ureasyklusen (`within`). Hemsyntesen (ikke tegnet) har fått et lite område mellom ringen og karbamylfosfat og står fortsatt som antydning med familien nitrogen. I nivået «celle» er aminosyremetabolismen en kort strek østover fra α-ketoglutarat med navnet «aminosyrer» i cytosol (over den direkte deamineringen), og ureasyklusen en lukket sløyfe med navnet rett under. Stubben «til og fra aminosyrer» ved α-ketoglutarat er borte, og stubben «til hemsyntese» er kortet inn. Lipidene og kolesterolet er ikke tegnet ennå; antydningene deres står.
 
+Nysyntesen av puriner kom med moduluke 16. Den står loddrett i cytosol mellom mitokondriet og cellemembranen, over ureasyklusen (`[6300, 1500, 740, 1380]`): PRPP, IMP og grenene til AMP og GMP, alle i området til purinsyntesen (`within`). Stripen var fri, men hadde to lysosomer, som er tatt bort, og et peroksisom, som er flyttet litt opp. I nivået «celle» heter veien «puriner». Nedbrytningen til urinsyre står i cytosol sør for mitokondriet (`[4530, 4840, 1900, 600]`): AMP via adenosin og via IMP, og GMP, i samme område (`within`). Tre lysosomer og ett av de små mitokondriene er tatt bort der. De fem andre nukleotidveiene står i en stripe nederst i cytosol, som kom til da cellen ble gjort 800 høyere: nysyntesen av pyrimidiner i én vannrett rad (`[2940, 5550, 3860, 360]`), tymidylat (`[4640, 5920, 1140, 240]`), deoksyribonukleotider (`[2980, 5990, 1480, 190]`), gjenbruk av puriner (`[560, 5600, 1060, 440]`) og kinasene (`[1740, 5600, 1180, 440]`). Dihydroorotatdehydrogenase står i raden, med en merknad om at trinnet skjer i mitokondriet. Karbamylfosfat finnes nå både i matriks (ureasyklusen) og i cytosol (pyrimidinene), så stasjonen i ureasyklusen heter `carbamoyl-phosphate@matrix`. Stripen har også fått ett lysosom og ett lite mitokondrie.
+
 Områder som er holdt av, men som ikke har fått id ennå (de står derfor ikke i `world.yaml`):
 
 - **Etanol:** `[320, 2600, 900, 300]`, nede til venstre i cytosol.
@@ -138,7 +141,7 @@ Forslag til et nytt, lite område på en organell. Det står som `proposedZones`
 
 Cellen er en levercelle (hepatocytt), tegnet som bakgrunn bak veiene. Organellene er kulisser: de kan ikke velges, og de er skjult for skjermlesere. Alt er tall og navn i `layout/cell.yaml`. Formene regnes ut av `src/cell/`.
 
-- **Verden vokste bare nedover** (fra 4800 til 5700). Ingen koordinat og ingen sone flyttet seg. Den nye stripen nederst har cellekjernen med ru og glatt ER, sentrosomet, Golgi-apparatet, lysosomer og små mitokondrier, og gir plass til cristae nederst i det store mitokondriet.
+- **Verden vokste nedover** (fra 4800 til 5700, og med moduluke 16 til 6500) **og så mot vest** (fra x 0 til −3800). Ingen koordinat og ingen sone flyttet seg. Stripen nederst har ru og glatt ER, sentrosomet, Golgi-apparatet, lysosomer og små mitokondrier, og gir plass til cristae nederst i det store mitokondriet.
 - **Kompartmentene i `world.yaml` beholder `rect`**, men det er nå den logiske boksen (det man flyr til). Formen som tegnes, kommer fra `cell.yaml`.
 - **Det store mitokondriet og det store peroksisomet er forstørret** for å gi plass til veiene. De små mitokondriene viser omtrent riktig størrelse.
 - **Indre mitokondriemembran er rett på y = 2220** fra x 3560 til 5840, der elektrontransportkjeden skal stå. Cristae kommer nedenfra og når ikke inn i noen sone.

@@ -9,7 +9,10 @@
 # cell.yaml mangler. labelSide (bare membraner): navnet festes til nærmeste punkt på den
 # tegnede membranen og står like utenfor (1) eller innenfor (-1).
 
-size: [7200, 5700]
+# Øvre venstre hjørne. Verden vokste mot vest da cellekjernen ble et eget rom (moduluke 16–18):
+# x går fra -3800 til 7200, og ingen koordinat i det som fantes, er endret.
+origin: [-3800, 0]
+size: [11000, 6500]
 grid: 20
 # Cellen kartet tegner, er en levercelle (hepatocytt). En regulering som bare gjelder i andre
 # vev (AMP på glykogenfosforylase i muskel), får vevet i parentes på kartet.
@@ -18,13 +21,13 @@ tissue: liver
 compartments:
   # Navnet står over cellen, der glukosen i blodet kommer inn. På de små trinnene ville
   # landemerket stått oppå det, så det vises først fra navnetrinn 3 (1440 × 900).
-  extracellular: { rect: [0, 0, 7200, 5700], labelAt: [260, 250], nameFrom: 3 }
+  extracellular: { rect: [-3800, 0, 11000, 6500], labelAt: [260, 250], nameFrom: 3 }
   # Langs vestveggen under sideveiene (som i den godkjente prototypen): øverst i hjørnet
   # trengs plassen til navnene på membrantransporten og galaktosen når de er fremhevet.
   # Litt lavere enn før ([330, 2760]): over står nå lipolysen og navnet på den i nivået
   # «celle».
-  cytosol: { rect: [200, 360, 6800, 5120], labelAt: [330, 2880] }
-  plasma-membrane: { rect: [200, 360, 6800, 5120], labelAt: [4600, 330], labelSide: 1 }
+  cytosol: { rect: [-3700, 360, 10700, 5920], labelAt: [330, 2880] }
+  plasma-membrane: { rect: [-3700, 360, 10700, 5920], labelAt: [4600, 330], labelSide: 1 }
   # Navnet på intermembranrommet vises først fra nivået «vei» (nameFrom: mid): når hele
   # cellen vises, står navnet på oksidativ fosforylering i intermembranrommet. Navnet slutter
   # vest for der sitrat går ut av mitokondriet (x 4920) også når kartet er zoomet ut. Det sto
@@ -42,9 +45,16 @@ compartments:
   imm: { rect: [3100, 2220, 3000, 2420], labelAt: [6140, 2520], labelSide: -1 }
   # Lumen i den utvidede cisternen i det glatte ER-et (layout/cell.yaml), der
   # glukose-6-fosfatase virker. Navnet står under cisternen, i cytosol.
+  # also = den øverste cisternen i det ru ER-et, der proteinene kommer inn (moduluke 18).
   # nameFrom: mid = navnet vises først fra nivået «vei». Når hele cellen vises, trenger navnet
   # på oksidativ fosforylering plassen.
-  er-lumen: { rect: [3020, 1400, 520, 140], labelAt: [3090, 1602], nameFrom: mid }
+  er-lumen:
+    {
+      rect: [3020, 1400, 520, 140],
+      also: [[1260, 4610, 1560, 124]],
+      labelAt: [3090, 1602],
+      nameFrom: mid,
+    }
   # Membranen i de to rette cisternene av glatt ER i vest (layout/cell.yaml), der
   # lipidsyntesen og glyserofosfolipidene står (moduluke 15). Navnet vises først fra nivået
   # «vei» og står fritt under den nedre cisternen, under «glatt ER» (layout/cell.yaml), et
@@ -54,6 +64,10 @@ compartments:
   # midten står så langt øst at hele navnet er innenfor plasmamembranen ved den minste zoomen
   # i nivået «vei», og en linjehøyde under «glatt ER» der. Det sto på y 2125: det er flyttet
   # ned sammen med «glatt ER», som nå står under raden av strukturformler under cisternen.
+  # Golgi-stabelen (layout/cell.yaml). Navnet står der organellnavnet står når hele cellen vises.
+  golgi-lumen: { rect: [3420, 4880, 520, 500], labelAt: [3700, 5400], nameFrom: mid }
+  nuclear-envelope: { rect: [-3540, 990, 3320, 4680], labelAt: [-1880, 940], nameFrom: mid }
+  nucleus: { rect: [-3510, 1020, 3260, 4620], labelAt: [-2040, 1250], nameFrom: mid }
   er-membrane: { rect: [200, 1340, 890, 640], labelAt: [500, 2151], nameFrom: mid }
 
 zones:
@@ -113,13 +127,13 @@ zones:
     rank: 2
     # Over linjen, vest for glukose-1-fosfat: der går antydningen til galaktosen opp, og
     # under linjen står navnet på glukose-6-fosfat. På trinn 1 litt høyere, så ukeflagget
-    # får plass på linjen under navnet.
+    # får plass på linjen under navnet, og øst for glukose-1-fosfat.
     name:
       text: Glykogen
       at: [1140, 860]
       anchor: end
       offset: [-8, -13]
-      alt: { at: [1140, 860], anchor: end, offset: [-8, -22], from: 1, until: 1 }
+      alt: { at: [1485, 866], anchor: end, offset: [-24, -14], from: 1, until: 1 }
   - pathway: glycogenesis
     rect: [180, 720, 1100, 310]
     within: glycogenolysis
@@ -148,7 +162,8 @@ zones:
     rect: [320, 1040, 900, 190]
     family: carb
     rank: 3
-    name: { text: 'F2,6BP-regulering' }
+    # Fra trinn 3: på trinn 2 ville linjen presset navnet på glukose-6-fosfat opp på galaktosen.
+    name: { text: 'F2,6BP-regulering', at: [800, 1120], anchor: middle, offset: [0, 21], from: 3 }
   # Lipidsyntesen (moduluke 15): to rette cisterner av glatt ER vest for glykolysen
   # (layout/cell.yaml), med syntesen av triacylglyserol på den nedre og glyserofosfolipidene
   # på den øvre. Området var [320, 1460, 900, 220] med antydningen «lipidsyntese». De to
@@ -197,7 +212,7 @@ zones:
     rect: [320, 2240, 900, 40]
     family: carb
     rank: 3
-    hint: { name: { text: '2,3-BPG', at: [1200, 2240], anchor: end } }
+    hint: { name: { text: '2,3-BPG', at: [1400, 2240], anchor: end } }
   # Lipolysen (moduluke 15): en vannrett rad under lipidsyntesen (layout/lipolysis.yaml).
   # Forelesningen legger lipolysen til fettvevet. Kartet tegner en levercelle, så vevet står i
   # navnet i nivået «celle», og fra nivået «vei» står et merke under raden (layout/cell.yaml).
@@ -395,14 +410,25 @@ zones:
     # I matriks rett over linjen der den kommer inn gjennom den indre membranen, så navnet
     # står ved linjen og ikke leses som en del av sitronsyresyklusen (navnet på den står under
     # ringen, sørøst for linjeenden). Familietegnet står foran navnet, klar av vestveggen. Fra
-    # trinn 2; på trinn 1 finner src/derive/far.ts plassen selv.
-    name: { text: β-oksidasjon, at: [3300, 3660], anchor: start, offset: [0, -22] }
+    # trinn 2; på trinn 1 står det vest for mitokondriet.
+    name:
+      text: β-oksidasjon
+      at: [3300, 3660]
+      anchor: start
+      offset: [0, -22]
+      alt: { at: [2780, 3600], anchor: end, offset: [-27, 0], from: 1, until: 1 }
   # Korridoren mellom PDH og β-oksidasjonen: linjen fra pyruvat til oksaloacetat.
   - { pathway: anaplerosis, rect: [3160, 2970, 830, 100], family: energy, rank: 3 }
   # Ketonlegemene (moduluke 14), i matriks øst for sitronsyresyklusen: den østre delen av
   # området mellom ringen og den indre membranen, fra oksidativ fosforylering ned til
   # urinstoffsyklusen. Firkanten med de fire stasjonene står her, og acetonet nederst.
-  - { pathway: ketogenesis, rect: [5440, 2650, 660, 640], family: lipid, rank: 3 }
+  - pathway: ketogenesis
+    rect: [5440, 2650, 660, 640]
+    family: lipid
+    rank: 3
+    # Over buen, et stykke mot øst: lenger vest tar navnet plassen til ukeflagget på
+    # «NADH-skytlene» på trinn 2.
+    name: { at: [5520, 2660], anchor: start, offset: [-20, -16] }
   # Hemsyntesen starter og slutter i matriks. Den er ikke tegnet ennå: antydningen går fra
   # stubben «til hemsyntese» ved suksinyl-CoA (layout/tca-cycle.yaml), sørøst for ringen.
   # Området lå øst for ringen ([5140, 2920, 280, 260]), der glutamatdehydrogenase står nå
@@ -413,14 +439,13 @@ zones:
   # trinn 3. Det står under antydningen, klar av streken til glutamat og av navnet på
   # sitronsyresyklusen (`hint.name`). Plassen gjelder også når veien er fremhevet på trinn
   # 2. På trinn 1 er det bare plass til ett av navnene «aminosyrer» og «hemsyntese» mellom
-  # ringen og ureasløyfen, og aminosyrene er forelest. Plassen for en fremhevet hemsyntese på
-  # trinn 1 står derfor under navnet på sitronsyresyklusen (`alt`). Den vises ikke i dag:
-  # hemsyntesen hører ikke til noen moduluke og kan ikke få fokus.
+  # ringen og ureasløyfen, og aminosyrene er forelest. En fremhevet hemsyntese har derfor
+  # ikke navn på trinn 1 (raden med mitokondrielt DNA står der navnet hadde plass). Det vises
+  # ikke i dag: hemsyntesen hører ikke til noen moduluke og kan ikke få fokus.
   - pathway: heme-synthesis
     rect: [5120, 3600, 160, 100]
     family: nitrogen
     rank: 3
-    name: { alt: { at: [4700, 4250], anchor: start, from: 1, until: 1 } }
     hint: { name: { at: [5055, 3700], anchor: start } }
 
   # Nitrogenet (moduluke 15). Glutamatdehydrogenase og NH₄⁺ i matriks øst for
@@ -571,6 +596,299 @@ zones:
     family: lipid
     rank: 3
 
+  # Nukleotidene (moduluke 16): purinsyntesen loddrett i stripen av cytosol mellom
+  # mitokondriet og cellemembranen, over ureasyklusen. PRPP-syntesen står øverst, og grenene
+  # til AMP og GMP nederst. De tre ligger i området til purinsyntesen (within).
+  - pathway: purine-synthesis
+    rect: [6300, 1500, 740, 1380]
+    family: nitrogen
+    rank: 2
+    # Kort navn, som «aminosyrer»: «purinsyntese» får ikke plass i stripen når hele cellen vises.
+    name: { text: puriner }
+  - pathway: prpp-synthesis
+    rect: [6300, 1500, 740, 1380]
+    within: purine-synthesis
+    family: nitrogen
+    rank: 3
+  - pathway: amp-from-imp
+    rect: [6300, 1500, 740, 1380]
+    within: purine-synthesis
+    family: nitrogen
+    rank: 3
+  - pathway: gmp-from-imp
+    rect: [6300, 1500, 740, 1380]
+    within: purine-synthesis
+    family: nitrogen
+    rank: 3
+  # Nedbrytningen av puriner til urinsyre (moduluke 16), i cytosol sør for mitokondriet. De tre
+  # veiene deler rad og område (within).
+  - pathway: purine-degradation-amp-via-imp
+    rect: [4530, 4840, 1900, 600]
+    family: nitrogen
+    rank: 2
+    name:
+      text: purinnedbrytning
+      # Under den nederste linjen, klar av Golgi og linjen dit.
+      at: [5160, 5360]
+      anchor: start
+      offset: [0, 16]
+  - pathway: purine-degradation-amp-via-adenosine
+    rect: [4530, 4840, 1900, 600]
+    within: purine-degradation-amp-via-imp
+    family: nitrogen
+    rank: 3
+  - pathway: purine-degradation-gmp
+    rect: [4530, 4840, 1900, 600]
+    within: purine-degradation-amp-via-imp
+    family: nitrogen
+    rank: 3
+  # De andre nukleotidveiene (moduluke 16), i stripen nederst i cytosol, som kom til da cellen
+  # ble gjort høyere.
+  - pathway: pyrimidine-synthesis
+    rect: [2940, 5550, 3860, 360]
+    family: nitrogen
+    rank: 2
+    name:
+      text: pyrimidiner
+      at: [5000, 5720]
+      anchor: middle
+      offset: [0, -16]
+      # På trinn 1 vest for «purinnedbrytning» og øst for «nukleotidkinaser».
+      alt: { at: [3520, 5720], anchor: middle, offset: [0, -15], until: 1 }
+  - pathway: thymidylate-synthesis
+    rect: [4640, 5920, 1140, 240]
+    family: nitrogen
+    rank: 3
+    name: { text: tymidylat, at: [5420, 5960], anchor: middle, offset: [0, -12] }
+  - pathway: deoxyribonucleotide-synthesis
+    rect: [2980, 5990, 1480, 190]
+    family: nitrogen
+    rank: 3
+    name:
+      text: deoksyribonukleotider
+      # På trinn 1 og 2 vest for streken på to linjer: på én linje når det bort til navnet på
+      # nukleotidkinasene.
+      alt:
+        {
+          at: [3060, 6100],
+          anchor: end,
+          offset: [-22, -8],
+          lines: [deoksyribo-, nukleotider],
+          until: 2,
+        }
+  - pathway: purine-salvage
+    rect: [560, 5600, 1060, 440]
+    family: nitrogen
+    rank: 3
+    # På trinn 1 høyere over streken og på trinn 2 under den, så navnet går klar av navnene
+    # på nukleotidkinasene og deoksyribonukleotidene.
+    name:
+      text: puringjenbruk
+      alt:
+        - { at: [1000, 5830], anchor: middle, offset: [0, -38], until: 1 }
+        - { at: [1090, 5830], anchor: middle, offset: [0, 16], from: 2, until: 2 }
+  - pathway: nucleotide-phosphorylation
+    rect: [1740, 5600, 1180, 440]
+    family: nitrogen
+    rank: 3
+    name:
+      text: nukleotidkinaser
+      at: [1960, 5830]
+      anchor: start
+      offset: [0, 16]
+      alt: { at: [2680, 5830], anchor: end, offset: [0, -13], from: 1, until: 2 }
+
+  # Cellekjernen (modulukene 16–18). Transkripsjonen og prosesseringen står i samme rad og
+  # ut gjennom kjerneporen i øst (y 3760). rRNA lages i nukleolus.
+  - pathway: transcription
+    rect: [-3420, 3620, 1280, 300]
+    family: gene
+    rank: 2
+    name: { text: transkripsjon, at: [-3340, 3760], anchor: start, offset: [0, -14] }
+  - pathway: mrna-processing
+    rect: [-2140, 3620, 1560, 300]
+    family: gene
+    rank: 2
+    name: { text: mRNA-prosessering, at: [-1900, 3760], anchor: start, offset: [0, 16] }
+  # Stasjonen for ferdig mRNA i cytosol, utenfor kjerneporen.
+  - {
+      pathway: mrna-processing,
+      rect: [160, 3620, 440, 300],
+      partOf: mrna-processing,
+      family: gene,
+      rank: 2,
+    }
+  - pathway: trna-synthesis
+    rect: [-1560, 4110, 1000, 260]
+    family: gene
+    rank: 3
+    name: { text: tRNA, at: [-1480, 4240], anchor: end, offset: [-8, 0] }
+  - pathway: rrna-synthesis
+    rect: [-2940, 4560, 1700, 340]
+    family: gene
+    rank: 3
+    name: { text: rRNA og ribosomer, at: [-2700, 4740], anchor: start, offset: [0, 16] }
+  - {
+      pathway: rrna-synthesis,
+      rect: [160, 4360, 440, 280],
+      partOf: rrna-synthesis,
+      family: gene,
+      rank: 3,
+    }
+
+  # Genreguleringen (moduluke 17) øverst i cellekjernen: metyleringen (partOf) ned i
+  # kromatinet, og enhanceren mot øst. Når hele cellen vises, er de én figur med ett navn.
+  - pathway: chromatin-remodeling
+    rect: [-2420, 1740, 1460, 360]
+    family: gene
+    rank: 2
+    name: { text: kromatin, at: [-2100, 1600], anchor: middle, offset: [0, -18] }
+  - pathway: dna-methylation
+    rect: [-2660, 1500, 1540, 210]
+    partOf: chromatin-remodeling
+    family: gene
+    rank: 3
+  - pathway: enhancer-activation
+    rect: [-2420, 1740, 1460, 360]
+    within: chromatin-remodeling
+    family: gene
+    rank: 3
+    name: { text: enhancer, at: [-1020, 1900], anchor: end, offset: [0, -16] }
+  # DNA-replikasjonen og reparasjonen (moduluke 16), over transkripsjonen i cellekjernen.
+  - pathway: dna-replication
+    rect: [-3260, 2200, 1960, 520]
+    family: gene
+    rank: 2
+    name: { text: replikasjon, at: [-3160, 2460], anchor: start, offset: [0, -16] }
+  - pathway: telomere-maintenance
+    rect: [-1300, 2340, 860, 240]
+    family: gene
+    rank: 3
+    name: { text: telomerer, at: [-1200, 2460], anchor: start, offset: [0, -16] }
+  # De tre veiene som klipper ut en skade på én tråd, deler gapet og de to siste trinnene.
+  - pathway: nucleotide-excision-repair
+    rect: [-3380, 2780, 1900, 720]
+    family: gene
+    rank: 2
+    name:
+      text: DNA-reparasjon
+      at: [-2300, 3140]
+      anchor: start
+      offset: [0, 16]
+      from: 2
+      # På trinn 1 (bare når veien er fremhevet): mellom replikasjonen og den øverste raden.
+      alt: { at: [-3060, 2900], anchor: start, offset: [0, -12], until: 1 }
+  - pathway: base-excision-repair
+    rect: [-3380, 2780, 1900, 720]
+    within: nucleotide-excision-repair
+    family: gene
+    rank: 3
+  - pathway: mismatch-repair
+    rect: [-3380, 2780, 1900, 720]
+    within: nucleotide-excision-repair
+    family: gene
+    rank: 3
+  # Dobbelttrådbrudd: to veier fra det samme bruddet.
+  - pathway: homologous-recombination
+    rect: [-1460, 2780, 1120, 720]
+    family: gene
+    rank: 3
+    name: { text: dobbelttrådbrudd, at: [-1160, 3140], anchor: start, offset: [0, 0] }
+  - pathway: end-joining-repair
+    rect: [-1460, 2780, 1120, 720]
+    within: homologous-recombination
+    family: gene
+    rank: 3
+  # Translasjonen (modulukene 17 og 18) i cytosol mellom cellekjernen og det ru ER-et: samme
+  # høyde som kjerneporen mRNA kommer ut gjennom, og ringen i midten.
+  - pathway: trna-charging
+    rect: [620, 3940, 660, 600]
+    family: gene
+    rank: 3
+    name:
+      text: tRNA-lading
+      from: 3
+      at: [620, 4440]
+      anchor: start
+      offset: [0, 16]
+      # Når veien er fremhevet på det minste trinnet: lenger ned, i ledig cytosol.
+      alt: { at: [260, 4740], anchor: start, offset: [0, 14], until: 1 }
+  # Når hele cellen vises, er initieringen, ringen og termineringen én linje med ett navn
+  # (`far` i layout/translation-elongation.yaml).
+  - pathway: translation-elongation
+    rect: [1340, 3620, 780, 900]
+    family: gene
+    rank: 2
+    name:
+      text: translasjon
+      # Under ringen, vest for linjen til ER. På trinn 2 over raden, vest for ringen.
+      at: [1190, 4430]
+      anchor: start
+      offset: [0, 12]
+      alt: { at: [1180, 3760], anchor: end, offset: [0, -29], until: 2 }
+  - pathway: translation-initiation
+    rect: [620, 3620, 720, 300]
+    partOf: translation-elongation
+    family: gene
+    rank: 2
+  - pathway: translation-termination
+    rect: [2120, 3620, 520, 260]
+    partOf: translation-elongation
+    family: gene
+    rank: 2
+  # Går over membranen i den øverste cisternen i det ru ER-et.
+  - pathway: er-targeting
+    rect: [2120, 4160, 500, 580]
+    family: gene
+    rank: 2
+    name:
+      text: til ER
+      at: [2280, 4460]
+      anchor: start
+      offset: [10, 0]
+      # Når veien er fremhevet på det minste trinnet: under «translasjon» og «tRNA-lading».
+      alt: { at: [2220, 4640], anchor: end, offset: [-10, 43], from: 1, until: 1 }
+  # Modifikasjonene etter translasjonen (moduluke 18): fra ER til Golgi, i ER-lumen, og i cytosol
+  # under det ru ER-et.
+  - pathway: secretory-protein-modification
+    rect: [3380, 4860, 860, 340]
+    family: gene
+    rank: 2
+    name: { text: til Golgi, at: [3030, 5120], anchor: middle, offset: [0, 22] }
+  - {
+      pathway: secretory-protein-modification,
+      rect: [2620, 4600, 220, 140],
+      partOf: secretory-protein-modification,
+      family: gene,
+      rank: 2,
+    }
+  - pathway: vitamin-k-carboxylation
+    rect: [1260, 4600, 600, 140]
+    partOf: secretory-protein-modification
+    family: gene
+    rank: 3
+  - pathway: protein-phosphorylation
+    rect: [2080, 5190, 760, 160]
+    partOf: ubiquitin-proteasome-pathway
+    family: gene
+    rank: 3
+  - pathway: ubiquitin-proteasome-pathway
+    rect: [560, 5200, 1140, 240]
+    family: gene
+    rank: 3
+    name: { text: proteasom, at: [700, 5320], anchor: start, offset: [0, 20] }
+  # Mitokondrielt DNA (moduluke 18), i matriks ved det mtDNA-et som er tegnet der.
+  - pathway: mitochondrial-gene-expression
+    rect: [4820, 4145, 1160, 100]
+    family: gene
+    rank: 3
+    name: { text: mtDNA, at: [5720, 4220], anchor: middle, offset: [0, 22] }
+  - pathway: mitochondrial-dna-replication
+    rect: [4820, 4145, 1160, 100]
+    within: mitochondrial-gene-expression
+    family: gene
+    rank: 3
+
 # ---------- nivået «celle»: veiene som linjer og navn ----------
 #
 # Hvert område har `family` og `rank` (1 hovedvei, 2 vei, 3 sidevei). `mainline` = veien er
@@ -583,6 +901,7 @@ families:
   energy: { name: Energi, letter: E, shape: circle }
   lipid: { name: Lipider, letter: L, shape: square }
   nitrogen: { name: Nitrogen, letter: N, shape: diamond }
+  gene: { name: Gen til protein, letter: G, shape: triangle }
   other: { name: Annet, letter: '', shape: none }
 
 # Etappene av hovedlinjen som ikke er reaksjoner (prikket, i hovedlinjens tykkelse, med egen
@@ -633,11 +952,11 @@ blood:
     # den der båndet sluttet (y 165): mellom veggen og cellen står navnene på
     # ekstracellulærrommet og membrantransporten, glukose i ekstracellulærvæsken og GLUT. Over
     # navnet på membrantransporten (x 2100-2800) er den løftet litt, så navnet får luft når
-    # hele cellen vises. Øst for cellen bøyer den ned langs skulderen. Punktene går fra x -3000
+    # hele cellen vises. Øst for cellen bøyer den ned langs skulderen. Punktene går fra x -7000
     # til 10200; utenfor fortsetter veggene rett til de aldri kan ses (src/cell/blood.ts).
     near:
       [
-        [-3000, 165],
+        [-7000, 165],
         [0, 165],
         [1000, 163],
         [1800, 158],
@@ -656,7 +975,7 @@ blood:
     # Den ytterste veggen: synlig over karet når hele cellen vises (1440 × 900).
     far:
       [
-        [-3000, -515],
+        [-7000, -515],
         [1200, -520],
         [3300, -505],
         [5300, -525],
@@ -685,4 +1004,6 @@ blood:
       # I nivået «celle» er navnene større i verden: landemerket med navnet og flagget, og
       # navnet på karet (telefonen tar mest plass).
       keepClearFar: [[500, -430, 2400, 620], [4100, -260, 1700, 440]]
-fit: [0, -175, 7200, 5700]
+fit: [-3800, -175, 11000, 6500]
+# Telefonen viser metabolismen. Cellekjernen i vest nås ved å dra kartet.
+fitNarrow: [0, -175, 7200, 6500]

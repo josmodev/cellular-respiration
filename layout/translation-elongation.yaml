@@ -1,0 +1,26 @@
+# Elongeringen (moduluke 18): en ring rundt ribosomet, mot klokken, med én runde for hvert kodon.
+# origin er ringens sentrum. Ribosomet med ledig A-sete står øverst: der kommer initieringen inn
+# fra vest, og termineringen går ut mot øst. Aminoacyl-tRNA løper inn på ringen fra vest.
+
+pathway: translation-elongation
+origin: [1700, 4080]
+template: { kind: cycle, radius: 320, startAngle: -90, clockwise: false }
+
+chain:
+  - ribosome-a-site-empty
+  - ribosome-a-site-occupied
+  - ribosome-peptide-transferred
+
+nodes:
+  ribosome-a-site-empty: { label: N, labelOffset: [0, -8], short: true }
+  ribosome-a-site-occupied: { label: W, short: true }
+  ribosome-peptide-transferred: { label: SE, labelOffset: [-6, 14], short: true }
+
+edges:
+  aminoacyl-trna-delivery: { forkAt: 200 }
+  # Lenger ned på ringen, så enzymnavnet går klar av kofaktorene til termineringen.
+  ribosome-translocation: { enzymeAt: 0.4 }
+
+# Nivået «celle»: hele translasjonen som én linje, fra mRNA over ringen (mot klokken) til det
+# ferdige proteinet.
+far: 'M 380 3760 L 1700 3760 C 1523 3760 1380 3903 1380 4080 C 1380 4257 1523 4400 1700 4400 C 1877 4400 2020 4257 2020 4080 C 2020 3903 1877 3760 1700 3760 L 2340 3760'

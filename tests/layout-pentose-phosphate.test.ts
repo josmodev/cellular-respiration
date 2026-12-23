@@ -380,6 +380,6 @@ describe('produktene tilbake til glykolysen', () => {
       'glyceraldehyde-3-phosphate 0 → glycolysis',
       'ribose-5-phosphate 5 → prpp-synthesis',
     ])
-    expect(graph.pathways.get('prpp-synthesis')?.status).toBe('drafted')
+    expect(graph.pathways.get('prpp-synthesis')?.status).toBe('active')
   })
 })

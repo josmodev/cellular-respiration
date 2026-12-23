@@ -1,0 +1,390 @@
+# Trinnene i translasjonen og veien til ER (modulukene 17 og 18). Alt er utkast (draft) til du
+# selv har kontrollert det mot kilden.
+#
+# Alle trinnene er prosesstrinn (`flags: [process]`), også ladingen av tRNA: «aminosyre» og
+# «tRNA» står for mange ulike molekyler, så ligningen kan ikke balanseres. De teller ikke i et
+# energiregnskap.
+
+- id: amino-acid-activation
+  name:
+    nb: 'aktivering av aminosyren'
+    en: 'amino acid activation'
+  enzyme: aminoacyl-trna-synthetase
+  compartment: cytosol
+  participants:
+    - { m: amino-acid, side: in, role: main }
+    - { m: atp, side: in, role: co }
+    - { m: aminoacyl-adenylate, side: out, role: main }
+    - { m: ppi, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Aminoacyl-tRNA-syntetase kobler aminosyren til AMP. ATP gir energien, og pyrofosfat
+      går av.
+    mustKnow:
+      - >-
+        ATP blir til AMP og pyrofosfat (PPᵢ).
+      - >-
+        Hver aminosyre har sin egen syntetase.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-1, loc: 's. 19 og 20' }
+      - { source: lecture-translation-2, loc: 's. 9' }
+
+- id: trna-aminoacylation
+  name:
+    nb: 'overføring av aminosyren til tRNA'
+    en: 'transfer of the amino acid to tRNA'
+  enzyme: aminoacyl-trna-synthetase
+  compartment: cytosol
+  participants:
+    - { m: trna, side: in, role: main, at: cytosol }
+    - { m: aminoacyl-adenylate, side: in, role: main }
+    - { m: aminoacyl-trna, side: out, role: main }
+    - { m: amp, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Den samme syntetasen flytter aminosyren over på 3′-enden av riktig tRNA, og AMP
+      slippes.
+    mustKnow:
+      - >-
+        Aminosyren sitter med en esterbinding på 3′-enden (CCA) av tRNA-et.
+      - >-
+        Energien i esterbindingen brukes senere til å lage peptidbindingen.
+      - >-
+        Mange syntetaser leser korrektur. Feilraten er typisk omtrent 1 av 10 000.
+      - >-
+        Wobble: paringen i tredje posisjon i kodonet er fleksibel, så ett tRNA kan lese
+        flere kodoner.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-1, loc: 's. 15, 19, 21, 22, 23 og 43' }
+
+- id: small-subunit-recruitment
+  name:
+    nb: 'den lille subenheten festes ved 5′-cap'
+    en: 'recruitment of the small subunit to the 5′ cap'
+  enzyme: eukaryotic-initiation-factors
+  compartment: cytosol
+  participants:
+    - { m: mrna, side: in, role: main, at: cytosol }
+    - { m: small-ribosomal-subunit, side: in, role: co }
+    - { m: initiator-trna, side: in, role: co }
+    - { m: cap-initiation-complex, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Initieringsfaktorer gjenkjenner 5′-cap og henter den lille subenheten med
+      initiator-tRNA.
+    mustKnow:
+      - >-
+        Initiator-tRNA bærer metionin og kommer sammen med eIF2–GTP.
+      - >-
+        Proteinene på 5′-cap og poly(A)-halen samarbeider, så modent mRNA translateres
+        best.
+      - >-
+        Bakterier har ingen 5′-cap: der gjenkjenner 16S rRNA et ribosombindingssete på
+        mRNA-et.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 18, 26, 27 og 51' }
+
+- id: start-codon-scanning
+  name:
+    nb: 'leting etter startkodonet'
+    en: 'scanning for the start codon'
+    aliases: ['skanning', 'scanning']
+  enzyme: eukaryotic-initiation-factors
+  compartment: cytosol
+  participants:
+    - { m: cap-initiation-complex, side: in, role: main }
+    - { m: start-codon-complex, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Komplekset glir langs mRNA-et fra 5′ mot 3′ til det finner et AUG i en passende
+      sekvens (Kozak-sekvensen).
+    mustKnow:
+      - >-
+        Startkodonet bestemmer leserammen.
+      - >-
+        AUG koder for metionin.
+      - >-
+        Strekningen fra start- til stoppkodon er en åpen leseramme (ORF).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 28' }
+      - { source: lecture-translation-1, loc: 's. 27, 30 og 31' }
+
+- id: large-subunit-joining
+  name:
+    nb: 'den store subenheten kommer til'
+    en: 'joining of the large subunit'
+  enzyme: eukaryotic-initiation-factors
+  compartment: cytosol
+  participants:
+    - { m: start-codon-complex, side: in, role: main }
+    - { m: large-ribosomal-subunit, side: in, role: co }
+    - { m: gtp, side: in, role: co }
+    - { m: ribosome-a-site-empty, side: out, role: main }
+    - { m: gdp, side: out, role: co }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Når startkodonet er funnet, spaltes GTP, initieringsfaktorene slipper, og 60S gjør
+      ribosomet komplett (80S).
+    mustKnow:
+      - >-
+        Initiator-tRNA sitter i P-setet, og A-setet er ledig.
+      - >-
+        A-setet tar imot aminoacyl-tRNA, P-setet har tRNA-et med kjeden, og tomme tRNA
+        går ut fra E-setet.
+      - >-
+        Eukaryote ribosomer er 80S (60S + 40S). Bakterielle er 70S (50S + 30S).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 14, 16, 29 og 30' }
+
+- id: aminoacyl-trna-delivery
+  name:
+    nb: 'aminoacyl-tRNA til A-setet'
+    en: 'delivery of aminoacyl-tRNA to the A site'
+  enzyme: eef1a
+  compartment: cytosol
+  participants:
+    - { m: ribosome-a-site-empty, side: in, role: main }
+    - { m: aminoacyl-trna, side: in, role: main }
+    - { m: gtp, side: in, role: co }
+    - { m: ribosome-a-site-occupied, side: out, role: main }
+    - { m: gdp, side: out, role: co }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      eEF1A–GTP leverer aminoacyl-tRNA til A-setet. Passer antikodonet til kodonet,
+      spaltes GTP, og eEF1A–GDP slipper.
+    mustKnow:
+      - >-
+        Korrekturen skjer før peptidbindingen dannes, for en feil aminosyre er vanskelig
+        å rette etterpå.
+      - >-
+        Et tRNA som ikke passer, blir som regel avvist før eller etter at GTP er
+        spaltet.
+  review:
+    status: draft
+    note: >-
+      Forelesningen viser GTP → GDP for eEF1A. Pᵢ er satt inn som produkt av hydrolysen
+      (ikke fra forelesning).
+    sources:
+      - { source: lecture-translation-2, loc: 's. 33, 35, 36 og 37' }
+
+- id: peptide-bond-formation
+  name:
+    nb: 'peptidbindingen dannes'
+    en: 'peptide bond formation'
+  enzyme: ribosomal-peptidyl-transferase
+  compartment: cytosol
+  participants:
+    - { m: ribosome-a-site-occupied, side: in, role: main }
+    - { m: ribosome-peptide-transferred, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Peptidkjeden flyttes fra tRNA-et i P-setet over på aminosyren på tRNA-et i A-setet.
+    mustKnow:
+      - >-
+        rRNA katalyserer bindingen: ribosomet er et ribozym.
+      - >-
+        Energien kommer fra esterbindingen mellom kjeden og tRNA-et.
+      - >-
+        Klindamycin binder nær peptidyltransferasesenteret i den bakterielle
+        50S-subenheten.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 38 og 49' }
+      - { source: lecture-translation-1, loc: 's. 19 og 48' }
+
+- id: ribosome-translocation
+  name:
+    nb: 'translokasjon'
+    en: 'translocation'
+  enzyme: eef2
+  compartment: cytosol
+  participants:
+    - { m: ribosome-peptide-transferred, side: in, role: main }
+    - { m: gtp, side: in, role: co }
+    - { m: ribosome-a-site-empty, side: out, role: main }
+    - { m: trna, side: out, role: co, at: cytosol }
+    - { m: gdp, side: out, role: co }
+    - { m: pi, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      eEF2–GTP flytter ribosomet ett kodon (tre nukleotider) videre. Tomt tRNA går ut
+      gjennom E-setet.
+    mustKnow:
+      - >-
+        A-setet blir ledig, og runden gjentas for hvert kodon.
+      - >-
+        Kjeden vokser fra N-enden mot C-enden, og mRNA leses fra 5′ mot 3′.
+      - >-
+        Flere ribosomer kan lese samme mRNA samtidig (polysom).
+  review:
+    status: draft
+    note: >-
+      Forelesningen viser GTP → GDP for eEF2. Pᵢ er satt inn som produkt av hydrolysen
+      (ikke fra forelesning).
+    sources:
+      - { source: lecture-translation-2, loc: 's. 7, 39, 40 og 48' }
+
+- id: translation-release
+  name:
+    nb: 'terminering og frigjøring'
+    en: 'termination and release'
+  enzyme: release-factors
+  compartment: cytosol
+  participants:
+    - { m: ribosome-a-site-empty, side: in, role: main }
+    - { m: water, side: in, role: co }
+    - { m: polypeptide, side: out, role: main }
+    - { m: trna, side: out, role: co, at: cytosol }
+    - { m: small-ribosomal-subunit, side: out, role: co }
+    - { m: large-ribosomal-subunit, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      eRF1 binder et stoppkodon i A-setet. Vann spalter esterbindingen mellom kjeden og
+      tRNA-et, og proteinet slipper.
+    mustKnow:
+      - >-
+        Stoppkodonene er UAA, UAG og UGA. Ingen tRNA leser dem.
+      - >-
+        eRF1 ligner på et tRNA i form. GTPasen eRF3 hjelper til.
+      - >-
+        Resirkuleringsfaktorer skiller ribosomet i subenheter som kan brukes på nytt.
+  explanation: >-
+    Et stoppkodon for tidlig i mRNA-et kan gi en avkortet kjede. Ligger det mer enn omtrent
+    50–55 nukleotider før den siste skjøten mellom to eksoner, blir mRNA-et ofte brutt ned
+    (nonsense-mediated decay, NMD).
+  review:
+    status: draft
+    note: >-
+      GTP er ikke ført som deltaker: forelesningen kaller eRF3 en GTPase, men viser ikke
+      spaltingen. NMD-regelen står på TII s. 59.
+    sources:
+      - { source: lecture-translation-2, loc: 's. 42, 43, 44 og 45' }
+      - { source: lecture-translation-1, loc: 's. 27 og 32' }
+
+- id: srp-binding
+  name:
+    nb: 'SRP binder signalsekvensen'
+    en: 'SRP binds the signal sequence'
+  enzyme: null
+  compartment: cytosol
+  participants:
+    - { m: ribosome-peptide-transferred, side: in, role: main }
+    - { m: signal-recognition-particle, side: in, role: co }
+    - { m: srp-ribosome-complex, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Når signalsekvensen kommer ut av ribosomet, binder SRP den, og translasjonen stanser
+      midlertidig.
+    mustKnow:
+      - >-
+        De fleste sekretoriske proteiner og mange membranproteiner har en signalsekvens
+        for ER.
+      - >-
+        Alle starter på ribosomer i cytosol.
+  review:
+    status: draft
+    note: >-
+      SRP står som deltaker og ikke som enzym. Avgreningen er tegnet fra ett av de tre
+      stedene i elongeringsringen; forelesningen sier ikke hvor i runden SRP binder.
+    sources:
+      - { source: lecture-translation-2, loc: 's. 71 og 72' }
+
+- id: ribosome-docking
+  name:
+    nb: 'ribosomet fester seg til ER'
+    en: 'docking of the ribosome at the ER'
+  enzyme: sec61-translocon
+  compartment: er-membrane
+  participants:
+    - { m: srp-ribosome-complex, side: in, role: main, at: cytosol }
+    - { m: translocon-bound-ribosome, side: out, role: main, at: er-membrane }
+    - { m: signal-recognition-particle, side: out, role: co, at: cytosol }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      SRP-reseptoren i ER-membranen tar imot SRP, og ribosomet settes på translokonet
+      (Sec61). SRP slipper, og translasjonen fortsetter.
+    mustKnow:
+      - >-
+        SRP fører ribosomet til ER, og SRP-reseptoren sitter i ER-membranen.
+      - >-
+        Ribosomene på membranen gjør at ER ser ru ut.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 70, 73, 74 og 75' }
+
+- id: cotranslational-translocation
+  name:
+    nb: 'innføring i ER og kløyving av signalpeptidet'
+    en: 'co-translational translocation and signal peptide cleavage'
+    aliases: ['kotranslasjonell translokasjon']
+  enzyme: signal-peptidase
+  compartment: er-membrane
+  participants:
+    - { m: translocon-bound-ribosome, side: in, role: main, at: er-membrane }
+    - { m: secretory-protein, side: out, role: main, at: er-lumen }
+    - { m: signal-peptide, side: out, role: co, at: er-lumen }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Kjeden går gjennom translokonet inn i ER-lumen mens den lages, og signalpeptidase
+      klipper av signalpeptidet.
+    mustKnow:
+      - >-
+        Løselige sekretoriske proteiner går helt inn i lumen.
+      - >-
+        Membranproteiner settes inn i ER-membranen.
+      - >-
+        Noen proteiner går til ER på andre måter, etter at de er ferdig laget.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 75, 76, 77 og 78' }

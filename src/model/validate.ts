@@ -608,7 +608,8 @@ export function checkConservedPairs(graph: Graph): Problem[] {
 export function checkCarbonBalance(graph: Graph): Problem[] {
   const problems: Problem[] = []
   for (const reaction of graph.reactions.values()) {
-    if (reaction.skipChecks?.which.includes('carbon')) continue
+    if (reaction.skipChecks?.which.includes('carbon') || reaction.flags.includes('process'))
+      continue
     const mains = reaction.participants.filter((p) => p.role === 'main')
     if (mains.some((p) => graph.metabolites.get(p.m)?.carbons === undefined)) continue
     let carbonIn = 0

@@ -59,7 +59,7 @@ describe('navnetrinnene', () => {
       for (const k of checks) expect(nameTier(k), `skala ${k}`).toBe(tier)
     })
     // Telefonen: hele cellen i et vindu som er 390 piksler bredt, med 10 piksler luft.
-    expect((390 - 20) / far.fit!.w).toBeGreaterThanOrEqual(PHONE_MIN_K)
+    expect((390 - 20) / far.fitNarrow!.w).toBeGreaterThanOrEqual(PHONE_MIN_K)
   })
 })
 
@@ -136,7 +136,8 @@ describe('dataene for nivået «celle» (layout/world.yaml)', () => {
     expect(far.blood).not.toBeNull()
     expect(blood.y).toBeGreaterThan(far.blood![0])
     expect(blood.y).toBeLessThan(far.blood![1])
-    expect(far.fit).toEqual({ x: 0, y: -175, w: 7200, h: 5700 })
+    expect(far.fit).toEqual({ x: -3800, y: -175, w: 11000, h: 6500 })
+    expect(far.fitNarrow).toEqual({ x: 0, y: -175, w: 7200, h: 6500 })
     expect(far.fit!.y).toBeLessThan(blood.y)
     const atp = far.landmarks.find((l) => l.key === 'atp@cytosol')!
     const omm = world.compartments.omm!.rect!
@@ -246,10 +247,11 @@ const expectOffLines = (
   const half = FAR_TYPE.line / k
   for (const { id, box } of shown) {
     for (const route of lines) {
-      for (const p of routePoints.get(route.pathway) ?? []) {
-        const hit = boxesOverlap(box, { x: p.x - half, y: p.y - half, w: 2 * half, h: 2 * half })
-        expect(hit, `trinn ${tier}, skala ${k}: ${id} på linjen ${route.pathway}`).toBe(false)
-      }
+      // Én påstand per linje: en påstand per punkt gjorde testen treg da linjene ble flere.
+      const hit = (routePoints.get(route.pathway) ?? []).some((p) =>
+        boxesOverlap(box, { x: p.x - half, y: p.y - half, w: 2 * half, h: 2 * half }),
+      )
+      expect(hit, `trinn ${tier}, skala ${k}: ${id} på linjen ${route.pathway}`).toBe(false)
     }
   }
 }
@@ -345,8 +347,11 @@ describe('navneplasseringen', () => {
     // Pyruvatoksidasjon står under pyruvat på trinn 1 som på trinn 2: mellom pyruvat og den
     // ytre membranen er det ikke plass når navnet er stort i verden, og membranene er en
     // hard grense for alle navn (se «navnene og membranene»).
+    // Moduluke 18: på telefonen går navnet på sitronsyresyklusen ned til raden med mitokondrielt
+    // DNA, som bare tegnes der når den er fremhevet.
     expect([...onLine].sort()).toEqual([
       'trinn 0: oxphos på pentose-phosphate-pathway',
+      'trinn 0: tca-cycle på mitochondrial-gene-expression',
       'trinn 1: acetyl-coa på anaplerosis',
       'trinn 1: glucose-6-phosphate på f26bp-regulation',
       'trinn 1: pyruvate-oxidation på anaerobic-glycolysis',
@@ -469,6 +474,9 @@ describe('en fremhevet vei (moduluke eller fokus) får navnet sitt fra trinn 1',
     for (const route of far.routes) {
       if (!route.name) continue
       for (const tier of [1, 2, 3] as const) {
+        // Hemsyntesen hører ikke til noen moduluke og kan ikke få fokus. Plassen den hadde på
+        // trinn 1, brukes av mitokondrielt DNA (moduluke 18).
+        if (route.pathway === 'heme-synthesis' && tier === 1) continue
         const place = route.name.places[tier] ?? route.name.lit[tier]
         expect(place, `${route.pathway} på trinn ${tier}`).not.toBeNull()
       }
@@ -588,7 +596,7 @@ describe('navnene og membranene (steg 3, rest e)', () => {
 
   test('telefonen: ingen navn stikker ut over cellemembranen (GLYKOLYSEN ved vestveggen)', () => {
     // Hele cellen på en telefon som er 390 piksler bred.
-    const k = (390 - 20) / far.fit!.w
+    const k = (390 - 20) / far.fitNarrow!.w
     expect(crossing(k)).toEqual([])
     expect(crossing(PHONE_MIN_K)).toEqual([])
     const glycolysis = far.routes.find((r) => r.pathway === 'glycolysis')!.name!.places[0]!

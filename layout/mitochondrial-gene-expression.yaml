@@ -1,0 +1,11 @@
+# Uttrykk av mitokondrielt DNA (moduluke 18), i matriks over de korte cristae, mot vest. origin
+# er mtDNA-et som er tegnet der (layout/cell.yaml).
+
+pathway: mitochondrial-gene-expression
+origin: [5520, 4220]
+template: { kind: free }
+
+nodes:
+  mitochondrial-dna: { at: [0, 0], label: S, labelOffset: [0, 8], short: true }
+  mitochondrial-transcript: { at: [-320, 0], label: S, labelOffset: [0, 8], short: true }
+  mitochondrial-encoded-proteins: { at: [-640, 0], label: S, labelOffset: [0, 8], short: true }

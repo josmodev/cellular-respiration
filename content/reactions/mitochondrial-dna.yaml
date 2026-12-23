@@ -1,0 +1,96 @@
+# Replikasjon og uttrykk av mitokondrielt DNA (moduluke 18). Alt er utkast
+# (draft) til du selv har kontrollert det mot kilden.
+#
+# Alle er prosesstrinn (`flags: [process]`): ligningene er ikke balansert og teller ikke i et
+# energiregnskap.
+
+- id: mitochondrial-dna-replication-step
+  name:
+    nb: 'replikasjon av mtDNA'
+    en: 'replication of mitochondrial DNA'
+  enzyme: dna-polymerase-gamma
+  compartment: matrix
+  participants:
+    - { m: mitochondrial-dna, side: in, role: main }
+    - { m: dntp, side: in, role: co }
+    - { m: replicated-mitochondrial-dna, side: out, role: main }
+    - { m: ppi, side: out, role: co }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      DNA-polymerase γ kopierer det sirkulære DNA-et.
+    mustKnow:
+      - >-
+        Pol γ er den eneste polymerasen for mtDNA. Mutasjoner i den gir
+        mitokondriesykdom.
+      - >-
+        Den mitokondrielle RNA-polymerasen lager primeren.
+      - >-
+        Mitokondriene deler seg og smelter sammen uavhengig av celledelingen.
+  review:
+    status: draft
+    note: >-
+      PPᵢ er satt inn som produkt av DNA-syntesen, som i kjernen. Det er ikke vist i denne
+      forelesningen.
+    sources:
+      - { source: lecture-mitochondrial-dna, loc: 's. 18, 23, 27 og 28' }
+
+- id: mitochondrial-transcription
+  name:
+    nb: 'transkripsjon av mtDNA'
+    en: 'mitochondrial transcription'
+  enzyme: mitochondrial-rna-polymerase
+  compartment: matrix
+  participants:
+    - { m: mitochondrial-dna, side: in, role: main }
+    - { m: mitochondrial-transcript, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Mitokondriets egen RNA-polymerase leser begge trådene til lange transkripter.
+    mustKnow:
+      - >-
+        Genene har ingen introner.
+      - >-
+        TFAM virker både som transkripsjonsfaktor og som pakkeprotein. Mye TFAM gir tett
+        pakket DNA og lite transkripsjon.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-mitochondrial-dna, loc: 's. 17, 20, 21 og 23' }
+
+- id: mitochondrial-translation
+  name:
+    nb: 'translasjon i mitokondriet'
+    en: 'mitochondrial translation'
+  enzyme: mitochondrial-ribosome
+  compartment: matrix
+  participants:
+    - { m: mitochondrial-transcript, side: in, role: main }
+    - { m: mitochondrial-encoded-proteins, side: out, role: main }
+  reversible: false
+  reversibleInLecture: false
+  flags: [process]
+  core:
+    oneLiner: >-
+      Mitokondrielle ribosomer (55S) lager de 13 proteinene, som alle hører til
+      elektrontransportkjeden eller ATP-syntase.
+    mustKnow:
+      - >-
+        Koden avviker litt fra den universelle genetiske koden.
+      - >-
+        Kompleks II har ingen proteiner fra mtDNA.
+      - >-
+        De fleste mitokondrielle proteinene kodes i kjernen, lages i cytosol og
+        importeres.
+  review:
+    status: draft
+    note: >-
+      At kompleks II ikke har proteiner fra mtDNA, følger av listen på s. 22, der det ikke
+      er med.
+    sources:
+      - { source: lecture-mitochondrial-dna, loc: 's. 19, 22, 24 og 25' }

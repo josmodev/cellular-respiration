@@ -217,6 +217,7 @@
 <g
   class="mk-edge"
   class:mk-irreversible={view.irreversible}
+  class:mk-process={view.irreversible && view.reaction.flags.includes('process')}
   class:mk-double={view.multiple}
   class:mk-selected={selected || enzymeSelected}
   class:mk-dimmed={view.dimmed}

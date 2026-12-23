@@ -332,8 +332,7 @@
 - id: area-nucleotides
   name: { nb: Nukleotider, en: Nucleotides }
   moduleWeek: 16
-  # Ingen av veiene er tegnet på kartet ennå (status: drafted). Kortene, «Hva skjer når» og
-  # knutepunktene lages likevel av innholdet. Læringsmålene (Sekulić s. 2) og LSB-arket for
+  # Alle veiene er tegnet (status: active). Læringsmålene (Sekulić s. 2) og LSB-arket for
   # moduluke 16 ber om hovedtrekk i nysyntese og gjenbruk, og om purinnedbrytningen og
   # urinsyre.
   pathways:
@@ -363,12 +362,12 @@
   omitCards:
     - card: card:rate-limiting:prpp-synthesis
       reason: >-
-        Syntesen av PRPP har bare ett trinn, så spørsmålet røper svaret. At Sekulić (s. 64)
+        Syntesen av PRPP har bare ett trinn, så spørsmålet røper svaret. At Sekulić (s. 68)
         kaller PRPP-syntetase hastighetsbegrensende for både purin- og pyrimidinsyntesen,
         står i «må kunne» på trinnet.
     - card: card:enzyme-of:orotate-phosphoribosyltransferase
       reason: &ump-synthase >-
-        Fasiten blir «UMP-syntase» for begge trinnene, mens figurene (J s. 45, S s. 70)
+        Fasiten blir «UMP-syntase» for begge trinnene, mens figurene (J s. 45, S s. 74)
         navngir aktiviteten ved hver pil (orotatfosforibosyltransferase og
         OMP-dekarboksylase). Aktiviteten (`activity` på reaksjonen) vises ikke på kortet.
         Holdt tilbake til studenten har avgjort det, slik delreaksjonene i fettsyresyntasen.
@@ -387,7 +386,7 @@
       reason: *nine-steps
     - card: card:enzyme-of:ump-kinase
       reason: &unnamed-kinase >-
-        Forelesningene navngir ikke kinasen som gjør UMP til UDP (S s. 71 viser bare
+        Forelesningene navngir ikke kinasen som gjør UMP til UDP (S s. 75 viser bare
         ligningen, J s. 46 bare en pil). Navnet i innholdet er gruppenavnet.
     - card: card:reaction-of:ump-kinase
       reason: *unnamed-kinase
@@ -395,18 +394,18 @@
       reason: *unnamed-kinase
     - card: card:enzyme-of:ndp-kinase-udp
       reason: >-
-        S s. 71 viser UDP → UTP uten enzymnavn. At det er nukleosiddifosfatkinase, er en
+        S s. 75 viser UDP → UTP uten enzymnavn. At det er nukleosiddifosfatkinase, er en
         slutning fra J s. 28 og 29.
     - card: card:compartment-enzyme:dihydroorotate-dehydrogenase-enzyme
       reason: &dhodh >-
-        Sekulić tegner enzymet i mitokondriet (s. 75), Jahnsen oppgir ikke sted. Svaret
+        Sekulić tegner enzymet i mitokondriet (s. 80), Jahnsen oppgir ikke sted. Svaret
         innholdet gir (indre mitokondriemembran), er ikke fra forelesning.
     - card: card:compartment-pathway:pyrimidine-synthesis
       reason: *dhodh
     - card: card:compartment-enzyme:aspartate-transcarbamoylase-enzyme
       reason: &no-place >-
         Forelesningene oppgir ikke kompartment for dette. Bare karbamylfosfatsyntetase II
-        har sted på lysbildet (cytosol, J s. 44 og S s. 70).
+        har sted på lysbildet (cytosol, J s. 44 og S s. 74).
     - card: card:compartment-enzyme:dihydroorotase-enzyme
       reason: *no-place
     - card: card:compartment-enzyme:ump-synthase-enzyme
@@ -437,7 +436,7 @@
       reason: *no-place
   note: >-
     Nukleotidmetabolismen har to forelesninger i moduluke 16: Jahnsen viser trinnene, Sekulić
-    gir en oversikt med regulering. Veiene er skrevet, men ikke tegnet på kartet. Det som bare
+    gir en oversikt med regulering. Alle veiene her er tegnet på kartet. Det som bare
     står hos Sekulić (gjenbruk og nedbrytning av pyrimidiner, purinnukleotidsyklusen,
     serinhydroksymetyltransferase), er ikke lagt inn ennå. LSB-arket for moduluken
     (Xeroderma pigmentosum) har stikkordene «hovedtrekk i nukleotiders ny-syntese og
@@ -447,3 +446,87 @@
     sources:
       - { source: lecture-nucleotide-metabolism }
       - { source: lecture-dna-nucleotides }
+
+- id: area-dna
+  name: { nb: DNA-replikasjon og reparasjon, en: DNA replication and repair }
+  moduleWeek: 16
+  pathways:
+    - dna-replication
+    - telomere-maintenance
+    - base-excision-repair
+    - nucleotide-excision-repair
+    - mismatch-repair
+    - end-joining-repair
+    - homologous-recombination
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair }
+
+- id: area-gene-expression
+  name: { nb: Fra gen til protein, en: Gene expression }
+  moduleWeek: 17
+  pathways:
+    - transcription
+    - mrna-processing
+    - trna-synthesis
+    - rrna-synthesis
+    - trna-charging
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-1 }
+      - { source: lecture-transcription-2 }
+      - { source: lecture-transcription-3 }
+      - { source: lecture-nucleus-replication-repair }
+      - { source: lecture-translation-1 }
+
+- id: area-gene-regulation
+  name: { nb: Genregulering og epigenetikk, en: Gene regulation and epigenetics }
+  moduleWeek: 17
+  pathways:
+    - chromatin-remodeling
+    - dna-methylation
+    - enhancer-activation
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gene-regulation }
+
+- id: area-translation
+  name: { nb: Translasjon, en: Translation }
+  moduleWeek: 18
+  pathways:
+    - translation-initiation
+    - translation-elongation
+    - translation-termination
+    - er-targeting
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-1 }
+      - { source: lecture-translation-2 }
+
+- id: area-protein-modification
+  name: { nb: Modifikasjon og nedbrytning av proteiner, en: Protein modification and degradation }
+  moduleWeek: 18
+  pathways:
+    - secretory-protein-modification
+    - vitamin-k-carboxylation
+    - protein-phosphorylation
+    - ubiquitin-proteasome-pathway
+  review:
+    status: draft
+    sources:
+      - { source: lecture-ptm }
+
+- id: area-mitochondrial-dna
+  name: { nb: Mitokondrielt DNA, en: Mitochondrial DNA }
+  moduleWeek: 18
+  pathways:
+    - mitochondrial-gene-expression
+    - mitochondrial-dna-replication
+  review:
+    status: draft
+    sources:
+      - { source: lecture-mitochondrial-dna }

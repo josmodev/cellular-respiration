@@ -79,9 +79,10 @@ export const WIDEST_SCREEN = 7680
  * translateExtent, fra -¼ til 1¼ av bredden) er smalere enn skjermen, sentrerer d3 den, så
  * midten av bildet er da alltid midten av verden. Ellers ses bare panoreringsflaten.
  */
-export function vesselReach(worldWidth: number, minZoom: number): [number, number] {
+export function vesselReach(worldWidth: number, minZoom: number, worldX = 0): [number, number] {
   const half = Math.max(0.75 * worldWidth, WIDEST_SCREEN / minZoom / 2) + 1000
-  return [worldWidth / 2 - half, worldWidth / 2 + half]
+  const middle = worldX + worldWidth / 2
+  return [middle - half, middle + half]
 }
 
 /** y på en midtlinje som går fra vest til øst, ved x (lineært mellom punktene). */

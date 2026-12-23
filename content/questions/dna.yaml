@@ -1,0 +1,143 @@
+# «Forklar kort»-spørsmål om DNA-replikasjon og DNA-reparasjon (moduluke 16). Ingen av dem er
+# omskrevet fra et eksamenssett (origin: lecture). Sidetallene er fra forelesningen om kjernen.
+
+- id: q-leading-lagging
+  area: area-dna
+  moduleWeek: 16
+  topic: Ledende og lagging-tråd
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: >-
+    Hvorfor lages den ene DNA-tråden sammenhengende og den andre i biter?
+  keywords:
+    - 'DNA-polymerase bygger bare i 5′→3′-retning, og trådene i DNA går motsatt vei av hverandre'
+    - 'Den ledende tråden lages i ett stykke, samme vei som gaffelen åpnes'
+    - 'Lagging-tråden lages motsatt vei, som Okazaki-fragmenter'
+    - 'Hvert fragment trenger en RNA-primer fra primase'
+    - text: 'DNA-ligase limer fragmentene sammen'
+      bonus: true
+  links:
+    reactions:
+      [
+        leading-strand-synthesis,
+        lagging-strand-priming,
+        okazaki-fragment-synthesis,
+        okazaki-fragment-ligation,
+      ]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 76, 79, 83 og 87' }
+
+- id: q-replication-fork-proteins
+  area: area-dna
+  moduleWeek: 16
+  topic: Proteinene i replikasjonsgaffelen
+  type: list
+  points: 5
+  origin: lecture
+  prompt: >-
+    Nevn fem proteiner som trengs ved replikasjonsgaffelen, og hva de gjør.
+  keywords:
+    - 'Helikase: skiller trådene med energi fra ATP'
+    - 'Enkelttrådbindende proteiner (SSB): holder trådene fra hverandre'
+    - 'Topoisomerase: løser opp overtvinning foran gaffelen'
+    - 'Primase: lager RNA-primere'
+    - 'DNA-polymerase: lager DNA og leser korrektur'
+    - 'DNA-ligase: limer sammen Okazaki-fragmentene'
+  links:
+    reactions: [replication-fork-opening, lagging-strand-priming]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 78, 79, 80, 87 og 94' }
+
+- id: q-replication-fidelity
+  area: area-dna
+  moduleWeek: 16
+  topic: Nøyaktigheten i replikasjonen
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hvordan holdes feilraten i DNA-replikasjonen lav?
+  keywords:
+    - 'DNA-polymerase velger nukleotidet som passer med malen'
+    - '3′→5′-eksonuklease fjerner feil nukleotid med en gang (korrekturlesning)'
+    - 'Feilparingsreparasjon retter feil som står igjen etterpå'
+    - text: 'Til sammen omtrent 1 feil per 10⁹ nukleotider'
+      bonus: true
+  links:
+    reactions: [leading-strand-synthesis, mismatch-excision]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 84, 89 og 117' }
+
+- id: q-telomerase
+  area: area-dna
+  moduleWeek: 16
+  topic: Telomerer og telomerase
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hvorfor blir kromosomendene kortere for hver replikasjon, og hva gjør telomerase med
+    det?
+  keywords:
+    - 'Den siste RNA-primeren på lagging-tråden kan ikke erstattes med DNA, så enden kopieres ikke helt ut'
+    - 'Telomerase forlenger 3′-enden med en egen RNA-mal'
+    - 'Det er en revers transkriptase: den lager DNA fra RNA'
+    - text: 'Kreftceller har en vekstfordel av aktiv telomerase'
+      bonus: true
+  links:
+    reactions: [telomere-extension, telomere-fill-in]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 96, 97, 98 og 99' }
+
+- id: q-single-strand-repair
+  area: area-dna
+  moduleWeek: 16
+  topic: Reparasjon av skade på én tråd
+  type: compare
+  points: 4
+  origin: lecture
+  prompt: >-
+    Sammenlign baseeksisjon, nukleotideksisjon og feilparingsreparasjon: hvilken skade
+    retter de, og hva er likt?
+  keywords:
+    - 'Baseeksisjon (BER): én skadd base, for eksempel uracil etter deaminering'
+    - 'Nukleotideksisjon (NER): pyrimidindimerer etter UV-stråling. Flere nukleotider fjernes'
+    - 'Feilparingsreparasjon (MMR): feil fra replikasjonen, på den nye tråden'
+    - 'I alle tre fyller DNA-polymerase gapet, og DNA-ligase limer igjen'
+  links:
+    reactions:
+      [uracil-removal, dimer-incision, mismatch-excision, repair-gap-filling, repair-ligation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 110, 114, 116, 117 og 119' }
+
+- id: q-double-strand-repair
+  area: area-dna
+  moduleWeek: 16
+  topic: Reparasjon av dobbelttrådbrudd
+  type: compare
+  points: 4
+  origin: lecture
+  prompt: >-
+    Hva er forskjellen på ikke-homolog endeskjøting og homolog rekombinasjon?
+  keywords:
+    - 'Endeskjøting (NHEJ) limer endene rett sammen uten mal'
+    - 'NHEJ er raskest og vanligst, men gir ofte mutasjon'
+    - 'Homolog rekombinasjon bruker søsterkromatidet som mal'
+    - 'Homolog rekombinasjon er nøyaktig, men krever at DNA-et alt er kopiert (G2)'
+  links:
+    reactions: [non-homologous-end-joining, break-end-resection, strand-invasion-repair]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleus-replication-repair, loc: 's. 123, 124 og 125' }

@@ -90,16 +90,46 @@
   title: Arvestoffet
   role: core
   note: >-
-    Nukleotidmetabolismen er skrevet, men ikke tegnet på kartet ennå: PRPP, nysyntesen av
-    puriner (til IMP, og videre til AMP og GMP), kinasene, ribonukleotidreduktase, gjenbruk og
-    nedbrytning av puriner til urinsyre, nysyntesen av pyrimidiner og tymidylat med folat.
-    Veiene står i banearket og øves i «Øv» (området Nukleotider). På kartet er bare stubben
-    «til nukleotidsyntese» ved ribose-5-fosfat i pentosefosfatveien tegnet. Resten av
-    moduluken (DNA-struktur, kjernen, replikasjon og reparasjon) er planlagt, men har ingen
-    plass i kartet ennå.
+    Nysyntesen av puriner er tegnet i cytosol øst for mitokondriet: PRPP fra ribose-5-fosfat,
+    IMP, og videre til AMP og GMP. Nedbrytningen av puriner til urinsyre er tegnet i cytosol
+    sør for mitokondriet. Nederst i cytosol står nysyntesen av pyrimidiner, tymidylat med
+    folat, ribonukleotidreduktase, gjenbruk av puriner og kinasene. Alle veiene står også i
+    banearket og øves i «Øv» (området Nukleotider). DNA-replikasjonen, telomerene og de fem
+    reparasjonsveiene er tegnet i cellekjernen vest i cellen. Trinnene der er prosesser uten
+    balansert ligning.
   review:
     status: draft
     note: >-
       Tittelen er fra blokkplanen. Forelesningene om nukleotidmetabolismen (Jahnsen og
       Sekulić) ligger i mappen for moduluke 16, og moduluken er satt etter den. Det må
       bekreftes mot timeplanen.
+
+- week: 17
+  title: Transkripsjon, genregulering, epigenetikk
+  role: core
+  note: >-
+    Transkripsjonen, prosesseringen av mRNA, tRNA og rRNA med ribosomene er tegnet i
+    cellekjernen vest i cellen, med ferdig mRNA og ribosomale subenheter ut gjennom
+    kjerneporene. Trinnene er prosesser uten balansert ligning, så de har ikke noe
+    energiregnskap. Transkripsjon i bakterier, lac-operonet og laboratoriemetodene tegnes ikke
+    i levercellen. Transkripsjonen i bakterier har egne spørsmål i «Øv». Genreguleringen og epigenetikken er tegnet øverst i kjernen: DNA-metylering,
+    åpning og lukking av kromatin, og enhancere. Reguleringen av ferdig mRNA (mikroRNA,
+    redigering, stabilitet) er ikke tegnet.
+  review:
+    status: draft
+    note: Tittelen er fra blokkplanen. Moduluken følger mappen forelesningene ligger i.
+
+- week: 18
+  title: Proteinsyntese, genteknologi
+  role: core
+  note: >-
+    Translasjonen er tegnet i cytosol mellom cellekjernen og det ru ER-et: initieringen,
+    elongeringen som en ring med én runde for hvert kodon, og termineringen. Veien inn i ER for
+    sekretoriske proteiner går ned til den øverste cisternen. Ladingen av tRNA er forelest i
+    moduluke 17. Videre fra ER går proteinet til Golgi. Karboksyleringen med vitamin K,
+    fosforylering og ubiquitin med proteasomet er også tegnet, og mitokondrielt DNA i matriks.
+    Bakteriell translasjon og de molekylærbiologiske teknikkene tegnes ikke i
+    levercellen.
+  review:
+    status: draft
+    note: Tittelen er fra blokkplanen. Moduluken følger mappen forelesningene ligger i.

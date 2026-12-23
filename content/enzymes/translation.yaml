@@ -1,0 +1,114 @@
+# Enzymer, faktorer og komplekser i translasjonen og veien til ER (modulukene 17 og 18). Alt er
+# utkast (draft) til du selv har kontrollert det mot kilden.
+#
+# EC-numre og gennavn er utelatt, fordi de ikke er slått opp.
+
+- id: aminoacyl-trna-synthetase
+  name:
+    nb: 'aminoacyl-tRNA-syntetase'
+    en: 'aminoacyl-tRNA synthetase'
+    abbr: 'aaRS'
+  kind: enzyme
+  note: >-
+    Én spesifisitet for hver av de 20 aminosyrene i cytosol. Enzymet gjenkjenner både
+    aminosyren og kjennemerker på tRNA-et. Mange av dem leser korrektur, og feilraten er
+    typisk omtrent 1 av 10 000.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-1, loc: 's. 19 og 23' }
+      - { source: lecture-translation-2, loc: 's. 9 og 11' }
+
+- id: eukaryotic-initiation-factors
+  name:
+    nb: 'eukaryote initieringsfaktorer'
+    en: 'eukaryotic initiation factors'
+    abbr: 'eIF'
+  kind: protein-complex
+  note: >-
+    Noen gjenkjenner 5′-cap. eIF2 med GTP bærer initiator-tRNA.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 26 og 27' }
+
+- id: eef1a
+  name:
+    nb: 'elongeringsfaktor 1A'
+    en: 'elongation factor 1A'
+    abbr: 'eEF1A'
+  kind: enzyme
+  note: >-
+    En GTPase som leverer aminoacyl-tRNA til A-setet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 33 og 36' }
+
+- id: ribosomal-peptidyl-transferase
+  name:
+    nb: 'peptidyltransferasen i ribosomet'
+    en: 'ribosomal peptidyl transferase'
+    abbr: 'ribosomet'
+    aliases: ['peptidyltransferase', 'ribozym', 'ribozyme']
+  kind: ribonucleoprotein
+  note: >-
+    Ribosomet er et ribozym: det er rRNA og ikke et protein som katalyserer peptidbindingen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-1, loc: 's. 48' }
+      - { source: lecture-translation-2, loc: 's. 14 og 49' }
+
+- id: eef2
+  name:
+    nb: 'elongeringsfaktor 2'
+    en: 'elongation factor 2'
+    abbr: 'eEF2'
+  kind: enzyme
+  note: >-
+    En GTPase som driver translokasjonen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 39' }
+
+- id: release-factors
+  name:
+    nb: 'frigjøringsfaktorer'
+    en: 'release factors'
+    abbr: 'eRF1/eRF3'
+    aliases: ['eRF1', 'eRF3', 'termineringsfaktorer']
+  kind: protein-complex
+  note: >-
+    eRF1 ligner på et tRNA i form og gjenkjenner stoppkodonet. eRF3 er en GTPase.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 42 og 43' }
+
+- id: sec61-translocon
+  name:
+    nb: 'Sec61-translokonet'
+    en: 'Sec61 translocon'
+    abbr: 'Sec61'
+    aliases: ['translokon', 'translocon']
+  kind: protein-complex
+  note: >-
+    Kanalen i ER-membranen. SRP-reseptoren står ved siden av og tar imot ribosomet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 73, 74 og 75' }
+
+- id: signal-peptidase
+  name:
+    nb: 'signalpeptidase'
+    en: 'signal peptidase'
+  kind: enzyme
+  note: >-
+    Sitter i ER-membranen og klipper av signalpeptidet på lumensiden.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 76' }

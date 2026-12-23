@@ -39,13 +39,14 @@ export function formatCoefficient(value: number): string {
  * som drives av en gradient (ATP-syntasen) får ikke merket «irreversibel»: pilen i figuren
  * sier noe om retningen der, ikke om kjemien.
  */
-export type ReactionKind = 'transport' | 'driven' | 'reversible' | 'irreversible'
+export type ReactionKind = 'process' | 'transport' | 'driven' | 'reversible' | 'irreversible'
 
 export function reactionKind(reaction: {
   flags: readonly ReactionFlag[]
   drivenBy: readonly unknown[]
   reversible: boolean
 }): ReactionKind {
+  if (reaction.flags.includes('process')) return 'process'
   if (reaction.flags.includes('transport')) return 'transport'
   if (reaction.drivenBy.length > 0) return 'driven'
   return reaction.reversible ? 'reversible' : 'irreversible'
@@ -60,6 +61,7 @@ export const FLAG_LABELS: Record<ReactionFlag, string> = {
   'proton-pumping': 'protonpumping',
   uncoupling: 'frikopling',
   anaplerotic: 'anaplerotisk',
+  process: 'prosess',
 }
 
 export const EFFECT_LABELS: Record<Regulation['effect'], string> = {
@@ -102,6 +104,8 @@ export const ENZYME_KIND_LABELS: Record<Enzyme['kind'], string> = {
   'respiratory-complex': 'respirasjonskompleks',
   transporter: 'transportør',
   'uncoupling-protein': 'frikoplingsprotein',
+  'protein-complex': 'proteinkompleks',
+  ribonucleoprotein: 'RNA–protein-kompleks',
 }
 
 export const COMPARTMENT_KIND_LABELS: Record<Compartment['kind'], string> = {
@@ -205,6 +209,8 @@ export const UI = {
   perPass: 'Per molekyl gjennom trinnet',
   reversible: 'reversibel',
   irreversible: 'irreversibel',
+  /** Merket for et prosesstrinn (flagget process): ingen balansert ligning. */
+  processTag: 'prosess, uten balansert ligning',
   /** Merket for en transportør (flagget transport). */
   transportTag: 'transport over membranen',
   /** Merket for et enzym som drives av en gradient: «drives av H⁺-gradienten». */

@@ -104,7 +104,7 @@ export const Compartment = z.strictObject({
   parent: Id.optional(),
   /** Bare for membraner: [ytre side, indre side]. */
   separates: z.tuple([Id, Id]).optional(),
-  organelle: z.enum(['mitochondrion', 'er', 'peroxisome', 'nucleus']).optional(),
+  organelle: z.enum(['mitochondrion', 'er', 'peroxisome', 'nucleus', 'golgi']).optional(),
   /** Kort navn der plassen er liten (regnskapet i reisen: «8 matriks»). Utelatt: `name.nb`. */
   short: Nb.optional(),
   note: Nb.optional(),
@@ -216,6 +216,10 @@ export const EnzymeKind = z.enum([
   'respiratory-complex',
   'transporter',
   'uncoupling-protein',
+  /** Flere proteiner som arbeider sammen (RNA-polymerasene, transkripsjonsfaktorene). */
+  'protein-complex',
+  /** RNA og protein sammen (spleisosomet, ribosomet). */
+  'ribonucleoprotein',
 ])
 
 export const Enzyme = z
@@ -339,6 +343,13 @@ export const ReactionFlag = z.enum([
   'proton-pumping',
   'uncoupling',
   'anaplerotic',
+  /**
+   * Et prosesstrinn (transkripsjon, spleising, translasjon): deltakerne sier hva som går inn
+   * og kommer ut, men ligningen er ikke balansert, fordi antallet avhenger av lengden på
+   * genet eller mRNA-et. Trinnet teller ikke i noe regnskap, og par- og karbonsjekken
+   * gjelder ikke. `reversible` skal være false, og trinnet får merket «prosess».
+   */
+  'process',
 ])
 
 /**
@@ -629,6 +640,8 @@ export const CompartmentShape = z
   .strictObject({
     /** Rektangel i verdenskoordinater. */
     rect: Rect.optional(),
+    /** Flere steder på kartet der samme rom er tegnet (ER-lumen i det ru ER-et). */
+    also: z.array(Rect).optional(),
     /** Hjørneradius for `rect` (mitokondriet tegnes som avrundet rektangel). */
     radius: z.number().nonnegative().optional(),
     /** SVG-path i verdenskoordinater, som alternativ til `rect`. */
@@ -659,7 +672,7 @@ export const CompartmentShape = z
  * Familien en vei hører til på kartet: en redaksjonell gruppering for kartet, ikke
  * foreleserens inndeling.
  */
-export const RouteFamily = z.enum(['carb', 'energy', 'lipid', 'nitrogen', 'other'])
+export const RouteFamily = z.enum(['carb', 'energy', 'lipid', 'nitrogen', 'gene', 'other'])
 
 /** Rang på kartet: 1 hovedvei, 2 vei, 3 sidevei. */
 export const RouteRank = z.union([z.literal(1), z.literal(2), z.literal(3)])
@@ -735,6 +748,8 @@ export const RouteHint = z.strictObject({
 export const WorldLayout = z.strictObject({
   /** Verdens størrelse [bredde, høyde], f.eks. [6000, 4000]. */
   size: z.tuple([z.number().positive(), z.number().positive()]),
+  /** Verdens øvre venstre hjørne. Negativ x når verden har vokst mot vest. */
+  origin: z.tuple([z.number(), z.number()]).default([0, 0]),
   /** Rutenett for snapping. Ingen vinkelregler. */
   grid: z.number().positive().default(20),
   /**
@@ -793,7 +808,7 @@ export const WorldLayout = z.strictObject({
       z.strictObject({
         name: Nb,
         letter: z.string().max(1),
-        shape: z.enum(['hex', 'circle', 'square', 'diamond', 'none']),
+        shape: z.enum(['hex', 'circle', 'square', 'diamond', 'triangle', 'none']),
       }),
     )
     .optional(),
@@ -905,6 +920,11 @@ export const WorldLayout = z.strictObject({
     .optional(),
   /** Boksen «hele cellen» tilpasses til. Utelatt = hele verden. */
   fit: Rect.optional(),
+  /**
+   * Boksen «hele cellen» tilpasses til på en smal skjerm (telefon). Navnene må ha en minste
+   * skala, så der vises metabolismen, og resten av cellen nås ved å dra kartet.
+   */
+  fitNarrow: Rect.optional(),
 })
 
 export const LayoutTemplate = z.discriminatedUnion('kind', [
@@ -1327,6 +1347,8 @@ export const CellLabel = z
     anchor: z.enum(['start', 'middle', 'end']).default('middle'),
     /** Skjules når hele cellen er svært liten (smal skjerm). */
     minor: z.boolean().default(false),
+    /** Vises bare når hele cellen vises: fra nivået «vei» tar kompartmentnavnet over. */
+    farOnly: z.boolean().default(false),
     /** Rommet navnet står i (fargen bak teksten). Utelatt = cytosol. */
     halo: z.enum(['extracellular', 'ims', 'matrix', 'nucleus']).optional(),
     /** Fest pekestreken til nærmeste pore/ribosom, eller navnet til nærmeste polysom. */
@@ -1438,6 +1460,9 @@ export const CellLayout = z.strictObject({
     pores: z.number().int().min(2),
     /** Åpningen i en pore, fra membran til membran. */
     poreGap: z.number().positive(),
+    /** Løse klumper og tråder av kromatin inne i kjernen. 0 der veier står i stedet. */
+    clumps: z.number().int().nonnegative().default(9),
+    threads: z.number().int().nonnegative().default(10),
     /** `at` er relativt til c. */
     nucleolus: z.strictObject({
       at: Pt,
@@ -1460,6 +1485,16 @@ export const CellLayout = z.strictObject({
           attach: z.number().optional(),
           /** Punkter flaket fortsetter gjennom som glatt ER (uten ribosomer). */
           tail: z.array(Pt).optional(),
+        }),
+      )
+      .default([]),
+    /** Ru ER uavhengig av kjernen: cisterner langs egne senterlinjer, med ribosomer. */
+    rough: z
+      .array(
+        z.strictObject({
+          pts: z.array(Pt).min(2),
+          /** Egen halv bredde, når cisternen trenger plass til stasjoner i lumen. */
+          halfWidth: z.number().positive().optional(),
         }),
       )
       .default([]),

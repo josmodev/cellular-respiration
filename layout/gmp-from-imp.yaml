@@ -1,0 +1,16 @@
+# Fra IMP til GMP (moduluke 16): den østre grenen under IMP, som i forelesningenes figurer.
+# Enzymene står øst for grenen (side: left), så navnene går klar av grenen til AMP.
+#
+# origin er IMP, som layout/purine-synthesis.yaml plasserer.
+
+pathway: gmp-from-imp
+origin: [6660, 2320]
+template: { kind: free }
+
+nodes:
+  xmp: { at: [180, 260], label: E }
+  gmp: { at: [180, 500], label: E }
+
+edges:
+  imp-dehydrogenase: { via: [[180, 0]], corner: 40, side: left, enzymeAt: 0.64 }
+  gmp-synthetase: { side: left }

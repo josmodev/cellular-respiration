@@ -317,14 +317,22 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
   const cell = graph.layout.cell
   if (!cell) throw new Error('layout/cell.yaml mangler')
   const zoneRects: Rect[] = map.zones.map((z) => [z.box.x, z.box.y, z.box.w, z.box.h])
-  const art: CellArt = buildCellArt(cell, { size: map.size, zones: zoneRects, scaleText: 'ca.' })
+  const art: CellArt = buildCellArt(cell, {
+    size: map.size,
+    origin: map.origin,
+    zones: zoneRects,
+    scaleText: 'ca.',
+  })
   const T = cell.membrane.thickness
 
   /**
    * Hvor hver vei ligger i cellen: rommet den ligger helt inne i, eller membranene den
    * går over. Sonene selv står i layout/world.yaml.
    */
-  const ZONES: Record<string, { in?: 'cytosol' | 'matrix'; crosses?: MembraneGroup[] }> = {
+  const ZONES: Record<
+    string,
+    { in?: 'cytosol' | 'matrix' | 'nucleus'; crosses?: MembraneGroup[] }
+  > = {
     'membrane-transport': { crosses: ['plasma'] },
     glycolysis: { in: 'cytosol' },
     'anaerobic-glycolysis': { in: 'cytosol' },
@@ -395,20 +403,71 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     'urea-cycle': { crosses: ['mito-outer', 'mito-inner'] },
     'aspartate-argininosuccinate-shunt': { crosses: ['mito-outer', 'mito-inner'] },
     'urea-synthesis-from-glutamate': { crosses: ['mito-outer', 'mito-inner'] },
+    // Nysyntesen av puriner (moduluke 16) i cytosol øst for mitokondriet.
+    'purine-synthesis': { in: 'cytosol' },
+    'prpp-synthesis': { in: 'cytosol' },
+    'amp-from-imp': { in: 'cytosol' },
+    'gmp-from-imp': { in: 'cytosol' },
+    // Nedbrytningen av puriner (moduluke 16) i cytosol sør for mitokondriet.
+    'purine-degradation-amp-via-imp': { in: 'cytosol' },
+    'purine-degradation-amp-via-adenosine': { in: 'cytosol' },
+    'purine-degradation-gmp': { in: 'cytosol' },
+    // De fem andre nukleotidveiene (moduluke 16) i stripen nederst i cytosol.
+    'pyrimidine-synthesis': { in: 'cytosol' },
+    'thymidylate-synthesis': { in: 'cytosol' },
+    'deoxyribonucleotide-synthesis': { in: 'cytosol' },
+    'purine-salvage': { in: 'cytosol' },
+    'nucleotide-phosphorylation': { in: 'cytosol' },
+    // Moduluke 17: innenfor kjernehylsteret (ingen membran går gjennom).
+    'dna-replication': { in: 'nucleus' },
+    'telomere-maintenance': { in: 'nucleus' },
+    'nucleotide-excision-repair': { in: 'nucleus' },
+    'base-excision-repair': { in: 'nucleus' },
+    'mismatch-repair': { in: 'nucleus' },
+    'homologous-recombination': { in: 'nucleus' },
+    'end-joining-repair': { in: 'nucleus' },
+    transcription: { in: 'nucleus' },
+    'mrna-processing': { in: 'nucleus' },
+    'trna-synthesis': { in: 'nucleus' },
+    'rrna-synthesis': { in: 'nucleus' },
+    // Modulukene 17 og 18: translasjonen i cytosol, og veien til ER ned i den øverste cisternen.
+    'trna-charging': { in: 'cytosol' },
+    'translation-initiation': { in: 'cytosol' },
+    'translation-elongation': { in: 'cytosol' },
+    'translation-termination': { in: 'cytosol' },
+    'er-targeting': { crosses: ['er'] },
+    // Modulukene 17 og 18: genreguleringen, modifikasjonene av proteiner og mitokondrielt DNA.
+    'chromatin-remodeling': { in: 'nucleus' },
+    'dna-methylation': { in: 'nucleus' },
+    'enhancer-activation': { in: 'nucleus' },
+    'secretory-protein-modification': { crosses: ['golgi', 'vesicle'] },
+    'vitamin-k-carboxylation': { crosses: ['er'] },
+    'protein-phosphorylation': { in: 'cytosol' },
+    'ubiquitin-proteasome-pathway': { in: 'cytosol' },
+    'mitochondrial-gene-expression': { in: 'matrix' },
+    'mitochondrial-dna-replication': { in: 'matrix' },
   }
 
   interface Area {
     label: string
     rect: Rect
-    in?: 'cytosol' | 'matrix' | 'peroxisome'
+    in?: 'cytosol' | 'matrix' | 'peroxisome' | 'nucleus'
     crosses?: readonly MembraneGroup[]
   }
   /**
    * Ekstra områder for en vei som alt har et hovedområde (`partOf` veien selv): trinnet i
    * ER-lumen i glukoneogenesen ligger på tvers av en cisterne i det glatte ER-et.
    */
-  const EXTRA: Record<string, { in?: 'cytosol' | 'matrix'; crosses?: MembraneGroup[] }> = {
+  const EXTRA: Record<
+    string,
+    { in?: 'cytosol' | 'matrix' | 'nucleus'; crosses?: MembraneGroup[] }
+  > = {
     gluconeogenesis: { crosses: ['er'] },
+    // Utenfor kjerneporene: ferdig mRNA og de ribosomale subenhetene i cytosol.
+    'mrna-processing': { in: 'cytosol' },
+    'rrna-synthesis': { in: 'cytosol' },
+    // Glykoproteinet i den øverste cisternen i det ru ER-et.
+    'secretory-protein-modification': { crosses: ['er'] },
     // Stripen vest for reguleringen av fruktose-2,6-bisfosfat, der avgreningen ender i glukose.
     glycogenolysis: { in: 'cytosol' },
     // Ureasyklusens matriks-del og karbamylfosfat, og glutamat over sløyfen i
@@ -435,6 +494,7 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       !art.groups['mito-outer'].some((m) => G.inside(p, m.pts)) &&
       !G.inside(p, art.nucleusMid),
     matrix: (p: G.Point) => G.inside(p, bigInner.pts),
+    nucleus: (p: G.Point) => G.inside(p, art.nucleusMid),
     peroxisome: (p: G.Point) => art.groups.peroxisome.some((m) => G.inside(p, m.pts)),
   }
   const corners = ([x, y, w, h]: Rect): G.Point[] => [
@@ -467,8 +527,8 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     for (const zone of extra) expect(main.some((z) => z.pathway === zone.pathway)).toBe(true)
   })
 
-  test('verden har vokst nedover, og ingen sone har flyttet seg', () => {
-    expect(map.size).toEqual([7200, 5700])
+  test('verden har vokst nedover og mot vest, og ingen sone har flyttet seg', () => {
+    expect(map.size).toEqual([11000, 6500])
     // Et andre område for samme vei står som «vei (2)».
     const rects: Record<string, Rect> = {}
     map.zones.forEach((z, i) => {
@@ -489,6 +549,11 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       [5680, 3500, 380, 640],
       [5300, 3700, 380, 440],
       [3040, 1300, 520, 330],
+      // Moduluke 17: ferdig mRNA og de ribosomale subenhetene i cytosol, utenfor kjerneporene.
+      [160, 3620, 440, 300],
+      [160, 4360, 440, 280],
+      // Moduluke 18: glykoproteinet i ER-lumen.
+      [2620, 4600, 220, 140],
     ])
     expect(cell.proposedZones.map((z) => z.id)).toEqual(['peroxisomal-oxidation'])
     expect(rects).toEqual({
@@ -599,6 +664,46 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       // 260]). Den ligger nå mellom ringen og karbamylfosfat (moduluke 15).
       'heme-synthesis': [5120, 3600, 160, 100],
       anaplerosis: [3160, 2970, 830, 100],
+      // Nysyntesen av puriner (moduluke 16) er ny. Ingen andre områder flyttet seg.
+      'purine-synthesis': [6300, 1500, 740, 1380],
+      'prpp-synthesis': [6300, 1500, 740, 1380],
+      'amp-from-imp': [6300, 1500, 740, 1380],
+      'gmp-from-imp': [6300, 1500, 740, 1380],
+      // Nedbrytningen av puriner (moduluke 16), der tre lysosomer og et lite mitokondrie sto.
+      'purine-degradation-amp-via-imp': [4530, 4840, 1900, 600],
+      'purine-degradation-amp-via-adenosine': [4530, 4840, 1900, 600],
+      'purine-degradation-gmp': [4530, 4840, 1900, 600],
+      // De fem andre nukleotidveiene (moduluke 16), i stripen som kom til da cellen ble høyere.
+      'pyrimidine-synthesis': [2940, 5550, 3860, 360],
+      'thymidylate-synthesis': [4640, 5920, 1140, 240],
+      'deoxyribonucleotide-synthesis': [2980, 5990, 1480, 190],
+      'purine-salvage': [560, 5600, 1060, 440],
+      'nucleotide-phosphorylation': [1740, 5600, 1180, 440],
+      'dna-replication': [-3260, 2200, 1960, 520],
+      'telomere-maintenance': [-1300, 2340, 860, 240],
+      'nucleotide-excision-repair': [-3380, 2780, 1900, 720],
+      'base-excision-repair': [-3380, 2780, 1900, 720],
+      'mismatch-repair': [-3380, 2780, 1900, 720],
+      'homologous-recombination': [-1460, 2780, 1120, 720],
+      'end-joining-repair': [-1460, 2780, 1120, 720],
+      transcription: [-3420, 3620, 1280, 300],
+      'mrna-processing': [-2140, 3620, 1560, 300],
+      'trna-synthesis': [-1560, 4110, 1000, 260],
+      'rrna-synthesis': [-2940, 4560, 1700, 340],
+      'trna-charging': [620, 3940, 660, 600],
+      'translation-initiation': [620, 3620, 720, 300],
+      'translation-elongation': [1340, 3620, 780, 900],
+      'translation-termination': [2120, 3620, 520, 260],
+      'er-targeting': [2120, 4160, 500, 580],
+      'chromatin-remodeling': [-2420, 1740, 1460, 360],
+      'dna-methylation': [-2660, 1500, 1540, 210],
+      'enhancer-activation': [-2420, 1740, 1460, 360],
+      'secretory-protein-modification': [3380, 4860, 860, 340],
+      'vitamin-k-carboxylation': [1260, 4600, 600, 140],
+      'protein-phosphorylation': [2080, 5190, 760, 160],
+      'ubiquitin-proteasome-pathway': [560, 5200, 1140, 240],
+      'mitochondrial-gene-expression': [4820, 4145, 1160, 100],
+      'mitochondrial-dna-replication': [4820, 4145, 1160, 100],
     })
   })
 
@@ -613,9 +718,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
 
   test('tegningen ligger inne i verden', () => {
     const [x0, y0, x1, y1] = G.bbox(art.membranes.flatMap((m) => m.pts))
-    expect(x0 - T / 2).toBeGreaterThan(0)
+    expect(x0 - T / 2).toBeGreaterThan(map.origin[0])
     expect(y0 - T / 2).toBeGreaterThan(0)
-    expect(x1 + T / 2).toBeLessThan(map.size[0])
+    expect(x1 + T / 2).toBeLessThan(map.origin[0] + map.size[0])
     expect(y1 + T / 2).toBeLessThan(map.size[1])
   })
 
@@ -642,7 +747,12 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
   })
 
   test('tegningen er den samme hver gang den regnes ut', () => {
-    const again = buildCellArt(cell, { size: map.size, zones: zoneRects, scaleText: 'ca.' })
+    const again = buildCellArt(cell, {
+      size: map.size,
+      origin: map.origin,
+      zones: zoneRects,
+      scaleText: 'ca.',
+    })
     expect(again.groupPath).toEqual(art.groupPath)
     expect(again.free).toEqual(art.free)
     expect(again.nucleus).toEqual(art.nucleus)
@@ -811,7 +921,7 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     expect(T).toBe(GLYPH_THICKNESS)
     const thick = buildCellArt(
       { ...cell, membrane: { ...cell.membrane, thickness: 2 * T } },
-      { size: map.size, zones: zoneRects },
+      { size: map.size, origin: map.origin, zones: zoneRects },
     )
     const scaleOf = (transform: string) => {
       const [a, b] = transform.slice(7).split(' ').map(Number)
@@ -856,8 +966,8 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     expect(organelles.every((l) => l.lod === 'far')).toBe(true)
     for (const l of art.labels) {
       expect(Number.isFinite(l.x) && Number.isFinite(l.y), l.text).toBe(true)
-      expect(l.x).toBeGreaterThan(0)
-      expect(l.x).toBeLessThan(map.size[0])
+      expect(l.x).toBeGreaterThan(map.origin[0])
+      expect(l.x).toBeLessThan(map.origin[0] + map.size[0])
       expect(l.y).toBeGreaterThan(0)
       expect(l.y).toBeLessThan(map.size[1])
     }
@@ -870,7 +980,7 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     expect(scale).toHaveLength(art.scaleMarks.length)
     expect(scale.every((l) => l.text === 'ca.' && l.lod === 'atom')).toBe(true)
     expect(
-      buildCellArt(cell, { size: map.size, zones: zoneRects }).labels.filter(
+      buildCellArt(cell, { size: map.size, origin: map.origin, zones: zoneRects }).labels.filter(
         (l) => l.kind === 'scale',
       ),
     ).toEqual([])
@@ -967,7 +1077,7 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     covers('cytosol', art.groups.plasma[0].pts, 140)
     covers('omm', art.groups['mito-outer'][0].pts, 70)
     covers('matrix', bigInner.pts, 70)
-    expect(boxOf('extracellular')).toEqual({ x: 0, y: 0, w: 7200, h: 5700 })
+    expect(boxOf('extracellular')).toEqual({ x: -3800, y: 0, w: 11000, h: 6500 })
   })
 
   /* ---------- lipidlaget ---------- */
@@ -986,8 +1096,8 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
 
     test('antallet lipider og fliser er innenfor budsjettet', () => {
       expect(index.lipids).toBeGreaterThan(0)
-      expect(index.lipids).toBeLessThan(45000)
-      expect(index.tiles.size).toBeLessThan(300)
+      expect(index.lipids).toBeLessThan(55000)
+      expect(index.tiles.size).toBeLessThan(340)
       const largest = Math.max(...[...index.tiles.values()].map((t) => t.length / 5))
       expect(largest).toBeLessThan(700)
       expect([...index.tiles.values()].reduce((sum, t) => sum + t.length / 5, 0)).toBe(index.lipids)
@@ -1238,6 +1348,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     // «frie ribosomer (polysom)» står nå sør for lysosomene, like under stubben «til muskel,
     // hjerte og hjerne», og navnet har flyttet ca. 1050 ned (layout/cell.yaml).
     //
+    // Moduluke 18 (mitokondrielt DNA): én crista er kortere, så raden får plass i matriks, og
+    // områdene i ER og Golgi holder bundne ribosomer borte.
+    //
     // Slår denne testen feil etter en bevisst endring i layout/cell.yaml (for eksempel når
     // GLUT-plassholderen fjernes fordi membrantransporten er bygget): se over tegningen i
     // nettleseren, og skriv så inn de nye tallene her.
@@ -1279,24 +1392,25 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       tiles: index.tiles.size,
       largestTile: Math.max(...[...index.tiles.values()].map((t) => t.length / 5)),
     }).toEqual({
-      membranes: 69,
+      membranes: 74,
       groups: {
         plasma: 1,
-        'mito-outer': 5,
-        'mito-inner': 5,
-        envelope: 14,
-        er: 15,
+        'mito-outer': 6,
+        'mito-inner': 6,
+        envelope: 18,
+        er: 16,
         golgi: 6,
         vesicle: 14,
-        lysosome: 5,
+        lysosome: 3,
         peroxisome: 4,
       },
-      totalLength: 118040,
-      plasma: [76, 312, 7129, 5543],
+      totalLength: 143624,
+      plasma: [-3726, 312, 7128, 6343],
       mitoOuter: [2949, 1880, 6256, 4770],
       mitoInner: [3061, 2215, 6143, 4658],
-      boundRibosomes: 358,
-      freeRibosomes: 115,
+      boundRibosomes: 526,
+      // 115 (9 polysomer) før purinene (moduluke 16) tok cytosol øst og sør for mitokondriet.
+      freeRibosomes: 85,
       clearance: {
         oxphos: 4,
         'beta-oxidation': 12,
@@ -1305,11 +1419,15 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
         glycolysis: 145,
         'peroxisomal-oxidation': 28,
       },
-      minRadius: 15.1,
+      minRadius: 15,
       // 39941 med plassholderen for GLUT. Bæreren for glukoseopptaket er smalere.
       // 41172 med de to cisternene i lipidsyntesen (moduluke 15).
-      lipids: 41172,
-      tiles: 251,
+      // 39026 og 232 fliser (251 før) da tre lysosomer og et lite mitokondrie ble tatt bort for
+      // nedbrytningen av puriner (moduluke 16).
+      // Så ble cellen 800 høyere nederst, med ett lysosom og ett lite mitokondrie til.
+      // Så fikk cellekjernen et eget rom i vest (moduluke 16–18): 40864 og 245 før.
+      lipids: 50144,
+      tiles: 312,
       largestTile: 622,
     })
   })
@@ -1451,8 +1569,8 @@ describe('blodkaret over cellen', () => {
   if (!cell || !blood?.vessel) throw new Error('cell.yaml eller blood.vessel mangler')
   const vessel = blood.vessel
   const zoneRects: Rect[] = map.zones.map((z) => [z.box.x, z.box.y, z.box.w, z.box.h])
-  const art = buildCellArt(cell, { size: map.size, zones: zoneRects })
-  const v = buildVessel(vessel, vesselReach(map.size[0], MIN_ZOOM))
+  const art = buildCellArt(cell, { size: map.size, origin: map.origin, zones: zoneRects })
+  const v = buildVessel(vessel, vesselReach(map.size[0], MIN_ZOOM, map.origin[0]))
   const T = cell.membrane.thickness
   /** Veggen er tre membranbredder bred (src/map/far.css): halvparten på hver side av midtlinjen. */
   const HALF_NEAR = 1.5 * T
@@ -1462,17 +1580,18 @@ describe('blodkaret over cellen', () => {
     Math.min(...plasma.filter((p) => Math.abs(p[0] - x) < 12).map((p) => p[1]))
 
   test('tegnes likt hver gang (fast frø)', () => {
-    expect(buildVessel(vessel, vesselReach(map.size[0], MIN_ZOOM))).toEqual(v)
+    expect(buildVessel(vessel, vesselReach(map.size[0], MIN_ZOOM, map.origin[0]))).toEqual(v)
   })
 
   test('går ut av bildet på begge sider, også helt zoomet ut på en bred skjerm', () => {
     const [w] = map.size
+    const middle = map.origin[0] + w / 2
     // Panoreringsflaten i MapCanvas (translateExtent) går fra -¼ til 1¼ av bredden. Er den
     // smalere enn skjermen, sentrerer d3 den: midten av bildet er da midten av verden.
     const half = Math.max(0.75 * w, WIDEST_SCREEN / MIN_ZOOM / 2)
     for (const line of [v.near, v.far]) {
-      expect(line[0][0]).toBeLessThan(w / 2 - half)
-      expect(line[line.length - 1][0]).toBeGreaterThan(w / 2 + half)
+      expect(line[0][0]).toBeLessThan(middle - half)
+      expect(line[line.length - 1][0]).toBeGreaterThan(middle + half)
     }
     // Ute i forlengelsen er veggen rett og hel: åpningene og blodcellene står bare der karet
     // er tegnet i layout/world.yaml.

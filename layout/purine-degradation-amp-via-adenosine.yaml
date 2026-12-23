@@ -1,0 +1,20 @@
+# Nedbrytningen av AMP til urinsyre via adenosin (moduluke 16): rett fram i den øverste raden.
+# Trinnene fra inosin tegnes av layout/purine-degradation-amp-via-imp.yaml (shared), som også
+# har kopien av AMP (ghostsFrom).
+#
+# origin er kopien av AMP.
+
+pathway: purine-degradation-amp-via-adenosine
+origin: [4560, 4940]
+template: { kind: free }
+
+ghostsFrom: purine-degradation-amp-via-imp
+
+nodes:
+  adenosine: { at: [360, 0], label: N, labelOffset: [0, -6] }
+
+shared: [pnp-inosine, xanthine-oxidase-hypoxanthine, xanthine-oxidase-xanthine]
+
+edges:
+  nucleotidase-amp: { side: left, badgeAside: false }
+  adenosine-deaminase: { side: left, badgeAside: false }

@@ -18,13 +18,14 @@
     hex: 'M -6.5 0 L -3.25 -5.6 H 3.25 L 6.5 0 L 3.25 5.6 H -3.25 Z',
     circle: 'M -6 0 A 6 6 0 1 0 6 0 A 6 6 0 1 0 -6 0 Z',
     square: 'M -5.4 -5.4 H 5.4 V 5.4 H -5.4 Z',
+    triangle: 'M 0 -7.6 L 7.6 5.6 H -7.6 Z',
     diamond: 'M 0 -6.8 L 6.8 0 L 0 6.8 L -6.8 0 Z',
   }
 </script>
 
 <script lang="ts">
   interface Props {
-    /** Familie-id (carb, energy, lipid, nitrogen): fargen --fam-<id>. */
+    /** Familie-id (carb, energy, lipid, nitrogen, gene): fargen --fam-<id>. */
     family: string
     info: FamilyInfo
     x?: number

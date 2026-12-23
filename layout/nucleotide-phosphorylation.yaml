@@ -1,0 +1,28 @@
+# Fosforyleringen av nukleotidene (moduluke 16), under cellekjernen: GMP til GDP og GTP øverst,
+# AMP til ADP og CDP til CTP under. Alle trinnene er reversible.
+#
+# origin er kopien av GMP.
+
+pathway: nucleotide-phosphorylation
+origin: [1800, 5700]
+template: { kind: free }
+
+nodes:
+  gdp: { at: [380, 0], label: N, labelOffset: [0, -6] }
+  gtp: { at: [760, 0], label: N, labelOffset: [0, -6] }
+  cdp: { at: [680, 260], label: N, labelOffset: [0, -6] }
+  adp: { at: [380, 260], label: N, labelOffset: [0, -6] }
+
+ghosts:
+  - { node: gmp, at: [0, 0], label: N, labelOffset: [0, -6] }
+  - { node: amp, at: [0, 260], label: N, labelOffset: [0, -6] }
+  - { node: ctp, at: [1060, 260], label: N, labelOffset: [0, -6] }
+
+edges:
+  adenylate-kinase: { side: left, badgeAside: false }
+  guanylate-kinase: { side: left, badgeAside: false }
+  ndp-kinase-gdp: { side: left, badgeAside: false }
+  ndp-kinase-cdp: { side: left, badgeAside: false }
+
+# Nivået «celle»: én strek for de fire korte trinnene.
+far: 'M 1800 5830 L 2860 5830'

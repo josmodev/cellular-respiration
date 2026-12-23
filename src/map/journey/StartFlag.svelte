@@ -13,9 +13,11 @@
 
   interface Props {
     flags: readonly StartFlag[]
+    /** Smal skjerm: et flagg med `align: left` står til høyre fra stasjonen. */
+    narrow?: boolean
   }
 
-  let { flags }: Props = $props()
+  let { flags, narrow = false }: Props = $props()
 
   const FONT = 11.5
   /**
@@ -55,9 +57,11 @@
       <g
         transform="translate({flag.align === 'right'
           ? -RIGHT_X
-          : flag.align === 'start'
+          : flag.align === 'start' || (flag.align === 'left' && narrow)
             ? -START_X
-            : -w / 2} {-GAP - HEIGHT / 2})"
+            : flag.align === 'left'
+              ? START_X - w
+              : -w / 2} {-GAP - HEIGHT / 2})"
       >
         <rect
           class="mk-start-pill"

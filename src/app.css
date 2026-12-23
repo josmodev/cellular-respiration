@@ -336,6 +336,7 @@
   /* ER-lumen som kompartment (glukose-6-fosfatase): samme farge bak tekst og buer der */
   --compartment-er-lumen: var(--compartment-er);
   --compartment-golgi: light-dark(#f1dc9c, #453b1c);
+  --compartment-golgi-lumen: var(--compartment-golgi);
   --compartment-vesicle: light-dark(#f6e9bd, #4c4324);
   --compartment-lysosome: light-dark(#e6b7c0, #4b2b33);
   --compartment-peroxisome: light-dark(#c9dfb9, #2a3e2b);
@@ -385,6 +386,9 @@
   --line-muted: light-dark(#8f98a1, #66717c);
   --irreversible: light-dark(#c5432c, #f6927b);
   --irreversible-edge: light-dark(#66190d, #a2412d);
+  /* Prosesstrinn (transkripsjon, translasjon): én retning, men ingen balansert ligning. */
+  --process: light-dark(#a8326e, #e58fb8);
+  --process-edge: light-dark(#561336, #94446a);
   /* Romben på det hastighetsbegrensende trinnet. --rate-limiting er for tekst og kantlinjer. */
   --rate-fill: light-dark(#e2a021, #ecbb5c);
   --rate-edge: light-dark(#6b4303, #8a6410);
@@ -488,6 +492,7 @@
   --fam-energy: light-dark(#c05a1c, #e39a6c);
   --fam-lipid: light-dark(#8f6c00, #d6b24a);
   --fam-nitrogen: light-dark(#6b4fb0, #ab98e0);
+  --fam-gene: light-dark(#a8326e, #e58fb8);
   --fam-other: light-dark(#77776e, #9a9a90);
   /*
    * Mestringsfargen på veiene (SPEC.md §5.7): grå for klasse 0, så én blågrønn skala fra

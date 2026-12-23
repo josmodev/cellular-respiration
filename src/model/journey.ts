@@ -331,13 +331,14 @@ export const Journey = z.strictObject({
    * midt over den (en stasjon helt i vest, der et midtstilt flagg havner utenfor skjermen).
    * `align: right`: som `start`, men flagget begynner et stykke til høyre for stasjonen, så
    * det som står like til venstre for den, er fritt (veinavnet «pyruvatoksidasjon» under
-   * pyruvat i den utzoomede cellen, over alanin).
+   * pyruvat i den utzoomede cellen, over alanin). `align: left`: flagget slutter ved
+   * stasjonen. På en smal skjerm, der det ville havnet utenfor, står det som `start`.
    */
   flag: z
     .strictObject({
       text: Nb,
       at: NodeKey,
-      align: z.enum(['center', 'start', 'right']).optional(),
+      align: z.enum(['center', 'start', 'right', 'left']).optional(),
     })
     .optional(),
   start: z.strictObject({

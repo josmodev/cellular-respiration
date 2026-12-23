@@ -1,0 +1,15 @@
+# Ubiquitin og proteasomet (moduluke 18), i cytosol under det ru ER-et. origin er proteinet som
+# skal merkes.
+
+pathway: ubiquitin-proteasome-pathway
+origin: [700, 5320]
+template: { kind: free }
+
+nodes:
+  ubiquitination-target: { at: [0, 0], label: N, labelOffset: [0, -8], short: true }
+  polyubiquitinated-protein: { at: [420, 0], label: N, labelOffset: [0, -8], short: true }
+  proteasome-peptides: { at: [840, 0], label: N, labelOffset: [0, -8], short: true }
+
+# Nivået «celle»: bare denne raden. Fosforyleringen (partOf i layout/world.yaml) vises fra nivået
+# «vei».
+far: 'M 700 5320 L 1540 5320'

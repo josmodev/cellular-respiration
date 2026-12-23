@@ -1,0 +1,48 @@
+# Enzymene for mitokondrielt DNA (moduluke 18). Alt er utkast
+# (draft) til du selv har kontrollert det mot kilden.
+# EC-numre er utelatt, fordi de ikke er slått opp.
+
+- id: dna-polymerase-gamma
+  name:
+    nb: 'DNA-polymerase γ'
+    en: 'DNA polymerase γ'
+    abbr: 'Pol γ'
+    aliases: ['POLG']
+  kind: enzyme
+  note: >-
+    Den eneste polymerasen som kopierer mtDNA. Leser korrektur med 3′→5′-eksonuklease. Kodes
+    av genet POLG i kjernen, og feil i det er den vanligste årsaken til arvelig
+    mitokondriesykdom.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-mitochondrial-dna, loc: 's. 28' }
+
+- id: mitochondrial-rna-polymerase
+  name:
+    nb: 'mitokondriell RNA-polymerase'
+    en: 'mitochondrial RNA polymerase'
+    abbr: 'mt-RNA-pol'
+    aliases: ['POLRMT']
+  kind: enzyme
+  note: >-
+    Består av én subenhet og kodes i cellekjernen. Lager også primerne til replikasjonen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-mitochondrial-dna, loc: 's. 23' }
+
+- id: mitochondrial-ribosome
+  name:
+    nb: 'mitokondrielt ribosom'
+    en: 'mitochondrial ribosome'
+    abbr: '55S'
+    aliases: ['mitoribosom', 'mitoribosome']
+  kind: ribonucleoprotein
+  note: >-
+    55S, med subenheter på 28S og 39S. De ribosomale proteinene kodes i kjernen og
+    importeres.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-mitochondrial-dna, loc: 's. 25' }

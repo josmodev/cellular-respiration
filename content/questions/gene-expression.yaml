@@ -1,0 +1,221 @@
+# «Forklar kort»-spørsmål om veien fra gen til protein (modulukene 16–18).
+#
+# Ingen av spørsmålene er omskrevet fra et eksamenssett (origin: lecture). Det Schink merker som
+# utenfor pensum (torpedo- og allosterisk modell, selvspleisende introner, SR-proteiner og
+# hnRNP, og detaljene om RISC), er ikke tatt med.
+#
+# T1, T2 og T3 = forelesningene om transkripsjon, del I, II og III (Schink). K = forelesningen om
+# kjernen (Eskeland). G = forelesningen om genregulering (Eskeland).
+
+- id: q-template-strand
+  area: area-gene-expression
+  moduleWeek: 17
+  topic: Malstreng og kodende streng
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hvilken av de to DNA-trådene leser RNA-polymerasen, og hvordan er mRNA-et i forhold til den
+    andre tråden?
+  keywords:
+    - 'RNA-polymerasen bruker den ikke-kodende tråden (antisense) som mal'
+    - 'mRNA får samme sekvens som den kodende tråden'
+    - 'RNA har uracil der DNA har tymin, og ribose i stedet for deoksyribose'
+    - text: 'RNA-polymerasen trenger ingen primer'
+      bonus: true
+  links:
+    reactions: [transcript-elongation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-1, loc: 's. 9, 10, 11 og 18' }
+
+- id: q-bacterial-transcription-initiation
+  area: area-gene-expression
+  moduleWeek: 17
+  topic: Initiering av transkripsjon i bakterier
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: Forklar hvordan transkripsjonen starter i en bakterie.
+  keywords:
+    - 'Sigmafaktoren (σ) gjenkjenner promoteren (−35 og −10) og henter RNA-polymerasen'
+    - 'Først dannes et lukket kompleks, der DNA-et fortsatt er dobbelttrådet'
+    - 'RNA-polymerasen åpner selv DNA-et rundt startstedet (åpent kompleks)'
+    - 'Korte RNA lages og slippes (abortiv initiering) før polymerasen kommer fri fra promoteren'
+    - text: 'Området rundt −10 er rikt på A og T og er lett å åpne'
+      bonus: true
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-1, loc: 's. 24, 25, 27, 28, 29, 31, 32, 33 og 35' }
+
+- id: q-bacterial-transcription-termination
+  area: area-gene-expression
+  moduleWeek: 17
+  topic: Terminering av transkripsjon i bakterier
+  type: explain
+  points: 2
+  origin: lecture
+  prompt: Hvilke to måter kan transkripsjonen avsluttes på i bakterier?
+  keywords:
+    - 'Rho-avhengig: Rho er en helikase med seks subenheter som bruker ATP til å fjerne RNA fra polymerasen'
+    - 'Rho-uavhengig: en hårnål i RNA-et trekker det U-rike området ut av polymerasen'
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-1, loc: 's. 37, 38, 39 og 40' }
+
+- id: q-bacterial-versus-eukaryotic-transcription
+  area: area-gene-expression
+  moduleWeek: 17
+  topic: Transkripsjon i bakterier og eukaryote celler
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: Hva er de viktigste forskjellene mellom transkripsjon i bakterier og i eukaryote celler?
+  keywords:
+    - 'Bakterier har én RNA-polymerase, eukaryote celler har tre'
+    - 'Bakterier bruker en sigmafaktor, eukaryote celler generelle transkripsjonsfaktorer'
+    - 'Bakterielt mRNA har verken 5′-cap eller poly(A)-hale'
+    - 'I bakterier starter translasjonen mens transkripsjonen fortsatt pågår'
+    - text: 'Bakterielt mRNA koder ofte for flere proteiner (polycistronisk)'
+      bonus: true
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-1, loc: 's. 23, 28, 44 og 54' }
+      - { source: lecture-transcription-2, loc: 's. 10, 13 og 27' }
+
+- id: q-rna-polymerases
+  area: area-gene-expression
+  moduleWeek: 17
+  topic: RNA-polymerasene
+  type: list
+  points: 3
+  origin: lecture
+  prompt: Hvilke tre RNA-polymeraser har eukaryote celler, og hvilke RNA lager hver av dem?
+  keywords:
+    - 'RNA-polymerase I: den store rRNA-forløperen (18S, 5,8S og 28S)'
+    - 'RNA-polymerase II: pre-mRNA og mange ikke-kodende RNA'
+    - 'RNA-polymerase III: tRNA, 5S rRNA og noen andre små RNA'
+  links:
+    reactions: [transcript-elongation, trna-transcription, rrna-transcription]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-2, loc: 's. 10' }
+      - { source: lecture-transcription-3, loc: 's. 31, 34 og 37' }
+
+- id: q-transcription-initiation
+  area: area-gene-expression
+  moduleWeek: 17
+  topic: Initiering av transkripsjon
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: >-
+    Forklar hvordan RNA-polymerase II kommer på plass ved promoteren og starter
+    transkripsjonen.
+  keywords:
+    - 'TBP, en del av TFIID, binder TATA-boksen og bøyer DNA-et'
+    - 'Flere generelle transkripsjonsfaktorer kommer til og henter RNA-polymerase II'
+    - 'TFIIH skiller DNA-trådene ved startstedet med energi fra ATP (åpent kompleks)'
+    - 'Fosforylering av halen (CTD) hjelper polymerasen fri fra promoteren'
+    - text: 'Mange promotorer hos mennesket har ingen TATA-boks'
+      bonus: true
+  links:
+    pathways: [transcription]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-2, loc: 's. 14, 15, 16, 17, 18 og 23' }
+
+- id: q-mrna-processing
+  area: area-gene-expression
+  moduleWeek: 17
+  topic: Prosessering av mRNA
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: >-
+    Hvilke tre endringer gjøres med pre-mRNA før det forlater kjernen, og hva er hver av dem
+    godt for?
+  keywords:
+    - '5′-cap (7-metylguanosin): beskytter mRNA-et og trengs i eksporten og starten av translasjonen'
+    - 'Spleising: intronene fjernes og eksonene skjøtes sammen'
+    - 'Poly(A)-hale på 3′-enden: støtter stabiliteten og translasjonen'
+    - 'Det meste skjer mens genet fortsatt transkriberes'
+  links:
+    pathways: [mrna-processing]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-2, loc: 's. 27, 28, 30, 31 og 35' }
+      - { source: lecture-transcription-3, loc: 's. 5' }
+
+- id: q-splicing-mechanism
+  area: area-gene-expression
+  moduleWeek: 17
+  topic: Spleising
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: Forklar hvordan et intron klippes ut av pre-mRNA.
+  keywords:
+    - 'Spleisosomet (snRNP-er og andre proteiner) gjenkjenner spleisesetene'
+    - 'Intronet begynner som regel med GU og slutter med AG'
+    - '2′-OH på adenosin i forgreningspunktet angriper 5′-spleisesetet, og det dannes en lasso (lariat)'
+    - 'Fritt 3′-OH på det første eksonet angriper 3′-spleisesetet, så eksonene skjøtes'
+    - text: 'Begge er transesterifiseringer'
+      bonus: true
+  links:
+    reactions: [pre-mrna-splicing]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-3, loc: 's. 9, 10, 13 og 14' }
+
+- id: q-alternative-splicing
+  area: area-gene-expression
+  moduleWeek: 17
+  topic: Alternativ spleising
+  type: explain
+  points: 2
+  origin: lecture
+  prompt: Hva er alternativ spleising, og hva betyr det for hvor mange proteiner cellen kan lage?
+  keywords:
+    - 'Samme pre-mRNA kan spleises på flere måter, så ulike eksoner blir med'
+    - 'Ett gen kan gi flere mRNA og flere proteiner'
+    - text: 'Kan gi vevsspesifikke varianter (isoformer)'
+      bonus: true
+  links:
+    reactions: [pre-mrna-splicing]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-3, loc: 's. 19, 20 og 21' }
+      - { source: lecture-gene-regulation, loc: 's. 83' }
+
+- id: q-nucleolus-ribosomes
+  area: area-gene-expression
+  moduleWeek: 17
+  topic: Nukleolus og ribosomene
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: Hva skjer i nukleolus, og hvordan kommer ribosomene ut i cytosol?
+  keywords:
+    - 'RNA-polymerase I transkriberer rRNA-genene til en lang forløper (47S)'
+    - 'rRNA modifiseres og kløyves til 18S, 5,8S og 28S'
+    - 'rRNA settes sammen med ribosomale proteiner til en stor og en liten subenhet'
+    - 'Subenhetene går ut gjennom kjerneporene'
+    - text: 'Nukleolus har ingen membran'
+      bonus: true
+  links:
+    pathways: [rrna-synthesis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-transcription-3, loc: 's. 33, 34, 35 og 36' }
+      - { source: lecture-nucleus-replication-repair, loc: 's. 23, 33, 34 og 36' }

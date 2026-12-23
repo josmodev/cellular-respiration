@@ -5,15 +5,15 @@
 # DNA» (Sekulić), begge moduluke 16. Det som ikke står i forelesningene, er merket «Ikke fra
 # forelesning». EC-numre og gennavn er utelatt, fordi de ikke er slått opp. Forkortelsene
 # (PPAT, ADSS, IMPDH, GMPS, HGPRT, APRT, DHODH, UMPS) står på lysbildene, oftest hos Sekulić
-# (s. 75).
+# (s. 80).
 #
 # To multifunksjonelle enzymer er ført ulikt, etter hvordan forelesningene legger vekt:
 #  - UMP-syntase er ett enzym med to aktiviteter (orotatfosforibosyltransferase og
 #    OMP-dekarboksylase), fordi begge forelesningene sier «ett enzym» og knytter
-#    orotsyreuri til det (J s. 45, S s. 70).
+#    orotsyreuri til det (J s. 45, S s. 74).
 #  - CAD er ført som tre enzymer (karbamylfosfatsyntetase II, aspartattranskarbamoylase og
 #    dihydroorotase), fordi forelesningene navngir og regulerer CPS II for seg og bare
-#    nevner CAD i forbifarten (J s. 45, S s. 75). CAD står i notatene.
+#    nevner CAD i forbifarten (J s. 45, S s. 80). CAD står i notatene.
 
 # ---------- PRPP og purinsyntesen ----------
 
@@ -28,7 +28,7 @@
         en: magnesium
         abbr: Mg²⁺
       role: metal-ion
-      note: Figuren av reaksjonen (J s. 23, S s. 65) viser Mg²⁺ ved enzymet.
+      note: Figuren av reaksjonen (J s. 23, S s. 69) viser Mg²⁺ ved enzymet.
   note: >-
     Aktiverer ribose-5-fosfat til PRPP, som både purin- og pyrimidinsyntesen og
     gjenbruksveien trenger.
@@ -36,7 +36,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 23' }
-      - { source: lecture-dna-nucleotides, loc: 's. 64 og 65' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68 og 69' }
 
 - id: glutamine-prpp-amidotransferase-enzyme
   name:
@@ -62,7 +62,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25' }
-      - { source: lecture-dna-nucleotides, loc: 's. 64 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68 og 80' }
 
 - id: phosphoribosylamine-to-imp-enzyme
   name:
@@ -78,11 +78,11 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25' }
-      - { source: lecture-dna-nucleotides, loc: 's. 64 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 68 og 80' }
     note: >-
       Ikke ett enzym, men en samleinnføring, slik enzymene fra lanosterol til kolesterol er
       ført. Trinnet som spalter av fumarat, er adenylosuksinatlyase, samme enzym som i
-      grenen fra IMP til AMP (J s. 25 og 27, S s. 75). Det er ikke koblet til
+      grenen fra IMP til AMP (J s. 25 og 27, S s. 80). Det er ikke koblet til
       innføringen for adenylosuksinatlyase, fordi samlereaksjonen bare kan ha ett enzym.
 
 - id: adenylosuccinate-synthetase-enzyme
@@ -96,8 +96,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
-      - { source: lecture-dna-nucleotides, loc: 's. 66 og 75' }
-    note: J s. 27 skriver «synthetase», S s. 66 «synthase».
+      - { source: lecture-dna-nucleotides, loc: 's. 70 og 80' }
+    note: J s. 27 skriver «synthetase», S s. 70 «synthase».
 
 - id: adenylosuccinate-lyase-enzyme
   name:
@@ -113,8 +113,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25 og 27' }
-      - { source: lecture-dna-nucleotides, loc: 's. 66 og 75' }
-    note: J s. 27 skriver «adenylosuccinase», J s. 25 og S s. 66 «adenylosuccinate lyase».
+      - { source: lecture-dna-nucleotides, loc: 's. 70 og 80' }
+    note: J s. 27 skriver «adenylosuccinase», J s. 25 og S s. 70 «adenylosuccinate lyase».
 
 - id: imp-dehydrogenase-enzyme
   name:
@@ -129,7 +129,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
-      - { source: lecture-dna-nucleotides, loc: 's. 66 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 70 og 80' }
 
 - id: gmp-synthetase-enzyme
   name:
@@ -142,8 +142,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
-      - { source: lecture-dna-nucleotides, loc: 's. 66 og 75' }
-    note: J s. 27 skriver «synthetase», S s. 66 «synthase».
+      - { source: lecture-dna-nucleotides, loc: 's. 70 og 80' }
+    note: J s. 27 skriver «synthetase», S s. 70 «synthase».
 
 # ---------- kinasene ----------
 
@@ -158,7 +158,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28' }
-      - { source: lecture-dna-nucleotides, loc: 's. 67' }
+      - { source: lecture-dna-nucleotides, loc: 's. 71' }
 
 - id: guanylate-kinase-enzyme
   name:
@@ -171,7 +171,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28' }
-      - { source: lecture-dna-nucleotides, loc: 's. 67' }
+      - { source: lecture-dna-nucleotides, loc: 's. 71' }
 
 - id: nucleoside-monophosphate-kinase-enzyme
   name:
@@ -185,9 +185,9 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28, 29 og 46' }
-      - { source: lecture-dna-nucleotides, loc: 's. 71' }
+      - { source: lecture-dna-nucleotides, loc: 's. 75' }
     note: >-
-      S s. 71 viser reaksjonen uten enzymnavn, J s. 46 bare som en pil. Navnet er
+      S s. 75 viser reaksjonen uten enzymnavn, J s. 46 bare som en pil. Navnet er
       gruppenavnet fra J s. 28 og 29 («base-specific nucleoside monophosphate kinases»).
       Ikke fra forelesning: hva den spesifikke kinasen heter.
 
@@ -204,10 +204,10 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28 og 29' }
-      - { source: lecture-dna-nucleotides, loc: 's. 67' }
+      - { source: lecture-dna-nucleotides, loc: 's. 71' }
     note: >-
       J s. 28 viser GDP og CDP som eksempler, og J s. 29 viser enzymet også på dADP og dGDP.
-      At det samme enzymet gjør UDP til UTP (S s. 71, uten enzymnavn), er en slutning fra
+      At det samme enzymet gjør UDP til UTP (S s. 75, uten enzymnavn), er en slutning fra
       det.
 
 # ---------- deoksyribonukleotidene ----------
@@ -236,7 +236,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 29, 30 og 31' }
-      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
     note: >-
       Ikke fra forelesning: hvilke deler av figuren på s. 31 setene sitter på. Figuren tegner
       pilene til R1-subenhetene, og det er tolket slik.
@@ -250,7 +250,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 30' }
-      - { source: lecture-dna-nucleotides, loc: 's. 73' }
+      - { source: lecture-dna-nucleotides, loc: 's. 78' }
 
 # ---------- gjenbruk av puriner ----------
 
@@ -268,8 +268,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 35, 36 og 37' }
-      - { source: lecture-dna-nucleotides, loc: 's. 68 og 75' }
-    note: S s. 75 skriver forkortelsen HPRT, de andre lysbildene HGPRT.
+      - { source: lecture-dna-nucleotides, loc: 's. 72 og 80' }
+    note: S s. 80 skriver forkortelsen HPRT, de andre lysbildene HGPRT.
 
 - id: aprt-enzyme
   name:
@@ -281,7 +281,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 35 og 36' }
-      - { source: lecture-dna-nucleotides, loc: 's. 68 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 72 og 80' }
 
 - id: adenosine-kinase-enzyme
   name:
@@ -309,6 +309,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83 og 84' }
 
 - id: 5-nucleotidase-enzyme
   name:
@@ -323,7 +324,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83 og 84' }
 
 - id: adenosine-deaminase-enzyme
   name:
@@ -340,7 +341,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32, 38, 40, 41 og 42' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78 og 79' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83 og 84' }
 
 - id: purine-nucleoside-phosphorylase-enzyme
   name:
@@ -356,7 +357,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83' }
 
 - id: guanase-enzyme
   name:
@@ -368,8 +369,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78' }
-    note: J s. 32 skriver «guanase», S s. 78 «guanine deaminase».
+      - { source: lecture-dna-nucleotides, loc: 's. 83' }
+    note: J s. 32 skriver «guanase», S s. 83 «guanine deaminase».
 
 - id: xanthine-oxidase-enzyme
   name:
@@ -383,7 +384,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
-      - { source: lecture-dna-nucleotides, loc: 's. 78' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83' }
 
 # ---------- pyrimidinsyntesen ----------
 
@@ -410,10 +411,10 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 44, 45 og 46' }
-      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
     note: >-
       Forelesningen skriver «carbamoyl». Skrivemåten karbamyl- følger karbamylfosfatsyntetase
-      I. S s. 70 sier også at enzymet er svært ulikt hos parasitter og bakterier, og derfor et
+      I. S s. 74 sier også at enzymet er svært ulikt hos parasitter og bakterier, og derfor et
       mål for legemidler mot parasitter.
 
 - id: aspartate-transcarbamoylase-enzyme
@@ -430,7 +431,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
-      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
 
 - id: dihydroorotase-enzyme
   name:
@@ -442,7 +443,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
-      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
     note: 'Ikke fra forelesning: at dette er trinnet som lukker ringen.'
 
 - id: dihydroorotate-dehydrogenase-enzyme
@@ -459,11 +460,11 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
-      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
+      - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
     note: >-
       Foreleserne er uenige. Jahnsen (s. 45) tegner enzymet med FMN → FMNH₂ og uten sted.
-      Sekulić tegner det i mitokondriet med kinon (koenzym Q) som elektronmottaker (s. 70 og
-      75). Reaksjonen følger Jahnsens støkiometri. Ikke fra forelesning: at enzymet sitter i
+      Sekulić tegner det i mitokondriet med kinon (koenzym Q) som elektronmottaker (s. 74 og
+      80). Reaksjonen følger Jahnsens støkiometri. Ikke fra forelesning: at enzymet sitter i
       den indre mitokondriemembranen. Sekulić viser bare at det er i mitokondriet.
 
 - id: ump-synthase-enzyme
@@ -481,8 +482,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
-      - { source: lecture-dna-nucleotides, loc: 's. 70 og 75' }
-    note: J s. 45 skriver «UMP synthase», S s. 70 «UMP-synthetase».
+      - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
+    note: J s. 45 skriver «UMP synthase», S s. 74 «UMP-synthetase».
 
 - id: ctp-synthetase-enzyme
   name:
@@ -493,7 +494,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 47' }
-      - { source: lecture-dna-nucleotides, loc: 's. 71' }
+      - { source: lecture-dna-nucleotides, loc: 's. 75' }
 
 # ---------- tymidylat og folat ----------
 
@@ -507,7 +508,7 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 48 og 51' }
-      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+      - { source: lecture-dna-nucleotides, loc: 's. 79' }
 
 - id: dihydrofolate-reductase-enzyme
   name:
@@ -521,8 +522,8 @@
     status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25, 48, 49 og 51' }
-      - { source: lecture-dna-nucleotides, loc: 's. 74' }
+      - { source: lecture-dna-nucleotides, loc: 's. 79' }
     note: >-
-      Trimetoprim står på lysbildene som hemmer av dihydrofolatreduktase (J s. 26, S s. 74),
+      Trimetoprim står på lysbildene som hemmer av dihydrofolatreduktase (J s. 26, S s. 79),
       men er ikke lagt inn som regulator: legemiddelet brukes mot bakterier, og enzymet her
       er menneskets. Ikke fra forelesning: at trimetoprim virker på bakterienes enzym.

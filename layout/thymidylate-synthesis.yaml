@@ -1,0 +1,18 @@
+# Syntesen av tymidylat (moduluke 16): dUMP til dTMP nederst, og dihydrofolat, som dannes i
+# samme trinn, reduseres til tetrahydrofolat i raden over.
+#
+# origin er dUMP.
+
+pathway: thymidylate-synthesis
+origin: [4700, 6100]
+template: { kind: free }
+
+nodes:
+  dump: { at: [0, 0], label: N, labelOffset: [0, -6] }
+  dtmp: { at: [420, 0], label: E }
+  dihydrofolate: { at: [620, -140], label: N, labelOffset: [0, -6], short: true }
+  tetrahydrofolate: { at: [1040, -140], label: N, labelOffset: [0, -6], short: true }
+
+edges:
+  thymidylate-synthase: { badgeAside: false }
+  dihydrofolate-reductase: { badgeAside: false }

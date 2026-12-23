@@ -1,0 +1,22 @@
+# Enhanceren og løkken inn til promoteren (moduluke 17), videre østover fra det åpne kromatinet.
+# origin er det åpne kromatinet (layout/chromatin-remodeling.yaml).
+
+pathway: enhancer-activation
+origin: [-1740, 1900]
+template: { kind: free }
+
+nodes:
+  enhancer-bound-gene: { at: [380, 0], label: S, labelOffset: [0, 8], short: true }
+  looped-active-gene: { at: [720, 0], label: N, labelOffset: [0, -8], short: true }
+
+ports:
+  - {
+      from: looped-active-gene,
+      toPathway: transcription,
+      at: [720, 160],
+      label: til transkripsjonen,
+    }
+
+edges:
+  enhancer-binding: { side: left }
+  enhancer-promoter-looping: { side: left }
