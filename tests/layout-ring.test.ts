@@ -1551,6 +1551,9 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         'pentose-phosphate-non-oxidative-phase',
         'pentose-phosphate-oxidative-phase',
         'prpp-synthesis',
+        // Nedbrytningen av puriner deler område (within).
+        'purine-degradation-amp-via-adenosine',
+        'purine-degradation-gmp',
         'uncoupling',
         'urea-cycle',
         'urea-cycle',

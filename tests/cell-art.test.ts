@@ -400,6 +400,10 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     'prpp-synthesis': { in: 'cytosol' },
     'amp-from-imp': { in: 'cytosol' },
     'gmp-from-imp': { in: 'cytosol' },
+    // Nedbrytningen av puriner (moduluke 16) i cytosol sør for mitokondriet.
+    'purine-degradation-amp-via-imp': { in: 'cytosol' },
+    'purine-degradation-amp-via-adenosine': { in: 'cytosol' },
+    'purine-degradation-gmp': { in: 'cytosol' },
   }
 
   interface Area {
@@ -609,6 +613,10 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       'prpp-synthesis': [6300, 1500, 740, 1380],
       'amp-from-imp': [6300, 1500, 740, 1380],
       'gmp-from-imp': [6300, 1500, 740, 1380],
+      // Nedbrytningen av puriner (moduluke 16), der tre lysosomer og et lite mitokondrie sto.
+      'purine-degradation-amp-via-imp': [4530, 4840, 1900, 600],
+      'purine-degradation-amp-via-adenosine': [4530, 4840, 1900, 600],
+      'purine-degradation-gmp': [4530, 4840, 1900, 600],
     })
   })
 
@@ -1289,25 +1297,25 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       tiles: index.tiles.size,
       largestTile: Math.max(...[...index.tiles.values()].map((t) => t.length / 5)),
     }).toEqual({
-      membranes: 69,
+      membranes: 64,
       groups: {
         plasma: 1,
-        'mito-outer': 5,
-        'mito-inner': 5,
+        'mito-outer': 4,
+        'mito-inner': 4,
         envelope: 14,
         er: 15,
         golgi: 6,
         vesicle: 14,
-        lysosome: 5,
+        lysosome: 2,
         peroxisome: 4,
       },
-      totalLength: 118040,
+      totalLength: 111919,
       plasma: [76, 312, 7129, 5543],
       mitoOuter: [2949, 1880, 6256, 4770],
       mitoInner: [3061, 2215, 6143, 4658],
       boundRibosomes: 358,
-      // 115 (9 polysomer) før purinsyntesen (moduluke 16) tok stripen øst for mitokondriet.
-      freeRibosomes: 93,
+      // 115 (9 polysomer) før purinene (moduluke 16) tok cytosol øst og sør for mitokondriet.
+      freeRibosomes: 47,
       clearance: {
         oxphos: 4,
         'beta-oxidation': 12,
@@ -1319,9 +1327,10 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       minRadius: 15.1,
       // 39941 med plassholderen for GLUT. Bæreren for glukoseopptaket er smalere.
       // 41172 med de to cisternene i lipidsyntesen (moduluke 15).
-      // 41171 og 243 fliser (251 før) da to lysosomer og et peroksisom ble flyttet (moduluke 16).
-      lipids: 41171,
-      tiles: 243,
+      // 39026 og 232 fliser (251 før) da tre lysosomer og et lite mitokondrie ble tatt bort for
+      // nedbrytningen av puriner (moduluke 16).
+      lipids: 39026,
+      tiles: 232,
       largestTile: 622,
     })
   })

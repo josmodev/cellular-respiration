@@ -130,7 +130,6 @@ mitochondrion:
 miniMitochondria:
   - { c: [6500, 800], rot: -24, length: 680, width: 270, bend: 26, cristae: 4 }
   - { c: [6710, 4660], rot: -72, length: 640, width: 262, bend: -22, cristae: 4 }
-  - { c: [5700, 5180], rot: 7, length: 700, width: 270, bend: 24, cristae: 4 }
   - { c: [690, 3270], rot: -13, length: 660, width: 266, bend: -24, cristae: 4 }
 
 # Cellekjernen. Kjernehylsteret blir en ring av flate sekker (envelopeHalfWidth = halv avstand mellom
@@ -241,14 +240,11 @@ golgi:
 # Sekretoriske vesikler mellom trans-Golgi og plasmamembranen: [x, y, radius].
 vesicles: [[4332, 5302, 36], [4362, 5400, 36]]
 
-# Lysosomer: én membran, grove og tette inneslutninger. De to første sto i stripen øst for
-# mitokondriet, der purinsyntesen står nå (moduluke 16).
+# Lysosomer: én membran, grove og tette inneslutninger. Det var fem. To sto i stripen øst
+# for mitokondriet og tre sør for det, der nukleotidveiene står nå (moduluke 16).
 lysosomes:
-  - { c: [6330, 4850], r: 160, seed: 3 }
-  - { c: [5250, 4960], r: 104, seed: 8 }
-  - { c: [4760, 5040], r: 118, seed: 14 }
-  - { c: [5010, 5300], r: 92, seed: 17 }
-  - { c: [6500, 5130], r: 124, seed: 21 }
+  - { c: [6360, 4560], r: 115, seed: 3 }
+  - { c: [6600, 5190], r: 105, seed: 21 }
 
 # Peroksisomer: én membran, fint korn, ingen krystallkjerne (menneske). Det første er forstørret og
 # ligger ved β-oksidasjonen, med plass til en liten vei inni.
@@ -265,7 +261,7 @@ peroxisomes:
 centrosome: { c: [2985, 4850], halo: 125, microtubules: [[2856, 3640], [3085, 5455], [2770, 5040]] }
 
 # Frie ribosomer og polysomer: antall, radius og frø. clearance = luft rundt soner og reserverte områder.
-ribosomes: { free: 64, polysomes: 5, r: 10.5, seed: 42, clearance: 40 }
+ribosomes: { free: 24, polysomes: 4, r: 10.5, seed: 42, clearance: 40 }
 
 # Membranproteiner. near = omtrentlig sted (festes til nærmeste punkt på membranen).
 # placeholder = stiplet plassholder som fjernes når veien som eier proteinet, er bygget.
@@ -300,7 +296,7 @@ proteins:
   - { membrane: mito-outer, near: [4300, 4765], kind: porin }
   - { membrane: mito-inner, near: [3086, 4040], kind: carrier }
   - { membrane: mito-inner, near: [6134, 2860], kind: carrier }
-  - { membrane: lysosome, near: [4760, 4920], kind: vatpase, label: 'V-ATPase (H⁺-pumpe)' }
+  - { membrane: lysosome, near: [6360, 4440], kind: vatpase, label: 'V-ATPase (H⁺-pumpe)' }
   - { membrane: peroxisome, near: [2490, 3160], kind: carrier }
 
 # Målestreker tvers over en membran (bare der lipidene tegnes). Tallet ved streken er
@@ -320,13 +316,14 @@ reserved:
 
 # Ekstra områder som holdes fri for frie ribosomer. Det siste er der organellnavnet
 # «mitokondrie» sto i den godkjente tegningen: det holdes fritt, så ribosomene ligger som før.
-quiet:
-  [
+quiet: [
     [1700, 2700, 1560, 200],
     [280, 480, 2660, 2760],
     [2900, 480, 1620, 800],
     [2900, 1220, 3200, 700],
     [6110, 1940, 620, 100],
+    # stubben «til muskel, hjerte og hjerne» fra ketogenesen
+    [6320, 3030, 420, 60],
   ]
 
 # Forslag til nye soner på organellene (flyttes til zones i world.yaml når veiene får id).
@@ -360,18 +357,14 @@ labels:
   # Under Golgi-stabelen, men klar av cellemembranen også når navnet er stort i verden (k 0,1):
   # testen «organellnavnene står ikke på cellemembranen» i tests/far.test.ts.
   - { text: Golgi-apparatet, at: [3800, 5405], kind: organelle, lod: far, minor: true }
-  - { text: lysosom, at: [6330, 4650], kind: organelle, lod: far, minor: true }
+  - { text: lysosom, at: [6370, 4710], kind: organelle, lod: far, minor: true }
   - { text: peroksisom, at: [2165, 3480], kind: organelle, lod: far, anchor: end, minor: true }
   # To linjer, så navnet går klar av sporet opp til IPP i kolesterolsyntesen (x 6060) også
   # når kartet er zoomet ut og navnet er stort i verden.
   - { text: "mitokondrie\n(omtrent riktig størrelse)", at: [6500, 1050], kind: part, lod: mid }
-  - { text: mitokondrie, at: [5700, 5375], kind: part, lod: mid }
   - { text: mitokondrie, at: [6900, 4700], kind: part, lod: mid, rotate: -72 }
   - { text: mitokondrie, at: [690, 3460], kind: part, lod: mid }
-  - { text: lysosom, at: [5250, 5085], kind: part, lod: mid }
-  - { text: lysosom, at: [4760, 5210], kind: part, lod: mid }
-  - { text: lysosom, at: [5010, 5440], kind: part, lod: mid }
-  - { text: lysosom, at: [6500, 5305], kind: part, lod: mid }
+  - { text: lysosom, at: [6590, 5325], kind: part, lod: mid }
   - { text: peroksisom, at: [6690, 1440], kind: part, lod: mid }
   - { text: peroksisom, at: [6290, 1455], kind: part, lod: mid }
   - { text: peroksisom, at: [1195, 3444], kind: part, lod: mid, anchor: start }
@@ -419,8 +412,8 @@ labels:
       anchor: start,
       snap: ribosome,
     }
-  # Ribosomene strøs på nytt når en sone kommer til. Med purinsyntesen (moduluke 16) er det
-  # mindre fri cytosol, og antallet polysomer er satt ned fra 9 til 5.
+  # Ribosomene strøs på nytt når en sone kommer til. Med nukleotidveiene (moduluke 16) er
+  # det mindre fri cytosol: 24 frie ribosomer (64 før) og 4 polysomer (9 før).
   # Navnet slutter ved polysomet (anchor: end) og går mot vest, så det ikke stikker ut over
   # membranen.
   - {

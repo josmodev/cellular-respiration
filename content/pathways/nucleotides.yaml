@@ -1,7 +1,7 @@
 # Veiene i nukleotidmetabolismen (moduluke 16). Alt er utkast (draft) til du selv har
 # kontrollert det mot kilden.
 #
-# De fire første veiene (nysyntesen av puriner) er tegnet på kartet (status: active). De andre
+# Nysyntesen og nedbrytningen av puriner er tegnet på kartet (status: active). De andre veiene
 # er ikke tegnet ennå (status: drafted). Alle vises i banearket, og øvingsområdet
 # «Nukleotider» i «Øv» lages av dem. Ribose-5-fosfat i pentosefosfatveien har
 # en stubb «til nukleotidsyntese» som peker på PRPP-syntesen.
@@ -370,7 +370,7 @@
       - purinkatabolisme
       - purine catabolism
       - nedbrytning av puriner til urinsyre
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol]
   per: amp
@@ -416,7 +416,7 @@
   name:
     nb: nedbrytning av AMP til urinsyre via adenosin
     en: degradation of AMP to uric acid via adenosine
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol]
   per: amp
@@ -458,7 +458,7 @@
   name:
     nb: nedbrytning av GMP til urinsyre
     en: degradation of GMP to uric acid
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol]
   per: gmp

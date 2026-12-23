@@ -1,0 +1,23 @@
+# Nedbrytningen av GMP til urinsyre (moduluke 16): den nederste raden, og opp til xantin. Det
+# siste trinnet tegnes av layout/purine-degradation-amp-via-imp.yaml (shared). GMP har stasjonen
+# sin i layout/gmp-from-imp.yaml og står her som en stiplet kopi.
+#
+# origin er kopien av GMP.
+
+pathway: purine-degradation-gmp
+origin: [4920, 5360]
+template: { kind: free }
+
+nodes:
+  guanosine: { at: [360, 0], label: N, labelOffset: [0, -6] }
+  guanine: { at: [720, 0], label: N, labelOffset: [0, -6] }
+
+ghosts:
+  - { node: gmp, at: [0, 0], label: N }
+
+shared: [xanthine-oxidase-xanthine]
+
+edges:
+  nucleotidase-gmp: { badgeAside: false }
+  pnp-guanosine: { badgeAside: false }
+  guanase: { via: [[1080, 0]], corner: 40, enzymeAt: 0.3, badgeAside: false }

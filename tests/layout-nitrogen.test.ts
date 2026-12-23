@@ -288,6 +288,7 @@ describe('aminosyrene og ureasyklusen på kartet', () => {
     expect(nitrogen.map((r) => r.pathway).sort()).toEqual([
       'amino-acid-metabolism',
       'heme-synthesis',
+      'purine-degradation-amp-via-imp',
       'purine-synthesis',
       'urea-cycle',
     ])

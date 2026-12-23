@@ -1340,9 +1340,9 @@ describe('det ekte innholdet: moduluker', () => {
     // fire i glyserofosfolipidene, de tre lipasene, og de seks trinnene i fettsyresyntesen,
     // og 13 fra kolesterolet: de elleve trinnene i kolesterolsyntesen, ACAT og
     // kolesterol-7α-hydroksylase).
-    // Moduluke 16 har de sju trinnene i nysyntesen av puriner.
+    // Moduluke 16 har de sju trinnene i nysyntesen av puriner og ti i nedbrytningen.
     expect(inWeek(13).size + inWeek(14).size + inWeek(15).size + inWeek(16).size).toBe(drawn.length)
-    expect(inWeek(16).size).toBe(7)
+    expect(inWeek(16).size).toBe(17)
     expect(inWeek(15).size).toBe(40)
     // 22, og glukoseopptaket (membrantransporten, forelest i glykolyseforelesningen).
     expect(inWeek(13).size).toBe(23)
@@ -1544,7 +1544,7 @@ describe('det ekte innholdet: moduluker', () => {
     // glukoseopptaket er forelest. Trinnet markeres i moduluke 11 som transport.
     expect(week11.undrawn.map((hit) => hit.pathway.id)).toEqual([])
     expect(week11.compartments.map((c) => c.id)).toEqual(['plasma-membrane'])
-    // Moduluke 16: nysyntesen av puriner er tegnet. De andre nukleotidveiene står som ikke
+    // Moduluke 16: nysyntesen og nedbrytningen av puriner er tegnet. De andre nukleotidveiene står som ikke
     // tegnet, og innholdet sier det rett ut.
     const week16 = weekSummary(real.graph, realMap, only(16))
     expect(week16.hasArea).toBe(true)
@@ -1552,14 +1552,14 @@ describe('det ekte innholdet: moduluker', () => {
       'amp-from-imp',
       'gmp-from-imp',
       'prpp-synthesis',
+      'purine-degradation-amp-via-adenosine',
+      'purine-degradation-amp-via-imp',
+      'purine-degradation-gmp',
       'purine-synthesis',
     ])
     expect(week16.undrawn.map((hit) => hit.pathway.id).sort()).toEqual([
       'deoxyribonucleotide-synthesis',
       'nucleotide-phosphorylation',
-      'purine-degradation-amp-via-adenosine',
-      'purine-degradation-amp-via-imp',
-      'purine-degradation-gmp',
       'purine-salvage',
       'pyrimidine-synthesis',
       'thymidylate-synthesis',

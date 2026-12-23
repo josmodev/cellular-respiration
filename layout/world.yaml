@@ -601,6 +601,23 @@ zones:
     within: purine-synthesis
     family: nitrogen
     rank: 3
+  # Nedbrytningen av puriner til urinsyre (moduluke 16), i cytosol sør for mitokondriet. De tre
+  # veiene deler rad og område (within).
+  - pathway: purine-degradation-amp-via-imp
+    rect: [4530, 4840, 1900, 600]
+    family: nitrogen
+    rank: 2
+    name: { text: purinnedbrytning }
+  - pathway: purine-degradation-amp-via-adenosine
+    rect: [4530, 4840, 1900, 600]
+    within: purine-degradation-amp-via-imp
+    family: nitrogen
+    rank: 3
+  - pathway: purine-degradation-gmp
+    rect: [4530, 4840, 1900, 600]
+    within: purine-degradation-amp-via-imp
+    family: nitrogen
+    rank: 3
 
 # ---------- nivået «celle»: veiene som linjer og navn ----------
 #

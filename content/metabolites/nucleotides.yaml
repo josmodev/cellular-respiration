@@ -1,7 +1,7 @@
 # Metabolitter for nukleotidmetabolismen (moduluke 16). Alt er utkast (draft) til du selv
 # har kontrollert det mot kilden.
 #
-# Bare nysyntesen av puriner er tegnet på kartet (status i content/pathways/nucleotides.yaml).
+# Bare syntesen og nedbrytningen av puriner er tegnet (status i content/pathways/nucleotides.yaml).
 #
 # Stoffer som finnes fra før og IKKE står her: ribose-5-phosphate
 # (content/metabolites/pentose-phosphate.yaml), glutamine og ammonium og carbamoyl-phosphate

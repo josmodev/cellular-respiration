@@ -314,14 +314,17 @@ describe('sidestoffene ved kofaktorbuen kan velges hver for seg', () => {
     // (moduluke 15) har tegning. Fra kolesterolet (moduluke 15): O₂ ved buene til
     // skvalenmonooksygenase og kolesterol-7α-hydroksylase har ingen tegning (ingen fil under
     // structures/; i elektrontransportkjeden står oksygen som stasjon, ikke ved en bue). Fra
-    // purinsyntesen (moduluke 16): glysin, N¹⁰-formyl-THF og THF har ingen tegning.
+    // purinsyntesen (moduluke 16): glysin, N¹⁰-formyl-THF og THF har ingen tegning, og fra
+    // nedbrytningen har H₂O₂ og ribose-1-fosfat ingen.
     expect([...undrawn].sort()).toEqual([
       '2-4-dinitrophenol',
       'carnitine',
       'glycine',
+      'hydrogen-peroxide',
       'n10-formyl-thf',
       'oxygen',
       'proton',
+      'ribose-1-phosphate',
       'tetrahydrofolate',
       'udp',
       'utp',
