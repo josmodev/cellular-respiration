@@ -1,0 +1,10 @@
+# Initieringen av translasjonen (moduluke 18): fra ferdig mRNA utenfor kjerneporen og østover til
+# ribosomet øverst på elongeringsringen. origin er mRNA i cytosol (layout/mrna-processing.yaml).
+
+pathway: translation-initiation
+origin: [380, 3760]
+template: { kind: free }
+
+nodes:
+  cap-initiation-complex: { at: [420, 0], label: N, labelOffset: [0, -8], short: true }
+  start-codon-complex: { at: [840, 0], label: N, labelOffset: [0, -8], short: true }

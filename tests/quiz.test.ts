@@ -2507,7 +2507,8 @@ describe('moduluker: samme kilde som ukevisningen på kartet', () => {
     // Hver uke i katalogen er en uke ukevisningen også kjenner.
     for (const week of catalog.weeks) expect(weeks.weeks, String(week)).toContain(week)
     // Moduluke 16: nukleotidmetabolismen. Moduluke 17: transkripsjonen.
-    expect(catalog.weeks).toEqual([13, 14, 15, 16, 17])
+    // Moduluke 18: translasjonen.
+    expect(catalog.weeks).toEqual([13, 14, 15, 16, 17, 18])
   })
 
   test('knutepunkter: en inngang eller utgang har den tidligste uken blant veiene sine', () => {
@@ -2619,13 +2620,17 @@ describe('moduluker: samme kilde som ukevisningen på kartet', () => {
     expect(open(14)).toContain('area-pentose-phosphate')
     expect(open(14)).not.toContain('area-cholesterol')
     expect(open(14)).not.toContain('area-amino-acids')
-    // Nukleotidene foreleses i moduluke 16, og veien fra gen til protein i 17.
+    // Nukleotidene foreleses i moduluke 16, veien fra gen til mRNA i 17 og
+    // translasjonen i 18.
     expect(open(15)).toEqual(
       index.areas
         .map((area) => area.id)
-        .filter((id) => id !== 'area-nucleotides' && id !== 'area-gene-expression'),
+        .filter(
+          (id) => !['area-nucleotides', 'area-gene-expression', 'area-translation'].includes(id),
+        ),
     )
-    expect(open(17)).toEqual(index.areas.map((area) => area.id))
+    expect(open(17)).not.toContain('area-translation')
+    expect(open(18)).toEqual(index.areas.map((area) => area.id))
     expect(open(null)).toEqual(index.areas.map((area) => area.id))
 
     // Ingenting som lages for området, er med til og med moduluke 14.
@@ -2739,10 +2744,10 @@ describe('koblingen mellom pensumvalget i Øv og ukevalget på kartet', () => {
     expect(pensumFromMapWeek({ week: 14, mode: 'upto' }, weeks)).toBe(14)
     // Øv har bare «til og med». Knappen sier det.
     expect(pensumFromMapWeek({ week: 14, mode: 'only' }, weeks)).toBe(14)
-    // Moduluke 17 har oppgaver (transkripsjonen), moduluke 18 ingen ennå, og støtteukene 11 og
-    // 12 har aldri noen.
+    // Moduluke 18 (translasjonen) er den siste med oppgaver, moduluke 19 har ingen ennå, og
+    // støtteukene 11 og 12 har aldri noen.
     expect(pensumFromMapWeek({ week: 16, mode: 'upto' }, weeks)).toBe(16)
-    expect(pensumFromMapWeek({ week: 18, mode: 'upto' }, weeks)).toBe(17)
+    expect(pensumFromMapWeek({ week: 19, mode: 'upto' }, weeks)).toBe(18)
     expect(pensumFromMapWeek({ week: 12, mode: 'upto' }, weeks)).toBeNull()
   })
 

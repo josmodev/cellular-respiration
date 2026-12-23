@@ -247,10 +247,11 @@ const expectOffLines = (
   const half = FAR_TYPE.line / k
   for (const { id, box } of shown) {
     for (const route of lines) {
-      for (const p of routePoints.get(route.pathway) ?? []) {
-        const hit = boxesOverlap(box, { x: p.x - half, y: p.y - half, w: 2 * half, h: 2 * half })
-        expect(hit, `trinn ${tier}, skala ${k}: ${id} på linjen ${route.pathway}`).toBe(false)
-      }
+      // Én påstand per linje: en påstand per punkt gjorde testen treg da linjene ble flere.
+      const hit = (routePoints.get(route.pathway) ?? []).some((p) =>
+        boxesOverlap(box, { x: p.x - half, y: p.y - half, w: 2 * half, h: 2 * half }),
+      )
+      expect(hit, `trinn ${tier}, skala ${k}: ${id} på linjen ${route.pathway}`).toBe(false)
     }
   }
 }

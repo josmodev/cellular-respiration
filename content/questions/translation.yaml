@@ -1,0 +1,162 @@
+# «Forklar kort»-spørsmål om translasjonen og veien til ER (modulukene 17 og 18). Ingen av dem er
+# omskrevet fra et eksamenssett (origin: lecture).
+
+- id: q-trna-charging
+  area: area-gene-expression
+  moduleWeek: 17
+  topic: Lading av tRNA
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: >-
+    Hvordan blir en aminosyre festet til riktig tRNA, og hva brukes energien til?
+  keywords:
+    - 'Aminoacyl-tRNA-syntetase gjenkjenner både aminosyren og tRNA-et'
+    - 'ATP aktiverer aminosyren: aminoacyl-AMP dannes, og PPᵢ går av'
+    - 'Aminosyren flyttes til 3′-enden av tRNA-et med en esterbinding, og AMP slippes'
+    - 'Energien i esterbindingen brukes til peptidbindingen'
+    - text: 'Mange syntetaser leser korrektur (feilrate omtrent 1 av 10 000)'
+      bonus: true
+  links:
+    reactions: [amino-acid-activation, trna-aminoacylation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-1, loc: 's. 19, 20, 21 og 23' }
+
+- id: q-translation-initiation
+  area: area-translation
+  moduleWeek: 18
+  topic: Initiering av translasjonen
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: >-
+    Forklar hvordan translasjonen starter i en eukaryot celle.
+  keywords:
+    - 'Initieringsfaktorer gjenkjenner 5′-cap og henter den lille subenheten (40S) med initiator-tRNA (metionin)'
+    - 'Komplekset leter langs mRNA-et fra 5′ mot 3′'
+    - 'Det stopper ved startkodonet AUG i en passende sekvens (Kozak)'
+    - 'GTP spaltes, faktorene slipper, og den store subenheten (60S) kommer til'
+    - text: 'Initiator-tRNA sitter i P-setet, og A-setet er ledig'
+      bonus: true
+  links:
+    reactions: [small-subunit-recruitment, start-codon-scanning, large-subunit-joining]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 26, 27, 28, 29 og 30' }
+
+- id: q-ribosome-sites
+  area: area-translation
+  moduleWeek: 18
+  topic: Setene i ribosomet
+  type: list
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hvilke tre bindingsseter for tRNA har ribosomet, og hva skjer i hvert av dem?
+  keywords:
+    - 'A-setet: aminoacyl-tRNA kommer inn her'
+    - 'P-setet: tRNA-et med den voksende peptidkjeden'
+    - 'E-setet: tomt tRNA går ut herfra'
+  links:
+    pathways: [translation-elongation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 16' }
+
+- id: q-translation-elongation
+  area: area-translation
+  moduleWeek: 18
+  topic: Elongering
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: >-
+    Beskriv én runde av elongeringen i translasjonen.
+  keywords:
+    - 'eEF1A–GTP leverer aminoacyl-tRNA til A-setet'
+    - 'Riktig paring mellom kodon og antikodon gir GTP-spalting, og eEF1A slipper'
+    - 'Peptidkjeden flyttes fra tRNA-et i P-setet til aminosyren i A-setet'
+    - 'eEF2–GTP flytter ribosomet ett kodon, og tomt tRNA går ut fra E-setet'
+    - text: 'rRNA katalyserer peptidbindingen (ribozym)'
+      bonus: true
+  links:
+    reactions: [aminoacyl-trna-delivery, peptide-bond-formation, ribosome-translocation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 33, 36, 38 og 39' }
+      - { source: lecture-translation-1, loc: 's. 48' }
+
+- id: q-translation-termination
+  area: area-translation
+  moduleWeek: 18
+  topic: Terminering
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hva skjer når ribosomet når et stoppkodon?
+  keywords:
+    - 'Ingen tRNA leser stoppkodonene (UAA, UAG og UGA)'
+    - 'Frigjøringsfaktoren eRF1 binder i A-setet, og GTPasen eRF3 hjelper til'
+    - 'Esterbindingen mellom kjeden og tRNA-et spaltes med vann, så kjeden slipper'
+    - 'Ribosomet skilles i subenheter som kan brukes på nytt'
+  links:
+    reactions: [translation-release]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 42, 44 og 45' }
+      - { source: lecture-translation-1, loc: 's. 32' }
+
+- id: q-er-targeting
+  area: area-translation
+  moduleWeek: 18
+  topic: Proteiner til ER
+  type: explain
+  points: 4
+  origin: lecture
+  prompt: >-
+    Hvordan kommer et sekretorisk protein inn i ER?
+  keywords:
+    - 'Translasjonen starter på et ribosom i cytosol, og en signalsekvens kommer ut'
+    - 'SRP binder signalsekvensen, og translasjonen stanser midlertidig'
+    - 'SRP-reseptoren i ER-membranen tar imot komplekset'
+    - 'Ribosomet settes på translokonet (Sec61), og kjeden går inn i lumen mens den lages'
+    - 'Signalpeptidase klipper av signalpeptidet'
+    - text: 'Membranproteiner settes inn i ER-membranen'
+      bonus: true
+  links:
+    reactions: [srp-binding, ribosome-docking, cotranslational-translocation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 71, 72, 73, 74, 75, 76 og 77' }
+
+- id: q-nonsense-mediated-decay
+  area: area-translation
+  moduleWeek: 18
+  topic: Kvalitetskontroll av mRNA
+  type: explain
+  points: 3
+  origin: lecture
+  prompt: >-
+    Hvordan oppdager cellen et mRNA med et stoppkodon for tidlig, og hva skjer med det?
+  keywords:
+    - 'Spleisingen setter igjen proteinkomplekser (EJC) ved skjøtene mellom eksonene'
+    - 'Ribosomet fjerner dem det passerer'
+    - 'Står det igjen et EJC etter stoppkodonet, brytes mRNA-et ned (nonsense-mediated decay, NMD)'
+    - text: 'Stoppkodonet må som regel ligge mer enn omtrent 50–55 nukleotider før den siste skjøten'
+      bonus: true
+    - text: 'NMD hindrer avkortede proteiner, for eksempel ved β-talassemi'
+      bonus: true
+  links:
+    reactions: [translation-release]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 53, 55, 58, 59, 60 og 61' }

@@ -1,0 +1,16 @@
+# Ladingen av tRNA (moduluke 17), i cytosol mellom raden for mRNA og de ribosomale subenhetene.
+# Aminoacyl-tRNA løper videre inn på elongeringsringen. origin er tRNA i cytosol.
+
+pathway: trna-charging
+origin: [660, 4060]
+template: { kind: free }
+
+nodes:
+  trna@cytosol: { at: [0, 0], label: S, labelOffset: [0, 8] }
+  amino-acid: { at: [380, 380], label: E }
+  aminoacyl-adenylate: { at: [60, 380], label: S, labelOffset: [0, 8], short: true }
+  aminoacyl-trna: { at: [460, 0], label: N, labelOffset: [0, -8], short: true }
+
+edges:
+  amino-acid-activation: { side: left }
+  trna-aminoacylation: { side: left, forkAt: 200 }

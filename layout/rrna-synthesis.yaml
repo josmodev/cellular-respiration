@@ -17,3 +17,12 @@ edges:
   rrna-processing: { side: left }
   ribosome-subunit-assembly: { side: left }
   ribosome-subunit-export: { side: left, enzymeAt: 0.8, via: [[1780, 0], [2220, -240]] }
+
+# Den lille subenheten er med når initieringen starter (layout/translation-initiation.yaml).
+leads:
+  - {
+      from: [3210, -240],
+      to: cap-initiation-complex,
+      carries: ribosomal-subunits,
+      via: [[3340, -240], [3340, -860], [3600, -860]],
+    }

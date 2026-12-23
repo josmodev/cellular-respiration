@@ -172,9 +172,10 @@ er:
     - { offset: 148, from: 44, to: 80, attach: 40 }
     - { offset: 300, from: 48, to: 76 }
     - { offset: 452, from: 52, to: 70 }
-  # Cisternene ved translasjonen: den øverste har rett overside, der ribosomet fester seg.
+  # Cisternene ved translasjonen: den øverste har rett overside (y 4620), der ribosomet fester
+  # seg, og er bredere, så proteinet i lumen får plass (layout/er-targeting.yaml).
   rough:
-    - { pts: [[1300, 4660], [2000, 4640], [2700, 4660]] }
+    - { pts: [[1300, 4672], [2000, 4672], [2760, 4672]], halfWidth: 52 }
     - { pts: [[1340, 4850], [2000, 4830], [2700, 4850]] }
     - { pts: [[1400, 5040], [2000, 5020], [2660, 5040]] }
   smooth:

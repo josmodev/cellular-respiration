@@ -657,14 +657,17 @@ describe('pilene på det ekte kartet', () => {
       // sporene, navnene og buene står i cytosol.
       // Dihydroorotatdehydrogenase (moduluke 16) sitter også i den indre membranen, men
       // stoffene og sporet står i cytosol, i raden til pyrimidinsyntesen.
+      // Proteinet som lages på translokonet (moduluke 18), ender i ER-lumen.
       const room =
         v.reaction.id === 'dihydroorotate-dehydrogenase'
           ? 'cytosol'
-          : ['cytosol', 'er-lumen', 'nucleus'].includes(v.reaction.compartment)
-            ? v.reaction.compartment
-            : v.reaction.compartment === 'er-membrane'
-              ? 'cytosol'
-              : 'matrix'
+          : v.reaction.id === 'cotranslational-translocation'
+            ? 'er-lumen'
+            : ['cytosol', 'er-lumen', 'nucleus'].includes(v.reaction.compartment)
+              ? v.reaction.compartment
+              : v.reaction.compartment === 'er-membrane'
+                ? 'cytosol'
+                : 'matrix'
       expect(v.halo, v.reaction.id).toBe(
         carrier
           ? 'var(--compartment-membrane)'

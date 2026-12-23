@@ -580,6 +580,12 @@ export function buildCellArt(C: CellLayout, options: BuildOptions): CellArt {
   })
   // greiner på glatt ER skjøtes inn i flaket de hører til
   const pending: [Point[], (i: number, p: Point) => boolean][] = []
+  /** Punktet står i (eller like ved) området til en vei: ribosomet har en radius og en liten subenhet. */
+  const inZone = ([px, py]: Point): boolean =>
+    options.zones.some(([x, y, w, h]) => {
+      const m = R ? 3 * R.r : 0
+      return px > x - m && px < x + w + m && py > y - m && py < y + h + m
+    })
   sheets.forEach((sheet, idx) => {
     if (!sheet) return
     const o = G.ribbon(sheet.center, E.halfWidth)
@@ -594,8 +600,9 @@ export function buildCellArt(C: CellLayout, options: BuildOptions): CellArt {
   })
   // frie cisterner av ru ER, ved ribosomene i translasjonen
   for (const cisterna of E.rough) {
-    const o = G.ribbon(G.spline(cisterna.pts, false, 6), E.halfWidth)
-    pending.push([o.pts, () => true])
+    const o = G.ribbon(G.spline(cisterna.pts, false, 6), cisterna.halfWidth ?? E.halfWidth)
+    // Ikke der en vei går over membranen: der sitter ribosomet som stasjon på kartet.
+    pending.push([o.pts, (_i, p) => !inZone(p)])
     mem('er', o.pts)
   }
   for (const p of E.smooth.profiles) {

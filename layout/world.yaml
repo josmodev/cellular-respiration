@@ -618,7 +618,13 @@ zones:
     rect: [4530, 4840, 1900, 600]
     family: nitrogen
     rank: 2
-    name: { text: purinnedbrytning }
+    name:
+      text: purinnedbrytning
+      # Under den nederste linjen, klar av Golgi. På trinn 1 vest for den øverste linjen.
+      at: [5160, 5360]
+      anchor: start
+      offset: [0, 16]
+      alt: { at: [4560, 4940], anchor: end, offset: [-27, 0], until: 1 }
   - pathway: purine-degradation-amp-via-adenosine
     rect: [4530, 4840, 1900, 600]
     within: purine-degradation-amp-via-imp
@@ -716,6 +722,50 @@ zones:
       family: gene,
       rank: 3,
     }
+
+  # Translasjonen (modulukene 17 og 18) i cytosol mellom cellekjernen og det ru ER-et: samme
+  # høyde som kjerneporen mRNA kommer ut gjennom, og ringen i midten.
+  - pathway: trna-charging
+    rect: [620, 3940, 660, 600]
+    family: gene
+    rank: 3
+    name:
+      text: tRNA-lading
+      from: 3
+      at: [620, 4440]
+      anchor: start
+      offset: [0, 16]
+      # Når veien er fremhevet på det minste trinnet: lenger ned, i ledig cytosol.
+      alt: { at: [260, 4740], anchor: start, offset: [0, 10], until: 1 }
+  # Når hele cellen vises, er initieringen, ringen og termineringen én linje med ett navn
+  # (`far` i layout/translation-elongation.yaml).
+  - pathway: translation-elongation
+    rect: [1340, 3620, 780, 900]
+    family: gene
+    rank: 2
+    name:
+      text: translasjon
+      # Under ringen, vest for linjen til ER. På trinn 2 over raden, vest for ringen.
+      at: [1320, 4400]
+      anchor: start
+      offset: [0, 12]
+      alt: { at: [1180, 3760], anchor: end, offset: [0, -29], until: 2 }
+  - pathway: translation-initiation
+    rect: [620, 3620, 720, 300]
+    partOf: translation-elongation
+    family: gene
+    rank: 2
+  - pathway: translation-termination
+    rect: [2120, 3620, 520, 260]
+    partOf: translation-elongation
+    family: gene
+    rank: 2
+  # Går over membranen i den øverste cisternen i det ru ER-et.
+  - pathway: er-targeting
+    rect: [2140, 4160, 660, 580]
+    family: gene
+    rank: 2
+    name: { text: til ER, at: [2440, 4460], anchor: start, offset: [10, 0] }
 
 # ---------- nivået «celle»: veiene som linjer og navn ----------
 #

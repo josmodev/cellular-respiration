@@ -1557,6 +1557,9 @@ describe('layout/: fra pyruvat til sitronsyresyklusen', () => {
         'purine-degradation-amp-via-adenosine',
         'purine-degradation-gmp',
         'rrna-synthesis',
+        // Initieringen og termineringen hører til elongeringen (partOf): én linje. Moduluke 18.
+        'translation-initiation',
+        'translation-termination',
         'uncoupling',
         'urea-cycle',
         'urea-cycle',

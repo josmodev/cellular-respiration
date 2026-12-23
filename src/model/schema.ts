@@ -1485,7 +1485,15 @@ export const CellLayout = z.strictObject({
       )
       .default([]),
     /** Ru ER uavhengig av kjernen: cisterner langs egne senterlinjer, med ribosomer. */
-    rough: z.array(z.strictObject({ pts: z.array(Pt).min(2) })).default([]),
+    rough: z
+      .array(
+        z.strictObject({
+          pts: z.array(Pt).min(2),
+          /** Egen halv bredde, når cisternen trenger plass til stasjoner i lumen. */
+          halfWidth: z.number().positive().optional(),
+        }),
+      )
+      .default([]),
     smooth: z
       .strictObject({
         /** Greiner skjøtet inn i flak nummer `host`. */

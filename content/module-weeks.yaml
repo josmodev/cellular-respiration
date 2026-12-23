@@ -116,3 +116,16 @@
   review:
     status: draft
     note: Tittelen er fra blokkplanen. Moduluken følger mappen forelesningene ligger i.
+
+- week: 18
+  title: Proteinsyntese, genteknologi
+  role: core
+  note: >-
+    Translasjonen er tegnet i cytosol mellom cellekjernen og det ru ER-et: initieringen,
+    elongeringen som en ring med én runde for hvert kodon, og termineringen. Veien inn i ER for
+    sekretoriske proteiner går ned til den øverste cisternen. Ladingen av tRNA er forelest i
+    moduluke 17. Bakteriell translasjon og de molekylærbiologiske teknikkene tegnes ikke i
+    levercellen.
+  review:
+    status: draft
+    note: Tittelen er fra blokkplanen. Moduluken følger mappen forelesningene ligger i.

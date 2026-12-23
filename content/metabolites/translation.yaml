@@ -1,0 +1,242 @@
+# Stasjonene i translasjonen og veien til ER (modulukene 17 og 18). Alt er utkast (draft) til
+# du selv har kontrollert det mot kilden.
+#
+# Som i content/metabolites/gene-expression.yaml er de fleste makromolekyler og komplekser. En
+# stasjon på elongeringsringen er en tilstand av det samme ribosomet, ikke et nytt stoff.
+#
+# TI og TII = forelesningene om translasjon, del I og II (Schink).
+
+- id: amino-acid
+  name:
+    nb: 'aminosyre'
+    en: 'amino acid'
+    aliases: ['aminosyrer', 'amino acids']
+  kind: main
+  note: >-
+    Hvilken som helst av de 20 aminosyrene som brukes i cytosol. Aminosyren festes til tRNA
+    med karboksylenden (COOH).
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-1, loc: 's. 15 og 19' }
+      - { source: lecture-translation-2, loc: 's. 8 og 9' }
+
+- id: aminoacyl-adenylate
+  name:
+    nb: 'aminoacyl-AMP'
+    en: 'aminoacyl-AMP'
+    abbr: 'aa-AMP'
+    aliases: ['adenylert aminosyre', 'adenylylated amino acid', 'aminoacyl-adenylat']
+  kind: main
+  note: >-
+    Den aktiverte aminosyren: ATP har gitt fra seg AMP-delen til karboksylgruppen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-1, loc: 's. 19 og 20' }
+
+- id: aminoacyl-trna
+  name:
+    nb: 'aminoacyl-tRNA'
+    en: 'aminoacyl-tRNA'
+    abbr: 'aa-tRNA'
+    aliases: ['ladet tRNA', 'charged tRNA']
+  kind: main
+  note: >-
+    tRNA ladet med sin aminosyre. Esterbindingen mellom aminosyren og 3′-enden av tRNA-et
+    bærer energien som brukes til peptidbindingen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-1, loc: 's. 19, 21 og 22' }
+
+- id: initiator-trna
+  name:
+    nb: 'initiator-tRNA med metionin'
+    en: 'initiator tRNA (methionine)'
+    abbr: 'Met-tRNA'
+  kind: currency
+  note: >-
+    tRNA-et som leser startkodonet. Det sitter på den lille subenheten sammen med eIF2–GTP.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 15 og 26' }
+
+- id: small-ribosomal-subunit
+  name:
+    nb: 'liten ribosomal subenhet (40S)'
+    en: 'small ribosomal subunit (40S)'
+    abbr: '40S'
+  kind: currency
+  note: >-
+    Har 18S rRNA og omtrent 33 proteiner.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-1, loc: 's. 48' }
+      - { source: lecture-translation-2, loc: 's. 14 og 26' }
+
+- id: large-ribosomal-subunit
+  name:
+    nb: 'stor ribosomal subenhet (60S)'
+    en: 'large ribosomal subunit (60S)'
+    abbr: '60S'
+  kind: currency
+  note: >-
+    Har 28S, 5,8S og 5S rRNA og omtrent 49 proteiner.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-1, loc: 's. 48' }
+      - { source: lecture-translation-2, loc: 's. 14 og 29' }
+
+- id: cap-initiation-complex
+  name:
+    nb: 'initieringskompleks ved 5′-cap'
+    en: 'initiation complex at the 5′ cap'
+    abbr: '40S ved cap'
+  kind: main
+  note: >-
+    Den lille subenheten, initiator-tRNA og initieringsfaktorene sitter på 5′-enden av
+    mRNA-et.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 26 og 27' }
+
+- id: start-codon-complex
+  name:
+    nb: 'initieringskompleks ved startkodonet'
+    en: 'initiation complex at the start codon'
+    abbr: '40S ved AUG'
+  kind: main
+  note: >-
+    Initiator-tRNA er paret med startkodonet, som regel AUG. Den store subenheten er ikke
+    kommet til ennå.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 15, 28 og 29' }
+
+- id: ribosome-a-site-empty
+  name:
+    nb: '80S-ribosom med ledig A-sete'
+    en: '80S ribosome with a free A site'
+    abbr: 'ledig A-sete'
+    aliases: ['80S-ribosom', '80S ribosome', 'ribosom', 'ribosome']
+  kind: main
+  note: >-
+    P-setet har tRNA-et med peptidkjeden (i første runde initiator-tRNA med metionin).
+    A-setet er ledig og viser neste kodon.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 16, 30 og 32' }
+
+- id: ribosome-a-site-occupied
+  name:
+    nb: 'ribosom med aminoacyl-tRNA i A-setet'
+    en: 'ribosome with aminoacyl-tRNA in the A site'
+    abbr: 'aa-tRNA i A'
+  kind: main
+  note: >-
+    Peptidkjeden sitter fortsatt på tRNA-et i P-setet, og den nye aminosyren på tRNA-et i
+    A-setet.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 33, 34 og 36' }
+
+- id: ribosome-peptide-transferred
+  name:
+    nb: 'ribosom med peptidkjeden i A-setet'
+    en: 'ribosome with the peptide on the A-site tRNA'
+    abbr: 'peptid i A'
+  kind: main
+  note: >-
+    Kjeden er blitt én aminosyre lengre og sitter på tRNA-et i A-setet. tRNA-et i P-setet er
+    tomt.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 38' }
+
+- id: polypeptide
+  name:
+    nb: 'ferdig polypeptidkjede'
+    en: 'completed polypeptide chain'
+    abbr: 'protein'
+    aliases: ['protein', 'polypeptid', 'polypeptide']
+  kind: main
+  note: >-
+    Lages fra N-enden til C-enden. Cytosoliske proteiner lages på frie ribosomer.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 40, 44 og 67' }
+
+- id: srp-ribosome-complex
+  name:
+    nb: 'ribosom med SRP på signalsekvensen'
+    en: 'ribosome with SRP bound to the signal sequence'
+    abbr: 'med SRP'
+  kind: main
+  note: >-
+    Signalsekvensen har kommet ut av ribosomet, og SRP har bundet den. Translasjonen står på
+    pause.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 71 og 72' }
+
+- id: signal-recognition-particle
+  name:
+    nb: 'signalgjenkjenningspartikkel'
+    en: 'signal recognition particle'
+    abbr: 'SRP'
+  kind: currency
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 72 og 73' }
+
+- id: translocon-bound-ribosome
+  name:
+    nb: 'ribosom på translokonet'
+    en: 'ribosome docked at the translocon'
+    abbr: 'på Sec61'
+  kind: main
+  note: >-
+    Kjeden går inn i kanalen (Sec61) i ER-membranen mens den lages.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 74 og 75' }
+
+- id: secretory-protein
+  name:
+    nb: 'protein i ER-lumen'
+    en: 'protein in the ER lumen'
+    abbr: 'protein i ER'
+    aliases: ['sekretorisk protein', 'secretory protein']
+  kind: main
+  note: >-
+    Løselige sekretoriske proteiner havner i lumen. Membranproteiner settes i stedet inn i
+    ER-membranen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 76 og 77' }
+
+- id: signal-peptide
+  name:
+    nb: 'signalpeptid'
+    en: 'signal peptide'
+  kind: currency
+  note: >-
+    Den avkløyvde signalsekvensen.
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-2, loc: 's. 76' }

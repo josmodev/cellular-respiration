@@ -47,3 +47,26 @@
     Lokal fil: SkoleForelesninger/Moduluke
     17/transcription_rna_processing_part_iii_h2026revised.pdf (ikke i git). S. 16–18, 22 og
     42–44 er merket som utenfor pensum.
+
+- id: lecture-translation-1
+  kind: lecture
+  citation: >-
+    Forelesning «Translating the genetic code» (del I), Kay Oliver Schink, moduluke 17, høsten
+    2026.
+  moduleWeek: 17
+  short: Forelesning om translasjon, del I, moduluke 17
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke 17/translation_i_revised_2026.pdf (ikke i git), 52
+    sider. Lading av tRNA står på s. 19–24, ribosomene på s. 46–50.
+
+- id: lecture-translation-2
+  kind: lecture
+  citation: >-
+    Forelesning «Translating the genetic code» (del II), Kay Oliver Schink, moduluke 18, høsten
+    2026.
+  moduleWeek: 18
+  short: Forelesning om translasjon, del II, moduluke 18
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke 18/translation_ii_h2026_revised2_new.pdf (ikke i
+    git), 79 sider. Initiering står på s. 15–30, elongering på s. 32–40, terminering på s.
+    42–45, kvalitetskontroll på s. 50–66 og veien til ER på s. 67–78.

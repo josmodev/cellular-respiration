@@ -12,3 +12,13 @@ nodes:
 edges:
   trna-transcription: { side: left }
   trna-maturation: { side: left }
+
+# Ferdig tRNA går ut gjennom en kjernepore og lades i cytosol (layout/trna-charging.yaml).
+# Forelesningene beskriver ikke eksporten, så den er en ledestrek og ikke et trinn.
+leads:
+  - {
+      from: [840, -30],
+      to: trna@cytosol,
+      via: [[840, -440], [1680, -440], [1680, -180]],
+      corner: 40,
+    }

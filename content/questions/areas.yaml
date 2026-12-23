@@ -455,9 +455,25 @@
     - mrna-processing
     - trna-synthesis
     - rrna-synthesis
+    - trna-charging
   review:
     status: draft
     sources:
       - { source: lecture-transcription-2 }
       - { source: lecture-transcription-3 }
       - { source: lecture-nucleus-replication-repair }
+      - { source: lecture-translation-1 }
+
+- id: area-translation
+  name: { nb: Translasjon, en: Translation }
+  moduleWeek: 18
+  pathways:
+    - translation-initiation
+    - translation-elongation
+    - translation-termination
+    - er-targeting
+  review:
+    status: draft
+    sources:
+      - { source: lecture-translation-1 }
+      - { source: lecture-translation-2 }
