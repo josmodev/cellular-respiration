@@ -404,6 +404,12 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     'purine-degradation-amp-via-imp': { in: 'cytosol' },
     'purine-degradation-amp-via-adenosine': { in: 'cytosol' },
     'purine-degradation-gmp': { in: 'cytosol' },
+    // De fem andre nukleotidveiene (moduluke 16) i stripen nederst i cytosol.
+    'pyrimidine-synthesis': { in: 'cytosol' },
+    'thymidylate-synthesis': { in: 'cytosol' },
+    'deoxyribonucleotide-synthesis': { in: 'cytosol' },
+    'purine-salvage': { in: 'cytosol' },
+    'nucleotide-phosphorylation': { in: 'cytosol' },
   }
 
   interface Area {
@@ -477,7 +483,7 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
   })
 
   test('verden har vokst nedover, og ingen sone har flyttet seg', () => {
-    expect(map.size).toEqual([7200, 5700])
+    expect(map.size).toEqual([7200, 6500])
     // Et andre område for samme vei står som «vei (2)».
     const rects: Record<string, Rect> = {}
     map.zones.forEach((z, i) => {
@@ -617,6 +623,12 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       'purine-degradation-amp-via-imp': [4530, 4840, 1900, 600],
       'purine-degradation-amp-via-adenosine': [4530, 4840, 1900, 600],
       'purine-degradation-gmp': [4530, 4840, 1900, 600],
+      // De fem andre nukleotidveiene (moduluke 16), i stripen som kom til da cellen ble høyere.
+      'pyrimidine-synthesis': [2940, 5550, 3860, 360],
+      'thymidylate-synthesis': [4640, 5920, 1140, 240],
+      'deoxyribonucleotide-synthesis': [2980, 5990, 1480, 190],
+      'purine-salvage': [560, 5600, 1060, 440],
+      'nucleotide-phosphorylation': [1740, 5600, 1180, 440],
     })
   })
 
@@ -985,7 +997,7 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
     covers('cytosol', art.groups.plasma[0].pts, 140)
     covers('omm', art.groups['mito-outer'][0].pts, 70)
     covers('matrix', bigInner.pts, 70)
-    expect(boxOf('extracellular')).toEqual({ x: 0, y: 0, w: 7200, h: 5700 })
+    expect(boxOf('extracellular')).toEqual({ x: 0, y: 0, w: 7200, h: 6500 })
   })
 
   /* ---------- lipidlaget ---------- */
@@ -1297,25 +1309,25 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       tiles: index.tiles.size,
       largestTile: Math.max(...[...index.tiles.values()].map((t) => t.length / 5)),
     }).toEqual({
-      membranes: 64,
+      membranes: 67,
       groups: {
         plasma: 1,
-        'mito-outer': 4,
-        'mito-inner': 4,
+        'mito-outer': 5,
+        'mito-inner': 5,
         envelope: 14,
         er: 15,
         golgi: 6,
         vesicle: 14,
-        lysosome: 2,
+        lysosome: 3,
         peroxisome: 4,
       },
-      totalLength: 111919,
-      plasma: [76, 312, 7129, 5543],
+      totalLength: 117172,
+      plasma: [73, 312, 7128, 6343],
       mitoOuter: [2949, 1880, 6256, 4770],
       mitoInner: [3061, 2215, 6143, 4658],
       boundRibosomes: 358,
       // 115 (9 polysomer) før purinene (moduluke 16) tok cytosol øst og sør for mitokondriet.
-      freeRibosomes: 47,
+      freeRibosomes: 51,
       clearance: {
         oxphos: 4,
         'beta-oxidation': 12,
@@ -1329,8 +1341,9 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       // 41172 med de to cisternene i lipidsyntesen (moduluke 15).
       // 39026 og 232 fliser (251 før) da tre lysosomer og et lite mitokondrie ble tatt bort for
       // nedbrytningen av puriner (moduluke 16).
-      lipids: 39026,
-      tiles: 232,
+      // Så ble cellen 800 høyere nederst, med ett lysosom og ett lite mitokondrie til.
+      lipids: 40864,
+      tiles: 245,
       largestTile: 622,
     })
   })

@@ -136,7 +136,7 @@ describe('dataene for nivået «celle» (layout/world.yaml)', () => {
     expect(far.blood).not.toBeNull()
     expect(blood.y).toBeGreaterThan(far.blood![0])
     expect(blood.y).toBeLessThan(far.blood![1])
-    expect(far.fit).toEqual({ x: 0, y: -175, w: 7200, h: 5700 })
+    expect(far.fit).toEqual({ x: 0, y: -175, w: 7200, h: 6500 })
     expect(far.fit!.y).toBeLessThan(blood.y)
     const atp = far.landmarks.find((l) => l.key === 'atp@cytosol')!
     const omm = world.compartments.omm!.rect!

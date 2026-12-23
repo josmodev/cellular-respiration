@@ -34,16 +34,18 @@ cell:
       [7060, 2650],
       [7128, 3550],
       [7090, 4450],
-      [6960, 5080],
-      [6560, 5430],
-      [5850, 5540],
-      [4850, 5512],
-      [3850, 5536],
-      [2850, 5490],
-      [1850, 5540],
-      [1010, 5500],
-      [420, 5300],
-      [128, 4800],
+      [7120, 5180],
+      [6960, 5880],
+      [6560, 6230],
+      [5850, 6340],
+      [4850, 6312],
+      [3850, 6336],
+      [2850, 6290],
+      [1850, 6340],
+      [1010, 6300],
+      [420, 6100],
+      [128, 5600],
+      [84, 4780],
       [78, 3950],
       [150, 3050],
       [92, 2150],
@@ -51,7 +53,7 @@ cell:
       [112, 800],
     ]
   exocytosis:
-    - { at: [4470, 5524], depth: 96, neck: 19, r: 40 }
+    - { at: [1960, 6322], depth: 96, neck: 19, r: 40 }
 
 # Det store mitokondriet. outer/inner = lukkede kurver. Oversiden av inner er rett på y = 2220 fra
 # x 3560 til 5840 (elektrontransportkjeden). cristae = folder av indre membran: at = omtrent der folden
@@ -128,6 +130,7 @@ mitochondrion:
 # Små mitokondrier i omtrent riktig størrelse. c = senter, rot = grader, bend = bønnekrumning,
 # cristae = antall folder (vekselvis fra hver side).
 miniMitochondria:
+  - { c: [6300, 6070], rot: -4, length: 600, width: 262, bend: 16, cristae: 3 }
   - { c: [6500, 800], rot: -24, length: 680, width: 270, bend: 26, cristae: 4 }
   - { c: [6710, 4660], rot: -72, length: 640, width: 262, bend: -22, cristae: 4 }
   - { c: [690, 3270], rot: -13, length: 660, width: 266, bend: -24, cristae: 4 }
@@ -238,13 +241,15 @@ golgi:
     ]
 
 # Sekretoriske vesikler mellom trans-Golgi og plasmamembranen: [x, y, radius].
-vesicles: [[4332, 5302, 36], [4362, 5400, 36]]
+vesicles: [[4332, 5302, 36], [1930, 6118, 36]]
 
 # Lysosomer: én membran, grove og tette inneslutninger. Det var fem. To sto i stripen øst
-# for mitokondriet og tre sør for det, der nukleotidveiene står nå (moduluke 16).
+# for mitokondriet og tre sør for det, der nukleotidveiene står nå (moduluke 16). Det siste
+# i listen kom til da cellen ble gjort høyere nederst.
 lysosomes:
   - { c: [6360, 4560], r: 115, seed: 3 }
   - { c: [6600, 5190], r: 105, seed: 21 }
+  - { c: [5880, 6110], r: 80, seed: 17 }
 
 # Peroksisomer: én membran, fint korn, ingen krystallkjerne (menneske). Det første er forstørret og
 # ligger ved β-oksidasjonen, med plass til en liten vei inni.
@@ -282,8 +287,8 @@ proteins:
   - { membrane: plasma, near: [7090, 3100], kind: carrier }
   - { membrane: plasma, near: [100, 1700], kind: receptor }
   - { membrane: plasma, near: [110, 2700], kind: channel }
-  - { membrane: plasma, near: [5000, 5512], kind: channel }
-  - { membrane: plasma, near: [2300, 5510], kind: carrier }
+  - { membrane: plasma, near: [5000, 6312], kind: channel }
+  - { membrane: plasma, near: [2300, 6310], kind: carrier }
   - { membrane: mito-outer, near: [3900, 1892], kind: porin, label: 'porin (VDAC)' }
   - { membrane: mito-outer, near: [4380, 1888], kind: porin }
   - { membrane: mito-outer, near: [5050, 1890], kind: porin }
@@ -365,6 +370,8 @@ labels:
   - { text: mitokondrie, at: [6900, 4700], kind: part, lod: mid, rotate: -72 }
   - { text: mitokondrie, at: [690, 3460], kind: part, lod: mid }
   - { text: lysosom, at: [6590, 5325], kind: part, lod: mid }
+  - { text: lysosom, at: [5880, 6230], kind: part, lod: mid }
+  - { text: mitokondrie, at: [6300, 6240], kind: part, lod: mid }
   - { text: peroksisom, at: [6690, 1440], kind: part, lod: mid }
   - { text: peroksisom, at: [6290, 1455], kind: part, lod: mid }
   - { text: peroksisom, at: [1195, 3444], kind: part, lod: mid, anchor: start }
@@ -391,6 +398,9 @@ labels:
   # merket sier at veien går videre (content/reactions/cholesterol.yaml: 7α-hydroksykolesterol
   # blir videre til gallesyrene). Øst for 7α-hydroksykolesterol, under cellemembranen.
   - { text: "videre til\ngallesyrene", at: [5900, 400], kind: callout, lod: mid, anchor: start }
+  # Dihydroorotatdehydrogenase (layout/pyrimidine-synthesis.yaml): stoffene står i cytosol, men
+  # Sekulić plasserer trinnet i mitokondriet (content/reactions/nucleotides.yaml).
+  - { text: "dette trinnet skjer\ni mitokondriet", at: [4730, 5840], kind: callout, lod: mid }
   - { text: nukleolus, at: [1060, 4410], kind: part, lod: mid, onDark: true }
   - { text: kromatin, at: [1620, 4660], kind: part, lod: mid, halo: nucleus }
   - { text: kjernehylster, at: [330, 3640], to: [640, 3830], kind: part, lod: mid, anchor: start }
@@ -438,7 +448,7 @@ labels:
     }
   - { text: mtDNA, at: [5640, 2572], kind: part, lod: mid, halo: matrix }
   - { text: vesikler, at: [4215, 4930], kind: part, lod: mid }
-  - { text: eksocytose, at: [4610, 5450], to: [4490, 5470], kind: part, lod: mid, anchor: start }
+  - { text: eksocytose, at: [2100, 6248], to: [1980, 6268], kind: part, lod: mid, anchor: start }
   - { text: cis-siden, at: [3380, 4900], kind: part, lod: near }
   - { text: trans-siden, at: [3960, 4900], kind: part, lod: near }
   - {

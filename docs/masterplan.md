@@ -4,7 +4,7 @@ Skisse av hele det ferdige kartet, med et reservert område for hver vei. Poenge
 
 ## Skisse
 
-Verden er 7200 × 5700 enheter. Rutenettet er 20. Nord er opp, og y øker nedover.
+Verden er 7200 × 6500 enheter. Rutenettet er 20. Nord er opp, og y øker nedover.
 
 ```
  EKSTRACELLULÆRROMMET                [membrantransport: GLUT, MCT]
@@ -123,7 +123,7 @@ Pentosefosfatveien kom også med moduluke 14. Området var `[2960, 520, 1500, 70
 
 Aminosyrene og ureasyklusen kom med moduluke 15 (del 1). Området til aminosyremetabolismen var `[320, 2180, 900, 380]` i cytosol vest for glykolysen, der antydningen «aminosyrer» sto. Glutamatdehydrogenase og NH₄⁺ står nå i matriks øst for α-ketoglutarat, og glutamat i et ekstra område over ureasyklusen. Den direkte deamineringen er en liten figur i cytosol under linjen fra pyruvat (`partOf` aminosyremetabolismen). Ureasyklusen var `[5250, 3300, 1500, 900]` med en antydning, og er nå en sløyfe over østveggen av mitokondriet med matriks i vest og cytosol i øst; matriks-delen og karbamylfosfat er ekstra områder. Shunten og ureasyntesen fra glutamat har ingen egne streker og ligger i området til ureasyklusen (`within`). Hemsyntesen (ikke tegnet) har fått et lite område mellom ringen og karbamylfosfat og står fortsatt som antydning med familien nitrogen. I nivået «celle» er aminosyremetabolismen en kort strek østover fra α-ketoglutarat med navnet «aminosyrer» i cytosol (over den direkte deamineringen), og ureasyklusen en lukket sløyfe med navnet rett under. Stubben «til og fra aminosyrer» ved α-ketoglutarat er borte, og stubben «til hemsyntese» er kortet inn. Lipidene og kolesterolet er ikke tegnet ennå; antydningene deres står.
 
-Nysyntesen av puriner kom med moduluke 16. Den står loddrett i cytosol mellom mitokondriet og cellemembranen, over ureasyklusen (`[6300, 1500, 740, 1380]`): PRPP, IMP og grenene til AMP og GMP, alle i området til purinsyntesen (`within`). Stripen var fri, men hadde to lysosomer, som er tatt bort, og et peroksisom, som er flyttet litt opp. I nivået «celle» heter veien «puriner». Nedbrytningen til urinsyre står i cytosol sør for mitokondriet (`[4530, 4840, 1900, 600]`): AMP via adenosin og via IMP, og GMP, i samme område (`within`). Tre lysosomer og ett av de små mitokondriene er tatt bort der. De andre nukleotidveiene har ikke fått område.
+Nysyntesen av puriner kom med moduluke 16. Den står loddrett i cytosol mellom mitokondriet og cellemembranen, over ureasyklusen (`[6300, 1500, 740, 1380]`): PRPP, IMP og grenene til AMP og GMP, alle i området til purinsyntesen (`within`). Stripen var fri, men hadde to lysosomer, som er tatt bort, og et peroksisom, som er flyttet litt opp. I nivået «celle» heter veien «puriner». Nedbrytningen til urinsyre står i cytosol sør for mitokondriet (`[4530, 4840, 1900, 600]`): AMP via adenosin og via IMP, og GMP, i samme område (`within`). Tre lysosomer og ett av de små mitokondriene er tatt bort der. De fem andre nukleotidveiene står i en stripe nederst i cytosol, som kom til da cellen ble gjort 800 høyere: nysyntesen av pyrimidiner i én vannrett rad (`[2940, 5550, 3860, 360]`), tymidylat (`[4640, 5920, 1140, 240]`), deoksyribonukleotider (`[2980, 5990, 1480, 190]`), gjenbruk av puriner (`[560, 5600, 1060, 440]`) og kinasene (`[1740, 5600, 1180, 440]`). Dihydroorotatdehydrogenase står i raden, med en merknad om at trinnet skjer i mitokondriet. Karbamylfosfat finnes nå både i matriks (ureasyklusen) og i cytosol (pyrimidinene), så stasjonen i ureasyklusen heter `carbamoyl-phosphate@matrix`. Stripen har også fått ett lysosom og ett lite mitokondrie.
 
 Områder som er holdt av, men som ikke har fått id ennå (de står derfor ikke i `world.yaml`):
 
@@ -140,7 +140,7 @@ Forslag til et nytt, lite område på en organell. Det står som `proposedZones`
 
 Cellen er en levercelle (hepatocytt), tegnet som bakgrunn bak veiene. Organellene er kulisser: de kan ikke velges, og de er skjult for skjermlesere. Alt er tall og navn i `layout/cell.yaml`. Formene regnes ut av `src/cell/`.
 
-- **Verden vokste bare nedover** (fra 4800 til 5700). Ingen koordinat og ingen sone flyttet seg. Den nye stripen nederst har cellekjernen med ru og glatt ER, sentrosomet, Golgi-apparatet, lysosomer og små mitokondrier, og gir plass til cristae nederst i det store mitokondriet.
+- **Verden vokste bare nedover** (fra 4800 til 5700, og med moduluke 16 til 6500). Ingen koordinat og ingen sone flyttet seg. Den nye stripen nederst har cellekjernen med ru og glatt ER, sentrosomet, Golgi-apparatet, lysosomer og små mitokondrier, og gir plass til cristae nederst i det store mitokondriet.
 - **Kompartmentene i `world.yaml` beholder `rect`**, men det er nå den logiske boksen (det man flyr til). Formen som tegnes, kommer fra `cell.yaml`.
 - **Det store mitokondriet og det store peroksisomet er forstørret** for å gi plass til veiene. De små mitokondriene viser omtrent riktig størrelse.
 - **Indre mitokondriemembran er rett på y = 2220** fra x 3560 til 5840, der elektrontransportkjeden skal stå. Cristae kommer nedenfra og når ikke inn i noen sone.

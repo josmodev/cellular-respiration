@@ -371,7 +371,7 @@ describe('tekstene', () => {
 
   test('trinn 2 i et tema uten tegnet vei gir beskjed i stedet for en økt', () => {
     // Alle temaene har nå minst én tegnet vei. Kartet slik det var før kolesterolet (moduluke
-    // 15) og purinene (moduluke 16) ble tegnet, har to uten.
+    // 15) og nukleotidene (moduluke 16) ble tegnet, har to uten.
     expect(
       stairs.areas
         .filter((stair) => stair.steps[1].unavailable === 'not-drawn')
@@ -388,6 +388,11 @@ describe('tekstene', () => {
       'purine-degradation-amp-via-imp',
       'purine-degradation-amp-via-adenosine',
       'purine-degradation-gmp',
+      'pyrimidine-synthesis',
+      'thymidylate-synthesis',
+      'deoxyribonucleotide-synthesis',
+      'purine-salvage',
+      'nucleotide-phosphorylation',
     ])
     const before = {
       ...graph,

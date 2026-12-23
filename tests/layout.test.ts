@@ -1455,17 +1455,26 @@ describe('layout/ (det ekte kartet)', () => {
       // fettsyrekjeden som R) og 7α-hydroksykolesterol også. Acetoacetyl-CoA har tegning
       // både i cytosol og i ketogenesen; acetoacetat har ingen.
       // Nysyntesen av puriner (moduluke 16) har bare tegning av AMP, og nedbrytningen
-      // av puriner har ingen.
+      // av puriner har ingen. Det har heller ingen av de nye stasjonene i de fem andre
+      // nukleotidveiene.
       expect([...map.nodes.keys()].filter((key) => !drawn.has(key)).sort()).toEqual([
         '5-phosphoribosylamine',
         'acetoacetate',
         'acetone',
+        'adenine',
         'adenosine',
         'adenylosuccinate',
         'beta-hydroxyacyl-coa',
         'beta-hydroxybutyrate',
         'beta-ketoacyl-coa',
+        'carbamoyl-aspartate',
+        'cdp',
         'cytochrome-c-reduced@ims',
+        'deoxyribonucleoside-diphosphate',
+        'dihydrofolate',
+        'dihydroorotate',
+        'dtmp',
+        'dump',
         'enoyl-coa',
         'fatty-acyl-carnitine@ims',
         'fatty-acyl-carnitine@matrix',
@@ -1477,13 +1486,22 @@ describe('layout/ (det ekte kartet)', () => {
         'hypoxanthine',
         'imp',
         'inosine',
+        'omp',
+        'orotate',
         'oxygen@matrix',
         'proton@ims',
         'proton@matrix',
         'prpp',
+        'ribonucleoside-diphosphate',
+        'tetrahydrofolate',
+        'thioredoxin-oxidized',
+        'thioredoxin-reduced',
         'ubiquinol@imm',
+        'udp',
         'udp-glucose',
+        'ump',
         'uric-acid',
+        'utp',
         'xanthine',
         'xmp',
       ])

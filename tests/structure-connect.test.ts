@@ -315,17 +315,24 @@ describe('sidestoffene ved kofaktorbuen kan velges hver for seg', () => {
     // skvalenmonooksygenase og kolesterol-7α-hydroksylase har ingen tegning (ingen fil under
     // structures/; i elektrontransportkjeden står oksygen som stasjon, ikke ved en bue). Fra
     // purinsyntesen (moduluke 16): glysin, N¹⁰-formyl-THF og THF har ingen tegning, og fra
-    // nedbrytningen har H₂O₂ og ribose-1-fosfat ingen.
+    // nedbrytningen har H₂O₂ og ribose-1-fosfat ingen. Fra de andre nukleotidveiene: FMN,
+    // FMNH₂, metylen-THF, PRPP og tioredoksin har ingen.
     expect([...undrawn].sort()).toEqual([
       '2-4-dinitrophenol',
       'carnitine',
+      'fmn',
+      'fmnh2',
       'glycine',
       'hydrogen-peroxide',
+      'methylene-thf',
       'n10-formyl-thf',
       'oxygen',
       'proton',
+      'prpp',
       'ribose-1-phosphate',
       'tetrahydrofolate',
+      'thioredoxin-oxidized',
+      'thioredoxin-reduced',
       'udp',
       'utp',
     ])

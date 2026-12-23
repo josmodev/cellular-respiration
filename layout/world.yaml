@@ -9,7 +9,7 @@
 # cell.yaml mangler. labelSide (bare membraner): navnet festes til nærmeste punkt på den
 # tegnede membranen og står like utenfor (1) eller innenfor (-1).
 
-size: [7200, 5700]
+size: [7200, 6500]
 grid: 20
 # Cellen kartet tegner, er en levercelle (hepatocytt). En regulering som bare gjelder i andre
 # vev (AMP på glykogenfosforylase i muskel), får vevet i parentes på kartet.
@@ -18,13 +18,13 @@ tissue: liver
 compartments:
   # Navnet står over cellen, der glukosen i blodet kommer inn. På de små trinnene ville
   # landemerket stått oppå det, så det vises først fra navnetrinn 3 (1440 × 900).
-  extracellular: { rect: [0, 0, 7200, 5700], labelAt: [260, 250], nameFrom: 3 }
+  extracellular: { rect: [0, 0, 7200, 6500], labelAt: [260, 250], nameFrom: 3 }
   # Langs vestveggen under sideveiene (som i den godkjente prototypen): øverst i hjørnet
   # trengs plassen til navnene på membrantransporten og galaktosen når de er fremhevet.
   # Litt lavere enn før ([330, 2760]): over står nå lipolysen og navnet på den i nivået
   # «celle».
-  cytosol: { rect: [200, 360, 6800, 5120], labelAt: [330, 2880] }
-  plasma-membrane: { rect: [200, 360, 6800, 5120], labelAt: [4600, 330], labelSide: 1 }
+  cytosol: { rect: [200, 360, 6800, 5920], labelAt: [330, 2880] }
+  plasma-membrane: { rect: [200, 360, 6800, 5920], labelAt: [4600, 330], labelSide: 1 }
   # Navnet på intermembranrommet vises først fra nivået «vei» (nameFrom: mid): når hele
   # cellen vises, står navnet på oksidativ fosforylering i intermembranrommet. Navnet slutter
   # vest for der sitrat går ut av mitokondriet (x 4920) også når kartet er zoomet ut. Det sto
@@ -197,7 +197,7 @@ zones:
     rect: [320, 2240, 900, 40]
     family: carb
     rank: 3
-    hint: { name: { text: '2,3-BPG', at: [1200, 2240], anchor: end } }
+    hint: { name: { text: '2,3-BPG', at: [1400, 2240], anchor: end } }
   # Lipolysen (moduluke 15): en vannrett rad under lipidsyntesen (layout/lipolysis.yaml).
   # Forelesningen legger lipolysen til fettvevet. Kartet tegner en levercelle, så vevet står i
   # navnet i nivået «celle», og fra nivået «vei» står et merke under raden (layout/cell.yaml).
@@ -618,6 +618,55 @@ zones:
     within: purine-degradation-amp-via-imp
     family: nitrogen
     rank: 3
+  # De andre nukleotidveiene (moduluke 16), i stripen nederst i cytosol, som kom til da cellen
+  # ble gjort høyere.
+  - pathway: pyrimidine-synthesis
+    rect: [2940, 5550, 3860, 360]
+    family: nitrogen
+    rank: 2
+    name: { text: pyrimidiner, at: [5000, 5720], anchor: middle, offset: [0, -16] }
+  - pathway: thymidylate-synthesis
+    rect: [4640, 5920, 1140, 240]
+    family: nitrogen
+    rank: 3
+    name: { text: tymidylat, at: [5420, 5960], anchor: middle, offset: [0, -12] }
+  - pathway: deoxyribonucleotide-synthesis
+    rect: [2980, 5990, 1480, 190]
+    family: nitrogen
+    rank: 3
+    name:
+      text: deoksyribonukleotider
+      # På trinn 1 og 2 vest for streken på to linjer: på én linje når det bort til navnet på
+      # nukleotidkinasene.
+      alt:
+        {
+          at: [3060, 6100],
+          anchor: end,
+          offset: [-22, -8],
+          lines: [deoksyribo-, nukleotider],
+          until: 2,
+        }
+  - pathway: purine-salvage
+    rect: [560, 5600, 1060, 440]
+    family: nitrogen
+    rank: 3
+    # På trinn 1 høyere over streken og på trinn 2 under den, så navnet går klar av navnene
+    # på nukleotidkinasene og deoksyribonukleotidene.
+    name:
+      text: puringjenbruk
+      alt:
+        - { at: [1000, 5830], anchor: middle, offset: [0, -38], until: 1 }
+        - { at: [1090, 5830], anchor: middle, offset: [0, 16], from: 2, until: 2 }
+  - pathway: nucleotide-phosphorylation
+    rect: [1740, 5600, 1180, 440]
+    family: nitrogen
+    rank: 3
+    name:
+      text: nukleotidkinaser
+      at: [1960, 5830]
+      anchor: start
+      offset: [0, 16]
+      alt: { at: [2680, 5830], anchor: end, offset: [0, -13], from: 1, until: 2 }
 
 # ---------- nivået «celle»: veiene som linjer og navn ----------
 #
@@ -733,4 +782,4 @@ blood:
       # I nivået «celle» er navnene større i verden: landemerket med navnet og flagget, og
       # navnet på karet (telefonen tar mest plass).
       keepClearFar: [[500, -430, 2400, 620], [4100, -260, 1700, 440]]
-fit: [0, -175, 7200, 5700]
+fit: [0, -175, 7200, 6500]

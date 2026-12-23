@@ -98,17 +98,6 @@ const PATHWAYS: Record<string, [string, number][]> = {
   ],
 }
 
-/** Veiene som er tegnet på kartet: nysyntesen og nedbrytningen av puriner. */
-const DRAWN_PATHWAYS: readonly string[] = [
-  'prpp-synthesis',
-  'purine-synthesis',
-  'amp-from-imp',
-  'gmp-from-imp',
-  'purine-degradation-amp-via-imp',
-  'purine-degradation-amp-via-adenosine',
-  'purine-degradation-gmp',
-]
-
 const OWN_PATHWAYS = Object.keys(PATHWAYS)
 const OWN_REACTIONS = [...new Set(Object.values(PATHWAYS).flatMap((s) => s.map(([id]) => id)))]
 
@@ -518,11 +507,10 @@ describe('nukleotider: innholdet er gyldig', () => {
     )
   })
 
-  test('nysyntesen og nedbrytningen av puriner er tegnet, resten er skrevet: drafted og uten layoutfil', () => {
+  test('alle veiene er tegnet: active og med layoutfil', () => {
     for (const id of OWN_PATHWAYS) {
-      const drawn = DRAWN_PATHWAYS.includes(id)
-      expect(graph.pathways.get(id)?.status, id).toBe(drawn ? 'active' : 'drafted')
-      expect(graph.layout.pathways.has(id), id).toBe(drawn)
+      expect(graph.pathways.get(id)?.status, id).toBe('active')
+      expect(graph.layout.pathways.has(id), id).toBe(true)
     }
   })
 
@@ -894,9 +882,9 @@ describe('nukleotider: koblingene til det som fantes fra før', () => {
     expect(port?.owner).toBe('pentose-phosphate-pathway')
     expect(port?.from).toBe('ribose-5-phosphate')
     expect(port?.label).toBe('til nukleotidsyntese')
-    // Bare nysyntesen og nedbrytningen av puriner har spor på kartet.
+    // Alle nukleotidveiene har spor på kartet.
     const drawn = new Set(map.edges.map((e) => e.pathway))
-    expect(OWN_PATHWAYS.filter((id) => drawn.has(id)).sort()).toEqual([...DRAWN_PATHWAYS].sort())
+    expect(OWN_PATHWAYS.filter((id) => drawn.has(id)).sort()).toEqual([...OWN_PATHWAYS].sort())
   })
 
   test('PRPP-syntesen er den eneste nukleotidveien som bruker ribose-5-fosfat', () => {

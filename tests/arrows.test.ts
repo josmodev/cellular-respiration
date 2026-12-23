@@ -651,12 +651,16 @@ describe('pilene på det ekte kartet', () => {
       // Glukose-6-fosfatase står i ER-lumen, og fargen der følger cisternen. Lipidsyntesen og
       // glyserofosfolipidene (moduluke 15) skjer i ER-membranen uten å frakte noe over den:
       // sporene, navnene og buene står i cytosol.
+      // Dihydroorotatdehydrogenase (moduluke 16) sitter også i den indre membranen, men
+      // stoffene og sporet står i cytosol, i raden til pyrimidinsyntesen.
       const room =
-        v.reaction.compartment === 'cytosol' || v.reaction.compartment === 'er-lumen'
-          ? v.reaction.compartment
-          : v.reaction.compartment === 'er-membrane'
-            ? 'cytosol'
-            : 'matrix'
+        v.reaction.id === 'dihydroorotate-dehydrogenase'
+          ? 'cytosol'
+          : v.reaction.compartment === 'cytosol' || v.reaction.compartment === 'er-lumen'
+            ? v.reaction.compartment
+            : v.reaction.compartment === 'er-membrane'
+              ? 'cytosol'
+              : 'matrix'
       expect(v.halo, v.reaction.id).toBe(
         carrier
           ? 'var(--compartment-membrane)'

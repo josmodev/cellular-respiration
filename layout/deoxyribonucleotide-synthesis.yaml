@@ -1,0 +1,21 @@
+# Syntesen av deoksyribonukleotider (moduluke 16): ribonukleotidreduktase, og ved siden av
+# tioredoksinreduktase, som gjenoppretter det reduserte tioredoksinet.
+#
+# origin er ribonukleosiddifosfat.
+
+pathway: deoxyribonucleotide-synthesis
+origin: [3060, 6100]
+template: { kind: free }
+
+nodes:
+  ribonucleoside-diphosphate: { at: [0, 0], label: N, labelOffset: [0, -6], short: true }
+  deoxyribonucleoside-diphosphate: { at: [380, 0], label: N, labelOffset: [0, -6], short: true }
+  thioredoxin-oxidized: { at: [640, 0], label: S, labelOffset: [0, 10] }
+  thioredoxin-reduced: { at: [1340, 0], label: S, labelOffset: [0, 32] }
+
+edges:
+  ribonucleotide-reductase: { side: left, badgeAside: false }
+  thioredoxin-reductase: { side: left, badgeAside: false }
+
+# Nivået «celle»: én strek for de to trinnene.
+far: 'M 3060 6100 L 4400 6100'

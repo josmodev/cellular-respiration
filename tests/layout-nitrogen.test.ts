@@ -137,7 +137,7 @@ describe('aminosyrene og ureasyklusen på kartet', () => {
       const matrix = graph.layout.world?.compartments.matrix?.rect
       if (!matrix) throw new Error('matriks mangler form')
       const east = matrix[0] + matrix[2]
-      for (const key of ['ornithine@matrix', 'citrulline@matrix', 'carbamoyl-phosphate']) {
+      for (const key of ['ornithine@matrix', 'citrulline@matrix', 'carbamoyl-phosphate@matrix']) {
         expect(node(key).x, key).toBeLessThan(east)
       }
       for (const key of [
@@ -169,7 +169,7 @@ describe('aminosyrene og ureasyklusen på kartet', () => {
       }
       // Grenene: karbamylfosfat løper inn, fumarat og urea grener ut.
       expect(edge('ornithine-transcarbamoylase').branches.map((b) => [b.node, b.role])).toEqual([
-        ['carbamoyl-phosphate', 'substrate'],
+        ['carbamoyl-phosphate@matrix', 'substrate'],
       ])
       expect(edge('arginase').branches.map((b) => [b.node, b.role])).toEqual([['urea', 'product']])
     })
@@ -287,9 +287,14 @@ describe('aminosyrene og ureasyklusen på kartet', () => {
     const nitrogen = far.routes.filter((r) => r.family === 'nitrogen' && r.name)
     expect(nitrogen.map((r) => r.pathway).sort()).toEqual([
       'amino-acid-metabolism',
+      'deoxyribonucleotide-synthesis',
       'heme-synthesis',
+      'nucleotide-phosphorylation',
       'purine-degradation-amp-via-imp',
+      'purine-salvage',
       'purine-synthesis',
+      'pyrimidine-synthesis',
+      'thymidylate-synthesis',
       'urea-cycle',
     ])
     let checked = 0

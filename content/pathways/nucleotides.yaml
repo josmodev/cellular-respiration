@@ -1,8 +1,7 @@
 # Veiene i nukleotidmetabolismen (moduluke 16). Alt er utkast (draft) til du selv har
 # kontrollert det mot kilden.
 #
-# Nysyntesen og nedbrytningen av puriner er tegnet på kartet (status: active). De andre veiene
-# er ikke tegnet ennå (status: drafted). Alle vises i banearket, og øvingsområdet
+# Alle veiene er tegnet på kartet (status: active) og vises i banearket, og øvingsområdet
 # «Nukleotider» i «Øv» lages av dem. Ribose-5-fosfat i pentosefosfatveien har
 # en stubb «til nukleotidsyntese» som peker på PRPP-syntesen.
 #
@@ -219,7 +218,7 @@
     nb: fosforylering av nukleotidene til di- og trifosfater
     en: phosphorylation of nucleotides to di- and triphosphates
     aliases: [nukleotidkinasene, NMP til NTP]
-  status: drafted
+  status: active
   topology: branched
   compartments: [cytosol]
   steps:
@@ -263,7 +262,7 @@
     nb: syntesen av deoksyribonukleotider
     en: deoxyribonucleotide synthesis
     aliases: [dNTP-syntese, deoksyribonukleotidsyntese]
-  status: drafted
+  status: active
   topology: branched
   compartments: [cytosol]
   per: ribonucleoside-diphosphate
@@ -310,7 +309,7 @@
     nb: gjenbruk av puriner
     en: purine salvage pathway
     aliases: [sparesyntese, gjenbruksveien, salvage pathway, sparesyntese av puriner]
-  status: drafted
+  status: active
   topology: branched
   compartments: [cytosol]
   steps:
@@ -498,7 +497,7 @@
     nb: nysyntesen av pyrimidiner
     en: de novo pyrimidine synthesis
     aliases: [pyrimidinsyntesen, pyrimidinsyntese, de novo-syntese av pyrimidiner]
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol, imm]
   per: ctp
@@ -562,7 +561,7 @@
     nb: syntesen av tymidylat (dTMP)
     en: thymidylate synthesis
     aliases: [dTMP-syntese, tymidylatsyntesen, folatkretsløpet]
-  status: drafted
+  status: active
   topology: linear
   compartments: [cytosol]
   per: dump
