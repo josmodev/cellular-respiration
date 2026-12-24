@@ -79,7 +79,7 @@ export const ModuleWeekNumber = z
 
 export const Source = z.strictObject({
   id: Id,
-  kind: z.enum(['textbook', 'lecture', 'article', 'guideline', 'database']),
+  kind: z.enum(['textbook', 'course-guide', 'lecture', 'article', 'guideline', 'database']),
   /** Utgave + kapittel, eller forelesningstittel + moduluke. Aldri selve PDF-en. */
   citation: z.string().min(1),
   /**
@@ -108,6 +108,42 @@ export const Compartment = z.strictObject({
   /** Kort navn der plassen er liten (regnskapet i reisen: «8 matriks»). Utelatt: `name.nb`. */
   short: Nb.optional(),
   note: Nb.optional(),
+  review: ReviewOrDraft,
+})
+
+/* ---------- mikroskopi ---------- */
+
+/** Figurene som er tegnet i src/map/panel/HistologyFigure.svelte. */
+export const HISTOLOGY_FIGURES = [
+  'nucleus',
+  'mitochondrion',
+  'glycogen',
+  'rough-er',
+  'golgi',
+  'lysosome',
+] as const
+
+/**
+ * «I mikroskopet»: hvordan noe på kartet ser ut i mikroskopet. `lookFor` er nummerert i samme
+ * rekkefølge som tallene i figuren.
+ */
+export const Histology = z.strictObject({
+  id: Id,
+  name: Name,
+  /** Preparatet strukturen er lettest å se i, f.eks. «plasmacelle». */
+  specimen: Nb,
+  /** Ingressen: hva strukturen gjør, knyttet til kartet. */
+  role: Nb,
+  figure: z.enum(HISTOLOGY_FIGURES),
+  lookFor: z.array(z.strictObject({ name: Nb, text: Nb })).min(1),
+  /** Et spørsmål å svare på før svaret vises. */
+  question: z.strictObject({ prompt: Nb, answer: Nb }).optional(),
+  /** Det på kartet innføringen hører til. */
+  compartments: z.array(Id).default([]),
+  metabolites: z.array(Id).default([]),
+  pathways: z.array(Id).default([]),
+  /** Modulukene med kurset eller forelesningen. */
+  moduleWeeks: z.array(ModuleWeekNumber).default([]),
   review: ReviewOrDraft,
 })
 
@@ -1362,6 +1398,8 @@ export const CellLabel = z
      * enzymnavnene («Skjul navn»), så tegningen ikke røper svaret.
      */
     hide: HideWith.optional(),
+    /** Innføringen «I mikroskopet» et klikk på navnet åpner (id i content/histology.yaml). */
+    opens: Id.optional(),
   })
   .refine((l) => l.at !== undefined || (l.snap === 'polysome' && l.near !== undefined), {
     message: 'oppgi at, eller near sammen med snap: polysome',
@@ -1693,6 +1731,7 @@ export type SourceRef = z.infer<typeof SourceRef>
 export type Review = z.infer<typeof Review>
 export type Source = z.infer<typeof Source>
 export type Compartment = z.infer<typeof Compartment>
+export type Histology = z.infer<typeof Histology>
 export type Metabolite = z.infer<typeof Metabolite>
 export type Cofactor = z.infer<typeof Cofactor>
 export type Subunit = z.infer<typeof Subunit>
@@ -1747,5 +1786,6 @@ export const ENTITY_KINDS = [
   'enzyme',
   'reaction',
   'pathway',
+  'histology',
 ] as const
 export type EntityKind = (typeof ENTITY_KINDS)[number]

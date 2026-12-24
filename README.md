@@ -20,6 +20,8 @@ Sist oppdatert 23.12.2026. Tallet er et skjønn over alt som er planlagt for met
 - DNA-replikasjonen (moduluke 16) er tegnet i kjernen, over transkripsjonen: replikasjonsgaffelen med ledende og lagging-tråd, telomerase, og reparasjonen. Baseeksisjon, nukleotideksisjon og mismatch-reparasjon møtes i samme gap i tråden, og dobbelttrådbrudd skjøtes direkte eller med homolog rekombinasjon. «Øv» har fått området DNA-replikasjon og reparasjon.
 - Genreguleringen (moduluke 17) er tegnet øverst i kjernen: åpning og lukking av kromatinet, DNA-metylering, og aktivering fra en enhancer med pil ned til transkripsjonen.
 - Modifikasjonene av ferdige proteiner (moduluke 18) er tegnet ved ru ER: veien fra ER til Golgi-apparatet, vitamin K-avhengig karboksylering, fosforylering, og ubiquitin og proteasomet. Mitokondrielt DNA har fått replikasjonen og genuttrykket sitt i matriks. «Øv» har fått tre nye områder.
+- «I mikroskopet»: navnene på organellene kan klikkes og viser hvordan cellekjernen, mitokondriet, ru ER, Golgi-apparatet, lysosomene og glykogenkornene ser ut i elektronmikroskopet, med egne tegninger, selvtest og plass til egne bilder.
+- «Vev» (`#/vev`): epitelvev fra modulukene 15 og 16, med åtte epiteltyper, overflaten og celleforbindelsene. Hver har egen tegning, kjennetegn, hvor den finnes og et spørsmål, og siden har egen øving. Lenkene til de digitale snittene fra kurs 3 og 4 vises bare lokalt. De andre vevene (kjertel, muskel, bindevev osv.) og koblingen mellom vev og veiene på kartet kommer etter.
 - Planen for moduluke 16–18 står under «Moduluke 15–18 og introen» og i blokkplanen.
 
 **Ferdig**

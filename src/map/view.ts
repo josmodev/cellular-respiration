@@ -1639,6 +1639,15 @@ export function targetOf(
       const rect = map.compartments.find((c) => c.id === ref.id)?.shape.rect
       return areaTarget(rect ? { x: rect[0], y: rect[1], w: rect[2], h: rect[3] } : null)
     }
+    case 'histology': {
+      // Navnet i celletegningen som åpner innføringen, ellers stoffet den handler om.
+      const at = graph.layout.cell?.labels.find((label) => label.opens === ref.id)?.at
+      if (at) return areaTarget({ x: at[0] - 500, y: at[1] - 400, w: 1000, h: 800 })
+      const metabolite = graph.histology.get(ref.id)?.metabolites[0]
+      return metabolite
+        ? targetOf(graph, map, { kind: 'metabolite', id: metabolite }, near, prefer)
+        : null
+    }
   }
 }
 

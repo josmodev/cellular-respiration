@@ -30,6 +30,7 @@ import {
   type EntityKind,
   Enzyme,
   Fact,
+  Histology,
   Metabolite,
   ModuleWeek,
   Pathway,
@@ -75,18 +76,20 @@ const CONTENT_GROUPS: Record<string, EntityKind> = {
   enzymes: 'enzyme',
   reactions: 'reaction',
   pathways: 'pathway',
+  histology: 'histology',
 }
 
 /**
  * Mapper under content/ som har sin egen laster og sitt eget skjema: begrepskort og
  * kinetikkøvelser leses i src/kinetics/load.ts, spørsmålene til «Øv» i src/quiz/load.ts,
- * og reisene («Følg et molekyl») i src/model/journey.ts. Her hoppes de bare over.
+ * reisene («Følg et molekyl») i src/model/journey.ts, og «Vev» i src/tissue/load.ts. Her hoppes de bare over.
  */
 const SEPARATE_GROUPS: ReadonlySet<string> = new Set([
   'concepts',
   'kinetics',
   'questions',
   'journeys',
+  'tissue',
 ])
 
 const YAML_EXT = /\.ya?ml$/
@@ -183,7 +186,7 @@ export function parseContent(files: RawFiles): { data: ContentData; problems: Pr
         code: 'unknown-file',
         file,
         message:
-          'filen hører ikke til noen kjent type. Gyldige plasseringer: content/{sources,compartments,metabolites,enzymes,reactions,pathways}(.yaml eller mappe), content/facts.yaml, content/module-weeks.yaml, layout/world.yaml, layout/cell.yaml og layout/<vei-id>.yaml',
+          'filen hører ikke til noen kjent type. Gyldige plasseringer: content/{sources,compartments,metabolites,enzymes,reactions,pathways,histology}(.yaml eller mappe), content/facts.yaml, content/module-weeks.yaml, layout/world.yaml, layout/cell.yaml og layout/<vei-id>.yaml',
       })
       continue
     }
@@ -270,6 +273,9 @@ export function parseContent(files: RawFiles): { data: ContentData; problems: Pr
           break
         case 'pathway':
           addList(Pathway, 'pathway', data.pathways, file, items, lineOf)
+          break
+        case 'histology':
+          addList(Histology, 'histology', data.histology, file, items, lineOf)
           break
       }
       continue

@@ -52,6 +52,7 @@ const KIND_NB: Record<Origin['kind'], string> = {
   enzyme: 'enzym',
   reaction: 'reaksjon',
   pathway: 'vei',
+  histology: 'mikroskopi',
   fact: 'tilleggsfakta',
   week: 'moduluke',
   layout: 'layout',
@@ -165,6 +166,25 @@ export function checkReferences(graph: Graph): Problem[] {
     })
     reviewRefs(c.review, 'compartment', c.id)
   }
+
+  for (const h of graph.histology.values()) {
+    h.compartments.forEach((id, i) => {
+      need(graph.compartments, 'compartment', id, 'histology', h.id, `compartments[${i}]`)
+    })
+    h.metabolites.forEach((id, i) => {
+      need(graph.metabolites, 'metabolite', id, 'histology', h.id, `metabolites[${i}]`)
+    })
+    h.pathways.forEach((id, i) => {
+      need(graph.pathways, 'pathway', id, 'histology', h.id, `pathways[${i}]`)
+    })
+    reviewRefs(h.review, 'histology', h.id)
+  }
+
+  graph.layout.cell?.labels.forEach((label, i) => {
+    if (label.opens) {
+      need(graph.histology, 'histology', label.opens, 'cell', 'cell', `labels[${i}].opens`)
+    }
+  })
 
   for (const m of graph.metabolites.values()) {
     if (m.pairedWith) {

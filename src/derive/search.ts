@@ -33,7 +33,7 @@ import { enzymeReactionIndex, type Graph, reactionsOfEnzyme } from '../model/gra
 import type { Metabolite, Name, Reaction } from '../model/schema'
 import type { MapLayout } from './layout'
 
-export type SearchKind = 'pathway' | 'enzyme' | 'reaction' | 'metabolite'
+export type SearchKind = 'pathway' | 'enzyme' | 'reaction' | 'metabolite' | 'histology'
 
 /** Feltet i navnet som traff. */
 export type SearchField = 'nb' | 'abbr' | 'en' | 'alias'
@@ -249,6 +249,16 @@ export function buildSearchIndex(graph: Graph, map: MapLayout): SearchEntry[] {
     const steps = sideSteps.get(metabolite.id)
     if (steps) entries.push({ ...base, steps })
   }
+
+  /* «I mikroskopet» */
+  for (const entry of graph.histology.values()) {
+    entries.push({
+      kind: 'histology',
+      id: entry.id,
+      name: entry.name,
+      fields: indexName(entry.name),
+    })
+  }
   return entries
 }
 
@@ -257,6 +267,7 @@ const KIND_RANK: Readonly<Record<SearchKind, number>> = {
   enzyme: 1,
   reaction: 1,
   metabolite: 2,
+  histology: 3,
 }
 
 /** Rangen til feltet som traff, ved likt nivå: norsk navn > forkortelse > engelsk og alias. */

@@ -26,6 +26,8 @@ Plasseringen bestemmer hvilken type filen leses som. En fil et annet sted under 
 | `content/enzymes.yaml` eller `content/enzymes/*.yaml`         | Enzymer                                  | liste      |
 | `content/reactions.yaml` eller `content/reactions/*.yaml`     | Reaksjoner                               | liste      |
 | `content/pathways.yaml` eller `content/pathways/*.yaml`       | Veier (ordnede trinn)                    | liste      |
+| `content/histology.yaml`                                      | «I mikroskopet» for organellene          | liste      |
+| `content/tissue/<vev>.yaml`                                   | «Vev»: typene og det de har felles       | ett objekt |
 | `layout/world.yaml`                                           | Verdens størrelse, kompartmentformer     | ett objekt |
 | `layout/<vei-id>.yaml`                                        | Plassering av én vei                     | ett objekt |
 | `structures/<metabolitt-id>.yaml`                             | Strukturformelen til én metabolitt       | ett objekt |
@@ -537,6 +539,23 @@ nodes:
 - Blir det for trangt mellom to stasjoner, øk `spacing` i malen heller enn å krympe tegningene. Tegnestørrelsen er felles for hele kartet, slik at alle molekyler har samme målestokk.
 
 `layout/world.yaml` har `size`, `grid`, `compartments` (kompartment-id → `rect: [x, y, bredde, høyde]` med valgfri `radius`, eller `path`) og `zones` (reservert område per vei, med valgfri `labelAt: [x, y]` når navnet ellers ville stått oppå en membran). Områdene overlapper ikke, med ett unntak: `within: <vei-id>` sier at veien er en del av en større vei og ligger helt inne i området til den (elektrontransport fra suksinat, ATP-syntese og frikopling i oksidativ fosforylering, og glyserol-3-fosfat-skyttelen inne i sløyfen til malat-aspartat-skyttelen). Et slikt delområde har ikke eget veikort. `partOf: <vei-id>` sier at området hører til en annen vei uten å ligge inne i området til den: en variant av veien som er tegnet et annet sted (glukoneogenese fra alanin står ved pyruvat). Det har heller ikke eget veikort. Peker `partOf` på veien selv, er det et ekstra område for den samme veien, og hovedområdet står da først i listen (trinnet i ER-lumen i glukoneogenesen). Et område har enten `within` eller `partOf` (`zone-within`). For en bygget vei er `labelAt` der kortet med veinavnet står når hele cellen vises. Hver bygget vei har alltid et kort. Ville to kort ligget oppå hverandre, står det for veien med flest trinn på plassen sin, og det andre flyttes rett ned (eller opp) til nærmeste ledige plass. Havner et kort langt fra veien sin, flytt det med `labelAt`.
+
+### Mikroskopi («I mikroskopet»)
+
+En innføring i `content/histology.yaml` viser hvordan noe på kartet ser ut i mikroskopet. `figure` velger en egen tegning i `src/map/panel/HistologyFigure.svelte`, og `lookFor` skal ha like mange punkter som tegningen har tall, i samme rekkefølge. `compartments` og `metabolites` bestemmer hvilke paneler som lenker til innføringen. Et navn i `layout/cell.yaml` med `opens: <id>` kan klikkes på kartet.
+
+Egne bilder, for eksempel fra Cavum microscopicum, legges i `SkoleForelesninger/Histologi/` med id-en som filnavn: `em-nucleus.jpg`, `em-nucleus-2.jpg`. Mappen er ikke i git, så bildene vises bare når kartet bygges eller kjøres på maskinen der de ligger. Kjør derfor ikke `wrangler deploy` for hånd derfra: da følger bildene med ut på nettet.
+
+### Vev (`content/tissue/`)
+
+Siden «Vev» (`#/vev`) har én fil per vev. Skjemaet står i [`src/tissue/schema.ts`](../src/tissue/schema.ts). Det felles står øverst i filen (`lead`, `traits`), og typene under `entries`:
+
+- `group: type` er en type som også øves. `group: part` er noe flere typer har, som celleforbindelser.
+- `figure` velger en egen tegning i `src/tissue/ui/TissueFigure.svelte`. `lookFor` har like mange punkter som tegningen har tall, i samme rekkefølge.
+- `found` er stedene typen finnes. Øvingen spør om dem, så sett `ask: false` når et sted passer for flere typer.
+- `slides` er snittnumrene i kursheftet.
+
+Lenkene til UiOs digitale snitt har en tilgangsnøkkel og skal aldri i git. De skrives i `SkoleForelesninger/Histologi/lenker.md`, én per linje: `- Snitt 9, galleblære I, kurs 3: https://…`. Bare `npm run dev` leser filen, så lenkene kommer aldri med i et bygg. Egne bilder virker som i «I mikroskopet», med typens id som filnavn (`epi-transitional.jpg`).
 
 ## Moduluker
 

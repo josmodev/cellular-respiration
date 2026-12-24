@@ -32,6 +32,7 @@
   import './panel/ip.css'
   import CompartmentDetail from './panel/CompartmentDetail.svelte'
   import Disclosure from './panel/Disclosure.svelte'
+  import HistologyDetail from './panel/HistologyDetail.svelte'
   import { panelStatus } from './panel/info'
   import MetaboliteDetail from './panel/MetaboliteDetail.svelte'
   import MoreText from './panel/MoreText.svelte'
@@ -177,6 +178,7 @@
     metabolite: 'hexagon',
     pathway: 'route',
     compartment: 'box',
+    histology: 'eye',
   }
 </script>
 
@@ -270,6 +272,9 @@
         {:else if selected.kind === 'compartment' && graph.compartments.get(selected.id)}
           {@const compartment = graph.compartments.get(selected.id)}
           {#if compartment}<CompartmentDetail {graph} {compartment} />{/if}
+        {:else if selected.kind === 'histology' && graph.histology.get(selected.id)}
+          {@const entry = graph.histology.get(selected.id)}
+          {#if entry}<HistologyDetail {graph} {entry} />{/if}
         {:else}
           <PanelHeader icon="info" title={UI.details} />
           <div class="ip-body">

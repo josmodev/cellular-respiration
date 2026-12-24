@@ -59,6 +59,7 @@
   const KIND_ICON: Record<Source['kind'], IconName> = {
     lecture: 'presentation',
     textbook: 'book-open',
+    'course-guide': 'book-open',
     article: 'scroll-text',
     guideline: 'list-checks',
     database: 'network',

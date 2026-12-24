@@ -30,6 +30,7 @@
     sectionFlags,
   } from './info'
   import KeyTiles from './KeyTiles.svelte'
+  import HistologyLinks from './HistologyLinks.svelte'
   import MoreText from './MoreText.svelte'
   import PairFigure from './PairFigure.svelte'
   import PanelHeader from './PanelHeader.svelte'
@@ -307,6 +308,8 @@
 
       {#if producers.length > 0}{@render stepList(UI.producedBy, producers, 'producers')}{/if}
       {#if consumers.length > 0}{@render stepList(UI.consumedBy, consumers, 'consumers')}{/if}
+
+      <HistologyLinks {graph} group="metabolites" id={metabolite.id} />
 
       <AdditionNote parts={additions} onsources={() => open('sources')} />
 

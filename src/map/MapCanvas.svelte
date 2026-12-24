@@ -2215,6 +2215,7 @@
     'reaction',
     'pathway',
     'compartment',
+    'histology',
   ]
 
   /**
@@ -2236,6 +2237,8 @@
       const blankEl = target.closest('[data-reveal]')
       const picked = target.closest('[data-kind]')
       const pickedKind = picked?.getAttribute('data-kind') as SelectableKind | null | undefined
+      // Et navn i celletegningen er aldri et svar på en oppgave.
+      if (pickedKind === 'histology') return true
       const named = blankEl?.getAttribute('data-reveal-group')
       const id = blankEl?.getAttribute('data-reveal') ?? picked?.getAttribute('data-id')
       if (!id) return target.closest('[data-focus-to]') !== null

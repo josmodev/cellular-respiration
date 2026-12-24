@@ -97,6 +97,8 @@ export interface PlacedCellLabel {
   leader: { x1: number; y1: number; x2: number; y2: number } | null
   /** Navnet på et protein: skjules sammen med enzymnavnene («Skjul navn»). */
   hide: CellLabel['hide']
+  /** Innføringen «I mikroskopet» et klikk på navnet åpner. */
+  opens?: CellLabel['opens']
 }
 
 export interface CellArt {
@@ -1131,6 +1133,7 @@ export function buildCellArt(C: CellLayout, options: BuildOptions): CellArt {
       onDark: l.onDark,
       leader: to ? { x1: at[0], y1: at[1], x2: to[0], y2: to[1] } : null,
       hide: l.hide,
+      opens: l.opens,
     })
   }
   for (const P of proteins) {

@@ -11,6 +11,7 @@
   import { app } from '../../store/app.svelte'
   import { COMPARTMENT_KIND_LABELS, PANEL_UI, PATHWAY_STATUS_LABELS, UI } from '../nb'
   import Disclosure from './Disclosure.svelte'
+  import HistologyLinks from './HistologyLinks.svelte'
   import { panelStatus, pathwayFamily, reactionFamily } from './info'
   import MoreText from './MoreText.svelte'
   import OpenNote from './OpenNote.svelte'
@@ -54,6 +55,7 @@
     <p class="ip-text">{UI.separates} {separates[0]} og {separates[1]}.</p>
   {/if}
   {#if compartment.review.note}<OpenNote note={compartment.review.note} />{/if}
+  <HistologyLinks {graph} group="compartments" id={compartment.id} />
   {#if pathways.length > 0}
     <section class="ip-block" aria-labelledby="{uid}-pathways">
       <h3 class="ip-label" id="{uid}-pathways">

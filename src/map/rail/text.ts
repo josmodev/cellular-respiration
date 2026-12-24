@@ -120,7 +120,13 @@ export const RAIL_UI = {
   searchNone: 'Ingen treff på kartet.',
   searchKeys: 'Pil opp og ned velger, Enter flyr dit, og Esc lukker.',
   /** Typen ved hvert treff. */
-  searchKinds: { pathway: 'vei', enzyme: 'enzym', reaction: 'trinn', metabolite: 'stoff' },
+  searchKinds: {
+    pathway: 'vei',
+    enzyme: 'enzym',
+    reaction: 'trinn',
+    metabolite: 'stoff',
+    histology: 'mikroskop',
+  },
   /** Underteksten til et trinn: veien og trinnummeret. */
   searchStep: (pathway: string, number: number) => `${pathway}, trinn ${number}`,
   /**

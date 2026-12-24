@@ -1,0 +1,31 @@
+# Kilde for «I mikroskopet» (content/histology.yaml).
+
+- id: histology-course-guide
+  kind: course-guide
+  citation: >-
+    Kurshefte «Histologikurs i modul 1. Arbeidsoppgaver på kurset», Seksjon for anatomi,
+    Institutt for medisinske basalfag, UiO, revidert desember 2023.
+  short: Kursheftet i histologi
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke 15/histokursveiledning-m1-rev-desember-2023-elektronisk-(2).pdf
+    (ikke i git), 35 sider. Heftet dekker alle kursene i blokk 2 og 3. Forsiden er merket 2024.
+
+- id: lecture-epithelium-1
+  kind: lecture
+  citation: >-
+    Forelesning «Epitel I og II», Seksjon for anatomi, moduluke 15.
+  moduleWeek: 15
+  short: Forelesning «Epitel I og II», moduluke 15
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke 15/epitel.pdf (ikke i git), 79 sider. Foreleseren er
+    ikke oppgitt i filen. Moduluken følger mappen filen ligger i.
+
+- id: lecture-epithelium-2
+  kind: lecture
+  citation: >-
+    Gjennomgang til histologikurset «Epitel II», moduluke 16, høsten 2026.
+  moduleWeek: 16
+  short: Kursgjennomgang «Epitel II», moduluke 16
+  note: >-
+    Lokal fil: SkoleForelesninger/Moduluke 16/histo-epitel2_h26.pdf (ikke i git), 21 sider.
+    Moduluken følger mappen filen ligger i.

@@ -303,6 +303,24 @@ export const UI = {
  * Tekstene informasjonspanelet selv skriver (design/SPEC.md 3): faner, hodet, knapper for å
  * åpne det som ikke vises først, og etikettene på seksjonene. Alt faglig kommer fra content/.
  */
+/** «I mikroskopet» (panel/HistologyDetail.svelte og HistologyLinks.svelte). */
+export const HISTOLOGY_UI = {
+  heading: 'I mikroskopet',
+  theEntry: 'Innføringen',
+  specimen: 'Lettest å se i',
+  lookFor: 'Se etter',
+  hideNames: 'Skjul navnene',
+  showNames: 'Vis navnene',
+  hidden: 'skjult',
+  question: 'Tenk først',
+  showAnswer: 'Vis svaret',
+  onMap: 'På kartet',
+  drawing: (name: string) => `Forenklet tegning: ${name}`,
+  photo: (name: string, n: number) => `Mikroskopbilde ${n}: ${name}`,
+  noPhoto: 'Eget bilde: legg filen i SkoleForelesninger/Histologi/ med navnet',
+  atlas: 'Åpne Cavum microscopicum (krever UiO-innlogging)',
+} as const
+
 export const PANEL_UI = {
   overview: 'Oversikt',
   regulation: 'Regulering',
@@ -373,6 +391,7 @@ export const PANEL_UI = {
   sourceKind: {
     lecture: 'Forelesning',
     textbook: 'Lærebok',
+    'course-guide': 'Kurshefte',
     article: 'Artikkel',
     guideline: 'Retningslinje',
     database: 'Database',
