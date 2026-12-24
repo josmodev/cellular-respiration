@@ -7,11 +7,13 @@
   // visning setter den på pause.
   import { practice } from './quiz/practice.svelte'
   import { app } from './store/app.svelte'
-  import { formatRoute } from './store/route'
+  import { formatRoute, TISSUE_PRACTICE } from './store/route'
+  import { loadTissues } from './tissue/load'
   import KineticsView from './views/KineticsView.svelte'
   import MapView from './views/MapView.svelte'
   import QuizView from './views/QuizView.svelte'
   import { OV_PAGE } from './quiz/practiceText'
+  import TissueView from './views/TissueView.svelte'
   import SheetView from './views/SheetView.svelte'
   import ThemeSwitch from './views/ThemeSwitch.svelte'
 
@@ -78,6 +80,12 @@
     if (route.view === 'kinetics') {
       return route.invalid ? `Fant ingen fane «${route.invalid}» i Kinetikk. Viser øvelsene.` : null
     }
+    if (route.view === 'tissue') {
+      const id = route.invalid ?? route.page
+      if (id === null || id === TISSUE_PRACTICE) return null
+      const found = loadTissues().tissues.some((t) => t.entries.some((entry) => entry.id === id))
+      return found ? null : `Fant ingen side «${id}» i Vev. Viser oversikten.`
+    }
     if (route.view === 'quiz') {
       if (route.moved && route.moved !== 'oversikt') return OV_PAGE.moved(route.moved)
       return route.invalid ? `Fant ingen side «${route.invalid}» i Øv. Viser oversikten.` : null
@@ -104,6 +112,7 @@
       <a href="#/kinetikk" aria-current={app.route.view === 'kinetics' ? 'page' : undefined}>
         Kinetikk
       </a>
+      <a href="#/vev" aria-current={app.route.view === 'tissue' ? 'page' : undefined}>Vev</a>
       <a href="#/ov" aria-current={app.route.view === 'quiz' ? 'page' : undefined}> Øv </a>
     </nav>
 
@@ -147,6 +156,8 @@
       <SheetView {graph} pathwayId={sheetPathwayId} />
     {:else if app.route.view === 'kinetics'}
       <KineticsView {graph} tab={app.route.tab} />
+    {:else if app.route.view === 'tissue'}
+      <TissueView {graph} page={app.route.page} />
     {:else if app.route.view === 'quiz'}
       <QuizView {graph} />
     {:else}
@@ -256,11 +267,11 @@
   }
 
   /*
-   * Smaleste telefoner: med fire visninger er det ikke plass til kontrollstatusen, og et
+   * Telefon: med fem visninger er det ikke plass til kontrollstatusen, og et
    * halvt merke er verre enn ingen. Hver visning viser sin egen status i hodet. Elementet
    * beholdes (uten høyde), så det fortsatt skyver temavelgeren ut til høyre.
    */
-  @media (max-width: 23rem) {
+  @media (max-width: 30rem) {
     .review {
       max-height: 0;
     }

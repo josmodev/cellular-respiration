@@ -361,9 +361,17 @@ labels:
   # Står over det store mitokondriet (ikke over lysosomene, der det leste som deres overskrift),
   # venstrestilt øst for etappen der ATP går ut av mitokondriet, så streken ikke krysser navnet,
   # og under navnet «ATP til cellens arbeid», like over det nordøstre hjørnet av mitokondriet.
-  - { text: mitokondrie, at: [5700, 1905], kind: organelle, lod: far, anchor: start }
+  - {
+      text: mitokondrie,
+      opens: em-mitochondrion,
+      at: [5700, 1905],
+      kind: organelle,
+      lod: far,
+      anchor: start,
+    }
   - {
       text: cellekjerne,
+      opens: em-nucleus,
       at: [-1880, 1240],
       kind: organelle,
       lod: far,
@@ -371,29 +379,50 @@ labels:
       halo: nucleus,
     }
   # Høyrestilt vest for linjen til β-oksidasjonen (x 2780), som går ned langs ru ER-et.
-  - { text: ru ER, at: [2010, 5170], kind: organelle, lod: far, minor: true }
+  - { text: ru ER, opens: em-rough-er, at: [2010, 5170], kind: organelle, lod: far, minor: true }
   - { text: glatt ER, at: [4010, 1222], kind: organelle, lod: far, minor: true }
   # Under Golgi-stabelen, men klar av cellemembranen også når navnet er stort i verden (k 0,1):
   # testen «organellnavnene står ikke på cellemembranen» i tests/far.test.ts.
   - {
       text: Golgi-apparatet,
+      opens: em-golgi,
       at: [3800, 5405],
       kind: organelle,
       lod: far,
       farOnly: true,
       minor: true,
     }
-  - { text: lysosom, at: [6370, 4710], kind: organelle, lod: far, minor: true }
+  - { text: lysosom, opens: em-lysosome, at: [6370, 4710], kind: organelle, lod: far, minor: true }
   - { text: peroksisom, at: [2165, 3480], kind: organelle, lod: far, anchor: end, minor: true }
   # To linjer, så navnet går klar av sporet opp til IPP i kolesterolsyntesen (x 6060) også
   # når kartet er zoomet ut og navnet er stort i verden.
-  - { text: "mitokondrie\n(omtrent riktig størrelse)", at: [6500, 1050], kind: part, lod: mid }
-  - { text: mitokondrie, at: [6900, 4700], kind: part, lod: mid, rotate: -72 }
-  - { text: mitokondrie, at: [-3330, 1270], kind: part, lod: mid, rotate: -42 }
-  - { text: mitokondrie, at: [-2960, 6100], kind: part, lod: mid }
-  - { text: lysosom, at: [6590, 5325], kind: part, lod: mid }
-  - { text: lysosom, at: [5880, 6230], kind: part, lod: mid }
-  - { text: mitokondrie, at: [6300, 6240], kind: part, lod: mid }
+  - {
+      text: "mitokondrie\n(omtrent riktig størrelse)",
+      opens: em-mitochondrion,
+      at: [6500, 1050],
+      kind: part,
+      lod: mid,
+    }
+  - {
+      text: mitokondrie,
+      opens: em-mitochondrion,
+      at: [6900, 4700],
+      kind: part,
+      lod: mid,
+      rotate: -72,
+    }
+  - {
+      text: mitokondrie,
+      opens: em-mitochondrion,
+      at: [-3330, 1270],
+      kind: part,
+      lod: mid,
+      rotate: -42,
+    }
+  - { text: mitokondrie, opens: em-mitochondrion, at: [-2960, 6100], kind: part, lod: mid }
+  - { text: lysosom, opens: em-lysosome, at: [6590, 5325], kind: part, lod: mid }
+  - { text: lysosom, opens: em-lysosome, at: [5880, 6230], kind: part, lod: mid }
+  - { text: mitokondrie, opens: em-mitochondrion, at: [6300, 6240], kind: part, lod: mid }
   - { text: peroksisom, at: [6690, 1440], kind: part, lod: mid }
   - { text: peroksisom, at: [6290, 1455], kind: part, lod: mid }
   - { text: peroksisom, at: [-310, 904], kind: part, lod: mid, anchor: start }
@@ -423,11 +452,27 @@ labels:
   # Dihydroorotatdehydrogenase (layout/pyrimidine-synthesis.yaml): stoffene står i cytosol, men
   # Sekulić plasserer trinnet i mitokondriet (content/reactions/nucleotides.yaml).
   - { text: "dette trinnet skjer\ni mitokondriet", at: [4730, 5840], kind: callout, lod: mid }
-  - { text: nukleolus, at: [-2100, 4470], kind: part, lod: mid, onDark: true }
-  - { text: heterokromatin, at: [-1880, 1130], kind: part, lod: mid, halo: nucleus }
-  - { text: kjernehylster, at: [-240, 1500], to: [-560, 1880], kind: part, lod: mid, anchor: start }
+  - { text: nukleolus, opens: em-nucleus, at: [-2100, 4470], kind: part, lod: mid, onDark: true }
+  - {
+      text: heterokromatin,
+      opens: em-nucleus,
+      at: [-1880, 1130],
+      kind: part,
+      lod: mid,
+      halo: nucleus,
+    }
+  - {
+      text: kjernehylster,
+      opens: em-nucleus,
+      at: [-240, 1500],
+      to: [-560, 1880],
+      kind: part,
+      lod: mid,
+      anchor: start,
+    }
   - {
       text: kjernepore,
+      opens: em-nucleus,
       at: [160, 3560],
       to: [-220, 3400],
       kind: part,
@@ -461,6 +506,7 @@ labels:
   - { text: mikrotubulus, at: [2850, 4010], to: [2900, 4060], kind: part, lod: near, anchor: end }
   - {
       text: cristae,
+      opens: em-mitochondrion,
       at: [4618, 4360],
       to: [4508, 4300],
       kind: part,

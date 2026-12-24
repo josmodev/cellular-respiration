@@ -425,6 +425,17 @@
   stroke-width: 1.1px;
 }
 
+/* Navnet på en organell med en innføring i «I mikroskopet» kan klikkes. */
+.mk-cell-label.mk-opens {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.mk-cell-label.mk-opens:hover text {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 /*
  * Navnene i tegningen. Alt står i kompartmentnavnenes farge, aldri i tekstfargen, så
  * veienes navn alltid er sterkest. --mk-halo er fargen på rommet navnet står i.

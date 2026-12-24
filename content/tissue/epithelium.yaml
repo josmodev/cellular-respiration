@@ -1,0 +1,388 @@
+# Epitelvev: siden «Vev» (modulukene 15 og 16). Alt er utkast (draft) til du selv har kontrollert
+# det mot kilden.
+#
+# lookFor står i samme rekkefølge som tallene i figuren (src/tissue/ui/TissueFigure.svelte).
+# found brukes også i øvingen («Hvilket epitel finnes her?»). Sett ask: false når stedet passer
+# for flere typer. slides er snittnumrene i kursheftet. Lenkene til de digitale snittene ligger
+# i SkoleForelesninger/Histologi/lenker.md, som ikke er i git.
+
+id: epithelium
+name: { nb: epitelvev, en: epithelium }
+lead: >-
+  Epitel dekker ytre og indre overflater og danner kjertler. Typen får navn etter antall cellelag
+  og formen på cellene.
+traits:
+  - 'Cellene ligger tett, med minimalt av ekstracellulær matriks.'
+  - 'Cellene er polare: den apikale og den basale siden er ulikt spesialisert.'
+  - 'Epitelet hviler på en basalmembran.'
+  - 'Det er ingen blodkar i epitelet. Næring diffunderer fra bindevevet under.'
+  - 'Cellene fornyes raskt. De fleste kreftformer utgår fra epitel (karsinomer).'
+review:
+  status: draft
+  sources:
+    - { source: lecture-epithelium-1, loc: 's. 4–7, 12 og 78' }
+    - { source: lecture-epithelium-2, loc: 's. 6' }
+
+entries:
+  - id: epi-simple-squamous
+    group: type
+    name:
+      nb: enlaget plateepitel
+      en: simple squamous epithelium
+    layers: ett lag
+    shape: flate celler
+    fit: >-
+      Cellene er så tynne at stoffer har kort vei gjennom dem. Det passer for passiv diffusjon.
+    figure: simple-squamous
+    found:
+      - { place: alveolene i lungene }
+      - { place: kapillærer, note: endotel }
+      - { place: lymfeårer, note: endotel }
+      - { place: glomerulus i nyren }
+      - { place: bakerste lag av hornhinnen (cornea) }
+      - { place: 'pleura, perikard og peritoneum', note: mesotel }
+      - { place: innsiden av hjertet (endokard), note: endotel }
+    lookFor:
+      - name: flat kjerne
+        text: 'Cellen er tykkest der kjernen ligger.'
+      - name: tynt cytoplasma
+        text: 'Mellom kjernene er cellen bare en tynn stripe.'
+      - name: basalmembran
+        text: 'Rett under cellene.'
+    question:
+      prompt: Hva er forskjellen på endotel og mesotel?
+      answer: >-
+        Begge er enlaget plateepitel. Endotel kler innsiden av blodårer, lymfeårer og hjertet.
+        Mesotel kler de store kroppshulene (pleura, perikard, peritoneum) og lager en smørende
+        væske.
+    slides: [23]
+    review:
+      status: draft
+      note: >-
+        At kjernen buler ut og er det tydeligste man ser i lysmikroskopet, er lest av tegningen i
+        forelesningen (s. 16). Snitt 23 (nyre) viser plateepitel i glomerulus og Bowmans kapsel.
+      sources:
+        - { source: lecture-epithelium-1, loc: 's. 13–22' }
+        - { source: lecture-epithelium-2, loc: 's. 12 og 18' }
+
+  - id: epi-stratified-squamous
+    group: type
+    name:
+      nb: flerlaget plateepitel, ikke-keratinisert
+      en: non-keratinized stratified squamous epithelium
+    layers: flere lag
+    shape: flate celler øverst
+    fit: >-
+      Mange lag tåler mekanisk slitasje. Celler som slites av på toppen, erstattes nedenfra.
+    figure: stratified-squamous
+    found:
+      - { place: munnhulen }
+      - { place: spiserøret (øsofagus) }
+      - { place: vagina }
+    lookFor:
+      - name: overflatecellene
+        text: 'Flate, og de har fortsatt kjerne. Typen har navn etter dette laget.'
+      - name: midtlagene
+        text: 'Cellene blir flatere og flatere oppover.'
+      - name: basalcellene
+        text: 'Store, runde kjerner. Her deler cellene seg.'
+      - name: basalmembran
+        text: 'Bare det nederste laget sitter på den.'
+    question:
+      prompt: Hvor i epitelet er de eldste cellene, og hvor leter du etter mitoser?
+      answer: >-
+        De eldste er øverst. Cellene deler seg nederst og skyves oppover, så mitosene er i de
+        nederste lagene.
+    slides: [11]
+    review:
+      status: draft
+      note: >-
+        Forelesningen beskriver lagene for hud (kurs II, s. 6). At det samme gjelder spiserøret,
+        og at overflatecellene der har kjerne, er et tillegg.
+      sources:
+        - { source: lecture-epithelium-1, loc: 's. 26 og 27' }
+        - { source: lecture-epithelium-2, loc: 's. 6' }
+        - { source: histology-course-guide, loc: 's. 12' }
+
+  - id: epi-stratified-squamous-keratinized
+    group: type
+    name:
+      nb: flerlaget plateepitel, keratinisert
+      en: keratinized stratified squamous epithelium
+      aliases: [forhornet plateepitel]
+    layers: flere lag
+    shape: flate, døde celler øverst
+    fit: >-
+      Det ytterste laget er døde celler fulle av keratin, med lipider mellom. Det beskytter mot
+      slitasje og væsketap.
+    figure: stratified-squamous-keratinized
+    found:
+      - { place: huden (epidermis) }
+    lookFor:
+      - name: hornlaget
+        text: 'Døde celler uten kjerne, fulle av keratin.'
+      - name: keratinocytter
+        text: 'Utgjør 90 % av cellene i epidermis. De blir flatere oppover.'
+      - name: basalcellene
+        text: 'Store, runde kjerner og aktiv celledeling.'
+      - name: dermal papille
+        text: 'Bindevev som stikker opp i epitelet. Blodkarene ligger her, ikke i epitelet.'
+    question:
+      prompt: Hvordan får cellene i epidermis næring når epitelet ikke har blodkar?
+      answer: >-
+        Ved diffusjon fra bindevevet under (dermis). De dermale papillene bringer blodkarene nær
+        epitelet.
+    slides: [16]
+    review:
+      status: draft
+      note: >-
+        Forelesningen sier at det øverste laget er keratin og lipider. At lipidene ligger mellom
+        cellene, og at laget hindrer væsketap, er et tillegg.
+      sources:
+        - { source: lecture-epithelium-1, loc: 's. 26–32' }
+        - { source: lecture-epithelium-2, loc: 's. 6' }
+
+  - id: epi-simple-cuboidal
+    group: type
+    name:
+      nb: enlaget kubisk epitel
+      en: simple cuboidal epithelium
+    layers: ett lag
+    shape: omtrent like høye som brede
+    fit: >-
+      Cellene har plass til mitokondrier og transportproteiner. Det passer for sekresjon og aktiv
+      transport.
+    figure: simple-cuboidal
+    found:
+      - { place: skjoldkjertelen (thyroidea) }
+      - { place: tubuli i nyrene }
+      - { place: utførselsganger, ask: false }
+    lookFor:
+      - name: proksimal tubulus
+        text: 'Høye, eosinofile celler med store, sentrale kjerner.'
+      - name: børstesøm
+        text: 'Mikrovilli mot lumen. Bare i den proksimale tubulus.'
+      - name: distal tubulus
+        text: 'Lavere, lysere celler uten mikrovilli. Lumen er klart avgrenset.'
+    question:
+      prompt: Hvorfor har proksimale tubuli børstesøm, mens distale ikke har det?
+      answer: >-
+        Mikrovilli øker overflaten for absorpsjon. I proksimale tubuli tas mest tilbake fra
+        filtratet, så det er der overflaten trengs.
+    slides: [23]
+    review:
+      status: draft
+      note: >-
+        Forelesningen ber deg tenke på funksjonen til tubuli uten å skrive svaret. At mest tas
+        tilbake i proksimale tubuli, og at kubiske celler har plass til transportproteiner, er et
+        tillegg.
+      sources:
+        - { source: lecture-epithelium-1, loc: 's. 34–37, 56 og 59' }
+        - { source: lecture-epithelium-2, loc: 's. 12' }
+
+  - id: epi-stratified-cuboidal
+    group: type
+    name:
+      nb: flerlaget kubisk epitel
+      en: stratified cuboidal epithelium
+    layers: to eller flere lag
+    shape: kubiske celler øverst
+    fit: >-
+      Flere lag gir en mer solid vegg i de store gangene enn ett lag gjør.
+    figure: stratified-cuboidal
+    found:
+      - { place: store utførselsganger i svettekjertler og brystkjertler }
+    lookFor:
+      - name: indre lag
+        text: 'Kubiske celler mot lumen.'
+      - name: ytre lag
+        text: 'Kjernene danner en egen ring utenfor.'
+      - name: lumen
+        text: 'Åpningen sekretet går gjennom.'
+    question:
+      prompt: Hvordan ser du forskjell på enlaget og flerlaget kubisk epitel i en gang på tvers?
+      answer: >-
+        Tell ringene av kjerner rundt lumen. Én ring er enlaget, to eller flere er flerlaget.
+    review:
+      status: draft
+      note: >-
+        Forelesningen viser typen og hvor den finnes (s. 38). Hvorfor gangene har flere lag, og
+        kjennetegnet med ringene av kjerner, er et tillegg.
+      sources:
+        - { source: lecture-epithelium-1, loc: 's. 38' }
+
+  - id: epi-simple-columnar
+    group: type
+    name:
+      nb: enlaget sylinderepitel
+      en: simple columnar epithelium
+    layers: ett lag
+    shape: høye, smale celler
+    fit: >-
+      Høye celler har plass til mye transport og sekresjon. Det passer for aktiv absorpsjon og
+      sekresjon.
+    figure: simple-columnar
+    found:
+      - { place: magesekken }
+      - { place: tarmen }
+      - { place: galleblæren }
+    lookFor:
+      - name: mikrovilli
+        text: 'En stripe mot lumen, tydeligst i tynntarmen.'
+      - name: begercelle
+        text: 'Lys, fordi den er full av slim. Finnes i tarmen.'
+      - name: kjerner i én rekke
+        text: 'Avlange, og omtrent like høyt i alle cellene.'
+      - name: basalmembran
+        text: 'Alle cellene sitter på den.'
+    question:
+      prompt: Hvorfor kan galleblærens epitel se flerlaget ut noen steder i snittet?
+      answer: >-
+        Slimhinnen har folder. Der snittet går på skrå gjennom epitelet, ser du flere rader med
+        kjerner selv om det bare er ett lag.
+    slides: [9]
+    review:
+      status: draft
+      note: >-
+        Kursheftet spør om epitelet i galleblæren ser likt ut overalt (s. 11), uten å gi svaret.
+        Forklaringen med skråsnitt er et tillegg.
+      sources:
+        - { source: lecture-epithelium-1, loc: 's. 39–41, 48–50 og 56' }
+        - { source: lecture-epithelium-2, loc: 's. 17' }
+        - { source: histology-course-guide, loc: 's. 11' }
+
+  - id: epi-pseudostratified
+    group: type
+    name:
+      nb: pseudolagdelt epitel
+      en: pseudostratified epithelium
+      aliases: [respiratorisk epitel, flerradet epitel]
+    layers: ett lag som ser ut som flere
+    shape: celler med ulik høyde
+    fit: >-
+      Begercellene lager slim som fanger partikler, og ciliene frakter slimet bort.
+    figure: pseudostratified
+    found:
+      - { place: luftveiene }
+    lookFor:
+      - name: cilier
+        text: 'Lange flimmerhår mot lumen.'
+      - name: begercelle
+        text: 'Lys, slimproduserende celle uten cilier.'
+      - name: kjerner i ulik høyde
+        text: 'Derfor ser epitelet flerlaget ut.'
+      - name: basalmembran
+        text: 'Alle cellene sitter på den, men ikke alle når lumen.'
+    question:
+      prompt: Hvorfor heter det pseudolagdelt når kjernene ligger i flere rader?
+      answer: >-
+        Alle cellene sitter på basallamina, så det er bare ett lag. Kjernene ligger ulikt fordi
+        cellene har ulik høyde.
+    slides: [10]
+    review:
+      status: draft
+      note: >-
+        At ikke alle cellene når lumen, og at begercellene mangler cilier, er et tillegg.
+      sources:
+        - { source: lecture-epithelium-1, loc: 's. 42–44, 48, 63 og 64' }
+        - { source: lecture-epithelium-2, loc: 's. 14 og 15' }
+
+  - id: epi-transitional
+    group: type
+    name:
+      nb: overgangsepitel
+      abbr: urotel
+      en: transitional epithelium
+    layers: flere lag, varierer med strekk
+    shape: runde når det er slapt, flate når det er strukket
+    fit: >-
+      Epitelet kan strekkes mye når urinveiene fylles, og tight junctions holder urinen ute av
+      vevet.
+    figure: transitional
+    found:
+      - { place: nyrebekkenet }
+      - { place: urinlederen (ureter) }
+      - { place: urinblæren }
+      - { place: urinrøret (uretra) }
+    lookFor:
+      - name: paraplyceller
+        text: 'Store celler øverst. De buer inn i lumen når epitelet er slapt.'
+      - name: basalceller
+        text: 'Små celler nederst.'
+      - name: strukket epitel
+        text: 'Færre synlige lag og flatere celler.'
+    question:
+      prompt: Hvordan skiller du slapt overgangsepitel fra flerlaget plateepitel?
+      answer: >-
+        Se på overflaten. I overgangsepitel er de øverste cellene store og runde. I flerlaget
+        plateepitel er de flate.
+    slides: [22]
+    review:
+      status: draft
+      note: >-
+        Kjennetegnet i svaret er et tillegg: forelesningen viser overflatecellene i figurene, men
+        sammenligner ikke med plateepitel.
+      sources:
+        - { source: lecture-epithelium-1, loc: 's. 45 og 46' }
+        - { source: lecture-epithelium-2, loc: 's. 8–10' }
+
+  - id: epi-apical-surface
+    group: part
+    name:
+      nb: mikrovilli, stereocilier og cilier
+      en: microvilli, stereocilia and cilia
+    fit: >-
+      Den apikale siden er formet etter oppgaven: ta opp stoffer, sanse eller flytte slim.
+    figure: apical-surface
+    found:
+      - { place: 'mikrovilli: tarmen og proksimale tubuli', ask: false }
+      - { place: 'stereocilier: det indre øret og mannlige kjønnsorganer', ask: false }
+      - { place: 'cilier: luftveiene og egglederen', ask: false }
+    lookFor:
+      - name: mikrovilli
+        text: 'Korte og tette, med aktinfilamenter. Øker overflaten for absorpsjon.'
+      - name: stereocilier
+        text: 'Svært lange mikrovilli, også med aktinfilamenter. Navnet er misvisende.'
+      - name: cilier
+        text: 'Bygget av mikrotubuli. De slår og flytter slim.'
+    question:
+      prompt: Hvorfor er navnet stereocilier misvisende?
+      answer: >-
+        De er lange mikrovilli med aktinfilamenter, ikke cilier. Cilier er bygget av mikrotubuli.
+    review:
+      status: draft
+      sources:
+        - { source: lecture-epithelium-1, loc: 's. 55–66' }
+
+  - id: epi-cell-junctions
+    group: part
+    name:
+      nb: celleforbindelser
+      en: cell junctions
+    fit: >-
+      Forbindelsene tetter epitelet, holder cellene sammen og fester dem til basallamina. Det gjør
+      epitelet til en barriere.
+    figure: cell-junctions
+    found:
+      - { place: mellom epitelceller og mot basallamina, ask: false }
+    lookFor:
+      - name: tight junction
+        text: 'Lukker rommet mellom cellene. Okkludin og claudin, festet til aktin.'
+      - name: adherensbelte
+        text: 'Holder cellene sammen og motstår deformasjon. Kadheriner, festet til aktin.'
+      - name: desmosom
+        text: 'Gir strekkstyrke. Kadheriner, festet til intermediære filamenter.'
+      - name: neksus (gap junction)
+        text: 'Slipper små molekyler mellom cellene. Bygget av konneksiner.'
+      - name: hemidesmosom
+        text: 'Fester cellen til basallamina. Integriner, festet til intermediære filamenter.'
+    question:
+      prompt: Hva er forskjellen på transcellulær og paracellulær transport?
+      answer: >-
+        Transcellulær transport går gjennom cellen. Paracellulær går mellom cellene, og
+        begrenses av tight junctions. Den øker ved inflammasjon.
+    review:
+      status: draft
+      sources:
+        - { source: lecture-epithelium-1, loc: 's. 67–72' }
+        - { source: lecture-epithelium-2, loc: 's. 17' }

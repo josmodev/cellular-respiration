@@ -6,6 +6,9 @@
 //   #/ark/<vei>       banearket for én vei
 //   #/kinetikk        kinetikkøvelsen (fanen «Øvelser»)
 //   #/kinetikk/<fane> kinetikkøvelsen på fanen ovelser, lekeplass eller begreper
+//   #/vev             «Vev»: oversikten over epiteltypene
+//   #/vev/ov          øvingen på «Vev»
+//   #/vev/<type>      én epiteltype (id i content/tissue/)
 //   #/ov              «Øv»: oversikten (SPEC.md §4). Siden har ingen faner og ingen oppgaver.
 //   #/ov/<fane>       de gamle fanene (forklar, regulering, knutepunkter, kort, oversikt)
 //                     videresendes til #/ov (SPEC §3.5). Oppgavene løses nå i kartet.
@@ -42,10 +45,14 @@ export type KineticsTab = (typeof KINETICS_TABS)[number]
 export const OLD_QUIZ_TABS = ['oversikt', 'forklar', 'regulering', 'knutepunkter', 'kort'] as const
 export type OldQuizTab = (typeof OLD_QUIZ_TABS)[number]
 
+/** Siden med øvingen på «Vev». Alle andre sider er id-er i content/tissue/. */
+export const TISSUE_PRACTICE = 'ov'
+
 export type Route =
   | { view: 'map'; reaction: string | null; invalid?: string }
   | { view: 'sheet'; pathway: string | null; invalid?: string }
   | { view: 'kinetics'; tab: KineticsTab; invalid?: string }
+  | { view: 'tissue'; page: string | null; invalid?: string }
   | { view: 'quiz'; moved?: OldQuizTab; invalid?: string }
 
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/
@@ -76,6 +83,11 @@ export function parseHash(hash: string): Route {
     else if (wanted !== null) quiz.invalid = wanted
     return quiz
   }
+  if (first === 'vev') {
+    const wanted = second ? decode(second) : null
+    if (wanted !== null && !ID.test(wanted)) return { view: 'tissue', page: null, invalid: wanted }
+    return { view: 'tissue', page: wanted }
+  }
   if (first !== 'ark' && first !== 'r') return { view: 'map', reaction: null }
   const decoded = second ? decode(second) : null
   const id = decoded !== null && ID.test(decoded) ? decoded : null
@@ -89,6 +101,7 @@ export function formatRoute(route: Route): string {
   if (route.view === 'kinetics') {
     return route.tab === 'ovelser' ? '#/kinetikk' : `#/kinetikk/${route.tab}`
   }
+  if (route.view === 'tissue') return route.page ? `#/vev/${route.page}` : '#/vev'
   if (route.view === 'quiz') return '#/ov'
   if (route.view === 'sheet') return route.pathway ? `#/ark/${route.pathway}` : '#/ark'
   return route.reaction ? `#/r/${route.reaction}` : '#/kart'

@@ -1,0 +1,207 @@
+# «I mikroskopet»: hvordan organellene på kartet ser ut i mikroskopet. Alt er utkast (draft) til
+# du selv har kontrollert det mot kilden.
+#
+# lookFor står i samme rekkefølge som tallene i figuren (src/map/panel/HistologyFigure.svelte).
+# Figurene er egne, forenklede tegninger. Egne bilder legges i SkoleForelesninger/Histologi/ med
+# id-en som filnavn (em-nucleus.jpg, em-nucleus-2.jpg). Mappen er ikke i git.
+#
+# Kursheftet stiller for det meste spørsmål og gir ikke fasit. Svarene her bygger på
+# forelesningene når de dekker det. Resten er merket som tillegg i notatet.
+
+- id: em-nucleus
+  name:
+    nb: cellekjernen i elektronmikroskopet
+    en: the nucleus in the electron microscope
+    aliases: [kjernehylster, kjernepore, nukleolus, heterokromatin, eukromatin]
+  specimen: levercelle (hepatocytt)
+  role: >-
+    Her ligger det meste av cellens DNA. Replikasjon, transkripsjon og prosessering av RNA på
+    kartet skjer innenfor kjernehylsteret.
+  figure: nucleus
+  lookFor:
+    - name: kjernehylster
+      text: 'To membraner med et smalt rom mellom.'
+    - name: kjernepore
+      text: 'Åpning gjennom begge membranene. mRNA og ribosomale subenheter går ut her.'
+    - name: nukleolus
+      text: 'Mørkt område uten membran. Her lages ribosomene.'
+    - name: kondensert kromatin (heterokromatin)
+      text: 'Mørke, tette områder.'
+    - name: ekstendert kromatin (eukromatin)
+      text: 'Lyse, åpne områder.'
+  question:
+    prompt: Hva forteller en stor, lys kjerne med tydelig nukleolus om cellen?
+    answer: >-
+      Den transkriberer mye. Mye av kromatinet er ekstendert, og nukleolus er aktiv fordi
+      cellen lager mange ribosomer.
+  compartments: [nucleus, nuclear-envelope]
+  pathways: [transcription, rrna-synthesis]
+  moduleWeeks: [11, 16]
+  review:
+    status: draft
+    sources:
+      - { source: histology-course-guide, loc: 's. 8, 16 og 28' }
+      - { source: lecture-nucleus-replication-repair, loc: 's. 13, 14, 23, 33, 34 og 40' }
+
+- id: em-mitochondrion
+  name:
+    nb: mitokondriet i elektronmikroskopet
+    en: the mitochondrion in the electron microscope
+    aliases: [cristae, indre mitokondriemembran]
+  specimen: levercelle (hepatocytt)
+  role: >-
+    Elektrontransportkjeden sitter i den indre membranen. Foldene gir plass til mer av den.
+    Sitronsyresyklusen og β-oksidasjonen går i matriks.
+  figure: mitochondrion
+  lookFor:
+    - name: ytre membran
+      text: 'Glatt, og følger omrisset.'
+    - name: indre membran
+      text: 'Ligger tett innenfor den ytre.'
+    - name: cristae
+      text: 'Folder av den indre membranen inn i matriks.'
+    - name: matriks
+      text: 'Rommet innerst, med mange enzymer.'
+  question:
+    prompt: Hvilke to kjennetegn skiller mitokondriet fra andre runde og ovale organeller?
+    answer: Det har to membraner, og den indre er foldet til cristae.
+  compartments: [omm, ims, imm, matrix]
+  pathways: [oxphos, tca-cycle, beta-oxidation]
+  moduleWeeks: [11, 14]
+  review:
+    status: draft
+    note: >-
+      Kursheftet ber deg finne kjennetegnene, men oppgir dem ikke. At foldene gir plass til mer
+      av elektrontransportkjeden, er et tillegg.
+    sources:
+      - { source: histology-course-guide, loc: 's. 8' }
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 8' }
+
+- id: em-glycogen
+  name:
+    nb: glykogenkorn i mikroskopet
+    en: glycogen granules in the microscope
+    aliases: [PAS-farging, sekretkorn]
+  specimen: levercelle (hepatocytt)
+  role: >-
+    Glykogenet i glykogensyntesen og glykogenolysen på kartet er synlig som korn i cytosol. Lever
+    og skjelettmuskel lagrer det.
+  figure: glycogen
+  lookFor:
+    - name: glykogenkorn
+      text: 'Små, svarte korn fritt i cytoplasma, ofte i klynger.'
+    - name: mitokondrie
+      text: 'Til sammenligning: mye større, med to membraner.'
+    - name: sekretkorn
+      text: 'Større og rundt, med membran. Finnes i kjertelceller.'
+  question:
+    prompt: Hvilken farging viser glykogen i lysmikroskopet, og hvilken farge får det?
+    answer: PAS-farging. Den farger polysakkarider lilla eller fiolett.
+  metabolites: [glycogen]
+  pathways: [glycogenesis, glycogenolysis]
+  moduleWeeks: [11, 14, 19]
+  review:
+    status: draft
+    note: >-
+      Kursheftet spør hva de svarte kornene i levercellen er (s. 8), og hvordan glykogenkorn
+      skilles fra sekretkorn (s. 16), uten å gi svaret. At glykogenkornene er små, ligger i
+      klynger og mangler membran, og at sekretkornene har membran, er et tillegg.
+    sources:
+      - { source: histology-course-guide, loc: 's. 8, 15 og 16' }
+      - { source: lecture-glycogen-metabolism, loc: 's. 8' }
+
+- id: em-rough-er
+  name:
+    nb: ru ER i elektronmikroskopet
+    en: rough ER in the electron microscope
+    aliases: [plasmacelle, ribosomer på ER]
+  specimen: plasmacelle
+  role: >-
+    Proteiner som skal ut av cellen, lages av ribosomer på ER-membranen og går inn i ER-lumen
+    gjennom Sec61. Det er veien «til ER» på kartet.
+  figure: rough-er
+  lookFor:
+    - name: cisterner
+      text: 'Flate rom som ligger tett i lag. I et snitt ser de ut som parallelle linjer.'
+    - name: ribosomer
+      text: 'Prikker på utsiden av membranen. De gir ru ER utseendet sitt.'
+    - name: ER-lumen
+      text: 'Rommet inne i cisternen.'
+  question:
+    prompt: Hvorfor er plasmacellen full av ru ER?
+    answer: Den lager mye protein som skal ut av cellen, og slike proteiner lages på ru ER.
+  compartments: [er-membrane, er-lumen]
+  pathways: [er-targeting, translation-elongation]
+  moduleWeeks: [11, 18, 19]
+  review:
+    status: draft
+    note: >-
+      Kursheftet ber deg avgjøre formen (rør eller flate «pannekaker») uten å gi svaret. At
+      cisternene er flate, og at plasmacellen skiller ut antistoffer fortløpende, er et tillegg.
+    sources:
+      - { source: histology-course-guide, loc: 's. 8, 16 og 33' }
+      - { source: lecture-translation-2, loc: 's. 70, 71, 75 og 77' }
+
+- id: em-golgi
+  name:
+    nb: Golgi-apparatet i elektronmikroskopet
+    en: the Golgi apparatus in the electron microscope
+    aliases: [endokrin kjertelcelle, lagringsvesikler]
+  specimen: endokrin kjertelcelle
+  role: >-
+    Proteiner fra ER bearbeides videre her. Glykosyleringen starter i ER og fortsetter i Golgi.
+  figure: golgi
+  lookFor:
+    - name: Golgi-stabel
+      text: 'Buede, flate rom i en stabel, uten ribosomer.'
+    - name: vesikler
+      text: 'Små, runde blærer ved stabelen.'
+    - name: lagringsvesikler
+      text: 'Mørke. I den endokrine cellen inneholder de hormon.'
+  question:
+    prompt: Hvordan ser du forskjell på Golgi og ru ER?
+    answer: Ru ER har ribosomer på membranen. Golgi har ikke det, og stabelen er buet.
+  compartments: [golgi-lumen]
+  pathways: [secretory-protein-modification]
+  moduleWeeks: [11, 18, 19]
+  review:
+    status: draft
+    note: >-
+      Kursheftet ber deg finne Golgi i den endokrine cellen, men beskriver ikke formen. At
+      stabelen er buet og mangler ribosomer, er et tillegg.
+    sources:
+      - { source: histology-course-guide, loc: 's. 9 og 16' }
+      - { source: lecture-ptm, loc: 's. 38' }
+
+- id: em-lysosome
+  name:
+    nb: lysosomer i elektronmikroskopet
+    en: lysosomes in the electron microscope
+    aliases: [makrofag, fagosom, endosom]
+  specimen: makrofag
+  role: >-
+    Lysosomene bryter ned det cellen har tatt opp, og mange av membranproteinene. Proteasomet på
+    kartet er den andre veien for å bryte ned proteiner.
+  figure: lysosome
+  lookFor:
+    - name: lysosomer
+      text: 'Tallrike og mørke.'
+    - name: endosomer og fagosomer
+      text: 'Lyse vakuoler med det cellen har tatt opp.'
+    - name: kjerne
+      text: 'Nyreformet.'
+    - name: celleoverflate
+      text: 'Uregelmessig, ikke glatt.'
+  question:
+    prompt: Hva er forskjellen på proteinnedbrytning i lysosomer og i proteasomet?
+    answer: >-
+      Proteasomet tar proteiner som er merket med ubiquitin, og bruker ATP. Lysosomene tar
+      materiale fra endocytose og autofagi og mange membranproteiner.
+  pathways: [ubiquitin-proteasome-pathway]
+  moduleWeeks: [11, 15, 18]
+  review:
+    status: draft
+    sources:
+      - { source: histology-course-guide, loc: 's. 10 og 19' }
+      - { source: lecture-amino-acid-metabolism, loc: 's. 4' }
+      - { source: lecture-ptm, loc: 's. 53' }

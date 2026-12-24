@@ -1,7 +1,8 @@
 <!--
   Navnene i celletegningen: organeller, deler av organeller og forklaringene ved
-  lipidlaget. De er pynt på linje med tegningen (kan ikke velges) og står i
-  kompartmentnavnenes farge, slik at veienes navn alltid er den sterkeste teksten.
+  lipidlaget. De er pynt på linje med tegningen og står i kompartmentnavnenes farge, slik at
+  veienes navn alltid er den sterkeste teksten. Navn med `opens` kan klikkes og åpner «I
+  mikroskopet»; med tastatur og skjermleser nås det samme fra søket og panelene.
 
   Navn på proteiner (GLUT, porin, kompleks I–IV, ATP-syntase, V-ATPase) er merket
   `hide: enzymes`. De tas helt bort mens enzymnavnene er skjult («Skjul navn»), ellers
@@ -60,6 +61,9 @@
     <g
       class="mk-cell-label mk-cell-label-{label.kind} {lod}"
       class:mk-minor={label.minor}
+      class:mk-opens={label.opens !== undefined}
+      data-kind={label.opens ? 'histology' : undefined}
+      data-id={label.opens}
       class:mk-on-dark={label.onDark}
       class:mk-week-dim={dimmed(label.x, label.y)}
       style:--mk-halo={label.halo ? `var(--compartment-${label.halo})` : null}

@@ -35,7 +35,8 @@ import {
   withWeekQuery,
 } from './route'
 
-export type SelectableKind = 'metabolite' | 'enzyme' | 'reaction' | 'pathway' | 'compartment'
+export type SelectableKind =
+  'metabolite' | 'enzyme' | 'reaction' | 'pathway' | 'compartment' | 'histology'
 
 export interface EntityRef {
   kind: SelectableKind
@@ -605,8 +606,8 @@ class AppStore {
         // Historikken kan ikke skrives (innebygd visning). Siden vises likevel.
       }
     }
-    // Kinetikkvisningen og «Øv» har ingen egen tilstand her: fanen ligger i ruten.
-    if (route.view === 'kinetics' || route.view === 'quiz') return
+    // Kinetikk, «Vev» og «Øv» har ingen egen tilstand her: fanen ligger i ruten.
+    if (route.view !== 'map') return
     // Vår egen navigasjon (select, flyTo) har allerede satt ruten. Da er valget gjort,
     // og kartet står der det skal.
     if (sameRoute(route, previous)) return

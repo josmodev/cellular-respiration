@@ -7,6 +7,7 @@ import type {
   EntityKind,
   Enzyme,
   Fact,
+  Histology,
   Metabolite,
   ModuleWeek,
   Participant,
@@ -45,6 +46,8 @@ export interface ContentData {
   enzymes: Enzyme[]
   reactions: Reaction[]
   pathways: Pathway[]
+  /** «I mikroskopet» (content/histology.yaml). */
+  histology: Histology[]
   /** Tilleggsfakta (content/facts.yaml). */
   facts: Fact[]
   /** Modulukene slik ukevisningen omtaler dem (content/module-weeks.yaml). */
@@ -65,6 +68,7 @@ export function emptyData(): ContentData {
     enzymes: [],
     reactions: [],
     pathways: [],
+    histology: [],
     facts: [],
     moduleWeeks: [],
     world: null,
@@ -83,6 +87,8 @@ export interface Graph {
   enzymes: ReadonlyMap<string, Enzyme>
   reactions: ReadonlyMap<string, Reaction>
   pathways: ReadonlyMap<string, Pathway>
+  /** «I mikroskopet»: hvordan noe på kartet ser ut i mikroskopet. */
+  histology: ReadonlyMap<string, Histology>
   /** Tilleggsfakta som grensesnittet viser (tegnforklaringen). Ikke en del av selve grafen. */
   facts: ReadonlyMap<string, Fact>
   /** Moduluke → tema, rolle og hva en støtteuke markerer. Tom når filen ikke finnes. */
@@ -128,6 +134,7 @@ export function buildGraph(data: ContentData): Graph {
     enzymes: indexById(data.enzymes),
     reactions: indexById(data.reactions),
     pathways: indexById(data.pathways),
+    histology: indexById(data.histology),
     facts: indexById(data.facts),
     moduleWeeks,
     layout: { world: data.world, cell: data.cell, pathways: layouts },
@@ -152,6 +159,7 @@ export type Entity =
   | { kind: 'enzyme'; id: string; value: Enzyme }
   | { kind: 'reaction'; id: string; value: Reaction }
   | { kind: 'pathway'; id: string; value: Pathway }
+  | { kind: 'histology'; id: string; value: Histology }
 
 export function reactionById(graph: Graph, id: string): Reaction | undefined {
   return graph.reactions.get(id)
@@ -169,6 +177,8 @@ export function findEntity(graph: Graph, id: string): Entity | undefined {
   if (pathway) return { kind: 'pathway', id, value: pathway }
   const compartment = graph.compartments.get(id)
   if (compartment) return { kind: 'compartment', id, value: compartment }
+  const histology = graph.histology.get(id)
+  if (histology) return { kind: 'histology', id, value: histology }
   const source = graph.sources.get(id)
   if (source) return { kind: 'source', id, value: source }
   return undefined
@@ -427,6 +437,17 @@ export function placedNodeKeys(layout: PathwayLayout): string[] {
   return [...new Set([...layout.chain, ...Object.keys(layout.nodes)])]
 }
 
+/* ---------- mikroskopi ---------- */
+
+/** Innføringene i «I mikroskopet» som hører til et kompartment eller et stoff. */
+export function histologyOf(
+  graph: Graph,
+  group: 'compartments' | 'metabolites',
+  id: string,
+): Histology[] {
+  return [...graph.histology.values()].filter((h) => h[group].includes(id))
+}
+
 /* ---------- kontrollstatus ---------- */
 
 export const REVIEWED_KINDS = [
@@ -435,6 +456,7 @@ export const REVIEWED_KINDS = [
   'enzyme',
   'reaction',
   'pathway',
+  'histology',
 ] as const
 export type ReviewedKind = (typeof REVIEWED_KINDS)[number]
 
@@ -460,6 +482,7 @@ export function reviewCounts(graph: Graph): ReviewCounts {
       enzyme: { draft: 0, checked: 0 },
       reaction: { draft: 0, checked: 0 },
       pathway: { draft: 0, checked: 0 },
+      histology: { draft: 0, checked: 0 },
     },
   }
   const add = (kind: ReviewedKind, review: Review) => {
@@ -472,5 +495,6 @@ export function reviewCounts(graph: Graph): ReviewCounts {
   for (const e of graph.enzymes.values()) add('enzyme', e.review)
   for (const r of graph.reactions.values()) add('reaction', r.review)
   for (const p of graph.pathways.values()) if (hasContent(p)) add('pathway', p.review)
+  for (const h of graph.histology.values()) add('histology', h.review)
   return counts
 }
