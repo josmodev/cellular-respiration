@@ -114,7 +114,8 @@
   import WeekPanel from '../map/rail/WeekPanel.svelte'
   import { buildLegendFacts } from '../map/view'
   import { JOURNEY_MAP_UI } from '../map/journey/text'
-  import { emphasisMiss, pathwayFamilies } from '../map/family'
+  import { choiceMiss, emphasisMiss, pathwayFamilies } from '../map/family'
+  import { loadActivity, tissuePathways } from '../tissue/activity'
   import { routeEmphasis, weekArea, weekSummary } from '../map/week'
   import { type Graph, reactionsOfEnzyme } from '../model/graph'
   import type { EntityRef } from '../store/app.svelte'
@@ -1627,8 +1628,10 @@
    * tonet ned, og statuslinjen sier hvorfor, så fokusmerket ikke står uten å synes.
    */
   const focusMiss = $derived.by(() => {
-    if (!focus || (!app.family && !app.week)) return null
+    if (!focus || (!app.family && !app.week && !app.tissue)) return null
     const week = app.week ? routeEmphasis(weekIndex(graph), app.week) : null
+    const routes = tissuePathways(graph, loadActivity().activity, app.tissue)
+    if (routes) return choiceMiss((id) => routes.has(id), focusFamily(map, focus.pathways), week)
     return emphasisMiss(pathwayFamilies(graph), focusFamily(map, focus.pathways), app.family, week)
   })
   /**
@@ -1639,10 +1642,12 @@
   const statusHint = $derived(
     app.mask
       ? null
-      : journey.active && (app.week || app.family || app.focus)
+      : journey.active && (app.week || app.family || app.tissue || app.focus)
         ? JOURNEY_MAP_UI.othersWait
         : focusMiss
-          ? FOCUS_UI.outside(FAR_UI.outsideOf(focusMiss.week, focusMiss.family))
+          ? FOCUS_UI.outside(
+              FAR_UI.outsideOf(focusMiss.week, focusMiss.family, app.tissue ? 'vevet' : undefined),
+            )
           : (namesHidden && (hint === UI.namesNeedZoom || hint === UI.enzymesNeedZoom)) ||
               (!namesHidden && app.hidden.structures && hint === UI.structuresNeedZoom)
             ? hint
@@ -1761,6 +1766,16 @@
         id: 'family',
         label: RAIL_UI.familyChip(family.name),
         onremove: () => app.setFamily(null),
+      })
+    }
+    const tissue = mask
+      ? undefined
+      : loadActivity().activity.tissues.find((candidate) => candidate.id === app.tissue)
+    if (tissue) {
+      out.push({
+        id: 'tissue',
+        label: RAIL_UI.tissueChip(tissue.name),
+        onremove: () => app.setTissue(null),
       })
     }
     // «Mestring ×» (SPEC 5.7): × slår fargen av. Under en øktmaske er fargen av, og merket står

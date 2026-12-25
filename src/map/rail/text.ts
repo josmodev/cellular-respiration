@@ -174,6 +174,12 @@ export const RAIL_UI = {
   familyWithWeek: 'Med en moduluke valgt fremheves temaets veier fra uken.',
   familyWithFocus:
     'Med fokus på en vei står bare det som er både i fokus og i temaet med full styrke.',
+  tissueHeading: 'Fremhev vev',
+  tissueOn: (name: string) => `Fremhev veiene som går her: ${`${name}`.toLowerCase()}`,
+  tissueOff: (name: string) => `Slå av fremhevingen for ${`${name}`.toLowerCase()}`,
+  tissueNote:
+    'Kartet tegner en levercelle. For de andre vevene er bare veiene forelesningene nevner, fremhevet. At en vei er tonet ned, betyr ikke at den mangler.',
+  tissueChip: (name: string) => `Vev: ${`${name}`.toLowerCase()}`,
   showHeading: 'Vis på kartet',
   planned: 'Planlagte veier',
   plannedSub: 'prikket: ikke tegnet ennå',

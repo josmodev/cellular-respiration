@@ -1,0 +1,235 @@
+# Hvilke veier som går i hvilke vev. Brukes av «Fremhev vev» på kartet og av panelet for vevet.
+#
+# levels: vev → '+++', '++', '+', '+/-' eller '-' når forelesningen har vevstabellen, ellers
+# 'ja' eller '-'. Et vev som ikke står i en rad, er ikke oppgitt i forelesningene. Det betyr
+# ikke at veien mangler der. Kartet tegner en levercelle: for lever er alt fremhevet unntatt
+# rader med '-'. For de andre vevene er bare veier med et nivå fremhevet.
+#
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+
+tissues:
+  - { id: liver, name: Lever, entry: tissue-liver }
+  - { id: skeletal-muscle, name: Skjelettmuskel, entry: tissue-skeletal-muscle }
+  - { id: adipose, name: Fettvev, entry: tissue-adipose }
+  - { id: erythrocyte, name: Erytrocytter, entry: tissue-erythrocyte }
+  - { id: kidney, name: Nyre, entry: tissue-kidney }
+  - { id: small-intestine, name: Tynntarm, entry: tissue-small-intestine }
+
+rows:
+  # ---------- vevstabellen ----------
+  - id: activity-citric-acid-cycle
+    name: sitronsyresyklusen
+    pathways: [tca-cycle]
+    levels: { liver: '+++', skeletal-muscle: '+++', kidney: '+++', adipose: '+', erythrocyte: '-' }
+    review:
+      status: draft
+      sources: [{ source: lecture-beta-oxidation-ketogenesis, loc: 's. 7' }]
+  - id: activity-fatty-acid-oxidation
+    name: fettsyreoksidasjon
+    pathways: [beta-oxidation, fatty-acid-activation, carnitine-shuttle]
+    levels: { liver: '+++', skeletal-muscle: '+++', kidney: '+++', adipose: '+', erythrocyte: '-' }
+    review:
+      status: draft
+      sources: [{ source: lecture-beta-oxidation-ketogenesis, loc: 's. 7' }]
+      note: Aktiveringen og karnitinskyttelen er tatt med fordi oksidasjonen krever dem.
+  - id: activity-ketogenesis
+    name: ketogenese
+    pathways: [ketogenesis, acetone-formation]
+    levels: { liver: '+++', skeletal-muscle: '-', kidney: '+', adipose: '-', erythrocyte: '-' }
+    review: &table
+      status: draft
+      sources: [{ source: lecture-metabolism-overview, loc: 's. 13' }]
+      note: >-
+        Tabellen står i oversiktsforelesningen (s. 13), som ikke ligger lokalt. Nivåene er lest
+        fra den samme tabellen i forelesningen om β-oksidasjon (s. 7), der denne raden ligger i
+        tekstlaget, men ikke vises på siden. Kontroller mot oversiktsforelesningen.
+  - id: activity-ketone-body-use
+    name: bruk av ketonlegemer
+    pathways: [ketone-body-utilization]
+    levels: { liver: '-', skeletal-muscle: '+++', kidney: '-', adipose: '+', erythrocyte: '-' }
+    review: *table
+  - id: activity-pentose-phosphate
+    name: pentosefosfatveien
+    pathways:
+      - pentose-phosphate-pathway
+      - pentose-phosphate-oxidative-phase
+      - pentose-phosphate-non-oxidative-phase
+    levels: { liver: '+++', skeletal-muscle: '+', kidney: '+', adipose: '++', erythrocyte: '+++' }
+    review: *table
+  - id: activity-gluconeogenesis
+    name: glukoneogenese
+    pathways:
+      - gluconeogenesis
+      - gluconeogenesis-from-lactate
+      - gluconeogenesis-from-alanine
+      - gluconeogenesis-from-glycerol
+    levels: { liver: '+++', skeletal-muscle: '-', kidney: '++', adipose: '-', erythrocyte: '-' }
+    review: *table
+  - id: activity-fatty-acid-synthesis
+    name: fettsyresyntese
+    pathways: [fatty-acid-synthesis]
+    levels: { liver: '+++', skeletal-muscle: '-', kidney: '-', adipose: '+', erythrocyte: '-' }
+    review: *table
+  - id: activity-lactate-production
+    name: laktatproduksjon
+    pathways: [anaerobic-glycolysis]
+    levels: { liver: '+', skeletal-muscle: '+++', kidney: '++', adipose: '+', erythrocyte: '+++' }
+    review: *table
+  - id: activity-glycogen
+    name: glykogenmetabolisme
+    pathways: [glycogenesis, glycogenolysis, glycogen-debranching]
+    levels: { liver: '+++', skeletal-muscle: '+++', kidney: '+', adipose: '+', erythrocyte: '-' }
+    review: *table
+  - id: activity-urea-synthesis
+    name: ureasyntese
+    pathways: [urea-cycle, urea-synthesis-from-glutamate, aspartate-argininosuccinate-shunt]
+    levels: { liver: '+++', skeletal-muscle: '-', kidney: '-', adipose: '-', erythrocyte: '-' }
+    review: *table
+
+  # ---------- det tabellen ikke har ----------
+  - id: activity-glycolysis
+    name: glykolyse
+    pathways: [glycolysis, membrane-transport]
+    levels:
+      liver: ja
+      skeletal-muscle: ja
+      kidney: ja
+      adipose: ja
+      erythrocyte: ja
+      small-intestine: ja
+    review:
+      status: draft
+      sources: [{ source: lecture-glycolysis }]
+      note: Vevstabellen har ingen rad for glykolysen. At den går i alle celler, er et tillegg.
+        Glukoseopptaket er tatt med fordi glykolysen krever det.
+  - id: activity-oxidative-phosphorylation
+    name: oksidativ fosforylering
+    pathways: [oxphos, oxphos-succinate, atp-synthesis, pyruvate-oxidation]
+    levels:
+      liver: ja
+      skeletal-muscle: ja
+      kidney: ja
+      adipose: ja
+      small-intestine: ja
+      erythrocyte: '-'
+    review:
+      status: draft
+      sources: [{ source: lecture-mitochondrial-dna, loc: 's. 7' }]
+      note: >-
+        Forelesningen sier at alle celler unntatt erytrocytter har mitokondrier. At veiene
+        derfor går i alle de andre vevene, er min slutning. PDH er tatt med av samme grunn.
+  - id: activity-glycerol-phosphate-shuttle
+    name: glyserol-3-fosfat-skyttelen
+    pathways: [glycerol-3-phosphate-shuttle]
+    levels: { skeletal-muscle: ja }
+    review:
+      status: draft
+      sources: [{ source: lecture-electron-transport-chain, loc: 's. 32' }]
+  - id: activity-malate-aspartate-shuttle
+    name: malat-aspartat-skyttelen
+    pathways: [malate-aspartate-shuttle]
+    levels: { liver: ja }
+    review:
+      status: draft
+      sources: [{ source: lecture-electron-transport-chain, loc: 's. 33' }]
+      note: Forelesningen nevner også hjertet.
+  - id: activity-uncoupling
+    name: frikopling med UCP1
+    pathways: [uncoupling]
+    levels: { adipose: ja, liver: '-' }
+    review:
+      status: draft
+      sources:
+        - { source: lecture-lipid-metabolism, loc: 's. 10' }
+        - { source: lecture-mitochondrial-dna, loc: 's. 8' }
+      note: >-
+        Gjelder brunt fettvev. Forelesningene sier ikke uttrykkelig at leveren mangler UCP1.
+  - id: activity-glucose-export
+    name: glukose ut i blodet (glukose-6-fosfatase)
+    pathways: [glycogenolysis-liver]
+    levels: { liver: ja, kidney: ja, skeletal-muscle: '-' }
+    review:
+      status: draft
+      sources:
+        - { source: lecture-gluconeogenesis, loc: 's. 19' }
+        - { source: lecture-glycogen-metabolism, loc: 's. 21' }
+  - id: activity-triacylglycerol-synthesis
+    name: syntese av triacylglyserol
+    pathways: [lipid-synthesis]
+    levels: { liver: ja, adipose: ja, small-intestine: ja }
+    review:
+      status: draft
+      sources: [{ source: lecture-lipid-metabolism, loc: 's. 6' }]
+  - id: activity-glycerol-kinase
+    name: triacylglyserol fra glyserol (glyserolkinase)
+    pathways: [lipid-synthesis-from-glycerol]
+    levels: { liver: ja, adipose: '-' }
+    review:
+      status: draft
+      sources: [{ source: lecture-lipid-metabolism, loc: 's. 8' }]
+      note: >-
+        Forelesningen kaller dette leverens ekstra vei. At fettvevet mangler glyserolkinase,
+        følger av det.
+  - id: activity-lipolysis
+    name: lipolyse
+    pathways: [lipolysis]
+    levels: { adipose: ja, liver: '-' }
+    review:
+      status: draft
+      sources: [{ source: lecture-lipid-metabolism, loc: 's. 4 og 12–14' }]
+      note: >-
+        Forelesningen legger lipolysen til fettvevet. Kartet låner den inn i levercellen, så den
+        er ikke fremhevet for lever.
+  - id: activity-cholesterol-synthesis
+    name: kolesterolsyntese
+    pathways: [cholesterol-synthesis]
+    levels: { liver: ja, small-intestine: ja }
+    review:
+      status: draft
+      sources: [{ source: lecture-cholesterol-metabolism, loc: 's. 8' }]
+      note: Forelesningen skriver «all human tissues» og fremhever lever og tarm blant andre.
+  - id: activity-bile-acids
+    name: gallesyresyntese
+    pathways: [bile-acid-synthesis]
+    levels: { liver: ja, small-intestine: '-' }
+    review:
+      status: draft
+      sources: [{ source: lecture-cholesterol-metabolism, loc: 's. 17 og 18' }]
+  - id: activity-cholesterol-uptake
+    name: opptak av kolesterol fra kosten
+    pathways: [dietary-cholesterol-uptake]
+    levels: { small-intestine: ja, liver: '-' }
+    review:
+      status: draft
+      sources: [{ source: lecture-cholesterol-metabolism, loc: 's. 7' }]
+  - id: activity-cholesterol-esterification
+    name: forestring av kolesterol
+    pathways: [cholesterol-esterification]
+    levels: { liver: ja, small-intestine: ja }
+    review:
+      status: draft
+      sources: [{ source: lecture-cholesterol-metabolism, loc: 's. 6 og 7' }]
+  - id: activity-purine-salvage
+    name: gjenbruk av puriner
+    pathways: [purine-salvage]
+    levels: { erythrocyte: ja }
+    review:
+      status: draft
+      sources: [{ source: lecture-nucleotide-metabolism, loc: 's. 35–37' }]
+      note: Særlig viktig i røde blodceller og hjernen, som har lite nysyntese.
+  - id: activity-transcription
+    name: transkripsjon
+    pathways: [transcription, mrna-processing]
+    levels:
+      liver: ja
+      skeletal-muscle: ja
+      kidney: ja
+      adipose: ja
+      small-intestine: ja
+      erythrocyte: '-'
+    review:
+      status: draft
+      sources: [{ source: histology-course-guide, loc: 's. 26' }]
+      note: >-
+        Kursheftet sier at erytrocyttene er kjerneløse. At de derfor ikke transkriberer, og at de
+        andre cellene gjør det, er min slutning.

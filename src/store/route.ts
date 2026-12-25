@@ -296,6 +296,55 @@ export function familyQueryFor(hash: string, route: Route, family: FamilyChoice 
   return hasFamilyQuery(hash) ? withFamilyQuery(hash, null) : hash
 }
 
+/* ---------- fremhevet vev ---------- */
+
+// «Fremhev vev» i panelet «Lag» står i adressen til kartet, som temaet:
+//
+//   ?vev=erythrocyte  veiene som går i erytrocytten, er fremhevet
+//
+// Temaet og vevet utelukker hverandre. Står begge i adressen, gjelder temaet.
+
+const TISSUE_PARAM = 'vev'
+
+/** Vevene som kan fremheves (id-ene i content/tissue-activity/). */
+export const TISSUE_CHOICES = [
+  'liver',
+  'skeletal-muscle',
+  'adipose',
+  'erythrocyte',
+  'kidney',
+  'small-intestine',
+] as const
+export type TissueChoice = (typeof TISSUE_CHOICES)[number]
+
+/** Sant når adressen sier noe om vevet, også når det som står der er ugyldig. */
+export function hasTissueQuery(hash: string): boolean {
+  return queryOf(hash).has(TISSUE_PARAM)
+}
+
+/** Vevet i adressen, eller null når det mangler, er ukjent eller et tema gjelder i stedet. */
+export function parseTissueQuery(hash: string): TissueChoice | null {
+  if (parseFamilyQuery(hash) !== null) return null
+  const raw = queryOf(hash).get(TISSUE_PARAM)
+  return TISSUE_CHOICES.find((tissue) => tissue === raw) ?? null
+}
+
+/**
+ * Adressen slik den skal stå for en rute med et vev: med vevet på kartet, og uten ellers. Et
+ * ugyldig vev skrives bort. Ruten og de andre parametrene står urørt.
+ */
+export function tissueQueryFor(hash: string, route: Route, tissue: TissueChoice | null): string {
+  const wanted = route.view === 'map' ? tissue : null
+  if (wanted === null && !hasTissueQuery(hash)) return hash
+  const at = hash.indexOf('?')
+  const path = (at < 0 ? hash : hash.slice(0, at)) || '#/kart'
+  const rest = queryOf(hash)
+  rest.delete(TISSUE_PARAM)
+  if (wanted) rest.set(TISSUE_PARAM, wanted)
+  const query = queryText(rest)
+  return query ? `${path}?${query}` : path
+}
+
 /* ---------- reisen ---------- */
 
 // «Følg et molekyl» står i adressen til kartet, i samme stil som fokus og tema:

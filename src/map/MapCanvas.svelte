@@ -124,9 +124,13 @@
     combineMarks,
     emphasisMiss,
     familyEmphasis,
+    choiceMiss,
     familyMarks,
+    pathwayEmphasis,
+    pathwayMarks,
     pathwayFamilies,
   } from './family'
+  import { loadActivity, tissuePathways } from '../tissue/activity'
   import {
     farLinkState,
     farNameScale,
@@ -348,6 +352,9 @@
 
   /* ---------- ukevisningen ---------- */
 
+  /** Veiene som går i vevet som er fremhevet («Fremhev vev»), eller null. */
+  const tissueRoutes = $derived(tissuePathways(graph, loadActivity().activity, app.tissue))
+
   /**
    * Hva ukevalget og temaet («Fremhev tema» i panelet «Lag») fremhever, sammen: det som er
    * fremhevet av begge (src/map/family.ts). Null uten noen av dem: da er ingenting tonet ned.
@@ -360,7 +367,9 @@
       : combineMarks(
           map,
           weekMarks(graph, map, app.week),
-          app.family ? familyMarks(graph, map, app.family) : null,
+          app.family
+            ? familyMarks(graph, map, app.family)
+            : tissueRoutes && pathwayMarks(graph, map, tissueRoutes),
         ),
   )
   /** Membrangruppene i celletegningen som ukevalget markerer (plasmamembranen i moduluke 11). */
@@ -497,7 +506,9 @@
     app.week && !trip && !app.mask ? routeEmphasis(weekIndex(graph), app.week) : null,
   )
   const weekEmphasis = $derived(
-    familyEmphasis(graph, trip || app.mask ? null : app.family, weekOnly),
+    tissueRoutes && !trip && !app.mask
+      ? pathwayEmphasis(graph, (id) => tissueRoutes.has(id), weekOnly)
+      : familyEmphasis(graph, trip || app.mask ? null : app.family, weekOnly),
   )
   const routeFamilies = $derived(pathwayFamilies(graph))
   /** Hvordan hver vei står: fremhevet, nedtonet, tvunget frem (farState). */
@@ -568,8 +579,14 @@
     const week = state?.flagWeek ?? (state?.week && app.week ? app.week.week : null)
     // Det veien faktisk faller utenfor: temaet, ukevalget eller begge (samme regel som båndet).
     const miss =
-      trip || app.mask ? null : emphasisMiss(routeFamilies, route.members, app.family, weekOnly)
-    const outside = miss ? FAR_UI.outsideOf(miss.week, miss.family) : null
+      trip || app.mask
+        ? null
+        : tissueRoutes
+          ? choiceMiss((id) => tissueRoutes.has(id), route.members, weekOnly)
+          : emphasisMiss(routeFamilies, route.members, app.family, weekOnly)
+    const outside = miss
+      ? FAR_UI.outsideOf(miss.week, miss.family, tissueRoutes ? 'vevet' : undefined)
+      : null
     // Temaet står i etiketten der familietegnet står ved navnet (tegnet er aria-hidden), og
     // for en vei som er fremhevet av temaet.
     const info = graph.layout.world?.families?.[route.family]
@@ -2663,7 +2680,13 @@
   data-lod={lod}
   data-step={step}
   data-tier={tier}
-  data-emph={trip || app.mask ? undefined : app.family ? 'family' : app.week ? 'week' : undefined}
+  data-emph={trip || app.mask
+    ? undefined
+    : app.family || tissueRoutes
+      ? 'family'
+      : app.week
+        ? 'week'
+        : undefined}
   class:mk-no-planned={!app.layerOn('planned')}
   class:mk-no-cellnames={!app.layerOn('cellnames')}
   width="100%"
@@ -2675,7 +2698,13 @@
   style:--ws={scales.ws}
   style:--bs={scales.bs}
   style:--nk={nameScale}
-  style:--band={app.family && !trip && !app.mask ? `var(--fam-${app.family})` : null}
+  style:--band={trip || app.mask
+    ? null
+    : app.family
+      ? `var(--fam-${app.family})`
+      : tissueRoutes
+        ? 'var(--c-action)'
+        : null}
   style:--cs={compartmentScale(styleK)}
   style:--mw="{membraneWidth(styleK, cellLayout?.membrane).toFixed(2)}px"
   style:--mc="{membraneCore(styleK, cellLayout?.membrane).toFixed(2)}px"

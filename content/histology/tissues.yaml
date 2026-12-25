@@ -1,0 +1,184 @@
+# Vevene på kartet: hvordan de ser ut, og hvilke veier som går der. Aktiviteten står i
+# content/tissue-activity/activity.yaml. Alt er utkast (draft) til du selv har kontrollert det.
+#
+# lookFor står i samme rekkefølge som tallene i figuren (src/map/panel/SectionFigure.svelte).
+
+- id: tissue-liver
+  tissue: liver
+  name: { nb: lever, en: liver, aliases: [hepatocytt, sinusoide, levervev] }
+  specimen: leversnitt og elektronmikroskopbilde av en sinusoide
+  role: >-
+    Kartet tegner en levercelle. Leveren holder blodglukosen oppe, lager ketonlegemer og urea,
+    og sender fett ut til resten av kroppen.
+  figure: liver
+  lookFor:
+    - name: hepatocytter
+      text: 'Store celler i rader, med rund kjerne.'
+    - name: sinusoide
+      text: 'Kapillær med stor diameter mellom radene.'
+    - name: glipper i endotelet
+      text: 'Endotelet er diskontinuerlig, og basallamina mangler på noen steder.'
+  question:
+    prompt: Hvorfor passer diskontinuerlige kapillærer i leveren?
+    answer: >-
+      Leveren utveksler store ting med blodet, som plasmaproteiner og VLDL. De slipper gjennom
+      glippene.
+  moduleWeeks: [16]
+  review:
+    status: draft
+    note: >-
+      Kursheftet beskriver sinusoidene, ikke hepatocyttene. At hepatocyttene ligger i rader med
+      rund kjerne, er et tillegg.
+    sources:
+      - { source: histology-course-guide, loc: 's. 35' }
+      - { source: lecture-epithelium-2, loc: 's. 18' }
+
+- id: tissue-skeletal-muscle
+  tissue: skeletal-muscle
+  name: { nb: skjelettmuskel, en: skeletal muscle, aliases: [tverrstripet muskulatur, muskelfiber] }
+  specimen: tunge, snitt nr. 6
+  role: >-
+    Muskelen forbrenner fettsyrer, ketonlegemer og glukose for å lage ATP. Glykogenet bruker den
+    selv, for den mangler glukose-6-fosfatase.
+  figure: skeletal-muscle
+  lookFor:
+    - name: tverrstriping
+      text: 'Mørke A-bånd og lyse I-bånd på tvers av fiberen.'
+    - name: kjerner
+      text: 'Mange per fiber, ytterst mot cellemembranen.'
+    - name: kapillær
+      text: 'Ligger mellom fibrene, med tett (kontinuerlig) endotel.'
+  question:
+    prompt: Hvorfor kan ikke muskelglykogen holde blodglukosen oppe direkte?
+    answer: >-
+      Muskelen mangler glukose-6-fosfatase, så glukose-6-fosfat blir i cellen og går inn i
+      glykolysen.
+  moduleWeeks: [23]
+  review:
+    status: draft
+    note: >-
+      Kursheftet ber deg merke deg hvor kjernene ligger, uten å gi svaret. At det er mange, og at
+      de ligger ytterst, er et tillegg.
+    sources:
+      - { source: histology-course-guide, loc: 's. 17, 18 og 34' }
+      - { source: lecture-glycogen-metabolism, loc: 's. 21' }
+
+- id: tissue-adipose
+  tissue: adipose
+  name: { nb: fettvev, en: adipose tissue, aliases: [adipocytt, fettcelle, brunt fett, hvitt fett] }
+  specimen: underhuden i tynn hud, snitt nr. 16
+  role: >-
+    Fettvevet lagrer triacylglyserol når insulin er høyt, og frigjør fettsyrer og glyserol ved
+    faste.
+  figure: adipose
+  lookFor:
+    - name: tom fettdråpe
+      text: 'Fettet løses ut når snittet lages, så dråpen ser hvit ut.'
+    - name: brem av cytoplasma
+      text: 'Bare en tynn kant rundt dråpen.'
+    - name: kjerne
+      text: 'Presset ut til siden. Mange celler er snittet uten å treffe den.'
+  question:
+    prompt: Hvordan skiller du brunt fettvev fra hvitt?
+    answer: >-
+      Brunt fett har mange små fettdråper, mange mitokondrier og mange blodårer. Hvitt fett har
+      én stor dråpe per celle og færre blodårer.
+  moduleWeeks: [24]
+  review:
+    status: draft
+    note: >-
+      Kursheftet spør hvorfor fettcellene farges som de gjør, uten å gi svaret. At fettet løses
+      ut, og at kjernen er presset til siden, er et tillegg.
+    sources:
+      - { source: histology-course-guide, loc: 's. 7, 21 og 22' }
+      - { source: lecture-lipid-metabolism, loc: 's. 4, 10 og 12' }
+
+- id: tissue-erythrocyte
+  tissue: erythrocyte
+  name: { nb: erytrocytter, en: erythrocytes, aliases: [røde blodceller, blodutstryk] }
+  specimen: blodutstryk, farget med May-Grünwald-Giemsa
+  role: >-
+    Erytrocytten har verken kjerne eller mitokondrier. All ATP kommer fra glykolysen, som ender i
+    laktat. Pentosefosfatveien gir NADPH mot oksidativt stress.
+  figure: erythrocyte
+  lookFor:
+    - name: erytrocytt
+      text: 'Rund og rød, uten kjerne, ca. 7 µm i diameter.'
+    - name: blek midte
+      text: 'Cellen er en bikonkav skive og er tynnest i midten.'
+    - name: trombocytt
+      text: 'Liten, blåfarget cellebit, 1–2 µm.'
+  question:
+    prompt: Hvorfor er erytrocytten helt avhengig av glukose?
+    answer: >-
+      Uten mitokondrier kan den ikke bruke fettsyrer, ketonlegemer eller oksidativ fosforylering.
+      Bare glykolysen gir ATP.
+  review:
+    status: draft
+    sources:
+      - { source: histology-course-guide, loc: 's. 26' }
+      - { source: lecture-mitochondrial-dna, loc: 's. 7' }
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 16' }
+
+- id: tissue-kidney
+  tissue: kidney
+  name: { nb: nyre, en: kidney, aliases: [nyretubuli, proksimal tubulus, glomerulus, nyrebark] }
+  specimen: nyrebark, blokk 3, snitt nr. 23
+  role: >-
+    Nyretubuli tar stoffer tilbake fra filtratet og bruker mye ATP. Nyrebarken er det andre
+    organet som kan lage glukose og slippe den ut i blodet.
+  figure: kidney
+  lookFor:
+    - name: glomerulus
+      text: 'Et nøste av kapillærer inne i Bowmans kapsel.'
+    - name: proksimal tubulus
+      text: 'Høyt kubisk epitel med børstesøm og eosinofile celler.'
+    - name: distal tubulus
+      text: 'Lavere, lysere celler uten mikrovilli.'
+  question:
+    prompt: Når blir glukoneogenesen i nyrene ekstra viktig?
+    answer: Ved metabolsk acidose. Det er merket i vevstabellen.
+  moduleWeeks: [16]
+  review:
+    status: draft
+    note: >-
+      At tubuli bruker mye ATP på å ta stoffer tilbake, er et tillegg. Merknaden om acidose er fra
+      vevstabellen i oversiktsforelesningen.
+    sources:
+      - { source: histology-course-guide, loc: 's. 13' }
+      - { source: lecture-epithelium-2, loc: 's. 12' }
+      - { source: lecture-gluconeogenesis, loc: 's. 3, 13 og 19' }
+      - { source: lecture-metabolism-overview, loc: 's. 13' }
+
+- id: tissue-small-intestine
+  tissue: small-intestine
+  name: { nb: tynntarm, en: small intestine, aliases: [enterocytt, villus, tarmcelle] }
+  specimen: elektronmikroskopbilde av tynntarm, kurs 4
+  role: >-
+    Tarmcellen (enterocytten) tar opp kolesterol og fettsyrer fra kosten, bygger dem om til
+    kolesterolestere og triacylglyserol, og pakker dem i kylomikroner.
+  figure: small-intestine
+  lookFor:
+    - name: enterocytt
+      text: 'Høy celle i ett lag, med kjernen nederst.'
+    - name: mikrovilli
+      text: 'Børstesøm mot lumen. Her sitter NPC1L1, som tar opp kolesterol.'
+    - name: begercelle
+      text: 'Lys og full av slim.'
+    - name: tight junctions
+      text: 'Tetter mellom cellene øverst, så stoffer må gå gjennom cellen.'
+  question:
+    prompt: Hvor virker ezetimib, og hva skjer?
+    answer: >-
+      Det hemmer NPC1L1 i børstesømmen, så tarmcellen tar opp mindre kolesterol.
+  moduleWeeks: [16]
+  review:
+    status: draft
+    note: >-
+      Vevstabellen har ingen kolonne for tynntarm, så kartet fremhever bare veiene andre
+      forelesninger nevner. At kjernen ligger nederst i cellen, er et tillegg.
+    sources:
+      - { source: histology-course-guide, loc: 's. 14' }
+      - { source: lecture-epithelium-2, loc: 's. 17' }
+      - { source: lecture-cholesterol-metabolism, loc: 's. 7' }
+      - { source: lecture-lipid-metabolism, loc: 's. 6' }

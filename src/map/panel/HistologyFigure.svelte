@@ -5,12 +5,12 @@
   i listen under figuren, så tegningen kan brukes til selvtest.
 -->
 <script lang="ts" module>
-  import type { Histology } from '../../model/schema'
+  import type { HistologyFigureName } from '../../model/schema'
 
   type Mark = readonly [x: number, y: number]
 
   /** Der tallene står, per figur. */
-  export const HISTOLOGY_MARKS: Readonly<Record<Histology['figure'], readonly Mark[]>> = {
+  export const HISTOLOGY_MARKS: Readonly<Record<HistologyFigureName, readonly Mark[]>> = {
     nucleus: [
       [66, 48],
       [270, 72],
@@ -50,7 +50,7 @@
 
 <script lang="ts">
   interface Props {
-    figure: Histology['figure']
+    figure: HistologyFigureName
     label: string
   }
 

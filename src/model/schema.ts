@@ -123,6 +123,16 @@ export const HISTOLOGY_FIGURES = [
   'lysosome',
 ] as const
 
+/** Vevssnittene som er tegnet i src/map/panel/SectionFigure.svelte. */
+export const SECTION_FIGURES = [
+  'liver',
+  'skeletal-muscle',
+  'adipose',
+  'erythrocyte',
+  'kidney',
+  'small-intestine',
+] as const
+
 /**
  * «I mikroskopet»: hvordan noe på kartet ser ut i mikroskopet. `lookFor` er nummerert i samme
  * rekkefølge som tallene i figuren.
@@ -134,7 +144,12 @@ export const Histology = z.strictObject({
   specimen: Nb,
   /** Ingressen: hva strukturen gjør, knyttet til kartet. */
   role: Nb,
-  figure: z.enum(HISTOLOGY_FIGURES),
+  figure: z.enum([...HISTOLOGY_FIGURES, ...SECTION_FIGURES]),
+  /**
+   * Et vev (id-en i content/tissue-activity/): panelet viser hvilke veier som går der, og kan
+   * fremheve dem på kartet.
+   */
+  tissue: Id.optional(),
   lookFor: z.array(z.strictObject({ name: Nb, text: Nb })).min(1),
   /** Et spørsmål å svare på før svaret vises. */
   question: z.strictObject({ prompt: Nb, answer: Nb }).optional(),
@@ -1732,6 +1747,8 @@ export type Review = z.infer<typeof Review>
 export type Source = z.infer<typeof Source>
 export type Compartment = z.infer<typeof Compartment>
 export type Histology = z.infer<typeof Histology>
+export type HistologyFigureName = (typeof HISTOLOGY_FIGURES)[number]
+export type SectionFigureName = (typeof SECTION_FIGURES)[number]
 export type Metabolite = z.infer<typeof Metabolite>
 export type Cofactor = z.infer<typeof Cofactor>
 export type Subunit = z.infer<typeof Subunit>

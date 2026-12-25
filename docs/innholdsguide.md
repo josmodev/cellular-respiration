@@ -27,6 +27,8 @@ Plasseringen bestemmer hvilken type filen leses som. En fil et annet sted under 
 | `content/reactions.yaml` eller `content/reactions/*.yaml`     | Reaksjoner                               | liste      |
 | `content/pathways.yaml` eller `content/pathways/*.yaml`       | Veier (ordnede trinn)                    | liste      |
 | `content/histology.yaml`                                      | «I mikroskopet» for organellene          | liste      |
+| `content/histology/tissues.yaml`                              | «I mikroskopet» for vevene på kartet     | liste      |
+| `content/tissue-activity/activity.yaml`                       | Hvilke veier som går i hvilke vev        | ett objekt |
 | `content/tissue/<vev>.yaml`                                   | «Vev»: typene og det de har felles       | ett objekt |
 | `layout/world.yaml`                                           | Verdens størrelse, kompartmentformer     | ett objekt |
 | `layout/<vei-id>.yaml`                                        | Plassering av én vei                     | ett objekt |
@@ -543,6 +545,8 @@ nodes:
 ### Mikroskopi («I mikroskopet»)
 
 En innføring i `content/histology.yaml` viser hvordan noe på kartet ser ut i mikroskopet. `figure` velger en egen tegning i `src/map/panel/HistologyFigure.svelte`, og `lookFor` skal ha like mange punkter som tegningen har tall, i samme rekkefølge. `compartments` og `metabolites` bestemmer hvilke paneler som lenker til innføringen. Et navn i `layout/cell.yaml` med `opens: <id>` kan klikkes på kartet.
+
+Et vev på kartet er en innføring med `tissue: <vev>` (`content/histology/tissues.yaml`), med tegningen i `src/map/panel/SectionFigure.svelte`. Hvilke veier som går i vevet, står i `content/tissue-activity/activity.yaml`: én rad per vei eller gruppe av veier, med nivået for hvert vev (`'+++'` til `'-'` fra forelesningens vevstabell, ellers `ja` eller `'-'`). Et vev som mangler i en rad, er ikke oppgitt i forelesningene. En vei står i høyst én rad. Skjemaet står i [`src/tissue/activity.ts`](../src/tissue/activity.ts). Et nytt vev må også inn i `TISSUE_CHOICES` i `src/store/route.ts`.
 
 Egne bilder, for eksempel fra Cavum microscopicum, legges i `SkoleForelesninger/Histologi/` med id-en som filnavn: `em-nucleus.jpg`, `em-nucleus-2.jpg`. Mappen er ikke i git, så bildene vises bare når kartet bygges eller kjøres på maskinen der de ligger. Kjør derfor ikke `wrangler deploy` for hånd derfra: da følger bildene med ut på nettet.
 
