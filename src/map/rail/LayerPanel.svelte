@@ -4,6 +4,8 @@
       slår temaet av. Veiene i familien fremheves med samme mekanisme som moduluken (bånd
       under linjen i familiens farge, resten tonet ned), og temaet står i adressen
       (?tema=lipid). Familiene er en redaksjonell gruppering: det står under knappene.
+    - Fremhev vev: veiene som går i et vev fremheves på samme måte (?vev=erythrocyte), og
+      innføringen om vevet åpnes. Temaet og vevet utelukker hverandre.
     - Vis på kartet: bryterne «Planlagte veier» (antydningene og navnene deres i nivået
       «celle») og «Navn i cellen» (organellene og rommene i celletegningen). Huskes i
       nettleseren.
@@ -33,7 +35,8 @@
   import Icon from '../../ui/Icon.svelte'
   import { app } from '../../store/app.svelte'
   import { MASTERY_UI } from '../../quiz/practiceText'
-  import { FAMILY_CHOICES } from '../../store/route'
+  import { FAMILY_CHOICES, TISSUE_CHOICES } from '../../store/route'
+  import { loadActivity } from '../../tissue/activity'
   import { theme } from '../../store/theme.svelte'
   import { THEME_CHOICES, THEME_LABELS } from '../../store/theme'
   import FamilyGlyph from '../FamilyGlyph.svelte'
@@ -68,6 +71,12 @@
     masteryBlocked = false,
     onmastery,
   }: Props = $props()
+
+  /** Vevene som kan fremheves, med navnet og innføringen fra content/tissue-activity/. */
+  const tissues = TISSUE_CHOICES.flatMap((choice) => {
+    const tissue = loadActivity().activity.tissues.find((t) => t.id === choice)
+    return tissue ? [{ choice, name: tissue.name, entry: tissue.entry }] : []
+  })
 
   /** Familiene som kan fremheves, i fast rekkefølge, bare de som står i world.yaml. */
   const choices = $derived(
@@ -141,6 +150,23 @@
     <p class="rl-p rl-muted rl-small">{RAIL_UI.familyWithFocus}</p>
   {/if}
 {/if}
+
+<h3 class="rl-h">{RAIL_UI.tissueHeading}</h3>
+<div class="fams" role="group" aria-label={RAIL_UI.tissueHeading}>
+  {#each tissues as { choice, name, entry } (choice)}
+    {@const on = app.tissue === choice}
+    <button
+      type="button"
+      class="fam tissue"
+      aria-pressed={on}
+      title={on ? RAIL_UI.tissueOff(name) : RAIL_UI.tissueOn(name)}
+      onclick={() => app.toggleTissue(choice, entry)}
+    >
+      {name}
+    </button>
+  {/each}
+</div>
+<p class="rl-p rl-muted rl-small note">{RAIL_UI.tissueNote}</p>
 
 <h3 class="rl-h">{RAIL_UI.showHeading}</h3>
 <div class="toggles">
@@ -227,6 +253,11 @@
   .fam[aria-pressed='true'] {
     border-color: var(--fam);
     box-shadow: inset 0 0 0 1.5px var(--fam);
+  }
+
+  .tissue {
+    --fam: var(--c-action);
+    padding-left: var(--space-3);
   }
 
   .fam svg {

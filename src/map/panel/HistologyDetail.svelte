@@ -16,7 +16,9 @@
   import { panelStatus, pathwayFamily } from './info'
   import OpenNote from './OpenNote.svelte'
   import PanelHeader from './PanelHeader.svelte'
+  import SectionFigure, { isSection } from './SectionFigure.svelte'
   import SourcesPane from './SourcesPane.svelte'
+  import TissueActivityList from './TissueActivityList.svelte'
 
   interface Props {
     graph: Graph
@@ -56,7 +58,11 @@
   {#each images as src, i (src)}
     <img class="photo" {src} alt={HISTOLOGY_UI.photo(entry.name.nb, i + 1)} />
   {/each}
-  <HistologyFigure figure={entry.figure} label={HISTOLOGY_UI.drawing(entry.name.nb)} />
+  {#if isSection(entry.figure)}
+    <SectionFigure figure={entry.figure} label={HISTOLOGY_UI.drawing(entry.name.nb)} />
+  {:else}
+    <HistologyFigure figure={entry.figure} label={HISTOLOGY_UI.drawing(entry.name.nb)} />
+  {/if}
 
   <section class="ip-block" aria-labelledby="{uid}-look">
     <div class="top">
@@ -99,6 +105,8 @@
       {/if}
     </section>
   {/if}
+
+  {#if entry.tissue}<TissueActivityList {graph} tissue={entry.tissue} />{/if}
 
   {#if pathways.length > 0}
     <section class="ip-block" aria-labelledby="{uid}-map">

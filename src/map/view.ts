@@ -1643,6 +1643,9 @@ export function targetOf(
       // Navnet i celletegningen som åpner innføringen, ellers stoffet den handler om.
       const at = graph.layout.cell?.labels.find((label) => label.opens === ref.id)?.at
       if (at) return areaTarget({ x: at[0] - 500, y: at[1] - 400, w: 1000, h: 800 })
+      // Et vev gjelder hele cellen.
+      if (graph.histology.get(ref.id)?.tissue)
+        return areaTarget({ x: 0, y: 0, w: map.size[0], h: map.size[1] })
       const metabolite = graph.histology.get(ref.id)?.metabolites[0]
       return metabolite
         ? targetOf(graph, map, { kind: 'metabolite', id: metabolite }, near, prefer)

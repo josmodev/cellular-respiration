@@ -7,6 +7,7 @@ import { computeLayout } from '../src/derive/layout'
 import { targetOf } from '../src/map/view'
 import HistologyDetail from '../src/map/panel/HistologyDetail.svelte'
 import { HISTOLOGY_MARKS } from '../src/map/panel/HistologyFigure.svelte'
+import { SECTION_MARKS } from '../src/map/panel/SectionFigure.svelte'
 import { imagesOf } from '../src/map/panel/histologyImages'
 import { histologyOf } from '../src/model/graph'
 import { loadGraph } from '../src/model/load'
@@ -20,13 +21,16 @@ describe('I mikroskopet', () => {
     expect(entries.length).toBeGreaterThan(0)
     for (const entry of entries) {
       expect(entry.review.status, entry.id).toBe('draft')
-      expect(entry.review.sources[0]?.source, entry.id).toBe('histology-course-guide')
+      expect(
+        entry.review.sources.map((ref) => ref.source),
+        entry.id,
+      ).toContain('histology-course-guide')
     }
   })
 
   test('hver figur har ett tall per punkt i listen, inne i tegningen', () => {
     for (const entry of entries) {
-      const marks = HISTOLOGY_MARKS[entry.figure]
+      const marks = { ...HISTOLOGY_MARKS, ...SECTION_MARKS }[entry.figure]
       expect(marks.length, entry.id).toBe(entry.lookFor.length)
       for (const [x, y] of marks) {
         expect(x > 10 && x < 310 && y > 10 && y < 210, entry.id).toBe(true)
@@ -34,11 +38,13 @@ describe('I mikroskopet', () => {
     }
   })
 
-  test('hver innføring kan nås fra kartet: et navn i tegningen eller et stoff', () => {
+  test('hver innføring kan nås fra kartet: et navn i tegningen, et stoff eller et vev', () => {
     const opened = new Set(graph.layout.cell?.labels.map((label) => label.opens))
     const map = computeLayout(graph)
     for (const entry of entries) {
-      expect(opened.has(entry.id) || entry.metabolites.length > 0, entry.id).toBe(true)
+      expect(opened.has(entry.id) || entry.metabolites.length > 0 || !!entry.tissue, entry.id).toBe(
+        true,
+      )
       expect(targetOf(graph, map, { kind: 'histology', id: entry.id }), entry.id).not.toBeNull()
     }
   })

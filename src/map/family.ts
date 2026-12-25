@@ -32,6 +32,15 @@ export function familyMarks(graph: Graph, map: MapLayout, family: RouteFamily): 
   const families = pathwayFamilies(graph)
   const pathways = new Set<string>()
   for (const [id, f] of families) if (f === family) pathways.add(id)
+  return pathwayMarks(graph, map, pathways)
+}
+
+/** Det samme for et vilkårlig utvalg av veier («Fremhev vev»). */
+export function pathwayMarks(
+  graph: Graph,
+  map: MapLayout,
+  pathways: ReadonlySet<string>,
+): MapMarks {
   const used = pathwayFlows(graph, map, pathways)
   const reactions = new Set<string>()
   const borrowed = new Map<string, Flow>()
@@ -44,7 +53,13 @@ export function familyMarks(graph: Graph, map: MapLayout, family: RouteFamily): 
       borrowed.set(edge.reaction, flow)
     }
   }
-  return { ...nodesOf(map, reactions), reactions, pathways, compartments: new Set(), borrowed }
+  return {
+    ...nodesOf(map, reactions),
+    reactions,
+    pathways: new Set(pathways),
+    compartments: new Set(),
+    borrowed,
+  }
 }
 
 /** Stasjonene (og stoffene på dem) som minst ett av trinnene går til eller fra. */
@@ -103,9 +118,18 @@ export function familyEmphasis(
 ): Map<string, RouteEmphasis> | null {
   if (!family) return week ? new Map(week) : null
   const families = pathwayFamilies(graph)
+  return pathwayEmphasis(graph, (id) => families.get(id) === family, week)
+}
+
+/** Det samme for et vilkårlig utvalg av veier («Fremhev vev»). */
+export function pathwayEmphasis(
+  graph: Graph,
+  chosen: (pathway: string) => boolean,
+  week: ReadonlyMap<string, RouteEmphasis> | null,
+): Map<string, RouteEmphasis> {
   const out = new Map<string, RouteEmphasis>()
   for (const id of graph.pathways.keys()) {
-    const inFamily = families.get(id) === family
+    const inFamily = chosen(id)
     const byWeek = week ? week.get(id) : undefined
     const on = inFamily && (week === null || byWeek?.on === true)
     out.set(id, { on, flagWeek: on ? (byWeek?.flagWeek ?? null) : null })
@@ -132,12 +156,21 @@ export function emphasisMiss(
   family: RouteFamily | null,
   week: ReadonlyMap<string, RouteEmphasis> | null,
 ): EmphasisMiss | null {
-  if (!family && !week) return null
+  return choiceMiss(family ? (id) => families.get(id) === family : null, members, week)
+}
+
+/** Det samme for et vilkårlig utvalg av veier («Fremhev vev»), eller null uten noe utvalg. */
+export function choiceMiss(
+  chosen: ((pathway: string) => boolean) | null,
+  members: Iterable<string>,
+  week: ReadonlyMap<string, RouteEmphasis> | null,
+): EmphasisMiss | null {
+  if (!chosen && !week) return null
   const ids = [...members]
-  const inFamily = (id: string) => family === null || families.get(id) === family
+  const inFamily = (id: string) => chosen === null || chosen(id)
   const inWeek = (id: string) => week === null || week.get(id)?.on === true
   if (ids.some((id) => inFamily(id) && inWeek(id))) return null
-  const familyMiss = family !== null && !ids.some(inFamily)
+  const familyMiss = chosen !== null && !ids.some(inFamily)
   const weekMiss = week !== null && !ids.some(inWeek)
   if (!familyMiss && !weekMiss) return { week: true, family: true }
   return { week: weekMiss, family: familyMiss }

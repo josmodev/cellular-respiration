@@ -770,6 +770,11 @@
   --e: var(--line-muted);
 }
 
+/* Gjennom en membran er haloen membranfarget. Pilen ville sett fylt ut, ikke hul. */
+.mk-edge.mk-dimmed.mk-on-membrane {
+  --c: var(--compartment-cytosol);
+}
+
 .mk-edge:hover {
   --e: var(--selection);
 }

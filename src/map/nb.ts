@@ -315,6 +315,12 @@ export const HISTOLOGY_UI = {
   question: 'Tenk først',
   showAnswer: 'Vis svaret',
   onMap: 'På kartet',
+  tissueOn: 'Går her',
+  tissueOff: 'Går ikke her',
+  showTissue: 'Fremhev veiene på kartet',
+  hideTissue: 'Slå av fremhevingen',
+  tissueNote:
+    'Plusstegnene er nivåene i forelesningens vevstabell. Veier som ikke står her, er ikke oppgitt i forelesningene.',
   drawing: (name: string) => `Forenklet tegning: ${name}`,
   photo: (name: string, n: number) => `Mikroskopbilde ${n}: ${name}`,
   noPhoto: 'Eget bilde: legg filen i SkoleForelesninger/Histologi/ med navnet',
@@ -559,8 +565,8 @@ export const FAR_UI = {
     family: string | null = null,
   ) => `${name}${routeNotes([status], week, outside, family)}. Vis detaljer.`,
   /** Det en vei kan være tonet ned av, i «utenfor …». */
-  outsideOf: (week: boolean, family: boolean) =>
-    week && family ? 'temaet og ukevalget' : family ? 'temaet' : 'ukevalget',
+  outsideOf: (week: boolean, family: boolean, choice = 'temaet') =>
+    week && family ? `${choice} og ukevalget` : family ? choice : 'ukevalget',
   /** Et landemerke, til skjermlesere. */
   landmarkLabel: (name: string) => `${name}. Vis detaljer.`,
   /**

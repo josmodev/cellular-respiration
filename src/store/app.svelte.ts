@@ -10,6 +10,10 @@ import type { MaskGroup, ResolvedMask } from '../quiz/mask'
 import type { WeekFilter } from '../derive/moduleWeeks'
 import {
   familyQueryFor,
+  hasTissueQuery,
+  parseTissueQuery,
+  tissueQueryFor,
+  type TissueChoice,
   type FamilyChoice,
   formatRoute,
   focusQueryFor,
@@ -191,6 +195,11 @@ class AppStore {
    * ?tema=lipid. Null = ingen. Endres med setFamily().
    */
   family = $state<FamilyChoice | null>(null)
+  /**
+   * Vevet som er fremhevet («Fremhev vev» i panelet «Lag»), i adressen som ?vev=erythrocyte.
+   * Null = ingen. Endres med setTissue(). Temaet og vevet utelukker hverandre.
+   */
+  tissue = $state<TissueChoice | null>(null)
 
   /**
    * Hvor man er i reisen «Følg et molekyl» (reise, trinn og valg), speilet i adressen som
@@ -308,7 +317,22 @@ class AppStore {
    */
   setFamily(family: FamilyChoice | null): void {
     this.family = family
+    if (family) this.tissue = null
     this.#syncQuery()
+  }
+
+  /** Fremhev veiene som går i et vev (eller ingen med null). Slår av temaet. */
+  setTissue(tissue: TissueChoice | null): void {
+    this.tissue = tissue
+    if (tissue) this.family = null
+    this.#syncQuery()
+  }
+
+  /** Knappen for et vev: slå det på og åpne innføringen om det, eller slå det av. */
+  toggleTissue(tissue: TissueChoice, entry: string): void {
+    const turnOn = this.tissue !== tissue
+    this.setTissue(turnOn ? tissue : null)
+    if (turnOn) this.select({ kind: 'histology', id: entry })
   }
 
   /**
@@ -522,7 +546,7 @@ class AppStore {
     const hash = formatRoute(route)
     const week = usesWeekQuery(route) ? withWeekQuery(hash, this.week) : hash
     const family = familyQueryFor(focusQueryFor(week, route, this.focus), route, this.family)
-    return journeyQueryFor(family, route, this.trip)
+    return journeyQueryFor(tissueQueryFor(family, route, this.tissue), route, this.trip)
   }
 
   /**
@@ -535,6 +559,7 @@ class AppStore {
     if (usesWeekQuery(this.route)) hash = withWeekQuery(hash, this.week)
     hash = focusQueryFor(hash, this.route, this.focus)
     hash = familyQueryFor(hash, this.route, this.family)
+    hash = tissueQueryFor(hash, this.route, this.tissue)
     hash = journeyQueryFor(hash, this.route, this.trip)
     if (hash === window.location.hash) return
     try {
@@ -571,6 +596,14 @@ class AppStore {
     // Temaet som fokus: bare på kartet, og en lenke til banearket fjerner det ikke.
     const familyStated = hasFamilyQuery(window.location.hash)
     if (familyStated && usesFamilyQuery(route)) this.family = parseFamilyQuery(window.location.hash)
+    // Vevet på samme måte. Et tema i adressen slår vevet av, og omvendt.
+    const tissueStated = hasTissueQuery(window.location.hash)
+    if (route.view === 'map') {
+      if (tissueStated) {
+        this.tissue = parseTissueQuery(window.location.hash)
+        if (this.tissue) this.family = null
+      } else if (familyStated && this.family) this.tissue = null
+    }
     // Reisen som temaet. En adresse uten reisen (en lenke inne i appen) beholder den.
     const tripStated = hasJourneyQuery(window.location.hash)
     if (tripStated && usesJourneyQuery(route)) this.trip = parseJourneyQuery(window.location.hash)
@@ -580,6 +613,7 @@ class AppStore {
     const hash = window.location.hash
     const focusStale = focusStated && focusQueryFor(hash, route, this.focus) !== hash
     const familyStale = familyStated && familyQueryFor(hash, route, this.family) !== hash
+    const tissueStale = tissueQueryFor(hash, route, this.tissue) !== hash
     const tripStale = tripStated && journeyQueryFor(hash, route, this.trip) !== hash
     if (
       (!stated && this.week) ||
@@ -588,6 +622,7 @@ class AppStore {
       (!tripStated && this.trip && usesJourneyQuery(route)) ||
       focusStale ||
       familyStale ||
+      tissueStale ||
       tripStale
     ) {
       this.#syncQuery()
