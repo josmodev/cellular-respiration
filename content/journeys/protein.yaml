@@ -1,0 +1,322 @@
+# «Følg et molekyl»: fra gen til ferdig protein (modulukene 17 og 18).
+#
+# Skjema: src/model/journey.ts. Reisen har ikke noe regnskap (`ledger: []`): alle trinnene er
+# prosesstrinn uten balansert ligning, og forelesningene oppgir ikke hva et protein koster.
+# Sluttkortet oppsummerer etappene i stedet.
+#
+# Hovedlinjen er informasjonen i ett gen: gen → pre-mRNA → modent mRNA → peptidkjede. Tre valg
+# ble sammenlignet før reisen ble skrevet:
+#
+#   insulin              står i forelesningen (PTM s. 7–10), men lages ikke i cellen kartet viser
+#   en koagulasjonsfaktor  bare karboksyleringen i ER er forelest, ikke resten av veien
+#   et vilkårlig protein   hvert trinn er forelest og tegnet, og veivalget (signalsekvens eller
+#                        ikke) er selve sorteringen. Valgt. De to andre står som eksempler.
+#
+# Ladingen av tRNA (etappen `charging`) er et sidespor som kommer mens mRNA-et er på vei: uten
+# den mangler aminosyrene når ribosomet er klart. Markøren hopper dit og tilbake til mRNA-et.
+#
+# Elongeringen vises som én runde. Kartet tegner avgreningen til ER fra et bestemt sted i
+# runden, men forelesningen sier ikke hvor i runden det skjer (står i `aside`).
+#
+# «Spør meg først»: titlene nevner ikke produktene eller kompartmentene i etappens egne trinn,
+# og et sted eller veivalg nevner ikke det neste trinnet svarer på (tests/journey-protein.test.ts).
+
+id: protein
+order: 4
+title: Fra gen til ferdig protein
+short: Gen til protein
+subtitle: transkripsjon, translasjon og sortering
+flag: { text: Følg genet, at: protein-coding-gene, align: start }
+start: { metabolite: protein-coding-gene, count: 1, as: polypeptide }
+
+ledger: []
+
+stages:
+  - id: transcription
+    title: Genet leses
+    short: Transkripsjon
+    pathway: transcription
+    mark: [-3340, 3560]
+    steps:
+      # Transkripsjon I s. 8 og 9 (DNA som mal for RNA); II s. 10.
+      - id: start
+        kind: place
+        at: protein-coding-gene
+        token: DNA
+        title: Et gen i cellekjernen
+        lecture: true
+        text: >-
+          Oppskriften på proteinet ligger i DNA-et. Vi følger den fra genet, via RNA, til en
+          ferdig kjede av aminosyrer. DNA-et blir værende i cellekjernen. Det er kopien som
+          går ut.
+      - reaction: preinitiation-complex-assembly
+        token: DNA
+        lecture: true
+        ask: Hva binder promoteren først, og hvilken polymerase hentes?
+      - reaction: promoter-opening
+        token: DNA
+        lecture: true
+        ask: Hva driver åpningen av de to DNA-trådene?
+      - reaction: transcript-elongation
+        token: RNA
+        know: [1, 2, 0]
+        lecture: true
+        ask: Hva må skje med halen (CTD) før polymerasen slipper promoteren?
+
+  - id: processing
+    title: Kopien gjøres ferdig
+    short: Prosessering
+    pathway: mrna-processing
+    mark: [-694, 3908]
+    steps:
+      # Transkripsjon II s. 27 og 30 (det meste skjer mens genet transkriberes).
+      - reaction: five-prime-capping
+        token: RNA
+        lecture: true
+        aside: >-
+          Kartet viser trinnene etter hverandre, men det meste skjer mens genet fortsatt
+          transkriberes.
+        ask: Hva settes på 5′-enden, og hva brukes det til senere?
+      - reaction: pre-mrna-splicing
+        token: RNA
+        know: [1, 2, 4]
+        lecture: true
+        ask: Hva klippes ut, og hvordan kan ett gen gi flere proteiner?
+      - reaction: cleavage-polyadenylation
+        token: mRNA
+        lecture: true
+        ask: Hvilket signal viser hvor RNA-et skal kløyves, og hva settes på 3′-enden?
+      - reaction: mrna-export
+        token: mRNA
+        framePhone: [[-140, 3560], [560, 3960]]
+        lecture: true
+        ask: Hva må være gjort før RNA-et slipper ut, og hvor går det ut?
+
+  - id: charging
+    title: Aminosyrene gjøres klare
+    short: Lading
+    pathway: trna-charging
+    mark: [560, 4267]
+    steps:
+      # Translasjon I s. 19 og 20.
+      - reaction: amino-acid-activation
+        token: aa
+        lecture: true
+        aside: >-
+          Et sidespor: mRNA-et er ute i cytosol, men ribosomet trenger aminosyrer som er festet
+          til riktig tRNA. Markøren følger én aminosyre.
+        ask: Hva brukes ATP til her, og hva blir det til?
+      - reaction: trna-aminoacylation
+        token: aa
+        # Telefon: endene med luft er for høye for stripen over bunnarket på 320 × 568.
+        framePhone: [[560, 3900], [1240, 4500]]
+        lecture: true
+        ask: Hvor på tRNA-et festes aminosyren, og hva brukes energien i bindingen til?
+
+  - id: initiation
+    title: Ribosomet settes sammen
+    short: Initiering
+    pathway: translation-initiation
+    mark: [510, 3920]
+    steps:
+      # Translasjon II s. 26 og 27.
+      - reaction: small-subunit-recruitment
+        token: mRNA
+        lecture: true
+        aside: Vi er tilbake ved mRNA-et.
+        asideLecture: false
+        ask: Hva kjennes igjen på mRNA-et, og hvilken aminosyre bærer det første tRNA-et?
+      - reaction: start-codon-scanning
+        token: mRNA
+        lecture: true
+        ask: Hvilket kodon letes det etter, og hva bestemmer det?
+      - reaction: large-subunit-joining
+        token: mRNA
+        lecture: true
+        ask: I hvilket sete sitter det første tRNA-et når ribosomet er komplett?
+
+  - id: elongation
+    title: Kjeden vokser
+    short: Elongering
+    pathway: translation-elongation
+    mark: [1700, 4080]
+    # Linjen til øvingen kommer etter veivalget, ikke her: begge veiene hører til samme tema.
+    practiceLine: false
+    steps:
+      - reaction: aminoacyl-trna-delivery
+        framePhone: [[1060, 3700], [1800, 4300]]
+        token: aa
+        lecture: true
+        ask: Hvordan kontrolleres det at riktig aminosyre kommer inn, og hva spaltes?
+      - reaction: peptide-bond-formation
+        token: aa
+        lecture: true
+        ask: Hva katalyserer peptidbindingen, og hvor kommer energien fra?
+      - reaction: ribosome-translocation
+        framePhone: [[1600, 3700], [2340, 4300]]
+        token: aa
+        lecture: true
+        ask: Hvor langt flytter ribosomet seg, og hvor går det tomme tRNA-et ut?
+
+  - id: fork
+    title: Veivalg
+    short: Veivalg
+    steps:
+      # Translasjon II s. 40 (runden gjentas), s. 69–71 (frie ribosomer og signalsekvensen);
+      # PTM s. 7 (preproinsulin går inn i ER).
+      - id: destination
+        kind: choice
+        at: ribosome-a-site-empty
+        token: aa
+        preset: secretory
+        # Telefon: begge skiltene, ett ved stasjonen og ett der signalsekvensen leses.
+        framePhone: [[1400, 3620], [2340, 4200]]
+        title: Hvor skal proteinet?
+        lecture: true
+        text: >-
+          Runden gjentas for hvert kodon, og kjeden blir én aminosyre lengre hver gang. Alle
+          kjedene begynner på ribosomer i cytosol. Har kjeden en signalsekvens for ER,
+          fortsetter arbeidet der. Ellers blir den ferdig i cytosol.
+        options:
+          - id: secretory
+            label: Med signalsekvens
+            sub: Til ER og Golgi
+            hint: De fleste proteiner som skal ut av cellen, for eksempel insulin.
+            preview: srp-binding
+          - id: cytosolic
+            label: Uten signalsekvens
+            sub: Ferdig i cytosol
+            hint: Lages ferdig på frie ribosomer.
+            preview: translation-release
+
+  - id: targeting
+    title: Signalsekvensen leses
+    short: Signalsekvens
+    when: { destination: secretory }
+    pathway: er-targeting
+    mark: [2455, 4470]
+    steps:
+      - reaction: srp-binding
+        token: aa
+        lecture: true
+        aside: >-
+          Kartet tegner avgreningen fra dette stedet i runden. Forelesningen sier ikke hvor i
+          runden det skjer.
+        asideLecture: false
+        ask: Hva binder signalsekvensen, og hva skjer med translasjonen imens?
+      - reaction: ribosome-docking
+        framePhone: [[1900, 4130], [2520, 4730]]
+        token: aa
+        lecture: true
+        ask: Hva tar imot ribosomet i membranen, og når fortsetter translasjonen?
+      - reaction: cotranslational-translocation
+        token: aa
+        lecture: true
+        aside: Også her slutter translasjonen når ribosomet når stoppkodonet.
+        asideLecture: false
+        ask: Hva klippes av kjeden på veien inn?
+
+  - id: modification
+    title: Kjeden bearbeides
+    short: Modifisering
+    when: { destination: secretory }
+    pathway: secretory-protein-modification
+    mark: [3160, 4900]
+    steps:
+      - reaction: n-linked-glycosylation
+        token: aa
+        lecture: true
+        ask: Hva festes på asparagin, og hvilke bindinger gjør proteinet stabilt?
+      - reaction: er-to-golgi-transport
+        token: aa
+        framePhone: [[2640, 4620], [3560, 5200]]
+        lecture: true
+        ask: Hva skjer med proteiner som ikke er riktig foldet?
+      - reaction: golgi-glycan-processing
+        token: aa
+        know: [1, 0]
+        lecture: true
+        ask: Hva skjer med sukkerkjedene, og hvordan blir noen proteiner aktive til slutt?
+      # PTM s. 7, 8 og 10 (insulin), s. 26 og 27 (Gla-grupper).
+      - id: secreted
+        kind: place
+        at: mature-secretory-protein
+        token: aa
+        title: Klart til å skilles ut
+        lecture: true
+        text: >-
+          Kjeden er nå et ferdig protein. Insulin er eksempelet fra forelesningen: signalpeptidet
+          klippes av i ER, og proinsulin kløyves til insulin og C-peptid i sekretoriske granula.
+        aside: >-
+          Koagulasjonsfaktorene II, VII, IX og X får i tillegg en ekstra karboksylgruppe på
+          glutamat i ER. Det krever vitamin K, og det er dette warfarin hindrer.
+
+  - id: release
+    title: Kjeden slippes
+    short: Terminering
+    when: { destination: cytosolic }
+    pathway: translation-termination
+    mark: [2340, 3560]
+    steps:
+      - reaction: translation-release
+        token: aa
+        lecture: true
+        ask: Hvilke tre kodoner stopper translasjonen, og hva leser dem?
+      # PTM s. 14 og 15 (fosforylering), s. 48–52 (ubiquitin og proteasomet).
+      - id: in-cytosol
+        kind: place
+        at: polypeptide
+        token: aa
+        title: Ferdig i cytosol
+        lecture: true
+        text: >-
+          Kjeden er lagd ferdig og virker inne i cellen. Den kan fortsatt endres: en kinase kan
+          slå proteinet av eller på med en fosfatgruppe, og en kjede av ubiquitin merker det for
+          nedbrytning i proteasomet.
+
+  - id: recap
+    title: Oppsummering
+    short: Oppsummering
+    when: { destination: secretory }
+    steps:
+      - id: sum-secretory
+        kind: summary
+        at: mature-secretory-protein
+        token: aa
+        title: Fra gen til protein ut av cellen
+        lecture: true
+        frame: [[-3500, 3300], [4300, 5500]]
+        points: &points
+          - DNA-et blir i cellekjernen. Bare ferdig prosessert mRNA går ut.
+          - mRNA leses fra 5′ mot 3′, og kjeden vokser fra N-enden mot C-enden.
+          - Aminoacyl-tRNA-syntetasen kobler riktig aminosyre til riktig tRNA.
+          - Alle kjedene begynner på ribosomer i cytosol. Signalsekvensen avgjør om de går til ER.
+
+  - id: recap-cytosol
+    title: Oppsummering
+    short: Oppsummering
+    when: { destination: cytosolic }
+    steps:
+      - id: sum-cytosolic
+        kind: summary
+        at: polypeptide
+        token: aa
+        title: Fra gen til protein i cytosol
+        lecture: true
+        frame: [[-3500, 3300], [4300, 5500]]
+        points: *points
+
+review:
+  status: draft
+  sources:
+    - { source: lecture-transcription-1, loc: 's. 8, 9, 14–21, 28 og 29' }
+    - { source: lecture-transcription-2, loc: 's. 10, 13–18, 21–23, 25–28, 30–35, 41 og 42' }
+    - { source: lecture-transcription-3, loc: 's. 5, 6, 9–11, 13, 14, 19 og 20' }
+    - { source: lecture-nucleus-replication-repair, loc: 's. 28' }
+    - { source: lecture-translation-1, loc: 's. 15, 19–23, 27, 30, 31 og 43' }
+    - { source: lecture-translation-2, loc: 's. 7, 14–16, 26–45 og 69–78' }
+    - { source: lecture-ptm, loc: 's. 6–10, 14, 15, 26, 27, 38–40 og 48–53' }
+  note: >-
+    Reisen fører ikke noe regnskap: trinnene er prosesstrinn, og forelesningene oppgir ikke hva
+    et protein koster. Rekkefølgen (ladingen av tRNA før initieringen), at kjeden også slippes
+    ved stoppkodonet når ribosomet sitter på ER, og overskriftene er reisens egne.

@@ -56,7 +56,12 @@ describe('reisefilen', () => {
   test('leses uten feil, er utkast og kommer etter glukose', () => {
     expect(problems).toEqual([])
     expect(palmitate.review.status).toBe('draft')
-    expect(journeys.map((journey) => journey.id)).toEqual(['glucose', 'palmitate', 'alanine'])
+    expect(journeys.map((journey) => journey.id)).toEqual([
+      'glucose',
+      'palmitate',
+      'alanine',
+      'protein',
+    ])
   })
 
   test('regnskapet er per palmitat, ikke per fettsyre', () => {

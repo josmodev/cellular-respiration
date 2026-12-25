@@ -42,7 +42,7 @@ export const JOURNEY_UI = {
   /* ----- spør meg først ----- */
   recall: 'Spør meg først',
   recallTitle:
-    'Spør meg først: kortet stiller spørsmålene før enzym, ligning og regnskap vises. Svar i hodet, og trykk «Vis svaret» (Enter).',
+    'Spør meg først: kortet stiller spørsmålene før svaret vises. Svar i hodet, og trykk «Vis svaret» (Enter).',
   recallKicker: 'Spør meg først',
   /**
    * Spørsmålene for et reaksjonstrinn (INTEGRATION.md §7.6). Hvilke som stilles, avgjøres
@@ -61,7 +61,7 @@ export const JOURNEY_UI = {
   recallOwn: 'Fra reisen:',
   recallFrom: (name: string) => `Fra ${name}`,
   reveal: 'Vis svaret',
-  revealTitle: 'Vis enzym, ligning og regnskap for steget (Enter)',
+  revealTitle: 'Vis svaret for steget (Enter)',
   ledgerHolds: 'Regnskapet venter til du har sett svaret.',
   /** «Kunne det / Kunne det ikke» etter «Vis svaret» (SPEC 3.3): valgfritt, uten repetisjon. */
   knewAsk: 'Kunne du det?',
@@ -176,6 +176,15 @@ export const JOURNEY_UI = {
     `${count} ${carrier} fra ${source}`,
   via: (pathway: string) => `via ${pathway.charAt(0).toLowerCase()}${pathway.slice(1)}`,
   cashSub: 'gjort om til ATP',
+  /* ----- oppsummeringen i en reise uten regnskap ----- */
+  recap: 'Oppsummering',
+  recapStages: 'Etappene du har gått',
+  recapPoints: 'Husk',
+  recapPlace: 'Hvor',
+  recapStage: 'Etappe',
+  recapProduct: 'Ender med',
+  recapHidden: 'skjult navn',
+
   otherTotal: (label: string, n: string) => `Med ${label} blir summen ${n} ATP.`,
   switchShuttle: 'Bytt skyttel',
   restart: 'Start på nytt',
