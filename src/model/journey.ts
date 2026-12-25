@@ -241,6 +241,8 @@ const SummaryStep = z.strictObject({
    * valget ikke endrer tallet, og tallet trenger en forklaring (alanin: bare nitrogenet).
    */
   note: Nb.optional(),
+  /** Hovedpoengene i oppsummeringen, for en reise uten regnskap (`ledger: []`). */
+  points: z.array(Nb).default([]),
   ...StepCommon,
 })
 
@@ -350,9 +352,14 @@ export const Journey = z.strictObject({
      */
     as: Id.optional(),
   }),
-  ledger: z.array(LedgerRow).min(1),
+  /**
+   * Radene i regnskapet. Tom liste: reisen har ikke noe regnskap (fra gen til protein, der
+   * trinnene er prosesstrinn uten balansert ligning). Da går hvert trinn én gang, loggen viser
+   * ingen celler, og sluttkortet oppsummerer etappene i stedet for ATP.
+   */
+  ledger: z.array(LedgerRow),
   /** Nøkkel → id i content/facts.yaml med et tall (ATP per bærer). */
-  rates: z.record(Id, Id),
+  rates: z.record(Id, Id).default({}),
   /**
    * Det kjedetrinnene flytter over membranen, og hvor det ender: «Per NADH: 4 + 4 + 2 =
    * 10 H⁺» telles fra deltakerne med denne metabolitten i dette kompartmentet på
@@ -378,6 +385,11 @@ export type JourneyCheck = z.infer<typeof JourneyCheck>
 export type Journey = z.infer<typeof Journey>
 export type ChoiceStep = Extract<JourneyStep, { kind: 'choice' }>
 export type PathwayStep = Extract<JourneyStep, { kind: 'pathway' }>
+
+/** Om reisen fører regnskap (ATP, NADH …). Reisen fra gen til protein gjør det ikke. */
+export function hasLedger(journey: Journey): boolean {
+  return journey.ledger.length > 0
+}
 
 /** Trinnets id: reaksjons-id-en, eller trinnets egen id. */
 export function stepId(step: JourneyStep): string {
@@ -491,6 +503,11 @@ export function checkJourney(journey: Journey, graph: Graph): { path: string; me
     if (id !== undefined && !graph.reactions.has(id)) add(path, `finner ingen reaksjon «${id}»`)
   }
 
+  // Uten rader er det ingenting å kontrollere eller gjøre om.
+  if (!hasLedger(journey)) {
+    if (journey.checks.length > 0) add('checks', 'en reise uten regnskap har ingen kontroller')
+    if (Object.keys(journey.rates).length > 0) add('rates', 'en reise uten regnskap har ingen tall')
+  }
   metabolite('start.metabolite', journey.start.metabolite)
   if (journey.start.as !== undefined) metabolite('start.as', journey.start.as)
   if (journey.pumped) {

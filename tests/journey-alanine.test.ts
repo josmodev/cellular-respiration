@@ -87,7 +87,12 @@ describe('reisefilen', () => {
   test('leses uten feil, er utkast og kommer etter glukose og fettsyre', () => {
     expect(problems).toEqual([])
     expect(alanine.review.status).toBe('draft')
-    expect(journeys.map((journey) => journey.id)).toEqual(['glucose', 'palmitate', 'alanine'])
+    expect(journeys.map((journey) => journey.id)).toEqual([
+      'glucose',
+      'palmitate',
+      'alanine',
+      'protein',
+    ])
   })
 
   test('`order` bestemmer rekkefølgen i «Følg», så filnavnet; uten feltet kommer reisen sist', () => {
@@ -105,7 +110,7 @@ describe('reisefilen', () => {
     )
     expect(load.problems).toEqual([])
     expect(load.journeys.map((journey) => journey.id)).toEqual(['c', 'b', 'd', 'a', 'e'])
-    expect(journeys.map((journey) => journey.order)).toEqual([1, 2, 3])
+    expect(journeys.map((journey) => journey.order)).toEqual([1, 2, 3, 4])
     const bad = parseJourneys({ 'content/journeys/a.yaml': file('a', 'order: 1.5\n') }, graph)
     expect(bad.problems.map((problem) => problem.path)).toEqual(['order'])
   })
@@ -382,7 +387,7 @@ describe('«Spør meg først» og «Skjul navn»', () => {
 })
 
 /**
- * Det «Spør meg først» ikke kan holde tilbake, mot svarene i reisen (alle tre reisene):
+ * Det «Spør meg først» ikke kan holde tilbake, mot svarene i reisen (alle reisene):
  *
  *   - etappens tittel, kortform og kilde står i tidslinjen og på kartet mens spørsmålet
  *     venter. De skal ikke nevne et hovedprodukt i etappens egne reaksjonstrinn, eller
@@ -437,7 +442,9 @@ function leaksOf(id: string): string[] {
         ]
       : id === 'alanine'
         ? [GLUCOSE, BURN]
-        : [{}]
+        : id === 'protein'
+          ? [{ destination: 'secretory' }, { destination: 'cytosolic' }]
+          : [{}]
   for (const choices of choiceSets) {
     const route = routeOf(graph, def, choices)
     route.forEach((entry, i) => {
@@ -473,6 +480,10 @@ function leaksOf(id: string): string[] {
 describe('«Spør meg først»: titler og steder røper ikke svaret', () => {
   test('aminosyrereisen har ingen funn', () => {
     expect(leaksOf('alanine')).toEqual([])
+  })
+
+  test('reisen fra gen til protein har ingen funn', () => {
+    expect(leaksOf('protein')).toEqual([])
   })
 
   // Funnene i de to andre reisene er ikke rettet (titlene er en del av glukosens gullfil og

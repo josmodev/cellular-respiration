@@ -55,6 +55,7 @@
     perNameOf,
   } from '../../derive/journey'
   import type { Graph } from '../../model/graph'
+  import { hasLedger } from '../../model/journey'
   import { asksFirst } from '../../derive/journeyPlay'
   import { journeyAnswers, journeyStepKey } from '../../quiz/journeyLink'
   import { quizProgress } from '../../quiz/progress.svelte'
@@ -67,6 +68,7 @@
   import JourneyLedger from './JourneyLedger.svelte'
   import JourneyQuestion from './JourneyQuestion.svelte'
   import { recallQuestionsFor } from './questions'
+  import JourneyRecap from './JourneyRecap.svelte'
   import JourneyReactionCard from './JourneyReactionCard.svelte'
   import JourneySummary from './JourneySummary.svelte'
   import JourneyTextTag from './JourneyTextTag.svelte'
@@ -94,6 +96,8 @@
   /** Veivalg på telefon i vanlig høyde: kompakte kort, så begge alternativene synes. */
   const compactChoice = $derived(narrow && journey.sheet !== 'full')
   const per = $derived(def ? perNameOf(graph, def) : '')
+  /** Reisen fører regnskap. Fra gen til protein gjør det ikke: da står ingen celler. */
+  const accounted = $derived(!!def && hasLedger(def))
 
   const segment = $derived(
     journey.segments.find((s) => index >= s.start && index < s.start + s.count) ?? null,
@@ -452,6 +456,14 @@
                 : null}
               headingId={HEADING_ID}
             />
+          {:else if step && 'kind' in step && step.kind === 'summary' && !accounted}
+            <JourneyRecap
+              {graph}
+              title={step.title}
+              points={step.points}
+              {lecture}
+              headingId={HEADING_ID}
+            />
           {:else if step && 'kind' in step && step.kind === 'summary'}
             <JourneySummary {graph} title={step.title} note={step.note} headingId={HEADING_ID} />
           {:else if choice}
@@ -596,7 +608,7 @@
             </header>
           {/if}
         </article>
-        {#if narrow}<JourneyLedger {graph} part="notes" />{/if}
+        {#if narrow && accounted}<JourneyLedger {graph} part="notes" />{/if}
       </div>
     {/if}
 
@@ -605,7 +617,7 @@
       ved sluttregnskapet står de ikke: kortet sier det samme, større.
     -->
     <!-- Mens «Spør meg først» venter på telefon, trenger spørsmålet og «Vis svaret» plassen. -->
-    {#if !(narrow && (summaryStep || journey.asking) && !peek)}
+    {#if accounted && !(narrow && (summaryStep || journey.asking) && !peek)}
       <JourneyLedger
         {graph}
         compact={peek || (narrow && !!choice)}

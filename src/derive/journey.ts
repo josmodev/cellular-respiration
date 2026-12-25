@@ -29,6 +29,7 @@ import type { Graph } from '../model/graph'
 import {
   choicesOf,
   factNumber,
+  hasLedger,
   type Journey,
   type JourneyInnerStep,
   type JourneyStage,
@@ -461,7 +462,10 @@ function worthOf(
   return round(worth)
 }
 
-/** ATP-raden: raden som telles i `checks` uten `row`, og som `settle` fører til. Den første. */
+/**
+ * ATP-raden: raden som telles i `checks` uten `row`, og som `settle` fører til. Den første.
+ * Finnes bare når reisen har et regnskap (hasLedger).
+ */
 export function atpRowOf(journey: Journey): LedgerRow {
   return journey.ledger[0]
 }
@@ -485,6 +489,25 @@ export function run(
   books.post(keyOf(journey.start.metabolite, START), journey.start.count, START)
   const steps: StepRun[] = []
   const stalled: string[] = []
+  // Uten regnskap (fra gen til protein) går hvert trinn én gang, og ingenting føres.
+  if (!hasLedger(journey)) {
+    for (const entry of route) {
+      steps.push({
+        entry,
+        times: reactionOf(entry) ? 1 : 0,
+        pairs: null,
+        delta: {},
+        terms: [],
+        cash: [],
+        totals: {},
+        amounts: {},
+        pool: {},
+        worth: 0,
+        underway: null,
+      })
+    }
+    return { steps, totals: {}, stalled }
+  }
   // Et utvidet veitrinn: bærerne telles ved første trinn og gjelder for resten.
   // `start` er radene før veien begynte: det som mangler i bærerradene siden da, er underveis.
   const expanded = new Map<
@@ -750,6 +773,7 @@ function otherRow(journey: Journey, check: Journey['checks'][number]): LedgerRow
 }
 
 export function runChecks(graph: Graph, journey: Journey): CheckResult[] {
+  if (!hasLedger(journey)) return []
   const atpLabel = atpRowOf(journey).label
   return journey.checks.map((check) => {
     const value = evaluateCheck(graph, journey, check)
@@ -1204,7 +1228,7 @@ export function optionTotals(
   choiceId: string,
 ): { option: string; total: number }[] {
   const choice = choicesOf(journey).find((candidate) => candidate.id === choiceId)
-  if (!choice) return []
+  if (!choice || !hasLedger(journey)) return []
   const atpRow = atpRowOf(journey)
   return choice.options.map((option) => {
     const next = { ...choices, [choiceId]: option.id }
@@ -1242,6 +1266,35 @@ export function checksFor(
       return last >= 0 && last <= upto
     })
   })
+}
+
+/** En etappe i oppsummeringen av en reise uten regnskap: hvor den går, og hva den ender med. */
+export interface RecapRow {
+  stage: JourneyStage
+  /** Kompartmentene trinnene skjer i, i rekkefølge. */
+  compartments: string[]
+  /** Hovedproduktet i siste reaksjonstrinn. */
+  product: string
+}
+
+/** Etappene i ruten med reaksjonstrinn, lest fra deltakerne. */
+export function recapOf(graph: Graph, route: readonly RouteEntry[]): RecapRow[] {
+  const out: RecapRow[] = []
+  for (const entry of route) {
+    const reaction = graph.reactions.get(reactionOf(entry) ?? '')
+    const product = reaction?.participants.find((p) => p.side === 'out' && p.role === 'main')
+    if (!reaction || !product) continue
+    let row = out.at(-1)
+    if (row?.stage.id !== entry.stage.id) {
+      row = { stage: entry.stage, compartments: [], product: product.m }
+      out.push(row)
+    }
+    row.product = product.m
+    for (const id of [reaction.compartment, product.at ?? reaction.compartment]) {
+      if (!row.compartments.includes(id)) row.compartments.push(id)
+    }
+  }
+  return out
 }
 
 /** Et felt i tidslinjen: en etappe med ett merke per trinn. */

@@ -14,6 +14,7 @@ Sist oppdatert 23.12.2026. Tallet er et skjønn over alt som er planlagt for met
 
 - Blodet er tegnet som et blodkar langs toppen av cellen.
 - «Følg et molekyl» har fått en tredje reise: én aminosyre (alanin) fra muskel til urea.
+- En fjerde reise går fra gen til ferdig protein (moduluke 17 og 18): transkripsjon, prosessering av mRNA, lading av tRNA og translasjon, og så et veivalg: med signalsekvens til ER og Golgi, eller uten, ferdig i cytosol. Reisen har ikke noe regnskap (`ledger: []`), og slutter med en oppsummering av etappene i stedet for ATP.
 - Nukleotidmetabolismen for moduluke 16 er skrevet som innhold (syntese av PRPP, puriner og pyrimidiner, deoksyribonukleotider, tymidylat, gjenbruk og nedbrytning av puriner), med baneark og øvingsområde i «Øv». Nysyntesen av puriner (ribose-5-fosfat → PRPP → IMP → AMP og GMP) er tegnet på kartet øst for mitokondriet, og nedbrytningen til urinsyre sør for det. De andre fem veiene står nederst i cytosol, der cellen er gjort høyere.
 - Cellekjernen er et eget, stort rom vest i cellen. Transkripsjonen, prosesseringen av mRNA, tRNA og rRNA med ribosomene (moduluke 17) er tegnet der, og ferdig mRNA og ribosomale subenheter går ut gjennom kjerneporene. Trinnene er en ny type, «prosess», uten balansert ligning og uten energiregnskap.
 - Translasjonen (moduluke 17 og 18) er tegnet i cytosol mellom kjernen og det ru ER-et: lading av tRNA, initiering, elongeringen som en ring med én runde per kodon, terminering, og veien inn i ER med SRP og Sec61. «Øv» har fått området Translasjon.
@@ -29,7 +30,7 @@ Sist oppdatert 23.12.2026. Tallet er et skjønn over alt som er planlagt for met
 
 - Kartet for moduluke 13 og 14: glykolysen, PDH og sitronsyresyklusen, oksidativ fosforylering, glukoneogenesen, glykogen, β-oksidasjon, ketonlegemer og pentosefosfatveien.
 - Kartet for moduluke 15: aminosyrer og ureasyklus, fettsyresyntese, triasylglyserol, glyserofosfolipider, lipolyse og kolesterolsyntese med første trinn mot gallesyrene.
-- «Følg et molekyl» med tre reiser: ett glukosemolekyl, én fettsyre (palmitat) og én aminosyre (alanin).
+- «Følg et molekyl» med fire reiser: ett glukosemolekyl, én fettsyre (palmitat), én aminosyre (alanin) og fra gen til ferdig protein.
 - Øving i kartet i fire trinn per tema, dagens repetisjon, eksamenssett og mestringsfarge.
 - Baneark, kinetikkøvelse og markering etter moduluke.
 - Designsystem med egne fonter, ikoner og et ryddigere informasjonspanel. Kartets tekst bruker samme font som resten av siden.

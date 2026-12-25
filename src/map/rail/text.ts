@@ -63,7 +63,7 @@ export const RAIL_UI = {
 
   /* ----- Følg ----- */
   followIntro:
-    'Gå trinn for trinn gjennom kartet. Kameraet følger molekylet, og regnskapet for ATP, NADH, FADH₂ og CO₂ føres underveis.',
+    'Gå trinn for trinn gjennom kartet. Kameraet følger molekylet. I stoffskiftet føres regnskapet for ATP, NADH, FADH₂ og CO₂ underveis.',
   followStart: 'Start',
   followRestart: 'Start på nytt',
   followResume: (step: number) => `Fortsett fra steg ${step}`,
