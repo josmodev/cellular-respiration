@@ -10,6 +10,7 @@
   topic: NADPH – dannelse og bruk
   type: explain
   points: 4
+  examTopics: [pentose-phosphate]
   origin: exam-paraphrased
   prompt: >-
     Cellen trenger reduksjonskraft til annet enn ATP-produksjon. Gjør kort rede for hvor og
@@ -48,6 +49,7 @@
   topic: Glukose-6-fosfat-dehydrogenase som kontrollpunkt
   type: explain
   points: 3
+  examTopics: [pentose-phosphate]
   origin: exam-paraphrased
   prompt: >-
     Glukose-6-fosfat kan gå flere veier. Forklar når cellen sender det inn i
@@ -80,6 +82,7 @@
   topic: Mangel på glukose-6-fosfat-dehydrogenase
   type: explain
   points: 3
+  examTopics: []
   origin: exam-paraphrased
   prompt: >-
     Arvelig mangel på glukose-6-fosfat-dehydrogenase rammer først og fremst de røde
@@ -109,6 +112,7 @@
   topic: De to fasene i pentosefosfatveien
   type: compare
   points: 3
+  examTopics: [pentose-phosphate]
   origin: lecture
   prompt: >-
     Pentosefosfatveien har to faser. Sammenlign dem: hva hver av dem gir, og om de er
@@ -143,6 +147,7 @@
   topic: Hvem trenger pentosefosfatveien
   type: explain
   points: 3
+  examTopics: []
   origin: lecture
   prompt: >-
     Pentosefosfatveien er mye mer aktiv i noen vev enn i andre. Nevn vev og celler der den

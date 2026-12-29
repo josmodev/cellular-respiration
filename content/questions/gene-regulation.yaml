@@ -7,6 +7,7 @@
   topic: Histonacetylering
   type: explain
   points: 3
+  examTopics: [epigenetics]
   origin: lecture
   prompt: >-
     Hvordan gjør acetylering av histoner at et gen kan slås på?
@@ -29,6 +30,7 @@
   topic: DNA-metylering
   type: explain
   points: 4
+  examTopics: [dna-methylation]
   origin: lecture
   prompt: >-
     Hva er DNA-metylering, og hva betyr den for genuttrykket?
@@ -50,6 +52,7 @@
   topic: DNMT1 og DNMT3
   type: compare
   points: 3
+  examTopics: []
   origin: lecture
   prompt: >-
     Hva er forskjellen på DNMT1 og DNMT3?
@@ -70,6 +73,7 @@
   topic: Cis-elementer og trans-faktorer
   type: compare
   points: 3
+  examTopics: [gene-regulation]
   origin: lecture
   prompt: >-
     Hva er forskjellen på cis-regulatoriske elementer og trans-virkende faktorer? Gi
@@ -91,6 +95,7 @@
   topic: Enhancere
   type: explain
   points: 3
+  examTopics: [gene-regulation]
   origin: lecture
   prompt: >-
     Hvordan kan en enhancer langt fra genet øke transkripsjonen?
@@ -113,6 +118,7 @@
   topic: Epigenetikk
   type: explain
   points: 3
+  examTopics: [epigenetics]
   origin: lecture
   prompt: >-
     Hva er epigenetikk, og hvilke to typer merker er viktigst?

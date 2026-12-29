@@ -7,6 +7,7 @@
   topic: mtDNA og DNA i kjernen
   type: compare
   points: 4
+  examTopics: [mitochondrial-dna]
   origin: lecture
   prompt: >-
     Nevn fire forskjeller på mitokondrielt DNA og DNA i cellekjernen.
@@ -30,6 +31,7 @@
   topic: Genene i mtDNA
   type: list
   points: 3
+  examTopics: [mitochondrial-dna]
   origin: lecture
   prompt: >-
     Hva koder de 37 genene i mitokondrielt DNA for?
@@ -52,6 +54,7 @@
   topic: DNA-polymerase γ
   type: explain
   points: 3
+  examTopics: []
   origin: lecture
   prompt: >-
     Hva gjør DNA-polymerase γ, og hva skjer når den er defekt?
@@ -72,6 +75,7 @@
   topic: Arv av mtDNA og heteroplasmi
   type: explain
   points: 3
+  examTopics: [mitochondrial-inheritance]
   origin: lecture
   prompt: >-
     Hvordan arves mitokondrielt DNA, og hvorfor kan søsken få ulik grad av en
@@ -93,6 +97,7 @@
   topic: Translasjon i mitokondriet
   type: compare
   points: 3
+  examTopics: []
   origin: lecture
   prompt: >-
     Hvordan skiller translasjonen i mitokondriet seg fra den i cytosol?

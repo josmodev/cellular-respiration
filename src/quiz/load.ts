@@ -8,6 +8,8 @@
 // metabolitter, men er ikke selv noe på kartet. Derfor leses de her, og src/model/load.ts
 // hopper bare over mappen. Lasteren kaster aldri: ugyldige innføringer hoppes over og
 // meldes som problemer, i samme format som resten av innholdet.
+import { loadExam } from '../exam/load'
+import { papersOf } from '../exam/profile'
 import { isMap, isSeq, LineCounter, parseDocument } from 'yaml'
 import type { z } from 'zod'
 import no from 'zod/v4/locales/no.js'
@@ -526,10 +528,31 @@ const questionFiles = import.meta.glob<string>('/content/questions/**/*.{yaml,ym
   eager: true,
 })
 
+/** Legger til hvor ofte temaene er spurt om, og melder temaer som ikke finnes. */
+function withExamTopics({ content, problems }: QuizLoadResult): QuizLoadResult {
+  const { profile } = loadExam().content
+  const unknown: Problem[] = []
+  const questions = content.questions.map((question) => {
+    if (!question.examTopics) return question
+    for (const id of question.examTopics) {
+      if (profile.topics.has(id)) continue
+      unknown.push({
+        severity: 'error',
+        code: 'unknown-reference',
+        file: 'content/questions',
+        path: question.id,
+        message: `eksamenstemaet «${id}» finnes ikke i content/exam/topics.yaml`,
+      })
+    }
+    return { ...question, examPapers: papersOf(profile, question.examTopics) }
+  })
+  return { content: { ...content, questions }, problems: [...problems, ...unknown] }
+}
+
 let cached: QuizLoadResult | undefined
 
 /** Det ekte innholdet i repoet. Regnes bare ut én gang. */
 export function loadQuiz(): QuizLoadResult {
-  cached ??= parseQuiz(questionFiles, loadGraph().graph)
+  cached ??= withExamTopics(parseQuiz(questionFiles, loadGraph().graph))
   return cached
 }

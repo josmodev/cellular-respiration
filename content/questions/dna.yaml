@@ -7,6 +7,7 @@
   topic: Ledende og lagging-tråd
   type: explain
   points: 4
+  examTopics: [replication]
   origin: lecture
   prompt: >-
     Hvorfor lages den ene DNA-tråden sammenhengende og den andre i biter?
@@ -36,6 +37,7 @@
   topic: Proteinene i replikasjonsgaffelen
   type: list
   points: 5
+  examTopics: [replication]
   origin: lecture
   prompt: >-
     Nevn fem proteiner som trengs ved replikasjonsgaffelen, og hva de gjør.
@@ -59,6 +61,7 @@
   topic: Nøyaktigheten i replikasjonen
   type: explain
   points: 3
+  examTopics: [replication]
   origin: lecture
   prompt: >-
     Hvordan holdes feilraten i DNA-replikasjonen lav?
@@ -81,6 +84,7 @@
   topic: Telomerer og telomerase
   type: explain
   points: 3
+  examTopics: [telomerase]
   origin: lecture
   prompt: >-
     Hvorfor blir kromosomendene kortere for hver replikasjon, og hva gjør telomerase med
@@ -104,6 +108,7 @@
   topic: Reparasjon av skade på én tråd
   type: compare
   points: 4
+  examTopics: [dna-repair]
   origin: lecture
   prompt: >-
     Sammenlign baseeksisjon, nukleotideksisjon og feilparingsreparasjon: hvilken skade
@@ -127,6 +132,7 @@
   topic: Reparasjon av dobbelttrådbrudd
   type: compare
   points: 4
+  examTopics: [dna-repair]
   origin: lecture
   prompt: >-
     Hva er forskjellen på ikke-homolog endeskjøting og homolog rekombinasjon?

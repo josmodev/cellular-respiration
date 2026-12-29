@@ -11,6 +11,7 @@
   topic: Regulering av HMG-CoA-reduktase
   type: explain
   points: 4
+  examTopics: [hmg-coa]
   origin: lecture
   prompt: >-
     Ett enzym bestemmer farten i kolesterolsyntesen. Angi enzymet og reaksjonen det
@@ -46,6 +47,7 @@
   topic: Kolesterolsyntesen i hovedtrekk
   type: explain
   points: 3
+  examTopics: [hmg-coa]
   origin: lecture
   prompt: >-
     Gjør kort rede for kolesterolsyntesen i hovedtrekk: hvor den går, hvor karbonet og
@@ -75,6 +77,7 @@
   topic: HMG-CoA i to kompartmenter
   type: compare
   points: 2
+  examTopics: [hmg-coa]
   origin: lecture
   prompt: >-
     Levercellen lager HMG-CoA på to steder. Sammenlign de to: hvor det skjer, og hva
@@ -99,6 +102,7 @@
   topic: Statiner
   type: explain
   points: 2
+  examTopics: []
   origin: lecture
   prompt: >-
     Statiner senker kolesterolnivået. Forklar kort hvor i kolesterolsyntesen de griper inn,
@@ -124,6 +128,7 @@
   topic: Kolesterolestere og gallesalter
   type: explain
   points: 3
+  examTopics: []
   origin: lecture
   prompt: >-
     Kroppen kan ikke bryte kolesterol ned til CO₂ og vann. Forklar hva en kolesterolester

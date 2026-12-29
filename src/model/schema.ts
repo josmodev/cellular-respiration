@@ -79,7 +79,7 @@ export const ModuleWeekNumber = z
 
 export const Source = z.strictObject({
   id: Id,
-  kind: z.enum(['textbook', 'course-guide', 'lecture', 'article', 'guideline', 'database']),
+  kind: z.enum(['textbook', 'course-guide', 'lecture', 'exam', 'article', 'guideline', 'database']),
   /** Utgave + kapittel, eller forelesningstittel + moduluke. Aldri selve PDF-en. */
   citation: z.string().min(1),
   /**

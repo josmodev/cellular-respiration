@@ -12,6 +12,7 @@
   type: list
   points: 3
   askedRepeatedly: true
+  examTopics: [transamination]
   origin: exam-paraphrased
   prompt: >-
     En aminosyre med fire karbonatomer og to karboksylgrupper gir aminogruppen sin til en
@@ -56,6 +57,7 @@
   points: 2
   need: 2
   askedRepeatedly: true
+  examTopics: [transamination]
   origin: exam-paraphrased
   prompt: >-
     Reaksjonen aspartat + α-ketoglutarat ⇌ oksaloacetat + glutamat går begge veier. I
@@ -93,6 +95,7 @@
   topic: Alanin fra pyruvat
   type: explain
   points: 3
+  examTopics: [transamination]
   origin: exam-paraphrased
   prompt: >-
     Muskelen kan gjøre pyruvat om til alanin. Beskriv reaksjonen: hvilke stoffer som
@@ -119,6 +122,7 @@
   topic: Fra aminogruppe til fritt ammonium
   type: explain
   points: 3
+  examTopics: [nitrogen-metabolism]
   origin: lecture
   prompt: >-
     Før karbonskjelettet til en aminosyre kan brukes, må α-aminogruppen fjernes. Gjør rede
@@ -151,6 +155,7 @@
   topic: Glutamin og alanin som nitrogenbærere
   type: explain
   points: 4
+  examTopics: [nitrogen-metabolism]
   origin: lecture
   prompt: >-
     Ammoniakk er giftig og kan ikke fraktes fritt med blodet. Gjør rede for de særskilte
@@ -185,6 +190,7 @@
   type: explain
   points: 3
   askedRepeatedly: true
+  examTopics: [urea-cycle]
   origin: exam-paraphrased
   prompt: >-
     Urea har to nitrogenatomer, og de kommer inn i ureasyklusen i hver sin reaksjon.
@@ -227,6 +233,7 @@
   topic: Ureasyklusen – sted, kostnad og regulering
   type: explain
   points: 3
+  examTopics: [urea-cycle]
   origin: lecture
   prompt: >-
     Gjør kort rede for ureasyklusen som helhet: hvor i kroppen og i cellen den går, hva
@@ -261,6 +268,7 @@
   topic: Ureasyklusen og sitronsyresyklusen
   type: explain
   points: 3
+  examTopics: []
   origin: lecture
   prompt: >-
     Ureasyklusen og sitronsyresyklusen er koblet sammen som to hjul på en sykkel. Forklar

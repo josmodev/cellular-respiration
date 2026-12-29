@@ -1,6 +1,7 @@
 <!--
-  Øv-siden (SPEC.md §4): ren oversikt, uten faner og uten oppgaver. All øving skjer i kartet,
-  og hver lenke her åpner kartet på riktig sted (src/quiz/practiceLink.ts):
+  Øv-siden (SPEC.md §4): ren oversikt, uten faner og uten oppgaver. Eksamensøvingen står øverst
+  (src/exam/ui/ExamOverview.svelte) og har egen side, #/ov/eksamen. Resten skjer i kartet, og
+  hver lenke under åpner kartet på riktig sted (src/quiz/practiceLink.ts):
 
     I dag                    dagens repetisjon (antall, anslått tid, hva som venter), knappen
                              «Start dagens repetisjon» (#/kart?ov=idag), tidsrammen, rekken og
@@ -27,7 +28,9 @@
   import { formatProblem } from '../model/problem'
   import { everythingDraft, loadCatalog } from '../quiz/catalog'
   import { loadQuiz } from '../quiz/load'
-  import { overviewWeeks, pointsPerWeek, recommendation } from '../quiz/overview'
+  import { loadExam } from '../exam/load'
+  import ExamOverview from '../exam/ui/ExamOverview.svelte'
+  import { examWeightPerArea, overviewWeeks, pointsPerWeek, recommendation } from '../quiz/overview'
   import { formatPracticeLink, PRACTICE_PARAM } from '../quiz/practiceLink'
   import { reviewContext } from '../quiz/practiceStart'
   import {
@@ -115,7 +118,8 @@
   const catchUp = $derived(daysToCatchUp(plan, settings.minutesPerDay))
   const streak = $derived(streakOf(quizProgress.current, now))
   const weeks = $derived(overviewWeeks(stairs, progress, now, (areaId) => todayByArea[areaId] ?? 0))
-  const next = $derived(recommendation(weeks, pointsPerWeek(catalog)))
+  const examWeights = examWeightPerArea(catalog, loadExam().content.profile)
+  const next = $derived(recommendation(weeks, pointsPerWeek(catalog), examWeights))
   const hubsToday = $derived(todayByArea[''] ?? 0)
   const todayHref = `#/kart?${PRACTICE_PARAM}=idag`
   const hubsHref = `#/kart?${PRACTICE_PARAM}=knutepunkter`
@@ -323,6 +327,8 @@
     <p class="notice" role="status">{storageNotice}</p>
   {/if}
 
+  <ExamOverview />
+
   <section class="today" aria-labelledby="ov-today">
     <h2 id="ov-today" class="sr">{OV_PAGE.todayHeading}</h2>
     <div class="today-main">
@@ -422,8 +428,9 @@
                 {row.name}
                 {#if !row.open}
                   <small>{OV_PAGE.rowOutside}</small>
-                {:else if row.notDrawn}
-                  <small>{OV_PAGE.rowNotDrawn}</small>
+                {:else}
+                  <small>{OV_PAGE.rowExam(examWeights.get(row.areaId) ?? 0)}</small>
+                  {#if row.notDrawn}<small>{OV_PAGE.rowNotDrawn}</small>{/if}
                 {/if}
               </span>
               <span

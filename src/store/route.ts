@@ -8,6 +8,8 @@
 //   #/kinetikk/<fane> kinetikkøvelsen på fanen ovelser, lekeplass eller begreper
 //   #/vev             «Vev»: oversikten over epiteltypene
 //   #/vev/ov          øvingen på «Vev»
+//   #/ov/eksamen     eksamensøvingen, blandet (src/views/ExamView.svelte)
+//   #/ov/eksamen/<id> bare én gruppe eller ett tema (content/exam/topics.yaml)
 //   #/vev/<type>      én epiteltype (id i content/tissue/)
 //   #/ov              «Øv»: oversikten (SPEC.md §4). Siden har ingen faner og ingen oppgaver.
 //   #/ov/<fane>       de gamle fanene (forklar, regulering, knutepunkter, kort, oversikt)
@@ -48,11 +50,15 @@ export type OldQuizTab = (typeof OLD_QUIZ_TABS)[number]
 /** Siden med øvingen på «Vev». Alle andre sider er id-er i content/tissue/. */
 export const TISSUE_PRACTICE = 'ov'
 
+/** Siden med eksamensøvingen under «Øv». */
+export const EXAM_PRACTICE = 'eksamen'
+
 export type Route =
   | { view: 'map'; reaction: string | null; invalid?: string }
   | { view: 'sheet'; pathway: string | null; invalid?: string }
   | { view: 'kinetics'; tab: KineticsTab; invalid?: string }
   | { view: 'tissue'; page: string | null; invalid?: string }
+  | { view: 'exam'; only: string | null; invalid?: string }
   | { view: 'quiz'; moved?: OldQuizTab; invalid?: string }
 
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/
@@ -67,7 +73,7 @@ function decode(segment: string): string {
 
 export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, '').split('?')[0]
-  const [first, second] = path.split('/').filter((s) => s.length > 0)
+  const [first, second, third] = path.split('/').filter((s) => s.length > 0)
   if (first === 'kinetikk') {
     const wanted = second ? decode(second) : null
     const tab = KINETICS_TABS.find((candidate) => candidate === wanted)
@@ -77,6 +83,11 @@ export function parseHash(hash: string): Route {
   }
   if (first === 'ov') {
     const wanted = second ? decode(second) : null
+    if (wanted === EXAM_PRACTICE) {
+      const only = third ? decode(third) : null
+      if (only !== null && !ID.test(only)) return { view: 'exam', only: null, invalid: only }
+      return { view: 'exam', only }
+    }
     const old = OLD_QUIZ_TABS.find((candidate) => candidate === wanted)
     const quiz: Route = { view: 'quiz' }
     if (old) quiz.moved = old
@@ -102,6 +113,9 @@ export function formatRoute(route: Route): string {
     return route.tab === 'ovelser' ? '#/kinetikk' : `#/kinetikk/${route.tab}`
   }
   if (route.view === 'tissue') return route.page ? `#/vev/${route.page}` : '#/vev'
+  if (route.view === 'exam') {
+    return route.only ? `#/ov/${EXAM_PRACTICE}/${route.only}` : `#/ov/${EXAM_PRACTICE}`
+  }
   if (route.view === 'quiz') return '#/ov'
   if (route.view === 'sheet') return route.pathway ? `#/ark/${route.pathway}` : '#/ark'
   return route.reaction ? `#/r/${route.reaction}` : '#/kart'

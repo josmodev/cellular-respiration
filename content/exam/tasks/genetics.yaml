@@ -1,0 +1,307 @@
+# Genetikk i «Eksamensøving»: skrevet om etter sensorveiledningene, aldri ordrett.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+
+- id: exam-task-pedigree-xr
+  type: choice
+  topics: [pedigree]
+  week: 21
+  prompt: 'I et slektstre er bare gutter syke. De har friske foreldre og er i slekt med hverandre gjennom friske kvinner. Ingen får sykdommen fra faren. Hvilken arvegang er mest sannsynlig?'
+  options:
+    - { text: 'X-bundet recessiv', correct: true }
+    - { text: 'autosomal dominant', why: 'Da ville de syke normalt hatt en syk forelder.' }
+    - { text: 'Y-bundet', why: 'Da ville sykdommen gått fra far til sønn.' }
+    - { text: 'mitokondriell', why: 'Da ville syke mødre fått syke barn av begge kjønn.' }
+  explain: 'Skrått arvemønster: guttene er hemizygote, og mødrene er bærere.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 13 og høst 2022 kont, spm. 13' }]
+
+- id: exam-task-pedigree-ar
+  type: choice
+  topics: [pedigree]
+  week: 21
+  prompt: 'To friske foreldre er søskenbarn. De har fire barn, og to av dem, en gutt og en jente, har samme sjeldne sykdom. Hvilken arvegang er mest sannsynlig?'
+  options:
+    - { text: 'autosomal recessiv', correct: true }
+    - { text: 'X-bundet recessiv', why: 'Da ville faren til en syk jente vært syk.' }
+    - { text: 'autosomal dominant', why: 'Da ville en av foreldrene normalt vært syk.' }
+    - { text: 'Y-bundet', why: 'En jente er syk.' }
+  explain: 'Foreldre i slekt har større sjanse for å bære det samme sjeldne allelet.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 11 og høst 2025 kont, spm. 12' }]
+
+- id: exam-task-pedigree-xd
+  type: statements
+  topics: [pedigree]
+  week: 21
+  prompt: 'En syk far og en frisk mor får barn. Alle døtrene blir syke, og ingen av sønnene. Riktig eller galt?'
+  statements:
+    - {
+        text: 'Mønsteret passer med X-bundet dominant arv.',
+        true: true,
+        why: 'Døtrene får X-kromosomet til faren, sønnene får Y-kromosomet.',
+      }
+    - {
+        text: 'Autosomal dominant arv er helt utelukket.',
+        true: false,
+        why: 'Med få barn kan det samme mønsteret oppstå tilfeldig.',
+      }
+    - {
+        text: 'Mitokondriell arv passer like godt.',
+        true: false,
+        why: 'Mitokondriene arves fra mor.',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 kont, spm. 18' }]
+
+- id: exam-task-pedigree-maternal
+  type: choice
+  topics: [pedigree, mitochondrial-inheritance]
+  week: 21
+  prompt: 'Alle barna til syke mødre er syke, bortsett fra to. Syke fedre får bare friske barn. Hvordan kan du forklare de to friske barna?'
+  options:
+    - { text: 'Heteroplasmi: de har fått få mitokondrier med mutasjonen', correct: true }
+    - { text: 'De har fått mitokondriene fra faren', why: 'Mitokondriene arves fra mor.' }
+    - {
+        text: 'Mutasjonen er recessiv og skjules av et friskt allel',
+        why: 'Mitokondrielt DNA arves ikke i allelpar.',
+      }
+    - { text: 'De har skjev X-inaktivering', why: 'Genet ligger ikke på X-kromosomet.' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2024 spm. 14' }]
+
+- id: exam-task-penetrance
+  type: choice
+  topics: [pedigree]
+  week: 21
+  prompt: 'En autosomal dominant sykdom hopper over en generasjon. Hva er den vanligste forklaringen?'
+  options:
+    - { text: 'redusert penetrans', correct: true }
+    - { text: 'variabel ekspressivitet', why: 'Da får bæreren symptomer, men i ulik grad.' }
+    - {
+        text: 'anticipasjon',
+        why: 'Da kommer sykdommen tidligere eller blir verre for hver generasjon.',
+      }
+    - { text: 'heteroplasmi', why: 'Det gjelder mitokondrielt DNA.' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 17' }]
+
+- id: exam-task-meiosis-stages
+  type: order
+  topics: [meiosis]
+  week: 20
+  prompt: 'Følg en celle gjennom meiosen. Sett trinnene i rekkefølge.'
+  items:
+    - 'DNA-et kopieres, og hvert kromosom får to kromatider.'
+    - 'Homologe kromosomer pares og krysser over.'
+    - 'Homologe kromosomer skilles.'
+    - 'Søsterkromatidene skilles.'
+    - 'Cellene har 23 kromosomer med ett kromatid hver.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 15' }]
+
+- id: exam-task-meiosis-variation
+  type: open
+  topics: [meiosis]
+  week: 20
+  prompt: 'Forklar de to måtene meiosen gir genetisk variasjon på.'
+  keywords:
+    - 'Homologe kromosomer fordeles uavhengig av hverandre.'
+    - 'Det gir svært mange mulige kombinasjoner av mors og fars kromosomer.'
+    - 'Homologe kromosomer krysser over i profase I.'
+    - 'Overkrysning gir nye kombinasjoner av alleler på samme kromosom.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 spm. 14 og vår 2025 kont, spm. 14' }]
+
+- id: exam-task-translocation-gametes
+  type: choice
+  topics: [chromosome-rearrangements]
+  week: 20
+  prompt: 'En frisk kvinne bærer en balansert translokasjon mellom to kromosomer. Hvorfor har hun økt risiko for spontanabort?'
+  options:
+    - {
+        text: 'Hun kan danne kjønnsceller med for mye av det ene og for lite av det andre kromosomet',
+        correct: true,
+      }
+    - {
+        text: 'Hun mangler en del av arvestoffet sitt',
+        why: 'Translokasjonen er balansert, så hun mangler ikke noe.',
+      }
+    - { text: 'Kromosomene hennes kan ikke pares i meiosen', why: 'De pares i en tetravalent.' }
+    - {
+        text: 'Alle kjønnscellene hennes er ubalanserte',
+        why: 'Noen blir normale eller balanserte.',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 16 og høst 2025 spm. 16' }]
+
+- id: exam-task-segmental-duplications
+  type: open
+  topics: [segmental-duplications]
+  week: 20
+  prompt: 'Hvordan kan to segmentduplikasjoner på samme kromosom gi en delesjon eller en duplikasjon?'
+  keywords:
+    - 'Segmentduplikasjoner er nesten like DNA-segmenter flere steder i genomet.'
+    - 'To ulike kopier kan pares feil i meiose I.'
+    - 'Overkrysning skjer mellom kopiene (ikke-allelisk).'
+    - 'Den ene kjønnscellen mangler området mellom kopiene.'
+    - 'Den andre får området to ganger.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2025 spm. 18 og høst 2022 spm. 13' }]
+
+- id: exam-task-twins
+  type: statements
+  topics: [multifactorial]
+  week: 21
+  prompt: 'Konkordansraten for en sykdom er 30 % hos eneggede og 5 % hos toeggede tvillinger. Riktig eller galt?'
+  statements:
+    - {
+        text: 'Miljøet spiller en rolle.',
+        true: true,
+        why: 'Eneggede tvillinger er genetisk like, men raten er langt under 100 %.',
+      }
+    - {
+        text: 'Arv spiller en rolle.',
+        true: true,
+        why: 'Raten er mye høyere hos eneggede enn hos toeggede.',
+      }
+    - {
+        text: 'Sykdommen er autosomal dominant med full penetrans.',
+        true: false,
+        why: 'Da ville ratene vært omtrent 100 % og 50 %.',
+      }
+    - {
+        text: 'Tallene viser hvor mange gener som er involvert.',
+        true: false,
+        why: 'Verken konkordans eller arvbarhet sier noe om antallet gener.',
+      }
+  review:
+    status: draft
+    sources:
+      [{ source: exam-sensor-guidance, loc: 'høst 2024 kont, spm. 14 og høst 2022 kont, spm. 15' }]
+
+- id: exam-task-threshold-model
+  type: open
+  topics: [multifactorial]
+  week: 21
+  prompt: 'Forklar terskelmodellen for multifaktoriell sykdom, og hvorfor slektninger har høyere risiko.'
+  keywords:
+    - 'Både genetiske varianter og miljø bidrar til sykdommen.'
+    - 'Hver variant har liten virkning og er ofte vanlig i befolkningen.'
+    - 'Den samlede disposisjonen er omtrent normalfordelt.'
+    - 'Sykdommen oppstår når disposisjonen går over en terskel.'
+    - 'Slektninger deler risikovarianter, så kurven deres er flyttet mot terskelen.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2026 spm. 10 og vår 2025 kont, spm. 16' }]
+
+- id: exam-task-imprinting
+  type: statements
+  topics: [imprinting, epigenetics]
+  week: 17
+  prompt: 'Riktig eller galt om imprinting?'
+  statements:
+    - {
+        text: 'Bare det ene av de to allelene er aktivt.',
+        true: true,
+        why: 'Uttrykket avhenger av hvilken forelder allelet kommer fra.',
+      }
+    - {
+        text: 'Imprinting skyldes en endring i DNA-sekvensen.',
+        true: false,
+        why: 'Det er en epigenetisk mekanisme med DNA-metylering.',
+      }
+    - {
+        text: 'Uniparental disomi kan gi sykdom når genet er imprintet.',
+        true: true,
+        why: 'Begge kopiene kommer da fra samme forelder, og ingen eller begge kan være aktive.',
+      }
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'høst 2026 kont, spm. 7, vår 2023 kont, spm. 19 og vår 2024 kont, spm. 15',
+        },
+      ]
+
+- id: exam-task-mosaicism
+  type: choice
+  topics: [mosaicism]
+  week: 20
+  prompt: 'Et barn har trisomi i noen av cellene og normal karyotype i resten. Hvordan kan det ha oppstått?'
+  options:
+    - { text: 'Kromosomene ble fordelt feil i en tidlig mitose', correct: true }
+    - {
+        text: 'Kromosomene ble fordelt feil i meiosen, og ingenting skjedde siden',
+        why: 'Da ville alle cellene hatt trisomi.',
+      }
+    - { text: 'Barnet arvet en balansert translokasjon', why: 'Den ville vært i alle cellene.' }
+    - {
+        text: 'Et gen ble metylert i noen av cellene',
+        why: 'Metylering endrer ikke antallet kromosomer.',
+      }
+  explain: 'Mosaikk kan også oppstå når befruktningen gir trisomi, og en tidlig celle mister det ekstra kromosomet.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 spm. 13 og høst 2024 kont, spm. 15' }]
+
+- id: exam-task-repeat-expansion
+  type: statements
+  topics: [repeat-expansion]
+  week: 21
+  prompt: 'Riktig eller galt om trinukleotidrepetisjoner?'
+  statements:
+    - {
+        text: 'Antallet repetisjoner kan øke fra én generasjon til den neste.',
+        true: true,
+        why: 'Slike mutasjoner kalles dynamisk ustabile.',
+      }
+    - {
+        text: 'DNA-et kan danne en løkke når det kopieres, så antallet endres.',
+        true: true,
+        why: 'Mekanismen heter slippage.',
+      }
+    - {
+        text: 'Flere repetisjoner gir alltid mildere sykdom.',
+        true: false,
+        why: 'Sykdommen kommer ofte tidligere eller blir mer alvorlig (anticipasjon).',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 20 og høst 2024 kont, spm. 13' }]
+
+- id: exam-task-parental-age
+  type: match
+  topics: [mutation-origin]
+  week: 21
+  prompt: 'Koble alderen til den nye genetiske feilen den øker risikoen for.'
+  pairs:
+    - { left: 'høy alder hos mor', right: 'aneuploidi' }
+    - { left: 'høy alder hos far', right: 'nye enkeltnukleotidvarianter' }
+  explain: 'Eggcellene står i profase I fra før fødselen. Derfor øker risikoen for feil fordeling av kromosomer med alderen.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 12 og vår 2025 spm. 17' }]
+
+- id: exam-task-gene-therapy
+  type: open
+  topics: [gene-therapy]
+  week: 21
+  prompt: 'Hva gjør en sykdom godt egnet for genterapi?'
+  keywords:
+    - 'Sykdommen er recessiv og skyldes tapt funksjon.'
+    - 'Da kan en fungerende kopi av genet gi funksjonen tilbake.'
+    - 'Målcellene er lette å nå, for eksempel i netthinnen eller leveren.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 spm. 15 og vår 2026 spm. 14' }]

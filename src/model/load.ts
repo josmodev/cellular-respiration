@@ -82,7 +82,7 @@ const CONTENT_GROUPS: Record<string, EntityKind> = {
 /**
  * Mapper under content/ som har sin egen laster og sitt eget skjema: begrepskort og
  * kinetikkøvelser leses i src/kinetics/load.ts, spørsmålene til «Øv» i src/quiz/load.ts,
- * reisene («Følg et molekyl») i src/model/journey.ts, og «Vev» og
+ * reisene («Følg et molekyl») i src/model/journey.ts, eksamensøvingen i src/exam/load.ts, og «Vev» og
  * vevstabellen i src/tissue/. Her hoppes de bare over.
  */
 const SEPARATE_GROUPS: ReadonlySet<string> = new Set([
@@ -92,6 +92,7 @@ const SEPARATE_GROUPS: ReadonlySet<string> = new Set([
   'journeys',
   'tissue',
   'tissue-activity',
+  'exam',
 ])
 
 const YAML_EXT = /\.ya?ml$/

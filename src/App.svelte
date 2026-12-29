@@ -8,9 +8,12 @@
   import { practice } from './quiz/practice.svelte'
   import { app } from './store/app.svelte'
   import { formatRoute, TISSUE_PRACTICE } from './store/route'
+  import { loadExam } from './exam/load'
+  import { EXAM_PAGE } from './exam/text'
   import { loadTissues } from './tissue/load'
   import KineticsView from './views/KineticsView.svelte'
   import MapView from './views/MapView.svelte'
+  import ExamView from './views/ExamView.svelte'
   import QuizView from './views/QuizView.svelte'
   import { OV_PAGE } from './quiz/practiceText'
   import TissueView from './views/TissueView.svelte'
@@ -70,6 +73,9 @@
     })
   })
 
+  /** «Øv» er valgt både på oversikten og i eksamensøvingen under den. */
+  const ovActive = $derived(app.route.view === 'quiz' || app.route.view === 'exam')
+
   // Lenker som ikke fører noe sted, skal si fra i stedet for å vise noe annet uten forklaring.
   const notice = $derived.by(() => {
     const route = app.route
@@ -85,6 +91,12 @@
       if (id === null || id === TISSUE_PRACTICE) return null
       const found = loadTissues().tissues.some((t) => t.entries.some((entry) => entry.id === id))
       return found ? null : `Fant ingen side «${id}» i Vev. Viser oversikten.`
+    }
+    if (route.view === 'exam') {
+      const id = route.invalid ?? route.only
+      const { groups, topics } = loadExam().content.profile
+      if (id === null || topics.has(id) || groups.some((group) => group.id === id)) return null
+      return EXAM_PAGE.unknown(id)
     }
     if (route.view === 'quiz') {
       if (route.moved && route.moved !== 'oversikt') return OV_PAGE.moved(route.moved)
@@ -113,7 +125,7 @@
         Kinetikk
       </a>
       <a href="#/vev" aria-current={app.route.view === 'tissue' ? 'page' : undefined}>Vev</a>
-      <a href="#/ov" aria-current={app.route.view === 'quiz' ? 'page' : undefined}> Øv </a>
+      <a href="#/ov" aria-current={ovActive ? 'page' : undefined}>Øv</a>
     </nav>
 
     <p
@@ -158,6 +170,8 @@
       <KineticsView {graph} tab={app.route.tab} />
     {:else if app.route.view === 'tissue'}
       <TissueView {graph} page={app.route.page} />
+    {:else if app.route.view === 'exam'}
+      <ExamView {graph} only={app.route.only} />
     {:else if app.route.view === 'quiz'}
       <QuizView {graph} />
     {:else}

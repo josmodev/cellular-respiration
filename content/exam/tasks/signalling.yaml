@@ -1,0 +1,311 @@
+# Signalering, cellesyklus og celledød i «Eksamensøving»: skrevet om etter sensorveiledningene, aldri ordrett.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+
+- id: exam-task-rtk-pathway
+  type: order
+  topics: [rtk-mapk]
+  week: 26
+  prompt: 'EGF binder til en celle. Sett trinnene i MAPK-veien i rekkefølge.'
+  items:
+    - 'To reseptorer går sammen (dimerisering).'
+    - 'Reseptorene fosforylerer hverandre på tyrosin.'
+    - 'Et adaptorprotein (Grb2) binder med SH2-domenet.'
+    - 'Utbyttingsfaktoren (SOS) får Ras til å bytte GDP med GTP.'
+    - 'Ras aktiverer Raf.'
+    - 'Raf aktiverer MEK.'
+    - 'MEK aktiverer ERK (MAPK).'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 3 og vår 2026 kont, spm. 9' }]
+
+- id: exam-task-camp-pathway
+  type: order
+  topics: [camp-pka]
+  week: 26
+  prompt: 'Adrenalin binder til en β-reseptor. Sett trinnene i rekkefølge.'
+  items:
+    - 'Reseptoren endrer form.'
+    - 'G-proteinet bytter GDP med GTP.'
+    - 'α-subenheten aktiverer adenylatsyklase.'
+    - 'ATP omdannes til cAMP.'
+    - 'cAMP aktiverer proteinkinase A (PKA).'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 kont, spm. 6 og høst 2023 spm. 6' }]
+
+- id: exam-task-nuclear-receptor
+  type: open
+  topics: [nuclear-receptors]
+  week: 26
+  prompt: 'Hvilke domener har en kjernereseptor, og hva gjør de?'
+  keywords:
+    - 'Kjernereseptorer er transkripsjonsfaktorer som aktiveres av en ligand.'
+    - 'Det DNA-bindende domenet kjenner igjen en bestemt sekvens ved målgenet.'
+    - 'Det ligandbindende domenet binder for eksempel kortisol eller østrogen.'
+    - 'Aktiveringsdomenet binder koaktivatorer eller korepressorer.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2025 spm. 8 og vår 2023 spm. 2' }]
+
+- id: exam-task-stop-signal
+  type: statements
+  topics: [signalling-principles]
+  week: 26
+  prompt: 'Riktig eller galt: dette kan stoppe et signal i en celle.'
+  statements:
+    - {
+        text: 'En fosfatase fjerner fosfatgrupper.',
+        true: true,
+        why: 'Den opphever virkningen av en kinase.',
+      }
+    - { text: 'En fosfodiesterase bryter ned cAMP.', true: true, why: 'Da blir PKA mindre aktiv.' }
+    - {
+        text: 'Liganden løsner fra reseptoren.',
+        true: true,
+        why: 'Reseptoren går tilbake til hvile.',
+      }
+    - {
+        text: 'Ras holder på GTP.',
+        true: false,
+        why: 'Ras er aktiv med GTP. Den slås av når GTP blir til GDP.',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 6' }]
+
+- id: exam-task-thyroid-axis
+  type: choice
+  topics: [endocrine-feedback]
+  week: 26
+  prompt: 'En svulst i hypofysen lager TSH uten å la seg hemme. Hvilke verdier venter du i blodet?'
+  options:
+    - { text: 'høy TSH, høy T3/T4 og lav TRH', correct: true }
+    - {
+        text: 'høy TSH, lav T3/T4 og høy TRH',
+        why: 'Skjoldbruskkjertelen svarer på TSH, så T3/T4 stiger.',
+      }
+    - { text: 'lav TSH, høy T3/T4 og lav TRH', why: 'Svulsten lager TSH hele tiden.' }
+    - { text: 'høy TSH, høy T3/T4 og høy TRH', why: 'T3/T4 hemmer hypothalamus, så TRH synker.' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 4' }]
+
+- id: exam-task-cortisol-axis
+  type: order
+  topics: [endocrine-feedback]
+  week: 26
+  prompt: 'Sett leddene i kortisolaksen i rekkefølge.'
+  items:
+    - 'Hypothalamus skiller ut CRH.'
+    - 'Adenohypofysen skiller ut ACTH.'
+    - 'Binyrebarken skiller ut kortisol.'
+    - 'Kortisol hemmer hypothalamus og adenohypofysen.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 7' }]
+
+- id: exam-task-pituitary-lobes
+  type: match
+  topics: [endocrine-glands, endocrine-feedback]
+  week: 26
+  prompt: 'Koble hormonet til stedet det skilles ut fra.'
+  pairs:
+    - { left: 'FSH', right: 'adenohypofysen (forlappen)' }
+    - { left: 'oksytosin', right: 'nevrohypofysen (baklappen)' }
+    - { left: 'adrenalin', right: 'binyremargen' }
+    - { left: 'insulin', right: 'betacellene i bukspyttkjertelen' }
+    - { left: 'TRH', right: 'hypothalamus' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 kont, spm. 7 og høst 2023 spm. 6' }]
+
+- id: exam-task-restriction-point
+  type: order
+  topics: [cell-cycle-control]
+  week: 28
+  prompt: 'En vekstfaktor får cellen forbi R-punktet. Sett trinnene i rekkefølge.'
+  items:
+    - 'Vekstfaktoren øker mengden cyklin.'
+    - 'Cyklin aktiverer CDK.'
+    - 'CDK fosforylerer pRB.'
+    - 'pRB slipper E2F.'
+    - 'E2F slår på gener for S-fasen.'
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'høst 2022 kont, spm. 1, vår 2025 spm. 4 og høst 2025 spm. 4',
+        },
+      ]
+
+- id: exam-task-p53-response
+  type: open
+  topics: [p53, apoptosis]
+  week: 28
+  prompt: 'Hva skjer med p53 når DNA skades, og hva fører det til?'
+  keywords:
+    - 'Nivået er vanligvis lavt fordi p53 brytes ned hele tiden.'
+    - 'DNA-skade gir fosforylering, og nedbrytningen stopper.'
+    - 'p53 er en transkripsjonsfaktor.'
+    - 'p21 hemmer CDK, og cellesyklus stopper.'
+    - 'GADD45 fremmer reparasjon.'
+    - 'Er skaden for stor, øker Bax, og cellen dør ved apoptose.'
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'vår 2023 spm. 3, høst 2026 spm. 29 og høst 2023 spm. 5',
+        },
+      ]
+
+- id: exam-task-apoptosis-necrosis
+  type: statements
+  topics: [apoptosis]
+  week: 28
+  prompt: 'Riktig eller galt om apoptose og nekrose?'
+  statements:
+    - { text: 'Apoptose krever ATP.', true: true, why: 'Den er programmert og aktiv.' }
+    - {
+        text: 'Ved nekrose skrumper cellen, og membranen er hel.',
+        true: false,
+        why: 'Cellen sveller, og membranen går i stykker.',
+      }
+    - {
+        text: 'Nekrose gir betennelse i vevet omkring.',
+        true: true,
+        why: 'Innholdet i cellen lekker ut.',
+      }
+    - {
+        text: 'Apoptotiske celler fortæres av makrofager.',
+        true: true,
+        why: 'Makrofagene kjenner igjen fosfatidylserin på overflaten.',
+      }
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'høst 2022 spm. 1, vår 2023 kont, spm. 8 og høst 2025 kont, spm. 5',
+        },
+      ]
+
+- id: exam-task-intrinsic-apoptosis
+  type: order
+  topics: [apoptosis]
+  week: 28
+  prompt: 'Sett trinnene i apoptose via mitokondriene i rekkefølge.'
+  items:
+    - 'Mengden Bax øker.'
+    - 'Bax danner porer i ytre mitokondriemembran.'
+    - 'Cytokrom c lekker ut i cytosol.'
+    - 'APAF-1 og ATP hjelper til med å aktivere caspase 9.'
+    - 'Andre caspaser aktiveres i en kaskade.'
+    - 'Caspasene bryter ned proteiner i cellen.'
+  explain: 'Bcl-2 hindrer Bax i å danne porer.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2024 spm. 3 og høst 2022 spm. 2' }]
+
+- id: exam-task-cancer-genes
+  type: match
+  topics: [oncogenes]
+  week: 28
+  prompt: 'Koble hver beskrivelse til gentypen.'
+  pairs:
+    - { left: 'mutasjonen gir mer aktivt genprodukt, og ett allel er nok', right: 'proto-onkogen' }
+    - {
+        left: 'mutasjonen gir tapt funksjon, og begge alleler må rammes',
+        right: 'tumorsuppressorgen',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 kont, spm. 4 og vår 2024 spm. 4' }]
+
+- id: exam-task-hpv
+  type: match
+  topics: [tumor-virus]
+  week: 28
+  prompt: 'Humant papillomavirus (HPV) lager to proteiner som bidrar til kreft. Koble dem til proteinet de rammer.'
+  pairs:
+    - { left: 'E6', right: 'p53' }
+    - { left: 'E7', right: 'pRB' }
+  explain: 'Virusproteinene setter tumorsuppressorene ut av spill uten å mutere genene deres.'
+  review:
+    status: draft
+    sources:
+      [{ source: exam-sensor-guidance, loc: 'høst 2024 kont, spm. 5 og vår 2024 kont, spm. 5' }]
+
+- id: exam-task-insulin-secretion
+  type: order
+  topics: [insulin]
+  week: 27
+  prompt: 'Blodglukosen stiger. Sett trinnene i betacellen i rekkefølge.'
+  items:
+    - 'Glukose tas opp gjennom GLUT2.'
+    - 'Glukokinase lager glukose-6-fosfat.'
+    - 'Mengden ATP øker.'
+    - 'ATP-følsomme kaliumkanaler lukkes.'
+    - 'Cellemembranen depolariseres.'
+    - 'Kalsium strømmer inn.'
+    - 'Vesiklene tømmer insulin i blodet.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 19' }]
+
+- id: exam-task-molecular-switches
+  type: match
+  topics: [molecular-switches]
+  week: 26
+  prompt: 'Koble hvert protein til det det gjør.'
+  pairs:
+    - { left: 'GEF', right: 'bytter GDP med GTP og slår G-proteinet på' }
+    - { left: 'GAP', right: 'får GTP til å bli GDP og slår G-proteinet av' }
+    - { left: 'kinase', right: 'setter på en fosfatgruppe' }
+    - { left: 'fosfatase', right: 'fjerner en fosfatgruppe' }
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'vår 2023 kont, spm. 7, vår 2024 kont, spm. 8 og vår 2025 spm. 7',
+        },
+      ]
+
+- id: exam-task-ligand-solubility
+  type: match
+  topics: [ligands-receptors]
+  week: 26
+  prompt: 'Koble hver ligand til reseptoren.'
+  pairs:
+    - { left: 'adrenalin', right: 'G-proteinkoblet reseptor' }
+    - { left: 'insulin', right: 'reseptortyrosinkinase' }
+    - { left: 'kortisol', right: 'kjernereseptor' }
+  explain: 'Vannløselige ligander binder på celleoverflaten. Fettløselige kan gå gjennom membranen.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 spm. 6 og høst 2024 spm. 6' }]
+
+- id: exam-task-tissue-adaptation
+  type: match
+  topics: [adaptation]
+  week: 28
+  prompt: 'Koble hvert begrep til endringen i vevet.'
+  pairs:
+    - { left: 'hyperplasi', right: 'flere celler' }
+    - { left: 'hypertrofi', right: 'større celler' }
+    - { left: 'atrofi', right: 'vevet blir mindre' }
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'vår 2024 spm. 5, vår 2025 kont, spm. 4 og høst 2026 kont, spm. 31',
+        },
+      ]

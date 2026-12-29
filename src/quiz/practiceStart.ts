@@ -28,6 +28,7 @@ import {
   type StairProgress,
   type Stairs,
   type StepNo,
+  isNeverAsked,
 } from './stair'
 import { type ReviewOptions, type ReviewPlan, type ReviewState, stepOfKind } from './todayReview'
 
@@ -521,7 +522,9 @@ export function reviewContext(
   uptoWeek: number | null,
 ): Omit<ReviewOptions, 'minutes'> {
   const points = new Map(catalog.questions.map((question) => [`q:${question.id}`, question.points]))
+  const never = new Set(catalog.questions.filter(isNeverAsked).map((q) => `q:${q.id}`))
   return {
+    neverAsked: (key) => never.has(key),
     minutesPerPoint: minutesPerPoint(catalog.sets ?? null),
     pointsOf: (key) => points.get(key),
     reactionsOf: (task) => {

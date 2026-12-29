@@ -1,0 +1,215 @@
+# Proteiner, enzymer og energi i «Eksamensøving»: skrevet om etter sensorveiledningene, aldri ordrett.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+
+- id: exam-task-inhibitor-plot
+  type: choice
+  topics: [enzyme-kinetics]
+  week: 12
+  prompt: 'I et Lineweaver–Burk-plott møtes linjene med og uten hemmer på x-aksen. Hva slags hemmer er det?'
+  options:
+    - { text: 'ikke-kompetitiv: Km er uendret, og Vmax er lavere', correct: true }
+    - { text: 'kompetitiv: Vmax er uendret, og Km er høyere', why: 'Da møtes linjene på y-aksen.' }
+    - {
+        text: 'kompetitiv: Km er uendret, og Vmax er lavere',
+        why: 'En kompetitiv hemmer endrer Km, ikke Vmax.',
+      }
+    - {
+        text: 'ingen hemming, fordi Km er uendret',
+        why: 'Skjæringspunktet med y-aksen er flyttet, så Vmax er endret.',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 spm. 4 og vår 2024 spm. 16' }]
+
+- id: exam-task-plot-axes
+  type: match
+  topics: [enzyme-kinetics]
+  week: 12
+  prompt: 'Koble hver del av et Lineweaver–Burk-plott til det den viser.'
+  pairs:
+    - { left: 'skjæringspunktet med y-aksen', right: '1/Vmax' }
+    - { left: 'skjæringspunktet med x-aksen', right: '−1/Km' }
+    - { left: 'x-aksen', right: '1/[S]' }
+    - { left: 'y-aksen', right: '1/V₀' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 16' }]
+
+- id: exam-task-km-meaning
+  type: statements
+  topics: [enzyme-kinetics]
+  week: 12
+  prompt: 'Riktig eller galt om Km og Vmax?'
+  statements:
+    - {
+        text: 'Høyere Km betyr lavere affinitet for substratet.',
+        true: true,
+        why: 'Enzymet trenger mer substrat for å nå halv Vmax.',
+      }
+    - {
+        text: 'Ved lav substratkonsentrasjon er Vmax/Km et godt mål på effektiviteten.',
+        true: true,
+        why: 'Det kalles katalytisk effektivitet.',
+      }
+    - {
+        text: 'Vmax er uavhengig av hvor mye enzym det er.',
+        true: false,
+        why: 'Vmax er turnovertallet ganger enzymkonsentrasjonen.',
+      }
+    - {
+        text: 'Et allosterisk enzym gir vanligvis en S-formet kurve.',
+        true: true,
+        why: 'Når én subenhet binder substrat, øker affiniteten i de andre.',
+      }
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'høst 2023 kont, spm. 18, høst 2024 spm. 16, høst 2024 kont, spm. 16 og vår 2024 spm. 17',
+        },
+      ]
+
+- id: exam-task-protein-bonds
+  type: match
+  topics: [protein-structure]
+  week: 12
+  prompt: 'Koble sidekjedene til bindingen de kan danne med hverandre.'
+  pairs:
+    - { left: 'to cysteiner', right: 'disulfidbinding (kovalent)' }
+    - { left: 'to seriner', right: 'hydrogenbinding' }
+    - { left: 'to upolare sidekjeder', right: 'hydrofob interaksjon' }
+    - { left: 'lysin og aspartat', right: 'ionebinding' }
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'høst 2025 spm. 17, vår 2023 kont, spm. 11 og vår 2023 spm. 5',
+        },
+      ]
+
+- id: exam-task-protein-folding
+  type: open
+  topics: [protein-structure, chaperones]
+  week: 12
+  prompt: 'Hvorfor folder et vannløselig protein seg med de hydrofobe sidekjedene inn mot midten?'
+  keywords:
+    - 'Vann er et dårlig løsemiddel for upolare molekyler.'
+    - 'Hydrofobe sidekjeder skjules for vannet i sentrum av proteinet.'
+    - 'Polare og ladde sidekjeder vender ut mot vannet.'
+    - 'Foldingen skjer nokså spontant.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 spm. 27' }]
+
+- id: exam-task-spontaneity
+  type: statements
+  topics: [thermodynamics]
+  week: 12
+  prompt: 'Riktig eller galt om fri energi og enzymer?'
+  statements:
+    - {
+        text: 'En reaksjon med negativ ΔG kan gå spontant.',
+        true: true,
+        why: 'Produktene har lavere fri energi enn substratene.',
+      }
+    - {
+        text: 'Et enzym gjør ΔG mer negativ.',
+        true: false,
+        why: 'Enzymet senker aktiveringsenergien. ΔG er uendret.',
+      }
+    - {
+        text: 'Når produktet fjernes hele tiden, fortsetter reaksjonen framover.',
+        true: true,
+        why: 'Da når reaksjonen aldri likevekt.',
+      }
+    - {
+        text: 'En positiv ΔG betyr at reaksjonen går av seg selv, bare sakte.',
+        true: false,
+        why: 'Reaksjonen går ikke spontant i den retningen.',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 5 og høst 2022 kont, spm. 17' }]
+
+- id: exam-task-chaperones
+  type: match
+  topics: [chaperones]
+  week: 19
+  prompt: 'Koble de to typene chaperonaktivitet til det de gjør.'
+  pairs:
+    - { left: 'holdase', right: 'dekker hydrofobe områder og hindrer klumping' }
+    - { left: 'foldase', right: 'hjelper proteinet til riktig tredimensjonal form' }
+  review:
+    status: draft
+    sources:
+      [{ source: exam-sensor-guidance, loc: 'vår 2024 kont, spm. 26 og vår 2023 kont, spm. 31' }]
+
+- id: exam-task-degradation
+  type: match
+  topics: [protein-degradation]
+  week: 19
+  prompt: 'Koble hver beskrivelse til veien proteinet brytes ned på.'
+  pairs:
+    - { left: 'merket med ubikvitin og brutt ned med ATP', right: 'proteasomet' }
+    - {
+        left: 'pakket inn i en vesikkel med dobbel membran i cellen',
+        right: 'autofagi og lysosomet',
+      }
+    - { left: 'tatt opp fra celleoverflaten', right: 'endocytose og lysosomet' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 24 og høst 2024 kont, spm. 24' }]
+
+- id: exam-task-allosteric-states
+  type: match
+  topics: [allosteric-kinetics]
+  week: 12
+  prompt: 'Koble hver beskrivelse til riktig begrep om allosteriske enzymer.'
+  pairs:
+    - { left: 'konformasjonen med lav affinitet', right: 'T-tilstanden (tense)' }
+    - { left: 'konformasjonen med høy affinitet', right: 'R-tilstanden (relaxed)' }
+    - {
+        left: 'én subenhet gjør det lettere for de andre å binde substrat',
+        right: 'kooperativitet',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2024 spm. 17 og høst 2023 kont, spm. 17' }]
+
+- id: exam-task-regulated-step
+  type: choice
+  topics: [enzyme-regulation]
+  week: 12
+  prompt: 'En stoffskiftevei deler seg. Hvilket enzym vil sluttproduktet i den ene grenen helst hemme?'
+  options:
+    - { text: 'det første enzymet som er spesifikt for grenen', correct: true }
+    - { text: 'det siste enzymet i grenen', why: 'Da hoper mellomproduktene seg opp.' }
+    - { text: 'det raskeste enzymet i veien', why: 'Det begrenser ikke farten.' }
+    - { text: 'enzymet før veien deler seg', why: 'Da rammes begge grenene.' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 9 og høst 2022 kont, spm. 5' }]
+
+- id: exam-task-buffer-ammonium
+  type: choice
+  topics: [acid-base]
+  week: 12
+  prompt: 'Ammonium har pKa rundt 9,2. Hva er det mest av i en celle med pH 7,2?'
+  options:
+    - { text: 'NH₄⁺, omtrent 100 ganger mer enn NH₃', correct: true }
+    - {
+        text: 'NH₃, omtrent 100 ganger mer enn NH₄⁺',
+        why: 'pH er lavere enn pKa, så syreformen dominerer.',
+      }
+    - { text: 'like mye av begge', why: 'Det gjelder når pH er lik pKa.' }
+    - {
+        text: 'NH₄⁺, omtrent 2 ganger mer enn NH₃',
+        why: 'Skalaen er logaritmisk. To pH-enheter er 100 ganger.',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 spm. 23' }]

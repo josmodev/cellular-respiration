@@ -498,6 +498,8 @@ export const EXAM_UI = {
   pretestTitle: 'Spørsmål',
   points: (points: string) => `${points} vekttall`,
   repeated: 'gjenganger',
+  neverAsked: 'ikke spurt om 2022–2026',
+  neverAskedTitle: 'Temaet er ikke med i noen av de offisielle settene. Kan tas til slutt.',
   repeatedTitle: 'Stilt flere ganger på eksamen (omskrevet her).',
   fromExam: 'bygger på eksamen',
   fromExamTitle: 'Bygger på en tidligere eksamensoppgave, omskrevet med egne ord.',
@@ -749,7 +751,7 @@ export function shortDay(day: string): string {
 /** Tekstene på Øv-siden (SPEC.md §4): ren oversikt, ingen oppgaver. */
 export const OV_PAGE = {
   title: 'Øv',
-  lead: 'Her ser du hva du bør øve på i dag og hvor du står. All øving skjer i kartet: hver lenke åpner kartet på riktig tema og trinn.',
+  lead: 'Øv på det som pleier å komme på eksamen, og se hvor du står i hvert tema.',
   /** Videresendingen fra de gamle fanene (SPEC 3.5). */
   moved: (tab: string) =>
     `Fanen «${OLD_TAB_NAMES[tab] ?? tab}» finnes ikke lenger. Alle oppgaver løses nå i kartet: velg et tema under, eller start dagens repetisjon.`,
@@ -780,7 +782,8 @@ export const OV_PAGE = {
       : 'Slik fungerer rekken (slått av)',
   next: 'Neste:',
   nextLink: (area: string, step: number) => `${area}, trinn ${step} →`,
-  nextWhy: 'laveste trinn i pensum hittil; temaer du er i gang med først, så tyngste moduluke',
+  nextWhy:
+    'laveste trinn i pensum hittil; temaer du er i gang med først, så temaet som teller mest på eksamen',
   allPassed: 'Alle trinn i pensum hittil er bestått.',
   backup: (days: number) =>
     `Du har øvd ${days} dager uten sikkerhetskopi. Fremdriften ligger bare i denne nettleseren.`,
@@ -795,6 +798,10 @@ export const OV_PAGE = {
   rowNone: '–',
   rowGo: (started: boolean, step: number) => `${started ? 'Fortsett' : 'Start'} trinn ${step} →`,
   rowDone: 'Alle trinn bestått',
+  rowExam: (points: number) =>
+    points === 0
+      ? 'ikke spurt om 2022–2026'
+      : `eksamen: ca. ${formatPoints(Math.max(0.5, Math.round(points * 2) / 2))} vekttall per sett`,
   rowNotDrawn: 'trinn 2: ikke tegnet ennå · trinn 1 og 3 uten kartmål',
   rowOutside: 'ikke i pensum hittil',
   ringsLabel: (states: string) => `Trinn 1 til 4: ${states}`,

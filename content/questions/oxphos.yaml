@@ -7,6 +7,7 @@
   type: explain
   points: 3
   askedRepeatedly: true
+  examTopics: [uncoupling]
   origin: exam-paraphrased
   prompt: >-
     En frikopler som 2,4-dinitrofenol (DNP) får oksygenforbruket til å øke samtidig som
@@ -37,6 +38,7 @@
   topic: NADH-skytlene
   type: explain
   points: 4
+  examTopics: [nadh-reoxidation]
   origin: exam-paraphrased
   prompt: >-
     NADH fra glykolysen dannes i cytosol. Forklar hvordan det reoksideres uten oksygen og
@@ -67,6 +69,7 @@
   topic: Oppbygningen av elektrontransportkjeden
   type: explain
   points: 4
+  examTopics: [electron-transport]
   origin: exam-paraphrased
   prompt: >-
     Gjør kort rede for oppbygningen av elektrontransportkjeden: veien elektronene følger,
@@ -94,6 +97,7 @@
   topic: Den kjemiosmotiske hypotesen
   type: explain
   points: 3
+  examTopics: [electron-transport, uncoupling]
   origin: lecture
   prompt: >-
     Forklar hvordan elektrontransporten er koblet til ATP-syntesen.
@@ -118,6 +122,7 @@
   topic: Respirasjonskontroll
   type: predict
   points: 3
+  examTopics: []
   origin: lecture
   prompt: >-
     Hva skjer med oksygenforbruket i mitokondriene når ADP-nivået stiger, og hvorfor? Hva
@@ -142,6 +147,7 @@
   topic: FADH₂ mot NADH
   type: explain
   points: 2
+  examTopics: []
   origin: lecture
   prompt: >-
     Hvorfor gir FADH₂ mindre ATP enn NADH?
@@ -165,6 +171,7 @@
   topic: Regulert frikopling
   type: explain
   points: 2
+  examTopics: []
   origin: lecture
   prompt: >-
     Hva er regulert frikopling, hvilket protein står for den, og hva blir energien til?
@@ -195,6 +202,7 @@
   topic: ADP og fosfat inn, ATP ut
   type: explain
   points: 2
+  examTopics: []
   origin: lecture
   prompt: >-
     ATP lages i matriks, men brukes mest i cytosol. Hvilke to transportører i den indre

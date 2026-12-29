@@ -84,7 +84,7 @@
     writeDraft,
   } from '../setRun'
   import { findSet, minutesPerPoint } from '../sets'
-  import { type Round, type Stairs, type StepNo, stairStatus } from '../stair'
+  import { isNeverAsked, type Round, type Stairs, type StepNo, stairStatus } from '../stair'
   import { digitOf, hasModifier, isActivatable, isTyping } from './keys'
 
   interface Props {
@@ -510,6 +510,8 @@
           {/if}
           {#if question.askedRepeatedly}
             <span class="tag repeated" title={EXAM_UI.repeatedTitle}>{EXAM_UI.repeated}</span>
+          {:else if isNeverAsked(question)}
+            <span class="tag none" title={EXAM_UI.neverAskedTitle}>{EXAM_UI.neverAsked}</span>
           {/if}
           {#if question.origin === 'exam-paraphrased'}
             <span class="tag" title={EXAM_UI.fromExamTitle}>{EXAM_UI.fromExam}</span>

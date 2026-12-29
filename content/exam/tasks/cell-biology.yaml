@@ -1,0 +1,315 @@
+# Cellebiologi i «Eksamensøving»: skrevet om etter sensorveiledningene, aldri ordrett.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+
+- id: exam-task-acid-hydrolase-route
+  type: order
+  topics: [lysosome, protein-sorting]
+  week: 19
+  prompt: 'Følg en sur hydrolase til lysosomet. Sett trinnene i rekkefølge.'
+  items:
+    - 'SRP fører ribosomet til ru ER.'
+    - 'Proteinet føres inn i ER.'
+    - 'Vesikler frakter det til Golgiapparatet.'
+    - 'Signalflekken kjennes igjen, og proteinet får mannose-6-fosfat.'
+    - 'M6P-reseptoren binder proteinet og sender det videre i vesikler.'
+    - 'Lav pH løser proteinet fra reseptoren.'
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'vår 2026 spm. 24, høst 2022 spm. 25 og høst 2024 kont, spm. 25',
+        },
+      ]
+
+- id: exam-task-lysosome-ph
+  type: open
+  topics: [lysosome]
+  week: 19
+  prompt: 'Hvorfor er det trygt for cellen at de lysosomale enzymene bare virker ved lav pH?'
+  keywords:
+    - 'Enzymene er sure hydrolaser.'
+    - 'De virker best ved pH rundt 5.'
+    - 'En H⁺-ATPase pumper protoner inn i lysosomet.'
+    - 'Cytosol har nær nøytral pH.'
+    - 'Enzymer som lekker ut, er derfor lite aktive og skader ikke cellen.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 28 og høst 2022 spm. 25' }]
+
+- id: exam-task-sorting-signals
+  type: match
+  topics: [protein-sorting]
+  week: 19
+  prompt: 'Koble hvert sorteringssignal til stedet proteinet skal.'
+  pairs:
+    - { left: 'signalsekvens som binder SRP', right: 'ru ER' }
+    - { left: 'NLS', right: 'cellekjernen' }
+    - { left: 'mannose-6-fosfat', right: 'lysosomet' }
+    - {
+        left: 'N-terminalt signal som binder en reseptor i ytre mitokondriemembran',
+        right: 'mitokondriematriks',
+      }
+    - { left: 'ingen signal', right: 'cytosol' }
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'høst 2023 kont, spm. 26, vår 2024 spm. 23, vår 2026 spm. 24 og høst 2022 spm. 24',
+        },
+      ]
+
+- id: exam-task-cytoskeleton-types
+  type: match
+  topics: [cytoskeleton]
+  week: 23
+  prompt: 'Koble hver beskrivelse til filamenttypen.'
+  pairs:
+    - { left: 'to tråder i en heliks, bygget med ATP', right: 'aktinfilament' }
+    - { left: 'rør av 13 protofilamenter, bygget med GTP', right: 'mikrotubulus' }
+    - {
+        left: 'tau uten polaritet, med ulikt protein i ulike celler',
+        right: 'intermediært filament',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 kont, spm. 23 og vår 2023 spm. 25' }]
+
+- id: exam-task-motor-proteins
+  type: statements
+  topics: [cytoskeleton]
+  week: 23
+  prompt: 'Riktig eller galt om motorproteinene?'
+  statements:
+    - {
+        text: 'Kinesiner går vanligvis mot plussenden av mikrotubuli.',
+        true: true,
+        why: 'Plussenden peker som regel ut mot kanten av cellen.',
+      }
+    - {
+        text: 'Dyneiner går mot minusenden av mikrotubuli.',
+        true: true,
+        why: 'Minusenden er forankret i sentrosomet.',
+      }
+    - {
+        text: 'Myosin går langs mikrotubuli.',
+        true: false,
+        why: 'Myosin går langs aktinfilamenter.',
+      }
+    - {
+        text: 'Myosin trenger ATP for å slippe taket i aktin.',
+        true: true,
+        why: 'Uten ATP sitter det fast. Derfor oppstår dødsstivhet (rigor mortis).',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 25 og høst 2023 spm. 26' }]
+
+- id: exam-task-cytoskeleton-mitosis
+  type: match
+  topics: [cytoskeleton]
+  week: 28
+  prompt: 'Koble hver filamenttype til oppgaven den har i celledelingen.'
+  pairs:
+    - { left: 'mikrotubuli', right: 'delingsspindelen' }
+    - {
+        left: 'intermediære filamenter (laminer)',
+        right: 'kjernehylsteret løses opp og bygges igjen',
+      }
+    - { left: 'aktinfilamenter', right: 'cellen snøres av i cytokinesen' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2024 spm. 24' }]
+
+- id: exam-task-cell-migration
+  type: order
+  topics: [cytoskeleton, cell-adhesion]
+  week: 23
+  prompt: 'En celle kryper framover. Sett trinnene i rekkefølge.'
+  items:
+    - 'Aktin polymeriserer og skyver ut en utløper.'
+    - 'Integriner fester utløperen til matriksen.'
+    - 'Myosin trekker i aktinet, og resten av cellen følger etter.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 kont, spm. 32' }]
+
+- id: exam-task-junction-parts
+  type: match
+  topics: [cell-junctions, desmosomes]
+  week: 24
+  prompt: 'Koble hver cellekontakt til proteinene i den.'
+  pairs:
+    - { left: 'tight junction', right: 'claudin og occludin' }
+    - { left: 'adherensbelte', right: 'cadherin, koblet til aktin' }
+    - { left: 'desmosom', right: 'cadherin, koblet til intermediære filamenter' }
+    - { left: 'hemidesmosom', right: 'integrin, bundet til laminin i basalmembranen' }
+    - { left: 'gap junction', right: 'konneksiner' }
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'høst 2022 kont, spm. 22, høst 2023 spm. 25 og vår 2023 kont, spm. 1',
+        },
+      ]
+
+- id: exam-task-junction-function
+  type: choice
+  topics: [cell-junctions, epithelium]
+  week: 24
+  prompt: 'Tynntarmen holder en konsentrasjonsforskjell mellom lumen og vevet. Hvilken cellekontakt gjør det mulig?'
+  options:
+    - { text: 'tight junction, som tetter spalten mellom cellene øverst', correct: true }
+    - {
+        text: 'desmosom, som binder cellene punktvis sammen',
+        why: 'Desmosomet gir styrke, men tetter ikke.',
+      }
+    - {
+        text: 'gap junction, som slipper små molekyler mellom cellene',
+        why: 'Den kobler cytoplasma til cytoplasma.',
+      }
+    - {
+        text: 'hemidesmosom, som fester cellen til basalmembranen',
+        why: 'Det sitter under cellen, ikke mellom cellene.',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 kont, spm. 28' }]
+
+- id: exam-task-adhesion-families
+  type: match
+  topics: [cell-adhesion]
+  week: 24
+  prompt: 'Koble hver familie av adhesjonsmolekyler til kjennetegnet.'
+  pairs:
+    - { left: 'cadheriner', right: 'avhengige av Ca²⁺ og binder sin egen type' }
+    - { left: 'selektiner', right: 'binder karbohydrater' }
+    - { left: 'integriner', right: 'fester cellen til matriksen' }
+    - { left: 'Ig-superfamilien', right: 'uavhengig av Ca²⁺' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2026 kont, spm. 15 og vår 2023 spm. 22' }]
+
+- id: exam-task-leukocyte-adhesion
+  type: choice
+  topics: [cell-adhesion]
+  week: 24
+  prompt: 'Hvite blodlegemer ruller langs karveggen i betent vev før de stopper. Hvilke molekyler gir den svake bindingen under rullingen?'
+  options:
+    - { text: 'selektiner', correct: true }
+    - { text: 'cadheriner', why: 'De holder naboceller sammen i vev.' }
+    - { text: 'konneksiner', why: 'De danner gap junctions.' }
+    - { text: 'integriner', why: 'De gir den sterke bindingen som stopper cellen.' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 kont, spm. 24' }]
+
+- id: exam-task-collagen-steps
+  type: order
+  topics: [collagen, ecm]
+  week: 24
+  prompt: 'Sett trinnene i dannelsen av fiberdannende kollagen i rekkefølge.'
+  items:
+    - 'Prolin og lysin hydroksyleres.'
+    - 'Tre kjeder danner en trippelheliks (prokollagen).'
+    - 'Prokollagen skilles ut av cellen.'
+    - 'Propeptidene klippes av.'
+    - 'Kollagenmolekylene setter seg sammen til fibriller.'
+  explain: 'Hydroksyprolin gir hydrogenbindinger som holder trippelheliksen sammen.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 26 og vår 2023 spm. 23' }]
+
+- id: exam-task-clathrin-endocytosis
+  type: order
+  topics: [endocytosis, vesicle-transport]
+  week: 19
+  prompt: 'Følg EGF-reseptoren fra overflaten til den brytes ned. Sett trinnene i rekkefølge.'
+  items:
+    - 'EGF binder til reseptoren.'
+    - 'Adaptorproteiner kjenner igjen reseptoren og henter klatrin.'
+    - 'Dynamin snører av vesikkelen.'
+    - 'Klatrinkappen løsner.'
+    - 'Vesikkelen når det tidlige endosomet.'
+    - 'Reseptoren havner i små vesikler inne i et multivesikulært legeme.'
+    - 'Innholdet brytes ned i lysosomet.'
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'høst 2025 kont, spm. 21, høst 2023 spm. 27 og høst 2025 spm. 25',
+        },
+      ]
+
+- id: exam-task-vesicle-coats
+  type: statements
+  topics: [vesicle-transport]
+  week: 19
+  prompt: 'Riktig eller galt om vesikler?'
+  statements:
+    - {
+        text: 'COPII kler vesikler som går fra ER til Golgiapparatet.',
+        true: true,
+        why: 'Slik kommer nylagede proteiner videre.',
+      }
+    - {
+        text: 'Kappeproteinet sitter på vesikkelen til den smelter sammen med målet.',
+        true: false,
+        why: 'Kappen løsner etter avsnøringen.',
+      }
+    - {
+        text: 'Rab-proteiner hjelper vesikkelen å finne riktig membran.',
+        true: true,
+        why: 'De binder til proteiner på målmembranen.',
+      }
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'høst 2023 spm. 27, vår 2025 kont, spm. 23 og høst 2022 spm. 25',
+        },
+      ]
+
+- id: exam-task-er-functions
+  type: statements
+  topics: [er-functions]
+  week: 19
+  prompt: 'Riktig eller galt: dette skjer i glatt ER.'
+  statements:
+    - { text: 'syntese av lipider', true: true, why: 'Blant annet fosfolipider og kolesterol.' }
+    - {
+        text: 'avgiftning i leverceller',
+        true: true,
+        why: 'Fettløselige stoffer gjøres mer vannløselige.',
+      }
+    - { text: 'lagring av kalsium', true: true, why: 'Kalsium slippes ut når cellen får signal.' }
+    - { text: 'syntese av proteiner som skal skilles ut', true: false, why: 'Det skjer på ru ER.' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2024 spm. 23 og vår 2026 spm. 23' }]
+
+- id: exam-task-exocytosis
+  type: order
+  topics: [exocytosis, synapse]
+  week: 25
+  prompt: 'Et aksjonspotensial når nerveenden. Sett trinnene i rekkefølge.'
+  items:
+    - 'Membranen i nerveenden depolariseres.'
+    - 'Spenningsstyrte Ca²⁺-kanaler åpnes.'
+    - 'Kalsium øker ved vesiklene.'
+    - 'SNARE-komplekset aktiveres.'
+    - 'Vesikkelen smelter sammen med cellemembranen.'
+    - 'Nevrotransmitteren diffunderer ut i synapsespalten.'
+  review:
+    status: draft
+    sources:
+      [{ source: exam-sensor-guidance, loc: 'høst 2024 kont, spm. 29 og vår 2023 kont, spm. 30' }]

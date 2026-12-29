@@ -7,6 +7,7 @@
   type: explain
   points: 4
   askedRepeatedly: true
+  examTopics: [glycogen]
   origin: exam-paraphrased
   prompt: >-
     Nedbrytningen av glykogen styres både av hormoner og av stoffer i cellen. Forklar
@@ -54,6 +55,7 @@
   type: explain
   points: 4
   askedRepeatedly: true
+  examTopics: [glycogen]
   origin: exam-paraphrased
   prompt: >-
     Adrenalin slår på glykogenfosforylase og slår samtidig av glykogensyntase. Forklar
@@ -95,6 +97,7 @@
   topic: Glykogen i lever og i muskel
   type: compare
   points: 3
+  examTopics: [glycogen]
   origin: exam-paraphrased
   prompt: >-
     Sammenlign glykogenets oppgave i lever og i skjelettmuskel. Hvorfor kan bare leveren
@@ -121,6 +124,7 @@
   topic: Glykogensyntesen
   type: explain
   points: 3
+  examTopics: [glycogen]
   origin: lecture
   prompt: >-
     Gjør kort rede for hvordan glukose bygges inn i glykogen. Hva er den aktiverte formen
@@ -146,6 +150,7 @@
   topic: Fosforolyse
   type: explain
   points: 3
+  examTopics: [glycogen]
   origin: lecture
   prompt: >-
     Beskriv reaksjonen glykogenfosforylase katalyserer. Hva kalles reaksjonstypen, og hva
@@ -171,6 +176,7 @@
   topic: Insulin og glykogenlagring
   type: explain
   points: 3
+  examTopics: [hormone-metabolism]
   origin: lecture
   prompt: >-
     Hvordan fremmer insulin lagring av glukose som glykogen?
@@ -197,6 +203,7 @@
   topic: Allosterisk regulering i lever og muskel
   type: predict
   points: 3
+  examTopics: [glycogen]
   origin: lecture
   prompt: >-
     Forutsi hva som skjer med glykogenfosforylase i (a) en arbeidende muskel der AMP
@@ -223,6 +230,7 @@
   topic: To måter et hormon styrer et enzym på
   type: explain
   points: 3
+  examTopics: [hormone-metabolism]
   origin: exam-paraphrased
   prompt: >-
     Et hormon kan endre aktiviteten til et enzym på flere måter. Forklar to av dem, med
@@ -254,6 +262,7 @@
   topic: Oppbygningen av glykogen
   type: list
   points: 2
+  examTopics: [glycogen]
   origin: lecture
   prompt: >-
     Beskriv oppbygningen av glykogen, og forklar hvorfor forgreningen er nyttig.

@@ -39,6 +39,10 @@ Plasseringen bestemmer hvilken type filen leses som. En fil et annet sted under 
 | `content/module-weeks.yaml`                                   | Modulukene (se «Moduluker» under)        | liste      |
 | `content/questions/areas.yaml`                                | Områdene i «Øv» (se «Øv» under)          | liste      |
 | `content/questions/<navn>.yaml`                               | «Forklar kort»-spørsmål til «Øv»         | liste      |
+| `content/exam/topics.yaml`                                    | Eksamenstemaene, i grupper               | ett objekt |
+| `content/exam/papers.yaml`                                    | De offisielle settene, tema og vekttall  | ett objekt |
+| `content/exam/genetic-code.yaml`                              | Den genetiske koden                      | ett objekt |
+| `content/exam/tasks/*.yaml`                                   | Oppgavene til eksamensøvingen            | liste      |
 
 En listefil er en YAML-liste der hver innføring starter med `- id: ...`. Bruk én fil per område når listen blir lang, for eksempel `content/reactions/glycolysis.yaml` og `content/enzymes/glycolysis.yaml`. Alle metabolitter kan ligge i `content/metabolites.yaml`, siden de deles mellom veier.
 
@@ -829,6 +833,7 @@ Det finnes én kilde til hvilken moduluke noe hører til: `moduleWeek` på forel
   type: explain # * explain | list | compare | predict | hub
   points: 4 # * vekttall, hele eller halve
   askedRepeatedly: true # stilt flere ganger på eksamen
+  examTopics: [glycolysis] # temaene fra content/exam/topics.yaml. [] = aldri spurt om
   origin: exam-paraphrased # * exam-paraphrased | lecture
   prompt: >- # * med egne ord, aldri ordrett fra en eksamensoppgave
     Forklar kort ...
@@ -862,6 +867,15 @@ Det finnes én kilde til hvilken moduluke noe hører til: `moduleWeek` på forel
 - **Et stikkord som teller, må være noe oppgaven spør etter.** Et fullgodt eksamenssvar skal gi full uttelling. Stikkord som hører med i et godt svar, men som oppgaven ikke ber om, får `bonus: true`: de vises under «I tillegg» og gir ikke trekk om de mangler.
 - **`need`** brukes når oppgaven ber om et antall («beskriv to reaksjoner») og listen har flere gyldige svar. Da gir `need` avkryssede full uttelling. Skriv hvert stikkord slik at det er et helt svar (mekanismen sammen med eksempelet), ikke en del av ett.
 - **`topic` vises først sammen med stikkordene**, og listen over alle spørsmålene viser bare nummer, område og vekttall. Temaet kan derfor gjerne være presist, men oppgaveteksten må ikke selv røpe et stikkord.
+
+### Eksamensøvingen (`content/exam/`)
+
+Skjemaet står i `src/exam/schema.ts`, og lasteren (`src/exam/load.ts`) melder ukjente temaer, kilder og plassholdere. Reglene er de samme som for spørsmålene: skriv med egne ord, sett `review.status: draft`, og tegn figurer på nytt.
+
+- **Det første temaet i `topics` er hovedtemaet.** Det bestemmer hvor ofte oppgaven trekkes og hvilken del av pensum den teller for.
+- `label` må ha like mange navn som figuren har tall (`EXAM_MARKS` i `src/exam/ui/ExamFigure.svelte`).
+- `calculate` peker på en generator i `src/exam/generate.ts`. Tallene i oppgaven settes inn der `prompt` har plassholdere som `{dose}`.
+- Et nytt sett legges til i `papers.yaml`. Vekttallene i `content/questions/sets.yaml` må da oppdateres, og testen sier fra.
 
 ### Det som lages av innholdet
 

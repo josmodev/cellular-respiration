@@ -1,0 +1,265 @@
+# Membran, nerve og embryologi i «Eksamensøving»: skrevet om etter sensorveiledningene, aldri ordrett.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+
+- id: exam-task-permeability-order
+  type: order
+  topics: [membrane-permeability]
+  week: 11
+  prompt: 'Sett stoffene i rekkefølge fra høyest til lavest permeabilitet gjennom lipidlaget.'
+  items:
+    - 'CO₂'
+    - 'H₂O'
+    - 'Na⁺'
+  explain: 'Ioner er ladde og går nesten ikke gjennom uten kanaler eller transportproteiner.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 27 og høst 2022 spm. 20' }]
+
+- id: exam-task-osmosis
+  type: statements
+  topics: [osmosis]
+  week: 11
+  prompt: 'Riktig eller galt om celler i ulike væsker?'
+  statements:
+    - {
+        text: 'En rød blodcelle sveller i destillert vann.',
+        true: true,
+        why: 'Vann går inn i cellen, og den kan sprekke.',
+      }
+    - {
+        text: 'En hyperton løsning får cellen til å svelle.',
+        true: false,
+        why: 'Vann går ut, og cellen skrumper.',
+      }
+    - {
+        text: 'Na⁺/K⁺-ATPasen hjelper cellen å unngå svelling.',
+        true: true,
+        why: 'Den pumper 3 Na⁺ ut og 2 K⁺ inn.',
+      }
+    - {
+        text: 'Vann går hovedsakelig gjennom akvaporiner.',
+        true: true,
+        why: 'Akvaporinene er vannkanaler i membranen.',
+      }
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'høst 2023 kont, spm. 27, vår 2024 kont, spm. 29 og vår 2025 spm. 28',
+        },
+      ]
+
+- id: exam-task-membrane-potential
+  type: open
+  topics: [membrane-potential]
+  week: 11
+  prompt: 'Hva må være på plass for at det skal oppstå et membranpotensial?'
+  keywords:
+    - 'En barriere: plasmamembranen.'
+    - 'Membranen slipper noen ioner lettere gjennom enn andre (ionekanaler).'
+    - 'Minst ett ion har ulik konsentrasjon på de to sidene.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 spm. 28 og høst 2026 spm. 25' }]
+
+- id: exam-task-action-potential
+  type: order
+  topics: [action-potential]
+  week: 25
+  prompt: 'Sett hendelsene i et aksjonspotensial i rekkefølge.'
+  items:
+    - 'Membranen depolariseres til terskelverdien.'
+    - 'Spenningsstyrte Na⁺-kanaler åpnes, og Na⁺ strømmer inn.'
+    - 'Na⁺-kanalene inaktiveres.'
+    - 'K⁺ strømmer ut og repolariserer membranen.'
+    - 'Membranen blir en kort stund mer negativ enn i hvile.'
+    - 'K⁺-kanalene lukkes.'
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'vår 2024 spm. 28, vår 2023 kont, spm. 29 og høst 2025 kont, spm. 27',
+        },
+      ]
+
+- id: exam-task-synapse-types
+  type: match
+  topics: [synapse]
+  week: 25
+  prompt: 'Koble hver beskrivelse til synapsen eller reseptoren.'
+  pairs:
+    - { left: 'ioner går rett gjennom gap junctions', right: 'elektrisk synapse' }
+    - { left: 'vesikler tømmer nevrotransmitter i spalten', right: 'kjemisk synapse' }
+    - { left: 'reseptoren er selv en ionekanal', right: 'ionotrop reseptor' }
+    - { left: 'reseptoren virker gjennom sekundære budbringere', right: 'metabotrop reseptor' }
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'vår 2025 spm. 30, vår 2024 kont, spm. 30 og høst 2025 spm. 29',
+        },
+      ]
+
+- id: exam-task-acetylcholine
+  type: statements
+  topics: [synapse]
+  week: 25
+  prompt: 'Riktig eller galt om acetylkolin i synapsen?'
+  statements:
+    - {
+        text: 'Acetylkolinesterase spalter acetylkolin i synapsespalten.',
+        true: true,
+        why: 'Produktene er kolin og acetat.',
+      }
+    - {
+        text: 'Acetylkolinesterase pumper acetylkolin inn i vesiklene.',
+        true: false,
+        why: 'Enzymet virker utenfor cellen.',
+      }
+    - {
+        text: 'Forskjellen i konsentrasjon ute og inne er større for kalsium enn for natrium.',
+        true: true,
+        why: 'Det er svært lite fritt kalsium i cytosol.',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 27' }]
+
+- id: exam-task-germ-layers
+  type: match
+  topics: [germ-layers, regionalisation]
+  week: 29
+  prompt: 'Koble strukturen til kimlaget den kommer fra.'
+  pairs:
+    - { left: 'nevralrøret', right: 'ektoderm' }
+    - { left: 'somitter', right: 'mesoderm' }
+    - { left: 'epitelet i tarmen', right: 'endoderm' }
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'vår 2025 spm. 31, høst 2025 spm. 30 og høst 2026 kont, spm. 24',
+        },
+      ]
+
+- id: exam-task-shh-gradient
+  type: open
+  topics: [regionalisation]
+  week: 29
+  prompt: 'Hvordan gir Sonic hedgehog (Shh) ulike nerveceller i nevralrøret?'
+  keywords:
+    - 'Shh skilles ut fra chorda dorsalis.'
+    - 'Det diffunderer inn i nevralrøret og danner en gradient.'
+    - 'Konsentrasjonen er høyest ventralt.'
+    - 'Ulike konsentrasjoner slår på ulike transkripsjonsfaktorer.'
+    - 'Progenitorcellene får ulik skjebne langs den dorsoventrale aksen.'
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'høst 2023 kont, spm. 29, vår 2024 kont, spm. 31 og vår 2025 spm. 31',
+        },
+      ]
+
+- id: exam-task-neural-crest
+  type: choice
+  topics: [neural-crest]
+  week: 29
+  prompt: 'Hvilken gruppe celler kommer fra nevrallisten?'
+  options:
+    - { text: 'Schwann-celler, melanocytter og sensoriske nerveceller', correct: true }
+    - { text: 'skjelettmuskel, brusk i ryggraden og dermis', why: 'Disse kommer fra somittene.' }
+    - {
+        text: 'motonevroner og oligodendrocytter i ryggmargen',
+        why: 'Disse kommer fra nevralrøret.',
+      }
+    - { text: 'epitelet i tarm og lunger', why: 'Dette kommer fra endoderm.' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 kont, spm. 28 og høst 2024 spm. 30' }]
+
+- id: exam-task-teratogens
+  type: choice
+  topics: [teratogens]
+  week: 29
+  prompt: 'Når er fosteret mest sårbart for store misdannelser?'
+  options:
+    - { text: 'uke 3–8, når organanleggene dannes', correct: true }
+    - {
+        text: 'uke 1–2, før gastruleringen',
+        why: 'Da dør embryoet ofte, eller det retter opp skaden.',
+      }
+    - {
+        text: 'etter uke 20, når organene vokser',
+        why: 'Skadene er vanligvis mindre strukturelle da.',
+      }
+    - { text: 'like stor risiko hele svangerskapet', why: 'Risikoen avhenger av hva som dannes.' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2026 spm. 27 og vår 2025 kont, spm. 29' }]
+
+- id: exam-task-retinoic-acid
+  type: open
+  topics: [teratogens, regionalisation]
+  week: 29
+  prompt: 'Hvorfor er for mye retinsyre skadelig tidlig i svangerskapet?'
+  keywords:
+    - 'Retinsyre deltar i regionaliseringen av nevralrøret.'
+    - 'Den styrer transkripsjonen av Hox-gener.'
+    - 'Hox-genene bestemmer hvilken region cellene blir til.'
+    - 'For mye gir feil genuttrykk, for eksempel misdannelser i nevralrøret.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 29' }]
+
+- id: exam-task-active-transport
+  type: match
+  topics: [membrane-transport]
+  week: 11
+  prompt: 'Koble hvert eksempel til typen transport.'
+  pairs:
+    - { left: 'Na⁺/K⁺-ATPasen', right: 'primær aktiv transport' }
+    - { left: 'Na⁺ og glukose samme vei', right: 'sekundær aktiv transport, symport' }
+    - { left: 'Na⁺ inn og Ca²⁺ ut', right: 'sekundær aktiv transport, antiport' }
+    - { left: 'vann gjennom akvaporin', right: 'passiv transport' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2026 kont, spm. 27 og høst 2024 spm. 27' }]
+
+- id: exam-task-diffusion-time
+  type: choice
+  topics: [diffusion]
+  week: 11
+  prompt: 'Avstanden et stoff skal diffundere, blir 10 ganger lengre. Hvor mye lengre tid tar det?'
+  options:
+    - { text: '100 ganger', correct: true }
+    - { text: '10 ganger', why: 'Tiden øker med kvadratet av avstanden.' }
+    - { text: '20 ganger', why: 'Tiden øker med kvadratet av avstanden.' }
+    - { text: 'like lang tid', why: 'Diffusjon er langsom over lange avstander.' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 kont, spm. 26' }]
+
+- id: exam-task-stem-cell-potency
+  type: match
+  topics: [stem-cells]
+  week: 29
+  prompt: 'Koble hver type stamcelle til det den kan bli til.'
+  pairs:
+    - { left: 'totipotent', right: 'alle celletyper i kroppen og i ekstraembryonalt vev' }
+    - { left: 'pluripotent', right: 'alle celletyper i kroppen' }
+    - { left: 'multipotent', right: 'noen få celletyper, ofte i ett organ' }
+  review:
+    status: draft
+    sources:
+      [{ source: exam-sensor-guidance, loc: 'høst 2026 kont, spm. 25 og vår 2026 kont, spm. 29' }]

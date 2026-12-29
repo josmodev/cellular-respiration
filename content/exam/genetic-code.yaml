@@ -1,0 +1,28 @@
+# Den genetiske koden (standardkoden), brukt i sekvensoppgavene i «Eksamensøving».
+
+aminoAcids:
+  - { name: fenylalanin, three: Phe, one: 'F', codons: [UUU, UUC] }
+  - { name: leucin, three: Leu, one: 'L', codons: [UUA, UUG, CUU, CUC, CUA, CUG] }
+  - { name: isoleucin, three: Ile, one: 'I', codons: [AUU, AUC, AUA] }
+  - { name: metionin, three: Met, one: 'M', codons: [AUG] }
+  - { name: valin, three: Val, one: 'V', codons: [GUU, GUC, GUA, GUG] }
+  - { name: serin, three: Ser, one: 'S', codons: [UCU, UCC, UCA, UCG, AGU, AGC] }
+  - { name: prolin, three: Pro, one: 'P', codons: [CCU, CCC, CCA, CCG] }
+  - { name: treonin, three: Thr, one: 'T', codons: [ACU, ACC, ACA, ACG] }
+  - { name: alanin, three: Ala, one: 'A', codons: [GCU, GCC, GCA, GCG] }
+  - { name: tyrosin, three: Tyr, one: 'Y', codons: [UAU, UAC] }
+  - { name: histidin, three: His, one: 'H', codons: [CAU, CAC] }
+  - { name: glutamin, three: Gln, one: 'Q', codons: [CAA, CAG] }
+  - { name: asparagin, three: Asn, one: 'N', codons: [AAU, AAC] }
+  - { name: lysin, three: Lys, one: 'K', codons: [AAA, AAG] }
+  - { name: aspartat, three: Asp, one: 'D', codons: [GAU, GAC] }
+  - { name: glutamat, three: Glu, one: 'E', codons: [GAA, GAG] }
+  - { name: cystein, three: Cys, one: 'C', codons: [UGU, UGC] }
+  - { name: tryptofan, three: Trp, one: 'W', codons: [UGG] }
+  - { name: arginin, three: Arg, one: 'R', codons: [CGU, CGC, CGA, CGG, AGA, AGG] }
+  - { name: glysin, three: Gly, one: 'G', codons: [GGU, GGC, GGA, GGG] }
+stop: [UAA, UAG, UGA]
+start: AUG
+review:
+  status: draft
+  note: Kontroller mot kodontabellen i «Aminosyrekoden» (moduluke 17).

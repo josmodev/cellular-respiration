@@ -13,6 +13,7 @@
   topic: Malstreng og kodende streng
   type: explain
   points: 3
+  examTopics: [genetic-code]
   origin: lecture
   prompt: >-
     Hvilken av de to DNA-trådene leser RNA-polymerasen, og hvordan er mRNA-et i forhold til den
@@ -36,6 +37,7 @@
   topic: Initiering av transkripsjon i bakterier
   type: explain
   points: 4
+  examTopics: [prokaryotes]
   origin: lecture
   prompt: Forklar hvordan transkripsjonen starter i en bakterie.
   keywords:
@@ -56,6 +58,7 @@
   topic: Terminering av transkripsjon i bakterier
   type: explain
   points: 2
+  examTopics: []
   origin: lecture
   prompt: Hvilke to måter kan transkripsjonen avsluttes på i bakterier?
   keywords:
@@ -72,6 +75,7 @@
   topic: Transkripsjon i bakterier og eukaryote celler
   type: explain
   points: 4
+  examTopics: [prokaryotes]
   origin: lecture
   prompt: Hva er de viktigste forskjellene mellom transkripsjon i bakterier og i eukaryote celler?
   keywords:
@@ -93,6 +97,7 @@
   topic: RNA-polymerasene
   type: list
   points: 3
+  examTopics: []
   origin: lecture
   prompt: Hvilke tre RNA-polymeraser har eukaryote celler, og hvilke RNA lager hver av dem?
   keywords:
@@ -113,6 +118,7 @@
   topic: Initiering av transkripsjon
   type: explain
   points: 4
+  examTopics: [gene-regulation]
   origin: lecture
   prompt: >-
     Forklar hvordan RNA-polymerase II kommer på plass ved promoteren og starter
@@ -137,6 +143,7 @@
   topic: Prosessering av mRNA
   type: explain
   points: 4
+  examTopics: [rna-processing]
   origin: lecture
   prompt: >-
     Hvilke tre endringer gjøres med pre-mRNA før det forlater kjernen, og hva er hver av dem
@@ -160,6 +167,7 @@
   topic: Spleising
   type: explain
   points: 4
+  examTopics: [rna-processing]
   origin: lecture
   prompt: Forklar hvordan et intron klippes ut av pre-mRNA.
   keywords:
@@ -182,6 +190,7 @@
   topic: Alternativ spleising
   type: explain
   points: 2
+  examTopics: [rna-processing]
   origin: lecture
   prompt: Hva er alternativ spleising, og hva betyr det for hvor mange proteiner cellen kan lage?
   keywords:
@@ -203,6 +212,7 @@
   topic: Nukleolus og ribosomene
   type: explain
   points: 3
+  examTopics: [nucleolus]
   origin: lecture
   prompt: Hva skjer i nukleolus, og hvordan kommer ribosomene ut i cytosol?
   keywords:

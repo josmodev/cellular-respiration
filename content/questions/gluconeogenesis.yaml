@@ -7,6 +7,7 @@
   topic: De tre omveiene
   type: list
   points: 4
+  examTopics: [gluconeogenesis]
   origin: lecture
   prompt: >-
     Glukoneogenesen er ikke glykolysen baklengs. Angi omveiene rundt de irreversible
@@ -32,6 +33,7 @@
   topic: Hva glukose lages av
   type: list
   points: 3
+  examTopics: [gluconeogenesis]
   origin: exam-paraphrased
   prompt: >-
     Hvilke stoffer kan leveren lage glukose av, og hvor kommer de fra? Hvorfor kan ikke
@@ -60,6 +62,7 @@
   topic: Sted og kostnad
   type: explain
   points: 3
+  examTopics: [gluconeogenesis]
   origin: lecture
   prompt: >-
     Hvor foregår glukoneogenesen (vev og kompartmenter), hva koster den per glukose, og
@@ -87,6 +90,7 @@
   topic: Resiprok regulering
   type: explain
   points: 4
+  examTopics: [f26bp]
   origin: lecture
   prompt: >-
     Forklar hvordan cellen hindrer at glykolysen og glukoneogenesen går for fullt samtidig.
@@ -113,6 +117,7 @@
   topic: PFK-2/FBPase-2
   type: explain
   points: 3
+  examTopics: [f26bp]
   origin: lecture
   prompt: >-
     Forklar mekanismen bak hormonstyringen av fruktose-2,6-bisfosfat: hvilket enzym lager
@@ -141,6 +146,7 @@
   topic: Acetyl-CoA og pyruvatets skjebne
   type: predict
   points: 3
+  examTopics: [pyruvate-crossroads]
   origin: lecture
   prompt: >-
     Under faste brenner leveren fettsyrer, og acetyl-CoA hoper seg opp i mitokondriene.
@@ -167,6 +173,7 @@
   topic: Cori-syklusen
   type: explain
   points: 3
+  examTopics: [cori-cycle]
   origin: exam-paraphrased
   prompt: >-
     Beskriv Cori-syklusen, og hva den koster.
@@ -191,6 +198,7 @@
   type: explain
   points: 4
   askedRepeatedly: true
+  examTopics: [liver-blood-glucose]
   origin: exam-paraphrased
   prompt: >-
     Forklar hvordan leveren bidrar til stabil blodglukose (a) rett etter et måltid, (b)

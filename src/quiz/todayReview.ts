@@ -54,8 +54,8 @@ export interface ReviewEntry {
   kind: ReviewKind
   /** Anslått tid i sekunder. */
   seconds: number
-  /** 0 nøkkelspørsmål, 1 om en reaksjon i et nøkkelspørsmål, 2 resten. */
-  group: 0 | 1 | 2
+  /** 0 nøkkelspørsmål, 1 om en reaksjon i et nøkkelspørsmål, 2 resten, 3 aldri spurt om. */
+  group: 0 | 1 | 2 | 3
   /** Hvor forfalt i forhold til intervallet (0 = forfaller nå). */
   overdue: number
 }
@@ -94,6 +94,8 @@ export interface ReviewOptions {
   reactionsOf?: (task: StairTask) => readonly string[]
   /** Spørsmålene (id) som lenker til en reaksjon. Standard: kjernen i trappen. */
   questionsOfReaction?: (reaction: string) => readonly string[]
+  /** Oppgaver om noe som aldri er spurt om på eksamen. De tas sist. */
+  neverAsked?: (key: string) => boolean
   /** Enzymet til en reaksjon (søskenregelen for navnekort). */
   enzymeOfReaction?: (reaction: string) => string | undefined
   /** Bare disse nøklene (koblingen nedover fra trinn 4). */
@@ -366,7 +368,7 @@ export function planReview(
       areaId: task.areaId,
       kind,
       seconds: taskSeconds(kind, task.key, options),
-      group: keyQuestions.has(task.key) ? 0 : inKey ? 1 : 2,
+      group: options.neverAsked?.(task.key) ? 3 : keyQuestions.has(task.key) ? 0 : inKey ? 1 : 2,
       overdue: overdueRatio(progress.cards[task.key], now),
     }
   })

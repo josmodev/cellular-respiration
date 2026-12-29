@@ -6,6 +6,7 @@
   topic: De tre regulerte enzymene
   type: list
   points: 3
+  examTopics: [tca-regulation]
   origin: exam-paraphrased
   prompt: >-
     Angi de tre regulerte enzymene i sitronsyresyklusen, med substrat og produkt for hvert.
@@ -33,6 +34,7 @@
   topic: Energiladning og sitronsyresyklusen
   type: predict
   points: 4
+  examTopics: [tca-regulation]
   origin: exam-paraphrased
   prompt: >-
     Forutsi hvordan farten i PDH-reaksjonen og sitronsyresyklusen endres ved (a) høyt
@@ -77,6 +79,7 @@
   topic: Koenzymene i PDH-komplekset
   type: list
   points: 3
+  examTopics: [pdh]
   origin: lecture
   prompt: >-
     PDH-komplekset består av tre enzymer og bruker fem koenzymer. Angi koenzymene, hvilke
@@ -102,6 +105,7 @@
   topic: PDH-reaksjonen
   type: explain
   points: 4
+  examTopics: [pdh]
   origin: lecture
   prompt: >-
     Beskriv reaksjonen PDH-komplekset katalyserer, hvor den skjer, og hvordan komplekset
@@ -128,6 +132,7 @@
   topic: Hvorfor syklusen er aerob
   type: explain
   points: 3
+  examTopics: [tca-regulation]
   origin: exam-paraphrased
   prompt: >-
     Sitronsyresyklusen bruker ikke oksygen i noen av reaksjonene sine. Forklar hvorfor den
@@ -154,6 +159,7 @@
   topic: Anaplerose
   type: explain
   points: 2
+  examTopics: [tca-regulation]
   origin: exam-paraphrased
   prompt: >-
     Hva menes med anaplerotiske reaksjoner, og hvorfor trengs de? Gi ett eksempel med
@@ -185,6 +191,7 @@
   topic: Utbytte per acetyl-CoA
   type: list
   points: 2
+  examTopics: [atp-yield]
   origin: lecture
   prompt: >-
     Hva dannes per acetyl-CoA i én runde av sitronsyresyklusen, og hvor mange ATP svarer
@@ -210,6 +217,7 @@
   topic: Tiaminmangel og TPP
   type: explain
   points: 3
+  examTopics: [pdh]
   origin: exam-paraphrased
   prompt: >-
     Tiaminmangel (beriberi) rammer særlig to enzymkomplekser i mitokondriene. Hvilke, hva
@@ -238,6 +246,7 @@
   topic: Kosubstrat og prostetisk gruppe
   type: compare
   points: 2
+  examTopics: [enzyme-regulation]
   origin: exam-paraphrased
   prompt: >-
     Forklar forskjellen på et kosubstrat og en prostetisk gruppe, med NAD⁺ og FAD som
@@ -264,6 +273,7 @@
   type: hub
   points: 4
   askedRepeatedly: true
+  examTopics: [pyruvate-crossroads]
   origin: exam-paraphrased
   prompt: >-
     Forklar hvorfor pyruvat kan kalles et veikryss i metabolismen: hva kan det dannes fra,
@@ -299,6 +309,7 @@
   topic: Knutepunkt acetyl-CoA
   type: hub
   points: 3
+  examTopics: [pyruvate-crossroads]
   origin: lecture
   prompt: >-
     Hvor kommer acetyl-CoA fra, og hva kan det brukes til? Hvorfor kan det ikke bli til
@@ -326,6 +337,7 @@
   type: hub
   points: 3
   askedRepeatedly: true
+  examTopics: [transamination]
   origin: exam-paraphrased
   prompt: >-
     Beskriv to reaksjoner som danner α-ketoglutarat, med enzymnavn.
@@ -360,6 +372,7 @@
   topic: Hvor i cellen
   type: list
   points: 2
+  examTopics: []
   origin: lecture
   prompt: >-
     Plasser disse veiene i riktig kompartment: glykolyse, glykogenmetabolisme,
