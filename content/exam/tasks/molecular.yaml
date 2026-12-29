@@ -1,0 +1,361 @@
+# Molekylærbiologi i «Eksamensøving»: skrevet om etter sensorveiledningene, aldri ordrett.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+
+- id: exam-task-mrna-processing
+  type: order
+  topics: [rna-processing]
+  week: 17
+  prompt: 'Et proteinkodende gen skal bli til protein i en eukaryot celle. Sett trinnene i rekkefølge.'
+  items:
+    - 'RNA-polymerase II starter transkripsjonen ved promoteren.'
+    - '5′-enden får en hette (cap) av 7-metylguanosin.'
+    - 'RNA-et kløyves ved poly(A)-signalet og får poly(A)-hale.'
+    - 'Det ferdige mRNA-et går ut gjennom kjerneporen.'
+    - 'Ribosomet finner startkodonet og begynner translasjonen.'
+  explain: 'Spleisingen er utelatt fordi den kan skje både før og etter at halen er satt på. Den må være ferdig før mRNA-et forlater kjernen.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 spm. 11 og vår 2023 kont, spm. 17' }]
+
+- id: exam-task-alternative-splicing
+  type: choice
+  topics: [rna-processing]
+  week: 17
+  prompt: 'Hvordan kan ett gen gi flere ulike proteiner ved alternativ spleising?'
+  options:
+    - { text: 'Ulike eksoner fra det samme pre-mRNA-et tas med i det modne mRNA-et', correct: true }
+    - {
+        text: 'Ribosomet hopper over kodoner den ikke trenger',
+        why: 'Ribosomet leser alle kodonene i leserammen.',
+      }
+    - {
+        text: 'DNA-sekvensen klippes ulikt i hver celletype',
+        why: 'Spleisingen skjer på RNA, ikke på DNA.',
+      }
+    - { text: 'Poly(A)-halen byttes ut med et nytt ekson', why: 'Halen koder ikke for protein.' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 kont, spm. 12' }]
+
+- id: exam-task-histone-marks
+  type: match
+  topics: [epigenetics]
+  week: 17
+  prompt: 'Koble hver epigenetisk markør til det den sier om genet.'
+  pairs:
+    - { left: 'H3K9ac på promoteren', right: 'aktivt gen' }
+    - { left: 'H3K27ac utenfor promoteren', right: 'aktiv enhancer' }
+    - { left: 'H3K9me3 over genet', right: 'heterokromatin, genet er slått av' }
+  explain: 'Acetylering åpner kromatinet. For metylering avhenger virkningen av hvilket lysin som er metylert.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 spm. 9 og høst 2024 spm. 7' }]
+
+- id: exam-task-histone-acetylation
+  type: open
+  topics: [epigenetics, chromatin]
+  week: 17
+  prompt: 'Forklar hvorfor acetylering av histonhaler gjør et gen lettere å transkribere.'
+  keywords:
+    - 'Histonhalene har mange lysiner med positiv ladning.'
+    - 'Den positive ladningen binder DNA, som er negativt ladd.'
+    - 'Acetylering nøytraliserer ladningen.'
+    - 'Bindingen til DNA blir svakere, og kromatinet åpnes.'
+    - 'Transkripsjonsfaktorer og RNA-polymerase kommer til.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 kont, spm. 16' }]
+
+- id: exam-task-dna-methylation
+  type: statements
+  topics: [dna-methylation, epigenetics]
+  week: 17
+  prompt: 'Riktig eller galt om DNA-metylering?'
+  statements:
+    - {
+        text: 'Metylgruppen settes på cytosin i et CpG-dinukleotid.',
+        true: true,
+        why: 'Produktet er 5-metylcytosin.',
+      }
+    - {
+        text: 'Metylering av promoteren slår som regel genet på.',
+        true: false,
+        why: 'Den er knyttet til gener som er slått av.',
+      }
+    - {
+        text: 'DNA-metyltransferaser (DNMT) setter på metylgruppen.',
+        true: true,
+        why: 'DNMT er samlenavnet på enzymene.',
+      }
+    - {
+        text: 'DNA-metylering endrer basesekvensen.',
+        true: false,
+        why: 'Epigenetiske endringer påvirker genuttrykket uten å endre sekvensen.',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 13 og høst 2026 kont, spm. 5' }]
+
+- id: exam-task-trna-charging
+  type: open
+  topics: [trna]
+  week: 18
+  prompt: 'Beskriv hvordan en aminosyre kobles til tRNA-et sitt.'
+  keywords:
+    - 'Enzymet er en aminoacyl-tRNA-syntetase.'
+    - 'ATP brukes, og det dannes AMP og pyrofosfat (PPi).'
+    - 'Aminosyren bindes med karboksylgruppen.'
+    - 'Den festes til 3′-enden av tRNA-et.'
+    - 'Hver syntetase kjenner igjen riktig aminosyre og riktig tRNA.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 11 og høst 2022 kont, spm. 8' }]
+
+- id: exam-task-trna-anticodon
+  type: choice
+  topics: [trna, genetic-code]
+  week: 18
+  prompt: 'Et kodon i mRNA er 5′-AUG-3′. Hvilket antikodon passer?'
+  options:
+    - { text: '5′-CAU-3′', correct: true }
+    - {
+        text: '5′-UAC-3′',
+        why: 'Basene er komplementære, men retningen er feil. Antikodonet leses motsatt vei.',
+      }
+    - { text: '5′-AUG-3′', why: 'Det er kodonet selv.' }
+    - { text: '5′-CAT-3′', why: 'RNA har uracil, ikke tymin.' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 12' }]
+
+- id: exam-task-pcr-steps
+  type: match
+  topics: [pcr]
+  week: 18
+  prompt: 'Koble hvert trinn i PCR til det som skjer.'
+  pairs:
+    - { left: 'denaturering, ca. 95 °C', right: 'de to DNA-trådene skilles' }
+    - { left: 'annealing, ca. 50–65 °C', right: 'primerne binder til hver sin tråd' }
+    - { left: 'forlengelse', right: 'polymerasen bygger nye tråder fra primerne' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 kont, spm. 11 og vår 2024 spm. 12' }]
+
+- id: exam-task-pcr-tube
+  type: choice
+  topics: [pcr]
+  week: 18
+  prompt: 'Hva trenger du i røret for å kjøre en PCR?'
+  options:
+    - { text: 'templat, to primere, dNTP, varmestabil polymerase og buffer', correct: true }
+    - {
+        text: 'templat, én primer, ddNTP, helikase og ligase',
+        why: 'Trådene skilles med varme, ikke med helikase.',
+      }
+    - {
+        text: 'templat, to RNA-primere, NTP og RNA-polymerase',
+        why: 'PCR lager DNA, og primerne er av DNA.',
+      }
+    - {
+        text: 'templat, restriksjonsenzym og ligase',
+        why: 'Dette brukes til å klippe og lime DNA.',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 12 og vår 2025 spm. 10' }]
+
+- id: exam-task-sanger
+  type: open
+  topics: [sequencing]
+  week: 18
+  prompt: 'Forklar prinsippet bak Sanger-sekvensering.'
+  keywords:
+    - 'Røret inneholder templat, primer, DNA-polymerase, dNTP og litt ddNTP.'
+    - 'De fire ddNTP-ene har hver sin fluorescerende farge.'
+    - 'Forlengelsen stopper når et ddNTP settes inn.'
+    - 'Det gir fragmenter av alle lengder.'
+    - 'Fragmentene skilles etter størrelse, og fargen på enden viser basen.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2024 spm. 12 og høst 2022 kont, spm. 14' }]
+
+- id: exam-task-dna-repair-match
+  type: match
+  topics: [dna-repair]
+  week: 16
+  prompt: 'Koble skaden til måten den repareres på.'
+  pairs:
+    - {
+        left: 'uracil i DNA etter deaminering av cytosin',
+        right: 'baseutkutting (BER) med uracil-glykosylase',
+      }
+    - { left: 'pyrimidindimer etter UV-lys', right: 'nukleotidutkutting (NER)' }
+    - { left: 'brudd i begge trådene', right: 'sammenføyning av ikke-homologe ender (NHEJ)' }
+    - {
+        left: 'feil base satt inn under replikasjonen',
+        right: '3′→5′-eksonukleasen i DNA-polymerasen',
+      }
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'høst 2025 spm. 10, vår 2024 kont, spm. 10, høst 2022 spm. 10 og vår 2025 kont, spm. 11',
+        },
+      ]
+
+- id: exam-task-replication-proteins
+  type: match
+  topics: [replication]
+  week: 16
+  prompt: 'Koble hvert protein til oppgaven det har i replikasjonen.'
+  pairs:
+    - { left: 'helikase', right: 'åpner dobbeltheliksen' }
+    - { left: 'topoisomerase', right: 'avlaster kveilingen foran gaffelen' }
+    - { left: 'primase', right: 'lager korte RNA-primere' }
+    - { left: 'DNA-polymerase', right: 'bygger ny tråd i retning 5′→3′' }
+    - { left: 'ligase', right: 'limer sammen Okazaki-fragmentene' }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2024 kont, spm. 7 og vår 2024 spm. 9' }]
+
+- id: exam-task-nuclear-import
+  type: order
+  topics: [nuclear-transport, protein-sorting]
+  week: 17
+  prompt: 'Et protein skal inn i cellekjernen. Sett trinnene i rekkefølge.'
+  items:
+    - 'Importreseptoren kjenner igjen kjernesignalet (NLS) i det ferdig foldede proteinet.'
+    - 'Reseptoren og proteinet går gjennom kjerneporen.'
+    - 'Ran-GTP binder til reseptoren inne i kjernen.'
+    - 'Proteinet slippes fri i kjernen.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2026 spm. 6 og høst 2023 kont, spm. 10' }]
+
+- id: exam-task-nucleotide-terms
+  type: statements
+  topics: [nucleotides]
+  week: 16
+  prompt: 'Riktig eller galt om basene i DNA og RNA?'
+  statements:
+    - {
+        text: 'Pyrimidinene i DNA er tymin og cytosin.',
+        true: true,
+        why: 'I RNA er de uracil og cytosin.',
+      }
+    - {
+        text: 'Et nukleosid er base, sukker og fosfat.',
+        true: false,
+        why: 'Et nukleosid er base og sukker. Med fosfat er det et nukleotid.',
+      }
+    - {
+        text: 'UV-lys kan binde to nabopyrimidiner sammen i samme tråd.',
+        true: true,
+        why: 'Det kalles en pyrimidindimer.',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 spm. 10' }]
+
+- id: exam-task-nucleotide-enzymes
+  type: match
+  topics: [nucleotide-synthesis]
+  week: 16
+  prompt: 'Koble hvert enzym til det det gjør.'
+  pairs:
+    - { left: 'ribonukleotidreduktase', right: 'lager deoksyribonukleotider av ribonukleotider' }
+    - { left: 'tymidylatsyntase', right: 'lager dTMP av dUMP' }
+    - { left: 'dihydrofolatreduktase', right: 'lager tetrahydrofolat av dihydrofolat' }
+    - { left: 'karbamoylfosfatsyntetase II', right: 'første trinn i pyrimidinsyntesen' }
+  explain: '5-fluorouracil hemmer tymidylatsyntase, og metotreksat hemmer dihydrofolatreduktase.'
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'høst 2022 spm. 8, vår 2023 spm. 8 og høst 2023 spm. 14',
+        },
+      ]
+
+- id: exam-task-telomerase
+  type: statements
+  topics: [telomerase]
+  week: 16
+  prompt: 'Riktig eller galt om telomerase?'
+  statements:
+    - {
+        text: 'Telomerase er en revers transkriptase.',
+        true: true,
+        why: 'Den lager DNA med RNA som templat.',
+      }
+    - {
+        text: 'Telomerase har med seg sitt eget RNA.',
+        true: true,
+        why: 'RNA-et brukes som templat for telomersekvensen.',
+      }
+    - {
+        text: 'Telomerase forlenger 5′-enden av DNA-et.',
+        true: false,
+        why: 'Den forlenger 3′-enden.',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 spm. 7 og vår 2023 kont, spm. 15' }]
+
+- id: exam-task-enhancer
+  type: statements
+  topics: [gene-regulation]
+  week: 17
+  prompt: 'Riktig eller galt om promotere og enhancere?'
+  statements:
+    - {
+        text: 'En enhancer må ligge rett foran genet.',
+        true: false,
+        why: 'Den kan ligge langt unna, oppstrøms, nedstrøms eller i et intron.',
+      }
+    - {
+        text: 'DNA-et danner en løkke, så enhanceren kommer nær promoteren.',
+        true: true,
+        why: 'Transkripsjonsfaktorer formidler kontakten.',
+      }
+    - {
+        text: 'RNA-polymerase II binder ved promoteren.',
+        true: true,
+        why: 'Promoteren ligger like oppstrøms for transkripsjonsstarten.',
+      }
+  review:
+    status: draft
+    sources:
+      [{ source: exam-sensor-guidance, loc: 'høst 2023 kont, spm. 11 og vår 2025 kont, spm. 8' }]
+
+- id: exam-task-translation-elongation
+  type: order
+  topics: [translation]
+  week: 18
+  prompt: 'Sett trinnene i én runde av elongeringen i rekkefølge.'
+  items:
+    - 'tRNA med riktig antikodon binder i A-setet.'
+    - 'Peptidkjeden overføres til aminosyren i A-setet.'
+    - 'Ribosomet flytter seg ett kodon mot 3′-enden.'
+    - 'Det tomme tRNA-et forlater ribosomet.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 kont, spm. 9 og høst 2024 spm. 9' }]
+
+- id: exam-task-prokaryotes
+  type: match
+  topics: [prokaryotes]
+  week: 17
+  prompt: 'Koble hvert begrep til forklaringen.'
+  pairs:
+    - { left: 'operon', right: 'gener som styres sammen' }
+    - { left: 'sigmafaktor', right: 'hjelper RNA-polymerasen å finne promoteren' }
+    - { left: 'operator', right: 'DNA-sekvensen repressoren binder til' }
+    - { left: 'polycistronisk mRNA', right: 'ett mRNA med flere leserammer' }
+  review:
+    status: draft
+    sources:
+      [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 10 og 11 og høst 2024 kont, spm. 8' }]

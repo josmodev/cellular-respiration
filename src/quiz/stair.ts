@@ -435,10 +435,21 @@ export function deriveCore(
 
 /* ---------- nøkkelspørsmål ---------- */
 
+/** Vurdert mot de offisielle settene, og ikke spurt om i noen av dem. */
+export function isNeverAsked(question: Pick<Question, 'examPapers' | 'askedRepeatedly'>): boolean {
+  return question.examPapers === 0 && !question.askedRepeatedly
+}
+
+/** Hyppigst spurte tema først. Et spørsmål som ikke er vurdert, står etter dem som er spurt om. */
+function byExamPapers(a: Question, b: Question): number {
+  return (b.examPapers ?? 0.5) - (a.examPapers ?? 0.5)
+}
+
 /**
  * Nøkkelspørsmålene i trinn 4 (SPEC 2.6): gjengangerne. Har temaet færre enn
- * `MIN_KEY_QUESTIONS`, fylles det opp med `exam-paraphrased`-spørsmål og deretter med
- * høyest vekttall. Likt sorteres i filrekkefølge.
+ * `MIN_KEY_QUESTIONS`, fylles det opp med `exam-paraphrased`-spørsmål, så med
+ * temaene som er oftest spurt om, og deretter med
+ * høyest vekttall. Det som aldri er spurt om, tas sist. Likt sorteres i filrekkefølge.
  */
 export function selectKeyQuestions(questions: readonly Question[]): Question[] {
   const repeated = questions.filter((question) => question.askedRepeatedly)
@@ -448,8 +459,10 @@ export function selectKeyQuestions(questions: readonly Question[]): Question[] {
     .filter(({ question }) => !question.askedRepeatedly)
     .sort(
       (a, b) =>
+        Number(isNeverAsked(a.question)) - Number(isNeverAsked(b.question)) ||
         Number(b.question.origin === 'exam-paraphrased') -
           Number(a.question.origin === 'exam-paraphrased') ||
+        byExamPapers(a.question, b.question) ||
         b.question.points - a.question.points ||
         a.order - b.order,
     )
@@ -697,9 +710,10 @@ export function buildStairs(graph: Graph, catalog: Catalog, uptoWeek: number | n
     const questions = catalog.questions.filter(
       (question) => question.area === area.id && inPensum(question.moduleWeek, uptoWeek),
     )
+    // Gjengangerne først, så temaene etter hvor ofte de er spurt om. Aldri spurt om: sist.
     const orderedQuestions = [
       ...questions.filter((question) => question.askedRepeatedly),
-      ...questions.filter((question) => !question.askedRepeatedly),
+      ...questions.filter((question) => !question.askedRepeatedly).sort(byExamPapers),
     ]
     const questionTasks: StairTask[] = orderedQuestions.map((question) => ({
       key: `q:${question.id}`,

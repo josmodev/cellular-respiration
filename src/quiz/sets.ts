@@ -18,7 +18,7 @@ import type { Catalog } from './catalog'
 import { examResting, lastShownDay, questionKeyOf } from './examTask'
 import type { Progress } from './progress'
 import type { ExamSetRule, ExamSets, Question } from './schema'
-import type { Stairs } from './stair'
+import { isNeverAsked, type Stairs } from './stair'
 
 /** Minutter per vekttall på eksamen, eller null når formatet ikke står i innholdet. */
 export function minutesPerPoint(sets: Pick<ExamSets, 'examFormat'> | null): number | null {
@@ -91,9 +91,10 @@ export function filterCandidates(
   return [...candidates]
 }
 
-/** Gruppen i «Moduluke N»: gjengangere (0), så `exam-paraphrased` (1), så resten (2). */
+/** Gjengangere (0), så `exam-paraphrased` (1), så resten (2), og til slutt det som aldri er spurt om. */
 function priorityOf(question: Question): number {
   if (question.askedRepeatedly) return 0
+  if (isNeverAsked(question)) return 3
   return question.origin === 'exam-paraphrased' ? 1 : 2
 }
 

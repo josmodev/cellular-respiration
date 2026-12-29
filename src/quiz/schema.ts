@@ -185,6 +185,11 @@ export const Question = z.strictObject({
   links: Links.default({ pathways: [], reactions: [], enzymes: [], metabolites: [] }),
   /** Stilt flere ganger på eksamen (se README, «Eksamensprofil»). */
   askedRepeatedly: z.boolean().default(false),
+  /**
+   * Eksamenstemaene spørsmålet øver på (content/exam/topics.yaml). Tom liste = vurdert, og ikke
+   * spurt om i de offisielle settene. Utelatt = ikke vurdert.
+   */
+  examTopics: z.array(Id).optional(),
   origin: z.enum(QUESTION_ORIGINS),
   /** Kildene (`review.sources`) er forelesningssidene stikkordene er kontrollert mot. */
   review: Review,
@@ -269,7 +274,13 @@ export const ExamSets = z.strictObject({
 
 export type Area = z.infer<typeof Area>
 export type Keyword = z.infer<typeof Keyword>
-export type Question = z.infer<typeof Question>
+export type Question = z.infer<typeof Question> & {
+  /**
+   * Hvor mange av de offisielle settene temaene i `examTopics` er med i (det høyeste av dem).
+   * Regnes ut når innholdet lastes (src/quiz/load.ts). Utelatt = ikke vurdert.
+   */
+  examPapers?: number
+}
 export type QuestionType = (typeof QUESTION_TYPES)[number]
 export type QuestionOrigin = (typeof QUESTION_ORIGINS)[number]
 export type ExamFormat = z.infer<typeof ExamFormat>

@@ -1,0 +1,218 @@
+# Regneoppgavene i «Eksamensøving». Tallene lages av src/exam/generate.ts og er øvingstall, ikke
+# målinger. Plassholderne i krøllparentes fylles inn der. Alt er utkast (draft).
+
+- id: exam-task-dose-volume
+  type: calculate
+  topics: [concentration-calculation]
+  week: 12
+  calculation: dose-volume
+  prompt: >-
+    En pasient på {weight} kg skal ha {dose} mg per kg av et medikament. Løsningen er {conc} mM, og
+    molekylvekten er {mw} g/mol. Hvor mange ml skal pasienten ha?
+  solution:
+    - 'Dosen er {weight} kg × {dose} mg/kg = {mass} mg.'
+    - 'Løsningen inneholder {conc} mmol/l × {mw} g/mol = {gl} g/l, som er {gl} mg/ml.'
+    - 'Volumet er {mass} mg ÷ {gl} mg/ml = {answer} ml.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2024 spm. 26 og vår 2024 kont, spm. 6' }]
+
+- id: exam-task-raise-level
+  type: calculate
+  topics: [concentration-calculation]
+  week: 12
+  calculation: raise-level
+  prompt: >-
+    Et stoff i blodet skal opp fra {from} til {to} nmol/l. Pasienten har {volume} liter blod.
+    Molekylvekten er {mw} g/mol, og sprøyten inneholder {stock} µg/ml. Hvor mange ml trengs?
+  solution:
+    - 'Det mangler ({to} − {from}) nmol/l × {volume} l = {missing} nmol.'
+    - '{missing} nmol × {mw} ng/nmol = {mass} µg.'
+    - 'Volumet er {mass} µg ÷ {stock} µg/ml = {answer} ml.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 spm. 8' }]
+
+- id: exam-task-mass-for-solution
+  type: calculate
+  topics: [concentration-calculation]
+  week: 12
+  calculation: mass-for-solution
+  prompt: >-
+    Du skal lage {volume} liter av en {conc} mM løsning. Stoffet har molekylvekten {mw} g/mol. Hvor
+    mange gram trenger du?
+  solution:
+    - 'Stoffmengden er {conc} mmol/l × {volume} l = {moles} mol (husk å gjøre om fra mmol).'
+    - 'Massen er {moles} mol × {mw} g/mol = {answer} g.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2026 spm. 23' }]
+
+- id: exam-task-mass-to-molar
+  type: calculate
+  topics: [concentration-calculation]
+  week: 12
+  calculation: mass-to-molar
+  prompt: Et protein på {kda} kDa har konsentrasjonen {mass} ng/ml i blodet. Hva er konsentrasjonen i nM?
+  solution:
+    - '{mass} ng/ml er det samme som {mass} µg/l, altså {gl} g/l.'
+    - '{kda} kDa betyr {mw} g/mol.'
+    - '{gl} g/l ÷ {mw} g/mol = {answer} nM.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 21 og høst 2024 kont, spm. 12' }]
+
+- id: exam-task-amount
+  type: calculate
+  topics: [concentration-calculation]
+  week: 12
+  calculation: amount
+  prompt: Et medikament har molekylvekten {mw} g/mol. Hvor mange µmol er {mass} mg?
+  solution:
+    - '{mass} mg ÷ {mw} mg/mmol gir stoffmengden i mmol.'
+    - 'Gang med 1000 for å få µmol: {answer} µmol.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2025 spm. 6 og høst 2025 kont, spm. 17' }]
+
+- id: exam-task-dilution
+  type: calculate
+  topics: [concentration-calculation]
+  week: 12
+  calculation: dilution
+  prompt: >-
+    Du har {volume} ml av en {conc} mM løsning av et stoff med molekylvekten {mw} g/mol.
+    Konsentrasjonen skal bli {target} mg/ml. Hvor mange ml væske må du tilsette?
+  solution:
+    - '{conc} mmol/l × {mw} g/mol = {gl} g/l, som er {gl} mg/ml.'
+    - 'Løsningen må fortynnes {gl} ÷ {target} = {factor} ganger.'
+    - 'Sluttvolumet er {factor} × {volume} ml, så du tilsetter {answer} ml.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2026 spm. 27' }]
+
+- id: exam-task-gibbs
+  type: calculate
+  topics: [thermodynamics]
+  week: 12
+  calculation: gibbs
+  prompt: >-
+    En reaksjon har ΔH = {dh} kJ/mol og ΔS = {ds} J/(mol·K). Regn ut ΔG ved {celsius} °C, og tenk
+    gjennom om reaksjonen er spontan.
+  solution:
+    - 'Temperaturen er {celsius} + 273 = {kelvin} K.'
+    - 'TΔS = {kelvin} K × {ds} J/(mol·K) = {tds} kJ/mol. Husk å gjøre om fra J til kJ.'
+    - 'ΔG = ΔH − TΔS = {dh} − {tds} = {answer} kJ/mol. Reaksjonen er {verdict}.'
+  review:
+    status: draft
+    sources:
+      [{ source: exam-sensor-guidance, loc: 'høst 2026 kont, spm. 16 og høst 2024 kont, spm. 18' }]
+
+- id: exam-task-nernst
+  type: calculate
+  topics: [nernst, membrane-potential]
+  week: 11
+  calculation: nernst
+  prompt: >-
+    Konsentrasjonen av {ion} er {out} mM utenfor cellen og {in} mM inne i cellen. Regn ut
+    likevektspotensialet ved 37 °C med E = 61,5 mV × log₁₀([ute]/[inne]).
+  solution:
+    - 'E = 61,5 mV × log₁₀({out}/{in}) = {answer} mV.'
+    - 'Hvilemembranpotensialet ligger mellom likevektspotensialene til Na⁺ og K⁺, nærmest K⁺, fordi membranen slipper K⁺ lettest gjennom.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2026 spm. 28' }]
+    note: Faktoren 61,5 mV gir tallene i sensorveiledningen. Kontroller hvilken faktor forelesningen bruker.
+
+- id: exam-task-carrier-frequency
+  type: calculate
+  topics: [hardy-weinberg]
+  week: 22
+  calculation: carrier-frequency
+  prompt: >-
+    En autosomal recessiv sykdom finnes hos 1 av {n} i befolkningen. Hvor mange prosent er bærere
+    når befolkningen er i Hardy–Weinberg-likevekt?
+  solution:
+    - 'q² = 1/{n}, så q = {q}.'
+    - 'p = 1 − q = {p}.'
+    - 'Bærerne er de heterozygote: 2pq = {answer} %.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2026 kont, spm. 16' }]
+
+- id: exam-task-carrier-child
+  type: calculate
+  topics: [hardy-weinberg, pedigree]
+  week: 22
+  calculation: carrier-child
+  prompt: >-
+    Kari er frisk, men har en bror med en autosomal recessiv sykdom. Foreldrene er friske. Partneren
+    er frisk og ikke i slekt med Kari. Sykdommen finnes hos 1 av {n}. Hvor mange prosent
+    sannsynlighet er det for at det første barnet får sykdommen?
+  solution:
+    - 'Begge foreldrene til Kari er bærere. Hun er frisk, så sannsynligheten for at hun er bærer, er 2/3.'
+    - 'q = {q}, så bærerfrekvensen i befolkningen er 2pq = {carrier} %.'
+    - 'To bærere får et sykt barn med sannsynlighet 1/4.'
+    - '2/3 × {carrier} % × 1/4 = {answer} %.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2026 spm. 13 og høst 2023 kont, spm. 12' }]
+
+- id: exam-task-heritability
+  type: calculate
+  topics: [multifactorial]
+  week: 21
+  calculation: heritability
+  prompt: >-
+    Konkordansraten for en egenskap er {mz} % hos eneggede og {dz} % hos toeggede tvillinger. Hvor
+    stor er arvbarheten i prosent?
+  solution:
+    - 'Arvbarheten er 2 × (konkordans eneggede − konkordans toeggede).'
+    - '2 × ({mz} − {dz}) = {answer} %.'
+    - 'Så stor del av variasjonen i befolkningen kan forklares av genetiske varianter.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2026 spm. 16' }]
+
+- id: exam-task-protein-length
+  type: calculate
+  topics: [mrna-calculation, gene-structure]
+  week: 18
+  calculation: protein-length
+  prompt: >-
+    Den kodende sekvensen i et mRNA er {bases} nukleotider lang, medregnet stoppkodonet. Hvor mange
+    aminosyrer har proteinet når det er nylaget?
+  solution:
+    - '{bases} ÷ 3 = {codons} kodoner.'
+    - 'Stoppkodonet koder ikke for noen aminosyre: {answer} aminosyrer.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2024 spm. 10' }]
+
+- id: exam-task-translate
+  type: calculate
+  topics: [genetic-code]
+  week: 17
+  calculation: translate
+  prompt: Finn startkodonet i mRNA-et, og skriv aminosyrene det koder for.
+  solution:
+    - 'Les fra det første AUG, tre og tre baser.'
+    - 'Leserammen slutter ved stoppkodonet {stop}.'
+    - 'Peptidet er {three}, eller {answer} med én bokstav.'
+  review:
+    status: draft
+    sources:
+      [{ source: exam-sensor-guidance, loc: 'høst 2025 kont, spm. 8 og vår 2024 kont, spm. 11' }]
+
+- id: exam-task-point-mutation
+  type: calculate
+  topics: [mutation-types, genetic-code]
+  week: 21
+  calculation: point-mutation
+  prompt: En punktmutasjon endrer kodonet {from} til {to}. Hva slags mutasjon er det?
+  solution:
+    - '{from} koder for {aaFrom}. {to} gir {aaTo}.'
+    - 'Mutasjonen er {answer}.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2025 spm. 13 og vår 2026 spm. 10' }]

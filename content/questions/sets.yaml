@@ -31,8 +31,7 @@ sets:
     targetPoints: 15
     note: &target >-
       Målet på 15 vekttall er designvalget i SPEC 4.3, regnet av eksamensprofilen: ren
-      intermediærmetabolisme ga 59 av 400 vekttall i de fire 2026-settene, altså 14,75 per sett
-      (spenn 11–19), rundet til 15. Det er størrelsen på metabolismedelen av et sett, ikke
+      metabolisme ga 271 av 1800 vekttall i de 18 settene fra 2022 til 2026, altså 15,1 per sett. Det er størrelsen på metabolismedelen av et sett, ikke
       vekttallene én moduluke fikk.
 
   - id: module-week-14
@@ -54,74 +53,32 @@ sets:
     note: *target
     weights:
       source: >-
-        Eksamensprofilen (exam-profile.json, «metabolismShare»): vekttall per tema i de 66
-        vekttallene oppgaven eksamen selv kaller «metabolisme», summert over de fire
-        2026-settene. Tallene kan etterprøves i metabolismeoppgaven i hvert av de fire settene i
-        SkoleForelesninger/Eksamensoppgaver/ (lokalt, ikke i git). Av de 66 er 48 lagt på
-        områdene under; de 18 andre står under `unplaced`.
+        Vekttallene i de 18 offisielle settene fra høsten 2022 til høsten 2026
+        (content/exam/papers.yaml), summert over spørsmålene der temaet er hovedtema. Testen
+        tests/exam.test.ts regner dem ut på nytt og krever at de stemmer.
       caveat: >-
-        Eksamenssettene oppgir ikke tema eller moduluke. Profilen sier selv at fordelingen bygger
-        på dens egen temaplassering, og at særlig skillet mellom modulukene 13, 14 og 15 er
-        usikkert. Plasseringen av profilens temaer i områdene her er også et anslag.
+        Eksamenssettene oppgir ikke tema. Hvilket tema et spørsmål hører til, er et anslag etter
+        sensorveiledningen, og et spørsmål som dekker flere temaer, teller bare for det første.
       areas:
-        - area: area-fat
-          points: 11
-          theme: fettsyrer/triacylglyserol
-          note: >-
-            De 11 er 8 + 3. De 8 er nedbrytning av fettsyrer (vår spm. 19 og høst-kont spm. 17,
-            4 + 4). De 3 er høst F-20, som spør hvorfor triacylglyserol har både en glukogen og
-            en ketogen del; faglig ligger den nærmere lipolysen og glukoneogenesen. Hele vekten
-            er lagt her til studenten har avgjort om de 3 skal stå her.
-        - area: area-amino-acids
-          points: 10
-          theme: aminosyre/nitrogen (AST, ureasyklus)
-        - area: area-oxphos
-          points: 9
-          theme: oksidativ fosforylering/skytler/redoks
-          note: >-
-            Av de 9 er 2 (vår spm. 22) en redoksoppgave: fullfør en dehydrogenasereaksjon og angi
-            hva som oksideres og reduseres. Den hører til temaets «redoks», men ikke til
-            oksidativ fosforylering i snever forstand.
-        - area: area-glycogen
-          points: 8
-          theme: glykogen og cAMP-kaskaden
-        - area: area-pdh-tca
-          points: 6
-          theme: sitronsyresyklus
-          note: >-
-            Profilen oppgir 6, eller 10 med begrepsoppgaven om isositratdehydrogenase. Her er 6
-            brukt, fordi begrepsoppgaven spør etter enzymbegreper og ikke etter syklusen. De 4
-            står under `unplaced`.
-        - area: area-glycolysis
-          points: 4
-          theme: glykolyseregulering
+        - { area: area-fat, points: 43, theme: nedbrytning av fettsyrer og hjernens energikilder }
+        - { area: area-glycolysis, points: 42, theme: glykolysen og reoksidering av NADH }
+        - { area: area-amino-acids, points: 33, theme: aminosyrer og nitrogen }
+        - { area: area-glycogen, points: 29, theme: glykogen }
+        - { area: area-gluconeogenesis, points: 29, theme: glukoneogenesen og leveren }
+        - { area: area-pdh-tca, points: 29, theme: pyruvat og sitronsyresyklus }
+        - { area: area-lipids, points: 23, theme: lipolyse og fettsyresyntese }
+        - { area: area-oxphos, points: 23, theme: oksidativ fosforylering }
+        - { area: area-cholesterol, points: 3, theme: HMG-CoA }
+        - { area: area-pentose-phosphate, points: 3, theme: pentosefosfatveien }
       unplaced:
-        - theme: ATP/termodynamikk
-          points: 6
+        - theme: insulin og glukagon på tvers av veiene
+          points: 7
+          reason: Gjelder flere områder samtidig.
+        - theme: ATP som energivaluta
+          points: 7
           reason: Har ikke eget område i «Øv».
-        - theme: begrepsoppgaven om isositratdehydrogenase (vår-kont spm. 22)
-          points: 4
-          reason: >-
-            Spør etter enzymbegreper ut fra isositratdehydrogenase, ikke etter
-            sitronsyresyklusen. Profilen regner den med til sitronsyresyklusen (10).
-        - theme: glukose-6-fosfat som knutepunkt/pentosefosfatvei
-          points: 4
-          reason: >-
-            I settet er dette én oppgave (vår spm. 18 a–c): glukose-6-fosfat som knutepunkt, med
-            et delspørsmål om pentosefosfatveien. Spørsmålet som tilsvarer den i «Øv»,
-            q-hub-glucose-6-phosphate, ligger i området Glykolysen. Hvordan vekttallene skal
-            fordeles på glykolysen og pentosefosfatveien, er ikke avgjort.
-        - theme: leverens rolle i faste
-          points: 4
-          reason: >-
-            Vår-kont spm. 20. Integrert metabolisme (moduluke 27) er ikke laget som område, men
-            spørsmålet som gjengir oppgaven, q-liver-blood-glucose, ligger i området
-            Glukoneogenesen, som ikke har vekt her. Om de 4 skal legges dit, er ikke avgjort.
 
 review:
   status: draft
   note: >-
-    Tallene må kontrolleres mot eksamensprofilen. Områdene uten vekt (glukoneogenesen,
-    pentosefosfatveien, lipolyse og lipidsyntese, kolesterol) står ikke i profilens liste over
-    vekttall per tema. «Metabolismedelen» trekker dem bare når temaene med vekt ikke har flere
-    spørsmål som får plass i målet; det er et valg i koden (Ø9) som studenten kan snu.
+    Temaplasseringen i content/exam/papers.yaml må kontrolleres mot settene.

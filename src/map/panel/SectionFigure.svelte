@@ -51,9 +51,11 @@
   interface Props {
     figure: SectionFigureName
     label: string
+    /** Vis tallene. Slås av når figuren er en oppgave uten tall. */
+    marks?: boolean
   }
 
-  let { figure, label }: Props = $props()
+  let { figure, label, marks = true }: Props = $props()
 
   const range = (n: number) => Array.from({ length: n }, (_, i) => i)
   const ring = (cx: number, cy: number, r: number, n: number, turn = 0) =>
@@ -218,7 +220,7 @@
       />{/each}
   {/if}
 
-  {#each SECTION_MARKS[figure] as [x, y], i (i)}
+  {#each marks ? SECTION_MARKS[figure] : [] as [x, y], i (i)}
     <circle class="mark" cx={x} cy={y} r="10" />
     <text class="number" {x} y={y + 4}>{i + 1}</text>
   {/each}

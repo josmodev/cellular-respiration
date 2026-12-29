@@ -1,0 +1,218 @@
+# Temaene på eksamen i modul 1, blokk 2: inndelingen spørsmålene i papers.yaml er sortert etter.
+#
+# Hvor ofte et tema er spurt om, står ikke her. Det regnes ut fra papers.yaml (src/exam/load.ts).
+# `area` er området i «Øv» (content/questions/areas.yaml) temaet hører til, der det finnes.
+# Inndelingen er vår egen: eksamenssettene oppgir ikke tema.
+
+groups:
+  - id: histology
+    name: 'Histologi og mikroskopi'
+  - id: molecular
+    name: 'Molekylærbiologi'
+  - id: genetics
+    name: 'Genetikk'
+  - id: metabolism
+    name: 'Metabolisme'
+  - id: enzymes
+    name: 'Proteiner, enzymer og termodynamikk'
+  - id: signalling
+    name: 'Cellesignalering og hormoner'
+  - id: cell-cycle
+    name: 'Cellesyklus, celledød og kreft'
+  - id: cell-biology
+    name: 'Cellebiologi'
+  - id: membrane
+    name: 'Membran, transport og nerveimpuls'
+  - id: embryology
+    name: 'Fosterutvikling og stamceller'
+  - id: calculation
+    name: 'Regneoppgaver'
+
+topics:
+  - { id: histology-image, group: histology, name: 'Snitt i lysmikroskop' }
+  - { id: em-image, group: histology, name: 'Elektronmikroskopbilder' }
+  - { id: tissue-recognition, group: histology, name: 'Kjenne igjen vevstypen' }
+  - { id: epithelium, group: histology, name: 'Epitel' }
+  - { id: glands, group: histology, name: 'Kjertler: serøs og mukøs' }
+  - { id: bone, group: histology, name: 'Benvev' }
+  - { id: cartilage, group: histology, name: 'Brusk' }
+  - { id: nerve-tissue, group: histology, name: 'Nervevev og myelin' }
+  - { id: muscle-tissue, group: histology, name: 'Muskelvev i mikroskopet' }
+  - { id: nucleotides, group: molecular, name: 'Nukleosid, nukleotid og baser' }
+  - { id: nucleotide-synthesis, group: molecular, name: 'Nukleotidsyntese' }
+  - { id: molecular-terms, group: molecular, name: 'Begreper i molekylærbiologi' }
+  - { id: chromatin, group: molecular, name: 'Nukleosom og kromatin' }
+  - { id: nucleolus, group: molecular, name: 'Nukleolus og ribosomer' }
+  - { id: nuclear-transport, group: molecular, name: 'Transport inn i cellekjernen' }
+  - { id: replication, group: molecular, name: 'DNA-replikasjon' }
+  - { id: telomerase, group: molecular, name: 'Telomerase og revers transkriptase' }
+  - { id: nucleic-acid-enzymes, group: molecular, name: 'Enzymer som arbeider med DNA og RNA' }
+  - { id: dna-repair, group: molecular, name: 'DNA-skade og reparasjon' }
+  - { id: gene-structure, group: molecular, name: 'Oppbygningen av et gen' }
+  - { id: mrna-calculation, group: molecular, name: 'Regne fra mRNA til protein' }
+  - { id: rna-processing, group: molecular, name: 'RNA-prosessering og spleising' }
+  - { id: gene-regulation, group: molecular, name: 'Enhancer, promoter og genregulering' }
+  - { id: epigenetics, group: molecular, name: 'Epigenetikk og histoner' }
+  - { id: dna-methylation, group: molecular, name: 'DNA-metylering' }
+  - { id: mirna, group: molecular, name: 'Mikro-RNA' }
+  - { id: genetic-code, group: molecular, name: 'Den genetiske koden og sekvenser' }
+  - { id: mutation-types, group: molecular, name: 'Typer av punktmutasjoner' }
+  - { id: trna, group: molecular, name: 'tRNA og lading' }
+  - { id: translation, group: molecular, name: 'Translasjonen' }
+  - { id: prokaryotes, group: molecular, name: 'Transkripsjon i bakterier og operon' }
+  - { id: mitochondrial-dna, group: molecular, name: 'Mitokondrielt DNA' }
+  - { id: pcr, group: molecular, name: 'PCR og qPCR' }
+  - { id: sequencing, group: molecular, name: 'DNA-sekvensering: Sanger og NGS' }
+  - { id: gel-electrophoresis, group: molecular, name: 'Gelelektroforese' }
+  - { id: pedigree, group: genetics, name: 'Slektstre og arvegang' }
+  - { id: hardy-weinberg, group: genetics, name: 'Hardy–Weinberg og bærerrisiko' }
+  - { id: meiosis, group: genetics, name: 'Meiosen' }
+  - { id: chromosome-rearrangements, group: genetics, name: 'Translokasjoner og inversjoner' }
+  - { id: segmental-duplications, group: genetics, name: 'Segmentduplikasjoner' }
+  - { id: mosaicism, group: genetics, name: 'Mosaikk' }
+  - { id: multifactorial, group: genetics, name: 'Multifaktoriell arv og tvillinger' }
+  - { id: imprinting, group: genetics, name: 'Imprinting og uniparental disomi' }
+  - { id: mitochondrial-inheritance, group: genetics, name: 'Mitokondriell arv' }
+  - { id: repeat-expansion, group: genetics, name: 'Trinukleotidrepetisjoner' }
+  - { id: mutation-origin, group: genetics, name: 'Nyoppståtte mutasjoner og foreldres alder' }
+  - { id: variant-interpretation, group: genetics, name: 'Hvilken variant gir sykdommen?' }
+  - { id: gene-therapy, group: genetics, name: 'Genterapi' }
+  - { id: genetic-variation, group: genetics, name: 'Normal genetisk variasjon' }
+  - { id: genome-elements, group: genetics, name: 'Repeterte elementer i genomet' }
+  - { id: glycolysis, group: metabolism, name: 'Glykolysen og reguleringen', area: area-glycolysis }
+  - { id: f26bp, group: metabolism, name: 'Fruktose-2,6-bisfosfat', area: area-glycolysis }
+  - { id: nadh-reoxidation, group: metabolism, name: 'Reoksidering av NADH', area: area-glycolysis }
+  - {
+      id: glucose-6-phosphate,
+      group: metabolism,
+      name: 'Glukose-6-fosfat som knutepunkt',
+      area: area-glycolysis,
+    }
+  - {
+      id: pentose-phosphate,
+      group: metabolism,
+      name: 'Pentosefosfatveien',
+      area: area-pentose-phosphate,
+    }
+  - { id: pyruvate-crossroads, group: metabolism, name: 'Pyruvat som veikryss', area: area-pdh-tca }
+  - { id: pdh, group: metabolism, name: 'Pyruvatdehydrogenase', area: area-pdh-tca }
+  - {
+      id: tca-regulation,
+      group: metabolism,
+      name: 'Regulering av sitronsyresyklus',
+      area: area-pdh-tca,
+    }
+  - {
+      id: electron-transport,
+      group: metabolism,
+      name: 'Elektrontransportkjeden',
+      area: area-oxphos,
+    }
+  - { id: uncoupling, group: metabolism, name: 'Frikoplere', area: area-oxphos }
+  - { id: atp, group: metabolism, name: 'ATP som energivaluta' }
+  - { id: redox, group: metabolism, name: 'Redoksreaksjoner', area: area-oxphos }
+  - { id: glycogen, group: metabolism, name: 'Glykogen', area: area-glycogen }
+  - { id: gluconeogenesis, group: metabolism, name: 'Glukoneogenesen', area: area-gluconeogenesis }
+  - { id: cori-cycle, group: metabolism, name: 'Cori-syklusen', area: area-gluconeogenesis }
+  - {
+      id: liver-blood-glucose,
+      group: metabolism,
+      name: 'Leveren og blodglukosen',
+      area: area-gluconeogenesis,
+    }
+  - { id: hormone-metabolism, group: metabolism, name: 'Insulin og glukagon: veier de styrer' }
+  - { id: brain-fuels, group: metabolism, name: 'Hjernens energikilder', area: area-fat }
+  - {
+      id: fatty-acid-breakdown,
+      group: metabolism,
+      name: 'Nedbrytning av fettsyrer',
+      area: area-fat,
+    }
+  - { id: atp-yield, group: metabolism, name: 'ATP-regnskap', area: area-fat }
+  - { id: lipolysis, group: metabolism, name: 'Lipolyse i fettvevet', area: area-lipids }
+  - { id: fatty-acid-synthesis, group: metabolism, name: 'Fra glukose til fett', area: area-lipids }
+  - { id: hmg-coa, group: metabolism, name: 'HMG-CoA i to veier', area: area-cholesterol }
+  - {
+      id: amino-acid-fates,
+      group: metabolism,
+      name: 'Glukogene og ketogene stoffer',
+      area: area-amino-acids,
+    }
+  - { id: transamination, group: metabolism, name: 'Transaminering', area: area-amino-acids }
+  - {
+      id: nitrogen-metabolism,
+      group: metabolism,
+      name: 'Glutamat og ammonium',
+      area: area-amino-acids,
+    }
+  - {
+      id: urea-cycle,
+      group: metabolism,
+      name: 'Nitrogen inn i ureasyklusen',
+      area: area-amino-acids,
+    }
+  - { id: enzyme-kinetics, group: enzymes, name: 'Enzymkinetikk' }
+  - { id: allosteric-kinetics, group: enzymes, name: 'Allosteriske enzymer' }
+  - { id: enzyme-regulation, group: enzymes, name: 'Regulering og enzymbegreper' }
+  - { id: protein-structure, group: enzymes, name: 'Proteinstruktur og bindinger' }
+  - { id: thermodynamics, group: enzymes, name: 'Fri energi og spontanitet' }
+  - { id: acid-base, group: enzymes, name: 'pH, pKa og buffer' }
+  - { id: water-properties, group: enzymes, name: 'Vann som løsemiddel' }
+  - { id: chemical-bonds, group: enzymes, name: 'Kjemiske bindinger' }
+  - { id: rtk-mapk, group: signalling, name: 'EGF, reseptortyrosinkinase og MAPK' }
+  - { id: insulin, group: signalling, name: 'Insulin: utskillelse og signalvei' }
+  - { id: camp-pka, group: signalling, name: 'G-protein, cAMP og PKA' }
+  - { id: second-messengers, group: signalling, name: 'Sekundære budbringere' }
+  - { id: nuclear-receptors, group: signalling, name: 'Kjernereseptorer' }
+  - { id: molecular-switches, group: signalling, name: 'Molekylære brytere' }
+  - { id: ligands-receptors, group: signalling, name: 'Ligander og reseptorer' }
+  - { id: signalling-principles, group: signalling, name: 'Prinsipper for signalering' }
+  - { id: endocrine-feedback, group: signalling, name: 'Tilbakekobling i endokrine akser' }
+  - { id: endocrine-glands, group: signalling, name: 'Endokrine kjertler og hormoner' }
+  - { id: cell-cycle-control, group: cell-cycle, name: 'R-punktet, CDK og pRB' }
+  - { id: p53, group: cell-cycle, name: 'p53 og DNA-skadesjekkpunktet' }
+  - { id: apoptosis, group: cell-cycle, name: 'Apoptose og nekrose' }
+  - { id: oncogenes, group: cell-cycle, name: 'Proto-onkogener og tumorsuppressorgener' }
+  - { id: tumor-virus, group: cell-cycle, name: 'DNA-virus og kreft' }
+  - { id: tumor-promoters, group: cell-cycle, name: 'Mutagener og tumor-promotere' }
+  - { id: dna-damage-cancer, group: cell-cycle, name: 'DNA-skade, kreft og behandling' }
+  - { id: adaptation, group: cell-cycle, name: 'Hyperplasi, hypertrofi og atrofi' }
+  - { id: asymmetric-division, group: cell-cycle, name: 'Ulike datterceller' }
+  - { id: cell-junctions, group: cell-biology, name: 'Cellekontakter' }
+  - { id: desmosomes, group: cell-biology, name: 'Desmosom og hemidesmosom' }
+  - { id: cell-adhesion, group: cell-biology, name: 'Celleadhesjonsmolekyler' }
+  - { id: basement-membrane, group: cell-biology, name: 'Basalmembranen' }
+  - { id: ecm, group: cell-biology, name: 'Ekstracellulær matriks' }
+  - { id: collagen, group: cell-biology, name: 'Kollagen' }
+  - { id: cytoskeleton, group: cell-biology, name: 'Cytoskjelettet' }
+  - { id: cilia, group: cell-biology, name: 'Cilier' }
+  - { id: protein-sorting, group: cell-biology, name: 'Sortering av proteiner' }
+  - { id: er-functions, group: cell-biology, name: 'Funksjoner til ER' }
+  - { id: lysosome, group: cell-biology, name: 'Lysosomet og sure hydrolaser' }
+  - { id: protein-degradation, group: cell-biology, name: 'Ubikvitin, proteasom og autofagi' }
+  - { id: chaperones, group: cell-biology, name: 'Chaperoner' }
+  - { id: vesicle-transport, group: cell-biology, name: 'Vesikkeltransport' }
+  - { id: endocytosis, group: cell-biology, name: 'Endocytose' }
+  - { id: exocytosis, group: cell-biology, name: 'Eksocytose og SNARE' }
+  - { id: muscle-contraction, group: cell-biology, name: 'Sarkomer og muskelkontraksjon' }
+  - { id: membrane-permeability, group: membrane, name: 'Cellemembranen som barriere' }
+  - { id: membrane-proteins, group: membrane, name: 'Proteiner i membranen' }
+  - { id: membrane-fluidity, group: membrane, name: 'Membranfluiditet' }
+  - { id: membrane-transport, group: membrane, name: 'Primær og sekundær aktiv transport' }
+  - { id: osmosis, group: membrane, name: 'Osmose og cellevolum' }
+  - { id: diffusion, group: membrane, name: 'Diffusjon og Ficks lov' }
+  - { id: membrane-potential, group: membrane, name: 'Membranpotensialet' }
+  - { id: nernst, group: membrane, name: 'Nernst-ligningen' }
+  - { id: action-potential, group: membrane, name: 'Aksjonspotensialet' }
+  - { id: synapse, group: membrane, name: 'Synapser' }
+  - { id: germ-layers, group: embryology, name: 'Gastrulering og kimlag' }
+  - { id: neural-crest, group: embryology, name: 'Nevrallisten' }
+  - { id: regionalisation, group: embryology, name: 'Regionalisering og segmentering' }
+  - { id: teratogens, group: embryology, name: 'Teratogener' }
+  - { id: stem-cells, group: embryology, name: 'Stamceller' }
+  - { id: fertilisation, group: embryology, name: 'Befruktning og blastocyst' }
+  - { id: concentration-calculation, group: calculation, name: 'Molaritet og dose' }
+
+review:
+  status: draft
+  note: Inndelingen i temaer er et anslag og ikke noe eksamenssettene selv oppgir.

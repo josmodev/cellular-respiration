@@ -11,6 +11,7 @@
   type: explain
   points: 4
   askedRepeatedly: true
+  examTopics: [f26bp]
   origin: exam-paraphrased
   prompt: >-
     Fruktose-2,6-bisfosfat regnes som en nøkkeleffektor i leverens karbohydratmetabolisme.
@@ -44,6 +45,7 @@
   topic: PFK-1 som kontrollpunkt
   type: explain
   points: 4
+  examTopics: [glycolysis, f26bp]
   origin: lecture
   prompt: >-
     PFK-1 er det viktigste kontrollenzymet i glykolysen. Gjør kort rede for reaksjonen det
@@ -70,6 +72,7 @@
   topic: Heksokinase og glukokinase
   type: compare
   points: 4
+  examTopics: [glycolysis]
   origin: exam-paraphrased
   prompt: >-
     Sammenlign heksokinase og glukokinase: hvor finnes de, hvordan skiller de seg kinetisk,
@@ -95,6 +98,7 @@
   topic: De irreversible trinnene
   type: list
   points: 3
+  examTopics: [glycolysis]
   origin: lecture
   prompt: >-
     Angi de tre irreversible trinnene i glykolysen med enzymnavn, og forklar kort hvorfor
@@ -120,6 +124,7 @@
   topic: Substratnivåfosforylering
   type: list
   points: 3
+  examTopics: [glycolysis]
   origin: exam-paraphrased
   prompt: >-
     Glykolysen danner ATP ved substratnivåfosforylering. Angi de to reaksjonene med
@@ -147,6 +152,7 @@
   topic: Laktat og regenerering av NAD⁺
   type: explain
   points: 3
+  examTopics: [nadh-reoxidation]
   origin: exam-paraphrased
   prompt: >-
     Hvorfor må pyruvat reduseres til laktat når cellen mangler oksygen eller mitokondrier?
@@ -175,6 +181,7 @@
   topic: Regulering av pyruvatkinase
   type: explain
   points: 3
+  examTopics: [glycolysis]
   origin: exam-paraphrased
   prompt: >-
     Forklar hvordan pyruvatkinase reguleres, og hvorfor leverens isoenzym blir mindre
@@ -199,6 +206,7 @@
   topic: 2 eller «5 eller 7» ATP
   type: explain
   points: 3
+  examTopics: [nadh-reoxidation]
   origin: lecture
   prompt: >-
     Glykolysen gir 2 ATP per glukose uten oksygen, men «5 eller 7» med oksygen. Forklar
@@ -225,6 +233,7 @@
   topic: Erytrocyttens stoffskifte
   type: explain
   points: 3
+  examTopics: []
   origin: lecture
   prompt: >-
     Erytrocytter har et svært begrenset stoffskifte. Hvilke veier har de, hvilke mangler
@@ -253,6 +262,7 @@
   type: hub
   points: 4
   askedRepeatedly: true
+  examTopics: [glucose-6-phosphate]
   origin: exam-paraphrased
   prompt: >-
     Glukose-6-fosfat er et knutepunkt i metabolismen. Nevn fire veier det kan gå inn i, og

@@ -93,6 +93,7 @@
     type Stairs,
     type StepNo,
     stairStatus,
+    isNeverAsked,
   } from '../stair'
   import { digitOf, hasModifier, isActivatable, isTyping } from './keys'
 
@@ -544,6 +545,8 @@
           <span class="tag"><b>{formatPoints(question.points)}</b> vekttall</span>
           {#if question.askedRepeatedly}
             <span class="tag repeated" title={EXAM_UI.repeatedTitle}>{EXAM_UI.repeated}</span>
+          {:else if isNeverAsked(question)}
+            <span class="tag none" title={EXAM_UI.neverAskedTitle}>{EXAM_UI.neverAsked}</span>
           {/if}
           {#if question.origin === 'exam-paraphrased'}
             <span class="tag" title={EXAM_UI.fromExamTitle}>{EXAM_UI.fromExam}</span>

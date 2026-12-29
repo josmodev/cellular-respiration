@@ -61,6 +61,7 @@
     textbook: 'book-open',
     'course-guide': 'book-open',
     article: 'scroll-text',
+    exam: 'list-checks',
     guideline: 'list-checks',
     database: 'network',
   }

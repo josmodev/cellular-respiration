@@ -399,6 +399,7 @@ export const PANEL_UI = {
     textbook: 'Lærebok',
     'course-guide': 'Kurshefte',
     article: 'Artikkel',
+    exam: 'Eksamen',
     guideline: 'Retningslinje',
     database: 'Database',
   },

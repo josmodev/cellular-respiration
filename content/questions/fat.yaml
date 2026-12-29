@@ -7,6 +7,7 @@
   type: explain
   points: 4
   askedRepeatedly: true
+  examTopics: [fatty-acid-breakdown]
   origin: exam-paraphrased
   prompt: >-
     En langkjedet fettsyre skal forbrennes i en muskelcelle. Hvilke tre etapper må den
@@ -47,6 +48,7 @@
   type: explain
   points: 3
   askedRepeatedly: true
+  examTopics: [fatty-acid-breakdown]
   origin: exam-paraphrased
   prompt: >-
     Hva hindrer at fettsyrer som nettopp er laget, brytes ned igjen med en gang?
@@ -83,6 +85,7 @@
   topic: Hvor og når fettsyrer brytes ned
   type: list
   points: 3
+  examTopics: [fatty-acid-breakdown]
   origin: exam-paraphrased
   prompt: >-
     I hvilke vev og under hvilke betingelser brytes fettsyrer ned, og hva er produktene?
@@ -113,6 +116,7 @@
   topic: Hva aktiveringen koster
   type: explain
   points: 2
+  examTopics: [atp-yield]
   origin: lecture
   prompt: >-
     Hvorfor regnes aktiveringen av én fettsyre som en kostnad på to ATP, når bare ett
@@ -138,6 +142,7 @@
   topic: Én runde β-oksidasjon
   type: list
   points: 3
+  examTopics: [fatty-acid-breakdown]
   origin: lecture
   prompt: >-
     Angi de fire reaksjonene i én runde av β-oksidasjonen, og hvilke koenzymer som
@@ -166,6 +171,7 @@
   topic: Karnitinskyttelen
   type: explain
   points: 3
+  examTopics: [fatty-acid-breakdown]
   origin: lecture
   prompt: >-
     Hvorfor trengs karnitinskyttelen, og hvordan virker den trinn for trinn?
@@ -191,6 +197,7 @@
   topic: Ketonlegemer ved faste
   type: explain
   points: 4
+  examTopics: [brain-fuels]
   origin: exam-paraphrased
   prompt: >-
     Forklar hvorfor leveren lager ketonlegemer ved langvarig faste, og hvilke vev som
@@ -223,6 +230,7 @@
   topic: Fettsyrer med odde antall karbon
   type: list
   points: 2
+  examTopics: []
   origin: lecture
   prompt: >-
     Hva blir igjen når en fettsyre med odde antall karbonatomer er brutt ned, og hvor går
@@ -246,6 +254,7 @@
   topic: Hjernens brensel
   type: list
   points: 3
+  examTopics: [brain-fuels]
   origin: exam-paraphrased
   prompt: >-
     Hvilke av disse kan hjernen bruke som energikilde, direkte eller først etter at leveren

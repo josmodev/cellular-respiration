@@ -2,6 +2,7 @@
 // trappens tilstand, antall i dag og «Fortsett»; summen per moduluke; anbefalingen «Neste».
 // Ingen nettleser og ingen lagring. Siden selv har ingen oppgaver: hver rad er en lenke inn i
 // kartet (src/quiz/practiceLink.ts).
+import type { ExamProfile } from '../exam/profile'
 import type { Catalog } from './catalog'
 import { stairProgressOf } from './progress'
 import type { Progress } from './progress'
@@ -102,15 +103,40 @@ export function pointsPerWeek(catalog: Pick<Catalog, 'questions'>): Map<number, 
 }
 
 /**
+ * Eksamensvekten til hvert tema: vekttallene de offisielle settene har gitt for eksamenstemaene
+ * spørsmålene i temaet øver på, i snitt per sett. Et eksamenstema telles én gang per tema.
+ */
+export function examWeightPerArea(
+  catalog: Pick<Catalog, 'questions'>,
+  profile: Pick<ExamProfile, 'topics' | 'papers'>,
+): Map<string, number> {
+  const topics = new Map<string, Set<string>>()
+  for (const { area, examTopics } of catalog.questions) {
+    const own = topics.get(area) ?? new Set<string>()
+    for (const id of examTopics ?? []) own.add(id)
+    topics.set(area, own)
+  }
+  return new Map(
+    [...topics].map(([area, ids]) => [
+      area,
+      [...ids].reduce((sum, id) => sum + (profile.topics.get(id)?.points ?? 0), 0) /
+        Math.max(1, profile.papers),
+    ]),
+  )
+}
+
+/**
  * Anbefalingen under «Start dagens repetisjon» (SPEC 4.1): temaet med lavest «Fortsett»-trinn
  * blant temaene i pensum hittil. Ved likt trinn kommer et tema du er i gang med, foran et du
- * ikke har begynt på (ellers peker «Neste» bort fra det du holder på med), så tyngste moduluke
+ * ikke har begynt på (ellers peker «Neste» bort fra det du holder på med), så temaet som gir
+ * flest vekttall på eksamen (`areaWeights`), så tyngste moduluke
  * (flest vekttall i spørsmålene), så temaenes rekkefølge. Null når alt er bestått eller ingen
  * tema er i pensum.
  */
 export function recommendation(
   weeks: readonly OverviewWeek[],
   weekPoints: ReadonlyMap<number, number>,
+  areaWeights: ReadonlyMap<string, number> = new Map(),
 ): { areaId: string; name: string; step: StepNo } | null {
   let best: (OverviewRow & { next: StepNo }) | null = null
   for (const week of weeks) {
@@ -127,6 +153,11 @@ export function recommendation(
       }
       if (row.started !== best.started) {
         if (row.started) best = candidate
+        continue
+      }
+      const exam = (areaWeights.get(row.areaId) ?? 0) - (areaWeights.get(best.areaId) ?? 0)
+      if (exam !== 0) {
+        if (exam > 0) best = candidate
         continue
       }
       const heavier = (weekPoints.get(row.week) ?? 0) - (weekPoints.get(best.week) ?? 0)

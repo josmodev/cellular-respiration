@@ -7,6 +7,7 @@
   topic: Lading av tRNA
   type: explain
   points: 4
+  examTopics: [trna]
   origin: lecture
   prompt: >-
     Hvordan blir en aminosyre festet til riktig tRNA, og hva brukes energien til?
@@ -30,6 +31,7 @@
   topic: Initiering av translasjonen
   type: explain
   points: 4
+  examTopics: [translation]
   origin: lecture
   prompt: >-
     Forklar hvordan translasjonen starter i en eukaryot celle.
@@ -53,6 +55,7 @@
   topic: Setene i ribosomet
   type: list
   points: 3
+  examTopics: [translation]
   origin: lecture
   prompt: >-
     Hvilke tre bindingsseter for tRNA har ribosomet, og hva skjer i hvert av dem?
@@ -73,6 +76,7 @@
   topic: Elongering
   type: explain
   points: 4
+  examTopics: [translation]
   origin: lecture
   prompt: >-
     Beskriv én runde av elongeringen i translasjonen.
@@ -97,6 +101,7 @@
   topic: Terminering
   type: explain
   points: 3
+  examTopics: [translation]
   origin: lecture
   prompt: >-
     Hva skjer når ribosomet når et stoppkodon?
@@ -119,6 +124,7 @@
   topic: Proteiner til ER
   type: explain
   points: 4
+  examTopics: [protein-sorting]
   origin: lecture
   prompt: >-
     Hvordan kommer et sekretorisk protein inn i ER?
@@ -143,6 +149,7 @@
   topic: Kvalitetskontroll av mRNA
   type: explain
   points: 3
+  examTopics: [mutation-types]
   origin: lecture
   prompt: >-
     Hvordan oppdager cellen et mRNA med et stoppkodon for tidlig, og hva skjer med det?

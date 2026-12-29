@@ -14,6 +14,7 @@
   topic: Nukleosid og nukleotid
   type: explain
   points: 3
+  examTopics: [nucleotides]
   origin: lecture
   prompt: >-
     Forklar forskjellen på en base, et nukleosid og et nukleotid, og hva som skiller
@@ -42,6 +43,7 @@
   topic: Nukleotidenes funksjoner
   type: list
   points: 3
+  examTopics: [nucleotides]
   origin: lecture
   prompt: >-
     Nukleotider er mer enn byggesteiner i DNA og RNA. Gjør kort rede for tre andre
@@ -73,6 +75,7 @@
   topic: Nysyntese og gjenbruk
   type: compare
   points: 3
+  examTopics: []
   origin: lecture
   prompt: >-
     Cellene har to måter å skaffe seg nukleotider på. Beskriv kort de to, hva de har felles,
@@ -100,6 +103,7 @@
   topic: PRPP og reguleringen av purinsyntesen
   type: explain
   points: 3
+  examTopics: []
   origin: lecture
   prompt: >-
     Gjør kort rede for syntesen av PRPP og det første trinnet i purinsyntesen, og forklar
@@ -131,6 +135,7 @@
   topic: Ribonukleotidreduktase
   type: explain
   points: 3
+  examTopics: [nucleotide-synthesis]
   origin: lecture
   prompt: >-
     DNA er bygget av deoksyribonukleotider. Forklar hvordan cellen lager dem, hvor
@@ -157,6 +162,7 @@
   topic: Tymidylat, folat og cellegifter
   type: explain
   points: 4
+  examTopics: [nucleotide-synthesis]
   origin: lecture
   prompt: >-
     To mye brukte cellegifter virker på syntesen av tymidinnukleotidet til DNA. Beskriv
@@ -187,6 +193,7 @@
   topic: Purinnedbrytning til urinsyre
   type: explain
   points: 3
+  examTopics: []
   origin: lecture
   prompt: >-
     Beskriv i hovedtrekk hvordan AMP og GMP brytes ned i kroppen, og hva sluttproduktet er.
@@ -220,6 +227,7 @@
   topic: Urinsyregikt og allopurinol
   type: explain
   points: 3
+  examTopics: []
   origin: lecture
   prompt: >-
     Hva er urinsyregikt (podagra), hva skyldes det oftest, og hvordan virker allopurinol?
@@ -251,6 +259,7 @@
   topic: Lesch–Nyhans syndrom
   type: predict
   points: 3
+  examTopics: []
   origin: lecture
   prompt: >-
     En gutt har nesten ingen aktivitet av hypoksantin-guanin-fosforibosyltransferase (HGPRT).
@@ -282,6 +291,7 @@
   topic: ADA-mangel og SCID
   type: explain
   points: 3
+  examTopics: []
   origin: lecture
   prompt: >-
     Mangel på adenosindeaminase (ADA) gir alvorlig kombinert immunsvikt (SCID). Forklar
@@ -309,6 +319,7 @@
   topic: Karbamylfosfatsyntetase I og II
   type: compare
   points: 3
+  examTopics: [nucleotide-synthesis]
   origin: lecture
   prompt: >-
     Levercellen lager karbamylfosfat med to ulike enzymer. Sammenlign dem: hvor de sitter,

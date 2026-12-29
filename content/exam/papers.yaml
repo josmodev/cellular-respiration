@@ -1,0 +1,626 @@
+# Alle spørsmålene i de 18 offisielle eksamenssettene i modul 1, blokk 2, fra høsten 2022 til høsten
+# 2026: ett innslag per spørsmål, i settets rekkefølge, med vekttall og tema (topics.yaml).
+# Hovedtemaet står først. Selve oppgavetekstene står ikke her: de er opphavsrettsbeskyttet og
+# ligger bare lokalt, i SkoleForelesninger/Eksamensoppgaver/ (ikke i git).
+#
+# Vekttallene er lest fra settene og er 100 i hvert sett (tests/exam.test.ts). Plasseringen i
+# temaer er gjort ut fra oppgaven og sensorveiledningen, og er et anslag. Vår 2022 er ikke
+# publisert av UiO.
+
+papers:
+  - id: exam-2022-autumn
+    name: 'Høst 2022'
+    date: '2022-10-07'
+    questions:
+      - { points: 3, topics: [apoptosis] } # 1
+      - { points: 3, topics: [p53] } # 2
+      - { points: 3, topics: [rtk-mapk] } # 3
+      - { points: 3, topics: [endocrine-feedback] } # 4
+      - { points: 3, topics: [thermodynamics] } # 5
+      - { points: 3, topics: [membrane-proteins] } # 6
+      - { points: 3, topics: [mrna-calculation] } # 7
+      - { points: 3, topics: [nucleotide-synthesis] } # 8
+      - { points: 3, topics: [chromatin, epigenetics] } # 9
+      - { points: 4, topics: [dna-repair] } # 10
+      - { points: 4, topics: [pedigree] } # 11
+      - { points: 2, topics: [mutation-origin] } # 12
+      - { points: 4, topics: [segmental-duplications] } # 13
+      - { points: 3, topics: [multifactorial] } # 14
+      - { points: 3, topics: [glycogen] } # 15
+      - { points: 4, topics: [glycogen] } # 16
+      - { points: 3, topics: [gluconeogenesis] } # 17
+      - { points: 4, topics: [fatty-acid-breakdown] } # 18
+      - { points: 3, topics: [insulin] } # 19
+      - { points: 3, topics: [membrane-permeability] } # 20
+      - { points: 3, topics: [collagen] } # 21
+      - { points: 3, topics: [cilia] } # 22
+      - { points: 3, topics: [cell-junctions, desmosomes] } # 23
+      - { points: 4, topics: [protein-sorting] } # 24
+      - { points: 3, topics: [lysosome, concentration-calculation] } # 25
+      - { points: 3, topics: [chemical-bonds] } # 26
+      - { points: 3, topics: [synapse] } # 27
+      - { points: 3, topics: [germ-layers] } # 28
+      - { points: 4, topics: [bone, histology-image] } # 29
+      - { points: 3, topics: [bone, ecm] } # 30
+      - { points: 4, topics: [histology-image, tissue-recognition] } # 31
+  - id: exam-2022-autumn-resit
+    name: 'Høst 2022, kont'
+    date: '2022-11-11'
+    questions:
+      - { points: 3, topics: [cell-cycle-control] } # 1
+      - { points: 3, topics: [oncogenes] } # 2
+      - { points: 3, topics: [second-messengers] } # 3
+      - { points: 2, topics: [endocrine-feedback] } # 4
+      - { points: 3, topics: [enzyme-regulation] } # 5
+      - { points: 1, topics: [protein-structure] } # 6
+      - { points: 2, topics: [genetic-code] } # 7
+      - { points: 2, topics: [trna] } # 8
+      - { points: 3, topics: [translation] } # 9
+      - { points: 3, topics: [nucleotides] } # 10
+      - { points: 4, topics: [gene-structure] } # 11
+      - { points: 3, topics: [mirna] } # 12
+      - { points: 4, topics: [pedigree, mitochondrial-inheritance] } # 13
+      - { points: 4, topics: [sequencing] } # 14
+      - { points: 4, topics: [multifactorial] } # 15
+      - { points: 5, topics: [nadh-reoxidation] } # 16
+      - { points: 4, topics: [thermodynamics] } # 17
+      - { points: 4, topics: [glycogen, gluconeogenesis] } # 18
+      - { points: 3, topics: [hormone-metabolism] } # 19
+      - { points: 6, topics: [muscle-contraction] } # 20
+      - { points: 3, topics: [nerve-tissue] } # 21
+      - { points: 4, topics: [cell-junctions] } # 22
+      - { points: 3, topics: [chaperones, protein-structure] } # 23
+      - { points: 6, topics: [protein-degradation] } # 24
+      - { points: 4, topics: [action-potential] } # 25
+      - { points: 4, topics: [regionalisation] } # 26
+      - { points: 3, topics: [cartilage, histology-image] } # 27
+      - { points: 4, topics: [cartilage] } # 28
+      - { points: 3, topics: [histology-image, tissue-recognition] } # 29
+  - id: exam-2023-spring
+    name: 'Vår 2023'
+    date: '2023-03-31'
+    questions:
+      - { points: 4, topics: [insulin] } # 1
+      - { points: 3, topics: [nuclear-receptors] } # 2
+      - { points: 5, topics: [p53] } # 3
+      - { points: 3, topics: [enzyme-kinetics] } # 4
+      - { points: 3, topics: [protein-structure] } # 5
+      - { points: 2, topics: [mitochondrial-dna] } # 6
+      - { points: 2, topics: [telomerase] } # 7
+      - { points: 3, topics: [nucleotide-synthesis] } # 8
+      - { points: 3, topics: [chromatin] } # 9
+      - { points: 2, topics: [nucleolus] } # 10
+      - { points: 2, topics: [nucleolus] } # 11
+      - { points: 6, topics: [hardy-weinberg] } # 12
+      - { points: 3, topics: [mosaicism] } # 13
+      - { points: 3, topics: [meiosis] } # 14
+      - { points: 2, topics: [gene-therapy] } # 15
+      - { points: 3, topics: [glycolysis] } # 16
+      - { points: 3, topics: [fatty-acid-synthesis] } # 17
+      - { points: 5, topics: [transamination] } # 18
+      - { points: 3, topics: [f26bp] } # 19
+      - { points: 3, topics: [thermodynamics] } # 20
+      - { points: 3, topics: [membrane-transport] } # 21
+      - { points: 4, topics: [cell-adhesion] } # 22
+      - { points: 3, topics: [collagen] } # 23
+      - { points: 3, topics: [er-functions] } # 24
+      - { points: 3, topics: [cytoskeleton, vesicle-transport] } # 25
+      - { points: 3, topics: [endocytosis, rtk-mapk] } # 26
+      - { points: 2, topics: [protein-structure] } # 27
+      - { points: 2, topics: [membrane-potential] } # 28
+      - { points: 5, topics: [fertilisation] } # 29
+      - { points: 6, topics: [histology-image, tissue-recognition] } # 30
+      - { points: 3, topics: [epithelium, histology-image] } # 31
+  - id: exam-2023-spring-resit
+    name: 'Vår 2023, kont'
+    date: '2023-05-12'
+    questions:
+      - { points: 3, topics: [histology-image, tissue-recognition] } # 1
+      - { points: 4, topics: [nerve-tissue, em-image] } # 2
+      - { points: 3, topics: [glands, histology-image] } # 3
+      - { points: 2, topics: [endocrine-feedback] } # 4
+      - { points: 1, topics: [endocrine-feedback] } # 5
+      - { points: 1, topics: [nuclear-receptors] } # 6
+      - { points: 3, topics: [molecular-switches] } # 7
+      - { points: 3, topics: [apoptosis] } # 8
+      - { points: 3, topics: [tumor-virus] } # 9
+      - { points: 4, topics: [enzyme-kinetics] } # 10
+      - { points: 3, topics: [protein-structure] } # 11
+      - { points: 2, topics: [water-properties] } # 12
+      - { points: 1, topics: [genetic-code] } # 13
+      - { points: 2, topics: [nucleotide-synthesis] } # 14
+      - { points: 2, topics: [telomerase] } # 15
+      - { points: 4, topics: [epigenetics] } # 16
+      - { points: 4, topics: [rna-processing] } # 17
+      - { points: 3, topics: [pedigree] } # 18
+      - { points: 3, topics: [imprinting] } # 19
+      - { points: 3, topics: [multifactorial] } # 20
+      - { points: 3, topics: [variant-interpretation] } # 21
+      - { points: 4, topics: [cori-cycle] } # 22
+      - { points: 4, topics: [fatty-acid-breakdown] } # 23
+      - { points: 5, topics: [pdh] } # 24
+      - { points: 4, topics: [pyruvate-crossroads] } # 25
+      - { points: 3, topics: [membrane-permeability] } # 26
+      - { points: 2, topics: [cell-junctions] } # 27
+      - { points: 4, topics: [neural-crest] } # 28
+      - { points: 4, topics: [action-potential] } # 29
+      - { points: 5, topics: [exocytosis, concentration-calculation] } # 30
+      - { points: 5, topics: [chaperones, protein-degradation] } # 31
+      - { points: 3, topics: [cytoskeleton] } # 32
+  - id: exam-2023-autumn
+    name: 'Høst 2023'
+    date: '2023-10-06'
+    questions:
+      - { points: 4, topics: [cartilage, histology-image] } # 1
+      - { points: 5, topics: [glands, histology-image] } # 2
+      - { points: 3, topics: [em-image] } # 3
+      - { points: 3, topics: [cell-cycle-control] } # 4
+      - { points: 4, topics: [p53] } # 5
+      - { points: 4, topics: [endocrine-feedback] } # 6
+      - { points: 4, topics: [camp-pka, concentration-calculation] } # 7
+      - { points: 2, topics: [enzyme-regulation] } # 8
+      - { points: 4, topics: [enzyme-regulation] } # 9
+      - { points: 2, topics: [prokaryotes] } # 10
+      - { points: 2, topics: [prokaryotes] } # 11
+      - { points: 3, topics: [trna] } # 12
+      - { points: 3, topics: [dna-methylation, epigenetics] } # 13
+      - { points: 3, topics: [nucleotide-synthesis] } # 14
+      - { points: 3, topics: [meiosis] } # 15
+      - { points: 3, topics: [chromosome-rearrangements] } # 16
+      - { points: 3, topics: [pedigree] } # 17
+      - { points: 2, topics: [mutation-origin] } # 18
+      - { points: 4, topics: [multifactorial] } # 19
+      - { points: 3, topics: [repeat-expansion] } # 20
+      - { points: 4, topics: [gluconeogenesis] } # 21
+      - { points: 4, topics: [amino-acid-fates] } # 22
+      - { points: 3, topics: [hmg-coa] } # 23
+      - { points: 5, topics: [glycogen] } # 24
+      - { points: 3, topics: [cell-junctions, desmosomes] } # 25
+      - { points: 4, topics: [cytoskeleton, muscle-contraction] } # 26
+      - { points: 4, topics: [vesicle-transport] } # 27
+      - { points: 3, topics: [lysosome] } # 28
+      - { points: 3, topics: [membrane-potential] } # 29
+      - { points: 3, topics: [diffusion] } # 30
+  - id: exam-2023-autumn-resit
+    name: 'Høst 2023, kont'
+    date: '2023-11-10'
+    questions:
+      - { points: 4, topics: [em-image, epithelium] } # 1
+      - { points: 4, topics: [glands, histology-image] } # 2
+      - { points: 4, topics: [bone, ecm] } # 3
+      - { points: 3, topics: [apoptosis] } # 4
+      - { points: 3, topics: [dna-damage-cancer] } # 5
+      - { points: 2, topics: [ligands-receptors] } # 6
+      - { points: 2, topics: [endocrine-feedback] } # 7
+      - { points: 3, topics: [rtk-mapk] } # 8
+      - { points: 3, topics: [nucleotides] } # 9
+      - { points: 4, topics: [nuclear-transport] } # 10
+      - { points: 5, topics: [gene-regulation, epigenetics] } # 11
+      - { points: 6, topics: [hardy-weinberg] } # 12
+      - { points: 3, topics: [mitochondrial-inheritance] } # 13
+      - { points: 2, topics: [variant-interpretation] } # 14
+      - { points: 2, topics: [gene-therapy] } # 15
+      - { points: 3, topics: [genome-elements] } # 16
+      - { points: 3, topics: [allosteric-kinetics] } # 17
+      - { points: 3, topics: [enzyme-kinetics] } # 18
+      - { points: 4, topics: [nitrogen-metabolism] } # 19
+      - { points: 6, topics: [fatty-acid-breakdown, atp-yield] } # 20
+      - { points: 4, topics: [fatty-acid-breakdown] } # 21
+      - { points: 3, topics: [lipolysis] } # 22
+      - { points: 5, topics: [cytoskeleton] } # 23
+      - { points: 3, topics: [cell-adhesion] } # 24
+      - { points: 3, topics: [endocytosis] } # 25
+      - { points: 4, topics: [protein-sorting] } # 26
+      - { points: 3, topics: [osmosis] } # 27
+      - { points: 3, topics: [stem-cells] } # 28
+      - { points: 3, topics: [regionalisation] } # 29
+  - id: exam-2024-spring
+    name: 'Vår 2024'
+    date: '2024-04-11'
+    questions:
+      - { points: 3, topics: [bone, histology-image] } # 1
+      - { points: 3, topics: [nerve-tissue, histology-image] } # 2
+      - { points: 4, topics: [em-image, muscle-tissue] } # 3
+      - { points: 4, topics: [oncogenes] } # 4
+      - { points: 2, topics: [adaptation] } # 5
+      - { points: 2, topics: [signalling-principles] } # 6
+      - { points: 2, topics: [camp-pka] } # 7
+      - { points: 2, topics: [endocrine-feedback] } # 8
+      - { points: 4, topics: [replication] } # 9
+      - { points: 3, topics: [gene-structure, mrna-calculation] } # 10
+      - { points: 3, topics: [trna] } # 11
+      - { points: 4, topics: [pcr] } # 12
+      - { points: 4, topics: [pedigree] } # 13
+      - { points: 6, topics: [sequencing, mosaicism] } # 14
+      - { points: 2, topics: [chromosome-rearrangements] } # 15
+      - { points: 6, topics: [enzyme-kinetics, allosteric-kinetics] } # 16
+      - { points: 4, topics: [nadh-reoxidation] } # 17
+      - { points: 3, topics: [pentose-phosphate] } # 18
+      - { points: 3, topics: [liver-blood-glucose] } # 19
+      - { points: 4, topics: [f26bp, enzyme-kinetics] } # 20
+      - { points: 2, topics: [concentration-calculation] } # 21
+      - { points: 4, topics: [protein-sorting, nuclear-transport] } # 22
+      - { points: 4, topics: [protein-degradation] } # 23
+      - { points: 4, topics: [cytoskeleton, cilia] } # 24
+      - { points: 3, topics: [collagen] } # 25
+      - { points: 3, topics: [membrane-permeability] } # 26
+      - { points: 6, topics: [action-potential] } # 27
+      - { points: 4, topics: [teratogens, regionalisation] } # 28
+      - { points: 2, topics: [acid-base] } # 29
+  - id: exam-2024-spring-resit
+    name: 'Vår 2024, kont'
+    date: '2024-05-16'
+    questions:
+      - { points: 3, topics: [glands, histology-image] } # 1
+      - { points: 3, topics: [histology-image, tissue-recognition] } # 2
+      - { points: 3, topics: [em-image] } # 3
+      - { points: 3, topics: [asymmetric-division] } # 4
+      - { points: 3, topics: [tumor-virus, apoptosis] } # 5
+      - { points: 2, topics: [concentration-calculation] } # 6
+      - { points: 1, topics: [ligands-receptors] } # 7
+      - { points: 2, topics: [molecular-switches] } # 8
+      - { points: 2, topics: [endocrine-glands] } # 9
+      - { points: 5, topics: [dna-repair] } # 10
+      - { points: 3, topics: [genetic-code] } # 11
+      - { points: 2, topics: [rna-processing] } # 12
+      - { points: 2, topics: [nucleotide-synthesis] } # 13
+      - { points: 4, topics: [hardy-weinberg] } # 14
+      - { points: 5, topics: [imprinting] } # 15
+      - { points: 3, topics: [epigenetics] } # 16
+      - { points: 4, topics: [enzyme-kinetics] } # 17
+      - { points: 3, topics: [protein-structure] } # 18
+      - { points: 5, topics: [brain-fuels] } # 19
+      - { points: 5, topics: [electron-transport] } # 20
+      - { points: 2, topics: [uncoupling] } # 21
+      - { points: 4, topics: [lipolysis, fatty-acid-synthesis] } # 22
+      - { points: 4, topics: [gluconeogenesis, brain-fuels] } # 23
+      - { points: 2, topics: [acid-base] } # 24
+      - { points: 5, topics: [protein-degradation] } # 25
+      - { points: 3, topics: [chaperones] } # 26
+      - { points: 4, topics: [cytoskeleton] } # 27
+      - { points: 3, topics: [cell-junctions, epithelium] } # 28
+      - { points: 3, topics: [osmosis] } # 29
+      - { points: 3, topics: [synapse] } # 30
+      - { points: 4, topics: [regionalisation] } # 31
+  - id: exam-2024-autumn
+    name: 'Høst 2024'
+    date: '2024-10-10'
+    questions:
+      - { points: 4, topics: [nerve-tissue, histology-image] } # 1
+      - { points: 5, topics: [histology-image, tissue-recognition] } # 2
+      - { points: 4, topics: [apoptosis] } # 3
+      - { points: 3, topics: [apoptosis, oncogenes] } # 4
+      - { points: 3, topics: [signalling-principles] } # 5
+      - { points: 3, topics: [nuclear-receptors] } # 6
+      - { points: 4, topics: [epigenetics, dna-methylation] } # 7
+      - { points: 3, topics: [trna] } # 8
+      - { points: 3, topics: [translation] } # 9
+      - { points: 3, topics: [gene-structure, mrna-calculation] } # 10
+      - { points: 5, topics: [hardy-weinberg] } # 11
+      - { points: 3, topics: [sequencing] } # 12
+      - { points: 3, topics: [meiosis] } # 13
+      - { points: 3, topics: [pedigree] } # 14
+      - { points: 4, topics: [genetic-variation] } # 15
+      - { points: 3, topics: [enzyme-kinetics] } # 16
+      - { points: 3, topics: [allosteric-kinetics] } # 17
+      - { points: 3, topics: [gluconeogenesis] } # 18
+      - { points: 4, topics: [fatty-acid-breakdown] } # 19
+      - { points: 3, topics: [urea-cycle] } # 20
+      - { points: 4, topics: [insulin, gluconeogenesis] } # 21
+      - { points: 4, topics: [protein-sorting] } # 22
+      - { points: 3, topics: [er-functions] } # 23
+      - { points: 3, topics: [cytoskeleton] } # 24
+      - { points: 3, topics: [basement-membrane] } # 25
+      - { points: 2, topics: [concentration-calculation] } # 26
+      - { points: 3, topics: [membrane-transport] } # 27
+      - { points: 3, topics: [nernst] } # 28
+      - { points: 3, topics: [fertilisation] } # 29
+      - { points: 3, topics: [neural-crest] } # 30
+  - id: exam-2024-autumn-resit
+    name: 'Høst 2024, kont'
+    date: '2024-11-15'
+    questions:
+      - { points: 3, topics: [camp-pka] } # 1
+      - { points: 3, topics: [endocrine-feedback] } # 2
+      - { points: 2, topics: [redox] } # 3
+      - { points: 2, topics: [tumor-virus] } # 4
+      - { points: 3, topics: [tumor-virus] } # 5
+      - { points: 2, topics: [tumor-promoters] } # 6
+      - { points: 5, topics: [replication, telomerase] } # 7
+      - { points: 3, topics: [prokaryotes] } # 8
+      - { points: 5, topics: [genetic-code] } # 9
+      - { points: 3, topics: [mutation-types] } # 10
+      - { points: 2, topics: [mutation-types] } # 11
+      - { points: 2, topics: [concentration-calculation] } # 12
+      - { points: 6, topics: [repeat-expansion, pedigree] } # 13
+      - { points: 3, topics: [multifactorial] } # 14
+      - { points: 3, topics: [mosaicism] } # 15
+      - { points: 4, topics: [enzyme-kinetics] } # 16
+      - { points: 4, topics: [atp] } # 17
+      - { points: 3, topics: [thermodynamics] } # 18
+      - { points: 5, topics: [glycogen] } # 19
+      - { points: 4, topics: [tca-regulation] } # 20
+      - { points: 4, topics: [em-image, cell-junctions] } # 21
+      - { points: 3, topics: [histology-image, tissue-recognition] } # 22
+      - { points: 4, topics: [cartilage] } # 23
+      - { points: 3, topics: [protein-degradation] } # 24
+      - { points: 5, topics: [lysosome, protein-sorting] } # 25
+      - { points: 2, topics: [cell-junctions, desmosomes] } # 26
+      - { points: 3, topics: [cytoskeleton] } # 27
+      - { points: 3, topics: [membrane-fluidity] } # 28
+      - { points: 3, topics: [exocytosis, synapse] } # 29
+      - { points: 3, topics: [regionalisation] } # 30
+  - id: exam-2025-spring
+    name: 'Vår 2025'
+    date: '2025-04-03'
+    questions:
+      - { points: 3, topics: [epithelium, histology-image] } # 1
+      - { points: 4, topics: [bone, histology-image] } # 2
+      - { points: 3, topics: [nerve-tissue, em-image] } # 3
+      - { points: 3, topics: [cell-cycle-control] } # 4
+      - { points: 3, topics: [apoptosis] } # 5
+      - { points: 3, topics: [concentration-calculation] } # 6
+      - { points: 3, topics: [molecular-switches] } # 7
+      - { points: 3, topics: [nuclear-receptors] } # 8
+      - { points: 1, topics: [endocrine-glands] } # 9
+      - { points: 2, topics: [pcr] } # 10
+      - { points: 4, topics: [nucleotides] } # 11
+      - { points: 3, topics: [replication] } # 12
+      - { points: 2, topics: [mutation-types] } # 13
+      - { points: 2, topics: [dna-repair] } # 14
+      - { points: 4, topics: [pedigree] } # 15
+      - { points: 3, topics: [hardy-weinberg] } # 16
+      - { points: 3, topics: [mutation-origin, meiosis] } # 17
+      - { points: 3, topics: [segmental-duplications] } # 18
+      - { points: 5, topics: [enzyme-kinetics, pyruvate-crossroads] } # 19
+      - { points: 4, topics: [lipolysis] } # 20
+      - { points: 4, topics: [fatty-acid-synthesis] } # 21
+      - { points: 4, topics: [uncoupling] } # 22
+      - { points: 5, topics: [glycolysis] } # 23
+      - { points: 3, topics: [protein-degradation] } # 24
+      - { points: 4, topics: [lysosome, protein-sorting] } # 25
+      - { points: 4, topics: [cytoskeleton] } # 26
+      - { points: 2, topics: [cell-junctions] } # 27
+      - { points: 3, topics: [osmosis] } # 28
+      - { points: 4, topics: [nernst, membrane-potential] } # 29
+      - { points: 3, topics: [synapse] } # 30
+      - { points: 3, topics: [regionalisation, neural-crest] } # 31
+  - id: exam-2025-spring-resit
+    name: 'Vår 2025, kont'
+    date: '2025-05-16'
+    questions:
+      - { points: 5, topics: [muscle-contraction, muscle-tissue] } # 1
+      - { points: 3, topics: [glands, histology-image] } # 2
+      - { points: 3, topics: [histology-image, epithelium] } # 3
+      - { points: 3, topics: [adaptation] } # 4
+      - { points: 3, topics: [apoptosis, oncogenes] } # 5
+      - { points: 3, topics: [rtk-mapk] } # 6
+      - { points: 4, topics: [endocrine-glands, ligands-receptors] } # 7
+      - { points: 3, topics: [gene-regulation] } # 8
+      - { points: 3, topics: [nucleic-acid-enzymes] } # 9
+      - { points: 4, topics: [rna-processing] } # 10
+      - { points: 2, topics: [replication] } # 11
+      - { points: 5, topics: [sequencing] } # 12
+      - { points: 4, topics: [pedigree, hardy-weinberg] } # 13
+      - { points: 3, topics: [meiosis] } # 14
+      - { points: 3, topics: [imprinting] } # 15
+      - { points: 4, topics: [multifactorial] } # 16
+      - { points: 3, topics: [enzyme-kinetics] } # 17
+      - { points: 2, topics: [enzyme-kinetics] } # 18
+      - { points: 4, topics: [fatty-acid-breakdown] } # 19
+      - { points: 4, topics: [gluconeogenesis, glycogen] } # 20
+      - { points: 4, topics: [amino-acid-fates] } # 21
+      - { points: 4, topics: [pdh] } # 22
+      - { points: 4, topics: [vesicle-transport] } # 23
+      - { points: 4, topics: [endocytosis] } # 24
+      - { points: 3, topics: [cell-junctions, desmosomes] } # 25
+      - { points: 4, topics: [concentration-calculation, osmosis] } # 26
+      - { points: 3, topics: [action-potential] } # 27
+      - { points: 3, topics: [synapse] } # 28
+      - { points: 3, topics: [teratogens] } # 29
+  - id: exam-2025-autumn
+    name: 'Høst 2025'
+    date: '2025-10-09'
+    questions:
+      - { points: 3, topics: [histology-image, tissue-recognition] } # 1
+      - { points: 5, topics: [histology-image, tissue-recognition] } # 2
+      - { points: 4, topics: [em-image] } # 3
+      - { points: 4, topics: [cell-cycle-control] } # 4
+      - { points: 2, topics: [apoptosis] } # 5
+      - { points: 3, topics: [ligands-receptors] } # 6
+      - { points: 2, topics: [signalling-principles] } # 7
+      - { points: 3, topics: [concentration-calculation] } # 8
+      - { points: 2, topics: [epigenetics] } # 9
+      - { points: 4, topics: [dna-repair, nucleotides] } # 10
+      - { points: 3, topics: [rna-processing] } # 11
+      - { points: 3, topics: [translation] } # 12
+      - { points: 2, topics: [gel-electrophoresis] } # 13
+      - { points: 5, topics: [pedigree] } # 14
+      - { points: 4, topics: [hardy-weinberg] } # 15
+      - { points: 4, topics: [chromosome-rearrangements] } # 16
+      - { points: 2, topics: [protein-structure] } # 17
+      - { points: 4, topics: [enzyme-kinetics] } # 18
+      - { points: 4, topics: [nadh-reoxidation] } # 19
+      - { points: 2, topics: [f26bp] } # 20
+      - { points: 4, topics: [hormone-metabolism] } # 21
+      - { points: 4, topics: [fatty-acid-breakdown] } # 22
+      - { points: 3, topics: [acid-base, nitrogen-metabolism] } # 23
+      - { points: 4, topics: [lysosome, protein-sorting] } # 24
+      - { points: 3, topics: [endocytosis] } # 25
+      - { points: 4, topics: [cytoskeleton, vesicle-transport] } # 26
+      - { points: 4, topics: [cell-junctions, cell-adhesion] } # 27
+      - { points: 3, topics: [membrane-permeability] } # 28
+      - { points: 3, topics: [synapse] } # 29
+      - { points: 3, topics: [germ-layers] } # 30
+  - id: exam-2025-autumn-resit
+    name: 'Høst 2025, kont'
+    date: '2025-11-14'
+    questions:
+      - { points: 4, topics: [glands, histology-image] } # 1
+      - { points: 4, topics: [epithelium, histology-image] } # 2
+      - { points: 4, topics: [em-image] } # 3
+      - { points: 4, topics: [oncogenes] } # 4
+      - { points: 2, topics: [apoptosis] } # 5
+      - { points: 4, topics: [camp-pka] } # 6
+      - { points: 3, topics: [endocrine-feedback] } # 7
+      - { points: 3, topics: [genetic-code] } # 8
+      - { points: 4, topics: [nuclear-transport] } # 9
+      - { points: 3, topics: [trna] } # 10
+      - { points: 3, topics: [pcr] } # 11
+      - { points: 6, topics: [sequencing, pedigree] } # 12
+      - { points: 3, topics: [segmental-duplications] } # 13
+      - { points: 3, topics: [chromosome-rearrangements] } # 14
+      - { points: 4, topics: [enzyme-kinetics] } # 15
+      - { points: 3, topics: [protein-structure] } # 16
+      - { points: 3, topics: [concentration-calculation] } # 17
+      - { points: 6, topics: [tca-regulation] } # 18
+      - { points: 5, topics: [lipolysis] } # 19
+      - { points: 5, topics: [electron-transport] } # 20
+      - { points: 3, topics: [endocytosis, rtk-mapk] } # 21
+      - { points: 3, topics: [chaperones] } # 22
+      - { points: 2, topics: [cell-adhesion] } # 23
+      - { points: 4, topics: [cytoskeleton] } # 24
+      - { points: 3, topics: [collagen] } # 25
+      - { points: 3, topics: [diffusion] } # 26
+      - { points: 3, topics: [action-potential] } # 27
+      - { points: 3, topics: [neural-crest] } # 28
+  - id: exam-2026-spring
+    name: 'Vår 2026'
+    date: '2026-04-09'
+    questions:
+      - { points: 4, topics: [epithelium, histology-image] } # 1
+      - { points: 4, topics: [histology-image, tissue-recognition] } # 2
+      - { points: 5, topics: [bone, ecm] } # 3
+      - { points: 2, topics: [apoptosis] } # 4
+      - { points: 1, topics: [tumor-virus] } # 5
+      - { points: 4, topics: [tumor-virus, p53] } # 6
+      - { points: 3, topics: [camp-pka] } # 7
+      - { points: 3, topics: [nuclear-receptors] } # 8
+      - { points: 3, topics: [molecular-terms, nucleotides] } # 9
+      - { points: 6, topics: [mutation-types, genetic-code] } # 10
+      - { points: 2, topics: [rna-processing] } # 11
+      - { points: 2, topics: [pcr] } # 12
+      - { points: 6, topics: [hardy-weinberg] } # 13
+      - { points: 2, topics: [gene-therapy] } # 14
+      - { points: 3, topics: [meiosis] } # 15
+      - { points: 4, topics: [multifactorial] } # 16
+      - { points: 4, topics: [enzyme-kinetics] } # 17
+      - { points: 4, topics: [glucose-6-phosphate] } # 18
+      - { points: 4, topics: [fatty-acid-breakdown] } # 19
+      - { points: 5, topics: [tca-regulation] } # 20
+      - { points: 4, topics: [transamination] } # 21
+      - { points: 2, topics: [redox] } # 22
+      - { points: 2, topics: [er-functions] } # 23
+      - { points: 4, topics: [protein-sorting, lysosome] } # 24
+      - { points: 4, topics: [cytoskeleton, cilia] } # 25
+      - { points: 3, topics: [cell-junctions, desmosomes] } # 26
+      - { points: 3, topics: [concentration-calculation] } # 27
+      - { points: 4, topics: [nernst, membrane-potential] } # 28
+      - { points: 3, topics: [regionalisation] } # 29
+  - id: exam-2026-spring-resit
+    name: 'Vår 2026, kont'
+    date: '2026-05-13'
+    questions:
+      - { points: 4, topics: [cartilage, histology-image] } # 1
+      - { points: 4, topics: [nerve-tissue, em-image] } # 2
+      - { points: 4, topics: [epithelium, histology-image] } # 3
+      - { points: 3, topics: [cell-cycle-control] } # 4
+      - { points: 3, topics: [dna-damage-cancer] } # 5
+      - { points: 2, topics: [tumor-promoters] } # 6
+      - { points: 1, topics: [water-properties] } # 7
+      - { points: 2, topics: [endocrine-feedback] } # 8
+      - { points: 5, topics: [rtk-mapk] } # 9
+      - { points: 3, topics: [concentration-calculation] } # 10
+      - { points: 5, topics: [trna, genetic-code] } # 11
+      - { points: 4, topics: [dna-methylation, gene-regulation] } # 12
+      - { points: 3, topics: [replication] } # 13
+      - { points: 3, topics: [pcr] } # 14
+      - { points: 4, topics: [pedigree] } # 15
+      - { points: 4, topics: [hardy-weinberg] } # 16
+      - { points: 4, topics: [imprinting] } # 17
+      - { points: 5, topics: [enzyme-kinetics] } # 18
+      - { points: 4, topics: [glycogen] } # 19
+      - { points: 4, topics: [liver-blood-glucose] } # 20
+      - { points: 3, topics: [urea-cycle] } # 21
+      - { points: 4, topics: [enzyme-regulation] } # 22
+      - { points: 3, topics: [cytoskeleton] } # 23
+      - { points: 3, topics: [exocytosis] } # 24
+      - { points: 3, topics: [lysosome] } # 25
+      - { points: 3, topics: [cell-adhesion] } # 26
+      - { points: 3, topics: [membrane-transport] } # 27
+      - { points: 4, topics: [action-potential] } # 28
+      - { points: 3, topics: [stem-cells] } # 29
+  - id: exam-2026-autumn
+    name: 'Høst 2026'
+    date: '2026-10-08'
+    questions:
+      - { points: 4, topics: [molecular-terms] } # 1
+      - { points: 1, topics: [dna-repair] } # 2
+      - { points: 2, topics: [nucleic-acid-enzymes] } # 3
+      - { points: 3, topics: [rna-processing] } # 4
+      - { points: 3, topics: [prokaryotes, mutation-types] } # 5
+      - { points: 3, topics: [nuclear-transport] } # 6
+      - { points: 2, topics: [protein-structure] } # 7
+      - { points: 3, topics: [protein-sorting] } # 8
+      - { points: 3, topics: [protein-degradation] } # 9
+      - { points: 4, topics: [multifactorial] } # 10
+      - { points: 4, topics: [pedigree] } # 11
+      - { points: 4, topics: [segmental-duplications] } # 12
+      - { points: 4, topics: [histology-image, tissue-recognition] } # 13
+      - { points: 4, topics: [epithelium, em-image] } # 14
+      - { points: 4, topics: [bone, histology-image] } # 15
+      - { points: 4, topics: [cell-junctions] } # 16
+      - { points: 3, topics: [atp] } # 17
+      - { points: 4, topics: [glycogen] } # 18
+      - { points: 3, topics: [uncoupling] } # 19
+      - { points: 3, topics: [amino-acid-fates] } # 20
+      - { points: 1, topics: [tca-regulation] } # 21
+      - { points: 6, topics: [enzyme-kinetics] } # 22
+      - { points: 3, topics: [concentration-calculation] } # 23
+      - { points: 3, topics: [membrane-permeability] } # 24
+      - { points: 3, topics: [membrane-potential] } # 25
+      - { points: 4, topics: [germ-layers, regionalisation] } # 26
+      - { points: 2, topics: [teratogens] } # 27
+      - { points: 3, topics: [cell-cycle-control] } # 28
+      - { points: 3, topics: [p53] } # 29
+      - { points: 3, topics: [signalling-principles] } # 30
+      - { points: 4, topics: [second-messengers] } # 31
+  - id: exam-2026-autumn-resit
+    name: 'Høst 2026, kont'
+    date: '2026-11-13'
+    questions:
+      - { points: 2, topics: [mitochondrial-dna] } # 1
+      - { points: 2, topics: [pcr] } # 2
+      - { points: 4, topics: [rna-processing] } # 3
+      - { points: 3, topics: [prokaryotes] } # 4
+      - { points: 3, topics: [dna-methylation, epigenetics] } # 5
+      - { points: 4, topics: [repeat-expansion, pedigree] } # 6
+      - { points: 4, topics: [imprinting] } # 7
+      - { points: 4, topics: [chromosome-rearrangements] } # 8
+      - { points: 3, topics: [em-image] } # 9
+      - { points: 4, topics: [bone, histology-image] } # 10
+      - { points: 4, topics: [cartilage, histology-image] } # 11
+      - { points: 6, topics: [muscle-contraction] } # 12
+      - { points: 3, topics: [endocytosis] } # 13
+      - { points: 3, topics: [chaperones] } # 14
+      - { points: 3, topics: [cell-adhesion] } # 15
+      - { points: 3, topics: [thermodynamics] } # 16
+      - { points: 4, topics: [fatty-acid-breakdown] } # 17
+      - { points: 4, topics: [nadh-reoxidation] } # 18
+      - { points: 4, topics: [f26bp] } # 19
+      - { points: 3, topics: [urea-cycle] } # 20
+      - { points: 3, topics: [protein-structure] } # 21
+      - { points: 3, topics: [enzyme-kinetics] } # 22
+      - { points: 4, topics: [diffusion] } # 23
+      - { points: 2, topics: [germ-layers] } # 24
+      - { points: 2, topics: [stem-cells] } # 25
+      - { points: 3, topics: [nuclear-receptors] } # 26
+      - { points: 3, topics: [endocrine-glands] } # 27
+      - { points: 4, topics: [concentration-calculation] } # 28
+      - { points: 2, topics: [apoptosis] } # 29
+      - { points: 3, topics: [apoptosis] } # 30
+      - { points: 1, topics: [adaptation] } # 31
+
+review:
+  status: draft
+  note: Temaplasseringen må kontrolleres mot settene.

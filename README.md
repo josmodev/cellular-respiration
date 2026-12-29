@@ -31,6 +31,7 @@ Sist oppdatert 23.12.2026. Tallet er et skjønn over alt som er planlagt for met
 - Kartet for moduluke 13 og 14: glykolysen, PDH og sitronsyresyklusen, oksidativ fosforylering, glukoneogenesen, glykogen, β-oksidasjon, ketonlegemer og pentosefosfatveien.
 - Kartet for moduluke 15: aminosyrer og ureasyklus, fettsyresyntese, triasylglyserol, glyserofosfolipider, lipolyse og kolesterolsyntese med første trinn mot gallesyrene.
 - «Følg et molekyl» med fire reiser: ett glukosemolekyl, én fettsyre (palmitat), én aminosyre (alanin) og fra gen til ferdig protein.
+- Eksamensøving etter de 18 offisielle settene fra 2022 til 2026, med sju oppgavetyper og tolv egne tegninger av vev og celler.
 - Øving i kartet i fire trinn per tema, dagens repetisjon, eksamenssett og mestringsfarge.
 - Baneark, kinetikkøvelse og markering etter moduluke.
 - Designsystem med egne fonter, ikoner og et ryddigere informasjonspanel. Kartets tekst bruker samme font som resten av siden.
@@ -135,7 +136,7 @@ Trinn 4 «Eksamen» (spørsmålene i `content/questions/<tema>.yaml`, i høyre p
 Dagens repetisjon (`src/quiz/todayReview.ts`, SPEC §5.2–5.3) startes fra Øv-siden («Start dagens repetisjon»), fra «I dag … Start» øverst i Øv-panelet i skinnen, eller med `#/kart?ov=idag`. Merket på «Øv» i skinnen er antallet oppgaver i dagens repetisjon.
 
 - Bare oppgaver du har møtt før (har repetisjonstilstand), som har forfalt, og som teller (kjernen i trinn 1 og 2, alt i trinn 3 og 4, knutepunktene). Nye oppgaver kommer bare fra temaøktene. Et eksamensspørsmål som hviler (stikkordene vist for under tre dager siden), regnes ikke som forfalt.
-- Køen: nøkkelspørsmålene først, så oppgaver om reaksjoner som står i et nøkkelspørsmål, så resten. Innen hver gruppe den som er mest forfalt i forhold til intervallet sitt.
+- Køen: nøkkelspørsmålene først, så oppgaver om reaksjoner som står i et nøkkelspørsmål, så resten, og til slutt spørsmål om temaer som aldri er spurt om i de offisielle settene. Innen hver gruppe den som er mest forfalt i forhold til intervallet sitt.
 - Tidsrammen (`settings.minutesPerDay`, 10, 15 eller 25 min): kort 15 s, navn 20 s, «Hva skjer når» 60 s, knutepunkt 90 s. Eksamensspørsmål regnes som vekttallet × minutter per vekttall fra eksamensformatet i `sets.yaml`; uten format 3 min hver. De bruker høyst halve rammen, og ett tas med når det får plass i hele rammen. Med formatet i dag (3,6 min per vekttall) betyr det sjelden mer enn ett eksamensspørsmål per dag: med 10 min ingen på 3 vekttall eller mer så lenge noe kortere har forfalt, med 15 og 25 min ett på 2–4 vekttall. Det avviker fra «minst ett» i SPEC §5.3 og er lagt frem for studenten (testen «med det ekte eksamensformatet» i `tests/practice-today.test.ts` viser tallene). Resten venter, og Øv-siden sier hvor mange dager det tar å bli à jour.
 - Oppgavene tas i blokker på inntil fem fra samme tema før kartet flyr videre, én form om gangen: navn i runde C (navnet skjules igjen etter svaret), «Hva skjer når» uten ringer (runde B), kortene som i trinn 1 og trinn 3 runde C, spørsmålene i høyre panel, knutepunktene i helcellevisningen. Oppgavelinjen sier «I dag · tema · trinn» og plassen i hele repetisjonen («7 av 14»). Til slutt står en oppsummering.
 - Søskenregelen: er navnet på et enzym svart riktig i dag, vises ikke navnekortet for trinnet samme dag; har en «Hva skjer når»-oppgave med trinnet vært tatt i dag, vises ikke reguleringskortet. Kortet utsettes uten karakter. Et riktig enzymnavn på første forsøk regner i tillegg et forfalt navnekort om samme enzym som repetert (`good`), i alle økter, også i en temaøkt i trinn 2 (`creditNameSiblings`, kalt der navnet lagres i `RecallTask`).
@@ -144,12 +145,22 @@ Knutepunktene (`src/quiz/ui/HubTask.svelte`, SPEC §2.8) startes fra raden «På
 
 Lastes siden på nytt mens en økt finnes, sier kartet fra om at økten er avsluttet (økten lagres ikke, men det som er svart, er lagret). Unntaket er eksamenssettene, som hentes frem igjen.
 
+### Eksamensøvingen
+
+Øv-siden åpner med eksamensøvingen (`#/ov/eksamen`, `src/exam/`): økter på ti oppgaver laget etter de 18 offisielle settene fra 2022 til 2026. Den dekker hele modulen, ikke bare det kartet viser.
+
+- `content/exam/papers.yaml` fører hvert spørsmål i settene på et tema fra `content/exam/topics.yaml`, med vekttall. Plasseringen er et anslag. Et tema i minst tre sett er en gjenganger.
+- `content/exam/tasks/` har oppgavene, i sju typer: velg, riktig/galt, sett navn på en tegning, koble, rekkefølge, kort svar med stikkord, og regning med nye tall hver gang. Epiteloppgavene lages i tillegg av `content/tissue/`.
+- Trekningen (`src/exam/session.ts`) vekter temaene etter hvor mange sett de er med i. Det du svarte feil på, kommer igjen først, og det som sitter, hviler. En blandet økt har høyst tre oppgaver fra samme del av pensum og ingen gjentatte hovedtemaer.
+- `#/ov/eksamen/<id>` øver på én gruppe eller ett tema. «Pensum hittil» gjelder også her.
+- Spørsmålene på kartet har `examTopics`. Er listen tom, eller er temaet aldri spurt om, merkes spørsmålet «ikke spurt om 2022–2026» og kommer sist. «Neste» på Øv-siden velger temaet som gir flest vekttall når flere står likt.
+
 ### Eksamenssettene
 
 Settene (SPEC §4.3) står som regler i `content/questions/sets.yaml` (utkast), ikke som lister over spørsmål. De trekkes av `src/quiz/sets.ts` (`planSet`) fra trinn 4 i alle temaene i pensum hittil, og spørsmål som hviler (stikkordene vist for under tre dager siden), er ikke med:
 
 - «Gjengangere»: alle spørsmålene med `askedRepeatedly`, uten mål for vekttall.
-- «Moduluke 13», «14», «15»: ukens spørsmål, gjengangerne først, så `exam-paraphrased`, så resten, opp til målet (`targetPoints`).
+- «Moduluke 13», «14», «15»: ukens spørsmål, gjengangerne først, så `exam-paraphrased`, så resten, og det som aldri er spurt om, sist, opp til målet (`targetPoints`).
 - «Metabolismedelen»: på tvers av temaene, vektet etter `weights` (kvote = andel × mål; neste spørsmål tas fra temaet som ligger lengst under kvoten). Temaene uten vekt trekkes bare når temaene med vekt ikke har flere spørsmål som får plass. Uten `weights` trekker settet jevnt.
 - Innen hver gruppe kommer det du har øvd minst nylig, først, så et nytt sett tar andre spørsmål enn forrige. Summen går aldri over målet, men kan bli litt under når ingen spørsmål passer i hullet. Spørsmålene stilles tema for tema.
 
@@ -227,7 +238,8 @@ Koblingen mellom reisen («Følg et molekyl») og øvingen (SPEC §2.0, §2.1, �
 
 **Øv**
 
-- All øving skjer i kartet, i en trapp med fire trinn per tema (se «Øving i kartet» under): kjenn igjen, gjenkall på kartet, forstå og eksamen. Øv-siden (`#/ov`) er en ren oversikt uten oppgaver: dagens repetisjon, fremgang per moduluke (fire ringer per tema og «Fortsett trinn N →»), eksamenssettene (se «Eksamenssettene» under) og innstillingene nederst.
+- Eksamensøving på tvers av hele modulen, vektet etter hva som går igjen i de offisielle settene, med histologi, genetikk, regning og flere oppgavetyper (se «Eksamensøvingen» under).
+- Øvingen på metabolismen skjer i kartet, i en trapp med fire trinn per tema (se «Øving i kartet» under): kjenn igjen, gjenkall på kartet, forstå og eksamen. Øv-siden (`#/ov`) er oversikten: eksamensøvingen øverst, dagens repetisjon, fremgang per moduluke (fire ringer per tema og «Fortsett trinn N →»), eksamenssettene (se «Eksamenssettene» under) og innstillingene nederst.
 - Dagens repetisjon: forfalte oppgaver fra alle temaene i pensum hittil, innenfor en tidsramme på 10, 15 eller 25 minutter (standard 15). Det som ikke får plass, venter til neste dag og vises som «venter».
 - Knutepunkter («På tvers»): veiene inn til og ut fra et stoff, i helcellevisningen.
 - «Farg veiene etter mestring» (Øv-siden og Lag-panelet, standard av): helcellevisningen farger hver vei etter temaets trinn og viser merket «2/4» ved veinavnet; nærmere inn får trinn med svake oppgaver en stiplet ring (se «Mestringsfargen» under).
@@ -321,6 +333,7 @@ content/             alt biokjemisk innhold (YAML), ingen kode
   reactions/           reaksjoner, én fil per område
   concepts/            begrepskort til «Kinetikk»
   kinetics/            hemmertyper og oppgavemaler til «Kinetikk»
+  exam/                eksamenstemaer, de offisielle settene og oppgavene til eksamensøvingen
   questions/           områder og «forklar kort»-spørsmål til «Øv»
 layout/              koordinater for kartet, adskilt fra biokjemien
 structures/          strukturformler per metabolitt, med PubChem-referanse
@@ -330,6 +343,7 @@ src/
   map/                 kartet: SVG, zoom, detaljpanel, tegnforklaring
   sheet/               banearket
   kinetics/            kinetikkøvelsen: regning, enheter, oppgavegeneratorer, grafer
+  exam/                eksamensøvingen: profil, trekning, regneoppgaver, tegninger og panel
   quiz/                «Øv»: spørsmål, oppgavegeneratorer, repetisjonsplan, fremdrift og mestringsfargen
   structure/           tegning av strukturformler
   store/               app-tilstand og ruting
@@ -467,37 +481,41 @@ Moduluke 11 og 12 inneholder ingen metabolske veier, men er eksamensrelevante. D
 
 ## Eksamensprofil
 
-Bygger på de fire eksamenssettene fra 2026 (vår, vår-kont, høst, høst-kont) og samlingen «Eksamensoppgaver fordelt på uker». Eksamenssettene oppgir ikke moduluke, så fordelingen på uker er en temaplassering.
+Bygger på de 18 offisielle settene fra høsten 2022 til høsten 2026 (540 spørsmål, `content/exam/papers.yaml`) og samlingen «Eksamensoppgaver fordelt på uker». Settene oppgir verken tema eller moduluke, så plasseringen er et anslag.
 
-**Form:** 6 timer skriftlig i Inspera, 100 vekttall, 29–31 spørsmål à typisk 3–4 vekttall. Det var ingen flervalgsoppgaver i 2026: nesten alt er «forklar kort» og kortsvar, med sensorveiledning i stikkordsform. Tegning kreves sjelden, og ingen oppgave ber om en hel vei fra hukommelsen.
+**Form:** 6 timer skriftlig i Inspera, 100 vekttall, 29–31 spørsmål à typisk 3–4 vekttall. Det var ingen flervalgsoppgaver i 2026, men eldre sett har noen. Nesten alt er «forklar kort» og kortsvar, med sensorveiledning i stikkordsform. Tegning kreves sjelden, og ingen oppgave ber om en hel vei fra hukommelsen.
 
-**Vekt:** ren intermediærmetabolisme (det kartet dekker) er ca. 15 % av eksamen. Med enzymkinetikk er det ca. 21 %, og med membraner og enzymer (moduluke 11–12) ca. 26 %. Metabolisme er største eller nest største enkeltoppgave i hvert sett.
+**Snitt per sett (vekttall):** molekylærbiologi 15,3, metabolisme 15,1, cellebiologi 14,6, genetikk 12,2, histologi og mikroskopi 10,8, proteiner og enzymer 7,4, cellesignalering 6,8, cellesyklus og kreft 6,3, membran og transport 5,9, fosterutvikling 3,7 og regneoppgaver 1,9.
+
+**Oftest med:** snitt i lysmikroskop (alle 18), enzymkinetikk og molaritet/dose (15), slektstre (14), cytoskjelettet (13), elektronmikroskopbilder (12), apoptose og cellekontakter (11).
+
+**Vekt i 2026-settene:** ren intermediærmetabolisme (det kartet dekker) er ca. 15 % av eksamen. Med enzymkinetikk er det ca. 21 %, og med membraner og enzymer (moduluke 11–12) ca. 26 %.
 
 **Eksamen tester regulering, sammenheng og navngitte nøkkelenzymer, ikke oppramsing.** Sensorveiledningene sier ofte rett ut at formler, mekanismer og alle reaksjonstrinn ikke forventes.
 
-| Tema                                   | Hvordan det spørres                                                                                          |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Enzymkinetikk (hyppigst, i hvert sett) | Les av Km og Vmax med enheter fra Lineweaver–Burk eller Michaelis–Menten, avgjør hemmertype                  |
-| Fettsyrenedbrytning                    | «De tre trinnene, inkludert regulering»: aktivering, karnitinskyttel, β-oksidasjon, malonyl-CoA              |
-| Glykogen og cAMP/PKA-kaskaden          | Hvordan glukagon/adrenalin slår på fosforylase og av syntase                                                 |
-| Oksidativ fosforylering                | Hvorfor frikoplere (DNP) øker respirasjonen, NADH-skytlene og 2,5 mot 1,5 ATP                                |
-| Sitronsyresyklus og PDH                | De tre regulerte enzymene og effekten av NADH/NAD⁺, ADP/ATP, acetyl-CoA, suksinyl-CoA; anaplerose            |
-| Glykolyse                              | PFK-1 og fruktose-2,6-bisfosfat (insulin opp, glukagon ned), heksokinase mot glukokinase, irreversible trinn |
-| Integrert metabolisme                  | Leverens rolle rett etter måltid, noen timer etter, ved faste og ved langvarig faste                         |
-| Aminosyrer og nitrogen (moduluke 15)   | Transaminering (AST/ALT) og de to reaksjonene som fører nitrogen inn i ureasyklus                            |
-| Knutepunkter                           | Hvilke veier glukose-6-fosfat, pyruvat og α-ketoglutarat kan gå inn i                                        |
+| Tema                                 | Hvordan det spørres                                                                                          |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Enzymkinetikk (15 av 18 sett)        | Les av Km og Vmax med enheter fra Lineweaver–Burk eller Michaelis–Menten, avgjør hemmertype                  |
+| Fettsyrenedbrytning                  | «De tre trinnene, inkludert regulering»: aktivering, karnitinskyttel, β-oksidasjon, malonyl-CoA              |
+| Glykogen og cAMP/PKA-kaskaden        | Hvordan glukagon/adrenalin slår på fosforylase og av syntase                                                 |
+| Oksidativ fosforylering              | Hvorfor frikoplere (DNP) øker respirasjonen, NADH-skytlene og 2,5 mot 1,5 ATP                                |
+| Sitronsyresyklus og PDH              | De tre regulerte enzymene og effekten av NADH/NAD⁺, ADP/ATP, acetyl-CoA, suksinyl-CoA; anaplerose            |
+| Glykolyse                            | PFK-1 og fruktose-2,6-bisfosfat (insulin opp, glukagon ned), heksokinase mot glukokinase, irreversible trinn |
+| Integrert metabolisme                | Leverens rolle rett etter måltid, noen timer etter, ved faste og ved langvarig faste                         |
+| Aminosyrer og nitrogen (moduluke 15) | Transaminering (AST/ALT) og de to reaksjonene som fører nitrogen inn i ureasyklus                            |
+| Knutepunkter                         | Hvilke veier glukose-6-fosfat, pyruvat og α-ketoglutarat kan gå inn i                                        |
 
 Flere av disse er stilt nesten ordrett flere ganger, blant annet fruktose-2,6-bisfosfat, de tre trinnene i fettsyrenedbrytningen, DNP og glykogenreguleringen.
 
-**Sjelden eller aldri spurt**, selv om det er forelest: alle ti glykolysetrinn eller alle åtte trinn i sitronsyresyklus i rekkefølge, samlet ATP per glukose eller palmitat, hemmere av elektrontransportkjeden (rotenon, cyanid, oligomycin), ATP-syntasens mekanikk, den ikke-oksidative delen av pentosefosfatveien, og strukturformler.
+**Sjelden eller aldri spurt**, selv om det er forelest: alle ti glykolysetrinn eller alle åtte trinn i sitronsyresyklus i rekkefølge, samlet ATP per glukose (for palmitat er det spurt én gang, høsten 2023 kont), hemmere av elektrontransportkjeden (rotenon, cyanid, oligomycin), ATP-syntasens mekanikk, den ikke-oksidative delen av pentosefosfatveien, og strukturformler.
 
 Hva dette betyr for siden:
 
 - **Quiz bygges rundt «forklar kort»** med selvretting mot en stikkordsliste i sensorveiledning-stil, ikke rundt flervalg. Deretter «hva skjer med enzymet når …» (gitt hormon eller konsentrasjonsforhold), og «hvilke veier går ut fra dette knutepunktet».
 - **Regulerte enzymer og effektorene deres er det viktigste på kartet.** Mellomtrinnene kan ha lavere detaljnivå.
 - **Rekkefølgen etter glykolysen følger eksamensvekten:** fettsyrenedbrytning, glykogen med hormonkaskaden, oksidativ fosforylering med skytler og frikopling, sitronsyresyklus med PDH.
-- **En egen kinetikkøvelse utenfor kartet** (avlesning av Km og Vmax) gir mest uttelling per arbeidstime, siden den oppgaven kommer i hvert sett.
-- **Lavere prioritet:** hemmeroversikt for elektrontransportkjeden og regnskap for totalt ATP-utbytte. De er forelest, men ikke spurt.
+- **En egen kinetikkøvelse utenfor kartet** (avlesning av Km og Vmax) gir mest uttelling per arbeidstime, siden den oppgaven kommer i de fleste settene.
+- **Lavere prioritet:** hemmeroversikt for elektrontransportkjeden og regnskap for totalt ATP-utbytte. De er forelest, men sjelden eller aldri spurt.
 - **Eksamens ordbruk godtas og vises som synonym:** «frikopler», «succinyl-/suksinyl-», «CAT I/CPT I», «adenylat-/adenylylsyklase».
 - **Oppgavene brukes omskrevet** som øvingsstoff merket med uke, aldri ordrett. Fasiten i den studentlagde samlingen har enkelte feil og kontrolleres før bruk.
 

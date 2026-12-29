@@ -182,7 +182,18 @@ describe('trekningen av settene (SPEC 4.3, 6.2)', () => {
       .sort((a, b) => b[1] - a[1])[0][0]
     expect(areas).toContain(heaviest)
     // Temaene i pensum hittil som ikke har vekt, står i planen (Øv-siden sier det).
-    expect(plan.unweighted).toContain('area-gluconeogenesis')
+    // Alle metabolismetemaene har vekt nå, så regelen prøves med én vekt tatt bort.
+    expect(plan.unweighted).toEqual([])
+    const without = {
+      ...metabolism,
+      weights: {
+        ...metabolism.weights!,
+        areas: metabolism.weights!.areas.filter((entry) => entry.area !== 'area-gluconeogenesis'),
+      },
+    }
+    expect(planSet(without, stairs14, catalog, emptyProgress(), now).unweighted).toEqual([
+      'area-gluconeogenesis',
+    ])
     // Spørsmålene står tema for tema i trappens rekkefølge.
     const order = setCandidates(stairs14, catalog).map((c) => c.key)
     const at = plan.keys.map((key) => order.indexOf(key))

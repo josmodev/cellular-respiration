@@ -1,0 +1,233 @@
+# Metabolisme i «Eksamensøving»: skrevet om etter sensorveiledningene, aldri ordrett.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+
+- id: exam-task-carnitine-order
+  type: order
+  topics: [fatty-acid-breakdown]
+  week: 14
+  prompt: 'Følg en lang fettsyre fra cytosol til acetyl-CoA. Sett trinnene i rekkefølge.'
+  items:
+    - 'Fettsyren aktiveres til acyl-CoA med ATP.'
+    - 'Karnitin-acyltransferase I lager acylkarnitin.'
+    - 'En translokase frakter acylkarnitin over indre mitokondriemembran.'
+    - 'Karnitin-acyltransferase II lager acyl-CoA igjen.'
+    - 'β-oksidasjonen spalter av acetyl-CoA.'
+  review:
+    status: draft
+    sources:
+      [{ source: exam-sensor-guidance, loc: 'høst 2023 kont, spm. 21 og vår 2023 kont, spm. 23' }]
+
+- id: exam-task-beta-oxidation-steps
+  type: order
+  topics: [fatty-acid-breakdown]
+  week: 14
+  prompt: 'Sett de fire reaksjonene i én runde av β-oksidasjonen i rekkefølge.'
+  items:
+    - 'dehydrogenering som gir FADH₂'
+    - 'hydrering'
+    - 'dehydrogenering som gir NADH'
+    - 'tiolyse som gir acetyl-CoA'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 18 og vår 2023 kont, spm. 23' }]
+
+- id: exam-task-glycogen-structure
+  type: statements
+  topics: [glycogen]
+  week: 13
+  prompt: 'Riktig eller galt om glykogen?'
+  statements:
+    - {
+        text: 'Kjedene er bygget med α-1,4-bindinger.',
+        true: true,
+        why: 'Forgreningene har α-1,6-bindinger.',
+      }
+    - {
+        text: 'Glykogen brytes ned fra den reduserende enden.',
+        true: false,
+        why: 'Det skjer fra de mange ikke-reduserende endene.',
+      }
+    - {
+        text: 'Muskelglykogen går rett ut i blodet som glukose.',
+        true: false,
+        why: 'Muskelen bruker glukosen selv. Leveren forsyner blodet.',
+      }
+    - {
+        text: 'Glykogenfosforylase gir glukose-1-fosfat.',
+        true: true,
+        why: 'Enzymet bruker uorganisk fosfat.',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 15 og 16 og høst 2023 spm. 24' }]
+
+- id: exam-task-gluconeogenesis-sources
+  type: match
+  topics: [gluconeogenesis, amino-acid-fates]
+  week: 13
+  prompt: 'Koble kilden i kroppen til stoffet leveren lager glukose av.'
+  pairs:
+    - { left: 'skjelettmuskel uten nok oksygen', right: 'laktat' }
+    - { left: 'protein i muskel ved faste', right: 'alanin' }
+    - { left: 'triglyserider i fettvev', right: 'glyserol' }
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'høst 2022 spm. 17, høst 2023 spm. 21 og høst 2024 spm. 18',
+        },
+      ]
+
+- id: exam-task-alcohol-hypoglycaemia
+  type: open
+  topics: [gluconeogenesis, nadh-reoxidation]
+  week: 15
+  prompt: 'Hvorfor kan mye alkohol på tom mage gi lav blodglukose?'
+  keywords:
+    - 'Nedbrytningen av etanol gir mye NADH i leveren.'
+    - 'Pyruvat omdannes til laktat, og oksaloacetat til malat.'
+    - 'Pyruvat og oksaloacetat er forløpere i glukoneogenesen.'
+    - 'Glykogenlagrene er brukt opp ved faste.'
+    - 'Leveren lager for lite glukose.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 kont, spm. 23' }]
+
+- id: exam-task-f26bp
+  type: statements
+  topics: [f26bp, glycolysis]
+  week: 13
+  prompt: 'Riktig eller galt om fruktose-2,6-bisfosfat i leveren?'
+  statements:
+    - { text: 'Stoffet aktiverer PFK-1.', true: true, why: 'Glykolysen går raskere.' }
+    - {
+        text: 'Stoffet hemmer fruktose-1,6-bisfosfatase.',
+        true: true,
+        why: 'Glukoneogenesen bremses.',
+      }
+    - {
+        text: 'Glukagon øker mengden.',
+        true: false,
+        why: 'Glukagon senker mengden. Insulin øker den.',
+      }
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'vår 2023 spm. 19, vår 2024 spm. 21 og høst 2025 spm. 20',
+        },
+      ]
+
+- id: exam-task-tca-regulation
+  type: statements
+  topics: [tca-regulation]
+  week: 13
+  prompt: 'Riktig eller galt om reguleringen av sitronsyresyklusen?'
+  statements:
+    - {
+        text: 'Mye NADH i forhold til NAD⁺ bremser syklusen.',
+        true: true,
+        why: 'Cellen har nok energi.',
+      }
+    - {
+        text: 'Isositratdehydrogenase er et av de regulerte enzymene.',
+        true: true,
+        why: 'De andre er sitratsyntase og α-ketoglutaratdehydrogenase.',
+      }
+    - {
+        text: 'Laktatdehydrogenase er et enzym i syklusen.',
+        true: false,
+        why: 'Det omdanner pyruvat til laktat i cytosol.',
+      }
+  review:
+    status: draft
+    sources:
+      [{ source: exam-sensor-guidance, loc: 'høst 2024 kont, spm. 20 og høst 2025 kont, spm. 18' }]
+
+- id: exam-task-uncoupler
+  type: choice
+  topics: [uncoupling, electron-transport]
+  week: 14
+  prompt: 'En frikopler tilsettes mitokondrier. Hva skjer?'
+  options:
+    - { text: 'Oksygenforbruket øker, og ATP-syntesen synker', correct: true }
+    - {
+        text: 'Oksygenforbruket og ATP-syntesen synker',
+        why: 'Det skjer når elektrontransporten hemmes.',
+      }
+    - {
+        text: 'Oksygenforbruket synker, og ATP-syntesen øker',
+        why: 'Frikopleren bruker opp protongradienten, så ATP-syntesen synker.',
+      }
+    - {
+        text: 'Oksygenforbruket og ATP-syntesen øker',
+        why: 'Uten protongradient lages det lite ATP.',
+      }
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'vår 2024 kont, spm. 21, vår 2025 spm. 22 og høst 2026 spm. 19',
+        },
+      ]
+
+- id: exam-task-lipolysis
+  type: order
+  topics: [lipolysis, camp-pka]
+  week: 14
+  prompt: 'Adrenalin når en fettcelle. Sett trinnene i rekkefølge.'
+  items:
+    - 'Adrenalin binder til en G-proteinkoblet reseptor.'
+    - 'Mengden cAMP øker.'
+    - 'PKA fosforylerer perilipin og hormonsensitiv lipase.'
+    - 'Triacylglyserol spaltes.'
+    - 'Fettsyrer og glyserol går ut i blodet.'
+  review:
+    status: draft
+    sources:
+      [{ source: exam-sensor-guidance, loc: 'høst 2023 kont, spm. 22 og høst 2025 kont, spm. 19' }]
+
+- id: exam-task-glucose-to-fat
+  type: order
+  topics: [fatty-acid-synthesis]
+  week: 15
+  prompt: 'Du har spist mye karbohydrat. Sett trinnene fra glukose til fett i leveren i rekkefølge.'
+  items:
+    - 'Insulin øker, og glykolysen går raskere.'
+    - 'Sitrat hoper seg opp i mitokondriene.'
+    - 'Sitrat fraktes ut i cytosol.'
+    - 'Sitrat spaltes til acetyl-CoA og oksaloacetat.'
+    - 'Acetyl-CoA blir til malonyl-CoA.'
+    - 'Fettsyresyntasen bygger palmitat.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2025 spm. 21' }]
+
+- id: exam-task-urea-nitrogen
+  type: choice
+  topics: [urea-cycle, nitrogen-metabolism]
+  week: 15
+  prompt: 'Urea har to nitrogenatomer. Hvor kommer de fra?'
+  options:
+    - { text: 'ett fra fritt ammonium og ett fra aspartat', correct: true }
+    - {
+        text: 'begge fra fritt ammonium',
+        why: 'Bare det første kommer inn slik, via karbamoylfosfat.',
+      }
+    - { text: 'ett fra glutamin og ett fra ornitin', why: 'Ornitin gjendannes i syklusen.' }
+    - { text: 'begge fra aspartat', why: 'Bare det andre kommer inn slik, i cytosol.' }
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'høst 2024 spm. 20, vår 2026 kont, spm. 21 og høst 2026 kont, spm. 20',
+        },
+      ]

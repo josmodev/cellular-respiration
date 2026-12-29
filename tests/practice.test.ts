@@ -968,6 +968,6 @@ describe('funnene fra Ø3', () => {
   test('«Kart» står som valgt mens øvingen går på kartet', () => {
     const shell = read('src/App.svelte')
     expect(shell).toContain("aria-current={app.route.view === 'map' ? 'page' : undefined}")
-    expect(shell).toContain("aria-current={app.route.view === 'quiz' ? 'page' : undefined}")
+    expect(shell).toContain("aria-current={ovActive ? 'page' : undefined}")
   })
 })

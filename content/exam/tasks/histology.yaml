@@ -1,0 +1,718 @@
+# Histologi i «Eksamensøving»: oppgavene er skrevet om etter sensorveiledningene, og tegningene er
+# egne. `labels` står i samme rekkefølge som tallene i figuren (src/exam/ui/ExamFigure.svelte,
+# src/map/panel/). «Hvilket epitel er dette?» lages i tillegg av content/tissue/.
+# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+
+- id: exam-task-osteon-labels
+  type: label
+  topics: [bone, histology-image]
+  week: 24
+  prompt: Tegningen viser kompakt benvev i tverrsnitt. Sett navn på strukturene.
+  figure: osteon
+  labels:
+    - {
+        name: Haversk kanal med blodkar,
+        why: 'Kanalen i midten av osteonet. Den fører blodkarene som gir osteocyttene næring.',
+      }
+    - {
+        name: osteocytt i en lakune,
+        why: 'Den modne bencellen ligger innkapslet i et lite hulrom.',
+      }
+    - {
+        name: canaliculi,
+        why: 'Tynne kanaler gjennom benmatriksen med utløperne fra osteocyttene.',
+      }
+    - {
+        name: konsentrisk lamell,
+        why: 'Lag av benmatriks, lagt ned utenfra og innover mot kanalen.',
+      }
+  decoys: [perikondrium, osteoklast]
+  explain: Hele enheten heter et osteon, eller et Haversk system.
+  review:
+    status: draft
+    sources:
+      - { source: exam-sensor-guidance, loc: 'høst 2026 spm. 15 og høst 2022 spm. 29' }
+      - { source: histology-course-guide, loc: 's. 21' }
+
+- id: exam-task-bone-cells-labels
+  type: label
+  topics: [bone, histology-image]
+  week: 24
+  prompt: Tegningen viser benvev som bygges om. Sett navn på cellene.
+  figure: bone-remodelling
+  labels:
+    - {
+        name: osteoklast,
+        why: 'Stor celle med mange kjerner, i en fordypning i benet. Den bryter ned benvev.',
+      }
+    - {
+        name: osteoblast,
+        why: 'Cellene ligger tett i ett lag på overflaten og legger ned nytt benvev.',
+      }
+    - { name: osteocytt, why: 'Cellen er innkapslet i benmatriksen.' }
+    - { name: endotelcelle, why: 'Flat celle i veggen av blodkaret.' }
+  decoys: [fibroblast, kondrocytt]
+  review:
+    status: draft
+    sources:
+      - { source: exam-sensor-guidance, loc: 'høst 2026 kont, spm. 10' }
+      - { source: histology-course-guide, loc: 's. 21' }
+
+- id: exam-task-osteoclast-breakdown
+  type: open
+  topics: [bone, ecm]
+  week: 24
+  prompt: Forklar hvordan osteoklaster bryter ned den uorganiske og den organiske delen av benvev.
+  keywords:
+    - 'Osteoklasten har H⁺-ATPaser i plasmamembranen.'
+    - 'De senker pH i rommet mellom cellen og benet.'
+    - 'Det sure miljøet løser opp den uorganiske delen (hydroksyapatitt).'
+    - 'Cellen tømmer innholdet i lysosomene ut i det sure rommet.'
+    - 'Lysosomale enzymer, som trenger lav pH, bryter ned den organiske delen (kollagen type I).'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2026 spm. 3 og høst 2026 kont, spm. 10' }]
+
+- id: exam-task-bone-matrix
+  type: match
+  topics: [bone, ecm]
+  week: 24
+  prompt: Koble hver del av benmatriksen til egenskapen den gir.
+  pairs:
+    - { left: hydroksyapatitt, right: stivhet som motstår kompresjon }
+    - { left: kollagen type I, right: strekkfasthet }
+    - { left: de to sammen, right: tåler vridning og skjærekrefter }
+  explain: 'Sammenlign med armert betong: hydroksyapatitten er betongen og kollagenet er armeringsjernet.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 30 og høst 2023 kont, spm. 3' }]
+
+- id: exam-task-osteocyte-nutrition
+  type: statements
+  topics: [bone, histology-image]
+  week: 24
+  prompt: Riktig eller galt om næringen til osteocyttene?
+  statements:
+    - {
+        text: Næringsstoffer diffunderer lett gjennom mineralisert benmatriks.,
+        true: false,
+        why: 'Mineralisert ben slipper dem ikke gjennom. Transporten går i canaliculi.',
+      }
+    - {
+        text: Osteocyttene er koblet sammen med gap junctions mellom utløperne.,
+        true: true,
+        why: 'Slik kan næring gå fra celle til celle.',
+      }
+    - {
+        text: Benbjelker uten Haverske kanaler kan være like tykke som kompakt ben.,
+        true: false,
+        why: 'Næringen rekker bare et stykke. Bjelkene får den fra overflaten og må være tynne.',
+      }
+    - {
+        text: 'Et osteon dannes ved at osteoklaster graver en tunnel, og osteoblaster fyller den lagvis.',
+        true: true,
+        why: 'Lagene legges utenfra og innover mot den Haverske kanalen.',
+      }
+  review:
+    status: draft
+    sources:
+      [
+        {
+          source: exam-sensor-guidance,
+          loc: 'vår 2024 spm. 1, vår 2025 spm. 2 og høst 2026 spm. 15',
+        },
+      ]
+
+- id: exam-task-cartilage-labels
+  type: label
+  topics: [cartilage, histology-image]
+  week: 24
+  prompt: Tegningen viser hyalin brusk. Sett navn på tallene.
+  figure: cartilage
+  labels:
+    - { name: fibroblastene i perikondriet, why: 'Bindevevet rundt brusken, med kollagen type I.' }
+    - {
+        name: kondroblaster,
+        why: 'De ligger innerst i perikondriet og legger ned ny matriks på overflaten.',
+      }
+    - {
+        name: isogen gruppe av kondrocytter,
+        why: 'Cellene i gruppen stammer fra den samme cellen.',
+      }
+    - { name: bruskmatriks, why: 'Matriks med kollagen type II og store proteoglykanaggregater.' }
+  decoys: [osteocytter, løst bindevev]
+  review:
+    status: draft
+    sources:
+      - { source: exam-sensor-guidance, loc: 'høst 2026 kont, spm. 11 og vår 2026 kont, spm. 1' }
+      - { source: histology-course-guide, loc: 's. 20' }
+
+- id: exam-task-cartilage-growth
+  type: open
+  topics: [cartilage]
+  week: 24
+  prompt: Brusk vokser på to måter. Navngi dem, og forklar hvordan hver av dem skjer.
+  keywords:
+    - 'Interstitiell vekst skjer inne i brusken.'
+    - 'Kondrocytter deler seg i lakunene, og dattercellene blir liggende sammen (isogene grupper).'
+    - 'Cellene skilles langsomt fra hverandre av matriksen de selv skiller ut.'
+    - 'Apposisjonell vekst skjer fra overflaten.'
+    - 'Celler innerst i perikondriet blir til kondroblaster, legger ned matriks og innkapsles som kondrocytter.'
+  review:
+    status: draft
+    sources:
+      [{ source: exam-sensor-guidance, loc: 'høst 2024 kont, spm. 23 og vår 2026 kont, spm. 1' }]
+
+- id: exam-task-isogenous-groups
+  type: choice
+  topics: [cartilage]
+  week: 24
+  prompt: Hvorfor finner du isogene grupper i brusk, men ikke i benvev?
+  options:
+    - { text: Benmatriksen er så fast at cellene i den ikke kan dele seg., correct: true }
+    - { text: Osteocytter mangler cellekjerne., why: 'Osteocytter har kjerne.' }
+    - {
+        text: Benvev har for lite blodforsyning til celledeling.,
+        why: 'Det er brusken som mangler blodkar.',
+      }
+    - {
+        text: Cellene i benvev vandrer fra hverandre etter delingen.,
+        why: 'Det skjer i løst bindevev, der grunnsubstansen er flytende.',
+      }
+  explain: Bruskmatriks er ettergivelig nok til at cellene kan dele seg, men for fast til at de kommer langt fra hverandre.
+  review:
+    status: draft
+    sources:
+      [{ source: exam-sensor-guidance, loc: 'høst 2022 kont, spm. 28 og høst 2026 kont, spm. 11' }]
+
+- id: exam-task-nerve-em-labels
+  type: label
+  topics: [nerve-tissue, em-image]
+  week: 25
+  prompt: Tegningen viser en perifer nerve i elektronmikroskopet. Sett navn på tallene.
+  figure: nerve-em
+  labels:
+    - { name: myelinisert akson, why: 'Ett akson med en mørk ring av myelin rundt.' }
+    - {
+        name: myelinskjede,
+        why: 'Mange lag av plasmamembranen til Schwann-cellen, kveilet rundt aksonet.',
+      }
+    - {
+        name: kjernen i en Schwann-celle,
+        why: 'Schwann-cellene danner myelinet i det perifere nervesystemet.',
+      }
+    - {
+        name: umyelinisert akson,
+        why: 'Flere slike aksoner deler én Schwann-celle, med ett lag membran rundt hvert.',
+      }
+  decoys: [oligodendrocytt, perinevrium]
+  review:
+    status: draft
+    sources:
+      - { source: exam-sensor-guidance, loc: 'vår 2025 spm. 3 og vår 2026 kont, spm. 2' }
+      - { source: histology-course-guide, loc: 's. 23–24' }
+
+- id: exam-task-osmium-nerve
+  type: choice
+  topics: [nerve-tissue, histology-image]
+  week: 25
+  prompt: Et tverrsnitt av en perifer nerve er behandlet med osmiumsyre. Hva er de mørke ringene?
+  options:
+    - { text: 'Myelin, fordi osmiumsyre farger lipider', correct: true }
+    - {
+        text: 'Kollagen i perinevriet, fordi osmiumsyre farger proteiner',
+        why: 'Osmiumsyre farger lipidene.',
+      }
+    - {
+        text: 'Kjernene i Schwann-cellene, fordi osmiumsyre farger DNA',
+        why: 'Det er hematoksylin som binder DNA og RNA.',
+      }
+    - {
+        text: 'Aksonene selv, fordi de er fulle av slim',
+        why: 'Aksonet er den lyse delen i midten.',
+      }
+  review:
+    status: draft
+    sources:
+      - { source: exam-sensor-guidance, loc: 'høst 2024 spm. 1' }
+      - { source: histology-course-guide, loc: 's. 23' }
+
+- id: exam-task-myelin-function
+  type: open
+  topics: [nerve-tissue]
+  week: 25
+  prompt: Hvordan dannes myelin i det perifere nervesystemet, og hvorfor leder et myelinisert akson raskere?
+  keywords:
+    - 'Schwann-cellen danner myelinet (oligodendrocytten i sentralnervesystemet).'
+    - 'Plasmamembranen kveiles mange ganger rundt aksonet.'
+    - 'Én Schwann-celle danner ett segment langs ett akson.'
+    - 'Mellom segmentene er det Ranvierske innsnøringer.'
+    - 'Myelinet isolerer elektrisk, så aksjonspotensialet fornyes bare i innsnøringene.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 kont, spm. 21 og vår 2025 spm. 3' }]
+
+- id: exam-task-spinal-cord
+  type: match
+  topics: [nerve-tissue, histology-image]
+  week: 25
+  prompt: 'Koble det du ser i et snitt av ryggmargen til det det er.'
+  pairs:
+    - { left: hvit substans, right: aksoner og oligodendrocytter }
+    - { left: grå substans, right: 'cellekropper, dendritter og synapser' }
+    - { left: stor og lys kjerne i et motonevron, right: mye ekstendert kromatin }
+    - { left: sterkt farget cytoplasma i et motonevron, right: mye ru ER }
+  explain: Det tydelige kjernelegemet (nukleolus) viser i tillegg at cellen lager mange ribosomer.
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 2' }]
+
+- id: exam-task-gland-labels
+  type: label
+  topics: [glands, histology-image]
+  week: 19
+  prompt: Tegningen viser en blandet spyttkjertel farget med hematoksylin og eosin. Sett navn på tallene.
+  figure: gland-acini
+  labels:
+    - { name: mukøst endestykke, why: 'Lys celle med flat kjerne, presset ut mot kanten.' }
+    - { name: serøst endestykke, why: 'Farget cytoplasma og rund kjerne.' }
+    - { name: utførselsgang, why: 'Tydelig lumen med ett lag celler rundt.' }
+  decoys: [blodkar, isogen gruppe]
+  review:
+    status: draft
+    sources:
+      - { source: exam-sensor-guidance, loc: 'vår 2025 kont, spm. 2 og høst 2023 spm. 2' }
+      - { source: histology-course-guide, loc: 's. 15' }
+
+- id: exam-task-gland-staining
+  type: open
+  topics: [glands, histology-image]
+  week: 19
+  prompt: Forklar hvorfor mukøse endestykker er lyse og serøse er fargerike i et snitt farget med hematoksylin og eosin.
+  keywords:
+    - 'Mukøse celler er fulle av slim (mucin), som er mest karbohydrat og nær nøytralt.'
+    - 'Slimet binder verken hematoksylin eller eosin.'
+    - 'Sekretkornene sveller når snittet lages, og presser kjernen ut mot kanten.'
+    - 'Serøse celler har mye ru ER, og hematoksylin binder RNA i ribosomene.'
+    - 'Proteinene i sekretkornene i serøse celler farges med eosin.'
+  review:
+    status: draft
+    sources:
+      [{ source: exam-sensor-guidance, loc: 'vår 2024 kont, spm. 1 og vår 2025 kont, spm. 2' }]
+
+- id: exam-task-stains
+  type: match
+  topics: [histology-image, glands]
+  week: 19
+  prompt: Koble hver farging til det den farger.
+  pairs:
+    - { left: hematoksylin, right: 'negativt ladde molekyler, særlig DNA og RNA' }
+    - { left: eosin, right: 'positivt ladde proteiner, for eksempel kollagen' }
+    - { left: PAS, right: 'karbohydrater, for eksempel slim og glykogen' }
+    - { left: osmiumsyre, right: 'lipider, for eksempel myelin' }
+  review:
+    status: draft
+    sources:
+      - {
+          source: exam-sensor-guidance,
+          loc: 'høst 2025 kont, spm. 1, høst 2024 spm. 1 og vår 2026 kont, spm. 1 og 3',
+        }
+      - { source: histology-course-guide, loc: 's. 15–16 og 23' }
+
+- id: exam-task-which-muscle-cardiac
+  type: choice
+  topics: [tissue-recognition, muscle-tissue, histology-image]
+  week: 23
+  prompt: Hvilket vev er dette?
+  figure: cardiac-muscle
+  options:
+    - { text: hjertemuskel, correct: true }
+    - {
+        text: skjelettmuskel,
+        why: 'Der ligger mange kjerner ute i kanten av fiberen, og fibrene forgrener seg ikke.',
+      }
+    - { text: glatt muskel, why: 'Glatt muskel har ingen tverrstriping.' }
+    - {
+        text: fast regelmessig bindevev,
+        why: 'Senevev har bølgete kollagenbunter uten tverrstriping.',
+      }
+  explain: 'Kjennetegnene er tverrstriping, én sentral kjerne per celle, forgreninger og innskuddsskiver.'
+  review:
+    status: draft
+    sources:
+      - { source: exam-sensor-guidance, loc: 'vår 2026 spm. 2 og høst 2026 spm. 13' }
+      - { source: histology-course-guide, loc: 's. 17' }
+
+- id: exam-task-which-muscle-smooth
+  type: choice
+  topics: [tissue-recognition, muscle-tissue, histology-image]
+  week: 23
+  prompt: Hvilket vev er dette?
+  figure: smooth-muscle
+  options:
+    - { text: 'glatt muskel, skåret på langs', correct: true }
+    - {
+        text: 'glatt muskel, skåret på tvers',
+        why: 'På tvers er cellene små og runde, og bare noen viser kjernen.',
+      }
+    - { text: skjelettmuskel, why: 'Den er tverrstripet og har mange kjerner i kanten.' }
+    - { text: hjertemuskel, why: 'Den er tverrstripet og har innskuddsskiver.' }
+  explain: 'Cellene er spindelformede med én sentral, avlang kjerne og ingen tverrstriping.'
+  review:
+    status: draft
+    sources:
+      - { source: exam-sensor-guidance, loc: 'vår 2025 kont, spm. 3 og vår 2026 spm. 2' }
+      - { source: histology-course-guide, loc: 's. 18' }
+
+- id: exam-task-muscle-types
+  type: match
+  topics: [muscle-tissue, tissue-recognition]
+  week: 23
+  prompt: Koble hver muskeltype til kjennetegnene i mikroskopet.
+  pairs:
+    - { left: skjelettmuskel, right: tverrstriping og mange kjerner i kanten }
+    - { left: hjertemuskel, right: 'tverrstriping, sentral kjerne og innskuddsskiver' }
+    - { left: glatt muskel, right: spindelformede celler uten tverrstriping }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 kont, spm. 1 og vår 2026 spm. 2' }]
+
+- id: exam-task-intercalated-disc
+  type: statements
+  topics: [histology-image, cell-junctions]
+  week: 24
+  prompt: Riktig eller galt om innskuddsskivene i hjertemuskelen?
+  statements:
+    - {
+        text: Desmosomene i skiven holder cellene mekanisk sammen.,
+        true: true,
+        why: 'Cadheriner binder cellene sammen, og innsiden er koblet til intermediære filamenter.',
+      }
+    - {
+        text: Gap junctions i skiven slipper ioner fra celle til celle.,
+        true: true,
+        why: 'Slik spres aksjonspotensialet gjennom hjertet.',
+      }
+    - {
+        text: Innskuddsskiver finnes også i skjelettmuskel.,
+        true: false,
+        why: 'De er særegne for hjertemuskel.',
+      }
+    - {
+        text: Et konnekson er bygget av seks konneksiner.,
+        true: true,
+        why: 'Ett konnekson fra hver celle møtes og danner en kanal.',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2026 spm. 13 og vår 2023 kont, spm. 1' }]
+
+- id: exam-task-sarcomere-labels
+  type: label
+  topics: [muscle-contraction, em-image, muscle-tissue]
+  week: 23
+  prompt: Tegningen viser skjelettmuskel i elektronmikroskopet. Sett navn på tallene.
+  figure: sarcomere
+  labels:
+    - { name: Z-skive, why: 'Plussendene av aktinfilamentene er festet her.' }
+    - { name: sarkomer, why: 'Den kontraktile enheten, fra Z-skive til Z-skive.' }
+    - { name: mitokondrie, why: 'Lager ATP til myosinet og til pumpingen av kalsium.' }
+    - { name: glykogenkorn, why: 'Små mørke korn. Glykogenet gir cellen rask tilgang på glukose.' }
+  decoys: [cellekjerne, desmosom]
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 3 og vår 2025 kont, spm. 1' }]
+
+- id: exam-task-excitation-contraction
+  type: order
+  topics: [muscle-contraction]
+  week: 23
+  prompt: Sett trinnene fra aksjonspotensial til muskelkontraksjon i rekkefølge.
+  items:
+    - Aksjonspotensialet når T-tubuli og aktiverer DHP-reseptoren.
+    - Kalsiumkanaler i sarkoplasmatisk retikulum åpnes.
+    - Kalsium binder til troponin.
+    - Tropomyosin trekkes til side.
+    - Myosin binder til aktin.
+    - Myosin bruker ATP og beveger seg mot plussenden ved Z-skiven.
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2025 kont, spm. 1' }]
+
+- id: exam-task-secretory-cell-labels
+  type: label
+  topics: [em-image, protein-sorting]
+  week: 19
+  prompt: Tegningen viser en celle som skiller ut et peptidhormon, i elektronmikroskopet. Sett navn på tallene.
+  figure: secretory-cell
+  labels:
+    - {
+        name: cellekjerne,
+        why: 'Lyst (ekstendert) og mørkt (kondensert) kromatin, og kjernelegemet.',
+      }
+    - { name: ru endoplasmatisk retikulum, why: 'Flate sekker med ribosomer på utsiden.' }
+    - { name: Golgiapparat, why: 'En stabel av buede sekker uten ribosomer, med vesikler rundt.' }
+    - { name: sekretkorn, why: 'Mørkt innhold med membran rundt, samlet mot overflaten.' }
+    - { name: mitokondrie, why: 'Indre membran med folder.' }
+  decoys: [lysosom, mikrovilli]
+  review:
+    status: draft
+    sources:
+      - { source: exam-sensor-guidance, loc: 'høst 2025 spm. 3 og høst 2026 kont, spm. 9' }
+      - { source: histology-course-guide, loc: 's. 16' }
+
+- id: exam-task-peptide-hormone-route
+  type: order
+  topics: [em-image, protein-sorting]
+  week: 19
+  prompt: Følg et peptidhormon fra genet til blodet. Sett trinnene i rekkefølge.
+  items:
+    - Genet transkriberes i cellekjernen.
+    - Et ribosom begynner å lage signalsekvensen.
+    - Signalgjenkjenningspartikkelen (SRP) fører ribosomet til ru ER.
+    - Proteinet føres inn i ER mens det lages, og foldes der.
+    - Vesikler frakter proteinet til Golgiapparatet.
+    - Hormonet lagres i sekretkorn til cellen får signal.
+    - Sekretkornet smelter sammen med plasmamembranen.
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2026 kont, spm. 9' }]
+
+- id: exam-task-chromatin-em
+  type: statements
+  topics: [em-image, chromatin]
+  week: 17
+  prompt: Riktig eller galt om kromatinet i et elektronmikroskopbilde?
+  statements:
+    - {
+        text: Det lyse kromatinet er ekstendert (eukromatin).,
+        true: true,
+        why: 'Her er genene tilgjengelige for transkripsjon.',
+      }
+    - {
+        text: Det mørke kromatinet er det som transkriberes mest.,
+        true: false,
+        why: 'Det er kondensert (heterokromatin) og lite tilgjengelig.',
+      }
+    - {
+        text: En plasmacelle har mer ekstendert kromatin enn en hepatocytt.,
+        true: false,
+        why: 'Hepatocytten har mange oppgaver og flere tilgjengelige gener.',
+      }
+    - {
+        text: Et stort kjernelegeme tyder på stor produksjon av ribosomer.,
+        true: true,
+        why: 'Ribosomalt RNA lages i kjernelegemet (nukleolus).',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 kont, spm. 3 og høst 2023 spm. 3' }]
+
+- id: exam-task-free-or-bound-ribosomes
+  type: choice
+  topics: [em-image, protein-sorting]
+  week: 19
+  prompt: En celle har nesten bare frie ribosomer i cytoplasma og lite ru ER. Hva lager den mest av?
+  options:
+    - { text: 'Proteiner den bruker selv, i cytosol, kjernen og mitokondriene', correct: true }
+    - {
+        text: Antistoffer som skilles ut hele tiden,
+        why: 'Det gjør plasmacellen, som er full av ru ER.',
+      }
+    - { text: Enzymer til lysosomene, why: 'De lages på ru ER.' }
+    - { text: Proteiner til plasmamembranen, why: 'De lages på ru ER.' }
+  explain: En aktiv B-celle som deler seg, er et eksempel.
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 kont, spm. 3' }]
+
+- id: exam-task-airway-labels
+  type: label
+  topics: [tissue-recognition, epithelium, histology-image]
+  week: 24
+  prompt: Tegningen viser veggen i luftrøret (trachea). Sett navn på tallene.
+  figure: airway-wall
+  labels:
+    - {
+        name: pseudolagdelt epitel med cilier,
+        why: 'Kjernene står i ulik høyde, men alle cellene når basalmembranen.',
+      }
+    - { name: løst bindevev, why: 'Lite celler og mye matriks, rett under epitelet.' }
+    - { name: mukøst kjertelvev, why: 'Lyse endestykker med flate kjerner ute i kanten.' }
+    - { name: hyalin brusk, why: 'Kondrocytter i lakuner. Brusken holder luftrøret åpent.' }
+  decoys: [flerlaget plateepitel, skjelettmuskel]
+  review:
+    status: draft
+    sources:
+      - { source: exam-sensor-guidance, loc: 'vår 2024 kont, spm. 2 og høst 2026 spm. 14' }
+      - { source: histology-course-guide, loc: 's. 11' }
+
+- id: exam-task-cilia-mitochondria
+  type: open
+  topics: [cilia, epithelium, em-image]
+  week: 23
+  prompt: Cellene i luftrøret har cilier, og rett under dem ligger mange mitokondrier. Forklar hva ciliene gjør, og hvorfor mitokondriene ligger der.
+  keywords:
+    - 'Slimet i luftveiene fanger partikler og mikroorganismer.'
+    - 'Ciliene børster slimet opp mot svelget.'
+    - 'Ciliene er i stadig bevegelse, og bevegelsen krever mye ATP.'
+    - 'Mitokondriene lager ATP der den brukes.'
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2026 spm. 14 og høst 2023 kont, spm. 1' }]
+
+- id: exam-task-oesophagus-labels
+  type: label
+  topics: [tissue-recognition, epithelium, histology-image]
+  week: 24
+  prompt: Tegningen viser veggen i spiserøret (øsofagus). Sett navn på tallene.
+  figure: oesophagus-wall
+  labels:
+    - {
+        name: flerlaget uforhornet plateepitel,
+        why: 'Mange lag, flate celler øverst, og de øverste har kjerner.',
+      }
+    - {
+        name: bindevevet i lamina propria,
+        why: 'Løst bindevev rett under epitelet, med papiller opp i det.',
+      }
+    - { name: glatt muskel (muscularis mucosae), why: 'Et tynt lag spindelformede celler.' }
+    - { name: mukøse kjertler i submukosa, why: 'De skiller ut slim som smører og beskytter.' }
+  decoys: [enlaget sylinderepitel, hyalin brusk]
+  review:
+    status: draft
+    sources:
+      - { source: exam-sensor-guidance, loc: 'vår 2025 kont, spm. 3 og høst 2023 kont, spm. 2' }
+      - { source: histology-course-guide, loc: 's. 12 og 19' }
+
+- id: exam-task-oesophagus-fit
+  type: open
+  topics: [epithelium, tissue-recognition]
+  week: 15
+  prompt: Hvordan passer epitelet i spiserøret til oppgaven det har, og hva gjør bindevevspapillene?
+  keywords:
+    - 'Flerlaget uforhornet plateepitel.'
+    - 'Det beskytter mot mekanisk og kjemisk slitasje fra mat og drikke.'
+    - 'Cellene ytterst er flate, så tap av enkelte celler endrer tykkelsen lite.'
+    - 'Papillene øker kontaktflaten mellom bindevev og epitel.'
+    - 'Epitel mangler blodkar, så næringen må diffundere fra bindevevet.'
+  review:
+    status: draft
+    sources:
+      [{ source: exam-sensor-guidance, loc: 'høst 2025 kont, spm. 2 og vår 2026 kont, spm. 3' }]
+
+- id: exam-task-absorptive-cell-labels
+  type: label
+  topics: [em-image, cell-junctions, epithelium]
+  week: 24
+  prompt: Tegningen viser celler i tynntarmen i elektronmikroskopet. Sett navn på tallene.
+  figure: absorptive-cell
+  labels:
+    - { name: mikrovilli, why: 'De øker overflaten på den apikale siden.' }
+    - { name: tight junction, why: 'Tett kontakt øverst mellom cellene.' }
+    - { name: desmosom, why: 'Punktformet forankring lenger ned.' }
+    - { name: mitokondrie, why: 'Leverer ATP til transporten over epitelet.' }
+    - { name: basalmembran, why: 'Skiller epitelet fra bindevevet under.' }
+  decoys: [cilier, hemidesmosom]
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2024 kont, spm. 21 og vår 2026 spm. 1' }]
+
+- id: exam-task-three-epithelia
+  type: match
+  topics: [epithelium, histology-image]
+  week: 16
+  prompt: Koble det du ser i overflaten, til epiteltypen.
+  pairs:
+    - { left: store kuppelformede paraplyceller, right: urotel (overgangsepitel) }
+    - { left: flate celler med kjerner, right: uforhornet flerlaget plateepitel }
+    - { left: flate lag uten kjerner, right: forhornet flerlaget plateepitel }
+    - { left: ett lag høye celler med begerceller mellom, right: enlaget sylinderepitel }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'vår 2025 spm. 1 og vår 2026 spm. 1' }]
+
+- id: exam-task-connective-vs-cartilage
+  type: statements
+  topics: [histology-image, cartilage]
+  week: 24
+  prompt: Riktig eller galt når du sammenligner løst bindevev og hyalin brusk?
+  statements:
+    - {
+        text: Kollagen type I dominerer i løst bindevev.,
+        true: true,
+        why: 'Type I danner tykke fibre som du ser i snittet.',
+      }
+    - {
+        text: Kollagen type II i brusk gir tydelige tykke fibre i lysmikroskopet.,
+        true: false,
+        why: 'Fibrene er tynne, og matriksen ser glatt ut.',
+      }
+    - {
+        text: Proteoglykanene i brusk ligger mest i store aggregater.,
+        true: true,
+        why: 'I løst bindevev danner de ikke slike aggregater.',
+      }
+    - {
+        text: Cellen inne i ferdig bruskmatriks heter fibroblast.,
+        true: false,
+        why: 'Den heter kondrocytt.',
+      }
+  review:
+    status: draft
+    sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 spm. 2' }]
+
+- id: exam-task-which-tissue-intestine
+  type: choice
+  topics: [tissue-recognition, histology-image, epithelium]
+  week: 16
+  prompt: Hvilket organ er snittet fra?
+  figure: small-intestine
+  options:
+    - { text: tynntarm, correct: true }
+    - { text: spiserør, why: 'Spiserøret har flerlaget plateepitel.' }
+    - { text: luftrør, why: 'Luftrøret har cilier og kjerner i ulik høyde.' }
+    - { text: urinblære, why: 'Urinblæren har urotel med paraplyceller.' }
+  explain: Enlaget sylinderepitel med børstesøm (mikrovilli) er laget for opptak.
+  review:
+    status: draft
+    sources:
+      - { source: exam-sensor-guidance, loc: 'vår 2024 kont, spm. 28 og høst 2024 kont, spm. 21' }
+      - { source: histology-course-guide }
+
+- id: exam-task-which-tissue-skeletal-muscle
+  type: choice
+  topics: [tissue-recognition, muscle-tissue, histology-image]
+  week: 23
+  prompt: Hvilket vev er dette?
+  figure: skeletal-muscle
+  options:
+    - { text: skjelettmuskel, correct: true }
+    - {
+        text: hjertemuskel,
+        why: 'Hjertemuskel har sentrale kjerner, forgreninger og innskuddsskiver.',
+      }
+    - { text: glatt muskel, why: 'Glatt muskel har ingen tverrstriping.' }
+    - { text: perifer nerve, why: 'Aksonene er ikke tverrstripet.' }
+  explain: Lange fibre med tverrstriping og mange kjerner ute i kanten.
+  review:
+    status: draft
+    sources:
+      - { source: exam-sensor-guidance, loc: 'vår 2023 kont, spm. 1 og vår 2026 spm. 2' }
+      - { source: histology-course-guide }
+
+- id: exam-task-which-tissue-adipose
+  type: choice
+  topics: [tissue-recognition, histology-image]
+  week: 24
+  prompt: Hvilket vev er dette?
+  figure: adipose
+  options:
+    - { text: hvitt fettvev, correct: true }
+    - { text: hyalin brusk, why: 'I brusk ligger cellene spredt i mye matriks.' }
+    - { text: mukøst kjertelvev, why: 'Der ligger cellene rundt et lumen.' }
+    - { text: enlaget kubisk epitel, why: 'Epitel ligger på en basalmembran mot et hulrom.' }
+  explain: Hver celle er fylt av én stor fettdråpe, som vaskes ut når snittet lages. Kjernen er presset ut mot kanten.
+  review:
+    status: draft
+    sources: [{ source: histology-course-guide }]

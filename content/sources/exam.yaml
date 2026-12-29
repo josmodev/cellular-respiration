@@ -1,0 +1,11 @@
+# Eksamenssettene som kilde for «Eksamensøving» (content/exam/).
+
+- id: exam-sensor-guidance
+  kind: exam
+  citation: >-
+    Sensorveiledningene til de 18 eksamenssettene i modul 1, blokk 2, fra høsten 2022 til høsten
+    2026, Det medisinske fakultet, UiO.
+  short: Sensorveiledningen
+  note: >-
+    Lokale filer: SkoleForelesninger/Eksamensoppgaver/Modul 1 blokk 2/ (ikke i git). Oppgavene og
+    svarene er skrevet om med egne ord. Vår 2022 er ikke publisert av UiO.

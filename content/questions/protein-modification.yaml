@@ -7,6 +7,7 @@
   topic: Modifikasjoner i ER og Golgi
   type: explain
   points: 4
+  examTopics: [er-functions]
   origin: lecture
   prompt: >-
     Hva skjer med et sekretorisk protein i ER og Golgi?
@@ -28,6 +29,7 @@
   topic: Vitamin K og warfarin
   type: explain
   points: 4
+  examTopics: []
   origin: lecture
   prompt: >-
     Hvorfor blør man lettere ved vitamin K-mangel eller når man bruker warfarin?
@@ -49,6 +51,7 @@
   topic: Fosforylering som bryter
   type: explain
   points: 3
+  examTopics: [molecular-switches]
   origin: lecture
   prompt: >-
     Hvorfor egner fosforylering seg til rask regulering av proteiner?
@@ -69,6 +72,7 @@
   topic: E1, E2 og E3
   type: list
   points: 3
+  examTopics: []
   origin: lecture
   prompt: >-
     Hva gjør E1, E2 og E3 når et protein merkes med ubiquitin?
@@ -89,6 +93,7 @@
   topic: Proteasomet
   type: explain
   points: 3
+  examTopics: [protein-degradation]
   origin: lecture
   prompt: >-
     Hvordan brytes et protein ned i proteasomet?
@@ -109,6 +114,7 @@
   topic: C-peptid
   type: explain
   points: 3
+  examTopics: [insulin]
   origin: lecture
   prompt: >-
     Hvorfor kan C-peptid vise hvor mye insulin en pasient lager selv, også når pasienten får
