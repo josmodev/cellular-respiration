@@ -509,24 +509,30 @@
   /* Det som bør repeteres (klokken i merket, ringen ved svake trinn): varm, ikke blågrønn. */
   --mastery-due: light-dark(#9a5b00, #f2b54a);
   /*
-   * «Lyset» (src/views/LightView.svelte) er alltid mørkt: cellen sover, og det man kan, lyser.
-   * Derfor én verdi per farge.
+   * «Lyset» (src/views/LightView.svelte): cellen sover, og det man kan, lyser. I mørkt tema er
+   * lyset lampelys i mørket; i lyst tema er det en varm oransje på en blek celle.
    */
-  --light-off: #7b6590;
-  --light-on: #ffd9bf;
-  --light-halo: #ff8f6b;
-  --light-pool: #ffb08a;
-  --light-pool-edge: #ff7f6e;
-  --light-ink: #fdeee6;
-  --light-muted: #c3adc6;
-  --light-panel: #241532;
-  --light-on-text: #2a1230;
-  --light-near: #2b1b3b;
-  --light-near-deep: #3c2850;
-  --light-right: #a9f0cf;
-  --light-wrong: #ff9d9d;
+  --light-off: light-dark(#b39dbb, #7b6590);
+  --light-on: light-dark(#a63a10, #ffd9bf);
+  /* Det tente lyset i cellen og på tidslinjen. --light-on er fargen på knapper og lenker. */
+  --light-glow: light-dark(#df5a12, #ffd9bf);
+  --light-halo: light-dark(#e2561f, #ff8f6b);
+  /* Skinnet langs en tent vei. */
+  --light-aura: light-dark(#ffb02e, #ff8f6b);
+  --light-pool: light-dark(#ffb02e, #ffb08a);
+  --light-pool-edge: light-dark(#ffc46b, #ff7f6e);
+  --light-ink: light-dark(#35182f, #fdeee6);
+  --light-muted: light-dark(#6a5168, #c3adc6);
+  --light-panel: light-dark(#fffefb, #241532);
+  --light-on-text: light-dark(#ffffff, #2a1230);
+  --light-near: light-dark(#e5d8e2, #2b1b3b);
+  --light-near-deep: light-dark(#d5c3d2, #3c2850);
+  --light-right: light-dark(#1f6b4a, #a9f0cf);
+  --light-wrong: light-dark(#b3261e, #ff9d9d);
   --trip-body: #ffd23f;
   --trip-face: #2d0b1c;
+  /* Merkene og portene står rett på cellen og må synes der. */
+  --trip-mark: light-dark(#b86a00, #ffd23f);
   /* Blodkaret: plasmaet (lysest midt i karet), de røde blodcellene og endotelet i veggen. */
   --blood: light-dark(#f6dcdf, #2c1020);
   --blood-deep: light-dark(#f0ced3, #240c1a);

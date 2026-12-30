@@ -123,7 +123,7 @@
   })
 </script>
 
-<div class="app" class:night={app.route.view === 'light'}>
+<div class="app">
   <header class="topbar">
     <a class="brand" href="#/lyset">Metabolismekart</a>
 
@@ -206,12 +206,6 @@
     height: 100%;
     /* Sikkerhetsnett: ingenting skal kunne gjøre siden bredere enn vinduet. */
     overflow-x: hidden;
-  }
-
-  /* «Lyset» er alltid mørkt, med topplinjen. */
-  .night {
-    color-scheme: dark;
-    color: var(--text);
   }
 
   .topbar {
