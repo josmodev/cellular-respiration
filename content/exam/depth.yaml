@@ -1,0 +1,430 @@
+# Hvor godt hvert trinn på kartet må kunnes til eksamen. «Øv» følger denne filen.
+#
+#   know       kunne utenat: navnet skrives på kartet, og reguleringen øves
+#   recognise  kjenne igjen: finne det på kartet og vite hva det gjør, uten å skrive navnet
+#   orient     bare til orientering: vises på kartet, men øves ikke
+#
+# Hvert trinn i et område står nøyaktig ett sted (tests/exam-depth.test.ts). `metabolites` er
+# stoffene som må kunnes utenat. Uten feltet er det hovedstoffene i trinnene under `know`.
+# `enzymes` er enzymer fra andre temaers trinn som også øves når veien gås i dette temaet.
+# Hvor ofte temaene er spurt om, står ikke her: det regnes ut fra papers.yaml.
+#
+# Plasseringen er et anslag, bygget på tre ting: hva de 18 eksamenssettene har spurt om, hva
+# sensorveiledningene sier ikke kreves, og læringsutbyttene UiO har publisert for modul 1. Det som
+# er forelest, men verken er spurt om eller står i læringsutbyttene, er til orientering.
+
+areas:
+  - area: area-glycolysis
+    demand: >-
+      Læringsutbyttene ber om de ulike stegene og de regulerte enzymene. Kunne alle ti trinnene,
+      regnskapet, reguleringen av PFK-1 og hvordan NADH reoksideres.
+    know:
+      - hexokinase
+      - phosphoglucose-isomerase
+      - pfk1
+      - aldolase
+      - triose-phosphate-isomerase
+      - gapdh
+      - phosphoglycerate-kinase
+      - phosphoglycerate-mutase
+      - enolase
+      - pyruvate-kinase
+      - lactate-dehydrogenase
+    recognise: [glucose-uptake]
+    orient: []
+
+  - area: area-pdh-tca
+    demand: >-
+      Læringsutbyttene ber om både metabolitter og enzymer. Kunne hele syklusen, de tre regulerte
+      trinnene, reguleringen av pyruvatdehydrogenase og hvor pyruvat kommer fra og går.
+    know:
+      - pyruvate-dehydrogenase
+      - citrate-synthase
+      - aconitase
+      - isocitrate-dehydrogenase
+      - alpha-ketoglutarate-dehydrogenase
+      - succinyl-coa-synthetase
+      - succinate-dehydrogenase
+      - fumarase
+      - malate-dehydrogenase
+      - pyruvate-carboxylase
+    recognise: [pyruvate-carrier]
+    orient: []
+
+  - area: area-oxphos
+    demand: >-
+      Kunne veien elektronene går gjennom kompleksene, protongradienten og frikoplere. For skytlene
+      holder prinsippet og ATP-utbyttet: sensor krever ikke alle molekylære detaljer.
+    know:
+      - complex-i
+      - complex-ii
+      - complex-iii
+      - complex-iv
+      - atp-synthase
+      - dnp-uncoupling
+    recognise:
+      - ucp1
+      - adp-atp-translocase
+      - phosphate-translocase
+      - glycerol-3-phosphate-dehydrogenase-cytosolic
+      - glycerol-3-phosphate-dehydrogenase-mitochondrial
+      - malate-dehydrogenase-cytosolic
+      - aspartate-aminotransferase-mitochondrial
+      - aspartate-aminotransferase-cytosolic
+    orient: [malate-alpha-ketoglutarate-antiporter, glutamate-aspartate-antiporter]
+
+  - area: area-gluconeogenesis
+    demand: >-
+      Kunne hva glukose lages av, hvor det skjer, de fire enzymene i omveiene og fruktose-2,6-
+      bisfosfat. Resten av trinnene er glykolysen baklengs.
+    know: [pep-carboxykinase, fbpase1, glucose-6-phosphatase, alanine-aminotransferase]
+    recognise: [glycerol-kinase, pfk2, fbpase2]
+    orient: [malate-export, pep-carboxykinase-mitochondrial, pep-export]
+    metabolites:
+      - pyruvate
+      - oxaloacetate
+      - phosphoenolpyruvate
+      - fructose-1-6-bisphosphate
+      - fructose-6-phosphate
+      - glucose-6-phosphate
+      - glucose
+      - lactate
+      - alanine
+      - glycerol
+      - fructose-2-6-bisphosphate
+    enzymes: [pyruvate-carboxylase-enzyme]
+
+  - area: area-glycogen
+    demand: >-
+      Kunne glykogensyntase og glykogenfosforylase med reaksjon og regulering, forskjellen på lever
+      og muskel, og bindingene i glykogen.
+    know: [glycogen-synthase, glycogen-phosphorylase]
+    recognise:
+      - phosphoglucomutase
+      - udp-glucose-pyrophosphorylase
+      - glycogen-branching
+      - debranching-glucosidase
+    orient: [pyrophosphatase, debranching-transferase]
+    metabolites: [glucose-6-phosphate, glucose-1-phosphate, udp-glucose, glycogen, glucose]
+
+  - area: area-fat
+    demand: >-
+      En gjenganger: aktivering, karnitinskyttelen og de fire trinnene i β-oksidasjonen, hva én
+      runde gir, og at malonyl-CoA hemmer. Vite hvorfor ketonlegemer dannes og hvem som bruker dem.
+    know:
+      - acyl-coa-synthetase
+      - cpt1
+      - cpt2
+      - acyl-coa-dehydrogenase
+      - enoyl-coa-hydratase
+      - beta-hydroxyacyl-coa-dehydrogenase
+      - thiolase
+    recognise:
+      - carnitine-acylcarnitine-translocase
+      - hmg-coa-synthase
+      - hmg-coa-lyase
+      - beta-hydroxybutyrate-dehydrogenase
+      - beta-ketoacyl-coa-transferase
+    orient: [thiolase-last-round, acetoacetyl-coa-thiolase, acetoacetate-decarboxylase]
+    metabolites:
+      - fatty-acid
+      - fatty-acyl-coa
+      - fatty-acyl-carnitine
+      - acetyl-coa
+      - hmg-coa
+      - acetoacetate
+      - beta-hydroxybutyrate
+
+  - area: area-pentose-phosphate
+    demand: >-
+      Læringsutbyttene ber bare om funksjonene. Kunne hva veien gir (NADPH og ribose-5-fosfat), hvem
+      som trenger det, og at glukose-6-fosfat-dehydrogenase styres av NADPH.
+    know: [glucose-6-phosphate-dehydrogenase]
+    recognise: [6-phosphogluconate-dehydrogenase, ribose-5-phosphate-isomerase]
+    orient:
+      - lactonase
+      - ribulose-5-phosphate-epimerase
+      - transketolase-1
+      - transaldolase
+      - transketolase-2
+    metabolites: [glucose-6-phosphate, ribose-5-phosphate]
+
+  - area: area-amino-acids
+    demand: >-
+      Kunne transaminering, glutamat som samler av nitrogen, og de to inngangene for nitrogen i
+      ureasyklusen. Resten av syklusen holder det å kjenne igjen.
+    know:
+      - glutamate-dehydrogenase
+      - carbamoyl-phosphate-synthetase-1
+      - argininosuccinate-synthetase
+      - glutamine-synthetase
+      - glutaminase
+    recognise: [ornithine-transcarbamoylase, argininosuccinate-lyase, arginase]
+    orient: [citrulline-export, ornithine-import, serine-dehydratase, threonine-dehydratase]
+    metabolites:
+      - glutamate
+      - alpha-ketoglutarate
+      - glutamine
+      - ammonium
+      - alanine
+      - pyruvate
+      - aspartate
+      - oxaloacetate
+      - carbamoyl-phosphate
+      - ornithine
+      - citrulline
+      - urea
+    enzymes: [alanine-aminotransferase-enzyme]
+
+  - area: area-lipids
+    demand: >-
+      Kunne hormonsensitiv lipase, veien fra glukose til fett via sitrat, og acetyl-CoA-karboksylase
+      med regulering. For triglyserider og fosfolipider ber læringsutbyttene bare om hovedtrekk.
+    know:
+      - hormone-sensitive-lipase
+      - atp-citrate-lyase
+      - acetyl-coa-carboxylase
+      - fatty-acid-synthase-elongation
+    recognise:
+      - adipose-triglyceride-lipase
+      - monoacylglycerol-lipase
+      - citrate-export
+      - fatty-acid-synthase-priming
+      - fatty-acid-synthase-release
+      - glycerol-3-phosphate-acyltransferase
+      - diacylglycerol-acyltransferase
+    orient:
+      - lysophosphatidic-acid-acyltransferase
+      - phosphatidic-acid-phosphatase
+      - cdp-diacylglycerol-synthase
+      - phosphatidylserine-synthase
+      - phosphatidylserine-decarboxylase
+      - phosphatidylethanolamine-n-methyltransferase
+    metabolites:
+      - triacylglycerol
+      - fatty-acid
+      - glycerol
+      - dihydroxyacetone-phosphate
+      - glycerol-3-phosphate
+      - citrate
+      - acetyl-coa
+      - malonyl-coa
+      - palmitate
+
+  - area: area-cholesterol
+    demand: >-
+      Kunne at HMG-CoA blir til mevalonat her og til acetoacetat i ketogenesen, og at
+      HMG-CoA-reduktase er det regulerte trinnet. Trinnene etter mevalonat trenger du ikke pugge:
+      ingen av de 18 settene spør om dem, og læringsutbyttene
+      nevner ikke kolesterolsyntesen.
+    know: [hmg-coa-reductase]
+    recognise: [hmg-coa-synthase-cytosolic, acat, cholesterol-7-alpha-hydroxylase]
+    orient:
+      - acetoacetyl-coa-thiolase-cytosolic
+      - mevalonate-kinases
+      - pyrophosphomevalonate-decarboxylase
+      - isopentenyl-pyrophosphate-isomerase
+      - prenyltransferase-geranyl
+      - prenyltransferase-farnesyl
+      - squalene-synthase
+      - squalene-monooxygenase
+      - lanosterol-to-cholesterol
+      - npc1l1
+    metabolites: [acetyl-coa, hmg-coa, mevalonate, cholesterol]
+
+  - area: area-nucleotides
+    demand: >-
+      Læringsutbyttene ber om hovedtrekk i nysyntese og gjenbruk, og om urinsyre. Kunne
+      ribonukleotidreduktase, tymidylatsyntase med folat, karbamoylfosfatsyntetase II og
+      xantinoksidase. Mellomtrinnene i purin- og pyrimidinringen trenger du ikke pugge.
+    know:
+      - ribonucleotide-reductase
+      - thymidylate-synthase
+      - dihydrofolate-reductase
+      - carbamoyl-phosphate-synthetase-2
+      - xanthine-oxidase-hypoxanthine
+      - xanthine-oxidase-xanthine
+    recognise:
+      - prpp-synthetase
+      - glutamine-prpp-amidotransferase
+      - hgprt-hypoxanthine
+      - hgprt-guanine
+      - adenosine-deaminase
+    orient:
+      - phosphoribosylamine-to-imp
+      - adenylosuccinate-synthetase
+      - adenylosuccinate-lyase
+      - imp-dehydrogenase
+      - gmp-synthetase
+      - adenylate-kinase
+      - guanylate-kinase
+      - ndp-kinase-gdp
+      - ndp-kinase-cdp
+      - thioredoxin-reductase
+      - aprt
+      - adenosine-kinase
+      - amp-deaminase
+      - nucleotidase-imp
+      - pnp-inosine
+      - nucleotidase-amp
+      - nucleotidase-gmp
+      - pnp-guanosine
+      - guanase
+      - aspartate-transcarbamoylase
+      - dihydroorotase
+      - dihydroorotate-dehydrogenase
+      - orotate-phosphoribosyltransferase
+      - omp-decarboxylase
+      - ump-kinase
+      - ndp-kinase-udp
+      - ctp-synthetase
+    metabolites:
+      - prpp
+      - imp
+      - amp
+      - gmp
+      - ribonucleoside-diphosphate
+      - deoxyribonucleoside-diphosphate
+      - dump
+      - dtmp
+      - tetrahydrofolate
+      - dihydrofolate
+      - hypoxanthine
+      - xanthine
+      - uric-acid
+      - carbamoyl-phosphate
+      - utp
+
+  - area: area-dna
+    demand: >-
+      Kunne replikasjonsgaffelen, hva helikase, ligase og telomerase gjør, og prinsippet i hver
+      reparasjonsmekanisme. Sensor krever ikke detaljerte enzymnavn for dobbelttrådbrudd.
+    know:
+      - replication-fork-opening
+      - okazaki-fragment-ligation
+      - telomere-extension
+      - uracil-removal
+      - non-homologous-end-joining
+      - strand-invasion-repair
+    recognise:
+      - leading-strand-synthesis
+      - lagging-strand-priming
+      - okazaki-fragment-synthesis
+      - ap-site-incision
+      - repair-gap-filling
+      - repair-ligation
+      - dimer-incision
+      - mismatch-excision
+    orient: [telomere-fill-in, damaged-oligonucleotide-removal, break-end-resection]
+    metabolites:
+      - replication-fork
+      - leading-strand
+      - lagging-strand
+      - okazaki-fragments
+      - telomere-overhang
+      - uracil-in-dna
+      - ap-site
+      - pyrimidine-dimer
+      - mismatched-dna
+      - double-strand-break
+
+  - area: area-gene-expression
+    demand: >-
+      En gjenganger: capping, spleising og poly-A-hale, og hva hver av dem er godt for. Navnene på
+      transkripsjonsfaktorene i initieringen forventes ikke.
+    know:
+      - transcript-elongation
+      - five-prime-capping
+      - pre-mrna-splicing
+      - cleavage-polyadenylation
+      - trna-aminoacylation
+    recognise:
+      - preinitiation-complex-assembly
+      - mrna-export
+      - trna-transcription
+      - rrna-transcription
+      - ribosome-subunit-assembly
+      - amino-acid-activation
+    orient: [promoter-opening, trna-maturation, rrna-processing, ribosome-subunit-export]
+    metabolites:
+      - protein-coding-gene
+      - pre-mrna
+      - capped-pre-mrna
+      - spliced-pre-mrna
+      - mrna
+      - trna
+      - amino-acid
+      - aminoacyl-trna
+      - ribosomal-subunits
+
+  - area: area-gene-regulation
+    demand: >-
+      Kunne histonacetylering, DNA-metylering i promotere og hvordan en enhancer når promoteren.
+      Forskjellen på DNMT1 og DNMT3 forventes ikke: det holder å kunne «DNA-metyltransferase».
+    know:
+      - histone-acetylation
+      - histone-deacetylation
+      - enhancer-binding
+      - enhancer-promoter-looping
+    recognise:
+      [de-novo-dna-methylation, maintenance-dna-methylation, methylation-dependent-compaction]
+    orient: []
+    metabolites:
+      - closed-chromatin
+      - open-chromatin
+      - unmethylated-promoter
+      - methylated-promoter
+      - enhancer-bound-gene
+      - looped-active-gene
+
+  - area: area-translation
+    demand: >-
+      Kunne initiering, de tre trinnene i elongeringen med A-, P- og E-setet, og hvordan SRP leder
+      ribosomet til ER. Det holder å vite at faktorer og GTP trengs, uten navnet på hver faktor.
+    know:
+      - small-subunit-recruitment
+      - start-codon-scanning
+      - peptide-bond-formation
+      - translation-release
+      - srp-binding
+    recognise:
+      - large-subunit-joining
+      - aminoacyl-trna-delivery
+      - ribosome-translocation
+      - ribosome-docking
+      - cotranslational-translocation
+    orient: []
+
+  - area: area-protein-modification
+    demand: >-
+      Kunne ubikvitin og proteasomet, fosforylering som bryter, og veien gjennom ER og Golgi.
+      Vitamin K-avhengig karboksylering er forelest, men er ikke spurt om.
+    know:
+      - er-to-golgi-transport
+      - protein-phosphorylation-step
+      - protein-dephosphorylation-step
+      - protein-ubiquitination
+      - proteasomal-degradation
+    recognise: [n-linked-glycosylation, golgi-glycan-processing, gamma-carboxylation]
+    orient: []
+
+  - area: area-mitochondrial-dna
+    demand: >-
+      Kunne hva som skiller mtDNA fra DNA i kjernen, hva genene koder for, og at det arves fra mor.
+      Sensor krever ikke tallene. Enzymene holder det å kjenne igjen.
+    know: []
+    recognise:
+      - mitochondrial-transcription
+      - mitochondrial-translation
+      - mitochondrial-dna-replication-step
+    orient: []
+    metabolites: [mitochondrial-dna, mitochondrial-encoded-proteins]
+
+review:
+  status: draft
+  note: >-
+    Nivåene er et anslag. Eksamen kan spørre om noe som ikke er spurt om før, så flytt et trinn
+    opp hvis en foreleser legger vekt på det.
+  sources:
+    - { source: uio-learning-outcomes-module-1, loc: 'Medisinsk biokjemi' }
+    - { source: exam-sensor-guidance }

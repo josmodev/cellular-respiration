@@ -41,6 +41,7 @@ Plasseringen bestemmer hvilken type filen leses som. En fil et annet sted under 
 | `content/questions/<navn>.yaml`                               | «Forklar kort»-spørsmål til «Øv»         | liste      |
 | `content/exam/topics.yaml`                                    | Eksamenstemaene, i grupper               | ett objekt |
 | `content/exam/papers.yaml`                                    | De offisielle settene, tema og vekttall  | ett objekt |
+| `content/exam/depth.yaml`                                     | Hvor godt hvert trinn må kunnes          | ett objekt |
 | `content/exam/genetic-code.yaml`                              | Den genetiske koden                      | ett objekt |
 | `content/exam/tasks/*.yaml`                                   | Oppgavene til eksamensøvingen            | liste      |
 
@@ -867,6 +868,16 @@ Det finnes én kilde til hvilken moduluke noe hører til: `moduleWeek` på forel
 - **Et stikkord som teller, må være noe oppgaven spør etter.** Et fullgodt eksamenssvar skal gi full uttelling. Stikkord som hører med i et godt svar, men som oppgaven ikke ber om, får `bonus: true`: de vises under «I tillegg» og gir ikke trekk om de mangler.
 - **`need`** brukes når oppgaven ber om et antall («beskriv to reaksjoner») og listen har flere gyldige svar. Da gir `need` avkryssede full uttelling. Skriv hvert stikkord slik at det er et helt svar (mekanismen sammen med eksempelet), ikke en del av ett.
 - **`topic` vises først sammen med stikkordene**, og listen over alle spørsmålene viser bare nummer, område og vekttall. Temaet kan derfor gjerne være presist, men oppgaveteksten må ikke selv røpe et stikkord.
+
+### Eksamensnivåene (`content/exam/depth.yaml`)
+
+Hvert reaksjonstrinn i et område står på nøyaktig ett nivå. «Øv» på kartet følger nivået:
+
+- `know`: kunne utenat. Trinnet får alle kortene, navnet skrives på kartet, og reguleringen øves.
+- `recognise`: kjenne igjen. Trinnet får kortet «hva gjør enzymet?» og «finn på kartet», men navnet skrives ikke.
+- `orient`: bare til orientering. Trinnet vises på kartet og øves ikke.
+
+`metabolites` er stoffene som må kunnes utenat (uten feltet: hovedstoffene i trinnene under `know`), `enzymes` er enzymer fra andre temaers trinn som også øves her, og `demand` sier med egne ord hva eksamen krever. Legger du til en reaksjon, må den føres på et nivå: `tests/exam-depth.test.ts` stopper ellers. Vil du øve mer eller mindre på et trinn, flytt id-en.
 
 ### Eksamensøvingen (`content/exam/`)
 

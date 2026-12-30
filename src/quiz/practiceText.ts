@@ -35,6 +35,23 @@ export function roundNamesOf(step: StepNo): Record<Round, string> {
   return step === 3 ? STEP3_ROUND_NAMES : ROUND_NAMES
 }
 
+/** Eksamensnivåene (src/quiz/depth.ts). */
+export const DEPTH_UI = {
+  heading: 'Til eksamen',
+  levels: {
+    know: 'Kunne utenat',
+    recognise: 'Kjenne igjen',
+    orient: 'Trenger du ikke pugge',
+  },
+  /** Under trinnet i detaljpanelet. */
+  step: {
+    know: 'Til eksamen: kunne utenat',
+    recognise: 'Til eksamen: kjenne igjen',
+    orient: 'Til eksamen: bare til orientering, øves ikke',
+  },
+  note: 'Nivåene er et anslag etter eksamenssettene og læringsutbyttene.',
+} as const
+
 export const PRACTICE_UI = {
   /* ----- oppgavelinjen ----- */
   bar: 'Oppgavelinjen',
@@ -55,8 +72,8 @@ export const PRACTICE_UI = {
   findPrompt: (name: string) => `Finn ${name} på kartet.`,
   findHint: {
     enzymes:
-      'Enzymnavnene i temaet er blanke. Zoom inn til strekene ved pilene vises, og klikk på riktig.',
-    metabolites: 'Stoffnavnene i temaet er blanke. Klikk på riktig strek.',
+      'Enzymnavnene du øver på, er blanke. Zoom inn til strekene ved pilene vises, og klikk på riktig.',
+    metabolites: 'Stoffnavnene du øver på, er blanke. Klikk på riktig strek.',
   },
   findMissed: '✗ Ikke der. Ett forsøk til.',
 
@@ -782,8 +799,7 @@ export const OV_PAGE = {
       : 'Slik fungerer rekken (slått av)',
   next: 'Neste:',
   nextLink: (area: string, step: number) => `${area}, trinn ${step} →`,
-  nextWhy:
-    'laveste trinn i pensum hittil; temaer du er i gang med først, så temaet som teller mest på eksamen',
+  nextWhy: 'temaet der du har mest å hente: vekttallene på eksamen ganget med det du har igjen',
   allPassed: 'Alle trinn i pensum hittil er bestått.',
   backup: (days: number) =>
     `Du har øvd ${days} dager uten sikkerhetskopi. Fremdriften ligger bare i denne nettleseren.`,

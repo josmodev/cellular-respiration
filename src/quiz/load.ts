@@ -9,6 +9,7 @@
 // hopper bare over mappen. Lasteren kaster aldri: ugyldige innføringer hoppes over og
 // meldes som problemer, i samme format som resten av innholdet.
 import { loadExam } from '../exam/load'
+import type { AreaDepth } from '../exam/schema'
 import { papersOf } from '../exam/profile'
 import { isMap, isSeq, LineCounter, parseDocument } from 'yaml'
 import type { z } from 'zod'
@@ -29,6 +30,8 @@ export interface QuizContent {
   questions: Question[]
   /** Eksamenssettene (content/questions/sets.yaml). Null når filen mangler eller er ugyldig. */
   sets?: ExamSets | null
+  /** Eksamensnivåene (content/exam/depth.yaml). Uten: alt i kjernen øves. */
+  depth?: readonly AreaDepth[]
 }
 
 export interface QuizLoadResult {
@@ -530,7 +533,7 @@ const questionFiles = import.meta.glob<string>('/content/questions/**/*.{yaml,ym
 
 /** Legger til hvor ofte temaene er spurt om, og melder temaer som ikke finnes. */
 function withExamTopics({ content, problems }: QuizLoadResult): QuizLoadResult {
-  const { profile } = loadExam().content
+  const { profile, depth } = loadExam().content
   const unknown: Problem[] = []
   const questions = content.questions.map((question) => {
     if (!question.examTopics) return question
@@ -546,7 +549,10 @@ function withExamTopics({ content, problems }: QuizLoadResult): QuizLoadResult {
     }
     return { ...question, examPapers: papersOf(profile, question.examTopics) }
   })
-  return { content: { ...content, questions }, problems: [...problems, ...unknown] }
+  return {
+    content: { ...content, questions, depth: depth.areas },
+    problems: [...problems, ...unknown],
+  }
 }
 
 let cached: QuizLoadResult | undefined

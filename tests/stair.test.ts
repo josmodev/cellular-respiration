@@ -46,6 +46,9 @@ import {
 const graph = loadGraph().graph
 const catalog = loadCatalog()
 const all = buildStairs(graph, catalog, null)
+/** Reglene for kjernen uten eksamensnivåene (de er dekket i tests/exam-depth.test.ts). */
+const unlevelled = { ...catalog, depth: null }
+const whole = buildStairs(graph, unlevelled, null)
 
 /* ---------- hjelpere for de håndskrevne testene ---------- */
 
@@ -501,12 +504,12 @@ describe('trappen for det ekte innholdet', () => {
   test('kortene deles mellom trinn 1 og trinn 3 runde C', () => {
     expect(CARD_KINDS.filter((kind) => stepOfCardKind(kind) === 1)).toEqual([...NAME_CARD_KINDS])
     for (const card of catalog.cards) {
-      const t = all.tasks.get(card.id)
+      const t = whole.tasks.get(card.id)
       expect(t, card.id).toBeDefined()
       expect(t?.step, card.id).toBe(stepOfCardKind(card.kind))
       expect(t?.areaId).toBe(card.area.id)
     }
-    for (const stair of all.areas) {
+    for (const stair of [...all.areas, ...whole.areas]) {
       const [step1, , step3] = stair.steps
       // I trinn 1 teller bare kjernen, og kjernen står først.
       expect(step1.counting.every((t) => t.core)).toBe(true)
@@ -547,7 +550,7 @@ describe('trappen for det ekte innholdet', () => {
   test('en kartoppgave eies av det første temaet (områdefilen) som har målet på veien', () => {
     const order = catalog.index.areas.map((area) => area.id)
     for (const prompt of catalog.mapPrompts) {
-      const t = all.tasks.get(prompt.key)
+      const t = whole.tasks.get(prompt.key)
       const areas = prompt.pathwayIds
         .map((id) => catalog.index.ofPathway.get(id)?.id)
         .filter((id) => id !== undefined)
@@ -837,7 +840,7 @@ describe('gjennomgangen av Ø0', () => {
 
   test('stoff- og enzymlenker fra spørsmål i pensum gir kjerne (biokjemi M3)', () => {
     for (const week of [...weeks, null]) {
-      const stairs = buildStairs(graph, catalog, week)
+      const stairs = buildStairs(graph, unlevelled, week)
       for (const stair of stairs.areas) {
         const paths = stair.area.pathways.filter((id) =>
           inPensum(catalog.index.weekOfPathway.get(id) ?? stair.area.moduleWeek, week),
@@ -889,7 +892,9 @@ describe('gjennomgangen av kjerne.md', () => {
 
   // Funn 4: runde A og B går hele veien, også stasjonene veien deler med et annet tema.
   test('runde B går hele veien, også delte stasjoner', () => {
-    const roundB = (id: string) => new Set((stairOf(id).steps[1].rounds.B ?? []).map((t) => t.key))
+    // Regelen uten eksamensnivåer. Med dem: tests/exam-depth.test.ts.
+    const wholeOf = (id: string) => whole.areas.find((stair) => stair.area.id === id)!
+    const roundB = (id: string) => new Set((wholeOf(id).steps[1].rounds.B ?? []).map((t) => t.key))
     const fat = roundB('area-fat')
     expect(fat.has('map:name:metabolite:acetyl-coa')).toBe(true)
     const ppp = roundB('area-pentose-phosphate')
@@ -901,9 +906,9 @@ describe('gjennomgangen av kjerne.md', () => {
       expect(ppp.has(`map:name:metabolite:${id}`), id).toBe(true)
     }
     // Delte stasjoner teller hos eieren, ikke her.
-    for (const task of stairOf('area-pentose-phosphate').steps[1].rounds.B ?? []) {
+    for (const task of wholeOf('area-pentose-phosphate').steps[1].rounds.B ?? []) {
       if (task.areaId !== 'area-pentose-phosphate') {
-        expect(stairOf('area-pentose-phosphate').steps[1].counting).not.toContain(task)
+        expect(wholeOf('area-pentose-phosphate').steps[1].counting).not.toContain(task)
       }
     }
   })

@@ -11,6 +11,7 @@ import { loadQuiz, type QuizContent } from './load'
 import { generateMapPrompts, type MapPrompt } from './mapquiz'
 import type { Settings } from './progress'
 import { generateRegulationItems, type RegulationItem } from './regulation'
+import { type DepthIndex, buildDepthIndex, regulationAtDepth } from './depth'
 import type { Area, ExamSets, Question } from './schema'
 
 /** Delene katalogen deler oppgavene i (fra før trappen; brukes av utvalgene og testene). */
@@ -39,6 +40,8 @@ export interface Catalog {
   mapPrompts: MapPrompt[]
   /** Eksamensformatet og reglene for eksamenssettene (content/questions/sets.yaml), eller null. */
   sets: ExamSets | null
+  /** Hvor godt hvert trinn må kunnes til eksamen, eller null uten nivåer. */
+  depth: DepthIndex | null
   /** Alt som kan øves, én innføring per resultatnøkkel. */
   items: CatalogItem[]
   /**
@@ -69,7 +72,8 @@ function questionPathways(graph: Graph, question: Question): string[] {
 export function buildCatalog(graph: Graph, quiz: QuizContent): Catalog {
   const index = buildAreaIndex(graph, quiz.areas)
   const questions = quiz.questions.filter((question) => index.byId.has(question.area))
-  const regulation = generateRegulationItems(graph, index)
+  const depth = quiz.depth ? buildDepthIndex(quiz.depth) : null
+  const regulation = regulationAtDepth(generateRegulationItems(graph, index), depth)
   const hubs = generateHubItems(graph, index)
   const cards = generateCards(graph, index)
   const mapPrompts = generateMapPrompts(graph, index)
@@ -125,7 +129,7 @@ export function buildCatalog(graph: Graph, quiz: QuizContent): Catalog {
 
   const weeks = [...new Set(items.map((item) => item.week))].sort((a, b) => a - b)
   const sets = quiz.sets ?? null
-  return { index, questions, regulation, hubs, cards, mapPrompts, sets, items, weeks }
+  return { index, questions, regulation, hubs, cards, mapPrompts, sets, depth, items, weeks }
 }
 
 export function questionKey(question: Question): string {

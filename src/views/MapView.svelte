@@ -195,7 +195,14 @@
     skipIntro,
   } from '../quiz/session'
   import { stairProgressOf } from '../quiz/progress'
-  import { buildStairs, continueStep, type Round, stairStatus, type StepNo } from '../quiz/stair'
+  import {
+    buildStairs,
+    continueStep,
+    type Round,
+    shownNames,
+    stairStatus,
+    type StepNo,
+  } from '../quiz/stair'
   import { app } from '../store/app.svelte'
   import { journey } from '../store/journey.svelte'
   import { getStructure } from '../structure'
@@ -1307,7 +1314,13 @@
     const card = session ? practiceCard : null
     const asked = card?.asked ?? []
     // Knutepunktene: etter «Vis fasit» står navnene på veiene (SPEC 2.8).
-    const shown = hubOpen ? theme.map((id) => `routes:${id}` as MaskKey) : (card?.shown ?? [])
+    // Trinn 2: navnene som ikke skal pugges, står på kartet som holdepunkter.
+    const recallStair = own?.step === 2 && own.round ? stairOfArea(stairs, own.areaId) : undefined
+    const shown: readonly MaskKey[] = hubOpen
+      ? theme.map((id) => `routes:${id}` as MaskKey)
+      : recallStair && own?.round
+        ? shownNames(graph, recallStair, own.round)
+        : (card?.shown ?? [])
     const key =
       recipe && theme.length > 0
         ? `${recipe}|${names}|${theme.join(',')}|${asked.join(',')}|${shown.join(',')}`

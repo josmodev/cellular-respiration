@@ -193,7 +193,7 @@
   topic: Purinnedbrytning til urinsyre
   type: explain
   points: 3
-  examTopics: []
+  examTopics: [nucleotides]
   origin: lecture
   prompt: >-
     Beskriv i hovedtrekk hvordan AMP og GMP brytes ned i kroppen, og hva sluttproduktet er.
@@ -227,7 +227,7 @@
   topic: Urinsyregikt og allopurinol
   type: explain
   points: 3
-  examTopics: []
+  examTopics: [nucleotides]
   origin: lecture
   prompt: >-
     Hva er urinsyregikt (podagra), hva skyldes det oftest, og hvordan virker allopurinol?

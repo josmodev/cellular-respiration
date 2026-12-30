@@ -24,8 +24,11 @@
     trip      en reise går: panelet sier at den settes på pause når en økt starter
 -->
 <script lang="ts">
+  import { loadGraph } from '../../model/load'
+  import { loadCatalog } from '../../quiz/catalog'
+  import { DEPTH_LEVELS, depthSummary } from '../../quiz/depth'
   import { MAP_STEPS, offeredRound, offeredStep3Round, stairOfArea } from '../../quiz/practiceStart'
-  import { PRACTICE_UI, percentText, roundNamesOf } from '../../quiz/practiceText'
+  import { DEPTH_UI, PRACTICE_UI, percentText, roundNamesOf } from '../../quiz/practiceText'
   import { type Progress, stairProgressOf } from '../../quiz/progress'
   import {
     continueStep,
@@ -96,6 +99,9 @@
 
   const open = $derived(stairs.areas.filter((stair) => stair.open))
   const stair = $derived(areaId ? stairOfArea(stairs, areaId) : undefined)
+  const depth = $derived(
+    areaId ? depthSummary(loadGraph().graph, loadCatalog().depth, areaId) : null,
+  )
   const statuses = $derived(
     stair ? stairStatus(stair, stairProgressOf(progress, stair.area.id), new Date()) : [],
   )
@@ -219,6 +225,22 @@
     <h3>{stair.area.name.nb}</h3>
     <span class="rl-muted rl-small">{PRACTICE_UI.themeWeek(stair.area.moduleWeek)}</span>
   </div>
+  {#if depth}
+    <div class="depth">
+      <p class="rl-p rl-small"><strong>{DEPTH_UI.heading}:</strong> {depth.demand}</p>
+      {#each DEPTH_LEVELS as level (level)}
+        {#if depth.names[level].length > 0}
+          <details>
+            <summary>{DEPTH_UI.levels[level]} ({depth.names[level].length})</summary>
+            <ul>
+              {#each depth.names[level] as name (name)}<li>{name}</li>{/each}
+            </ul>
+          </details>
+        {/if}
+      {/each}
+      <p class="rl-p rl-muted rl-small">{DEPTH_UI.note}</p>
+    </div>
+  {/if}
   <ol class="stair" aria-label={PRACTICE_UI.stairLabel(stair.area.name.nb)}>
     {#each statuses as status (status.step)}
       {@const cur = status.step === here}
@@ -400,6 +422,33 @@
     font-size: var(--fs-base);
     line-height: var(--lh-base);
     font-family: var(--font-ui);
+  }
+
+  .depth {
+    margin: 0 0 var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--c-surface-sunken);
+  }
+
+  .depth .rl-p {
+    margin: 0 0 var(--space-1);
+  }
+
+  .depth summary {
+    padding: var(--space-1) 0;
+    color: var(--ink);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+    cursor: pointer;
+  }
+
+  .depth ul {
+    margin: 0 0 var(--space-1);
+    padding-left: var(--space-4);
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
   }
 
   .stair {
