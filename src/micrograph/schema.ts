@@ -11,7 +11,7 @@ export type DrawingName = (typeof DRAWINGS)[number]
 
 export const Micrograph = z
   .strictObject({
-    /** Også filnavnet: SkoleForelesninger/Histologi/snitt/<id>.jpg. */
+    /** Også filnavnet: public/micrographs/<id>.jpg. */
     id: Id,
     /** Tegningene bildet vises ved. */
     figures: z.array(z.enum(DRAWINGS)).default([]),

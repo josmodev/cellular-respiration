@@ -569,19 +569,20 @@ Lenkene til UiOs digitale snitt har en tilgangsnøkkel og skal aldri i git. De s
 Ved siden av hver tegning av et vev eller en organelle vises ett eller flere bilder av ekte snitt: på «Vev», i øvingen, i eksamensoppgavene og i «I mikroskopet». Skjemaet står i [`src/micrograph/schema.ts`](../src/micrograph/schema.ts).
 
 ```yaml
-- id: small-intestine-villi # * også filnavnet: SkoleForelesninger/Histologi/snitt/small-intestine-villi.jpg
+- id: small-intestine-villi # * også filnavnet: public/micrographs/small-intestine-villi.jpg
   figures: [small-intestine, simple-columnar] # * tegningene bildet hører til
   title: Tarmtotter i tynntarmen # *
   text: Innfelt ses mikrovilli i elektronmikroskopet. # det man ser, med egne ord
   marks: # fasiten til bokstavene som står på bildet
     - { at: A, name: begercelle }
-  reveals: true # bildet har påskrifter som røper svaret, og vises først etter at man har svart
+  after: [simple-cuboidal] # tegninger der bildet røper svaret, og først vises etter at man har svart
   source: { source: exam-sensor-guidance, loc: 'vår 2026 spm. 1' } # *
 ```
 
 - Rekkefølgen i filen er rekkefølgen bildene vises i.
 - Hver tegning må ha minst ett bilde (`tests/micrographs.test.ts`).
-- Bildene er opphavsrettsbeskyttet, ligger bare i `SkoleForelesninger/Histologi/snitt/` og skal aldri i git. Bare `npm run dev` leser dem, så de kommer aldri med i et bygg. Mangler filen, vises tegningen alene.
+- Bildene ligger i `public/micrographs/` og følger med til den publiserte versjonen. De er opphavsrettsbeskyttet, og studenten styrer selv tilgangen til siden. Ta aldri med tilgangsnøkler eller navn på studenter i et bilde.
+- Hver id må ha en bildefil, og hver bildefil en id (`tests/micrographs.test.ts`).
 
 ## Moduluker
 

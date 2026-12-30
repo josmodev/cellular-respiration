@@ -1,8 +1,8 @@
 # Bilder av ekte snitt, som vises ved siden av tegningene på «Vev», i øvingen, i eksamensoppgavene og i
 # «I mikroskopet».
 #
-# id       også filnavnet: SkoleForelesninger/Histologi/snitt/<id>.jpg. Bildene er
-#          opphavsrettsbeskyttet, ligger bare lokalt og skal aldri i git eller i et bygg.
+# id       også filnavnet: public/micrographs/<id>.jpg. Bildene er opphavsrettsbeskyttet
+#          og følger med til den publiserte versjonen.
 # figures  tegningene bildet vises ved
 # after    tegningene bildet først vises ved etter at man har svart: påskrifter i bildet røper
 #          svaret, eller bildet har flere vev og svaret er ikke entydig

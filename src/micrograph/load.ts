@@ -97,15 +97,7 @@ export function photosOf(
   )
 }
 
-/**
- * Bildene er opphavsrettsbeskyttet og ligger bare lokalt, i en mappe som ikke er i git. De
- * hentes derfor med en vanlig adresse fra `npm run dev`, og aldri med import: da kan de ikke
- * havne i et bygg, heller ikke når det gjøres på maskinen der filene ligger.
- */
-export function photosShown(): boolean {
-  return import.meta.env.DEV
-}
-
+/** Bildene ligger i public/micrographs/ og følger med i bygget uendret. */
 export function photoUrl(id: string): string {
-  return `/SkoleForelesninger/Histologi/snitt/${id}.jpg`
+  return `/micrographs/${id}.jpg`
 }
