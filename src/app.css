@@ -37,6 +37,9 @@
   --lh-4xl: 2.5rem;
   --fs-5xl: 3rem;
   --lh-5xl: 3rem;
+  /* Bare poengsummen i Lyset. */
+  --fs-6xl: 6.5rem;
+  --lh-6xl: 6.5rem;
 
   --weight-regular: 400;
   --weight-semibold: 600;
@@ -87,14 +90,14 @@
   --neutral-200: #e6e1d5;
   --neutral-300: #cfc9bb;
   --neutral-400: #a3a196;
-  --neutral-500: #666c6f;
-  --neutral-600: #566068;
-  --neutral-700: #3f4b56;
-  --neutral-800: #2a3642;
-  --neutral-850: #1f2a35;
-  --neutral-900: #18212b;
-  --neutral-950: #10171e;
-  --neutral-975: #0b1015;
+  --neutral-500: #6f6577;
+  --neutral-600: #5d5268;
+  --neutral-700: #493d57;
+  --neutral-800: #3b2c49;
+  --neutral-850: #302040;
+  --neutral-900: #241532;
+  --neutral-950: #180d24;
+  --neutral-975: #120919;
 
   --primary-50: #eef6f8;
   --primary-100: #d8eaf0;
@@ -197,8 +200,8 @@
 
   /* ---------- fargeroller (lys, mørk) ---------- */
   /* Skrevet ut som hex fordi index.html og THEME_COLORS i src/store/theme.ts må være like. */
-  --c-surface: light-dark(#fffefb, #18212b);
-  --c-surface-overlay: light-dark(rgb(255 254 251 / 94%), rgb(24 33 43 / 94%));
+  --c-surface: light-dark(#fffefb, #241532);
+  --c-surface-overlay: light-dark(rgb(255 254 251 / 94%), rgb(36 21 50 / 94%));
   --c-surface-page: light-dark(var(--neutral-50), var(--neutral-950));
   --c-surface-sunken: light-dark(var(--neutral-100), var(--neutral-975));
   --c-surface-raised: light-dark(var(--neutral-0), var(--neutral-850));
@@ -318,49 +321,49 @@
   --focus-ring: var(--c-focus);
 
   /* ---------- kart: kompartmenter ---------- */
-  --map-bg: light-dark(#e9eef2, #14181d);
-  --compartment-extracellular: light-dark(#e9eef2, #14181d);
-  --compartment-cytosol: light-dark(#fbf8ef, #1e2227);
-  --compartment-ims: light-dark(#f3e7d6, #2a2826);
-  --compartment-matrix: light-dark(#f8dfca, #3b2a1f);
-  --compartment-membrane: light-dark(#b7a98c, #7d7059);
-  --compartment-stroke: light-dark(#c7bca4, #5a5142);
-  --compartment-label: light-dark(#7d745f, #a79c84);
+  --map-bg: light-dark(#f1e9ee, #140b1f);
+  --compartment-extracellular: light-dark(#f1e9ee, #140b1f);
+  --compartment-cytosol: light-dark(#fdf7f4, #1d1129);
+  --compartment-ims: light-dark(#f6e4e6, #251533);
+  --compartment-matrix: light-dark(#f9dcd6, #33172c);
+  --compartment-membrane: light-dark(#b79bb0, #6b5377);
+  --compartment-stroke: light-dark(#cdb8c8, #4d3a5a);
+  --compartment-label: light-dark(#7a6276, #a78fae);
 
   /* ---------- kart: celletegningen ---------- */
   /* rom inne i organellene */
-  --compartment-nucleus: light-dark(#d9d5ec, #2b2a41);
-  --compartment-nucleus-glow: light-dark(#eeebf8, #36344f);
+  --compartment-nucleus: light-dark(#e2daf3, #251a45);
+  --compartment-nucleus-glow: light-dark(#f1ecfb, #30235a);
   /* lumen i ER og det perinukleære rommet */
-  --compartment-er: light-dark(#cde2ea, #20353f);
+  --compartment-er: light-dark(#d9e3f3, #1c2743);
   /* ER-lumen som kompartment (glukose-6-fosfatase): samme farge bak tekst og buer der */
   --compartment-er-lumen: var(--compartment-er);
-  --compartment-golgi: light-dark(#f1dc9c, #453b1c);
+  --compartment-golgi: light-dark(#f6dfc4, #33253a);
   --compartment-golgi-lumen: var(--compartment-golgi);
-  --compartment-vesicle: light-dark(#f6e9bd, #4c4324);
-  --compartment-lysosome: light-dark(#e6b7c0, #4b2b33);
-  --compartment-peroxisome: light-dark(#c9dfb9, #2a3e2b);
+  --compartment-vesicle: light-dark(#f9ead8, #38293f);
+  --compartment-lysosome: light-dark(#ecc3d3, #3d1a33);
+  --compartment-peroxisome: light-dark(#cfe3dd, #1f2d33);
   /* innhold uten egen membran */
-  --cell-chromatin: light-dark(#8478b4, #8177b3);
-  --cell-nucleolus: light-dark(#8272ae, #5a4e90);
-  --cell-nucleolus-spot: light-dark(#a79bcb, #7166a6);
-  --cell-pore: light-dark(#6a5f93, #a79ddb);
-  --cell-ribosome: light-dark(#86735f, #b3a08b);
-  --cell-ribosome-small: light-dark(#b09b86, #84766a);
+  --cell-chromatin: light-dark(#9484c6, #4d3d86);
+  --cell-nucleolus: light-dark(#a595d2, #3f3070);
+  --cell-nucleolus-spot: light-dark(#c0b4e2, #54428f);
+  --cell-pore: light-dark(#7d6ba8, #8472bd);
+  --cell-ribosome: light-dark(#a58a9c, #6f5a80);
+  --cell-ribosome-small: light-dark(#c3aebb, #59466a);
   /* tette inneslutninger i lysosomet, fint korn i peroksisomet */
-  --cell-inclusion: light-dark(#a05567, #c58793);
-  --cell-grain: light-dark(#6f9360, #86ad7c);
-  --cell-centriole: light-dark(#8b7a62, #a89a84);
-  --cell-cytoskeleton: light-dark(#a3a890, #59624f);
-  --cell-mtdna: light-dark(#b0714f, #c98f6e);
+  --cell-inclusion: light-dark(#b0647f, #8a4668);
+  --cell-grain: light-dark(#6f9c91, #4a7270);
+  --cell-centriole: light-dark(#a08a9c, #6b5a7c);
+  --cell-cytoskeleton: light-dark(#cdbcc9, #3a2a49);
+  --cell-mtdna: light-dark(#c0705f, #a86458);
   /* membranen helt inne: det hydrofobe indre, lipidhoder og haler, membranproteiner */
-  --membrane-core: light-dark(#f7eed8, #2c271c);
+  --membrane-core: light-dark(#f7edf2, #2a1b36);
   --lipid-head: light-dark(#e6b450, #dba941);
   --lipid-head-edge: light-dark(#a3741a, #7c5a12);
   --lipid-tail: light-dark(#8a7f6b, #a39a86);
-  --membrane-protein: light-dark(#93b7bd, #3f6b73);
-  --membrane-protein-stroke: light-dark(#4f7d86, #9bd0d7);
-  --membrane-protein-text: light-dark(#143a42, #e4f4f6);
+  --membrane-protein: light-dark(#a9a3cf, #6f629c);
+  --membrane-protein-stroke: light-dark(#746bab, #a396d6);
+  --membrane-protein-text: light-dark(#2c2452, #f1ecfb);
   /* Navn som står på en mørk flate i celletegningen, i begge temaer. */
   --cell-label-on-dark: #ffffff;
   /* det som fraktes tvers gjennom et membranprotein (H⁺ i en protonpumpe) */
@@ -369,11 +372,11 @@
   --flow-text: light-dark(#4d2a78, #dcc8f7);
 
   /* ---------- kart: stasjoner (metabolitter) ---------- */
-  --station-fill: light-dark(#ffffff, #262b32);
-  --station-stroke: light-dark(#2b3a4a, #b9c4cf);
-  --station-text: light-dark(#1f2328, #e6e8eb);
-  --station-hub-fill: light-dark(#fff6d1, #3a3520);
-  --station-hidden-fill: light-dark(#d9dde2, #3a4048);
+  --station-fill: light-dark(#ffffff, #2b1b3b);
+  --station-stroke: light-dark(#4b3a58, #cdbdd6);
+  --station-text: light-dark(#2b1f35, #f3e8ee);
+  --station-hub-fill: light-dark(#fff0d6, #46311f);
+  --station-hidden-fill: light-dark(#ded4dc, #3e2d4d);
 
   /* ---------- kart: piler (reaksjoner) ---------- */
   /*
@@ -381,34 +384,34 @@
    * (-edge). I mørkt tema er konturen en mellomtone, for en nesten svart strek ville
    * forsvunnet mot bakgrunnen.
    */
-  --line: light-dark(#2e6189, #a9c9e2);
-  --line-edge: light-dark(#14293b, #3d6d92);
-  --line-muted: light-dark(#8f98a1, #66717c);
-  --irreversible: light-dark(#c5432c, #f6927b);
-  --irreversible-edge: light-dark(#66190d, #a2412d);
+  --line: light-dark(#5866b0, #b7c3f0);
+  --line-edge: light-dark(#434f95, #7f8cc4);
+  --line-muted: light-dark(#9a8e9f, #75667f);
+  --irreversible: light-dark(#d1583c, #ff9d84);
+  --irreversible-edge: light-dark(#a63f27, #c96f58);
   /* Prosesstrinn (transkripsjon, translasjon): én retning, men ingen balansert ligning. */
-  --process: light-dark(#a8326e, #e58fb8);
-  --process-edge: light-dark(#561336, #94446a);
+  --process: light-dark(#b0457c, #ef9cc6);
+  --process-edge: light-dark(#86305c, #b06590);
   /* Romben på det hastighetsbegrensende trinnet. --rate-limiting er for tekst og kantlinjer. */
   --rate-fill: light-dark(#e2a021, #ecbb5c);
   --rate-edge: light-dark(#6b4303, #8a6410);
   --rate-text: light-dark(#2e1d00, #1c1300);
   --rate-limiting: light-dark(#a8660a, #e6b35a);
   /* Fast papir- og blekktone: fyll i merker, kanalen i dobbeltspor, perlene på et valgt trinn. */
-  --arrow-paper: light-dark(#fffdf6, #1a1e23);
-  --arrow-gap: light-dark(#fffdf6, #11151a);
-  --arrow-flow: light-dark(#ffffff, #10151a);
+  --arrow-paper: light-dark(#fffaf7, #1d1129);
+  --arrow-gap: light-dark(#fffaf7, #140b1f);
+  --arrow-flow: light-dark(#ffffff, #140b1f);
   /* Tallet i et åpent trinnummer, og den mørke kanten buer får på mettede flater (membraner). */
-  --badge-text: light-dark(#14293b, #a9c9e2);
-  --arrow-shade: light-dark(#2b2110, #11151a);
+  --badge-text: light-dark(#2f3a7c, #c6cff5);
+  --arrow-shade: light-dark(#4d3a4d, #140b1f);
   --enzyme: light-dark(#24594a, #86cdb6);
   --cofactor: light-dark(#5d656f, #aab1ba);
   --cofactor-energy: light-dark(#a8590a, #eaa95f);
   --cofactor-redox: light-dark(#5b4a9e, #b9acf2);
   --activator: light-dark(#1f7a3d, #6fcf8e);
   --inhibitor: light-dark(#b23a26, #f08a75);
-  --port: light-dark(#7c858f, #808a95);
-  --ghost: light-dark(#8a929b, #7d858f);
+  --port: light-dark(#97899b, #7e6e8a);
+  --ghost: light-dark(#a99cab, #665673);
 
   /* ---------- strukturformler ---------- */
   --structure-o: light-dark(#c92a2a, #ff8787);
@@ -470,30 +473,29 @@
   --ink: var(--c-text);
   --ink-soft: var(--c-text-3);
   /*
-   * Kartets SVG (navn, piler, ringer, hint, skilt) beholder fargene fra før designsystemet
-   * til kartetrinnet (design/SPEC.md 4.2, trinn 8; fonten er byttet i 8a). .mk-svg i map.css
-   * setter de vanlige navnene (--ink, --text-muted, --surface …) til disse, så alt som er
-   * tegnet i kartet, er uendret til da.
+   * Kartets SVG (navn, piler, ringer, hint, skilt) har egne farger: plomme og fersken, som
+   * cellen. .mk-svg i map.css setter de vanlige navnene (--ink, --text-muted, --surface …)
+   * til disse.
    */
-  --map-ink: light-dark(#22344a, #d3dbe3);
-  --map-ink-soft: light-dark(#6a7581, #8b96a2);
-  --map-text-muted: light-dark(#5a616a, #a2a9b3);
-  --map-surface: light-dark(#ffffff, #1d2126);
-  --map-surface-2: light-dark(#efede7, #262b32);
-  --map-paper-solid: light-dark(#fcf9f1, #1b1f24);
-  --map-border: light-dark(#d8d4cb, #363c45);
+  --map-ink: light-dark(#33233f, #eadfe8);
+  --map-ink-soft: light-dark(#77667f, #a390ac);
+  --map-text-muted: light-dark(#655670, #bba9c1);
+  --map-surface: light-dark(#ffffff, #241532);
+  --map-surface-2: light-dark(#f3eaee, #302040);
+  --map-paper-solid: light-dark(#fdf7f4, #1d1129);
+  --map-border: light-dark(#dccdd6, #443254);
   /* Den lyse kanten langs veiene i nivået «celle», mot bakgrunnen. */
   --route-casing: light-dark(rgb(255 255 255 / 82%), rgb(0 0 0 / 55%));
   --trail: light-dark(#f4bd3a, #c98f14);
   --trail-ink: light-dark(#7d5200, #ffd27a);
   /* Mørk tekst oppå sporfargen (etappetall, skilt, reisemerket): samme i begge temaer. */
   --trail-on: #2a1c00;
-  --fam-carb: light-dark(#2f7a9c, #74b4d2);
-  --fam-energy: light-dark(#c05a1c, #e39a6c);
-  --fam-lipid: light-dark(#8f6c00, #d6b24a);
-  --fam-nitrogen: light-dark(#6b4fb0, #ab98e0);
-  --fam-gene: light-dark(#a8326e, #e58fb8);
-  --fam-other: light-dark(#77776e, #9a9a90);
+  --fam-carb: light-dark(#c4552f, #ffa585);
+  --fam-energy: light-dark(#a8660f, #f2bd6b);
+  --fam-lipid: light-dark(#7a7410, #d3cd74);
+  --fam-nitrogen: light-dark(#5a58b4, #aab2f2);
+  --fam-gene: light-dark(#a83b7c, #ee9bcb);
+  --fam-other: light-dark(#7d7182, #97889f);
   /*
    * Mestringsfargen på veiene (SPEC.md §5.7): grå for klasse 0, så én blågrønn skala fra
    * lysest (1) til mørkest (4) i lyst tema, og fra mørkest til lysest i mørkt (sterkest mot
@@ -506,15 +508,34 @@
   --mastery-4: light-dark(#0a4440, #b8efe5);
   /* Det som bør repeteres (klokken i merket, ringen ved svake trinn): varm, ikke blågrønn. */
   --mastery-due: light-dark(#9a5b00, #f2b54a);
+  /*
+   * «Lyset» (src/views/LightView.svelte) er alltid mørkt: cellen sover, og det man kan, lyser.
+   * Derfor én verdi per farge.
+   */
+  --light-off: #7b6590;
+  --light-on: #ffd9bf;
+  --light-halo: #ff8f6b;
+  --light-pool: #ffb08a;
+  --light-pool-edge: #ff7f6e;
+  --light-ink: #fdeee6;
+  --light-muted: #c3adc6;
+  --light-panel: #241532;
+  --light-on-text: #2a1230;
+  --light-near: #2b1b3b;
+  --light-near-deep: #3c2850;
+  --light-right: #a9f0cf;
+  --light-wrong: #ff9d9d;
+  --trip-body: #ffd23f;
+  --trip-face: #2d0b1c;
   /* Blodkaret: plasmaet (lysest midt i karet), de røde blodcellene og endotelet i veggen. */
-  --blood: light-dark(#f1dcd8, #2b1d1f);
-  --blood-deep: light-dark(#ead0ca, #251a1c);
-  --blood-cell: light-dark(#d98f87, #5e2e30);
-  --blood-cell-light: light-dark(#efc3bc, #432427);
-  --blood-cell-edge: light-dark(#b66a63, #7a4143);
-  --endothelium: light-dark(#f8f0ea, #2a2427);
+  --blood: light-dark(#f6dcdf, #2c1020);
+  --blood-deep: light-dark(#f0ced3, #240c1a);
+  --blood-cell: light-dark(#dc9097, #51203a);
+  --blood-cell-light: light-dark(#efbfc3, #3b1830);
+  --blood-cell-edge: light-dark(#bd6f78, #6e3350);
+  --endothelium: light-dark(#faf0f1, #261628);
   /* Navn som står over plasmaet: mørkere enn --compartment-label (4,5:1 mot --blood-deep). */
-  --blood-label: light-dark(#5e5645, #a79c84);
+  --blood-label: light-dark(#6d4d5b, #b896ab);
   /* Titlene i panelene, reisen og øvingen: tidsskriftserifen. Under 18 px og i kursiv brukes --font-ui. */
   --font-atlas: var(--font-display);
 }

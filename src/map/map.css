@@ -146,17 +146,14 @@
 }
 
 .mk-compartment-label text {
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
   fill: var(--compartment-label);
 }
 
 .mk-compartment-label.mk-membrane-label text {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.06em;
   paint-order: stroke fill;
   stroke: var(--mk-halo);
   stroke-width: 5px;
@@ -453,10 +450,9 @@
 }
 
 .mk-cell-label-organelle text {
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   font-style: normal;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
   stroke-width: 4px;
 }
 
@@ -789,12 +785,12 @@
 
 .mk-edge-casing {
   stroke: var(--e);
-  stroke-width: calc((var(--w) + 2.2) * 1px * var(--ls) * var(--ws));
+  stroke-width: calc((var(--w) * 0.78 + 1.1) * 1px * var(--ls) * var(--ws));
 }
 
 .mk-edge-line {
   stroke: var(--c);
-  stroke-width: calc(var(--w) * 1px * var(--ls) * var(--ws));
+  stroke-width: calc(var(--w) * 0.78px * var(--ls) * var(--ws));
 }
 
 /* Kanalen mellom de to sporene i et dobbeltspor: fast papirtone, ikke kompartmentfargen. */

@@ -73,6 +73,7 @@ describe('typeskala', () => {
     ['3xl', '1.875rem', '34px'],
     ['4xl', '2.25rem', '40px'],
     ['5xl', '3rem', '48px'],
+    ['6xl', '6.5rem', '104px'],
   ]
 
   test('hver størrelse har sin linjehøyde, i hele piksler ved 16 px rot', () => {
@@ -118,9 +119,9 @@ describe('fargetrinn', () => {
 
   test('nøytral har de ekstra trinnene', () => {
     expect(tokens.get('--neutral-0')).toBe('#fffefb')
-    expect(tokens.get('--neutral-850')).toBe('#1f2a35')
-    expect(tokens.get('--neutral-950')).toBe('#10171e')
-    expect(tokens.get('--neutral-975')).toBe('#0b1015')
+    expect(tokens.get('--neutral-850')).toBe('#302040')
+    expect(tokens.get('--neutral-950')).toBe('#180d24')
+    expect(tokens.get('--neutral-975')).toBe('#120919')
   })
 
   test('trinnene blir mørkere fra 50 til 900', () => {
@@ -164,10 +165,10 @@ describe('fargeroller i lyst og mørkt tema', () => {
 
   test('--c-surface-overlay er flaten med 94 % dekning', () => {
     expect(tokens.get('--c-surface-overlay')).toBe(
-      'light-dark(rgb(255 254 251 / 94%), rgb(24 33 43 / 94%))',
+      'light-dark(rgb(255 254 251 / 94%), rgb(36 21 50 / 94%))',
     )
     expect(resolve('--c-surface', 'light')).toBe('#fffefb')
-    expect(resolve('--c-surface', 'dark')).toBe('#18212b')
+    expect(resolve('--c-surface', 'dark')).toBe('#241532')
   })
 
   test('toner for hver farge: flate, merketekst, tekst, ikon og strek', () => {
@@ -295,23 +296,23 @@ describe('de gamle navnene peker på de nye', () => {
   })
 })
 
-describe('kartet er uendret til kartetrinnet (SPEC 4.2, trinn 8)', () => {
-  // Verdiene fra d8fec14, før designsystemet. Kartets SVG leser de vanlige navnene, og
+describe('kartets egne farger', () => {
+  // Plomme og fersken, som cellen. Kartets SVG leser de vanlige navnene, og
   // .mk-svg setter dem til disse.
-  const OLD: [string, string, string][] = [
-    ['--ink', '--map-ink', 'light-dark(#22344a, #d3dbe3)'],
-    ['--ink-soft', '--map-ink-soft', 'light-dark(#6a7581, #8b96a2)'],
-    ['--text-muted', '--map-text-muted', 'light-dark(#5a616a, #a2a9b3)'],
-    ['--surface', '--map-surface', 'light-dark(#ffffff, #1d2126)'],
-    ['--surface-2', '--map-surface-2', 'light-dark(#efede7, #262b32)'],
-    ['--paper-solid', '--map-paper-solid', 'light-dark(#fcf9f1, #1b1f24)'],
-    ['--border', '--map-border', 'light-dark(#d8d4cb, #363c45)'],
+  const MAP_COLOURS: [string, string, string][] = [
+    ['--ink', '--map-ink', 'light-dark(#33233f, #eadfe8)'],
+    ['--ink-soft', '--map-ink-soft', 'light-dark(#77667f, #a390ac)'],
+    ['--text-muted', '--map-text-muted', 'light-dark(#655670, #bba9c1)'],
+    ['--surface', '--map-surface', 'light-dark(#ffffff, #241532)'],
+    ['--surface-2', '--map-surface-2', 'light-dark(#f3eaee, #302040)'],
+    ['--paper-solid', '--map-paper-solid', 'light-dark(#fdf7f4, #1d1129)'],
+    ['--border', '--map-border', 'light-dark(#dccdd6, #443254)'],
   ]
 
-  test('kartets SVG får de gamle fargene', () => {
+  test('kartets SVG får sine egne farger', () => {
     const map = readFileSync(new URL('../src/map/map.css', import.meta.url), 'utf8')
     const svg = /\.mk-svg \{([^}]*)\}/.exec(map)?.[1] ?? ''
-    for (const [name, frozen, value] of OLD) {
+    for (const [name, frozen, value] of MAP_COLOURS) {
       expect(tokens.get(frozen), frozen).toBe(value)
       expect(svg, name).toContain(`${name}: var(${frozen});`)
     }

@@ -11,6 +11,7 @@
   import { loadExam } from './exam/load'
   import { EXAM_PAGE } from './exam/text'
   import { loadTissues } from './tissue/load'
+  import LightView from './views/LightView.svelte'
   import KineticsView from './views/KineticsView.svelte'
   import MapView from './views/MapView.svelte'
   import ExamView from './views/ExamView.svelte'
@@ -73,7 +74,10 @@
     })
   })
 
-  /** «Øv» er valgt både på oversikten og i eksamensøvingen under den. */
+  /** «Oppslag» samler banearket, kinetikken og vevet, med egne faner under topplinjen. */
+  const lookup = $derived(['sheet', 'kinetics', 'tissue'].includes(app.route.view))
+
+  /** «Fremgang» er valgt både på oversikten og i eksamensøvingen under den. */
   const ovActive = $derived(app.route.view === 'quiz' || app.route.view === 'exam')
 
   // Lenker som ikke fører noe sted, skal si fra i stedet for å vise noe annet uten forklaring.
@@ -82,6 +86,11 @@
     if (route.view === 'map') {
       const id = route.invalid ?? route.reaction
       return id && !graph.reactions.has(id) ? `Fant ingen reaksjon med id «${id}».` : null
+    }
+    if (route.view === 'light') {
+      const id = route.invalid ?? route.place
+      const known = loadExam().content.places?.places.some((place) => place.id === `place-${id}`)
+      return id === null || known ? null : `Fant ikke stedet «${id}» i Lyset. Viser hele cellen.`
     }
     if (route.view === 'kinetics') {
       return route.invalid ? `Fant ingen fane «${route.invalid}» i Kinetikk. Viser øvelsene.` : null
@@ -114,18 +123,15 @@
   })
 </script>
 
-<div class="app">
+<div class="app" class:night={app.route.view === 'light'}>
   <header class="topbar">
-    <a class="brand" href="#/kart">Metabolismekart</a>
+    <a class="brand" href="#/lyset">Metabolismekart</a>
 
     <nav aria-label="Visning">
-      <a href={mapHref} aria-current={app.route.view === 'map' ? 'page' : undefined}> Kart </a>
-      <a href={sheetHref} aria-current={app.route.view === 'sheet' ? 'page' : undefined}>Baneark</a>
-      <a href="#/kinetikk" aria-current={app.route.view === 'kinetics' ? 'page' : undefined}>
-        Kinetikk
-      </a>
-      <a href="#/vev" aria-current={app.route.view === 'tissue' ? 'page' : undefined}>Vev</a>
-      <a href="#/ov" aria-current={ovActive ? 'page' : undefined}>Øv</a>
+      <a href="#/lyset" aria-current={app.route.view === 'light' ? 'page' : undefined}>Lyset</a>
+      <a href={mapHref} aria-current={app.route.view === 'map' ? 'page' : undefined}>Kart</a>
+      <a href={sheetHref} aria-current={lookup ? 'page' : undefined}>Oppslag</a>
+      <a href="#/ov" aria-current={ovActive ? 'page' : undefined}>Fremgang</a>
     </nav>
 
     <p
@@ -138,6 +144,16 @@
 
     <ThemeSwitch />
   </header>
+
+  {#if lookup}
+    <nav class="lookup" aria-label="Oppslag">
+      <a href={sheetHref} aria-current={app.route.view === 'sheet' ? 'page' : undefined}>Baneark</a>
+      <a href="#/kinetikk" aria-current={app.route.view === 'kinetics' ? 'page' : undefined}>
+        Kinetikk
+      </a>
+      <a href="#/vev" aria-current={app.route.view === 'tissue' ? 'page' : undefined}>Vev</a>
+    </nav>
+  {/if}
 
   {#if problems.length > 0}
     <details class="problems">
@@ -164,7 +180,9 @@
   {/if}
 
   <main class="view">
-    {#if app.route.view === 'sheet'}
+    {#if app.route.view === 'light'}
+      <LightView {graph} place={app.route.place} />
+    {:else if app.route.view === 'sheet'}
       <SheetView {graph} pathwayId={sheetPathwayId} />
     {:else if app.route.view === 'kinetics'}
       <KineticsView {graph} tab={app.route.tab} />
@@ -184,10 +202,16 @@
   .app {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto minmax(0, 1fr);
     height: 100%;
     /* Sikkerhetsnett: ingenting skal kunne gjøre siden bredere enn vinduet. */
     overflow-x: hidden;
+  }
+
+  /* «Lyset» er alltid mørkt, med topplinjen. */
+  .night {
+    color-scheme: dark;
+    color: var(--text);
   }
 
   .topbar {
@@ -224,6 +248,13 @@
     color: var(--text-muted);
     text-decoration: none;
     font-weight: var(--weight-regular);
+  }
+
+  .lookup {
+    grid-row: 2;
+    padding: var(--space-1) var(--space-3);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
   }
 
   nav a:hover {
@@ -292,7 +323,7 @@
   }
 
   .problems {
-    grid-row: 2;
+    grid-row: 3;
     max-height: 40vh;
     overflow: auto;
     padding: var(--space-1-5) var(--space-4);
@@ -317,7 +348,7 @@
   }
 
   .notice {
-    grid-row: 3;
+    grid-row: 4;
     margin: 0;
     padding: var(--space-1-5) var(--space-4);
     background: var(--surface-2);
@@ -327,7 +358,7 @@
   }
 
   .view {
-    grid-row: 4;
+    grid-row: 5;
     position: relative;
     min-height: 0;
     overflow: auto;

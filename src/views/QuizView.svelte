@@ -1,6 +1,7 @@
 <!--
-  Øv-siden (SPEC.md §4): ren oversikt, uten faner og uten oppgaver. Eksamensøvingen står øverst
-  (src/exam/ui/ExamOverview.svelte) og har egen side, #/ov/eksamen. Resten skjer i kartet, og
+  Siden «Fremgang» (før «Øv», SPEC.md §4): ren oversikt, uten faner og uten oppgaver. Øvingen
+  starter i Lyset (#/lyset). «I dag», settene og eksamensøvingen (src/exam/ui/ExamOverview.svelte,
+  egen side #/ov/eksamen) ligger lukket under «Andre måter å øve på». Resten skjer i kartet, og
   hver lenke under åpner kartet på riktig sted (src/quiz/practiceLink.ts):
 
     I dag                    dagens repetisjon (antall, anslått tid, hva som venter), knappen
@@ -310,6 +311,7 @@
   <header class="head">
     <h1>{OV_PAGE.title}</h1>
     <p class="lead">{OV_PAGE.lead}</p>
+    <a class="to-light" href="#/lyset">{OV_PAGE.toLight}</a>
   </header>
 
   {#if problems.length > 0}
@@ -326,76 +328,6 @@
   {#if storageNotice}
     <p class="notice" role="status">{storageNotice}</p>
   {/if}
-
-  <ExamOverview />
-
-  <section class="today" aria-labelledby="ov-today">
-    <h2 id="ov-today" class="sr">{OV_PAGE.todayHeading}</h2>
-    <div class="today-main">
-      <p class="count">
-        {#if plan.entries.length > 0}
-          <strong>{OV_PAGE.todayCount(plan.entries.length)}</strong>
-          <span>· {OV_PAGE.todayMinutes(minutesOf(plan.seconds))}</span>
-          <span>· {OV_PAGE.todayWaiting(plan.waiting)}</span>
-        {:else if frameUsed}
-          <strong>{OV_PAGE.todayFrameUsed}</strong>
-          <span>· {OV_PAGE.todayWaitingTomorrow(plan.waiting)}</span>
-        {:else}
-          <strong>{OV_PAGE.todayNone}</strong>
-          <span>· {OV_PAGE.todayWaiting(plan.waiting)}</span>
-        {/if}
-      </p>
-      {#if spent > 0}
-        <p class="small">{OV_PAGE.todaySpent(spent, settings.minutesPerDay)}</p>
-      {/if}
-      <p class="muted small">{OV_PAGE.todayNote}</p>
-    </div>
-    {#if plan.entries.length > 0}
-      <a class="btn primary big" href={todayHref}>{OV_PAGE.todayStart}</a>
-    {:else if frameUsed}
-      <a class="btn big" href={todayHref}>{OV_PAGE.todayExtra}</a>
-    {/if}
-    {#if catchUp > 1}
-      <p class="catch">{OV_PAGE.catchUp(plan.waiting, settings.minutesPerDay, catchUp)}</p>
-    {/if}
-    <div class="frame">
-      <span>
-        {OV_PAGE.frame}:
-        <span class="seg" role="group" aria-label={OV_PAGE.frameLabel}>
-          {#each MINUTES_PER_DAY_CHOICES as minutes (minutes)}
-            <button
-              type="button"
-              aria-pressed={settings.minutesPerDay === minutes}
-              onclick={() => setMinutes(minutes)}
-            >
-              {minutes}
-            </button>
-          {/each}
-        </span>
-        {OV_PAGE.frameUnit}
-      </span>
-      {#if streak.goal > 0 && streak.days > 0}
-        <span>{OV_PAGE.streak(streak.days)}</span>
-      {/if}
-    </div>
-    <p class="next">
-      {#if next}
-        {OV_PAGE.next}
-        <a href={formatPracticeLink(next.areaId, next.step)}>
-          {OV_PAGE.nextLink(next.name, next.step)}
-        </a>
-        <span class="muted small">{OV_PAGE.nextWhy}</span>
-      {:else}
-        {OV_PAGE.allPassed}
-      {/if}
-    </p>
-    {#if remindBackup}
-      <p class="backup small" role="status">
-        {OV_PAGE.backup(unsavedDays)}
-        <button type="button" class="link" onclick={exportFile}>{OV_PAGE.backupNow}</button>
-      </p>
-    {/if}
-  </section>
 
   <section aria-labelledby="ov-progress">
     <h2 id="ov-progress">{OV_PAGE.progressHeading}</h2>
@@ -496,91 +428,165 @@
     {/if}
   </section>
 
-  <section aria-labelledby="ov-sets">
-    <h2 id="ov-sets">{OV_PAGE.setsHeading}</h2>
-    {#if setPlans.length === 0}
-      <p class="muted">{OV_PAGE.setsNote}</p>
-    {:else}
-      <p class="muted small">
-        {SET_UI.pageNote}
-        {perPoint !== null ? SET_UI.perPoint(perPointText(perPoint)) : SET_UI.noFormat}
+  <!-- Planen ligger i Lyset. Det som ellers finnes av øving, er samlet her, lukket. -->
+  <details class="more">
+    <summary>{OV_PAGE.more}</summary>
+    <ExamOverview />
+
+    <section class="today" aria-labelledby="ov-today">
+      <h2 id="ov-today" class="sr">{OV_PAGE.todayHeading}</h2>
+      <div class="today-main">
+        <p class="count">
+          {#if plan.entries.length > 0}
+            <strong>{OV_PAGE.todayCount(plan.entries.length)}</strong>
+            <span>· {OV_PAGE.todayMinutes(minutesOf(plan.seconds))}</span>
+            <span>· {OV_PAGE.todayWaiting(plan.waiting)}</span>
+          {:else if frameUsed}
+            <strong>{OV_PAGE.todayFrameUsed}</strong>
+            <span>· {OV_PAGE.todayWaitingTomorrow(plan.waiting)}</span>
+          {:else}
+            <strong>{OV_PAGE.todayNone}</strong>
+            <span>· {OV_PAGE.todayWaiting(plan.waiting)}</span>
+          {/if}
+        </p>
+        {#if spent > 0}
+          <p class="small">{OV_PAGE.todaySpent(spent, settings.minutesPerDay)}</p>
+        {/if}
+        <p class="muted small">{OV_PAGE.todayNote}</p>
+      </div>
+      {#if plan.entries.length > 0}
+        <a class="btn primary big" href={todayHref}>{OV_PAGE.todayStart}</a>
+      {:else if frameUsed}
+        <a class="btn big" href={todayHref}>{OV_PAGE.todayExtra}</a>
+      {/if}
+      {#if catchUp > 1}
+        <p class="catch">{OV_PAGE.catchUp(plan.waiting, settings.minutesPerDay, catchUp)}</p>
+      {/if}
+      <div class="frame">
+        <span>
+          {OV_PAGE.frame}:
+          <span class="seg" role="group" aria-label={OV_PAGE.frameLabel}>
+            {#each MINUTES_PER_DAY_CHOICES as minutes (minutes)}
+              <button
+                type="button"
+                aria-pressed={settings.minutesPerDay === minutes}
+                onclick={() => setMinutes(minutes)}
+              >
+                {minutes}
+              </button>
+            {/each}
+          </span>
+          {OV_PAGE.frameUnit}
+        </span>
+        {#if streak.goal > 0 && streak.days > 0}
+          <span>{OV_PAGE.streak(streak.days)}</span>
+        {/if}
+      </div>
+      <p class="next">
+        {#if next}
+          {OV_PAGE.next}
+          <a href={formatPracticeLink(next.areaId, next.step)}>
+            {OV_PAGE.nextLink(next.name, next.step)}
+          </a>
+          <span class="muted small">{OV_PAGE.nextWhy}</span>
+        {:else}
+          {OV_PAGE.allPassed}
+        {/if}
       </p>
-      <ul class="sets">
-        {#each setPlans as plan (plan.rule.id)}
-          {@const results = progress.sets[plan.rule.id] ?? []}
-          {@const last = results.at(-1)}
-          {@const minutes = guideMinutes(plan.points, perPoint)}
-          {@const going = setDraft?.setId === plan.rule.id}
-          <li class="set">
-            <div class="set-main">
-              <h3>{plan.rule.name}</h3>
-              <!-- Settet trekkes på nytt ved hvert forsøk: tallene gjelder det neste. Hver del
+      {#if remindBackup}
+        <p class="backup small" role="status">
+          {OV_PAGE.backup(unsavedDays)}
+          <button type="button" class="link" onclick={exportFile}>{OV_PAGE.backupNow}</button>
+        </p>
+      {/if}
+    </section>
+
+    <section aria-labelledby="ov-sets">
+      <h2 id="ov-sets">{OV_PAGE.setsHeading}</h2>
+      {#if setPlans.length === 0}
+        <p class="muted">{OV_PAGE.setsNote}</p>
+      {:else}
+        <p class="muted small">
+          {SET_UI.pageNote}
+          {perPoint !== null ? SET_UI.perPoint(perPointText(perPoint)) : SET_UI.noFormat}
+        </p>
+        <ul class="sets">
+          {#each setPlans as plan (plan.rule.id)}
+            {@const results = progress.sets[plan.rule.id] ?? []}
+            {@const last = results.at(-1)}
+            {@const minutes = guideMinutes(plan.points, perPoint)}
+            {@const going = setDraft?.setId === plan.rule.id}
+            <li class="set">
+              <div class="set-main">
+                <h3>{plan.rule.name}</h3>
+                <!-- Settet trekkes på nytt ved hvert forsøk: tallene gjelder det neste. Hver del
                    står for seg, så linjen ikke brytes midt i en del på smal skjerm. -->
-              <p class="small meta">
-                {#if plan.keys.length > 0}
-                  <span class="muted">{SET_UI.nextTry}</span>
-                  <span>{SET_UI.count(plan.keys.length)}</span>
-                  <span>· {SET_UI.points(formatPoints(plan.points))}</span>
-                  {#if minutes !== null}<span>· {SET_UI.metaTime(minutes)}</span>{/if}
-                  {#if plan.rule.targetPoints !== undefined}
+                <p class="small meta">
+                  {#if plan.keys.length > 0}
+                    <span class="muted">{SET_UI.nextTry}</span>
+                    <span>{SET_UI.count(plan.keys.length)}</span>
+                    <span>· {SET_UI.points(formatPoints(plan.points))}</span>
+                    {#if minutes !== null}<span>· {SET_UI.metaTime(minutes)}</span>{/if}
+                    {#if plan.rule.targetPoints !== undefined}
+                      <span class="muted">
+                        ({SET_UI.target(formatPoints(plan.rule.targetPoints))})
+                      </span>
+                    {/if}
+                  {:else}
                     <span class="muted">
-                      ({SET_UI.target(formatPoints(plan.rule.targetPoints))})
+                      {plan.available === 0 ? SET_UI.outside : SET_UI.none}
                     </span>
                   {/if}
-                {:else}
-                  <span class="muted">
-                    {plan.available === 0 ? SET_UI.outside : SET_UI.none}
-                  </span>
-                {/if}
-                {#if plan.resting > 0}
-                  <span class="muted">· {SET_UI.resting(plan.resting)}</span>
-                {/if}
-              </p>
-              <p class="small results">
-                {#if last}
-                  <span>{SET_UI.last}: <strong>{setResultText(last)}</strong></span>
-                  {#if results.length > 1}
-                    <span class="muted">
-                      {SET_UI.earlier}:
-                      {results
-                        .slice(0, -1)
-                        .reverse()
-                        .map((entry) => setResultText(entry))
-                        .join(' · ')}
-                    </span>
-                  {/if}
-                {:else}
-                  <span class="muted">{SET_UI.never}</span>
-                {/if}
-              </p>
-              {#if plan.rule.weights}
-                <p class="muted small">
-                  {SET_UI.weighted}
-                  {#if plan.unweighted.length > 0}
-                    {SET_UI.unweighted(
-                      plan.unweighted.map((id) => areaNames.get(id) ?? id).join(', '),
-                    )}
+                  {#if plan.resting > 0}
+                    <span class="muted">· {SET_UI.resting(plan.resting)}</span>
                   {/if}
                 </p>
-                <details class="about small">
-                  <summary>{SET_UI.about}</summary>
-                  <p>{plan.rule.weights.caveat}</p>
-                  <p class="muted">{plan.rule.weights.source}</p>
-                </details>
-              {/if}
-            </div>
-            <span class="go">
-              {#if going}
-                <a class="btn primary" href={setHref(plan.rule.id)}>{SET_UI.resume}</a>
-              {:else if plan.keys.length > 0}
-                <a class="btn" href={setHref(plan.rule.id)}>{SET_UI.start}</a>
-              {/if}
-            </span>
-          </li>
-        {/each}
-      </ul>
-    {/if}
-  </section>
+                <p class="small results">
+                  {#if last}
+                    <span>{SET_UI.last}: <strong>{setResultText(last)}</strong></span>
+                    {#if results.length > 1}
+                      <span class="muted">
+                        {SET_UI.earlier}:
+                        {results
+                          .slice(0, -1)
+                          .reverse()
+                          .map((entry) => setResultText(entry))
+                          .join(' · ')}
+                      </span>
+                    {/if}
+                  {:else}
+                    <span class="muted">{SET_UI.never}</span>
+                  {/if}
+                </p>
+                {#if plan.rule.weights}
+                  <p class="muted small">
+                    {SET_UI.weighted}
+                    {#if plan.unweighted.length > 0}
+                      {SET_UI.unweighted(
+                        plan.unweighted.map((id) => areaNames.get(id) ?? id).join(', '),
+                      )}
+                    {/if}
+                  </p>
+                  <details class="about small">
+                    <summary>{SET_UI.about}</summary>
+                    <p>{plan.rule.weights.caveat}</p>
+                    <p class="muted">{plan.rule.weights.source}</p>
+                  </details>
+                {/if}
+              </div>
+              <span class="go">
+                {#if going}
+                  <a class="btn primary" href={setHref(plan.rule.id)}>{SET_UI.resume}</a>
+                {:else if plan.keys.length > 0}
+                  <a class="btn" href={setHref(plan.rule.id)}>{SET_UI.start}</a>
+                {/if}
+              </span>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </section>
+  </details>
 
   <section aria-labelledby="ov-settings">
     <h2 id="ov-settings">{OV_PAGE.settingsHeading}</h2>
@@ -756,6 +762,43 @@
 </div>
 
 <style>
+  .more {
+    margin-top: var(--space-8);
+    border-top: 1px solid var(--c-rule);
+  }
+
+  .more > summary {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    font-size: var(--fs-lg);
+    line-height: var(--lh-lg);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+  }
+
+  .more > summary::after {
+    content: '+';
+    margin-left: auto;
+  }
+
+  .more[open] > summary::after {
+    content: '−';
+  }
+
+  .to-light {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: var(--space-4);
+    padding: 0 var(--space-6);
+    border-radius: var(--radius-full);
+    background: var(--c-action);
+    color: var(--c-action-text);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+  }
+
   .ov {
     display: grid;
     /* minmax(0, …): ingenting i en rad (en lang <select>) kan gjøre siden bredere enn vinduet. */

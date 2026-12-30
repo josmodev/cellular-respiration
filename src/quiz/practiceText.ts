@@ -305,7 +305,7 @@ export const PRACTICE_UI = {
   summaryMissing3:
     'Oppgavene kommer igjen når de forfaller. Trinnet er bestått når du klarer dem en annen dag.',
   toStep4: 'Trinn 4 →',
-  toStep4Title: 'Trinn 4 er ikke flyttet inn i kartet ennå. Lenken går til Øv-siden.',
+  toStep4Title: 'Trinn 4 er ikke flyttet inn i kartet ennå. Lenken går til Fremgang.',
 
   /* ----- første gang i et tema (SPEC 2.1) ----- */
   introLead: (area: string) => `Første gang i ${area}:`,
@@ -332,6 +332,7 @@ export const PRACTICE_UI = {
   walkNext: 'Neste',
 
   /* ----- Øv-panelet i skinnen ----- */
+  toLight: 'Planen din ligger i Lyset',
   todayLabel: 'I dag:',
   todayDue: (count: number) =>
     count === 0
@@ -374,8 +375,8 @@ export const PRACTICE_UI = {
   roundReached: (round: Round) => `runde ${round}`,
   keyQuestions: (proven: number, total: number) => `${proven} av ${total} nøkkelspørsmål`,
   stepStartPanel: 'Start i høyre panel →',
-  notInMap: 'Øves foreløpig på Øv-siden',
-  notInMapTitle: 'Dette trinnet er ikke flyttet inn i kartet ennå. Lenken går til Øv-siden.',
+  notInMap: 'Øves foreløpig under Fremgang',
+  notInMapTitle: 'Dette trinnet er ikke flyttet inn i kartet ennå. Lenken går til Fremgang.',
   /** SPEC 2.7: linjen som peker oppover i trappen, under trinnet du er på. */
   stepLinks: {
     1: 'Navnene trenger du for å fylle inn kartet i trinn 2.',
@@ -387,7 +388,7 @@ export const PRACTICE_UI = {
   /** Hovedknappen før noe er gjort i trinnet. */
   startStep: (step: StepNo, name: string) => `Start trinn ${step}: ${name}`,
   continueElsewhere: (step: StepNo, name: string) =>
-    `Fortsett trinn ${step}: ${name} på Øv-siden →`,
+    `Fortsett trinn ${step}: ${name} under Fremgang →`,
   allPassed: 'Alle trinnene i temaet er bestått.',
   startRound: 'Start runde',
   roundsHeading: 'Trinn 2: velg runde',
@@ -416,7 +417,7 @@ export const PRACTICE_UI = {
 
   /* ----- adressene ----- */
   notBuilt: {
-    set: 'Fant ikke eksamenssettet i adressen. Øv-siden viser settene.',
+    set: 'Fant ikke eksamenssettet i adressen. Fremgang viser settene.',
     step: 'Det trinnet er ikke flyttet inn i kartet ennå. Øv-panelet viser trappen.',
     badStep: 'Trinnet i adressen finnes ikke (trinn 1–4). Øv-panelet viser trappen.',
     area: 'Fant ikke temaet i adressen. Øv-panelet viser temaene.',
@@ -722,7 +723,7 @@ export const SET_UI = {
   missing: (items: readonly string[]) => `Mangler: ${items.map((t) => `«${t}»`).join(', ')}.`,
   practise: (names: string) => `Kan øves: ${names}.`,
   practiseGo: (area: string, round: string) => `Øv videre i ${area} (trinn 3, runde ${round}) →`,
-  toOverview: 'Til Øv-siden',
+  toOverview: 'Til Fremgang',
   done: 'Ferdig',
   /* adressen */
   started: 'Eksamenssettet er i gang: svar på alle spørsmålene, så kommer fasiten.',
@@ -767,8 +768,10 @@ export function shortDay(day: string): string {
 
 /** Tekstene på Øv-siden (SPEC.md §4): ren oversikt, ingen oppgaver. */
 export const OV_PAGE = {
-  title: 'Øv',
-  lead: 'Øv på det som pleier å komme på eksamen, og se hvor du står i hvert tema.',
+  title: 'Fremgang',
+  lead: 'Her ser du hvor du står i hvert tema, og her ligger innstillingene og sikkerhetskopien. Selve øvingen starter i Lyset.',
+  toLight: 'Øv i Lyset',
+  more: 'Andre måter å øve på',
   /** Videresendingen fra de gamle fanene (SPEC 3.5). */
   moved: (tab: string) =>
     `Fanen «${OLD_TAB_NAMES[tab] ?? tab}» finnes ikke lenger. Alle oppgaver løses nå i kartet: velg et tema under, eller start dagens repetisjon.`,

@@ -1,0 +1,495 @@
+# Alarmene i «Lyset»: noe svikter eller endrer seg i cellen, og man forutsier hva som skjer.
+#
+# place     stedet alarmen hører til (places.yaml)
+# prompt    hva som har skjedd
+# outcomes  det man skal forutsi. change: up | down | same. `mark` er stoffet i kartet som får pilen
+#           (metabolitt-id, eventuelt med @kompartment), og `why` er begrunnelsen
+# stops     veiene som stanser eller går saktere, og blir røde på kartet
+#
+# Alt er utkast. Det som ikke står i forelesningen, er sagt i `review.note`.
+
+- id: alarm-cyanide
+  place: place-electron-transport
+  title: Cyanid i mitokondriet
+  prompt: Cyanid blokkerer kompleks IV. Hva skjer i cellen?
+  outcomes:
+    - name: O₂-forbruket
+      change: down
+      mark: oxygen
+      why: Kompleks IV kan ikke lenger gi elektronene til oksygen.
+    - name: NADH i matriks
+      change: up
+      mark: nadh
+      why: Kjeden er full av elektroner, så NADH blir ikke oksidert til NAD⁺.
+    - name: ATP
+      change: down
+      mark: atp
+      why: Uten elektrontransport pumpes det ikke protoner, og ATP-syntasen mangler gradienten.
+    - name: Laktat
+      change: up
+      mark: lactate
+      why: Cellen må lage NAD⁺ med laktatdehydrogenase for at glykolysen skal gå.
+  stops: [oxphos, tca-cycle, pyruvate-oxidation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 36' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 32' }
+    note: >-
+      Forelesningen (s. 36) viser hvor cyanid blokkerer. Ikke fra forelesning: følgene for
+      O₂-forbruket, ATP og laktat, som følger av hvordan kjeden og glykolysen henger sammen.
+
+- id: alarm-uncoupler
+  place: place-electron-transport
+  title: Membranen lekker protoner
+  prompt: Frikopleren 2,4-dinitrofenol (DNP) er kommet inn i mitokondriene. Hva skjer?
+  outcomes:
+    - name: Protongradienten
+      change: down
+      mark: proton
+      why: DNP bærer H⁺ tilbake til matriks utenom ATP-syntasen.
+    - name: ATP
+      change: down
+      mark: atp
+      why: ATP-syntasen drives av gradienten, og den er borte.
+    - name: O₂-forbruket
+      change: up
+      mark: oxygen
+      why: Gradienten holder ikke lenger elektrontransporten tilbake.
+    - name: Varme
+      change: up
+      why: Energien i gradienten blir til varme i stedet for ATP.
+  stops: [atp-synthesis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 29, 35 og 36' }
+    note: >-
+      Ikke fra forelesning: at O₂-forbruket øker. Det følger av respirasjonskontrollen (s. 29) og er
+      svaret eksamen forventer.
+
+- id: alarm-adp-rise
+  place: place-electron-transport
+  title: Muskelen begynner å arbeide
+  prompt: ADP stiger i mitokondriene. Hva skjer med respirasjonen?
+  outcomes:
+    - name: ATP-syntesen
+      change: up
+      mark: atp
+      why: ADP er substratet til ATP-syntasen.
+    - name: O₂-forbruket
+      change: up
+      mark: oxygen
+      why: ATP-syntasen bruker av gradienten, så elektronene slipper til. Det er respirasjonskontroll.
+    - name: Protongradienten
+      change: down
+      mark: proton
+      why: Protonene strømmer tilbake gjennom ATP-syntasen.
+  stops: []
+  review:
+    status: draft
+    sources:
+      - { source: lecture-electron-transport-chain, loc: 's. 29' }
+
+- id: alarm-thiamine
+  place: place-citric-acid-cycle
+  title: Tiaminmangel
+  prompt: Kroppen mangler tiamin (vitamin B₁). Hva skjer rundt mitokondriet?
+  outcomes:
+    - name: PDH-komplekset
+      change: down
+      mark: acetyl-coa@matrix
+      why: Tiaminpyrofosfat er en av de prostetiske gruppene komplekset trenger.
+    - name: α-ketoglutaratdehydrogenase
+      change: down
+      mark: succinyl-coa
+      why: Dette komplekset trenger også tiaminpyrofosfat.
+    - name: Pyruvat
+      change: up
+      mark: pyruvate
+      why: Pyruvat blir stående når PDH ikke kan gjøre det om til acetyl-CoA.
+    - name: Laktat
+      change: up
+      mark: lactate
+      why: Pyruvatet som hoper seg opp, reduseres til laktat.
+  stops: [pyruvate-oxidation, tca-cycle]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-citric-acid-cycle, loc: 's. 14 og 36' }
+      - { source: exam-sensor-guidance }
+    note: Ikke fra forelesning, men fra sensorveiledningen, er at pyruvat og laktat hoper seg opp.
+
+- id: alarm-no-oxygen
+  place: place-glycolysis
+  title: Muskelen får ikke nok oksygen
+  prompt: En muskelcelle går tom for oksygen midt i en spurt. Hva skjer?
+  outcomes:
+    - name: Pyruvat inn i mitokondriet
+      change: down
+      mark: pyruvate
+      why: NADH hoper seg opp i mitokondriet, og PDH og sitronsyresyklusen stanser.
+    - name: Laktat
+      change: up
+      mark: lactate
+      why: Laktatdehydrogenase gjør pyruvat til laktat og lager NAD⁺ på nytt.
+    - name: ATP per glukose
+      change: down
+      mark: atp
+      why: Bare glykolysen er igjen, og den gir netto 2 ATP.
+  stops: [oxphos, tca-cycle, pyruvate-oxidation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 26' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 27–28 og 32' }
+
+- id: alarm-pyruvate-kinase
+  place: place-glycolysis
+  title: Pyruvatkinase mangler
+  prompt: En pasient er født med for lite pyruvatkinase. Hva skjer i de røde blodcellene?
+  outcomes:
+    - name: ATP
+      change: down
+      why: Erytrocytten har ikke mitokondrier. All ATP kommer fra glykolysen.
+    - name: Ionepumpene
+      change: down
+      why: Pumpene i membranen mangler ATP, og cellen mister formen.
+    - name: Levetiden til cellene
+      change: down
+      why: De skadde cellene går til grunne, og pasienten får anemi.
+    - name: Oksidativ fosforylering
+      change: same
+      why: Erytrocytten har den ikke fra før, siden den ikke har mitokondrier.
+  stops: [glycolysis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycolysis, loc: 's. 27 og 35' }
+
+- id: alarm-fasting-liver
+  place: place-gluconeogenesis
+  title: Ingen mat siden i går
+  prompt: Blodsukkeret faller, og glukagon når leveren. Hva skjer der?
+  outcomes:
+    - name: Fruktose-2,6-bisfosfat
+      change: down
+      mark: fructose-2-6-bisphosphate
+      why: Glukagon får fosfatasedelen av det bifunksjonelle enzymet til å fjerne stoffet.
+    - name: PFK-1 (glykolysen)
+      change: down
+      mark: fructose-1-6-bisphosphate
+      why: Enzymet mister aktivatoren fruktose-2,6-bisfosfat.
+    - name: Fruktose-1,6-bisfosfatase
+      change: up
+      mark: fructose-6-phosphate
+      why: Hemningen fra fruktose-2,6-bisfosfat er borte, så glukoneogenesen går.
+    - name: Glukose ut i blodet
+      change: up
+      mark: glucose
+      why: Glukose-6-fosfatase i leveren slipper glukosen fri.
+  stops: [glycolysis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 14–18 og 24' }
+
+- id: alarm-acetyl-coa
+  place: place-gluconeogenesis
+  title: Leveren brenner fett
+  prompt: Acetyl-CoA hoper seg opp i levermitokondriene under faste. Hva skjer med pyruvat?
+  outcomes:
+    - name: PDH-komplekset
+      change: down
+      mark: acetyl-coa@matrix
+      why: Acetyl-CoA hemmer komplekset.
+    - name: Pyruvatkarboksylase
+      change: up
+      mark: oxaloacetate
+      why: Acetyl-CoA er en allosterisk aktivator av enzymet.
+    - name: Glukoneogenesen
+      change: up
+      mark: phosphoenolpyruvate
+      why: Pyruvat blir oksaloacetat, som går videre til glukose.
+  stops: [pyruvate-oxidation]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-gluconeogenesis, loc: 's. 11–12 og 20–21' }
+      - { source: lecture-citric-acid-cycle, loc: 's. 30' }
+
+- id: alarm-adrenaline
+  place: place-glycogen
+  title: Du blir skremt
+  prompt: Adrenalin strømmer ut i blodet. Hva skjer med glykogenet?
+  outcomes:
+    - name: cAMP
+      change: up
+      why: Adrenalin får cellen til å lage mer cAMP, som slår på proteinkinase A.
+    - name: Glykogenfosforylase
+      change: up
+      mark: glucose-1-phosphate
+      why: Fosforylasekinase fosforylerer enzymet, og da blir det aktivt.
+    - name: Glykogensyntase
+      change: down
+      mark: udp-glucose
+      why: Fosforylering slår av dette enzymet.
+    - name: Glykogenlageret
+      change: down
+      mark: glycogen
+      why: Nedbrytningen går mens syntesen står.
+  stops: [glycogenesis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 19–20' }
+
+- id: alarm-insulin
+  place: place-glycogen
+  title: Etter et stort måltid
+  prompt: Blodsukkeret stiger, og insulin når leveren. Hva skjer med glykogenet?
+  outcomes:
+    - name: Proteinfosfatase 1
+      change: up
+      why: Insulin virker gjennom dette enzymet, som fjerner fosfatgrupper.
+    - name: Glykogensyntase
+      change: up
+      mark: udp-glucose
+      why: Enzymet er aktivt når fosfatgruppene er borte.
+    - name: Glykogenfosforylase
+      change: down
+      mark: glucose-1-phosphate
+      why: Enzymet er inaktivt uten fosfatgruppen.
+  stops: [glycogenolysis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-glycogen-metabolism, loc: 's. 19–22' }
+
+- id: alarm-malonyl-coa
+  place: place-beta-oxidation
+  title: Malonyl-CoA stiger
+  prompt: Cellen bygger fettsyrer, og malonyl-CoA stiger. Hva skjer med forbrenningen av fett?
+  outcomes:
+    - name: Karnitin-palmitoyltransferase I
+      change: down
+      mark: fatty-acyl-carnitine
+      why: Malonyl-CoA hemmer enzymet.
+    - name: Fettsyrer inn i mitokondriet
+      change: down
+      why: Langkjedede fettsyrer trenger karnitinskyttelen for å komme inn.
+    - name: β-oksidasjonen
+      change: down
+      mark: acetyl-coa@matrix
+      why: Den mangler substrat. Slik brytes ikke nye fettsyrer ned med en gang.
+  stops: [beta-oxidation, carnitine-shuttle]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
+      - { source: lecture-fatty-acid-synthesis, loc: 's. 18, 19 og 21' }
+
+- id: alarm-long-fast
+  place: place-beta-oxidation
+  title: Flere dager uten mat
+  prompt: Fasten varer i dager. Hva skjer i lever og hjerne?
+  outcomes:
+    - name: Frie fettsyrer i blodet
+      change: up
+      why: Insulin er lavt, og fettvevet slipper dem ut.
+    - name: Ketonlegemer
+      change: up
+      mark: acetoacetate
+      why: Leveren gjør overskuddet av acetyl-CoA om til ketonlegemer.
+    - name: Hjernens forbruk av glukose
+      change: down
+      why: Hjernen går over til ketonlegemer og sparer glukose.
+    - name: Leverens eget forbruk av ketonlegemer
+      change: same
+      why: Leveren lager dem, men kan ikke bruke dem selv.
+  stops: []
+  review:
+    status: draft
+    sources:
+      - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 7, 19–21 og 23' }
+
+- id: alarm-g6pd
+  place: place-pentose-phosphate
+  title: Glukose-6-fosfat-dehydrogenase svikter
+  prompt: En person med lite av enzymet får et legemiddel som gir oksidativt stress. Hva skjer i de røde blodcellene?
+  outcomes:
+    - name: NADPH
+      change: down
+      mark: nadph
+      why: Erytrocytten har ingen annen vei til NADPH enn pentosefosfatveien.
+    - name: Redusert glutation
+      change: down
+      why: Glutationreduktase trenger NADPH.
+    - name: H₂O₂
+      change: up
+      why: Redusert glutation skulle ha fjernet det.
+    - name: Hemolyse
+      change: up
+      why: Hemoglobin klumper seg, og membranen blir stiv og skades.
+  stops: [pentose-phosphate-pathway]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-pentose-phosphate-pathway, loc: 's. 14–17' }
+
+- id: alarm-statin
+  place: place-lipid-synthesis
+  title: Pasienten starter med statin
+  prompt: Et statin når leveren. Hva skjer med kolesterolsyntesen?
+  outcomes:
+    - name: HMG-CoA-reduktase
+      change: down
+      mark: mevalonate
+      why: Statinet ligner HMG-CoA og konkurrerer om det aktive setet.
+    - name: Mevalonat
+      change: down
+      mark: mevalonate
+      why: Mevalonat er produktet av trinnet som er hemmet.
+    - name: Kolesterolsyntesen
+      change: down
+      mark: cholesterol
+      why: Trinnet er det hastighetsbegrensende i hele veien.
+  stops: [cholesterol-synthesis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-cholesterol-metabolism, loc: 's. 11–12' }
+
+- id: alarm-lipolysis
+  place: place-lipid-synthesis
+  title: Fettcellen får adrenalin
+  prompt: Adrenalin når fettvevet. Hva skjer med lageret?
+  outcomes:
+    - name: Hormonsensitiv lipase
+      change: up
+      mark: diacylglycerol
+      why: Proteinkinase A fosforylerer enzymet, og da blir det aktivt.
+    - name: Triacylglyserol i fettcellen
+      change: down
+      mark: triacylglycerol
+      why: Lageret spaltes.
+    - name: Glyserol og fettsyrer i blodet
+      change: up
+      mark: glycerol
+      why: Hvert triacylglyserol gir ett glyserol og tre fettsyrer.
+  stops: []
+  review:
+    status: draft
+    sources:
+      - { source: lecture-lipid-metabolism, loc: 's. 10 og 12–15' }
+
+- id: alarm-protein-meal
+  place: place-amino-acids
+  title: Mye protein på tallerkenen
+  prompt: Et måltid med mye protein når leveren. Hva skjer med nitrogenet?
+  outcomes:
+    - name: N-acetylglutamat
+      change: up
+      why: Nivået følger proteininntaket.
+    - name: Karbamylfosfatsyntetase I
+      change: up
+      mark: carbamoyl-phosphate
+      why: N-acetylglutamat er den allosteriske aktivatoren av enzymet.
+    - name: Urea
+      change: up
+      mark: urea
+      why: Enzymet er det hastighetsbegrensende trinnet i ureasyklusen.
+  stops: []
+  review:
+    status: draft
+    sources:
+      - { source: lecture-amino-acid-metabolism, loc: 's. 17–19, 21 og 23' }
+
+- id: alarm-allopurinol
+  place: place-nucleotides
+  title: Behandling mot urinsyregikt
+  prompt: En pasient med podagra får allopurinol, som hemmer xantinoksidase. Hva skjer?
+  outcomes:
+    - name: Urinsyre
+      change: down
+      mark: uric-acid
+      why: Xantinoksidase lager urinsyre.
+    - name: Hypoksantin
+      change: up
+      mark: hypoxanthine
+      why: Stoffet blir ikke oksidert videre.
+    - name: Xantin
+      change: up
+      mark: xanthine
+      why: Det siste trinnet er hemmet av det samme legemidlet.
+  stops: [purine-degradation-amp-via-imp]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 32–34' }
+      - { source: lecture-dna-nucleotides, loc: 's. 83 og 85' }
+
+- id: alarm-hgprt
+  place: place-nucleotides
+  title: Purinene blir ikke gjenbrukt
+  prompt: En gutt mangler HGPRT, enzymet som gjenbruker hypoksantin og guanin. Hva skjer?
+  outcomes:
+    - name: PRPP
+      change: up
+      mark: prpp
+      why: PRPP brukes ikke lenger i gjenbruket og hoper seg opp.
+    - name: Nysyntesen av puriner
+      change: up
+      mark: imp
+      why: Mye PRPP og lite IMP og GMP øker farten.
+    - name: Urinsyre
+      change: up
+      mark: uric-acid
+      why: Basene brytes ned i stedet for å brukes på nytt.
+  stops: [purine-salvage]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 37' }
+      - { source: lecture-dna-nucleotides, loc: 's. 72' }
+
+- id: alarm-methotrexate
+  place: place-nucleotides
+  title: Cellegift mot kreft
+  prompt: Pasienten får metotreksat, som hemmer dihydrofolatreduktase. Hva skjer i cellene?
+  outcomes:
+    - name: Tetrahydrofolat
+      change: down
+      why: Dihydrofolat blir ikke redusert tilbake.
+    - name: dTMP
+      change: down
+      mark: dtmp
+      why: Tymidylatsyntase mangler folatet som bærer metylgruppen.
+    - name: DNA-syntesen
+      change: down
+      why: Uten dTMP stopper den. Det rammer celler som deler seg raskt.
+  stops: [thymidylate-synthesis]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-nucleotide-metabolism, loc: 's. 48–51' }
+
+- id: alarm-warfarin
+  place: place-translation
+  title: Pasienten bruker warfarin
+  prompt: Warfarin hemmer VKOR, enzymet som gjenoppretter redusert vitamin K. Hva skjer?
+  outcomes:
+    - name: Redusert vitamin K
+      change: down
+      why: Det lages ikke på nytt når VKOR er hemmet.
+    - name: γ-karboksylering
+      change: down
+      why: Reaksjonen krever redusert vitamin K.
+    - name: Bindingen av Ca²⁺ til faktor II, VII, IX og X
+      change: down
+      why: Gla-gruppene som binder Ca²⁺, blir ikke laget.
+  stops: [secretory-protein-modification]
+  review:
+    status: draft
+    sources:
+      - { source: lecture-ptm, loc: 's. 26 og 27' }

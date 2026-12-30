@@ -1,0 +1,363 @@
+# Stedene i «Lyset»: hvert sted i cellen (eller i en nabocelle) samler alt som øves på ett emne.
+#
+# week      moduluken stedet hører til (blokkens ukenummer). Et sted åpner den dagen uken begynner
+#           (`weeks` under). Uker som ikke står der, er åpne.
+# at        plassen i verdenskoordinater, som i layout/
+# topics    eksamenstemaene (topics.yaml). Poengene regnes ut fra papers.yaml. Hvert tema står på ett sted.
+# areas     områdene i øvingen (content/questions/areas.yaml)
+# routes    veiene på kartet som lyser opp sammen med stedet
+# trip      veiene man reiser gjennom i «Reisen», i rekkefølge
+# opens     siden som også hører til: kinetics eller tissue
+#
+# Datoene er mandagene i undervisningsplanen for våren 2027 og eksamensdatoen fra UiO.
+
+exam:
+  date: '2027-04-08'
+  hours: 6
+  source: 'https://www.uio.no/studier/emner/medisin/med/MED1100/v27-2/eksamen/index.html'
+
+# Stoffene regnskapet i «Reisen» viser. Tallene regnes ut fra støkiometrien.
+ledger: [atp, gtp, nadh, fadh2, nadph]
+
+weeks:
+  - { week: 19, from: '2027-01-11' }
+  - { week: 20, from: '2027-01-18' }
+  - { week: 21, from: '2027-01-25' }
+  - { week: 22, from: '2027-02-01' }
+  - { week: 23, from: '2027-02-08' }
+  - { week: 24, from: '2027-02-15' }
+  - { week: 25, from: '2027-02-22' }
+  - { week: 26, from: '2027-03-01' }
+  - { week: 27, from: '2027-03-08' }
+  - { week: 28, from: '2027-03-15' }
+  - { week: 29, from: '2027-03-30' }
+
+places:
+  - id: place-membrane
+    name: Membranen
+    light: membranen
+    week: 11
+    at: [4900, 335]
+    topics:
+      [
+        membrane-permeability,
+        membrane-transport,
+        osmosis,
+        diffusion,
+        membrane-proteins,
+        membrane-fluidity,
+      ]
+    routes: [membrane-transport]
+  - id: place-enzymes
+    name: Enzymer
+    light: enzymene
+    week: 12
+    at: [800, 1120]
+    topics:
+      [
+        protein-structure,
+        thermodynamics,
+        acid-base,
+        water-properties,
+        chemical-bonds,
+        enzyme-kinetics,
+        allosteric-kinetics,
+        enzyme-regulation,
+        concentration-calculation,
+      ]
+    routes: [f26bp-regulation]
+    opens: kinetics
+  - id: place-glycolysis
+    name: Glykolysen
+    light: glykolysen
+    week: 13
+    at: [1800, 2080]
+    topics: [glycolysis, f26bp, nadh-reoxidation, glucose-6-phosphate, atp]
+    areas: [area-glycolysis]
+    routes: [glycolysis, anaerobic-glycolysis]
+    trip: [glycolysis]
+  - id: place-citric-acid-cycle
+    name: Sitronsyresyklusen
+    light: sitronsyresyklusen
+    week: 13
+    at: [4560, 3320]
+    topics: [pyruvate-crossroads, pdh, tca-regulation]
+    areas: [area-pdh-tca]
+    routes: [tca-cycle, pyruvate-oxidation, anaplerosis]
+    trip: [pyruvate-oxidation, tca-cycle]
+  - id: place-electron-transport
+    name: Elektrontransport
+    light: elektrontransporten
+    week: 14
+    at: [4500, 2220]
+    topics: [electron-transport, uncoupling, redox]
+    areas: [area-oxphos]
+    routes: [oxphos, malate-aspartate-shuttle]
+    trip: [oxphos]
+  - id: place-glycogen
+    name: Glykogen
+    light: glykogenet
+    week: 14
+    at: [480, 860]
+    topics: [glycogen]
+    areas: [area-glycogen]
+    routes: [glycogenolysis]
+    trip: [glycogenesis, glycogenolysis]
+  - id: place-gluconeogenesis
+    name: Glukoneogenesen
+    light: glukoneogenesen
+    week: 14
+    at: [2700, 1700]
+    topics: [gluconeogenesis, cori-cycle]
+    areas: [area-gluconeogenesis]
+    routes: [gluconeogenesis]
+    trip: [gluconeogenesis]
+  - id: place-beta-oxidation
+    name: β-oksidasjonen
+    light: β-oksidasjonen
+    week: 14
+    at: [2780, 3750]
+    topics: [fatty-acid-breakdown, atp-yield]
+    areas: [area-fat]
+    routes: [beta-oxidation, ketogenesis]
+    trip: [fatty-acid-activation, carnitine-shuttle, beta-oxidation]
+  - id: place-pentose-phosphate
+    name: Pentosefosfatveien
+    light: pentosefosfatveien
+    week: 14
+    at: [4300, 880]
+    topics: [pentose-phosphate]
+    areas: [area-pentose-phosphate]
+    routes: [pentose-phosphate-pathway]
+    trip: [pentose-phosphate-pathway]
+  - id: place-lipid-synthesis
+    name: Fett og kolesterol
+    light: fettsyntesen
+    week: 15
+    at: [5900, 1240]
+    topics: [lipolysis, fatty-acid-synthesis, hmg-coa]
+    areas: [area-lipids, area-cholesterol]
+    routes: [fatty-acid-synthesis, cholesterol-synthesis, lipid-synthesis, lipolysis]
+    trip: [fatty-acid-synthesis, cholesterol-synthesis]
+  - id: place-amino-acids
+    name: Aminosyrer og urea
+    light: aminosyrene
+    week: 15
+    at: [6700, 3840]
+    topics: [amino-acid-fates, transamination, nitrogen-metabolism, urea-cycle]
+    areas: [area-amino-acids]
+    routes: [urea-cycle, amino-acid-metabolism]
+    trip: [urea-cycle]
+  - id: place-epithelium
+    name: Epitel og mikroskop
+    light: epitelet
+    week: 15
+    at: [-6000, 5700]
+    topics: [epithelium, histology-image, tissue-recognition, em-image]
+    opens: tissue
+  - id: place-nucleotides
+    name: Nukleotider
+    light: nukleotidene
+    week: 16
+    at: [5400, 4940]
+    topics: [nucleotides, nucleotide-synthesis]
+    areas: [area-nucleotides]
+    routes:
+      [
+        purine-synthesis,
+        purine-degradation-amp-via-imp,
+        pyrimidine-synthesis,
+        thymidylate-synthesis,
+        deoxyribonucleotide-synthesis,
+        purine-salvage,
+        nucleotide-phosphorylation,
+      ]
+    trip: [purine-synthesis]
+  - id: place-dna-repair
+    name: Replikasjon og reparasjon
+    light: replikasjonen
+    week: 16
+    at: [-2600, 2460]
+    topics:
+      [
+        chromatin,
+        nucleolus,
+        nuclear-transport,
+        replication,
+        telomerase,
+        nucleic-acid-enzymes,
+        dna-repair,
+      ]
+    areas: [area-dna]
+    routes:
+      [dna-replication, telomere-maintenance, nucleotide-excision-repair, homologous-recombination]
+    trip: [dna-replication]
+  - id: place-gene-to-rna
+    name: Fra gen til RNA
+    light: genuttrykket
+    week: 17
+    at: [-2140, 3760]
+    topics:
+      [
+        molecular-terms,
+        gene-structure,
+        mrna-calculation,
+        rna-processing,
+        gene-regulation,
+        epigenetics,
+        dna-methylation,
+        mirna,
+        genetic-code,
+        trna,
+        prokaryotes,
+      ]
+    areas: [area-gene-expression, area-gene-regulation]
+    routes: [transcription, mrna-processing, trna-synthesis, rrna-synthesis, chromatin-remodeling]
+    trip: [transcription, mrna-processing]
+  - id: place-translation
+    name: Translasjon og metoder
+    light: translasjonen
+    week: 18
+    at: [1380, 4080]
+    topics: [translation, mitochondrial-dna, pcr, sequencing, gel-electrophoresis]
+    areas: [area-translation, area-protein-modification, area-mitochondrial-dna]
+    routes:
+      [
+        translation-elongation,
+        trna-charging,
+        er-targeting,
+        mitochondrial-gene-expression,
+        secretory-protein-modification,
+        ubiquitin-proteasome-pathway,
+      ]
+    trip: [translation-initiation, translation-elongation, translation-termination]
+  - id: place-protein-sorting
+    name: Vesikler og lysosom
+    light: vesiklene
+    week: 19
+    at: [4120, 5120]
+    topics:
+      [
+        protein-sorting,
+        er-functions,
+        lysosome,
+        protein-degradation,
+        chaperones,
+        vesicle-transport,
+        endocytosis,
+        exocytosis,
+        glands,
+      ]
+  - id: place-genetics
+    name: Genetikk
+    light: genetikken
+    week: 20
+    at: [-1100, 1500]
+    topics:
+      [
+        meiosis,
+        pedigree,
+        hardy-weinberg,
+        multifactorial,
+        mitochondrial-inheritance,
+        genetic-variation,
+        mutation-types,
+        mutation-origin,
+      ]
+  - id: place-genome
+    name: Kromosomer og genom
+    light: genomet
+    week: 21
+    at: [-900, 4700]
+    topics:
+      [
+        genome-elements,
+        chromosome-rearrangements,
+        segmental-duplications,
+        gene-therapy,
+        mosaicism,
+        variant-interpretation,
+        imprinting,
+        repeat-expansion,
+      ]
+  - id: place-muscle
+    name: Cytoskjelett og muskel
+    light: muskelen
+    week: 23
+    at: [0, 7950]
+    topics:
+      [
+        cytoskeleton,
+        cilia,
+        muscle-contraction,
+        muscle-tissue,
+        cell-junctions,
+        desmosomes,
+        cell-adhesion,
+      ]
+  - id: place-bone
+    name: Bindevev og ben
+    light: benvevet
+    week: 24
+    at: [5300, 8000]
+    topics: [basement-membrane, ecm, collagen, bone, cartilage]
+  - id: place-nerve
+    name: Nerve og synapse
+    light: nervecellen
+    week: 25
+    at: [9500, 2900]
+    topics: [membrane-potential, nernst, action-potential, synapse, nerve-tissue]
+  - id: place-blood-glucose
+    name: Blodsukker
+    light: blodsukkeret
+    week: 26
+    at: [-1500, 170]
+    topics: [liver-blood-glucose, hormone-metabolism, brain-fuels, insulin]
+  - id: place-signalling
+    name: Signalering
+    light: signalene
+    week: 27
+    at: [7110, 1900]
+    topics:
+      [
+        rtk-mapk,
+        camp-pka,
+        second-messengers,
+        nuclear-receptors,
+        molecular-switches,
+        ligands-receptors,
+        signalling-principles,
+        endocrine-feedback,
+        endocrine-glands,
+      ]
+  - id: place-cell-division
+    name: Cellesyklus og kreft
+    light: cellesyklusen
+    week: 28
+    at: [9900, -1000]
+    topics:
+      [
+        cell-cycle-control,
+        p53,
+        apoptosis,
+        oncogenes,
+        tumor-virus,
+        tumor-promoters,
+        dna-damage-cancer,
+        adaptation,
+        asymmetric-division,
+      ]
+  - id: place-embryo
+    name: Embryologi
+    light: fosteret
+    week: 29
+    at: [-6300, 1700]
+    topics: [germ-layers, neural-crest, regionalisation, teratogens, stem-cells, fertilisation]
+
+review:
+  status: draft
+  sources:
+    - { source: exam-sensor-guidance }
+  note: >-
+    Fordelingen av temaene på stedene er vår egen. Ukene fra 19 følger blokkplanen, og emner som
+    ikke er forelest ennå, kan måtte flyttes når forelesningene kommer.
