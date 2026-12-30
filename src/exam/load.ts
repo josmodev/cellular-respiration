@@ -39,7 +39,7 @@ export interface ExamLoadResult {
 }
 
 const localeError = no().localeError
-const DRAFT: Review = { status: 'draft', sources: [] }
+const NO_REVIEW: Review = { sources: [] }
 
 /**
  * «Hvilket epitel er dette?», laget av typene i content/tissue/. Panelet trekker hvilke av de
@@ -65,10 +65,10 @@ export function parseExam(
   sourceIds?: ReadonlySet<string>,
 ): ExamLoadResult {
   const problems: Problem[] = []
-  let topics: ExamTopics = { groups: [], topics: [], review: DRAFT }
-  let papers: ExamPapers = { papers: [], review: DRAFT }
-  let code: Code = { aminoAcids: [], stop: [], start: 'AUG', review: DRAFT }
-  let depth: ExamDepth = { areas: [], review: DRAFT }
+  let topics: ExamTopics = { groups: [], topics: [], review: NO_REVIEW }
+  let papers: ExamPapers = { papers: [], review: NO_REVIEW }
+  let code: Code = { aminoAcids: [], stop: [], start: 'AUG', review: NO_REVIEW }
+  let depth: ExamDepth = { areas: [], review: NO_REVIEW }
   let places: ExamPlaces | null = null
   let alarms: ExamAlarms = []
   const tasks: Task[] = []

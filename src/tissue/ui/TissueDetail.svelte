@@ -1,12 +1,12 @@
 <!--
-  Én epiteltype på «Vev» (#/vev/<id>): tegningen med tall, navnene i samme rekkefølge (som kan
-  skjules), hvor typen finnes, et spørsmål og de digitale snittene. Egne bilder vises over
-  tegningen når de ligger lokalt (src/map/panel/histologyImages.ts).
+  Én epiteltype på «Vev» (#/vev/<id>): tegningen med tall ved siden av bilder av ekte snitt,
+  navnene i samme rekkefølge (som kan skjules), hvor typen finnes, et spørsmål og de digitale
+  snittene.
 -->
 <script lang="ts">
-  import { imagesOf } from '../../map/panel/histologyImages'
   import type { Source } from '../../model/schema'
   import SourceLine from '../../kinetics/ui/SourceLine.svelte'
+  import Micrographs from '../../micrograph/ui/Micrographs.svelte'
   import type { TissueEntry } from '../schema'
   import { SLIDE_LINKS } from '../slides'
   import { TISSUE_UI } from '../text'
@@ -21,7 +21,6 @@
 
   let namesHidden = $state(false)
   let answered = $state(false)
-  const images = $derived(imagesOf(entry.id))
   const links = $derived(SLIDE_LINKS.filter((link) => entry.slides.includes(link.number)))
 </script>
 
@@ -32,12 +31,12 @@
     <p class="muted" lang="en">{entry.name.en}</p>
   </header>
 
+  <Micrographs figure={entry.figure} revealed={!namesHidden}>
+    <TissueFigure figure={entry.figure} label={TISSUE_UI.drawing(entry.name.nb)} />
+  </Micrographs>
+
   <div class="columns">
-    <div class="pictures">
-      {#each images as src, i (src)}
-        <img {src} alt={TISSUE_UI.photo(entry.name.nb, i + 1)} />
-      {/each}
-      <TissueFigure figure={entry.figure} label={TISSUE_UI.drawing(entry.name.nb)} />
+    <div class="facts">
       <section>
         <div class="top">
           <h3>{TISSUE_UI.lookFor}</h3>
@@ -117,12 +116,7 @@
   </div>
 
   <footer>
-    <SourceLine
-      {sources}
-      refs={entry.review.sources}
-      status={entry.review.status}
-      note={entry.review.note}
-    />
+    <SourceLine {sources} refs={entry.review.sources} note={entry.review.note} />
   </footer>
 </article>
 
@@ -143,17 +137,9 @@
     align-items: start;
   }
 
-  .pictures,
   .facts {
     display: grid;
     gap: var(--space-4);
-  }
-
-  img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: var(--radius-md);
   }
 
   h2,

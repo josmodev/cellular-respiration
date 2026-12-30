@@ -1,5 +1,4 @@
 # Genetikk i «Eksamensøving»: skrevet om etter sensorveiledningene, aldri ordrett.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 
 - id: exam-task-pedigree-xr
   type: choice
@@ -13,7 +12,6 @@
     - { text: 'mitokondriell', why: 'Da ville syke mødre fått syke barn av begge kjønn.' }
   explain: 'Skrått arvemønster: guttene er hemizygote, og mødrene er bærere.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 13 og høst 2022 kont, spm. 13' }]
 
 - id: exam-task-pedigree-ar
@@ -28,7 +26,6 @@
     - { text: 'Y-bundet', why: 'En jente er syk.' }
   explain: 'Foreldre i slekt har større sjanse for å bære det samme sjeldne allelet.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 11 og høst 2025 kont, spm. 12' }]
 
 - id: exam-task-pedigree-xd
@@ -53,7 +50,6 @@
         why: 'Mitokondriene arves fra mor.',
       }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 kont, spm. 18' }]
 
 - id: exam-task-pedigree-maternal
@@ -70,7 +66,6 @@
       }
     - { text: 'De har skjev X-inaktivering', why: 'Genet ligger ikke på X-kromosomet.' }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2024 spm. 14' }]
 
 - id: exam-task-penetrance
@@ -87,7 +82,6 @@
       }
     - { text: 'heteroplasmi', why: 'Det gjelder mitokondrielt DNA.' }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 17' }]
 
 - id: exam-task-meiosis-stages
@@ -102,7 +96,6 @@
     - 'Søsterkromatidene skilles.'
     - 'Cellene har 23 kromosomer med ett kromatid hver.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 15' }]
 
 - id: exam-task-meiosis-variation
@@ -116,7 +109,6 @@
     - 'Homologe kromosomer krysser over i profase I.'
     - 'Overkrysning gir nye kombinasjoner av alleler på samme kromosom.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 spm. 14 og vår 2025 kont, spm. 14' }]
 
 - id: exam-task-translocation-gametes
@@ -139,7 +131,6 @@
         why: 'Noen blir normale eller balanserte.',
       }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 16 og høst 2025 spm. 16' }]
 
 - id: exam-task-segmental-duplications
@@ -154,7 +145,6 @@
     - 'Den ene kjønnscellen mangler området mellom kopiene.'
     - 'Den andre får området to ganger.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2025 spm. 18 og høst 2022 spm. 13' }]
 
 - id: exam-task-twins
@@ -184,7 +174,6 @@
         why: 'Verken konkordans eller arvbarhet sier noe om antallet gener.',
       }
   review:
-    status: draft
     sources:
       [{ source: exam-sensor-guidance, loc: 'høst 2024 kont, spm. 14 og høst 2022 kont, spm. 15' }]
 
@@ -200,7 +189,6 @@
     - 'Sykdommen oppstår når disposisjonen går over en terskel.'
     - 'Slektninger deler risikovarianter, så kurven deres er flyttet mot terskelen.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2026 spm. 10 og vår 2025 kont, spm. 16' }]
 
 - id: exam-task-imprinting
@@ -225,7 +213,6 @@
         why: 'Begge kopiene kommer da fra samme forelder, og ingen eller begge kan være aktive.',
       }
   review:
-    status: draft
     sources:
       [
         {
@@ -252,7 +239,6 @@
       }
   explain: 'Mosaikk kan også oppstå når befruktningen gir trisomi, og en tidlig celle mister det ekstra kromosomet.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 spm. 13 og høst 2024 kont, spm. 15' }]
 
 - id: exam-task-repeat-expansion
@@ -277,7 +263,6 @@
         why: 'Sykdommen kommer ofte tidligere eller blir mer alvorlig (anticipasjon).',
       }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 20 og høst 2024 kont, spm. 13' }]
 
 - id: exam-task-parental-age
@@ -290,7 +275,6 @@
     - { left: 'høy alder hos far', right: 'nye enkeltnukleotidvarianter' }
   explain: 'Eggcellene står i profase I fra før fødselen. Derfor øker risikoen for feil fordeling av kromosomer med alderen.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 12 og vår 2025 spm. 17' }]
 
 - id: exam-task-gene-therapy
@@ -303,5 +287,4 @@
     - 'Da kan en fungerende kopi av genet gi funksjonen tilbake.'
     - 'Målcellene er lette å nå, for eksempel i netthinnen eller leveren.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 spm. 15 og vår 2026 spm. 14' }]

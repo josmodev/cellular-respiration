@@ -41,9 +41,7 @@ describe('glukoseopptaket (glucose-uptake)', () => {
     ])
   })
 
-  test('er et utkast med forelesningene som kilder, og reversibiliteten er ikke fra forelesning', () => {
-    expect(reaction.review.status).toBe('draft')
-    expect(graph.enzymes.get('glucose-transporter')!.review.status).toBe('draft')
+  test('har forelesningene som kilder, og reversibiliteten er ikke fra forelesning', () => {
     expect(reaction.review.sources.map((ref) => ref.source)).toEqual([
       'lecture-glycolysis',
       'lecture-membrane-transport-2',

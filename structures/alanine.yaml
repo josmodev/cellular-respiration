@@ -8,8 +8,6 @@ note: >-
   Ved pH 7 er aminogruppen protonert (–NH₃⁺) og karboksylgruppen deprotonert (–COO⁻).
   L-aminosyre: aminogruppen til venstre når karboksylgruppen står øverst. Alanin er pyruvat
   med aminogruppe i stedet for ketogruppe på C2.
-review:
-  status: draft
 
 atoms:
   - { id: C1, el: C, x: 0, y: 0, label: '1', show: true, tags: [carboxylate, c1] }

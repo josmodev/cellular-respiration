@@ -1,5 +1,4 @@
 # Reaksjonene i glykolysen (trinn 1–10) og laktatdehydrogenase.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Hver reaksjon er skrevet for ETT molekyl gjennom trinnet, i den retningen den går i
 # glykolysen. At trinn 6–10 går to ganger per glukose, står som `times: 2` i
@@ -10,9 +9,8 @@
 #
 # structureChange sier hvilke atomer trinnet endrer, og utheves på strukturformlene når
 # trinnet er valgt på kartets innerste zoomnivå. Taggene er lest ut av tegningene i
-# structures/ og deltakerne i reaksjonen, ikke hentet fra forelesningen. Hver har egen
-# kontrollstatus (utkast) og må kontrolleres for seg. Fordi dette er et tillegg, har hver
-# av dem en `review.note` som begynner med «Ikke fra forelesning», og den vises i panelet
+# structures/ og deltakerne i reaksjonen, ikke hentet fra forelesningen. Fordi dette er et
+# tillegg, har hver av dem en `review.note` som begynner med «Ikke fra forelesning», og den vises i panelet
 # (tests/content.test.ts krever det så lenge uthevingen ikke har kilder).
 
 # ---------- trinn 1 ----------
@@ -111,12 +109,10 @@
       OH-gruppen på C6 i glukose får fosfatgruppen. Oksygenet blir stående og er
       esteroksygenet i glukose-6-fosfat.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 8, 11, 12, 13, 14 og 31' }
       - { source: lecture-gluconeogenesis, loc: 's. 8 og 19' }
@@ -159,12 +155,10 @@
       i glukose-6-fosfat. I fruktose-6-fosfat er det C2, ringen har blitt en femring, og
       C1 er en CH₂OH-gruppe utenfor ringen.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 8, 15 og 21' }
       - { source: lecture-gluconeogenesis, loc: 's. 8' }
@@ -277,12 +271,10 @@
       OH-gruppen på C1 i fruktose-6-fosfat får fosfatgruppen. Fosfatgruppen på C6 er
       uendret.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 8, 16, 17, 31, 32 og 33' }
       - { source: lecture-enzyme-regulation, loc: 's. 7' }
@@ -336,12 +328,10 @@
       Bindingen mellom C3 og C4 brytes. C3 blir CH₂OH-karbonet i dihydroksyacetonfosfat,
       og C4 blir aldehydkarbonet (C1) i glyseraldehyd-3-fosfat.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 8, 18, 19 og 21' }
       - { source: lecture-gluconeogenesis, loc: 's. 8' }
@@ -387,12 +377,10 @@
       fosfatgruppen på C1, så C3 der blir C1 i glyseraldehyd-3-fosfat, og karbonet med
       fosfatgruppen går fra C1 til C3. Ingen atomer bytter plass i kjeden.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 8, 20, 21 og 30' }
 
@@ -437,12 +425,10 @@
       Aldehydgruppen på C1 oksideres: hydrogenet går til NAD⁺, og karbonet får en
       fosfatgruppe fra Pᵢ. Produktet har et acylfosfat på C1.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 3, 7, 9, 23 og 27' }
 
@@ -487,12 +473,10 @@
       Fosfatgruppen på C1 overføres til ADP. Oksygenet den satt på, blir stående på C1,
       som da er en karboksylatgruppe.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 9 og 24' }
       - { source: lecture-cellular-energy-atp, loc: 's. 20' }
@@ -528,12 +512,10 @@
       Fosfatgruppen står på C3 i substratet og på C2 i produktet. OH-gruppen står
       motsatt: på C2 i substratet og på C3 i produktet.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 9 og 25' }
       - { source: lecture-gluconeogenesis, loc: 's. 8' }
@@ -573,12 +555,10 @@
       Vann spaltes av: H fra C2 og OH fra C3. Det gir dobbeltbindingen mellom C2 og C3 i
       fosfoenolpyruvat.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 3, 9 og 25' }
       - { source: lecture-gluconeogenesis, loc: 's. 8' }
@@ -677,12 +657,10 @@
       Fosfatgruppen på C2 overføres til ADP. Enolen som står igjen, går over til
       ketoformen: C2 blir en karbonylgruppe og C3 en metylgruppe.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 9, 25, 31, 34 og 35' }
       - { source: lecture-cellular-energy-atp, loc: 's. 20' }
@@ -735,12 +713,10 @@
       Karbonylgruppen på C2 i pyruvat reduseres til en OH-gruppe. Hydrogenet på C2 kommer
       fra NADH.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 27, 28 og 35' }
       - { source: lecture-gluconeogenesis, loc: 's. 6 og 22' }

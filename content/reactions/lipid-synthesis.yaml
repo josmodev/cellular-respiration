@@ -1,6 +1,5 @@
 # Reaksjonene i lipidmetabolismen (moduluke 15): syntese av triacylglyserol, lipolyse,
 # glyserofosfolipider og fettsyresyntesen.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Sidetall viser til forelesningen «Fettmetabolisme / Lipid Metabolism» (moduluke 15) når
 # ikke annet står. I delen om fettsyresyntesen viser sidetallene til forelesningen
@@ -68,14 +67,12 @@
       Acylgruppen fra acyl-CoA (R₁ med karbonylgruppen) bindes med en esterbinding til
       oksygenet på C1. Resten av glyserol-3-fosfat, med fosfatgruppen på C3, er uendret.
     review:
-      status: draft
       sources:
         - { source: lecture-lipid-metabolism, loc: 's. 9' }
       note: >-
         Figuren på s. 9 farger alle acylgruppene blå. Hvilken som er ny i trinnet, følger av
         R₁, R₂ og R₃ og rekkefølgen i figuren, og det er den som utheves.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 4, 8, 9 og 11' }
     note: >-
@@ -116,14 +113,12 @@
       Den andre acylgruppen (R₂ med karbonylgruppen) bindes med en esterbinding til
       oksygenet på C2. Acylgruppen på C1 og fosfatgruppen på C3 er uendret.
     review:
-      status: draft
       sources:
         - { source: lecture-lipid-metabolism, loc: 's. 9' }
       note: >-
         Figuren på s. 9 farger alle acylgruppene blå. Hvilken som er ny i trinnet, følger av
         R₁, R₂ og R₃ og rekkefølgen i figuren, og det er den som utheves.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 9, 17 og 18' }
     note: >-
@@ -159,7 +154,6 @@
         Fosfatgruppen kom med glyserol-3-fosfat. Den må bort før den tredje fettsyren
         kan settes på.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 9 og 18' }
     note: >-
@@ -206,14 +200,12 @@
       Den tredje acylgruppen (R₃ med karbonylgruppen) bindes med en esterbinding til
       oksygenet på C3, der fosfatgruppen satt før fosfatasen spaltet den av.
     review:
-      status: draft
       sources:
         - { source: lecture-lipid-metabolism, loc: 's. 9' }
       note: >-
         Figuren på s. 9 farger alle acylgruppene blå. Hvilken som er ny i trinnet, følger av
         R₁, R₂ og R₃ og rekkefølgen i figuren, og det er den som utheves.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 5, 6, 9, 11 og 18' }
     note: >-
@@ -251,7 +243,6 @@
     lipasene. Når perilipin er fosforylert, hindrer det ikke lenger lipolysen. Den
     samme figuren viser hjelpeproteinet CGI-58 ved ATGL.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 10, 12, 13 og 14' }
     note: >-
@@ -351,7 +342,6 @@
       note: >-
         Signal om overflod etter et måltid: fett skal lagres, ikke frigjøres.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 12, 13, 14 og 15' }
     note: >-
@@ -388,7 +378,6 @@
       - >-
         Fettsyrene går ut i blodet bundet til albumin (NEFA, uforestrede fettsyrer).
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 8, 12, 13 og 14' }
     note: >-
@@ -424,7 +413,6 @@
         Syntesen krever overskudd av karbohydrat. Da hoper sitrat seg opp og sendes ut
         til cytosol.
   review:
-    status: draft
     sources:
       - { source: lecture-fatty-acid-synthesis, loc: 's. 3, 16, 17 og 21' }
       - { source: lecture-lipid-metabolism, loc: 's. 3' }
@@ -475,7 +463,6 @@
     mitokondriet, eller gjøres om til pyruvat av malatenzymet (malic enzyme), som samtidig
     lager NADPH.
   review:
-    status: draft
     sources:
       - { source: lecture-fatty-acid-synthesis, loc: 's. 3, 16 og 17' }
       - { source: lecture-lipid-metabolism, loc: 's. 3' }
@@ -615,7 +602,6 @@
       note: >-
         Mye AMP betyr lite energi i cellen. Da skal fettsyrer brytes ned, ikke lages.
   review:
-    status: draft
     sources:
       - source: lecture-fatty-acid-synthesis
         loc: 's. 7, 8, 9, 10, 11, 12, 15, 17, 18, 19 og 21'
@@ -677,7 +663,6 @@
         Syntesen har tre deler på fettsyresyntasen: start med acetyl-CoA, sju runder med
         malonyl-CoA, og avspalting når kjeden har 16 karbon.
   review:
-    status: draft
     sources:
       - { source: lecture-fatty-acid-synthesis, loc: 's. 8, 13 og 15' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
@@ -737,7 +722,6 @@
     og butyryl-ACP. Mellom rundene flyttes kjeden fra ACP til en cystein i KS, så ACP er
     ledig for neste malonylgruppe.
   review:
-    status: draft
     sources:
       - { source: lecture-fatty-acid-synthesis, loc: 's. 8, 12, 13, 15 og 21' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
@@ -782,7 +766,6 @@
         Palmitat aktiveres til acyl-CoA og bygges inn i triacylglyserol. Malonyl-CoA
         hindrer at det i stedet fraktes inn i mitokondriet og brytes ned.
   review:
-    status: draft
     sources:
       - { source: lecture-fatty-acid-synthesis, loc: 's. 8, 14 og 19' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
@@ -825,7 +808,6 @@
         Fosfolipider er amfipatiske: et hydrofilt hode (fosfat + alkohol) og hydrofobe
         haler (fettsyrer). De er hovedklassen av membranlipider.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 16, 17, 18 og 19' }
     note: >-
@@ -852,7 +834,6 @@
         Et glyserofosfolipid er fosfatidat pluss en alkohol (serin, etanolamin, kolin
         eller inositol) bundet med fosfodiesterbinding.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 17, 18 og 19' }
     note: >-
@@ -889,13 +870,11 @@
       Karboksylatgruppen (COO⁻) på serinresten går av som CO₂, og karbonet får en H i
       stedet. Resten av molekylet er uendret.
     review:
-      status: draft
       sources:
         - { source: lecture-lipid-metabolism, loc: 's. 20' }
       note: >-
         Figuren på s. 20 farger COO⁻ og CO₂ røde. Uthevingen følger den.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 20' }
     note: >-
@@ -935,13 +914,11 @@
       Nitrogenet i etanolamin får tre metylgrupper i stedet for de tre H-ene i NH₃⁺, og
       hodegruppen blir kolin med en fast positiv ladning.
     review:
-      status: draft
       sources:
         - { source: lecture-lipid-metabolism, loc: 's. 20' }
       note: >-
         Figuren på s. 20 farger de tre metylgruppene grønne. Uthevingen følger den.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 20' }
     note: >-

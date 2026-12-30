@@ -77,8 +77,8 @@ const BASE: RawFiles = {
   pairedWith: carrier-empty
 `,
   'content/enzymes.yaml': `
-- { id: pump-enzyme, name: { nb: pumpe, en: pump }, kind: enzyme, review: { status: draft } }
-- { id: bc-enzyme, name: { nb: bc-ase, en: bc-ase }, kind: enzyme, review: { status: draft } }
+- { id: pump-enzyme, name: { nb: pumpe, en: pump }, kind: enzyme, review: { sources: [] } }
+- { id: bc-enzyme, name: { nb: bc-ase, en: bc-ase }, kind: enzyme, review: { sources: [] } }
 `,
   'content/reactions.yaml': `
 - id: pump
@@ -97,7 +97,7 @@ const BASE: RawFiles = {
   drivenBy:
     - { m: c, from: outside, to: inside }
   core: { oneLiner: Pumper ioner. }
-  review: { status: draft }
+  review: { sources: [] }
 - id: bc
   name: { nb: b til c, en: b to c }
   enzyme: bc-enzyme
@@ -107,7 +107,7 @@ const BASE: RawFiles = {
     - { m: c, side: out, role: main }
   reversible: true
   core: { oneLiner: Et trinn i rommet. }
-  review: { status: draft }
+  review: { sources: [] }
 `,
   'content/pathways.yaml': `
 - id: chain
@@ -119,7 +119,7 @@ const BASE: RawFiles = {
     - { reaction: pump }
     - { reaction: bc }
   net: { a: -1, b: -1, c: 1, carrier-full: 1, carrier-empty: -1, ion: -1 }
-  review: { status: draft }
+  review: { sources: [] }
 - id: home
   name: { nb: hjemme, en: home }
   status: active
@@ -127,7 +127,7 @@ const BASE: RawFiles = {
   steps:
     - { reaction: bc }
   net: { b: -1, c: 1 }
-  review: { status: draft }
+  review: { sources: [] }
 `,
   'layout/world.yaml': `
 size: [2000, 2000]

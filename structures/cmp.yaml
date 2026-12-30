@@ -13,8 +13,6 @@ note: >-
   øverst til høyre. Basen er cytosin, festet til C1′ med N1. Forelesningen (s. 19) tegner
   fosfatgruppen i CMP med én OH og én O⁻; her er den tegnet helt deprotonert, slik lærebøkene
   skriver fosfatgrupper ved pH 7.
-review:
-  status: draft
 
 atoms:
   - { id: C1R, el: C, x: 1.3, y: -0.1, label: "1'", tags: [ribose] }

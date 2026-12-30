@@ -1,6 +1,6 @@
 # 3D-strukturer for hormonene insulin og glukagon.
 #
-# Alt er utkast (draft). Hormonene ligger som metabolitter med `kind: signal` i
+# Hormonene ligger som metabolitter med `kind: signal` i
 # content/metabolites.yaml, så `target` peker på en metabolitt.
 #
 # AlphaFold-modeller er utelatt med vilje: AlphaFold DB har bare forstadiene (preproinsulin
@@ -45,7 +45,6 @@
     To korte kjeder, A og B, som holdes sammen av to disulfidbroer. En tredje bro ligger
     inne i A-kjeden. Begge kjedene klippes ut av samme forstadium (proinsulin).
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 3I40 }
       - { source: uniprot, loc: P01308 }
@@ -85,7 +84,6 @@
     Seks insulinmolekyler samlet rundt to sinkioner. Slik pakkes insulin når det lagres.
     Sammenlign med det enkle molekylet.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 1MSO }
       - { source: uniprot, loc: P01308 }
@@ -114,7 +112,6 @@
     Ett kort peptid på 29 aminosyrer, her som én sammenhengende α-heliks. Mye mindre enn
     enzymene det styrer. Klippes ut av forstadiet proglukagon.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 6PHI }
       - { source: uniprot, loc: P01275 }

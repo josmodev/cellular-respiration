@@ -42,9 +42,8 @@ const reactionsOf = ({ route }: typeof secretory) =>
   route.map(reactionOf).filter((id): id is string => id !== null)
 
 describe('reisefilen', () => {
-  test('leses uten feil, er utkast og har ikke noe regnskap', () => {
+  test('leses uten feil og har ikke noe regnskap', () => {
     expect(problems).toEqual([])
-    expect(protein.review.status).toBe('draft')
     expect(hasLedger(protein)).toBe(false)
     for (const other of journeys.filter((j) => j !== protein)) expect(hasLedger(other)).toBe(true)
   })

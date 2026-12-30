@@ -15,8 +15,6 @@ note: >-
   andel åpen kjede. I nukleotidene (RNA, ATP, NAD⁺, FAD, koenzym A) er det β-formen som
   inngår, med basen bundet til C1 på oversiden av ringen, der OH-gruppen ville stått i
   β-anomeren. I DNA mangler i tillegg OH-gruppen på C2 (deoksyribose).
-review:
-  status: draft
 
 atoms:
   - { id: C1, el: C, x: 1.3, y: -0.1, label: '1', tags: [c1, anomeric] }

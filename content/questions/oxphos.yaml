@@ -24,7 +24,6 @@
     reactions: [dnp-uncoupling, atp-synthase]
     pathways: [uncoupling]
   review:
-    status: draft
     note: >-
       Sensorveiledningen skriver «frikopler» og «frikopling». Forelesningen bruker samme
       ord («regulert frikopling») og «uncoupling agents».
@@ -54,7 +53,6 @@
     pathways: [glycerol-3-phosphate-shuttle, malate-aspartate-shuttle, anaerobic-glycolysis]
     reactions: [lactate-dehydrogenase, glycerol-3-phosphate-dehydrogenase-mitochondrial]
   review:
-    status: draft
     note: >-
       Én sensorveiledning sier at elektronene fra glyserol-3-fosfat-skyttelen går «via
       kompleks II». Forelesningens figur viser at de går rett til koenzym Q, og det er det
@@ -85,7 +83,6 @@
     pathways: [oxphos, oxphos-succinate]
     reactions: [complex-i, complex-ii, complex-iii, complex-iv]
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 4' }
       - { source: lecture-electron-transport-chain, loc: 's. 12–14' }
@@ -111,7 +108,6 @@
     reactions: [atp-synthase]
     pathways: [oxphos, atp-synthesis]
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 15' }
       - { source: lecture-electron-transport-chain, loc: 's. 23–25' }
@@ -137,7 +133,6 @@
     reactions: [atp-synthase, complex-i, complex-iii, complex-iv]
     pathways: [oxphos, atp-synthesis]
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 29' }
 
@@ -160,7 +155,6 @@
     reactions: [complex-ii, complex-i]
     pathways: [oxphos-succinate]
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 18' }
       - { source: lecture-citric-acid-cycle, loc: 's. 28' }
@@ -191,7 +185,6 @@
     reactions: [ucp1]
     pathways: [uncoupling]
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 34' }
       - { source: lecture-lipid-metabolism, loc: 's. 10' }
@@ -215,6 +208,5 @@
     reactions: [adp-atp-translocase, phosphate-translocase]
     pathways: [atp-synthesis]
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 30' }

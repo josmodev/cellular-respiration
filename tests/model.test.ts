@@ -28,7 +28,6 @@ import {
   reactionsOfEnzyme,
   reactionsOfMetabolite,
   regulatedBy,
-  reviewCounts,
   substratesOf,
 } from '../src/model/graph'
 import {
@@ -102,11 +101,11 @@ const ENZYMES = `
       name: { nb: treg ab-ase, en: slow ab-ase }
       tissues: [liver]
       properties: Oppdiktet isoform.
-  review: { status: draft }
+  review: { sources: [] }
 - id: bc-enzyme
   name: { nb: bc-ase, en: bc-ase }
   kind: enzyme
-  review: { status: draft }
+  review: { sources: [] }
 `
 
 const REACTIONS = `
@@ -125,7 +124,7 @@ const REACTIONS = `
     oneLiner: Første trinn.
   regulation:
     - { by: knob, effect: inhibits, mechanism: allosteric, isozyme: ab-slow, note: Oppdiktet. }
-  review: { status: draft }
+  review: { sources: [] }
 
 - id: bc
   name: { nb: b til c, en: b to c }
@@ -137,7 +136,7 @@ const REACTIONS = `
   reversible: true
   core:
     oneLiner: Andre trinn.
-  review: { status: draft }
+  review: { sources: [] }
 `
 
 const PATHWAYS = `
@@ -150,11 +149,11 @@ const PATHWAYS = `
     - { reaction: ab }
     - { reaction: bc }
   net: { a: -1, c: 1, charged: -1, spent: 1 }
-  review: { status: draft }
+  review: { sources: [] }
 - id: elsewhere
   name: { nb: et annet sted, en: elsewhere }
   status: planned
-  review: { status: draft }
+  review: { sources: [] }
 `
 
 const LAYOUT_DOWN = `
@@ -201,16 +200,6 @@ const base = buildFromFiles(fixture())
 /* ---------- skjema ---------- */
 
 describe('skjema (små hull)', () => {
-  test('checkedOn må være en dato som finnes', () => {
-    const review = (checkedOn: string) =>
-      Review.safeParse({ status: 'checked', sources: [{ source: 'test-book' }], checkedOn })
-    expect(review('2026-11-20').success).toBe(true)
-    expect(review('2028-02-29').success).toBe(true)
-    for (const bad of ['2026-99-99', '2026-02-30', '2026-13-01', '2026-00-10', '20.11.2026']) {
-      expect(review(bad).success, bad).toBe(false)
-    }
-  })
-
   test('isoform-id-er må være unike innenfor enzymet', () => {
     const isozyme = (id: string) => ({
       id,
@@ -224,7 +213,7 @@ describe('skjema (små hull)', () => {
         name: { nb: 'e', en: 'e' },
         kind: 'enzyme',
         isozymes: ids.map(isozyme),
-        review: { status: 'draft' },
+        review: { sources: [] },
       })
     expect(enzyme(['slow', 'fast']).success).toBe(true)
     const duplicate = enzyme(['slow', 'slow'])
@@ -255,27 +244,12 @@ describe('skjema', () => {
     expect(Name.safeParse({ nb: 'rom' }).success).toBe(false)
   })
 
-  test("review: 'checked' krever kilde og dato, 'draft' krever ingenting", () => {
-    expect(Review.parse({ status: 'draft' })).toEqual({ status: 'draft', sources: [] })
-    expect(Review.safeParse({ status: 'checked' }).success).toBe(false)
-    expect(
-      Review.safeParse({ status: 'checked', sources: [{ source: 'test-book' }] }).success,
-    ).toBe(false)
-    expect(Review.safeParse({ status: 'checked', checkedOn: '2026-11-18' }).success).toBe(false)
-    expect(
-      Review.safeParse({
-        status: 'checked',
-        sources: [{ source: 'test-book', loc: 'kap. 1' }],
-        checkedOn: '2026-11-18',
-      }).success,
-    ).toBe(true)
-    expect(
-      Review.safeParse({
-        status: 'checked',
-        sources: [{ source: 'test-book' }],
-        checkedOn: '18.11.2026',
-      }).success,
-    ).toBe(false)
+  test('review har kilder og merknad, og ingen status', () => {
+    expect(Review.parse({})).toEqual({ sources: [] })
+    expect(Review.safeParse({ sources: [{ source: 'test-book', loc: 'kap. 1' }] }).success).toBe(
+      true,
+    )
+    expect(Review.safeParse({ status: 'draft' }).success).toBe(false)
   })
 
   test('standardverdier: n = 1, dir = forward, times = 1', () => {
@@ -295,7 +269,7 @@ describe('skjema', () => {
       ],
       reversible: true,
       core: { oneLiner: 'x' },
-      review: { status: 'draft' },
+      review: { sources: [] },
     }
     expect(Reaction.safeParse(reaction).success).toBe(true)
     expect(Reaction.safeParse({ ...reaction, reversibel: true }).success).toBe(false)
@@ -378,7 +352,6 @@ describe('laster', () => {
     expect(graph.reactions.size).toBe(0)
     expect(graph.layout.world).toBeNull()
     expect(activePathways(graph)).toEqual([])
-    expect(reviewCounts(graph).total).toBe(0)
     expect(pathwaySteps(emptyGraph(), 'down')).toEqual([])
   })
 
@@ -474,10 +447,10 @@ describe('laster', () => {
     expect(data.metabolites.map((m) => m.id)).toEqual(['a', 'b', 'c', 'd', 'charged', 'spent'])
   })
 
-  test('tilleggsfakta: leses fra content/facts.yaml, er utkast og deler id-rom med resten', () => {
+  test('tilleggsfakta: leses fra content/facts.yaml og deler id-rom med resten', () => {
     const facts = `
 - { id: wall-width, about: tykkelsen på en vegg, value: ca. 5 nm, lecture: false, note: læreboktall }
-- { id: wall-note, about: veggen, text: Veggen er tykk., lecture: false, review: { status: draft, note: læreboktall } }
+- { id: wall-note, about: veggen, text: Veggen er tykk., lecture: false, review: { note: læreboktall } }
 - { id: a, about: krasj med metabolitten a, value: '1', lecture: false, note: læreboktall }
 - { id: bad, about: mangler verdi, lecture: false, note: læreboktall }
 - { id: both, about: både tall og setning, value: '1', text: Én., lecture: false, note: læreboktall }
@@ -486,7 +459,7 @@ describe('laster', () => {
     expect(graph.facts.get('wall-width')).toMatchObject({
       value: 'ca. 5 nm',
       lecture: false,
-      review: { status: 'draft' },
+      review: { sources: [] },
     })
     expect(graph.facts.get('wall-note')?.text).toBe('Veggen er tykk.')
     expect(codes(problems).sort()).toEqual(['duplicate-id', 'schema', 'schema'])
@@ -510,18 +483,16 @@ describe('laster', () => {
     // et tillegg uten notat sier ikke hvor det kommer fra
     expect(check('lecture: false')).toEqual(['schema note'])
     expect(check('lecture: false, note: læreboktall')).toEqual([])
-    expect(check('lecture: false, review: { status: draft, note: læreboktall }')).toEqual([])
+    expect(check('lecture: false, review: { note: læreboktall }')).toEqual([])
     // «fra forelesning» uten kilde ville fjernet merket «Ikke fra forelesning» uten dekning
     expect(check('lecture: true')).toEqual(['schema review.sources'])
-    expect(check('lecture: true, review: { status: draft, sources: [{ source: book }] }')).toEqual([
+    expect(check('lecture: true, review: { sources: [{ source: book }] }')).toEqual([
       'fact-source review.sources',
     ])
-    expect(
-      check('lecture: true, review: { status: draft, sources: [{ source: lecture-one }] }'),
-    ).toEqual([])
+    expect(check('lecture: true, review: { sources: [{ source: lecture-one }] }')).toEqual([])
   })
 
-  test('fagstoffet om celletegningen ligger i innholdet, som utkast og nesten bare tillegg', () => {
+  test('fagstoffet om celletegningen ligger i innholdet og er nesten bare tillegg', () => {
     const { graph } = loadGraph()
     // tallene i listen «Virkelige størrelser»
     for (const id of [
@@ -548,7 +519,6 @@ describe('laster', () => {
     ]
     for (const fact of graph.facts.values()) {
       expect(fact.lecture, fact.id).toBe(fromLecture.includes(fact.id))
-      expect(fact.review.status, fact.id).toBe('draft')
       expect(fact.note ?? fact.review.note, fact.id).toBeTruthy()
       if (fact.lecture) {
         const kinds = fact.review.sources.map((ref) => graph.sources.get(ref.source)?.kind)
@@ -603,8 +573,8 @@ describe('regler', () => {
       .replace('by: knob', 'by: lever')
       .replace('isozyme: ab-slow', 'isozyme: ab-fast')
       .replace(
-        'oneLiner: Andre trinn.\n  review: { status: draft }',
-        'oneLiner: Andre trinn.\n  review: { status: draft, sources: [{ source: ghost-book }] }',
+        'oneLiner: Andre trinn.\n  review: { sources: [] }',
+        'oneLiner: Andre trinn.\n  review: { sources: [{ source: ghost-book }] }',
       )
     const { problems } = buildFromFiles(fixture({ 'content/reactions/test.yaml': bad }))
     const refs = problems
@@ -934,7 +904,7 @@ describe('regler', () => {
   steps:
     - { reaction: bc, dir: reverse }
   net: { c: -1, b: 1 }
-  review: { status: draft }
+  review: { sources: [] }
 `
       const shared = buildFromFiles(
         fixture({
@@ -1036,21 +1006,6 @@ describe('graf', () => {
     expect(placedNodeKeys(layout)).toEqual(['a', 'b', 'c'])
   })
 
-  test('teller utkast og sjekket; planlagte veier telles ikke', () => {
-    const counts = reviewCounts(graph)
-    // 2 kompartmenter + 7 metabolitter + 2 enzymer + 2 reaksjoner + 1 aktiv vei
-    expect(counts).toMatchObject({ draft: 14, checked: 0, total: 14 })
-    expect(counts.byKind.pathway).toEqual({ draft: 1, checked: 0 })
-
-    const checked = REACTIONS.replace(
-      'oneLiner: Andre trinn.\n  review: { status: draft }',
-      'oneLiner: Andre trinn.\n  review: { status: checked, sources: [{ source: test-book, loc: kap. 1 }], checkedOn: 2026-11-18 }',
-    )
-    const after = buildFromFiles(fixture({ 'content/reactions/test.yaml': checked }))
-    expect(after.problems).toEqual([])
-    expect(reviewCounts(after.graph)).toMatchObject({ draft: 13, checked: 1 })
-  })
-
   test('navn vises som «nb (en, abbr)»', () => {
     expect(fullName({ nb: 'rom', en: 'room', aliases: [] })).toBe('rom (room)')
     expect(fullName({ nb: 'ab-ase', en: 'ab-ase', abbr: 'ABase', aliases: [] })).toBe(
@@ -1127,8 +1082,8 @@ describe('structureChange: utheving i strukturformlene', () => {
   /** Reaksjonen `ab` med en structureChange satt inn foran `review`. */
   const withChange = (change: string) =>
     REACTIONS.replace(
-      'note: Oppdiktet. }\n  review: { status: draft }',
-      `note: Oppdiktet. }\n  structureChange:\n${change}\n  review: { status: draft }`,
+      'note: Oppdiktet. }\n  review: { sources: [] }',
+      `note: Oppdiktet. }\n  structureChange:\n${change}\n  review: { sources: [] }`,
     )
   const files = (change: string) => fixture({ 'content/reactions/test.yaml': withChange(change) })
 
@@ -1144,13 +1099,12 @@ describe('structureChange: utheving i strukturformlene', () => {
     expect(withChange(GOOD)).toContain('structureChange:')
   })
 
-  test('skjemaet: standardverdier er egen nummerering og utkast', () => {
+  test('skjemaet: standardverdier er egen nummerering', () => {
     const { graph, problems } = buildFromFiles(files(GOOD), STRUCTURES)
     expect(problems.map(formatProblem)).toEqual([])
     const change = graph.reactions.get('ab')?.structureChange
     expect(change?.highlight).toEqual({ a: ['o1'], b: ['o1', 'phosphate-1'] })
     expect(change?.numbering).toBe('own')
-    expect(change?.review.status).toBe('draft')
     // En reaksjon uten feltet har ingenting å utheve.
     expect(graph.reactions.get('bc')?.structureChange).toBeUndefined()
   })
@@ -1239,7 +1193,7 @@ describe('structureChange: utheving i strukturformlene', () => {
   })
 
   test('kilder i structureChange.review må finnes', () => {
-    const bad = `${GOOD}\n    review: { status: draft, sources: [{ source: ghost-book }] }`
+    const bad = `${GOOD}\n    review: { sources: [{ source: ghost-book }] }`
     const { problems } = buildFromFiles(files(bad), STRUCTURES)
     const hit = problems.find((p) => p.code === 'unknown-reference')
     expect(hit?.path).toBe('structureChange.review.sources[0].source')
@@ -1286,8 +1240,8 @@ describe('atom-id-er i innholdet: align, structures på koenzymer og structure.a
   ])
   const withChange = (change: string) =>
     REACTIONS.replace(
-      'note: Oppdiktet. }\n  review: { status: draft }',
-      `note: Oppdiktet. }\n  structureChange:\n${change}\n  review: { status: draft }`,
+      'note: Oppdiktet. }\n  review: { sources: [] }',
+      `note: Oppdiktet. }\n  structureChange:\n${change}\n  review: { sources: [] }`,
     )
   const reactions = (change: string) =>
     fixture({ 'content/reactions/test.yaml': withChange(change) })

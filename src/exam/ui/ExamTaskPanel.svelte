@@ -11,6 +11,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { createRng } from '../../kinetics/rng'
+  import Micrographs from '../../micrograph/ui/Micrographs.svelte'
   import { answerText, checkAnswer, makeProblem } from '../generate'
   import type { ExamTask, GeneticCode } from '../schema'
   import { labelChoices, orderScore, pickOptions, scramble, share } from '../session'
@@ -145,7 +146,9 @@
 <form onsubmit={submit}>
   {#if task.figure}
     <div class="figure">
-      <TaskFigure figure={task.figure} label={EXAM_TASK.drawing} marks={task.type === 'label'} />
+      <Micrographs figure={task.figure} revealed={done} {seed}>
+        <TaskFigure figure={task.figure} label={EXAM_TASK.drawing} marks={task.type === 'label'} />
+      </Micrographs>
     </div>
   {/if}
   <h2>{problem?.prompt ?? task.prompt}</h2>
@@ -343,7 +346,7 @@
   }
 
   .figure {
-    max-width: 32rem;
+    max-width: 52rem;
   }
 
   .sequence {

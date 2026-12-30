@@ -1,5 +1,4 @@
-# Veiene i oksidativ fosforylering. Alt er utkast (draft) til du selv har kontrollert det
-# mot kilden.
+# Veiene i oksidativ fosforylering.
 #
 # Veiene er tegnet på kartet (status: active): layout/oxphos.yaml og de fem filene ved
 # siden av.
@@ -74,7 +73,6 @@
     protongradienten tappes, og elektrontransporten og O₂-forbruket øker. En frikopler
     (frikobler) tapper gradienten utenom ATP-syntasen og opphever denne kontrollen.
   review:
-    status: draft
     sources:
       - {
           source: lecture-electron-transport-chain,
@@ -131,7 +129,6 @@
   regulationSummary: >-
     Respirasjonskontroll, som for kjeden fra NADH: farten følger ADP-nivået.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 10, 12, 15, 18, 20, 21 og 27' }
     note: >-
@@ -184,7 +181,6 @@
     frikopler (UCP-1 eller 2,4-dinitrofenol) slipper H⁺ tilbake utenom ATP-syntasen, og
     da faller ATP-syntesen selv om elektrontransporten går.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 23, 24, 26, 29, 30 og 34' }
     note: >-
@@ -230,7 +226,6 @@
   regulationSummary: >-
     Forelesningen oppgir ingen regulering av skyttelen.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 27, 31 og 32' }
       - { source: lecture-glycolysis, loc: 's. 7 og 27' }
@@ -277,7 +272,6 @@
   regulationSummary: >-
     Forelesningen oppgir ingen regulering av skyttelen, bare at den er reversibel.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 27, 31 og 33' }
       - { source: lecture-gluconeogenesis, loc: 's. 12' }
@@ -323,7 +317,6 @@
     Fettsyrer aktiverer UCP-1-kanalen. 2,4-dinitrofenol er ikke regulert: det virker så
     lenge stoffet er til stede.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 29, 34 og 35' }
     note: >-

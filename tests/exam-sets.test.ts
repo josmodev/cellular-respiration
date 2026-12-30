@@ -11,7 +11,7 @@ const AREAS = [
   '  name: { nb: Første område, en: First area }',
   '  moduleWeek: 13',
   '  pathways: [main-way]',
-  '  review: { status: draft }',
+  '  review: { sources: [] }',
 ].join('\n')
 
 function problemsFor(sets: string): string[] {
@@ -31,7 +31,7 @@ const VALID = [
   '      source: Oppdiktet',
   '      caveat: Bare en test',
   '      areas: [{ area: area-one, points: 3, theme: et tema }]',
-  'review: { status: draft }',
+  'review: { sources: [] }',
 ].join('\n')
 
 describe('eksamenssettene: validering', () => {
@@ -76,9 +76,7 @@ describe('eksamenssettene: validering', () => {
     )
     expect(problemsFor(late).join('\n')).toContain('moduluke må være 30 eller tidligere')
     expect(problemsFor('- id: a-list').join('\n')).toContain('et oppslag')
-    expect(problemsFor(VALID.replace('review: { status: draft }', '')).join('\n')).toContain(
-      'review',
-    )
+    expect(problemsFor(VALID.replace('review: { sources: [] }', '')).join('\n')).toContain('review')
   })
 
   test('«uke N» uten «modul» foran meldes også her', () => {
@@ -116,10 +114,9 @@ describe('eksamenssettene: det ekte innholdet', () => {
   const { content, problems } = loadQuiz()
   const sets = content.sets
 
-  test('sets.yaml leses uten feil og står som utkast', () => {
+  test('sets.yaml leses uten feil', () => {
     expect(problems.map(formatProblem)).toEqual([])
     expect(sets).not.toBeNull()
-    expect(sets?.review.status).toBe('draft')
   })
 
   test('katalogen har settene, og formatet gir tid per vekttall', () => {

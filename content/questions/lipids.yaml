@@ -34,7 +34,6 @@
     reactions: [hormone-sensitive-lipase, adipose-triglyceride-lipase, monoacylglycerol-lipase]
     metabolites: [triacylglycerol, adrenaline, glucagon, insulin, protein-kinase-a]
   review:
-    status: draft
     note: >-
       Hormonsensitiv lipase står på listen over enzymer eksamen venter at man kan navngi,
       og eldre oppgaver har påstander om lipolyse som skal vurderes. Forelesningen er ikke
@@ -69,7 +68,6 @@
       [monoacylglycerol-lipase, glycerol-kinase, glycerol-3-phosphate-dehydrogenase-cytosolic]
     metabolites: [glycerol, fatty-acid, triacylglycerol]
   review:
-    status: draft
     note: >-
       Bygger på eksamen høsten 2026 (spm. 20). Sensorveiledningen nevner
       glyserol-3-fosfatdehydrogenase-reaksjonen på veien fra glyserol til glukose.
@@ -104,7 +102,6 @@
       [glycerol-3-phosphate-dehydrogenase-cytosolic, hormone-sensitive-lipase, glycerol-kinase]
     metabolites: [glycerol-3-phosphate, dihydroxyacetone-phosphate, insulin]
   review:
-    status: draft
     note: >-
       Spørsmål 4 på LSB-arket for moduluke 15 ber om en drøfting av dette utsagnet.
       Bonuspunktet om at lite fett lages i fettcellen selv, bygger på forelesningen om
@@ -146,7 +143,6 @@
       - diacylglycerol-acyltransferase
     metabolites: [glycerol-3-phosphate, phosphatidic-acid, triacylglycerol]
   review:
-    status: draft
     note: >-
       Eksamen har ikke spurt om trinnene i syntesen. Spørsmålet er med fordi forelesningen
       bruker tid på den, og fordi glyserol-3-fosfat og tallet «to ATP-ekvivalenter per
@@ -184,7 +180,6 @@
     reactions: [acetyl-coa-carboxylase, cpt1]
     metabolites: [malonyl-coa, palmitate, acetyl-coa]
   review:
-    status: draft
     note: >-
       Spørsmål 3 på LSB-arket for moduluke 15, og en gjenganger på eksamen i formen «hva
       hindrer at β-oksidasjon og fettsyresyntese går samtidig» (se også q-malonyl-coa,
@@ -232,7 +227,6 @@
     reactions: [acetyl-coa-carboxylase, cpt1, citrate-export]
     metabolites: [malonyl-coa, palmitate, acetyl-coa, citrate]
   review:
-    status: draft
     note: >-
       Bygger på tabellen på siste lysbilde (s. 21), skrevet om med egne ord. Tabellen sier
       «primært lever» om syntesen, mens s. 7 og 8 nevner lever og fettceller.
@@ -266,7 +260,6 @@
     metabolites:
       [citrate, fatty-acyl-coa, amp-activated-protein-kinase, insulin, glucagon, adrenaline]
   review:
-    status: draft
     note: >-
       Punktteksten på s. 18 skriver «AMPK kinase» om kinasen som fosforylerer enzymet,
       mens figuren kaller den AMP-aktivert proteinkinase (AMPK) og bruker «AMPK kinases» om
@@ -304,7 +297,6 @@
     reactions: [acetyl-coa-carboxylase, fatty-acid-synthase-priming, fatty-acid-synthase-elongation]
     metabolites: [acetyl-coa, malonyl-coa, palmitate]
   review:
-    status: draft
     note: >-
       Tallene i stikkordene er de forelesningen gir (s. 15), og tests/content-lipid-synthesis.test.ts
       kontrollerer dem mot regnskapet som regnes ut fra trinnene. Forelesningens ligning
@@ -342,7 +334,6 @@
     reactions: [citrate-export, atp-citrate-lyase]
     metabolites: [citrate, acetyl-coa, oxaloacetate]
   review:
-    status: draft
     sources:
       - { source: lecture-fatty-acid-synthesis, loc: 's. 16' }
       - { source: lecture-fatty-acid-synthesis, loc: 's. 3, 17 og 21' }
@@ -373,7 +364,6 @@
     enzymes: [acetyl-coa-carboxylase-enzyme]
     metabolites: [acetyl-coa, malonyl-coa]
   review:
-    status: draft
     note: >-
       Ligningen på s. 10 har bikarbonat inn og H⁺ ut. Figuren på s. 11 skriver enzymet
       «acetyl carboxylase».
@@ -407,7 +397,6 @@
     enzymes: [fatty-acid-synthase-enzyme]
     metabolites: [malonyl-coa, acyl-acp, palmitate]
   review:
-    status: draft
     note: >-
       Punktteksten på s. 13 sier at acetyl og malonyl fester seg til ACP, mens figuren
       tegner acetylgruppen på en cystein i KS og malonylgruppen på ACP. Domeneforkortelsene
@@ -436,7 +425,6 @@
     pathways: [fatty-acid-synthesis]
     metabolites: [fatty-acid, palmitate]
   review:
-    status: draft
     note: >-
       S. 20 sier at desaturering ikke er mulig mellom ω-1 og ω-9 hos mennesker, men
       forklarer det ikke. Den vanlige lesningen er at det ikke kan settes inn
@@ -469,7 +457,6 @@
   links:
     metabolites: [fatty-acid, palmitate]
   review:
-    status: draft
     note: >-
       Figuren på s. 5 viser også en trans-fettsyre (elaidinsyre). Teksten omtaler den ikke,
       og den er ikke tatt med i fasiten.

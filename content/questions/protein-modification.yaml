@@ -19,7 +19,6 @@
   links:
     reactions: [n-linked-glycosylation, golgi-glycan-processing]
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 6, 9 og 38' }
 
@@ -41,7 +40,6 @@
   links:
     reactions: [gamma-carboxylation]
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 26 og 27' }
 
@@ -62,7 +60,6 @@
   links:
     reactions: [protein-phosphorylation-step, protein-dephosphorylation-step]
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 14, 15 og 56' }
 
@@ -83,7 +80,6 @@
   links:
     reactions: [protein-ubiquitination]
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 49' }
 
@@ -104,7 +100,6 @@
   links:
     reactions: [protein-ubiquitination, proteasomal-degradation]
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 50 og 52' }
 
@@ -126,6 +121,5 @@
   links:
     reactions: [golgi-glycan-processing]
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 7, 8 og 10' }

@@ -27,7 +27,6 @@
   links:
     reactions: [transcript-elongation]
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-1, loc: 's. 9, 10, 11 og 18' }
 
@@ -48,7 +47,6 @@
     - text: 'Området rundt −10 er rikt på A og T og er lett å åpne'
       bonus: true
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-1, loc: 's. 24, 25, 27, 28, 29, 31, 32, 33 og 35' }
 
@@ -65,7 +63,6 @@
     - 'Rho-avhengig: Rho er en helikase med seks subenheter som bruker ATP til å fjerne RNA fra polymerasen'
     - 'Rho-uavhengig: en hårnål i RNA-et trekker det U-rike området ut av polymerasen'
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-1, loc: 's. 37, 38, 39 og 40' }
 
@@ -86,7 +83,6 @@
     - text: 'Bakterielt mRNA koder ofte for flere proteiner (polycistronisk)'
       bonus: true
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-1, loc: 's. 23, 28, 44 og 54' }
       - { source: lecture-transcription-2, loc: 's. 10, 13 og 27' }
@@ -107,7 +103,6 @@
   links:
     reactions: [transcript-elongation, trna-transcription, rrna-transcription]
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 10' }
       - { source: lecture-transcription-3, loc: 's. 31, 34 og 37' }
@@ -133,7 +128,6 @@
   links:
     pathways: [transcription]
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 14, 15, 16, 17, 18 og 23' }
 
@@ -156,7 +150,6 @@
   links:
     pathways: [mrna-processing]
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 27, 28, 30, 31 og 35' }
       - { source: lecture-transcription-3, loc: 's. 5' }
@@ -180,7 +173,6 @@
   links:
     reactions: [pre-mrna-splicing]
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-3, loc: 's. 9, 10, 13 og 14' }
 
@@ -201,7 +193,6 @@
   links:
     reactions: [pre-mrna-splicing]
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-3, loc: 's. 19, 20 og 21' }
       - { source: lecture-gene-regulation, loc: 's. 83' }
@@ -225,7 +216,6 @@
   links:
     pathways: [rrna-synthesis]
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-3, loc: 's. 33, 34, 35 og 36' }
       - { source: lecture-nucleus-replication-repair, loc: 's. 23, 33, 34 og 36' }

@@ -22,8 +22,6 @@ export interface StatusChip {
   onremove: () => void
   /** Merket er en vei tilbake («Fortsett reisen · steg 11 →»): uten ×. */
   go?: boolean
-  /** Merket er bare til opplysning («utkast»): ingen knapp. */
-  info?: boolean
   /** En knapp ved siden av merket, som endrer det i stedet for å fjerne det. */
   action?: { label: string; title: string; onclick: () => void }
   /**
@@ -121,17 +119,6 @@ export function pausedMaskChip(onend: () => void): StatusChip {
     ariaLabel: PRACTICE_UI.pausedMaskChipTitle,
     tone: 'practice',
     onremove: onend,
-  }
-}
-
-/** «utkast»: ett merke for alt, så lenge alt innhold er utkast (SPEC 2.0). */
-export function draftChip(): StatusChip {
-  return {
-    id: 'draft',
-    label: PRACTICE_UI.draftChip,
-    title: PRACTICE_UI.draftChipTitle,
-    info: true,
-    onremove: () => {},
   }
 }
 

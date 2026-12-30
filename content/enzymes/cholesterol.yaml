@@ -1,5 +1,4 @@
-# Enzymer for kolesterolmetabolismen (moduluke 15). Alt er utkast (draft) til du selv
-# har kontrollert det mot kilden.
+# Enzymer for kolesterolmetabolismen (moduluke 15).
 #
 # Sidetall viser til forelesningen «Kolesterolmetabolisme» (moduluke 15) når ikke annet
 # står. Det som ikke står i forelesningene, er merket «Ikke fra forelesning».
@@ -23,7 +22,6 @@
     Setter sammen to acetyl-CoA til acetoacetyl-CoA i cytosol. Samme reaksjon som første
     trinn i ketogenesen, som går i mitokondriene.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 9' }
     note: >-
@@ -46,7 +44,6 @@
     kolesterolsyntesen. Den i mitokondriene (mitokondriell HMG-CoA-syntase) lager HMG-CoA til
     ketonlegemer.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 9 og 10' }
 
@@ -74,7 +71,6 @@
     registrerer sterolnivået. Enzymet finnes i en aktiv (defosforylert) og en inaktiv
     (fosforylert) form. Statiner hemmer enzymet kompetitivt.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 8, 11, 12, 19, 20 og 21' }
       - { source: lecture-metabolism-overview, loc: 's. 20' }
@@ -99,7 +95,6 @@
     To kinaser etter hverandre. Hver av dem bruker ett ATP og setter på én
     fosfatgruppe, slik at mevalonat ender med en pyrofosfatgruppe.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 13' }
     note: >-
@@ -118,7 +113,6 @@
       - mevalonate pyrophosphate decarboxylase
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 13' }
     note: >-
@@ -132,7 +126,6 @@
     aliases: [isomerase, IPP-isomerase, IPP isomerase]
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 13' }
     note: >-
@@ -153,7 +146,6 @@
     etter hverandre: DMAPP + IPP gir geranylpyrofosfat, og geranylpyrofosfat + IPP gir
     farnesylpyrofosfat.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 13' }
     note: >-
@@ -174,7 +166,6 @@
       vitamin: B3
       note: Gir elektronene når to farnesylpyrofosfat kobles sammen til skvalen.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 13' }
       - { source: lecture-metabolism-overview, loc: 's. 20' }
@@ -200,7 +191,6 @@
         En monooksygenase bruker O₂ og NADPH: ett oksygenatom havner i substratet, det
         andre i vann.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 13' }
       - { source: lecture-metabolism-overview, loc: 's. 20' }
@@ -230,7 +220,6 @@
     Flere enzymer etter hverandre. Forelesningen tegner dem som én gruppe (trinn [8], tre
     piler) uten enzymnavn.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 13 og 14' }
       - { source: lecture-metabolism-overview, loc: 's. 20' }
@@ -256,7 +245,6 @@
     altså i membranen mot tarmlumen, og tar opp kolesterol fra kosten. Legemiddelet
     ezetimib hemmer det.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 7' }
     note: >-
@@ -286,7 +274,6 @@
   note: >-
     Fester en fettsyre fra acyl-CoA på OH-gruppen på C3 i kolesterol.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 6 og 7' }
     note: >-
@@ -317,7 +304,6 @@
     En cytokrom P450-monooksygenase som bare finnes i leveren. Første enzym på veien fra
     kolesterol til gallesyrer, og hemmes av gallesyrene.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 18' }
       - { source: lecture-metabolism-overview, loc: 's. 20' }

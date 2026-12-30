@@ -1277,7 +1277,6 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       const paragraph = part.slice(start, part.indexOf('</p>', start))
       expect(paragraph.includes('badge-addition'), fact.id).toBe(!fact.lecture)
       expect(paragraph.includes('Ikke fra forelesning'), fact.id).toBe(!fact.lecture)
-      expect(paragraph.includes('badge-draft'), fact.id).toBe(fact.review.status === 'draft')
     }
     // Blodkaret er ikke forelest, og står merket.
     expect(facts.notes.find((f) => f.id === 'blood-vessel-sinusoid')?.lecture).toBe(false)
@@ -1305,7 +1304,6 @@ describe('layout/cell.yaml (den ekte celletegningen)', () => {
       // Unntaket er tykkelsen på lipidlaget, som står som påskrift i membranfiguren i
       // forelesningen om fettsyrer og fettsyresyntese (s. 2).
       expect(fact?.lecture, fact?.id).toBe(fact?.id === 'lipid-bilayer-thickness')
-      expect(fact?.review.status, fact?.id).toBe('draft')
     }
     // størrelsene er tall, resten er setninger
     expect(facts.sizes.every((fact) => fact.value !== undefined)).toBe(true)

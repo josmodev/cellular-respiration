@@ -1,4 +1,4 @@
-# Veiene i glykogenmetabolismen. Alt er utkast (draft) til du selv har kontrollert det.
+# Veiene i glykogenmetabolismen.
 #
 # Veiene er tegnet på kartet (moduluke 14): layout/glycogenolysis.yaml og filene ved
 # siden av. Det reserverte området tilhørte den planlagte veien «glycogen-metabolism»,
@@ -72,7 +72,6 @@
     aktiverer syntasen i både lever og muskel. Insulin øker i tillegg mengden enzym
     (mer transkripsjon og mer stabilt mRNA).
   review:
-    status: draft
     sources:
       - {
           source: lecture-glycogen-metabolism,
@@ -130,7 +129,6 @@
     og muskel. I lever hemmer i tillegg fri glukose. I muskel aktiverer AMP, som er
     tegn på lav energiladning.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 2, 3, 7, 9, 10, 17, 18, 19, 20 og 21' }
     note: >-
@@ -184,7 +182,6 @@
     AMP-aktiveringen gjelder muskel, ikke lever. Forelesningen nevner ingen regulering
     av glukose-6-fosfatase.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 9, 17, 19, 20 og 21' }
       - { source: lecture-gluconeogenesis, loc: 's. 19' }
@@ -225,7 +222,6 @@
     Forelesningen nevner ingen regulering av avgreningsenzymet. Reguleringen av
     glykogenolysen ligger på glykogenfosforylase.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 10, 17 og 18' }
     note: >-

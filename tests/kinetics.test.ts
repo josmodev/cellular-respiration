@@ -633,16 +633,6 @@ describe('innholdet til Kinetikk', () => {
     expect(classifyKineticsFile('content/reactions/glycolysis.yaml')).toBeNull()
   })
 
-  test('alt er utkast: bare studenten setter «sjekket»', () => {
-    const reviews = [
-      ...content.concepts.map((entry) => ({ id: entry.id, status: entry.review.status })),
-      ...content.modifiers.map((entry) => ({ id: entry.id, status: entry.review.status })),
-      ...content.exercises.map((entry) => ({ id: entry.id, status: entry.review.status })),
-    ]
-    expect(reviews.length).toBeGreaterThan(20)
-    expect(reviews.filter((entry) => entry.status !== 'draft')).toEqual([])
-  })
-
   test('id-ene kolliderer ikke med resten av innholdet', () => {
     const taken = new Set<string>([
       ...graph.sources.keys(),
@@ -762,7 +752,7 @@ describe('lasteren for Kinetikk', () => {
   week: 12
   definition: En definisjon.
   keywords: [ett stikkord]
-  review: { status: draft, sources: [{ source: kjent-kilde }] }
+  review: { sources: [{ source: kjent-kilde }] }
 ${extra}`
 
   test('melder ukjent fil, ukjent kilde, duplikat og skrivefeil i en nøkkel', () => {
@@ -788,7 +778,7 @@ ${extra}`
   test('avviser «checked» uten kilde og dato', () => {
     const result = parseKinetics({
       'content/concepts/a.yaml': concept('concept-a').replace(
-        'review: { status: draft, sources: [{ source: kjent-kilde }] }',
+        'review: { sources: [{ source: kjent-kilde }] }',
         'review: { status: checked }',
       ),
     })
@@ -809,7 +799,7 @@ ${extra}`
   bindingSite: Et sted.
   plotSignature: Et mønster.
   keywords: [ett stikkord]
-  review: { status: draft }
+  review: { sources: [] }
 `,
     })
     expect(result.problems).toHaveLength(1)
@@ -829,7 +819,7 @@ ${extra}`
   kelvinOffset: 273
   solution: ['ΔG = {dG}']
   verdicts: { negative: Spontan., positive: Ikke spontan. }
-  review: { status: draft }
+  review: { sources: [] }
 `,
     })
     expect(result.problems).toHaveLength(1)

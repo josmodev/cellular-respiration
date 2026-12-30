@@ -1,5 +1,4 @@
-# Stasjonene i uttrykk og replikasjon av mitokondrielt DNA (moduluke 18). Alt er utkast
-# (draft) til du selv har kontrollert det mot kilden.
+# Stasjonene i uttrykk og replikasjon av mitokondrielt DNA (moduluke 18).
 
 - id: mitochondrial-dna
   name:
@@ -12,7 +11,6 @@
     gener: 13 for proteiner, 22 for tRNA og 2 for rRNA. TFAM pakker det sammen. Det arves
     fra moren.
   review:
-    status: draft
     sources:
       - { source: lecture-mitochondrial-dna, loc: 's. 14, 17, 20, 22 og 26' }
 
@@ -26,7 +24,6 @@
     Kopiene fordeles tilfeldig når mitokondriene og cellen deler seg. En celle kan ha flere
     varianter av mtDNA samtidig (heteroplasmi).
   review:
-    status: draft
     sources:
       - { source: lecture-mitochondrial-dna, loc: 's. 17, 27 og 31' }
 
@@ -39,7 +36,6 @@
   note: >-
     Begge trådene leses sammenhengende til lange, polycistroniske transkripter.
   review:
-    status: draft
     sources:
       - { source: lecture-mitochondrial-dna, loc: 's. 17' }
 
@@ -53,6 +49,5 @@
     Sju ND-proteiner i kompleks I, CYB i kompleks III, tre COX-proteiner i kompleks IV og to
     i ATP-syntase. Resten av proteinene i mitokondriet kodes i cellekjernen og importeres.
   review:
-    status: draft
     sources:
       - { source: lecture-mitochondrial-dna, loc: 's. 19 og 22' }

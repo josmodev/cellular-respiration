@@ -55,10 +55,8 @@ describe('registeret', () => {
     }
   })
 
-  test('mikrotegnene dekker statusene og metadataene i panelhodet', () => {
+  test('mikrotegnene dekker metadataene i panelhodet', () => {
     for (const name of [
-      'draft',
-      'checked',
       'addition',
       'irreversible',
       'rate-limiting',
@@ -130,8 +128,6 @@ describe('Icon.svelte', () => {
     expect(body).toContain('viewBox="0 0 12 12"')
     expect(body).toContain('stroke-width="1.5"')
     expect(body).toContain('fill="currentColor"')
-    const draft = render(Icon, { props: { micro: 'draft' } }).body
-    expect(draft).toContain('stroke-dasharray="2.3 1.25"')
   })
 
   test('alle ikonene kan tegnes', () => {

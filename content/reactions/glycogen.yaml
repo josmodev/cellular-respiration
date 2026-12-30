@@ -1,5 +1,4 @@
 # Reaksjonene i glykogenmetabolismen: glykogensyntesen (glykogenesen) og glykogenolysen.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Glykogen er en polymer. Hver reaksjon er skrevet for ÉN glukoseenhet: «glykogen» som
 # produkt betyr at glykogenet er blitt én enhet større, og «glykogen» som substrat at
@@ -50,7 +49,6 @@
         Reversibel og bruker ikke ATP. Reguleringen ligger på glykogenfosforylase og
         glykogensyntase, ikke her.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 9, 10, 11, 15 og 17' }
     note: >-
@@ -87,7 +85,6 @@
         glukose-1-fosfat, og UDP-glukose-pyrofosforylase kobler det til UTP.
       - Pyrofosfatet spaltes videre til to fosfat (Pᵢ) av pyrofosfatase.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 10, 11 og 15' }
     note: >-
@@ -124,7 +121,6 @@
         I glykogensyntesen kommer pyrofosfatet fra dannelsen av UDP-glukose (UTP inn). I
         aktiveringen av fettsyrer kommer det fra ATP, som spaltes til AMP og PPᵢ.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 10 og 15' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 10' }
@@ -249,7 +245,6 @@
       note: >-
         Virker som glukagon, gjennom cAMP og proteinkinase A, men også i muskel.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 12, 13, 14, 15, 19, 20, 21 og 22' }
     note: >-
@@ -294,7 +289,6 @@
         Flere grener gir flere ikke-reduserende ender. Glykogenet blir mer kompakt, og
         glukose kan både settes på og spaltes av mange steder samtidig.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 7, 14 og 15' }
     note: >-
@@ -464,7 +458,6 @@
         Når det er mye fri glukose, trenger ikke leveren å frigjøre mer fra glykogenet.
         Forelesningen kaller det «glucose sparing». Gjelder bare lever.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 7, 10, 17, 18, 19, 20 og 21' }
     note: >-
@@ -511,7 +504,6 @@
         Antall glukoseenheter er uendret. Den flyttede biten kan glykogenfosforylase
         bryte ned videre.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 10 og 18' }
     note: >-
@@ -550,7 +542,6 @@
         Glykogenolysen gir altså mest glukose-1-fosfat, og litt fri glukose fra
         forgreningspunktene.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 17 og 18' }
     note: >-

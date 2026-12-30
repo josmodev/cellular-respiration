@@ -1,5 +1,4 @@
 # Molekylærbiologi i «Eksamensøving»: skrevet om etter sensorveiledningene, aldri ordrett.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 
 - id: exam-task-mrna-processing
   type: order
@@ -14,7 +13,6 @@
     - 'Ribosomet finner startkodonet og begynner translasjonen.'
   explain: 'Spleisingen er utelatt fordi den kan skje både før og etter at halen er satt på. Den må være ferdig før mRNA-et forlater kjernen.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 spm. 11 og vår 2023 kont, spm. 17' }]
 
 - id: exam-task-alternative-splicing
@@ -34,7 +32,6 @@
       }
     - { text: 'Poly(A)-halen byttes ut med et nytt ekson', why: 'Halen koder ikke for protein.' }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 kont, spm. 12' }]
 
 - id: exam-task-histone-marks
@@ -48,7 +45,6 @@
     - { left: 'H3K9me3 over genet', right: 'heterokromatin, genet er slått av' }
   explain: 'Acetylering åpner kromatinet. For metylering avhenger virkningen av hvilket lysin som er metylert.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 spm. 9 og høst 2024 spm. 7' }]
 
 - id: exam-task-histone-acetylation
@@ -63,7 +59,6 @@
     - 'Bindingen til DNA blir svakere, og kromatinet åpnes.'
     - 'Transkripsjonsfaktorer og RNA-polymerase kommer til.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 kont, spm. 16' }]
 
 - id: exam-task-dna-methylation
@@ -93,7 +88,6 @@
         why: 'Epigenetiske endringer påvirker genuttrykket uten å endre sekvensen.',
       }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 13 og høst 2026 kont, spm. 5' }]
 
 - id: exam-task-trna-charging
@@ -108,7 +102,6 @@
     - 'Den festes til 3′-enden av tRNA-et.'
     - 'Hver syntetase kjenner igjen riktig aminosyre og riktig tRNA.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 11 og høst 2022 kont, spm. 8' }]
 
 - id: exam-task-trna-anticodon
@@ -125,7 +118,6 @@
     - { text: '5′-AUG-3′', why: 'Det er kodonet selv.' }
     - { text: '5′-CAT-3′', why: 'RNA har uracil, ikke tymin.' }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 12' }]
 
 - id: exam-task-pcr-steps
@@ -138,7 +130,6 @@
     - { left: 'annealing, ca. 50–65 °C', right: 'primerne binder til hver sin tråd' }
     - { left: 'forlengelse', right: 'polymerasen bygger nye tråder fra primerne' }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 kont, spm. 11 og vår 2024 spm. 12' }]
 
 - id: exam-task-pcr-tube
@@ -161,7 +152,6 @@
         why: 'Dette brukes til å klippe og lime DNA.',
       }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 12 og vår 2025 spm. 10' }]
 
 - id: exam-task-sanger
@@ -176,7 +166,6 @@
     - 'Det gir fragmenter av alle lengder.'
     - 'Fragmentene skilles etter størrelse, og fargen på enden viser basen.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2024 spm. 12 og høst 2022 kont, spm. 14' }]
 
 - id: exam-task-dna-repair-match
@@ -196,7 +185,6 @@
         right: '3′→5′-eksonukleasen i DNA-polymerasen',
       }
   review:
-    status: draft
     sources:
       [
         {
@@ -217,7 +205,6 @@
     - { left: 'DNA-polymerase', right: 'bygger ny tråd i retning 5′→3′' }
     - { left: 'ligase', right: 'limer sammen Okazaki-fragmentene' }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2024 kont, spm. 7 og vår 2024 spm. 9' }]
 
 - id: exam-task-nuclear-import
@@ -231,7 +218,6 @@
     - 'Ran-GTP binder til reseptoren inne i kjernen.'
     - 'Proteinet slippes fri i kjernen.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2026 spm. 6 og høst 2023 kont, spm. 10' }]
 
 - id: exam-task-nucleotide-terms
@@ -256,7 +242,6 @@
         why: 'Det kalles en pyrimidindimer.',
       }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 spm. 10' }]
 
 - id: exam-task-nucleotide-enzymes
@@ -271,7 +256,6 @@
     - { left: 'karbamoylfosfatsyntetase II', right: 'første trinn i pyrimidinsyntesen' }
   explain: '5-fluorouracil hemmer tymidylatsyntase, og metotreksat hemmer dihydrofolatreduktase.'
   review:
-    status: draft
     sources:
       [
         {
@@ -302,7 +286,6 @@
         why: 'Den forlenger 3′-enden.',
       }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 spm. 7 og vår 2023 kont, spm. 15' }]
 
 - id: exam-task-enhancer
@@ -327,7 +310,6 @@
         why: 'Promoteren ligger like oppstrøms for transkripsjonsstarten.',
       }
   review:
-    status: draft
     sources:
       [{ source: exam-sensor-guidance, loc: 'høst 2023 kont, spm. 11 og vår 2025 kont, spm. 8' }]
 
@@ -342,7 +324,6 @@
     - 'Ribosomet flytter seg ett kodon mot 3′-enden.'
     - 'Det tomme tRNA-et forlater ribosomet.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 kont, spm. 9 og høst 2024 spm. 9' }]
 
 - id: exam-task-prokaryotes
@@ -356,6 +337,5 @@
     - { left: 'operator', right: 'DNA-sekvensen repressoren binder til' }
     - { left: 'polycistronisk mRNA', right: 'ett mRNA med flere leserammer' }
   review:
-    status: draft
     sources:
       [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 10 og 11 og høst 2024 kont, spm. 8' }]

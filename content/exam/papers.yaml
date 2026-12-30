@@ -622,5 +622,4 @@ papers:
       - { points: 1, topics: [adaptation] } # 31
 
 review:
-  status: draft
   note: Temaplasseringen må kontrolleres mot settene.

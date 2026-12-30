@@ -18,11 +18,10 @@ const entries = tissues.flatMap((tissue) => tissue.entries)
 const types = entries.filter((entry) => entry.group === 'type')
 
 describe('Vev', () => {
-  test('innholdet er lest uten feil, og alt er utkast med kilde', () => {
+  test('innholdet er lest uten feil, med kilde', () => {
     expect(problems).toEqual([])
     expect(entries.length).toBeGreaterThan(0)
     for (const { id, review } of [...tissues, ...entries]) {
-      expect(review.status, id).toBe('draft')
       expect(review.sources.length, id).toBeGreaterThan(0)
     }
   })
@@ -32,11 +31,11 @@ describe('Vev', () => {
 name: { nb: x, en: x }
 lead: x
 traits: [x]
-review: { status: draft, sources: [{ source: finnes-ikke }] }
+review: { sources: [{ source: finnes-ikke }] }
 entries:
   - { id: epi-x, group: type, name: { nb: x, en: x }, fit: x, figure: transitional,
       found: [{ place: x }], lookFor: [{ name: x, text: x }],
-      question: { prompt: x, answer: x }, review: { status: draft } }
+      question: { prompt: x, answer: x }, review: { sources: [] } }
 `
     const codes = (text: string) =>
       parseTissues({ '/content/tissue/x.yaml': text }, new Set()).problems.map((p) => p.code)

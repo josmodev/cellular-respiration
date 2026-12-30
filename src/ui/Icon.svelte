@@ -7,7 +7,7 @@
 
   Ikonet er pynt (aria-hidden) med mindre `label` er satt. Et ikon uten synlig tekst skal
   bare stå der en tekstetikett står rett ved, og får da `label`. Statusikoner står aldri
-  alene: «utkast» og «tillegg» vises alltid med tekst.
+  alene: «tillegg» vises alltid med tekst.
 -->
 <script lang="ts">
   import { ICONS, MICRO, type IconName, type MicroIconName } from './icons'

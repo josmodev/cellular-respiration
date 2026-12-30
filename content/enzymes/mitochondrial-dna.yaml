@@ -1,5 +1,4 @@
-# Enzymene for mitokondrielt DNA (moduluke 18). Alt er utkast
-# (draft) til du selv har kontrollert det mot kilden.
+# Enzymene for mitokondrielt DNA (moduluke 18).
 # EC-numre er utelatt, fordi de ikke er slått opp.
 
 - id: dna-polymerase-gamma
@@ -14,7 +13,6 @@
     av genet POLG i kjernen, og feil i det er den vanligste årsaken til arvelig
     mitokondriesykdom.
   review:
-    status: draft
     sources:
       - { source: lecture-mitochondrial-dna, loc: 's. 28' }
 
@@ -28,7 +26,6 @@
   note: >-
     Består av én subenhet og kodes i cellekjernen. Lager også primerne til replikasjonen.
   review:
-    status: draft
     sources:
       - { source: lecture-mitochondrial-dna, loc: 's. 23' }
 
@@ -43,6 +40,5 @@
     55S, med subenheter på 28S og 39S. De ribosomale proteinene kodes i kjernen og
     importeres.
   review:
-    status: draft
     sources:
       - { source: lecture-mitochondrial-dna, loc: 's. 25' }

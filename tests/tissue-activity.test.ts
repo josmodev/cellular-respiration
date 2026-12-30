@@ -15,11 +15,10 @@ const { activity, problems } = loadActivity()
 const on = (tissue: string) => tissuePathways(graph, activity, tissue)!
 
 describe('vevstabellen', () => {
-  test('er lest uten feil, alt er utkast med kilde, og vevene er de som kan velges', () => {
+  test('er lest uten feil, med kilde, og vevene er de som kan velges', () => {
     expect(problems).toEqual([])
     expect(activity.tissues.map((t) => t.id)).toEqual([...TISSUE_CHOICES])
     for (const row of activity.rows) {
-      expect(row.review.status, row.id).toBe('draft')
       expect(row.review.sources.length, row.id).toBeGreaterThan(0)
     }
   })
@@ -27,8 +26,8 @@ describe('vevstabellen', () => {
   test('melder ukjente veier og vev, og en vei i to rader', () => {
     const text = `tissues: [{ id: liver, name: Lever, entry: tissue-liver }]
 rows:
-  - { id: activity-a, name: a, pathways: [glycolysis, tull], levels: { liver: ja }, review: { status: draft } }
-  - { id: activity-b, name: b, pathways: [glycolysis], levels: { hud: ja }, review: { status: draft } }
+  - { id: activity-a, name: a, pathways: [glycolysis, tull], levels: { liver: ja }, review: { sources: [] } }
+  - { id: activity-b, name: b, pathways: [glycolysis], levels: { hud: ja }, review: { sources: [] } }
 `
     expect(parseActivity(text, graph).problems.map((p) => p.code)).toEqual([
       'unknown-reference',

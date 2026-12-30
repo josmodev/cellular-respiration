@@ -1,5 +1,4 @@
 # Signalering, cellesyklus og celledød i «Eksamensøving»: skrevet om etter sensorveiledningene, aldri ordrett.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 
 - id: exam-task-rtk-pathway
   type: order
@@ -15,7 +14,6 @@
     - 'Raf aktiverer MEK.'
     - 'MEK aktiverer ERK (MAPK).'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 3 og vår 2026 kont, spm. 9' }]
 
 - id: exam-task-camp-pathway
@@ -30,7 +28,6 @@
     - 'ATP omdannes til cAMP.'
     - 'cAMP aktiverer proteinkinase A (PKA).'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 kont, spm. 6 og høst 2023 spm. 6' }]
 
 - id: exam-task-nuclear-receptor
@@ -44,7 +41,6 @@
     - 'Det ligandbindende domenet binder for eksempel kortisol eller østrogen.'
     - 'Aktiveringsdomenet binder koaktivatorer eller korepressorer.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2025 spm. 8 og vår 2023 spm. 2' }]
 
 - id: exam-task-stop-signal
@@ -70,7 +66,6 @@
         why: 'Ras er aktiv med GTP. Den slås av når GTP blir til GDP.',
       }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 6' }]
 
 - id: exam-task-thyroid-axis
@@ -87,7 +82,6 @@
     - { text: 'lav TSH, høy T3/T4 og lav TRH', why: 'Svulsten lager TSH hele tiden.' }
     - { text: 'høy TSH, høy T3/T4 og høy TRH', why: 'T3/T4 hemmer hypothalamus, så TRH synker.' }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 4' }]
 
 - id: exam-task-cortisol-axis
@@ -101,7 +95,6 @@
     - 'Binyrebarken skiller ut kortisol.'
     - 'Kortisol hemmer hypothalamus og adenohypofysen.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 7' }]
 
 - id: exam-task-pituitary-lobes
@@ -116,7 +109,6 @@
     - { left: 'insulin', right: 'betacellene i bukspyttkjertelen' }
     - { left: 'TRH', right: 'hypothalamus' }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 kont, spm. 7 og høst 2023 spm. 6' }]
 
 - id: exam-task-restriction-point
@@ -131,7 +123,6 @@
     - 'pRB slipper E2F.'
     - 'E2F slår på gener for S-fasen.'
   review:
-    status: draft
     sources:
       [
         {
@@ -153,7 +144,6 @@
     - 'GADD45 fremmer reparasjon.'
     - 'Er skaden for stor, øker Bax, og cellen dør ved apoptose.'
   review:
-    status: draft
     sources:
       [
         {
@@ -185,7 +175,6 @@
         why: 'Makrofagene kjenner igjen fosfatidylserin på overflaten.',
       }
   review:
-    status: draft
     sources:
       [
         {
@@ -208,7 +197,6 @@
     - 'Caspasene bryter ned proteiner i cellen.'
   explain: 'Bcl-2 hindrer Bax i å danne porer.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2024 spm. 3 og høst 2022 spm. 2' }]
 
 - id: exam-task-cancer-genes
@@ -223,7 +211,6 @@
         right: 'tumorsuppressorgen',
       }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 kont, spm. 4 og vår 2024 spm. 4' }]
 
 - id: exam-task-hpv
@@ -236,7 +223,6 @@
     - { left: 'E7', right: 'pRB' }
   explain: 'Virusproteinene setter tumorsuppressorene ut av spill uten å mutere genene deres.'
   review:
-    status: draft
     sources:
       [{ source: exam-sensor-guidance, loc: 'høst 2024 kont, spm. 5 og vår 2024 kont, spm. 5' }]
 
@@ -254,7 +240,6 @@
     - 'Kalsium strømmer inn.'
     - 'Vesiklene tømmer insulin i blodet.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 19' }]
 
 - id: exam-task-molecular-switches
@@ -268,7 +253,6 @@
     - { left: 'kinase', right: 'setter på en fosfatgruppe' }
     - { left: 'fosfatase', right: 'fjerner en fosfatgruppe' }
   review:
-    status: draft
     sources:
       [
         {
@@ -288,7 +272,6 @@
     - { left: 'kortisol', right: 'kjernereseptor' }
   explain: 'Vannløselige ligander binder på celleoverflaten. Fettløselige kan gå gjennom membranen.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 spm. 6 og høst 2024 spm. 6' }]
 
 - id: exam-task-tissue-adaptation
@@ -301,7 +284,6 @@
     - { left: 'hypertrofi', right: 'større celler' }
     - { left: 'atrofi', right: 'vevet blir mindre' }
   review:
-    status: draft
     sources:
       [
         {

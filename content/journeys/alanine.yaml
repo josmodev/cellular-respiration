@@ -477,7 +477,6 @@ stages:
           én aminosyre til, blir én urea. Karbonskjelettet er ikke med.
 
 review:
-  status: draft
   sources:
     - { source: lecture-amino-acid-metabolism, loc: 's. 7, 8, 9, 12, 13, 14, 15, 17–23, 25 og 26' }
     - { source: lecture-gluconeogenesis, loc: 's. 2, 3, 9, 11 og 12' }

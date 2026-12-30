@@ -1,7 +1,6 @@
 # Enzymene og transportøren i aminosyre- og nitrogenmetabolismen (moduluke 15):
 # oksidativ deaminering, direkte deaminering, glutamin som transportform og
 # ureasyklusen.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Enzymer som finnes fra før og IKKE står her:
 #   alanine-aminotransferase-enzyme (ALT)            content/enzymes/gluconeogenesis.yaml
@@ -38,7 +37,6 @@
     enzymet at aminogruppene fra de fleste aminosyrer kan ende som ammonium. Aktiveres
     når energiladningen i cellen er lav.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 6, 9, 14, 21, 22 og 29' }
     note: >-
@@ -56,7 +54,6 @@
     Fjerner aminogruppen fra serin uten transaminering. Enzymet spalter først av vann,
     og deretter frigjøres ammoniakk, slik at pyruvat blir igjen.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 10 og 27' }
     note: >-
@@ -74,7 +71,6 @@
     Fjerner aminogruppen fra treonin uten transaminering, på samme måte som
     serindehydratase gjør med serin. α-Ketobutyrat blir igjen.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 10 og 30' }
     note: >-
@@ -93,7 +89,6 @@
     Finnes i de fleste vev. Binder fritt ammonium til glutamat med energi fra ATP, slik
     at nitrogenet kan fraktes trygt med blodet som glutamin.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 14' }
     note: >-
@@ -108,7 +103,6 @@
     Spalter amidgruppen av glutamin med vann. Forelesningen fremhever glutaminasen i
     leveren, der ammonium frigjøres og går til urea.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 2, 14 og 29' }
 
@@ -135,7 +129,6 @@
     hastighetsbegrensende trinnet, og det virker ikke uten den allosteriske aktivatoren
     N-acetylglutamat.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 18, 19, 21 og 23' }
       - { source: lecture-nucleotide-metabolism, loc: 's. 44' }
@@ -163,7 +156,6 @@
     Ligger i mitokondriematriks. Flytter karbamylgruppen fra karbamylfosfat over på
     ornitin.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 19' }
     note: >-
@@ -182,7 +174,6 @@
     Slipper citrullin ut av mitokondriematriks og ornitin inn igjen, slik at
     ureasyklusen kan gå på tvers av den indre mitokondriemembranen.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 19' }
     note: >-
@@ -207,7 +198,6 @@
     Ligger i cytosol. Kobler citrullin sammen med aspartat, og fører dermed det andre
     nitrogenatomet inn i ureasyklusen. Bruker ATP, som spaltes til AMP og pyrofosfat.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 19 og 21' }
     note: >-
@@ -225,7 +215,6 @@
   note: >-
     Ligger i cytosol. Spalter argininosuksinat til arginin og fumarat.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 19' }
     note: >-
@@ -241,7 +230,6 @@
     Ligger i cytosol i leveren. Spalter arginin med vann til urea og ornitin. Andre vev
     bruker enzymene i ureasyklusen til å lage arginin, men urea lages i leveren.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 17 og 19' }
     note: >-

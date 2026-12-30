@@ -1,6 +1,5 @@
 # Pyruvatbæreren, PDH-komplekset, de åtte enzymene i sitronsyresyklusen og
 # pyruvatkarboksylase.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # EC-numre og gennavn er utelatt med vilje: de er ikke slått opp.
 #
@@ -10,8 +9,8 @@
 #
 # `structures` på et koenzym er strukturformlene (structures/<id>.yaml) som tegnes ved
 # siden av koenzymet i detaljpanelet. To id-er = de to formene koenzymet veksler mellom
-# (liponsyre er tegnet som lipoamid, slik det sitter på E2). Tegningene er utkast med egen
-# kontrollstatus i strukturfilene, og merknaden der sier hva som ikke er fra forelesning.
+# (liponsyre er tegnet som lipoamid, slik det sitter på E2). Merknaden i
+# strukturfilene sier hva som ikke er fra forelesning.
 
 # ---------- inn i mitokondriet ----------
 
@@ -26,7 +25,6 @@
     Transportprotein i den indre mitokondriemembranen. Frakter pyruvat inn i matriks
     sammen med H⁺ (symport).
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 8 og 9' }
     note: >-
@@ -141,7 +139,6 @@
     fosforylerer komplekset og gjør det inaktivt, og en fosfatase fjerner fosfatgruppen
     og gjør det aktivt igjen.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 8, 10, 13, 14, 15, 16, 31 og 36' }
       - { source: lecture-metabolism-overview, loc: 's. 20' }
@@ -165,7 +162,6 @@
     abbr: CS
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 20, 26 og 32' }
     note: >-
@@ -178,7 +174,6 @@
     aliases: [aconitase, akonitat-hydratase, aconitate hydratase]
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 21 og 26' }
     note: >-
@@ -201,7 +196,6 @@
         Tar opp elektronene og blir til NADH. Figuren på s. 22 skriver NAD(P)⁺, se
         notatet under.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 22, 26 og 32' }
       - { source: lecture-electron-transport-chain, loc: 's. 9' }
@@ -278,7 +272,6 @@
     Bygget og virker som PDH-komplekset: en oksidativ dekarboksylering av en α-ketosyre
     der produktet bindes til koenzym A.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 23, 26, 32 og 36' }
     note: >-
@@ -300,7 +293,6 @@
       - succinate thiokinase
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 24 og 26' }
     note: >-
@@ -356,7 +348,6 @@
     omtrent 140 kDa. Det eneste av de fire kompleksene som ikke flytter protoner over
     membranen.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 25 og 26' }
       - { source: lecture-electron-transport-chain, loc: 's. 10, 12, 15 og 18' }
@@ -380,7 +371,6 @@
     aliases: [fumarathydratase, fumarate hydratase]
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 25 og 26' }
     note: >-
@@ -410,7 +400,6 @@
     i glukoneogenesen. Malatdehydrogenase finnes også i cytosol. Den formen er et eget
     enzym her (cytosolisk malatdehydrogenase) og går motsatt vei i skyttelen.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 25 og 26' }
       - { source: lecture-gluconeogenesis, loc: 's. 12 og 21' }
@@ -448,7 +437,6 @@
     Ligger i mitokondriematriks. Aktiveres allosterisk av acetyl-CoA. Lager oksaloacetat
     både til glukoneogenesen og til påfylling av sitronsyresyklusen.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 9, 10, 11 og 12' }
       - { source: lecture-citric-acid-cycle, loc: 's. 34 og 35' }

@@ -1,6 +1,5 @@
 # Metabolitter som pentosefosfatveien innfører: mellomproduktene i de to fasene,
 # NADP⁺ og NADPH, og glutation i redusert og oksidert form.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Glukose-6-fosfat, fruktose-6-fosfat og glyseraldehyd-3-fosfat står i
 # content/metabolites.yaml. CO₂ står blant de delte metabolittene i content/metabolites/,
@@ -30,7 +29,6 @@
     oksiderer C1 i glukose-6-fosfat. Et lakton er en syklisk ester, så ringen er fortsatt
     lukket.
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 4, 10, 11 og 16' }
     note: >-
@@ -50,7 +48,6 @@
     Åpen kjede med en karboksylgruppe der glukose-6-fosfat hadde C1. Det er denne
     karboksylgruppen som spaltes av som CO₂ i neste trinn.
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 4, 10, 12 og 22' }
     note: >-
@@ -69,7 +66,6 @@
     En ketopentose. Herfra går veien enten til ribose-5-fosfat (isomerisering) eller
     til xylulose-5-fosfat (epimerisering).
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 4, 8, 9, 10, 12 og 22' }
     note: >-
@@ -99,7 +95,6 @@
     mellomprodukter i glykolysen (fruktose-6-fosfat og glyseraldehyd-3-fosfat) av
     transketolase og transaldolase.
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 3, 4, 7, 8, 12 og 22' }
     note: >-
@@ -121,7 +116,6 @@
     transketolasereaksjonene. For hver tre ribulose-5-fosfat blir derfor to til
     xylulose-5-fosfat og én til ribose-5-fosfat.
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 4, 8, 9 og 12' }
     note: >-
@@ -141,7 +135,6 @@
     Sukker med 7 karbon. Dannes i den første transketolasereaksjonen og brukes opp
     igjen av transaldolase. Finnes bare som mellomprodukt i den ikke-oksidative fasen.
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 4, 8, 9 og 12' }
     note: 'Ikke fra forelesning: forkortelsen S7P.'
@@ -157,7 +150,6 @@
     Sukker med 4 karbon. Dannes av transaldolase og brukes opp igjen i den andre
     transketolasereaksjonen.
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 4, 8, 9 og 12' }
     note: >-
@@ -186,7 +178,6 @@
     ribosen som sitter på adenin. Fosfatgruppen settes på NAD⁺ med ATP. Det er
     forholdet mellom NADPH og NADP⁺ som regulerer pentosefosfatveien.
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 6, 7, 10 og 11' }
       - { source: lecture-cholesterol-metabolism, loc: 's. 11, 13 og 18' }
@@ -234,7 +225,6 @@
     → pyruvat + CO₂ + NADPH + H⁺) er en alternativ kilde til NADPH i vev med aktiv
     syntese av fettsyrer og steroider, men ikke i røde blodceller.
   review:
-    status: draft
     sources:
       - loc: 's. 3, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20 og 22'
         source: lecture-pentose-phosphate-pathway
@@ -283,7 +273,6 @@
     redusert. Redusert glutation holder også SH-gruppene i proteiner reduserte, blant
     annet i hemoglobin.
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 12, 14, 15, 16 og 22' }
     note: >-
@@ -303,7 +292,6 @@
     Dannes når glutationperoksidase fjerner hydrogenperoksid, og reduseres tilbake til
     2 GSH av glutationreduktase med NADPH.
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 12, 14, 15 og 16' }
     note: >-

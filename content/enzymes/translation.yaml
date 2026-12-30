@@ -1,5 +1,4 @@
-# Enzymer, faktorer og komplekser i translasjonen og veien til ER (modulukene 17 og 18). Alt er
-# utkast (draft) til du selv har kontrollert det mot kilden.
+# Enzymer, faktorer og komplekser i translasjonen og veien til ER (modulukene 17 og 18).
 #
 # EC-numre og gennavn er utelatt, fordi de ikke er slått opp.
 
@@ -14,7 +13,6 @@
     aminosyren og kjennemerker på tRNA-et. Mange av dem leser korrektur, og feilraten er
     typisk omtrent 1 av 10 000.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-1, loc: 's. 19 og 23' }
       - { source: lecture-translation-2, loc: 's. 9 og 11' }
@@ -28,7 +26,6 @@
   note: >-
     Noen gjenkjenner 5′-cap. eIF2 med GTP bærer initiator-tRNA.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 26 og 27' }
 
@@ -41,7 +38,6 @@
   note: >-
     En GTPase som leverer aminoacyl-tRNA til A-setet.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 33 og 36' }
 
@@ -55,7 +51,6 @@
   note: >-
     Ribosomet er et ribozym: det er rRNA og ikke et protein som katalyserer peptidbindingen.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-1, loc: 's. 48' }
       - { source: lecture-translation-2, loc: 's. 14 og 49' }
@@ -69,7 +64,6 @@
   note: >-
     En GTPase som driver translokasjonen.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 39' }
 
@@ -83,7 +77,6 @@
   note: >-
     eRF1 ligner på et tRNA i form og gjenkjenner stoppkodonet. eRF3 er en GTPase.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 42 og 43' }
 
@@ -97,7 +90,6 @@
   note: >-
     Kanalen i ER-membranen. SRP-reseptoren står ved siden av og tar imot ribosomet.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 73, 74 og 75' }
 
@@ -109,6 +101,5 @@
   note: >-
     Sitter i ER-membranen og klipper av signalpeptidet på lumensiden.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 76' }

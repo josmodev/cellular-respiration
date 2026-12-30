@@ -145,13 +145,6 @@ describe('fettsyrer og ketonlegemer: innholdet er gyldig', () => {
     for (const id of METABOLITES) expect(graph.metabolites.has(id), id).toBe(true)
   })
 
-  test('alt er utkast, ingenting er satt til sjekket', () => {
-    for (const id of PATHWAYS) expect(graph.pathways.get(id)?.review.status, id).toBe('draft')
-    for (const id of REACTIONS) expect(graph.reactions.get(id)?.review.status, id).toBe('draft')
-    for (const id of ENZYMES) expect(graph.enzymes.get(id)?.review.status, id).toBe('draft')
-    for (const id of METABOLITES) expect(graph.metabolites.get(id)?.review.status, id).toBe('draft')
-  })
-
   test('veiene i leveren er tegnet (active), bruken av ketonlegemer i andre vev er det ikke', () => {
     // Aktiveringen, karnitinskyttelen, β-oksidasjonen, ketogenesen og acetonet er tegnet på
     // kartet (moduluke 14). Bruken av ketonlegemer skjer i vev utenfor leveren og står som en

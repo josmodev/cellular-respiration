@@ -1,7 +1,7 @@
 <!--
   Merket ved tekst som står i reisefilen (content/journeys) og ikke kommer fra reaksjonene:
-  «reisens tekst · utkast», og «Ikke fra forelesning» når reisefilen sier det
-  (`lecture: false`). Uten feltet er det ikke avgjort, og bare utkastmerket står.
+  «reisens tekst», og «Ikke fra forelesning» når reisefilen sier det
+  (`lecture: false`). Uten feltet er det ikke avgjort, og bare det første merket står.
 -->
 <script lang="ts">
   import { JOURNEY_UI } from './text'

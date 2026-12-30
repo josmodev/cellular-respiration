@@ -6,7 +6,7 @@
   content/facts.yaml gjennom `facts` (hvilke fakta som vises hvor, står i layout/cell.yaml):
   linjen om at celletegningen er et tillegg, forklaringene ved membranen, ribosomet og
   kjerneporen, avsnittene under tegnene og listen «Virkelige størrelser». De vises med
-  merkene «Ikke fra forelesning» og «utkast» fra innholdet.
+  merket «Ikke fra forelesning» fra innholdet.
 
   Ved hele cellen (nivået «celle») står delen om cellen øverst. Ellers står pilene øverst.
 
@@ -105,18 +105,13 @@
   })
 
   /**
-   * Merkene til et faktum: «f» = ikke fra forelesning, «u» = utkast, «s» = sjekket.
-   * Linjen øverst (facts.intro) bærer merkene for hele delen. Et faktum lenger ned får
-   * egne merker bare når det avviker fra den, så delen ikke blir full av like merker.
+   * Merket «Ikke fra forelesning» på et faktum. Linjen øverst (facts.intro) bærer merket for
+   * hele delen. Et faktum lenger ned får eget merke bare når det avviker fra den.
    */
-  const marksOf = (fact: Fact) =>
-    (fact.lecture ? '' : 'f') + (fact.review.status === 'draft' ? 'u' : 's')
-  const sectionMarks = $derived(facts.intro ? marksOf(facts.intro) : null)
-  const ownMarks = (fact: Fact) => marksOf(fact) !== sectionMarks
+  const sectionMarks = $derived(facts.intro?.lecture ?? null)
+  const ownMarks = (fact: Fact) => fact.lecture !== sectionMarks
   /** Har alle størrelsene samme merker, står de én gang i overskriften over listen. */
-  const sizesAlike = $derived(
-    facts.sizes.every((fact) => marksOf(fact) === marksOf(facts.sizes[0])),
-  )
+  const sizesAlike = $derived(facts.sizes.every((fact) => fact.lecture === facts.sizes[0].lecture))
 
   /** Fosfolipidene i nøkkelen for innerste nivå: x-posisjoner for fem lipider i hvert blad. */
   const LIPID_X = [9.5, 18.5, 27.5, 36.5, 45.5]
@@ -190,11 +185,6 @@
       <span class="badge badge-addition" title={UI.notFromLecture}>
         {always ? UI.notFromLecture : UI.addition}
       </span>
-    {/if}
-    {#if fact.review.status === 'draft'}
-      <span class="badge badge-draft" title={UI.draftHint}>{UI.draft}</span>
-    {:else}
-      <span class="badge badge-checked" title={UI.checkedHint}>{UI.checked}</span>
     {/if}
   {/if}
 {/snippet}
@@ -612,10 +602,6 @@
               </text>
             </svg>
             Uthevet: det valgte trinnet endrer dette
-          </li>
-          <li>
-            <span class="badge badge-draft">{UI.draft}</span>
-            Ikke kontrollert mot kilde
           </li>
           <li class="strip">
             <div class="swatches" aria-hidden="true">

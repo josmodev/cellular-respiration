@@ -575,12 +575,7 @@
             <dt>I Lineweaver–Burk</dt>
             <dd>{modifier.plotSignature}</dd>
           </dl>
-          <SourceLine
-            {sources}
-            refs={modifier.review.sources}
-            status={modifier.review.status}
-            note={modifier.review.note}
-          />
+          <SourceLine {sources} refs={modifier.review.sources} note={modifier.review.note} />
         </div>
       {:else}
         <div class="explain">
@@ -667,7 +662,7 @@
           {#if entry.lectureNote}
             <p class="note">{entry.lectureNote}</p>
           {/if}
-          <SourceLine {sources} refs={entry.review.sources} status={entry.review.status} />
+          <SourceLine {sources} refs={entry.review.sources} />
         </div>
       {/each}
     </div>

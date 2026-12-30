@@ -2,8 +2,7 @@
 // håndskrevne «forklar kort»-spørsmålene (content/questions/<område>.yaml).
 //
 // Samme regler som for resten av innholdet: z.strictObject, så en skrivefeil i en nøkkel
-// gir feil, og z.infer er eneste kilde til typene. Alt er utkast (`review.status: draft`)
-// til studenten har kontrollert det mot kilden.
+// gir feil, og z.infer er eneste kilde til typene.
 import { z } from 'zod'
 import { Id, Review } from '../model/schema'
 

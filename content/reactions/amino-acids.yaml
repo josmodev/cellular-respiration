@@ -1,7 +1,6 @@
 # Reaksjonene i aminosyre- og nitrogenmetabolismen (moduluke 15): oksidativ
 # deaminering, direkte deaminering, glutamin som transportform for ammoniakk, og
 # ureasyklusen med transporten over den indre mitokondriemembranen.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Transamineringene finnes fra før og står IKKE her. Veiene i
 # content/pathways/amino-acids.yaml gjenbruker dem:
@@ -108,7 +107,6 @@
       note: >-
         Høyt forhold GTP/GDP betyr at cellen har nok energi.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 6, 7, 9, 14, 21, 22 og 29' }
     note: >-
@@ -163,7 +161,6 @@
     til igjen, aminogruppen forlater molekylet som ammoniakk, og pyruvat blir igjen.
     Netto verken brukes eller dannes det vann.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 10, 25 og 27' }
     note: >-
@@ -209,7 +206,6 @@
         tetrahydrofolat (folat, vitamin B9) som metylgiver og metylkobalamin (vitamin
         B12) som koenzym.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 10, 25, 30, 31 og 33' }
     note: >-
@@ -258,7 +254,6 @@
         Alanin er den andre transportformen: muskelen sender aminogrupper til leveren
         som alanin (glukose-alanin-syklusen).
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 13 og 14' }
     note: >-
@@ -298,7 +293,6 @@
         glutamatdehydrogenase. Karbonskjelettet til glutamin kommer dermed inn i
         sitronsyresyklusen som α-ketoglutarat.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 2, 13, 14 og 29' }
     note: >-
@@ -387,13 +381,11 @@
       oksygenet i gruppen kommer fra CO₂ (bikarbonat), og fosfatgruppen fra det ene
       ATP-molekylet. Dette nitrogenet følger med hele veien til urea.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra
         strukturformlene og vanlig lærebokkjemi. Forelesningens figurer (s. 18, 19 og
         23) viser stoffene i trinnet uten å merke atomene. Sammenlign med dem.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 17, 18, 19, 21 og 23' }
     note: >-
@@ -441,7 +433,6 @@
         Bruker ikke ATP. Energien kommer fra den energirike bindingen i
         karbamylfosfat.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 17 og 19' }
     note: >-
@@ -474,7 +465,6 @@
         To stoffer må derfor krysse den indre mitokondriemembranen i hver runde:
         citrullin ut og ornitin inn.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 17 og 19' }
     note: >-
@@ -534,13 +524,11 @@
       aspartat (de fire karbonene) henger på til neste trinn, der det spaltes av som
       fumarat.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra
         strukturformlene og vanlig lærebokkjemi. Forelesningens figur av ureasyklusen
         (s. 19) viser stoffene i trinnet uten å merke atomene. Sammenlign med den.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 17, 19, 20 og 21' }
     note: >-
@@ -579,7 +567,6 @@
       - >-
         Når malat oksideres til oksaloacetat (malatdehydrogenase), dannes ett NADH.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 17, 19, 20, 22 og 28' }
     note: >-
@@ -621,7 +608,6 @@
         Andre vev enn leveren bruker enzymene i ureasyklusen til å lage arginin, ikke
         urea.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 12, 13, 17, 19 og 21' }
     note: >-
@@ -650,7 +636,6 @@
         Sammen med transporten av citrullin ut er dette det som binder de to delene av
         ureasyklusen sammen.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 17 og 19' }
     note: >-

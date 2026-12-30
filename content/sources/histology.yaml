@@ -29,3 +29,13 @@
   note: >-
     Lokal fil: SkoleForelesninger/Moduluke 16/histo-epitel2_h26.pdf (ikke i git), 21 sider.
     Moduluken følger mappen filen ligger i.
+
+- id: histology-digital-slides
+  kind: database
+  citation: >-
+    Cavum microscopicum: digitale histologiske snitt til kursene i modul 1, Det medisinske
+    fakultet, UiO.
+  short: Cavum microscopicum
+  note: >-
+    `loc` er snittnummeret i kursheftet. Lenkene har en tilgangsnøkkel og ligger bare lokalt, i
+    SkoleForelesninger/Histologi/lenker.md. Utsnittene i content/micrographs/ er tatt derfra.

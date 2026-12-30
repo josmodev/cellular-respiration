@@ -1,5 +1,4 @@
-# «I mikroskopet»: hvordan organellene på kartet ser ut i mikroskopet. Alt er utkast (draft) til
-# du selv har kontrollert det mot kilden.
+# «I mikroskopet»: hvordan organellene på kartet ser ut i mikroskopet.
 #
 # lookFor står i samme rekkefølge som tallene i figuren (src/map/panel/HistologyFigure.svelte).
 # Figurene er egne, forenklede tegninger. Egne bilder legges i SkoleForelesninger/Histologi/ med
@@ -38,7 +37,6 @@
   pathways: [transcription, rrna-synthesis]
   moduleWeeks: [11, 16]
   review:
-    status: draft
     sources:
       - { source: histology-course-guide, loc: 's. 8, 16 og 28' }
       - { source: lecture-nucleus-replication-repair, loc: 's. 13, 14, 23, 33, 34 og 40' }
@@ -69,7 +67,6 @@
   pathways: [oxphos, tca-cycle, beta-oxidation]
   moduleWeeks: [11, 14]
   review:
-    status: draft
     note: >-
       Kursheftet ber deg finne kjennetegnene, men oppgir dem ikke. At foldene gir plass til mer
       av elektrontransportkjeden, er et tillegg.
@@ -101,7 +98,6 @@
   pathways: [glycogenesis, glycogenolysis]
   moduleWeeks: [11, 14, 19]
   review:
-    status: draft
     note: >-
       Kursheftet spør hva de svarte kornene i levercellen er (s. 8), og hvordan glykogenkorn
       skilles fra sekretkorn (s. 16), uten å gi svaret. At glykogenkornene er små, ligger i
@@ -134,7 +130,6 @@
   pathways: [er-targeting, translation-elongation]
   moduleWeeks: [11, 18, 19]
   review:
-    status: draft
     note: >-
       Kursheftet ber deg avgjøre formen (rør eller flate «pannekaker») uten å gi svaret. At
       cisternene er flate, og at plasmacellen skiller ut antistoffer fortløpende, er et tillegg.
@@ -165,7 +160,6 @@
   pathways: [secretory-protein-modification]
   moduleWeeks: [11, 18, 19]
   review:
-    status: draft
     note: >-
       Kursheftet ber deg finne Golgi i den endokrine cellen, men beskriver ikke formen. At
       stabelen er buet og mangler ribosomer, er et tillegg.
@@ -200,7 +194,6 @@
   pathways: [ubiquitin-proteasome-pathway]
   moduleWeeks: [11, 15, 18]
   review:
-    status: draft
     sources:
       - { source: histology-course-guide, loc: 's. 10 og 19' }
       - { source: lecture-amino-acid-metabolism, loc: 's. 4' }

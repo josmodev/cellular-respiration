@@ -410,7 +410,7 @@
                 Svar på alle delene før du sjekker. Er du usikker, skriv ditt beste anslag.
               {:else if score}
                 {#if score.right === score.of}
-                  <span class="badge badge-checked">✓ Alt riktig</span>
+                  <span class="badge badge-success">✓ Alt riktig</span>
                   {#if outcome === 'first'}
                     på første forsøk.
                   {:else if outcome === 'later'}
@@ -435,12 +435,7 @@
             {#if problem.convention}
               <p class="convention"><strong>Merk:</strong> {problem.convention}</p>
             {/if}
-            <SourceLine
-              {sources}
-              refs={problem.sources}
-              status={exercise.review.status}
-              note={problem.note ?? undefined}
-            />
+            <SourceLine {sources} refs={problem.sources} note={problem.note ?? undefined} />
           </section>
         {/if}
       </article>
@@ -720,7 +715,7 @@
   }
 
   .part.right {
-    border-left-color: var(--checked-border);
+    border-left-color: var(--success-border);
   }
 
   .part.wrong {
@@ -788,7 +783,7 @@
   }
 
   .right .feedback {
-    color: var(--checked-text);
+    color: var(--success-text);
   }
 
   .wrong .feedback {
@@ -892,9 +887,9 @@
     max-width: 52rem;
     margin: 0;
     padding: var(--space-2) var(--space-3);
-    background: var(--draft-bg);
-    color: var(--draft-text);
-    border: 1px dashed var(--draft-border);
+    background: var(--notice-bg);
+    color: var(--notice-text);
+    border: 1px dashed var(--notice-border);
     border-radius: var(--radius-md);
     font-size: var(--fs-sm);
     line-height: var(--lh-sm);

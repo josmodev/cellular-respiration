@@ -514,15 +514,6 @@ describe('nukleotider: innholdet er gyldig', () => {
     }
   })
 
-  test('ingenting er satt til «sjekket»', () => {
-    for (const id of OWN_REACTIONS) expect(reaction(id).review.status, id).toBe('draft')
-    for (const id of OWN_ENZYMES) expect(graph.enzymes.get(id)?.review.status, id).toBe('draft')
-    for (const id of OWN_PATHWAYS) expect(graph.pathways.get(id)?.review.status, id).toBe('draft')
-    for (const id of OWN_METABOLITES) {
-      expect(graph.metabolites.get(id)?.review.status, id).toBe('draft')
-    }
-  })
-
   test('alt har en forelesning fra moduluke 16 som kilde, med sidetall', () => {
     for (const id of [J, S]) {
       const source = graph.sources.get(id)
@@ -914,10 +905,9 @@ describe('nukleotider: øvingsområdet og spørsmålene', () => {
     expect(quizProblems ?? []).toEqual([])
     expect(area?.moduleWeek).toBe(16)
     expect([...(area?.pathways ?? [])].sort()).toEqual([...OWN_PATHWAYS].sort())
-    expect(area?.review.status).toBe('draft')
   })
 
-  test('11 spørsmål i området, alle utkast med forelesningene som kilde', () => {
+  test('11 spørsmål i området, alle med forelesningene som kilde', () => {
     expect(questions.map((q) => q.id)).toEqual([
       'q-nucleoside-nucleotide',
       'q-nucleotide-functions',
@@ -933,7 +923,6 @@ describe('nukleotider: øvingsområdet og spørsmålene', () => {
     ])
     for (const q of questions) {
       expect(q.moduleWeek, q.id).toBe(16)
-      expect(q.review.status, q.id).toBe('draft')
       expect(q.origin, q.id).toBe('lecture')
       expect(q.review.sources.length, q.id).toBeGreaterThan(0)
       for (const ref of q.review.sources) {

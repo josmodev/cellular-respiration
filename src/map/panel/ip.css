@@ -1238,7 +1238,7 @@ button.ip-badge:hover {
   }
 }
 
-/* Små statusmerker med tekst (utkast, tillegg, kontrollert). */
+/* Små statusmerker med tekst (tillegg). */
 .ip-flag {
   display: inline-flex;
   align-items: center;
@@ -1474,14 +1474,6 @@ button.ip-row-1::after {
   color: var(--c-text-2);
   font-size: var(--fs-sm);
   line-height: var(--lh-sm);
-}
-
-.ip-src-status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--c-text-2);
 }
 
 .ip-src-list > li {

@@ -1,5 +1,4 @@
-# Epitelvev: siden «Vev» (modulukene 15 og 16). Alt er utkast (draft) til du selv har kontrollert
-# det mot kilden.
+# Epitelvev: siden «Vev» (modulukene 15 og 16).
 #
 # lookFor står i samme rekkefølge som tallene i figuren (src/tissue/ui/TissueFigure.svelte).
 # found brukes også i øvingen («Hvilket epitel finnes her?»). Sett ask: false når stedet passer
@@ -18,7 +17,6 @@ traits:
   - 'Det er ingen blodkar i epitelet. Næring diffunderer fra bindevevet under.'
   - 'Cellene fornyes raskt. De fleste kreftformer utgår fra epitel (karsinomer).'
 review:
-  status: draft
   sources:
     - { source: lecture-epithelium-1, loc: 's. 4–7, 12 og 78' }
     - { source: lecture-epithelium-2, loc: 's. 6' }
@@ -57,7 +55,6 @@ entries:
         væske.
     slides: [23]
     review:
-      status: draft
       note: >-
         At kjernen buler ut og er det tydeligste man ser i lysmikroskopet, er lest av tegningen i
         forelesningen (s. 16). Snitt 23 (nyre) viser plateepitel i glomerulus og Bowmans kapsel.
@@ -95,7 +92,6 @@ entries:
         nederste lagene.
     slides: [11]
     review:
-      status: draft
       note: >-
         Forelesningen beskriver lagene for hud (kurs II, s. 6). At det samme gjelder spiserøret,
         og at overflatecellene der har kjerne, er et tillegg.
@@ -134,7 +130,6 @@ entries:
         epitelet.
     slides: [16]
     review:
-      status: draft
       note: >-
         Forelesningen sier at det øverste laget er keratin og lipider. At lipidene ligger mellom
         cellene, og at laget hindrer væsketap, er et tillegg.
@@ -171,7 +166,6 @@ entries:
         filtratet, så det er der overflaten trengs.
     slides: [23]
     review:
-      status: draft
       note: >-
         Forelesningen ber deg tenke på funksjonen til tubuli uten å skrive svaret. At mest tas
         tilbake i proksimale tubuli, og at kubiske celler har plass til transportproteiner, er et
@@ -204,7 +198,6 @@ entries:
       answer: >-
         Tell ringene av kjerner rundt lumen. Én ring er enlaget, to eller flere er flerlaget.
     review:
-      status: draft
       note: >-
         Forelesningen viser typen og hvor den finnes (s. 38). Hvorfor gangene har flere lag, og
         kjennetegnet med ringene av kjerner, er et tillegg.
@@ -242,7 +235,6 @@ entries:
         kjerner selv om det bare er ett lag.
     slides: [9]
     review:
-      status: draft
       note: >-
         Kursheftet spør om epitelet i galleblæren ser likt ut overalt (s. 11), uten å gi svaret.
         Forklaringen med skråsnitt er et tillegg.
@@ -280,7 +272,6 @@ entries:
         cellene har ulik høyde.
     slides: [10]
     review:
-      status: draft
       note: >-
         At ikke alle cellene når lumen, og at begercellene mangler cilier, er et tillegg.
       sources:
@@ -318,7 +309,6 @@ entries:
         plateepitel er de flate.
     slides: [22]
     review:
-      status: draft
       note: >-
         Kjennetegnet i svaret er et tillegg: forelesningen viser overflatecellene i figurene, men
         sammenligner ikke med plateepitel.
@@ -350,7 +340,6 @@ entries:
       answer: >-
         De er lange mikrovilli med aktinfilamenter, ikke cilier. Cilier er bygget av mikrotubuli.
     review:
-      status: draft
       sources:
         - { source: lecture-epithelium-1, loc: 's. 55–66' }
 
@@ -382,7 +371,6 @@ entries:
         Transcellulær transport går gjennom cellen. Paracellulær går mellom cellene, og
         begrenses av tight junctions. Den øker ved inflammasjon.
     review:
-      status: draft
       sources:
         - { source: lecture-epithelium-1, loc: 's. 67–72' }
         - { source: lecture-epithelium-2, loc: 's. 17' }

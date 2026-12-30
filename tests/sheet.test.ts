@@ -109,7 +109,7 @@ describe('radene for glykolysen', () => {
     expect(glucagon?.isozyme).not.toBe('pk-l')
   })
 
-  test('hver rad har må-kunnes-punkter, kilde med sidetall, utkast-status og kartlenke', () => {
+  test('hver rad har må-kunnes-punkter, kilde med sidetall og kartlenke', () => {
     for (const r of rows) {
       expect(r.mustKnow.length, r.reactionId).toBeGreaterThanOrEqual(2)
       expect(r.sources.length, r.reactionId).toBeGreaterThan(0)
@@ -118,7 +118,6 @@ describe('radene for glykolysen', () => {
         expect(s.citation, r.reactionId).toBeTruthy()
       }
       expect(r.mapHref).toBe(`#/r/${r.reactionId}`)
-      expect(r.status).toBe(graph.reactions.get(r.reactionId)?.review.status)
     }
   })
 
@@ -159,12 +158,6 @@ describe('arkets hode', () => {
     for (const e of sheet.ledger) expect(e.amount, e.id).toBe(computed[e.id])
     expect(sheet.ledger.find((e) => e.id === 'atp')?.amount).toBe(2)
     expect(sheet.ledger.find((e) => e.id === 'nadh')?.amount).toBe(2)
-  })
-
-  test('kontrollstatus teller hver innføring én gang', () => {
-    expect(sheet.review.total).toBe(sheet.review.draft + sheet.review.checked)
-    // Veien, 10 reaksjoner, 10 enzymer, 11 hovedstoffer og 7 kofaktorer.
-    expect(sheet.review.total).toBe(1 + 10 + 10 + 11 + 7)
   })
 
   test('ukjent vei gir null', () => {

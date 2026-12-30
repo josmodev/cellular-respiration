@@ -1,5 +1,4 @@
-# Enzymer for nukleotidmetabolismen (moduluke 16). Alt er utkast (draft) til du selv har
-# kontrollert det mot kilden.
+# Enzymer for nukleotidmetabolismen (moduluke 16).
 #
 # J = forelesningen «Nukleotidmetabolismen» (Jahnsen), S = forelesningen «Nukleotider og
 # DNA» (Sekulić), begge moduluke 16. Det som ikke står i forelesningene, er merket «Ikke fra
@@ -33,7 +32,6 @@
     Aktiverer ribose-5-fosfat til PRPP, som både purin- og pyrimidinsyntesen og
     gjenbruksveien trenger.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 23' }
       - { source: lecture-dna-nucleotides, loc: 's. 68 og 69' }
@@ -59,7 +57,6 @@
     Katalyserer det første forpliktende trinnet i purinsyntesen og er der syntesen styres
     med tilbakekobling fra AMP, GMP og IMP.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25' }
       - { source: lecture-dna-nucleotides, loc: 's. 68 og 80' }
@@ -75,7 +72,6 @@
     adenylosuksinatlyase og en syklohydrolase. Sekulić viser forkortelser for
     multifunksjonelle enzymer (GART, PFAS, PAICS, ADSL, ATIC) uten å skrive dem ut.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25' }
       - { source: lecture-dna-nucleotides, loc: 's. 68 og 80' }
@@ -93,7 +89,6 @@
     aliases: [adenylosuksinatsyntase, adenylosuccinate synthase]
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
       - { source: lecture-dna-nucleotides, loc: 's. 70 og 80' }
@@ -110,7 +105,6 @@
     Spalter av fumarat. Gjør det både i grenen fra IMP til AMP og i et av de ni trinnene på
     veien til IMP (etter at aspartat er satt på).
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25 og 27' }
       - { source: lecture-dna-nucleotides, loc: 's. 70 og 80' }
@@ -126,7 +120,6 @@
   note: >-
     Første trinn på veien fra IMP til GMP. Mykofenolsyre hemmer enzymet.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
       - { source: lecture-dna-nucleotides, loc: 's. 70 og 80' }
@@ -139,7 +132,6 @@
     aliases: [GMP-syntase, GMP synthase]
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
       - { source: lecture-dna-nucleotides, loc: 's. 70 og 80' }
@@ -155,7 +147,6 @@
   note: >-
     En av de basespesifikke nukleosidmonofosfatkinasene: gjør AMP til ADP med ATP.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28' }
       - { source: lecture-dna-nucleotides, loc: 's. 71' }
@@ -168,7 +159,6 @@
   note: >-
     En av de basespesifikke nukleosidmonofosfatkinasene: gjør GMP til GDP med ATP.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28' }
       - { source: lecture-dna-nucleotides, loc: 's. 71' }
@@ -182,7 +172,6 @@
     Den basespesifikke nukleosidmonofosfatkinasen som gjør UMP til UDP. Forelesningene
     navngir den ikke.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28, 29 og 46' }
       - { source: lecture-dna-nucleotides, loc: 's. 75' }
@@ -201,7 +190,6 @@
     Ett enzym for difosfatene: flytter et fosfat fra ATP til et nukleosiddifosfat, også
     deoksyformene (dADP og dGDP i Jahnsens figur).
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28 og 29' }
       - { source: lecture-dna-nucleotides, loc: 's. 71' }
@@ -233,7 +221,6 @@
     Lager alle deoksyribonukleotidene DNA trenger: fjerner OH-gruppen på C2′ i riboseringen
     i et ribonukleosiddifosfat. Elektronene kommer fra tioredoksin, og til slutt fra NADPH.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 29, 30 og 31' }
       - { source: lecture-dna-nucleotides, loc: 's. 78' }
@@ -247,7 +234,6 @@
     en: thioredoxin reductase
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 30' }
       - { source: lecture-dna-nucleotides, loc: 's. 78' }
@@ -265,7 +251,6 @@
     Gjenbruker hypoksantin og guanin ved å sette dem på PRPP. Mangel på enzymet gir
     Lesch–Nyhans syndrom.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 35, 36 og 37' }
       - { source: lecture-dna-nucleotides, loc: 's. 72 og 80' }
@@ -278,7 +263,6 @@
     abbr: APRT
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 35 og 36' }
       - { source: lecture-dna-nucleotides, loc: 's. 72 og 80' }
@@ -292,7 +276,6 @@
     Det eneste purinnukleosidet som kan fosforyleres rett tilbake til et nukleotid, er
     adenosin.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 35' }
     note: Bare Jahnsens figur fra Marks (s. 35) viser adenosinkinase.
@@ -306,7 +289,6 @@
     aliases: [adenylatdeaminase, adenylate deaminase]
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
       - { source: lecture-dna-nucleotides, loc: 's. 83 og 84' }
@@ -321,7 +303,6 @@
     Spalter av fosfatet fra et nukleosidmonofosfat, så det blir et nukleosid. Gjør det med
     AMP, IMP og GMP.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
       - { source: lecture-dna-nucleotides, loc: 's. 83 og 84' }
@@ -338,7 +319,6 @@
     ribonukleotidreduktase, så det lages for lite deoksyribonukleotider. Behandles med
     benmargstransplantasjon, enzymerstatning eller genterapi.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32, 38, 40, 41 og 42' }
       - { source: lecture-dna-nucleotides, loc: 's. 83 og 84' }
@@ -354,7 +334,6 @@
     ribose-1-fosfat. Mangel på enzymet (autosomal recessiv) er sjeldnere og mildere enn
     ADA-mangel og rammer først og fremst T-cellene.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
       - { source: lecture-dna-nucleotides, loc: 's. 83' }
@@ -366,7 +345,6 @@
     aliases: [guanindeaminase, guanine deaminase]
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
       - { source: lecture-dna-nucleotides, loc: 's. 83' }
@@ -381,7 +359,6 @@
     Gjør de to siste trinnene i purinnedbrytningen: hypoksantin til xantin og xantin til
     urinsyre. Bruker O₂ og lager H₂O₂ i begge. Allopurinol hemmer enzymet.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
       - { source: lecture-dna-nucleotides, loc: 's. 83' }
@@ -408,7 +385,6 @@
     CPS II én av tre aktiviteter i det multifunksjonelle enzymet CAD (sammen med
     aspartattranskarbamoylase og dihydroorotase).
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 44, 45 og 46' }
       - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
@@ -428,7 +404,6 @@
     Den andre aktiviteten i CAD. Hos bakterier er dette det regulerte trinnet (CTP hemmer),
     hos pattedyr er det CPS II.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
       - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
@@ -440,7 +415,6 @@
   kind: enzyme
   note: Den tredje aktiviteten i CAD. Lukker ringen.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
       - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
@@ -457,7 +431,6 @@
     Det eneste trinnet i pyrimidinsyntesen som ikke skjer i cytosol: Sekulić tegner enzymet
     i mitokondriet.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
       - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
@@ -479,7 +452,6 @@
     OMP-dekarboksylase. Lav aktivitet i det ene eller begge gir orotsyreuri (store mengder
     orotat i urinen, dårlig vekst og megaloblastisk anemi). Behandles med uridin.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
       - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
@@ -491,7 +463,6 @@
     en: CTP synthetase
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 47' }
       - { source: lecture-dna-nucleotides, loc: 's. 75' }
@@ -505,7 +476,6 @@
   kind: enzyme
   note: Metylerer dUMP til dTMP. 5-fluoruracil (som 5-FdUMP) hemmer enzymet.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 48 og 51' }
       - { source: lecture-dna-nucleotides, loc: 's. 79' }
@@ -519,7 +489,6 @@
     Gjør dihydrofolat om til tetrahydrofolat med NADPH. Samme enzym reduserer folat til
     dihydrofolat. Metotreksat hemmer enzymet.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25, 48, 49 og 51' }
       - { source: lecture-dna-nucleotides, loc: 's. 79' }

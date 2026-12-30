@@ -1,5 +1,4 @@
-# Enzymer og komplekser i transkripsjon og RNA-prosessering (moduluke 17). Alt er utkast
-# (draft) til du selv har kontrollert det mot kilden.
+# Enzymer og komplekser i transkripsjon og RNA-prosessering (moduluke 17).
 #
 # Forkortelsene for kildene er de samme som i content/metabolites/gene-expression.yaml.
 # EC-numre og gennavn er utelatt, fordi de ikke er slått opp.
@@ -14,7 +13,6 @@
   note: >-
     TBP er en del av TFIID. Det binder TATA-boksen og bøyer DNA-et.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 13, 14, 15, 16 og 17' }
 
@@ -23,7 +21,6 @@
   kind: protein-complex
   note: Åpner DNA ved startstedet og bruker ATP.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 18' }
 
@@ -37,7 +34,6 @@
     Transkriberer pre-mRNA og mange ikke-kodende RNA. Halen (C-terminalt domene, CTD)
     fosforyleres og henter enzymene som prosesserer RNA-et.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 10, 23 og 26' }
 
@@ -46,7 +42,6 @@
   kind: enzyme
   note: Bindes til den fosforylerte halen på RNA-polymerase II.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 26 og 28' }
 
@@ -56,7 +51,6 @@
   note: >-
     Består av snRNP-er (små kjerne-RNA med proteiner: U1, U2, U4, U5 og U6) og andre proteiner.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-3, loc: 's. 10, 11 og 13' }
 
@@ -70,7 +64,6 @@
     Trenger ingen mal. Kløyvingsfaktorene CPSF og CstF gjenkjenner poly(A)-signalet, kløyver
     RNA-et og henter PAP.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 33, 34 og 35' }
 
@@ -85,7 +78,6 @@
     Omtrent 30 ulike proteiner. All transport av mRNA, ribosomale subenheter og proteiner
     mellom kjernen og cytosol går her.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 14, 23, 24 og 28' }
 
@@ -94,7 +86,6 @@
   kind: protein-complex
   note: Transkriberer tRNA, 5S rRNA og noen andre små RNA.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 10' }
       - { source: lecture-transcription-3, loc: 's. 31 og 37' }
@@ -104,7 +95,6 @@
   kind: protein-complex
   note: Transkriberer den store rRNA-forløperen i nukleolus.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 10' }
       - { source: lecture-transcription-3, loc: 's. 31, 33 og 34' }
@@ -118,6 +108,5 @@
   kind: ribonucleoprotein
   note: Viser hvilke nukleotider i rRNA som skal modifiseres.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-3, loc: 's. 36' }

@@ -12,8 +12,6 @@ note: >-
   figurer, slik at naboene i syklusen kan sammenlignes rad for rad. Karboksylgruppen ved
   siden av ketogruppen (C1, nederst) er den som forlater molekylet som CO₂ i
   α-ketoglutaratdehydrogenase-trinnet, på samme måte som C1 i pyruvat i PDH-komplekset.
-review:
-  status: draft
 
 atoms:
   - { id: C5, el: C, x: 0, y: 0, label: '5', show: true, tags: [carboxylate, c5] }

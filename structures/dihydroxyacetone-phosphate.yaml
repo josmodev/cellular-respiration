@@ -14,8 +14,6 @@ note: >-
   forelesningens figur av triosefosfat-isomerase, med CH₂OH øverst og fosfatgruppen
   nederst, slik at den kan sammenlignes direkte med glyseraldehyd-3-fosfat. Tallene leses
   derfor 3–2–1 ovenfra, og C1 i dihydroksyacetonfosfat blir C3 i glyseraldehyd-3-fosfat.
-review:
-  status: draft
 
 atoms:
   - { id: C3, el: C, x: 0, y: 0, label: '3', origin: '3', show: true, tags: [c3] }

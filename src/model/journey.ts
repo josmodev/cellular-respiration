@@ -45,7 +45,7 @@ const StepCommon = {
   /**
    * Om trinnets egne tekster (text, points, note, aside, ask, alternativene) står i
    * forelesningene. `false`: kortet merker dem «Ikke fra forelesning». Uten feltet er det
-   * ikke avgjort, og kortet sier bare at teksten er reisens utkast.
+   * ikke avgjort, og kortet sier bare at teksten er reisens egen.
    */
   lecture: z.boolean().optional(),
   /**
@@ -372,7 +372,7 @@ export const Journey = z.strictObject({
   pumped: z.strictObject({ metabolite: Id, to: Id, lecture: z.boolean().optional() }).optional(),
   checks: z.array(JourneyCheck).default([]),
   stages: z.array(JourneyStage).min(1),
-  review: Review.default({ status: 'draft', sources: [] }),
+  review: Review.default({ sources: [] }),
 })
 
 export type JourneyOption = z.infer<typeof JourneyOption>

@@ -13,8 +13,6 @@ note: >-
   for å se det). Treonindehydratase fjerner vann og så ammoniakk, og det blir α-ketobutyrat,
   som er tegnet i samme rader. Ikke fra forelesning: ladningene ved pH 7 (forelesningen skriver
   –NH₂ og –COOH; her er aminogruppen protonert, –NH₃⁺, og karboksylgruppen deprotonert, –COO⁻).
-review:
-  status: draft
 
 atoms:
   - { id: C4, el: C, x: 0, y: 0, label: '4', show: true, tags: [c4, methyl] }

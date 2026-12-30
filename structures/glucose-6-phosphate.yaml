@@ -8,8 +8,6 @@ note: >-
   Figurene i forelesningen (moduluke 13, glykolyse) tegner OH-gruppen på C1 ned, altså
   α-anomeren, så den er tegnet her. I løsning er sukkeret en blanding av α- og β-anomer og
   en liten andel åpen kjede.
-review:
-  status: draft
 
 atoms:
   - { id: C1, el: C, x: 1.3, y: 0, label: '1', origin: '1', tags: [c1, anomeric] }

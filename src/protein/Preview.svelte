@@ -72,8 +72,8 @@
       <ThemeSwitch />
     </div>
     <p>
-      Forhåndsvisning av oppslagene i <code>proteins/</code>: {entries.length} strukturer. Alt er utkast
-      til det er kontrollert. Ingenting hentes fra nettet før du trykker «Vis 3D-struktur», og høyst {viewerSlots.limit}
+      Forhåndsvisning av oppslagene i <code>proteins/</code>: {entries.length} strukturer. Ingenting hentes
+      fra nettet før du trykker «Vis 3D-struktur», og høyst {viewerSlots.limit}
       visninger er åpne samtidig (den eldste lukkes).
     </p>
     <nav aria-label="Grupper">

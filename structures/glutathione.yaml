@@ -19,8 +19,6 @@ note: >-
   glutamat og cystein går fra karboksylgruppen i sidekjeden til glutamat (γ-karbonet), ikke fra
   den ved α-karbonet; derav navnet γ-glutamyl. Ikke fra forelesning: ladningene er tegnet som
   ved pH 7 (to karboksylatgrupper og én –NH₃⁺, netto −1), og SH-gruppen er uladet.
-review:
-  status: draft
 
 atoms:
   - { id: C1E, el: C, x: 0, y: 0, tags: [glutamate, carboxylate] }

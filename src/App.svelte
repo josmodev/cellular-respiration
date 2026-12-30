@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { hasContent, reviewCounts, sheetPathways } from './model/graph'
+  import { hasContent, sheetPathways } from './model/graph'
   import { loadGraph } from './model/load'
   import { errorsOf, formatProblem } from './model/problem'
   // Øvingen går på kartet (SPEC §2.0): «Kart» står som valgt mens den går, og et bytte av
@@ -23,7 +23,6 @@
 
   // Innholdet er statisk: det leses og valideres én gang når appen starter.
   const { graph, problems } = loadGraph()
-  const counts = reviewCounts(graph)
   const errorCount = errorsOf(problems).length
   // Aktive veier står først, så veier som er skrevet men ikke tegnet på kartet (drafted).
   const firstPathway = sheetPathways(graph)[0]?.id ?? null
@@ -133,14 +132,6 @@
       <a href={sheetHref} aria-current={lookup ? 'page' : undefined}>Oppslag</a>
       <a href="#/ov" aria-current={ovActive ? 'page' : undefined}>Fremgang</a>
     </nav>
-
-    <p
-      class="review"
-      title="Kontrollstatus for innholdet. Utkast er ikke kontrollert mot kilde ennå."
-    >
-      <span class="badge badge-draft">Utkast {counts.draft}</span>
-      <span class="badge badge-checked">Sjekket {counts.checked}</span>
-    </p>
 
     <ThemeSwitch />
   </header>
@@ -262,27 +253,12 @@
     box-shadow: inset 0 -2px 0 var(--accent);
   }
 
-  /*
-   * Kontrollstatusen viker før noe annet i topplinjen. Et merke som ikke får plass, brytes
-   * ned på en linje som ikke vises, slik at temavelgeren aldri skyves ut av vinduet.
-   */
-  .review {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--space-4) var(--space-1-5);
-    min-width: 0;
-    max-height: 1.5rem;
-    margin: 0 0 0 auto;
-    overflow: hidden;
+  /* Temavelgeren står ytterst til høyre. */
+  .topbar > nav {
+    margin-right: auto;
   }
 
-  /* Temavelgeren står tett inntil kontrollstatusen, ytterst til høyre. */
-  .review + :global(*) {
-    margin-left: -0.5rem;
-  }
-
-  /* Smalt vindu: navnet på siden viker for visningsvelgeren, kontrollstatusen og temavelgeren. */
+  /* Smalt vindu: navnet på siden viker for visningsvelgeren og temavelgeren. */
   @media (max-width: 40rem) {
     .brand {
       display: none;
@@ -291,10 +267,6 @@
 
   /* Telefon: tettere, og temavelgeren blir én knapp (se ThemeSwitch.svelte). */
   @media (max-width: 30rem) {
-    .review + :global(*) {
-      margin-left: 0;
-    }
-
     .topbar {
       gap: var(--space-2);
       padding: 0 var(--space-2);
@@ -302,17 +274,6 @@
 
     nav a {
       padding: var(--space-1) var(--space-2);
-    }
-  }
-
-  /*
-   * Telefon: med fem visninger er det ikke plass til kontrollstatusen, og et
-   * halvt merke er verre enn ingen. Hver visning viser sin egen status i hodet. Elementet
-   * beholdes (uten høyde), så det fortsatt skyver temavelgeren ut til høyre.
-   */
-  @media (max-width: 30rem) {
-    .review {
-      max-height: 0;
     }
   }
 

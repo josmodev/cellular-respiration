@@ -12,7 +12,6 @@
   separates: [cytosol, er-lumen]
   organelle: er
   review:
-    status: draft
     note: >-
       Ikke fra forelesning: forelesningen om glukoneogenese (s. 19) nevner bare «ER
       lumen». Membranen er lagt inn fordi et rom må ha en membran som skiller det fra
@@ -30,7 +29,6 @@
     Rommet inne i det endoplasmatiske retikulum. Det er her glukose-6-fosfatase fjerner
     fosfatgruppen fra glukose-6-fosfat.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 19' }
 
@@ -45,6 +43,5 @@
   note: >-
     Rommet inne i Golgi-apparatet. Sukkerkjedene på proteinene fra ER bearbeides videre her.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 38' }

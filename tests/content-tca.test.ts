@@ -26,7 +26,7 @@ import {
 import { loadGraph } from '../src/model/load'
 import { shortName } from '../src/model/names'
 import { formatProblem } from '../src/model/problem'
-import type { Cofactor, Enzyme, Reaction, Review } from '../src/model/schema'
+import type { Cofactor, Enzyme, Reaction } from '../src/model/schema'
 import { buildSheet } from '../src/sheet/rows'
 
 const { graph, problems } = loadGraph()
@@ -672,9 +672,9 @@ describe('knutepunkter og forgreninger', () => {
   })
 })
 
-/* ---------- tekst, kilder og kontrollstatus ---------- */
+/* ---------- tekst og kilder ---------- */
 
-describe('tekst, kilder og kontrollstatus', () => {
+describe('tekst og kilder', () => {
   test('hver nye reaksjon har kjernesetning, minst to «må kunne»-punkter og kilde med sidetall', () => {
     for (const id of NEW_REACTIONS) {
       const r = reaction(id)
@@ -692,32 +692,6 @@ describe('tekst, kilder og kontrollstatus', () => {
       const sources = reaction(id).review.sources.map((ref) => ref.source)
       expect(sources, id).toContain('lecture-citric-acid-cycle')
     }
-  })
-
-  test('ingen innføring fra tca-filene er «sjekket»', () => {
-    const reviews: { id: string; review: Review }[] = []
-    const fromTcaFile = (kind: string, id: string) =>
-      graph.origins.get(`${kind}:${id}`)?.file.endsWith('/tca.yaml') ?? false
-    for (const m of graph.metabolites.values()) {
-      if (fromTcaFile('metabolite', m.id)) reviews.push({ id: m.id, review: m.review })
-    }
-    for (const e of graph.enzymes.values()) {
-      if (fromTcaFile('enzyme', e.id)) reviews.push({ id: e.id, review: e.review })
-    }
-    for (const r of graph.reactions.values()) {
-      if (fromTcaFile('reaction', r.id)) reviews.push({ id: r.id, review: r.review })
-    }
-    for (const p of graph.pathways.values()) {
-      if (fromTcaFile('pathway', p.id)) reviews.push({ id: p.id, review: p.review })
-    }
-    // 17 metabolitter, 11 enzymer, 11 reaksjoner og 4 veier (3 aktive og 1 planlagt).
-    // Ketogenesen er skrevet og står i content/pathways/beta-oxidation.yaml, og
-    // fettsyresyntesen i content/pathways/lipid-synthesis.yaml.
-    expect(reviews).toHaveLength(17 + 11 + 11 + 4)
-    for (const entry of reviews) expect(entry.review.status, entry.id).toBe('draft')
-    // Sitrat og NADH ble endret i den felles filen og er fortsatt utkast.
-    expect(graph.metabolites.get('citrate')?.review.status).toBe('draft')
-    expect(graph.metabolites.get('nadh')?.review.status).toBe('draft')
   })
 
   test('banearkene kan bygges, med åtte rader for sitronsyresyklusen', () => {
@@ -778,6 +752,5 @@ describe('norske fagord', () => {
 
   test('intermembranrommet har en beskrivelse, siden pyruvat fraktes derfra', () => {
     expect(graph.compartments.get('ims')?.note).toMatch(/pyruvat/)
-    expect(graph.compartments.get('ims')?.review.status).toBe('draft')
   })
 })

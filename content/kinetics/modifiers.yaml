@@ -28,7 +28,6 @@
     - Hemmeren binder det aktive setet og konkurrerer med substratet.
     - Hemmingen kan overvinnes med høy substratkonsentrasjon.
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-kinetics, loc: 's. 18–19' }
 
@@ -55,7 +54,6 @@
     - 'Hemmeren binder et annet sete enn det aktive, på både E og ES. EI og ESI er inaktive.'
     - Hemmingen kan ikke overvinnes med mer substrat.
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-kinetics, loc: 's. 20–21' }
 
@@ -81,7 +79,6 @@
       mulige forklaringer er at stoffet endrer enzymets form (konformasjon), eller at det
       sitter i det aktive setet og deltar direkte i bindingen av substratet.
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-regulation, loc: 's. 6' }
       - { source: lecture-enzyme-kinetics, loc: 's. 2' }
@@ -107,7 +104,6 @@
     - 'Parallelle linjer i Lineweaver–Burk-plottet.'
     - Hemmeren binder bare ES-komplekset.
   review:
-    status: draft
     sources: []
     note: >-
       Ikke fra forelesning. Forelesningen i moduluke 12 tar bare opp kompetitiv og

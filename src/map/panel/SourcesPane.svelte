@@ -1,7 +1,7 @@
 <!--
   Fanen «Kilder» i informasjonspanelet (design/SPEC.md 3.3): moduluken øverst (WeekInfo),
   så én sammenleggbar seksjon per enhet panelet viser (reaksjonen, enzymet, uthevingen i
-  strukturformlene). Hver seksjon har utdraget «N kilder · N merknader» og statusmerket.
+  strukturformlene). Hver seksjon har utdraget «N kilder · N merknader».
 
   Hver kilde vises med det korte navnet (`short ?? citation`) som overskrift, typen som ikon
   og tekst («Forelesning», «Lærebok»), moduluken, stedet i kilden (`loc`) og hele henvisningen
@@ -14,7 +14,7 @@
 
   Props
     graph      kildene (content/sources.yaml) og temaet for uken
-    units      enhetene med kontrollstatus og kilder
+    units      enhetene med kilder
     weeks      modulukene (src/derive/moduleWeeks.ts), eller utelatt
     support    støtteukene som markerer et trinn
     inherited  et trinn: «også»-ukene kommer fra veien
@@ -82,15 +82,6 @@
 {#if weeks}<WeekInfo {graph} {weeks} {support} {inherited} />{/if}
 
 {#snippet unitBody(unit: Props['units'][number])}
-  <p class="ip-src-status">
-    {#if unit.review.status === 'checked'}
-      <span class="ip-flag tone-green"><Icon micro="checked" />{PANEL_UI.checked}</span>
-      <span>{UI.checkedHint}{unit.review.checkedOn ? ` ${unit.review.checkedOn}` : ''}.</span>
-    {:else}
-      <span class="ip-flag tone-amber"><Icon micro="draft" />{PANEL_UI.draft}</span>
-      <span>{UI.draftHint}</span>
-    {/if}
-  </p>
   {#if unit.review.sources.length > 0}
     <ul class="ip-src-list" aria-label={UI.sources}>
       {#each unit.review.sources as ref, i (i)}
@@ -150,8 +141,6 @@
         icon="book-open"
         title={unit.label}
         summary={summary(unit.review)}
-        draft={unit.review.status !== 'checked'}
-        checked={unit.review.status === 'checked'}
         addition={hasAddition([unit.review.note])}
       >
         {@render unitBody(unit)}

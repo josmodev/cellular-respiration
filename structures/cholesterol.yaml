@@ -17,8 +17,6 @@ note: >-
   tegnet inn slik lærebøkene gjør: kile betyr at gruppen peker opp mot leseren (β), stiplet at
   den peker bort (α). OH på C3, begge metylgruppene (C18 og C19) og sidekjeden står på samme
   side (β). Kilene er et tillegg som ikke står i forelesningen.
-review:
-  status: draft
 
 atoms:
   - { id: C1, el: C, x: -0.87, y: -0.5, label: '1', tags: [c1, ring-a, steroid-nucleus] }

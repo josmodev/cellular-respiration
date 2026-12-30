@@ -1,5 +1,4 @@
-# Aminosyre- og nitrogenmetabolismen (moduluke 15). Alt er utkast (draft) til du selv
-# har kontrollert det mot kilden.
+# Aminosyre- og nitrogenmetabolismen (moduluke 15).
 #
 # Fem av veiene er tegnet på kartet (status: active, layout/<vei-id>.yaml). Glutamintransporten
 # og glukose-alanin-syklusen går mellom organer og tegnes ikke i levercellen (status:
@@ -118,7 +117,6 @@
     ingen regulering av dem: retningen følger konsentrasjonene av aminosyrer og
     α-ketosyrer.
   review:
-    status: draft
     sources:
       - source: lecture-amino-acid-metabolism
         loc: 's. 3, 4, 6, 7, 8, 9, 25, 26, 27, 28, 29, 30, 31, 33, 34, 35, 38, 39, 40 og 41'
@@ -172,7 +170,6 @@
   regulationSummary: >-
     Forelesningen oppgir ingen regulering av de to enzymene.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 10, 27 og 30' }
     note: >-
@@ -218,7 +215,6 @@
   regulationSummary: >-
     Forelesningen oppgir ingen regulering av glutaminsyntetase eller glutaminase.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 12, 13 og 14' }
     note: >-
@@ -360,7 +356,6 @@
     Alaninaminotransferase er reversibel, og forelesningen oppgir ingen regulering av
     den.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 8, 14 og 15' }
       - { source: lecture-gluconeogenesis, loc: 's. 7, 21 og 22' }
@@ -444,7 +439,6 @@
     proteininntaket: mye aminosyrer gir mer N-acetylglutamat og mer urea.
     Forelesningen oppgir ingen regulering av de andre trinnene.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 12, 13, 17, 18, 19, 20, 21 og 23' }
     note: >-
@@ -510,7 +504,6 @@
   regulationSummary: >-
     Forelesningen oppgir ingen egen regulering av shunten.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 8, 19, 20, 21, 22 og 28' }
       - { source: lecture-citric-acid-cycle, loc: 's. 25 og 26' }
@@ -603,7 +596,6 @@
     Karbamylfosfatsyntetase I er det hastighetsbegrensende trinnet og aktiveres av
     N-acetylglutamat. Glutamatdehydrogenase aktiveres av lav energiladning.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 9, 19, 20, 21, 22 og 23' }
     note: >-

@@ -11,7 +11,7 @@
     tab    fanen som vises, fra adressen (#/kinetikk/<fane>)
 
   Innholdet kommer fra content/concepts/ og content/kinetics/ og leses i
-  src/kinetics/load.ts. Alt er utkast til det er kontrollert mot kilde.
+  src/kinetics/load.ts.
 -->
 <script lang="ts">
   import Concepts from '../kinetics/ui/Concepts.svelte'
@@ -36,30 +36,13 @@
     lekeplass: 'Lekeplass',
     begreper: 'Begreper',
   }
-
-  const reviewed = [
-    ...content.concepts.map((entry) => entry.review),
-    ...content.modifiers.map((entry) => entry.review),
-    ...content.exercises.map((entry) => entry.review),
-  ]
-  const draftCount = reviewed.filter((review) => review.status === 'draft').length
-  const checkedCount = reviewed.length - draftCount
 </script>
 
 <div class="kinetics">
   <header class="head">
     <div class="title">
       <h1>Kinetikk</h1>
-      <p>
-        Enzymkinetikk og termodynamikk fra moduluke 12, slik det spørres på eksamen.
-        <span
-          class="status"
-          title="Kontrollstatus for innholdet i Kinetikk. Utkast er ikke kontrollert mot kilde ennå."
-        >
-          <span class="badge badge-draft">Utkast {draftCount}</span>
-          <span class="badge badge-checked">Sjekket {checkedCount}</span>
-        </span>
-      </p>
+      <p>Enzymkinetikk og termodynamikk fra moduluke 12, slik det spørres på eksamen.</p>
     </div>
     <nav class="tabs" aria-label="Deler av Kinetikk">
       {#each KINETICS_TABS as candidate (candidate)}
@@ -125,13 +108,6 @@
   .title p {
     margin: var(--space-0-5) 0 0;
     color: var(--text-muted);
-  }
-
-  .status {
-    display: inline-flex;
-    gap: var(--space-1);
-    margin-left: var(--space-1-5);
-    vertical-align: middle;
   }
 
   .tabs {

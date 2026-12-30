@@ -1,5 +1,4 @@
 # Metabolitter for PDH-komplekset, sitronsyresyklusen og anaplerosen.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Sitrat, pyruvat, NAD⁺, NADH, ATP, ADP, Pᵢ, H⁺ og vann står fra før i
 # content/metabolites.yaml.
@@ -60,7 +59,6 @@
     Trinnet fra pyruvat er irreversibelt, så acetyl-CoA kan ikke gjøres om til glukose.
     Acetyl-CoA aktiverer pyruvatkarboksylase, første enzym i glukoneogenesen.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 3, 4, 7, 8, 10, 11, 12, 18, 20 og 30' }
       - { source: lecture-gluconeogenesis, loc: 's. 7, 11 og 12' }
@@ -109,7 +107,6 @@
     den indre mitokondriemembranen. Karbonskjelettet fraktes derfor over som malat
     (eller aspartat) og gjøres om til oksaloacetat igjen på den andre siden.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 18, 20, 25, 33 og 35' }
       - { source: lecture-gluconeogenesis, loc: 's. 7, 9, 11 og 12' }
@@ -139,7 +136,6 @@
     først spaltes vann av, så legges vann til igjen på nabokarbonet. cis-Akonitat er
     ikke en egen stasjon på kartet, og trinnet regnes som én reaksjon.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 21' }
     note: >-
@@ -158,7 +154,6 @@
     Isomer av sitrat der OH-gruppen sitter på nabokarbonet. Det gjør molekylet klart for
     oksidasjonen og dekarboksyleringen i neste trinn.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 21 og 22' }
 
@@ -190,7 +185,6 @@
     5 karbon. I malat-aspartat-skyttelen fraktes α-ketoglutarat ut av matriks i bytte
     mot malat.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 3, 22, 23 og 33' }
       - { source: lecture-gluconeogenesis, loc: 's. 7' }
@@ -231,7 +225,6 @@
     trinn til å danne GTP. Suksinyl-CoA hemmer både sitratsyntase og
     α-ketoglutaratdehydrogenase.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 23, 24, 32 og 33' }
       - { source: lecture-gluconeogenesis, loc: 's. 7' }
@@ -254,7 +247,6 @@
         Suksinatdehydrogenase inngår i kompleks II i elektrontransportkjeden.
         Elektronene fra suksinat går via FADH₂ på enzymet rett til koenzym Q.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 24 og 25' }
       - { source: lecture-electron-transport-chain, loc: 's. 10, 15 og 18' }
@@ -271,7 +263,6 @@
       note: >-
         Karbonskjelettet fra fenylalanin og tyrosin kommer inn i syklusen som fumarat.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 25' }
       - { source: lecture-gluconeogenesis, loc: 's. 7' }
@@ -298,7 +289,6 @@
     Kan krysse den indre mitokondriemembranen og frakter på den måten både
     karbonskjelettet til oksaloacetat og elektronene fra NADH mellom cytosol og matriks.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 25' }
       - { source: lecture-gluconeogenesis, loc: 's. 12 og 21' }
@@ -320,7 +310,6 @@
     Acylbærerproteinet (ACP) i fettsyresyntasen har samme funksjonelle gruppe, og begge
     er bærere med fosfopantetein.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 11 og 14' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 10 og 14' }
@@ -341,7 +330,6 @@
     pyruvat av pyruvatkarboksylase og spaltes av igjen av PEP-karboksykinase. På samme
     måte settes CO₂ på acetyl-CoA i fettsyresyntesen og spaltes av igjen i kondensasjonen.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 6, 8, 18 og 19' }
       - { source: lecture-gluconeogenesis, loc: 's. 12' }
@@ -359,7 +347,6 @@
     Pyruvatkarboksylase og acetyl-CoA-karboksylase bruker bikarbonat som kilde til
     CO₂-gruppen og fester den til substratet ved hjelp av biotin.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 35' }
       - { source: lecture-gluconeogenesis, loc: 's. 3 og 9' }
@@ -387,7 +374,6 @@
     Energimessig likeverdig med ATP. Foreleseren regner GTP fra sitronsyresyklusen som
     én ATP-ekvivalent.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 24 og 28' }
       - { source: lecture-gluconeogenesis, loc: 's. 12' }
@@ -402,7 +388,6 @@
   arc: energy
   pairedWith: gtp
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 24' }
       - { source: lecture-gluconeogenesis, loc: 's. 12' }
@@ -421,7 +406,6 @@
     gruppe som sitter fast på enzymet og ikke forlater det, i motsetning til NAD⁺, som
     er et fritt kosubstrat. Lages fra vitaminet riboflavin (B2).
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 14 og 25' }
       - { source: lecture-electron-transport-chain, loc: 's. 9, 10 og 18' }
@@ -450,7 +434,6 @@
     på enzymet som prostetisk gruppe og tegnes derfor ikke som et fritt molekyl.
     Elektronene leveres videre til koenzym Q, ikke som fritt FADH₂.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 25 og 28' }
       - { source: lecture-electron-transport-chain, loc: 's. 10, 18 og 32' }
@@ -473,7 +456,6 @@
     α-ketoglutaratdehydrogenase. Aktiverer også nedbrytningen av glykogen (via
     fosforylasekinase).
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 31 og 32' }
       - { source: lecture-glycogen-metabolism, loc: 's. 19 og 20' }

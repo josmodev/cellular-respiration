@@ -1,6 +1,5 @@
 # Enzymene og transportørene i glukoneogenesen: de fire omgåelsesenzymene, inngangene
 # for alanin og glyserol, og det bifunksjonelle enzymet PFK-2/FBPase-2.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # De sju reversible trinnene glukoneogenesen deler med glykolysen bruker enzymene i
 # content/enzymes/glycolysis.yaml. Malatdehydrogenase (matriks og cytosol) og
@@ -29,7 +28,6 @@
     avhenger av utgangsstoffet: fra pyruvat brukes den i cytosol, fra laktat den i
     mitokondriet. Bruker GTP, ikke ATP.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 3, 8, 9, 11, 12 og 21' }
     note: >-
@@ -48,7 +46,6 @@
   note: >-
     Slipper malat ut av mitokondriematriks. Oksaloacetat har ingen slik transportør.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 12 og 21' }
       - { source: lecture-electron-transport-chain, loc: 's. 33' }
@@ -71,7 +68,6 @@
   note: >-
     Slipper fosfoenolpyruvat (PEP) som er laget i mitokondriematriks, ut til cytosol.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 21' }
     note: >-
@@ -95,7 +91,6 @@
     Glukoneogenesens viktigste kontrollenzym. Reguleres motsatt av PFK-1 i glykolysen
     av de samme stoffene: AMP, sitrat og fruktose-2,6-bisfosfat.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 3, 8, 15, 16 og 18' }
     note: >-
@@ -116,7 +111,6 @@
     retikulum (ER). Derfor er det bare lever og nyre som kan slippe fri glukose ut i
     blodet. Muskel mangler enzymet.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 3, 8 og 19' }
     note: >-
@@ -149,7 +143,6 @@
     Fosforylert enzym (glukagon, lavt blodsukker, proteinkinase A): FBPase-2-delen er
     aktiv.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 8, 16 og 17' }
       - { source: lecture-glycolysis, loc: 's. 33' }
@@ -183,7 +176,6 @@
     Flytter aminogruppen fra alanin til α-ketoglutarat. Reaksjonen er reversibel:
     i muskel lages alanin fra pyruvat, og i lever lages pyruvat fra alanin.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 7 og 22' }
       - { source: lecture-amino-acid-metabolism, loc: 's. 7 og 8' }
@@ -202,7 +194,6 @@
     Fosforylerer glyserol fra spalting av triacylglyserol, slik at glyserolen kan gå
     inn i glukoneogenesen via dihydroksyacetonfosfat.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 6' }
     note: >-

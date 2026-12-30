@@ -354,11 +354,6 @@
     <header class="head">
       <div class="title-row">
         <h1>{sheet.title}</h1>
-        {#if sheet.status === 'checked'}
-          <span class="badge badge-checked">✓ sjekket</span>
-        {:else}
-          <span class="badge badge-draft">utkast</span>
-        {/if}
         {#if sheet.pathwayStatus === 'drafted'}
           <span class="badge badge-off-map" title={OFF_MAP_HINT}>
             <span aria-hidden="true">◌</span>
@@ -370,9 +365,7 @@
         {/if}
       </div>
 
-      <p class="print-only muted">
-        Metabolismekart, baneark. Innhold merket «utkast» er ikke kontrollert mot kilde.
-      </p>
+      <p class="print-only muted">Metabolismekart, baneark.</p>
 
       <dl class="facts">
         <div>
@@ -382,14 +375,6 @@
         <div>
           <dt>Trinn</dt>
           <dd>{sheet.rows.length}</dd>
-        </div>
-        <div>
-          <dt>Kontrollstatus</dt>
-          <dd>
-            <span class="badge badge-draft">utkast {sheet.review.draft}</span>
-            <span class="badge badge-checked">✓ sjekket {sheet.review.checked}</span>
-            <span class="muted">av {sheet.review.total} innføringer</span>
-          </dd>
         </div>
       </dl>
 
@@ -645,11 +630,6 @@
               </td>
 
               <td data-label="Kilde" class="col-source">
-                {#if row.status === 'checked'}
-                  <span class="badge badge-checked">✓ sjekket</span>
-                {:else}
-                  <span class="badge badge-draft">utkast</span>
-                {/if}
                 {#if row.sources.length > 0}
                   <ul class="sources">
                     {#each row.sources as s, i (i)}
@@ -1533,12 +1513,12 @@
       --station-stroke: #111;
       --station-text: #111;
       --station-hidden-fill: #fff;
-      --draft-bg: #fff;
-      --draft-text: #111;
-      --draft-border: #111;
-      --checked-bg: #fff;
-      --checked-text: #111;
-      --checked-border: #111;
+      --notice-bg: #fff;
+      --notice-text: #111;
+      --notice-border: #111;
+      --success-bg: #fff;
+      --success-text: #111;
+      --success-border: #111;
 
       max-width: none;
       padding: 0;

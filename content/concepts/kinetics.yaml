@@ -5,8 +5,7 @@
 # kooperativitet», samt konkurrerende og ikke-konkurrerende inhibitorer), pluss noen få
 # som eksamen spør etter sammen med dem.
 #
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden. Definisjonene er
-# skrevet med egne ord. `keywords` er stikkord i sensorveiledning-stil: det et kort svar
+# Definisjonene er skrevet med egne ord. `keywords` er stikkord i sensorveiledning-stil: det et kort svar
 # bør inneholde. `lectureNote` sier hvor forelesningen forenkler eller avviker fra
 # læreboka. Det som ikke står i forelesningene, er merket «Ikke fra forelesning».
 
@@ -27,7 +26,6 @@
     - endrer ikke ΔG og ikke likevekten
     - brukes ikke opp i reaksjonen
   review:
-    status: draft
     sources:
       - { source: lecture-enzymes, loc: 's. 4' }
       - { source: lecture-thermodynamics, loc: 's. 15' }
@@ -50,7 +48,6 @@
     under «Metal ions (Cofactors)». Ikke fra forelesning: mange lærebøker bruker
     kofaktor som samlebegrep, med metallioner og koenzymer som undergrupper.
   review:
-    status: draft
     sources:
       - { source: lecture-enzymes, loc: 's. 7' }
       - { source: lecture-enzyme-regulation, loc: 's. 10' }
@@ -69,7 +66,6 @@
     - 'løst bundet: koenzym. Fast bundet: prostetisk gruppe'
     - 'endres i reaksjonen og er kosubstrat (NADH, NADPH, ATP)'
   review:
-    status: draft
     sources:
       - { source: lecture-enzymes, loc: 's. 7' }
       - { source: lecture-enzyme-regulation, loc: 's. 10' }
@@ -92,7 +88,6 @@
     Ikke fra forelesning: lærebøker legger til at isoenzymer har ulik aminosyresekvens
     og som regel kodes av ulike gener.
   review:
-    status: draft
     sources:
       - { source: lecture-enzymes, loc: 's. 10' }
       - { source: lecture-enzyme-kinetics, loc: 's. 13' }
@@ -117,7 +112,6 @@
     steady state for «likevekt»; det er ES-konsentrasjonen som er konstant, ikke
     reaksjonen som er i kjemisk likevekt.
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-kinetics, loc: 's. 6–8' }
 
@@ -136,7 +130,6 @@
     - proporsjonal med enzymmengden
     - 'enhet: konsentrasjon eller mengde per tid'
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-kinetics, loc: 's. 6' }
       - { source: lecture-enzyme-kinetics, loc: 's. 8' }
@@ -161,7 +154,6 @@
     bare et rent mål på affinitet når k₂ er liten sammenlignet med k₋₁. Eksamen og
     sensorveiledningene bruker Km som affinitetsmål, slik forelesningen gjør.
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-kinetics, loc: 's. 7–9' }
 
@@ -183,7 +175,6 @@
     Utledningen er ikke pensum (s. 11). Pass på fortegnet: y-aksen krysses ved
     +1/Vmax. En studentlaget fasit i eksamenssamlingen oppgir −1/Vmax, og det er feil.
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-kinetics, loc: 's. 10–11' }
 
@@ -200,7 +191,6 @@
     - substratmolekyler per enzymmolekyl per sekund
     - 'enhet: s⁻¹'
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-kinetics, loc: 's. 14' }
 
@@ -228,7 +218,6 @@
     forelesningen s. 15). I forelesningens eksempel med alkoholdehydrogenase (Km i g/L og
     Vmax i g/h) blir enheten L/h. Lysbildet skriver den som «/h/ L».
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-kinetics, loc: 's. 15–16' }
       - { source: lecture-enzyme-regulation, loc: 's. 14' }
@@ -250,7 +239,6 @@
     - kan utkonkurreres med mer substrat
     - 'Lineweaver–Burk: linjene krysser i samme punkt på y-aksen'
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-kinetics, loc: 's. 18–19' }
 
@@ -273,7 +261,6 @@
     - kan ikke utkonkurreres med mer substrat
     - 'Lineweaver–Burk: linjene møtes i samme punkt på x-aksen'
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-kinetics, loc: 's. 20–21' }
 
@@ -300,7 +287,6 @@
     også på et enzym med én subenhet. I «Regulation of Enzyme Activity» (s. 3) betyr
     allosterisk enzym et enzym med flere subenheter og samvirkende aktive seter.
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-kinetics, loc: 's. 20' }
       - { source: lecture-enzyme-regulation, loc: 's. 3' }
@@ -321,7 +307,6 @@
     - følger ikke Michaelis–Menten-kinetikk
     - 'halv Vmax angis som K₀,₅, ikke Km'
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-regulation, loc: 's. 4' }
       - { source: lecture-enzyme-regulation, loc: 's. 6' }
@@ -340,7 +325,6 @@
     - brukes i stedet for Km
     - 'positiv effektor: lavere K₀,₅. Negativ effektor: høyere K₀,₅'
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-regulation, loc: 's. 6' }
 
@@ -362,7 +346,6 @@
     overgangen fra T₀ til R₄, uten å bruke ordene positiv og negativ. Begge ordene
     står i læringsutbyttet.
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-regulation, loc: 's. 3–5' }
 
@@ -382,7 +365,6 @@
     forklarer bare kooperativitet generelt. Definisjonen her er den vanlige i
     lærebøker.
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-kinetics, loc: 's. 2' }
     note: >-
@@ -411,7 +393,6 @@
     1 atm. Eksamensoppgavene regner likevel ΔG ved 37 °C og oppgir at
     T(K) = T(°C) + 273.
   review:
-    status: draft
     sources:
       - { source: lecture-thermodynamics, loc: 's. 5–7' }
       - { source: lecture-thermodynamics, loc: 's. 15' }
@@ -434,6 +415,5 @@
     Tallene er foreleserens avrundede verdier. Ikke fra forelesning: lærebøker oppgir
     ofte −30,5 kJ/mol for ATP-hydrolyse og +13,8 kJ/mol for fosforylering av glukose.
   review:
-    status: draft
     sources:
       - { source: lecture-thermodynamics, loc: 's. 16–18' }

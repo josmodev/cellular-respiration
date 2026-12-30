@@ -1,5 +1,4 @@
-# Veiene i fettsyrenedbrytningen og for ketonlegemene. Alt er utkast (draft) til du selv
-# har kontrollert det mot kilden.
+# Veiene i fettsyrenedbrytningen og for ketonlegemene.
 #
 # Veiene i leveren er tegnet på kartet (status: active, layout/<vei-id>.yaml): aktiveringen
 # og karnitinskyttelen langs vestveggen av mitokondriet, β-oksidasjonen som en ring i
@@ -68,7 +67,6 @@
       og er stikkord igjen i moduluke 15, som motstykke til fettsyresyntesen. Arkene er
       eldre utgaver, så dette må bekreftes mot timeplanen.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 10, 11 og 15' }
     note: >-
@@ -131,7 +129,6 @@
       i moduluke 15 tar opp igjen malonyl-CoA og CPT-I (s. 19) og stiller nedbrytningen
       mot syntesen (s. 21).
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 8, 9, 11, 12 og 13' }
       - { source: lecture-fatty-acid-synthesis, loc: 's. 16, 19 og 21' }
@@ -223,7 +220,6 @@
       i moduluke 15 tar opp igjen malonyl-CoA og CPT-I (s. 19) og stiller nedbrytningen
       mot syntesen (s. 21).
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 7, 9, 14, 15, 16 og 17' }
       - { source: lecture-metabolism-overview, loc: 's. 13' }
@@ -301,7 +297,6 @@
       14, mens ketogenese står som stikkord i moduluke 15. Arkene er eldre utgaver, så
       dette må bekreftes mot timeplanen.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19, 20, 21 og 23' }
       - { source: lecture-gluconeogenesis, loc: 's. 7, 12 og 20' }
@@ -345,7 +340,6 @@
     acetoacetatdekarboksylase på trinnet. Lærebøker beskriver det vanligvis som en
     spontan reaksjon. Forelesningen viser ingen videre bruk av aceton.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19 og 21' }
     note: >-
@@ -402,7 +396,6 @@
       14, mens ketogenese står som stikkord i moduluke 15. Arkene er eldre utgaver, så
       dette må bekreftes mot timeplanen.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 7, 19, 20, 22 og 23' }
       - { source: lecture-metabolism-overview, loc: 's. 13 og 15' }

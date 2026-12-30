@@ -11,8 +11,6 @@ note: >-
   Forelesningen (moduluke 15, aminosyremetabolisme) skriver om hverandre NH₃ og NH₄⁺. Ved
   fysiologisk pH foreligger nesten alt som NH₄⁺, og det er den formen som er tegnet. At pKa er
   ca. 9,25 er et tillegg som ikke står i forelesningen.
-review:
-  status: draft
 
 atoms:
   - { id: N1, el: N, x: 0, y: 0, charge: 1, tags: [urea-n-ammonia] }

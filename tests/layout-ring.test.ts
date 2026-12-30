@@ -124,11 +124,11 @@ const reaction = (id: string, from: string, to: string, extra = '') => `
     - { m: ${to}, side: out, role: main }${extra}
   reversible: true
   core: { oneLiner: Et trinn. }
-  review: { status: draft }
+  review: { sources: [] }
 `
 
 const enzyme = (id: string) =>
-  `- { id: ${id}-enzyme, name: { nb: ${id}-ase, en: ${id}-ase }, kind: enzyme, review: { status: draft } }\n`
+  `- { id: ${id}-enzyme, name: { nb: ${id}-ase, en: ${id}-ase }, kind: enzyme, review: { sources: [] } }\n`
 
 const ROUND: RawFiles = {
   'content/compartments.yaml': `
@@ -161,7 +161,7 @@ const ROUND: RawFiles = {
     - { reaction: cd }
     - { reaction: da }
   net: { x: -1 }
-  review: { status: draft }
+  review: { sources: [] }
 `,
   'layout/world.yaml': `
 size: [2000, 2000]
@@ -421,7 +421,7 @@ describe('tegnet for et multienzymkompleks', () => {
     genes: [],
     cofactors: [],
     isozymes: [],
-    review: { status: 'draft' as const, sources: [] },
+    review: { sources: [] },
     subunits: [
       {
         id: 'e1',

@@ -1,5 +1,4 @@
 # Stoffer som bare området oksidativ fosforylering bruker.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Stoffene flere områder deler (NADH, koenzym Q, cytokrom c, malat, aspartat og resten),
 # står i content/metabolites/shared-next.yaml og content/metabolites.yaml.
@@ -20,7 +19,6 @@
     slipper H⁺ i matriks. Protongradienten forsvinner, det dannes ikke ATP, og energien
     blir til varme.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 35' }
     note: >-

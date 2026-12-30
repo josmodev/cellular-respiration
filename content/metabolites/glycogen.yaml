@@ -1,5 +1,4 @@
 # Metabolitter og signaler som bare glykogenmetabolismen bruker.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Stoffer som deles med andre områder (UDP-glukose, UTP, UDP, pyrofosfat, cAMP, Ca²⁺,
 # adrenalin, proteinkinase A), står i content/metabolites/shared-next.yaml. Glukose,
@@ -30,7 +29,6 @@
     glukoseenhet i polymeren: +1 betyr at glykogenet er blitt én glukoseenhet større, og
     −1 at det er blitt én enhet mindre.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 4, 7, 8, 13 og 17' }
     note: >-
@@ -53,7 +51,6 @@
     Det glykogenfosforylase spalter av fra glykogen, og forstadiet til UDP-glukose når
     glykogen bygges opp. Fosfoglukomutase gjør det om til glukose-6-fosfat og tilbake.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 10, 11 og 17' }
     note: >-
@@ -73,7 +70,6 @@
     fosforylerer det, og Ca²⁺ aktiverer det også. Fosforylasekinase fosforylerer så
     glykogenfosforylase b, som da blir til den aktive formen a.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 20' }
     note: >-
@@ -91,7 +87,6 @@
     b blir da til a (aktiv), og glykogenfosforylase a blir til b (inaktiv). Insulin
     virker gjennom proteinfosfatase 1.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 20' }
     note: >-

@@ -53,9 +53,8 @@ function at(id: string): StepRun {
 const indexOf = (id: string) => route.findIndex((entry) => entry.id === id)
 
 describe('reisefilen', () => {
-  test('leses uten feil, er utkast og kommer etter glukose', () => {
+  test('leses uten feil og kommer etter glukose', () => {
     expect(problems).toEqual([])
-    expect(palmitate.review.status).toBe('draft')
     expect(journeys.map((journey) => journey.id)).toEqual([
       'glucose',
       'palmitate',

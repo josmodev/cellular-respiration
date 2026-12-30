@@ -1,5 +1,4 @@
-# Enzymene og proteinene i genregulering og epigenetikk (moduluke 17). Alt er utkast
-# (draft) til du selv har kontrollert det mot kilden.
+# Enzymene og proteinene i genregulering og epigenetikk (moduluke 17).
 # EC-numre og gennavn er utelatt, fordi de ikke er slått opp.
 
 - id: histone-acetyltransferase
@@ -11,7 +10,6 @@
   note: >-
     Setter acetylgrupper på lysin i histonhalene.
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 121 og 122' }
 
@@ -24,7 +22,6 @@
   note: >-
     Fjerner acetylgrupper fra lysin i histonhalene.
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 121' }
 
@@ -38,7 +35,6 @@
     De novo-metyltransferase: metylerer DNA som ikke var metylert fra før, under
     utviklingen.
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 100' }
 
@@ -51,7 +47,6 @@
   note: >-
     Vedlikeholder mønsteret: kjenner igjen halvmetylert DNA etter replikasjonen.
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 100' }
 
@@ -65,7 +60,6 @@
   note: >-
     Forelesningens figur viser MeCP2 sammen med HDAC.
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 112' }
 
@@ -79,6 +73,5 @@
     Proteiner som kjenner igjen en DNA-sekvens og endrer transkripsjonen. Mange binder som
     dimerer.
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 64 og 73' }

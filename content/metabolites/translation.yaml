@@ -1,5 +1,4 @@
-# Stasjonene i translasjonen og veien til ER (modulukene 17 og 18). Alt er utkast (draft) til
-# du selv har kontrollert det mot kilden.
+# Stasjonene i translasjonen og veien til ER (modulukene 17 og 18).
 #
 # Som i content/metabolites/gene-expression.yaml er de fleste makromolekyler og komplekser. En
 # stasjon på elongeringsringen er en tilstand av det samme ribosomet, ikke et nytt stoff.
@@ -16,7 +15,6 @@
     Hvilken som helst av de 20 aminosyrene som brukes i cytosol. Aminosyren festes til tRNA
     med karboksylenden (COOH).
   review:
-    status: draft
     sources:
       - { source: lecture-translation-1, loc: 's. 15 og 19' }
       - { source: lecture-translation-2, loc: 's. 8 og 9' }
@@ -31,7 +29,6 @@
   note: >-
     Den aktiverte aminosyren: ATP har gitt fra seg AMP-delen til karboksylgruppen.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-1, loc: 's. 19 og 20' }
 
@@ -46,7 +43,6 @@
     tRNA ladet med sin aminosyre. Esterbindingen mellom aminosyren og 3′-enden av tRNA-et
     bærer energien som brukes til peptidbindingen.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-1, loc: 's. 19, 21 og 22' }
 
@@ -59,7 +55,6 @@
   note: >-
     tRNA-et som leser startkodonet. Det sitter på den lille subenheten sammen med eIF2–GTP.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 15 og 26' }
 
@@ -72,7 +67,6 @@
   note: >-
     Har 18S rRNA og omtrent 33 proteiner.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-1, loc: 's. 48' }
       - { source: lecture-translation-2, loc: 's. 14 og 26' }
@@ -86,7 +80,6 @@
   note: >-
     Har 28S, 5,8S og 5S rRNA og omtrent 49 proteiner.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-1, loc: 's. 48' }
       - { source: lecture-translation-2, loc: 's. 14 og 29' }
@@ -101,7 +94,6 @@
     Den lille subenheten, initiator-tRNA og initieringsfaktorene sitter på 5′-enden av
     mRNA-et.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 26 og 27' }
 
@@ -115,7 +107,6 @@
     Initiator-tRNA er paret med startkodonet, som regel AUG. Den store subenheten er ikke
     kommet til ennå.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 15, 28 og 29' }
 
@@ -130,7 +121,6 @@
     P-setet har tRNA-et med peptidkjeden (i første runde initiator-tRNA med metionin).
     A-setet er ledig og viser neste kodon.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 16, 30 og 32' }
 
@@ -144,7 +134,6 @@
     Peptidkjeden sitter fortsatt på tRNA-et i P-setet, og den nye aminosyren på tRNA-et i
     A-setet.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 33, 34 og 36' }
 
@@ -158,7 +147,6 @@
     Kjeden er blitt én aminosyre lengre og sitter på tRNA-et i A-setet. tRNA-et i P-setet er
     tomt.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 38' }
 
@@ -172,7 +160,6 @@
   note: >-
     Lages fra N-enden til C-enden. Cytosoliske proteiner lages på frie ribosomer.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 40, 44 og 67' }
 
@@ -186,7 +173,6 @@
     Signalsekvensen har kommet ut av ribosomet, og SRP har bundet den. Translasjonen står på
     pause.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 71 og 72' }
 
@@ -197,7 +183,6 @@
     abbr: 'SRP'
   kind: currency
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 72 og 73' }
 
@@ -210,7 +195,6 @@
   note: >-
     Kjeden går inn i kanalen (Sec61) i ER-membranen mens den lages.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 74 og 75' }
 
@@ -225,7 +209,6 @@
     Løselige sekretoriske proteiner havner i lumen. Membranproteiner settes i stedet inn i
     ER-membranen.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 76 og 77' }
 
@@ -237,6 +220,5 @@
   note: >-
     Den avkløyvde signalsekvensen.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 76' }

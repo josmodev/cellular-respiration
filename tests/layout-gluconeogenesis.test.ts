@@ -70,10 +70,10 @@ const BASE: RawFiles = {
 - { id: d, name: { nb: d, en: d }, kind: main }
 `,
   'content/enzymes.yaml': `
-- { id: ab-enzyme, name: { nb: ab-ase, en: ab-ase }, kind: enzyme, review: { status: draft } }
-- { id: bc-enzyme, name: { nb: bc-ase, en: bc-ase }, kind: enzyme, review: { status: draft } }
-- { id: cb-enzyme, name: { nb: cb-ase, en: cb-ase }, kind: enzyme, review: { status: draft } }
-- { id: dc-enzyme, name: { nb: dc-ase, en: dc-ase }, kind: enzyme, review: { status: draft } }
+- { id: ab-enzyme, name: { nb: ab-ase, en: ab-ase }, kind: enzyme, review: { sources: [] } }
+- { id: bc-enzyme, name: { nb: bc-ase, en: bc-ase }, kind: enzyme, review: { sources: [] } }
+- { id: cb-enzyme, name: { nb: cb-ase, en: cb-ase }, kind: enzyme, review: { sources: [] } }
+- { id: dc-enzyme, name: { nb: dc-ase, en: dc-ase }, kind: enzyme, review: { sources: [] } }
 `,
   'content/reactions.yaml': `
 - id: ab
@@ -83,7 +83,7 @@ const BASE: RawFiles = {
   participants: [{ m: a, side: in, role: main }, { m: b, side: out, role: main }]
   reversible: true
   core: { oneLiner: Et reversibelt trinn. }
-  review: { status: draft }
+  review: { sources: [] }
 - id: bc
   name: { nb: b til c, en: b to c }
   enzyme: bc-enzyme
@@ -91,7 +91,7 @@ const BASE: RawFiles = {
   participants: [{ m: b, side: in, role: main }, { m: c, side: out, role: main }]
   reversible: false
   core: { oneLiner: Et irreversibelt trinn. }
-  review: { status: draft }
+  review: { sources: [] }
 - id: cb
   name: { nb: c til b, en: c to b }
   enzyme: cb-enzyme
@@ -99,7 +99,7 @@ const BASE: RawFiles = {
   participants: [{ m: c, side: in, role: main }, { m: b, side: out, role: main }]
   reversible: false
   core: { oneLiner: Omgåelsen av trinnet over. }
-  review: { status: draft }
+  review: { sources: [] }
 - id: dc
   name: { nb: d til c, en: d to c }
   enzyme: dc-enzyme
@@ -107,7 +107,7 @@ const BASE: RawFiles = {
   participants: [{ m: d, side: in, role: main }, { m: c, side: out, role: main }]
   reversible: true
   core: { oneLiner: En inngang. }
-  review: { status: draft }
+  review: { sources: [] }
 `,
   'content/pathways.yaml': `
 - id: back
@@ -118,7 +118,7 @@ const BASE: RawFiles = {
     - { reaction: cb, times: 2 }
     - { reaction: ab, dir: reverse, times: 2 }
   net: { c: -2, a: 2 }
-  review: { status: draft }
+  review: { sources: [] }
 - id: side
   name: { nb: fra siden, en: from the side }
   status: active
@@ -128,7 +128,7 @@ const BASE: RawFiles = {
     - { reaction: cb }
     - { reaction: ab, dir: reverse }
   net: { d: -1, a: 1 }
-  review: { status: draft }
+  review: { sources: [] }
 - id: down
   name: { nb: ned, en: down }
   status: active
@@ -137,7 +137,7 @@ const BASE: RawFiles = {
     - { reaction: ab }
     - { reaction: bc }
   net: { a: -1, c: 1 }
-  review: { status: draft }
+  review: { sources: [] }
 `,
   'layout/world.yaml': `
 size: [2000, 2000]
@@ -485,13 +485,6 @@ describe('glukoneogenesen på det ekte kartet', () => {
     expect(graph.layout.pathways.has('cori-cycle')).toBe(false)
     expect(map.zones.some((z) => z.pathway === 'cori-cycle')).toBe(false)
     // Alt innholdet er utkast.
-    for (const id of [...DRAWN, 'cori-cycle']) {
-      expect(graph.pathways.get(id)?.review.status, id).toBe('draft')
-      for (const { reaction } of pathwaySteps(graph, id)) {
-        expect(reaction.review.status, reaction.id).toBe('draft')
-        expect(reaction.structureChange?.review.status ?? 'draft', reaction.id).toBe('draft')
-      }
-    }
   })
 
   describe('de sju felles trinnene er glykolysens egne piler', () => {
@@ -1325,7 +1318,6 @@ describe('glukoneogenesen på det ekte kartet', () => {
       ]) {
         const change = graph.reactions.get(id)?.structureChange
         expect(change, id).toBeDefined()
-        expect(change?.review.status, id).toBe('draft')
         // Enten en side i forelesningen, eller merket som tillegg.
         const note = change?.review.note ?? ''
         expect(

@@ -30,7 +30,6 @@
     pathways: [fatty-acid-activation, carnitine-shuttle, beta-oxidation]
     reactions: [acyl-coa-synthetase, cpt1, cpt2]
   review:
-    status: draft
     note: >-
       Forelesningen (s. 9) og sensorveiledningen sier begge at aktiveringen skjer i cytosol.
       S. 10–11 presiserer at acyl-CoA-syntetasen sitter på cytosolsiden av den ytre
@@ -70,7 +69,6 @@
     metabolites: [malonyl-coa]
     pathways: [carnitine-shuttle]
   review:
-    status: draft
     note: >-
       Forelesningen om fettsyresyntese (moduluke 15) gjentar lysbildet om malonyl-CoA og
       CPT-I (s. 19), fører malonyl-CoA som hemmer av nedbrytningen i tabellen på s. 21, og
@@ -99,7 +97,6 @@
   links:
     pathways: [beta-oxidation]
   review:
-    status: draft
     note: >-
       Vevstabellen står to steder med ulik verdi for hjernen: «−» i forelesningen om
       β-oksidasjon og «+/−» i oversiktsforelesningen.
@@ -130,7 +127,6 @@
     reactions: [acyl-coa-synthetase, pyrophosphatase]
     pathways: [fatty-acid-activation]
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 10' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 15' }
@@ -161,7 +157,6 @@
       - thiolase
     pathways: [beta-oxidation]
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 14–15' }
 
@@ -185,7 +180,6 @@
     reactions: [cpt1, carnitine-acylcarnitine-translocase, cpt2]
     pathways: [carnitine-shuttle]
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 8' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 10' }
@@ -218,7 +212,6 @@
     reactions: [hmg-coa-synthase]
     metabolites: [acetoacetate, beta-hydroxybutyrate]
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 7' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19–21' }
@@ -244,7 +237,6 @@
     metabolites: [propionyl-coa, succinyl-coa]
     pathways: [beta-oxidation]
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 16' }
 
@@ -267,7 +259,6 @@
   links:
     pathways: [ketone-body-utilization, gluconeogenesis-from-lactate, gluconeogenesis-from-glycerol]
   review:
-    status: draft
     note: >-
       Eksamensoppgaven spurte om fem navngitte stoffer. Stoffene her er valgt blant dem
       forelesningene til og med moduluke 14 dekker.

@@ -214,5 +214,4 @@ topics:
   - { id: concentration-calculation, group: calculation, name: 'Molaritet og dose' }
 
 review:
-  status: draft
   note: Inndelingen i temaer er et anslag og ikke noe eksamenssettene selv oppgir.

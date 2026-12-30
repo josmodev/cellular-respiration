@@ -17,3 +17,12 @@
     https://www.uio.no/studier/emner/medisin/med/MED1100/leringsutbytte/index.html (lest
     30.12.2026).
   short: Læringsutbyttene, modul 1
+
+- id: exam-collection-block-2
+  kind: exam
+  citation: >-
+    Samlingen «Eksamensoppgaver fordelt på uker blokk 2», MED1100, UiO.
+  short: Eksamenssamlingen for blokk 2
+  note: >-
+    Lokal fil: SkoleForelesninger/Eksamensoppgaver fordelt på uker blokk 2.pdf (ikke i git).
+    Brukes til bilder av snitt (content/micrographs/).

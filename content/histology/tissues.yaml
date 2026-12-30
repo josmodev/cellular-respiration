@@ -1,5 +1,5 @@
 # Vevene på kartet: hvordan de ser ut, og hvilke veier som går der. Aktiviteten står i
-# content/tissue-activity/activity.yaml. Alt er utkast (draft) til du selv har kontrollert det.
+# content/tissue-activity/activity.yaml.
 #
 # lookFor står i samme rekkefølge som tallene i figuren (src/map/panel/SectionFigure.svelte).
 
@@ -25,7 +25,6 @@
       glippene.
   moduleWeeks: [16]
   review:
-    status: draft
     note: >-
       Kursheftet beskriver sinusoidene, ikke hepatocyttene. At hepatocyttene ligger i rader med
       rund kjerne, er et tillegg.
@@ -55,7 +54,6 @@
       glykolysen.
   moduleWeeks: [23]
   review:
-    status: draft
     note: >-
       Kursheftet ber deg merke deg hvor kjernene ligger, uten å gi svaret. At det er mange, og at
       de ligger ytterst, er et tillegg.
@@ -85,7 +83,6 @@
       én stor dråpe per celle og færre blodårer.
   moduleWeeks: [24]
   review:
-    status: draft
     note: >-
       Kursheftet spør hvorfor fettcellene farges som de gjør, uten å gi svaret. At fettet løses
       ut, og at kjernen er presset til siden, er et tillegg.
@@ -114,7 +111,6 @@
       Uten mitokondrier kan den ikke bruke fettsyrer, ketonlegemer eller oksidativ fosforylering.
       Bare glykolysen gir ATP.
   review:
-    status: draft
     sources:
       - { source: histology-course-guide, loc: 's. 26' }
       - { source: lecture-mitochondrial-dna, loc: 's. 7' }
@@ -140,7 +136,6 @@
     answer: Ved metabolsk acidose. Det er merket i vevstabellen.
   moduleWeeks: [16]
   review:
-    status: draft
     note: >-
       At tubuli bruker mye ATP på å ta stoffer tilbake, er et tillegg. Merknaden om acidose er fra
       vevstabellen i oversiktsforelesningen.
@@ -173,7 +168,6 @@
       Det hemmer NPC1L1 i børstesømmen, så tarmcellen tar opp mindre kolesterol.
   moduleWeeks: [16]
   review:
-    status: draft
     note: >-
       Vevstabellen har ingen kolonne for tynntarm, så kartet fremhever bare veiene andre
       forelesninger nevner. At kjernen ligger nederst i cellen, er et tillegg.

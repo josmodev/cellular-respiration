@@ -28,7 +28,6 @@
   links:
     metabolites: [adenine, guanine, adenosine, amp, ribose-5-phosphate]
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 6–9' }
       - { source: lecture-dna-nucleotides, loc: 's. 5–8' }
@@ -60,7 +59,6 @@
   links:
     metabolites: [atp, gtp, nad, amp]
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 5' }
       - { source: lecture-dna-nucleotides, loc: 's. 11 og 12' }
@@ -89,7 +87,6 @@
     reactions: [prpp-synthetase, hgprt-hypoxanthine, aprt]
     metabolites: [prpp]
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 2' }
       - { source: lecture-nucleotide-metabolism, loc: 's. 22–25' }
@@ -123,7 +120,6 @@
       - imp-dehydrogenase
     metabolites: [prpp, imp, amp, gmp]
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 23–25' }
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
@@ -151,7 +147,6 @@
     reactions: [ribonucleotide-reductase, thioredoxin-reductase]
     metabolites: [datp, thioredoxin-reduced]
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 29–31' }
       - { source: lecture-dna-nucleotides, loc: 's. 78' }
@@ -180,7 +175,6 @@
     metabolites:
       [dump, dtmp, methylene-thf, dihydrofolate, tetrahydrofolate, methotrexate, 5-fluorouracil]
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 2' }
       - { source: lecture-nucleotide-metabolism, loc: 's. 25' }
@@ -216,7 +210,6 @@
       - xanthine-oxidase-xanthine
     metabolites: [hypoxanthine, xanthine, uric-acid]
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
       - { source: lecture-dna-nucleotides, loc: 's. 83' }
@@ -243,7 +236,6 @@
     reactions: [xanthine-oxidase-hypoxanthine, xanthine-oxidase-xanthine]
     metabolites: [uric-acid, allopurinol]
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32–34' }
       - { source: lecture-dna-nucleotides, loc: 's. 83' }
@@ -277,7 +269,6 @@
     reactions: [hgprt-hypoxanthine, hgprt-guanine, glutamine-prpp-amidotransferase]
     metabolites: [prpp, hypoxanthine, guanine, uric-acid]
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 37' }
       - { source: lecture-dna-nucleotides, loc: 's. 72' }
@@ -307,7 +298,6 @@
     reactions: [adenosine-deaminase, ribonucleotide-reductase]
     metabolites: [adenosine, datp]
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
       - { source: lecture-nucleotide-metabolism, loc: 's. 38–42' }
@@ -335,7 +325,6 @@
     reactions: [carbamoyl-phosphate-synthetase-2, carbamoyl-phosphate-synthetase-1]
     metabolites: [carbamoyl-phosphate, glutamine, ammonium]
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 44–46' }
       - { source: lecture-dna-nucleotides, loc: 's. 74' }

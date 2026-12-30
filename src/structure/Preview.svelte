@@ -272,9 +272,8 @@
   <header>
     <h1>Strukturformler</h1>
     <p>
-      Forhåndsvisning av tegningene i <code>structures/</code>. Alt er utkast til det er
-      kontrollert. Fosfatgrupper og karboksylsyrer er tegnet deprotonert og aminogrupper protonert
-      (pH ≈ 7).
+      Forhåndsvisning av tegningene i <code>structures/</code>. Fosfatgrupper og karboksylsyrer er
+      tegnet deprotonert og aminogrupper protonert (pH ≈ 7).
     </p>
     <form>
       <label>
@@ -394,7 +393,6 @@
             <span class="step">{i + 1}</span>
             {entry.name}
             {#if entry.en}<span class="en">({entry.en})</span>{/if}
-            {#if entry.structure.review.status === 'draft'}<span class="draft">utkast</span>{/if}
           </h3>
           <p class="drawn-as">{entry.structure.drawnAs}</p>
           <div class="sizes">
@@ -587,15 +585,6 @@
 
   .en {
     color: var(--page-muted);
-    font-weight: 400;
-  }
-
-  .draft {
-    padding: 1px 6px;
-    border: 1px dashed var(--page-border);
-    border-radius: 4px;
-    color: var(--page-muted);
-    font-size: 11px;
     font-weight: 400;
   }
 

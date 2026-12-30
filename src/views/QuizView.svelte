@@ -24,10 +24,9 @@
     graph  det lastede innholdet
 -->
 <script lang="ts">
-  import { untrack } from 'svelte'
   import type { Graph } from '../model/graph'
   import { formatProblem } from '../model/problem'
-  import { everythingDraft, loadCatalog } from '../quiz/catalog'
+  import { loadCatalog } from '../quiz/catalog'
   import { loadQuiz } from '../quiz/load'
   import { loadExam } from '../exam/load'
   import ExamOverview from '../exam/ui/ExamOverview.svelte'
@@ -80,10 +79,6 @@
 
   const catalog = loadCatalog()
   const { problems } = loadQuiz()
-  const allDraft = everythingDraft(
-    untrack(() => graph),
-    catalog,
-  )
 
   const progress = $derived(quizProgress.saved)
   const settings = $derived(quizProgress.settings)
@@ -752,10 +747,7 @@
     {#if message}
       <p class="message small" role="status">{message}</p>
     {/if}
-    <p class="small muted draft">
-      <span class="badge badge-draft">Utkast</span>
-      {allDraft ? OV_PAGE.draftNote : OV_PAGE.draftNoteSome}
-    </p>
+    <p class="small muted">{OV_PAGE.aiNote}</p>
   </section>
 
   <SyncPanel />
@@ -1316,10 +1308,6 @@
 
   .message {
     margin: var(--space-1-5) 0;
-  }
-
-  .draft .badge {
-    margin-right: var(--space-1);
   }
 
   @media (max-width: 40rem) {

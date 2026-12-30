@@ -1,5 +1,4 @@
-# Reaksjoner i nukleotidmetabolismen (moduluke 16). Alt er utkast (draft) til du selv har
-# kontrollert det mot kilden.
+# Reaksjoner i nukleotidmetabolismen (moduluke 16).
 #
 # J = forelesningen «Nukleotidmetabolismen» (Jahnsen), S = forelesningen «Nukleotider og
 # DNA» (Sekulić), begge moduluke 16. Jahnsen viser trinnene i lærebokfigurer, og
@@ -64,7 +63,6 @@
         andre enzymer: ATP ribonukleotidreduktase, AMP adenylosuksinatsyntetase og GMP
         IMP-dehydrogenase.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 23 og 24' }
       - { source: lecture-dna-nucleotides, loc: 's. 66, 67, 68 og 69' }
@@ -122,7 +120,6 @@
       mechanism: allosteric
       note: Mer PRPP gir raskere syntese. PRPP er samtidig substratet.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25' }
       - { source: lecture-dna-nucleotides, loc: 's. 68 og 80' }
@@ -190,7 +187,6 @@
     sulfonamidene ikke menneskets purinsyntese. Metotreksat hemmer dihydrofolatreduktase og
     gir lite tetrahydrofolat, og det bremser purinsyntesen i alle celler som deler seg.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 22, 25 og 26' }
       - { source: lecture-dna-nucleotides, loc: 's. 64, 65, 68, 72 og 80' }
@@ -240,7 +236,6 @@
       mechanism: allosteric
       note: Tilbakekobling fra sluttproduktet i grenen.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
       - { source: lecture-dna-nucleotides, loc: 's. 68 og 70' }
@@ -271,7 +266,6 @@
         I muskel går AMP → IMP → adenylosuksinat → AMP som en syklus (purinnukleotidsyklusen)
         som gir fumarat til sitronsyresyklusen (bare hos Sekulić).
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25 og 27' }
       - { source: lecture-dna-nucleotides, loc: 's. 70 og 83' }
@@ -315,7 +309,6 @@
       note: >-
         Reversibel, ukompetitiv hemmer (J s. 27). Brukes som immundempende legemiddel.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
       - { source: lecture-dna-nucleotides, loc: 's. 68 og 70' }
@@ -351,7 +344,6 @@
       - >-
         Grenen til GMP bruker ATP, og grenen til AMP bruker GTP.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
       - { source: lecture-dna-nucleotides, loc: 's. 68 og 70' }
@@ -387,7 +379,6 @@
         Nukleosidmonofosfater blir til difosfater med basespesifikke kinaser, og
         difosfatene blir til trifosfater med én felles nukleosiddifosfatkinase.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28 og 29' }
       - { source: lecture-dna-nucleotides, loc: 's. 71' }
@@ -416,7 +407,6 @@
       - >-
         Basespesifikk: adenylatkinase tar AMP, guanylatkinase GMP.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28 og 29' }
       - { source: lecture-dna-nucleotides, loc: 's. 71' }
@@ -441,7 +431,6 @@
       - >-
         Samme enzym gjør alle difosfatene til trifosfater, også deoksyformene.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28 og 29' }
       - { source: lecture-dna-nucleotides, loc: 's. 71' }
@@ -466,7 +455,6 @@
       - >-
         Eksempelet viser at nukleosiddifosfatkinasen ikke er basespesifikk.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28' }
       - { source: lecture-dna-nucleotides, loc: 's. 71' }
@@ -492,7 +480,6 @@
         UTP brukes i RNA og gjøres om til CTP. UTP hemmer også det første trinnet i
         pyrimidinsyntesen.
   review:
-    status: draft
     sources:
       - { source: lecture-dna-nucleotides, loc: 's. 75' }
       - { source: lecture-nucleotide-metabolism, loc: 's. 28, 29 og 46' }
@@ -519,7 +506,6 @@
       - >-
         Første av to fosforyleringer fra UMP til UTP.
   review:
-    status: draft
     sources:
       - { source: lecture-dna-nucleotides, loc: 's. 75' }
       - { source: lecture-nucleotide-metabolism, loc: 's. 46' }
@@ -576,7 +562,6 @@
       mechanism: drug
       note: Cellegift (S s. 78).
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 29, 30, 31, 39 og 40' }
       - { source: lecture-dna-nucleotides, loc: 's. 78' }
@@ -608,7 +593,6 @@
       - >-
         Elektronene til deoksyribonukleotidene kommer til slutt fra NADPH.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 30' }
       - { source: lecture-dna-nucleotides, loc: 's. 78' }
@@ -640,7 +624,6 @@
         IMP og GMP synker, nysyntesen øker, og det lages mye urinsyre. Gir også
         nevrologiske symptomer med selvskading og ufrivillige bevegelser.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 35, 36 og 37' }
       - { source: lecture-dna-nucleotides, loc: 's. 72 og 80' }
@@ -667,7 +650,6 @@
         Samme enzym (HGPRT) gjenbruker hypoksantin og guanin. Mangel på det gir
         Lesch–Nyhans syndrom.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 35, 36 og 37' }
       - { source: lecture-dna-nucleotides, loc: 's. 72 og 80' }
@@ -692,7 +674,6 @@
       - >-
         Adenin har sitt eget enzym (APRT), og det rammes ikke ved Lesch–Nyhans syndrom.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 35, 36 og 37' }
       - { source: lecture-dna-nucleotides, loc: 's. 72 og 80' }
@@ -718,7 +699,6 @@
         Av purinnukleosidene er det bare adenosin som kan fosforyleres rett tilbake til et
         nukleotid.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 35' }
     note: >-
@@ -748,7 +728,6 @@
         AMP brytes ned enten via IMP (AMP-deaminase, så 5′-nukleotidase) eller via adenosin
         (5′-nukleotidase, så adenosindeaminase). Begge ender i inosin.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32, 35 og 38' }
       - { source: lecture-dna-nucleotides, loc: 's. 83 og 84' }
@@ -777,7 +756,6 @@
       - >-
         Et nukleotid er nukleosid + fosfat. Å fjerne fosfatet gir nukleosidet.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
       - { source: lecture-dna-nucleotides, loc: 's. 83' }
@@ -802,7 +780,6 @@
       - >-
         Samme enzym som spalter fosfatet av AMP og GMP.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
       - { source: lecture-dna-nucleotides, loc: 's. 84' }
@@ -827,7 +804,6 @@
       - >-
         Første trinn når guaninnukleotidene brytes ned.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
       - { source: lecture-dna-nucleotides, loc: 's. 83' }
@@ -860,7 +836,6 @@
         Behandling: benmargstransplantasjon, enzymerstatning eller genterapi. I genterapien
         tas blodstamceller ut, får et normalt ADA-gen med et retrovirus og settes tilbake.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32, 38, 40, 41 og 42' }
       - { source: lecture-dna-nucleotides, loc: 's. 83 og 84' }
@@ -889,7 +864,6 @@
         først og fremst T-cellene og gir gjentatte infeksjoner og forsinket nevrologisk
         utvikling.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
       - { source: lecture-dna-nucleotides, loc: 's. 83' }
@@ -915,7 +889,6 @@
       - >-
         Samme enzym som spalter inosin.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
       - { source: lecture-dna-nucleotides, loc: 's. 83' }
@@ -941,7 +914,6 @@
       - >-
         Guanin går rett til xantin uten å gå via hypoksantin.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
       - { source: lecture-dna-nucleotides, loc: 's. 83' }
@@ -980,7 +952,6 @@
         Legemiddel mot urinsyregikt. Hypoksantin og xantin hoper seg opp i stedet for
         urinsyre, og de løses lettere.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
       - { source: lecture-dna-nucleotides, loc: 's. 83' }
@@ -1020,7 +991,6 @@
         Legemiddel mot urinsyregikt. Hypoksantin og xantin hoper seg opp i stedet for
         urinsyre, og de løses lettere.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32, 33 og 34' }
       - { source: lecture-dna-nucleotides, loc: 's. 83 og 85' }
@@ -1079,7 +1049,6 @@
       note: >-
         Bare tabellen på J s. 44 viser ATP som aktivator. Figurene på s. 45 og 46 viser PRPP.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 43, 44, 45 og 46' }
       - { source: lecture-dna-nucleotides, loc: 's. 73, 74 og 80' }
@@ -1112,7 +1081,6 @@
         Pyrimidinringen kommer fra karbamylfosfat (CO₂ og amidnitrogenet fra glutamin) og
         aspartat.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 43 og 45' }
       - { source: lecture-dna-nucleotides, loc: 's. 73, 74 og 80' }
@@ -1136,7 +1104,6 @@
       - >-
         Pyrimidinringen bygges ferdig før den settes på ribose, motsatt av purinene.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
       - { source: lecture-dna-nucleotides, loc: 's. 73, 74 og 80' }
@@ -1163,7 +1130,6 @@
       - >-
         Orotat er den ferdige pyrimidinringen.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
       - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
@@ -1201,7 +1167,6 @@
         Orotsyreuri: svikt i UMP-syntase gir mye orotat i urinen, dårlig vekst og
         megaloblastisk anemi. Behandles med uridin.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
       - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
@@ -1227,7 +1192,6 @@
       - >-
         Andre aktivitet i UMP-syntase. Svikt gir orotsyreuri, som behandles med uridin.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45 og 46' }
       - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
@@ -1256,7 +1220,6 @@
       - >-
         CTP lages fra trifosfatet UTP, ikke fra UMP.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 46 og 47' }
       - { source: lecture-dna-nucleotides, loc: 's. 75' }
@@ -1305,7 +1268,6 @@
       note: >-
         Omdannes i cellen til 5-FdUMP, som er stoffet som hemmer enzymet. Brukes mot kreft.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 46, 48 og 51' }
       - { source: lecture-dna-nucleotides, loc: 's. 79' }
@@ -1345,7 +1307,6 @@
       note: >-
         Folsyreanalog. Cellegift, giftig for alle celler som deler seg.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25, 48, 49, 50 og 51' }
       - { source: lecture-dna-nucleotides, loc: 's. 79' }

@@ -13,8 +13,6 @@ note: >-
   eneste som skiller dem er –NH₃⁺ og H på C2 i stedet for =O. Husk at regelen «aminogruppen
   til venstre = L» bare gjelder når C1 står øverst. Tillegg som ikke er hentet fra en
   forelesningsfigur.
-review:
-  status: draft
 
 atoms:
   - { id: C5, el: C, x: 0, y: 0, label: '5', show: true, tags: [carboxylate, c5] }

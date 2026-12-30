@@ -106,7 +106,7 @@ export const JOURNEY_UI = {
   stepOf: (pathway: string, n: number, m: number) =>
     `${pathway} · trinn\u00a0${n}\u00a0av\u00a0${m}`,
   /** Markeringen av tekst som står i reisefilen og ikke i reaksjonene. */
-  journeyText: 'reisens tekst · utkast',
+  journeyText: 'reisens tekst',
   notLecture: 'Ikke fra forelesning',
   /** Ved et tall reisefilen sier ikke står i forelesningene (`lecture: false`). */
   notLectureNumber: 'appens utregning, ikke fra forelesning',

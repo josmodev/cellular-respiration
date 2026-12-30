@@ -101,8 +101,6 @@
     graph: Graph
     stairs: Stairs
     narrow?: boolean
-    /** Alt innhold er utkast: merket står i statuslinjen, ikke ved hvert spørsmål (SPEC 2.0). */
-    allDraft?: boolean
     lowered?: boolean
     onstart: (areaId: string, step: StepNo, round?: Round | null) => void
     onback: (areaId: string) => void
@@ -119,7 +117,6 @@
     graph,
     stairs,
     narrow = false,
-    allDraft = false,
     lowered = $bindable(false),
     onstart,
     onback,
@@ -512,13 +509,7 @@
 
 <!-- Esc og tastene i panelet; knappene og skrivefeltet er de interaktive delene. -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<section
-  class="ex-panel"
-  class:lowered={narrow && lowered}
-  class:all-draft={allDraft}
-  aria-label={EXAM_UI.panel}
-  {onkeydown}
->
+<section class="ex-panel" class:lowered={narrow && lowered} aria-label={EXAM_UI.panel} {onkeydown}>
   {#if narrow}
     <button
       type="button"
@@ -818,11 +809,7 @@
             </div>
           {/if}
 
-          <SourceLine
-            sources={graph.sources}
-            refs={question.review.sources}
-            status={question.review.status}
-          />
+          <SourceLine sources={graph.sources} refs={question.review.sources} />
         </div>
       {/if}
     {:else}
@@ -998,9 +985,9 @@
   }
 
   .tag.repeated {
-    border-color: var(--draft-border);
-    background: var(--draft-bg);
-    color: var(--draft-text);
+    border-color: var(--notice-border);
+    background: var(--notice-bg);
+    color: var(--notice-text);
   }
 
   .x {
@@ -1099,10 +1086,6 @@
   .keys {
     display: grid;
     gap: var(--space-1-5);
-  }
-
-  .all-draft :global(.source-line .badge-draft) {
-    display: none;
   }
 
   .honest {

@@ -1,5 +1,4 @@
-# Genregulering og epigenetikk i cellekjernen (moduluke 17). Alt er utkast
-# (draft) til du selv har kontrollert det mot kilden.
+# Genregulering og epigenetikk i cellekjernen (moduluke 17).
 #
 #   dna-methylation         umetylert eller halvmetylert → metylert → lukket kromatin
 #   chromatin-remodeling    lukket kromatin ⇄ åpent kromatin
@@ -22,7 +21,6 @@
     Acetylering av histonhalene åpner kromatinet, og deacetylering lukker det. Åpent
     kromatin gir gener som kan leses, lukket kromatin gener som er av.
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 112, 121, 122 og 124' }
 
@@ -42,7 +40,6 @@
     Metylgrupper på cytosin i CpG slår gener av over lang tid. DNMT3 lager mønsteret, DNMT1
     kopierer det etter replikasjonen, og metylert DNA pakkes i lukket kromatin.
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 94, 95, 96, 98, 100 og 112' }
 
@@ -61,6 +58,5 @@
     Transkripsjonsfaktorer binder enhanceren, og en DNA-løkke bringer den inntil promoteren.
     Da starter transkripsjonen oftere.
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 62, 63, 70, 71, 72, 73 og 81' }

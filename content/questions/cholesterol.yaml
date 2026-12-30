@@ -32,7 +32,6 @@
     reactions: [hmg-coa-reductase]
     metabolites: [hmg-coa, mevalonate, cholesterol]
   review:
-    status: draft
     note: >-
       Forelesningen lister fire former for regulering (s. 19–21): sterolavhengig
       genuttrykk, kovalent modifisering, sterolstyrt nedbrytning og hormoner.
@@ -65,7 +64,6 @@
     reactions: [hmg-coa-synthase-cytosolic, hmg-coa-reductase]
     metabolites: [cholesterol, acetyl-coa, nadph]
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 2' }
       - { source: lecture-cholesterol-metabolism, loc: 's. 8–9' }
@@ -92,7 +90,6 @@
     reactions: [hmg-coa-synthase-cytosolic, hmg-coa-synthase]
     metabolites: [hmg-coa]
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 9–10' }
 
@@ -115,7 +112,6 @@
     reactions: [hmg-coa-reductase]
     metabolites: [hmg-coa, mevalonate]
   review:
-    status: draft
     note: >-
       Kompetitiv hemming er forelest i moduluke 12 og øves i Kinetikk. Her er bare det
       forelesningen om kolesterol sier, tatt med.
@@ -146,7 +142,6 @@
     reactions: [acat, cholesterol-7-alpha-hydroxylase]
     metabolites: [cholesterol]
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 6' }
       - { source: lecture-cholesterol-metabolism, loc: 's. 17–18' }

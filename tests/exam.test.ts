@@ -64,9 +64,8 @@ describe('innholdet', () => {
     expect(missing.map((stat) => stat.topic.id)).toEqual([])
   })
 
-  test('alt er utkast, og hver oppgave har kilde', () => {
+  test('hver oppgave har kilde', () => {
     for (const task of tasks) {
-      expect(task.review.status, task.id).toBe('draft')
       expect(task.review.sources.length, task.id).toBeGreaterThan(0)
     }
   })
@@ -83,7 +82,7 @@ describe('innholdet', () => {
   })
 
   test('lasteren melder ukjent tema, flere riktige svar og ukjent plassholder', () => {
-    const base = 'week: 12\n  prompt: P {feil}\n  review: { status: draft }\n'
+    const base = 'week: 12\n  prompt: P {feil}\n  review: { sources: [] }\n'
     const result = parseExam({
       'content/exam/tasks/a.yaml':
         `- id: exam-task-a\n  type: choice\n  topics: [mangler]\n  ${base}` +

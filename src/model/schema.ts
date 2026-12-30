@@ -29,42 +29,20 @@ export const Name = z.strictObject({
   aliases: z.array(z.string().min(1)).default([]),
 })
 
-/** Sant for en ÅÅÅÅ-MM-DD-streng som er en virkelig dato (ikke 2026-02-30). */
-function isRealDate(value: string): boolean {
-  const [year, month, day] = value.split('-').map(Number)
-  const date = new Date(Date.UTC(year, month - 1, day))
-  return (
-    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
-  )
-}
-
 export const SourceRef = z.strictObject({
   source: Id,
   /** Sted i kilden: «s. 16», «kap. 8». Aldri gjett et sidetall. */
   loc: z.string().min(1).optional(),
 })
 
-/**
- * Kontrollstatus. Bare studenten setter `checked`, aldri AI-assistenten.
- * `checked` krever minst én kilde og datoen kontrollen ble gjort.
- */
-export const Review = z
-  .strictObject({
-    status: z.enum(['draft', 'checked']),
-    sources: z.array(SourceRef).default([]),
-    checkedOn: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, 'dato skrives som ÅÅÅÅ-MM-DD')
-      .refine(isRealDate, 'datoen finnes ikke i kalenderen')
-      .optional(),
-    note: Nb.optional(),
-  })
-  .refine((r) => r.status === 'draft' || (r.sources.length > 0 && !!r.checkedOn), {
-    message: "status 'checked' krever minst én kilde (sources) og dato (checkedOn)",
-  })
+/** Kildene til en innføring, og en merknad om det som ikke står i dem. */
+export const Review = z.strictObject({
+  sources: z.array(SourceRef).default([]),
+  note: Nb.optional(),
+})
 
-/** Mangler `review` i YAML, regnes innføringen som utkast uten kilder. */
-const ReviewOrDraft = Review.default({ status: 'draft', sources: [] })
+/** Mangler `review` i YAML, har innføringen ingen kilder. */
+const ReviewOrNone = Review.default({ sources: [] })
 
 /** Første og siste moduluke i blokken. Moduluke er ukenummeret i blokken, aldri kalenderuke. */
 export const MODULE_WEEK_MIN = 10
@@ -108,7 +86,7 @@ export const Compartment = z.strictObject({
   /** Kort navn der plassen er liten (regnskapet i reisen: «8 matriks»). Utelatt: `name.nb`. */
   short: Nb.optional(),
   note: Nb.optional(),
-  review: ReviewOrDraft,
+  review: ReviewOrNone,
 })
 
 /* ---------- mikroskopi ---------- */
@@ -159,7 +137,7 @@ export const Histology = z.strictObject({
   pathways: z.array(Id).default([]),
   /** Modulukene med kurset eller forelesningen. */
   moduleWeeks: z.array(ModuleWeekNumber).default([]),
-  review: ReviewOrDraft,
+  review: ReviewOrNone,
 })
 
 /* ---------- metabolitter ---------- */
@@ -202,7 +180,7 @@ export const Metabolite = z.strictObject({
   /** ChEBI-id for manuell kontroll. Utelates hvis den ikke er slått opp. */
   chebi: z.string().min(1).optional(),
   note: Nb.optional(),
-  review: ReviewOrDraft,
+  review: ReviewOrNone,
 })
 
 /* ---------- enzymer ---------- */
@@ -419,7 +397,7 @@ const StructureAtomId = z
 /**
  * Hva reaksjonen endrer i strukturformlene. Når reaksjonen er valgt på kartets innerste
  * zoomnivå, utheves disse atomene og bindingene på tegningene av substrat og produkt.
- * Dette er biokjemisk innhold og har egen kontrollstatus.
+ * Dette er biokjemisk innhold og har egne kilder.
  */
 export const StructureChange = z.strictObject({
   /**
@@ -448,7 +426,7 @@ export const StructureChange = z.strictObject({
    */
   align: z.record(Id, StructureAtomId).default({}),
   note: Nb.optional(),
-  review: ReviewOrDraft,
+  review: ReviewOrNone,
 })
 
 export const Reaction = z.strictObject({
@@ -630,7 +608,7 @@ export const Pathway = z.strictObject({
    * og skjermleseretiketten.
    */
   inflow: Nb.optional(),
-  review: Review,
+  review: ReviewOrNone,
 })
 
 /* ---------- moduluker (content/module-weeks.yaml) ---------- */
@@ -664,7 +642,7 @@ export const ModuleWeek = z.strictObject({
     .optional(),
   /** En annen visning i appen som dekker stoffet fra uken. */
   link: z.enum(['kinetics']).optional(),
-  review: ReviewOrDraft,
+  review: ReviewOrNone,
 })
 
 /* ---------- layout (bare geometri; deler kun id-er med innholdet) ---------- */
@@ -1722,7 +1700,7 @@ export const Fact = z
     /** Står opplysningen i forelesningene? */
     lecture: z.boolean(),
     note: Nb.optional(),
-    review: ReviewOrDraft,
+    review: ReviewOrNone,
   })
   .refine((f) => (f.value === undefined) !== (f.text === undefined), {
     message: 'oppgi enten value (et tall med enhet) eller text (en setning), ikke begge',

@@ -11,8 +11,6 @@ note: >-
   lipidmetabolisme (moduluke 15, s. 7: «R COO⁻»). Tegnet som fettsyren i forelesningen om
   fettsyresyntese (s. 14): R til venstre, =O opp og O⁻ ned til høyre, i samme stilling som
   acyl-ACP, som den spaltes av fra.
-review:
-  status: draft
 
 atoms:
   - { id: R, el: R, x: 0, y: 0.5 }

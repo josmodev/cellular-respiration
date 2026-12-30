@@ -7,12 +7,10 @@ import { fullName, shortName } from '../model/names'
 import type {
   Metabolite,
   Participant,
-  Pathway,
   PathwayStatus,
   PathwayTopology,
   ReactionFlag,
   Regulation,
-  Review,
 } from '../model/schema'
 import { formatRoute } from '../store/route'
 
@@ -101,7 +99,6 @@ export interface SheetRow {
   oneLiner: string
   mustKnow: string[]
   sources: SourceItem[]
-  status: Review['status']
   /** Lenken «vis på kart». */
   mapHref: string
   /**
@@ -109,12 +106,6 @@ export interface SheetRow {
    * trinn som bare finnes i veier som ikke er tegnet ennå; da vises ingen kartlenke.
    */
   onMap: boolean
-}
-
-export interface ReviewTally {
-  draft: number
-  checked: number
-  total: number
 }
 
 export interface Sheet {
@@ -150,9 +141,6 @@ export interface Sheet {
   }[]
   summary?: string
   regulationSummary?: string
-  status: Review['status']
-  /** Kontrollstatus for veien, reaksjonene, enzymene og metabolittene den bruker. */
-  review: ReviewTally
   rows: SheetRow[]
 }
 
@@ -203,15 +191,6 @@ export function sourceLabel(text: string): string {
   return text.trim().replace(/[.\s]+$/, '')
 }
 
-function tally(statuses: Iterable<Review['status']>): ReviewTally {
-  const out: ReviewTally = { draft: 0, checked: 0, total: 0 }
-  for (const status of statuses) {
-    out[status] += 1
-    out.total += 1
-  }
-  return out
-}
-
 /** Radene i banearket for én vei, i veiens rekkefølge og retning. */
 export function buildRows(graph: Graph, pathwayId: string): SheetRow[] {
   return pathwaySteps(graph, pathwayId).map((s) => {
@@ -249,7 +228,6 @@ export function buildRows(graph: Graph, pathwayId: string): SheetRow[] {
         if (source) item.citation = source.citation
         return item
       }),
-      status: reaction.review.status,
       mapHref: formatRoute({ view: 'map', reaction: reaction.id }),
       onMap: reactionOnMap(graph, reaction.id),
     }
@@ -262,21 +240,6 @@ export function buildRows(graph: Graph, pathwayId: string): SheetRow[] {
     }
     return row
   })
-}
-
-function reviewTally(graph: Graph, pathway: Pathway): ReviewTally {
-  // Én stemme per innføring, også når samme metabolitt er med i flere trinn.
-  const statuses = new Map<string, Review['status']>()
-  statuses.set(pathway.id, pathway.review.status)
-  for (const s of pathwaySteps(graph, pathway.id)) {
-    statuses.set(s.reaction.id, s.reaction.review.status)
-    if (s.enzyme) statuses.set(s.enzyme.id, s.enzyme.review.status)
-    for (const p of s.reaction.participants) {
-      const m = graph.metabolites.get(p.m)
-      if (m) statuses.set(m.id, m.review.status)
-    }
-  }
-  return tally(statuses.values())
 }
 
 /** Hele banearket for én vei, eller null hvis veien ikke finnes. */
@@ -322,8 +285,6 @@ export function buildSheet(graph: Graph, pathwayId: string): Sheet | null {
         },
       }
     }),
-    status: pathway.review.status,
-    review: reviewTally(graph, pathway),
     rows: buildRows(graph, pathwayId),
   }
   const per = pathway.per ? graph.metabolites.get(pathway.per) : undefined

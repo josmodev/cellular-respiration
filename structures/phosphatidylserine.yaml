@@ -19,8 +19,6 @@ note: >-
   (sn-glyserol); betegnelsen «sn» er et tillegg som ikke står i forelesningen. Ladningene er
   tegnet som i forelesningen: O⁻ på fosfatet som på s. 19, og NH₃⁺ og COO⁻ som på s. 20, til
   sammen −1.
-review:
-  status: draft
 
 atoms:
   - { id: C1, el: C, x: 0, y: 0, label: '1', show: true, tags: [c1] }

@@ -401,8 +401,8 @@
   line-height: var(--lh-sm);
 }
 
-/* Merket for reisens egen tekst: tonet flate som merkene i informasjonspanelet (utkast er
-   rav, tillegg fiolett). */
+/* Merket for reisens egen tekst: tonet flate som merkene i informasjonspanelet (tillegg er
+   fiolett). */
 .jr-src {
   display: inline-block;
   margin-left: var(--space-1);
@@ -431,16 +431,11 @@
 }
 
 .jr-help,
-.jr-note,
-.jr-draft {
+.jr-note {
   margin: var(--space-2) 0 0;
   font-size: var(--fs-sm);
   line-height: var(--lh-sm);
   color: var(--text-muted);
-}
-
-.jr-draft .badge {
-  margin-right: 0.3em;
 }
 
 .jr-steps li {
@@ -697,9 +692,9 @@
 
 .jl-worth {
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--draft-border);
+  border: 1px solid var(--notice-border);
   border-radius: var(--radius-md);
-  background: var(--draft-bg);
+  background: var(--notice-bg);
   color: var(--text);
 }
 

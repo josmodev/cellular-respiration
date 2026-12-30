@@ -12,8 +12,6 @@ note: >-
   kolesterolmetabolisme) skriver gruppene ut (CH₃, H₂C=C, CH₂) og fosfatgruppene som Ⓟ~Ⓟ; her
   er kjeden tegnet som sikksakk. Karbonnumrene følger det systematiske navnet
   (3-metylbut-3-enyl), med C1 ved difosfatet.
-review:
-  status: draft
 
 atoms:
   - { id: C4, el: C, x: 0, y: 0.5, label: '4', show: true, hSide: left, tags: [c4, isoprene-unit] }

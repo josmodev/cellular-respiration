@@ -1,5 +1,4 @@
 # Proteiner, enzymer og energi i «Eksamensøving»: skrevet om etter sensorveiledningene, aldri ordrett.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 
 - id: exam-task-inhibitor-plot
   type: choice
@@ -18,7 +17,6 @@
         why: 'Skjæringspunktet med y-aksen er flyttet, så Vmax er endret.',
       }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 spm. 4 og vår 2024 spm. 16' }]
 
 - id: exam-task-plot-axes
@@ -32,7 +30,6 @@
     - { left: 'x-aksen', right: '1/[S]' }
     - { left: 'y-aksen', right: '1/V₀' }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 16' }]
 
 - id: exam-task-km-meaning
@@ -62,7 +59,6 @@
         why: 'Når én subenhet binder substrat, øker affiniteten i de andre.',
       }
   review:
-    status: draft
     sources:
       [
         {
@@ -82,7 +78,6 @@
     - { left: 'to upolare sidekjeder', right: 'hydrofob interaksjon' }
     - { left: 'lysin og aspartat', right: 'ionebinding' }
   review:
-    status: draft
     sources:
       [
         {
@@ -102,7 +97,6 @@
     - 'Polare og ladde sidekjeder vender ut mot vannet.'
     - 'Foldingen skjer nokså spontant.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 spm. 27' }]
 
 - id: exam-task-spontaneity
@@ -132,7 +126,6 @@
         why: 'Reaksjonen går ikke spontant i den retningen.',
       }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 5 og høst 2022 kont, spm. 17' }]
 
 - id: exam-task-chaperones
@@ -144,7 +137,6 @@
     - { left: 'holdase', right: 'dekker hydrofobe områder og hindrer klumping' }
     - { left: 'foldase', right: 'hjelper proteinet til riktig tredimensjonal form' }
   review:
-    status: draft
     sources:
       [{ source: exam-sensor-guidance, loc: 'vår 2024 kont, spm. 26 og vår 2023 kont, spm. 31' }]
 
@@ -161,7 +153,6 @@
       }
     - { left: 'tatt opp fra celleoverflaten', right: 'endocytose og lysosomet' }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 24 og høst 2024 kont, spm. 24' }]
 
 - id: exam-task-allosteric-states
@@ -177,7 +168,6 @@
         right: 'kooperativitet',
       }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2024 spm. 17 og høst 2023 kont, spm. 17' }]
 
 - id: exam-task-regulated-step
@@ -191,7 +181,6 @@
     - { text: 'det raskeste enzymet i veien', why: 'Det begrenser ikke farten.' }
     - { text: 'enzymet før veien deler seg', why: 'Da rammes begge grenene.' }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2023 spm. 9 og høst 2022 kont, spm. 5' }]
 
 - id: exam-task-buffer-ammonium
@@ -211,5 +200,4 @@
         why: 'Skalaen er logaritmisk. To pH-enheter er 100 ganger.',
       }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 spm. 23' }]

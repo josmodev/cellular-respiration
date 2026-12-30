@@ -40,14 +40,7 @@
   import Disclosure from './Disclosure.svelte'
   import HeldText from './HeldText.svelte'
   import AdditionNote from './AdditionNote.svelte'
-  import {
-    additionParts,
-    firstSentence,
-    hasAddition,
-    panelStatus,
-    reactionFamily,
-    sectionFlags,
-  } from './info'
+  import { additionParts, firstSentence, hasAddition, reactionFamily } from './info'
   import KeyTiles, { type Tile } from './KeyTiles.svelte'
   import MoreText from './MoreText.svelte'
   import MustKnow from './MustKnow.svelte'
@@ -227,7 +220,6 @@
         ]
       : []),
   ])
-  const status = $derived(panelStatus(reviews.map((r) => r.review)))
   const title = $derived(enzyme ? enzyme.name.nb : reaction.name.nb)
   const term = $derived(nameTerm(enzyme ? enzyme.name : reaction.name))
   const place = $derived(graph.compartments.get(reaction.compartment)?.name.nb)
@@ -258,11 +250,6 @@
   )
   const subunitSummary = $derived(
     (enzyme?.subunits ?? []).map((s) => s.name.abbr ?? s.name.nb).join(' · '),
-  )
-  const structureFlags = $derived(
-    reaction.structureChange
-      ? sectionFlags(reaction.structureChange.review.status, status)
-      : { draft: false, checked: false },
   )
   /** Forbeholdene i merknadene (Kilder), vist i Oversikt med merket «tillegg». */
   const additions = $derived(additionParts(reviews.map((r) => r.review.note)))
@@ -296,8 +283,6 @@
   {title}
   sub={enzyme ? reaction.name.nb : undefined}
   {term}
-  {status}
-  onstatus={() => open('sources')}
   {tags}
   {weeks}
   support={supportWeeks}
@@ -384,8 +369,6 @@
             icon="hexagon"
             title={PANEL_UI.structures}
             summary={structuresSummary}
-            draft={structureFlags.draft}
-            checked={structureFlags.checked}
             addition={hasAddition([reaction.structureChange?.review.note])}
             lazy
           >

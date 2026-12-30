@@ -55,8 +55,6 @@ export const OWN_ICONS = [
 /** Egne mikrotegn i 12-rute, for 12 px tekst. */
 export const MICRO_ICONS = [
   'addition',
-  'checked',
-  'draft',
   'hub',
   'irreversible',
   'module-week',

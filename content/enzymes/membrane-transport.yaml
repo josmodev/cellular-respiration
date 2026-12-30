@@ -1,5 +1,4 @@
 # Transportørene i plasmamembranen som kartet tegner: glukosetransportøren (GLUT).
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Gennavn og EC-numre er utelatt med vilje: de er ikke slått opp.
 
@@ -43,7 +42,6 @@
     Bærerprotein i plasmamembranen som frakter glukose ved fasilitert diffusjon: passivt,
     langs konsentrasjonsgradienten og uten ATP.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 10, 12 og 14' }
       - { source: lecture-membrane-transport-2, loc: 's. 20, 21 og 22' }

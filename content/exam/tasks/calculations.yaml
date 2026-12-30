@@ -1,5 +1,5 @@
 # Regneoppgavene i «Eksamensøving». Tallene lages av src/exam/generate.ts og er øvingstall, ikke
-# målinger. Plassholderne i krøllparentes fylles inn der. Alt er utkast (draft).
+# målinger. Plassholderne i krøllparentes fylles inn der.
 
 - id: exam-task-dose-volume
   type: calculate
@@ -14,7 +14,6 @@
     - 'Løsningen inneholder {conc} mmol/l × {mw} g/mol = {gl} g/l, som er {gl} mg/ml.'
     - 'Volumet er {mass} mg ÷ {gl} mg/ml = {answer} ml.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2024 spm. 26 og vår 2024 kont, spm. 6' }]
 
 - id: exam-task-raise-level
@@ -30,7 +29,6 @@
     - '{missing} nmol × {mw} ng/nmol = {mass} µg.'
     - 'Volumet er {mass} µg ÷ {stock} µg/ml = {answer} ml.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 spm. 8' }]
 
 - id: exam-task-mass-for-solution
@@ -45,7 +43,6 @@
     - 'Stoffmengden er {conc} mmol/l × {volume} l = {moles} mol (husk å gjøre om fra mmol).'
     - 'Massen er {moles} mol × {mw} g/mol = {answer} g.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2026 spm. 23' }]
 
 - id: exam-task-mass-to-molar
@@ -59,7 +56,6 @@
     - '{kda} kDa betyr {mw} g/mol.'
     - '{gl} g/l ÷ {mw} g/mol = {answer} nM.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 21 og høst 2024 kont, spm. 12' }]
 
 - id: exam-task-amount
@@ -72,7 +68,6 @@
     - '{mass} mg ÷ {mw} mg/mmol gir stoffmengden i mmol.'
     - 'Gang med 1000 for å få µmol: {answer} µmol.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2025 spm. 6 og høst 2025 kont, spm. 17' }]
 
 - id: exam-task-dilution
@@ -88,7 +83,6 @@
     - 'Løsningen må fortynnes {gl} ÷ {target} = {factor} ganger.'
     - 'Sluttvolumet er {factor} × {volume} ml, så du tilsetter {answer} ml.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2026 spm. 27' }]
 
 - id: exam-task-gibbs
@@ -104,7 +98,6 @@
     - 'TΔS = {kelvin} K × {ds} J/(mol·K) = {tds} kJ/mol. Husk å gjøre om fra J til kJ.'
     - 'ΔG = ΔH − TΔS = {dh} − {tds} = {answer} kJ/mol. Reaksjonen er {verdict}.'
   review:
-    status: draft
     sources:
       [{ source: exam-sensor-guidance, loc: 'høst 2026 kont, spm. 16 og høst 2024 kont, spm. 18' }]
 
@@ -120,7 +113,6 @@
     - 'E = 61,5 mV × log₁₀({out}/{in}) = {answer} mV.'
     - 'Hvilemembranpotensialet ligger mellom likevektspotensialene til Na⁺ og K⁺, nærmest K⁺, fordi membranen slipper K⁺ lettest gjennom.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2026 spm. 28' }]
     note: Faktoren 61,5 mV gir tallene i sensorveiledningen. Kontroller hvilken faktor forelesningen bruker.
 
@@ -137,7 +129,6 @@
     - 'p = 1 − q = {p}.'
     - 'Bærerne er de heterozygote: 2pq = {answer} %.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2026 kont, spm. 16' }]
 
 - id: exam-task-carrier-child
@@ -155,7 +146,6 @@
     - 'To bærere får et sykt barn med sannsynlighet 1/4.'
     - '2/3 × {carrier} % × 1/4 = {answer} %.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2026 spm. 13 og høst 2023 kont, spm. 12' }]
 
 - id: exam-task-heritability
@@ -171,7 +161,6 @@
     - '2 × ({mz} − {dz}) = {answer} %.'
     - 'Så stor del av variasjonen i befolkningen kan forklares av genetiske varianter.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2026 spm. 16' }]
 
 - id: exam-task-protein-length
@@ -186,7 +175,6 @@
     - '{bases} ÷ 3 = {codons} kodoner.'
     - 'Stoppkodonet koder ikke for noen aminosyre: {answer} aminosyrer.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2024 spm. 10' }]
 
 - id: exam-task-translate
@@ -200,7 +188,6 @@
     - 'Leserammen slutter ved stoppkodonet {stop}.'
     - 'Peptidet er {three}, eller {answer} med én bokstav.'
   review:
-    status: draft
     sources:
       [{ source: exam-sensor-guidance, loc: 'høst 2025 kont, spm. 8 og vår 2024 kont, spm. 11' }]
 
@@ -214,5 +201,4 @@
     - '{from} koder for {aaFrom}. {to} gir {aaTo}.'
     - 'Mutasjonen er {answer}.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2025 spm. 13 og vår 2026 spm. 10' }]

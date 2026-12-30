@@ -11,8 +11,6 @@ import {
   additionParts,
   firstSentence,
   hasAddition,
-  panelStatus,
-  sectionFlags,
   sentences,
   splitLead,
 } from '../src/map/panel/info'
@@ -22,7 +20,6 @@ import { consumersOf, producersOf, regulatedBy } from '../src/model/graph'
 import { loadGraph } from '../src/model/load'
 import { getStructure } from '../src/structure'
 import { nameTerm } from '../src/model/names'
-import type { Review } from '../src/model/schema'
 import { app, type EntityRef } from '../src/store/app.svelte'
 
 const { graph } = loadGraph()
@@ -117,21 +114,6 @@ describe('kutt etter hel setning (student 10)', () => {
   })
 })
 
-describe('samlet kontrollstatus (teknisk 5)', () => {
-  const draft: Review = { status: 'draft', sources: [] }
-  const checked: Review = {
-    status: 'checked',
-    sources: [{ source: 'x' }],
-    checkedOn: '2026-11-01',
-  }
-  test('utkast, kontrollert og delvis kontrollert', () => {
-    expect(panelStatus([draft])).toBe('draft')
-    expect(panelStatus([checked, checked])).toBe('checked')
-    expect(panelStatus([checked, draft])).toBe('partial')
-    expect(panelStatus([])).toBe('draft')
-  })
-})
-
 /* ---------- hodet ---------- */
 
 describe('hodet', () => {
@@ -145,16 +127,13 @@ describe('hodet', () => {
   ]
 
   for (const [what, ref] of cases) {
-    test(`${what}: status står først, med tekst; høyst to faglige merker før «+N»`, () => {
+    test(`${what}: høyst to faglige merker før «+N»`, () => {
       const body = panel(ref)
       const head = block(body, 'ip-head')
       const tags = block(head, 'ip-tags')
       const items = tags.split('<li').slice(1)
-      expect(items[0]).toMatch(/ip-badge tone-(amber|green)/)
-      expect(text(items[0])).toMatch(
-        new RegExp(`${PANEL_UI.statusDraft}|${PANEL_UI.statusChecked}`),
-      )
-      const keyBadges = items.slice(1).filter((li) => /class="ip-badge tone-/.test(li))
+      expect(text(head)).not.toMatch(/utkast|kontrollert/i)
+      const keyBadges = items.filter((li) => /class="ip-badge tone-/.test(li))
       expect(keyBadges.length, what).toBeLessThanOrEqual(2)
       // Tittelen kan få fokus etter navigasjon, og den kompakte linjen finnes (skjult).
       expect(head).toMatch(/<h2 class="ip-title[^"]*" tabindex="-1"/)
@@ -200,7 +179,7 @@ describe('hodet', () => {
     for (const id of ['complex-ii', 'isocitrate-dehydrogenase']) {
       expect(reaction(id).reversibleInLecture).toBe(false)
       const tags = block(block(panel({ kind: 'reaction', id }), 'ip-head'), 'ip-tags')
-      const first = tags.split('<li').slice(1)[1]
+      const first = tags.split('<li').slice(1)[0]
       expect(text(first), id).toContain(UI.notFromLecture)
     }
   })
@@ -554,7 +533,7 @@ describe('forbehold «ikke fra forelesning» (CLAUDE.md: «Merk det som tillegg�
     expect(body).toContain('class="ip-weekinfo')
   })
 
-  test('planlagt vei med sammendrag: sammendraget står i panelet, utkastmerket består', () => {
+  test('planlagt vei med sammendrag: sammendraget står i panelet', () => {
     const withSummary = [...graph.pathways.values()].filter(
       (p) => p.status === 'planned' && p.summary,
     )
@@ -565,8 +544,6 @@ describe('forbehold «ikke fra forelesning» (CLAUDE.md: «Merk det som tillegg�
       expect(has(body, splitLead(pathway.summary!, 260).head)).toBe(true)
       expect(has(body, pathway.summary!)).toBe(true)
       expect(has(body, UI.planned)).toBe(true)
-      expect(pathway.review.status).toBe('draft')
-      expect(text(body)).toMatch(/utkast/i)
     }
   })
 
@@ -592,18 +569,6 @@ describe('forbehold «ikke fra forelesning» (CLAUDE.md: «Merk det som tillegg�
     // Hele notatet står synlig i avsnittet (ingenting bak «mer» unntatt «Slik virker det»).
     const shown = pane.replace(/<span class="ip-rest"[^>]*hidden[\s\S]*?<\/span>/g, '')
     expect(has(shown, regulation.note)).toBe(true)
-  })
-})
-
-describe('statusmerket på en seksjon (blandet status)', () => {
-  test('bare der seksjonen avviker fra hodet, og med riktig merke', () => {
-    expect(sectionFlags('draft', 'draft')).toEqual({ draft: false, checked: false })
-    expect(sectionFlags('checked', 'checked')).toEqual({ draft: false, checked: false })
-    expect(sectionFlags('draft', 'checked')).toEqual({ draft: true, checked: false })
-    expect(sectionFlags('draft', 'partial')).toEqual({ draft: true, checked: false })
-    // Kontrollert seksjon under et hode som ikke er kontrollert: «kontrollert», aldri «utkast».
-    expect(sectionFlags('checked', 'draft')).toEqual({ draft: false, checked: true })
-    expect(sectionFlags('checked', 'partial')).toEqual({ draft: false, checked: true })
   })
 })
 

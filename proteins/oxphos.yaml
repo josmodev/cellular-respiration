@@ -1,6 +1,6 @@
 # 3D-strukturer for oksidativ fosforylering: ATP-syntasen, ADP/ATP-translokasen og UCP-1.
 #
-# Alt er utkast (draft). PDB-id-ene, metode, oppløsning, organisme, kjeder og ligander er
+# PDB-id-ene, metode, oppløsning, organisme, kjeder og ligander er
 # slått opp i RCSBs data-API (data.rcsb.org), og gennavnene i UniProts REST-API, i
 # november 2026.
 #
@@ -45,7 +45,6 @@
     vekselvis i en ring rundt γ-kjeden, som er akselen. De tre β-kjedene er fanget i hver
     sin tilstand: én med ADP, én med en ATP-liknende analog og én tom.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 1BMF }
       - { source: uniprot, loc: P19483 }
@@ -88,7 +87,6 @@
     Én kjede som går gjennom membranen seks ganger og danner et hulrom midt i. Se etter
     hemmeren karboksyatraktylosid i hulrommet.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 1OKC }
       - { source: uniprot, loc: P02722 }
@@ -129,7 +127,6 @@
     hjelpeproteiner fra laboratoriet. UCP-1 hører til samme transportørfamilie som
     ADP/ATP-translokasen.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 8G8W }
       - { source: uniprot, loc: P25874 }

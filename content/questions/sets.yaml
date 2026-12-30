@@ -5,8 +5,6 @@
 # eksamensprofilen (README, «Eksamensprofil», og kildeuttrekket exam-profile.json som
 # profilen bygger på). Ingen av dem står i koden. Mangler et tall, faller koden tilbake:
 # uten `examFormat` regnes ingen tid per vekttall, og uten `weights` trekker settet jevnt.
-#
-# Alt er utkast til studenten har kontrollert tallene mot eksamensprofilen (SPEC 12).
 
 examFormat:
   minutes: 360
@@ -79,6 +77,5 @@ sets:
           reason: Har ikke eget område i «Øv».
 
 review:
-  status: draft
   note: >-
     Temaplasseringen i content/exam/papers.yaml må kontrolleres mot settene.

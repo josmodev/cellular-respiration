@@ -1,6 +1,6 @@
 # 3D-strukturer for enzymene i glykolysen og laktatdehydrogenase.
 #
-# Alt er utkast (draft) til du selv har kontrollert det. Hver innføring peker på en
+# Hver innføring peker på en
 # oppføring i Protein Data Bank (PDB). Koordinatene ligger ikke i repoet: de hentes fra
 # RCSB først når noen trykker «Vis 3D-struktur».
 #
@@ -51,7 +51,6 @@
     heksokinasedomener). Finn glukose og glukose-6-fosfat i begge halvdelene, og sammenlign
     størrelsen med glukokinase, som er omtrent halvparten så lang.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 1CZA }
       - { source: uniprot, loc: P19367 }
@@ -93,7 +92,6 @@
     Én kjede på 465 aminosyrer, omtrent halvparten av heksokinase I (917). Finn glukose,
     som ligger bundet i enzymet.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 3IDH }
       - { source: uniprot, loc: P35557 }
@@ -130,7 +128,6 @@
     Dimer av to like kjeder. Hemmeren 5-fosfoarabinonat viser hvor sukkerfosfatet binder,
     ett sted per kjede.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 6XUI }
       - { source: uniprot, loc: P06744 }
@@ -185,7 +182,6 @@
     Fruktose-6-fosfat og ADP ligger side om side i det aktive setet. Sammenlign med
     T-tilstanden, der ATP sitter på enzymet og fruktose-6-fosfat mangler.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 8W2G }
       - { source: uniprot, loc: P17858 }
@@ -239,7 +235,6 @@
     Samme enzym i den lite aktive formen (T-tilstand, tense), med ATP bundet tre steder på
     hver kjede. Åpne R-tilstanden ved siden av og se hvordan kjedene ligger annerledes.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 8W2H }
       - { source: uniprot, loc: P17858 }
@@ -280,7 +275,6 @@
     Tetramer av fire like kjeder, hver formet som en tønne. Substratet
     fruktose-1,6-bisfosfat ligger i åpen kjedeform inne i hver tønne.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 4ALD }
       - { source: uniprot, loc: P04075 }
@@ -311,7 +305,6 @@
     Formen i lever, nyre og tynntarm, som også spalter fruktose-1-fosfat. Tetramer som
     likner aldolase A.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 8D44 }
       - { source: uniprot, loc: P05062 }
@@ -341,7 +334,6 @@
   caption: >-
     Formen i hjernen. Tetramer som likner aldolase A og B.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 1XFB }
       - { source: uniprot, loc: P09972 }
@@ -380,7 +372,6 @@
     Dimer av to like kjeder. Hver kjede er en tønne av β-tråder omgitt av α-helikser. Slå
     på farge etter sekundærstruktur for å se mønsteret.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 4POC }
       - { source: uniprot, loc: P60174 }
@@ -428,7 +419,6 @@
     Tetramer av fire like kjeder. Finn NAD⁺, og se at cysteinet i det aktive setet (Cys152)
     ligger like ved.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 1U8F }
       - { source: uniprot, loc: P04406 }
@@ -474,7 +464,6 @@
     Én kjede med to lober som har lukket seg om substratene. 3-fosfoglyserat sitter på den
     ene loben og ADP på den andre, med MgF₃⁻ mellom dem der fosfatgruppen flyttes.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 2WZB }
       - { source: uniprot, loc: P00558 }
@@ -515,7 +504,6 @@
     Dimer av to like kjeder. Histidin nummer 11 i det aktive setet bærer en fosfatgruppe:
     enzymet flytter fosfat via sin egen histidin.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 4GPZ }
       - { source: uniprot, loc: P18669 }
@@ -551,7 +539,6 @@
     Dimer av to like kjeder. Finn de to magnesiumionene i hver kjede: de viser hvor det
     aktive setet ligger.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 3B97 }
       - { source: uniprot, loc: P06733 }
@@ -605,7 +592,6 @@
     deretter aktivatoren fruktose-1,6-bisfosfat et helt annet sted på samme kjede: et
     allosterisk sete.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 2VGB }
       - { source: uniprot, loc: P30613 }
@@ -655,7 +641,6 @@
     Tetramer med aktivatoren fruktose-1,6-bisfosfat bundet på hver kjede. UniProt oppgir at
     M2-formen aktiveres allosterisk av fruktose-1,6-bisfosfat.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 3BJF }
       - { source: uniprot, loc: P14618 }
@@ -693,7 +678,6 @@
     Formen i muskel, hjerte og hjerne, med produktet pyruvat i det aktive setet. Ingen
     fruktose-1,6-bisfosfat er bundet: UniProt oppgir at M1-formen er aktiv uten.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 3SRF }
       - { source: uniprot, loc: P14618 }
@@ -742,7 +726,6 @@
     Tetramer av fire M-kjeder. I hver kjede ligger NADH og oksamat (som likner pyruvat)
     side om side i det aktive setet.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 1I10 }
       - { source: uniprot, loc: P00338 }
@@ -793,7 +776,6 @@
     Tetramer av fire H-kjeder, formen som dominerer i hjertet. Bygget som M₄: sammenlign de
     to ved å åpne begge.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 1I0Z }
       - { source: uniprot, loc: P07195 }

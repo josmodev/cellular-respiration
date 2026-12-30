@@ -1,5 +1,4 @@
 # Metabolisme i «Eksamensøving»: skrevet om etter sensorveiledningene, aldri ordrett.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 
 - id: exam-task-carnitine-order
   type: order
@@ -13,7 +12,6 @@
     - 'Karnitin-acyltransferase II lager acyl-CoA igjen.'
     - 'β-oksidasjonen spalter av acetyl-CoA.'
   review:
-    status: draft
     sources:
       [{ source: exam-sensor-guidance, loc: 'høst 2023 kont, spm. 21 og vår 2023 kont, spm. 23' }]
 
@@ -28,7 +26,6 @@
     - 'dehydrogenering som gir NADH'
     - 'tiolyse som gir acetyl-CoA'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 18 og vår 2023 kont, spm. 23' }]
 
 - id: exam-task-glycogen-structure
@@ -58,7 +55,6 @@
         why: 'Enzymet bruker uorganisk fosfat.',
       }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 15 og 16 og høst 2023 spm. 24' }]
 
 - id: exam-task-gluconeogenesis-sources
@@ -71,7 +67,6 @@
     - { left: 'protein i muskel ved faste', right: 'alanin' }
     - { left: 'triglyserider i fettvev', right: 'glyserol' }
   review:
-    status: draft
     sources:
       [
         {
@@ -92,7 +87,6 @@
     - 'Glykogenlagrene er brukt opp ved faste.'
     - 'Leveren lager for lite glukose.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 kont, spm. 23' }]
 
 - id: exam-task-f26bp
@@ -113,7 +107,6 @@
         why: 'Glukagon senker mengden. Insulin øker den.',
       }
   review:
-    status: draft
     sources:
       [
         {
@@ -144,7 +137,6 @@
         why: 'Det omdanner pyruvat til laktat i cytosol.',
       }
   review:
-    status: draft
     sources:
       [{ source: exam-sensor-guidance, loc: 'høst 2024 kont, spm. 20 og høst 2025 kont, spm. 18' }]
 
@@ -168,7 +160,6 @@
         why: 'Uten protongradient lages det lite ATP.',
       }
   review:
-    status: draft
     sources:
       [
         {
@@ -189,7 +180,6 @@
     - 'Triacylglyserol spaltes.'
     - 'Fettsyrer og glyserol går ut i blodet.'
   review:
-    status: draft
     sources:
       [{ source: exam-sensor-guidance, loc: 'høst 2023 kont, spm. 22 og høst 2025 kont, spm. 19' }]
 
@@ -206,7 +196,6 @@
     - 'Acetyl-CoA blir til malonyl-CoA.'
     - 'Fettsyresyntasen bygger palmitat.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2025 spm. 21' }]
 
 - id: exam-task-urea-nitrogen
@@ -223,7 +212,6 @@
     - { text: 'ett fra glutamin og ett fra ornitin', why: 'Ornitin gjendannes i syklusen.' }
     - { text: 'begge fra aspartat', why: 'Bare det andre kommer inn slik, i cytosol.' }
   review:
-    status: draft
     sources:
       [
         {

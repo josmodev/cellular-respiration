@@ -15,7 +15,6 @@ import type {
   PathwayLayout,
   Reaction,
   Regulation,
-  Review,
   Source,
   Step,
   WorldLayout,
@@ -446,55 +445,4 @@ export function histologyOf(
   id: string,
 ): Histology[] {
   return [...graph.histology.values()].filter((h) => h[group].includes(id))
-}
-
-/* ---------- kontrollstatus ---------- */
-
-export const REVIEWED_KINDS = [
-  'compartment',
-  'metabolite',
-  'enzyme',
-  'reaction',
-  'pathway',
-  'histology',
-] as const
-export type ReviewedKind = (typeof REVIEWED_KINDS)[number]
-
-export interface ReviewCounts {
-  draft: number
-  checked: number
-  total: number
-  byKind: Record<ReviewedKind, { draft: number; checked: number }>
-}
-
-/**
- * Teller utkast og sjekket over alt innhold som har `review`. Planlagte veier telles ikke.
- * Veier som er skrevet men ikke tegnet (`drafted`) telles, fordi de har innhold å kontrollere.
- */
-export function reviewCounts(graph: Graph): ReviewCounts {
-  const counts: ReviewCounts = {
-    draft: 0,
-    checked: 0,
-    total: 0,
-    byKind: {
-      compartment: { draft: 0, checked: 0 },
-      metabolite: { draft: 0, checked: 0 },
-      enzyme: { draft: 0, checked: 0 },
-      reaction: { draft: 0, checked: 0 },
-      pathway: { draft: 0, checked: 0 },
-      histology: { draft: 0, checked: 0 },
-    },
-  }
-  const add = (kind: ReviewedKind, review: Review) => {
-    counts[review.status] += 1
-    counts.byKind[kind][review.status] += 1
-    counts.total += 1
-  }
-  for (const c of graph.compartments.values()) add('compartment', c.review)
-  for (const m of graph.metabolites.values()) add('metabolite', m.review)
-  for (const e of graph.enzymes.values()) add('enzyme', e.review)
-  for (const r of graph.reactions.values()) add('reaction', r.review)
-  for (const p of graph.pathways.values()) if (hasContent(p)) add('pathway', p.review)
-  for (const h of graph.histology.values()) add('histology', h.review)
-  return counts
 }

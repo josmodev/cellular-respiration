@@ -11,7 +11,7 @@ Interaktivt kart over cellerespirasjon og metabolisme, studiehjelp for MED1100 (
 ## Regler for innhold
 
 - Alt biokjemisk innhold ligger i YAML under `content/`. Ingen biokjemiske fakta i grensesnittkode.
-- Nytt innhold har alltid `review.status: draft`. Sett aldri `checked`; det gjør bare studenten.
+- Nytt innhold har kilde i `review.sources`. Innholdet har ingen kontrollstatus (utkast/sjekket); studenten sier fra når noe skal rettes.
 - Forelesningene er primærkilde. Der lærebok og forelesning er uenige, følg forelesningen og før avviket i et notat.
 - Dikt aldri opp kilder, sidetall, EC-numre, database-id-er eller tall. Er du usikker, utelat feltet.
 - Energitall (ATP, NADH, FADH₂) skrives aldri inn for hånd; de regnes ut fra støkiometrien.
@@ -26,6 +26,7 @@ Interaktivt kart over cellerespirasjon og metabolisme, studiehjelp for MED1100 (
 ## Forelesningsmateriale
 
 - `SkoleForelesninger/` er opphavsrettsbeskyttet, kun lokalt og ignorert av git. Sjekk det aldri inn, og kopier ikke lengre tekst eller figurer derfra. Skriv forklaringer med egne ord og tegn figurer på nytt.
+- Bilder av ekte snitt (`content/micrographs/`) ligger i `SkoleForelesninger/Histologi/snitt/`. De vises bare lokalt og skal aldri i git eller i et bygg.
 - Nye forelesninger legges i `SkoleForelesninger/Uke N/`.
 
 ## Git

@@ -33,7 +33,6 @@
   import CompartmentDetail from './panel/CompartmentDetail.svelte'
   import Disclosure from './panel/Disclosure.svelte'
   import HistologyDetail from './panel/HistologyDetail.svelte'
-  import { panelStatus } from './panel/info'
   import MetaboliteDetail from './panel/MetaboliteDetail.svelte'
   import MoreText from './panel/MoreText.svelte'
   import PanelHeader from './panel/PanelHeader.svelte'
@@ -242,7 +241,6 @@
               over={[ENZYME_KIND_LABELS[enzyme.kind]]}
               title={enzyme.name.nb}
               term={nameTerm(enzyme.name)}
-              status={panelStatus([enzyme.review])}
               focus={focusProps ? { graph, ...focusProps } : undefined}
             />
             <div class="ip-body ip-stack">

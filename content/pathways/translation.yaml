@@ -1,5 +1,4 @@
-# Translasjonen og veien til ER (modulukene 17 og 18). Alt er utkast (draft) til du selv har
-# kontrollert det mot kilden.
+# Translasjonen og veien til ER (modulukene 17 og 18).
 #
 #   trna-charging            aminosyre + ATP → aminoacyl-AMP → aminoacyl-tRNA
 #   translation-initiation   mRNA → kompleks ved 5′-cap → startkodon → 80S-ribosom
@@ -25,7 +24,6 @@
     Aminoacyl-tRNA-syntetase aktiverer aminosyren med ATP og fester den til riktig tRNA.
     Esterbindingen lagrer energi til peptidbindingen.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-1, loc: 's. 19, 20, 21, 22 og 23' }
 
@@ -44,7 +42,6 @@
     Den lille subenheten festes ved 5′-cap med initiator-tRNA og leter seg fram til
     startkodonet. Så kommer den store subenheten til, og ribosomet er komplett.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 15, 26, 27, 28, 29 og 30' }
 
@@ -72,7 +69,6 @@
     ett kodon videre.
   tagline: mRNA → protein
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 32, 33, 36, 38, 39 og 40' }
 
@@ -89,7 +85,6 @@
     Et stoppkodon i A-setet leses av eRF1 og ikke av et tRNA. Kjeden slippes, og ribosomet
     skilles i subenheter.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 42, 43, 44 og 45' }
 
@@ -109,6 +104,5 @@
     SRP binder signalsekvensen og fører ribosomet til translokonet i ER-membranen. Proteinet
     går inn i ER mens det lages.
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 70, 71, 72, 73, 74, 75, 76 og 77' }

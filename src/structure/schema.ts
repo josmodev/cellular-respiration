@@ -302,13 +302,12 @@ export type Abbreviation = z.infer<typeof Abbreviation>
 export const Projection = z.enum(['haworth', 'fischer', 'skeletal'])
 export type Projection = z.infer<typeof Projection>
 
-/** Samme form som `review` i content/, uten kildeliste. Bare studenten setter `checked`. */
+/** Samme form som `review` i content/, uten kildeliste. */
 const Review = z
   .strictObject({
-    status: z.enum(['draft', 'checked']),
     note: z.string().min(1).optional(),
   })
-  .default({ status: 'draft' })
+  .default({})
 
 export const Structure = z
   .strictObject({

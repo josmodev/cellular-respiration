@@ -208,18 +208,6 @@ describe('aminosyremetabolismen: innholdet er gyldig', () => {
     }
   })
 
-  test('ingenting er satt til «sjekket»', () => {
-    for (const id of OWN_REACTIONS) {
-      expect(graph.reactions.get(id)?.review.status, id).toBe('draft')
-      expect(graph.reactions.get(id)?.structureChange?.review.status ?? 'draft', id).toBe('draft')
-    }
-    for (const id of OWN_ENZYMES) expect(graph.enzymes.get(id)?.review.status, id).toBe('draft')
-    for (const id of OWN_PATHWAYS) expect(graph.pathways.get(id)?.review.status, id).toBe('draft')
-    for (const id of Object.keys(OWN_METABOLITES)) {
-      expect(graph.metabolites.get(id)?.review.status, id).toBe('draft')
-    }
-  })
-
   test('hver reaksjon har kjernesetning, «må kunne» og en side i forelesningen', () => {
     for (const id of OWN_REACTIONS) {
       const r = reaction(id)

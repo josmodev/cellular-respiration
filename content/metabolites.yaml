@@ -1,4 +1,4 @@
-# Metabolitter. Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+# Metabolitter.
 #
 # Rekkefølge: glykolysens hovedstoffer i den rekkefølgen de dannes, så laktat,
 # kofaktorene (sidebuene), og til slutt stoffer som foreløpig bare er regulatorer.
@@ -24,7 +24,6 @@
       note: >-
         Glukoneogenesen ender i fri glukose, som lever og nyre kan gi fra seg til blodet.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 2, 10 og 12' }
       - { source: lecture-gluconeogenesis, loc: 's. 19' }
@@ -67,7 +66,6 @@
     Fosfatgruppen gjør at molekylet ikke slipper ut gjennom plasmamembranen. Glukosen er
     dermed fanget i cellen.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 4, 11, 12, 30 og 38' }
       - { source: lecture-gluconeogenesis, loc: 's. 19' }
@@ -91,7 +89,6 @@
         Pentosefosfatveien er koblet tilbake til glykolysen her (transketolase og
         transaldolase).
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 4, 15, 16 og 33' }
 
@@ -112,7 +109,6 @@
     Mellomprodukt i glykolysen og aktivator av pyruvatkinase. Må ikke forveksles med
     regulatoren fruktose-2,6-bisfosfat.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 16, 18 og 34' }
 
@@ -135,7 +131,6 @@
       note: >-
         Glyserol fra nedbrytning av triacylglyserol går inn i glukoneogenesen via DHAP.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 18, 20, 21, 30 og 40' }
       - { source: lecture-gluconeogenesis, loc: 's. 6' }
@@ -157,7 +152,6 @@
     Forelesningen bruker forkortelsen G3P. Den brukes andre steder også om
     glyserol-3-fosfat, så pass på hvilket stoff som menes.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 4, 18, 20 og 23' }
 
@@ -181,7 +175,6 @@
   note: >-
     Energirik forbindelse. Fosfatgruppen på karbon 1 kan overføres til ADP og gi ATP.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 23, 24 og 30' }
       - { source: lecture-cellular-energy-atp, loc: 's. 20' }
@@ -199,7 +192,6 @@
       note: >-
         3-fosfoglyserat er utgangsstoff for aminosyren serin.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 24, 25 og 30' }
 
@@ -212,7 +204,6 @@
   kind: main
   carbons: 3
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 25' }
 
@@ -231,7 +222,6 @@
   note: >-
     Svært energirik forbindelse. Fosfatgruppen kan overføres til ADP og gi ATP.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 25, 30 og 34' }
       - { source: lecture-gluconeogenesis, loc: 's. 9' }
@@ -272,7 +262,6 @@
     laktat. Etanol dannes fra pyruvat bare i mikroorganismer (gjær og bakterier), ikke i
     menneskeceller.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 3, 25, 27 og 28' }
       - { source: lecture-gluconeogenesis, loc: 's. 9 og 22' }
@@ -290,7 +279,6 @@
         Laktat fra muskel fraktes med blodet til leveren, gjøres om til pyruvat av
         laktatdehydrogenase og brukes til glukoneogenese (Cori-syklusen).
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 27 og 28' }
       - { source: lecture-gluconeogenesis, loc: 's. 6 og 22' }
@@ -305,7 +293,6 @@
   kind: currency
   arc: energy
   pairedWith: adp
-  review: { status: draft }
 
 - id: adp
   name:
@@ -315,7 +302,6 @@
   kind: currency
   arc: energy
   pairedWith: atp
-  review: { status: draft }
 
 - id: pi
   name:
@@ -324,7 +310,6 @@
     abbr: Pᵢ
     aliases: [Pi, fosfat]
   kind: currency
-  review: { status: draft }
 
 - id: nad
   name:
@@ -336,7 +321,6 @@
   pairedWith: nadh
   note: >-
     Oksidert form. Tar opp elektroner og blir til NADH.
-  review: { status: draft }
 
 - id: nadh
   name:
@@ -356,7 +340,6 @@
     Den indre mitokondriemembranen slipper ikke NADH gjennom. Elektronene fra NADH i
     cytosol fraktes derfor inn med en skyttel.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 28' }
       - { source: lecture-electron-transport-chain, loc: 's. 2, 17 og 31' }
@@ -367,7 +350,6 @@
     en: H⁺
     aliases: [proton, hydrogenion, H+]
   kind: ion
-  review: { status: draft }
 
 - id: water
   name:
@@ -376,7 +358,6 @@
     abbr: H₂O
     aliases: [H2O]
   kind: currency
-  review: { status: draft }
 
 # ---------- regulatorer og signaler ----------
 
@@ -393,7 +374,6 @@
     nukleotidmetabolismen er AMP også et purinnukleotid som lages fra IMP og fra adenin, og
     som brytes ned til urinsyre.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 17' }
       - { source: lecture-nucleotide-metabolism, loc: 's. 23, 27, 32 og 36' }
@@ -417,7 +397,6 @@
     og brytes ned av FBPase-2, som er to deler av ett og samme enzym. Aktiverer PFK-1 og
     hemmer FBPase-1 i glukoneogenesen.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 17, 32 og 33' }
 
@@ -441,7 +420,6 @@
     hoper seg opp ved overskudd av karbohydrat, og aktiverer acetyl-CoA-karboksylase
     allosterisk.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 17' }
       - { source: lecture-gluconeogenesis, loc: 's. 15 og 18' }
@@ -459,7 +437,6 @@
   kind: main
   carbons: 3
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 34' }
       - { source: lecture-gluconeogenesis, loc: 's. 7 og 22' }
@@ -478,7 +455,6 @@
     insulin acetyl-CoA-karboksylase gjennom en proteinfosfatase, øker mengden av enzymet og
     aktiverer sitratlyasen. Høyt forhold mellom insulin og glukagon fremmer syntesen.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 31 og 33' }
       - { source: lecture-fatty-acid-synthesis, loc: 's. 17, 18 og 21' }
@@ -493,7 +469,6 @@
     gjennom AMP-aktivert proteinkinase, til at acetyl-CoA-karboksylase fosforyleres og blir
     inaktiv. Lavt forhold mellom insulin og glukagon fremmer nedbrytningen av fettsyrer.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 31 og 33' }
       - { source: lecture-fatty-acid-synthesis, loc: 's. 17, 18 og 21' }

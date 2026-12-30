@@ -94,7 +94,7 @@ const METABOLITES = `
   name: { nb: c, en: c }
   kind: main
   carbons: 2
-  review: { status: draft, sources: [{ source: lec-second }] }
+  review: { sources: [{ source: lec-second }] }
 - { id: d, name: { nb: d, en: d }, kind: main, carbons: 2 }
 - { id: charged, name: { nb: ladet, en: charged }, kind: currency }
 `
@@ -103,15 +103,15 @@ const ENZYMES = `
 - id: carrier-enzyme
   name: { nb: bæreren, en: carrier }
   kind: transporter
-  review: { status: draft, sources: [{ source: lec-second }] }
+  review: { sources: [{ source: lec-second }] }
 - id: example-enzyme
   name: { nb: eksempelenzymet, en: example enzyme }
   kind: enzyme
-  review: { status: draft, sources: [{ source: test-book }] }
+  review: { sources: [{ source: test-book }] }
 - id: sourceless-enzyme
   name: { nb: enzymet uten egne kilder, en: sourceless enzyme }
   kind: enzyme
-  review: { status: draft }
+  review: { sources: [] }
 `
 
 const REACTIONS = `
@@ -125,7 +125,7 @@ const REACTIONS = `
     - { m: b, side: out, role: main }
   reversible: false
   core: { oneLiner: Første trinn. }
-  review: { status: draft, sources: [{ source: lec-first, loc: 's. 1' }] }
+  review: { sources: [{ source: lec-first, loc: 's. 1' }] }
 
 # Hovedkilden står først. De to senere henvisningene er kryssreferanser.
 - id: bc
@@ -138,7 +138,6 @@ const REACTIONS = `
   reversible: true
   core: { oneLiner: Andre trinn. }
   review:
-    status: draft
     sources:
       - { source: lec-first }
       - { source: lec-second, loc: 's. 4' }
@@ -153,7 +152,7 @@ const REACTIONS = `
     - { m: d, side: out, role: main }
   reversible: false
   core: { oneLiner: Tredje trinn. }
-  review: { status: draft, sources: [{ source: lec-second }, { source: lec-first }] }
+  review: { sources: [{ source: lec-second }, { source: lec-first }] }
 
 # Viser til en forelesning fra støtteuken (moduluke 12) som eksempel.
 - id: da
@@ -165,7 +164,7 @@ const REACTIONS = `
     - { m: a, side: out, role: main }
   reversible: false
   core: { oneLiner: Fjerde trinn. }
-  review: { status: draft, sources: [{ source: test-book }, { source: lec-first }, { source: lec-support }] }
+  review: { sources: [{ source: test-book }, { source: lec-first }, { source: lec-support }] }
 
 # Ingen egne forelesninger: uken kommer fra enzymet. Frakter noe over veggen.
 - id: move-a
@@ -178,7 +177,7 @@ const REACTIONS = `
   reversible: true
   flags: [transport]
   core: { oneLiner: Flytter a fra utsiden til innsiden. }
-  review: { status: draft, sources: [{ source: test-book }] }
+  review: { sources: [{ source: test-book }] }
 
 # Ingen forelesning noe sted.
 - id: loose
@@ -190,7 +189,7 @@ const REACTIONS = `
     - { m: b, side: out, role: main }
   reversible: true
   core: { oneLiner: Et trinn uten forelesning. }
-  review: { status: draft }
+  review: { sources: [] }
 `
 
 const PATHWAYS = `
@@ -203,7 +202,7 @@ const PATHWAYS = `
     - { reaction: ab }
     - { reaction: bc }
   net: { a: -1, c: 1, charged: -1 }
-  review: { status: draft, sources: [{ source: lec-first }] }
+  review: { sources: [{ source: lec-first }] }
 
 # Egne kilder: den første forelesningen avgjør, selv om de fleste trinnene er fra uke 13.
 - id: onward
@@ -215,7 +214,7 @@ const PATHWAYS = `
     - { reaction: bc }
     - { reaction: cd }
   net: { a: -1, d: 1, charged: -1 }
-  review: { status: draft, sources: [{ source: lec-second }, { source: lec-first }] }
+  review: { sources: [{ source: lec-second }, { source: lec-first }] }
 
 # Ingen egne kilder: flest trinn har uke 13.
 - id: by-steps
@@ -226,7 +225,7 @@ const PATHWAYS = `
     - { reaction: bc }
     - { reaction: cd }
   net: { a: -1, d: 1, charged: -1 }
-  review: { status: draft }
+  review: { sources: [] }
 
 # Ett trinn fra hver uke: den tidligste vinner.
 - id: tied
@@ -236,7 +235,7 @@ const PATHWAYS = `
     - { reaction: cd, dir: forward }
     - { reaction: da }
   net: { c: -1, a: 1 }
-  review: { status: draft }
+  review: { sources: [] }
 
 - id: overridden
   name: { nb: overstyrt, en: overridden }
@@ -248,18 +247,18 @@ const PATHWAYS = `
     primary: 14
     also: [15]
     note: Bygger på et oppdiktet ark og må bekreftes.
-  review: { status: draft, sources: [{ source: lec-second }] }
+  review: { sources: [{ source: lec-second }] }
 
 - id: planned-later
   name: { nb: planlagt senere, en: planned later }
   status: planned
   moduleWeeks: { primary: 15, note: Står i blokkplanen. }
-  review: { status: draft }
+  review: { sources: [] }
 
 - id: planned-unknown
   name: { nb: planlagt uten uke, en: planned without week }
   status: planned
-  review: { status: draft }
+  review: { sources: [] }
 
 - id: loose-path
   name: { nb: løs vei, en: loose path }
@@ -268,7 +267,7 @@ const PATHWAYS = `
   steps:
     - { reaction: loose }
   net: { d: -1, b: 1 }
-  review: { status: draft }
+  review: { sources: [] }
 `
 
 const WEEKS = `
@@ -390,7 +389,7 @@ describe('skjema: moduleWeek på kilder og moduleWeeks på veier', () => {
     id: 'p',
     name: { nb: 'p', en: 'p' },
     status: 'planned',
-    review: { status: 'draft' },
+    review: { sources: [] },
   }
 
   test('moduleWeeks krever primary og note, og also er valgfritt', () => {

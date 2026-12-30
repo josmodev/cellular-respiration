@@ -39,7 +39,6 @@
         s. 32), men ikke i foreleserens egen punktliste (s. 17), som bare nevner AMP og
         fruktose-2,6-bisfosfat.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis }
 
@@ -61,7 +60,6 @@
         sitratsyntase, isositratdehydrogenase og α-ketoglutaratdehydrogenase
         (forelesning s. 32: tre regulerte enzymer).
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle }
 
@@ -76,7 +74,6 @@
     - malate-aspartate-shuttle
     - uncoupling
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain }
 
@@ -106,7 +103,6 @@
     Fruktose-2,6-bisfosfat foreleses både i glykolysen (moduluke 13) og i glukoneogenesen
     (moduluke 14). Reaksjonene som lager og fjerner stoffet, står her.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis }
 
@@ -119,7 +115,6 @@
     phosphorylase-kinase: aktiv fosforylasekinase
     protein-phosphatase-1: aktiv proteinfosfatase 1
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism }
 
@@ -139,7 +134,6 @@
         Enzymet sitter på cytosolsiden av membranen (og i ER). Aktiveringen regnes derfor
         som et trinn i cytosol, både i forelesningen (s. 9) og i sensorveiledningen.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis }
 
@@ -157,7 +151,6 @@
         irreversibelt og hastighetsbegrensende (s. 10). Lærebokfiguren på samme lysbilde
         tegner likevektspiler på alle tre trinnene.
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway }
 
@@ -204,7 +197,6 @@
     13 og 14 og står i områdene sine der. Reguleringsoppgavene og kortene for dem hører
     derfor til de områdene, ikke hit.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism }
 
@@ -267,7 +259,6 @@
     (moduluke 14, s. 13) går igjen der (s. 19). Det lysbildet viser, øves også i området
     for fettsyrenedbrytning, med spørsmålet q-malonyl-coa i moduluke 14.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism }
       - { source: lecture-fatty-acid-synthesis }
@@ -325,7 +316,6 @@
         Forelesningen sier bare «cytosol + smooth ER» om hele kolesterolsyntesen (s. 8),
         og oppgir ikke hvor enzymene fra lanosterol til kolesterol sitter.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism }
 
@@ -442,7 +432,6 @@
     (Xeroderma pigmentosum) har stikkordene «hovedtrekk i nukleotiders ny-syntese og
     sparesyntese» og «purinnedbrytning og dannelse av urinsyre».
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism }
       - { source: lecture-dna-nucleotides }
@@ -459,7 +448,6 @@
     - end-joining-repair
     - homologous-recombination
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair }
 
@@ -473,7 +461,6 @@
     - rrna-synthesis
     - trna-charging
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-1 }
       - { source: lecture-transcription-2 }
@@ -489,7 +476,6 @@
     - dna-methylation
     - enhancer-activation
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation }
 
@@ -502,7 +488,6 @@
     - translation-termination
     - er-targeting
   review:
-    status: draft
     sources:
       - { source: lecture-translation-1 }
       - { source: lecture-translation-2 }
@@ -516,7 +501,6 @@
     - protein-phosphorylation
     - ubiquitin-proteasome-pathway
   review:
-    status: draft
     sources:
       - { source: lecture-ptm }
 
@@ -527,6 +511,5 @@
     - mitochondrial-gene-expression
     - mitochondrial-dna-replication
   review:
-    status: draft
     sources:
       - { source: lecture-mitochondrial-dna }

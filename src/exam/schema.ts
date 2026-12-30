@@ -1,6 +1,6 @@
 // Skjema for eksamensøvingen (content/exam/): temaene, spørsmålene i de offisielle settene og
 // oppgavene som er laget etter dem. Samme regler som for resten av innholdet: ukjente nøkler gir
-// feil, og alt er utkast til studenten har kontrollert det.
+// feil.
 import { z } from 'zod'
 import { Id, ModuleWeekNumber, Review, SECTION_FIGURES } from '../model/schema'
 import { TISSUE_FIGURES } from '../tissue/schema'

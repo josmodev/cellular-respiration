@@ -164,7 +164,7 @@ describe('oksidativ fosforylering: innholdet er gyldig', () => {
     }
   })
 
-  test('alt er utkast, og alt viser til en forelesningsside', () => {
+  test('alt viser til en forelesningsside', () => {
     const own = [
       ...REACTIONS.map((id) => ({ id, review: reaction(id).review })),
       ...PATHWAYS.map((id) => ({ id, review: pathway(id).review })),
@@ -180,7 +180,6 @@ describe('oksidativ fosforylering: innholdet er gyldig', () => {
     ]
     expect(own.length).toBeGreaterThan(REACTIONS.length + PATHWAYS.length)
     for (const { id, review } of own) {
-      expect(review.status, id).toBe('draft')
       expect(review.sources.length, id).toBeGreaterThan(0)
       if (id === SHARED_WITH_TCA) {
         expect(review.sources.map((ref) => ref.source)).toContain(

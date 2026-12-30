@@ -21,8 +21,8 @@ Sist oppdatert 23.12.2026. Tallet er et skjønn over alt som er planlagt for met
 - DNA-replikasjonen (moduluke 16) er tegnet i kjernen, over transkripsjonen: replikasjonsgaffelen med ledende og lagging-tråd, telomerase, og reparasjonen. Baseeksisjon, nukleotideksisjon og mismatch-reparasjon møtes i samme gap i tråden, og dobbelttrådbrudd skjøtes direkte eller med homolog rekombinasjon. «Øv» har fått området DNA-replikasjon og reparasjon.
 - Genreguleringen (moduluke 17) er tegnet øverst i kjernen: åpning og lukking av kromatinet, DNA-metylering, og aktivering fra en enhancer med pil ned til transkripsjonen.
 - Modifikasjonene av ferdige proteiner (moduluke 18) er tegnet ved ru ER: veien fra ER til Golgi-apparatet, vitamin K-avhengig karboksylering, fosforylering, og ubiquitin og proteasomet. Mitokondrielt DNA har fått replikasjonen og genuttrykket sitt i matriks. «Øv» har fått tre nye områder.
-- «I mikroskopet»: navnene på organellene kan klikkes og viser hvordan cellekjernen, mitokondriet, ru ER, Golgi-apparatet, lysosomene og glykogenkornene ser ut i elektronmikroskopet, med egne tegninger, selvtest og plass til egne bilder.
-- «Vev» (`#/vev`): epitelvev fra modulukene 15 og 16, med åtte epiteltyper, overflaten og celleforbindelsene. Hver har egen tegning, kjennetegn, hvor den finnes og et spørsmål, og siden har egen øving. Lenkene til de digitale snittene fra kurs 3 og 4 vises bare lokalt. De andre vevstypene (kjertel, muskel, bindevev osv.) kommer etter.
+- «I mikroskopet»: navnene på organellene kan klikkes og viser hvordan cellekjernen, mitokondriet, ru ER, Golgi-apparatet, lysosomene og glykogenkornene ser ut i elektronmikroskopet, med egne tegninger ved siden av bilder av ekte snitt, og selvtest.
+- «Vev» (`#/vev`): epitelvev fra modulukene 15 og 16, med åtte epiteltyper, overflaten og celleforbindelsene. Hver har egen tegning, kjennetegn, hvor den finnes og et spørsmål, og siden har egen øving. Ved siden av hver tegning, også i øvingen og eksamensoppgavene, står bilder av ekte snitt fra forelesningene, eksamensoppgavene og Cavum microscopicum. Bildene ligger bare lokalt og vises ikke i den publiserte versjonen. Lenkene til de digitale snittene fra kurs 3 og 4 vises bare lokalt. De andre vevstypene (kjertel, muskel, bindevev osv.) kommer etter.
 - «Fremhev vev» i panelet «Lag»: lever, skjelettmuskel, fettvev, erytrocytter, nyre og tynntarm. Veiene som går i vevet, fremheves på kartet, og panelet viser vevet i mikroskopet og hvor aktive veiene er etter forelesningens vevstabell. Åtte av de ti radene i tabellen må kontrolleres mot oversiktsforelesningen (s. 13), som mangler lokalt.
 - Planen for moduluke 16–18 står under «Moduluke 15–18 og introen» og i blokkplanen.
 
@@ -47,7 +47,6 @@ Sist oppdatert 23.12.2026. Tallet er et skjønn over alt som er planlagt for met
 
 **Ikke ferdig**
 
-- Ingen av de ca. 760 innføringene er kontrollert mot kilde. Alt er merket «utkast» til studenten har sjekket det.
 - Integrert metabolisme i moduluke 27 er ikke forelest ennå og ikke påbegynt.
 - Strukturformler mangler for ketonlegemene, karnitin, mellomproduktene i β-oksidasjonen og glykogenstoffene. 3D-proteiner dekker bare en del av kartet.
 - Navn som fortsatt lekker under «Skjul navn».
@@ -136,7 +135,7 @@ Trinn 4 «Eksamen» (spørsmålene i `content/questions/<tema>.yaml`, i høyre p
 - Lukket bok: oppgaveteksten, spørsmålstypen, vekttallet, «gjenganger», «bygger på eksamen» og «Sensor ser etter N stikkord». Emnet og stikkordene står ikke i siden før «Vis sensorstikkord» (Ctrl+Enter), fordi emnet ofte er svaret, og listen over alle spørsmålene i temaet viser bare nummer, type, vekttall og siste resultat. Kartet viser temaet som én nøytral strek (masken `stage-4`); etter «Vis sensorstikkord» står navnene igjen, men reguleringen, merkene og fargen er fortsatt skjult.
 - Skriv svaret, eller kryss av «Jeg skriver på papir». Teksten lagres aldri i fremdriften; den huskes bare i minnet mens økten står på pause.
 - Etter «Vis sensorstikkord» står svaret låst over listen. Hvert tellende stikkord settes i tre stillinger: skrev det · delvis · ikke (1–9 skifter, A alle «skrev det», N alle «ikke»). «Delvis» teller halvt; piltastene flytter valget i en gruppe, og linjen over listen sier hva stillingene teller. Så «Gir ekstra» (`bonus`), «Sensor krever ikke» og kilden. «Ferdig vurdert» lagrer andelen (`q:<id>`, 100 % «husket», 80–99 % «usikker», under 80 % «husket ikke») og sier hva som mangler og hva som var delvis (ingenting «mangler» når `need` er oppfylt). Står alt på «ikke», må du trykke en gang til for å lagre 0. Et spørsmål stilles tidligst tre dager etter at stikkordene sist ble vist: forlates et spørsmål med stikkordene vist uten vurdering (et annet spørsmål fra listen, økten avsluttes eller byttes, siden lukkes), lagres det som vist, og et vurdert spørsmål kommer ikke igjen i samme økt.
-- Et tellende stikkord satt til «ikke» henter frem høyst to oppgaver lavere i trappen (reguleringskortet og «Hva skjer når» for trinnet) når du har møtt dem; ellers står de som anbefaling. Koblingen er stikkordets egne `links` (nytt valgfritt felt), ellers spørsmålets `links.reactions` når spørsmålet har nøyaktig én reaksjon og stikkordet selv handler om styringen og nevner en regulator på den (da oppgavene om de nevnte regulatorene først). Gjengangerne har stikkordkoblinger (`keywords[].links`, utkast); de andre spørsmålene har det ikke ennå. Uten kobling hentes ingenting frem for spørsmål med flere reaksjoner, eller for stikkord om noe annet enn styringen, og panelet sier det. Det som er hentet frem, kan tas med en gang («Ta dem nå»): det starter dagens repetisjon med bare de oppgavene, og oppsummeringen etterpå har «Tilbake til eksamensspørsmålene i …». Oppsummeringen av trinn 4 tilbyr i tillegg trinn 3 for det som bare ble anbefalt.
+- Et tellende stikkord satt til «ikke» henter frem høyst to oppgaver lavere i trappen (reguleringskortet og «Hva skjer når» for trinnet) når du har møtt dem; ellers står de som anbefaling. Koblingen er stikkordets egne `links` (nytt valgfritt felt), ellers spørsmålets `links.reactions` når spørsmålet har nøyaktig én reaksjon og stikkordet selv handler om styringen og nevner en regulator på den (da oppgavene om de nevnte regulatorene først). Gjengangerne har stikkordkoblinger (`keywords[].links`); de andre spørsmålene har det ikke ennå. Uten kobling hentes ingenting frem for spørsmål med flere reaksjoner, eller for stikkord om noe annet enn styringen, og panelet sier det. Det som er hentet frem, kan tas med en gang («Ta dem nå»): det starter dagens repetisjon med bare de oppgavene, og oppsummeringen etterpå har «Tilbake til eksamensspørsmålene i …». Oppsummeringen av trinn 4 tilbyr i tillegg trinn 3 for det som bare ble anbefalt.
 - Økten er inntil tre spørsmål, gjengangerne først. Første gang i trinnet vises ett spørsmål løst (lavest vekttall, ikke et nøkkelspørsmål): stikkordene ett om gangen, så «Sensor krever ikke». Det vurderes ikke.
 - Veiledende tid per spørsmål («ca. 14 min»): vekttallet × minutter per vekttall, regnet av eksamensformatet (`examFormat`) i `content/questions/sets.yaml`. Mangler formatet, står merket «tid ikke oppgitt».
 
@@ -169,7 +168,7 @@ Eksamensøvingen (`#/ov/eksamen`, `src/exam/`) ligger under «Andre måter å ø
 
 ### Eksamenssettene
 
-Settene (SPEC §4.3) står som regler i `content/questions/sets.yaml` (utkast), ikke som lister over spørsmål. De trekkes av `src/quiz/sets.ts` (`planSet`) fra trinn 4 i alle temaene i pensum hittil, og spørsmål som hviler (stikkordene vist for under tre dager siden), er ikke med:
+Settene (SPEC §4.3) står som regler i `content/questions/sets.yaml`, ikke som lister over spørsmål. De trekkes av `src/quiz/sets.ts` (`planSet`) fra trinn 4 i alle temaene i pensum hittil, og spørsmål som hviler (stikkordene vist for under tre dager siden), er ikke med:
 
 - «Gjengangere»: alle spørsmålene med `askedRepeatedly`, uten mål for vekttall.
 - «Moduluke 13», «14», «15»: ukens spørsmål, gjengangerne først, så `exam-paraphrased`, så resten, og det som aldri er spurt om, sist, opp til målet (`targetPoints`).
@@ -326,11 +325,9 @@ Modellen bygges ut trinn for trinn. Første versjon har bare metabolitt, enzym, 
 
 Feil på et studiekart blir til feil man pugger, så dette er den viktigste delen av planen.
 
-- Hver innføring har status **utkast** eller **sjekket**. Bare du setter «sjekket», aldri AI-assistenten.
-- «Sjekket» krever kilde: forelesning (fil og side) eller lærebok (utgave og kapittel).
+- Hver innføring viser til kilden: forelesning (fil og side) eller lærebok (utgave og kapittel). Finner du en feil, rettes den i innholdet.
 - Automatiske tester kontrollerer at alle referanser finnes, at veiene henger sammen trinn for trinn, og at utregnet energiutbytte stemmer med kjente fasitsvar (for eksempel glykolyse netto 2 ATP + 2 NADH; sitronsyresyklus 3 NADH + 1 FADH₂ + 1 GTP per acetyl-CoA).
 - Tall og begreper følger foreleserens konvensjon som standard. Der den avviker fra nyere lærebøker, vises begge med forklaring.
-- En egen side i appen viser hvor mye som er utkast og hvor mye som er sjekket.
 - For hver vei genereres en enkel tabell (trinn, enzym, kofaktorer, regulering) som brukes til korrektur mot kilden.
 
 ## Mappestruktur
