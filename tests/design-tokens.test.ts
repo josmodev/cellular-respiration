@@ -320,3 +320,23 @@ describe('kartets egne farger', () => {
     expect(tokens.get('--trail-on')).toBe('#2a1c00')
   })
 })
+
+describe('fargene i «Lyset»', () => {
+  test.each(['light', 'dark'] as const)('er lesbare i %s tema', (theme) => {
+    const on = (name: string, bg: string) => contrast(resolve(name, theme), resolve(bg, theme))
+    for (const bg of ['--map-bg', '--compartment-cytosol', '--light-panel']) {
+      for (const name of ['--light-ink', '--light-muted', '--light-on']) {
+        expect(on(name, bg), `${name} på ${bg}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+    for (const name of ['--light-right', '--light-wrong']) {
+      expect(on(name, '--light-panel'), name).toBeGreaterThanOrEqual(4.5)
+      expect(on('--light-on-text', name), `tekst på ${name}`).toBeGreaterThanOrEqual(4.5)
+    }
+    expect(on('--light-on-text', '--light-on')).toBeGreaterThanOrEqual(4.5)
+    // Streker og merker i cellen.
+    for (const name of ['--light-glow', '--light-halo', '--trip-mark']) {
+      expect(on(name, '--compartment-cytosol'), name).toBeGreaterThanOrEqual(3)
+    }
+  })
+})

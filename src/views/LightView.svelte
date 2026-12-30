@@ -445,7 +445,7 @@
     --c-focus: var(--light-on);
   }
 
-  /* Toningen bak kortet og tidslinjen, så teksten alltid står på mørk bunn. */
+  /* Toningen bak kortet og tidslinjen, så teksten alltid står på rolig bunn. */
   .light:not(.playing)::after {
     content: '';
     position: absolute;
@@ -480,6 +480,7 @@
     padding: var(--space-4) var(--space-6) var(--space-6);
     border-radius: var(--radius-lg);
     background: var(--light-panel);
+    box-shadow: var(--shadow-3);
   }
 
   .panel header {
@@ -695,7 +696,7 @@
   }
 
   .timeline .open {
-    border-top: 3px solid var(--light-on);
+    border-top: 3px solid var(--light-glow);
     color: var(--light-ink);
   }
 

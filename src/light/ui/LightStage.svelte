@@ -496,7 +496,7 @@
   }
 
   .route .core {
-    stroke: color-mix(in oklab, var(--light-on) var(--l), var(--light-off));
+    stroke: color-mix(in oklab, var(--light-glow) var(--l), var(--light-off));
     stroke-width: 2.2px;
   }
 
@@ -505,7 +505,7 @@
   }
 
   .route .halo {
-    stroke: var(--light-halo);
+    stroke: var(--light-aura);
     stroke-width: 15px;
     stroke-opacity: 0;
   }
@@ -519,7 +519,7 @@
   }
 
   .route .flow {
-    stroke: var(--light-on);
+    stroke: var(--light-glow);
     stroke-width: 6px;
     stroke-dasharray: 0.1px 79.9px;
     animation: flow 3.6s linear infinite;
@@ -557,7 +557,7 @@
   }
 
   .dot {
-    fill: color-mix(in oklab, var(--light-on) var(--l), var(--compartment-cytosol));
+    fill: color-mix(in oklab, var(--light-glow) var(--l), var(--compartment-cytosol));
     stroke: var(--light-muted);
     stroke-width: 2px;
     transition: fill 1.4s;
@@ -568,8 +568,8 @@
   }
 
   .place-lit .dot {
-    fill: var(--light-on);
-    stroke: var(--light-on);
+    fill: var(--light-glow);
+    stroke: var(--light-glow);
   }
 
   .place-locked .dot {
@@ -668,7 +668,7 @@
   }
 
   .gate.now rect {
-    fill: var(--trip-body);
+    fill: var(--trip-mark);
   }
 
   .gate.open .upper {
@@ -685,7 +685,7 @@
 
   .mark circle {
     fill: var(--compartment-cytosol);
-    stroke: var(--trip-body);
+    stroke: var(--trip-mark);
     stroke-width: 3px;
   }
 
@@ -696,7 +696,7 @@
   }
 
   .mark-up circle {
-    fill: var(--trip-body);
+    fill: var(--trip-mark);
     scale: 1.5;
     transition: scale 0.6s;
   }

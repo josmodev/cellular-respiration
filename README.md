@@ -97,7 +97,7 @@ Forsiden (`src/views/LightView.svelte`, `src/light/`) er planen frem til eksamen
 - «Alarmen» (`content/exam/alarms.yaml`) er noe som går galt i cellen: si hva som øker og synker, og se det skje på kartet. Scenarioer utenfor forelesningene er merket i `review.note`, og notatet vises etter svaret.
 - Ellers er en runde åtte oppgaver fra samme sted: trinn, alarmer eller signaler, og eksamensoppgaver til slutt. Det du bommer på, kommer igjen i samme runde.
 - Lyset regnes ut av resultatene som alt er lagret (`src/light/light.ts`), så øving andre steder teller med, og ingenting nytt lagres. «Planen i dag» setter stedene med flest poeng å hente først.
-- Lyset er alltid mørkt. Fargene (`--light-*`, `--trip-*`) står i `src/app.css`.
+- Lyset følger fargetemaet. Fargene (`--light-*`, `--trip-*`) står i `src/app.css`, med én verdi for lyst og én for mørkt tema.
 
 ### Øving i kartet (trinn 1–4)
 
