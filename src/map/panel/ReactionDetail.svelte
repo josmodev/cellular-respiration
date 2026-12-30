@@ -21,6 +21,8 @@
   import { type Graph, pathwaysOfReaction, productsOf, substratesOf } from '../../model/graph'
   import { fullName, nameTerm, shortName } from '../../model/names'
   import type { Reaction, Regulation } from '../../model/schema'
+  import { loadCatalog } from '../../quiz/catalog'
+  import { DEPTH_UI } from '../../quiz/practiceText'
   import { app, type SelectableKind } from '../../store/app.svelte'
   import { getStructure, pairOf } from '../../structure'
   import Icon from '../../ui/Icon.svelte'
@@ -106,6 +108,8 @@
     }
   })
 
+  /** Hvor godt trinnet må kunnes til eksamen, eller undefined for trinn utenfor «Øv». */
+  const examLevel = $derived(loadCatalog().depth?.reactions.get(reaction.id))
   const enzyme = $derived(reaction.enzyme ? (graph.enzymes.get(reaction.enzyme) ?? null) : null)
   /** Modulukene trinnet hører til, og støtteukene som markerer det (src/derive/moduleWeeks.ts). */
   const weeks = $derived(weekIndex(graph).reactions.get(reaction.id))
@@ -308,6 +312,7 @@
   {#snippet panel(id)}
     {#if id === 'overview'}
       <MoreText text={reaction.core.oneLiner} class="ip-lead" />
+      {#if examLevel}<p class="ip-muted">{DEPTH_UI.step[examLevel]}</p>{/if}
 
       <PanelEquation
         {graph}

@@ -151,6 +151,27 @@ export const GeneticCode = z.strictObject({
   review: Review,
 })
 
+/** Hvor godt trinnene på kartet må kunnes til eksamen (content/exam/depth.yaml). */
+export const ExamDepth = z.strictObject({
+  areas: z.array(
+    z.strictObject({
+      area: Id,
+      /** Hva eksamen krever av temaet. */
+      demand: Nb,
+      know: z.array(Id),
+      recognise: z.array(Id),
+      orient: z.array(Id),
+      /** Stoffene som må kunnes utenat. Uten feltet: hovedstoffene i `know`. */
+      metabolites: z.array(Id).optional(),
+      /** Enzymer fra andre temaers trinn som tas med når veien gås i dette temaet. */
+      enzymes: z.array(Id).optional(),
+    }),
+  ),
+  review: Review,
+})
+
+export type ExamDepth = z.infer<typeof ExamDepth>
+export type AreaDepth = ExamDepth['areas'][number]
 export type ExamTopics = z.infer<typeof ExamTopics>
 export type ExamPapers = z.infer<typeof ExamPapers>
 export type ExamPaper = ExamPapers['papers'][number]

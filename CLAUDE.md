@@ -30,4 +30,4 @@ Interaktivt kart over cellerespirasjon og metabolisme, studiehjelp for MED1100 (
 
 ## Git
 
-- Commit og push bare når det blir bedt om det.
+- Når arbeidet er ferdig og `npm run check` er grønn: commit på en egen gren, push, åpne en pull request og merge til `main`, uten å spørre først.

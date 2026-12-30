@@ -278,14 +278,14 @@ describe('«Neste» på Øv-siden', () => {
     expect(pick?.areaId).toBe('a-started')
   })
 
-  test('lavest trinn går fortsatt foran; uten påbegynte avgjør den tyngste uken', () => {
+  test('uten eksamensvekter går lavest trinn foran; uten påbegynte avgjør den tyngste uken', () => {
     expect(
       recommendation(weeks([row('a', 13, 2, true), row('b', 14, 1, false)]), points)?.areaId,
     ).toBe('b')
     expect(
       recommendation(weeks([row('a', 13, 1, false), row('b', 14, 1, false)]), points)?.areaId,
     ).toBe('b')
-    expect(OV_PAGE.nextWhy).toContain('i gang')
+    expect(OV_PAGE.nextWhy).toContain('mest å hente')
   })
 })
 

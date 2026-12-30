@@ -79,7 +79,9 @@ describe('trinn 1: det «Vis svar» fylte inn, skjules igjen ved vurdering', () 
   })
 
   test('de to F2,6BP-trinnene spør om samme enzym: samme maske, så skjulingen må skje i rate()', () => {
-    const area = stairOfArea(stairs, 'area-gluconeogenesis')!
+    // Uten eksamensnivåer: der har begge trinnene kort.
+    const full = buildStairs(graph, { ...catalog, depth: null }, null)
+    const area = stairOfArea(full, 'area-gluconeogenesis')!
     const pfk2Cards = area.steps[0].tasks
       .map((task) => cardsById.get(task.key)!)
       .filter((card) => card.kind === 'enzyme-of')

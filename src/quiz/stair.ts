@@ -11,7 +11,8 @@
 //
 // Koden kjenner ingen biokjemi. Kjernen (det som teller i trinn 1 og 2) utledes av flagg,
 // `reversible`, `regulation`, spørsmålenes `links` (reaksjoner, enzymer og stoffer) og `hub`
-// i innholdet.
+// i innholdet, og avgrenses av eksamensnivåene i content/exam/depth.yaml: bare det som må
+// kunnes utenat, er kjerne, og det som bare er til orientering, øves ikke.
 // Alt regnes innenfor «Pensum hittil» (til og med moduluke N).
 //
 // Tersklene er designvalg, ikke fakta, og står som navngitte konstanter her.
@@ -20,6 +21,7 @@ import type { Reaction } from '../model/schema'
 import { inPensum } from './areas'
 import { type CardKind, countsAsIrreversible } from './cards'
 import type { Catalog } from './catalog'
+import { cardAtDepth, depthOf } from './depth'
 import { hubPosableUpTo } from './hubs'
 import type { MapPrompt } from './mapquiz'
 import type { Attempt } from './progress'
@@ -194,7 +196,15 @@ export interface StairStep {
 /* ---------- kjernen ---------- */
 
 export type CoreReason =
-  'rate-limiting' | 'committed' | 'irreversible' | 'regulated' | 'exam-link' | 'participant' | 'hub'
+  | 'rate-limiting'
+  | 'committed'
+  | 'irreversible'
+  | 'regulated'
+  | 'exam-link'
+  | 'participant'
+  | 'hub'
+  /** Står under `know` i content/exam/depth.yaml. */
+  | 'exam-depth'
 
 export interface CoreReaction {
   id: string
@@ -205,7 +215,7 @@ export interface CoreReaction {
   week: number
 }
 
-export type CoreMetaboliteReason = 'participant' | 'hub' | 'exam-link'
+export type CoreMetaboliteReason = 'participant' | 'hub' | 'exam-link' | 'exam-depth'
 
 export interface CoreMetabolite {
   id: string
@@ -313,14 +323,18 @@ function reactionReasons(reaction: Reaction): CoreReason[] {
  * stoffene et spørsmål i pensum lenker til (`links.metabolites`) når de er hovedstoff i en
  * av temaets veier. Stofflenkene er et tillegg til SPEC 2.6, som bare nevner reaksjonene.
  * Bare det som er i pensum til og med `uptoWeek`.
+ *
+ * Har temaet eksamensnivåer (`catalog.depth`), bestemmer de: kjernen er trinnene under `know`,
+ * og stoffene i `metabolites` (uten feltet: hovedstoffene i trinnene).
  */
 export function deriveCore(
   graph: Graph,
-  catalog: Pick<Catalog, 'index' | 'questions'>,
+  catalog: Pick<Catalog, 'index' | 'questions' | 'depth'>,
   area: Area,
   uptoWeek: number | null,
 ): Core {
   const { index } = catalog
+  const depth = catalog.depth?.areas.get(area.id)
   const pathwayIds = areaPathways(graph, area)
   const order = pathOrder(graph, pathwayIds)
 
@@ -356,6 +370,10 @@ export function deriveCore(
     const reasons = reactionReasons(reaction)
     const questions = linkedBy.get(reactionId) ?? []
     if (questions.length > 0) reasons.push('exam-link')
+    if (depth) {
+      if (depthOf(catalog.depth, reactionId) !== 'know') continue
+      reasons.push('exam-depth')
+    }
     if (reasons.length === 0) continue
     reactions.push({
       id: reactionId,
@@ -387,6 +405,13 @@ export function deriveCore(
     const pathwayWeek = index.weekOfPathway.get(pathwayId) ?? area.moduleWeek
     for (const step of pathwaySteps(graph, pathwayId)) {
       for (const p of [...step.substrates, ...step.products]) {
+        if (depth?.metabolites) {
+          if (depth.metabolites.includes(p.m) && inPensum(pathwayWeek, uptoWeek)) {
+            const via = coreIds.has(step.reaction.id) ? step.reaction.id : undefined
+            addMetabolite(p.m, 'exam-depth', pathwayWeek, via)
+          }
+          continue
+        }
         if (coreIds.has(step.reaction.id)) {
           addMetabolite(
             p.m,
@@ -398,6 +423,7 @@ export function deriveCore(
         if (graph.metabolites.get(p.m)?.hub && inPensum(pathwayWeek, uptoWeek)) {
           addMetabolite(p.m, 'hub', pathwayWeek)
         }
+        if (depth) continue
         // Både veien og trinnet må være i pensum (et delt trinn kan høre til en tidligere uke).
         const stepWeek = Math.max(
           pathwayWeek,
@@ -546,7 +572,7 @@ export function buildStairs(graph: Graph, catalog: Catalog, uptoWeek: number | n
 
   // Kartoppgavene, etter nøkkel: én oppgave per nøkkel, eid av ett tema.
   const mapTasks = new Map<string, StairTask>()
-  const mapPrompts = catalog.mapPrompts
+  const ownedPrompts = catalog.mapPrompts
     .map((prompt) => ({ prompt, owner: mapOwner(graph, catalog, prompt) }))
     .filter(
       (entry): entry is { prompt: MapPrompt; owner: MapOwner } =>
@@ -566,6 +592,27 @@ export function buildStairs(graph: Graph, catalog: Catalog, uptoWeek: number | n
     for (const id of core.enzymeIds) coreEnzymeIds.add(id)
   }
 
+  // Det som skal kjennes igjen på kartet: hovedstoffene og enzymene i trinn over `orient`.
+  const findable = new Set<string>()
+  if (catalog.depth) {
+    for (const id of coreMetaboliteIds) findable.add(`metabolite:${id}`)
+    for (const id of index.ofReaction.keys()) {
+      if (depthOf(catalog.depth, id) === 'orient') continue
+      const reaction = graph.reactions.get(id)
+      if (reaction?.enzyme) findable.add(`enzyme:${reaction.enzyme}`)
+      for (const p of reaction?.participants ?? []) {
+        if (p.role === 'main') findable.add(`metabolite:${p.m}`)
+      }
+    }
+  }
+  const posed = ({ prompt }: { prompt: MapPrompt }): boolean => {
+    if (!catalog.depth) return true
+    if (prompt.mode === 'find') return findable.has(`${prompt.target}:${prompt.id}`)
+    return (prompt.target === 'enzyme' ? coreEnzymeIds : coreMetaboliteIds).has(prompt.id)
+  }
+
+  const mapPrompts = ownedPrompts.filter(posed)
+
   const areas: AreaStair[] = []
   for (const area of index.areas) {
     const pathwayIds = areaPathways(graph, area)
@@ -577,13 +624,16 @@ export function buildStairs(graph: Graph, catalog: Catalog, uptoWeek: number | n
     const cardTasks: StairTask[] = []
     for (const card of catalog.cards) {
       if (card.area.id !== area.id || !inPensum(card.week, uptoWeek)) continue
+      if (!cardAtDepth(graph, card, catalog.depth)) continue
       const step = stepOfCardKind(card.kind)
       const enzymeId =
         (card.reactionId ? graph.reactions.get(card.reactionId)?.enzyme : undefined) ?? undefined
       let core1 = false
       if (step === 1) {
         if (card.kind === 'enzyme-of' || card.kind === 'reaction-of') {
-          core1 = card.reactionId !== undefined && core.reactionIds.has(card.reactionId)
+          core1 =
+            card.reactionId !== undefined &&
+            (catalog.depth !== null || core.reactionIds.has(card.reactionId))
         } else if (card.kind === 'compartment-enzyme') {
           core1 = enzymeId !== undefined && core.enzymeIds.has(enzymeId)
         }
@@ -667,8 +717,19 @@ export function buildStairs(graph: Graph, catalog: Catalog, uptoWeek: number | n
       mapPrompts.filter(({ owner }) => owner.areaId === area.id),
       promptPosition,
     ).map(mapTaskOf)
-    const roundA = onPath.filter(({ prompt }) => prompt.mode === 'find').map(mapTaskOf)
-    const roundB = onPath.filter(({ prompt }) => prompt.mode === 'name').map(mapTaskOf)
+    // Med eksamensnivåer går runden bare innom temaets egne navn, så glukoneogenesen ikke
+    // spør om hele glykolysen en gang til. De andre navnene står på kartet (`shownNames`).
+    const depth = catalog.depth?.areas.get(area.id)
+    const here = new Set<string>()
+    if (depth) {
+      for (const id of core.metaboliteIds) here.add(`metabolite:${id}`)
+      for (const id of [...core.enzymeIds, ...(depth.enzymes ?? [])]) here.add(`enzyme:${id}`)
+    }
+    const inRound = ({ prompt, owner }: Entry): boolean =>
+      !depth || owner.areaId === area.id || here.has(`${prompt.target}:${prompt.id}`)
+    const path = onPath.filter(inRound)
+    const roundA = path.filter(({ prompt }) => prompt.mode === 'find').map(mapTaskOf)
+    const roundB = path.filter(({ prompt }) => prompt.mode === 'name').map(mapTaskOf)
     const roundC = step2Owned.filter((task) => task.family === 'map-name')
 
     /* --- trinn 3 runde A og B: «Hva skjer når» --- */
@@ -710,17 +771,19 @@ export function buildStairs(graph: Graph, catalog: Catalog, uptoWeek: number | n
     const questions = catalog.questions.filter(
       (question) => question.area === area.id && inPensum(question.moduleWeek, uptoWeek),
     )
+    // Det som aldri er spurt om, teller bare når temaet ellers har for få spørsmål.
+    const asked = questions.filter((question) => !isNeverAsked(question)).length
     // Gjengangerne først, så temaene etter hvor ofte de er spurt om. Aldri spurt om: sist.
     const orderedQuestions = [
       ...questions.filter((question) => question.askedRepeatedly),
       ...questions.filter((question) => !question.askedRepeatedly).sort(byExamPapers),
     ]
-    const questionTasks: StairTask[] = orderedQuestions.map((question) => ({
+    const questionTasks: StairTask[] = orderedQuestions.map((question, at) => ({
       key: `q:${question.id}`,
       family: 'question',
       step: 4,
       rounds: [],
-      counts: true,
+      counts: !isNeverAsked(question) || (asked < MIN_COUNTING_TASKS && at < MIN_COUNTING_TASKS),
       core: false,
       areaId: area.id,
       areaIds: [area.id],
@@ -807,6 +870,32 @@ export function buildStairs(graph: Graph, catalog: Catalog, uptoWeek: number | n
     )
   }
   return { uptoWeek, areas, across, tasks }
+}
+
+/**
+ * Navnene på temaets veier som ikke spørres om i runden: de står på kartet som holdepunkter.
+ * Nøklene er de kartmasken bruker (`enzymes:<id>`, `metabolites:<id>`).
+ */
+export function shownNames(
+  graph: Graph,
+  stair: AreaStair,
+  round: Round,
+): `${'enzymes' | 'metabolites'}:${string}`[] {
+  const step = stair.steps[1]
+  const posed = new Set(
+    [...(step.rounds[round === 'A' ? 'A' : 'B'] ?? []), ...(step.rounds[round] ?? [])].map((task) =>
+      task.key.replace(/^map:(name|find):/, ''),
+    ),
+  )
+  const { enzymes, metabolites } = pathOrder(graph, areaPathways(graph, stair.area))
+  return [
+    ...[...enzymes.keys()]
+      .filter((id) => !posed.has(`enzyme:${id}`))
+      .map((id) => `enzymes:${id}` as const),
+    ...[...metabolites.keys()]
+      .filter((id) => !posed.has(`metabolite:${id}`))
+      .map((id) => `metabolites:${id}` as const),
+  ]
 }
 
 /* ---------- dagsforsøk og verdi ---------- */

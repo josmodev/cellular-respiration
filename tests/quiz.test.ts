@@ -44,6 +44,7 @@ import {
   MIN_HUB_ENTRIES,
   scoredHubEntries,
 } from '../src/quiz/hubs'
+import { regulationAtDepth } from '../src/quiz/depth'
 import { classifyQuizFile, loadQuiz, parseQuiz } from '../src/quiz/load'
 import { generateMapPrompts, mapRound, matchesName, normalizeName } from '../src/quiz/mapquiz'
 import {
@@ -596,7 +597,7 @@ describe('reguleringsoppgaver, ekte innhold', () => {
   const items = catalog.regulation
 
   test('samme innhold gir samme oppgaver', () => {
-    const again = generateRegulationItems(graph, catalog.index)
+    const again = regulationAtDepth(generateRegulationItems(graph, catalog.index), catalog.depth)
     expect(again.map((item) => [item.id, item.rows.map((row) => row.key)])).toEqual(
       items.map((item) => [item.id, item.rows.map((row) => row.key)]),
     )

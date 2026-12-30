@@ -102,7 +102,7 @@ Trinn 1 (navnekortene fra `src/quiz/cards.ts`, uendret):
 Trinn 2:
 
 - Runde A «Finn»: navnet står i oppgavelinjen, og du klikker på riktig blanke etikett. Én navnetype om gangen (enzymer, så stoffer).
-- Runde B «Navngi langs veien»: kartet markerer ett mål, og du skriver navnet. Hele veien, i bolker på inntil 12. Riktige svar blir stående.
+- Runde B «Navngi langs veien»: kartet markerer ett mål, og du skriver navnet. Navnene som må kunnes utenat (`know` i `content/exam/depth.yaml`), i veiens rekkefølge og i bolker på inntil 12; de andre navnene står på kartet som holdepunkter. Riktige svar blir stående.
 - Runde C «Navngi blandet»: som B, men stokket, og navnet skjules igjen etter hvert svar. Bare runde C lagres (`map:name:…`) og kommer igjen senere. A og B teller bare i dagstelleren.
 - Oppgavelinjen står nederst i kartet over statuslinjen. Enter svarer og går videre, Esc lukker økten, og statuslinjen viser «Fortsett øvingen →». Reisen og økten går aldri samtidig. Masken står også mens økten er på pause (merket «Navn skjult for øvingen ×» avslutter den), og det som var skrevet, står i feltet når økten fortsetter. Tar en reise eller en annen visning kartet mens en oppgave venter, flyttes oppgaven bakerst. Under en maske står adressen på `#/kart`, aldri `#/r/<id>`, fordi id-en kan røpe enzymnavnet.
 - Adressen `#/kart?ov=area-glycolysis&trinn=2` starter en økt (`trinn=1`, `trinn=3` og `trinn=4` de trinnene, uten trinn det «Fortsett» peker på). `ov=idag` starter dagens repetisjon, `ov=knutepunkter` knutepunktene og `ov=sett:<id>` et eksamenssett (`repeated`, `module-week-13`, `module-week-14`, `module-week-15`, `metabolism`).
@@ -151,9 +151,10 @@ Lastes siden på nytt mens en økt finnes, sier kartet fra om at økten er avslu
 
 - `content/exam/papers.yaml` fører hvert spørsmål i settene på et tema fra `content/exam/topics.yaml`, med vekttall. Plasseringen er et anslag. Et tema i minst tre sett er en gjenganger.
 - `content/exam/tasks/` har oppgavene, i sju typer: velg, riktig/galt, sett navn på en tegning, koble, rekkefølge, kort svar med stikkord, og regning med nye tall hver gang. Epiteloppgavene lages i tillegg av `content/tissue/`.
+- `content/exam/depth.yaml` sier hvor godt hvert trinn på kartet må kunnes: utenat, kjenne igjen, eller bare til orientering. Trappen (`src/quiz/stair.ts`) følger nivåene, så trinn som bare er til orientering, øves ikke. Nivåene er et anslag etter settene, sensorveiledningene og læringsutbyttene.
 - Trekningen (`src/exam/session.ts`) vekter temaene etter hvor mange sett de er med i. Det du svarte feil på, kommer igjen først, og det som sitter, hviler. En blandet økt har høyst tre oppgaver fra samme del av pensum og ingen gjentatte hovedtemaer.
 - `#/ov/eksamen/<id>` øver på én gruppe eller ett tema. «Pensum hittil» gjelder også her.
-- Spørsmålene på kartet har `examTopics`. Er listen tom, eller er temaet aldri spurt om, merkes spørsmålet «ikke spurt om 2022–2026» og kommer sist. «Neste» på Øv-siden velger temaet som gir flest vekttall når flere står likt.
+- Spørsmålene på kartet har `examTopics`. Er listen tom, eller er temaet aldri spurt om, merkes spørsmålet «ikke spurt om 2022–2026» og kommer sist. Det teller bare i trappen når temaet har færre enn tre spørsmål som er spurt om. «Neste» på Øv-siden velger temaet der du har mest å hente: vekttallene ganget med det som gjenstår.
 
 ### Eksamenssettene
 

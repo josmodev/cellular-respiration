@@ -27,6 +27,7 @@ const REASON_LABELS: Record<CoreReason, string> = {
   'exam-link': 'lenket fra spørsmål',
   participant: 'substrat eller produkt i et kjernetrinn',
   hub: 'knutepunkt (hub)',
+  'exam-depth': 'må kunnes utenat (content/exam/depth.yaml)',
 }
 
 function percent(value: number): string {

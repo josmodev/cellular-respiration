@@ -1,4 +1,4 @@
-// Leser og validerer content/exam/: topics.yaml, papers.yaml, genetic-code.yaml og oppgavene i
+// Leser og validerer content/exam/: topics.yaml, papers.yaml, depth.yaml, genetic-code.yaml og oppgavene i
 // tasks/. Som resten av øvingen er det ikke en del av grafen. Lasteren kaster aldri: feil meldes
 // som problemer, i samme format som resten av innholdet.
 import { parseDocument } from 'yaml'
@@ -13,6 +13,7 @@ import type { TissueEntry } from '../tissue/schema'
 import { PLACEHOLDERS } from './generate'
 import { buildProfile, type ExamProfile } from './profile'
 import {
+  ExamDepth,
   ExamPapers,
   ExamTask,
   ExamTopics,
@@ -25,6 +26,7 @@ export interface ExamContent {
   profile: ExamProfile
   tasks: Task[]
   code: Code
+  depth: ExamDepth
 }
 
 export interface ExamLoadResult {
@@ -62,6 +64,7 @@ export function parseExam(
   let topics: ExamTopics = { groups: [], topics: [], review: DRAFT }
   let papers: ExamPapers = { papers: [], review: DRAFT }
   let code: Code = { aminoAcids: [], stop: [], start: 'AUG', review: DRAFT }
+  let depth: ExamDepth = { areas: [], review: DRAFT }
   const tasks: Task[] = []
   const taskFiles = new Map<Task, string>()
 
@@ -109,6 +112,7 @@ export function parseExam(
     if (file.endsWith('exam/topics.yaml')) topics = check(file, ExamTopics, raw) ?? topics
     else if (file.endsWith('exam/papers.yaml')) papers = check(file, ExamPapers, raw) ?? papers
     else if (file.endsWith('exam/genetic-code.yaml')) code = check(file, GeneticCode, raw) ?? code
+    else if (file.endsWith('exam/depth.yaml')) depth = check(file, ExamDepth, raw) ?? depth
     else if (Array.isArray(raw)) {
       raw.forEach((entry: unknown, index) => {
         const id = (entry as { id?: unknown } | null)?.id
@@ -141,6 +145,7 @@ export function parseExam(
       }
     }
   }
+  checkSources('content/exam/depth.yaml', 'depth', depth.review)
   const seen = new Set<string>()
   for (const task of tasks) {
     const file = taskFiles.get(task) ?? ''
@@ -164,7 +169,7 @@ export function parseExam(
       }
     }
   }
-  return { content: { profile: buildProfile(topics, papers), tasks, code }, problems }
+  return { content: { profile: buildProfile(topics, papers), tasks, code, depth }, problems }
 }
 
 const files = import.meta.glob<string>('/content/exam/**/*.{yaml,yml}', {

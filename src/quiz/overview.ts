@@ -125,44 +125,39 @@ export function examWeightPerArea(
   )
 }
 
+/** Hvor stor del av temaet som gjenstår, 0–1: snittet av det trinnene mangler. */
+function remaining(row: OverviewRow): number {
+  const live = row.statuses.filter((status) => status.state !== 'na')
+  if (live.length === 0) return 0
+  const missing = live.map((status) => (status.state === 'passed' ? 0 : 1 - status.value))
+  return missing.reduce((sum, value) => sum + value, 0) / live.length
+}
+
+/** Et tema du er i gang med, veier så mye mer, så «Neste» ikke hopper mellom temaer. */
+export const STARTED_BONUS = 1.5
+
 /**
- * Anbefalingen under «Start dagens repetisjon» (SPEC 4.1): temaet med lavest «Fortsett»-trinn
- * blant temaene i pensum hittil. Ved likt trinn kommer et tema du er i gang med, foran et du
- * ikke har begynt på (ellers peker «Neste» bort fra det du holder på med), så temaet som gir
- * flest vekttall på eksamen (`areaWeights`), så tyngste moduluke
- * (flest vekttall i spørsmålene), så temaenes rekkefølge. Null når alt er bestått eller ingen
- * tema er i pensum.
+ * Anbefalingen under «Start dagens repetisjon»: temaet der du har mest å hente på eksamen,
+ * altså eksamensvekten (`areaWeights`) ganget med det som gjenstår. Et tema du er i gang med,
+ * får et tillegg. Ved likt, eller uten vekter: lavest «Fortsett»-trinn, så tyngste moduluke, så
+ * temaenes rekkefølge. Null når alt er bestått eller ingen tema er i pensum.
  */
 export function recommendation(
   weeks: readonly OverviewWeek[],
   weekPoints: ReadonlyMap<number, number>,
   areaWeights: ReadonlyMap<string, number> = new Map(),
 ): { areaId: string; name: string; step: StepNo } | null {
-  let best: (OverviewRow & { next: StepNo }) | null = null
-  for (const week of weeks) {
-    for (const row of week.rows) {
-      if (!row.open || row.next === null) continue
-      const candidate = { ...row, next: row.next }
-      if (!best) {
-        best = candidate
-        continue
-      }
-      if (row.next !== best.next) {
-        if (row.next < best.next) best = candidate
-        continue
-      }
-      if (row.started !== best.started) {
-        if (row.started) best = candidate
-        continue
-      }
-      const exam = (areaWeights.get(row.areaId) ?? 0) - (areaWeights.get(best.areaId) ?? 0)
-      if (exam !== 0) {
-        if (exam > 0) best = candidate
-        continue
-      }
-      const heavier = (weekPoints.get(row.week) ?? 0) - (weekPoints.get(best.week) ?? 0)
-      if (heavier > 0) best = candidate
-    }
-  }
+  const gain = (row: OverviewRow): number =>
+    (areaWeights.get(row.areaId) ?? 0) * remaining(row) * (row.started ? STARTED_BONUS : 1)
+  const [best] = weeks
+    .flatMap((week) => week.rows)
+    .flatMap((row) => (row.open && row.next !== null ? [{ ...row, next: row.next }] : []))
+    .sort(
+      (a, b) =>
+        gain(b) - gain(a) ||
+        a.next - b.next ||
+        Number(b.started) - Number(a.started) ||
+        (weekPoints.get(b.week) ?? 0) - (weekPoints.get(a.week) ?? 0),
+    )
   return best ? { areaId: best.areaId, name: best.name, step: best.next } : null
 }

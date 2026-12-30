@@ -26,7 +26,17 @@ test('utskriften av trappen lages for alle temaer', () => {
     '',
     ...formatSpellingReport(missingExamSpellings(graph)),
   ]
-  const text = formatStairReport(graph, catalog, stairs, appendix, byWeek)
+  const actual = formatStairReport(graph, catalog, stairs, appendix, byWeek)
+  // Avsnittene kontrolleres på trappen uten eksamensnivåer, som har alle slags innslag.
+  const unlevelled = { ...catalog, depth: null }
+  const text = formatStairReport(
+    graph,
+    unlevelled,
+    buildStairs(graph, unlevelled, null),
+    appendix,
+    catalog.weeks.map((week) => buildStairs(graph, unlevelled, week)),
+  )
+  expect(actual).not.toMatch(/undefined|NaN/)
   for (const stair of stairs.areas) expect(text).toContain(`## ${stair.area.name.nb} (moduluke`)
   expect(text).not.toMatch(/undefined|NaN/)
   // «Trinn» er trappens trinn; reaksjonene heter reaksjonstrinn (biokjemi m2).
@@ -71,6 +81,6 @@ test('utskriften av trappen lages for alle temaer', () => {
   expect(text).not.toMatch(/lenket fra spørsmål `q-/)
 
   const out = import.meta.env.STAIR_PRINT_OUT as string | undefined
-  if (out) writeFileSync(out, `${text}\n`, 'utf8')
-  else if (import.meta.env.STAIR_PRINT) console.log(text)
+  if (out) writeFileSync(out, `${actual}\n`, 'utf8')
+  else if (import.meta.env.STAIR_PRINT) console.log(actual)
 })
