@@ -9,7 +9,7 @@
 -->
 <script lang="ts">
   import SourceLine from '../kinetics/ui/SourceLine.svelte'
-  import { loadMicrographs, photosOf, photosShown, photoUrl } from '../micrograph/load'
+  import { loadMicrographs, photosOf, photoUrl } from '../micrograph/load'
   import { missingPhotos } from '../micrograph/missing.svelte'
   import { MICROGRAPH_UI } from '../micrograph/text'
   import type { DrawingName } from '../micrograph/schema'
@@ -33,9 +33,9 @@
   const problems = [...tissueProblems, ...loadMicrographs().problems]
   const entries = tissues.flatMap((tissue) => tissue.entries)
   const entry = $derived(entries.find((candidate) => candidate.id === page))
-  /** Bildet på kortet: det første som finnes, eller ingen i den publiserte versjonen. */
+  /** Bildet på kortet: det første som lar seg hente. */
   const cover = (figure: DrawingName) =>
-    photosShown() ? photosOf(figure).find((photo) => !missingPhotos.has(photo.id)) : undefined
+    photosOf(figure).find((photo) => !missingPhotos.has(photo.id))
   const practising = $derived(page === TISSUE_PRACTICE)
 </script>
 
@@ -60,8 +60,6 @@
       </ul>
     </details>
   {/if}
-
-  {#if !photosShown()}<p class="muted">{MICROGRAPH_UI.localOnly}</p>{/if}
 
   {#if practising}
     <TissuePractice {entries} />

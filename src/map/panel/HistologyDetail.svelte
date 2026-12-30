@@ -1,12 +1,10 @@
 <!--
   «I mikroskopet»: hvordan noe på kartet ser ut i mikroskopet. Tegningen har tall, og listen
   under har navnene i samme rekkefølge. Navnene kan skjules for selvtest. Ved siden av
-  tegningen vises bilder av ekte snitt når de ligger lokalt (src/micrograph/). All tekst om faget kommer fra
+  tegningen vises bilder av ekte snitt (src/micrograph/). All tekst om faget kommer fra
   content/histology.yaml.
 -->
 <script lang="ts">
-  import { photosShown } from '../../micrograph/load'
-  import { MICROGRAPH_UI } from '../../micrograph/text'
   import Micrographs from '../../micrograph/ui/Micrographs.svelte'
   import type { Graph } from '../../model/graph'
   import { fullName, nameTerm } from '../../model/names'
@@ -137,7 +135,6 @@
   <p class="ip-text">
     <a href={ATLAS} target="_blank" rel="noreferrer">{HISTOLOGY_UI.atlas}</a>
   </p>
-  {#if !photosShown()}<p class="ip-muted">{MICROGRAPH_UI.localOnly}</p>{/if}
 
   <div class="ip-secs">
     <Disclosure

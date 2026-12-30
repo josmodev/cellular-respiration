@@ -26,7 +26,7 @@ Interaktivt kart over cellerespirasjon og metabolisme, studiehjelp for MED1100 (
 ## Forelesningsmateriale
 
 - `SkoleForelesninger/` er opphavsrettsbeskyttet, kun lokalt og ignorert av git. Sjekk det aldri inn, og kopier ikke lengre tekst eller figurer derfra. Skriv forklaringer med egne ord og tegn figurer på nytt.
-- Bilder av ekte snitt (`content/micrographs/`) ligger i `SkoleForelesninger/Histologi/snitt/`. De vises bare lokalt og skal aldri i git eller i et bygg.
+- Unntak: bilder av ekte snitt (`content/micrographs/`) ligger i `public/micrographs/`, i git og på den publiserte siden. Studenten har bestemt det og styrer selv tilgangen til siden. Lenkene til de digitale snittene har en tilgangsnøkkel og skal fortsatt aldri i git eller i et bygg.
 - Nye forelesninger legges i `SkoleForelesninger/Uke N/`.
 
 ## Git

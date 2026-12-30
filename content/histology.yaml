@@ -1,8 +1,7 @@
 # «I mikroskopet»: hvordan organellene på kartet ser ut i mikroskopet.
 #
 # lookFor står i samme rekkefølge som tallene i figuren (src/map/panel/HistologyFigure.svelte).
-# Figurene er egne, forenklede tegninger. Egne bilder legges i SkoleForelesninger/Histologi/ med
-# id-en som filnavn (em-nucleus.jpg, em-nucleus-2.jpg). Mappen er ikke i git.
+# Figurene er egne, forenklede tegninger. Bilder av ekte snitt står i content/micrographs/.
 #
 # Kursheftet stiller for det meste spørsmål og gir ikke fasit. Svarene her bygger på
 # forelesningene når de dekker det. Resten er merket som tillegg i notatet.

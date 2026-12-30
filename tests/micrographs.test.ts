@@ -1,5 +1,5 @@
 // Bildene av ekte snitt (content/micrographs/) ved siden av tegningene.
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync } from 'node:fs'
 import { createRawSnippet } from 'svelte'
 import { render } from 'svelte/server'
 import { afterEach, describe, expect, test, vi } from 'vitest'
@@ -20,7 +20,8 @@ const { photos, problems } = loadMicrographs()
 const { graph } = loadGraph()
 const entries = loadTissues().tissues.flatMap((tissue) => tissue.entries)
 const drawing = createRawSnippet(() => ({ render: () => '<i>tegningen</i>' }))
-const shown = (body: string) => [...body.matchAll(/snitt\/([a-z0-9-]+)\.jpg/g)].map((m) => m[1])
+const shown = (body: string) =>
+  [...body.matchAll(/micrographs\/([a-z0-9-]+)\.jpg/g)].map((m) => m[1])
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -117,28 +118,20 @@ describe('bilder av ekte snitt', () => {
     }
   })
 
-  test('den publiserte versjonen viser tegningen alene og sier hvorfor', () => {
+  test('hvert bilde har en fil i public/micrographs/, og hver fil et bilde', () => {
+    const files = readdirSync(new URL('../public/micrographs/', import.meta.url), {
+      recursive: true,
+      encoding: 'utf8',
+    })
+    expect(files.sort()).toEqual(photos.map((photo) => `${photo.id}.jpg`).sort())
+  })
+
+  test('den publiserte versjonen viser også bildene', () => {
     vi.stubEnv('DEV', false)
     const { body } = render(Micrographs, { props: { figure: 'osteon', children: drawing } })
     expect(body).toContain('tegningen')
-    expect(shown(body)).toEqual([])
+    expect(shown(body)).toContain(photosOf('osteon')[0].id)
     const view = render(TissueView, { props: { graph, page: null } }).body
-    expect(shown(view)).toEqual([])
-    expect(view).toContain(MICROGRAPH_UI.localOnly)
-  })
-
-  test('ingen kildefil importerer bildene, så de kan ikke havne i et bygg', () => {
-    const root = new URL('../src/', import.meta.url)
-    for (const f of readdirSync(root, { recursive: true, encoding: 'utf8' })) {
-      if (!/\.(ts|svelte)$/.test(f)) continue
-      const code = readFileSync(new URL(f, root), 'utf8')
-      expect(code, f).not.toMatch(
-        /import\.meta\.glob[^(]*\(\s*'\/SkoleForelesninger[^']*\.\{?jpe?g/i,
-      )
-      expect(code, f).not.toMatch(/import[^\n]*\.jpe?g'/i)
-    }
-    expect(readFileSync(new URL('../.gitignore', import.meta.url), 'utf8')).toContain(
-      'SkoleForelesninger',
-    )
+    expect(shown(view).length).toBeGreaterThan(0)
   })
 })

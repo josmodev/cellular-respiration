@@ -9,5 +9,4 @@ export const MICROGRAPH_UI = {
   choose: 'Flere bilder',
   pick: (n: number, of: number) => `Bilde ${n} av ${of}`,
   source: 'Kilde:',
-  localOnly: 'Bildene av ekte snitt vises bare når kartet kjøres lokalt.',
 } as const

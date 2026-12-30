@@ -1,6 +1,6 @@
 <!--
   Tegningen med bilder av ekte snitt ved siden av. Der det er smalt, står bildet under tegningen.
-  Et trykk på bildet viser det stort. Finnes ingen bilder (de ligger bare lokalt), vises
+  Et trykk på bildet viser det stort. Lar ingen bilder seg hente, vises
   tegningen alene.
 
   Props
@@ -13,7 +13,7 @@
 <script lang="ts">
   import { type Snippet, untrack } from 'svelte'
   import Icon from '../../ui/Icon.svelte'
-  import { photosOf, photosShown, photoUrl } from '../load'
+  import { photosOf, photoUrl } from '../load'
   import { missingPhotos } from '../missing.svelte'
   import type { DrawingName } from '../schema'
   import { MICROGRAPH_UI } from '../text'
@@ -28,7 +28,7 @@
   let { figure, revealed = true, seed, children }: Props = $props()
 
   const available = (all: boolean) =>
-    photosShown() ? photosOf(figure, all).filter((photo) => !missingPhotos.has(photo.id)) : []
+    photosOf(figure, all).filter((photo) => !missingPhotos.has(photo.id))
   const photos = $derived(available(revealed))
   const first = untrack(() => {
     const open = available(revealed)
