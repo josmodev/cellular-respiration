@@ -61,6 +61,7 @@
 <g
   class="mk-route mk-style-{route.style} mk-rank-{route.rank} {shown}"
   class:mk-main={route.mainline}
+  style:--fam="var(--fam-{route.family})"
   class:mk-week-on={state.week}
   class:mk-forced={state.forced}
   class:mk-far-dim={state.dimmed}

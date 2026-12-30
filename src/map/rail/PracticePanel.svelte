@@ -164,6 +164,8 @@
   }
 </script>
 
+<p class="rl-p"><a class="to-light" href="#/lyset">{PRACTICE_UI.toLight}</a></p>
+
 {#if trip}
   <!-- Reisen og økten går aldri samtidig (SPEC 2.0, kontrollen av Ø10). -->
   <p class="rl-p rl-muted rl-small trip-note">{PRACTICE_UI.tripPausesOnStart}</p>
@@ -366,6 +368,13 @@
 <p class="rl-p rl-small"><a href="#/ov">{PRACTICE_UI.overview}</a></p>
 
 <style>
+  .to-light {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: var(--weight-semibold);
+  }
+
   .paused {
     display: flex;
     align-items: center;

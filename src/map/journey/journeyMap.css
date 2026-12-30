@@ -302,9 +302,22 @@
 }
 
 .mk-start-pill {
-  fill: var(--ink);
-  stroke: var(--paper-solid);
-  stroke-width: 1.5px;
+  fill: var(--surface);
+  stroke: var(--ink-soft);
+  stroke-width: 1.2px;
+}
+
+.mk-start-hit {
+  fill: transparent;
+}
+
+/* Bare trekanten til man peker på flagget eller det har fokus. */
+.mk-start-flag:not(:hover, :focus-visible) .mk-start-pill {
+  width: 28px;
+}
+
+.mk-start-flag:not(:hover, :focus-visible) text {
+  display: none;
 }
 
 .mk-start-play {
@@ -312,13 +325,13 @@
 }
 
 .mk-start-flag text {
-  font-size: 11.5px;
-  font-weight: 700;
-  fill: var(--paper-solid);
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--ink);
 }
 
 .mk-start-flag:hover .mk-start-pill {
-  fill: color-mix(in oklab, var(--ink) 80%, var(--trail));
+  stroke: var(--trail);
 }
 
 .mk-start-flag:focus-visible .mk-start-pill {

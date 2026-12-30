@@ -7,7 +7,7 @@ const s = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many
 export const EXAM_PAGE = {
   title: 'Eksamensøving',
   unknown: (id: string) => `Fant ikke temaet «${id}» i eksamensøvingen. Viser en blandet økt.`,
-  back: '← Øv',
+  back: '← Fremgang',
   mixed: 'Blandet økt',
   lead: (questions: number, papers: number) =>
     `Laget etter ${questions} spørsmål i ${papers} eksamenssett fra 2022 til 2026. Temaene som går igjen, kommer oftest.`,
@@ -28,7 +28,7 @@ export const EXAM_PAGE = {
   } as Readonly<Record<string, { href: string; text: string }>>,
   problems: (count: number) => `${count} feil i innholdet til eksamensøvingen`,
   estimate: 'Hvilket tema et spørsmål hører til, er et anslag. Settene oppgir det ikke selv.',
-  none: 'Det er ingen oppgaver her i pensum hittil. Endre «Pensum hittil» nederst på Øv-siden for å ta dem med.',
+  none: 'Det er ingen oppgaver her i pensum hittil. Endre «Pensum hittil» nederst under Fremgang for å ta dem med.',
 } as const
 
 export const EXAM_TASK = {

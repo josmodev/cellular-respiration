@@ -2,7 +2,8 @@
   Flagget «Følg glukosen» ved landemerket reisen starter fra (`flag` i reisefilen). Et
   klikk (eller Enter) starter reisen: data-journey fanges av MapCanvas. Vises ikke mens en
   reise pågår eller kartquizen går (MapView sender da ingen flagg), og ikke lenger inne
-  enn nivået «vei» (journeyMap.css).
+  enn nivået «vei» (journeyMap.css). Flagget er en liten avspillingsknapp til man peker på den
+  eller den har fokus. Da kommer teksten, så den ikke dekker veinavnene ellers.
 -->
 <svelte:options namespace="svg" />
 
@@ -13,22 +14,16 @@
 
   interface Props {
     flags: readonly StartFlag[]
-    /** Smal skjerm: et flagg med `align: left` står til høyre fra stasjonen. */
-    narrow?: boolean
   }
 
-  let { flags, narrow = false }: Props = $props()
+  let { flags }: Props = $props()
 
-  const FONT = 11.5
-  /**
-   * Luft fra landemerket til flagget, og fra kanten til teksten (piksler). Flagget står
-   * midt over landemerket: til høyre dekket det veinavnet og navnet på blodet, og i den
-   * utzoomede cellen overskriften over oksidativ fosforylering.
-   */
+  const FONT = 13
+  /** Luft fra landemerket til flagget (piksler). */
   const GAP = 12
-  const HEIGHT = 25
+  const HEIGHT = 28
   const TEXT_X = 26
-  /** Med `align: start` står trekanten over landemerket, og flagget går til høyre. */
+  /** Trekanten står over landemerket, og teksten går til høyre. */
   const START_X = 15
   /**
    * Med `align: right` begynner flagget så langt til høyre for landemerket (piksler). Målt i
@@ -54,15 +49,7 @@
       tabindex="0"
       aria-label={JOURNEY_MAP_UI.startFlag(flag.text)}
     >
-      <g
-        transform="translate({flag.align === 'right'
-          ? -RIGHT_X
-          : flag.align === 'start' || (flag.align === 'left' && narrow)
-            ? -START_X
-            : flag.align === 'left'
-              ? START_X - w
-              : -w / 2} {-GAP - HEIGHT / 2})"
-      >
+      <g transform="translate({flag.align === 'right' ? -RIGHT_X : -START_X} {-GAP - HEIGHT / 2})">
         <rect
           class="mk-start-pill"
           x="0"
@@ -71,6 +58,7 @@
           height={HEIGHT}
           rx={HEIGHT / 2}
         />
+        <circle class="mk-start-hit" cx="15" cy="0" r="20" />
         <path class="mk-start-play" d="M11 -5.2V5.2L19.5 0Z" />
         <text x={TEXT_X} y="0.5" dominant-baseline="central">{flag.text}</text>
       </g>

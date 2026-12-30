@@ -2694,7 +2694,7 @@
   role="group"
   aria-label={UI.map}
   style:--ls={lod === 'far' ? labelScale(styleK) : labelNow}
-  style:--hs={scales.hs}
+  style:--hs={scales.hs * 0.84}
   style:--ws={scales.ws}
   style:--bs={scales.bs}
   style:--nk={nameScale}
@@ -3419,7 +3419,7 @@
             <JourneyMarker at={markerPoint} side={markerDirection} face={trip.marker} />
           {/if}
         {:else}
-          <StartFlag flags={startFlags} narrow={narrowSurface} />
+          <StartFlag flags={startFlags} />
         {/if}
       </g>
     {/if}

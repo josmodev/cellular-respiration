@@ -107,10 +107,9 @@
         class="mk-far-text"
         x={p.dx}
         y={p.dy + i * p.lineHeight}
-        font-size={p.font}
+        font-size={p.caps ? p.font * 1.2 : p.font}
         text-anchor={p.anchor}
         dominant-baseline="central"
-        style:letter-spacing={p.caps ? `${p.spacing}em` : null}
       >
         {text}{#if badge && p.flag.on === 'name' && i === p.lines.length - 1}<tspan
             class="mk-far-badge mk-far-badge-c{badge.cls}"

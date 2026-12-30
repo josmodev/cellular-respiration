@@ -1,5 +1,7 @@
 // Hash-ruting. Rene funksjoner uten nettleseravhengighet, så de kan enhetstestes.
 //
+//   #/lyset           «Lyset»: startsiden, der all øving er samlet (også tom hash)
+//   #/lyset/<sted>    ett sted i «Lyset» (id i content/exam/places.yaml, uten «place-»)
 //   #/kart            kartet
 //   #/r/<reaksjon>    kartet, med reaksjonen valgt og i fokus (delbar lenke)
 //   #/ark             banearket for første aktive vei
@@ -15,7 +17,7 @@
 //   #/ov/<fane>       de gamle fanene (forklar, regulering, knutepunkter, kort, oversikt)
 //                     videresendes til #/ov (SPEC §3.5). Oppgavene løses nå i kartet.
 //
-// Alt annet (også tom hash) gir kartet. Kartet har i tillegg fokus (?fokus=…), et
+// Tom hash gir «Lyset», og alt annet gir kartet. Kartet har i tillegg fokus (?fokus=…), et
 // fremhevet tema (?tema=…) og reisen «Følg et molekyl» (?reise=…), se nederst.
 //
 // Etter ruten kan ukevalget stå, som gjelder kartet og banearket:
@@ -54,6 +56,7 @@ export const TISSUE_PRACTICE = 'ov'
 export const EXAM_PRACTICE = 'eksamen'
 
 export type Route =
+  | { view: 'light'; place: string | null; invalid?: string }
   | { view: 'map'; reaction: string | null; invalid?: string }
   | { view: 'sheet'; pathway: string | null; invalid?: string }
   | { view: 'kinetics'; tab: KineticsTab; invalid?: string }
@@ -74,6 +77,11 @@ function decode(segment: string): string {
 export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, '').split('?')[0]
   const [first, second, third] = path.split('/').filter((s) => s.length > 0)
+  if (first === undefined || first === 'lyset') {
+    const wanted = second ? decode(second) : null
+    if (wanted !== null && !ID.test(wanted)) return { view: 'light', place: null, invalid: wanted }
+    return { view: 'light', place: wanted }
+  }
   if (first === 'kinetikk') {
     const wanted = second ? decode(second) : null
     const tab = KINETICS_TABS.find((candidate) => candidate === wanted)
@@ -109,6 +117,7 @@ export function parseHash(hash: string): Route {
 }
 
 export function formatRoute(route: Route): string {
+  if (route.view === 'light') return route.place ? `#/lyset/${route.place}` : '#/lyset'
   if (route.view === 'kinetics') {
     return route.tab === 'ovelser' ? '#/kinetikk' : `#/kinetikk/${route.tab}`
   }

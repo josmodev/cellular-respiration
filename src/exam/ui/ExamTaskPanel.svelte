@@ -362,9 +362,16 @@
 
   button {
     min-height: 44px;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
   }
 
   .options button {
+    padding: var(--space-2) var(--space-4);
+    background: var(--c-surface-raised);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     text-align: left;

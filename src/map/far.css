@@ -76,17 +76,18 @@
 /* ---------- veiene ---------- */
 
 .mk-route-line {
-  stroke: var(--ink);
+  stroke: var(--fam, var(--ink));
   stroke-width: 2.1px;
 }
 
 .mk-route-casing {
   stroke: var(--route-casing);
-  stroke-width: 5px;
+  stroke-width: 4.4px;
 }
 
 .mk-rank-3 .mk-route-line {
   stroke-width: 1.4px;
+  stroke-opacity: 0.72;
 }
 
 .mk-rank-3 .mk-route-casing {
@@ -95,7 +96,7 @@
 
 /* Hovedlinjen: glukose → pyruvat → acetyl-CoA → ringen → kjeden → ATP. */
 .mk-route.mk-main .mk-route-line {
-  stroke-width: 4.4px;
+  stroke-width: 4px;
 }
 
 .mk-route.mk-main .mk-route-casing {
@@ -120,7 +121,7 @@
 }
 
 .mk-route-head path {
-  stroke: var(--ink);
+  stroke: var(--fam, var(--ink));
   stroke-width: 2px;
 }
 
@@ -157,8 +158,8 @@
 /* ---------- etappene av hovedlinjen ---------- */
 
 .mk-far-link-line {
-  stroke: var(--ink);
-  stroke-width: 3.4px;
+  stroke: var(--fam-energy);
+  stroke-width: 3px;
   stroke-dasharray: 0.1px 7px;
 }
 
@@ -231,10 +232,9 @@
   stroke-linejoin: round;
 }
 
-/* Hovedvei: sperrede store bokstaver, med undertittel. */
+/* Hovedvei: større navn, med undertittel. */
 .mk-far-rank1 .mk-far-text {
-  font-weight: 800;
-  text-transform: uppercase;
+  font-weight: 700;
 }
 
 .mk-far-sub {
@@ -298,9 +298,19 @@
 }
 
 /*
- * Familietegnet ved navnet (FamilyGlyph): formen med glorie-fyll og strek i familiens farge,
- * bokstaven i samme farge. Bokstav og form skiller familiene, ikke bare fargen.
+ * Familietegnet ved navnet (FamilyGlyph). På kartet er det en liten, fylt form i familiens
+ * farge, som linjen. I tegnforklaringen og i «Lag» står bokstaven i formen, så formen kan
+ * slås opp der. Formen skiller familiene, ikke bare fargen.
  */
+.mk-far-place .mk-fam-glyph path {
+  fill: var(--fam);
+  scale: 0.62;
+}
+
+.mk-far-place .mk-fam-glyph text {
+  display: none;
+}
+
 .mk-fam-glyph path {
   fill: var(--mk-halo, var(--paper-solid));
   stroke: var(--fam);
@@ -511,10 +521,8 @@
 }
 
 .mk-blood-label text {
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
   fill: var(--blood-label);
 }
 

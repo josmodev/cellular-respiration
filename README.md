@@ -86,7 +86,18 @@ npm run dev     # starter siden, vanligvis på http://localhost:5173
 npm run check   # lint, typesjekk, tester og bygg
 ```
 
-Lenker: `#/kart` er kartet, `#/ark/glycolysis` er banearket, og `#/r/pfk1` går rett til ett trinn. `#/kinetikk` er kinetikkøvelsen, med fanene `#/kinetikk/lekeplass` og `#/kinetikk/begreper`. `#/ov` er Øv-siden (oversikten). `#/kart?ov=idag` starter dagens repetisjon, `#/kart?ov=knutepunkter` knutepunktene, og `#/kart?ov=area-glycolysis&trinn=2` et trinn i et tema. De gamle fanene under `#/ov/…` sendes videre til `#/ov`.
+Lenker: `#/lyset` (og tom adresse) er Lyset, `#/lyset/glycolysis` ett sted der, `#/kart` er kartet, `#/ark/glycolysis` er banearket, og `#/r/pfk1` går rett til ett trinn. `#/kinetikk` er kinetikkøvelsen, med fanene `#/kinetikk/lekeplass` og `#/kinetikk/begreper`. `#/ov` er siden «Fremgang» (før «Øv-siden», som er navnet brukt videre i dette dokumentet). `#/kart?ov=idag` starter dagens repetisjon, `#/kart?ov=knutepunkter` knutepunktene, og `#/kart?ov=area-glycolysis&trinn=2` et trinn i et tema. De gamle fanene under `#/ov/…` sendes videre til `#/ov`.
+
+### Lyset
+
+Forsiden (`src/views/LightView.svelte`, `src/light/`) er planen frem til eksamen. Cellen sover, og hvert sted i den er et emne på eksamen. Svarer du riktig, tennes stedet; svarer du riktig igjen en annen dag, blir lyset fast. Øver du ikke, blir det svakere. Tallet nederst til høyre er hvor mange av 100 eksamenspoeng som lyser.
+
+- `content/exam/places.yaml` har stedene: plassen i cellen, eksamenstemaene, øvingsområdene, veiene som lyser, og moduluken. Eksamensdatoen og ukestartene står samme sted. Kommende uker er tegnet som stiplede steder som åpner når uken begynner. Et nytt tema legges til ved å føre det opp på et sted; oppgavene følger med fra området og temaet.
+- «Reisen» er første runde på en vei: du er molekylet, enzymene er porter, og regnskapet for ATP og NADH regnes ut fra støkiometrien underveis.
+- «Alarmen» (`content/exam/alarms.yaml`) er noe som går galt i cellen: si hva som øker og synker, og se det skje på kartet. Scenarioer utenfor forelesningene er merket i `review.note`, og notatet vises etter svaret.
+- Ellers er en runde åtte oppgaver fra samme sted: trinn, alarmer eller signaler, og eksamensoppgaver til slutt. Det du bommer på, kommer igjen i samme runde.
+- Lyset regnes ut av resultatene som alt er lagret (`src/light/light.ts`), så øving andre steder teller med, og ingenting nytt lagres. «Planen i dag» setter stedene med flest poeng å hente først.
+- Lyset er alltid mørkt. Fargene (`--light-*`, `--trip-*`) står i `src/app.css`.
 
 ### Øving i kartet (trinn 1–4)
 
@@ -147,7 +158,7 @@ Lastes siden på nytt mens en økt finnes, sier kartet fra om at økten er avslu
 
 ### Eksamensøvingen
 
-Øv-siden åpner med eksamensøvingen (`#/ov/eksamen`, `src/exam/`): økter på ti oppgaver laget etter de 18 offisielle settene fra 2022 til 2026. Den dekker hele modulen, ikke bare det kartet viser.
+Eksamensøvingen (`#/ov/eksamen`, `src/exam/`) ligger under «Andre måter å øve på» på Øv-siden: økter på ti oppgaver laget etter de 18 offisielle settene fra 2022 til 2026. Den dekker hele modulen, ikke bare det kartet viser.
 
 - `content/exam/papers.yaml` fører hvert spørsmål i settene på et tema fra `content/exam/topics.yaml`, med vekttall. Plasseringen er et anslag. Et tema i minst tre sett er en gjenganger.
 - `content/exam/tasks/` har oppgavene, i sju typer: velg, riktig/galt, sett navn på en tegning, koble, rekkefølge, kort svar med stikkord, og regning med nye tall hver gang. Epiteloppgavene lages i tillegg av `content/tissue/`.
@@ -240,7 +251,7 @@ Koblingen mellom reisen («Følg et molekyl») og øvingen (SPEC §2.0, §2.1, �
 **Øv**
 
 - Eksamensøving på tvers av hele modulen, vektet etter hva som går igjen i de offisielle settene, med histologi, genetikk, regning og flere oppgavetyper (se «Eksamensøvingen» under).
-- Øvingen på metabolismen skjer i kartet, i en trapp med fire trinn per tema (se «Øving i kartet» under): kjenn igjen, gjenkall på kartet, forstå og eksamen. Øv-siden (`#/ov`) er oversikten: eksamensøvingen øverst, dagens repetisjon, fremgang per moduluke (fire ringer per tema og «Fortsett trinn N →»), eksamenssettene (se «Eksamenssettene» under) og innstillingene nederst.
+- Øvingen på metabolismen skjer i kartet, i en trapp med fire trinn per tema (se «Øving i kartet» under): kjenn igjen, gjenkall på kartet, forstå og eksamen. Øv-siden (`#/ov`) er oversikten: fremgang per moduluke (fire ringer per tema og «Fortsett trinn N →»), så eksamensøvingen, dagens repetisjon og eksamenssettene lukket under «Andre måter å øve på», og innstillingene nederst. Selve planen ligger i Lyset (se «Lyset» under).
 - Dagens repetisjon: forfalte oppgaver fra alle temaene i pensum hittil, innenfor en tidsramme på 10, 15 eller 25 minutter (standard 15). Det som ikke får plass, venter til neste dag og vises som «venter».
 - Knutepunkter («På tvers»): veiene inn til og ut fra et stoff, i helcellevisningen.
 - «Farg veiene etter mestring» (Øv-siden og Lag-panelet, standard av): helcellevisningen farger hver vei etter temaets trinn og viser merket «2/4» ved veinavnet; nærmere inn får trinn med svake oppgaver en stiplet ring (se «Mestringsfargen» under).
@@ -334,7 +345,7 @@ content/             alt biokjemisk innhold (YAML), ingen kode
   reactions/           reaksjoner, én fil per område
   concepts/            begrepskort til «Kinetikk»
   kinetics/            hemmertyper og oppgavemaler til «Kinetikk»
-  exam/                eksamenstemaer, de offisielle settene og oppgavene til eksamensøvingen
+  exam/                eksamenstemaer, de offisielle settene, oppgavene, og stedene og alarmene i Lyset
   questions/           områder og «forklar kort»-spørsmål til «Øv»
 layout/              koordinater for kartet, adskilt fra biokjemien
 structures/          strukturformler per metabolitt, med PubChem-referanse
@@ -345,10 +356,11 @@ src/
   sheet/               banearket
   kinetics/            kinetikkøvelsen: regning, enheter, oppgavegeneratorer, grafer
   exam/                eksamensøvingen: profil, trekning, regneoppgaver, tegninger og panel
+  light/               Lyset: lys og plan, runder, reisen, alarmene og cellen
   quiz/                «Øv»: spørsmål, oppgavegeneratorer, repetisjonsplan, fremdrift og mestringsfargen
   structure/           tegning av strukturformler
   store/               app-tilstand og ruting
-  views/               sidene «Kart», «Baneark», «Kinetikk» og «Øv»
+  views/               sidene «Lyset», «Kart», «Baneark», «Kinetikk», «Vev» og «Fremgang»
 tests/               modell-, innholds-, layout- og arktester
 docs/
   masterplan.md        skisse av hele det endelige kartet med reserverte områder

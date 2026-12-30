@@ -1442,8 +1442,18 @@ describe('hash-ruting', () => {
     expect(parseHash('#/ark/glycolysis')).toEqual({ view: 'sheet', pathway: 'glycolysis' })
   })
 
+  test('uten adresse åpnes Lyset, og #/lyset/<sted> åpner et sted', () => {
+    for (const hash of ['', '#', '#/', '#/lyset', '#/lyset/']) {
+      expect(parseHash(hash), hash).toEqual({ view: 'light', place: null })
+    }
+    expect(parseHash('#/lyset/glycolysis')).toEqual({ view: 'light', place: 'glycolysis' })
+    expect(formatRoute({ view: 'light', place: 'glycolysis' })).toBe('#/lyset/glycolysis')
+    expect(formatRoute({ view: 'light', place: null })).toBe('#/lyset')
+    expect(parseHash('#/lyset/Bad_ID')).toEqual({ view: 'light', place: null, invalid: 'Bad_ID' })
+  })
+
   test('alt annet gir kartet', () => {
-    for (const hash of ['', '#', '#/', '#/ukjent', '#/r']) {
+    for (const hash of ['#/ukjent', '#/r']) {
       expect(parseHash(hash), hash).toEqual({ view: 'map', reaction: null })
     }
     expect(parseHash('#/r/pfk1?lag=klinikk')).toEqual({ view: 'map', reaction: 'pfk1' })

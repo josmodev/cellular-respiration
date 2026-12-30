@@ -1,10 +1,11 @@
-// Leser og validerer content/exam/: topics.yaml, papers.yaml, depth.yaml, genetic-code.yaml og oppgavene i
-// tasks/. Som resten av øvingen er det ikke en del av grafen. Lasteren kaster aldri: feil meldes
+// Leser og validerer content/exam/: topics.yaml, papers.yaml, depth.yaml, genetic-code.yaml,
+// places.yaml, alarms.yaml og oppgavene i tasks/. Som resten av øvingen er det ikke en del av grafen. Lasteren kaster aldri: feil meldes
 // som problemer, i samme format som resten av innholdet.
 import { parseDocument } from 'yaml'
 import type { z } from 'zod'
 import no from 'zod/v4/locales/no.js'
 import { placeholdersIn } from '../kinetics/format'
+import { ExamAlarms, ExamPlaces } from '../light/schema'
 import { loadGraph } from '../model/load'
 import { formatPath, type Problem } from '../model/problem'
 import type { Review } from '../model/schema'
@@ -27,6 +28,9 @@ export interface ExamContent {
   tasks: Task[]
   code: Code
   depth: ExamDepth
+  /** Stedene i «Lyset», eller null når filen mangler. */
+  places: ExamPlaces | null
+  alarms: ExamAlarms
 }
 
 export interface ExamLoadResult {
@@ -65,6 +69,8 @@ export function parseExam(
   let papers: ExamPapers = { papers: [], review: DRAFT }
   let code: Code = { aminoAcids: [], stop: [], start: 'AUG', review: DRAFT }
   let depth: ExamDepth = { areas: [], review: DRAFT }
+  let places: ExamPlaces | null = null
+  let alarms: ExamAlarms = []
   const tasks: Task[] = []
   const taskFiles = new Map<Task, string>()
 
@@ -113,6 +119,8 @@ export function parseExam(
     else if (file.endsWith('exam/papers.yaml')) papers = check(file, ExamPapers, raw) ?? papers
     else if (file.endsWith('exam/genetic-code.yaml')) code = check(file, GeneticCode, raw) ?? code
     else if (file.endsWith('exam/depth.yaml')) depth = check(file, ExamDepth, raw) ?? depth
+    else if (file.endsWith('exam/places.yaml')) places = check(file, ExamPlaces, raw)
+    else if (file.endsWith('exam/alarms.yaml')) alarms = check(file, ExamAlarms, raw) ?? alarms
     else if (Array.isArray(raw)) {
       raw.forEach((entry: unknown, index) => {
         const id = (entry as { id?: unknown } | null)?.id
@@ -146,6 +154,31 @@ export function parseExam(
     }
   }
   checkSources('content/exam/depth.yaml', 'depth', depth.review)
+  const PLACES = 'content/exam/places.yaml'
+  const placed = new Set<string>()
+  const placeIds = new Set<string>()
+  for (const place of (places as ExamPlaces | null)?.places ?? []) {
+    if (placeIds.has(place.id)) report(PLACES, 'duplicate-id', 'stedet står to ganger', place.id)
+    placeIds.add(place.id)
+    for (const id of place.topics) {
+      if (!topicIds.has(id)) {
+        report(PLACES, 'unknown-reference', `temaet «${id}» finnes ikke`, place.id)
+      } else if (placed.has(id)) {
+        report(PLACES, 'duplicate-id', `temaet «${id}» står på to steder`, place.id)
+      }
+      placed.add(id)
+    }
+  }
+  const ALARMS = 'content/exam/alarms.yaml'
+  const alarmIds = new Set<string>()
+  for (const alarm of alarms) {
+    if (alarmIds.has(alarm.id)) report(ALARMS, 'duplicate-id', 'alarmen står to ganger', alarm.id)
+    alarmIds.add(alarm.id)
+    if (!placeIds.has(alarm.place)) {
+      report(ALARMS, 'unknown-reference', `stedet «${alarm.place}» finnes ikke`, alarm.id)
+    }
+    checkSources(ALARMS, alarm.id, alarm.review)
+  }
   const seen = new Set<string>()
   for (const task of tasks) {
     const file = taskFiles.get(task) ?? ''
@@ -169,7 +202,10 @@ export function parseExam(
       }
     }
   }
-  return { content: { profile: buildProfile(topics, papers), tasks, code, depth }, problems }
+  return {
+    content: { profile: buildProfile(topics, papers), tasks, code, depth, places, alarms },
+    problems,
+  }
 }
 
 const files = import.meta.glob<string>('/content/exam/**/*.{yaml,yml}', {
