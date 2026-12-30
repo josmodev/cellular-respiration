@@ -9,7 +9,7 @@
 # role: support = støtteuke uten egne veier. `marks` sier hva på kartet som bruker stoffet
 #                 fra moduluken. Det som markeres slik, er ikke forelest i moduluken.
 #
-# Alt er utkast. Titlene er skrevet av etter blokkplanen i README.md.
+# Titlene er skrevet av etter blokkplanen i README.md.
 
 - week: 11
   title: Membraner og membranfysiologi
@@ -22,7 +22,6 @@
     reactionFlags: [transport]
     enzymeKinds: [transporter]
   review:
-    status: draft
     note: >-
       Tittelen er fra blokkplanen. Hva moduluken markerer på kartet, er mitt valg: stoffet i
       moduluken er membraner og membrantransport, og kartet har ikke egne veier for det ennå.
@@ -35,7 +34,6 @@
     en forelesning fra moduluken markert.
   link: kinetics
   review:
-    status: draft
     note: >-
       Tittelen er fra blokkplanen. Kinetikkøvelsene viser ikke til enzymene på kartet
       med id, så markeringen bygger bare på kildene til trinnene (review.sources).
@@ -44,14 +42,12 @@
   title: Intermediær metabolisme I
   role: core
   review:
-    status: draft
     note: Tittelen er fra blokkplanen.
 
 - week: 14
   title: Intermediær metabolisme II
   role: core
   review:
-    status: draft
     note: Tittelen er fra blokkplanen.
 
 - week: 15
@@ -79,7 +75,6 @@
     trinnene som sitter i ER-membranen, står som vanlige piler. Opptaket av kolesterol fra
     kosten skjer i tarmcellen og tegnes ikke i levercellen: det står i banearket.
   review:
-    status: draft
     note: >-
       Tittelen er fra blokkplanen. Hvilke veier som hører til moduluken, regnes ut fra
       forelesningene om aminosyre-, lipid- og kolesterolmetabolisme og om fettsyrer og
@@ -98,7 +93,6 @@
     reparasjonsveiene er tegnet i cellekjernen vest i cellen. Trinnene der er prosesser uten
     balansert ligning.
   review:
-    status: draft
     note: >-
       Tittelen er fra blokkplanen. Forelesningene om nukleotidmetabolismen (Jahnsen og
       Sekulić) ligger i mappen for moduluke 16, og moduluken er satt etter den. Det må
@@ -116,7 +110,6 @@
     åpning og lukking av kromatin, og enhancere. Reguleringen av ferdig mRNA (mikroRNA,
     redigering, stabilitet) er ikke tegnet.
   review:
-    status: draft
     note: Tittelen er fra blokkplanen. Moduluken følger mappen forelesningene ligger i.
 
 - week: 18
@@ -131,5 +124,4 @@
     Bakteriell translasjon og de molekylærbiologiske teknikkene tegnes ikke i
     levercellen.
   review:
-    status: draft
     note: Tittelen er fra blokkplanen. Moduluken følger mappen forelesningene ligger i.

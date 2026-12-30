@@ -1,6 +1,5 @@
 # Reaksjonene i fettsyrenedbrytningen (aktivering, karnitinskyttelen, β-oksidasjonen)
 # og i dannelsen og bruken av ketonlegemer.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Sidetall viser til forelesningen «β-oksidasjon og ketogenese» (moduluke 14) når ikke
 # annet står.
@@ -71,7 +70,6 @@
       ATP spaltes her til AMP og pyrofosfat, ikke til ADP. Paret ATP/ADP går derfor
       ikke opp i denne reaksjonen, og det er riktig.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 10, 11 og 15' }
     note: >-
@@ -154,7 +152,6 @@
         Kobler fettsyreoksidasjonen til cellens energinivå: lite energi gir mer
         nedbrytning av fettsyrer.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 8, 12 og 13' }
       - { source: lecture-cellular-energy-atp, loc: 's. 22' }
@@ -211,7 +208,6 @@
         karnitin ut.
       - Karnitinmangel gir muskelsvakhet.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 8, 9 og 12' }
     note: >-
@@ -251,7 +247,6 @@
         tilbake og brukes på nytt.
       - CPT-II reguleres ikke av malonyl-CoA. Det er CPT-I som er kontrollpunktet.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 12 og 13' }
     note: >-
@@ -303,7 +298,6 @@
     trinnet av en acyl-CoA-oksidase med FAD, og FADH₂ reagerer med O₂ og gir H₂O₂ i
     stedet for ATP.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 14, 15, 16 og 17' }
       - { source: lecture-electron-transport-chain, loc: 's. 15' }
@@ -335,7 +329,6 @@
       - Andre av de fire reaksjonene i hver runde. Bruker 1 H₂O.
       - Gir ingen reduserte koenzymer og ingen ATP.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9 og 14' }
     note: >-
@@ -370,7 +363,6 @@
         Den første oksidasjonen i runden bruker FAD, den andre bruker NAD⁺. Hver runde
         gir derfor 1 FADH₂ og 1 NADH.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 14 og 15' }
       - { source: lecture-electron-transport-chain, loc: 's. 15' }
@@ -416,7 +408,6 @@
     acetyl-CoA og én propionyl-CoA (3 karbon) i stedet for to acetyl-CoA. Propionyl-CoA
     gjøres om til suksinyl-CoA og går inn i sitronsyresyklusen. Den siste reaksjonen på den veien trenger vitamin B12 (kobalamin).
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 14, 15 og 16' }
     note: >-
@@ -449,7 +440,6 @@
       - >-
         For palmitoyl-CoA blir summen 8 acetyl-CoA, 7 FADH₂ og 7 NADH.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 14 og 15' }
     note: >-
@@ -492,7 +482,6 @@
       - >-
         I ketogenesen i leveren går den baklengs: 2 acetyl-CoA gir acetoacetyl-CoA + CoA.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21 og 22' }
     note: >-
@@ -532,7 +521,6 @@
         Ketonlegemene stiger i blodet når insulinnivået faller, sammen med frie
         fettsyrer.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19, 20 og 21' }
       - { source: lecture-gluconeogenesis, loc: 's. 7, 12 og 20' }
@@ -581,7 +569,6 @@
         De tre ketonlegemene er acetoacetat, β-hydroksybutyrat og aceton. Acetoacetat
         dannes først, og de to andre lages av det.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19 og 21' }
     note: >-
@@ -607,7 +594,6 @@
         Forelesningens figur setter enzymnavnet acetoacetatdekarboksylase på trinnet.
         Lærebøker beskriver det vanligvis som en spontan reaksjon uten enzym.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19 og 21' }
     note: >-
@@ -645,7 +631,6 @@
         β-hydroksybutyrat + NAD⁺.
       - Skjer i mitokondriene, både i leveren og i vevene som bruker ketonlegemer.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21 og 22' }
     note: >-
@@ -683,7 +668,6 @@
         Hjernen bruker ketonlegemer ved faste. Etter noen dager erstatter de mye av
         glukosen, og det sparer glukose.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 7, 19, 22 og 23' }
       - { source: lecture-metabolism-overview, loc: 's. 13' }

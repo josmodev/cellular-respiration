@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { render } from 'svelte/server'
 import { describe, expect, test } from 'vitest'
-import { draftChip, goChip, journeyChip, pausedMaskChip, practiceChip } from '../src/map/rail/chips'
+import { goChip, journeyChip, pausedMaskChip, practiceChip } from '../src/map/rail/chips'
 import MapPathwayName from '../src/map/MapPathwayName.svelte'
 import { FOCUS_UI } from '../src/map/nb'
 import { blockedTools, maskBlocked } from '../src/map/rail/blocked'
@@ -608,12 +608,6 @@ describe('merkene med handling (SPEC 2.0)', () => {
     expect(css).toMatch(
       /@media \(pointer: coarse\) \{\s*\.chip\.close \{\s*min-width: 44px;\s*min-height: 44px/,
     )
-  })
-
-  test('«utkast» er ett merke uten knapp', () => {
-    expect(draftChip()).toMatchObject({ id: 'draft', label: 'utkast', info: true })
-    const status = read('src/map/rail/StatusLine.svelte')
-    expect(status).toContain('{#if chip.info}')
   })
 
   test('MapView: merket «Fortsett reisen» setter en økt som går, på pause først (Ø2-funn a)', () => {

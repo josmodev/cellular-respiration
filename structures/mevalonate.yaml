@@ -12,8 +12,6 @@ note: >-
   NADPH, og CoA-SH spaltes av. Resten av molekylet er uendret. Forelesningens figur viser ikke
   stereokjemi; kilen og den stiplede bindingen på C3 er et tillegg som ikke står i
   forelesningen. Karbonene er nummerert fra karboksylgruppen som i det systematiske navnet.
-review:
-  status: draft
 
 atoms:
   - { id: C1, el: C, x: 0, y: 0, label: '1', tags: [c1, carboxylate] }

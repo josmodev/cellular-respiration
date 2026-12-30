@@ -14,8 +14,6 @@ note: >-
   forelesningen: de to CH₂–COO⁻-armene er kjemisk like på papiret, men enzymene skiller dem
   (sitrat er prokiralt). Armen fra acetyl-CoA (øverst, pro-S) er ikke den som akonitase
   flytter OH-gruppen til (nederst, pro-R).
-review:
-  status: draft
 
 atoms:
   - { id: C5, el: C, x: 0, y: 0, label: '5', show: true, tags: [carboxylate, c5, pro-s-arm] }

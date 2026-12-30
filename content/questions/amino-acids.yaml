@@ -39,7 +39,6 @@
     reactions: [aspartate-aminotransferase-mitochondrial]
     metabolites: [aspartate, alpha-ketoglutarate, oxaloacetate, glutamate]
   review:
-    status: draft
     note: >-
       Eksamen våren 2026 (spm. 21 a) viser reaksjonen med strukturformler og ber om
       stoffene og enzymet. Her er strukturene beskrevet med ord. Koenzymet står i
@@ -80,7 +79,6 @@
     reactions: [aspartate-aminotransferase-mitochondrial, aspartate-aminotransferase-cytosolic]
     metabolites: [aspartate, oxaloacetate]
   review:
-    status: draft
     note: >-
       Bygger på eksamen våren 2026 (spm. 21 b), der sensorveiledningen lister fire
       sammenhenger og ber om minst to.
@@ -111,7 +109,6 @@
     reactions: [alanine-aminotransferase]
     metabolites: [alanine, pyruvate, glutamate]
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 7–8' }
       - { source: lecture-amino-acid-metabolism, loc: 's. 14–15' }
@@ -144,7 +141,6 @@
     reactions: [alanine-aminotransferase, glutamate-dehydrogenase]
     metabolites: [glutamate, alpha-ketoglutarate, ammonium]
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 6–7' }
       - { source: lecture-amino-acid-metabolism, loc: 's. 9–10' }
@@ -174,7 +170,6 @@
     reactions: [glutamine-synthetase, glutaminase, alanine-aminotransferase]
     metabolites: [glutamine, alanine, ammonium]
   review:
-    status: draft
     note: >-
       Spørsmål 1 på LSB-arket for moduluke 15 ber om de særskilte funksjonene til glutamin
       og alanin. Kasuistikken der (forhøyet glutamin, alanin og ammoniakk ved
@@ -216,7 +211,6 @@
     reactions: [carbamoyl-phosphate-synthetase-1, argininosuccinate-synthetase]
     metabolites: [ammonium, carbamoyl-phosphate, aspartate, citrulline, argininosuccinate]
   review:
-    status: draft
     note: >-
       Stilt i begge kontinuasjonssettene i 2026 (vår spm. 21 og høst spm. 20). Navnet
       skrives «karbamoylfosfatsyntetase I» i sensorveiledningene og
@@ -252,7 +246,6 @@
     reactions: [carbamoyl-phosphate-synthetase-1]
     metabolites: [urea, n-acetylglutamate]
   review:
-    status: draft
     note: >-
       Eksamen har ikke spurt om reguleringen eller regnskapet, men foreleseren legger vekt
       på begge deler, og LSB-arket for moduluke 15 har «sammenhengen mellom ureasyntese og
@@ -292,6 +285,5 @@
       ]
     metabolites: [fumarate, aspartate, oxaloacetate]
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 19–22' }

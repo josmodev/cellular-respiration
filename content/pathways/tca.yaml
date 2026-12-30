@@ -1,7 +1,6 @@
 # Veiene fra pyruvat og videre: inn i mitokondriet og PDH-komplekset,
 # sitronsyresyklusen og anaplerosen. De andre veiene står i content/pathways.yaml og i
 # content/pathways/<område>.yaml.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # `net` er skrevet for hånd og testes mot summen som regnes ut fra reaksjonene
 # (tests/content-tca.test.ts har i tillegg en uavhengig fasit).
@@ -48,7 +47,6 @@
     irreversibelt, er det her det avgjøres om karbonet fra glukose fortsatt kan bli til
     glukose (pyruvat kan, via glukoneogenesen) eller ikke (acetyl-CoA kan ikke).
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 6, 8, 9, 10, 13, 29, 30, 31 og 32' }
     note: >-
@@ -122,7 +120,6 @@
     α-ketoglutaratdehydrogenase. Tilførselen av acetyl-CoA styres ett trinn tidligere,
     ved PDH-komplekset, som hemmes av acetyl-CoA og NADH.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 2, 6, 17, 18, 19, 26, 27, 28, 32 og 33' }
       - { source: lecture-electron-transport-chain, loc: 's. 2, 8 og 27' }
@@ -179,7 +176,6 @@
     samtidig PDH-komplekset, slik at pyruvat går til oksaloacetat i stedet for til mer
     acetyl-CoA.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 33, 34 og 35' }
       - { source: lecture-gluconeogenesis, loc: 's. 7, 9 og 11' }
@@ -208,4 +204,3 @@
     en: heme synthesis
     aliases: [porfyrinsyntese, porphyrin synthesis, haem synthesis]
   status: planned
-  review: { status: draft }

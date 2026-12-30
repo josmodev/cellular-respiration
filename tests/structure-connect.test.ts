@@ -444,13 +444,12 @@ describe('structureChange på PDH-trinnet, ringen og pyruvatkarboksylase', () =>
   const lit = (reactionId: string, metaboliteId: string) =>
     atoms(metaboliteId, change(reactionId).highlight[metaboliteId] ?? [])
 
-  test('alle ti trinnene har utheving på substrat og produkt, som utkast og tillegg', () => {
+  test('alle ti trinnene har utheving på substrat og produkt, som tillegg', () => {
     for (const id of STEPS) {
       const reaction = graph.reactions.get(id)
       if (!reaction) throw new Error(`${id} mangler`)
       const main = reaction.participants.filter((p) => p.role === 'main').map((p) => p.m)
       expect(Object.keys(change(id).highlight).sort(), id).toEqual([...new Set(main)].sort())
-      expect(change(id).review.status, id).toBe('draft')
       expect(change(id).review.note ?? '', id).toMatch(/^Ikke fra forelesning/)
       expect(change(id).note, id).toBeTruthy()
       for (const [metaboliteId, tags] of Object.entries(change(id).highlight)) {
@@ -640,10 +639,9 @@ describe('det ferdige oppsettet (tegnet på tjeneren)', () => {
         .slice(0, 2)
         .map((svg) => /aria-label="([^"]+)"/.exec(svg)?.[1]),
     ).toEqual(['Strukturformel for NAD⁺', 'Strukturformel for NADH'])
-    // Partneren er en lenke, og paret har sitt eget utkastmerke.
+    // Partneren er en lenke.
     expect(pair).toContain('Åpne NADH')
     expect(pair).not.toContain('Åpne NAD⁺')
-    expect(pair).toMatch(/ip-flag tone-amber[^>]*>[\s\S]*?utkast/)
     for (const id of ['nadh', 'atp', 'adp', 'gtp', 'gdp', 'fad', 'fadh2']) {
       expect(panel(id), id).toContain('md-pair')
     }
@@ -654,7 +652,7 @@ describe('det ferdige oppsettet (tegnet på tjeneren)', () => {
     resetSections()
   })
 
-  test('koenzymene i PDH-komplekset: en tegning eller et par ved hvert, merket som utkast', () => {
+  test('koenzymene i PDH-komplekset: en tegning eller et par ved hvert', () => {
     const pdh = graph.enzymes.get('pyruvate-dehydrogenase-enzyme')
     if (!pdh) throw new Error('PDH-komplekset mangler')
     const drawn = pdh.subunits.flatMap((subunit) =>
@@ -663,18 +661,17 @@ describe('det ferdige oppsettet (tegnet på tjeneren)', () => {
         return {
           name: cofactor.name.nb,
           drawings: svgs(body.split('<details')[0]).length,
-          draft: body.includes('badge-draft') && !body.includes('badge-checked'),
           whole: body.includes('<details'),
           links: [...body.matchAll(/title="Åpne ([^"]+)"/g)].map((m) => m[1]),
         }
       }),
     )
     expect(drawn).toEqual([
-      { name: 'tiaminpyrofosfat', drawings: 1, draft: true, whole: true, links: [] },
-      { name: 'liponsyre', drawings: 2, draft: true, whole: true, links: [] },
-      { name: 'koenzym A', drawings: 1, draft: true, whole: false, links: ['CoA'] },
-      { name: 'FAD', drawings: 2, draft: true, whole: false, links: ['FAD', 'FADH₂'] },
-      { name: 'NAD⁺', drawings: 2, draft: true, whole: false, links: ['NAD⁺', 'NADH'] },
+      { name: 'tiaminpyrofosfat', drawings: 1, whole: true, links: [] },
+      { name: 'liponsyre', drawings: 2, whole: true, links: [] },
+      { name: 'koenzym A', drawings: 1, whole: false, links: ['CoA'] },
+      { name: 'FAD', drawings: 2, whole: false, links: ['FAD', 'FADH₂'] },
+      { name: 'NAD⁺', drawings: 2, whole: false, links: ['NAD⁺', 'NADH'] },
     ])
     // Uten `structures` tegnes ingenting, og er «Strukturer» skjult, holdes tegningen tilbake.
     const none = { ...pdh.subunits[0].cofactors[0], structures: [] }

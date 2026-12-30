@@ -1,5 +1,4 @@
 # Enzymene i glykolysen (trinn 1–10) og laktatdehydrogenase.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # EC-numre og gennavn er utelatt med vilje: de er ikke slått opp.
 # Vevs-id-er som brukes i isozymes.tissues: liver, skeletal-muscle, heart, brain,
@@ -47,7 +46,6 @@
     Glukokinase katalyserer samme reaksjon som heksokinase, men har andre kinetiske
     egenskaper og reguleres annerledes.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 11, 13 og 14' }
     note: >-
@@ -76,7 +74,6 @@
       note: >-
         Vist over reaksjonspilen i figuren på s. 15.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 8 og 15' }
     note: >-
@@ -102,7 +99,6 @@
     Allosterisk enzym. Det aktive setet binder fruktose-6-fosfat og ATP. I tillegg finnes
     et eget allosterisk sete der ATP hemmer og AMP aktiverer.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 16, 17 og 32' }
       - { source: lecture-enzyme-regulation, loc: 's. 7' }
@@ -142,7 +138,6 @@
       properties: >-
         Finnes i hjernen. Spalter fruktose-1,6-bisfosfat.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 18, 19 og 40' }
     note: >-
@@ -158,7 +153,6 @@
     aliases: [TIM, triosephosphate isomerase]
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 8 og 20' }
     note: >-
@@ -180,7 +174,6 @@
         NAD⁺ tar opp elektronene og blir til NADH (s. 23). At NAD⁺ lages fra vitamin B3
         (niacin), er ikke fra denne forelesningen.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 9 og 23' }
     note: >-
@@ -204,7 +197,6 @@
     Navnet kommer fra den omvendte reaksjonen (fosforylering av 3-fosfoglyserat). I
     glykolysen går reaksjonen den veien som danner ATP.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 9 og 24' }
       - { source: lecture-cellular-energy-atp, loc: 's. 20' }
@@ -221,7 +213,6 @@
     En mutase flytter en gruppe innenfor samme molekyl. Lærebøker oppgir at enzymet
     trenger små mengder 2,3-bisfosfoglyserat for å virke.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 9 og 25' }
     note: >-
@@ -241,7 +232,6 @@
       note: >-
         Ikke fra forelesning.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 9 og 25' }
     note: >-
@@ -308,7 +298,6 @@
         Finnes blant annet i fostervev og i celler som deler seg raskt, også kreftceller.
         Aktiveres av fruktose-1,6-bisfosfat.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 9, 25, 34 og 35' }
       - { source: lecture-cellular-energy-atp, loc: 's. 20' }
@@ -357,7 +346,6 @@
     Det gir fem isoenzymer, fra LDH-1 (H₄) til LDH-5 (M₄). LDH-2 til LDH-4 er blandinger
     av de to subenhetene.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 27 og 28' }
       - { source: lecture-gluconeogenesis, loc: 's. 6' }

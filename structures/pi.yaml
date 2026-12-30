@@ -7,8 +7,6 @@ drawnAs: 'uorganisk fosfat, hydrogenfosfat (HPO₄²⁻)'
 note: >-
   Ved pH 7 er uorganisk fosfat en blanding av H₂PO₄⁻ og HPO₄²⁻ (pKa ≈ 7,2). Her er HPO₄²⁻
   tegnet, slik lærebøkene vanligvis skriver Pᵢ. Tillegg som ikke står i forelesningen.
-review:
-  status: draft
 
 atoms:
   - { id: P1, el: P, x: 0, y: 0, tags: [phosphate] }

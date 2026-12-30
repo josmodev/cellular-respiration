@@ -4,8 +4,8 @@
 // viser proteinet, og hva man bør se etter. Koordinatene ligger ikke i repoet: de hentes
 // fra RCSB eller AlphaFold DB først når brukeren ber om 3D-visningen.
 //
-// Alt her er slått opp (UniProt, RCSB, AlphaFold DB) og er utkast til studenten har
-// kontrollert det. Feltene er strenge, slik at en skrivefeil i en YAML-nøkkel gir feil.
+// Alt her er slått opp (UniProt, RCSB, AlphaFold DB).
+// Feltene er strenge, slik at en skrivefeil i en YAML-nøkkel gir feil.
 import { z } from 'zod'
 import { Id, Name, Review } from '../model/schema'
 

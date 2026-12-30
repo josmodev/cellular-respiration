@@ -11,8 +11,6 @@ note: >-
   Forelesningen (moduluke 13, glykolyse) tegner ikke strukturen. De andre fruktosefosfatene er
   tegnet som α-anomer, slik forelesningens figurer gjør; i løsning er de en blanding av α-
   og β-anomer.
-review:
-  status: draft
 
 atoms:
   - { id: C2, el: C, x: 1.3, y: -0.1, label: '2', tags: [c2, anomeric] }

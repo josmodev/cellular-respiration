@@ -518,7 +518,7 @@ button.dp-tag-week[aria-pressed='true'] {
   color: var(--text-muted);
 }
 
-/* kontrollstatus og kilder */
+/* kilder */
 .dp-review {
   margin-top: var(--space-6);
   padding-top: var(--space-3);

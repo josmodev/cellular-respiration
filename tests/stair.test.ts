@@ -126,7 +126,7 @@ function question(id: string, overrides: Partial<Question> = {}): Question {
     links: { pathways: [], reactions: [], enzymes: [], metabolites: [] },
     askedRepeatedly: false,
     origin: 'lecture',
-    review: { status: 'draft', sources: [] },
+    review: { sources: [] },
     ...overrides,
   } as Question
 }

@@ -1,5 +1,4 @@
-# Glukoneogenesen og veiene som hører til den. Alt er utkast (draft) til du selv har
-# kontrollert det mot kilden.
+# Glukoneogenesen og veiene som hører til den.
 #
 # Veiene her er tegnet på kartet (status: active), bortsett fra Cori-syklusen, som går
 # mellom to organer og bare er skrevet (status: drafted). Den vises i banearket, og på
@@ -141,7 +140,6 @@
     allosterisk av acetyl-CoA, som samtidig hemmer pyruvatdehydrogenase. Forelesningen
     oppgir ingen regulering av PEP-karboksykinase og glukose-6-fosfatase.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 2, 3, 6, 7, 8, 9, 11, 12, 19, 20, 21 og 24' }
       - { source: lecture-metabolism-overview, loc: 's. 13 og 15' }
@@ -264,7 +262,6 @@
     Reguleres som glukoneogenesen fra pyruvat. Laktatdehydrogenase er reversibel og er
     ikke et reguleringspunkt.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 3, 6, 21, 22 og 23' }
     note: >-
@@ -384,7 +381,6 @@
     Reguleres som glukoneogenesen fra pyruvat. Alaninaminotransferase er reversibel, og
     forelesningen oppgir ingen regulering av den.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 3, 7, 21 og 22' }
     note: >-
@@ -457,7 +453,6 @@
     Fra dihydroksyacetonfosfat reguleres veien som resten av glukoneogenesen, først og
     fremst på FBPase-1. Forelesningen oppgir ingen regulering av glyserolkinase.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 3 og 6' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 16' }
@@ -578,7 +573,6 @@
     De to halvdelene reguleres hver for seg, som glykolysen og glukoneogenesen. De
     ligger i hvert sitt organ, så dette er ikke en sløsesyklus i én og samme celle.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 3, 6, 20, 21, 22 og 23' }
     note: >-
@@ -637,7 +631,6 @@
     blodsukker) gir defosforylering via en proteinfosfatase: PFK-2 på, FBPase-2 av.
     De to delene er derfor ikke aktive samtidig.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 8, 15, 16, 17 og 18' }
       - { source: lecture-glycolysis, loc: 's. 33' }

@@ -1,5 +1,4 @@
-# Veiene i kolesterolmetabolismen (moduluke 15). Alt er utkast (draft) til du selv har
-# kontrollert det mot kilden.
+# Veiene i kolesterolmetabolismen (moduluke 15).
 #
 # Syntesen, forestringen og første trinn til gallesyrene er tegnet på kartet (status:
 # active, layout/cholesterol-synthesis.yaml og filene ved siden av). Opptaket fra kosten
@@ -128,7 +127,6 @@
     glukokortikoider senker det. Statiner er legemidler som hemmer enzymet
     kompetitivt.
   review:
-    status: draft
     sources:
       - {
           source: lecture-cholesterol-metabolism,
@@ -188,7 +186,6 @@
     Forelesningen oppgir ingen fysiologisk regulering av opptaket. Den nevner
     legemiddelet ezetimib, som hemmer NPC1L1.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 5, 6 og 7' }
     note: >-
@@ -224,7 +221,6 @@
     Kolesterolester er transport- og lagringsformen (lagring i lever), og det meste
     av kolesterolet i blodet er forestret.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 6' }
     note: >-
@@ -271,7 +267,6 @@
     Gallesyrene hemmer kolesterol-7α-hydroksylase, det første enzymet i syntesen av
     dem (negativ tilbakekobling).
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 2, 5, 17 og 18' }
     note: >-

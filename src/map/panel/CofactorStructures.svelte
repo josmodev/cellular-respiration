@@ -68,8 +68,6 @@
       }
     }),
   )
-  // Tegningene har sin egen kontrollstatus (structures/<id>.yaml), uavhengig av enzymet.
-  const checked = $derived(drawn.every((structure) => structure.review.status === 'checked'))
   /** Molekylene uten egen innføring: hele tegningen kan brettes ut her. */
   const unlisted = $derived(singles.filter((item) => !item.metabolite))
 </script>
@@ -77,11 +75,6 @@
 {#if drawn.length > 0 && !hidden}
   <div class="cs" bind:clientWidth={width}>
     <div class="cs-figure">
-      {#if checked}
-        <span class="badge badge-checked cs-badge">{UI.checked}</span>
-      {:else}
-        <span class="badge badge-draft cs-badge" title={UI.draftHint}>{UI.draft}</span>
-      {/if}
       {#if pair}
         <PairFigure {graph} first={drawn[0]} second={drawn[1]} size={SIZE} />
       {:else}
@@ -133,18 +126,9 @@
     margin-top: var(--space-1);
   }
 
-  /* Kontrollstatusen står øverst i hjørnet av boksen, over tegningen. */
   .cs-figure {
     position: relative;
     --pf-top: 1.7rem;
-  }
-
-  .cs-badge {
-    position: absolute;
-    top: 0.4rem;
-    left: 0.5rem;
-    font-size: var(--fs-xs);
-    line-height: var(--lh-xs);
   }
 
   .cs-row {

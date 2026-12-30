@@ -1,5 +1,4 @@
-# Veiene i lipidmetabolismen (moduluke 15). Alt er utkast (draft) til du selv har
-# kontrollert det mot kilden.
+# Veiene i lipidmetabolismen (moduluke 15).
 #
 # Alle fem veiene er tegnet på kartet (status: active): fettsyresyntesen i cytosol over
 # mitokondriet, lipidsyntesen og glyserofosfolipidene på to cisterner av glatt ER vest for
@@ -107,7 +106,6 @@
     lagring, lav glukose gir lipolyse. Leveren har glyserolkinase i tillegg og kan
     derfor lage lipider også når blodglukosen er lav.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 4, 5, 6, 7, 8, 9, 11 og 15' }
       - { source: lecture-metabolism-overview, loc: 's. 15' }
@@ -184,7 +182,6 @@
     leveren er ikke avhengig av glukose for å lage glyserol-3-fosfat, mens fettvevet er
     det.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 8, 9 og 11' }
     note: >-
@@ -242,7 +239,6 @@
     blodglukosen: høyt blodsukker gir insulin og lagring, lavt blodsukker gir glukagon
     og adrenalin og frigjøring av fettsyrer.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 10, 12, 13, 14 og 15' }
     note: >-
@@ -310,7 +306,6 @@
     nedbrytningen i signalveier: fosfolipase C aktiveres når et signalmolekyl binder
     reseptoren sin.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 16, 17, 18, 19, 20, 21 og 22' }
       - { source: lecture-metabolism-overview, loc: 's. 15' }
@@ -407,7 +402,6 @@
     CPT-I, hovedkontrolltrinnet for fettsyreoksidasjonen. Lite energi i cellen gir mindre
     malonyl-CoA, mindre fettsyresyntese og mer β-oksidasjon.
   review:
-    status: draft
     sources:
       - source: lecture-fatty-acid-synthesis
         loc: 's. 3, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20 og 21'

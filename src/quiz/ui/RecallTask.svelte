@@ -888,8 +888,8 @@
     margin: var(--space-1) 0 var(--space-0-5);
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-md);
-    background: var(--draft-bg);
-    color: var(--draft-text);
+    background: var(--notice-bg);
+    color: var(--notice-text);
     font-size: var(--fs-xs);
     line-height: var(--lh-xs);
   }

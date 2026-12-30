@@ -1,4 +1,4 @@
-# Veier. Alt er utkast (draft) til du selv har kontrollert det mot kilden.
+# Veier.
 #
 # En vei er en ordnet liste trinn som peker på reaksjoner. Reaksjonene eies ikke av
 # veien: glykolysen og den anaerobe glykolysen bruker de samme ti reaksjonene.
@@ -55,7 +55,6 @@
     kontrollenzymet. I leveren fremmer insulin (signal om overflod) glykolysen på alle
     tre trinnene, og glukagon (signal om faste) bremser den.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 2, 3, 7, 8, 9, 22, 29, 31, 32 og 41' }
     note: >-
@@ -107,7 +106,6 @@
     Reguleres som glykolysen, på de tre irreversible trinnene. Laktatdehydrogenase er
     reversibel.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 3, 7, 27, 28 og 35' }
     note: >-
@@ -130,7 +128,6 @@
     nb: 2,3-BPG-shunten
     en: 2,3-BPG shunt
   status: planned
-  review: { status: draft }
 
 # amino-acid-metabolism og urea-cycle er tegnet (active) og står i
 # content/pathways/amino-acids.yaml.
@@ -146,7 +143,6 @@
       Bygger på gjennomgangen av forelesningene: fruktose tas opp i forelesningen
       «Glykolyse» fra moduluke 13. Veien er ikke skrevet ennå, så uken er ikke regnet ut
       fra trinn. Sjekk mot forelesningen.
-  review: { status: draft }
 
 - id: galactose-metabolism
   name:
@@ -159,7 +155,6 @@
       Bygger på gjennomgangen av forelesningene: galaktose tas opp i forelesningen
       «Glykolyse» fra moduluke 13. Veien er ikke skrevet ennå, så uken er ikke regnet ut
       fra trinn. Sjekk mot forelesningen.
-  review: { status: draft }
 
 # Forlengelse og desaturering av fettsyrer i glatt ER (forelesningen om fettsyrer og
 # fettsyresyntese, s. 9 og 20). Forelesningen gir ingen ligninger og navngir ingen
@@ -187,7 +182,6 @@
       desaturering på s. 9 og 20. Veien er ikke skrevet som trinn, så uken er satt for
       hånd. Moduluken følger mappen forelesningen ligger i og må bekreftes mot timeplanen.
   review:
-    status: draft
     sources:
       - { source: lecture-fatty-acid-synthesis, loc: 's. 7, 9 og 20' }
     note: >-
@@ -218,7 +212,6 @@
       veier, og trinnet markeres der fordi det frakter glukose over en membran. Bare
       glukoseopptaket gjennom GLUT er lagt inn. SGLT og Na⁺/K⁺-ATPasen er ikke det.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 10' }
       - { source: lecture-membrane-transport-2, loc: 's. 20 og 22' }

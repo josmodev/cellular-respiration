@@ -140,7 +140,7 @@ export function formatStairReport(
   out.push('# Trappen og kjernen per tema')
   out.push('')
   out.push(
-    `Laget av \`npm run stair:print\` fra innholdet (\`content/\`). Pensum: ${scope}. Alt er utkast: kjernen regnes ut av innholdet, og du godkjenner listen før den tas i bruk.`,
+    `Laget av \`npm run stair:print\` fra innholdet (\`content/\`). Pensum: ${scope}. Kjernen regnes ut av innholdet.`,
   )
   out.push('')
   out.push('## Kort fortalt')

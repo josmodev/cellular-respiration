@@ -14,8 +14,6 @@ note: >-
   fosfatgruppene i en vannrett kjede til venstre, ribose som ring og basen øverst til høyre.
   Basen er cytosin, festet til C1′ med N1. Fosfatgruppene er tegnet helt deprotonert, slik
   lærebøkene skriver dem ved pH 7. Selve strukturen til CTP er ikke tegnet i forelesningen.
-review:
-  status: draft
 
 atoms:
   - { id: C1R, el: C, x: 1.3, y: -0.1, label: "1'", tags: [ribose] }

@@ -14,8 +14,6 @@ note: >-
   (stereospesifikk nummerering) betyr. Bare betegnelsen «sn» er et tillegg som ikke står i
   forelesningen. Merk at karbonet med fosfat heter C3 her, men C1 i
   dihydroksyacetonfosfat slik forelesningen nummererer det i glykolysen.
-review:
-  status: draft
 
 atoms:
   - { id: C1, el: C, x: 0, y: 0, label: '1', show: true, tags: [c1] }

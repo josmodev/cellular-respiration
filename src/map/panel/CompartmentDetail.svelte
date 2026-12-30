@@ -12,7 +12,7 @@
   import { COMPARTMENT_KIND_LABELS, PANEL_UI, PATHWAY_STATUS_LABELS, UI } from '../nb'
   import Disclosure from './Disclosure.svelte'
   import HistologyLinks from './HistologyLinks.svelte'
-  import { panelStatus, pathwayFamily, reactionFamily } from './info'
+  import { pathwayFamily, reactionFamily } from './info'
   import MoreText from './MoreText.svelte'
   import OpenNote from './OpenNote.svelte'
   import PanelHeader from './PanelHeader.svelte'
@@ -46,7 +46,6 @@
   over={[cap(COMPARTMENT_KIND_LABELS[compartment.kind])]}
   title={compartment.name.nb}
   term={nameTerm(compartment.name)}
-  status={panelStatus([compartment.review])}
 />
 
 <div class="ip-body ip-stack">

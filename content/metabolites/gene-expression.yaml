@@ -1,5 +1,4 @@
-# Stasjonene i transkripsjon og RNA-prosessering (moduluke 17). Alt er utkast (draft) til du
-# selv har kontrollert det mot kilden.
+# Stasjonene i transkripsjon og RNA-prosessering (moduluke 17).
 #
 # Dette er makromolekyler og komplekser, ikke metabolitter i vanlig forstand. De står her fordi
 # en stasjon på kartet er en metabolitt i modellen. Trinnene mellom dem er prosesstrinn
@@ -21,7 +20,6 @@
     Kjernepromoteren (core promoter) er DNA-sekvensene som styrer hvor transkripsjonen starter,
     for eksempel TATA-boksen. Mange promotorer hos mennesket har ingen TATA-boks.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 12 og 14' }
 
@@ -35,7 +33,6 @@
   note: >-
     Generelle transkripsjonsfaktorer og RNA-polymerase II samlet på promoteren.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 17 og 19' }
 
@@ -47,7 +44,6 @@
   kind: main
   note: DNA-trådene er skilt ved startstedet, så malen kan leses.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 18' }
 
@@ -59,7 +55,6 @@
   kind: main
   note: Transkriptet slik det er kopiert fra genet, med både eksoner og introner.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 10, 27 og 30' }
 
@@ -75,7 +70,6 @@
   note: >-
     7-metylguanosin er festet til 5′-enden gjennom en bro av tre fosfatgrupper (5′ til 5′).
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 28 og 31' }
 
@@ -87,7 +81,6 @@
   kind: main
   note: Intronene er fjernet, og eksonene er skjøtet sammen.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-3, loc: 's. 5, 7 og 14' }
 
@@ -103,7 +96,6 @@
     5′-cap, 5′-UTR, kodende sekvens, 3′-UTR og poly(A)-hale. UTR-ene er transkribert, men
     translateres ikke. mRNA er omtrent 5 % av massen av RNA i cellen.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-2, loc: 's. 11 og 31' }
 
@@ -116,7 +108,6 @@
   kind: currency
   note: Intronet frigjøres som en løkke.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-3, loc: 's. 8 og 14' }
 
@@ -126,7 +117,6 @@
   name: { nb: tRNA-gen, en: tRNA gene }
   kind: main
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-3, loc: 's. 37 og 38' }
 
@@ -134,7 +124,6 @@
   name: { nb: pre-tRNA, en: pre-tRNA, aliases: [tRNA-forløper] }
   kind: main
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-3, loc: 's. 38' }
 
@@ -147,7 +136,6 @@
   kind: main
   note: tRNA er omtrent 15 % av massen av RNA i cellen.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-3, loc: 's. 30 og 38' }
 
@@ -162,7 +150,6 @@
   kind: main
   note: Genene ligger i mange kopier etter hverandre, med ukodende DNA mellom.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-3, loc: 's. 32 og 34' }
 
@@ -174,7 +161,6 @@
   kind: main
   note: Inneholder 18S, 5,8S og 28S rRNA i samme transkript. 47S blir til 45S pre-rRNA.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-3, loc: 's. 34 og 35' }
 
@@ -187,7 +173,6 @@
   kind: main
   note: rRNA er omtrent 80 % av massen av RNA i cellen.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-3, loc: 's. 30, 34 og 35' }
 
@@ -196,7 +181,6 @@
   kind: currency
   note: Transkriberes for seg av RNA-polymerase III, og er en del av den store subenheten.
   review:
-    status: draft
     sources:
       - { source: lecture-transcription-3, loc: 's. 34 og 37' }
       - { source: lecture-nucleus-replication-repair, loc: 's. 36' }
@@ -205,7 +189,6 @@
   name: { nb: ribosomale proteiner, en: ribosomal proteins }
   kind: currency
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 34 og 36' }
 
@@ -218,6 +201,5 @@
   kind: main
   note: Den store subenheten er 60S og den lille 40S. Sammen er de et 80S-ribosom.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 36' }

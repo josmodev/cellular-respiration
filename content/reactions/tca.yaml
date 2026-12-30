@@ -1,6 +1,5 @@
 # Pyruvat inn i mitokondriet, PDH-reaksjonen, de åtte trinnene i sitronsyresyklusen og
 # pyruvatkarboksylase (anaplerose).
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Hver reaksjon er skrevet for ETT molekyl gjennom trinnet, i den retningen den går i
 # den nedbrytende veien.
@@ -66,7 +65,6 @@
     porer i den ytre membranen. Figuren i forelesningen viser at H⁺ som pumpes ut av
     respirasjonskjeden, følger med pyruvat inn igjen.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 8 og 9' }
     note: >-
@@ -210,7 +208,6 @@
       står igjen, er acetylgruppen. Karbonylkarbonet bindes til svovelet i koenzym A:
       tioesterbindingen er ny.
     review:
-      status: draft
       sources:
         - { source: lecture-citric-acid-cycle, loc: 's. 8' }
       note: >-
@@ -218,7 +215,6 @@
         som blir CO₂, stemmer med fargemarkeringen i forelesningens figur (s. 8).
         Figuren markerer hele acetyl-CoA, ikke tioesterbindingen for seg.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 8, 10, 13, 14, 15, 16, 29, 30, 31, 32 og 36' }
       - { source: lecture-glycolysis, loc: 's. 28' }
@@ -314,7 +310,6 @@
       er acetylgruppen blitt den øverste armen (CH₂–COO⁻), og karbonylgruppen er blitt
       karbonet med OH-gruppen.
     review:
-      status: draft
       sources:
         - { source: lecture-citric-acid-cycle, loc: 's. 20' }
       note: >-
@@ -322,7 +317,6 @@
         i oksaloacetat og OH-gruppen i sitrat. Uthevingen av acetylgruppen og armen den
         blir til i sitrat, stemmer med fargemarkeringen i forelesningens figur (s. 20).
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 12, 18, 20, 26, 32 og 33' }
       - { source: lecture-glycolysis, loc: 's. 17' }
@@ -368,7 +362,6 @@
       OH-gruppen flyttes fra det midterste karbonet (C3) i sitrat til nabokarbonet (C2)
       i isositrat.
     review:
-      status: draft
       sources:
         - { source: lecture-citric-acid-cycle, loc: 's. 21' }
       note: >-
@@ -376,7 +369,6 @@
         med fargemarkeringen i forelesningens figur (s. 21), som også markerer
         hydrogenatomet OH-gruppen bytter plass med.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 21 og 26' }
     note: >-
@@ -455,7 +447,6 @@
       nabokarbonet forlater molekylet som CO₂. Ketogruppen er α-ketogruppen i
       α-ketoglutarat.
     review:
-      status: draft
       sources:
         - { source: lecture-citric-acid-cycle, loc: 's. 22' }
       note: >-
@@ -464,7 +455,6 @@
         forelesningens figur (s. 22): karboksylgruppen som blir CO₂, og OH-gruppen og
         hydrogenatomet som fjernes.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 19, 22, 26 og 32' }
     note: >-
@@ -543,7 +533,6 @@
       fire karbonene som står igjen, er suksinylgruppen. Ketokarbonet bindes til svovelet
       i koenzym A: tioesterbindingen er ny.
     review:
-      status: draft
       sources:
         - { source: lecture-citric-acid-cycle, loc: 's. 23' }
       note: >-
@@ -551,7 +540,6 @@
         tioesterbindingen i suksinyl-CoA. Uthevingen av karboksylgruppen som blir CO₂,
         stemmer med fargemarkeringen i forelesningens figur (s. 23).
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 19, 23, 26, 32 og 36' }
     note: >-
@@ -600,7 +588,6 @@
       Tioesterbindingen mellom suksinylgruppen og koenzym A spaltes. Karbonet blir en
       fri karboksylgruppe i suksinat.
     review:
-      status: draft
       sources:
         - { source: lecture-citric-acid-cycle, loc: 's. 24' }
       note: >-
@@ -608,7 +595,6 @@
         figur av trinnet (s. 24) viser de samme strukturformlene, men uten
         fargemarkering.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 6, 19, 24, 26, 28 og 32' }
     note: >-
@@ -664,7 +650,6 @@
       De to CH₂-gruppene midt i suksinat gir fra seg ett hydrogenatom hver, og det
       dannes en dobbeltbinding mellom dem. Dobbeltbindingen i fumarat er trans.
     review:
-      status: draft
       sources:
         - { source: lecture-citric-acid-cycle, loc: 's. 25' }
       note: >-
@@ -673,7 +658,6 @@
         karbonene midt i suksinat, og tegner fumarat med karboksylgruppene på hver sin
         side av dobbeltbindingen.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 25, 26 og 28' }
       - { source: lecture-electron-transport-chain, loc: 's. 10, 15 og 18' }
@@ -722,7 +706,6 @@
       Vann legges til dobbeltbindingen i fumarat: det ene karbonet får OH-gruppen, det
       andre et hydrogenatom.
     review:
-      status: draft
       sources:
         - { source: lecture-citric-acid-cycle, loc: 's. 25' }
       note: >-
@@ -730,7 +713,6 @@
         stemmer med fargemarkeringen i forelesningens figur (s. 25), som markerer
         OH-gruppen og hydrogenatomet fra vann.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 25 og 26' }
     note: >-
@@ -788,14 +770,12 @@
     note: >-
       CHOH-gruppen i malat oksideres til ketogruppen i oksaloacetat.
     review:
-      status: draft
       sources:
         - { source: lecture-citric-acid-cycle, loc: 's. 25' }
       note: >-
         Ikke fra forelesning: ordlyden i forklaringen. Uthevingen av ketogruppen i
         oksaloacetat stemmer med fargemarkeringen i forelesningens figur (s. 25).
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 2, 25, 26 og 28' }
       - { source: lecture-gluconeogenesis, loc: 's. 12 og 21' }
@@ -896,7 +876,6 @@
       CO₂-gruppen festes til metylkarbonet (C3) i pyruvat og blir karboksylgruppen på C4
       i oksaloacetat.
     review:
-      status: draft
       sources:
         - { source: lecture-gluconeogenesis, loc: 's. 12' }
       note: >-
@@ -904,7 +883,6 @@
         stemmer med fargemarkeringen i figuren i forelesningen om glukoneogenese (s.
         12): CO₂-gruppen festes til metylkarbonet i pyruvat.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 33, 34 og 35' }
       - { source: lecture-gluconeogenesis, loc: 's. 3, 8, 9, 10, 11, 12, 21 og 24' }

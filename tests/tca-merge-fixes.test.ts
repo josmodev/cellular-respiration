@@ -432,7 +432,6 @@ describe('innholdet etter gjennomgangen', () => {
 
   test.each(HIGHLIGHTED)('%s: uthevingen viser til lysbildet den er sammenlignet med', (id) => {
     const review = graph.reactions.get(id)?.structureChange?.review
-    expect(review?.status).toBe('draft')
     expect(review?.note).toMatch(/^Ikke fra forelesning/)
     expect(review?.sources).toHaveLength(1)
     expect(review?.sources[0].loc).toMatch(/^s\. \d+$/)

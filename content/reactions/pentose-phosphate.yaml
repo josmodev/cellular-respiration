@@ -1,6 +1,5 @@
 # Reaksjonene i pentosefosfatveien: tre i den oksidative fasen (fase 1) og fem i den
 # ikke-oksidative (fase 2).
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Hver reaksjon er skrevet for ETT molekyl gjennom trinnet. Hvor mange ganger hvert
 # trinn går når tre glukose-6-fosfat går gjennom hele veien, står som `times` i
@@ -111,13 +110,11 @@
       Oksygenet blir stående, og C1 får en dobbeltbinding til det (C=O). Ringen er
       fortsatt lukket, så resten av molekylet er uendret.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi. Forelesningens figur av trinnet (s. 10) farger de samme
         gruppene: H og OH på C1 i glukose-6-fosfat og C=O i laktonet. Sammenlign med den.
   review:
-    status: draft
     sources:
       - source: lecture-pentose-phosphate-pathway
         loc: 's. 2, 3, 4, 6, 8, 9, 10, 11, 15, 16, 17 og 22'
@@ -181,14 +178,12 @@
       Esterbindingen mellom C1 og ringoksygenet spaltes med vann, og ringen åpnes. C1
       blir en karboksylatgruppe, og ringoksygenet blir OH-gruppen på C5.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi. Forelesningens figur av trinnet (s. 10) farger C=O i
         laktonet og karboksylatgruppen i 6-fosfoglukonat, men ikke ringoksygenet.
         Sammenlign med den.
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 4, 8, 9 og 10' }
     note: >-
@@ -245,13 +240,11 @@
       samme som sto i OH-gruppen på C3. At det er tegnet på den andre siden, betyr
       ingenting, fordi et karbonylkarbon ikke er noe stereosenter.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi, også at det er C3 som oksideres. Forelesningens figur av
         trinnet (s. 10) farger bare karboksylatgruppen og CO₂. Sammenlign med den.
   review:
-    status: draft
     sources:
       - {
           source: lecture-pentose-phosphate-pathway,
@@ -304,13 +297,11 @@
       ribose-5-fosfat: C1 blir en aldehydgruppe, og C2 får H og OH. Resten av kjeden
       (C3–C5) er uendret.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi. Sammenlign med forelesningens figur, der de to stoffene
         står som åpne kjeder (s. 12).
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 3, 4, 7, 8 og 12' }
     note: >-
@@ -344,13 +335,11 @@
     note: >-
       H og OH på C3 bytter side. Alt annet er likt i de to molekylene.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi. Sammenlign med forelesningens figur, der OH-gruppen på C3
         står til høyre i ribulose-5-fosfat og til venstre i xylulose-5-fosfat (s. 12).
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 4, 8, 9 og 12' }
     note: >-
@@ -388,7 +377,6 @@
         (vitamin B1).
       - Reversibel.
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 4, 8, 9 og 12' }
     note: >-
@@ -423,7 +411,6 @@
         glykolysen.
       - Reversibel.
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 4, 8, 9 og 12' }
     note: >-
@@ -461,7 +448,6 @@
       - Samme enzym som i den første transketolasereaksjonen, og samme behov for TPP.
       - Reversibel.
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 2, 4, 8, 9 og 12' }
     note: >-

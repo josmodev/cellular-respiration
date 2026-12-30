@@ -1,0 +1,575 @@
+# Bilder av ekte snitt, som vises ved siden av tegningene på «Vev», i øvingen, i eksamensoppgavene og i
+# «I mikroskopet».
+#
+# id       også filnavnet: SkoleForelesninger/Histologi/snitt/<id>.jpg. Bildene er
+#          opphavsrettsbeskyttet, ligger bare lokalt og skal aldri i git eller i et bygg.
+# figures  tegningene bildet vises ved
+# after    tegningene bildet først vises ved etter at man har svart: påskrifter i bildet røper
+#          svaret, eller bildet har flere vev og svaret er ikke entydig
+# marks    fasiten til bokstavene som står på bildet. `A–B` er to bokstaver med samme svar
+#
+# Rekkefølgen her er rekkefølgen bildene vises i. Fasiten er fra sensorveiledningene.
+
+# ---------- enlaget plateepitel ----------
+
+- id: kidney-glomerulus
+  figures: [simple-squamous, kidney]
+  title: Nyrenøste i nyrebarken
+  text: >-
+    Bowmans kapsel ligger rundt nøstet og har flate celler. Utenfor ligger tubuli med kubiske celler.
+  source: { source: histology-digital-slides, loc: 'snitt 23' }
+
+- id: kidney-bowman-capsule
+  figures: [simple-squamous]
+  title: Bowmans kapsel i nyren
+  text: >-
+    Kjernene i den ytre kapselveggen er flate og ligger langs overflaten.
+  source: { source: histology-digital-slides, loc: 'snitt 23' }
+
+- id: cornea-endothelium
+  after: [simple-squamous]
+  title: Hornhinnen, med ett lag flate celler innerst
+  source: { source: lecture-epithelium-1, loc: 's. 17' }
+
+# ---------- flerlaget plateepitel ----------
+
+- id: oesophagus-epithelium
+  figures: [stratified-squamous]
+  title: Epitelet i spiserøret
+  source: { source: histology-digital-slides, loc: 'snitt 11 I' }
+
+- id: oesophagus-exam-2026
+  figures: [stratified-squamous]
+  title: Uforhornet flerlaget plateepitel i spiserøret
+  source: { source: exam-sensor-guidance, loc: 'vår 2026 kont spm. 3' }
+
+- id: oesophagus-papillae
+  figures: [stratified-squamous]
+  title: Epitelet i spiserøret med bindevevspapiller
+  text: >-
+    Strekene peker på bindevevspapillene, som stikker opp i epitelet.
+  source: { source: exam-sensor-guidance, loc: 'høst 2025 kont spm. 2' }
+
+- id: stratified-squamous-lecture
+  figures: [stratified-squamous]
+  title: Uforhornet flerlaget plateepitel
+  source: { source: lecture-epithelium-1, loc: 's. 33' }
+
+- id: thin-skin
+  figures: [stratified-squamous-keratinized]
+  title: Tynn hud
+  source: { source: histology-digital-slides, loc: 'snitt 16 II' }
+
+- id: thin-skin-surface
+  figures: [stratified-squamous-keratinized]
+  title: Overflaten av tynn hud
+  source: { source: histology-digital-slides, loc: 'snitt 16 I' }
+
+- id: keratinized-lecture
+  figures: [stratified-squamous-keratinized]
+  title: Forhornet flerlaget plateepitel
+  source: { source: lecture-epithelium-1, loc: 's. 32' }
+
+# ---------- kubisk epitel ----------
+
+- id: kidney-tubules
+  figures: [simple-cuboidal, kidney]
+  title: Tubuli i nyren
+  source: { source: histology-digital-slides, loc: 'snitt 23' }
+
+- id: thyroid-follicles
+  figures: [simple-cuboidal]
+  title: Follikler i skjoldbruskkjertelen
+  source: { source: lecture-epithelium-1, loc: 's. 35' }
+
+- id: proximal-tubules-lecture
+  figures: [simple-cuboidal]
+  title: Proksimale tubuli i nyren
+  source: { source: lecture-epithelium-1, loc: 's. 36' }
+
+- id: stratified-cuboidal-duct
+  figures: [stratified-cuboidal]
+  title: Utførselsgang med flerlaget kubisk epitel
+  source: { source: lecture-epithelium-1, loc: 's. 38' }
+
+# ---------- sylinderepitel ----------
+
+- id: gallbladder-epithelium
+  figures: [simple-columnar]
+  title: Epitelet i galleblæren
+  source: { source: histology-digital-slides, loc: 'snitt 9 I' }
+
+- id: gallbladder-fold
+  figures: [simple-columnar]
+  title: Fold i slimhinnen i galleblæren
+  source: { source: histology-digital-slides, loc: 'snitt 9 II' }
+
+- id: small-intestine-villi
+  figures: [small-intestine]
+  after: [simple-columnar]
+  title: Tarmtotter i tynntarmen
+  text: >-
+    Innfelt ses mikrovilli i elektronmikroskopet.
+  marks:
+    - { at: 'A', name: 'begercelle' }
+    - { at: 'B', name: 'sylinderepitelcelle' }
+    - { at: 'C', name: 'løst bindevev' }
+  source: { source: exam-sensor-guidance, loc: 'vår 2026 spm. 1' }
+
+- id: ileum-goblet-cells
+  figures: [simple-columnar, small-intestine]
+  title: Begerceller i epitelet i ileum
+  source: { source: lecture-epithelium-1, loc: 's. 49' }
+
+- id: trachea-epithelium
+  figures: [pseudostratified]
+  title: Epitelet i luftrøret
+  source: { source: histology-digital-slides, loc: 'snitt 10 II' }
+
+- id: pseudostratified-lecture
+  figures: [pseudostratified]
+  title: Pseudolagdelt epitel
+  source: { source: lecture-epithelium-1, loc: 's. 43' }
+
+# ---------- urotel ----------
+
+- id: ureter-epithelium
+  figures: [transitional]
+  title: Epitelet i urinlederen
+  source: { source: histology-digital-slides, loc: 'snitt 22' }
+
+- id: urothelium-exam-2025
+  figures: [transitional]
+  title: Urotel med paraplyceller øverst
+  source: { source: exam-sensor-guidance, loc: 'vår 2025 spm. 1' }
+
+- id: ureter-lumen
+  figures: [transitional]
+  title: Hulrommet i urinlederen, omgitt av urotel
+  source: { source: histology-digital-slides, loc: 'snitt 22' }
+
+- id: urothelium-relaxed-stretched
+  after: [transitional]
+  title: Urotel, avslappet og strukket
+  source: { source: lecture-epithelium-2, loc: 's. 10' }
+
+# ---------- overflaten og celleforbindelsene ----------
+
+- id: cilia-em
+  figures: [apical-surface]
+  title: Cilier i elektronmikroskopet
+  marks:
+    - { at: 'A–B', name: 'cilier, kuttet på tvers og på langs' }
+    - { at: 'C', name: 'mitokondrier' }
+    - { at: 'D', name: 'ru ER' }
+    - { at: 'E', name: 'cellekjerne' }
+  source: { source: exam-sensor-guidance, loc: 'høst 2023 kont spm. 1' }
+
+- id: microvilli-junctions-em
+  figures: [absorptive-cell, cell-junctions, apical-surface]
+  title: Tynntarmsepitel i elektronmikroskopet
+  marks:
+    - { at: 'A', name: 'mikrovilli' }
+    - { at: 'B', name: 'mitokondrie' }
+    - { at: 'C', name: 'apikal membran' }
+    - { at: 'D', name: 'basolateral membran' }
+    - { at: 'E', name: 'tight junction' }
+    - { at: 'F', name: 'desmosom' }
+  source: { source: exam-sensor-guidance, loc: 'høst 2024 kont spm. 21' }
+
+- id: brush-border
+  after: [apical-surface, absorptive-cell]
+  title: Børstesøm på sylinderepitel
+  source: { source: lecture-epithelium-1, loc: 's. 58' }
+
+- id: intercalated-disc
+  figures: [cell-junctions, cardiac-muscle]
+  title: Innskuddsskive i hjertemuskel, i elektronmikroskopet
+  marks:
+    - { at: 'A', name: 'innskuddsskive' }
+    - { at: 'B', name: 'desmosom' }
+    - { at: 'C', name: 'gap junction (neksus)' }
+    - { at: 'D', name: 'mitokondrie' }
+    - { at: 'E', name: 'myofibrille' }
+  source: { source: exam-sensor-guidance, loc: 'høst 2026 spm. 13' }
+
+# ---------- kjertler ----------
+
+- id: tongue-glands-ducts
+  figures: [gland-acini]
+  after: [stratified-cuboidal]
+  title: Kjertler og utførselsganger i tungen
+  marks:
+    - { at: 'A', name: 'serøst endestykke' }
+    - { at: 'B', name: 'mukøst endestykke' }
+    - { at: 'C', name: 'enlaget kubisk epitel (liten utførselsgang)' }
+    - { at: 'D', name: 'flerlaget kubisk epitel (større utførselsgang)' }
+  source: { source: exam-sensor-guidance, loc: 'vår 2025 kont spm. 2' }
+
+- id: tongue-mixed-gland
+  figures: [gland-acini]
+  title: Blandet kjertel i tungen
+  marks:
+    - { at: 'A', name: 'mukøst kjertelvev' }
+    - { at: 'B', name: 'serøst kjertelvev' }
+    - { at: 'C', name: 'løst bindevev' }
+    - { at: 'D', name: 'nervevev' }
+    - { at: 'E', name: 'utførselsgang' }
+  source: { source: exam-sensor-guidance, loc: 'vår 2023 kont spm. 3' }
+
+- id: tongue-gland-details
+  figures: [gland-acini]
+  title: Kjertel, nerve og blodkar i tungen
+  marks:
+    - { at: 'a', name: 'mukøst endestykke' }
+    - { at: 'b', name: 'utførselsgang' }
+    - { at: 'c', name: 'serøs kjertelcelle' }
+    - { at: 'd', name: 'cellelegemet til et nevron' }
+    - { at: 'e', name: 'akson' }
+    - { at: 'f', name: 'kollagenfibre' }
+    - { at: 'g', name: 'utførselsgang' }
+    - { at: 'h', name: 'serøst endestykke' }
+    - { at: 'i', name: 'blodkar' }
+  source: { source: exam-sensor-guidance, loc: 'høst 2023 spm. 2' }
+
+# ---------- ben og brusk ----------
+
+- id: osteon-schmorl
+  figures: [osteon]
+  title: Osteon, farget etter Schmorl
+  marks:
+    - { at: 'A', name: 'osteocytt' }
+    - { at: 'B', name: 'Haversk kanal med blodkar' }
+    - { at: 'C', name: 'benmatriks med lameller' }
+    - { at: 'D', name: 'canaliculi' }
+  source: { source: exam-sensor-guidance, loc: 'høst 2022 spm. 29' }
+
+- id: osteon-schmorl-em
+  figures: [osteon, bone-remodelling]
+  title: Osteon i lysmikroskopet og benceller i elektronmikroskopet
+  marks:
+    - { at: 'A', name: 'osteocytt' }
+    - { at: 'B', name: 'canaliculus' }
+    - { at: 'C', name: 'konsentriske lameller' }
+    - { at: 'D', name: 'Haversk kanal' }
+    - { at: 'E', name: 'osteocytt' }
+    - { at: 'F', name: 'osteoblast' }
+    - { at: 'G', name: 'endotelcelle' }
+    - { at: 'H', name: 'osteoklast' }
+  source: { source: exam-sensor-guidance, loc: 'høst 2026 spm. 15' }
+
+- id: osteon-he
+  figures: [osteon]
+  title: Osteon, farget med HE
+  marks:
+    - { at: 'A', name: 'Haversk kanal' }
+    - { at: 'B', name: 'lameller' }
+    - { at: 'C', name: 'lakuner med osteocytter' }
+  source: { source: exam-collection-block-2, loc: 's. 119' }
+
+- id: skull-bone
+  figures: [bone-remodelling]
+  title: Ben i skallen
+  marks:
+    - { at: 'A', name: 'endotelcelle' }
+    - { at: 'B', name: 'fibroblast' }
+    - { at: 'C', name: 'osteoklast' }
+    - { at: 'D', name: 'osteoblast' }
+  source: { source: exam-sensor-guidance, loc: 'høst 2026 kont spm. 10' }
+
+- id: skull-bone-formation
+  figures: [bone-remodelling]
+  title: Bendannelse i skallen
+  marks:
+    - { at: 'A', name: 'primitivt benvev' }
+    - { at: 'B', name: 'periost' }
+    - { at: 'C', name: 'osteoblast' }
+    - { at: 'D', name: 'osteocytt' }
+    - { at: 'E', name: 'osteoklast' }
+  source: { source: exam-collection-block-2, loc: 's. 116' }
+
+- id: osteoblast-em
+  figures: [bone-remodelling]
+  title: Osteoblast på vei til å bli osteocytt
+  marks:
+    - { at: 'A', name: 'lite mineralisert matriks (kollagenfibre)' }
+    - { at: 'B', name: 'mye hydroksyapatitt' }
+  source: { source: exam-sensor-guidance, loc: 'vår 2026 spm. 3' }
+
+- id: rib-cartilage
+  figures: [cartilage]
+  title: Ribbensbrusk
+  marks:
+    - { at: 'A', name: 'perikondrium' }
+    - { at: 'B', name: 'apposisjonell vekst (kondroblaster)' }
+    - { at: 'C', name: 'modent bruskvev (kondrocytter)' }
+  source: { source: exam-sensor-guidance, loc: 'vår 2026 kont spm. 1' }
+
+- id: rib-cartilage-cells
+  figures: [cartilage]
+  title: Cellene i ribbensbrusk
+  marks:
+    - { at: 'A', name: 'fibroblaster i perikondriet' }
+    - { at: 'B', name: 'kondroblaster' }
+    - { at: 'C', name: 'bruskmatriks' }
+    - { at: 'D', name: 'kondrocytter' }
+  source: { source: exam-sensor-guidance, loc: 'høst 2022 kont spm. 27' }
+
+- id: trachea-cartilage
+  figures: [cartilage]
+  title: Brusken i luftrøret
+  source: { source: histology-digital-slides, loc: 'snitt 10 II' }
+
+# ---------- nerve ----------
+
+- id: nerve-em-axons
+  figures: [nerve-em]
+  title: Nerve i elektronmikroskopet
+  marks:
+    - { at: 'A–B', name: 'Schwann-celler' }
+    - { at: 'C', name: 'myelinisert akson' }
+    - { at: 'D', name: 'umyeliniserte aksoner' }
+    - { at: 'E', name: 'myelin' }
+    - { at: 'F', name: 'mitokondrier' }
+  source: { source: exam-sensor-guidance, loc: 'vår 2023 kont spm. 2' }
+
+- id: nerve-osmium
+  figures: [nerve-em]
+  title: Nerve på tvers i lysmikroskopet
+  text: >-
+    De mørke ringene er myelin.
+  marks:
+    - { at: 'A', name: 'nervefasikkel' }
+    - { at: 'B', name: 'perinevrium' }
+    - { at: 'C', name: 'epinevrium' }
+  source: { source: exam-sensor-guidance, loc: 'høst 2024 spm. 1' }
+
+# ---------- muskel ----------
+
+- id: cardiac-muscle-discs
+  figures: [cardiac-muscle]
+  title: Hjertemuskel med innskuddsskiver
+  marks:
+    - { at: 'A', name: 'mellom cellene' }
+    - { at: 'B', name: 'inne i cellene' }
+  source: { source: exam-sensor-guidance, loc: 'høst 2022 kont spm. 29' }
+
+- id: cardiac-muscle-striation
+  figures: [cardiac-muscle]
+  title: Hjertemuskel på langs
+  text: >-
+    Tverrstriping, forgrenede celler, innskuddsskiver og kjerner midt i cellen.
+  source: { source: exam-collection-block-2, loc: 's. 115' }
+
+- id: cardiac-muscle-exam-2026
+  figures: [cardiac-muscle]
+  title: Hjertemuskel
+  source: { source: exam-sensor-guidance, loc: 'vår 2026 spm. 2' }
+
+- id: smooth-muscle-exam-2026
+  figures: [smooth-muscle]
+  title: Glatt muskel
+  text: >-
+    Spoleformede celler med én kjerne midt i cellen, uten tverrstriping.
+  source: { source: exam-sensor-guidance, loc: 'vår 2026 spm. 2' }
+
+- id: ureter-muscle
+  figures: [smooth-muscle]
+  title: Glatt muskel i veggen av urinlederen
+  source: { source: histology-digital-slides, loc: 'snitt 22' }
+
+- id: skeletal-muscle-exam-2026
+  figures: [skeletal-muscle]
+  title: Skjelettmuskel
+  text: >-
+    Mange kjerner i kanten av fibrene og tydelig tverrstriping.
+  source: { source: exam-sensor-guidance, loc: 'vår 2026 spm. 2' }
+
+- id: skeletal-muscle-lengthwise
+  figures: [skeletal-muscle]
+  title: Skjelettmuskel på langs
+  source: { source: exam-sensor-guidance, loc: 'vår 2025 kont spm. 1' }
+
+- id: skeletal-muscle-cross
+  figures: [skeletal-muscle]
+  title: Skjelettmuskel på tvers
+  source: { source: histology-digital-slides, loc: 'snitt 16 I' }
+
+- id: sarcomere-em
+  figures: [sarcomere]
+  after: [glycogen]
+  title: Sarkomerer i elektronmikroskopet
+  marks:
+    - { at: 'A', name: 'linjene på hver side av en sarkomer' }
+    - { at: 'B', name: 'mitokondrier' }
+    - { at: 'C', name: 'glykogenkorn' }
+  source: { source: exam-sensor-guidance, loc: 'vår 2024 spm. 3' }
+
+# ---------- veggen i luftrøret og spiserøret ----------
+
+- id: trachea-wall-exam
+  figures: [airway-wall]
+  after: [pseudostratified]
+  title: Veggen i luftrøret
+  marks:
+    - { at: 'F', name: 'pseudolagdelt epitel med cilier' }
+    - { at: 'G', name: 'løst bindevev' }
+    - { at: 'H', name: 'glatt muskel' }
+    - { at: 'I', name: 'mukøst kjertelvev' }
+    - { at: 'J', name: 'brusk' }
+    - { at: 'K', name: 'perikondrium' }
+    - { at: 'L', name: 'blodkar' }
+    - { at: 'M', name: 'utførselsgang' }
+  source: { source: exam-sensor-guidance, loc: 'vår 2024 kont spm. 2' }
+
+- id: trachea-wall-cilia
+  figures: [airway-wall]
+  after: [apical-surface]
+  title: Veggen i luftrøret, og cilier i elektronmikroskopet
+  marks:
+    - { at: 'A', name: 'sylinderepitelcelle' }
+    - { at: 'B', name: 'kjertelcelle' }
+    - { at: 'C', name: 'endotelcelle' }
+    - { at: 'D', name: 'kondrocytt' }
+    - { at: 'E', name: 'cilier på tvers' }
+    - { at: 'F', name: 'cilier på langs' }
+    - { at: 'G', name: 'mitokondrier' }
+  source: { source: exam-sensor-guidance, loc: 'høst 2026 spm. 14' }
+
+- id: trachea-wall
+  figures: [airway-wall]
+  title: Luftrøret med brusk i veggen
+  source: { source: histology-digital-slides, loc: 'snitt 10 I' }
+
+- id: trachea-mucosa
+  figures: [airway-wall]
+  title: Slimhinnen i luftrøret
+  source: { source: histology-digital-slides, loc: 'snitt 10 II' }
+
+- id: oesophagus-wall-exam
+  figures: [oesophagus-wall]
+  title: Veggen i spiserøret
+  marks:
+    - { at: 'A', name: 'uforhornet flerlaget plateepitel' }
+    - { at: 'B', name: 'lamina propria' }
+    - { at: 'C', name: 'glatt muskel (muscularis mucosae)' }
+    - { at: 'D', name: 'submukosa' }
+    - { at: 'E', name: 'glatte muskelceller på langs' }
+    - { at: 'F', name: 'glatte muskelceller på tvers' }
+  source: { source: exam-sensor-guidance, loc: 'vår 2025 kont spm. 3' }
+
+- id: oesophagus-gland
+  figures: [oesophagus-wall]
+  title: Kjertel i veggen av spiserøret
+  marks:
+    - { at: 'A', name: 'flerlaget plateepitel' }
+    - { at: 'B', name: 'løst bindevev' }
+    - { at: 'C', name: 'glatt muskel' }
+    - { at: 'D', name: 'mukøst kjertelvev' }
+    - { at: 'E', name: 'arteriole' }
+    - { at: 'F', name: 'utførselsgang' }
+  source: { source: exam-sensor-guidance, loc: 'høst 2023 kont spm. 2' }
+
+- id: oesophagus-wall
+  figures: [oesophagus-wall]
+  title: Veggen i spiserøret, oversikt
+  source: { source: histology-digital-slides, loc: 'snitt 11 II' }
+
+- id: oesophagus-gland-duct
+  figures: [oesophagus-wall]
+  title: Mukøs kjertel og utførselsgang i spiserøret
+  source: { source: histology-digital-slides, loc: 'snitt 11 I' }
+
+# ---------- celler og organeller i elektronmikroskopet ----------
+
+- id: hepatocyte-em-labels
+  figures: [nucleus, mitochondrion, glycogen, liver]
+  title: Levercelle (hepatocytt)
+  marks:
+    - { at: 'A', name: 'cellekjerne' }
+    - { at: 'B', name: 'nukleolus' }
+    - { at: 'C', name: 'mitokondrie' }
+    - { at: 'D', name: 'glykogenkorn' }
+  source: { source: exam-collection-block-2, loc: 's. 105' }
+
+- id: hepatocyte-em
+  figures: [nucleus, mitochondrion, glycogen, liver]
+  title: Levercelle (hepatocytt), et annet snitt
+  marks:
+    - { at: 'A', name: 'nukleolus' }
+    - { at: 'C', name: 'glykogenkorn' }
+  source: { source: exam-sensor-guidance, loc: 'høst 2025 kont spm. 3' }
+
+- id: plasma-cell-em
+  figures: [rough-er]
+  title: Plasmacelle
+  marks:
+    - { at: 'A', name: 'nukleolus' }
+    - { at: 'B', name: 'ru ER' }
+  source: { source: exam-sensor-guidance, loc: 'høst 2025 kont spm. 3' }
+
+- id: plasma-cell-guide
+  figures: [rough-er]
+  title: Plasmacelle fra kursheftet
+  source: { source: histology-course-guide, loc: 's. 8' }
+
+- id: peptide-cell-em
+  figures: [secretory-cell, golgi]
+  title: Celle som lager et peptidhormon
+  marks:
+    - { at: 'A', name: 'ru ER' }
+    - { at: 'B', name: 'cellekjerne' }
+    - { at: 'C', name: 'Golgi-apparatet' }
+    - { at: 'D', name: 'sekretkorn' }
+    - { at: 'E', name: 'mitokondrie' }
+    - { at: 'F', name: 'plasmamembranen' }
+    - { at: 'G', name: 'cellekjernen i nabocellen' }
+  source: { source: exam-sensor-guidance, loc: 'høst 2025 spm. 3' }
+
+- id: calcitonin-cell-em
+  figures: [secretory-cell, golgi]
+  title: Celle som lager kalsitonin
+  marks:
+    - { at: 'A', name: 'cellekjerne' }
+    - { at: 'B', name: 'ru ER' }
+    - { at: 'C', name: 'Golgi-apparatet' }
+    - { at: 'D', name: 'sekretkorn' }
+  source: { source: exam-sensor-guidance, loc: 'høst 2026 kont spm. 9' }
+
+- id: endocrine-cell-em
+  figures: [golgi, secretory-cell]
+  title: Endokrin celle
+  text: >-
+    De mørke kornene er vesikler som lagrer hormon.
+  source: { source: histology-course-guide, loc: 's. 9' }
+
+- id: macrophage-em
+  figures: [lysosome]
+  title: Makrofag
+  text: >-
+    Mange mørke lysosomer. De lyse vakuolene er endosomer og fagosomer, og overflaten er uregelmessig.
+  source: { source: histology-course-guide, loc: 's. 10' }
+
+# ---------- vevene på kartet ----------
+
+- id: kidney-cortex
+  figures: [kidney]
+  title: Nyrebarken
+  source: { source: histology-digital-slides, loc: 'snitt 23' }
+
+- id: adipose-skin
+  figures: [adipose]
+  title: Fettvev under huden
+  source: { source: histology-digital-slides, loc: 'snitt 16 II' }
+
+- id: artery-in-fat
+  figures: [adipose]
+  title: Fettvev rundt en arterie
+  source: { source: histology-digital-slides, loc: 'snitt 22' }
+
+- id: erythrocytes-in-artery
+  figures: [erythrocyte]
+  title: Røde blodceller i en arterie
+  text: >-
+    Et vanlig vevssnitt, ikke et blodutstryk: cellene ligger tett og er kuttet i ulike retninger.
+  source: { source: histology-digital-slides, loc: 'snitt 22' }

@@ -1,20 +1,18 @@
 <!--
-  Kontrollstatus og kilder for én innføring i kinetikkinnholdet: «Utkast» eller «Sjekket»,
-  og hvor påstandene kan kontrolleres. Kildene vises med kortnavn og sted.
+  Kildene til én innføring: hvor påstandene kan kontrolleres. Kildene vises med kortnavn og sted.
 -->
 <script lang="ts">
   import type { z } from 'zod'
-  import type { Review, Source, SourceRef } from '../../model/schema'
+  import type { Source, SourceRef } from '../../model/schema'
   import { mergeLocs } from '../cite'
 
   interface Props {
     sources: ReadonlyMap<string, Source>
     refs: readonly z.infer<typeof SourceRef>[]
-    status: Review['status']
     note?: string
   }
 
-  let { sources, refs, status, note }: Props = $props()
+  let { sources, refs, note }: Props = $props()
 
   function nameOf(id: string): string {
     const source = sources.get(id)
@@ -38,11 +36,6 @@
 </script>
 
 <p class="source-line">
-  {#if status === 'checked'}
-    <span class="badge badge-checked">Sjekket</span>
-  {:else}
-    <span class="badge badge-draft" title="Ikke kontrollert mot kilde ennå.">Utkast</span>
-  {/if}
   {#if cites.length > 0}
     <span class="cites">Kilde: {cites.join(' · ')}</span>
   {:else}

@@ -1,5 +1,4 @@
-# Replikasjon og uttrykk av mitokondrielt DNA (moduluke 18). Alt er utkast
-# (draft) til du selv har kontrollert det mot kilden.
+# Replikasjon og uttrykk av mitokondrielt DNA (moduluke 18).
 #
 # Alle er prosesstrinn (`flags: [process]`): ligningene er ikke balansert og teller ikke i et
 # energiregnskap.
@@ -30,7 +29,6 @@
       - >-
         Mitokondriene deler seg og smelter sammen uavhengig av celledelingen.
   review:
-    status: draft
     note: >-
       PPᵢ er satt inn som produkt av DNA-syntesen, som i kjernen. Det er ikke vist i denne
       forelesningen.
@@ -59,7 +57,6 @@
         TFAM virker både som transkripsjonsfaktor og som pakkeprotein. Mye TFAM gir tett
         pakket DNA og lite transkripsjon.
   review:
-    status: draft
     sources:
       - { source: lecture-mitochondrial-dna, loc: 's. 17, 20, 21 og 23' }
 
@@ -88,7 +85,6 @@
         De fleste mitokondrielle proteinene kodes i kjernen, lages i cytosol og
         importeres.
   review:
-    status: draft
     note: >-
       At kompleks II ikke har proteiner fra mtDNA, følger av listen på s. 22, der det ikke
       er med.

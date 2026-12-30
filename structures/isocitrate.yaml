@@ -12,8 +12,6 @@ note: >-
   figurer, slik at naboene i syklusen kan sammenlignes rad for rad. Karboksylgruppen på C3
   (C6, til høyre) er den som forlater molekylet som CO₂ i isositratdehydrogenase-trinnet,
   og OH-gruppen på C2 er den som oksideres.
-review:
-  status: draft
 
 atoms:
   - { id: C5, el: C, x: 0, y: 0, label: '5', show: true, tags: [carboxylate, c5] }

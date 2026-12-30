@@ -14,8 +14,6 @@ note: >-
   Glutationreduktase spalter disulfidbindingen med elektroner fra NADPH og gir to GSH.
   Forkortet tegnes molekylet som «G–S–S–G». Ikke fra forelesning: ladningene er tegnet som ved
   pH 7 (fire karboksylatgrupper og to –NH₃⁺, netto −2).
-review:
-  status: draft
 
 atoms:
   - { id: C1E, el: C, x: 0, y: 0, tags: [glutamate, carboxylate] }

@@ -1,9 +1,8 @@
-// Rene hjelpere for informasjonspanelet (design/SPEC.md 3): kutt etter hel setning, samlet
-// kontrollstatus, utdrag til de sammenleggbare seksjonene og familien til stripen øverst.
+// Rene hjelpere for informasjonspanelet (design/SPEC.md 3): kutt etter hel setning, utdrag til de sammenleggbare seksjonene og familien til stripen øverst.
 // Ingen biokjemi: alt regnes ut fra innholdet som sendes inn.
 import type { Graph } from '../../model/graph'
 import { pathwaysOfReaction } from '../../model/graph'
-import type { Reaction, Review, RouteFamily } from '../../model/schema'
+import type { Reaction, RouteFamily } from '../../model/schema'
 import { notLecturedParts } from '../../quiz/practiceContext'
 import { pathwayFamilies } from '../family'
 
@@ -38,15 +37,6 @@ export function splitLead(text: string, max = 200): { head: string; rest: string
   let i = 1
   while (i < parts.length && `${head} ${parts[i]}`.length <= max) head = `${head} ${parts[i++]}`
   return { head, rest: parts.slice(i).join(' ') }
-}
-
-/** Samlet kontrollstatus for alle enhetene et panel viser (reaksjon, enzym, utheving). */
-export type PanelStatus = 'checked' | 'draft' | 'partial'
-
-export function panelStatus(reviews: readonly Review[]): PanelStatus {
-  const checked = reviews.filter((r) => r.status === 'checked').length
-  if (reviews.length > 0 && checked === reviews.length) return 'checked'
-  return checked === 0 ? 'draft' : 'partial'
 }
 
 /** Familien til en vei (stripen øverst i panelet og prikkene i radlistene), eller null. */
@@ -89,19 +79,4 @@ export function additionParts(texts: readonly (string | undefined)[]): string[] 
 
 export function hasAddition(texts: readonly (string | undefined)[]): boolean {
   return additionParts(texts).length > 0
-}
-
-/**
- * Statusmerket på en seksjon: bare når seksjonen avviker fra hodet. En utkast-seksjon under et
- * hode som er kontrollert (eller delvis) får «utkast»; en kontrollert seksjon under et hode
- * som ikke er kontrollert, får «kontrollert».
- */
-export function sectionFlags(
-  section: Review['status'],
-  head: PanelStatus,
-): { draft: boolean; checked: boolean } {
-  return {
-    draft: section !== 'checked' && head !== 'draft',
-    checked: section === 'checked' && head !== 'checked',
-  }
 }

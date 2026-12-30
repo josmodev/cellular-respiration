@@ -769,7 +769,7 @@
   .back li.contested {
     margin: var(--space-0-5) 0;
     padding: var(--space-0-5) var(--space-1-5);
-    border-left: 3px solid var(--draft-border);
+    border-left: 3px solid var(--notice-border);
     border-radius: 0 var(--radius-md) var(--radius-md) 0;
     background: var(--paper-2);
     font-size: var(--fs-xs);

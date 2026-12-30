@@ -1,6 +1,5 @@
 # Metabolitter for aminosyre- og nitrogenmetabolismen (moduluke 15): transaminering,
 # oksidativ deaminering, transport av ammonium og ureasyklusen.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Stoffer som finnes fra før og IKKE står her: glutamate og aspartate
 # (content/metabolites/shared-next.yaml), alanine, pyruvate, amp, atp, adp, pi, nad, nadh,
@@ -42,7 +41,6 @@
     ammonium er aminosyrer (blant annet glutamin fra muskel), ureaspaltende bakterier
     i tarmen, biogene aminer og nedbrytning av puriner og pyrimidiner.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 6, 9, 12, 13, 14 og 21' }
     note: >-
@@ -70,7 +68,6 @@
     ammonium av glutaminsyntetase i de fleste vev, fraktes med blodet og spaltes i
     leveren av glutaminase til glutamat og ammonium, som går til urea.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 2, 13, 14 og 29' }
 
@@ -90,7 +87,6 @@
     karbamylfosfatsyntetase II fra glutamin, CO₂ og 2 ATP, som første trinn i
     pyrimidinsyntesen. Der går karbamylgruppen til aspartat.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 17, 18, 19 og 23' }
       - { source: lecture-nucleotide-metabolism, loc: 's. 44 og 45' }
@@ -114,7 +110,6 @@
     cytosol når arginase spalter av urea. Ornitin må derfor fraktes inn i mitokondriet
     igjen før neste runde.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 17 og 19' }
 
@@ -129,7 +124,6 @@
     Ornitin med en karbamylgruppe. Dannes i mitokondriematriks og fraktes ut til
     cytosol, der resten av ureasyklusen går.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 17 og 19' }
 
@@ -144,7 +138,6 @@
     Citrullin koblet sammen med aspartat. Her er begge nitrogenatomene som ender i urea,
     kommet på plass. I neste trinn spaltes karbonskjelettet fra aspartat av som fumarat.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 17, 19 og 20' }
     note: >-
@@ -169,7 +162,6 @@
     Arginin stimulerer også dannelsen av N-acetylglutamat, som aktiverer
     karbamylfosfatsyntetase I.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 17, 19, 23, 29 og 37' }
 
@@ -185,7 +177,6 @@
     blodet og skilles ut av nyrene. Molekylet har ett karbonatom, som kommer fra CO₂,
     og to nitrogenatomer: ett fra fritt ammonium og ett fra aspartat.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 6, 12, 13, 17, 19 og 21' }
 
@@ -202,7 +193,6 @@
     (glutamat) og aktivatoren (arginin) er aminosyrer, så nivået av N-acetylglutamat
     følger proteininntaket.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 19 og 23' }
     note: >-
@@ -229,7 +219,6 @@
     Kan deamineres direkte, uten transaminering: serindehydratase gir pyruvat og
     ammonium. Serin brukes også til å lage sfingosin.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 10, 25, 27 og 37' }
 
@@ -249,7 +238,6 @@
     Essensiell aminosyre. Kan deamineres direkte, uten transaminering:
     treonindehydratase gir α-ketobutyrat og ammonium.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 10, 25, 27, 30 og 41' }
     note: >-
@@ -277,6 +265,5 @@
     α-Ketosyren som blir igjen når treonin deamineres. Dannes også når metionin brytes
     ned.
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 10, 30 og 31' }

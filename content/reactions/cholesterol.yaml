@@ -1,7 +1,6 @@
 # Reaksjonene i kolesterolmetabolismen (moduluke 15): kolesterolsyntesen fra acetyl-CoA,
 # opptaket av kolesterol i tarmcellen, forestringen av kolesterol og første trinn på
 # veien til gallesyrer.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Sidetall viser til forelesningen «Kolesterolmetabolisme» (moduluke 15) når ikke annet
 # står. Det som ikke står i forelesningene, er merket «Ikke fra forelesning».
@@ -53,7 +52,6 @@
         gir ketonlegemer.
       - Reversibel (dobbel pil i forelesningens figur).
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 8, 9 og 10' }
     note: >-
@@ -93,7 +91,6 @@
         Dette er ikke det hastighetsbegrensende trinnet. Det er neste trinn,
         HMG-CoA-reduktase.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 9 og 10' }
     note: >-
@@ -202,7 +199,6 @@
       mechanism: repression
       note: Senker genuttrykket av HMG-CoA-reduktase, slik glukagon gjør.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 8, 11, 12, 19, 20 og 21' }
     note: >-
@@ -240,7 +236,6 @@
       - >-
         Fosfatgruppene holder de vannuløselige mellomproduktene i løsning i cytosol.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 13 og 14' }
     note: >-
@@ -275,7 +270,6 @@
         HMG-CoA-reduktase).
       - Her forlater ett karbon veien som CO₂. Fra 6 karbon til 5.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 13 og 14' }
     note: >-
@@ -303,7 +297,6 @@
         sin kjede, og de fire andre kobles på.
       - Reversibel (dobbel pil i forelesningens figur).
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 8 og 13' }
     note: >-
@@ -335,7 +328,6 @@
       - >-
         Pyrofosfat spaltes av, og det gjør trinnet irreversibelt.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 13' }
     note: >-
@@ -371,7 +363,6 @@
         (koenzym Q), hem A i kompleks IV, dolikol (til N-glykosylering av
         glykoproteiner) og prenylerte proteiner (lipidankere).
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 8, 13 og 16' }
     note: >-
@@ -407,7 +398,6 @@
         holde seg løst.
       - Bruker 1 NADPH. Irreversibelt fordi pyrofosfat spaltes av.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 13 og 14' }
     note: >-
@@ -448,7 +438,6 @@
       - >-
         Lanosterol er det første sterolet: de fire ringene i steroidkjernen er på plass.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 13 og 14' }
     note: >-
@@ -489,7 +478,6 @@
         Forelesningen viser ikke enkelttrinnene, bare at dette er flere trinn (tre piler
         i figuren).
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 13 og 14' }
     note: >-
@@ -530,7 +518,6 @@
       - >-
         Gallesyrer må til for at kolesterol fra kosten skal løses opp og kunne tas opp.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 7' }
     note: >-
@@ -577,14 +564,12 @@
       Acylgruppen fra acyl-CoA (R med karbonylgruppen) bindes med en esterbinding til
       oksygenet på C3. Resten av kolesterol er uendret.
     review:
-      status: draft
       sources:
         - { source: lecture-cholesterol-metabolism, loc: 's. 6' }
       note: >-
         Figuren på s. 6 markerer OH-gruppen på C3 i kolesterol og R–C(=O)–O– i
         kolesterolesteren; det er acylgruppen som utheves.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 6 og 7' }
     note: >-
@@ -637,7 +622,6 @@
       OH-gruppen settes på C7 i ring B, under ringplanet (α, stiplet). Resten av kolesterol
       er uendret.
     review:
-      status: draft
       sources:
         - { source: lecture-cholesterol-metabolism, loc: 's. 18' }
       note: >-
@@ -652,7 +636,6 @@
         Negativ tilbakekobling: mye gallesyrer bremser det første trinnet i syntesen av
         dem.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 17 og 18' }
     note: >-

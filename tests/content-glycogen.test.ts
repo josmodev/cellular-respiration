@@ -94,13 +94,6 @@ describe('glykogen: innholdet er gyldig', () => {
     for (const id of METABOLITES) expect(graph.metabolites.has(id), id).toBe(true)
   })
 
-  test('alt er utkast, ingenting er satt til sjekket', () => {
-    for (const id of PATHWAYS) expect(graph.pathways.get(id)?.review.status, id).toBe('draft')
-    for (const id of REACTIONS) expect(graph.reactions.get(id)?.review.status, id).toBe('draft')
-    for (const id of ENZYMES) expect(graph.enzymes.get(id)?.review.status, id).toBe('draft')
-    for (const id of METABOLITES) expect(graph.metabolites.get(id)?.review.status, id).toBe('draft')
-  })
-
   test('veiene er tegnet på kartet (active), og den planlagte samleveien er tatt ut', () => {
     for (const id of PATHWAYS) expect(graph.pathways.get(id)?.status, id).toBe('active')
     // Området til den planlagte veien glycogen-metabolism er tatt over av de fire veiene.

@@ -5,7 +5,7 @@
  * mens resten følger valget i temavelgeren.
  *
  * Farge er aldri eneste signal på kartet: irreversible trinn, hastighetsbegrensende
- * trinn, hemmere og utkast har også egen form eller eget merke.
+ * trinn, hemmere og tillegg har også egen form eller eget merke.
  */
 
 :root {
@@ -228,7 +228,7 @@
   /*
    * Toner: én farge gir flate (-bg), merketekst (-fg), tekst og ikon i løpende tekst (-ink,
    * -icon) og strek (-line) i faste trinn. Lys 100/800/700/600/500, mørk 900/200/300/400/400.
-   * Betydning: green virkning og gevinst, red hemming og kostnad, amber utkast og
+   * Betydning: green virkning og gevinst, red hemming og kostnad, amber merknader og
    * hastighetsbegrensende, magenta moduluke, violet tillegg, blue valg og fokus.
    */
   --primary-bg: light-dark(var(--primary-100), var(--primary-900));
@@ -425,16 +425,18 @@
   --plot-1: light-dark(#2a78d6, #3987e5);
   --plot-2: light-dark(#eb6834, #d95926);
   --plot-3: light-dark(#1baf7a, #199e70);
+  /* Bak en dialog. */
+  --scrim: light-dark(rgb(16 23 30 / 60%), rgb(0 0 0 / 70%));
   --plot-grid: light-dark(#cfd4da, #3a414a);
   --plot-grid-minor: light-dark(#e6e9ed, #2a3038);
 
   /* ---------- status og valg ---------- */
-  --draft-bg: light-dark(#fbe7c3, #3d3018);
-  --draft-text: light-dark(#73480a, #f0cf8e);
-  --draft-border: light-dark(#e3bd77, #6e5522);
-  --checked-bg: light-dark(#d7eeda, #1c3523);
-  --checked-text: light-dark(#1c5a2b, #9bdcaa);
-  --checked-border: light-dark(#9fcfa7, #2f5c3a);
+  --notice-bg: light-dark(#fbe7c3, #3d3018);
+  --notice-text: light-dark(#73480a, #f0cf8e);
+  --notice-border: light-dark(#e3bd77, #6e5522);
+  --success-bg: light-dark(#d7eeda, #1c3523);
+  --success-text: light-dark(#1c5a2b, #9bdcaa);
+  --success-border: light-dark(#9fcfa7, #2f5c3a);
   --problem-bg: light-dark(#fbe3df, #3d1f1a);
   --problem-text: light-dark(#8a2415, #f5b3a7);
   --problem-border: light-dark(#e5a79c, #7a3528);
@@ -664,7 +666,7 @@ select {
   border-color: var(--c-text-2);
 }
 
-/* Felles merker for kontrollstatus. Brukes i topplinjen, banearket og detaljpanelet. */
+/* Felles merker. */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -678,23 +680,16 @@ select {
   white-space: nowrap;
 }
 
-.badge-draft {
-  background: var(--draft-bg);
-  color: var(--draft-text);
-  border-color: var(--draft-border);
-  border-style: dashed;
-}
-
 /* Tillegg som ikke står i forelesningene. */
 .badge-addition {
   background: var(--violet-bg);
   color: var(--violet-fg);
 }
 
-.badge-checked {
-  background: var(--checked-bg);
-  color: var(--checked-text);
-  border-color: var(--checked-border);
+.badge-success {
+  background: var(--success-bg);
+  color: var(--success-text);
+  border-color: var(--success-border);
 }
 
 /*

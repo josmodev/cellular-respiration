@@ -10,7 +10,7 @@
 # kommentaren over hver mal. En ukjent plassholder gir feil i testene.
 #
 # Formatene er hentet fra eksamenssettene 2026 og eksamenssamlingen, men oppgavene er
-# skrevet om og har nye tall. Alt er utkast (draft) til du selv har kontrollert det.
+# skrevet om og har nye tall.
 
 # {enzyme} {substrate} {concUnit} {rateUnit} {xUnit} {yUnit} {xInt} {yInt} {km} {vmax}
 - id: exercise-lb-read
@@ -34,7 +34,6 @@
     - 'Enheter: Km er en konsentrasjon ({concUnit}), og Vmax er en hastighet ({rateUnit}). Aksene viser de inverse størrelsene, så enhetene må også inverteres.'
     - 'Km er substratkonsentrasjonen som gir ½ Vmax og brukes som mål på affinitet: lav Km betyr høy affinitet.'
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-kinetics, loc: 's. 10–11' }
       - { source: lecture-enzyme-kinetics, loc: 's. 8–9' }
@@ -84,7 +83,6 @@
       Med en {choice} ville plottet sett slik ut: {signature} Sammenlign skjæringene med
       y-aksen og x-aksen for de to linjene i figuren.
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-kinetics, loc: 's. 10–11' }
       - { source: lecture-enzyme-kinetics, loc: 's. 18–21' }
@@ -119,7 +117,6 @@
     - 'Enheter: Vmax har samme enhet som hastigheten ({rateUnit}), og Km er en konsentrasjon ({concUnit}).'
     - 'Hastigheten nærmer seg Vmax uten å nå den helt, så verdiene er anslag. Ingen utregning utover ½ Vmax er nødvendig.'
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-kinetics, loc: 's. 6' }
       - { source: lecture-enzyme-kinetics, loc: 's. 8–9' }
@@ -176,7 +173,6 @@
       Sammenlign de to verdiene for Vmax/Km. Den som har høyest affinitet, er ikke
       nødvendigvis den mest effektive.
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-kinetics, loc: 's. 9' }
       - { source: lecture-enzyme-kinetics, loc: 's. 15–16' }
@@ -227,7 +223,6 @@
       Les av høyden på hver kurve ved de to loddrette linjene (faste og etter måltid).
       Se hvilken kurve som endrer seg mest mellom dem.
   review:
-    status: draft
     sources:
       - { source: lecture-enzyme-kinetics, loc: 's. 13' }
       - { source: lecture-enzymes, loc: 's. 10' }
@@ -265,7 +260,6 @@
       Se på fortegnet til ΔG-verdien du regnet ut. Tenk på hva en negativ og en positiv ΔG
       betyr for om reaksjonen går av seg selv.
   review:
-    status: draft
     sources:
       - { source: lecture-thermodynamics, loc: 's. 5–6' }
 
@@ -313,7 +307,6 @@
     (+15 og −30 kJ/mol). Forelesningen i moduluke 13 oppgir ATP-hydrolysen som
     −7,3 kcal/mol (−31 kJ/mol). Sjekk alltid hvilken enhet oppgaven bruker.
   review:
-    status: draft
     sources:
       - { source: lecture-thermodynamics, loc: 's. 16–17' }
       - { source: lecture-cellular-energy-atp, loc: 's. 15–16' }

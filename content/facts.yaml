@@ -3,8 +3,8 @@
 # `facts` i layout/cell.yaml.
 #
 # Nesten ingen av disse står i forelesningene (lecture: false). De er vanlig lærebokstoff i
-# cellebiologi som ikke er kontrollert mot kilde, og vises merket «Ikke fra forelesning» og
-# «utkast». Unntakene er tykkelsen på lipidlaget, som står som påskrift i en figur i
+# cellebiologi som ikke er kontrollert mot kilde, og vises merket «Ikke fra forelesning».
+# Unntakene er tykkelsen på lipidlaget, som står som påskrift i en figur i
 # forelesningen om fettsyrer og fettsyresyntese, og omregningstallene nederst.
 #
 # about = hva opplysningen gjelder (ledetekst). Deretter enten value = et tall slik det
@@ -20,7 +20,6 @@
     forklaringene i denne delen er ikke hentet fra forelesningene og er ikke kontrollert mot dem.
   lecture: false
   review:
-    status: draft
     note: 'Ikke fra forelesning: gjelder hele celletegningen (layout/cell.yaml) og navnene i den.'
 
 # ---------- forklaringer i tegnforklaringen ----------
@@ -30,7 +29,6 @@
   text: 'Ett dobbeltlag: to mørke hodelag med et lyst, hydrofobt indre.'
   lecture: false
   review:
-    status: draft
     note: 'Ikke fra forelesning: vanlig lærebokstoff, ikke kontrollert mot kilde.'
 
 - id: membrane-as-phospholipids
@@ -38,7 +36,6 @@
   text: 'Fosfolipider: hydrofilt hode (rundt) og to hydrofobe haler som peker inn.'
   lecture: false
   review:
-    status: draft
     note: 'Ikke fra forelesning: vanlig lærebokstoff, ikke kontrollert mot kilde.'
 
 - id: ribosome-on-rough-er
@@ -46,7 +43,6 @@
   text: 'Ribosom på cytosolsiden av ru ER: stor subenhet mot membranen, liten ytterst.'
   lecture: false
   review:
-    status: draft
     note: 'Ikke fra forelesning: vanlig lærebokstoff, ikke kontrollert mot kilde.'
 
 - id: nuclear-pore-membranes-join
@@ -54,7 +50,6 @@
   text: 'Kjernepore: her går ytre og indre kjernemembran over i hverandre.'
   lecture: false
   review:
-    status: draft
     note: 'Ikke fra forelesning: vanlig lærebokstoff, ikke kontrollert mot kilde.'
 
 - id: single-and-double-membranes
@@ -64,7 +59,6 @@
     Dobbel membran (to dobbeltlag med et rom mellom): mitokondrie og cellekjerne.
   lecture: false
   review:
-    status: draft
     note: 'Ikke fra forelesning: vanlig lærebokstoff, ikke kontrollert mot kilde.'
 
 - id: cell-drawing-is-section
@@ -74,7 +68,6 @@
     elektrontransportkjeden sitter i virkeligheten mest i cristae.
   lecture: false
   review:
-    status: draft
     note: 'Ikke fra forelesning: vanlig lærebokstoff, ikke kontrollert mot kilde.'
 
 - id: enlarged-organelles
@@ -84,7 +77,6 @@
     De små mitokondriene viser omtrent riktig størrelse.
   lecture: false
   review:
-    status: draft
     note: 'Ikke fra forelesning: et valg i tegningen, ikke kontrollert mot kilde.'
 
 - id: blood-vessel-sinusoid
@@ -97,7 +89,6 @@
     skrå. Karet og blodcellene er ikke tegnet i målestokk.
   lecture: false
   review:
-    status: draft
     note: 'Ikke fra forelesning: vanlig lærebokstoff, ikke kontrollert mot kilde.'
 
 - id: cell-drawing-not-to-scale
@@ -107,7 +98,6 @@
     altfor små ut ved siden av membranen, og halsen på en crista er egentlig trang.
   lecture: false
   review:
-    status: draft
     note: 'Ikke fra forelesning: følger av tallene under, ikke kontrollert mot kilde.'
 
 # ---------- virkelige størrelser ----------
@@ -117,7 +107,6 @@
   value: ca. 5 nm
   lecture: true
   review:
-    status: draft
     sources:
       - { source: lecture-fatty-acid-synthesis, loc: 's. 2' }
     note: >-
@@ -129,7 +118,6 @@
   value: 20–30 µm
   lecture: false
   review:
-    status: draft
     note: 'Ikke fra forelesning: vanlig læreboktall, ikke kontrollert mot kilde.'
 
 - id: ribosome-diameter
@@ -137,7 +125,6 @@
   value: ca. 25 nm
   lecture: false
   review:
-    status: draft
     note: 'Ikke fra forelesning: vanlig læreboktall, ikke kontrollert mot kilde.'
 
 - id: nuclear-pore-diameter
@@ -145,7 +132,6 @@
   value: ca. 120 nm
   lecture: false
   review:
-    status: draft
     note: 'Ikke fra forelesning: vanlig læreboktall, ikke kontrollert mot kilde.'
 
 - id: crista-junction-width
@@ -153,7 +139,6 @@
   value: ca. 25 nm
   lecture: false
   review:
-    status: draft
     note: 'Ikke fra forelesning: vanlig læreboktall, ikke kontrollert mot kilde.'
 
 # ---------- omregningstallene i regnskapet («Følg et molekyl») ----------
@@ -168,7 +153,6 @@
   value: '2,5'
   lecture: true
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 27' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9 og 15' }
@@ -183,7 +167,6 @@
   value: '1,5'
   lecture: true
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 27' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9 og 15' }
@@ -199,7 +182,6 @@
     GTP fra suksinyl-CoA-syntetase i sitronsyresyklusen telles som ATP i regnskapet.
   lecture: true
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 27' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 15' }
@@ -217,7 +199,6 @@
     for palmitat trekker fra to ATP for dette trinnet.
   lecture: true
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 10 og 15' }
     note: >-
@@ -233,7 +214,6 @@
     som blir til AMP og PPᵢ. Forelesningens regnskap sier 4 ATP per runde.
   lecture: true
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 21' }
     note: >-

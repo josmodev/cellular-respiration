@@ -25,7 +25,7 @@
   } from '../nb'
   import Disclosure from './Disclosure.svelte'
   import HeldText from './HeldText.svelte'
-  import { additionParts, panelStatus, pathwayFamily } from './info'
+  import { additionParts, pathwayFamily } from './info'
   import KeyTiles, { type Tile } from './KeyTiles.svelte'
   import MoreText from './MoreText.svelte'
   import OpenNote from './OpenNote.svelte'
@@ -111,7 +111,6 @@
     return topology ? [{ key: 'topology', text: topology, tone: 'neutral', micro: 'spiral' }] : []
   })
   const units = $derived([{ key: 'pathway', label: PANEL_UI.thePathway, review: pathway.review }])
-  const status = $derived(panelStatus([pathway.review]))
   /** Forbeholdene i merknaden (Kilder), vist i Oversikt med merket «tillegg». */
   const additions = $derived(additionParts([pathway.review.note]))
   const place = $derived(
@@ -180,8 +179,6 @@
   title={pathway.name.nb}
   {sub}
   term={nameTerm(pathway.name)}
-  {status}
-  onstatus={planned ? undefined : () => open('sources')}
   {tags}
   {weeks}
   {place}

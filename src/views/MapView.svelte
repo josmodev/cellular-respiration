@@ -144,14 +144,13 @@
   import { step3CardView } from '../quiz/regTask'
   import PracticePanel from '../map/rail/PracticePanel.svelte'
   import {
-    draftChip,
     journeyChip,
     masteryChip,
     pausedMaskChip,
     practiceChip,
     type StatusChip,
   } from '../map/rail/chips'
-  import { everythingDraft, loadCatalog } from '../quiz/catalog'
+  import { loadCatalog } from '../quiz/catalog'
   import { loadQuiz } from '../quiz/load'
   import { cardView } from '../quiz/cardTask'
   import { type MaskKey, maskFor, recipeOf, withHidden, withShown } from '../quiz/mask'
@@ -1733,8 +1732,6 @@
       const title = journey.journeys.find((item) => item.id === journey.saved?.id)?.title
       out.push(journeyChip(resumeAt, resumeJourney, title, dismissJourneyChip))
     }
-    // Ett merke «utkast» mens en økt går, så lenge alt innhold er utkast (SPEC 2.0).
-    if (practice.active && allDraft) out.push(draftChip())
     if (focus && !mask) {
       // Med veinavnene skjult skal merket ikke røpe navnet på veien i fokus (eller området,
       // som ofte heter det samme).
@@ -1820,12 +1817,6 @@
     }
     return out
   })
-
-  /** Alt innhold er utkast (merket «utkast» under en økt). Regnes ut én gang. */
-  const allDraft = everythingDraft(
-    untrack(() => graph),
-    catalog,
-  )
 
   const badges = $derived.by(() => {
     const out: Partial<Record<RailTool, { text: string; label: string; tone?: 'week' | 'ink' }>> =
@@ -2738,7 +2729,6 @@
             {graph}
             {stairs}
             {narrow}
-            {allDraft}
             bind:lowered={examLowered}
             bind:quit={setQuit}
             onstart={(id, step, round) => void startPractice(id, step, round ?? null)}
@@ -2752,7 +2742,6 @@
             {graph}
             {stairs}
             {narrow}
-            {allDraft}
             bind:lowered={examLowered}
             onstart={(id, step, round) => void startPractice(id, step, round ?? null)}
             onback={(id) => void startPractice(id, 1, null, undefined, { choose: true })}
@@ -2912,10 +2901,10 @@
   .notice {
     margin: 0;
     padding: var(--space-1) var(--space-3);
-    border: 1px solid var(--draft-border);
+    border: 1px solid var(--notice-border);
     border-radius: var(--radius-lg);
-    background: var(--draft-bg);
-    color: var(--draft-text);
+    background: var(--notice-bg);
+    color: var(--notice-text);
     font-size: var(--fs-xs);
     line-height: var(--lh-xs);
     text-align: center;
@@ -3005,10 +2994,10 @@
     gap: var(--space-1-5);
     width: min(20rem, calc(100% - 1.5rem));
     padding: var(--space-2) var(--space-3);
-    border: 1px dashed var(--draft-border);
+    border: 1px dashed var(--notice-border);
     border-radius: var(--radius-md);
-    background: var(--draft-bg);
-    color: var(--draft-text);
+    background: var(--notice-bg);
+    color: var(--notice-text);
     box-shadow: var(--shadow-2);
     font-size: var(--fs-sm);
     line-height: var(--lh-sm);

@@ -84,9 +84,8 @@ const productNames = (reaction: string): string[] =>
 const lower = (text: string) => text.toLowerCase()
 
 describe('reisefilen', () => {
-  test('leses uten feil, er utkast og kommer etter glukose og fettsyre', () => {
+  test('leses uten feil og kommer etter glukose og fettsyre', () => {
     expect(problems).toEqual([])
-    expect(alanine.review.status).toBe('draft')
     expect(journeys.map((journey) => journey.id)).toEqual([
       'glucose',
       'palmitate',

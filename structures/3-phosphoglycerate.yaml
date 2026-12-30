@@ -4,8 +4,6 @@
 id: '3-phosphoglycerate'
 projection: fischer
 drawnAs: '3-fosfo-D-glyserat (Fischer-projeksjon)'
-review:
-  status: draft
 
 atoms:
   - { id: C1, el: C, x: 0, y: 0, label: '1', show: true, tags: [c1, carboxylate] }

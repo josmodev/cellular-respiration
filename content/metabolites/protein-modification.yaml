@@ -1,6 +1,4 @@
 # Stasjonene i de posttranslasjonelle modifikasjonene (moduluke 18): proteiner i ulike tilstander.
-# Alt er utkast
-# (draft) til du selv har kontrollert det mot kilden.
 
 - id: er-glycoprotein
   name:
@@ -12,7 +10,6 @@
     Har fått oligosakkaridet på asparagin og disulfidbindingene sine. Proteiner som ikke
     folder seg riktig, sendes tilbake til cytosol, merkes med ubiquitin og brytes ned.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 9, 38 og 53' }
 
@@ -23,7 +20,6 @@
     abbr: 'i Golgi'
   kind: main
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 38' }
 
@@ -37,7 +33,6 @@
     Noen proteiner kløyves til slutt i sekretoriske vesikler. Proinsulin blir til insulin og
     C-peptid i betacellene i bukspyttkjertelen.
   review:
-    status: draft
     note: >-
       At det skjer i betacellene, er lagt til og står ikke på lysbildet.
     sources:
@@ -52,7 +47,6 @@
   note: >-
     Gjelder faktor II, VII, IX og X. Glutamat i kjeden er ennå ikke karboksylert.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 26 og 27' }
 
@@ -67,7 +61,6 @@
     γ-karboksyglutamat (Gla) binder Ca²⁺, så proteinet fester seg til negativt ladde
     fosfolipider, for eksempel på aktiverte blodplater.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 26 og 27' }
 
@@ -80,7 +73,6 @@
   note: >-
     Trengs for γ-karboksyleringen.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 27' }
 
@@ -93,7 +85,6 @@
   note: >-
     Reduseres tilbake av VKOR.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 27' }
 
@@ -104,7 +95,6 @@
     abbr: 'protein–OH'
   kind: main
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 14' }
 
@@ -118,7 +108,6 @@
     Fosfatgruppen sitter på serin, treonin eller tyrosin. Den er negativt ladd og kan endre
     formen, aktiviteten eller bindingen til andre proteiner.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 14, 15, 16 og 17' }
 
@@ -131,7 +120,6 @@
   note: >-
     E3-ligasen velger ut proteinet.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 49' }
 
@@ -146,7 +134,6 @@
     ubiquitin og K63-kjeder styrer oftere samspill og transport. Dette er ikke absolutte
     regler.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 50' }
 
@@ -157,7 +144,6 @@
     abbr: 'peptider'
   kind: main
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 49 og 52' }
 
@@ -170,6 +156,5 @@
   note: >-
     Et lite protein på 76 aminosyrer som festes på andre proteiner. Det gjenbrukes.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 48 og 52' }

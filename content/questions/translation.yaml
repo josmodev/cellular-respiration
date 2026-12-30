@@ -21,7 +21,6 @@
   links:
     reactions: [amino-acid-activation, trna-aminoacylation]
   review:
-    status: draft
     sources:
       - { source: lecture-translation-1, loc: 's. 19, 20, 21 og 23' }
 
@@ -45,7 +44,6 @@
   links:
     reactions: [small-subunit-recruitment, start-codon-scanning, large-subunit-joining]
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 26, 27, 28, 29 og 30' }
 
@@ -66,7 +64,6 @@
   links:
     pathways: [translation-elongation]
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 16' }
 
@@ -90,7 +87,6 @@
   links:
     reactions: [aminoacyl-trna-delivery, peptide-bond-formation, ribosome-translocation]
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 33, 36, 38 og 39' }
       - { source: lecture-translation-1, loc: 's. 48' }
@@ -113,7 +109,6 @@
   links:
     reactions: [translation-release]
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 42, 44 og 45' }
       - { source: lecture-translation-1, loc: 's. 32' }
@@ -139,7 +134,6 @@
   links:
     reactions: [srp-binding, ribosome-docking, cotranslational-translocation]
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 71, 72, 73, 74, 75, 76 og 77' }
 
@@ -164,6 +158,5 @@
   links:
     reactions: [translation-release]
   review:
-    status: draft
     sources:
       - { source: lecture-translation-2, loc: 's. 53, 55, 58, 59, 60 og 61' }

@@ -1,6 +1,5 @@
 # Metabolitter for lipidmetabolismen (moduluke 15): syntese av triacylglyserol, lipolyse,
 # glyserofosfolipider og fettsyresyntesen.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Sidetall viser til forelesningen «Fettmetabolisme / Lipid Metabolism» (moduluke 15) når
 # ikke annet står. I delen om fettsyresyntesen viser sidetallene til forelesningen
@@ -44,7 +43,6 @@
     ligger som fettdråper i cytoplasma i fettcellene. Lagerformen er effektiv: mye
     energi per masse.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 6, 9 og 10' }
 
@@ -59,7 +57,6 @@
     Glyserol-3-fosfat med én fettsyre. Første mellomprodukt i syntesen av
     triacylglyserol.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 9' }
 
@@ -81,7 +78,6 @@
     Glyserol-3-fosfat med to fettsyrer. Det enkleste glyserofosfolipidet, og
     veiskillet mellom lagerfett (triacylglyserol) og membranlipider (fosfolipider).
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 9, 17 og 18' }
 
@@ -98,7 +94,6 @@
     fosfatidylinositol-4,5-bisfosfat (PIP₂) til IP₃ og diacylglyserol, som aktiverer
     proteinkinase C.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 9, 13, 18, 21 og 22' }
 
@@ -112,7 +107,6 @@
   note: >-
     Glyserol med én fettsyre. Siste mellomprodukt i lipolysen.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 13 og 14' }
 
@@ -128,7 +122,6 @@
     Aktivert form av fosfatidat: CMP er koblet til fosfatgruppen. Den aktiverte gruppen
     gjør at en alkohol (her serin) kan bindes med en fosfodiesterbinding.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 19' }
 
@@ -141,7 +134,6 @@
   note: >-
     Glyserofosfolipid med serin som hodegruppe.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 17, 19 og 20' }
 
@@ -155,7 +147,6 @@
     Glyserofosfolipid med etanolamin som hodegruppe. Dannes når fosfatidylserin mister
     karboksylgruppen som CO₂.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 17 og 20' }
 
@@ -171,7 +162,6 @@
     fosfatidyletanolamin ved å sette på tre metylgrupper. Kroppens egen nydannelse av
     kolin på denne måten er lav, så kolin er et essensielt næringsstoff som må komme fra kosten.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 17 og 20' }
     note: >-
@@ -187,7 +177,6 @@
     Nukleotidet som aktiverer fosfatidat i syntesen av glyserofosfolipider, på samme
     måte som UTP aktiverer glukose i glykogensyntesen.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 19' }
     note: >-
@@ -203,7 +192,6 @@
   note: >-
     Frigjøres når hodegruppen bindes til det aktiverte fosfatidatet.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 19' }
 
@@ -231,7 +219,6 @@
     eller brytes ned. I glatt ER kan det forlenges (til stearat, C18:0) og få
     dobbeltbindinger (desaturering), og slik blir det utgangspunkt for andre fettsyrer.
   review:
-    status: draft
     sources:
       - { source: lecture-fatty-acid-synthesis, loc: 's. 4, 9, 14, 15, 19, 20 og 21' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13, 14 og 15' }
@@ -266,7 +253,6 @@
     funksjonelle gruppe som koenzym A, og kjeden er bundet til en SH-gruppe som tioester.
     Kjeden forlenges med to karbon per runde til den har 16 karbon.
   review:
-    status: draft
     sources:
       - { source: lecture-fatty-acid-synthesis, loc: 's. 8, 12, 13, 14 og 21' }
     note: >-
@@ -295,7 +281,6 @@
     faller malonyl-CoA, CPT-I slipper opp, og fettsyrer brytes ned i stedet for å bygges
     opp.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
       - { source: lecture-cellular-energy-atp, loc: 's. 22' }

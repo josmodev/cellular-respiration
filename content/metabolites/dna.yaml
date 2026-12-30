@@ -1,5 +1,4 @@
-# Stasjonene i DNA-replikasjon, telomerforlengelse og DNA-reparasjon (moduluke 16). Alt er utkast
-# (draft) til du selv har kontrollert det mot kilden.
+# Stasjonene i DNA-replikasjon, telomerforlengelse og DNA-reparasjon (moduluke 16).
 #
 # Som i content/metabolites/gene-expression.yaml er dette DNA i ulike tilstander, ikke
 # metabolitter i vanlig forstand. Sidetallene er fra forelesningen om kjernen (Eskeland).
@@ -15,7 +14,6 @@
     Begge trådene er mal for hver sin nye tråd. Replikasjonen er derfor semikonservativ:
     hvert nytt DNA-molekyl har én gammel og én ny tråd.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 73 og 74' }
 
@@ -29,7 +27,6 @@
     Trådene er skilt, og enkelttrådbindende proteiner (SSB) holder dem fra hverandre. To
     gafler går hver sin vei fra samme startsted og danner en replikasjonsboble.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 74, 75, 78 og 83' }
 
@@ -42,7 +39,6 @@
   note: >-
     Lages i ett stykke, i samme retning som gaffelen åpnes.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 79 og 82' }
 
@@ -57,7 +53,6 @@
     En kort RNA-primer (omtrent 10 nukleotider) gir DNA-polymerasen et 3′-OH å bygge videre
     på.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 79, 81 og 83' }
 
@@ -70,7 +65,6 @@
   note: >-
     Korte DNA-biter på lagging-tråden. Hver av dem starter med en RNA-primer.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 79, 83 og 86' }
 
@@ -84,7 +78,6 @@
   note: >-
     RNA-primerne er byttet ut med DNA, og bitene er limt sammen.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 79, 86 og 87' }
 
@@ -98,7 +91,6 @@
   note: >-
     Substratene til DNA-polymerase: dATP, dCTP, dGTP og dTTP.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 80 og 81' }
 
@@ -112,7 +104,6 @@
     Der den siste RNA-primeren på lagging-tråden lå, kan ikke DNA-polymerase fylle inn.
     Endene blir derfor kortere for hver replikasjon.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 96, 98 og 99' }
 
@@ -125,7 +116,6 @@
   note: >-
     Telomersekvensen (TTAGGG hos mennesket) er gjentatt flere ganger.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 97 og 98' }
 
@@ -139,7 +129,6 @@
     Telomerene og proteinene på dem beskytter endene mot nukleaser. Hos mennesket er de
     5000–15 000 basepar.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 98 og 99' }
 
@@ -154,7 +143,6 @@
     Cytosin har mistet aminogruppen (deaminering) og er blitt uracil. Uten reparasjon gir
     det en mutasjon ved neste replikasjon.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 105, 112 og 114' }
 
@@ -169,7 +157,6 @@
     Sukker-fosfat-ryggraden er hel, men basen er borte. Slike seter oppstår også når en
     purin faller av (depurinering).
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 105, 112 og 114' }
 
@@ -182,7 +169,6 @@
   note: >-
     To nabopyrimidiner (tymin eller cytosin) er bundet kovalent sammen av UV-stråling.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 108 og 115' }
 
@@ -195,7 +181,6 @@
   note: >-
     Den skadde tråden er kuttet på begge sider av skaden.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 116' }
 
@@ -210,7 +195,6 @@
     En feil fra replikasjonen som korrekturlesningen ikke fanget opp. Feilen står på den nye
     tråden.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 89 og 117' }
 
@@ -224,7 +208,6 @@
     Den skadde biten er fjernet: ett nukleotid ved baseeksisjon, flere ved nukleotideksisjon
     og feilparingsreparasjon.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 110, 114, 116 og 119' }
 
@@ -238,7 +221,6 @@
   note: >-
     Gapet er fylt, men den siste fosfodiesterbindingen mangler.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 110' }
 
@@ -248,7 +230,6 @@
     en: 'repaired DNA'
   kind: main
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 110' }
 
@@ -263,7 +244,6 @@
     Kan oppstå av ioniserende stråling, kjemoterapeutiske midler, kjemiske mutagener og frie
     radikaler.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 121 og 123' }
 
@@ -276,7 +256,6 @@
   note: >-
     Nukleotider kan ha gått tapt ved bruddet, så skjøten gir ofte en mutasjon.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 123 og 125' }
 
@@ -289,7 +268,6 @@
   note: >-
     5′-endene er tygget tilbake, så det står igjen frie 3′-ender.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 124' }
 
@@ -302,6 +280,5 @@
   note: >-
     Sekvensen er hentet fra søsterkromatidet, så ingenting er tapt.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 123, 124 og 125' }

@@ -12,8 +12,6 @@ note: >-
   skriver O=C til venstre; her står =O til høyre, der aminogruppen satt i treonin og der =O
   står i α-ketoglutarat. Pyruvat har ett karbon mindre. Ikke fra forelesning: ladningen ved
   pH 7 (forelesningen skriver –COOH; her er karboksylgruppen deprotonert, –COO⁻).
-review:
-  status: draft
 
 atoms:
   - { id: C4, el: C, x: 0, y: 0, label: '4', show: true, tags: [c4, methyl] }

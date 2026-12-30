@@ -1,6 +1,6 @@
 # 3D-strukturer av enzymer og hormoner
 
-Hvordan 3D-visningen virker, hvordan oppslagene i `proteins/` er skrevet, og hvordan du kontrollerer dem. Alt er utkast til du har sett over det.
+Hvordan 3D-visningen virker, hvordan oppslagene i `proteins/` er skrevet, og hvordan du kontrollerer dem.
 
 ## Hva som vises
 
@@ -68,7 +68,6 @@ Alle oppslagene kan sees samlet på `/protein-preview.html` når du kjører `npm
       note: ...
   caption: ... # * én til to setninger om hva man bør se etter
   review: # *
-    status: draft
     sources: [{ source: rcsb-pdb, loc: 1U8F }, { source: uniprot, loc: P04406 }]
     note: 'Ikke fra forelesning: ...'
 ```
@@ -101,12 +100,12 @@ Etterpå ble alle 34 oppslagene kontrollert en gang til, uavhengig av den først
 
 Det som ikke er kontrollert, er om teksten i `caption` og `note` stemmer med læreboka, og om du er enig i hva som er verdt å se etter. Det er din kontroll.
 
-## Kontroll: fra utkast til sjekket
+## Kontroll mot kilden
 
 1. Åpne `/protein-preview.html` og gå gjennom kortene.
 2. Åpne lenken til RCSB eller AlphaFold DB og sammenlign metode, oppløsning og organisme.
 3. Les `caption` og merknaden, og se om du finner det som beskrives i 3D-visningen.
-4. Rett det som er feil, i YAML-filen. Sett `status: checked` med kilde og `checkedOn` når du er fornøyd.
+4. Rett det som er feil, i YAML-filen.
 5. Kjør `npm run check`.
 
 ## Hva som ikke er med

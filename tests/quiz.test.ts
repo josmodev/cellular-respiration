@@ -108,7 +108,7 @@ import {
 
 /* ---------- fikstur: oppdiktet innhold, ingen ekte biokjemi ---------- */
 
-const review = 'review: { status: draft }'
+const review = 'review: { sources: [] }'
 
 function reaction(
   id: string,
@@ -272,7 +272,7 @@ function question(lines: string[]): string {
     '  origin: lecture',
     '  prompt: Forklar kort.',
     '  keywords: [første stikkord, andre stikkord]',
-    '  review: { status: draft, sources: [] }',
+    '  review: { sources: [] }',
     ...lines,
   ].join('\n')
 }
@@ -298,12 +298,6 @@ describe('innholdet til Øv', () => {
     for (const area of content.areas) {
       const own = content.questions.filter((entry) => entry.area === area.id)
       expect(own.length, area.id).toBeGreaterThanOrEqual(5)
-    }
-  })
-
-  test('alt er utkast, og ingenting er satt til sjekket', () => {
-    for (const entry of [...content.areas, ...content.questions]) {
-      expect(entry.review.status, entry.id).toBe('draft')
     }
   })
 
@@ -2712,8 +2706,8 @@ describe('moduluker: samme kilde som ukevisningen på kartet', () => {
         '  moduleWeek: 20',
       ].join('\n'),
       'content/reactions.yaml': FIXTURE['content/reactions.yaml'].replace(
-        /(- id: r5\n[\s\S]*?)review: \{ status: draft \}/,
-        '$1review: { status: draft, sources: [{ source: late-lecture, loc: s. 1 }] }',
+        /(- id: r5\n[\s\S]*?)review: \{ sources: \[\] \}/,
+        '$1review: { sources: [{ source: late-lecture, loc: s. 1 }] }',
       ),
     }
     const built = buildFromFiles(files)

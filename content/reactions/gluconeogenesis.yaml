@@ -1,7 +1,6 @@
 # Reaksjonene som er særegne for glukoneogenesen: omgåelsen av de tre irreversible
 # trinnene i glykolysen, inngangene for alanin og glyserol, og de to reaksjonene som
 # styrer nivået av fruktose-2,6-bisfosfat.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # De sju reversible trinnene glukoneogenesen deler med glykolysen står i
 # content/reactions/glycolysis.yaml og brukes baklengs (dir: reverse) i veiene i
@@ -60,7 +59,6 @@
         mitokondriemembranen slipper ikke NADH gjennom, så elektronene må fraktes ut
         som malat.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 12 og 21' }
       - { source: lecture-electron-transport-chain, loc: 's. 31 og 33' }
@@ -133,7 +131,6 @@
       C2 og C3 blir det en dobbeltbinding. De tre karbonene som er igjen, er
       fosfoenolpyruvat.
     review:
-      status: draft
       sources:
         - { source: lecture-gluconeogenesis, loc: 's. 9' }
       note: >-
@@ -142,7 +139,6 @@
         molekylet som CO₂. Ikke fra forelesning: uthevingen av fosfatgruppen i
         fosfoenolpyruvat, karbonnumrene og ordlyden i forklaringen.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 3, 8, 9, 11, 12, 21 og 24' }
       - { source: lecture-citric-acid-cycle, loc: 's. 35' }
@@ -199,7 +195,6 @@
       Som i cytosol: karboksylgruppen på C4 i oksaloacetat spaltes av som CO₂, og
       oksygenet på C2 får fosfatgruppen fra GTP.
     review:
-      status: draft
       sources:
         - { source: lecture-gluconeogenesis, loc: 's. 9' }
       note: >-
@@ -207,7 +202,6 @@
         gjelder. Uthevingen av karboksylgruppen stemmer med fargemarkeringen der. Ikke
         fra forelesning: uthevingen av fosfatgruppen i fosfoenolpyruvat og ordlyden.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 21' }
       - { source: lecture-citric-acid-cycle, loc: 's. 35' }
@@ -242,7 +236,6 @@
         Brukes i veien fra laktat. Fosfoenolpyruvat kan fraktes ut av mitokondriet, i
         motsetning til oksaloacetat.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 21' }
     note: >-
@@ -352,12 +345,10 @@
       Fosfatgruppen på C1 spaltes av med vann. Oksygenet blir stående på karbonet som
       en OH-gruppe. Fosfatgruppen på C6 er uendret.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 3, 8, 15, 16, 17, 18 og 24' }
     note: >-
@@ -412,12 +403,10 @@
       Fosfatgruppen på C6 spaltes av med vann. Oksygenet blir stående på karbonet som
       en OH-gruppe.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet (s. 19).
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 3, 8, 19, 22 og 24' }
     note: >-
@@ -494,7 +483,6 @@
       OH-gruppen på C2 i fruktose-6-fosfat får fosfatgruppen. PFK-1 setter i stedet
       fosfatgruppen på C1. Fosfatgruppen på C6 er uendret.
     review:
-      status: draft
       sources:
         - { source: lecture-gluconeogenesis, loc: 's. 17' }
       note: >-
@@ -504,7 +492,6 @@
         fruktose-2,6-bisfosfat som β-anomer, så gruppen på C2 står på hver sin side av
         ringen i de to tegningene.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 8, 16 og 17' }
       - { source: lecture-glycolysis, loc: 's. 33' }
@@ -576,7 +563,6 @@
       Fosfatgruppen på C2 spaltes av med vann. Oksygenet blir stående på karbonet som en
       OH-gruppe. Fosfatgruppen på C6 er uendret.
     review:
-      status: draft
       sources:
         - { source: lecture-gluconeogenesis, loc: 's. 17' }
       note: >-
@@ -584,7 +570,6 @@
         fruktose-2,6-bisfosfat med gult og viser at den frigjøres som Pᵢ. Ikke fra
         forelesning: ordlyden i forklaringen.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 8, 16 og 17' }
       - { source: lecture-glycolysis, loc: 's. 33' }
@@ -634,7 +619,6 @@
       α-ketoglutarat, som blir til glutamat. Karboksylgruppen og metylgruppen er
       uendret.
     review:
-      status: draft
       sources:
         - { source: lecture-amino-acid-metabolism, loc: 's. 7 og 8' }
       note: >-
@@ -644,7 +628,6 @@
         og av C2. Den er utledet fra strukturformlene. α-Ketoglutarat og glutamat er
         sidestoffer i denne reaksjonen og utheves derfor ikke.
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 3, 7 og 22' }
       - { source: lecture-amino-acid-metabolism, loc: 's. 7, 8, 14 og 15' }
@@ -693,12 +676,10 @@
       OH-gruppen på C3 i glyserol får fosfatgruppen fra ATP. De to andre OH-gruppene er
       uendret.
     review:
-      status: draft
       note: >-
         Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
         og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet (s. 6).
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 3 og 6' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 16' }

@@ -9,6 +9,10 @@
 -->
 <script lang="ts">
   import SourceLine from '../kinetics/ui/SourceLine.svelte'
+  import { loadMicrographs, photosOf, photosShown, photoUrl } from '../micrograph/load'
+  import { missingPhotos } from '../micrograph/missing.svelte'
+  import { MICROGRAPH_UI } from '../micrograph/text'
+  import type { DrawingName } from '../micrograph/schema'
   import type { Graph } from '../model/graph'
   import { formatProblem } from '../model/problem'
   import { TISSUE_PRACTICE } from '../store/route'
@@ -25,11 +29,13 @@
 
   let { graph, page }: Props = $props()
 
-  const { tissues, problems } = loadTissues()
+  const { tissues, problems: tissueProblems } = loadTissues()
+  const problems = [...tissueProblems, ...loadMicrographs().problems]
   const entries = tissues.flatMap((tissue) => tissue.entries)
-  const reviews = [...tissues, ...entries].map((item) => item.review)
-  const drafts = reviews.filter((review) => review.status === 'draft').length
   const entry = $derived(entries.find((candidate) => candidate.id === page))
+  /** Bildet på kortet: det første som finnes, eller ingen i den publiserte versjonen. */
+  const cover = (figure: DrawingName) =>
+    photosShown() ? photosOf(figure).find((photo) => !missingPhotos.has(photo.id)) : undefined
   const practising = $derived(page === TISSUE_PRACTICE)
 </script>
 
@@ -37,10 +43,6 @@
   <header class="head">
     <div class="title">
       <h1>{TISSUE_UI.heading}</h1>
-      <span class="status" title={TISSUE_UI.badges}>
-        <span class="badge badge-draft">Utkast {drafts}</span>
-        <span class="badge badge-checked">Sjekket {reviews.length - drafts}</span>
-      </span>
     </div>
     <nav class="tabs" aria-label="Deler av Vev">
       <a href="#/vev" aria-current={practising ? undefined : 'page'}>{TISSUE_UI.overview}</a>
@@ -58,6 +60,8 @@
       </ul>
     </details>
   {/if}
+
+  {#if !photosShown()}<p class="muted">{MICROGRAPH_UI.localOnly}</p>{/if}
 
   {#if practising}
     <TissuePractice {entries} />
@@ -78,13 +82,24 @@
           <h3>{part.title}</h3>
           <ul class="cards">
             {#each tissue.entries.filter((e) => e.group === part.group) as item (item.id)}
+              {@const photo = cover(item.figure)}
               <li>
                 <a class="card" href="#/vev/{item.id}">
-                  <TissueFigure
-                    figure={item.figure}
-                    label={TISSUE_UI.drawing(item.name.nb)}
-                    marks={false}
-                  />
+                  <span class="pictures">
+                    <TissueFigure
+                      figure={item.figure}
+                      label={TISSUE_UI.drawing(item.name.nb)}
+                      marks={false}
+                    />
+                    {#if photo}
+                      <img
+                        src={photoUrl(photo.id)}
+                        alt={MICROGRAPH_UI.photo(photo.title)}
+                        loading="lazy"
+                        onerror={() => missingPhotos.add(photo.id)}
+                      />
+                    {/if}
+                  </span>
                   <strong>{item.name.nb}</strong>
                   <span class="muted">{item.found.map((f) => f.place).join(', ')}</span>
                 </a>
@@ -93,12 +108,7 @@
           </ul>
         </section>
       {/each}
-      <SourceLine
-        sources={graph.sources}
-        refs={tissue.review.sources}
-        status={tissue.review.status}
-        note={tissue.review.note}
-      />
+      <SourceLine sources={graph.sources} refs={tissue.review.sources} note={tissue.review.note} />
     {/each}
   {/if}
 </div>
@@ -127,11 +137,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3);
-  }
-
-  .status {
-    display: inline-flex;
-    gap: var(--space-1);
   }
 
   h1,
@@ -204,7 +209,7 @@
 
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
     gap: var(--space-4);
     margin-top: var(--space-2);
     padding: 0;
@@ -213,6 +218,7 @@
 
   .cards li {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .card {
@@ -225,6 +231,24 @@
     border-radius: var(--radius-lg);
     color: var(--text);
     text-decoration: none;
+  }
+
+  .pictures {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .pictures > :global(*) {
+    flex: 1 1 0;
+    align-self: flex-start;
+    min-width: 0;
+  }
+
+  .pictures img {
+    width: 100%;
+    aspect-ratio: 320 / 220;
+    border-radius: var(--radius-md);
+    object-fit: cover;
   }
 
   .card:hover {

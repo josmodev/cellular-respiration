@@ -1,6 +1,6 @@
 # 3D-strukturer for enzymene i sitronsyresyklusen og for pyruvatkarboksylase.
 #
-# Alt er utkast (draft). `target.enzyme` er id-ene enzymene har fått på grenen der veien
+# `target.enzyme` er id-ene enzymene har fått på grenen der veien
 # bygges (work/tca). Finnes ikke enzymet ennå, gir det en advarsel, og strukturen vises
 # bare i forhåndsvisningen.
 #
@@ -35,7 +35,6 @@
     Dimer av to like kjeder, nesten bare α-helikser. Oksaloacetat ligger i det aktive setet
     i hver kjede, tett på grenseflaten mot den andre kjeden.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 8ZVL }
       - { source: uniprot, loc: O75390 }
@@ -79,7 +78,6 @@
     Én kjede med en jern-svovel-klynge ([4Fe-4S]) i det aktive setet. Isositrat sitter
     bundet rett på klyngen. Strukturen er fra gris.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 7ACN }
       - { source: uniprot, loc: P16276 }
@@ -126,7 +124,6 @@
     Én katalytisk kjede (α) og én regulatorisk kjede (γ). ADP og sitrat sitter på
     γ-kjeden, ikke i det aktive setet: slik ser allosterisk aktivering ut.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 5GRE }
       - { source: uniprot, loc: P50213 }
@@ -177,7 +174,6 @@
     Dimer av to like kjeder med TPP i spalten mellom dem, på samme måte som i E1 i
     PDH-komplekset. Sammenlign de to.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 7WGR }
       - { source: uniprot, loc: Q02218 }
@@ -215,7 +211,6 @@
     Kjernen i komplekset: 24 E2-kjeder som danner en hul terning. Sammenlign med kjernen i
     PDH-komplekset, som har 60 kjeder.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 6H05 }
       - { source: uniprot, loc: P36957 }
@@ -257,7 +252,6 @@
     Én α- og én β-kjede. Koenzym A sitter på α-kjeden, og et fosfation ligger like ved, i
     grenseflaten mot β-kjeden.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 8Z02 }
       - { source: uniprot, loc: P53597 }
@@ -316,7 +310,6 @@
     Fire ulike kjeder. Følg elektronenes vei: FAD i SDHA, tre jern-svovel-klynger på rad i
     SDHB, og til slutt ubikinon nede ved de to kjedene som sitter i membranen.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 8GS8 }
       - { source: uniprot, loc: P31040 }
@@ -357,7 +350,6 @@
     Tetramer av fire like kjeder. Lange α-helikser fra alle fire kjedene ligger samlet i
     en bunt midt i enzymet.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 5UPP }
       - { source: uniprot, loc: P07954 }
@@ -400,7 +392,6 @@
     Malat og NAD⁺ ligger side om side i det aktive setet. Sammenlign med
     laktatdehydrogenase: de to enzymene er bygget påfallende likt.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 2DFD }
       - { source: uniprot, loc: P40926 }
@@ -440,7 +431,6 @@
     Stor tetramer. Finn acetyl-CoA, som enzymet må ha bundet for å være aktivt. Det sitter
     et helt annet sted enn ATP: et allosterisk sete.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 7WTE }
       - { source: uniprot, loc: P11498 }

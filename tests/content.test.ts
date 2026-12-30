@@ -18,11 +18,10 @@ import {
   pathwaysOfReaction,
   reactionById,
   regulatedBy,
-  type Graph,
 } from '../src/model/graph'
 import { loadGraph } from '../src/model/load'
 import { formatProblem } from '../src/model/problem'
-import type { Reaction, Review } from '../src/model/schema'
+import type { Reaction } from '../src/model/schema'
 
 const { graph, problems } = loadGraph()
 
@@ -40,13 +39,6 @@ const GLYCOLYSIS_STEPS = [
   'pyruvate-kinase',
 ]
 
-/**
- * Innføringer DU har kontrollert og satt til `checked`. Listen er tom i første utkast.
- * Når du setter en innføring til `checked`, legger du id-en inn her. Da feiler testen
- * hvis noe annet (for eksempel en AI-assistent) setter `checked` uten at du har gjort det.
- */
-const CHECKED_BY_STUDENT: readonly string[] = []
-
 function reaction(id: string): Reaction {
   const found = reactionById(graph, id)
   if (!found) throw new Error(`reaksjonen «${id}» finnes ikke i content/`)
@@ -62,22 +54,6 @@ function regulators(reactionId: string, effect: 'activates' | 'inhibits'): strin
     .regulation.filter((r) => r.effect === effect)
     .map((r) => r.by)
     .sort()
-}
-
-function allReviews(g: Graph): { id: string; review: Review }[] {
-  return [
-    ...[...g.compartments.values()].map((e) => ({ id: e.id, review: e.review })),
-    ...[...g.metabolites.values()].map((e) => ({ id: e.id, review: e.review })),
-    ...[...g.enzymes.values()].map((e) => ({ id: e.id, review: e.review })),
-    ...[...g.reactions.values()].map((e) => ({ id: e.id, review: e.review })),
-    // Uthevingen i strukturformlene har egen kontrollstatus.
-    ...[...g.reactions.values()].flatMap((e) =>
-      e.structureChange
-        ? [{ id: `${e.id} (structureChange)`, review: e.structureChange.review }]
-        : [],
-    ),
-    ...[...g.pathways.values()].map((e) => ({ id: e.id, review: e.review })),
-  ]
 }
 
 /* ---------- validering ---------- */
@@ -315,13 +291,6 @@ describe('strukturformler: hva hvert trinn endrer', () => {
     }
   })
 
-  test('alle uthevinger er utkast', () => {
-    for (const reaction of graph.reactions.values()) {
-      if (!reaction.structureChange) continue
-      expect(reaction.structureChange.review.status, reaction.id).toBe('draft')
-    }
-  })
-
   test('en utheving uten kilder er merket som tillegg («Ikke fra forelesning»)', () => {
     // Uthevingene er utledet fra tegningene, ikke hentet fra forelesningen. Notatet vises
     // nederst i panelet, så de ikke kan forveksles med forelesningsstoff.
@@ -385,9 +354,9 @@ describe('strukturformler: hva hvert trinn endrer', () => {
   })
 })
 
-/* ---------- tekst og kontrollstatus ---------- */
+/* ---------- tekst ---------- */
 
-describe('tekst og kontrollstatus', () => {
+describe('tekst', () => {
   test('hver reaksjon har en kjernesetning og minst ett «må kunne»-punkt', () => {
     expect(graph.reactions.size).toBeGreaterThanOrEqual(11)
     for (const r of graph.reactions.values()) {
@@ -406,14 +375,6 @@ describe('tekst og kontrollstatus', () => {
     for (const e of graph.enzymes.values()) {
       expect(e.review.sources.length, e.id).toBeGreaterThan(0)
     }
-  })
-
-  test('ingen innføring er «sjekket» uten at studenten har ført den opp', () => {
-    const checked = allReviews(graph)
-      .filter((entry) => entry.review.status === 'checked')
-      .map((entry) => entry.id)
-      .sort()
-    expect(checked).toEqual([...CHECKED_BY_STUDENT].sort())
   })
 
   test('forgreningene fra glukose-6-fosfat og pyruvat peker på veier som finnes', () => {

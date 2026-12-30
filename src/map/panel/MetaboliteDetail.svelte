@@ -21,14 +21,7 @@
   import Disclosure from './Disclosure.svelte'
   import HeldText from './HeldText.svelte'
   import AdditionNote from './AdditionNote.svelte'
-  import {
-    additionParts,
-    commonFamily,
-    hasAddition,
-    panelStatus,
-    reactionFamily,
-    sectionFlags,
-  } from './info'
+  import { additionParts, commonFamily, hasAddition, reactionFamily } from './info'
   import KeyTiles from './KeyTiles.svelte'
   import HistologyLinks from './HistologyLinks.svelte'
   import MoreText from './MoreText.svelte'
@@ -107,23 +100,16 @@
   }
 
   const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
-  const pairChecked = $derived(
-    !!structure &&
-      !!partner &&
-      structure.review.status === 'checked' &&
-      partner.review.status === 'checked',
-  )
 
   const units = $derived([
     { key: 'metabolite', label: PANEL_UI.theMetabolite, review: metabolite.review },
-    // Tegningen har sin egen kontroll (uten kildeliste): status og merknad står her.
+    // Tegningen har sin egen kontroll (uten kildeliste): merknaden står her.
     ...(structure
       ? [
           {
             key: 'structure',
             label: UI.structure,
             review: {
-              status: structure.review.status,
               sources: [],
               ...(structure.review.note ? { note: structure.review.note } : {}),
             } satisfies Review,
@@ -131,10 +117,6 @@
         ]
       : []),
   ])
-  const status = $derived(panelStatus([metabolite.review]))
-  const structureFlags = $derived(
-    structure ? sectionFlags(structure.review.status, status) : { draft: false, checked: false },
-  )
   /** Forbeholdene i merknadene (Kilder), vist i Oversikt med merket «tillegg». */
   const additions = $derived(additionParts(units.map((u) => u.review.note)))
 
@@ -228,8 +210,6 @@
     ? `${UI.aliases} ${metabolite.name.aliases.join(', ')}`
     : undefined}
   term={nameTerm(metabolite.name)}
-  {status}
-  onstatus={() => open('sources')}
   tags={metabolite.hub ? [{ key: 'hub', text: cap(UI.hub), tone: 'neutral', micro: 'hub' }] : []}
   family={commonFamily(graph, [...producers, ...consumers])}
   focus={focus ? { graph, ...focus } : undefined}
@@ -253,8 +233,6 @@
             icon="hexagon"
             title={UI.structure}
             summary={structure.drawnAs}
-            draft={structureFlags.draft}
-            checked={structureFlags.checked}
             addition={hasAddition([structure.review.note])}
             lazy
           >
@@ -263,15 +241,6 @@
               <section class="md-pair" aria-label={UI.pair}>
                 <h4 class="ip-label">
                   {UI.pair}
-                  {#if pairChecked}
-                    <span class="ip-flag tone-green">
-                      <Icon micro="checked" />{PANEL_UI.checked}
-                    </span>
-                  {:else}
-                    <span class="ip-flag tone-amber" title={UI.draftHint}>
-                      <Icon micro="draft" />{PANEL_UI.draft}
-                    </span>
-                  {/if}
                 </h4>
                 <PairFigure {graph} first={structure} second={partner} current={metabolite.id} />
                 <p class="ip-muted">{UI.pairHint}</p>

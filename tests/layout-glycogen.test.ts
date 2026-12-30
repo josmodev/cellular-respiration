@@ -607,7 +607,7 @@ describe('validering av det nye i skjemaet', () => {
       id: 'x',
       name: { nb: 'x', en: 'x' },
       kind: 'enzyme',
-      review: { status: 'draft', sources: [{ source: 's' }] },
+      review: { sources: [{ source: 's' }] },
     }
     const ok = Enzyme.safeParse({
       ...base,

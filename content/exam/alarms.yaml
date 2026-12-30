@@ -6,7 +6,7 @@
 #           (metabolitt-id, eventuelt med @kompartment), og `why` er begrunnelsen
 # stops     veiene som stanser eller går saktere, og blir røde på kartet
 #
-# Alt er utkast. Det som ikke står i forelesningen, er sagt i `review.note`.
+# Det som ikke står i forelesningen, er sagt i `review.note`.
 
 - id: alarm-cyanide
   place: place-electron-transport
@@ -31,7 +31,6 @@
       why: Cellen må lage NAD⁺ med laktatdehydrogenase for at glykolysen skal gå.
   stops: [oxphos, tca-cycle, pyruvate-oxidation]
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 36' }
       - { source: lecture-citric-acid-cycle, loc: 's. 32' }
@@ -61,7 +60,6 @@
       why: Energien i gradienten blir til varme i stedet for ATP.
   stops: [atp-synthesis]
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 29, 35 og 36' }
     note: >-
@@ -87,7 +85,6 @@
       why: Protonene strømmer tilbake gjennom ATP-syntasen.
   stops: []
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 29' }
 
@@ -114,7 +111,6 @@
       why: Pyruvatet som hoper seg opp, reduseres til laktat.
   stops: [pyruvate-oxidation, tca-cycle]
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 14 og 36' }
       - { source: exam-sensor-guidance }
@@ -139,7 +135,6 @@
       why: Bare glykolysen er igjen, og den gir netto 2 ATP.
   stops: [oxphos, tca-cycle, pyruvate-oxidation]
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 26' }
       - { source: lecture-citric-acid-cycle, loc: 's. 27–28 og 32' }
@@ -163,7 +158,6 @@
       why: Erytrocytten har den ikke fra før, siden den ikke har mitokondrier.
   stops: [glycolysis]
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 27 og 35' }
 
@@ -190,7 +184,6 @@
       why: Glukose-6-fosfatase i leveren slipper glukosen fri.
   stops: [glycolysis]
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 14–18 og 24' }
 
@@ -213,7 +206,6 @@
       why: Pyruvat blir oksaloacetat, som går videre til glukose.
   stops: [pyruvate-oxidation]
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 11–12 og 20–21' }
       - { source: lecture-citric-acid-cycle, loc: 's. 30' }
@@ -240,7 +232,6 @@
       why: Nedbrytningen går mens syntesen står.
   stops: [glycogenesis]
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 19–20' }
 
@@ -262,7 +253,6 @@
       why: Enzymet er inaktivt uten fosfatgruppen.
   stops: [glycogenolysis]
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 19–22' }
 
@@ -284,7 +274,6 @@
       why: Den mangler substrat. Slik brytes ikke nye fettsyrer ned med en gang.
   stops: [beta-oxidation, carnitine-shuttle]
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
       - { source: lecture-fatty-acid-synthesis, loc: 's. 18, 19 og 21' }
@@ -309,7 +298,6 @@
       why: Leveren lager dem, men kan ikke bruke dem selv.
   stops: []
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 7, 19–21 og 23' }
 
@@ -333,7 +321,6 @@
       why: Hemoglobin klumper seg, og membranen blir stiv og skades.
   stops: [pentose-phosphate-pathway]
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 14–17' }
 
@@ -356,7 +343,6 @@
       why: Trinnet er det hastighetsbegrensende i hele veien.
   stops: [cholesterol-synthesis]
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 11–12' }
 
@@ -379,7 +365,6 @@
       why: Hvert triacylglyserol gir ett glyserol og tre fettsyrer.
   stops: []
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 10 og 12–15' }
 
@@ -401,7 +386,6 @@
       why: Enzymet er det hastighetsbegrensende trinnet i ureasyklusen.
   stops: []
   review:
-    status: draft
     sources:
       - { source: lecture-amino-acid-metabolism, loc: 's. 17–19, 21 og 23' }
 
@@ -424,7 +408,6 @@
       why: Det siste trinnet er hemmet av det samme legemidlet.
   stops: [purine-degradation-amp-via-imp]
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32–34' }
       - { source: lecture-dna-nucleotides, loc: 's. 83 og 85' }
@@ -448,7 +431,6 @@
       why: Basene brytes ned i stedet for å brukes på nytt.
   stops: [purine-salvage]
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 37' }
       - { source: lecture-dna-nucleotides, loc: 's. 72' }
@@ -470,7 +452,6 @@
       why: Uten dTMP stopper den. Det rammer celler som deler seg raskt.
   stops: [thymidylate-synthesis]
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 48–51' }
 
@@ -490,6 +471,5 @@
       why: Gla-gruppene som binder Ca²⁺, blir ikke laget.
   stops: [secretory-protein-modification]
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 26 og 27' }

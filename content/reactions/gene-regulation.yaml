@@ -1,5 +1,4 @@
-# Trinnene i genregulering og epigenetikk (moduluke 17). Alt er utkast
-# (draft) til du selv har kontrollert det mot kilden.
+# Trinnene i genregulering og epigenetikk (moduluke 17).
 #
 # Alle er prosesstrinn (`flags: [process]`): kromatinet er ikke et stoff med en fast formel, så
 # ligningene er ikke balansert og teller ikke i et energiregnskap.
@@ -31,7 +30,6 @@
         Histoner kan også metyleres. Det endrer ladningen lite, men gir bindingssteder
         for proteiner. Noen slike merker slår gener på, andre av.
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 118, 119, 121, 122, 123 og 124' }
 
@@ -56,7 +54,6 @@
       - >-
         Lukket kromatin gir gener som er slått av.
   review:
-    status: draft
     note: >-
       Figuren på s. 121 viser CoA inn og acetyl-CoA ut også for HDAC. Andre stoffer enn
       kromatinet er derfor utelatt her til det er kontrollert.
@@ -89,7 +86,6 @@
         I kreftceller er mønsteret forstyrret: promotorer til tumorsuppressorgener kan
         være metylert (av), og promotorer til onkogener umetylert (på).
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 95, 96, 98 og 100' }
 
@@ -119,7 +115,6 @@
         fosterutviklingen. Pregede gener (imprinting) beholder merkene etter
         befruktningen.
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 94, 99, 100, 105 og 106' }
 
@@ -145,7 +140,6 @@
         Metylering brukes til å slå gener av over lang tid, for eksempel på det inaktive
         X-kromosomet.
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 96 og 112' }
 
@@ -175,7 +169,6 @@
         Signaler fra reseptorer på celleoverflaten kan gi fosforylert CREB, som binder
         CRE.
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 62, 63, 64, 73, 77 og 78' }
 
@@ -201,6 +194,5 @@
       - >-
         Kombinasjonen av transkripsjonsfaktorer bestemmer hvor mye genet uttrykkes.
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 70, 71, 72 og 73' }

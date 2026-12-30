@@ -8,8 +8,6 @@ drawnAs: 'fumarat, med trans-dobbeltbindingen C2=C3 loddrett'
 note: >-
   Tegnet som i forelesningens figur (moduluke 13, de siste trinnene i syklusen): C2 og C3 står på
   samme plass som i suksinat og malat, og karboksylgruppene peker ut til hver sin side.
-review:
-  status: draft
 
 atoms:
   - { id: C2, el: C, x: 0, y: 1.1, label: '2', show: true, tags: [c2, trans] }

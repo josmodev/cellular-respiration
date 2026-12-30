@@ -99,12 +99,7 @@
       <button type="button" class="next" onclick={next}>
         {at + 1 < session.length ? EXAM_TASK.next : EXAM_TASK.finish}
       </button>
-      <SourceLine
-        sources={graph.sources}
-        refs={task.review.sources}
-        status={task.review.status}
-        note={task.review.note}
-      />
+      <SourceLine sources={graph.sources} refs={task.review.sources} note={task.review.note} />
     {/if}
   {:else}
     <section role="status">

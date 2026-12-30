@@ -70,7 +70,7 @@ const CONTENT = {
   kind: enzyme
   isozymes:
     - { id: iso-1, name: { nb: isoform 1, en: isoform 1 }, tissues: [], properties: Oppdiktet. }
-  review: { status: draft }
+  review: { sources: [] }
 `,
   'content/reactions.yaml': `
 - id: a-to-b
@@ -82,7 +82,7 @@ const CONTENT = {
     - { m: b, side: out, role: main }
   reversible: true
   core: { oneLiner: Oppdiktet. }
-  review: { status: draft }
+  review: { sources: [] }
 `,
 }
 
@@ -105,7 +105,7 @@ function entry(overrides: Record<string, unknown> = {}): Record<string, unknown>
       verifiedAt: 'https://www.rcsb.org/structure/1ABC',
     },
     caption: 'Oppdiktet.',
-    review: { status: 'draft', note: 'Ikke fra forelesning: oppdiktet.' },
+    review: { note: 'Ikke fra forelesning: oppdiktet.' },
     ...overrides,
   }
 }
@@ -227,7 +227,7 @@ const yamlEntry = (id: string, target = '{ enzyme: a-to-b-enzyme }') => `
     chainCount: 1
     verifiedAt: https://www.rcsb.org/structure/1ABC
   caption: Oppdiktet.
-  review: { status: draft, sources: [{ source: test-db, loc: 1ABC }], note: 'Ikke fra forelesning.' }
+  review: { sources: [{ source: test-db, loc: 1ABC }], note: 'Ikke fra forelesning.' }
 `
 
 describe('laster for proteinstrukturer', () => {
@@ -376,9 +376,8 @@ describe('proteinstrukturene i repoet', () => {
     expect(unexpected).toEqual([])
   })
 
-  test('alt er utkast, og ingenting utgir seg for å være forelesningsstoff', () => {
+  test('ingenting utgir seg for å være forelesningsstoff', () => {
     for (const e of entries) {
-      expect(e.review.status, e.id).toBe('draft')
       expect(e.review.note, e.id).toMatch(/^Ikke fra forelesning/)
     }
   })

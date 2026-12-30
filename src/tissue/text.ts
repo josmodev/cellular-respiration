@@ -21,7 +21,6 @@ export const TISSUE_UI = {
   slidesLocal: 'Lenkene vises bare når kartet kjøres lokalt.',
   back: 'Alle typene',
   drawing: (name: string) => `Forenklet tegning: ${name}`,
-  photo: (name: string, n: number) => `Mikroskopbilde ${n}: ${name}`,
   /** Tegningen i øvingen: navnet ville røpet svaret. */
   drawingAsked: 'Forenklet tegning av en epiteltype',
   whichFigure: 'Hvilket epitel er dette?',
@@ -34,6 +33,5 @@ export const TISSUE_UI = {
   result: (right: number, of: number) => `${right} av ${of} riktige`,
   repeat: 'Se på disse igjen',
   again: 'Ny runde',
-  badges: 'Kontrollstatus for innholdet i Vev. Utkast er ikke kontrollert mot kilde ennå.',
   problems: (n: number) => `${n} feil i innholdet til Vev`,
 } as const

@@ -6,7 +6,6 @@
 <script lang="ts">
   import type { Graph } from '../../model/graph'
   import type { Journey } from '../../model/journey'
-  import { UI } from '../nb'
 
   interface Props {
     graph: Graph
@@ -22,7 +21,6 @@
       .map((fact) => ({
         id: fact.id,
         text: `${fact.about}: ${fact.value}`,
-        draft: fact.review.status !== 'checked',
         sources: fact.review.sources.map((ref) => {
           const source = graph.sources.get(ref.source)
           const name = source?.short ?? source?.citation ?? ref.source
@@ -37,7 +35,6 @@
     <li>
       {rate.text}
       {#if rate.sources.length > 0}<span class="jl-muted">({rate.sources.join('; ')})</span>{/if}
-      {#if rate.draft}<span class="badge badge-draft">{UI.draft}</span>{/if}
     </li>
   {/each}
 </ul>

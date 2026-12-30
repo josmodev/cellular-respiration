@@ -1,5 +1,4 @@
-# Enzymene i de posttranslasjonelle modifikasjonene (moduluke 18). Alt er utkast
-# (draft) til du selv har kontrollert det mot kilden.
+# Enzymene i de posttranslasjonelle modifikasjonene (moduluke 18).
 # EC-numre og gennavn er utelatt, fordi de ikke er slått opp.
 
 - id: oligosaccharyltransferase
@@ -10,7 +9,6 @@
   note: >-
     Sitter i ER-membranen og flytter et ferdig oligosakkarid fra et lipid over på asparagin.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 38' }
 
@@ -23,7 +21,6 @@
     Trenger redusert vitamin K. Vitamin K-epoksidreduktase (VKOR) lager det på nytt, og
     warfarin hemmer VKOR.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 27' }
 
@@ -36,7 +33,6 @@
   note: >-
     Samlenavn. Proteinkinase A og insulinreseptoren er eksempler.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 14, 16 og 19' }
 
@@ -49,7 +45,6 @@
   note: >-
     Samlenavn. Proteinfosfatase 1 er et eksempel.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 14 og 20' }
 
@@ -64,7 +59,6 @@
     E1 aktiverer ubiquitin med ATP, E2 bærer det, og E3-ligasen velger proteinet det festes
     på. Deubiquitinaser kan ta det av igjen.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 49' }
 
@@ -76,6 +70,5 @@
   note: >-
     En sylinder med de aktive setene på innsiden.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 52' }

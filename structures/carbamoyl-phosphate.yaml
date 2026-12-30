@@ -12,8 +12,6 @@ note: >-
   ureasyklusen (moduluke 15, aminosyremetabolisme) har NH₂ øverst og fosfatgruppen nederst;
   her er molekylet snudd slik at karbamylgruppen ligger som i citrullin. At bindingen er et
   acylfosfat er et tillegg som ikke står i forelesningen.
-review:
-  status: draft
 
 atoms:
   - { id: PZ, el: P, x: 0, y: -2.15, tags: [phosphate] }

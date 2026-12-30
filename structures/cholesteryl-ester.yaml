@@ -14,8 +14,6 @@ note: >-
   enda mer hydrofobt enn kolesterol. Steroidkjernen og sidekjeden står der de står i
   tegningen av kolesterol. Forelesningens figur viser ikke stereokjemi; kilene og de stiplede
   bindingene er et tillegg som ikke står i forelesningen, tegnet som i kolesterol.
-review:
-  status: draft
 
 atoms:
   - { id: C1, el: C, x: -0.87, y: -0.5, label: '1', tags: [c1, ring-a, steroid-nucleus] }

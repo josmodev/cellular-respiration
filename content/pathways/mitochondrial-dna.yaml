@@ -1,5 +1,4 @@
-# Mitokondrielt DNA (moduluke 18), ved det mtDNA-et som er tegnet i matriks. Alt er utkast
-# (draft) til du selv har kontrollert det mot kilden.
+# Mitokondrielt DNA (moduluke 18), ved det mtDNA-et som er tegnet i matriks.
 #
 #   mitochondrial-gene-expression   mtDNA → transkript → 13 proteiner
 #   mitochondrial-dna-replication   mtDNA → to kopier
@@ -19,7 +18,6 @@
     Mitokondriet har eget DNA, egen RNA-polymerase og egne ribosomer, og lager 13 av
     proteinene i elektrontransportkjeden og ATP-syntase selv.
   review:
-    status: draft
     sources:
       - { source: lecture-mitochondrial-dna, loc: 's. 14, 17, 22, 23 og 25' }
 
@@ -37,7 +35,6 @@
     DNA-polymerase γ kopierer mtDNA uavhengig av cellesyklusen. Kopiene arves fra moren og
     fordeles tilfeldig.
   review:
-    status: draft
     note: >-
       «Uavhengig av cellesyklusen» bygger på at mitokondriene deler seg uavhengig av
       celledelingen (s. 18).

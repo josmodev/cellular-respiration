@@ -355,7 +355,6 @@ places:
     topics: [germ-layers, neural-crest, regionalisation, teratogens, stem-cells, fertilisation]
 
 review:
-  status: draft
   sources:
     - { source: exam-sensor-guidance }
   note: >-

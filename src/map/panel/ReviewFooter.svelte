@@ -1,6 +1,6 @@
 <!--
-  Kontrollstatus og kilder nederst i detaljpanelet. Tar én eller flere innføringer
-  (for et trinn: reaksjonen og enzymet), hver med sin egen status.
+  Kilder og merknader nederst i detaljpanelet. Tar én eller flere innføringer
+  (for et trinn: reaksjonen og enzymet), hver med sine kilder.
 -->
 <script lang="ts">
   import type { Graph } from '../../model/graph'
@@ -26,16 +26,7 @@
 <footer class="dp-review">
   {#each items as item, i (i)}
     <div class="dp-review-block">
-      <p class="dp-review-head">
-        {#if item.label}<strong>{item.label}</strong>{/if}
-        {#if item.review.status === 'checked'}
-          <span class="badge badge-checked">{UI.checked}</span>
-          <span>{UI.checkedHint}{item.review.checkedOn ? ` ${item.review.checkedOn}` : ''}.</span>
-        {:else}
-          <span class="badge badge-draft">{UI.draft}</span>
-          <span>{UI.draftHint}</span>
-        {/if}
-      </p>
+      {#if item.label}<p class="dp-review-head"><strong>{item.label}</strong></p>{/if}
       {#if item.review.sources.length > 0}
         <ul aria-label={UI.sources}>
           {#each item.review.sources as ref, j (j)}

@@ -14,8 +14,6 @@ note: >-
   leseren (stiplet), på motsatt side av OH-gruppen på C3 og metylgruppene (kiler, β).
   Forelesningens figur viser ikke stereokjemi; kilene og den stiplede bindingen er et tillegg
   som ikke står i forelesningen, tegnet som i tegningen av kolesterol.
-review:
-  status: draft
 
 atoms:
   - { id: C1, el: C, x: -0.87, y: -0.5, label: '1', tags: [c1, ring-a, steroid-nucleus] }

@@ -56,16 +56,14 @@ describe('reisefilen', () => {
   test('leses uten feil og peker bare på det som finnes i innholdet', () => {
     expect(problems).toEqual([])
     expect(glucose).toBeDefined()
-    expect(glucose.review.status).toBe('draft')
   })
 
-  test('omregningstallene og GTP-regelen er forelesningsfakta, og står som utkast', () => {
+  test('omregningstallene og GTP-regelen er forelesningsfakta', () => {
     const ids = [...Object.values(glucose.rates), ...glucose.ledger.flatMap((row) => row.basis)]
     expect(ids).toEqual(['atp-per-nadh', 'atp-per-fadh2', 'gtp-counted-as-atp'])
     for (const id of ids) {
       const fact = graph.facts.get(id)
       expect(fact?.lecture, id).toBe(true)
-      expect(fact?.review.status, id).toBe('draft')
       expect(fact?.review.sources.length, id).toBeGreaterThan(0)
     }
     expect(ratesOf(graph, glucose)).toEqual({ nadh: 2.5, fadh2: 1.5 })

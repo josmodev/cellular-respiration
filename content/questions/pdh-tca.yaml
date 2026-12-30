@@ -22,7 +22,6 @@
     reactions: [citrate-synthase, isocitrate-dehydrogenase, alpha-ketoglutarate-dehydrogenase]
     pathways: [tca-cycle]
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 20' }
       - { source: lecture-citric-acid-cycle, loc: 's. 22–23' }
@@ -64,7 +63,6 @@
       - pyruvate-carboxylase
     pathways: [tca-cycle, pyruvate-oxidation]
   review:
-    status: draft
     note: >-
       Sensorveiledningen til en tilsvarende oppgave svarer for acetyl-CoA: ingen virkning
       på de tre regulerte reaksjonene i syklusen, men acetyl-CoA hemmer PDH. For NADH
@@ -95,7 +93,6 @@
     reactions: [pyruvate-dehydrogenase]
     enzymes: [pyruvate-dehydrogenase-enzyme]
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 14' }
 
@@ -121,7 +118,6 @@
     reactions: [pyruvate-carrier, pyruvate-dehydrogenase]
     pathways: [pyruvate-oxidation]
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 9–10' }
       - { source: lecture-citric-acid-cycle, loc: 's. 30–32' }
@@ -146,7 +142,6 @@
   links:
     pathways: [tca-cycle, oxphos]
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 19' }
       - { source: lecture-citric-acid-cycle, loc: 's. 27–28' }
@@ -175,7 +170,6 @@
     reactions: [pyruvate-carboxylase]
     pathways: [anaplerosis]
   review:
-    status: draft
     note: >-
       Sensorveiledningen har også brukt PEP-karboksykinase baklengs og malatenzymet som
       eksempler. Forelesningens hovedeksempel er pyruvatkarboksylase, og det er det som
@@ -205,7 +199,6 @@
     pathways: [tca-cycle]
     reactions: [succinyl-coa-synthetase]
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 19' }
       - { source: lecture-citric-acid-cycle, loc: 's. 24' }
@@ -235,7 +228,6 @@
   links:
     reactions: [pyruvate-dehydrogenase, alpha-ketoglutarate-dehydrogenase]
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 14' }
       - { source: lecture-citric-acid-cycle, loc: 's. 36' }
@@ -260,7 +252,6 @@
   links:
     reactions: [succinate-dehydrogenase]
   review:
-    status: draft
     sources:
       - { source: lecture-metabolism-overview, loc: 's. 19' }
       - { source: lecture-electron-transport-chain, loc: 's. 9–10' }
@@ -298,7 +289,6 @@
     metabolites: [pyruvate]
     reactions: [pyruvate-dehydrogenase, pyruvate-carboxylase, lactate-dehydrogenase]
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 27–28' }
       - { source: lecture-citric-acid-cycle, loc: 's. 30' }
@@ -325,7 +315,6 @@
     reactions: [pyruvate-dehydrogenase, citrate-synthase]
     pathways: [beta-oxidation, ketogenesis]
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 30' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19' }
@@ -358,7 +347,6 @@
     metabolites: [alpha-ketoglutarate]
     reactions: [isocitrate-dehydrogenase, aspartate-aminotransferase-mitochondrial]
   review:
-    status: draft
     note: >-
       Sensorveiledningen ber om minst to, så to av de fire gir full uttelling (need: 2).
     sources:
@@ -385,7 +373,6 @@
   links:
     pathways: [glycolysis, tca-cycle, beta-oxidation, oxphos, gluconeogenesis]
   review:
-    status: draft
     sources:
       - { source: lecture-metabolism-overview, loc: 's. 14–15' }
       - { source: lecture-electron-transport-chain, loc: 's. 4' }

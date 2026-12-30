@@ -605,10 +605,6 @@ describe('strukturfilene', () => {
 })
 
 describe.each(IDS)('%s', (id) => {
-  test('er merket som utkast', () => {
-    expect(structureFor(id).review.status).toBe('draft')
-  })
-
   test('har gyldige valenser og komplette fosfatgrupper', () => {
     const structure = structureFor(id)
     expect(checkChemistry(structure)).toEqual([])

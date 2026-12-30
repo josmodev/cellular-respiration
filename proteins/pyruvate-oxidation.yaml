@@ -1,6 +1,6 @@
 # 3D-strukturer for pyruvatdehydrogenasekomplekset (PDH-komplekset).
 #
-# Alt er utkast (draft). Komplekset er for stort og bevegelig til at hele finnes som én
+# Komplekset er for stort og bevegelig til at hele finnes som én
 # struktur med atomdetaljer, så det vises del for del: E1, kjernen av E2 og E3.
 #
 # `target.enzyme: pyruvate-dehydrogenase-enzyme` er id-en enzymet har fått på grenen der
@@ -44,7 +44,6 @@
     Tetramer av to α- og to β-kjeder (α₂β₂). Finn de to TPP-molekylene: hvert ligger i
     spalten mellom en α- og en β-kjede. Det er her pyruvat mister CO₂.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 1NI4 }
       - { source: uniprot, loc: P08559 }
@@ -84,7 +83,6 @@
     denne kjernen. AlphaFold-modellen viser én hel E2-kjede med de bevegelige armene som
     mangler her.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 6CT0 }
       - { source: uniprot, loc: P10515 }
@@ -128,7 +126,6 @@
     elektronene går fra liponsyre via FAD til NAD⁺. Samme E3 brukes i
     α-ketoglutaratdehydrogenasekomplekset.
   review:
-    status: draft
     sources:
       - { source: rcsb-pdb, loc: 1ZMD }
       - { source: uniprot, loc: P09622 }

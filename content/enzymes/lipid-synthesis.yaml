@@ -1,6 +1,5 @@
 # Enzymer i lipidmetabolismen (moduluke 15): syntese av triacylglyserol, lipolyse,
 # glyserofosfolipider og fettsyresyntesen.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Sidetall viser til forelesningen «Fettmetabolisme / Lipid Metabolism» (moduluke 15) når
 # ikke annet står. I delen om fettsyresyntesen viser sidetallene til forelesningen
@@ -26,7 +25,6 @@
     Setter den første fettsyren på glyserol-3-fosfat. Forelesningen bruker fellesnavnet
     acyltransferase om alle de tre enzymene som overfører en fettsyre fra acyl-CoA.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 9 og 11' }
     note: >-
@@ -43,7 +41,6 @@
   note: >-
     Setter den andre fettsyren på, slik at det dannes fosfatidat.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 9 og 11' }
     note: >-
@@ -61,7 +58,6 @@
     Fjerner fosfatgruppen fra fosfatidat, slik at det dannes diacylglyserol. Dette
     trinnet sender fosfatidat mot lagerfett i stedet for mot fosfolipider.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 9 og 18' }
     note: >-
@@ -86,7 +82,6 @@
     Setter den tredje fettsyren på diacylglyserol. Siste trinn i syntesen av
     triacylglyserol.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 9, 11 og 18' }
     note: >-
@@ -109,7 +104,6 @@
     Spalter den første fettsyren fra triacylglyserol i fettcellene. Forelesningen
     nevner den som ett av to enzymer som bidrar ved siden av hormonsensitiv lipase.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 13 og 14' }
     note: >-
@@ -130,7 +124,6 @@
     Forelesningen sier at fosforyleringen bare påvirker aktiviteten mot
     triacylglyserol.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 13, 14 og 15' }
 
@@ -144,7 +137,6 @@
   note: >-
     Spalter den siste fettsyren fra glyserol.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 13 og 14' }
     note: >-
@@ -162,7 +154,6 @@
   note: >-
     Transportør i den indre mitokondriemembranen som slipper sitrat ut i cytosol.
   review:
-    status: draft
     sources:
       - { source: lecture-fatty-acid-synthesis, loc: 's. 16 og 21' }
       - { source: lecture-lipid-metabolism, loc: 's. 3' }
@@ -186,7 +177,6 @@
     kommer acetylgruppene som skal bli til fettsyrer og kolesterol, ut av mitokondriet.
     Insulin aktiverer enzymet.
   review:
-    status: draft
     sources:
       - { source: lecture-fatty-acid-synthesis, loc: 's. 3, 16 og 17' }
       - { source: lecture-lipid-metabolism, loc: 's. 3' }
@@ -228,7 +218,6 @@
     AMP-aktivert proteinkinase fosforylerer og inaktiverer det, og en proteinfosfatase
     stimulert av insulin aktiverer det igjen. Insulin øker også mengden enzym.
   review:
-    status: draft
     sources:
       - { source: lecture-fatty-acid-synthesis, loc: 's. 10, 11, 17, 18, 19 og 21' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
@@ -281,7 +270,6 @@
     dehydratase (DH), enoylreduktase (ER) og tioesterase (TE). Finnes først og fremst i
     lever og fettvev.
   review:
-    status: draft
     sources:
       - { source: lecture-fatty-acid-synthesis, loc: 's. 8, 12, 13, 14, 15, 19 og 21' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
@@ -307,7 +295,6 @@
   note: >-
     Aktiverer fosfatidat med CTP.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 19' }
     note: >-
@@ -322,7 +309,6 @@
   note: >-
     Binder serin til det aktiverte fosfatidatet med en fosfodiesterbinding.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 19' }
     note: >-
@@ -337,7 +323,6 @@
   note: >-
     Fjerner karboksylgruppen på serin som CO₂, slik at hodegruppen blir etanolamin.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 20' }
     note: >-
@@ -353,7 +338,6 @@
     Setter tre metylgrupper på aminogruppen i etanolamin, slik at hodegruppen blir
     kolin. Forelesningen sier at omdanningen er spesifikk for leveren.
   review:
-    status: draft
     sources:
       - { source: lecture-lipid-metabolism, loc: 's. 20' }
     note: >-

@@ -373,11 +373,6 @@
 
   <header class="pv-head">
     <svelte:element this={heading} class="pv-name">{title}</svelte:element>
-    {#if entry.review.status === 'checked'}
-      <span class="badge badge-checked">sjekket</span>
-    {:else}
-      <span class="badge badge-draft">utkast</span>
-    {/if}
   </header>
 
   <p class="pv-facts">
@@ -948,10 +943,10 @@
   .pv-note {
     margin: 0;
     padding: var(--space-1-5) var(--space-2);
-    border: 1px dashed var(--draft-border);
+    border: 1px dashed var(--notice-border);
     border-radius: var(--radius-md);
-    background: var(--draft-bg);
-    color: var(--draft-text);
+    background: var(--notice-bg);
+    color: var(--notice-text);
     font-size: var(--fs-sm);
     line-height: var(--lh-sm);
   }

@@ -412,8 +412,6 @@ export const PRACTICE_UI = {
   resumeChipTitle: 'Fortsett økten der du gikk ut',
   pausedMaskChip: 'Avslutt økten',
   pausedMaskChipTitle: 'Avslutt økten og vis navnene på kartet igjen',
-  draftChip: 'utkast',
-  draftChipTitle: 'Alt innhold er utkast til du har kontrollert det mot kilden.',
 
   /* ----- adressene ----- */
   notBuilt: {
@@ -752,7 +750,7 @@ export const SET_UI = {
   never: 'ikke tatt ennå',
   start: 'Start i kartet →',
   resume: 'Fortsett settet →',
-  weighted: 'Vektet etter vekttall per tema (utkast, kilden står under «Om tallene»).',
+  weighted: 'Vektet etter vekttall per tema (kilden står under «Om tallene»).',
   unweighted: (names: string) =>
     `Uten vekt, trekkes bare når de andre ikke fyller målet: ${names}.`,
   about: 'Om tallene',
@@ -874,10 +872,7 @@ export const OV_PAGE = {
   exported: 'Fremdriften er lagret som en fil. Ta vare på den som sikkerhetskopi.',
   importCancelled: 'Importen er avbrutt. Ingenting er endret.',
   importUnreadable: 'Filen kunne ikke leses.',
-  draftNote:
-    'Alt i Øv er utkast: spørsmål og stikkordlister er skrevet av en AI-assistent, og oppgavene og kortene lages av innhold som ikke er kontrollert mot kilde ennå.',
-  draftNoteSome:
-    'Spørsmål og stikkordlister er skrevet av en AI-assistent. Det som ikke er kontrollert mot kilde ennå, er merket «Utkast».',
+  aiNote: 'Spørsmål og stikkordlister er skrevet av en AI-assistent.',
 } as const
 
 /** Synkroniseringen på Øv-siden (src/views/SyncPanel.svelte, docs/synkronisering.md). */

@@ -22,7 +22,6 @@
     reactions: [pyruvate-carboxylase, pep-carboxykinase, fbpase1, glucose-6-phosphatase]
     pathways: [gluconeogenesis]
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 8–10' }
       - { source: lecture-gluconeogenesis, loc: 's. 18–19' }
@@ -50,7 +49,6 @@
       - gluconeogenesis-from-glycerol
     reactions: [lactate-dehydrogenase, alanine-aminotransferase, glycerol-kinase]
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 3' }
       - { source: lecture-gluconeogenesis, loc: 's. 6–7' }
@@ -77,7 +75,6 @@
     pathways: [gluconeogenesis]
     reactions: [pyruvate-carboxylase, malate-export, malate-dehydrogenase-cytosolic]
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 2–3' }
       - { source: lecture-gluconeogenesis, loc: 's. 12' }
@@ -106,7 +103,6 @@
     reactions: [pfk1, fbpase1]
     pathways: [gluconeogenesis, glycolysis]
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 14–18' }
       - { source: lecture-gluconeogenesis, loc: 's. 24' }
@@ -132,7 +128,6 @@
     reactions: [pfk2, fbpase2]
     pathways: [f26bp-regulation]
   review:
-    status: draft
     note: >-
       Eksamensspørsmålet om fruktose-2,6-bisfosfat som effektor har sagt uttrykkelig at
       denne mekanismen ikke kreves. Den er likevel forelest, og øves her for seg.
@@ -161,7 +156,6 @@
     reactions: [pyruvate-dehydrogenase, pyruvate-carboxylase]
     pathways: [gluconeogenesis]
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 11–12' }
       - { source: lecture-gluconeogenesis, loc: 's. 20–21' }
@@ -187,7 +181,6 @@
     pathways: [cori-cycle]
     reactions: [lactate-dehydrogenase]
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 22–23' }
 
@@ -223,7 +216,6 @@
     pathways: [glycogenesis, glycogenolysis-liver, gluconeogenesis, ketogenesis]
     reactions: [hexokinase, glycogen-synthase, glycogen-phosphorylase, glucose-6-phosphatase]
   review:
-    status: draft
     note: >-
       På eksamen hører spørsmålet til integrert metabolisme (moduluke 27). Stikkordene
       her er det som er forelest til og med moduluke 14, og må utvides når moduluke 27 er

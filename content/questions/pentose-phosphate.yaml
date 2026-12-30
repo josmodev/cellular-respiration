@@ -30,7 +30,6 @@
     reactions: [glucose-6-phosphate-dehydrogenase, 6-phosphogluconate-dehydrogenase]
     metabolites: [nadph, ribulose-5-phosphate]
   review:
-    status: draft
     note: >-
       Bygger på en eldre eksamensoppgave som ber om en skisse av NADPH-dannelsen og to
       eksempler på bruk. Sensorveiledningen våren 2026 (spm. 18) nevner ribose-5-fosfat og
@@ -67,7 +66,6 @@
     reactions: [glucose-6-phosphate-dehydrogenase]
     metabolites: [glucose-6-phosphate, nadph, nadp]
   review:
-    status: draft
     note: >-
       Sensorveiledningen våren 2026 (spm. 18 c) kaller virkningen av et lavt forhold
       NADPH/NADP⁺ «allosterisk aktivering». Forelesningen (s. 11) viser bare forholdet
@@ -99,7 +97,6 @@
     reactions: [glucose-6-phosphate-dehydrogenase]
     metabolites: [nadph, glutathione]
   review:
-    status: draft
     note: >-
       Eldre eksamensoppgaver stiller dette som påstander som skal vurderes som riktige
       eller gale. Her er det skrevet om til et forklaringsspørsmål.
@@ -132,7 +129,6 @@
       - pentose-phosphate-non-oxidative-phase
     metabolites: [ribulose-5-phosphate, ribose-5-phosphate]
   review:
-    status: draft
     note: >-
       Enzymene i den ikke-oksidative fasen er ikke spurt etter i noe eksamenssett og står
       derfor bare som tillegg.
@@ -162,7 +158,6 @@
     pathways: [pentose-phosphate-pathway]
     metabolites: [nadph, ribose-5-phosphate]
   review:
-    status: draft
     sources:
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 3' }
       - { source: lecture-pentose-phosphate-pathway, loc: 's. 6–7' }

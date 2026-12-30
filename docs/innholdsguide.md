@@ -6,7 +6,7 @@ Skjemaet i [`src/model/schema.ts`](../src/model/schema.ts) er fasiten for hvilke
 
 ## Grunnregler
 
-1. **Alt nytt innhold er `draft`.** Bare du (studenten) setter `checked`, etter å ha sammenlignet med kilden. AI-assistenten setter aldri `checked`.
+1. **Alt innhold har kilde.** `review.sources` sier hvor påstandene er hentet fra. Det som ikke står der, forklares i `review.note`. Er noe feil, rettes det i YAML-filen; innholdet har ingen egen kontrollstatus.
 2. **Aldri gjett.** Sidetall, EC-nummer, ChEBI- og Reactome-id, gennavn og tallverdier (ΔG°′, Km) skrives bare inn når de er hentet fra en kilde. Er du usikker, utelat feltet. Valgfrie felt fylles aldri med plassholdere.
 3. **Egne ord.** Forklaringer skrives med egne ord. Ikke kopier tekst fra forelesningsfoiler eller lærebok. Vis til kilden med id og side.
 4. **Tall for energiutbytte skrives ikke for hånd.** ATP, NADH og resten regnes ut fra `participants` i reaksjonene. Det eneste håndskrevne er `net` på veien, og det testes mot utregningen.
@@ -29,6 +29,7 @@ Plasseringen bestemmer hvilken type filen leses som. En fil et annet sted under 
 | `content/histology.yaml`                                      | «I mikroskopet» for organellene          | liste      |
 | `content/histology/tissues.yaml`                              | «I mikroskopet» for vevene på kartet     | liste      |
 | `content/tissue-activity/activity.yaml`                       | Hvilke veier som går i hvilke vev        | ett objekt |
+| `content/micrographs/micrographs.yaml`                        | bildene av ekte snitt ved tegningene     | liste      |
 | `content/tissue/<vev>.yaml`                                   | «Vev»: typene og det de har felles       | ett objekt |
 | `layout/world.yaml`                                           | Verdens størrelse, kompartmentformer     | ett objekt |
 | `layout/<vei-id>.yaml`                                        | Plassering av én vei                     | ett objekt |
@@ -96,7 +97,7 @@ De fleste tekster kan stå uten anførselstegn. Disse tilfellene må ha det, ell
 
 Andre ting å vite:
 
-- EC-nummer, datoer og andre verdier som består av tall og punktum eller bindestrek, skrives alltid i anførselstegn: `checkedOn: '2026-11-20'`.
+- EC-nummer, datoer og andre verdier som består av tall og punktum eller bindestrek, skrives alltid i anførselstegn: `ec: '2.7.1.11'`.
 - Sant og usant skrives `true` og `false`. `yes` og `no` er vanlig tekst og blir avvist der skjemaet venter sant/usant.
 - «Ingen verdi» skrives `null` (brukes bare for `enzyme: null` på en spontan reaksjon). Valgfrie felt uten verdi utelates helt.
 - En apostrof inne i enkle anførselstegn dobles: `'Lippincott''s'`.
@@ -131,18 +132,16 @@ Forelesnings-PDF-ene ligger bare lokalt og sjekkes aldri inn. Sidetall i `loc` e
 
 `moduleWeek` er moduluken forelesningen hører til: ukenummeret i blokken, aldri kalenderuken. Ukevisningen på kartet og i banearket regnes ut fra dette feltet, se «Moduluker» under. Tallet må være det samme som «moduluke N» i `citation` (ellers feil: `source-module-week`), og en forelesning uten moduluke gir en advarsel (`source-no-module-week`).
 
-### Kontrollstatus (`review`, på alle innføringer)
+### Kilder og merknad (`review`, på alle innføringer)
 
 ```yaml
 review:
-  status: draft # * draft | checked
   sources: # hvor påstandene er hentet fra eller kan kontrolleres
     - { source: lecture-glycolysis, loc: 's. 16' }
-  checkedOn: '2026-11-20' # bare når status er checked
   note: Usikker på om ADP skal med som aktivator.
 ```
 
-`checked` godtas bare med minst én kilde og `checkedOn`. Et utkast kan gjerne ha kilder allerede: det gjør kontrollen raskere. På kompartmenter og metabolitter kan `review` utelates, og de regnes da som utkast. På enzymer, reaksjoner og veier er `review` påkrevd.
+På kompartmenter, metabolitter og veier kan `review` utelates. På enzymer og reaksjoner er feltet påkrevd, og testene krever minst én kilde.
 
 ### Kompartment (`content/compartments.yaml`)
 
@@ -153,7 +152,7 @@ review:
   separates: [ims, matrix] # bare membraner: [ytre side, indre side]
   parent: cytosol # bare rom: rommet det ligger inni
   organelle: mitochondrion
-  review: { status: draft }
+  review: { sources: [{ source: lecture-glycolysis, loc: 's. 16' }] }
 ```
 
 ### Metabolitt (`content/metabolites.yaml`)
@@ -166,7 +165,7 @@ review:
   hub: false # true = tegnes som større knutepunkt
   junctions: # forgreninger til andre veier, tegnes som grå stubber
     - { pathway: pentose-phosphate-pathway, note: Kobles til pentosefosfatveien. }
-  review: { status: draft }
+  review: { sources: [{ source: lecture-glycolysis, loc: 's. 16' }] }
 ```
 
 `junctions` peker på veien slik den er lagt inn. Er veien skrevet som flere veier (glykogensyntesen og glykogenolysen), peker du på dem, ikke på en planlagt samlevei: «Knutepunkter» i «Øv» viser en forgrening til en planlagt vei som «ikke lagt inn ennå».
@@ -217,7 +216,7 @@ Andre felt: `enzymeBound` (sitter fast på enzymet, tegnes aldri fritt), `cannot
     - { label: a, phosphorylated: true, active: true }
     - { label: b, phosphorylated: false, active: false }
   note: ...
-  review: { status: draft } # *
+  review: { sources: [{ source: lecture-glycolysis, loc: 's. 16' }] } # *
 ```
 
 **Former (`forms`).** For et enzym som veksler mellom en fosforylert og en ikke-fosforylert form (glykogenfosforylase a og b, glykogensyntase a og b). Den ene formen er aktiv og den andre inaktiv, den ene har fosfatgruppe og den andre ikke. Kartet bruker formene i signalkaskaden: en pil fra en kinase eller fosfatase ender i formen enzymet får, med hel ring for den aktive formen, stiplet for den inaktive og et lite P-merke på den fosforylerte.
@@ -227,7 +226,7 @@ Andre felt: `enzymeBound` (sitter fast på enzymet, tegnes aldri fritt), `cannot
 - Én id gir én tegning, forkortet så mye som trengs for å få plass i panelet (se «Forkortingsnivå» under).
 - To id-er er de to formene koenzymet veksler mellom (`[lipoamide, dihydrolipoamide]`, `[fad, fadh2]`, `[nad, nadh]`). Peker de to strukturfilene på hverandre med `pair`, tegnes de side om side med forskjellen uthevet.
 - Er strukturen også en metabolitt (FAD, NAD⁺, CoA), blir navnet under tegningen en lenke dit, og hele molekylet står der. Ellers (TPP, lipoamid, biotin) kan hele molekylet brettes ut på stedet, med merknaden fra strukturfilen.
-- Tegningene har strukturfilens egen kontrollstatus og vises med merket «utkast» til du har sjekket dem. En id uten gyldig strukturfil gir feil (`cofactor-no-structure`). Utelat feltet for koenzymer som ikke er tegnet (jern-svovelsentre, metallioner).
+- En id uten gyldig strukturfil gir feil (`cofactor-no-structure`). Utelat feltet for koenzymer som ikke er tegnet (jern-svovelsentre, metallioner).
 
 ### Reaksjon (`content/reactions/*.yaml`)
 
@@ -255,7 +254,7 @@ En reaksjon eies ikke av en vei. Den skrives én gang, i den retningen den går 
     - { m: proton, from: ims, to: matrix }
   structureChange: { ... } # hva trinnet endrer i strukturformlene, se under
   skipChecks: { which: [pairs], reason: ... } # slår av en automatisk sjekk, med begrunnelse
-  review: { status: draft } # *
+  review: { sources: [{ source: lecture-glycolysis, loc: 's. 16' }] } # *
 ```
 
 **Deltakere.** `side: in` er substrat og `side: out` er produkt, slik reaksjonen er skrevet. `n` er støkiometrien (standard 1, brøk er lov). `role: main` er stoffene på selve linjen i kartet, og `role: co` er det som tegnes som sidebue (ATP → ADP, NAD⁺ → NADH, Pi, H₂O, H⁺). Det er `main`-stoffene som bestemmer om veien henger sammen fra trinn til trinn.
@@ -297,8 +296,7 @@ structureChange:
   numbering: origin # own (standard) | origin = vis karbonnumrene fra heksosen
   align: { glucose: C6, glucose-6-phosphate: C6 } # metabolitt-id → atom-id, se under
   note: OH-gruppen på C6 får fosfatgruppen. # vises under tegningene i panelet
-  review: # egen kontrollstatus, uavhengig av reaksjonens
-    status: draft
+  review: # egne kilder, uavhengig av reaksjonens
     note: >- # * så lenge uthevingen ikke har kilder (sources)
       Ikke fra forelesning: uthevingen og forklaringen er utledet fra strukturformlene
       og vanlig lærebokkjemi. Sammenlign med forelesningens figur av trinnet.
@@ -313,7 +311,7 @@ structureChange:
 - Store molekyler (acetyl-CoA, suksinyl-CoA) tegnes forkortet under «Strukturer», som på kartet. Bryteren «Tegn hele molekylene» viser dem helt ut. Pass derfor på at taggene du uthever, sitter på atomer som ikke forsvinner inn i en boks: uthev `thioester`, ikke noe inne i CoA-delen.
 - Uthev det som endres, ikke hele molekylet. I PDH-trinnet er det karboksylgruppen som går (`leaves-as-co2` på pyruvat) og den nye tioesteren i acetyl-CoA.
 - Vær heller forsiktig: utelat feltet på en reaksjon der du ikke er sikker på hva som endres. Et trinn uten `structureChange` vises uten utheving.
-- Uthevingen er innhold og har egen `review`. Den er utkast til du har sammenlignet tegningene med forelesningen.
+- Uthevingen er innhold og har egen `review`.
 - En utheving som ikke er hentet fra forelesningen, er et tillegg og skal si det: `review.note` begynner med «Ikke fra forelesning», og vises nederst i panelet under «Utheving i strukturformlene». Testene krever notatet så lenge `review` ikke har kilder. Når du har funnet trinnet i forelesningen, legger du inn kilden og skriver om eller fjerner notatet.
 
 ### Vei (`content/pathways.yaml`)
@@ -338,7 +336,7 @@ structureChange:
     primary: 14 # *
     also: [15]
     note: Hva ukene bygger på, og hva som må bekreftes. # *
-  review: { status: draft } # *
+  review: { sources: [{ source: lecture-glycolysis, loc: 's. 16' }] } # *
 ```
 
 - `times` er hvor mange ganger trinnet går per enhet av `per`. Etter spaltingen til to trioser i glykolysen er det 2.
@@ -553,7 +551,7 @@ En innføring i `content/histology.yaml` viser hvordan noe på kartet ser ut i m
 
 Et vev på kartet er en innføring med `tissue: <vev>` (`content/histology/tissues.yaml`), med tegningen i `src/map/panel/SectionFigure.svelte`. Hvilke veier som går i vevet, står i `content/tissue-activity/activity.yaml`: én rad per vei eller gruppe av veier, med nivået for hvert vev (`'+++'` til `'-'` fra forelesningens vevstabell, ellers `ja` eller `'-'`). Et vev som mangler i en rad, er ikke oppgitt i forelesningene. En vei står i høyst én rad. Skjemaet står i [`src/tissue/activity.ts`](../src/tissue/activity.ts). Et nytt vev må også inn i `TISSUE_CHOICES` i `src/store/route.ts`.
 
-Egne bilder, for eksempel fra Cavum microscopicum, legges i `SkoleForelesninger/Histologi/` med id-en som filnavn: `em-nucleus.jpg`, `em-nucleus-2.jpg`. Mappen er ikke i git, så bildene vises bare når kartet bygges eller kjøres på maskinen der de ligger. Kjør derfor ikke `wrangler deploy` for hånd derfra: da følger bildene med ut på nettet.
+Bilder av ekte snitt står ved siden av tegningen, se «Mikroskopbilder» under.
 
 ### Vev (`content/tissue/`)
 
@@ -564,7 +562,26 @@ Siden «Vev» (`#/vev`) har én fil per vev. Skjemaet står i [`src/tissue/schem
 - `found` er stedene typen finnes. Øvingen spør om dem, så sett `ask: false` når et sted passer for flere typer.
 - `slides` er snittnumrene i kursheftet.
 
-Lenkene til UiOs digitale snitt har en tilgangsnøkkel og skal aldri i git. De skrives i `SkoleForelesninger/Histologi/lenker.md`, én per linje: `- Snitt 9, galleblære I, kurs 3: https://…`. Bare `npm run dev` leser filen, så lenkene kommer aldri med i et bygg. Egne bilder virker som i «I mikroskopet», med typens id som filnavn (`epi-transitional.jpg`).
+Lenkene til UiOs digitale snitt har en tilgangsnøkkel og skal aldri i git. De skrives i `SkoleForelesninger/Histologi/lenker.md`, én per linje: `- Snitt 9, galleblære I, kurs 3: https://…`. Bare `npm run dev` leser filen, så lenkene kommer aldri med i et bygg.
+
+### Mikroskopbilder (`content/micrographs/`)
+
+Ved siden av hver tegning av et vev eller en organelle vises ett eller flere bilder av ekte snitt: på «Vev», i øvingen, i eksamensoppgavene og i «I mikroskopet». Skjemaet står i [`src/micrograph/schema.ts`](../src/micrograph/schema.ts).
+
+```yaml
+- id: small-intestine-villi # * også filnavnet: SkoleForelesninger/Histologi/snitt/small-intestine-villi.jpg
+  figures: [small-intestine, simple-columnar] # * tegningene bildet hører til
+  title: Tarmtotter i tynntarmen # *
+  text: Innfelt ses mikrovilli i elektronmikroskopet. # det man ser, med egne ord
+  marks: # fasiten til bokstavene som står på bildet
+    - { at: A, name: begercelle }
+  reveals: true # bildet har påskrifter som røper svaret, og vises først etter at man har svart
+  source: { source: exam-sensor-guidance, loc: 'vår 2026 spm. 1' } # *
+```
+
+- Rekkefølgen i filen er rekkefølgen bildene vises i.
+- Hver tegning må ha minst ett bilde (`tests/micrographs.test.ts`).
+- Bildene er opphavsrettsbeskyttet, ligger bare i `SkoleForelesninger/Histologi/snitt/` og skal aldri i git. Bare `npm run dev` leser dem, så de kommer aldri med i et bygg. Mangler filen, vises tegningen alene.
 
 ## Moduluker
 
@@ -603,14 +620,14 @@ Skal en reaksjon eller vei høre til en annen uke enn den havner i, flytt riktig
     reactionFlags: [transport] # trinn med et av disse flaggene
     enzymeKinds: [transporter] # trinn der enzymet er av en av disse typene
   link: kinetics # en annen visning som dekker uken (bare kinetics finnes)
-  review: { status: draft, note: Hvor tittelen og valgene kommer fra. }
+  review: { note: Hvor tittelen og valgene kommer fra. }
 ```
 
 - En uke kan velges når den står her, eller når minst én vei eller reaksjon hører til den.
 - **Støtteuker** (`role: support`) har ingen veier. Et trinn markeres likevel for en støtteuke når `marks` treffer det, eller når kildene til trinnet eller enzymet viser til en forelesning fra uken (PFK-1 viser til forelesningen om enzymregulering i moduluke 12). Det betyr ikke at trinnet er forelest i den uken, og detaljpanelet sier det.
 - Har en uke ingenting på kartet, skal `note` si det rett ut. Appen viser da notatet og markerer ingenting.
 
-**Når nye forelesninger kommer:** legg kilden inn med `moduleWeek`, og list den først i `review.sources` på det som er forelest der. Mer trengs ikke: veiene, trinnene, banearket og oppsummeringen følger etter. Kontroller overstyringene mot timeplanen når den foreligger. De som bygger på LSB-arkene (fettsyrenedbrytningen og ketonlegemene i moduluke 14 og 15), er utkast. Fettsyresyntesen hadde en slik overstyring som læreboktillegg til den fikk sin egen forelesning i moduluke 15. Da kom forelesningen først i kildene til veien og trinnene, og overstyringen ble fjernet fordi utregningen gir samme uke.
+**Når nye forelesninger kommer:** legg kilden inn med `moduleWeek`, og list den først i `review.sources` på det som er forelest der. Mer trengs ikke: veiene, trinnene, banearket og oppsummeringen følger etter. Kontroller overstyringene mot timeplanen når den foreligger. De som bygger på LSB-arkene (fettsyrenedbrytningen og ketonlegemene i moduluke 14 og 15), er foreløpige. Fettsyresyntesen hadde en slik overstyring som læreboktillegg til den fikk sin egen forelesning i moduluke 15. Da kom forelesningen først i kildene til veien og trinnene, og overstyringen ble fjernet fordi utregningen gir samme uke.
 
 ## Strukturformler (`structures/`)
 
@@ -622,8 +639,7 @@ projection: haworth # * haworth | fischer | skeletal
 drawnAs: 'D-glukopyranose-6-fosfat, tegnet som i forelesningen (α-anomer, Haworth-projeksjon)' # *
 note: >- # vises under tegningen i detaljpanelet
   Figurene i forelesningen tegner OH-gruppen på C1 ned, altså α-anomeren ...
-review:
-  status: draft # * draft | checked
+review: { note: ... } # valgfritt
 pair: { with: ..., atom: ..., highlight: [...] } # den andre formen av molekylet, se «To former» under
 atoms: [...] # hvert atom har tagger (tags) som structureChange viser til
 bonds: [...]
@@ -632,7 +648,6 @@ groups: [...]
 
 - `drawnAs` står som undertekst til tegningen i detaljpanelet.
 - `note` er stedet for forbehold om tegnevalget: hvilken anomer som er tegnet, hvordan karbonene er nummerert, og hva som er tillegg til forelesningen. Den vises alltid sammen med tegningen.
-- `review.status` vises som merket «utkast» eller «sjekket» ved tegningen. Sett `checked` når du har sammenlignet tegningen med forelesningens figur.
 - En metabolitt uten fil, eller med en fil som ikke er gyldig, vises bare med navn.
 
 Slik vises de:
@@ -713,7 +728,7 @@ abbreviations: # deler som kan slås sammen til en boks med navn
 
 ## Kinetikk (`content/concepts/` og `content/kinetics/`)
 
-Kinetikkøvelsen (`#/kinetikk`) har eget innhold som ikke er en del av kartet. Skjemaet står i [`src/kinetics/schema.ts`](../src/kinetics/schema.ts), og filene leses i `src/kinetics/load.ts`. De samme grunnreglene gjelder: alt er `draft`, forelesningen er primærkilde, og det som ikke er forelest, merkes «Ikke fra forelesning». Id-er får prefikset `concept-` eller `exercise-`, så de ikke kolliderer med metabolitter og reaksjoner.
+Kinetikkøvelsen (`#/kinetikk`) har eget innhold som ikke er en del av kartet. Skjemaet står i [`src/kinetics/schema.ts`](../src/kinetics/schema.ts), og filene leses i `src/kinetics/load.ts`. De samme grunnreglene gjelder: forelesningen er primærkilde, og det som ikke er forelest, merkes «Ikke fra forelesning». Id-er får prefikset `concept-` eller `exercise-`, så de ikke kolliderer med metabolitter og reaksjoner.
 
 ### Begrepskort (`content/concepts/*.yaml`)
 
@@ -729,7 +744,6 @@ Kinetikkøvelsen (`#/kinetikk`) har eget innhold som ikke er en del av kartet. S
   lectureNote: >- # hvor forelesningen forenkler eller avviker, og det som ikke er forelest
     Forenkling: ...
   review: # *
-    status: draft
     sources:
       - { source: lecture-enzyme-kinetics, loc: 's. 7–9' }
 ```
@@ -763,7 +777,7 @@ Et område samler veiene som øves sammen og som vises som én rad i «Hvor stå
   name: { nb: Glykolysen, en: Glycolysis } # *
   moduleWeek: 13 # * moduluken området foreleses i (se «Moduluker i Øv» under)
   pathways: [glycolysis, anaerobic-glycolysis] # * veier med innhold (active eller drafted)
-  review: { status: draft } # *
+  review: { sources: [{ source: lecture-glycolysis, loc: 's. 16' }] } # *
 ```
 
 - En vei står i høyst ett område. En vei med innhold som ikke står i noe område, får ingen genererte oppgaver, og `tests/quiz.test.ts` sier fra.
@@ -854,7 +868,6 @@ Det finnes én kilde til hvilken moduluke noe hører til: `moduleWeek` på forel
     enzymes: []
     metabolites: [fructose-2-6-bisphosphate]
   review: # *
-    status: draft
     sources: # * forelesningssidene stikkordene er kontrollert mot
       - { source: lecture-glycolysis, loc: 's. 17' }
 ```
@@ -881,7 +894,7 @@ Hvert reaksjonstrinn i et område står på nøyaktig ett nivå. «Øv» på kar
 
 ### Eksamensøvingen (`content/exam/`)
 
-Skjemaet står i `src/exam/schema.ts`, og lasteren (`src/exam/load.ts`) melder ukjente temaer, kilder og plassholdere. Reglene er de samme som for spørsmålene: skriv med egne ord, sett `review.status: draft`, og tegn figurer på nytt.
+Skjemaet står i `src/exam/schema.ts`, og lasteren (`src/exam/load.ts`) melder ukjente temaer, kilder og plassholdere. Reglene er de samme som for spørsmålene: skriv med egne ord, før kilden i `review.sources`, og tegn figurer på nytt.
 
 - **Det første temaet i `topics` er hovedtemaet.** Det bestemmer hvor ofte oppgaven trekkes og hvilken del av pensum den teller for.
 - `label` må ha like mange navn som figuren har tall (`EXAM_MARKS` i `src/exam/ui/ExamFigure.svelte`).
@@ -905,7 +918,7 @@ Navnene i `aliases` på en metabolitt teller i disse reglene. Glukose har «blod
 
 ## Gjennomgått eksempel: PFK-1
 
-Trinn 3 i glykolysen, skrevet ut i alle filene det berører. Eksempelet viser formen. Det som faktisk gjelder, står i filene under `content/`, og alt er utkast til du har kontrollert det.
+Trinn 3 i glykolysen, skrevet ut i alle filene det berører. Eksempelet viser formen. Det som faktisk gjelder, står i filene under `content/`.
 
 **1. Metabolittene** (`content/metabolites.yaml`). Substrat og produkt er `main`. ATP og ADP er et par. Regulatorene må også finnes som metabolitter.
 
@@ -914,7 +927,7 @@ Trinn 3 i glykolysen, skrevet ut i alle filene det berører. Eksempelet viser fo
   name: { nb: fruktose-6-fosfat, en: fructose 6-phosphate, abbr: F6P }
   kind: main
   carbons: 6
-  review: { status: draft }
+  review: { sources: [{ source: lecture-glycolysis, loc: 's. 16' }] }
 
 - id: fructose-1-6-bisphosphate
   name:
@@ -923,7 +936,7 @@ Trinn 3 i glykolysen, skrevet ut i alle filene det berører. Eksempelet viser fo
     abbr: F1,6BP
   kind: main
   carbons: 6
-  review: { status: draft }
+  review: { sources: [{ source: lecture-glycolysis, loc: 's. 16' }] }
 
 - { id: atp, name: { nb: ATP, en: ATP }, kind: currency, pairedWith: adp }
 - { id: adp, name: { nb: ADP, en: ADP }, kind: currency, pairedWith: atp }
@@ -936,7 +949,7 @@ Trinn 3 i glykolysen, skrevet ut i alle filene det berører. Eksempelet viser fo
     en: fructose 2,6-bisphosphate
     abbr: F2,6BP
   kind: regulator-only
-  review: { status: draft }
+  review: { sources: [{ source: lecture-glycolysis, loc: 's. 16' }] }
 ```
 
 Navnene med komma står i lang form, så de trenger ikke anførselstegn. Et hormon som står direkte i `regulation.by`, legges inn på samme måte med `kind: signal`.
@@ -948,7 +961,6 @@ Navnene med komma står i lang form, så de trenger ikke anførselstegn. Et horm
   name: { nb: fosfofruktokinase-1, en: phosphofructokinase-1, abbr: PFK-1 }
   kind: enzyme
   review:
-    status: draft
     sources: [{ source: lecture-glycolysis, loc: 's. 16' }]
 ```
 
@@ -999,7 +1011,6 @@ Navnene med komma står i lang form, så de trenger ikke anførselstegn. Et horm
       mechanism: allosteric
       note: Mye sitrat betyr at sitronsyresyklusen har nok substrat.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 16, 17, 31, 32 og 33' }
 ```
@@ -1030,13 +1041,12 @@ edges:
   pfk1: { side: left }
 ```
 
-## Kontroll: fra utkast til sjekket
+## Kontroll mot kilden
 
-1. Åpne banearket for veien (`#/ark/<vei>`). Utkast er merket.
-2. Sammenlign hver rad med forelesningen og læreboka: substrat, produkt, enzym, kofaktorer, reversibilitet, regulering og punktene under «må kunne». Strukturformlene (`structures/*.yaml`) og uthevingen (`structureChange`) kontrolleres for seg mot forelesningens figurer, og har egen status.
-3. Rett det som er feil, i YAML-filen.
-4. Sett `status: checked`, legg inn kilden med `loc`, og sett `checkedOn` til dagens dato.
-5. Kjør `npm run check`.
+1. Åpne banearket for veien (`#/ark/<vei>`).
+2. Sammenlign hver rad med forelesningen og læreboka: substrat, produkt, enzym, kofaktorer, reversibilitet, regulering og punktene under «må kunne». Strukturformlene (`structures/*.yaml`) og uthevingen (`structureChange`) kontrolleres for seg mot forelesningens figurer.
+3. Rett det som er feil, i YAML-filen, og legg inn kilden med `loc`.
+4. Kjør `npm run check`.
 
 Testene fanger feil i struktur og tall: ukjente id-er, baklengs bruk av irreversible trinn, veier som ikke henger sammen, par og karbon som ikke går opp, og nettoregnskap som ikke stemmer. De fanger ikke feil i teksten, feil regulator eller feil klinikk. Det er derfor kontrollen er din.
 
@@ -1051,7 +1061,7 @@ En vei er ferdig når alt dette er på plass:
 - [ ] Reguleringen er lagt inn på de regulerte trinnene, med vev eller isoform der det ikke gjelder overalt.
 - [ ] Veien har en layoutfil innenfor sitt reserverte område, og stubber til veiene den grener av til.
 - [ ] `npm run check` er grønn, uten advarsler om manglende layout.
-- [ ] Hver innføring er enten `checked` med kilde og dato, eller står igjen som utkast med en `review.note` om hva som gjenstår.
+- [ ] Hver innføring har kilde, og en `review.note` om det som ikke står i kilden.
 
 ## Hva feilmeldingene betyr
 

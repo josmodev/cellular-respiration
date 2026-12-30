@@ -9,8 +9,6 @@ note: >-
   Enzymene som bygger inn CO₂ her (karbamylfosfat-syntetase I, pyruvatkarboksylase,
   acetyl-CoA-karboksylase) bruker HCO₃⁻ og ikke løst CO₂. Forelesningens figur av ureasyklusen skriver «CO₂». Ladningen
   er tegnet på ett oksygen; i virkeligheten er den fordelt.
-review:
-  status: draft
 
 atoms:
   - { id: C1, el: C, x: 0, y: 0, show: true, tags: [urea-carbon] }

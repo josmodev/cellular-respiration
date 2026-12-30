@@ -45,21 +45,17 @@
     <ul class="chips" aria-label={RAIL_UI.chips}>
       {#each chips as chip (chip.id)}
         <li class:pair={chip.action !== undefined || chip.dismiss !== undefined}>
-          {#if chip.info}
-            <span class="chip info" data-chip={chip.id} title={chip.title}>{chip.label}</span>
-          {:else}
-            <button
-              type="button"
-              class="chip {chip.tone ?? 'plain'}"
-              data-chip={chip.id}
-              aria-label={chip.ariaLabel ?? (chip.go ? chip.label : RAIL_UI.remove(chip.label))}
-              title={chip.title ?? RAIL_UI.remove(chip.label)}
-              onclick={chip.onremove}
-            >
-              {chip.label}
-              {#if !chip.go}<span class="x" aria-hidden="true">×</span>{/if}
-            </button>
-          {/if}
+          <button
+            type="button"
+            class="chip {chip.tone ?? 'plain'}"
+            data-chip={chip.id}
+            aria-label={chip.ariaLabel ?? (chip.go ? chip.label : RAIL_UI.remove(chip.label))}
+            title={chip.title ?? RAIL_UI.remove(chip.label)}
+            onclick={chip.onremove}
+          >
+            {chip.label}
+            {#if !chip.go}<span class="x" aria-hidden="true">×</span>{/if}
+          </button>
           {#if chip.dismiss}
             <button
               type="button"
@@ -185,16 +181,6 @@
 
   .chip.practice:hover {
     filter: brightness(1.15);
-  }
-
-  /* Bare til opplysning («utkast»): stiplet, uten knapp. */
-  .chip.info {
-    border-style: dashed;
-    background: var(--draft-bg);
-    border-color: var(--draft-border);
-    color: var(--draft-text);
-    font-weight: var(--weight-regular);
-    cursor: default;
   }
 
   /* Fokus: blekkfarget ramme og en ring foran teksten. */

@@ -1,10 +1,13 @@
 <!--
   «I mikroskopet»: hvordan noe på kartet ser ut i mikroskopet. Tegningen har tall, og listen
-  under har navnene i samme rekkefølge. Navnene kan skjules for selvtest. Egne bilder vises
-  over tegningen når de ligger lokalt (histologyImages.ts). All tekst om faget kommer fra
+  under har navnene i samme rekkefølge. Navnene kan skjules for selvtest. Ved siden av
+  tegningen vises bilder av ekte snitt når de ligger lokalt (src/micrograph/). All tekst om faget kommer fra
   content/histology.yaml.
 -->
 <script lang="ts">
+  import { photosShown } from '../../micrograph/load'
+  import { MICROGRAPH_UI } from '../../micrograph/text'
+  import Micrographs from '../../micrograph/ui/Micrographs.svelte'
   import type { Graph } from '../../model/graph'
   import { fullName, nameTerm } from '../../model/names'
   import type { Histology } from '../../model/schema'
@@ -12,8 +15,7 @@
   import { HISTOLOGY_UI, PANEL_UI, UI } from '../nb'
   import Disclosure from './Disclosure.svelte'
   import HistologyFigure from './HistologyFigure.svelte'
-  import { imagesOf } from './histologyImages'
-  import { panelStatus, pathwayFamily } from './info'
+  import { pathwayFamily } from './info'
   import OpenNote from './OpenNote.svelte'
   import PanelHeader from './PanelHeader.svelte'
   import SectionFigure, { isSection } from './SectionFigure.svelte'
@@ -33,7 +35,6 @@
 
   let namesHidden = $state(false)
   let answered = $state(false)
-  const images = $derived(imagesOf(entry.id))
   const pathways = $derived(
     entry.pathways.flatMap((id) => {
       const pathway = graph.pathways.get(id)
@@ -48,21 +49,21 @@
   over={[HISTOLOGY_UI.heading]}
   title={entry.name.nb}
   term={nameTerm(entry.name)}
-  status={panelStatus([entry.review])}
 />
 
 <div class="ip-body ip-stack">
   <p class="ip-lead">{entry.role}</p>
   <p class="ip-text">{HISTOLOGY_UI.specimen}: {entry.specimen}.</p>
 
-  {#each images as src, i (src)}
-    <img class="photo" {src} alt={HISTOLOGY_UI.photo(entry.name.nb, i + 1)} />
-  {/each}
-  {#if isSection(entry.figure)}
-    <SectionFigure figure={entry.figure} label={HISTOLOGY_UI.drawing(entry.name.nb)} />
-  {:else}
-    <HistologyFigure figure={entry.figure} label={HISTOLOGY_UI.drawing(entry.name.nb)} />
-  {/if}
+  {#key entry.id}
+    <Micrographs figure={entry.figure} revealed={!namesHidden}>
+      {#if isSection(entry.figure)}
+        <SectionFigure figure={entry.figure} label={HISTOLOGY_UI.drawing(entry.name.nb)} />
+      {:else}
+        <HistologyFigure figure={entry.figure} label={HISTOLOGY_UI.drawing(entry.name.nb)} />
+      {/if}
+    </Micrographs>
+  {/key}
 
   <section class="ip-block" aria-labelledby="{uid}-look">
     <div class="top">
@@ -136,9 +137,7 @@
   <p class="ip-text">
     <a href={ATLAS} target="_blank" rel="noreferrer">{HISTOLOGY_UI.atlas}</a>
   </p>
-  {#if images.length === 0}
-    <p class="ip-muted">{HISTOLOGY_UI.noPhoto} <code>{entry.id}.jpg</code>.</p>
-  {/if}
+  {#if !photosShown()}<p class="ip-muted">{MICROGRAPH_UI.localOnly}</p>{/if}
 
   <div class="ip-secs">
     <Disclosure
@@ -158,13 +157,6 @@
 </div>
 
 <style>
-  .photo {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: var(--radius-md);
-  }
-
   .top {
     display: flex;
     align-items: baseline;
@@ -191,9 +183,5 @@
 
   .look strong {
     display: block;
-  }
-
-  code {
-    overflow-wrap: anywhere;
   }
 </style>

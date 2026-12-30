@@ -1,5 +1,4 @@
-# Veiene i nukleotidmetabolismen (moduluke 16). Alt er utkast (draft) til du selv har
-# kontrollert det mot kilden.
+# Veiene i nukleotidmetabolismen (moduluke 16).
 #
 # Alle veiene er tegnet på kartet (status: active) og vises i banearket, og øvingsområdet
 # «Nukleotider» i «Øv» lages av dem. Ribose-5-fosfat i pentosefosfatveien har
@@ -69,7 +68,6 @@
     (tilbakekobling). Sekulić kaller trinnet hastighetsbegrensende for både purin- og
     pyrimidinsyntesen.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 23 og 24' }
       - { source: lecture-dna-nucleotides, loc: 's. 65, 66, 67, 68 og 69' }
@@ -122,7 +120,6 @@
     Glutamin-PRPP-amidotransferase hemmes av AMP, GMP og IMP (tilbakekobling) og aktiveres av
     PRPP. Før det er PRPP-syntetase regulert (se syntesen av PRPP).
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 22 og 25' }
       - { source: lecture-dna-nucleotides, loc: 's. 64, 65, 68 og 80' }
@@ -163,7 +160,6 @@
   regulationSummary: >-
     AMP hemmer adenylosuksinatsyntetase og bremser dermed sin egen gren.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
       - { source: lecture-dna-nucleotides, loc: 's. 68 og 70' }
@@ -203,7 +199,6 @@
     GMP hemmer IMP-dehydrogenase og bremser dermed sin egen gren. Legemiddelet mykofenolsyre
     hemmer også IMP-dehydrogenase og brukes for å hindre avstøting etter transplantasjon.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
       - { source: lecture-dna-nucleotides, loc: 's. 68 og 70' }
@@ -244,7 +239,6 @@
   regulationSummary: >-
     Forelesningene oppgir ingen regulering av kinasene.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28 og 29' }
       - { source: lecture-dna-nucleotides, loc: 's. 71 og 75' }
@@ -289,7 +283,6 @@
     ADA-mangel hoper dATP seg opp og slår av enzymet (SCID). Hydroksyurea hemmer enzymet
     (Sekulić).
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 29, 30, 31, 39 og 40' }
       - { source: lecture-dna-nucleotides, loc: 's. 78' }
@@ -341,7 +334,6 @@
   regulationSummary: >-
     Forelesningene oppgir ingen regulering av gjenbruksenzymene.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 35, 36 og 37' }
       - { source: lecture-dna-nucleotides, loc: 's. 63, 72 og 80' }
@@ -399,7 +391,6 @@
     Forelesningene oppgir ingen fysiologisk regulering av nedbrytningen. Allopurinol hemmer
     xantinoksidase og brukes mot urinsyregikt.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 2, 32, 33, 34 og 35' }
       - { source: lecture-dna-nucleotides, loc: 's. 83, 84 og 85' }
@@ -444,7 +435,6 @@
     Forelesningene oppgir ingen fysiologisk regulering av nedbrytningen. Allopurinol hemmer
     xantinoksidase og brukes mot urinsyregikt.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32, 35, 38, 40 og 41' }
       - { source: lecture-dna-nucleotides, loc: 's. 83 og 84' }
@@ -482,7 +472,6 @@
     Forelesningene oppgir ingen fysiologisk regulering av nedbrytningen. Allopurinol hemmer
     xantinoksidase og brukes mot urinsyregikt.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
       - { source: lecture-dna-nucleotides, loc: 's. 83' }
@@ -537,7 +526,6 @@
     på J s. 44 sier ATP). Hos bakterier er det aspartattranskarbamoylase som reguleres, og
     CTP hemmer den.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 43, 44, 45, 46 og 47' }
       - { source: lecture-dna-nucleotides, loc: 's. 73, 74, 75 og 80' }
@@ -587,7 +575,6 @@
     Forelesningene oppgir ingen fysiologisk regulering. Legemidlene: 5-fluoruracil hemmer
     tymidylatsyntase, og metotreksat hemmer dihydrofolatreduktase.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 2, 46, 48, 49, 50 og 51' }
       - { source: lecture-dna-nucleotides, loc: 's. 79' }

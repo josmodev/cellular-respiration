@@ -9,8 +9,6 @@ note: >-
   14, glukoneogenese), men tegner det ikke. I enzymet er karboksylgruppen bundet med en
   amidbinding til en lysin-sidekjede. Tillegg som ikke står i forelesningen: CO₂ bindes til
   N1, nitrogenet som står lengst unna sidekjeden.
-review:
-  status: draft
 
 atoms:
   - { id: C6aB, el: C, x: -0.5, y: 0, tags: [ureido, thiophane] }

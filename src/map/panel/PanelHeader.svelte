@@ -8,11 +8,9 @@
     2. tittel i serif (lange navn mindre), høyst tre linjer, `tabindex="-1"` så fokus kan
        flyttes hit etter navigasjon
     3. undertittel: det norske tilleggsnavnet og den engelske termen med forkortelse
-    4. merker og meta i én gruppe: kontrollstatus først (alltid med tekst), høyst to faglige
-       merker og «+N», moduluke (bryter) og sted
+    4. merker og meta i én gruppe: høyst to faglige merker og «+N», moduluke (bryter) og sted
 
-  Når hodet har rullet bort, legges en kompakt linje over (typeikon, tittel, status og
-  Lukk). Den vises bare med opasitet og flytting, så ingenting i flyten endrer høyde.
+  Når hodet har rullet bort, legges en kompakt linje over (typeikon, tittel og Lukk). Den vises bare med opasitet og flytting, så ingenting i flyten endrer høyde.
 
   Alt som vises her er allerede silt for selvtest av panelet som bruker hodet.
 -->
@@ -49,7 +47,6 @@
   import { PANEL_UI } from '../nb'
   import FocusButton from './FocusButton.svelte'
   import TagBadge from './TagBadge.svelte'
-  import type { PanelStatus } from './info'
   import WeekTags from './WeekTags.svelte'
 
   interface Props {
@@ -61,9 +58,6 @@
     sub?: string
     /** Engelsk eller latinsk term og forkortelse, i tertiær farge. */
     term?: string
-    status?: PanelStatus | null
-    /** Trykk på statusmerket: åpner Kilder. */
-    onstatus?: () => void
     tags?: readonly HeaderTag[]
     weeks?: Weeks
     support?: readonly number[]
@@ -83,8 +77,6 @@
     title,
     sub,
     term,
-    status = null,
-    onstatus,
     tags = [],
     weeks,
     support = [],
@@ -105,23 +97,6 @@
   const extraTags = $derived(Math.max(0, tags.length - KEY_TAGS))
   const long = $derived(title.length > 28)
 
-  const statusText = $derived(
-    status === 'checked'
-      ? PANEL_UI.statusChecked
-      : status === 'partial'
-        ? PANEL_UI.statusPartial
-        : PANEL_UI.statusDraft,
-  )
-  const statusTitle = $derived(
-    status === 'checked'
-      ? PANEL_UI.statusCheckedTitle
-      : status === 'partial'
-        ? PANEL_UI.statusPartialTitle
-        : PANEL_UI.statusDraftTitle,
-  )
-  const statusTone = $derived(status === 'checked' ? 'green' : 'amber')
-  const statusIcon = $derived<MicroIconName>(status === 'checked' ? 'checked' : 'draft')
-
   // Den kompakte linjen: synlig når hodet har rullet bort under den.
   let headEl = $state<HTMLElement>()
   let compactEl = $state<HTMLElement>()
@@ -140,31 +115,10 @@
   })
 </script>
 
-{#snippet statusBadge(compactLine: boolean)}
-  {#if status}
-    {#if onstatus}
-      <button
-        type="button"
-        class="ip-badge tone-{statusTone}"
-        title={statusTitle}
-        tabindex={compactLine ? -1 : undefined}
-        onclick={onstatus}
-      >
-        <Icon micro={statusIcon} />{statusText}
-      </button>
-    {:else}
-      <span class="ip-badge tone-{statusTone}" title={statusTitle}>
-        <Icon micro={statusIcon} />{statusText}
-      </span>
-    {/if}
-  {/if}
-{/snippet}
-
 <div class="ip-compact-dock">
   <div class="ip-compact" class:ip-compact-on={compact} aria-hidden="true" bind:this={compactEl}>
     <Icon name={icon} />
     <span class="ip-compact-title">{title}</span>
-    {@render statusBadge(true)}
     <button type="button" class="ip-icon-button" tabindex="-1" onclick={() => app.select(null)}>
       <Icon name="x" size={20} />
     </button>
@@ -238,7 +192,6 @@
   {/if}
 
   <ul class="ip-tags" id="{uid}-tags">
-    {#if status}<li>{@render statusBadge(false)}</li>{/if}
     {#each shownTags as tag (tag.key)}
       <li><TagBadge {tag} /></li>
     {/each}

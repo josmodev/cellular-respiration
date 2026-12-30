@@ -1,6 +1,5 @@
 # Metabolitter for kolesterolmetabolismen (moduluke 15): kolesterolsyntesen fra
 # acetyl-CoA, forestringen av kolesterol og første trinn på veien til gallesyrer.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Sidetall viser til forelesningen «Kolesterolmetabolisme» (moduluke 15) når ikke annet
 # står. Det som ikke står i forelesningene, er merket «Ikke fra forelesning».
@@ -27,7 +26,6 @@
     Dannes når HMG-CoA reduseres av HMG-CoA-reduktase, det hastighetsbegrensende trinnet
     i kolesterolsyntesen. Tioesteren til koenzym A er da blitt til en alkoholgruppe.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 8, 10, 11 og 13' }
 
@@ -47,7 +45,6 @@
     Mevalonat med en pyrofosfatgruppe på C5, satt på med to ATP. Fosfatgruppene holder
     de vannuløselige mellomproduktene i løsning.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 8 og 13' }
     note: >-
@@ -66,7 +63,6 @@
     Byggesteinen på fem karbon (en aktivert isoprenenhet). Seks slike enheter blir til
     skvalen (30 karbon). Hver IPP koster 3 ATP og 2 NADPH.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 8, 13 og 14' }
     note: >-
@@ -85,7 +81,6 @@
     Isomer av isopentenylpyrofosfat: dobbeltbindingen er flyttet. Det er DMAPP som
     starter kjeden, og IPP-enhetene kobles på etter tur.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 8 og 13' }
     note: >-
@@ -103,7 +98,6 @@
   note: >-
     Ti karbon: én DMAPP og én IPP koblet sammen.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 8 og 13' }
     note: >-
@@ -128,7 +122,6 @@
     kompleks IV), dolikol (til N-glykosylering av glykoproteiner) og prenylerte
     proteiner (lipidankere, direkte eller via geranylgeranylpyrofosfat).
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 8, 13 og 16' }
 
@@ -144,7 +137,6 @@
     skvalen har mellomproduktene ingen fosfatgrupper. De er så hydrofobe at de må
     bindes til et bæreprotein (sterol carrier protein) for å holde seg løst i cellen.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 8, 13 og 16' }
 
@@ -158,7 +150,6 @@
     Det første sterolet i veien: skvalen er lukket til de fire ringene i
     steroidkjernen. Fortsatt 30 karbon.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 13' }
 
@@ -201,7 +192,6 @@
     kolesterol i gallen og som gallesyrer. Kroppen har ikke noe eget lagervev for
     kolesterol.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 2, 3, 4, 5, 6, 13, 15, 17 og 22' }
     note: >-
@@ -227,7 +217,6 @@
     og lagringsformen (lagring i lever), og det meste av kolesterolet i blodet er
     forestret. Kolesterolestere finnes aldri i biologiske membraner.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 6 og 7' }
     note: >-
@@ -245,7 +234,6 @@
     Kolesterol med en ekstra OH-gruppe på C7. Første mellomprodukt på veien til
     gallesyrene kolsyre (en triol) og kenodeoksykolsyre (en diol).
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 18' }
 
@@ -266,7 +254,6 @@
     Gallesyrene hemmer sitt eget
     første enzym, kolesterol-7α-hydroksylase.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 2, 5, 7, 17 og 18' }
     note: >-
@@ -287,7 +274,6 @@
     Hormon fra skjoldbruskkjertelen. Øker uttrykket av genet for HMG-CoA-reduktase, slik
     insulin gjør.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 21' }
     note: >-
@@ -304,7 +290,6 @@
     Steroidhormoner fra binyrebarken, med kortisol som det viktigste. Senker uttrykket
     av genet for HMG-CoA-reduktase, slik glukagon gjør.
   review:
-    status: draft
     sources:
       - { source: lecture-cholesterol-metabolism, loc: 's. 15 og 21' }
     note: >-

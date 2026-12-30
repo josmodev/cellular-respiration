@@ -1,5 +1,4 @@
-# Metabolitter for nukleotidmetabolismen (moduluke 16). Alt er utkast (draft) til du selv
-# har kontrollert det mot kilden.
+# Metabolitter for nukleotidmetabolismen (moduluke 16).
 #
 # Alle veiene er tegnet på kartet (status i content/pathways/nucleotides.yaml).
 #
@@ -37,7 +36,6 @@
     pyrimidiner (den ferdige ringen, orotat, settes på PRPP) og i gjenbruksveien (frie
     baser settes på PRPP). Mangler HGPRT (Lesch–Nyhan), hoper PRPP seg opp.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 23, 25, 36, 37 og 45' }
       - { source: lecture-dna-nucleotides, loc: 's. 68, 72 og 74' }
@@ -57,7 +55,6 @@
   kind: main
   carbons: 5
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25' }
       - { source: lecture-dna-nucleotides, loc: 's. 68' }
@@ -72,7 +69,6 @@
   note: >-
     Hele glysinmolekylet (to karbon og ett nitrogen) bygges inn i purinringen.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 22 og 25' }
       - { source: lecture-dna-nucleotides, loc: 's. 65 og 80' }
@@ -93,7 +89,6 @@
     forgreningspunktet: herfra lages både AMP og GMP. Gjenbruksveien lager også IMP fra
     hypoksantin. IMP hemmer det første enzymet i purinsyntesen.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25, 27, 32 og 36' }
       - { source: lecture-dna-nucleotides, loc: 's. 65, 68 og 70' }
@@ -105,7 +100,6 @@
   kind: main
   carbons: 14
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
       - { source: lecture-dna-nucleotides, loc: 's. 68 og 70' }
@@ -118,7 +112,6 @@
   kind: main
   carbons: 10
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
       - { source: lecture-dna-nucleotides, loc: 's. 68 og 70' }
@@ -134,7 +127,6 @@
     Lages fra IMP (via XMP) i nysyntesen og fra guanin i gjenbruksveien. Hemmer sin egen
     gren (IMP-dehydrogenase) og det første enzymet i purinsyntesen.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25, 27, 28 og 36' }
       - { source: lecture-dna-nucleotides, loc: 's. 68, 70 og 71' }
@@ -152,7 +144,6 @@
     Folatformen som gir to av karbonatomene i purinringen (C2 og C8, numrene står hos
     Sekulić), som formylgrupper. Blir til tetrahydrofolat når formylgruppen er gitt fra seg.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 22 og 25' }
       - { source: lecture-dna-nucleotides, loc: 's. 64, 65 og 80' }
@@ -176,7 +167,6 @@
     én-karbonfragmenter. Mennesket kan ikke lage folat selv og må få det fra kosten.
     Dihydrofolatreduktase lager tetrahydrofolat fra dihydrofolat med NADPH.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 2, 25, 48 og 49' }
       - { source: lecture-dna-nucleotides, loc: 's. 79' }
@@ -192,7 +182,6 @@
     Folatformen som gir metylgruppen når dUMP blir til dTMP. Den gir samtidig fra seg to
     elektroner, og blir derfor til dihydrofolat, ikke tetrahydrofolat.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 46, 48 og 51' }
       - { source: lecture-dna-nucleotides, loc: 's. 79' }
@@ -210,7 +199,6 @@
     aliases: [FH₂, FH2, dihydrofolsyre, dihydrofolic acid]
   kind: currency
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 48 og 49' }
       - { source: lecture-dna-nucleotides, loc: 's. 79' }
@@ -228,7 +216,6 @@
     Samlenavn for ADP, GDP, CDP og UDP slik ribonukleotidreduktase bruker dem. Enzymet
     reduserer difosfatene, ikke trifosfatene.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 9, 29, 30 og 46' }
       - { source: lecture-dna-nucleotides, loc: 's. 78' }
@@ -247,7 +234,6 @@
     Samlenavn for dADP, dGDP, dCDP og dUDP. Nukleosiddifosfatkinase gjør dem til
     trifosfatene som DNA-polymerasen bruker.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 29, 30 og 46' }
       - { source: lecture-dna-nucleotides, loc: 's. 78' }
@@ -263,7 +249,6 @@
     Et lite protein med to SH-grupper. Gir elektronene til ribonukleotidreduktase og blir
     selv oksidert til en disulfidbro.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 30' }
       - { source: lecture-dna-nucleotides, loc: 's. 78' }
@@ -277,7 +262,6 @@
   kind: electron-carrier
   pairedWith: thioredoxin-reduced
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 30' }
       - { source: lecture-dna-nucleotides, loc: 's. 78' }
@@ -293,7 +277,6 @@
     opp, og da stanser produksjonen av deoksyribonukleotidene. Det gir alvorlig kombinert
     immunsvikt (SCID).
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 29, 30, 31 og 40' }
       - { source: lecture-dna-nucleotides, loc: 's. 78' }
@@ -313,7 +296,6 @@
     Utgangsstoffet for tymidylat. Lages fra dUDP (ved at et fosfat spaltes av) eller fra dCMP
     (ved deaminering), slik figuren viser.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 46 og 48' }
       - { source: lecture-dna-nucleotides, loc: 's. 79' }
@@ -334,7 +316,6 @@
     Tymin-nukleotidet DNA trenger (tymin er en av de fire basene i DNA). I nysyntesen lages
     det ved å metylere dUMP.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 6, 46, 48 og 51' }
       - { source: lecture-dna-nucleotides, loc: 's. 79' }
@@ -352,7 +333,6 @@
   kind: main
   carbons: 5
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 6, 35 og 36' }
       - { source: lecture-dna-nucleotides, loc: 's. 72' }
@@ -365,7 +345,6 @@
   kind: main
   carbons: 5
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 6, 32 og 36' }
       - { source: lecture-dna-nucleotides, loc: 's. 72 og 83' }
@@ -381,7 +360,6 @@
     Purinbasen i IMP og inosin. Kan gjenbrukes til IMP (HGPRT) eller brytes ned videre til
     xantin og urinsyre (xantinoksidase).
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32, 35 og 36' }
       - { source: lecture-dna-nucleotides, loc: 's. 72 og 83' }
@@ -396,7 +374,6 @@
     Her møtes nedbrytningen av adenin- og guaninnukleotidene: hypoksantin og guanin blir
     begge til xantin.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
       - { source: lecture-dna-nucleotides, loc: 's. 83' }
@@ -413,7 +390,6 @@
     urinsyre i blodet (hyperurikemi) kan gi krystaller av natriumurat i ledd og vev:
     urinsyregikt (podagra).
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 2, 32, 33 og 34' }
       - { source: lecture-dna-nucleotides, loc: 's. 83 og 85' }
@@ -429,7 +405,6 @@
   kind: main
   carbons: 10
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
       - { source: lecture-dna-nucleotides, loc: 's. 83' }
@@ -441,7 +416,6 @@
   kind: main
   carbons: 10
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
       - { source: lecture-dna-nucleotides, loc: 's. 83' }
@@ -453,7 +427,6 @@
   kind: main
   carbons: 10
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
       - { source: lecture-dna-nucleotides, loc: 's. 83' }
@@ -466,7 +439,6 @@
   kind: main
   carbons: 5
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32 og 35' }
 
@@ -478,7 +450,6 @@
     aliases: [H2O2]
   kind: currency
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
       - { source: lecture-dna-nucleotides, loc: 's. 83' }
@@ -493,7 +464,6 @@
   kind: main
   carbons: 5
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
       - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
@@ -506,7 +476,6 @@
   kind: main
   carbons: 5
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
       - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
@@ -522,7 +491,6 @@
     Den ferdige pyrimidinringen, før den settes på ribose. Ved orotsyreuri skilles store
     mengder orotat ut i urinen.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45 og 46' }
       - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
@@ -535,7 +503,6 @@
   kind: main
   carbons: 10
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
       - { source: lecture-dna-nucleotides, loc: 's. 74 og 80' }
@@ -551,7 +518,6 @@
     Det første ferdige pyrimidinnukleotidet. Fosforyleres videre til UDP og UTP, og UTP
     gjøres om til CTP.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45 og 46' }
       - { source: lecture-dna-nucleotides, loc: 's. 74, 75 og 80' }
@@ -563,7 +529,6 @@
     aliases: [cytidindifosfat, cytidine diphosphate]
   kind: currency
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 28' }
       - { source: lecture-dna-nucleotides, loc: 's. 71' }
@@ -577,7 +542,6 @@
   arc: redox
   pairedWith: fmnh2
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
     note: >-
@@ -594,7 +558,6 @@
   arc: redox
   pairedWith: fmn
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 45' }
 
@@ -609,7 +572,6 @@
     Samlenavn slik figuren av PRPP-syntetase skriver det: purinnukleotidene (AMP, GMP, IMP
     og trifosfatene) hemmer syntesen av PRPP når det er nok av dem.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 23' }
       - { source: lecture-dna-nucleotides, loc: 's. 68 og 69' }
@@ -627,7 +589,6 @@
     Legemiddel mot urinsyregikt. Hemmer xantinoksidase, så det lages mindre urinsyre.
     Hypoksantin og xantin hoper seg opp i stedet, og de er lettere løselige enn urinsyre.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 32' }
     note: >-
@@ -645,7 +606,6 @@
     tetrahydrofolat til syntesen av puriner og tymidylat. Det bremser DNA-syntesen i alle
     celler som deler seg, og derfor også i kreftceller.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 25, 48, 50 og 51' }
       - { source: lecture-dna-nucleotides, loc: 's. 79' }
@@ -664,7 +624,6 @@
     Cellegift. Omdannes i cellen til 5-FdUMP, som hemmer tymidylatsyntase. Da lages det
     ikke dTMP, og DNA-syntesen stopper.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 48 og 51' }
       - { source: lecture-dna-nucleotides, loc: 's. 79' }
@@ -681,7 +640,6 @@
     Legemiddel som hemmer IMP-dehydrogenase. T- og B-celler som deler seg raskt, får for lite
     byggesteiner til nukleinsyrene. Brukes for å hindre avstøting etter transplantasjon.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleotide-metabolism, loc: 's. 27' }
       - { source: lecture-dna-nucleotides, loc: 's. 70' }
@@ -695,7 +653,6 @@
   note: >-
     Cellegift som hemmer ribonukleotidreduktase og brukes i kreftbehandling.
   review:
-    status: draft
     sources:
       - { source: lecture-dna-nucleotides, loc: 's. 78' }
     note: Bare Sekulić nevner hydroksyurea. Jahnsens forelesning har det ikke.

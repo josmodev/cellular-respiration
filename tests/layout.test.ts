@@ -116,7 +116,7 @@ const BASE: RawFiles = {
 - { id: d, name: { nb: d, en: d }, kind: main }
 `,
   'content/enzymes.yaml': `
-- { id: ab-enzyme, name: { nb: ab-ase, en: ab-ase }, kind: enzyme, review: { status: draft } }
+- { id: ab-enzyme, name: { nb: ab-ase, en: ab-ase }, kind: enzyme, review: { sources: [] } }
 `,
   'content/reactions.yaml': `
 - id: ab
@@ -128,7 +128,7 @@ const BASE: RawFiles = {
     - { m: b, side: out, role: main }
   reversible: false
   core: { oneLiner: Første trinn. }
-  review: { status: draft }
+  review: { sources: [] }
 - id: bcd
   name: { nb: b til c og d, en: b to c and d }
   enzyme: null
@@ -139,7 +139,7 @@ const BASE: RawFiles = {
     - { m: d, side: out, role: main }
   reversible: true
   core: { oneLiner: Andre trinn. }
-  review: { status: draft }
+  review: { sources: [] }
 `,
   'content/pathways.yaml': `
 - id: down
@@ -150,11 +150,11 @@ const BASE: RawFiles = {
     - { reaction: ab }
     - { reaction: bcd, times: 2 }
   net: { a: -1, b: -1, c: 2, d: 2 }
-  review: { status: draft }
+  review: { sources: [] }
 - id: elsewhere
   name: { nb: et annet sted, en: elsewhere }
   status: planned
-  review: { status: draft }
+  review: { sources: [] }
 `,
   'layout/world.yaml': `
 size: [2000, 2000]
@@ -329,7 +329,7 @@ edges:
   steps:
     - { reaction: ab }
   net: { a: -1, b: 1 }
-  review: { status: draft }
+  review: { sources: [] }
 `
     const { map } = build(LINEAR, {
       'content/pathways.yaml': pathways,

@@ -10,8 +10,6 @@ note: >-
   som ikke forlater enzymet. Der står H rett under C2; her er karbonene rundt
   dobbeltbindingen tegnet med vinkler, slik at det synes at de to karboksylgruppene står på
   samme side.
-review:
-  status: draft
 
 atoms:
   - { id: C3, el: C, x: 0, y: 2.2, label: '3', show: true, tags: [c3, cis] }

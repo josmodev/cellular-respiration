@@ -4,8 +4,6 @@
 id: water
 projection: skeletal
 drawnAs: 'vann'
-review:
-  status: draft
 
 atoms:
   - { id: O1, el: O, x: 0, y: 0, hSide: left }

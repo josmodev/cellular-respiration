@@ -16,8 +16,6 @@ note: >-
   «Structure of Fatty Acids»): sikksakk-kjede med metylenden til venstre og karboksylgruppen
   til høyre. Forelesningen skriver den protonerte formen (COOH); her er karboksylgruppen
   tegnet deprotonert (pH 7).
-review:
-  status: draft
 
 atoms:
   - { id: C16, el: C, x: 0, y: 0.5, label: '16', show: true, hSide: left, tags: [c16, methyl] }

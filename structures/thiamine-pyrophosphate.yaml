@@ -11,8 +11,6 @@ note: >-
   midten og de to fosfatgruppene til høyre. Tillegg som ikke står i forelesningen: det er C2
   i tiazoliumringen (mellom N og S) som reagerer. Det gir lett fra seg H⁺ og angriper så
   ketogruppen i pyruvat.
-review:
-  status: draft
 
 atoms:
   - { id: C2T, el: C, x: 0, y: 0.85, tags: [thiazolium, reactive-carbon] }

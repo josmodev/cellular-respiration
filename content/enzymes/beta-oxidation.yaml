@@ -1,6 +1,5 @@
 # Enzymene og transportøren i fettsyrenedbrytningen (aktivering, karnitinskyttelen,
 # β-oksidasjonen) og i dannelsen og bruken av ketonlegemer.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # EC-numre og gennavn er utelatt med vilje: de er ikke slått opp. Kofaktorer og
 # isoformer står bare der en forelesning viser dem.
@@ -37,7 +36,6 @@
     også i ER. Det finnes ulike enzymer for ulike kjedelengder. Det forelesningen
     fremhever, er det for langkjedede fettsyrer (ACSL).
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 10 og 11' }
     note: >-
@@ -66,7 +64,6 @@
     Sitter i den ytre mitokondriemembranen. Hemmes av malonyl-CoA, og dette er det
     viktigste kontrollpunktet for fettsyreoksidasjonen.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 12 og 13' }
       - { source: lecture-fatty-acid-synthesis, loc: 's. 19 og 21' }
@@ -91,7 +88,6 @@
     Transportør i den indre mitokondriemembranen. Slipper acylkarnitin inn i matriks og
     karnitin ut igjen.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9 og 12' }
     note: >-
@@ -118,7 +114,6 @@
   note: >-
     Sitter på matrikssiden av den indre mitokondriemembranen.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 12 og 13' }
     note: >-
@@ -157,7 +152,6 @@
   note: >-
     Elektronene fra FADH₂ leveres videre til koenzym Q i elektrontransportkjeden.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 14 og 17' }
       - { source: lecture-electron-transport-chain, loc: 's. 10 og 15' }
@@ -177,7 +171,6 @@
     aliases: [Δ²-enoyl-CoA-hydratase, Δ²-enoyl-CoA hydratase, hydratase]
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9 og 14' }
 
@@ -202,7 +195,6 @@
       note: >-
         Tar opp elektronene og blir til NADH. NAD⁺ lages fra niacin (vitamin B3).
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9 og 14' }
       - { source: lecture-gluconeogenesis, loc: 's. 20' }
@@ -231,7 +223,6 @@
     av ketogenesen (der reaksjonen går motsatt vei og setter sammen to acetyl-CoA) og
     i siste trinn når ketonlegemer brukes.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 14, 21 og 22' }
       - { source: lecture-gluconeogenesis, loc: 's. 20' }
@@ -261,7 +252,6 @@
     ketonlegemer. Den i cytosol (cytosolisk HMG-CoA-syntase) lager HMG-CoA til
     kolesterolsyntesen.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21' }
       - { source: lecture-cholesterol-metabolism, loc: 's. 9' }
@@ -281,7 +271,6 @@
       - hydroxymethylglutaryl-CoA lyase
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21' }
 
@@ -294,7 +283,6 @@
     Forelesningens figur setter dette enzymnavnet på dannelsen av aceton. Lærebøker
     beskriver vanligvis reaksjonen som spontan (uten enzym) hos mennesker.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21' }
     note: >-
@@ -323,7 +311,6 @@
         NAD⁺ tar opp elektronene når β-hydroksybutyrat oksideres. I ketogenesen går
         reaksjonen motsatt vei og bruker NADH.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21 og 22' }
       - { source: lecture-metabolism-overview, loc: 's. 20' }
@@ -350,7 +337,6 @@
     Flytter koenzym A fra suksinyl-CoA til acetoacetat. Det er dette enzymet som gjør at
     et vev kan bruke ketonlegemer.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 22' }
       - { source: lecture-metabolism-overview, loc: 's. 13' }

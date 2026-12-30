@@ -5,6 +5,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { randomSeed } from '../../kinetics/rng'
+  import Micrographs from '../../micrograph/ui/Micrographs.svelte'
   import { makeRound } from '../quiz'
   import type { TissueEntry } from '../schema'
   import { TISSUE_UI } from '../text'
@@ -18,7 +19,8 @@
 
   let { entries, seed = randomSeed() }: Props = $props()
 
-  let round = $state.raw(untrack(() => makeRound(entries, seed)))
+  let roundSeed = $state(untrack(() => seed))
+  const round = $derived(makeRound(entries, roundSeed))
   let at = $state(0)
   let chosen = $state<string | null>(null)
   let missed = $state.raw<TissueEntry[]>([])
@@ -35,7 +37,7 @@
   }
 
   function restart() {
-    round = makeRound(entries, randomSeed())
+    roundSeed = randomSeed()
     at = 0
     right = 0
     missed = []
@@ -48,6 +50,14 @@
   })
 </script>
 
+{#snippet pictures(label: string)}
+  {#key task}
+    <Micrographs figure={task.entry.figure} revealed={chosen !== null} seed={roundSeed + at}>
+      <TissueFigure figure={task.entry.figure} {label} marks={false} />
+    </Micrographs>
+  {/key}
+{/snippet}
+
 {#if task}
   <section class="task" aria-labelledby="tissue-task">
     <p class="muted">{TISSUE_UI.progress(at + 1, round.length)}</p>
@@ -55,9 +65,7 @@
       {task.kind === 'figure' ? TISSUE_UI.whichFigure : TISSUE_UI.whichPlace}
     </h2>
     {#if task.kind === 'figure'}
-      <div class="figure">
-        <TissueFigure figure={task.entry.figure} label={TISSUE_UI.drawingAsked} marks={false} />
-      </div>
+      {@render pictures(TISSUE_UI.drawingAsked)}
     {:else}
       <p class="place">{task.place}</p>
     {/if}
@@ -84,6 +92,9 @@
         </p>
       {/if}
     </div>
+    {#if chosen !== null && task.kind === 'place'}
+      {@render pictures(TISSUE_UI.drawing(task.entry.name.nb))}
+    {/if}
     {#if chosen !== null}
       <button
         type="button"
@@ -118,7 +129,7 @@
     display: grid;
     gap: var(--space-3);
     width: 100%;
-    max-width: 40rem;
+    max-width: 52rem;
     margin: 0 auto;
   }
 
@@ -139,10 +150,6 @@
     color: var(--text-muted);
   }
 
-  .figure {
-    max-width: 30rem;
-  }
-
   .place {
     padding: var(--space-4);
     background: var(--surface-2);
@@ -157,15 +164,24 @@
 
   .options {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
     gap: var(--space-2);
   }
 
   .options button {
     min-height: 44px;
+    padding: var(--space-2) var(--space-3);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
     text-align: left;
+    cursor: pointer;
+  }
+
+  .options button:disabled {
+    color: var(--text-muted);
+    cursor: default;
   }
 
   .options button.right {
@@ -185,5 +201,12 @@
   .next {
     justify-self: start;
     min-height: 44px;
+    padding: 0 var(--space-6);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
   }
 </style>

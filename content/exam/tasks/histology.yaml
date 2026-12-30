@@ -1,7 +1,6 @@
 # Histologi i «Eksamensøving»: oppgavene er skrevet om etter sensorveiledningene, og tegningene er
 # egne. `labels` står i samme rekkefølge som tallene i figuren (src/exam/ui/ExamFigure.svelte,
 # src/map/panel/). «Hvilket epitel er dette?» lages i tillegg av content/tissue/.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 
 - id: exam-task-osteon-labels
   type: label
@@ -29,7 +28,6 @@
   decoys: [perikondrium, osteoklast]
   explain: Hele enheten heter et osteon, eller et Haversk system.
   review:
-    status: draft
     sources:
       - { source: exam-sensor-guidance, loc: 'høst 2026 spm. 15 og høst 2022 spm. 29' }
       - { source: histology-course-guide, loc: 's. 21' }
@@ -53,7 +51,6 @@
     - { name: endotelcelle, why: 'Flat celle i veggen av blodkaret.' }
   decoys: [fibroblast, kondrocytt]
   review:
-    status: draft
     sources:
       - { source: exam-sensor-guidance, loc: 'høst 2026 kont, spm. 10' }
       - { source: histology-course-guide, loc: 's. 21' }
@@ -70,7 +67,6 @@
     - 'Cellen tømmer innholdet i lysosomene ut i det sure rommet.'
     - 'Lysosomale enzymer, som trenger lav pH, bryter ned den organiske delen (kollagen type I).'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2026 spm. 3 og høst 2026 kont, spm. 10' }]
 
 - id: exam-task-bone-matrix
@@ -84,7 +80,6 @@
     - { left: de to sammen, right: tåler vridning og skjærekrefter }
   explain: 'Sammenlign med armert betong: hydroksyapatitten er betongen og kollagenet er armeringsjernet.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 spm. 30 og høst 2023 kont, spm. 3' }]
 
 - id: exam-task-osteocyte-nutrition
@@ -114,7 +109,6 @@
         why: 'Lagene legges utenfra og innover mot den Haverske kanalen.',
       }
   review:
-    status: draft
     sources:
       [
         {
@@ -142,7 +136,6 @@
     - { name: bruskmatriks, why: 'Matriks med kollagen type II og store proteoglykanaggregater.' }
   decoys: [osteocytter, løst bindevev]
   review:
-    status: draft
     sources:
       - { source: exam-sensor-guidance, loc: 'høst 2026 kont, spm. 11 og vår 2026 kont, spm. 1' }
       - { source: histology-course-guide, loc: 's. 20' }
@@ -159,7 +152,6 @@
     - 'Apposisjonell vekst skjer fra overflaten.'
     - 'Celler innerst i perikondriet blir til kondroblaster, legger ned matriks og innkapsles som kondrocytter.'
   review:
-    status: draft
     sources:
       [{ source: exam-sensor-guidance, loc: 'høst 2024 kont, spm. 23 og vår 2026 kont, spm. 1' }]
 
@@ -181,7 +173,6 @@
       }
   explain: Bruskmatriks er ettergivelig nok til at cellene kan dele seg, men for fast til at de kommer langt fra hverandre.
   review:
-    status: draft
     sources:
       [{ source: exam-sensor-guidance, loc: 'høst 2022 kont, spm. 28 og høst 2026 kont, spm. 11' }]
 
@@ -207,7 +198,6 @@
       }
   decoys: [oligodendrocytt, perinevrium]
   review:
-    status: draft
     sources:
       - { source: exam-sensor-guidance, loc: 'vår 2025 spm. 3 og vår 2026 kont, spm. 2' }
       - { source: histology-course-guide, loc: 's. 23–24' }
@@ -232,7 +222,6 @@
         why: 'Aksonet er den lyse delen i midten.',
       }
   review:
-    status: draft
     sources:
       - { source: exam-sensor-guidance, loc: 'høst 2024 spm. 1' }
       - { source: histology-course-guide, loc: 's. 23' }
@@ -249,7 +238,6 @@
     - 'Mellom segmentene er det Ranvierske innsnøringer.'
     - 'Myelinet isolerer elektrisk, så aksjonspotensialet fornyes bare i innsnøringene.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2022 kont, spm. 21 og vår 2025 spm. 3' }]
 
 - id: exam-task-spinal-cord
@@ -264,7 +252,6 @@
     - { left: sterkt farget cytoplasma i et motonevron, right: mye ru ER }
   explain: Det tydelige kjernelegemet (nukleolus) viser i tillegg at cellen lager mange ribosomer.
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 2' }]
 
 - id: exam-task-gland-labels
@@ -279,7 +266,6 @@
     - { name: utførselsgang, why: 'Tydelig lumen med ett lag celler rundt.' }
   decoys: [blodkar, isogen gruppe]
   review:
-    status: draft
     sources:
       - { source: exam-sensor-guidance, loc: 'vår 2025 kont, spm. 2 og høst 2023 spm. 2' }
       - { source: histology-course-guide, loc: 's. 15' }
@@ -296,7 +282,6 @@
     - 'Serøse celler har mye ru ER, og hematoksylin binder RNA i ribosomene.'
     - 'Proteinene i sekretkornene i serøse celler farges med eosin.'
   review:
-    status: draft
     sources:
       [{ source: exam-sensor-guidance, loc: 'vår 2024 kont, spm. 1 og vår 2025 kont, spm. 2' }]
 
@@ -311,7 +296,6 @@
     - { left: PAS, right: 'karbohydrater, for eksempel slim og glykogen' }
     - { left: osmiumsyre, right: 'lipider, for eksempel myelin' }
   review:
-    status: draft
     sources:
       - {
           source: exam-sensor-guidance,
@@ -338,7 +322,6 @@
       }
   explain: 'Kjennetegnene er tverrstriping, én sentral kjerne per celle, forgreninger og innskuddsskiver.'
   review:
-    status: draft
     sources:
       - { source: exam-sensor-guidance, loc: 'vår 2026 spm. 2 og høst 2026 spm. 13' }
       - { source: histology-course-guide, loc: 's. 17' }
@@ -359,7 +342,6 @@
     - { text: hjertemuskel, why: 'Den er tverrstripet og har innskuddsskiver.' }
   explain: 'Cellene er spindelformede med én sentral, avlang kjerne og ingen tverrstriping.'
   review:
-    status: draft
     sources:
       - { source: exam-sensor-guidance, loc: 'vår 2025 kont, spm. 3 og vår 2026 spm. 2' }
       - { source: histology-course-guide, loc: 's. 18' }
@@ -374,7 +356,6 @@
     - { left: hjertemuskel, right: 'tverrstriping, sentral kjerne og innskuddsskiver' }
     - { left: glatt muskel, right: spindelformede celler uten tverrstriping }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2023 kont, spm. 1 og vår 2026 spm. 2' }]
 
 - id: exam-task-intercalated-disc
@@ -404,7 +385,6 @@
         why: 'Ett konnekson fra hver celle møtes og danner en kanal.',
       }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2026 spm. 13 og vår 2023 kont, spm. 1' }]
 
 - id: exam-task-sarcomere-labels
@@ -420,7 +400,6 @@
     - { name: glykogenkorn, why: 'Små mørke korn. Glykogenet gir cellen rask tilgang på glukose.' }
   decoys: [cellekjerne, desmosom]
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 spm. 3 og vår 2025 kont, spm. 1' }]
 
 - id: exam-task-excitation-contraction
@@ -436,7 +415,6 @@
     - Myosin binder til aktin.
     - Myosin bruker ATP og beveger seg mot plussenden ved Z-skiven.
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2025 kont, spm. 1' }]
 
 - id: exam-task-secretory-cell-labels
@@ -456,7 +434,6 @@
     - { name: mitokondrie, why: 'Indre membran med folder.' }
   decoys: [lysosom, mikrovilli]
   review:
-    status: draft
     sources:
       - { source: exam-sensor-guidance, loc: 'høst 2025 spm. 3 og høst 2026 kont, spm. 9' }
       - { source: histology-course-guide, loc: 's. 16' }
@@ -475,7 +452,6 @@
     - Hormonet lagres i sekretkorn til cellen får signal.
     - Sekretkornet smelter sammen med plasmamembranen.
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2026 kont, spm. 9' }]
 
 - id: exam-task-chromatin-em
@@ -505,7 +481,6 @@
         why: 'Ribosomalt RNA lages i kjernelegemet (nukleolus).',
       }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 kont, spm. 3 og høst 2023 spm. 3' }]
 
 - id: exam-task-free-or-bound-ribosomes
@@ -523,7 +498,6 @@
     - { text: Proteiner til plasmamembranen, why: 'De lages på ru ER.' }
   explain: En aktiv B-celle som deler seg, er et eksempel.
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2024 kont, spm. 3' }]
 
 - id: exam-task-airway-labels
@@ -542,7 +516,6 @@
     - { name: hyalin brusk, why: 'Kondrocytter i lakuner. Brusken holder luftrøret åpent.' }
   decoys: [flerlaget plateepitel, skjelettmuskel]
   review:
-    status: draft
     sources:
       - { source: exam-sensor-guidance, loc: 'vår 2024 kont, spm. 2 og høst 2026 spm. 14' }
       - { source: histology-course-guide, loc: 's. 11' }
@@ -558,7 +531,6 @@
     - 'Ciliene er i stadig bevegelse, og bevegelsen krever mye ATP.'
     - 'Mitokondriene lager ATP der den brukes.'
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2026 spm. 14 og høst 2023 kont, spm. 1' }]
 
 - id: exam-task-oesophagus-labels
@@ -580,7 +552,6 @@
     - { name: mukøse kjertler i submukosa, why: 'De skiller ut slim som smører og beskytter.' }
   decoys: [enlaget sylinderepitel, hyalin brusk]
   review:
-    status: draft
     sources:
       - { source: exam-sensor-guidance, loc: 'vår 2025 kont, spm. 3 og høst 2023 kont, spm. 2' }
       - { source: histology-course-guide, loc: 's. 12 og 19' }
@@ -597,7 +568,6 @@
     - 'Papillene øker kontaktflaten mellom bindevev og epitel.'
     - 'Epitel mangler blodkar, så næringen må diffundere fra bindevevet.'
   review:
-    status: draft
     sources:
       [{ source: exam-sensor-guidance, loc: 'høst 2025 kont, spm. 2 og vår 2026 kont, spm. 3' }]
 
@@ -615,7 +585,6 @@
     - { name: basalmembran, why: 'Skiller epitelet fra bindevevet under.' }
   decoys: [cilier, hemidesmosom]
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2024 kont, spm. 21 og vår 2026 spm. 1' }]
 
 - id: exam-task-three-epithelia
@@ -629,7 +598,6 @@
     - { left: flate lag uten kjerner, right: forhornet flerlaget plateepitel }
     - { left: ett lag høye celler med begerceller mellom, right: enlaget sylinderepitel }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'vår 2025 spm. 1 og vår 2026 spm. 1' }]
 
 - id: exam-task-connective-vs-cartilage
@@ -659,7 +627,6 @@
         why: 'Den heter kondrocytt.',
       }
   review:
-    status: draft
     sources: [{ source: exam-sensor-guidance, loc: 'høst 2025 spm. 2' }]
 
 - id: exam-task-which-tissue-intestine
@@ -675,7 +642,6 @@
     - { text: urinblære, why: 'Urinblæren har urotel med paraplyceller.' }
   explain: Enlaget sylinderepitel med børstesøm (mikrovilli) er laget for opptak.
   review:
-    status: draft
     sources:
       - { source: exam-sensor-guidance, loc: 'vår 2024 kont, spm. 28 og høst 2024 kont, spm. 21' }
       - { source: histology-course-guide }
@@ -696,7 +662,6 @@
     - { text: perifer nerve, why: 'Aksonene er ikke tverrstripet.' }
   explain: Lange fibre med tverrstriping og mange kjerner ute i kanten.
   review:
-    status: draft
     sources:
       - { source: exam-sensor-guidance, loc: 'vår 2023 kont, spm. 1 og vår 2026 spm. 2' }
       - { source: histology-course-guide }
@@ -714,5 +679,4 @@
     - { text: enlaget kubisk epitel, why: 'Epitel ligger på en basalmembran mot et hulrom.' }
   explain: Hver celle er fylt av én stor fettdråpe, som vaskes ut når snittet lages. Kjernen er presset ut mot kanten.
   review:
-    status: draft
     sources: [{ source: histology-course-guide }]

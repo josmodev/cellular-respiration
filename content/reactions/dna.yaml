@@ -1,5 +1,4 @@
-# Trinnene i DNA-replikasjon, telomerforlengelse og DNA-reparasjon (moduluke 16). Alt er utkast
-# (draft) til du selv har kontrollert det mot kilden.
+# Trinnene i DNA-replikasjon, telomerforlengelse og DNA-reparasjon (moduluke 16).
 #
 # Alle er prosesstrinn (`flags: [process]`): DNA-et er ikke et stoff med en fast formel, så
 # ligningene er ikke balansert og teller ikke i et energiregnskap.
@@ -35,7 +34,6 @@
         Kreftmedisiner kan hemme topoisomerasene. Bakterienes topoisomerase II heter
         DNA-gyrase og er mål for antibiotika.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 74, 75, 76, 78, 93, 94 og 95' }
 
@@ -68,7 +66,6 @@
         Syntesen har omtrent 1 feil per 10⁵ nukleotider. Med korrekturlesning og
         feilparingsreparasjon blir det omtrent 1 per 10⁹.
   review:
-    status: draft
     note: >-
       Forelesningens tabell sier at Pol ε «trolig» lager den ledende tråden. Den ledende
       tråden trenger også en primer. Den er ikke tegnet for seg.
@@ -98,7 +95,6 @@
       - >-
         Primeren er RNA og må fjernes igjen.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 79, 80, 81 og 83' }
 
@@ -125,7 +121,6 @@
       - >-
         Nye fragmenter starter etter hvert som gaffelen åpnes.
   review:
-    status: draft
     note: >-
       Forelesningens tabell sier at Pol δ «trolig» forlenger Okazaki-fragmentene.
     sources:
@@ -155,7 +150,6 @@
       - >-
         Resultatet er to like DNA-molekyler, hvert med én gammel og én ny tråd.
   review:
-    status: draft
     note: >-
       Figuren på s. 86 viser fjerning av primeren med bakterienes DNA-polymerase I.
       Forelesningen navngir ikke enzymet hos eukaryoter, så det er ikke ført.
@@ -187,7 +181,6 @@
       - >-
         Kreftceller har en vekstfordel av aktiv telomerase.
   review:
-    status: draft
     note: >-
       PPᵢ er satt inn som produkt av DNA-syntesen, som på s. 81. Den er ikke vist for
       telomerase.
@@ -218,7 +211,6 @@
       - >-
         Telomerene beskytter kromosomendene mot nukleaser.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 98 og 99' }
 
@@ -243,7 +235,6 @@
       - >-
         Uten reparasjon blir et G–C-par til A–T i det ene dattermolekylet.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 105, 112 og 114' }
 
@@ -267,7 +258,6 @@
       - >-
         Baseeksisjon fjerner bare det ene skadde nukleotidet.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 114 og 119' }
 
@@ -291,7 +281,6 @@
       - >-
         Dimeren dannes av UV-stråling, særlig i hudceller.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 108 og 116' }
 
@@ -314,7 +303,6 @@
       - >-
         Nukleotideksisjon fjerner omtrent 25–30 nukleotider.
   review:
-    status: draft
     note: >-
       Teksten på s. 116 sier 25–30 nukleotider. Figuren på samme side viser et gap på 12.
       Teksten er fulgt.
@@ -344,7 +332,6 @@
       - >-
         Feil i disse proteinene er knyttet til arvelig tykktarmskreft.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 117 og 119' }
 
@@ -369,7 +356,6 @@
       - >-
         Trinnet er felles for baseeksisjon, nukleotideksisjon og feilparingsreparasjon.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 110, 114, 116, 117 og 119' }
 
@@ -396,7 +382,6 @@
         All reparasjon av skade på én tråd følger tre steg: fjern skaden, fyll gapet,
         lim igjen.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 110, 111 og 119' }
 
@@ -421,7 +406,6 @@
       - >-
         Fører ofte til mutasjon, fordi nukleotider går tapt.
   review:
-    status: draft
     note: >-
       Forelesningen navngir ingen enzymer, så trinnet står uten.
     sources:
@@ -446,7 +430,6 @@
       - >-
         Homolog rekombinasjon trenger et søsterkromatid og skjer derfor i G2.
   review:
-    status: draft
     sources:
       - { source: lecture-nucleus-replication-repair, loc: 's. 123 og 124' }
 
@@ -472,7 +455,6 @@
       - >-
         Homolog rekombinasjon er presis og gir ingen mutasjon.
   review:
-    status: draft
     note: >-
       Trådinvasjon, DNA-syntese, forskyvning av forgreningspunktet og ligering er samlet i
       ett trinn. Forelesningen navngir ingen av enzymene.

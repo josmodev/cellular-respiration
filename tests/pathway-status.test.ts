@@ -13,7 +13,6 @@ import {
   hasContent,
   pathwaySteps,
   reactionOnMap,
-  reviewCounts,
   sheetPathways,
 } from '../src/model/graph'
 import { buildFromFiles, classifyFile, loadGraph, type RawFiles } from '../src/model/load'
@@ -64,7 +63,7 @@ const REACTIONS = `
     - { m: spent, side: out, role: co }
   reversible: false
   core: { oneLiner: Første trinn. }
-  review: { status: draft }
+  review: { sources: [] }
 
 - id: bc
   name: { nb: b til c, en: b to c }
@@ -75,7 +74,7 @@ const REACTIONS = `
     - { m: c, side: out, role: main }
   reversible: true
   core: { oneLiner: Andre trinn. }
-  review: { status: draft }
+  review: { sources: [] }
 
 - id: cd
   name: { nb: c til d, en: c to d }
@@ -86,7 +85,7 @@ const REACTIONS = `
     - { m: d, side: out, role: main }
   reversible: false
   core: { oneLiner: Tredje trinn. }
-  review: { status: draft }
+  review: { sources: [] }
 
 - id: da
   name: { nb: d til a, en: d to a }
@@ -97,7 +96,7 @@ const REACTIONS = `
     - { m: a, side: out, role: main }
   reversible: false
   core: { oneLiner: Fjerde trinn som lukker ringen. }
-  review: { status: draft }
+  review: { sources: [] }
 
 - id: move-a
   name: { nb: a inn over veggen, en: a across the wall }
@@ -109,7 +108,7 @@ const REACTIONS = `
   reversible: true
   flags: [transport]
   core: { oneLiner: Flytter a fra utsiden til innsiden. }
-  review: { status: draft }
+  review: { sources: [] }
 
 - id: pump
   name: { nb: c til d med pumping, en: c to d with pumping }
@@ -124,7 +123,7 @@ const REACTIONS = `
   reversible: false
   flags: [proton-pumping]
   core: { oneLiner: Bruker én h og pumper to h ut over veggen. }
-  review: { status: draft }
+  review: { sources: [] }
 `
 
 const ACTIVE_DOWN = `
@@ -137,7 +136,7 @@ const ACTIVE_DOWN = `
     - { reaction: ab }
     - { reaction: bc }
   net: { a: -1, c: 1, charged: -1, spent: 1 }
-  review: { status: draft }
+  review: { sources: [] }
 `
 
 /** En vei som er skrevet, men ikke tegnet: samme stoffer, videre fra c til d. */
@@ -152,7 +151,7 @@ const DRAFTED_ONWARD = `
     - { reaction: bc }
     - { reaction: cd }
   net: { a: -1, d: 1, charged: -1, spent: 1 }
-  review: { status: draft }
+  review: { sources: [] }
 `
 
 const LAYOUT_DOWN = `
@@ -200,7 +199,7 @@ function pathway(
     lines.push('  steps:')
     for (const step of options.steps) lines.push(`    - ${step}`)
   }
-  lines.push(`  net: ${options.net}`, '  review: { status: draft }')
+  lines.push(`  net: ${options.net}`, '  review: { sources: [] }')
   return `\n${lines.join('\n')}\n`
 }
 
@@ -222,7 +221,7 @@ describe('skjema: status, form og merknad på trinn', () => {
       id: 'x',
       name: { nb: 'x', en: 'x' },
       status: 'drafted',
-      review: { status: 'draft' },
+      review: { sources: [] },
     }
     const plain = Pathway.safeParse(base)
     expect(plain.success).toBe(true)
@@ -423,13 +422,6 @@ describe('status drafted: kart, baneark og tellere', () => {
     expect(sheet.net.right.map((t) => t.id)).toEqual(['d', 'spent'])
     expect(buildSheet(graph, 'down')?.pathwayStatus).toBe('active')
     expect(buildSheet(graph, 'down')?.rows.every((r) => r.onMap && !r.reversed)).toBe(true)
-  })
-
-  test('kontrolltelleren tar med skrevne veier, men ikke planlagte', () => {
-    const counts = reviewCounts(graph)
-    expect(counts.byKind.pathway).toEqual({ draft: 2, checked: 0 })
-    // 3 kompartmenter + 7 metabolitter + 6 reaksjoner + 2 veier med innhold
-    expect(counts.total).toBe(3 + 7 + 6 + 2)
   })
 })
 
@@ -791,10 +783,9 @@ describe('content/: fellesfilene for de neste veiene', () => {
     }
   })
 
-  test('alt i fellesfilen er utkast og har kilde', () => {
+  test('alt i fellesfilen har kilde', () => {
     for (const id of sharedIds) {
       const metabolite = graph.metabolites.get(id)!
-      expect(metabolite.review.status, id).toBe('draft')
       expect(metabolite.review.sources.length, id).toBeGreaterThan(0)
       for (const ref of metabolite.review.sources) {
         expect(graph.sources.get(ref.source)?.kind, id).toBe('lecture')

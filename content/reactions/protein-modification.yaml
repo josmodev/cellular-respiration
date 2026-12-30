@@ -1,5 +1,4 @@
-# Trinnene i de posttranslasjonelle modifikasjonene (moduluke 18). Alt er utkast
-# (draft) til du selv har kontrollert det mot kilden.
+# Trinnene i de posttranslasjonelle modifikasjonene (moduluke 18).
 #
 # Alle er prosesstrinn (`flags: [process]`): ligningene er ikke balansert og teller ikke i et
 # energiregnskap.
@@ -29,7 +28,6 @@
       - >-
         GPI-ankere settes også på i ER.
   review:
-    status: draft
     note: >-
       Glykosylering og folding er samlet i ett trinn. De skjer om hverandre, og
       glykosyleringen kan starte mens kjeden lages.
@@ -56,7 +54,6 @@
         Proteiner som ikke folder seg riktig, blir igjen og brytes ned (ER-assosiert
         nedbrytning).
   review:
-    status: draft
     note: >-
       Forelesningen sier at glykosyleringen starter i ER og fortsetter i Golgi. At
       transporten skjer i vesikler, er lagt til og står ikke der.
@@ -87,7 +84,6 @@
         Proinsulin kløyves i sekretoriske vesikler til insulin og C-peptid. C-peptid
         viser derfor hvor mye insulin kroppen selv lager.
   review:
-    status: draft
     note: >-
       Kløyvingen av proinsulin skjer i sekretoriske granula, etter Golgi.
     sources:
@@ -121,7 +117,6 @@
         Nyfødte får vitamin K₁ for å hindre blødning, fordi de har lite lager og
         morsmelk inneholder lite.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 26 og 27' }
 
@@ -150,7 +145,6 @@
       - >-
         I glykogenmetabolismen aktiverer fosforylering nedbrytningen og hemmer syntesen.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 14, 15, 17, 18 og 19' }
 
@@ -176,7 +170,6 @@
       - >-
         Proteinfosfatase 1 fremmer glykogensyntesen.
   review:
-    status: draft
     sources:
       - { source: lecture-ptm, loc: 's. 14 og 20' }
 
@@ -203,7 +196,6 @@
       - >-
         K48-kjeder er ofte et signal om nedbrytning i proteasomet.
   review:
-    status: draft
     note: >-
       Forelesningen sier bare at E1 bruker ATP. Hva ATP blir til, er ikke ført.
     sources:
@@ -234,7 +226,6 @@
         Lysosomene bryter ned mange membranproteiner og det som kommer inn med
         endocytose og autofagi.
   review:
-    status: draft
     note: >-
       Forelesningen sier at maskineriet er avhengig av ATP. Hva ATP blir til, er ikke
       ført.

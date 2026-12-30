@@ -24,5 +24,4 @@ aminoAcids:
 stop: [UAA, UAG, UGA]
 start: AUG
 review:
-  status: draft
   note: Kontroller mot kodontabellen i «Aminosyrekoden» (moduluke 17).

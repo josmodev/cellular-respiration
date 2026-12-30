@@ -13,8 +13,6 @@ note: >-
   aminosyremetabolisme) står opp ned i forhold til denne tegningen, med α-enden (–COO⁻ og
   –NH₃⁺) nederst. Her står karboksylgruppen øverst og α-aminogruppen til venstre, som i en
   vanlig Fischer-projeksjon av en L-aminosyre, slik at alle aminosyrene på kartet leses likt.
-review:
-  status: draft
 
 atoms:
   - { id: C1, el: C, x: 0, y: 0, label: '1', show: true, tags: [carboxylate, c1] }

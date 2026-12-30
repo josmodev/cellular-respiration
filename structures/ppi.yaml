@@ -11,8 +11,6 @@ note: >-
   fettsyrene spaltes til to Pᵢ av uorganisk pyrofosfatase. Ikke fra forelesning: ved
   pH 7 har det meste av pyrofosfatet ett proton igjen (HP₂O₇³⁻), og i cellen er mye av det
   bundet til Mg²⁺.
-review:
-  status: draft
 
 atoms:
   - { id: P1, el: P, x: 0, y: 0, tags: [phosphate] }

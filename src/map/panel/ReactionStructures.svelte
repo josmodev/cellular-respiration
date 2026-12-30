@@ -165,13 +165,6 @@
   {#if !bare}
     <h3>
       {UI.structures}
-      {#if change}
-        {#if change.review.status === 'checked'}
-          <span class="badge badge-checked">{UI.checked}</span>
-        {:else}
-          <span class="badge badge-draft" title={UI.draftHint}>{UI.draft}</span>
-        {/if}
-      {/if}
     </h3>
   {/if}
   {#if hidden}
@@ -207,13 +200,6 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-  }
-
-  h3 .badge {
-    font-size: var(--fs-xs);
-    line-height: var(--lh-xs);
-    letter-spacing: 0;
-    text-transform: none;
   }
 
   .rs {

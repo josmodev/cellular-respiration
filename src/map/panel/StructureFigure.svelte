@@ -1,6 +1,6 @@
 <!--
   Strukturformelen i detaljpanelet: stor tegning, hva som er tegnet (drawnAs), bryter for
-  karbonnumre, merknaden til tegnevalget (anomer, nummerering) og kontrollstatus.
+  karbonnumre og merknaden til tegnevalget (anomer, nummerering).
 
   Selvtest:
     anonymous             navnet er skjult. Da vises bare tegningen, uten undertekst og
@@ -19,8 +19,8 @@
     /** Navnet er skjult for selvtest. */
     anonymous?: boolean
     /**
-     * Uten egen overskrift og status: står i seksjonen «Strukturformel» i
-     * informasjonspanelet, der statusen og merknaden står under Kilder.
+     * Uten egen overskrift: står i seksjonen «Strukturformel» i
+     * informasjonspanelet, der merknaden står under Kilder.
      */
     bare?: boolean
   }
@@ -35,11 +35,6 @@
   {#if !bare}
     <h3>
       {UI.structure}
-      {#if structure.review.status === 'checked'}
-        <span class="badge badge-checked">{UI.checked}</span>
-      {:else}
-        <span class="badge badge-draft" title={UI.draftHint}>{UI.draft}</span>
-      {/if}
     </h3>
   {/if}
 
@@ -103,13 +98,6 @@
     margin-top: 0;
   }
 
-  h3 .badge {
-    font-size: var(--fs-xs);
-    line-height: var(--lh-xs);
-    letter-spacing: 0;
-    text-transform: none;
-  }
-
   .sf-figure {
     display: grid;
     place-items: center;
@@ -140,7 +128,7 @@
   .sf-note {
     margin: 0 0 var(--space-2);
     padding: var(--space-2) var(--space-3);
-    border-left: 3px solid var(--draft-border);
+    border-left: 3px solid var(--notice-border);
     border-radius: 0 var(--radius-md) var(--radius-md) 0;
     background: var(--surface-2);
     font-size: var(--fs-sm);

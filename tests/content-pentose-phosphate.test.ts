@@ -222,18 +222,6 @@ describe('pentosefosfatveien: innholdet er gyldig', () => {
     for (const id of OWN_PATHWAYS) expect(graph.layout.pathways.has(id), id).toBe(true)
   })
 
-  test('ingenting er satt til «sjekket»', () => {
-    for (const id of OWN_REACTIONS) {
-      expect(graph.reactions.get(id)?.review.status, id).toBe('draft')
-      expect(graph.reactions.get(id)?.structureChange?.review.status ?? 'draft', id).toBe('draft')
-    }
-    for (const id of OWN_ENZYMES) expect(graph.enzymes.get(id)?.review.status, id).toBe('draft')
-    for (const id of OWN_PATHWAYS) expect(graph.pathways.get(id)?.review.status, id).toBe('draft')
-    for (const id of OWN_METABOLITES) {
-      expect(graph.metabolites.get(id)?.review.status, id).toBe('draft')
-    }
-  })
-
   test('hver reaksjon har kjernesetning, «må kunne» og en side i forelesningen', () => {
     for (const id of OWN_REACTIONS) {
       const r = reaction(id)
@@ -773,7 +761,7 @@ describe('pentosefosfatveien: strukturformler og utheving', () => {
     })
   })
 
-  test('uthevingene er utkast uten kilde og merket som tillegg', () => {
+  test('uthevingene står uten kilde og er merket som tillegg', () => {
     const highlighted = [
       ...OXIDATIVE,
       'ribose-5-phosphate-isomerase',
@@ -781,7 +769,6 @@ describe('pentosefosfatveien: strukturformler og utheving', () => {
     ]
     for (const id of highlighted) {
       const review = reaction(id).structureChange?.review
-      expect(review?.status, id).toBe('draft')
       expect(review?.sources, id).toEqual([])
       expect(review?.note, id).toMatch(/^Ikke fra forelesning/)
       expect(reaction(id).structureChange?.numbering, id).toBe('own')

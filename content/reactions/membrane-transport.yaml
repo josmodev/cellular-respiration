@@ -1,5 +1,4 @@
 # Membrantransport som kartet tegner: glukoseopptaket over plasmamembranen.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Glukoseopptaket (GLUT og SGLT) er forelest i glykolyseforelesningen i moduluke 13 (s. 10
 # og 12), som derfor står først i kildene. Prinsippene for membrantransport er fra moduluke
@@ -49,7 +48,6 @@
     15) kaller GLUT4 den insulinavhengige transportøren i fettceller. Kartet viser en
     levercelle, men forelesningen sier ikke hvilken GLUT levercellen bruker.
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 10, 11, 12 og 14' }
       - { source: lecture-membrane-transport-2, loc: 's. 5, 20, 21, 22, 23, 24, 25, 29 og 31' }

@@ -574,10 +574,6 @@ describe('strukturfilene', () => {
 })
 
 describe.each(IDS)('%s', (id) => {
-  test('er merket som utkast', () => {
-    expect(structureFor(id).review.status).toBe('draft')
-  })
-
   test('har gyldige valenser, og fosfatgruppene er deprotonert etter regelen', () => {
     const structure = structureFor(id)
     expect(checkChemistry(structure)).toEqual([])
@@ -4898,9 +4894,8 @@ const isAcyl = (id: string) => /^(CA|OCA|R)[123]$/.test(id)
 const isHead = (id: string) => /^(C[123]S|O3S|N2S|H2Sb?|O1S[ab]|CM[123])$/.test(id)
 
 describe.each(GENERIC_IDS)('generisk: %s', (id) => {
-  test('er utkast, har gyldig kjemi, og hver R er en boks på alle nivåer', () => {
+  test('har gyldig kjemi, og hver R er en boks på alle nivåer', () => {
     const structure = structureFor(id)
-    expect(structure.review.status).toBe('draft')
     expect(checkChemistry(structure)).toEqual([])
     const placeholders = structure.atoms.filter((atom) => atom.el === 'R')
     expect(placeholders.length).toBeGreaterThan(0)

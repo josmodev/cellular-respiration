@@ -21,7 +21,6 @@
   links:
     reactions: [mitochondrial-dna-replication-step, mitochondrial-transcription]
   review:
-    status: draft
     sources:
       - { source: lecture-mitochondrial-dna, loc: 's. 14, 17, 20, 22 og 26' }
 
@@ -44,7 +43,6 @@
   links:
     reactions: [mitochondrial-transcription, mitochondrial-translation]
   review:
-    status: draft
     sources:
       - { source: lecture-mitochondrial-dna, loc: 's. 22' }
 
@@ -65,7 +63,6 @@
   links:
     reactions: [mitochondrial-dna-replication-step]
   review:
-    status: draft
     sources:
       - { source: lecture-mitochondrial-dna, loc: 's. 28' }
 
@@ -87,7 +84,6 @@
   links:
     reactions: [mitochondrial-dna-replication-step]
   review:
-    status: draft
     sources:
       - { source: lecture-mitochondrial-dna, loc: 's. 17, 26 og 31' }
 
@@ -108,6 +104,5 @@
   links:
     reactions: [mitochondrial-translation]
   review:
-    status: draft
     sources:
       - { source: lecture-mitochondrial-dna, loc: 's. 24 og 25' }

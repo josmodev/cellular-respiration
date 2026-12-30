@@ -462,7 +462,6 @@ stages:
         frame: [[150, 1500], [6400, 4700]]
 
 review:
-  status: draft
   sources:
     - source: lecture-beta-oxidation-ketogenesis
       loc: 's. 5, 9, 10, 11, 12, 13, 14, 15, 19 og 21'

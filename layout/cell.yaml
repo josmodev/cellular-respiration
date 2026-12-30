@@ -563,7 +563,7 @@ labels:
     }
 
 # Tilleggsfakta som vises sammen med tegningen: id-er i content/facts.yaml. Teksten og tallene
-# ligger der, med «lecture: false» og status, og vises merket «Ikke fra forelesning» og «utkast».
+# ligger der, med «lecture: false», og vises merket «Ikke fra forelesning».
 #   intro  = linjen øverst i tegnforklaringens del om cellen (hele tegningen er et tillegg)
 #   scale  = tallet ved målestrekene på lipidlaget
 #   levels = forklaringen til membranen på nivåene «reaksjon» og «atom»

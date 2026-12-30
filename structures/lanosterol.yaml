@@ -19,8 +19,6 @@ note: >-
   (kile = β, mot leseren; stiplet = α), tegnet som i kolesterol, med H på C5 stiplet (α).
   Karbonnumrene 1–27 er de samme som i kolesterol; de tre
   ekstra metylgruppene er ikke nummerert.
-review:
-  status: draft
 
 atoms:
   - { id: C1, el: C, x: -0.87, y: -0.5, label: '1', tags: [c1, ring-a, steroid-nucleus] }

@@ -2,7 +2,7 @@
 #
 # Alle spørsmål er skrevet med egne ord. `origin: exam-paraphrased` betyr at spørsmålet
 # bygger på en tidligere eksamensoppgave, omskrevet. Stikkordene er kontrollert mot
-# forelesningssidene i `review.sources`, og er utkast til studenten har sjekket dem.
+# forelesningssidene i `review.sources`.
 
 - id: q-f26bp-effector
   area: area-glycolysis
@@ -33,7 +33,6 @@
     reactions: [pfk1, fbpase1, pfk2, fbpase2]
     metabolites: [fructose-2-6-bisphosphate]
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 17' }
       - { source: lecture-glycolysis, loc: 's. 33' }
@@ -61,7 +60,6 @@
     reactions: [pfk1]
     pathways: [glycolysis]
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 16–17' }
       - { source: lecture-glycolysis, loc: 's. 32' }
@@ -88,7 +86,6 @@
     reactions: [hexokinase]
     pathways: [glycolysis]
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 11–14' }
 
@@ -113,7 +110,6 @@
     reactions: [hexokinase, pfk1, pyruvate-kinase]
     pathways: [glycolysis]
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 31' }
       - { source: lecture-metabolism-overview, loc: 's. 21' }
@@ -140,7 +136,6 @@
     reactions: [phosphoglycerate-kinase, pyruvate-kinase]
     pathways: [glycolysis]
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 3' }
       - { source: lecture-glycolysis, loc: 's. 8–9' }
@@ -168,7 +163,6 @@
     reactions: [lactate-dehydrogenase, gapdh]
     pathways: [anaerobic-glycolysis]
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 7' }
       - { source: lecture-glycolysis, loc: 's. 23' }
@@ -196,7 +190,6 @@
     reactions: [pyruvate-kinase]
     pathways: [glycolysis]
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 34' }
 
@@ -221,7 +214,6 @@
   links:
     pathways: [glycolysis, glycerol-3-phosphate-shuttle, malate-aspartate-shuttle]
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 2' }
       - { source: lecture-glycolysis, loc: 's. 7' }
@@ -248,7 +240,6 @@
     reactions: [pyruvate-kinase, lactate-dehydrogenase]
     pathways: [anaerobic-glycolysis]
   review:
-    status: draft
     sources:
       - { source: lecture-glycolysis, loc: 's. 27' }
       - { source: lecture-glycolysis, loc: 's. 35' }
@@ -280,7 +271,6 @@
     metabolites: [glucose-6-phosphate]
     reactions: [hexokinase, glucose-6-phosphatase, phosphoglucomutase]
   review:
-    status: draft
     note: >-
       Knutepunktspørsmål er stilt flere ganger med ulike stoffer (glukose-6-fosfat,
       pyruvat, α-ketoglutarat). Glykogen og glukose-6-fosfatase foreleses i moduluke 14.

@@ -1,5 +1,4 @@
 # Enzymene i glykogenmetabolismen: glykogensyntesen (glykogenesen) og glykogenolysen.
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # EC-numre, gennavn og kofaktorer er utelatt med vilje: forelesningen oppgir dem ikke,
 # og de er ikke slått opp. Glukose-6-fosfatase, som leveren bruker i siste trinn, står
@@ -17,7 +16,6 @@
     en: phosphoglucomutase
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 10, 11, 15 og 17' }
 
@@ -29,7 +27,6 @@
     en: UDP-glucose pyrophosphorylase
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 11 og 15' }
 
@@ -40,7 +37,6 @@
     aliases: [uorganisk pyrofosfatase, inorganic pyrophosphatase]
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 15' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 10' }
@@ -65,7 +61,6 @@
     forlenge en kjede som allerede finnes. De første glukoseenhetene i en ny kjede
     settes på av proteinet glykogenin.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 12, 13, 19 og 20' }
 
@@ -82,7 +77,6 @@
       - '4:6-transferase'
   kind: enzyme
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 14 og 15' }
 
@@ -103,7 +97,6 @@
     formen. Glykogenfosforylase a er fosforylert og aktiv. Enzymet arbeider bare fra de
     ikke-reduserende endene av glykogenet.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 7, 17, 19 og 20' }
     note: >-
@@ -130,7 +123,6 @@
     (1:6-glukosidase, α-1,6-glukosidase) spalter av den ene glukoseenheten som står igjen
     i forgreningspunktet. De to aktivitetene er lagt inn som hver sin reaksjon.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 10, 18 og 24' }
     note: >-

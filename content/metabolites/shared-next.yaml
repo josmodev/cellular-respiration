@@ -2,8 +2,7 @@
 # glukoneogenesen, glykogenmetabolismen og fettsyrenedbrytningen med ketogenesen.
 #
 # Disse stoffene brukes av flere av områdene og står derfor ett sted. Stoffer som bare
-# ett område bruker, ligger i content/metabolites/<område>.yaml. Alt er utkast (draft)
-# til du selv har kontrollert det mot kilden.
+# ett område bruker, ligger i content/metabolites/<område>.yaml.
 #
 # Sidetall viser til forelesnings-PDF-ene. Det som ikke står i forelesningene, er
 # merket «Ikke fra forelesning» i review.note.
@@ -28,7 +27,6 @@
   kind: main
   carbons: 4
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 33' }
 
@@ -41,7 +39,6 @@
   kind: main
   carbons: 5
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 33' }
 
@@ -57,7 +54,6 @@
     fra dihydroksyacetonfosfat (DHAP) i glyserol-3-fosfat-skyttelen, og fra glyserol på
     vei inn i glukoneogenesen.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 32' }
       - { source: lecture-gluconeogenesis, loc: 's. 6' }
@@ -78,7 +74,6 @@
     Fettsyrene fra samme spalting kan ikke bli til glukose (unntak: de tre siste
     karbonene i en fettsyre med odde antall karbon, som blir til propionyl-CoA).
   review:
-    status: draft
     sources:
       - { source: lecture-gluconeogenesis, loc: 's. 6' }
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 16' }
@@ -93,7 +88,6 @@
     Formen glukose har når den settes på glykogenkjeden. Dannes fra glukose-1-fosfat og
     UTP.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 10' }
     note: >-
@@ -110,7 +104,6 @@
     aliases: [uridintrifosfat, uridine triphosphate]
   kind: currency
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 10' }
     note: >-
@@ -125,7 +118,6 @@
     aliases: [uridindifosfat, uridine diphosphate]
   kind: currency
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 10' }
     note: >-
@@ -142,7 +134,6 @@
     Spaltes raskt til to uorganiske fosfat av pyrofosfatase. Det trekker reaksjonen som
     dannet pyrofosfatet i retning produkt.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 10' }
 
@@ -156,7 +147,6 @@
   note: >-
     Siste elektronmottaker i elektrontransportkjeden. Reduseres til vann i kompleks IV.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 12 og 21' }
 
@@ -174,7 +164,6 @@
     Oksidert form. Den første av de to bevegelige elektronbærerne. Tar opp to elektroner
     og to protoner og blir til ubikinol (QH₂).
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 12 og 13' }
     note: >-
@@ -191,7 +180,6 @@
   note: >-
     Redusert form av koenzym Q. Leverer elektronene videre til kompleks III.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 13 og 20' }
 
@@ -207,7 +195,6 @@
     Den andre av de to bevegelige elektronbærerne. Hvert cytokrom c tar opp ett elektron
     om gangen, så det trengs to per par elektroner.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 12, 14, 20 og 21' }
     note: >-
@@ -225,7 +212,6 @@
   note: >-
     Leverer elektronene videre til kompleks IV.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 20 og 21' }
 
@@ -242,7 +228,6 @@
     Sekundær budbringer (second messenger). Nivået stiger når glukagon eller adrenalin
     binder til reseptoren sin, og cAMP aktiverer proteinkinase A.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 19 og 20' }
     note: >-
@@ -262,7 +247,6 @@
     gjennom AMP-aktivert proteinkinase, til at acetyl-CoA-karboksylase fosforyleres og blir
     inaktiv.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 19 og 20' }
       - { source: lecture-fatty-acid-synthesis, loc: 's. 17 og 18' }
@@ -282,7 +266,6 @@
     Enzym i signalkjeden fra glukagon og adrenalin. Aktiveres av cAMP og fosforylerer
     andre enzymer, som dermed slås av eller på.
   review:
-    status: draft
     sources:
       - { source: lecture-glycogen-metabolism, loc: 's. 20' }
     note: >-

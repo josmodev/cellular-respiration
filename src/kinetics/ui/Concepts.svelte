@@ -123,7 +123,6 @@
                     <SourceLine
                       {sources}
                       refs={concept.review.sources}
-                      status={concept.review.status}
                       note={concept.review.note}
                     />
                   </div>
@@ -296,9 +295,9 @@
   .note {
     margin: 0;
     padding: var(--space-2) var(--space-2);
-    background: var(--draft-bg);
-    color: var(--draft-text);
-    border: 1px dashed var(--draft-border);
+    background: var(--notice-bg);
+    color: var(--notice-text);
+    border: 1px dashed var(--notice-border);
     border-radius: var(--radius-md);
     font-size: var(--fs-sm);
     line-height: var(--lh-sm);

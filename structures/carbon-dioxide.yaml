@@ -4,8 +4,6 @@
 id: carbon-dioxide
 projection: skeletal
 drawnAs: 'karbondioksid'
-review:
-  status: draft
 
 atoms:
   - { id: C1, el: C, x: 0, y: 0, show: true }

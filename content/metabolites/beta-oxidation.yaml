@@ -1,6 +1,5 @@
 # Metabolitter for fettsyrenedbrytningen (aktivering, karnitinskyttelen, β-oksidasjonen)
 # og ketonlegemene (ketogenesen og bruken av ketonlegemer i andre vev).
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Sidetall viser til forelesningen «β-oksidasjon og ketogenese» (moduluke 14) når ikke
 # annet står. Det som ikke står i forelesningene, er merket «Ikke fra forelesning».
@@ -50,7 +49,6 @@
     fettsyrene kommer fra kosten. Linolsyre (forløper for ω-6-fettsyrene) og linolensyre
     (forløper for ω-3-fettsyrene) kan ikke lages i kroppen og er essensielle.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 5, 6, 9 og 10' }
       - { source: lecture-fatty-acid-synthesis, loc: 's. 2, 4, 5, 6, 7 og 20' }
@@ -83,7 +81,6 @@
     acyl-CoA, som palmitoyl-CoA, hemmer acetyl-CoA-karboksylase allosterisk og bremser
     dermed fettsyresyntesen.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9, 10, 12 og 14' }
       - { source: lecture-fatty-acid-synthesis, loc: 's. 17 og 21' }
@@ -105,7 +102,6 @@
     bindes til. Karnitinet brukes om igjen: det fraktes ut igjen for hver acylgruppe som
     fraktes inn. Karnitinmangel gir muskelsvakhet.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 12' }
 
@@ -123,7 +119,6 @@
     Fettsyrens acylgruppe bundet til karnitin. Dette er formen som fraktes gjennom den
     indre mitokondriemembranen.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 12 og 13' }
 
@@ -142,7 +137,6 @@
   note: >-
     Acyl-CoA med en trans-dobbeltbinding mellom α- og β-karbonet (C2 og C3).
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9 og 14' }
 
@@ -161,7 +155,6 @@
   note: >-
     Acyl-CoA med en OH-gruppe på β-karbonet (C3).
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9 og 14' }
     note: >-
@@ -183,7 +176,6 @@
     den som spaltes av tiolase. I den siste runden er β-ketoacyl-CoA det samme som
     acetoacetyl-CoA (4 karbon).
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 9 og 14' }
     note: >-
@@ -214,7 +206,6 @@
     fettsyresyntasen, og ved forlengelsen av fettsyrer i glatt ER. CO₂-gruppen som settes
     på, spaltes av igjen i kondensasjonen.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 13' }
       - { source: lecture-fatty-acid-synthesis, loc: 's. 10, 12, 15, 19, 20 og 21' }
@@ -246,7 +237,6 @@
     siste tiolysen gir én acetyl-CoA og én propionyl-CoA (3 karbon) i stedet for to
     acetyl-CoA.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 16' }
     note: >-
@@ -274,7 +264,6 @@
     To acetylgrupper koblet sammen på ett koenzym A. Første mellomprodukt i ketogenesen,
     og siste mellomprodukt før acetyl-CoA når ketonlegemer brukes.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21 og 22' }
       - { source: lecture-gluconeogenesis, loc: 's. 7' }
@@ -302,7 +291,6 @@
   note: >-
     Mellomprodukt i ketogenesen, dannet av acetoacetyl-CoA og enda en acetyl-CoA.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 21' }
       - { source: lecture-cholesterol-metabolism, loc: 's. 9' }
@@ -322,7 +310,6 @@
     Det første ketonlegemet som dannes. Kan reduseres til β-hydroksybutyrat eller miste
     CO₂ og bli til aceton.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19, 21 og 22' }
 
@@ -344,7 +331,6 @@
     blodet og krysser blod-hjerne-barrieren. Strengt tatt ikke et keton, siden det har en
     OH-gruppe der acetoacetat har ketogruppen.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19, 21, 22 og 23' }
     note: >-
@@ -363,6 +349,5 @@
     Ketonlegeme dannet ved at acetoacetat mister CO₂. Forelesningen viser ingen videre
     bruk av aceton.
   review:
-    status: draft
     sources:
       - { source: lecture-beta-oxidation-ketogenesis, loc: 's. 19 og 21' }

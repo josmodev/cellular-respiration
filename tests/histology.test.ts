@@ -1,4 +1,4 @@
-// «I mikroskopet»: innholdet, tallene i figurene, navnene som åpner det, og de lokale bildene.
+// «I mikroskopet»: innholdet, tallene i figurene og navnene som åpner det.
 import { readdirSync, readFileSync } from 'node:fs'
 import { render } from 'svelte/server'
 import { describe, expect, test } from 'vitest'
@@ -8,7 +8,6 @@ import { targetOf } from '../src/map/view'
 import HistologyDetail from '../src/map/panel/HistologyDetail.svelte'
 import { HISTOLOGY_MARKS } from '../src/map/panel/HistologyFigure.svelte'
 import { SECTION_MARKS } from '../src/map/panel/SectionFigure.svelte'
-import { imagesOf } from '../src/map/panel/histologyImages'
 import { histologyOf } from '../src/model/graph'
 import { loadGraph } from '../src/model/load'
 
@@ -16,11 +15,10 @@ const { graph, problems } = loadGraph()
 const entries = [...graph.histology.values()]
 
 describe('I mikroskopet', () => {
-  test('innholdet er lest uten feil, og alt er utkast med kursheftet som kilde', () => {
+  test('innholdet er lest uten feil, med kursheftet som kilde', () => {
     expect(problems.filter((p) => p.severity === 'error')).toEqual([])
     expect(entries.length).toBeGreaterThan(0)
     for (const entry of entries) {
-      expect(entry.review.status, entry.id).toBe('draft')
       expect(
         entry.review.sources.map((ref) => ref.source),
         entry.id,
@@ -64,19 +62,6 @@ describe('I mikroskopet', () => {
       expect(body).toContain(entry.lookFor[0].name)
       if (entry.question) expect(body).not.toContain(entry.question.answer)
     }
-  })
-
-  test('egne bilder hører til innføringen med samme navn, i nummerrekkefølge', () => {
-    const at = (name: string) => `/SkoleForelesninger/Histologi/${name}`
-    const files = {
-      [at('em-nucleus-10.png')]: 'c',
-      [at('em-nucleus-2.jpg')]: 'b',
-      [at('em-nucleus.JPG')]: 'a',
-      [at('em-nucleus-x.jpg')]: 'feil',
-      [at('em-golgi.jpg')]: 'golgi',
-    }
-    expect(imagesOf('em-nucleus', files)).toEqual(['a', 'b', 'c'])
-    expect(imagesOf('em-lysosome', files)).toEqual([])
   })
 
   test('ingen gjestelenke med token ligger i innholdet eller koden', () => {

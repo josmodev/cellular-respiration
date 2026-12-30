@@ -361,7 +361,6 @@ stages:
         framePhone: [[300, -150], [6400, 4500]]
 
 review:
-  status: draft
   sources:
     - source: lecture-electron-transport-chain
       loc: 's. 2, 3, 9, 12, 15, 17, 18, 27, 31, 32 og 33'

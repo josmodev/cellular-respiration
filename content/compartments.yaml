@@ -5,19 +5,16 @@
 - id: extracellular
   name: { nb: ekstracellulærrommet, en: extracellular space }
   kind: space
-  review: { status: draft }
 
 - id: plasma-membrane
   name: { nb: plasmamembranen, en: plasma membrane }
   kind: membrane
   separates: [extracellular, cytosol]
-  review: { status: draft }
 
 - id: cytosol
   name: { nb: cytosol, en: cytosol }
   kind: space
   parent: extracellular
-  review: { status: draft }
 
 - id: omm
   name:
@@ -27,7 +24,6 @@
   kind: membrane
   separates: [cytosol, ims]
   organelle: mitochondrion
-  review: { status: draft }
 
 - id: ims
   name:
@@ -42,7 +38,6 @@
     membranen slipper de fleste små molekyler og ioner gjennom, så pyruvat kommer hit fra
     cytosol før pyruvatbæreren frakter det gjennom den indre membranen og inn i matriks.
   review:
-    status: draft
     sources:
       - { source: lecture-citric-acid-cycle, loc: 's. 8 og 9' }
 
@@ -54,7 +49,6 @@
   kind: membrane
   separates: [ims, matrix]
   organelle: mitochondrion
-  review: { status: draft }
 
 - id: matrix
   name: { nb: mitokondriematriks, en: mitochondrial matrix }
@@ -62,4 +56,3 @@
   kind: space
   parent: ims
   organelle: mitochondrion
-  review: { status: draft }

@@ -12,8 +12,6 @@ note: >-
   α- og β-anomer og litt åpen kjede. Tillegg som ikke står i forelesningen og bør
   kontrolleres: lærebøker oppgir at det er β-anomeren (OH opp og C1 ned på C2)
   fosfofruktokinase-1 bruker.
-review:
-  status: draft
 
 atoms:
   - { id: C1, el: C, x: 1.3, y: -1.3, label: '1', origin: '1', show: true, tags: [c1] }

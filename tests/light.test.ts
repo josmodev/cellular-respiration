@@ -48,10 +48,8 @@ const answers = (...history: [string, number][]) => ({
 const asResults = (value: Record<string, unknown>) => value as unknown as Results
 
 describe('innholdet', () => {
-  test('leses uten feil, og alt er utkast', () => {
+  test('leses uten feil', () => {
     expect(problems).toEqual([])
-    expect(exam.places!.review.status).toBe('draft')
-    for (const alarm of exam.alarms) expect(alarm.review.status, alarm.id).toBe('draft')
   })
 
   test('hvert eksamenstema med poeng står på nøyaktig ett sted', () => {

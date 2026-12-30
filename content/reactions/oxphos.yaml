@@ -1,7 +1,6 @@
 # Reaksjonene i oksidativ fosforylering: elektrontransportkjeden (kompleks I–IV),
 # ATP-syntase, ADP/ATP-translokase og fosfattranslokase, de to skytlene for cytosolisk
 # NADH, og frikopling (UCP-1 og 2,4-dinitrofenol).
-# Alt er utkast (draft) til du selv har kontrollert det mot kilden.
 #
 # Hver reaksjon er skrevet for ETT par elektroner (2 e⁻), slik forelesningen skriver
 # ligningene for kompleksene. Derfor står O₂ med 0,5.
@@ -84,7 +83,6 @@
         næringsstoffene til O₂ uten at det trengs ATP. Farten følger ADP-nivået, altså
         forholdet [ADP]/[ATP].
   review:
-    status: draft
     sources:
       - {
           source: lecture-electron-transport-chain,
@@ -138,7 +136,6 @@
     disse regnes som 1,5 ATP. Kompleks II har 4 subenheter og en masse på omtrent
     140 kDa. Prostetiske grupper er FAD og jern-svovel-proteiner.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 7, 10, 12, 15, 18 og 27' }
       - { source: lecture-citric-acid-cycle, loc: 's. 25 og 26' }
@@ -212,7 +209,6 @@
         Respirasjonskontroll (respiratory control). Farten i hele kjeden følger
         ADP-nivået, altså forholdet [ADP]/[ATP].
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 12, 13, 14, 15, 20, 29 og 36' }
     note: >-
@@ -277,7 +273,6 @@
         Respirasjonskontroll (respiratory control). O₂-forbruket stiger når ADP
         tilsettes, og flater ut når ADP er brukt opp.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 2, 4, 6, 12, 15, 21, 22, 29 og 36' }
       - { source: lecture-glycolysis, loc: 's. 27' }
@@ -348,7 +343,6 @@
         [ADP]/[ATP], bestemmer hvor fort ATP dannes. ADP er substratet, så ATP-syntasen
         går bare når ATP er brukt og ADP er kommet tilbake til matriks.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 23, 24, 26, 29, 34 og 35' }
     note: >-
@@ -389,7 +383,6 @@
         Henger sammen med respirasjonskontrollen: det er ADP som kommer inn her, som
         setter fart på ATP-syntasen og dermed på elektrontransporten.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 29 og 30' }
     note: >-
@@ -427,7 +420,6 @@
         Sammen med ADP/ATP-translokasen sørger den for at ATP-syntasen får substratene
         sine, ADP og fosfat.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 30' }
     note: >-
@@ -472,7 +464,6 @@
         Ikke forveksle glyserol-3-fosfat med glyseraldehyd-3-fosfat, som forelesningen
         forkorter G3P.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 31 og 32' }
       - { source: lecture-gluconeogenesis, loc: 's. 6' }
@@ -517,7 +508,6 @@
       - >-
         Skyttelen er svært aktiv i muskelceller.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 15, 31 og 32' }
     note: >-
@@ -558,7 +548,6 @@
         Reversibel. I glukoneogenesen går reaksjonen motsatt vei, når malat som er
         fraktet ut av mitokondriene, gjøres om til oksaloacetat i cytosol.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 31 og 33' }
       - { source: lecture-gluconeogenesis, loc: 's. 12' }
@@ -594,7 +583,6 @@
         α-ketoglutarat som fraktes ut, trengs i cytosol for å gjøre aspartat om til
         oksaloacetat igjen (trinn 6).
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 33' }
     note: >-
@@ -644,7 +632,6 @@
       (–NH₃⁺) og et hydrogen, og det blir aspartat. Aminogruppen kommer fra C2 i
       glutamat, som blir til α-ketoglutarat. De to karboksylgruppene er uendret.
     review:
-      status: draft
       sources:
         - { source: lecture-amino-acid-metabolism, loc: 's. 7 og 8' }
       note: >-
@@ -654,7 +641,6 @@
         strukturformlene. Glutamat og α-ketoglutarat er sidestoffer i denne reaksjonen
         og utheves derfor ikke.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 33' }
       - { source: lecture-gluconeogenesis, loc: 's. 12' }
@@ -695,7 +681,6 @@
       - >-
         Glutamat som fraktes inn, er aminogruppegiveren i matriks (trinn 4).
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 33' }
     note: >-
@@ -726,7 +711,6 @@
       - >-
         Samme type reaksjon som trinn 4, men motsatt vei og i cytosol.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 33' }
     note: >-
@@ -770,7 +754,6 @@
         hvordan fettsyrene virker på kanalen. Merkelappen «allosterisk» er ikke fra
         forelesning.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 34 og 35' }
     note: >-
@@ -819,7 +802,6 @@
         En frikopler er ikke en hemmer av elektrontransporten. En hemmer (for eksempel
         cyanid) stopper elektronene, og da faller både O₂-forbruket og ATP-syntesen.
   review:
-    status: draft
     sources:
       - { source: lecture-electron-transport-chain, loc: 's. 29, 35 og 36' }
     note: >-

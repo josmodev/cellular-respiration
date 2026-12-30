@@ -20,7 +20,6 @@
   links:
     reactions: [histone-acetylation, histone-deacetylation]
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 121, 122 og 124' }
 
@@ -42,7 +41,6 @@
   links:
     reactions: [de-novo-dna-methylation, methylation-dependent-compaction]
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 95, 96, 98 og 112' }
 
@@ -63,7 +61,6 @@
   links:
     reactions: [de-novo-dna-methylation, maintenance-dna-methylation]
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 99 og 100' }
 
@@ -85,7 +82,6 @@
   links:
     reactions: [enhancer-binding]
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 62, 63 og 81' }
 
@@ -108,7 +104,6 @@
   links:
     reactions: [enhancer-binding, enhancer-promoter-looping]
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 70, 71, 72 og 73' }
 
@@ -131,6 +126,5 @@
   links:
     reactions: [de-novo-dna-methylation, histone-acetylation]
   review:
-    status: draft
     sources:
       - { source: lecture-gene-regulation, loc: 's. 93, 94 og 96' }
