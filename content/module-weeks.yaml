@@ -9,7 +9,7 @@
 # role: support = støtteuke uten egne veier. `marks` sier hva på kartet som bruker stoffet
 #                 fra moduluken. Det som markeres slik, er ikke forelest i moduluken.
 #
-# Titlene er skrevet av etter blokkplanen i README.md.
+# Titlene er skrevet av etter blokkplanen i docs/prosjekt.md.
 
 - week: 11
   title: Membraner og membranfysiologi

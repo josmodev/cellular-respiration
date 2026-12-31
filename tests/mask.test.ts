@@ -548,7 +548,7 @@ describe('kontrollinngangen i adressen (midlertidig)', () => {
       '#/kart?moduluke=13',
     )
     expect(withoutMaskLink('#/kart?maske=trinn4&maskeveier=glycolysis')).toBe('#/kart')
-    expect(read('README.md')).toContain('maskeveier=')
+    expect(read('docs/prosjekt.md')).toContain('maskeveier=')
   })
 })
 
@@ -596,7 +596,7 @@ describe('rettinger etter kontrollen', () => {
     const right = resolveFor(graph, stage1Mask(THEME, [maskKey('enzymes', 'hexokinase-enzyme')]))
     expect(right.unknownKeys).toEqual([])
     expect(right.hides('enzymes', 'hexokinase-enzyme')).toBe(true)
-    for (const path of ['README.md', 'src/quiz/maskLink.ts']) {
+    for (const path of ['docs/prosjekt.md', 'src/quiz/maskLink.ts']) {
       expect(read(path)).toContain('maskeskjul=enzymes:hexokinase-enzyme')
       expect(read(path)).not.toMatch(/enzymes:hexokinase(?!-enzyme)/)
     }

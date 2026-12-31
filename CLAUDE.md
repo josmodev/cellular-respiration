@@ -1,6 +1,6 @@
 # Metabolismekart
 
-Interaktivt kart over cellerespirasjon og metabolisme, studiehjelp for MED1100 (UiO). Planen står i README.md.
+Interaktivt kart over cellerespirasjon og metabolisme, studiehjelp for MED1100 (UiO). Planen står i docs/prosjekt.md.
 
 ## Kommandoer
 

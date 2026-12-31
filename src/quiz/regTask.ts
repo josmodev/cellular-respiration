@@ -501,7 +501,7 @@ export interface Step3CardView {
  *   rate-limiting, irreversible   veien markert          merkene og fargen for trinnene
  *   regulators                    enzymet markert        reguleringen ved enzymet
  *   phosphorylation               veien markert          ingenting (kartet har ikke noe merke for det;
- *                                                        avvik fra tabellen i SPEC 2.4, se README)
+ *                                                        avvik fra tabellen i SPEC 2.4, se docs/prosjekt.md)
  *   cofactors, vitamin            trinnet markert,       kofaktorbuen
  *                                 kofaktorbuen skjult
  *

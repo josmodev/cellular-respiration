@@ -231,7 +231,7 @@ describe('køen og tidsrammen (SPEC 5.3)', () => {
     // Dokumenterer følgen av SPEC 5.3 med formatet i sets.yaml (6 timer / 100 vekttall):
     // et spørsmål tar vekttall × 3,6 min, så halve rammen rommer sjelden mer enn ett, og med
     // 10 min får et spørsmål på 3 vekttall eller mer ikke plass når noe kortere har forfalt.
-    // Om det skal endres, er studentens avgjørelse (se README, «Dagens repetisjon»).
+    // Om det skal endres, er studentens avgjørelse (se docs/prosjekt.md, «Dagens repetisjon»).
     expect(context.minutesPerPoint).toBeCloseTo(3.6)
     const names = counting('map-name', 10)
     const questionsOf = (points: number) =>
