@@ -6,7 +6,7 @@
 
 **Hele cellen på ett kart, og en øvingsplan som viser hva du kan til eksamen.**
 
-Studiehjelp for MED1100 ved Universitetet i Oslo
+Studiehjelp for blokk 2 i MED1100 ved Universitetet i Oslo
 
 [Åpne kartet](https://cellular-respiration.josmoft.workers.dev/) · [Prosjektplan](docs/prosjekt.md) · [Innholdsguide](docs/innholdsguide.md)
 
