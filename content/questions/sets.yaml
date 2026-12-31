@@ -2,7 +2,7 @@
 #
 # Settene er regler, ikke lister over spørsmål. Spørsmålene trekkes fra content/questions
 # etter filteret, opp til målet for vekttall (`targetPoints`). Tallene her kommer fra
-# eksamensprofilen (README, «Eksamensprofil», og kildeuttrekket exam-profile.json som
+# eksamensprofilen (docs/prosjekt.md, «Eksamensprofil», og kildeuttrekket exam-profile.json som
 # profilen bygger på). Ingen av dem står i koden. Mangler et tall, faller koden tilbake:
 # uten `examFormat` regnes ingen tid per vekttall, og uten `weights` trekker settet jevnt.
 
@@ -10,7 +10,7 @@ examFormat:
   minutes: 360
   totalPoints: 100
   source: >-
-    Eksamensprofilen (exam-profile.json, «examFormat»; README, «Eksamensprofil»): alle de fire
+    Eksamensprofilen (exam-profile.json, «examFormat»; docs/prosjekt.md, «Eksamensprofil»): alle de fire
     komplette settene fra 2026 (vår ordinær, vår-kont, høst ordinær, høst-kont) var 6 timer
     (kl. 09–15) og 100 vekttall. Kan etterprøves på forsiden av de fire settene i
     SkoleForelesninger/Eksamensoppgaver/ (lokalt, ikke i git).

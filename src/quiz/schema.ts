@@ -8,7 +8,7 @@ import { Id, Review } from '../model/schema'
 
 const Nb = z.string().min(1)
 
-/** Tidligste og seneste moduluke i blokken (README, «Pensum og blokkplan»). */
+/** Tidligste og seneste moduluke i blokken (docs/prosjekt.md, «Pensum og blokkplan»). */
 export const FIRST_MODULE_WEEK = 10
 export const LAST_MODULE_WEEK = 30
 
@@ -182,7 +182,7 @@ export const Question = z.strictObject({
   notExpected: z.array(Nb).default([]),
   /** Det spørsmålet handler om på kartet. Alle id-ene må finnes. */
   links: Links.default({ pathways: [], reactions: [], enzymes: [], metabolites: [] }),
-  /** Stilt flere ganger på eksamen (se README, «Eksamensprofil»). */
+  /** Stilt flere ganger på eksamen (se docs/prosjekt.md, «Eksamensprofil»). */
   askedRepeatedly: z.boolean().default(false),
   /**
    * Eksamenstemaene spørsmålet øver på (content/exam/topics.yaml). Tom liste = vurdert, og ikke

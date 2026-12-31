@@ -873,7 +873,7 @@ Det finnes én kilde til hvilken moduluke noe hører til: `moduleWeek` på forel
       - { source: lecture-glycolysis, loc: 's. 17' }
 ```
 
-- **Aldri ordrett.** Eksamensoppgaver brukes omskrevet. `origin: exam-paraphrased` sier at spørsmålet bygger på en eksamensoppgave, og `askedRepeatedly` at det er stilt flere ganger (se «Eksamensprofil» i README).
+- **Aldri ordrett.** Eksamensoppgaver brukes omskrevet. `origin: exam-paraphrased` sier at spørsmålet bygger på en eksamensoppgave, og `askedRepeatedly` at det er stilt flere ganger (se «Eksamensprofil» i [prosjektplanen](prosjekt.md)).
 - **Hvert stikkord skal kunne spores** til en forelesningsside i `review.sources`, eller være merket `lecture: false` med et notat som begynner med «Ikke fra forelesning» og sier hvor det kommer fra.
 - **Skriv «moduluke N».** «uke N» alene gir feil når innholdet lastes, i spørsmål, stikkord og notater.
 - **`notExpected` er ikke en gjetning.** Feltet er for det en sensorveiledning uttrykkelig sier at ikke forventes. Ellers utelates det.

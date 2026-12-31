@@ -5,7 +5,7 @@
 # området som står først her. En vei står i høyst ett område. Rekkefølgen her er også
 # rekkefølgen kortene lages i: «den første veien» et trinn står i, er den første her.
 #
-# `moduleWeek` er moduluken området foreleses i (README, «Pensum og blokkplan»). Den er
+# `moduleWeek` er moduluken området foreleses i (docs/prosjekt.md, «Pensum og blokkplan»). Den er
 # navnet på uken i oversikten, og reserven for trinn og veier som ikke viser til noen
 # forelesning med moduluke. Ellers regnes moduluken til hver oppgave ut fra kildene, på
 # samme måte som ukevisningen på kartet gjør (src/derive/moduleWeeks.ts): `moduleWeek` på
